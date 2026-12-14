@@ -1168,6 +1168,11 @@ msgstr "{morphRelationCount, plural, one {# Obiect} few {# Obiecte} other {# Obi
 msgid "{morphRelationCount} Objects"
 msgstr "{morphRelationCount} obiecte"
 
+#. js-lingui-id: njLmLs
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "{name} will be able to"
+msgstr "{name} va putea să"
+
 #. js-lingui-id: 430IKF
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
 msgid "{newlyEarnedCredits, plural, one {You earned {formattedNewlyEarnedCredits} free credit} other {You earned {formattedNewlyEarnedCredits} free credits}}"
@@ -3152,6 +3157,11 @@ msgstr "Detalii adresă"
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
 msgid "Addresses your workspace uses to send and receive email from shared inboxes"
 msgstr "Adrese pe care spațiul dvs. de lucru le folosește pentru a trimite și a primi e-mailuri din inboxuri partajate"
+
+#. js-lingui-id: 1xqkUq
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Adds to your workspace"
+msgstr "Adaugă în spațiul dvs. de lucru"
 
 #. js-lingui-id: U3pytU
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -5990,6 +6000,7 @@ msgid "Button"
 msgstr "Buton"
 
 #. js-lingui-id: 8ds4Hj
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 #: src/pages/settings/applications/components/SettingsAvailableApplicationCard.tsx
 msgid "by {author}"
 msgstr "de {author}"
@@ -6568,6 +6579,11 @@ msgstr "Comenzi celulă"
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 msgid "Change"
 msgstr "Schimbă"
+
+#. js-lingui-id: IkcqlE
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Change {name} setting"
+msgstr "Modificați setarea {name}"
 
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
@@ -11545,7 +11561,7 @@ msgid "Don't import events marked as private"
 msgstr "Nu importați evenimentele marcate ca private"
 
 #. js-lingui-id: DPfwMq
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordChangeFormEditor.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
@@ -11562,7 +11578,7 @@ msgid "Done {doneTime}"
 msgstr "Finalizat {doneTime}"
 
 #. js-lingui-id: yIorQG
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordChangeFormEditor.tsx
 msgid "Done editing {fieldLabel}"
 msgstr "Editarea câmpului {fieldLabel} s-a încheiat"
 
@@ -11902,7 +11918,6 @@ msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldMenuItem.tsx
@@ -12458,12 +12473,16 @@ msgstr "angajați"
 msgid "Employees"
 msgstr "Angajați"
 
+#. js-lingui-id: QOINDn
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover.tsx
+msgid "empty"
+msgstr "gol"
+
 #. js-lingui-id: N2S1rs
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventFieldDiff.tsx
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRelationFieldDiffValues.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalReview.tsx
-#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmptyValue.tsx
 #: src/modules/log-console/components/LogConsoleRecordChangeFieldValue.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-inline-cell/components/RecordInlineCellDisplayMode.tsx
@@ -15739,6 +15758,11 @@ msgstr "GIN (căutare full-text și JSONB)"
 msgid "GitHub authorization failed or was denied. Please connect your GitHub account again."
 msgstr "Autorizarea GitHub a eșuat sau a fost refuzată. Conectați din nou contul dvs. GitHub."
 
+#. js-lingui-id: 6fEjwu
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Gives the AI"
+msgstr "Oferă AI-ului"
+
 #. js-lingui-id: 2GT3Hf
 #: src/modules/ai/constants/DataResidencyConfig.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -16589,6 +16613,7 @@ msgid "iCal UID"
 msgstr "UID iCal"
 
 #. js-lingui-id: wwu18a
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
@@ -17198,6 +17223,7 @@ msgid "Inspect the data model, query records and send raw API requests."
 msgstr "Inspectează modelul de date, interoghează înregistrări și trimite solicitări API brute."
 
 #. js-lingui-id: TKQ7K+
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -17221,6 +17247,11 @@ msgstr "Instalează {appDisplayName} în spațiul tău de lucru"
 #: src/modules/getting-started/components/GettingStartedAppInstallButton.tsx
 msgid "Install {appLabel}"
 msgstr "Instalați {appLabel}"
+
+#. js-lingui-id: NQVepz
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Install {name}"
+msgstr "Instalați {name}"
 
 #. js-lingui-id: sOOkDn
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -17948,6 +17979,7 @@ msgid "Keep executing the next nodes even if this one fails"
 msgstr "Continuă executarea nodurilor următoare chiar dacă acesta eșuează"
 
 #. js-lingui-id: RQElWR
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "Keep it"
 msgstr "Păstrați-l"
@@ -19712,6 +19744,7 @@ msgid "Maximum values"
 msgstr "Valorile maxime"
 
 #. js-lingui-id: nA8kxD
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 #: src/pages/settings/applications/components/SettingsAvailableApplicationCard.tsx
@@ -20669,6 +20702,7 @@ msgstr "N/A"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
@@ -22528,6 +22562,7 @@ msgid "Not measured at this effort yet. Showing the base model's reading."
 msgstr "Nu a fost încă măsurat la acest nivel de efort. Se afișează valoarea modelului de bază."
 
 #. js-lingui-id: PBxg/E
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 msgid "Not now"
 msgstr "Nu acum"
@@ -22672,6 +22707,11 @@ msgstr "Notifică-mă despre"
 #: src/utils/date-utils.ts
 msgid "now"
 msgstr "acum"
+
+#. js-lingui-id: cH5kXP
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover.tsx
+msgid "Now"
+msgstr "Acum"
 
 #. js-lingui-id: hzMYNj
 #: src/modules/settings/applications/components/SettingsApplicationsTableApplicationRow.tsx
@@ -23536,6 +23576,11 @@ msgstr "Numele opțiunii {0}"
 #: src/modules/settings/data-model/fields/forms/select/hooks/useSelectSettingsFormInitialValues.ts
 msgid "Option 1"
 msgstr "Opțiunea 1"
+
+#. js-lingui-id: AWA6XY
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "optional"
+msgstr "opțional"
 
 #. js-lingui-id: LLAa/9
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
@@ -24914,7 +24959,7 @@ msgid "Previous step"
 msgstr "Pasul anterior"
 
 #. js-lingui-id: rLvhNs
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalChangedValue.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover.tsx
 msgid "Previous value:"
 msgstr "Valoarea anterioară:"
 
@@ -25115,11 +25160,6 @@ msgstr "Numele proprietății"
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/BodyInput.tsx
 msgid "Property value"
 msgstr "Valoarea proprietății"
-
-#. js-lingui-id: nHD0EI
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalChangedValue.tsx
-msgid "Proposed value:"
-msgstr "Valoarea propusă:"
 
 #. js-lingui-id: GVxbU6
 #: src/modules/settings/security/components/sso/SettingsSsoOidcForm.tsx
@@ -26488,6 +26528,16 @@ msgstr "Elimină variabila"
 msgid "Remove widget"
 msgstr "Elimină widgetul"
 
+#. js-lingui-id: N+MjGG
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Removes {objectLabels} and all their records. This cannot be undone."
+msgstr "Elimină {objectLabels} și toate înregistrările acestora. Această acțiune nu poate fi anulată."
+
+#. js-lingui-id: B0k3VI
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Removes the app and everything it added. This cannot be undone."
+msgstr "Elimină aplicația și tot ce a adăugat aceasta. Această acțiune nu poate fi anulată."
+
 #. js-lingui-id: 2wxgft
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -26648,6 +26698,11 @@ msgstr "Solicitări"
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 msgid "Require authentication"
 msgstr "Necesită autentificare"
+
+#. js-lingui-id: sW5OjU
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "required"
+msgstr "obligatoriu"
 
 #. js-lingui-id: TMLAx2
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
@@ -26995,6 +27050,11 @@ msgstr "Examinați accesul suplimentar la microfon sau cameră solicitat de acea
 #: src/modules/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection.tsx
 msgid "Review media access"
 msgstr "Examinați accesul la conținut media"
+
+#. js-lingui-id: s/7KnM
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Reviewed by Twenty"
+msgstr "Verificată de Twenty"
 
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
@@ -27429,6 +27489,7 @@ msgid "Saturday"
 msgstr "Sâmbătă"
 
 #. js-lingui-id: tfDRzk
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/components/SaveAndCancelButtons/SaveButton.tsx
@@ -28181,6 +28242,11 @@ msgstr "Secret (opțional)"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "Secret Access Key"
 msgstr "Cheia de acces secretă"
+
+#. js-lingui-id: F0yVoU
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "secret, you enter it in Settings"
+msgstr "secret, îl introduceți în Setări"
 
 #. js-lingui-id: YTsmM8
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -29739,6 +29805,7 @@ msgstr "Abilități"
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 #: src/modules/onboarding/components/OnboardingSkipButton.tsx
@@ -31361,6 +31428,11 @@ msgstr "Agentul rulat de acest pas nu a putut fi încărcat. Este posibil să fi
 msgid "The API endpoint for your OpenAI-compatible provider"
 msgstr "Endpointul API pentru furnizorul dvs. compatibil cu OpenAI"
 
+#. js-lingui-id: rzkpNc
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+msgid "The app changed since it was proposed, so nothing was run."
+msgstr "Aplicația s-a modificat de când a fost propusă, așa că nu s-a executat nimic."
+
 #. js-lingui-id: FZYeVf
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "The app keeps running with its current access until an admin approves."
@@ -32096,6 +32168,11 @@ msgstr "Această aplicație a fost deja revendicată de un spațiu de lucru."
 msgid "This application has already been claimed."
 msgstr "Această aplicație a fost deja revendicată."
 
+#. js-lingui-id: Q030S0
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "This application has not been reviewed by Twenty."
+msgstr "Această aplicație nu a fost verificată de Twenty."
+
 #. js-lingui-id: GUB/rD
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
 msgid "This application is not available on the marketplace. It may have been removed or the link is incorrect."
@@ -32714,6 +32791,11 @@ msgstr "către"
 msgid "To"
 msgstr "Către"
 
+#. js-lingui-id: b02uSC
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "To set up after installing"
+msgstr "De configurat după instalare"
+
 #. js-lingui-id: ecUA8p
 #: src/modules/chat/utils/getChatMessageDayLabel.ts
 #: src/modules/inbox/utils/groupInboxThreadsByDate.ts
@@ -32889,6 +32971,11 @@ msgstr "Instrumentul nu a fost găsit"
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Tools"
 msgstr "Instrumente"
+
+#. js-lingui-id: 41cuHv
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Tools from {name}"
+msgstr "Instrumente de la {name}"
 
 #. js-lingui-id: OGOaH+
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
@@ -33584,11 +33671,17 @@ msgid "Unexpected error in cron expression parsing"
 msgstr "Eroare neașteptată la analizarea expresiei cron"
 
 #. js-lingui-id: fo0VXg
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstall"
 msgstr ""
+
+#. js-lingui-id: QcScEc
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Uninstall {name}"
+msgstr "Dezinstalați {name}"
 
 #. js-lingui-id: Qtg9Qc
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
@@ -35344,6 +35437,11 @@ msgstr "Avertizare"
 msgid "Warp"
 msgstr "Warp"
 
+#. js-lingui-id: RQbRv4
+#: src/modules/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover.tsx
+msgid "Was"
+msgstr "Era"
+
 #. js-lingui-id: zFSQY3
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObject.tsx
 msgid "was created by"
@@ -35725,6 +35823,11 @@ msgstr "Ce ar trebui să facă agentul de fiecare dată când rulează?"
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "What should the model decide?"
 msgstr "Ce ar trebui să decidă modelul?"
+
+#. js-lingui-id: /AYAHr
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+msgid "What should this field hold?"
+msgstr "Ce ar trebui să conțină acest câmp?"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx

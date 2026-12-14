@@ -6271,6 +6271,7 @@ export type PageLayoutFilter = {
   id: Scalars['UUID']['output'];
   label: Scalars['String']['output'];
   position: Scalars['Float']['output'];
+  targetObjectMetadataId?: Maybe<Scalars['UUID']['output']>;
   type: PageLayoutFilterType;
 };
 
@@ -6294,6 +6295,7 @@ export type PageLayoutFilterDefaultValueInput = {
 
 export enum PageLayoutFilterType {
   DATE = 'DATE',
+  RELATION = 'RELATION',
   SELECT = 'SELECT'
 }
 
@@ -7904,6 +7906,7 @@ export type SetInboxAttentionPreferencesInput = {
 };
 
 export enum SettingsFormAiFormType {
+  FIELD = 'FIELD',
   VALIDATION_RULE = 'VALIDATION_RULE'
 }
 
@@ -8598,6 +8601,7 @@ export type UpdatePageLayoutFilterInput = {
   id: Scalars['UUID']['input'];
   label: Scalars['String']['input'];
   position: Scalars['Float']['input'];
+  targetObjectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type: PageLayoutFilterType;
 };
 

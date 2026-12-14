@@ -15,6 +15,7 @@ const FLAT_PAGE_LAYOUT_FILTER_ROWS_REQUIREMENT = {
   application: ['id', 'universalIdentifier'],
   pageLayout: ['id', 'universalIdentifier'],
   fieldMetadata: ['id', 'universalIdentifier'],
+  objectMetadata: ['id', 'universalIdentifier'],
 } as const;
 
 @Injectable()
@@ -32,6 +33,7 @@ export class WorkspaceFlatPageLayoutFilterMapCacheService extends MetadataFlatEn
       application: applications,
       pageLayout: pageLayouts,
       fieldMetadata: fieldMetadatas,
+      objectMetadata: objectMetadatas,
     } = rows;
 
     const applicationIdToUniversalIdentifierMap =
@@ -40,6 +42,8 @@ export class WorkspaceFlatPageLayoutFilterMapCacheService extends MetadataFlatEn
       createIdToUniversalIdentifierMap(pageLayouts);
     const fieldMetadataIdToUniversalIdentifierMap =
       createIdToUniversalIdentifierMap(fieldMetadatas);
+    const objectMetadataIdToUniversalIdentifierMap =
+      createIdToUniversalIdentifierMap(objectMetadatas);
 
     const flatPageLayoutFilterMaps = createEmptyFlatEntityMaps();
 
@@ -50,6 +54,7 @@ export class WorkspaceFlatPageLayoutFilterMapCacheService extends MetadataFlatEn
           applicationIdToUniversalIdentifierMap,
           pageLayoutIdToUniversalIdentifierMap,
           fieldMetadataIdToUniversalIdentifierMap,
+          objectMetadataIdToUniversalIdentifierMap,
         });
 
       addFlatEntityToFlatEntityMapsThroughMutationOrThrow({

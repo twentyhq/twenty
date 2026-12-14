@@ -16057,6 +16057,11 @@ msgstr "Diese Datensätze enthalten Daten in Feldern, die Ihre Rolle nicht sehen
 msgid "These two relation fields do not point to the same object"
 msgstr "Diese beiden Relationsfelder verweisen nicht auf dasselbe Objekt"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Dieses Konto ist bereits von einem anderen Mitglied dieses Arbeitsbereichs verbunden."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."
