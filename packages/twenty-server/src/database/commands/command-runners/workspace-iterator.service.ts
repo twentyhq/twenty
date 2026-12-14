@@ -13,7 +13,6 @@ import { DataSource, MoreThanOrEqual, Raw, Repository } from 'typeorm';
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
 import { activationStatusIn } from 'src/database/commands/command-runners/utils/activation-status-in.util';
 import { runWorkerPool } from 'src/database/commands/command-runners/utils/run-worker-pool.util';
-import { withLogContext } from 'src/engine/core-modules/logger/storage/log-context.storage';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -43,6 +42,7 @@ export type WorkspaceIteratorContext = {
   dataSource?: DataSource;
   index: number;
   total: number;
+  workerId: number;
 };
 
 export type WorkspaceIteratorReport = {
@@ -97,27 +97,21 @@ export class WorkspaceIteratorService {
       this.logger.log(chalk.yellow('Dry run mode: No changes will be applied'));
     }
 
-    const maxWorkers = options.maxWorkers ?? 1;
     const total = workspaceIdsToProcess.length;
 
     const { interrupted, untouchedCount } = await runWorkerPool({
       items: workspaceIdsToProcess,
-      maxWorkers,
+      maxWorkers: options.maxWorkers ?? 1,
       shouldStop: () => this.commandShutdownService.isShutdownRequested(),
-      work: ({ item: workspaceId, index, workerId }) => {
-        const processWorkspace = () =>
-          this.processWorkspace({
-            report,
-            workspaceId,
-            index,
-            total,
-            callback,
-          });
-
-        return maxWorkers > 1
-          ? withLogContext({ workerId }, processWorkspace)
-          : processWorkspace();
-      },
+      work: ({ item: workspaceId, index, workerId }) =>
+        this.processWorkspace({
+          report,
+          workspaceId,
+          index,
+          total,
+          workerId,
+          callback,
+        }),
     });
 
     if (interrupted) {
@@ -169,12 +163,14 @@ export class WorkspaceIteratorService {
     workspaceId,
     index,
     total,
+    workerId,
     callback,
   }: {
     report: WorkspaceIteratorReport;
     workspaceId: string;
     index: number;
     total: number;
+    workerId: number;
     callback: WorkspaceIteratorArgs['callback'];
   }): Promise<void> {
     this.logger.log(
@@ -215,6 +211,7 @@ export class WorkspaceIteratorService {
           dataSource,
           index,
           total,
+          workerId,
         });
       }, authContext);
 

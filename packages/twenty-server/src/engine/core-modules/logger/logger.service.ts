@@ -6,11 +6,8 @@ import {
   LoggerService as LoggerServiceInterface,
 } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
-
 import { LOGGER_DRIVER } from 'src/engine/core-modules/logger/logger.constants';
 import { type TwentyLogLevel } from 'src/engine/core-modules/logger/interfaces';
-import { getLogContext } from 'src/engine/core-modules/logger/storage/log-context.storage';
 
 type LoggerDriverType = ConsoleLogger & {
   options?: {
@@ -32,43 +29,25 @@ export class LoggerService implements LoggerServiceInterface {
     );
   }
 
-  private prefixWithLogContext(message: unknown): unknown {
-    const logContext = getLogContext();
-
-    if (!isDefined(logContext) || typeof message !== 'string') {
-      return message;
-    }
-
-    return `[worker ${logContext.workerId}] ${message}`;
-  }
-
   log(message: unknown, category: string, ...optionalParams: unknown[]) {
-    this.driver.log.apply(this.driver, [
-      this.prefixWithLogContext(message),
-      category,
-      ...optionalParams,
-    ]);
+    this.driver.log.apply(this.driver, [message, category, ...optionalParams]);
   }
 
   error(message: unknown, category: string, ...optionalParams: unknown[]) {
     this.driver.error.apply(this.driver, [
-      this.prefixWithLogContext(message),
+      message,
       category,
       ...optionalParams,
     ]);
   }
 
   warn(message: unknown, category: string, ...optionalParams: unknown[]) {
-    this.driver.warn.apply(this.driver, [
-      this.prefixWithLogContext(message),
-      category,
-      ...optionalParams,
-    ]);
+    this.driver.warn.apply(this.driver, [message, category, ...optionalParams]);
   }
 
   debug?(message: unknown, category: string, ...optionalParams: unknown[]) {
     this.driver.debug?.apply(this.driver, [
-      this.prefixWithLogContext(message),
+      message,
       category,
       ...optionalParams,
     ]);
@@ -76,7 +55,7 @@ export class LoggerService implements LoggerServiceInterface {
 
   verbose?(message: unknown, category: string, ...optionalParams: unknown[]) {
     this.driver.verbose?.apply(this.driver, [
-      this.prefixWithLogContext(message),
+      message,
       category,
       ...optionalParams,
     ]);
