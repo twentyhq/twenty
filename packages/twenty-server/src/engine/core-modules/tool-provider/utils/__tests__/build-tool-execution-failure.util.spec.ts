@@ -1,4 +1,6 @@
+import { ToolPartialResultError } from 'src/engine/core-modules/tool-provider/exceptions/tool-partial-result.error';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
+import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 
 describe('buildToolExecutionFailure', () => {
@@ -56,5 +58,41 @@ describe('buildToolExecutionFailure', () => {
       },
       shouldCapture: true,
     });
+  });
+
+  it('should keep the partial result of a batch and format its failure', () => {
+    const failure = new WorkspaceMigrationBuilderException({
+      status: 'fail',
+      report: {
+        ...EMPTY_ORCHESTRATOR_FAILURE_REPORT(),
+        objectMetadata: [
+          {
+            type: 'create',
+            metadataName: 'objectMetadata',
+            errors: [{ code: 'INVALID_INPUT', message: 'Name is taken' }],
+            flatEntityMinimalInformation: { nameSingular: 'deal' },
+          },
+        ],
+      },
+    });
+
+    const { output, shouldCapture } = buildToolExecutionFailure({
+      error: new ToolPartialResultError({
+        partialOutput: {
+          message: 'Created 1 of 2 object(s); "deal" failed.',
+          result: { objects: [{ id: 'object-id' }] },
+        },
+        failure,
+      }),
+      toolName: 'create_objects',
+    });
+
+    expect(output).toEqual({
+      success: false,
+      message: 'Created 1 of 2 object(s); "deal" failed.',
+      error: expect.stringContaining('Name is taken'),
+      result: { objects: [{ id: 'object-id' }] },
+    });
+    expect(shouldCapture).toBe(false);
   });
 });

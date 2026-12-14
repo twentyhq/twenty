@@ -109,7 +109,7 @@ describe('buildSettingsObjectSearchEntries', () => {
         link: '/settings/objects/companies#settings',
       }),
       expect.objectContaining({
-        label: 'Related records',
+        label: 'Inherited permissions',
         link: '/settings/objects/companies#settings/related-records',
       }),
       expect.objectContaining({

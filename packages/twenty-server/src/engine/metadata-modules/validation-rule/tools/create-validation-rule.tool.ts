@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { MetadataToolIdentifierService } from 'src/engine/metadata-modules/object-metadata/tools/services/metadata-tool-identifier.service';
 import { VALIDATION_RULE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/validation-rule/constants/validation-rule-write-access-policy.constant';
@@ -14,6 +15,7 @@ import { type ValidationRuleDTO } from 'src/engine/metadata-modules/validation-r
 import { VALIDATION_RULE_MESSAGE_DESCRIPTION } from 'src/engine/metadata-modules/validation-rule/tools/constants/validation-rule-message-description.constant';
 import { VALIDATION_RULE_OBJECT_NAME_DESCRIPTION } from 'src/engine/metadata-modules/validation-rule/tools/constants/validation-rule-object-name-description.constant';
 import { ValidationRuleService } from 'src/engine/metadata-modules/validation-rule/validation-rule.service';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const createValidationRuleInputSchema = z.object({
   objectName: z.string().describe(VALIDATION_RULE_OBJECT_NAME_DESCRIPTION),
@@ -22,12 +24,11 @@ const createValidationRuleInputSchema = z.object({
     .string()
     .describe(VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION),
   message: z.string().describe(VALIDATION_RULE_MESSAGE_DESCRIPTION),
-  errorFieldMetadataId: z
-    .uuid()
-    .optional()
-    .describe(
-      'ID of the field the message is shown on. Omit to show it on the whole record.',
-    ),
+  ...fieldReferenceSchema({
+    prefix: 'error',
+    description:
+      'Field the message is shown on (e.g. "closeDate"). Omit to show it on the whole record.',
+  }),
   isActive: z
     .boolean()
     .optional()
@@ -52,24 +53,36 @@ export class CreateValidationRuleTool extends BaseTool<
   constructor(
     private readonly validationRuleService: ValidationRuleService,
     private readonly metadataToolIdentifierService: MetadataToolIdentifierService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
 
   async execute({
-    input: { objectName, ...input },
+    input: { objectName, errorFieldName, errorFieldMetadataId, ...input },
     context: { workspaceId },
   }: ToolExecuteArgs<typeof createValidationRuleInputSchema>): Promise<
     ToolOutput<ValidationRuleDTO>
   > {
+    const objectMetadataId =
+      await this.metadataToolIdentifierService.getObjectMetadataIdOrThrow({
+        workspaceId,
+        objectName,
+      });
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
+
     const validationRule = await this.validationRuleService.create({
       input: {
         ...input,
-        objectMetadataId:
-          await this.metadataToolIdentifierService.getObjectMetadataIdOrThrow({
-            workspaceId,
-            objectName,
-          }),
+        objectMetadataId,
+        errorFieldMetadataId:
+          metadataReferences.optionalFieldIdOrThrow({
+            objectMetadataId,
+            id: errorFieldMetadataId,
+            name: errorFieldName,
+            argumentName: 'errorFieldName',
+          }) ?? undefined,
       },
       workspaceId,
     });

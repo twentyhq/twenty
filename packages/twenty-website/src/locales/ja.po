@@ -8,7 +8,7 @@ msgstr ""
 "Language: ja\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-03 14:17\n"
+"PO-Revision-Date: 2026-12-11 16:15\n"
 "Last-Translator: \n"
 "Language-Team: Japanese\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -50,7 +50,7 @@ msgstr "{0} 導入事例"
 #. placeholder {0}: visibleApps.length
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "{0} of {total} apps"
-msgstr ""
+msgstr "{total} 個のアプリ中 {0} 個"
 
 #. js-lingui-id: jC5JCB
 #: src/sections/case-study-promo/CaseStudyPromo.tsx
@@ -60,12 +60,12 @@ msgstr "{count} 件の導入事例"
 #. js-lingui-id: pi/BS3
 #: src/apps-marketplace/AppDetail.tsx
 msgid "{fieldCount, plural, one {# field} other {# fields}}"
-msgstr ""
+msgstr "{fieldCount, plural, other {# フィールド}}"
 
 #. js-lingui-id: G6Jt0o
 #: src/apps-marketplace/AppDetail.tsx
 msgid "{functionCount, plural, one {# function} other {# functions}}"
-msgstr ""
+msgstr "{functionCount, plural, other {# 関数}}"
 
 #. js-lingui-id: NSO/FI
 #: src/partners-marketplace/PartnerRatesPanel.tsx
@@ -75,18 +75,18 @@ msgstr "{hourly}/hr"
 #. js-lingui-id: j/7jra
 #: src/apps-marketplace/AppDetail.tsx
 msgid "{installCount, plural, one {Installed by {installs} workspace} other {Installed by {installs} workspaces}}"
-msgstr ""
+msgstr "{installCount, plural, other {{installs} 個のワークスペースにインストールされています}}"
 
 #. js-lingui-id: 6cIOfZ
 #: src/ui/FilterDropdown.tsx
 msgid "{label} filter"
-msgstr ""
+msgstr "{label} フィルター"
 
 #. js-lingui-id: ji1lLg
 #. placeholder {0}: selected.size
 #: src/ui/FilterDropdown.tsx
 msgid "{label} filter, {0} selected"
-msgstr ""
+msgstr "{label} フィルター、{0} 件選択中"
 
 #. js-lingui-id: rAP+km
 #: src/partners-marketplace/FilterDropdown.tsx
@@ -102,7 +102,7 @@ msgstr "{labelText} フィルター、{0} 件選択中"
 #. js-lingui-id: x6M5kb
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "{total, plural, one {# app} other {# apps}}"
-msgstr ""
+msgstr "{total, plural, other {# 個のアプリ}}"
 
 #. js-lingui-id: WWLSqV
 #: src/partners-marketplace/FilterBar.tsx
@@ -172,7 +172,7 @@ msgstr "+ クライアントブリーフ"
 #. placeholder {0}: lines.length - SHOWN_NAMES
 #: src/apps-marketplace/AppDetail.tsx
 msgid "+{0} more"
-msgstr ""
+msgstr "+{0} 件"
 
 #. js-lingui-id: foGG8A
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -996,7 +996,7 @@ msgstr "AC&Tは、閉鎖されたベンダーCRMをセルフホスト版Twenty�
 #. js-lingui-id: LuXP9q
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Access"
-msgstr ""
+msgstr "アクセス"
 
 #. js-lingui-id: Ex+PbS
 #: src/sections/pricing-plans/plans-data.ts
@@ -1090,7 +1090,7 @@ msgstr "オブジェクトとフィールドを追加"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/app/[locale]/(site)/apps/page.tsx
 msgid "Add objects, logic and interface to Twenty, then publish it for every workspace."
-msgstr ""
+msgstr "Twenty にオブジェクト、ロジック、インターフェースを追加し、すべてのワークスペース向けに公開します。"
 
 #. js-lingui-id: jRsHwI
 #: src/platform/releases/ReleaseNotes.tsx
@@ -1387,7 +1387,7 @@ msgstr "Algeria 🇩🇿"
 #. js-lingui-id: 01+9hA
 #: src/apps-marketplace/AppDetail.tsx
 msgid "All apps"
-msgstr ""
+msgstr "すべてのアプリ"
 
 #. js-lingui-id: LIGwFL
 #: src/sections/three-cards/three-cards.data.ts
@@ -1577,7 +1577,7 @@ msgstr "アプリケーション"
 #. js-lingui-id: A5K5jX
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Apps can't be loaded right now"
-msgstr ""
+msgstr "現在、アプリを読み込めません"
 
 #. js-lingui-id: /Zzc5x
 #: src/apps-marketplace/AppsHero.tsx
@@ -1585,6 +1585,8 @@ msgid ""
 "Apps for\n"
 "*Twenty*"
 msgstr ""
+"*Twenty* 向けの\n"
+"アプリ"
 
 #. js-lingui-id: 1AsfMD
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
@@ -1711,7 +1713,7 @@ msgstr "自動化"
 #. js-lingui-id: AoMIl7
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Automation and AI"
-msgstr ""
+msgstr "自動化と AI"
 
 #. js-lingui-id: SJ7WSP
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -1987,7 +1989,7 @@ msgstr "独自のAIモデルを使用"
 #. js-lingui-id: HuzHnc
 #: src/apps-marketplace/AppsHero.tsx
 msgid "Browse apps"
-msgstr ""
+msgstr "アプリを閲覧する"
 
 #. js-lingui-id: hKAV/O
 #: src/sections/pricing-engagement-band/PricingEngagementBand.tsx
@@ -1998,7 +2000,7 @@ msgstr "パートナーを閲覧する"
 #. js-lingui-id: fTat3A
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Browse the *apps*"
-msgstr ""
+msgstr "*アプリ*を閲覧する"
 
 #. js-lingui-id: jkVxe+
 #: src/sections/partner-lead/PartnerDirectory.tsx
@@ -2070,7 +2072,7 @@ msgstr "エンタープライズCRMを *AIのスピード* で構築"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/app/[locale]/(site)/apps/page.tsx
 msgid "Build your own *app*"
-msgstr ""
+msgstr "独自の*アプリ*を作成する"
 
 #. js-lingui-id: SoAKmY
 #: src/sections/three-cards/product-three-cards-data.ts
@@ -2106,7 +2108,7 @@ msgstr "Burundi 🇧🇮"
 #. placeholder {0}: app.author
 #: src/apps-marketplace/AppDetail.tsx
 msgid "By {0}"
-msgstr ""
+msgstr "{0} による提供"
 
 #. js-lingui-id: L40Ae7
 #: src/partner-application/partner-application-copy.ts
@@ -2213,7 +2215,7 @@ msgstr "Catalan"
 #. js-lingui-id: z6eNxx
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Catalog"
-msgstr ""
+msgstr "カタログ"
 
 #. js-lingui-id: K7tIrx
 #: src/apps-marketplace/AppsCatalogue.tsx
@@ -2243,7 +2245,7 @@ msgstr "言語を変更"
 #. js-lingui-id: z4QPtj
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Check back soon."
-msgstr ""
+msgstr "しばらくしてからもう一度確認してください。"
 
 #. js-lingui-id: 2D9CbR
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -2330,7 +2332,7 @@ msgstr "ワークフローでレコードを分類"
 #: src/ui/FilterEmptyState.tsx
 #: src/ui/FilterBar.tsx
 msgid "Clear all"
-msgstr ""
+msgstr "すべてクリア"
 
 #. js-lingui-id: u8JHrO
 #: src/partners-marketplace/FilterBar.tsx
@@ -2592,7 +2594,7 @@ msgstr "スタックの残りをつなぐこと"
 #. js-lingui-id: UCITjL
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Connects to {provider}"
-msgstr ""
+msgstr "{provider} に接続"
 
 #. js-lingui-id: 7eLE71
 #: src/affiliate-application/data/affiliate-partner-type-options.ts
@@ -3191,7 +3193,7 @@ msgstr "Labs内のダッシュボード（ベータ）"
 #. js-lingui-id: HKH+W+
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Data"
-msgstr ""
+msgstr "データ"
 
 #. js-lingui-id: V0kvgB
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -3758,7 +3760,7 @@ msgstr "メール共有"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Email support"
-msgstr ""
+msgstr "メールサポート"
 
 #. js-lingui-id: 7o9obN
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3966,7 +3968,7 @@ msgstr "トレーニング資料さえも、称賛に値する機能です。"
 #. js-lingui-id: Qd7zsX
 #: src/apps-marketplace/AppsHero.tsx
 msgid "Every app is reviewed by our team for security and quality. Install one in a click, it's live in your workspace."
-msgstr ""
+msgstr "すべてのアプリは、セキュリティと品質についてチームによるレビューを受けています。ワンクリックでインストールすれば、ワークスペースですぐに利用できます。"
 
 #. js-lingui-id: sQP1sF
 #: src/platform/routing/static-website-routes.ts
@@ -4224,7 +4226,7 @@ msgstr "フィルター"
 #. js-lingui-id: lLRg5D
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Filter apps"
-msgstr ""
+msgstr "アプリを絞り込む"
 
 #. js-lingui-id: 1t0xRH
 #: src/platform/releases/ReleaseNotes.tsx
@@ -5294,7 +5296,7 @@ msgstr "ワークフロー実行の各ステップについて、AI呼び出し�
 #. js-lingui-id: gR90Vf
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Install app"
-msgstr ""
+msgstr "アプリをインストール"
 
 #. js-lingui-id: f0Q+8L
 #: src/sections/menu/data/menu.ts
@@ -5309,7 +5311,7 @@ msgstr "共有tarballアプリをインストール"
 #. js-lingui-id: EmdNYS
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Installed by"
-msgstr ""
+msgstr "インストールしたユーザー"
 
 #. js-lingui-id: AHWM9N
 #: src/sections/compare/compare-data.ts
@@ -5335,7 +5337,7 @@ msgstr "Twentyからエクスポートされたインタラクティブなハー
 #. js-lingui-id: GfnKOF
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Interface"
-msgstr ""
+msgstr "インターフェース"
 
 #. js-lingui-id: MAqMna
 #: src/platform/releases/ReleaseNotes.tsx
@@ -6418,12 +6420,12 @@ msgstr "いいえ"
 #. js-lingui-id: AwcqTC
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "No apps are available right now"
-msgstr ""
+msgstr "現在利用可能なアプリはありません"
 
 #. js-lingui-id: ZXROTh
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "No apps match your filters"
-msgstr ""
+msgstr "条件に合うアプリはありません"
 
 #. js-lingui-id: 6tRXQ4
 #: src/partner-application/partner-application-copy.ts
@@ -6695,7 +6697,7 @@ msgstr "録音から会議を開く"
 #. js-lingui-id: ki3OX6
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Open an app to see what it adds, then install it in a click."
-msgstr ""
+msgstr "アプリを開いて追加される機能を確認し、ワンクリックでインストールできます。"
 
 #. js-lingui-id: VWC0s5
 #. placeholder {0}: caseStudy.title
@@ -7394,7 +7396,7 @@ msgstr "ケースを読む"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/app/[locale]/(site)/apps/page.tsx
 msgid "Read the docs"
-msgstr ""
+msgstr "ドキュメントを読む"
 
 #. js-lingui-id: EqCbT9
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -7589,7 +7591,7 @@ msgstr "かんばん列を並べ替え"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Report an issue"
-msgstr ""
+msgstr "問題を報告"
 
 #. js-lingui-id: t9yxlZ
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -8923,7 +8925,7 @@ msgstr "ターミナルモード"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Terms"
-msgstr ""
+msgstr "利用規約"
 
 #. js-lingui-id: mvP/25
 #: src/sections/footer/footer.data.ts
@@ -9451,12 +9453,12 @@ msgstr "一流の組織から信頼されています"
 #. js-lingui-id: wA/Vki
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Try again in a few minutes."
-msgstr ""
+msgstr "数分後にもう一度お試しください。"
 
 #. js-lingui-id: z2jAqN
 #: src/ui/FilterEmptyState.tsx
 msgid "Try removing a filter."
-msgstr ""
+msgstr "フィルターを解除してみてください。"
 
 #. js-lingui-id: qhmtws
 #: src/partners-marketplace/EmptyState.tsx
@@ -10702,7 +10704,7 @@ msgstr "自ら紹介したクライアント向けに Twenty を導入します�
 #. js-lingui-id: gx8V5j
 #: src/apps-marketplace/AppDetail.tsx
 msgid "You might also like"
-msgstr ""
+msgstr "こちらもおすすめ"
 
 #. js-lingui-id: AUzqeZ
 #: src/platform/releases/ReleaseNotes.tsx

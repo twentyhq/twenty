@@ -8,7 +8,7 @@ msgstr ""
 "Language: tr\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-03 14:17\n"
+"PO-Revision-Date: 2026-12-11 16:15\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -50,7 +50,7 @@ msgstr "{0} vaka çalışması"
 #. placeholder {0}: visibleApps.length
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "{0} of {total} apps"
-msgstr ""
+msgstr "{0} / {total} uygulama"
 
 #. js-lingui-id: jC5JCB
 #: src/sections/case-study-promo/CaseStudyPromo.tsx
@@ -60,12 +60,12 @@ msgstr "{count} Vaka Çalışması"
 #. js-lingui-id: pi/BS3
 #: src/apps-marketplace/AppDetail.tsx
 msgid "{fieldCount, plural, one {# field} other {# fields}}"
-msgstr ""
+msgstr "{fieldCount, plural, one {# alan} other {# alan}}"
 
 #. js-lingui-id: G6Jt0o
 #: src/apps-marketplace/AppDetail.tsx
 msgid "{functionCount, plural, one {# function} other {# functions}}"
-msgstr ""
+msgstr "{functionCount, plural, one {# işlev} other {# işlev}}"
 
 #. js-lingui-id: NSO/FI
 #: src/partners-marketplace/PartnerRatesPanel.tsx
@@ -75,18 +75,18 @@ msgstr "{hourly}/saat"
 #. js-lingui-id: j/7jra
 #: src/apps-marketplace/AppDetail.tsx
 msgid "{installCount, plural, one {Installed by {installs} workspace} other {Installed by {installs} workspaces}}"
-msgstr ""
+msgstr "{installCount, plural, one {{installs} çalışma alanı tarafından yüklendi} other {{installs} çalışma alanı tarafından yüklendi}}"
 
 #. js-lingui-id: 6cIOfZ
 #: src/ui/FilterDropdown.tsx
 msgid "{label} filter"
-msgstr ""
+msgstr "{label} filtresi"
 
 #. js-lingui-id: ji1lLg
 #. placeholder {0}: selected.size
 #: src/ui/FilterDropdown.tsx
 msgid "{label} filter, {0} selected"
-msgstr ""
+msgstr "{label} filtresi, {0} seçili"
 
 #. js-lingui-id: rAP+km
 #: src/partners-marketplace/FilterDropdown.tsx
@@ -102,7 +102,7 @@ msgstr "{labelText} filtresi, {0} seçili"
 #. js-lingui-id: x6M5kb
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "{total, plural, one {# app} other {# apps}}"
-msgstr ""
+msgstr "{total, plural, one {# uygulama} other {# uygulama}}"
 
 #. js-lingui-id: WWLSqV
 #: src/partners-marketplace/FilterBar.tsx
@@ -172,7 +172,7 @@ msgstr "+ Müşteri brifingleri"
 #. placeholder {0}: lines.length - SHOWN_NAMES
 #: src/apps-marketplace/AppDetail.tsx
 msgid "+{0} more"
-msgstr ""
+msgstr "+{0} daha"
 
 #. js-lingui-id: foGG8A
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -996,7 +996,7 @@ msgstr "AC&T, kapatılan bir satıcı CRM'ini self-hosted Twenty ile değiştire
 #. js-lingui-id: LuXP9q
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Access"
-msgstr ""
+msgstr "Erişim"
 
 #. js-lingui-id: Ex+PbS
 #: src/sections/pricing-plans/plans-data.ts
@@ -1090,7 +1090,7 @@ msgstr "Nesneler ve alanlar ekleyin"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/app/[locale]/(site)/apps/page.tsx
 msgid "Add objects, logic and interface to Twenty, then publish it for every workspace."
-msgstr ""
+msgstr "Twenty'ye nesneler, mantık ve arayüz ekleyin, ardından her çalışma alanı için yayımlayın."
 
 #. js-lingui-id: jRsHwI
 #: src/platform/releases/ReleaseNotes.tsx
@@ -1387,7 +1387,7 @@ msgstr "Cezayir 🇩🇿"
 #. js-lingui-id: 01+9hA
 #: src/apps-marketplace/AppDetail.tsx
 msgid "All apps"
-msgstr ""
+msgstr "Tüm uygulamalar"
 
 #. js-lingui-id: LIGwFL
 #: src/sections/three-cards/three-cards.data.ts
@@ -1577,7 +1577,7 @@ msgstr "Uygulamalar"
 #. js-lingui-id: A5K5jX
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Apps can't be loaded right now"
-msgstr ""
+msgstr "Uygulamalar şu anda yüklenemiyor"
 
 #. js-lingui-id: /Zzc5x
 #: src/apps-marketplace/AppsHero.tsx
@@ -1585,6 +1585,8 @@ msgid ""
 "Apps for\n"
 "*Twenty*"
 msgstr ""
+"*Twenty* için\n"
+"uygulamalar"
 
 #. js-lingui-id: 1AsfMD
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
@@ -1711,7 +1713,7 @@ msgstr "Otomasyon"
 #. js-lingui-id: AoMIl7
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Automation and AI"
-msgstr ""
+msgstr "Otomasyon ve yapay zeka"
 
 #. js-lingui-id: SJ7WSP
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -1987,7 +1989,7 @@ msgstr "Kendi yapay zekâ modellerinizi getirin"
 #. js-lingui-id: HuzHnc
 #: src/apps-marketplace/AppsHero.tsx
 msgid "Browse apps"
-msgstr ""
+msgstr "Uygulamalara göz atın"
 
 #. js-lingui-id: hKAV/O
 #: src/sections/pricing-engagement-band/PricingEngagementBand.tsx
@@ -1998,7 +2000,7 @@ msgstr "İş ortaklarına göz atın"
 #. js-lingui-id: fTat3A
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Browse the *apps*"
-msgstr ""
+msgstr "*Uygulamalara* göz atın"
 
 #. js-lingui-id: jkVxe+
 #: src/sections/partner-lead/PartnerDirectory.tsx
@@ -2070,7 +2072,7 @@ msgstr "Kurumsal CRM'nizi *yapay zekâ hızında* geliştirin"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/app/[locale]/(site)/apps/page.tsx
 msgid "Build your own *app*"
-msgstr ""
+msgstr "Kendi *uygulamanızı* oluşturun"
 
 #. js-lingui-id: SoAKmY
 #: src/sections/three-cards/product-three-cards-data.ts
@@ -2106,7 +2108,7 @@ msgstr "Burundi 🇧🇮"
 #. placeholder {0}: app.author
 #: src/apps-marketplace/AppDetail.tsx
 msgid "By {0}"
-msgstr ""
+msgstr "{0} tarafından"
 
 #. js-lingui-id: L40Ae7
 #: src/partner-application/partner-application-copy.ts
@@ -2213,7 +2215,7 @@ msgstr "Katalanca"
 #. js-lingui-id: z6eNxx
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Catalog"
-msgstr ""
+msgstr "Katalog"
 
 #. js-lingui-id: K7tIrx
 #: src/apps-marketplace/AppsCatalogue.tsx
@@ -2243,7 +2245,7 @@ msgstr "Dili değiştir"
 #. js-lingui-id: z4QPtj
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Check back soon."
-msgstr ""
+msgstr "Yakında tekrar kontrol edin."
 
 #. js-lingui-id: 2D9CbR
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -2330,7 +2332,7 @@ msgstr "İş akışlarında kayıtları sınıflandırın"
 #: src/ui/FilterEmptyState.tsx
 #: src/ui/FilterBar.tsx
 msgid "Clear all"
-msgstr ""
+msgstr "Tümünü temizle"
 
 #. js-lingui-id: u8JHrO
 #: src/partners-marketplace/FilterBar.tsx
@@ -2592,7 +2594,7 @@ msgstr "Yığınınızın geri kalanını bağlamak"
 #. js-lingui-id: UCITjL
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Connects to {provider}"
-msgstr ""
+msgstr "{provider} ile bağlanır"
 
 #. js-lingui-id: 7eLE71
 #: src/affiliate-application/data/affiliate-partner-type-options.ts
@@ -3191,7 +3193,7 @@ msgstr "Labs’te Panolar (Beta)"
 #. js-lingui-id: HKH+W+
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Data"
-msgstr ""
+msgstr "Veri"
 
 #. js-lingui-id: V0kvgB
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -3758,7 +3760,7 @@ msgstr "E-posta paylaşımı"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Email support"
-msgstr ""
+msgstr "E-posta desteği"
 
 #. js-lingui-id: 7o9obN
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3966,7 +3968,7 @@ msgstr "Eğitim materyali bile kutlamaya değer bir özellik."
 #. js-lingui-id: Qd7zsX
 #: src/apps-marketplace/AppsHero.tsx
 msgid "Every app is reviewed by our team for security and quality. Install one in a click, it's live in your workspace."
-msgstr ""
+msgstr "Her uygulama, güvenlik ve kalite açısından ekibimiz tarafından incelenir. Birini tek tıklamayla yükleyin; çalışma alanınızda kullanıma hazır olur."
 
 #. js-lingui-id: sQP1sF
 #: src/platform/routing/static-website-routes.ts
@@ -4224,7 +4226,7 @@ msgstr "Filtre"
 #. js-lingui-id: lLRg5D
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Filter apps"
-msgstr ""
+msgstr "Uygulamaları filtrele"
 
 #. js-lingui-id: 1t0xRH
 #: src/platform/releases/ReleaseNotes.tsx
@@ -5294,7 +5296,7 @@ msgstr "Bir iş akışı çalıştırmasının her adımındaki yapay zekâ ça�
 #. js-lingui-id: gR90Vf
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Install app"
-msgstr ""
+msgstr "Uygulamayı yükle"
 
 #. js-lingui-id: f0Q+8L
 #: src/sections/menu/data/menu.ts
@@ -5309,7 +5311,7 @@ msgstr "Paylaşılan tarball uygulamasını yükleyin"
 #. js-lingui-id: EmdNYS
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Installed by"
-msgstr ""
+msgstr "Yükleyen"
 
 #. js-lingui-id: AHWM9N
 #: src/sections/compare/compare-data.ts
@@ -5335,7 +5337,7 @@ msgstr "Twenty'den dışa aktarılan etkileşimli yarımton üreteci."
 #. js-lingui-id: GfnKOF
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Interface"
-msgstr ""
+msgstr "Arayüz"
 
 #. js-lingui-id: MAqMna
 #: src/platform/releases/ReleaseNotes.tsx
@@ -6418,12 +6420,12 @@ msgstr "Hayır"
 #. js-lingui-id: AwcqTC
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "No apps are available right now"
-msgstr ""
+msgstr "Şu anda hiçbir uygulama mevcut değil"
 
 #. js-lingui-id: ZXROTh
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "No apps match your filters"
-msgstr ""
+msgstr "Hiçbir uygulama filtrelerinize uymuyor"
 
 #. js-lingui-id: 6tRXQ4
 #: src/partner-application/partner-application-copy.ts
@@ -6695,7 +6697,7 @@ msgstr "Kaydından bir toplantı açın"
 #. js-lingui-id: ki3OX6
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Open an app to see what it adds, then install it in a click."
-msgstr ""
+msgstr "Bir uygulamanın ne eklediğini görmek için açın, ardından tek tıklamayla yükleyin."
 
 #. js-lingui-id: VWC0s5
 #. placeholder {0}: caseStudy.title
@@ -7394,7 +7396,7 @@ msgstr "Vaka öyküsünü okuyun"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/app/[locale]/(site)/apps/page.tsx
 msgid "Read the docs"
-msgstr ""
+msgstr "Belgeleri okuyun"
 
 #. js-lingui-id: EqCbT9
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -7587,7 +7589,7 @@ msgstr "Kanban sütunlarını yeniden sıralayın"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Report an issue"
-msgstr ""
+msgstr "Sorun bildir"
 
 #. js-lingui-id: t9yxlZ
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -8921,7 +8923,7 @@ msgstr "Terminal modu"
 #: src/apps-marketplace/AppDetail.tsx
 #: src/apps-marketplace/AppDetail.tsx
 msgid "Terms"
-msgstr ""
+msgstr "Koşullar"
 
 #. js-lingui-id: mvP/25
 #: src/sections/footer/footer.data.ts
@@ -9449,12 +9451,12 @@ msgstr "Önde gelen kuruluşlar tarafından güvenilir"
 #. js-lingui-id: wA/Vki
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Try again in a few minutes."
-msgstr ""
+msgstr "Birkaç dakika sonra tekrar deneyin."
 
 #. js-lingui-id: z2jAqN
 #: src/ui/FilterEmptyState.tsx
 msgid "Try removing a filter."
-msgstr ""
+msgstr "Bir filtreyi kaldırmayı deneyin."
 
 #. js-lingui-id: qhmtws
 #: src/partners-marketplace/EmptyState.tsx
@@ -10690,7 +10692,7 @@ msgstr "Twenty'yi kendi getirdiğiniz müşteriler için uyguluyorsunuz."
 #. js-lingui-id: gx8V5j
 #: src/apps-marketplace/AppDetail.tsx
 msgid "You might also like"
-msgstr ""
+msgstr "Bunları da beğenebilirsiniz"
 
 #. js-lingui-id: AUzqeZ
 #: src/platform/releases/ReleaseNotes.tsx
