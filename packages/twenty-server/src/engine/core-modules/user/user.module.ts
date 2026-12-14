@@ -18,7 +18,6 @@ import { UserVarsModule } from 'src/engine/core-modules/user/user-vars/user-vars
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { UserResolver } from 'src/engine/core-modules/user/user.resolver';
 import { WorkspaceModule } from 'src/engine/core-modules/workspace/workspace.module';
-import { InboxChannelThreadDetachModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-channel-thread-detach.module';
 import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai-history.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/role-assignment.module';
@@ -38,7 +37,6 @@ import { UserService } from './services/user.service';
     UserWorkspaceSuccessorTransferModule,
     RoleAssignmentModule,
     AgentHistoryModule,
-    InboxChannelThreadDetachModule,
     PermissionsModule,
     EmailVerificationModule,
     EventLogEmitterModule,
