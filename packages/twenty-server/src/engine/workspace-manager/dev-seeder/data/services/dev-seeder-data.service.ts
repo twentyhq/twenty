@@ -34,6 +34,18 @@ import {
   getCalendarEventParticipantDataSeeds,
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/calendar-event-participant-data-seeds.constant';
 import {
+  CALL_DATA_SEED_COLUMNS,
+  getCallDataSeeds,
+} from 'src/engine/workspace-manager/dev-seeder/data/constants/call-data-seeds.constant';
+import {
+  CALL_PARTICIPANT_DATA_SEED_COLUMNS,
+  CALL_PARTICIPANT_DATA_SEEDS,
+} from 'src/engine/workspace-manager/dev-seeder/data/constants/call-participant-data-seeds.constant';
+import {
+  CALL_TARGET_DATA_SEED_COLUMNS,
+  getCallTargetDataSeeds,
+} from 'src/engine/workspace-manager/dev-seeder/data/constants/call-target-data-seeds.constant';
+import {
   COMPANY_DATA_SEED_COLUMNS,
   COMPANY_DATA_SEEDS,
 } from 'src/engine/workspace-manager/dev-seeder/data/constants/company-data-seeds.constant';
@@ -136,21 +148,31 @@ type RecordSeedConfig = {
   recordSeeds: Record<string, unknown>[];
 };
 
-const getRecordSeedsBatches = (
-  workspaceId: string,
-  attachmentSeeds: RecordSeedConfig['recordSeeds'],
-  _featureFlags?: Record<FeatureFlagKey, boolean>,
-): RecordSeedConfig[][] => {
+const getRecordSeedsBatches = ({
+  workspaceId,
+  attachmentSeeds,
+  light,
+}: {
+  workspaceId: string;
+  attachmentSeeds: RecordSeedConfig['recordSeeds'];
+  featureFlags?: Record<FeatureFlagKey, boolean>;
+  light: boolean;
+}): RecordSeedConfig[][] => {
   // Participants are random, so the derived target seeds must come from the same arrays
-  const messageParticipantSeeds = getMessageParticipantDataSeeds(workspaceId);
-  const calendarEventParticipantSeeds =
-    getCalendarEventParticipantDataSeeds(workspaceId);
+  const messageParticipantSeeds = getMessageParticipantDataSeeds({
+    workspaceId,
+    light,
+  });
+  const calendarEventParticipantSeeds = getCalendarEventParticipantDataSeeds({
+    workspaceId,
+    light,
+  });
 
   const batch1: RecordSeedConfig[] = [
     {
       tableName: 'workspaceMember',
       pgColumns: WORKSPACE_MEMBER_DATA_SEED_COLUMNS,
-      recordSeeds: getWorkspaceMemberDataSeeds(workspaceId),
+      recordSeeds: getWorkspaceMemberDataSeeds({ workspaceId, light }),
     },
     {
       tableName: 'messageList',
@@ -217,6 +239,11 @@ const getRecordSeedsBatches = (
       recordSeeds: CALENDAR_EVENT_DATA_SEEDS,
     },
     {
+      tableName: 'call',
+      pgColumns: CALL_DATA_SEED_COLUMNS,
+      recordSeeds: getCallDataSeeds(),
+    },
+    {
       tableName: 'messageThread',
       pgColumns: MESSAGE_THREAD_DATA_SEED_COLUMNS,
       recordSeeds: MESSAGE_THREAD_DATA_SEEDS,
@@ -265,6 +292,11 @@ const getRecordSeedsBatches = (
       recordSeeds: calendarEventParticipantSeeds,
     },
     {
+      tableName: 'callParticipant',
+      pgColumns: CALL_PARTICIPANT_DATA_SEED_COLUMNS,
+      recordSeeds: CALL_PARTICIPANT_DATA_SEEDS,
+    },
+    {
       tableName: 'message',
       pgColumns: MESSAGE_DATA_SEED_COLUMNS,
       recordSeeds: MESSAGE_DATA_SEEDS,
@@ -293,6 +325,11 @@ const getRecordSeedsBatches = (
       recordSeeds: getCalendarEventTargetDataSeeds(
         calendarEventParticipantSeeds,
       ),
+    },
+    {
+      tableName: 'callTarget',
+      pgColumns: CALL_TARGET_DATA_SEED_COLUMNS,
+      recordSeeds: getCallTargetDataSeeds(CALL_PARTICIPANT_DATA_SEEDS),
     },
     {
       tableName: 'attachment',
@@ -417,11 +454,12 @@ export class DevSeederDataService {
     objectMetadataItems: FlatObjectMetadata[];
     light?: boolean;
   }) {
-    const batches = getRecordSeedsBatches(
+    const batches = getRecordSeedsBatches({
       workspaceId,
       attachmentSeeds,
       featureFlags,
-    );
+      light,
+    });
 
     for (const batch of batches) {
       await Promise.all(

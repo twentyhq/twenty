@@ -1,3 +1,4 @@
+import { STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { getNavigationMenuContainersInDisplayOrder } from '@/navigation-menu-item/common/utils/getNavigationMenuContainersInDisplayOrder';
@@ -14,6 +15,34 @@ const buildItem = (
 });
 
 describe('getNavigationMenuContainersInDisplayOrder', () => {
+  it('leaves the Home tab out of the tabs', () => {
+    const navigationMenuItems = [
+      buildItem({
+        id: 'home',
+        type: NavigationMenuItemType.TAB,
+        name: 'Home',
+        position: -1,
+        universalIdentifier:
+          STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS.homeTab
+            .universalIdentifier,
+      }),
+      buildItem({
+        id: 'sales',
+        type: NavigationMenuItemType.TAB,
+        name: 'Sales',
+        position: 0,
+      }),
+    ];
+
+    expect(
+      getNavigationMenuContainersInDisplayOrder({
+        navigationMenuItems,
+        type: NavigationMenuItemType.TAB,
+        containerId: null,
+      }).map(({ id }) => id),
+    ).toEqual(['sales']);
+  });
+
   it('keeps unnamed tabs in position order', () => {
     const navigationMenuItems = [
       buildItem({

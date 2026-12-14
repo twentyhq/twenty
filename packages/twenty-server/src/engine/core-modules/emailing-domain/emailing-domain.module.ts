@@ -50,6 +50,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     RecipientLinksService,
     UnsubscribeContentService,
     UnsubscribeTokenService,
+    UnsubscribeHostnameService,
     EmailGroupAccessService,
     CheckEmailingDomainVerificationCronCommand,
   ],

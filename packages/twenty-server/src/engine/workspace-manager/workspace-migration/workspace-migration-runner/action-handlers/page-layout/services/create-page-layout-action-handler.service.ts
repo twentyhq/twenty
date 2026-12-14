@@ -31,49 +31,50 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
     workspaceId,
     preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreatePageLayoutAction>): Promise<FlatCreatePageLayoutAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const { objectMetadataId, defaultTabToFocusOnMobileAndSidePanelId } =
-      resolveUniversalRelationIdentifiersToIds<
-        'pageLayout',
-        | 'objectMetadataUniversalIdentifier'
-        | 'defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier'
-      >({
-        flatEntityMaps: allFlatEntityMaps,
-        metadataName: 'pageLayout',
-        universalForeignKeyValues: {
-          objectMetadataUniversalIdentifier:
-            universalFlatEntity.objectMetadataUniversalIdentifier,
-          defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
-            universalFlatEntity.defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
-        },
-        preallocatedIdByUniversalIdentifierByMetadataName,
-      });
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'pageLayout',
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          objectMetadataId,
-          defaultTabToFocusOnMobileAndSidePanelId,
-          applicationId: flatApplication.id,
-          id:
-            action.createdEntityIdByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
-          workspaceId,
-          navigationMenuItemIds: [],
-          tabIds: [],
-          filterIds: [],
-          ...emptyUniversalForeignKeyAggregators,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { objectMetadataId, defaultTabToFocusOnMobileAndSidePanelId } =
+            resolveUniversalRelationIdentifiersToIds<
+              'pageLayout',
+              | 'objectMetadataUniversalIdentifier'
+              | 'defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier'
+            >({
+              flatEntityMaps: allFlatEntityMaps,
+              metadataName: 'pageLayout',
+              universalForeignKeyValues: {
+                objectMetadataUniversalIdentifier:
+                  universalFlatEntity.objectMetadataUniversalIdentifier,
+                defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
+                  universalFlatEntity.defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
+              },
+              preallocatedIdByUniversalIdentifierByMetadataName,
+            });
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'pageLayout',
+            });
+
+          return {
+            ...universalFlatEntity,
+            objectMetadataId,
+            defaultTabToFocusOnMobileAndSidePanelId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            navigationMenuItemIds: [],
+            tabIds: [],
+            filterIds: [],
+            ...emptyUniversalForeignKeyAggregators,
+          };
         },
-      ],
+      }),
     };
   }
 

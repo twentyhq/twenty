@@ -5,31 +5,31 @@ description: İş akışlarınızı görselleştirmek ve yönetmek için Kanban 
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Kanban Görünümleri Hakkında
+## Kanban Görünümleri Hakkında {#about-kanban-views}
 
 Kanban görünümleri, her sütunun farklı bir aşamayı ve her kartın bir kaydı temsil ettiği süreç akışlarını görsel olarak haritalandırır.
 
-## Kartları Aşamalar Arasında Taşıma
+## Kartları Aşamalar Arasında Taşıma {#move-cards-between-stages}
 
 Kartların her birini, iş akışınız boyunca bir kartı tıklayıp basılı tutarak ve ardından bir sonraki aşamaya sürükleyerek aşamalar arasında taşıyabilirsiniz.
 
 <VimeoEmbed videoId="927888627" title="Video gösterimi" />
 
-## Aşamaları Ekleme ve Silme
+## Aşamaları Ekleme ve Silme {#add-and-delete-stages}
 
 Her biri bir Seçim alanındaki değeri temsil eden aşamaları kullanarak iş akışınızı ihtiyaçlarınıza göre uyarlayabilirsiniz:
 
-### Aşamaları Ekle
+### Aşamaları Ekle {#add-stages}
 
 Bir aşama eklemek için Ayarlar > Veri Modeli'ne giderek Seçim alanı ayarlarına erişin, nesnenizi seçin ve ardından Kanban panonuzun bağlı olduğu alanı seçin.
 
 <VimeoEmbed videoId="927890428" title="Video gösterimi" />
 
-### Aşamaları Kaldırma
+### Aşamaları Kaldırma {#remove-stages}
 
 Bir aşamayı kaldırmak için aşama adının veya `⋮` simgesinin üzerine gelin, Seçim alanı ayarlarında `Ayarlar'dan Düzenle`ye tıklayın ve ardından ilgili aşamanın yanındaki **Sil** düğmesine tıklayın.
 
-## Alanları Görüntüleme
+## Alanları Görüntüleme {#display-fields}
 
 Kanban tahtanızı bazı alanları gösterecek ve diğerlerini gizleyecek şekilde yapılandırabilirsiniz. Bir alanı göstermek veya gizlemek için sağ üstteki **Seçenekler**'e, ardından seçenekler listesini açmak için **Alanlar**'a tıklayın ve alanı göstermek veya gizlemek için alanın yanındaki göz simgesine tıklayın.
 
@@ -37,7 +37,7 @@ Alanların sırasını değiştirmek için alan adını basılı tutup istediği
 
 <img src="/images/user-guide/kanban-views/filter.png" style={{width:'100%'}} />
 
-## Kompakt Görünüm
+## Kompakt Görünüm {#compact-view}
 
 Tüm alanları gizleyebilir ve tüm kayıtların genel görünümünü bir bakışta elde edebilirsiniz. Etkinleştirmek için:
 
@@ -46,11 +46,11 @@ Tüm alanları gizleyebilir ve tüm kayıtların genel görünümünü bir bakı
 
 <img src="/images/user-guide/kanban-views/compact-view.png" style={{width:'100%'}} />
 
-## Sütun Toplamaları
+## Sütun Toplamaları {#column-aggregations}
 
 Bir Kanban görünümündeki her sütun, üst kısmında toplanmış değerleri görüntüleyebilir; bu da verilerinizi bir bakışta anlamanıza yardımcı olur.
 
-### Kullanılabilir Toplamalar
+### Kullanılabilir Toplamalar {#available-aggregations}
 
 | Toplama      | Açıklama                                           |
 | ------------ | -------------------------------------------------- |
@@ -60,7 +60,7 @@ Bir Kanban görünümündeki her sütun, üst kısmında toplanmış değerleri 
 | **Min**      | En düşük değer                                     |
 | **Maks**     | En yüksek değer                                    |
 
-### Toplamaları Yapılandırma
+### Toplamaları Yapılandırma {#configuring-aggregations}
 
 1. Bir sütunun üst kısmındaki Aşama değerinin yanında görüntülenen sayıya tıklayın
 2. Toplama türünü seçin
@@ -68,7 +68,7 @@ Bir Kanban görünümündeki her sütun, üst kısmında toplanmış değerleri 
 
 **Örnek:** Amount alanını Sum ile toplayarak aşama başına toplam anlaşma değerini gösterin.
 
-## Kanban Görünümleri Ne Zaman Kullanılır
+## Kanban Görünümleri Ne Zaman Kullanılır {#when-to-use-kanban-views}
 
 Kanban görünümleri şunlar için idealdir:
 
@@ -77,21 +77,21 @@ Kanban görünümleri şunlar için idealdir:
 * **İşe alım**: Adayları işe alım aşamaları boyunca takip edin
 * **Aşamalı herhangi bir süreç**: Tanımlanmış aşamalara sahip herhangi bir iş akışını görselleştirin
 
-## En İyi Uygulamalar
+## En İyi Uygulamalar {#best-practices}
 
-### Aşamalarınızı Düzenleyin
+### Aşamalarınızı Düzenleyin {#organize-your-stages}
 
 * **Aşamaları sınırlayın**: Görünürlük için 5-7 aşama idealdir
 * **Açık adlandırma**: Açıklayıcı aşama adları kullanın
 * **Mantıksal sıralama**: Aşamaları süreç sırasına göre düzenleyin
 
-### Kart Görünümünü Optimize Edin
+### Kart Görünümünü Optimize Edin {#optimize-card-display}
 
 * **Temel alanları gösterin**: Yalnızca en önemli bilgileri görüntüleyin
 * **Kompakt Görünüm'ü kullanın**: Üst düzey genel bakışlar için
 * **Renk kodlaması**: Durumu hızlıca belirlemek için aşama renklerini kullanın
 
-### Veri Kalitesini Koruyun
+### Veri Kalitesini Koruyun {#maintain-data-quality}
 
 * **Düzenli güncelleyin**: Kartların aşamalar boyunca hareket etmesini sağlayın
 * **Tamamlanmışları arşivleyin**: Kapanmış öğeleri aktif görünümün dışına taşıyın

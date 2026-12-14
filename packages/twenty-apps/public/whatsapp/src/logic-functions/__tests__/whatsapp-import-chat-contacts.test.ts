@@ -104,6 +104,9 @@ describe('whatsappImportChatContactsHandler', () => {
     vi.useRealTimers();
     vi.spyOn(console, 'log').mockImplementation(() => {});
     mocks.kvStore.clear();
+    mocks.kvStore.set('whatsapp-settings:connection-id', {
+      importPolicy: 'CONTACTS_ONLY',
+    });
     mocks.kvStore.set(STATE_KEY, RUNNING_STATE);
     mocks.kvStore.set(PLANNING_KEY, { chatIds: ['chat-1', 'chat-2'] });
     mocks.kvStore.set(NEXT_CHAT_KEY, {

@@ -12,6 +12,7 @@ export const updateOneViewFieldGroup = async ({
   input,
   gqlFields,
   expectToFail,
+  token,
 }: PerformMetadataQueryParams<UpdateViewFieldGroupInput>): CommonResponseBody<{
   updateViewFieldGroup: ViewFieldGroupDTO;
 }> => {
@@ -20,7 +21,7 @@ export const updateOneViewFieldGroup = async ({
     gqlFields,
   });
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({

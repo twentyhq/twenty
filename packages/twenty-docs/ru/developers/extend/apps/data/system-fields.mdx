@@ -5,13 +5,13 @@ description: Определяйте детерминированные унив�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Обзор
+## Обзор {#overview}
 
 Каждый объект в Twenty содержит **системные метаданные**, которые вы сами никогда не объявляете, например набор полей и основное представление списка с его столбцами. Сервер создаёт всё это при подготовке объекта, и этот набор растёт по мере развития Twenty.
 
 Поскольку вы это не объявляете, у вас нет константы `universalIdentifier`, которую можно импортировать. Вместо этого сервер **выводит** каждый идентификатор детерминированным образом, а `twenty-sdk` предоставляет тот же механизм вывода, чтобы ваш манифест мог получить точное значение, которое использует сервер.
 
-## Системные поля
+## Системные поля {#system-fields}
 
 Скалярные поля, присутствующие в каждом объекте, ни одно из которых вы не объявляете с помощью [`defineField()`](/ru/developers/extend/apps/data/extending-objects):
 
@@ -19,7 +19,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Тогда как сослаться на `createdAt` как на столбец в [представлении](/ru/developers/extend/apps/layout/views)?
 
-### Проблема
+### Проблема {#the-problem}
 
 Начиная с Twenty 2.19, универсальный идентификатор системного поля **детерминированно выводится** сервером из трех входных данных: универсального идентификатора приложения, универсального идентификатора объекта и имени поля. Придумать id и захардкодить его не получится: он не соответствует ничему на сервере, и синхронизация отклоняет висящую ссылку:
 
@@ -27,7 +27,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 Dev sync failed: viewField: INVALID_VIEW_DATA: Field metadata not found
 ```
 
-### Решение
+### Решение {#the-solution}
 
 <Note>
   `getFieldUniversalIdentifier` доступен, начиная с `twenty-sdk` версии 2.21.
@@ -49,7 +49,7 @@ const createdAtFieldId = getFieldUniversalIdentifier({
 * `objectUniversalIdentifier` — это идентификатор объекта, к которому принадлежит поле.
 * `name` — это имя системного поля, одно из значений, перечисленных выше.
 
-### Пример: столбец createdAt в представлении
+### Пример: столбец createdAt в представлении {#example-a-createdat-column-in-a-view}
 
 Типичный случай — добавление столбца `createdAt` в представление одного из ваших пользовательских объектов. Разрешите id поля и ссылайтесь на него так же, как на любой другой `fieldMetadataUniversalIdentifier`:
 
@@ -95,7 +95,7 @@ export default defineView({
   входные данные изменятся, и предотвращает расхождение, если способ вывода когда-нибудь изменится.
 </Note>
 
-### Системные поля связей
+### Системные поля связей {#system-relation-fields}
 
 <Note>
   `getSystemRelationFieldUniversalIdentifier` доступен в `twenty-sdk`, начиная с версии 2.23, и требует сервер Twenty версии 2.23 или новее.
@@ -140,7 +140,7 @@ const attachmentTargetRocketFieldId =
 
 Как и в случае со скалярными системными полями, разрешённый id работает везде, где ожидается `fieldMetadataUniversalIdentifier`.
 
-## Системные представления
+## Системные представления {#system-views}
 
 <Note>
   `getSystemViewUniversalIdentifier` и `getSystemViewFieldUniversalIdentifier`
@@ -192,7 +192,7 @@ const rocketNameColumnId = getSystemViewFieldUniversalIdentifier({
   `defineViewField()` для того же поля в системном представлении конфликтует с ним.
 </Warning>
 
-## Стандартные объекты Twenty
+## Стандартные объекты Twenty {#standard-twenty-objects}
 
 Для **стандартного** объекта Twenty (Person, Company, Opportunity, …) вам не нужно ничего выводить: идентификаторы как полей, так и представлений — это заранее вычисленные константы, которые вы можете импортировать напрямую.
 

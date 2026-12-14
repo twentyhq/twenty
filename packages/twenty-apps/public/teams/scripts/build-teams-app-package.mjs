@@ -4,7 +4,7 @@ import { finished } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 
 const PROJECT_DIRECTORY = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE_DIRECTORY = join(PROJECT_DIRECTORY, 'teams-app-package');
@@ -40,7 +40,7 @@ const manifest = readFileSync(
 mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
 
 const output = createWriteStream(OUTPUT_PATH);
-const archive = archiver('zip');
+const archive = new ZipArchive();
 
 archive.pipe(output);
 archive.append(manifest, { name: 'manifest.json' });

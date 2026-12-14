@@ -1,9 +1,10 @@
-// Guards that authenticate the request themselves (file tokens) or mark it public.
+// Guards that authenticate the request themselves (URL tokens) or mark it public.
 const AUTH_GUARD_NAMES = [
   'PublicEndpointGuard',
   'FilePathGuard',
   'FileByIdGuard',
   'FileUploadTokenGuard',
+  'FrontComponentMcpAppModuleTokenGuard',
 ];
 
 const ACCESS_POLICY_GUARD_NAME = 'AccessPolicyGuard';

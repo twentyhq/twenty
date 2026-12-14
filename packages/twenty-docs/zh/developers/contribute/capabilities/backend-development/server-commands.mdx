@@ -2,18 +2,18 @@
 title: 后端命令
 ---
 
-## 实用命令
+## 实用命令 {#useful-commands}
 
 这些命令应从 packages/twenty-server 文件夹中执行。
 从其他文件夹，您可以运行 `npx nx {command} twenty-server`（或 `npx nx run twenty-server:{command}`）。
 
-### 首次设置
+### 首次设置 {#first-time-setup}
 
 ```
 npx nx database:reset twenty-server # setup the database with dev seeds
 ```
 
-### 启动服务器
+### 启动服务器 {#starting-the-server}
 
 ```
 npx nx run twenty-server:start
@@ -25,7 +25,7 @@ npx nx run twenty-server:start
 npx nx run twenty-server:lint # pass --fix to fix lint errors
 ```
 
-### 测试
+### 测试 {#test}
 
 ```
 npx nx run twenty-server:test:unit          # run unit tests
@@ -34,7 +34,7 @@ npx nx run twenty-server:test:integration   # run integration tests
 
 注意：如果需要在运行集成测试之前重置数据库，可以运行 `npx nx run twenty-server:test:integration:with-db-reset`。
 
-### 重置数据库
+### 重置数据库 {#resetting-the-database}
 
 如果您想重置并为数据库预置数据，可以运行以下命令：
 
@@ -42,15 +42,15 @@ npx nx run twenty-server:test:integration   # run integration tests
 npx nx run twenty-server:database:reset
 ```
 
-### 迁移
+### 迁移 {#migrations}
 
-#### 适用于 Core/Metadata 模式中的对象 (TypeORM)
+#### 适用于 Core/Metadata 模式中的对象 (TypeORM) {#for-objects-in-core/metadata-schemas-typeorm}
 
 ```bash
 npx nx run twenty-server:database:migrate:generate
 ```
 
-## 技术栈
+## 技术栈 {#tech-stack}
 
 Twenty 主要使用 NestJS 作为后端。
 

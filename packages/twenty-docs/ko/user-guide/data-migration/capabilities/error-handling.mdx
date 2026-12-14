@@ -5,11 +5,11 @@ description: 확인하기 전에 UI에서 가져오기 오류를 검토하고 �
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## 가져오기 전 유효성 검사
+## 가져오기 전 유효성 검사 {#pre-import-validation}
 
 파일을 업로드하고 필드를 매핑한 후, Twenty는 데이터를 가져오기 **이전에** 유효성 검사를 수행합니다. 이렇게 하면 기존 데이터에 영향을 주지 않고 오류를 찾아 수정할 수 있습니다.
 
-## 작동 방식
+## 작동 방식 {#how-it-works}
 
 1. **업로드**: CSV 파일을 업로드하세요
 2. **매핑**: 열을 Twenty 필드에 매핑하세요
@@ -19,7 +19,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <VimeoEmbed videoId="1145273857" title="동영상 시연" />
 
-## 오류 표시
+## 오류 표시 {#error-display}
 
 문제가 있는 행은 **노란색**으로 강조 표시됩니다. 다음을 수행할 수 있습니다:
 
@@ -28,9 +28,9 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 이 인라인 편집은 시간을 절약해 줍니다 — 스프레드시트로 돌아가 오류를 수정하고 다시 업로드할 필요가 없습니다.
 
-## 일반적인 오류 유형
+## 일반적인 오류 유형 {#common-error-types}
 
-### 중복 값
+### 중복 값 {#duplicate-values}
 
 **원인**: 고유 필드(이메일, 도메인)가 Twenty에 이미 존재하거나 파일에 두 번 나타납니다.
 
@@ -41,7 +41,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 고유성이 어떻게 적용되는지에 대한 자세한 내용은 [고유성 제약](/ko/user-guide/data-migration/capabilities/uniqueness-constraints)을 참조하세요.
 
-### 잘못된 형식
+### 잘못된 형식 {#invalid-format}
 
 **원인**: 데이터가 예상 형식과 일치하지 않습니다(예: 잘못된 이메일, 잘못된 날짜 형식).
 
@@ -49,13 +49,13 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 필드 유형별로 예상되는 형식은 [필드 매핑](/ko/user-guide/data-migration/capabilities/field-mapping)을 참조하세요.
 
-### 필수 필드 누락
+### 필수 필드 누락 {#missing-required-fields}
 
 **원인**: 필수 필드가 비어 있습니다.
 
 **해결 방법**: 필수 필드에 값을 입력하거나 해당 행을 제거하세요.
 
-### 관계를 찾을 수 없음
+### 관계를 찾을 수 없음 {#relation-not-found}
 
 **원인**: 참조된 레코드가 존재하지 않습니다(예: 가져오지 않은 회사 도메인).
 
@@ -66,7 +66,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 올바른 가져오기 순서와 레코드를 연결하는 방법은 [관계 가져오기](/ko/user-guide/data-migration/capabilities/import-relations)를 참조하세요.
 
-## 오류를 줄이기 위한 팁
+## 오류를 줄이기 위한 팁 {#tips-for-fewer-errors}
 
 1. **템플릿을 다운로드**하여 파일을 가져오기 전에 예상 형식을 확인하세요
 2. **데이터 정리**: 먼저 스프레드시트에서 데이터를 정리하세요

@@ -5,7 +5,7 @@ description: Twenty uygulamalarının nasıl çalıştığı — varlık modeli,
 
 Twenty uygulamaları, çalışma alanınızı özel nesneler, mantık, UI bileşenleri ve yapay zekâ yetenekleriyle genişleten TypeScript paketleridir. Tam korumalı alan ve izin kontrolleriyle Twenty platformunda çalışırlar.
 
-## Uygulamalar nasıl çalışır
+## Uygulamalar nasıl çalışır {#how-apps-work}
 
 Bir uygulama, `twenty-sdk` paketindeki `defineEntity()` işlevleri kullanılarak bildirilen **varlıklar** koleksiyonudur. SDK, bu bildirimleri derleme sırasında AST analiziyle algılar ve bir **manifest** üretir — uygulamanızın bir çalışma alanına neler eklediğinin eksiksiz bir açıklaması. Bu işlevler, derleme zamanında yapılandırmanızı doğrular ve IDE otomatik tamamlama ile tür güvenliği sağlar.
 
@@ -31,7 +31,7 @@ your-app/
   **Dosya organizasyonu size kalmış.** Varlık algılama AST tabanlıdır — dosyanın nerede bulunduğundan bağımsız olarak SDK `export default defineEntity(...)` çağrılarını bulur. Yukarıdaki klasör yapısı bir gelenektir, zorunluluk değildir.
 </Note>
 
-## Varlık türleri
+## Varlık türleri {#entity-types}
 
 | Varlık                       | Amaç                                                                                                    | Belgeler                                                                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -51,13 +51,13 @@ your-app/
 | **Paylaşılan Bağımlılıklar** | Uygulamanın ön uç bileşenleri tarafından paylaşılan ve package.json dosyasında bildirilen bağımlılıklar | [Paylaşılan Bağımlılıklar](/tr/developers/extend/apps/layout/front-components#sharing-dependencies-across-front-components) |
 | **Komut Menüsü Öğesi**       | Hızlı işlemler ve Cmd+K girdileri                                                                       | [Komut Menüsü Öğeleri](/tr/developers/extend/apps/layout/command-menu-items)                                                |
 
-## Korumalı alan
+## Korumalı alan {#sandboxing}
 
 * **Mantık işlevleri** sunucuda yalıtılmış Node.js işlemlerinde çalışır. Verilere yalnızca, çalıştırmayı tetikleyen kişi veya uygulamanın kendisi olarak hareket eden tür güvenlikli API istemcisi aracılığıyla erişirler. [Bir çağrının hangi erişimi kullandığına](/tr/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses) bakın.
 * **Ön uç bileşenleri**, Remote DOM kullanan Web Worker'larda çalışır — ana sayfadan yalıtılmıştır ancak yerel DOM öğelerini (iframe'ler değil) oluşturur. Twenty ile mesaj iletimi yapan bir ana makine API'si aracılığıyla iletişim kurarlar.
 * **İzinler**, API düzeyinde uygulanır. Her ikisi de `defineApplicationRole()` ile tanımlanan rolden türetilen iki çalışma zamanı belirteci eklenir; varsayılan belirteç, çalıştırmanın arkasında biri olduğunda tetikleyen kişinin yapabilecekleriyle daha da sınırlandırılır.
 
-## Uygulama yaşam döngüsü
+## Uygulama yaşam döngüsü {#app-lifecycle}
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -80,7 +80,7 @@ your-app/
 * **`yarn twenty dev:build`** — TypeScript'i derler, mantık işlevlerini ve ön uç bileşenlerini esbuild ile paketler ve bir manifest üretir.
 * **Kurulum öncesi/sonrası ve kaldırma kancaları** — kurulum sırasında veya kaldırılmadan hemen önce çalışan isteğe bağlı işlevler. Ayrıntılar için [Kurulum Kancaları](/tr/developers/extend/apps/config/install-hooks) bölümüne bakın.
 
-## Sonraki adımlar
+## Sonraki adımlar {#next-steps}
 
 <CardGroup cols={2}>
   <Card title="Yapılandırma" icon="tools" href="/tr/developers/extend/apps/config/overview">

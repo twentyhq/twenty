@@ -5,11 +5,14 @@ import { Key } from 'ts-key-enum';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
+import { navigationMenuTabIdToPickIconState } from '@/navigation-menu-item/common/states/navigationMenuTabIdToPickIconState';
+import { NavigationMenuItemDropdownOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemDropdownOpenEffect';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { IconPicker } from '@/ui/input/components/IconPicker';
 import { TextInput } from '@/ui/input/components/TextInput';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
 import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
+import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
 const StyledIconAndName = styled.div`
@@ -33,6 +36,9 @@ export const NavigationMenuItemContainerNameEditor = ({
 }: NavigationMenuItemContainerNameEditorProps) => {
   const { updateItem } = useNavigationMenuItemEditController('workspace');
   const [name, setName] = useState(item.name ?? '');
+  const [navigationMenuTabIdToPickIcon, setNavigationMenuTabIdToPickIcon] =
+    useAtomState(navigationMenuTabIdToPickIconState);
+  const iconPickerDropdownId = `navigation-menu-item-${item.id}-icon-picker`;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (
@@ -49,10 +55,16 @@ export const NavigationMenuItemContainerNameEditor = ({
   return (
     <DropdownMenuItemsContainer>
       <StyledIconAndName>
+        {hasIconPicker && navigationMenuTabIdToPickIcon === item.id && (
+          <NavigationMenuItemDropdownOpenEffect
+            dropdownId={iconPickerDropdownId}
+            onOpen={() => setNavigationMenuTabIdToPickIcon(null)}
+          />
+        )}
         {hasIconPicker && (
           <IconPicker
             size="sm"
-            dropdownId={`navigation-menu-item-${item.id}-icon-picker`}
+            dropdownId={iconPickerDropdownId}
             selectedIconKey={item.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT}
             onChange={({ iconKey }) =>
               void updateItem(item.id, { icon: iconKey })

@@ -57,6 +57,9 @@ describe('whatsappUpdateSettingsHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
+    mocks.kvStore.set('whatsapp-settings:connection-id', {
+      importPolicy: 'CONTACTS_ONLY',
+    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'other-connection-id',

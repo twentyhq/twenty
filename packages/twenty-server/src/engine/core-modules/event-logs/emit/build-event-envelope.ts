@@ -9,7 +9,7 @@ import {
 import {
   makePageview,
   makeTrackEvent,
-} from 'src/engine/core-modules/event-logs/emit/analytics.utils';
+} from 'src/engine/core-modules/event-logs/emit/analytics.util';
 import { type PageviewProperties } from 'src/engine/core-modules/event-logs/emit/events/pageview/pageview';
 
 export const computeEventContextFields = (

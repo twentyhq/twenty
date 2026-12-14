@@ -3,13 +3,13 @@ title: 从其他CRM迁移
 description: 分步指南：将您的数据从任何客户关系管理系统迁移到 Twenty。
 ---
 
-## 概览
+## 概览 {#overview}
 
 本指南将引导您将数据从任何客户关系管理系统迁移到 Twenty。 该过程包括审核您的数据、准备您的 Twenty 工作区、从当前系统导出，并导入到 Twenty。
 
 <Note>视图、工作流和权限必须在迁移后手动重新创建。 为这些配置工作预留时间。</Note>
 
-## 步骤 1：审核您现有的数据
+## 步骤 1：审核您现有的数据 {#step-1-audit-your-current-data}
 
 迁移是一个重新开始的机会。 不要把冗余内容带过来。
 
@@ -27,7 +27,7 @@ description: 分步指南：将您的数据从任何客户关系管理系统迁�
 * 测试数据
 * 未使用的自定义字段
 
-## 步骤 2：映射您的数据模型
+## 步骤 2：映射您的数据模型 {#step-2-map-your-data-model}
 
 在您当前的客户关系管理系统与 Twenty 之间创建一份映射文档：
 
@@ -47,11 +47,11 @@ description: 分步指南：将您的数据从任何客户关系管理系统迁�
 
 <Note>在导入过程中保持此映射文档的便捷性—您将在映射列时引用。</Note>
 
-## 第 3 步：设置您的20个工作区
+## 第 3 步：设置您的20个工作区 {#step-3-set-up-your-twenty-workspace}
 
 在导入数据之前，准备您的20个工作区：
 
-### 创建自定义对象和字段
+### 创建自定义对象和字段 {#create-custom-objects-and-fields}
 
 1. 转到**设置 -> 数据模型**
 2. 创建您需要的任何自定义对象
@@ -64,7 +64,7 @@ description: 分步指南：将您的数据从任何客户关系管理系统迁�
 CSV 导入创建记录，而不是字段。 在导入前在 设置 -> 数据模型中创建所有自定义字段。
 </Warning>
 
-### 邀请您的团队
+### 邀请您的团队 {#invite-your-team}
 
 <Warning>
 **邀请用户BERE导入数据。**
@@ -77,7 +77,7 @@ CSV 导入创建记录，而不是字段。 在导入前在 设置 -> 数据模�
 3. **等待所有人接受**他们的邀请
 4. 验证所有用户出现在您的会员列表
 
-## 第 4 步：从您当前的 CRM 导出
+## 第 4 步：从您当前的 CRM 导出 {#step-4-export-from-your-current-crm}
 
 从您当前的 CRM 导出数据：
 
@@ -94,17 +94,17 @@ CSV 导入创建记录，而不是字段。 在导入前在 设置 -> 数据模�
 4. 说明和活动
 5. 自定义对象
 
-## 第 5 步：清理和格式化您的数据
+## 第 5 步：清理和格式化您的数据 {#step-5-clean-and-format-your-data}
 
 在电子表格应用程序中打开每个导出的 CSV 并为20做准备。
 
-### 删除重复项
+### 删除重复项 {#remove-duplicates}
 
 1. 按唯一字段排序 (个人电子邮件，公司域)
 2. 删除或合并重复的行
 3. 验证不存在重复的 20 个已经存在
 
-### 正确格式字段
+### 正确格式字段 {#format-fields-correctly}
 
 | 字段类型        | 所需格式                       |
 | ----------- | -------------------------- |
@@ -123,7 +123,7 @@ CSV 导入创建记录，而不是字段。 在导入前在 设置 -> 数据模�
 
 查看[如何准备您的 CSV 文件](/zh/user-guide/data-migration/how-tos/prepare-your-csv-files) 以获取所有字段类型的完整格式要求。
 
-### 添加关系列
+### 添加关系列 {#add-relation-columns}
 
 要连接记录(例如人与公司)，添加一列与母公司唯一标识符。
 
@@ -137,7 +137,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 查看[如何导入关系](/zh/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) 获取链接记录的详细说明。
 
-### 更新用户引用
+### 更新用户引用 {#update-user-references}
 
 如果您的数据包含用户指派(Owner，指派)：
 
@@ -146,7 +146,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 参见 [如何准备 CSV 文件](/zh/user-guide/data-migration/how-tos/prepare-your-csv-files) 以获取完整的格式指南。
 
-## 步骤6：导入到 20
+## 步骤6：导入到 20 {#step-6-import-to-twenty}
 
 <Warning>
 **导入订单事项！**
@@ -161,7 +161,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 在您可以引用之前必须存在父记录。
 </Warning>
 
-### 导入每个对象
+### 导入每个对象 {#import-each-object}
 
 对于每个CSV文件，先后顺序：
 
@@ -181,7 +181,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * [如何导入联系人](/zh/user-guide/data-migration/how-tos/import-contacts-via-csv)
 * [如何导入关系](/zh/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)
 
-## 步骤7：大型迁移(50 000+个记录)
+## 步骤7：大型迁移(50 000+个记录) {#step-7-large-migrations-50000+-records}
 
 对于大型迁移：
 
@@ -197,38 +197,38 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * 支持批量操作 (每次呼叫最多60个记录)
 * 查看[如何通过 API 导入数据](/zh/user-guide/data-migration/how-tos/import-data-via-api)
 
-## 步骤8：迁移后设置
+## 步骤8：迁移后设置 {#step-8-post-migration-setup}
 
 导入数据后，完成您的工作区配置：
 
-### 重新创建视图
+### 重新创建视图 {#recreate-views}
 
 * 使用过滤器、排序和列配置设置已保存的视图
 * 创建您需要的 kanban 或日历视图
 
-### 重新创建工作流
+### 重新创建工作流 {#recreate-workflows}
 
 * 在 **设置 -> Workflow** 中重建您的automatic
 * 以最关键的工作流开始
 * 在依赖之前测试每一个
 
-### 配置角色和权限
+### 配置角色和权限 {#configure-roles-and-permissions}
 
 * 在 **设置 → 成员 → 角色** 中设置角色
 * 分配用户到适当的角色
 
-### 连接电子邮件和日历
+### 连接电子邮件和日历 {#connect-email-and-calendar}
 
 * 每个用户在 **设置 -> 帐户** 中连接自己的帐户
 * 20个将开始同步电子邮件到联系记录
 * 查看[电子邮件和日历](/zh/user-guide/calendar-emails/overview)
 
-### 训练你的团队
+### 训练你的团队 {#train-your-team}
 
 * 通过新接口一起移动
 * 记录任何特定团队的进程
 
-## 常见问题及解决方案
+## 常见问题及解决方案 {#common-issues-and-solutions}
 
 | 问题         | 原因        | 解答                          |
 | ---------- | --------- | --------------------------- |
@@ -240,9 +240,9 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 请参阅[如何修复导入错误](/zh/user-guide/data-migration/how-tos/fix-import-errors)详细故障排除步骤。
 
-## 迁移后检查表
+## 迁移后检查表 {#post-migration-checklist}
 
-### 数据的完整性
+### 数据的完整性 {#data-integrity}
 
 <Check>所有记录均已导入（与源系统的数量进行比较）</Check>
 <Check>关联工作正常（人员已关联到公司）</Check>
@@ -250,19 +250,19 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 <Check>自定义字段已填充</Check>
 <Check>没有意外的重复项</Check>
 
-### 配置
+### 配置 {#configuration}
 
 <Check>视图已重新创建</Check>
 <Check>工作流已重新创建并通过测试</Check>
 <Check>角色和权限已配置</Check>
 <Check>邮件/日历同步已连接</Check>
 
-### 团队准备情况
+### 团队准备情况 {#team-readiness}
 
 <Check>团队在新系统</Check>
 <Check>老的 CRM 访问计划已决定 (保留以供参考吗？ 何时禁用？)</Check>
 
-## 常见问题
+## 常见问题 {#faq}
 
 <AccordionGroup>
   <Accordion title="我可以自动迁移工作流吗？">
@@ -282,7 +282,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
   </Accordion>
 </AccordionGroup>
 
-## 需要帮助？
+## 需要帮助？ {#need-help}
 
 <Tip>
   想在迁移过程中获得帮助吗？ [查找认证的20个合作伙伴](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-migrate-crm) 以移动您的数据、管道和用户端到结束。

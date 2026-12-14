@@ -7,6 +7,7 @@
 - **LinkedIn conversations in your CRM**: reply without leaving Twenty
 - **Contacts can be created automatically**
 - **Personal chats stay personal**: imported conversations are private by default
+- **LinkedIn prospecting on autopilot**: +10 workflow actions let your workflows message, connect, follow, enrich, search and fill Sales Navigator lists for you
 
 ## Billing
 
@@ -16,7 +17,7 @@
 
 1. Install **LinkedIn** from **Settings → Apps**, then connect it in [Apps preferences](/settings/app-preferences).
 
-By default, your 50 most recent conversations are imported right away, and new messages follow as they arrive.
+Nothing is imported until you pick conversations in **Import → Selected chats**, or switch to **All chats** or **Contacts only** to bring in your 50 most recent conversations. New messages follow as they arrive.
 
 ## Privacy
 

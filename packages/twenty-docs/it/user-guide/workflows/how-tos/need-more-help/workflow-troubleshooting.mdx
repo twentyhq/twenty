@@ -5,9 +5,9 @@ description: Problemi comuni dei flussi di lavoro e come risolverli.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Problemi comuni e soluzioni
+## Problemi comuni e soluzioni {#common-issues-and-solutions}
 
-### Flusso di lavoro non attivato
+### Flusso di lavoro non attivato {#workflow-not-triggering}
 
 **Sintomi**: Il flusso di lavoro non viene eseguito quando previsto.
 
@@ -25,7 +25,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 * Rivedi la configurazione del trigger
 * Contatta l'amministratore per le autorizzazioni
 
-### Il flusso di lavoro si attiva troppo presto (campi vuoti)
+### Il flusso di lavoro si attiva troppo presto (campi vuoti) {#workflow-triggers-too-early-empty-fields}
 
 **Sintomi**: Quando crei manualmente un record nell'interfaccia utente, il flusso di lavoro si attiva prima che tu abbia il tempo di compilare tutti i campi. Il flusso di lavoro viene eseguito con valori di campo per la maggior parte vuoti.
 
@@ -46,7 +46,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 Se desideri che il flusso di lavoro venga eseguito solo una volta per record, aggiungi un'azione Filter per verificare un campo come `createdAt equals updatedAt` (primo salvataggio) oppure usa un campo casella di controllo personalizzato per tracciare se il flusso di lavoro è già stato eseguito.
 </Tip>
 
-### Azioni non riuscite
+### Azioni non riuscite {#actions-failing}
 
 **Sintomi**: Il flusso di lavoro viene eseguito ma alcune azioni non riescono.
 
@@ -64,7 +64,7 @@ Se desideri che il flusso di lavoro venga eseguito solo una volta per record, ag
 * Testa le connessioni API in modo indipendente
 * Rivedi le autorizzazioni del ruolo
 
-### Errori delle richieste HTTP
+### Errori delle richieste HTTP {#http-request-errors}
 
 **Sintomi**: Le azioni HTTP Request non riescono o restituiscono risultati inattesi.
 
@@ -84,7 +84,7 @@ Se desideri che il flusso di lavoro venga eseguito solo una volta per record, ag
 * Esegui prima il test della chiamata API al di fuori di Twenty
 * Aggiungi la gestione degli errori nelle azioni di Codice
 
-### Errori delle azioni di Codice
+### Errori delle azioni di Codice {#code-action-errors}
 
 **Sintomi**: Il codice JavaScript non viene eseguito.
 
@@ -102,7 +102,7 @@ Se desideri che il flusso di lavoro venga eseguito solo una volta per record, ag
 * Aggiungi istruzioni console.log per il debug
 * Semplifica le operazioni complesse
 
-### Le email non vengono inviate
+### Le email non vengono inviate {#email-not-sending}
 
 **Sintomi**: L'azione Invia email non recapita le email.
 
@@ -120,9 +120,9 @@ Se desideri che il flusso di lavoro venga eseguito solo una volta per record, ag
 * Controlla i limiti del provider email
 * Rivedi il contenuto dell'email per possibili trigger di spam
 
-## Debug dei flussi di lavoro
+## Debug dei flussi di lavoro {#debugging-workflows}
 
-### Utilizzo delle esecuzioni del flusso di lavoro
+### Utilizzo delle esecuzioni del flusso di lavoro {#using-workflow-runs}
 
 1. Apri il workflow
 2. Apri la scheda **Esegui**
@@ -130,14 +130,14 @@ Se desideri che il flusso di lavoro venga eseguito solo una volta per record, ag
 4. Fai clic per vedere i dettagli passo dopo passo
 5. Rivedi i messaggi di errore e i dati di output
 
-### Test dei singoli passaggi
+### Test dei singoli passaggi {#testing-individual-steps}
 
 1. Per le azioni di Codice, usa il pulsante **Test**
 2. Per le richieste HTTP, testa separatamente l'endpoint
 3. Crea record di test per attivare i flussi di lavoro
 4. Usa trigger manuali per test controllati
 
-### Schemi comuni di debug
+### Schemi comuni di debug {#common-debugging-patterns}
 
 **Aggiungi logging**:
 Usa le azioni di Codice per registrare valori intermedi per il debug.
@@ -148,23 +148,23 @@ Testa ogni passaggio in modo indipendente per identificare gli errori.
 **Controlla il flusso dei dati**:
 Verifica che ogni passaggio riceva i dati di input previsti.
 
-## Buone pratiche per evitare problemi
+## Buone pratiche per evitare problemi {#best-practices-to-avoid-issues}
 
-### Prima dell'attivazione
+### Prima dell'attivazione {#before-activation}
 
 * Esegui test approfonditi in modalità bozza
 * Convalida tutte le connessioni API
 * Rivedi attentamente le condizioni del trigger
 * Documenta il comportamento previsto
 
-### Durante lo sviluppo
+### Durante lo sviluppo {#during-development}
 
 * Usa nomi di passaggio descrittivi
 * Aggiungi commenti nelle azioni di Codice
 * Testa con dati realistici
 * Pianifica i casi limite
 
-### Dopo l'attivazione
+### Dopo l'attivazione {#after-activation}
 
 * Monitora attentamente le esecuzioni iniziali
 * Configura avvisi per gli errori

@@ -121,7 +121,7 @@ export const buildStoredFormulaWatchPlans = ({
           joinColumnName: aggregatedRelation.joinColumnName,
         });
 
-        // join() lists the related values in creation order
+        // join(), first() and last() read the related values in creation order
         [aggregatedRelation.joinColumnName, 'createdAt', readFieldName]
           .filter(isDefined)
           .forEach((fieldName) => plan.watchedFieldNames.add(fieldName));

@@ -18,11 +18,13 @@ export const buildAgentChatThreadUpdateEvent = ({
   threadAfter,
   objectMetadata,
   flatFieldMetadataMaps,
+  workspaceMemberId,
 }: {
   threadBefore: AgentChatThreadWorkspaceEntity;
   threadAfter: AgentChatThreadWorkspaceEntity;
   objectMetadata: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
+  workspaceMemberId?: string;
 }): ObjectRecordUpdateEvent<AgentChatThreadWorkspaceEntity> | undefined => {
   const diff: Partial<ObjectRecordDiff<AgentChatThreadWorkspaceEntity>> =
     objectRecordChangedValues(
@@ -57,6 +59,7 @@ export const buildAgentChatThreadUpdateEvent = ({
     new ObjectRecordUpdateEvent<AgentChatThreadWorkspaceEntity>(),
     {
       recordId: threadAfter.id,
+      workspaceMemberId,
       properties: {
         before: threadBefore,
         after: threadAfter,

@@ -3,13 +3,13 @@ title: Importujte společnosti pomocí CSV
 description: Kompletní podrobný návod krok za krokem k importu společností do Twenty.
 ---
 
-## Přehled
+## Přehled {#overview}
 
 Tento průvodce vás provede importem vašich společností do Twenty. **Společnosti by se měly importovat jako první**, protože Osoby a Příležitosti se propojují se Společnostmi.
 
-## Než začnete
+## Než začnete {#before-you-start}
 
-### Kontrolní seznam předpokladů
+### Kontrolní seznam předpokladů {#prerequisites-checklist}
 
 <Check>
 Váš soubor je ve formátu CSV, XLSX nebo XLS
@@ -31,9 +31,9 @@ Všechna vlastní pole existují v **Settings → Data Model**
 Potřebujete importovat více než 10 000 společností? Rozdělte do více souborů nebo použijte [import přes API](/cs/user-guide/data-migration/how-tos/import-data-via-api).
 </Note>
 
-## Krok 1: Připravte si data společností
+## Krok 1: Připravte si data společností {#step-1-prepare-your-company-data}
 
-### Povinná a doporučená pole
+### Povinná a doporučená pole {#required-and-recommended-fields}
 
 | Pole             | Povinné?   | Formát               | Poznámky                        |
 | ---------------- | ---------- | -------------------- | ------------------------------- |
@@ -43,7 +43,7 @@ Potřebujete importovat více než 10 000 společností? Rozdělte do více soub
 | **Zaměstnanci**  | Volitelné  | Číslo                | Počet zaměstnanců               |
 | **Vlastní pole** | Volitelné  | Různé                | Musí existovat v Datovém modelu |
 
-### Formát domény
+### Formát domény {#domain-format}
 
 <Warning>
 **Pro domény použijte formát `https://domain.com`.**
@@ -56,7 +56,7 @@ To odpovídá formátu používanému při automatickém vytváření Společnos
 * **Domain / Domain Label**: `acme.com`
 * **Domain / Domain URL**: `https://acme.com`
 
-### Formát adresy
+### Formát adresy {#address-format}
 
 Adresa je vnořené pole s více sloupci:
 
@@ -65,7 +65,7 @@ Address / Address 1,Address / City,Address / State,Address / Country,Address / P
 123 Main Street,San Francisco,CA,USA,94105
 ```
 
-### Ukázková struktura CSV
+### Ukázková struktura CSV {#sample-csv-structure}
 
 ```csv
 name,Domain / Domain URL,Domain / Domain Label,Address / City,Address / Country,employees
@@ -77,7 +77,7 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 **Tip pro profíky:** Během importu klikněte na **Download sample file**, abyste viděli přesné názvy sloupců, které Twenty očekává.
 </Note>
 
-## Krok 2: Přejděte na funkci importu
+## Krok 2: Přejděte na funkci importu {#step-2-access-the-import-feature}
 
 **Možnost 1: Z pohledu Companies**
 
@@ -92,13 +92,13 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 3. Vyberte **Import records**
 4. Zvolte **Companies**
 
-## Krok 3: Nahrajte svůj soubor
+## Krok 3: Nahrajte svůj soubor {#step-3-upload-your-file}
 
 1. Klikněte na **Select file**
 2. Vyberte svůj soubor CSV, XLSX nebo XLS
 3. Počkejte, až Twenty analyzuje váš soubor
 
-## Krok 4: Namapujte své sloupce
+## Krok 4: Namapujte své sloupce {#step-4-map-your-columns}
 
 Twenty se automaticky pokusí přiřadit vaše sloupce k polím. Zkontrolujte a upravte:
 
@@ -106,7 +106,7 @@ Twenty se automaticky pokusí přiřadit vaše sloupce k polím. Zkontrolujte a 
 2. **Opravte nesprávná mapování** — klikněte na rozbalovací nabídku a vyberte správné pole
 3. **Přeskočte sloupce** — vyberte **Do not map** u sloupců, které nechcete importovat
 
-### Důležitá pravidla mapování
+### Důležitá pravidla mapování {#important-mapping-rules}
 
 * **Doména**: Namapujte na **Domain / Domain URL** (ne na Domain Label)
 * **Adresa**: Namapujte každou část do jejího konkrétního sloupce (City, State atd.)
@@ -114,7 +114,7 @@ Twenty se automaticky pokusí přiřadit vaše sloupce k polím. Zkontrolujte a 
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-## Krok 5: Mapujte hodnoty polí typu Select
+## Krok 5: Mapujte hodnoty polí typu Select {#step-5-map-select-field-values}
 
 Pokud máte pole typu Select nebo Multi-Select:
 
@@ -126,7 +126,7 @@ Pokud máte pole typu Select nebo Multi-Select:
 Možnosti typu Select používají **názvy API**, nikoli zobrazované štítky. V části **Nastavení → Datový model** → povolte **Pokročilý režim**, abyste viděli názvy API.
 </Note>
 
-## Krok 6: Zkontrolujte a opravte chyby
+## Krok 6: Zkontrolujte a opravte chyby {#step-6-review-and-fix-errors}
 
 Před dokončením importu Twenty ověří vaše data:
 
@@ -135,7 +135,7 @@ Před dokončením importu Twenty ověří vaše data:
 3. **Opravte chyby přímo** — klikněte na buňku a upravte hodnotu
 4. **Odstraňte problematické řádky** — klikněte na X a řádek přeskočte
 
-### Běžné chyby při importu společností
+### Běžné chyby při importu společností {#common-company-import-errors}
 
 | Chyba                      | Příčina                      | Řešení                                                   |
 | -------------------------- | ---------------------------- | -------------------------------------------------------- |
@@ -143,14 +143,14 @@ Před dokončením importu Twenty ověří vaše data:
 | **Neplatný formát domény** | Nesprávný formát             | Použijte `https://domain.com`                            |
 | **Chybí povinné pole**     | Povinné pole je prázdné      | Doplňte hodnotu nebo řádek odstraňte                     |
 
-## Krok 7: Dokončete import
+## Krok 7: Dokončete import {#step-7-complete-the-import}
 
 1. Zkontrolujte souhrn importu
 2. Klikněte na **Potvrdit** pro import
 3. Počkejte na dokončení importu
 4. Ověřte zkontrolováním několika záznamů
 
-## Po importu společností
+## Po importu společností {#after-importing-companies}
 
 Nyní můžete importovat záznamy, které se propojují se Společnostmi:
 
@@ -158,7 +158,7 @@ Nyní můžete importovat záznamy, které se propojují se Společnostmi:
 2. **Importujte Příležitosti** — propojte je se Společnostmi
 3. **Ověřte import** — namátkově zkontrolujte několik záznamů, abyste se ujistili, že data jsou správná
 
-## Aktualizace stávajících společností
+## Aktualizace stávajících společností {#updating-existing-companies}
 
 Chcete-li aktualizovat společnosti místo vytváření nových:
 
@@ -168,7 +168,7 @@ Chcete-li aktualizovat společnosti místo vytváření nových:
 
 Podrobnosti viz [Jak aktualizovat existující záznamy](/cs/user-guide/data-migration/how-tos/update-existing-records-via-import).
 
-## Časté dotazy
+## Časté dotazy {#faq}
 
 <AccordionGroup>
   <Accordion title="Proč nemohou mít dvě Společnosti stejnou doménu?">
@@ -192,7 +192,7 @@ Podrobnosti viz [Jak aktualizovat existující záznamy](/cs/user-guide/data-mig
   </Accordion>
 </AccordionGroup>
 
-## Řešení potíží
+## Řešení potíží {#troubleshooting}
 
 Máte potíže? Podívejte se na:
 

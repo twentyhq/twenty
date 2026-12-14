@@ -77,6 +77,7 @@ export {
   isLayoutCustomizationModeEnabled,
   isNonEmptyString,
   isSelectAll,
+  nativePageKey,
   none,
   noneDefined,
   noneEquals,
@@ -111,13 +112,22 @@ export type {
 
 export { defineHealthCheck } from '@/sdk/define/logic-functions/define-health-check';
 export { defineLogicFunction } from '@/sdk/define/logic-functions/define-logic-function';
+export { definePermissionsApprovalLogicFunction } from '@/sdk/define/logic-functions/define-permissions-approval-logic-function';
 export { definePostInstallLogicFunction } from '@/sdk/define/logic-functions/define-post-install-logic-function';
 export { definePreInstallLogicFunction } from '@/sdk/define/logic-functions/define-pre-install-logic-function';
 export { defineUninstallLogicFunction } from '@/sdk/define/logic-functions/define-uninstall-logic-function';
 export type {
   InstallHandler,
   InstallPayload,
+  PostInstallHandler,
+  PostInstallPayload,
 } from '@/sdk/define/logic-functions/install-payload-type';
+export type {
+  ApprovedPermissions,
+  ApprovedRecordsPermissions,
+  PermissionsApprovalHandler,
+  PermissionsApprovalPayload,
+} from '@/sdk/define/logic-functions/permissions-approval-payload-type';
 export type {
   UninstallHandler,
   UninstallPayload,
@@ -259,6 +269,7 @@ export {
   PageLayoutTabLayoutMode,
   PageLayoutWidgetVerticalListHeightBehavior,
   PageLayoutType,
+  PageLayoutWidth,
   RecordFilterGroupLogicalOperator,
   StepLogicalOperator,
   ViewCalendarLayout,

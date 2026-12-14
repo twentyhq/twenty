@@ -64,7 +64,7 @@ const StyledDescription = styled.div`
 `;
 
 // Install links use custom URI schemes (goose://, vscode:, lmstudio://) that
-// twenty-ui Button/RawLink/RoundedLink strip through react-router or getSafeUrl,
+// twenty-ui Button/RawLink/ChipLink strip through react-router or getSafeUrl,
 // so the call to action has to stay a raw anchor with the untouched href.
 const StyledInstallAction = styled.a`
   align-items: center;

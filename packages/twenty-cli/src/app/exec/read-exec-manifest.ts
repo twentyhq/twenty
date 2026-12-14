@@ -62,6 +62,7 @@ export const readExecManifest = async ({
         'postInstallLogicFunction',
         'preInstallLogicFunction',
         'uninstallLogicFunction',
+        'permissionsApprovalLogicFunction',
       ]) {
         const hook = manifest.application[key];
         if (!isDefined(hook)) {

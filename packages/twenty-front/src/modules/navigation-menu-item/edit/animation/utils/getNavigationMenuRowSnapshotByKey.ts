@@ -1,12 +1,12 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { NAVIGATION_MENU_INSERTION_PREVIEW_ROW_KEY } from '@/navigation-menu-item/edit/animation/constants/NavigationMenuInsertionPreviewRowKey';
 import { NAVIGATION_MENU_ROW_LIST_SELECTOR } from '@/navigation-menu-item/edit/animation/constants/NavigationMenuRowListSelector';
 import { type NavigationMenuRowSnapshot } from '@/navigation-menu-item/edit/animation/types/NavigationMenuRowSnapshot';
 import { getNavigationMenuRowTopInParent } from '@/navigation-menu-item/edit/animation/utils/getNavigationMenuRowTopInParent';
 
 const ROW_SELECTOR = '[data-navigation-menu-row-key]';
 const INSERTION_PREVIEW_SELECTOR = '[data-navigation-menu-insertion-preview]';
-const INSERTION_PREVIEW_ROW_KEY = 'insertion-preview';
 
 const getFollowingElement = (element: HTMLElement): HTMLElement | null => {
   let current: HTMLElement | null = element;
@@ -88,9 +88,9 @@ export const getNavigationMenuRowSnapshotByKey = () => {
 
   if (isDefined(insertionPreviewElement)) {
     rowSnapshotByKey.set(
-      INSERTION_PREVIEW_ROW_KEY,
+      NAVIGATION_MENU_INSERTION_PREVIEW_ROW_KEY,
       getRowSnapshot({
-        key: INSERTION_PREVIEW_ROW_KEY,
+        key: NAVIGATION_MENU_INSERTION_PREVIEW_ROW_KEY,
         element: insertionPreviewElement,
       }),
     );

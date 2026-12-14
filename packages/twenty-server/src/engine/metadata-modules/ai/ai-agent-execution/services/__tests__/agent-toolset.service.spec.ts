@@ -75,7 +75,6 @@ const buildToolset = async (registryAccess: AgentRegistryAccess) => {
       toolNames.map((name) => ({ name })),
     ),
     suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
-    spillToolOutputIfTooLarge: jest.fn(async (output) => output),
     resolveAndExecute: jest.fn().mockResolvedValue({
       success: true,
       message: 'Found 1 record',

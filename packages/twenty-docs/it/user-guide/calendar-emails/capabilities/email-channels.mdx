@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Un canale email collega un indirizzo condiviso, ad esempio `support@yourcompany.com`, al tuo spazio di lavoro. Ogni messaggio ricevuto viene collegato alle persone e alle aziende giuste, così tutto il team può vedere l'intera conversazione.
 
-## Come funzionano i canali email
+## Come funzionano i canali email {#how-email-channels-work}
 
 Puoi configurare un canale in un massimo di tre fasi. La fase 1 ti offre una casella di posta condivisa. Le fasi 2 e 3 sono facoltative e necessarie solo se vuoi inviare dal dominio del canale.
 
@@ -19,7 +19,7 @@ Puoi configurare un canale in un massimo di tre fasi. La fase 1 ti offre una cas
 
 La fase 3 si basa sulla fase 2. La fase 1 è indipendente: puoi inviare campagne da un dominio senza inoltrare la relativa casella di posta a Twenty.
 
-## Prima di iniziare
+## Prima di iniziare {#before-you-begin}
 
 Assicurati di disporre di:
 
@@ -27,7 +27,7 @@ Assicurati di disporre di:
 * Accesso alle impostazioni di inoltro presso il tuo provider di posta, come Microsoft 365 o Google Workspace, per la fase 1.
 * Accesso al tuo provider DNS, come Cloudflare o GoDaddy, per le fasi 2 e 3.
 
-## Fase 1: Ricevi email
+## Fase 1: Ricevi email {#stage-1-receive-email}
 
 Il tuo provider di posta inoltra una copia di ogni messaggio in arrivo a un indirizzo privato creato da Twenty per il canale.
 
@@ -56,7 +56,7 @@ Il tuo provider di posta inoltra una copia di ogni messaggio in arrivo a un indi
 
 La tua casella di posta condivisa è pronta. Se ti serve solo leggere e monitorare le conversazioni, puoi fermarti qui.
 
-## Fase 2: Rispondi dall'indirizzo condiviso
+## Fase 2: Rispondi dall'indirizzo condiviso {#stage-2-reply-from-the-shared-address}
 
 Gmail, Outlook e altri provider consegnano la posta inviata per conto del tuo dominio solo dopo che hai dimostrato di possederlo. Puoi farlo aggiungendo record DNS.
 
@@ -87,7 +87,7 @@ Il tuo team ora può rispondere dall'indirizzo condiviso. Per istruzioni specifi
   rimane **In attesa**, senza alcun effetto sulle risposte.
 </Note>
 
-## Fase 3: Invia campagne
+## Fase 3: Invia campagne {#stage-3-send-campaigns}
 
 Ogni campagna include un link per annullare l'iscrizione. Twenty ospita la pagina di annullamento dell'iscrizione sul tuo dominio, ad esempio `links.yourcompany.com`, così i destinatari vedono il tuo brand anziché il nostro.
 
@@ -106,7 +106,7 @@ Ogni campagna include un link per annullare l'iscrizione. Twenty ospita la pagin
 
 Twenty invia una campagna solo quando sia **Autenticazione dominio** sia **Link di annullamento dell'iscrizione** mostrano **Verificato**.
 
-## Domande frequenti
+## Domande frequenti {#frequently-asked-questions}
 
 <AccordionGroup>
   <Accordion title="Devo modificare il DNS per usare una casella di posta condivisa?">
@@ -129,7 +129,7 @@ Twenty invia una campagna solo quando sia **Autenticazione dominio** sia **Link 
   </Accordion>
 </AccordionGroup>
 
-## Articoli correlati
+## Articoli correlati {#related-articles}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card title="Inoltra una casella di posta condivisa" href="/it/user-guide/calendar-emails/how-tos/forward-a-shared-inbox-from-any-mail-provider" img="/images/documentation/topic-icons-v1/email-channels.svg">

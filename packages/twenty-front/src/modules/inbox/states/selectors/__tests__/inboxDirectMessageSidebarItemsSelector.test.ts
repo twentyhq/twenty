@@ -94,7 +94,6 @@ describe('inboxDirectMessageSidebarItemsSelector', () => {
           workspaceMemberId: PEER_MEMBER_ID,
           name: 'Alice Example',
           avatarUrl: mockedWorkspaceMemberData.avatarUrl,
-          email: 'alice@example.com',
         },
         isUnread: false,
       },

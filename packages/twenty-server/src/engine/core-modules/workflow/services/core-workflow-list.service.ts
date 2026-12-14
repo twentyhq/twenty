@@ -7,12 +7,12 @@ import { type CoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/core
 import { type CoreWorkflowWithCurrentVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-with-current-version.dto';
 import { type CoreWorkflowsArgs } from 'src/engine/core-modules/workflow/dtos/core-workflows.input';
 import { type WorkflowStatus } from 'src/engine/core-modules/workflow/enums/workflow-status.enum';
+import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
 import { buildCoreWorkflowFilterPredicate } from 'src/engine/core-modules/workflow/utils/build-core-workflow-filter-predicate.util';
 import { buildCoreWorkflowVersionSummaries } from 'src/engine/core-modules/workflow/utils/build-core-workflow-version-summaries.util';
 import { getCoreWorkflowKeysetSort } from 'src/engine/core-modules/workflow/utils/get-core-workflow-keyset-sort.util';
 import { fromFlatWorkflowToCoreWorkflowDto } from 'src/engine/core-modules/workflow/utils/from-flat-workflow-to-core-workflow-dto.util';
-import { isFlatWorkflowVisibleToCaller } from 'src/engine/core-modules/workflow/utils/is-flat-workflow-visible-to-caller.util';
 import { getCoreWorkflowCurrentVersion } from 'src/engine/core-modules/workflow/utils/get-core-workflow-current-version.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUuidPropertyInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-uuid-property-in-flat-entity-maps.util';
@@ -20,7 +20,10 @@ import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modu
 import { type CoreWorkflowVersionsByCoreWorkflowId } from 'src/engine/metadata-modules/flat-workflow-version/types/core-workflow-versions-by-core-workflow-id.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { paginateMetadataItemsByKeyset } from 'src/engine/metadata-modules/pagination/utils/paginate-metadata-items-by-keyset.util';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import {
+  type WorkspaceCacheReadOptions,
+  WorkspaceCacheService,
+} from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type FlatWorkflowWithStatuses = FlatWorkflow & {
   statuses: WorkflowStatus[];
@@ -28,7 +31,10 @@ type FlatWorkflowWithStatuses = FlatWorkflow & {
 
 @Injectable()
 export class CoreWorkflowListService {
-  constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
+  constructor(
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
+  ) {}
 
   async findManyWithCurrentVersions({
     workspaceId,
@@ -41,57 +47,60 @@ export class CoreWorkflowListService {
     const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
       await this.getFlatWorkflowCaches(workspaceId);
 
-    return findManyFlatEntityByIdInFlatEntityMaps({
-      flatEntityIds: coreWorkflowIds,
-      flatEntityMaps: flatWorkflowMaps,
-    })
-      .filter((flatWorkflow) =>
-        isFlatWorkflowVisibleToCaller({ flatWorkflow, ...caller }),
-      )
-      .flatMap((flatWorkflow) => {
-        const coreWorkflowVersions =
-          coreWorkflowVersionsByCoreWorkflowId[flatWorkflow.id];
-        const flatWorkflowVersionsInCreationOrder =
-          coreWorkflowVersions?.flatWorkflowVersionsInCreationOrder ?? [];
-
-        const versions = buildCoreWorkflowVersionSummaries({
-          flatWorkflowVersionsInCreationOrder,
-          workspaceWorkflowId: flatWorkflow.workspaceWorkflowId,
-        });
-
-        const currentVersion = getCoreWorkflowCurrentVersion({
-          versionsByRecency: versions,
-          lastPublishedCoreWorkflowVersionId:
-            flatWorkflow.lastPublishedCoreWorkflowVersionId,
-        });
-
-        const currentFlatWorkflowVersion =
-          flatWorkflowVersionsInCreationOrder.find(
-            ({ id }) => id === currentVersion?.id,
-          );
-
-        if (
-          !isDefined(currentVersion) ||
-          !isDefined(currentFlatWorkflowVersion)
-        ) {
-          return [];
-        }
-
-        return [
-          {
-            workflow: fromFlatWorkflowToCoreWorkflowDto({
-              flatWorkflow,
-              statuses: coreWorkflowVersions?.statuses ?? [],
-            }),
-            versions,
-            currentVersion: {
-              ...currentVersion,
-              trigger: currentFlatWorkflowVersion.triggers?.[0] ?? null,
-              steps: currentFlatWorkflowVersion.steps ?? null,
-            },
-          },
-        ];
+    const visibleFlatWorkflows =
+      await this.coreWorkflowAccessService.filterFlatWorkflowsVisibleToCaller({
+        workspaceId,
+        flatWorkflows: findManyFlatEntityByIdInFlatEntityMaps({
+          flatEntityIds: coreWorkflowIds,
+          flatEntityMaps: flatWorkflowMaps,
+        }),
+        ...caller,
       });
+
+    return visibleFlatWorkflows.flatMap((flatWorkflow) => {
+      const coreWorkflowVersions =
+        coreWorkflowVersionsByCoreWorkflowId[flatWorkflow.id];
+      const flatWorkflowVersionsInCreationOrder =
+        coreWorkflowVersions?.flatWorkflowVersionsInCreationOrder ?? [];
+
+      const versions = buildCoreWorkflowVersionSummaries({
+        flatWorkflowVersionsInCreationOrder,
+        workspaceWorkflowId: flatWorkflow.workspaceWorkflowId,
+      });
+
+      const currentVersion = getCoreWorkflowCurrentVersion({
+        versionsByRecency: versions,
+        lastPublishedCoreWorkflowVersionId:
+          flatWorkflow.lastPublishedCoreWorkflowVersionId,
+      });
+
+      const currentFlatWorkflowVersion =
+        flatWorkflowVersionsInCreationOrder.find(
+          ({ id }) => id === currentVersion?.id,
+        );
+
+      if (
+        !isDefined(currentVersion) ||
+        !isDefined(currentFlatWorkflowVersion)
+      ) {
+        return [];
+      }
+
+      return [
+        {
+          workflow: fromFlatWorkflowToCoreWorkflowDto({
+            flatWorkflow,
+            statuses: coreWorkflowVersions?.statuses ?? [],
+          }),
+          versions,
+          currentVersion: {
+            ...currentVersion,
+            trigger: currentFlatWorkflowVersion.triggers?.[0] ?? null,
+            steps: currentFlatWorkflowVersion.steps ?? null,
+          },
+        },
+      ];
+    });
   }
 
   async findManyByWorkspaceId({
@@ -150,9 +159,10 @@ export class CoreWorkflowListService {
     coreWorkflowId: string;
   }): Promise<CoreWorkflowDTO | null> {
     const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
-      await this.getFlatWorkflowCaches(workspaceId);
+      await this.getFlatWorkflowCaches(workspaceId, { checkFreshness: true });
 
     return this.toCoreWorkflowDtoIfVisible({
+      workspaceId,
       flatWorkflow: findFlatEntityByIdInFlatEntityMaps({
         flatEntityId: coreWorkflowId,
         flatEntityMaps: flatWorkflowMaps,
@@ -174,6 +184,7 @@ export class CoreWorkflowListService {
       await this.getFlatWorkflowCaches(workspaceId);
 
     return this.toCoreWorkflowDtoIfVisible({
+      workspaceId,
       flatWorkflow: findFlatEntityByUuidPropertyInFlatEntityMaps({
         flatEntityMaps: flatWorkflowMaps,
         propertyName: 'workspaceWorkflowId',
@@ -194,37 +205,51 @@ export class CoreWorkflowListService {
     const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
       await this.getFlatWorkflowCaches(workspaceId);
 
-    return Object.values(flatWorkflowMaps.byUniversalIdentifier)
-      .filter(isDefined)
-      .filter((flatWorkflow) =>
-        isFlatWorkflowVisibleToCaller({ flatWorkflow, ...caller }),
-      )
-      .map((flatWorkflow) => ({
-        ...flatWorkflow,
-        statuses:
-          coreWorkflowVersionsByCoreWorkflowId[flatWorkflow.id]?.statuses ?? [],
-      }));
+    const visibleFlatWorkflows =
+      await this.coreWorkflowAccessService.filterFlatWorkflowsVisibleToCaller({
+        workspaceId,
+        flatWorkflows: Object.values(
+          flatWorkflowMaps.byUniversalIdentifier,
+        ).filter(isDefined),
+        ...caller,
+      });
+
+    return visibleFlatWorkflows.map((flatWorkflow) => ({
+      ...flatWorkflow,
+      statuses:
+        coreWorkflowVersionsByCoreWorkflowId[flatWorkflow.id]?.statuses ?? [],
+    }));
   }
 
-  private async getFlatWorkflowCaches(workspaceId: string) {
-    return this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatWorkflowMaps',
-      'coreWorkflowVersionsByCoreWorkflowId',
-    ]);
+  private async getFlatWorkflowCaches(
+    workspaceId: string,
+    options?: WorkspaceCacheReadOptions,
+  ) {
+    return this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['flatWorkflowMaps', 'coreWorkflowVersionsByCoreWorkflowId'],
+      options,
+    );
   }
 
-  private toCoreWorkflowDtoIfVisible({
+  private async toCoreWorkflowDtoIfVisible({
+    workspaceId,
     flatWorkflow,
     coreWorkflowVersionsByCoreWorkflowId,
     caller,
   }: {
+    workspaceId: string;
     flatWorkflow: FlatWorkflow | undefined;
     coreWorkflowVersionsByCoreWorkflowId: CoreWorkflowVersionsByCoreWorkflowId;
     caller: CoreWorkflowReadCaller;
-  }): CoreWorkflowDTO | null {
+  }): Promise<CoreWorkflowDTO | null> {
     if (
       !isDefined(flatWorkflow) ||
-      !isFlatWorkflowVisibleToCaller({ flatWorkflow, ...caller })
+      !(await this.coreWorkflowAccessService.isFlatWorkflowVisibleToCaller({
+        workspaceId,
+        flatWorkflow,
+        ...caller,
+      }))
     ) {
       return null;
     }

@@ -5,7 +5,7 @@ description: Collega gli oggetti tra loro con relazioni bidirezionali MANY_TO_ON
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Come funzionano le relazioni
+## Come funzionano le relazioni {#how-relations-work}
 
 Le relazioni collegano due oggetti tra loro. In Twenty, le relazioni sono sempre **bidirezionali** — ogni relazione ha due lati e ciascun lato è dichiarato come un campo che fa riferimento all'altro.
 
@@ -21,7 +21,7 @@ Ogni relazione richiede **due campi** che fanno riferimento l'uno all'altro:
 
 Entrambi i campi usano `FieldType.RELATION` e si riferiscono reciprocamente tramite `relationTargetFieldMetadataUniversalIdentifier`.
 
-## Esempio: Post Card ha molti destinatari
+## Esempio: Post Card ha molti destinatari {#example-post-card-has-many-recipients}
 
 Un `PostCard` può essere inviato a molti record `PostCardRecipient`. Ogni destinatario appartiene esattamente a una sola cartolina.
 
@@ -84,7 +84,7 @@ export default defineField({
 **Importazioni circolari:** entrambi i campi di relazione fanno riferimento all'`universalIdentifier` dell'altro. Per evitare problemi di importazioni circolari, esporta gli ID dei campi come costanti denominate da ciascun file e importale nell'altro. Il sistema di build le risolve in fase di compilazione.
 </Note>
 
-## Relazioni di giunzione
+## Relazioni di giunzione {#junction-relations}
 
 Un oggetto di giunzione collega un record di origine a uno o più record di destinazione. Ad esempio, `PostCardRecipient` può contenere sia una relazione `postCard` sia una relazione `recipient`. Nel campo `ONE_TO_MANY` dell'oggetto di origine, imposta `junctionTargetFieldUniversalIdentifier` sul campo di relazione dell'oggetto di giunzione che punta alla destinazione:
 
@@ -107,7 +107,7 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID` deve identificare una relazione `MANY_TO_ONE` o morph nell'oggetto di giunzione. Indica a Twenty quale record correlato è la destinazione quando una funzionalità come la [distribuzione delle attività della timeline](/it/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events) attraversa la giunzione.
 
-## Relazioni con gli oggetti standard
+## Relazioni con gli oggetti standard {#relating-to-standard-objects}
 
 Per creare una relazione con un oggetto Twenty integrato (Person, Company, ecc.), usa `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`.
 
@@ -173,7 +173,7 @@ export default defineField({
 });
 ```
 
-## Proprietà dei campi di relazione
+## Proprietà dei campi di relazione {#relation-field-properties}
 
 | Proprietà                                                  | Obbligatorio                  | Descrizione                                                                                                |
 | ---------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -184,7 +184,7 @@ export default defineField({
 | `universalSettings.onDelete`                               | Solo MANY_TO_ONE              | Cosa accade quando il record referenziato viene eliminato: `CASCADE`, `SET_NULL`, `RESTRICT` o `NO_ACTION` |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Solo ONE_TO_MANY di giunzione | Campo di relazione nell'oggetto di giunzione che punta alla destinazione della distribuzione               |
 
-## Campi di relazione inline
+## Campi di relazione inline {#inline-relation-fields}
 
 Puoi anche dichiarare una relazione direttamente all'interno di [`defineObject`](/it/developers/extend/apps/data/objects). Quando è inline, ometti `objectUniversalIdentifier` — viene ereditato dall'oggetto padre:
 

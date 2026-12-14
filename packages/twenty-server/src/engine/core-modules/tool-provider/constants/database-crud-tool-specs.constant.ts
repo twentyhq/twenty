@@ -26,7 +26,7 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     shouldResolveRelationTargets: true,
     isAvailable: ({ canReadRecords }) => canReadRecords,
     buildDescription: ({ labelPlural }) =>
-      `Search for ${labelPlural} records using flexible filtering criteria. Supports exact matches, pattern matching, ranges, and null checks. Use limit/offset for pagination and orderBy for sorting. Filter fields are top-level arguments — pass each field as its own key (e.g. { id: { eq: "record-id" } }; composite fields take their sub-field: { <field>: { <subField>: { ilike: "%ada%" } } }; relations take a filter on the related record's fields, one relation deep: { <relation>: { name: { ilike: "%acme%" } } }); do NOT wrap them in a "filter" object and do NOT place a bare operator like "ilike"/"eq" at the top level. Combine conditions with and/or/not. Returns an array of matching records with their full data, plus a "count" of total matches and a "hasNextPage" flag. When "hasNextPage" is true, more records match than were returned: continue with a higher offset (or increase the limit) before concluding a record is absent or answering count/enumeration questions.`,
+      `Search ${labelPlural} records with a filter, sorting and pagination. Returns the matching records, the total "count" and "hasNextPage": when it is true, more records match, so raise the offset or limit before concluding a record is absent, answering a count or listing every match.`,
     buildInputSchema: ({
       objectMetadata,
       unreadableFieldMetadataIds,
@@ -151,8 +151,8 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     approval: { template: 'recordDelete' },
     isAvailable: ({ canSoftDeleteRecords, canBeManagedByAutomation }) =>
       canSoftDeleteRecords && canBeManagedByAutomation,
-    buildDescription: ({ labelSingular }) =>
-      `Delete a ${labelSingular} record by marking it as deleted. The record is hidden from normal queries. This is reversible. Use this to remove records.`,
+    buildDescription: ({ labelSingular, snakePlural }) =>
+      `Delete a ${labelSingular} record by marking it as deleted. The record is hidden from normal queries and can be restored with restore_many_${snakePlural}. Use this to remove records.`,
     buildInputSchema: () => DELETE_TOOL_INPUT_SCHEMA,
   },
   delete_many: {
@@ -161,12 +161,43 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     isDestructive: true,
     isAvailable: ({ canSoftDeleteRecords, canBeManagedByAutomation }) =>
       canSoftDeleteRecords && canBeManagedByAutomation,
-    buildDescription: ({ labelPlural }) =>
-      `Soft-delete multiple ${labelPlural} records matching a filter in a single operation. Deleted records are hidden from normal queries and the operation is reversible. WARNING: Use specific filters to avoid unintended mass deletions.`,
+    buildDescription: ({ labelPlural, snakePlural }) =>
+      `Soft-delete multiple ${labelPlural} records matching a filter in a single operation. Deleted records are hidden from normal queries and can be restored with restore_many_${snakePlural}. WARNING: Use specific filters to avoid unintended mass deletions.`,
     buildInputSchema: ({ objectMetadata, unreadableFieldMetadataIds }) =>
       generateBulkDeleteToolInputSchema({
         objectMetadata,
         unreadableFieldMetadataIds,
+      }),
+  },
+  restore_many: {
+    verb: msg`Restore`,
+    isPlural: true,
+    isAvailable: ({ canSoftDeleteRecords, canBeManagedByAutomation }) =>
+      canSoftDeleteRecords && canBeManagedByAutomation,
+    buildDescription: ({ labelPlural }) =>
+      `Restore soft-deleted ${labelPlural} records matching a filter, making them visible again. Find deleted records first with a deletedAt filter: { deletedAt: { is: "NOT_NULL" } }. Returns the ids of the restored records.`,
+    buildInputSchema: ({ objectMetadata, unreadableFieldMetadataIds }) =>
+      generateBulkDeleteToolInputSchema({
+        objectMetadata,
+        unreadableFieldMetadataIds,
+        filterDescription:
+          'Filter to select which deleted records to restore; use { id: { in: [...] } } to restore by id. Supports field-level filters and logical operators (or, and, not).',
+      }),
+  },
+  destroy_many: {
+    verb: msg`Permanently delete`,
+    isPlural: true,
+    isDestructive: true,
+    isAvailable: ({ canDestroyRecords, canBeManagedByAutomation }) =>
+      canDestroyRecords && canBeManagedByAutomation,
+    buildDescription: ({ labelPlural, snakePlural }) =>
+      `Permanently delete ${labelPlural} records matching a filter. This cannot be undone. Matches active and soft-deleted records alike; to empty the trash only, add { deletedAt: { is: "NOT_NULL" } }. To remove records reversibly, use delete_many_${snakePlural}. State how many records match and wait for confirmation first.`,
+    buildInputSchema: ({ objectMetadata, unreadableFieldMetadataIds }) =>
+      generateBulkDeleteToolInputSchema({
+        objectMetadata,
+        unreadableFieldMetadataIds,
+        filterDescription:
+          'Filter to select which records to permanently delete; use { id: { in: [...] } } to target ids. Matches active and soft-deleted records alike. Supports field-level filters and logical operators (or, and, not).',
       }),
   },
   merge_many: {

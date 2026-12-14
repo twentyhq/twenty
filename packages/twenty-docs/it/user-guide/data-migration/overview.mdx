@@ -7,7 +7,7 @@ description: Importa ed esporta i dati del tuo CRM tramite file CSV o API.
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Metodi di importazione
+## Metodi di importazione {#import-methods}
 
 Twenty supporta due metodi principali per importare dati:
 
@@ -18,13 +18,13 @@ Twenty supporta due metodi principali per importare dati:
 
 <Note>Per set di dati molto grandi (centinaia di migliaia di record), usa le API. I nostri [partner di implementazione](/it/user-guide/getting-started/capabilities/implementation-services) possono aiutarti a eseguire questi script se necessario.</Note>
 
-## Nozioni di base sull'importazione CSV
+## Nozioni di base sull'importazione CSV {#csv-import-basics}
 
 Puoi importare dati per qualsiasi oggetto utilizzando file CSV, XLSX o XLS. Ogni file dovrebbe contenere **solo un tipo di oggetto** (ad esempio, solo record di Persone).
 
 <Note>**I campi devono esistere prima dell'importazione.** Il caricamento di un file CSV crea record ma non crea campi. Se ti servono campi personalizzati, creali prima in **Impostazioni → Modello dati**.</Note>
 
-### Passaggi
+### Passaggi {#steps}
 
 1. Vai all'oggetto in cui vuoi importare i dati
 2. Fai clic sull'icona **⋮** in alto a destra (questo è il Menu Comandi) e fai clic su **Importa [Oggetto]** (ad esempio, **Importa Persone**)
@@ -34,7 +34,7 @@ Puoi importare dati per qualsiasi oggetto utilizzando file CSV, XLSX o XLS. Ogni
 6. Esamina gli errori (evidenziati in giallo) e correggili, modificando direttamente nell'interfaccia utente (UI)
 7. Conferma l'importazione
 
-### Importare le relazioni tra oggetti
+### Importare le relazioni tra oggetti {#importing-relations-between-objects}
 
 Puoi importare le relazioni tra oggetti utilizzando la funzione di importazione CSV. Devi fare riferimento all'oggetto correlato utilizzando un campo univoco di questo oggetto: l'`id`, l'email principale per le Persone, l'email dell'utente per i Membri dello spazio di lavoro, il nome di dominio per le Aziende, qualsiasi altro campo impostato come univoco nel modello di dati per qualsiasi altro oggetto.
 
@@ -54,11 +54,11 @@ Perché? Il lato "uno" di una relazione uno-a-molti deve esistere prima di poter
 
 Consulta [questo articolo](/it/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) per una guida passo passo su come procedere.
 
-## Esporta Dati
+## Esporta Dati {#export-data}
 
 Esporta i dati del tuo spazio di lavoro per backup, reportistica o migrazione.
 
-### Passaggi
+### Passaggi {#steps-2}
 
 1. Vai all'oggetto che vuoi esportare
 2. Configura la vista con le colonne di cui hai bisogno
@@ -69,7 +69,7 @@ Esporta i dati del tuo spazio di lavoro per backup, reportistica o migrazione.
 
 <Note>**Limiti di esportazione**: un'esportazione si interrompe se il file supera 1 GB o se la generazione richiede più di un'ora.</Note>
 
-## Permessi
+## Permessi {#permissions}
 
 L'importazione e l'esportazione dei dati richiedono autorizzazioni specifiche:
 
@@ -78,7 +78,7 @@ L'importazione e l'esportazione dei dati richiedono autorizzazioni specifiche:
 
 Contatta l'amministratore dello spazio di lavoro se non disponi di queste autorizzazioni.
 
-## Prossimi Passi
+## Prossimi Passi {#next-steps}
 
 * [Prepara i file CSV](/it/user-guide/data-migration/how-tos/prepare-your-csv-files)
 * [Importa le relazioni tra oggetti](/it/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)

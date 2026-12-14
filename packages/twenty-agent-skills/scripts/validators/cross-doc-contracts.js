@@ -14,7 +14,7 @@ const assertTwentyMcpFormattingContract = (fail) => {
 
   const requiredSkillFragments = [
     '# Output Contract',
-    'If the tool output includes `recordReferences`',
+    'If the tool output includes record `id`s',
     'MUST link each display name back to Twenty',
     '{workspaceOrigin}/object/{objectNameSingular}/{recordId}',
     'Never show unlinked record names',
@@ -31,9 +31,9 @@ const assertTwentyMcpFormattingContract = (fail) => {
   const requiredFormattingFragments = [
     '## Workspace Origin',
     'derive the origin from it by removing the trailing `/mcp`',
-    'If `recordReferences` and workspace origin are both available',
+    'If the records have an `id` and the workspace origin is known',
     'the first record-name column or record heading MUST link the display name',
-    'For recent companies with `recordReferences`, link the company name',
+    'For recent companies returned with their `id`, link the company name',
   ];
 
   for (const fragment of requiredFormattingFragments) {

@@ -19,7 +19,10 @@ import { findManyEventMetadataQueryFactory } from 'test/integration/metadata/sui
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
-import { type EventManifest } from 'twenty-shared/application';
+import {
+  type EventManifest,
+  type WorkflowManifest,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID, WorkflowActionType } from 'twenty-shared/workflow';
 import { v4 as uuidv4 } from 'uuid';
@@ -29,6 +32,7 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 const TEST_APP_ID = uuidv4();
 const TEST_ROLE_ID = uuidv4();
 const MESSAGE_ADDED_EVENT_ID = uuidv4();
+const APP_WORKFLOW_STEP_ID = uuidv4();
 
 const MESSAGE_ADDED_EVENT: EventManifest = {
   universalIdentifier: MESSAGE_ADDED_EVENT_ID,
@@ -37,6 +41,27 @@ const MESSAGE_ADDED_EVENT: EventManifest = {
   schema: {
     type: 'object',
     properties: { text: { type: 'string', label: 'Text' } },
+  },
+};
+
+const APP_WORKFLOW: WorkflowManifest = {
+  universalIdentifier: uuidv4(),
+  name: 'Declared on an app event',
+  version: {
+    trigger: {
+      type: 'APP_EVENT',
+      settings: { eventUniversalIdentifier: MESSAGE_ADDED_EVENT_ID },
+      nextStepIds: [APP_WORKFLOW_STEP_ID],
+    },
+    steps: [
+      {
+        universalIdentifier: APP_WORKFLOW_STEP_ID,
+        type: 'EMPTY',
+        name: 'Finish',
+        input: {},
+        nextStepIds: [],
+      },
+    ],
   },
 };
 
@@ -58,7 +83,10 @@ describe('workflows triggered by an app event (e2e)', () => {
       manifest: buildBaseManifest({
         appId: TEST_APP_ID,
         roleId: TEST_ROLE_ID,
-        overrides: { events: [MESSAGE_ADDED_EVENT] },
+        overrides: {
+          events: [MESSAGE_ADDED_EVENT],
+          workflows: [APP_WORKFLOW],
+        },
       }),
       expectToFail: false,
     });
@@ -171,5 +199,73 @@ describe('workflows triggered by an app event (e2e)', () => {
       occurredAt,
       properties: { text: 'Hello' },
     });
+  });
+
+  it('runs a workflow the application declares on its own event', async () => {
+    const response = await makeMetadataApiRequest(
+      emitAppEventQueryFactory({
+        input: { event: 'messageAdded', properties: { text: 'Declared' } },
+      }),
+      applicationToken,
+    );
+
+    expect(response.body.errors).toBeUndefined();
+
+    const [appWorkflow] = await globalThis.testDataSource.query(
+      `SELECT id FROM core."workflow" WHERE "universalIdentifier" = $1`,
+      [APP_WORKFLOW.universalIdentifier],
+    );
+
+    await expectEventually(async () => {
+      const runs = await findWorkflowRunsByCoreWorkflowId(appWorkflow.id);
+
+      expect(runs).toContainEqual(
+        expect.objectContaining({
+          status: 'COMPLETED',
+          state: expect.objectContaining({
+            stepInfos: expect.objectContaining({
+              [TRIGGER_STEP_ID]: expect.objectContaining({
+                result: expect.objectContaining({
+                  properties: { text: 'Declared' },
+                }),
+              }),
+            }),
+          }),
+        }),
+      );
+    });
+  });
+
+  it('refuses a declared workflow on an event the application does not declare', async () => {
+    const otherEventUniversalIdentifier = uuidv4();
+    const { errors } = await syncApplication({
+      manifest: buildBaseManifest({
+        appId: TEST_APP_ID,
+        roleId: TEST_ROLE_ID,
+        overrides: {
+          events: [MESSAGE_ADDED_EVENT],
+          workflows: [
+            {
+              ...APP_WORKFLOW,
+              version: {
+                ...APP_WORKFLOW.version,
+                trigger: {
+                  ...APP_WORKFLOW.version.trigger,
+                  type: 'APP_EVENT',
+                  settings: {
+                    eventUniversalIdentifier: otherEventUniversalIdentifier,
+                  },
+                },
+              },
+            },
+          ],
+        },
+      }),
+      expectToFail: true,
+    });
+
+    expect(errors?.[0]?.message).toContain(
+      `is triggered by event "${otherEventUniversalIdentifier}", which this application does not declare`,
+    );
   });
 });

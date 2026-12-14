@@ -1,0 +1,47 @@
+---
+title: Diagramă liniară
+description: Arată cum se modifică valorile în categorii ordonate, precum datele.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import LineChartReference from '/snippets/ui/generated/components/charts/line-chart.mdx';
+
+## Prezentare generală {#overview}
+
+`LineChart` desenează câte o linie pentru fiecare serie peste categorii ordonate, cu o zonă cu gradient opțională, o legendă și un indiciu care urmărește indicatorul. Umple containerul său, deci atribuiți o înălțime părintelui. Acceptă aceleași rânduri, serii, culori și `formatValue` ca [BarChart](/ro/ui/components/charts/bar-chart).
+
+<StoryEmbed storyId="ui-components-charts-linechart--display" title="Exemplu de diagramă liniară" height={340} />
+
+## Utilizare {#usage}
+
+```tsx
+import { LineChart } from 'twenty-ui/components/charts';
+
+const SIGNUPS_BY_MONTH = [
+  { month: 'Jan', organic: 120, paid: 80 },
+  { month: 'Feb', organic: 150, paid: 95 },
+  { month: 'Mar', organic: 140, paid: 130 },
+];
+
+export const SignupsChart = () => (
+  <div style={{ height: 320 }}>
+    <LineChart
+      data={SIGNUPS_BY_MONTH}
+      categoryKey="month"
+      series={[
+        { key: 'organic', label: 'Organic' },
+        { key: 'paid', label: 'Paid' },
+      ]}
+      valueAxisLabel="Signups"
+    />
+  </div>
+);
+```
+
+## Valori lipsă {#missing-values}
+
+Omiteți o cheie dintr-un rând pentru a sări peste acel punct, astfel încât linia să unească punctele învecinate. Setați-o la `null` pentru a întrerupe linia și a afișa un spațiu gol.
+
+<LineChartReference />

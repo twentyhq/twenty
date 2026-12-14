@@ -23,6 +23,7 @@ import {
   PageLayoutFilterException,
   PageLayoutFilterExceptionCode,
 } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
+import { getActivePageLayoutFilterBindingsWithValidTarget } from 'src/engine/metadata-modules/page-layout-filter/utils/get-active-page-layout-filter-bindings-with-valid-target.util';
 import { getPageLayoutFilterBindings } from 'src/engine/metadata-modules/page-layout-filter/utils/get-page-layout-filter-bindings.util';
 import { type UpdatePageLayoutTabWithWidgetsInput } from 'src/engine/metadata-modules/page-layout-tab/dtos/inputs/update-page-layout-tab-with-widgets.input';
 
@@ -82,12 +83,25 @@ export class PageLayoutFilterBindingService {
           ],
         },
       );
+    const filterIds = filtersWithBindings.map(({ id }) => id.toLowerCase());
     const existingBindingsByFilterId = groupBy(
       getPageLayoutFilterBindings({
         flatPageLayoutFilterBindingMaps,
-        filterIds: filtersWithBindings.map(({ id }) => id.toLowerCase()),
+        filterIds,
       }),
       'pageLayoutFilterId',
+    );
+    const visibleBindingIds = new Set(
+      getActivePageLayoutFilterBindingsWithValidTarget({
+        filterIds,
+        flatPageLayoutFilterBindingMaps,
+        flatEntityMaps: {
+          flatFieldMetadataMaps,
+          flatPageLayoutFilterMaps,
+          flatPageLayoutTabMaps,
+          flatPageLayoutWidgetMaps,
+        },
+      }).map(({ id }) => id),
     );
     const tabIdByWidgetId = new Map(
       tabs.flatMap(({ id, widgets }) =>
@@ -287,12 +301,8 @@ export class PageLayoutFilterBindingService {
       }
 
       bindingsToRemove.push(
-        ...Array.from(existingBindingsByWidgetId.values()).filter(
-          (flatEntity) =>
-            resolveEffectiveFlatEntity({
-              metadataName: 'pageLayoutFilterBinding',
-              flatEntity,
-            }).isActive,
+        ...Array.from(existingBindingsByWidgetId.values()).filter(({ id }) =>
+          visibleBindingIds.has(id),
         ),
       );
     }

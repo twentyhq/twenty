@@ -18,6 +18,7 @@ const APP_CONNECTION_FIELDS = gql`
     id
     providerName
     handle
+    logoUrl
     scope
     visibility
     userWorkspaceId
@@ -75,6 +76,7 @@ describe('app connections API (e2e)', () => {
     id: application.connectedAccountId,
     providerName: application.connectionProviderName,
     handle: application.connectedAccountHandle,
+    logoUrl: null,
     scope: 'WORKSPACE',
     visibility: 'workspace',
     userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,

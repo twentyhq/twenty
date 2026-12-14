@@ -7,6 +7,7 @@ import {
 } from 'twenty-sdk/define';
 
 import {
+  TEAMS_USER_LINK_EMAIL_FIELD_UNIVERSAL_IDENTIFIER,
   TEAMS_USER_LINK_NAME_FIELD_UNIVERSAL_IDENTIFIER,
   TEAMS_USER_LINK_OBJECT_UNIVERSAL_IDENTIFIER,
   TEAMS_USER_LINK_PERSONAL_CONVERSATION_ID_FIELD_UNIVERSAL_IDENTIFIER,
@@ -43,6 +44,14 @@ export default defineObject({
       description: 'Teams display name captured when the link was created',
       icon: 'IconAbc',
       name: 'name',
+    },
+    {
+      universalIdentifier: TEAMS_USER_LINK_EMAIL_FIELD_UNIVERSAL_IDENTIFIER,
+      type: FieldType.TEXT,
+      label: 'Email',
+      description: 'Teams email captured when the link was created',
+      icon: 'IconMail',
+      name: 'email',
     },
     {
       universalIdentifier: TEAMS_USER_LINK_TENANT_ID_FIELD_UNIVERSAL_IDENTIFIER,

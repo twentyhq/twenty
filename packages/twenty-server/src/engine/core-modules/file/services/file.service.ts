@@ -2,8 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { type Readable } from 'stream';
 
+import { type SendAppMessageAttachment } from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In, Like } from 'typeorm';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
@@ -21,6 +22,7 @@ import {
 import { FileRemoteContentService } from 'src/engine/core-modules/file/file-remote-content/services/file-remote-content.service';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { type FileResponse } from 'src/engine/core-modules/file/types/file-response.type';
+import { type FileReference } from 'src/engine/core-modules/file/types/file-reference.type';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { getContentDisposition } from 'src/engine/core-modules/file/utils/get-content-disposition.util';
 import { removeFileFolderFromFileEntityPath } from 'src/engine/core-modules/file/utils/remove-file-folder-from-file-entity-path.util';
@@ -113,12 +115,102 @@ export class FileService {
       return null;
     }
 
-    const [fileFolder] = file.path.split('/');
-    const isFileFolderAllowed = allowedFileFolders.some(
-      (allowedFileFolder) => allowedFileFolder === fileFolder,
+    return this.isFileInAllowedFileFolders({ file, allowedFileFolders })
+      ? file
+      : null;
+  }
+
+  async getFilesByIds({
+    fileIds,
+    workspaceId,
+    allowedFileFolders,
+  }: {
+    fileIds: string[];
+    workspaceId: string;
+    allowedFileFolders: FileFolder[];
+  }): Promise<FileEntity[]> {
+    if (!isNonEmptyArray(fileIds)) {
+      return [];
+    }
+
+    const files = await this.fileRepository.find(workspaceId, {
+      where: {
+        id: In(fileIds),
+        status: In([FILE_STATUS.UPLOADED, FILE_STATUS.REMOTE]),
+      },
+    });
+
+    return files.filter((file) =>
+      this.isFileInAllowedFileFolders({ file, allowedFileFolders }),
+    );
+  }
+
+  async buildSignedFileDownloads({
+    fileReferences,
+    workspaceId,
+    allowedFileFolders,
+  }: {
+    fileReferences: FileReference[];
+    workspaceId: string;
+    allowedFileFolders: FileFolder[];
+  }): Promise<{
+    fileDownloads: SendAppMessageAttachment[];
+    missingFileReferences: FileReference[];
+  }> {
+    const files = await this.getFilesByIds({
+      fileIds: fileReferences.map(({ id }) => id),
+      workspaceId,
+      allowedFileFolders,
+    });
+    const filesById = new Map(files.map((file) => [file.id, file]));
+
+    const missingFileReferences = fileReferences.filter(
+      ({ id }) => !filesById.has(id),
     );
 
-    return isFileFolderAllowed ? file : null;
+    if (isNonEmptyArray(missingFileReferences)) {
+      return { fileDownloads: [], missingFileReferences };
+    }
+
+    const fileDownloads = await Promise.all(
+      fileReferences.flatMap(({ id, name }) => {
+        const file = filesById.get(id);
+        const fileFolder = allowedFileFolders.find((allowedFileFolder) =>
+          file?.path.startsWith(`${allowedFileFolder}/`),
+        );
+
+        if (!isDefined(file) || !isDefined(fileFolder)) {
+          return [];
+        }
+
+        return [
+          this.fileUrlService
+            .signFileByIdUrl({ fileId: id, workspaceId, fileFolder })
+            .then((downloadUrl): SendAppMessageAttachment => ({
+              filename: name,
+              contentType: file.mimeType,
+              size: file.size,
+              downloadUrl,
+            })),
+        ];
+      }),
+    );
+
+    return { fileDownloads, missingFileReferences };
+  }
+
+  private isFileInAllowedFileFolders({
+    file,
+    allowedFileFolders,
+  }: {
+    file: Pick<FileEntity, 'path'>;
+    allowedFileFolders: FileFolder[];
+  }): boolean {
+    const [fileFolder] = file.path.split('/');
+
+    return allowedFileFolders.some(
+      (allowedFileFolder) => allowedFileFolder === fileFolder,
+    );
   }
 
   async getFileBySignedUrl({

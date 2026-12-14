@@ -32,6 +32,8 @@ Other rules:
 - When a queued run must not end silently (a user is waiting on its result), add `onJobFailure` next to `handler` in `defineLogicFunction`. Twenty calls it, as its own queued job, once a queued run fails and will not be retried (thrown error, timeout, `RetryableLogicFunctionError` after `maxRetries`, platform error on the last attempt, or a worker crashing twice), with a `LogicFunctionJobFailure` from `twenty-sdk/logic-function`: `{ payload, error: { type, message }, job: { id, attemptsMade } }`. Record the failure or tell the user there; do not redo the work, which may have partly run. It does not run for runs outside the queue (tool calls, workflow steps, server route resolvers) or when `onJobFailure` itself fails. Set `retryLimit` (0-10) on the function to give every queued run of it the same retry budget; `enqueueJobs({ retryLimit })` overrides it per call.
 - A cron trigger fires at the same minute in every workspace that installed the app. For a sweep, set `cronTriggerSettings.spreadMs` (integer, 2 minutes to 24 hours): each workspace then runs at its own stable offset in `[0, spreadMs)`, whole minutes. It shifts the cron's phase, not its frequency, and does not cap how many workspaces run in the same minute. Prefer it over a random `delayMs` in the cron handler.
 - To pace a fan-out against a rate limit, pass `limiter: { max, durationMs }` to `enqueueJobs` (`durationMs / max` between 100 ms and 1 hour). Runs are spaced evenly, and calls for the same function with the same values share one schedule, with no horizon. Do not combine it with `delayMs`, even `0`: the call is rejected with `INVALID_INPUT`. Each job returned by `enqueueJobs` and `getJobs` carries `scheduledAt`, when it first became eligible to run (epoch ms). It never changes after insertion and is not a start-time guarantee.
+- To take a connection in a workflow action, declare a string input with `format: 'connection'` in `workflowActionTriggerSettings.inputSchema`: the step shows a picker of the app's connections with an **Add account** row, and the handler receives the picked connection id. Needs twenty-sdk and server 2.72.0 or later (`"engines": { "twenty": ">=2.72.0" }`); older servers refuse the format at sync.
+- To take files in a workflow action, declare an input `{ type: 'files', label: 'Attachments' }` in `workflowActionTriggerSettings.inputSchema`. The step shows the same upload field as Send Email, and the handler receives `SendAppMessageAttachment[]` from `twenty-sdk/logic-function`: `{ filename, contentType, size, downloadUrl }`, the same shape as the attachments of a message an app sends, where `downloadUrl` is a signed link to download the content with a plain `fetch`. The step fails when a file no longer exists. Requires `"engines": { "twenty": ">=2.72.0" }`.
 
 Soft cap: a `*.logic-function.ts` or `*.post-install.ts` file over 200 lines is a refactor signal.
 
@@ -85,6 +87,7 @@ When adding AI behavior:
 - Keep instructions grounded in available app data and tools.
 - State when the agent should ask for missing workspace or record context.
 - Avoid exposing raw IDs, timestamps, or nested API output to end users when a readable answer is possible.
+- A `defineSkill` `name` must be lowercase letters, digits and single hyphens (`meeting-prep`), up to 64 characters; the build and `twenty app apply` reject any other name.
 - A `defineAgent` `roleUniversalIdentifier` must reference a role the app defines, and the application role (`defineApplicationRole` or `defaultRoleUniversalIdentifier`) must cover every permission that agent role grants. The build and `twenty app apply` fail otherwise, listing the excess grants.
 
 ### Following An Agent Conversation
@@ -193,11 +196,11 @@ const { object } = await ai.generate({
 Events are in beta. To record that something happened in the app's domain, declare the event with `defineEvent` from `twenty-sdk/define` and emit it with `emitEvent` from `twenty-sdk/logic-function`. See the [events guide](https://docs.twenty.com/developers/extend/apps/logic/events.md).
 
 - `name` and property names are camelCase; an event name is unique within the app. Dotted names are reserved for events Twenty emits.
-- `schema` is an object schema in the tool trigger `inputSchema` format: property `type` is `string` (optionally `format: 'date-time'` or `'uuid'`), `number`, `integer`, `boolean` or `record` (with `objectUniversalIdentifier`), or left out for any JSON value. `required` lists the required properties. Properties are flat, up to 50.
+- `schema` is an object schema in the tool trigger `inputSchema` format: property `type` is `string` (optionally `format: 'date-time'`, `'uuid'` or `'connection'`: the id of one of the app's connections, at most one per event and required; workspace workflows then listen to one picked connection; 2.72.0 or later on both sides), `number`, `integer`, `boolean` or `record` (with `objectUniversalIdentifier`), or left out for any JSON value. `required` lists the required properties. Properties are flat, up to 50.
 - `emitEvent({ event, properties, id })` names the event by `event` or by `eventUniversalIdentifier`, never both. Set `id` (jobId rules) when a retry could emit the same occurrence twice. It is refused when the event is not the app's, a property is undeclared or mistyped, or the payload exceeds 32 KB, and returns the occurrence `id` and `occurredAt`.
 - To run a logic function of the same app on each occurrence, set its `eventTriggerSettings` to `{ on: 'appEvent', eventUniversalIdentifier }`. It receives the occurrence (`AppEventPayload`: `{ id, type, occurredAt, properties }`) as a queued job with no member, like a cron run. A trigger on an event the app does not declare fails to sync.
 - To run an agent of the same app on each occurrence, give it a trigger `{ type: 'EVENT', settings: { on: 'appEvent', eventUniversalIdentifier } }`. The run gets the event type, time and properties, and counts toward the agent's run limit.
-- Every declared event is also offered as a workflow trigger under **Apps** in the builder; runs receive the occurrence as `{{trigger.properties.<name>}}`. Any member who builds a workflow can see the properties, so include only what they may see and prefer record IDs to content.
+- To ship a workflow on an event of the same app, give `defineWorkflow` an `APP_EVENT` trigger (see `workflows.md`); this needs twenty-sdk 2.70.0 or later and `"engines": { "twenty": ">=2.70.0" }`. Every declared event is also offered as a workflow trigger under **Apps** in the builder; runs receive the occurrence as `{{trigger.properties.<name>}}`. A member can add conditions on those properties in the trigger (Twenty 2.72.0 or later); an occurrence that does not match starts no run. Any member who builds a workflow can see the properties, so include only what they may see and prefer record IDs to content.
 - Nothing else receives an occurrence yet: do not use an event to notify a person or a front component.
 
 Requires `"engines": { "twenty": ">=2.66.0" }`.
@@ -257,6 +260,24 @@ twenty app exec
 ```
 
 Run again after rebuilding to verify idempotency.
+
+Handlers receive `PostInstallPayload` (`{ previousVersion?: string; newVersion: string; hasPendingPermissions?: boolean }`). `hasPendingPermissions` is `true` when an upgrade requests wider access than the workspace has approved: the hook runs with the previous access, so skip the work that needs the new access and do it in the permissions approval hook below.
+
+## Permissions Approval Hook
+
+Use `definePermissionsApprovalLogicFunction` for work that needs access an upgrade requested but the workspace has not approved yet, such as a backfill over an object the app could not read before. It runs once a member approves the pending permissions, with that access in place.
+
+Permissions approval hook files live alongside other logic functions (typically `src/logic-functions/permissions-approval.ts`). Kebab-case filename, one export per file.
+
+It only runs after an approval: a fresh install, an upgrade with nothing pending and dev sync never run it, so keep the same work in the post-install hook for those cases. It always runs asynchronously with retries, and a failure never undoes the approval.
+
+Handlers receive `PermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` has the role manifest shape (`recordsPermissions.canReadAllRecords`…, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `canAccessAllTools`…, `permissionFlagUniversalIdentifiers`), where `true` marks access the approval added; see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
+
+Invoke locally:
+
+```bash
+twenty app exec --permissions-approval
+```
 
 ## Uninstall Hook
 

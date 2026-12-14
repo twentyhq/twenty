@@ -6,7 +6,7 @@ description: قم بتهيئة التطبيق نفسه — هويته، والأ
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## ما تغطيه طبقة التكوين
+## ما تغطيه طبقة التكوين {#what-the-config-layer-covers}
 
 طبقة **الإعدادات (config layer)** لتطبيق Twenty هي ما يصف التطبيق *للمنصة* — هويته، والأذونات التي يمتلكها، والكود الذي يعمل أثناء التثبيت أو الترقية. هذه التصريحات لا تضيف أشكال بيانات جديدة أو سلوكًا وقت التشغيل؛ بل تخبر Twenty *من هو التطبيق* و*كيفية إعداده*.
 
@@ -35,7 +35,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
        └──────────────────────────────────┘
 ```
 
-## في هذا القسم
+## في هذا القسم {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ar/developers/extend/apps/config/application" img="/images/user-guide/halftone/card-page-application-config.svg">
@@ -52,7 +52,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
   </Card>
 </CardGroup>
 
-## كيفية ترابط الأجزاء
+## كيفية ترابط الأجزاء {#how-the-pieces-relate}
 
 * **التطبيق (Application)** هو نقطة الدخول. يحتوي كل تطبيق على استدعاء واحد فقط `defineApplication()`، ويشير إلى **دور (Role)** واحد باعتباره الدور الافتراضي له.
 * يتحكم **الدور** في ما يمكن لوظائف منطق التطبيق ومكوّنات الواجهة الأمامية قراءته وكتابته. اتبع مبدأ أقل امتياز ممكن: امنح فقط الصلاحيات التي يحتاجها الكود فعليًا.

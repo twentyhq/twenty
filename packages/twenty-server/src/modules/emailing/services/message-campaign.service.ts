@@ -23,11 +23,14 @@ import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
+import { UsageLimitSpeedService } from 'src/engine/core-modules/usage-limit/services/usage-limit-speed.service';
+import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
+import { UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
 import { type UsageSpenders } from 'src/engine/core-modules/usage/types/usage-spenders.type';
 import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { MessageChannelMetadataService } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { CampaignInboxSendAllowanceService } from 'src/modules/emailing/services/campaign-inbox-send-allowance.service';
 import { CampaignSenderValidationService } from 'src/modules/emailing/services/campaign-sender-validation.service';
@@ -48,8 +51,6 @@ import { sendableCampaignSchema } from 'src/modules/emailing/zod-schemas/sendabl
 
 type SendableCampaign = z.infer<typeof sendableCampaignSchema>;
 
-const TEST_SEND_THROTTLE = { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 };
-
 @Injectable()
 export class MessageCampaignService {
   private readonly logger = new Logger(MessageCampaignService.name);
@@ -67,7 +68,7 @@ export class MessageCampaignService {
     private readonly campaignVariableService: CampaignVariableService,
     private readonly messageCampaignAudienceService: MessageCampaignAudienceService,
     private readonly messageCampaignLifecycleService: MessageCampaignLifecycleService,
-    private readonly throttlerService: ThrottlerService,
+    private readonly usageLimitSpeedService: UsageLimitSpeedService,
     private readonly emailBillingService: EmailBillingService,
     private readonly i18nService: I18nService,
   ) {}
@@ -102,20 +103,20 @@ export class MessageCampaignService {
 
   async previewSend({
     workspaceId,
-    userWorkspaceId,
+    spenders,
     campaignId,
     scheduledAt,
     locale,
   }: {
     workspaceId: string;
-    userWorkspaceId: string;
+    spenders: UsageSpenders;
     campaignId: string;
     scheduledAt?: Date;
     locale?: keyof typeof APP_LOCALES;
   }): Promise<PreviewMessageCampaignSendOutputDTO> {
     const checkFailure = await this.checkCampaignSendOrThrow({
       workspaceId,
-      userWorkspaceId,
+      spenders,
       campaignId,
       requestedScheduledAt: scheduledAt,
     })
@@ -187,7 +188,7 @@ export class MessageCampaignService {
       audience,
     } = await this.checkCampaignSendOrThrow({
       workspaceId,
-      userWorkspaceId,
+      spenders: { userWorkspaceId },
       campaignId,
       requestedScheduledAt,
     });
@@ -221,12 +222,12 @@ export class MessageCampaignService {
 
   private async checkCampaignSendOrThrow({
     workspaceId,
-    userWorkspaceId,
+    spenders,
     campaignId,
     requestedScheduledAt,
   }: {
     workspaceId: string;
-    userWorkspaceId: string;
+    spenders: UsageSpenders;
     campaignId: string;
     requestedScheduledAt?: Date;
   }) {
@@ -282,7 +283,7 @@ export class MessageCampaignService {
 
     const sendRefusal = await this.emailBillingService.findEmailSendRefusal({
       workspaceId,
-      spenders: { userWorkspaceId },
+      spenders,
       emailCount: sendableRecipients.length,
     });
 
@@ -418,12 +419,12 @@ export class MessageCampaignService {
 
   async sendCampaignTest({
     workspaceId,
-    userWorkspaceId,
+    spenders,
     campaignId,
     toAddress,
   }: {
     workspaceId: string;
-    userWorkspaceId: string;
+    spenders: UsageSpenders;
     campaignId: string;
     toAddress: string;
   }): Promise<EmailingDomainSendEmailResult> {
@@ -454,7 +455,7 @@ export class MessageCampaignService {
 
     return this.sendTest({
       workspaceId,
-      spenders: { userWorkspaceId },
+      spenders,
       toAddress,
       subject: campaign.subject,
       html: campaign.bodyTemplate,
@@ -520,12 +521,11 @@ export class MessageCampaignService {
       variables,
     });
 
-    await this.throttlerService.tokenBucketThrottleOrThrow(
-      `message-campaign-test-send:throttler:${workspaceId}`,
-      1,
-      TEST_SEND_THROTTLE.maxRequests,
-      TEST_SEND_THROTTLE.windowMs,
-    );
+    await this.usageLimitSpeedService.consumeOrThrow({
+      resourceType: UsageResourceType.EMAIL,
+      operationType: UsageOperationType.MESSAGE_CAMPAIGN_TEST_SEND,
+      authContext: buildSystemAuthContext(workspaceId),
+    });
 
     const result = await this.sendTestEmail({
       workspaceId,

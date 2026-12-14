@@ -23,14 +23,6 @@ export const TRUSTED_BY_LOGOS: readonly TrustedByLogo[] = [
   },
   {
     aspectRatio: 1,
-    grayBrightness: 0.9,
-    grayOpacity: 0.74,
-    heightPx: 34,
-    name: 'Bayer',
-    src: '/images/logo-bar/bayer.webp',
-  },
-  {
-    aspectRatio: 1,
     grayOpacity: 0.42,
     heightPx: 34,
     name: 'Corgi',
@@ -51,11 +43,12 @@ export const TRUSTED_BY_LOGOS: readonly TrustedByLogo[] = [
     src: '/images/logo-bar/faz.svg',
   },
   {
-    aspectRatio: 4.268,
-    grayOpacity: 0.55,
-    heightPx: 22,
-    name: 'Wazoku',
-    src: '/images/logo-bar/wazoku.svg',
+    aspectRatio: 1,
+    grayBrightness: 0.9,
+    grayOpacity: 0.74,
+    heightPx: 34,
+    name: 'Bayer',
+    src: '/images/logo-bar/bayer.webp',
   },
   {
     aspectRatio: 2.588,

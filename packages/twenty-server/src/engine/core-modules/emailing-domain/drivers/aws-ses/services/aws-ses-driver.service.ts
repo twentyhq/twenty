@@ -15,7 +15,7 @@ import {
   NotFoundException,
   PutEmailIdentityDkimAttributesCommand,
 } from '@aws-sdk/client-sesv2';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type AwsSesDriverConfig } from 'src/engine/core-modules/emailing-domain/drivers/interfaces/driver-config.interface';
 import {
@@ -48,6 +48,7 @@ import {
   EmailingDomainExceptionCode,
 } from 'src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception';
 import { type VerificationRecord } from 'src/engine/core-modules/emailing-domain/drivers/types/verifications-record.type';
+import { areCnameRecordsPublished } from 'src/engine/core-modules/emailing-domain/utils/are-cname-records-published.util';
 
 export class AwsSesDriver implements EmailingDomainDriverInterface {
   private readonly logger = new Logger(AwsSesDriver.name);
@@ -189,6 +190,23 @@ export class AwsSesDriver implements EmailingDomainDriverInterface {
       const identity = await this.findEmailIdentity(input.domain);
 
       if (identity?.DkimAttributes?.Status !== 'FAILED') {
+        return;
+      }
+
+      const dkimRecords = buildAwsSesVerificationRecords({
+        domain: input.domain,
+        dkimTokens: identity.DkimAttributes.Tokens ?? [],
+        region: this.config.region,
+      }).filter((record) => record.type === 'CNAME');
+
+      if (!isNonEmptyArray(dkimRecords)) {
+        return;
+      }
+
+      const areDkimRecordsPublished =
+        await areCnameRecordsPublished(dkimRecords);
+
+      if (!areDkimRecordsPublished) {
         return;
       }
 

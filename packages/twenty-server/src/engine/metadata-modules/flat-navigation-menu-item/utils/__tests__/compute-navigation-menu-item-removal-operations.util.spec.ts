@@ -38,6 +38,7 @@ const buildFlatNavigationMenuItem = (
   nativePageKey: null,
   builtInSectionKey: null,
   visibleItemLimit: null,
+  conditionalAvailability: null,
   icon: null,
   color: null,
   position: 0,

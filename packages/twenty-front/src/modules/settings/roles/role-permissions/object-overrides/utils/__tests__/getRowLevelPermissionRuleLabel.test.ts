@@ -128,4 +128,36 @@ describe('getRowLevelPermissionRuleLabel', () => {
       }),
     ).toBe('Related to is empty');
   });
+
+  it('should name the member relation a dynamic value is reached through', () => {
+    expect(
+      getRowLevelPermissionRuleLabel({
+        predicates: [
+          buildPredicate({
+            fieldMetadataId: 'account-owner-field',
+            value: null,
+            workspaceMemberFieldMetadataId: 'membership-company-field',
+            workspaceMemberRelationFieldMetadataId: 'member-memberships-field',
+          }),
+        ],
+        objectMetadataItem: OBJECT_METADATA_ITEM,
+        fieldMetadataItemByIdMap: new Map(
+          [
+            {
+              id: 'member-memberships-field',
+              name: 'memberships',
+              label: 'Memberships',
+              type: FieldMetadataType.RELATION,
+            },
+            {
+              id: 'membership-company-field',
+              name: 'company',
+              label: 'Company',
+              type: FieldMetadataType.RELATION,
+            },
+          ].map((field): [string, typeof field] => [field.id, field]),
+        ),
+      }),
+    ).toBe('Account Owner is my Memberships / Company');
+  });
 });

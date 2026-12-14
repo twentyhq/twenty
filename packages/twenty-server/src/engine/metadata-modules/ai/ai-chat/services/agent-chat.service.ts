@@ -141,6 +141,36 @@ export class AgentChatService {
     };
   }
 
+  async addAnswerTurn({
+    threadId,
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    threadId: string;
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<string> {
+    const actor = this.getMessageSenderActor({
+      workspaceId,
+      workspaceMemberId,
+    });
+    const applicationId = resolveMessageSenderApplicationId({
+      workspaceId,
+      workspaceMemberId,
+    });
+
+    return this.conversationWriterService.insertTurn({
+      workspaceId,
+      threadId,
+      agentId: null,
+      status: AgentTurnStatus.RUNNING,
+      createdBy:
+        isDefined(actor) && isDefined(applicationId)
+          ? { ...actor, context: { ...actor.context, applicationId } }
+          : actor,
+    });
+  }
+
   // the contexts are the thread owner's, so the turns of other participants run without them
   async getThreadContexts({
     threadId,
@@ -267,6 +297,30 @@ export class AgentChatService {
         senderWorkspaceMemberId: workspaceMemberId,
       },
     });
+  }
+
+  async isBuiltInAssistantMessageInThread({
+    messageId,
+    threadId,
+    workspaceId,
+  }: {
+    messageId: string;
+    threadId: string;
+    workspaceId: string;
+  }): Promise<boolean> {
+    const message = await this.messageRepository.findOne(workspaceId, {
+      where: { id: messageId, threadId, role: AgentMessageRole.ASSISTANT },
+    });
+
+    if (!isDefined(message?.turnId)) {
+      return false;
+    }
+
+    const turn = await this.turnRepository.findOne(workspaceId, {
+      where: { id: message.turnId, threadId },
+    });
+
+    return isBuiltInAssistantMessage({ message, turn });
   }
 
   async deleteAssistantMessagesForTurn({

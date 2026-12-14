@@ -1,14 +1,18 @@
+import { type MockedResponse } from '@apollo/client/testing';
 import { MockedProvider } from '@apollo/client/testing/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import userEvent from '@testing-library/user-event';
 import { IconComment, IconHome, IconSettings } from 'twenty-ui/icon';
+import { ToastProvider } from 'twenty-ui/components/feedback';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
@@ -18,13 +22,18 @@ import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation
 import { useNavigationDrawerTabs } from '@/navigation/hooks/useNavigationDrawerTabs';
 import { useSwitchNavigationDrawerTab } from '@/navigation/hooks/useSwitchNavigationDrawerTab';
 import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
+import { STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
 import { NavigationMenuItemType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
-import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
+import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
+import { type useNavigationMenuChatAttention } from '@/navigation-menu-item/display/hooks/useNavigationMenuChatAttention';
 import {
-  GetAgentChatOpenThreadsSummaryDocument,
+  GetInboxAttentionDocument,
+  InboxAttentionLevel,
   PermissionFlagType,
+  ResetNavigationMenuHomeToDefaultDocument,
 } from '~/generated-metadata/graphql';
 import { mockedUserData } from '~/testing/mock-data/users';
 
@@ -77,11 +86,9 @@ jest.mock(
 
 let mockIsInboxEnabled = true;
 let mockCanCustomizeSidebar = true;
-let mockChatAttention: {
-  chatAttention: InboxChatAttention | null;
-  unreadOpenThreadCount: number;
-  getTabChatAttention: (tabId: string | null) => InboxChatAttention | null;
-} | null = null;
+let mockChatAttention: ReturnType<
+  typeof useNavigationMenuChatAttention
+> | null = null;
 
 jest.mock(
   '@/navigation-menu-item/display/hooks/useNavigationMenuChatAttention',
@@ -120,19 +127,31 @@ const salesTab: NamedNavigationMenuItem = {
   updatedAt: '2026-01-01',
 };
 
-const buildOpenThreadsSummaryMock = (hasUnreadOpenThread: boolean) => ({
-  request: { query: GetAgentChatOpenThreadsSummaryDocument },
+const NO_INBOX_ATTENTION: InboxAttentionCount = {
+  count: 0,
+  level: InboxAttentionLevel.NONE,
+};
+
+const buildInboxAttentionMock = (total: InboxAttentionCount) => ({
+  request: { query: GetInboxAttentionDocument },
   delay: 0,
   result: {
     data: {
-      agentChatOpenThreadsSummary: {
-        __typename: 'AgentChatOpenThreadsSummary' as const,
-        openThreadCount: 1,
-        unreadOpenThreadCount: hasUnreadOpenThread ? 1 : 0,
-        needsInputThreadCount: 0,
-        hasUnreadOpenThread,
-        hasUnreadMentionThread: false,
-        hasUnreadAssignedThread: false,
+      inboxAttention: {
+        __typename: 'InboxAttention' as const,
+        total: { __typename: 'InboxAttentionCount' as const, ...total },
+        triage: { __typename: 'InboxAttentionCount' as const, ...total },
+        channels: [],
+        directMessages: [],
+        triageCounts: {
+          __typename: 'InboxTriageCounts' as const,
+          openCount: 0,
+          needsInputCount: 0,
+          mentionedCount: 0,
+          assignedToMeCount: 0,
+          assignedCount: 0,
+          unassignedCount: 0,
+        },
       },
     },
   },
@@ -140,14 +159,27 @@ const buildOpenThreadsSummaryMock = (hasUnreadOpenThread: boolean) => ({
 
 const renderTabSwitcher = ({
   isLayoutCustomizationModeEnabled = false,
-  hasUnreadOpenThread = false,
+  inboxAttention = NO_INBOX_ATTENTION,
   isPinnedToBottom = false,
+  navigationMenuItems,
+  mocks = [],
 }: {
   isLayoutCustomizationModeEnabled?: boolean;
-  hasUnreadOpenThread?: boolean;
+  inboxAttention?: InboxAttentionCount;
   isPinnedToBottom?: boolean;
+  navigationMenuItems?: NamedNavigationMenuItem[];
+  mocks?: MockedResponse[];
 } = {}) => {
   const store = createStore();
+
+  if (isDefined(navigationMenuItems)) {
+    store.set(metadataStoreState.atomFamily('navigationMenuItems'), {
+      current: navigationMenuItems,
+      draft: [],
+      status: 'up-to-date',
+    });
+    store.set(navigationMenuItemsDraftState.atom, []);
+  }
 
   store.set(
     isLayoutCustomizationModeEnabledState.atom,
@@ -162,11 +194,13 @@ const renderTabSwitcher = ({
     <I18nProvider i18n={i18n}>
       <JotaiProvider store={store}>
         <MockedProvider
-          mocks={[buildOpenThreadsSummaryMock(hasUnreadOpenThread)]}
+          mocks={[buildInboxAttentionMock(inboxAttention), ...mocks]}
         >
-          <MainNavigationDrawerTabSwitcher
-            isPinnedToBottom={isPinnedToBottom}
-          />
+          <ToastProvider>
+            <MainNavigationDrawerTabSwitcher
+              isPinnedToBottom={isPinnedToBottom}
+            />
+          </ToastProvider>
         </MockedProvider>
       </JotaiProvider>
     </I18nProvider>,
@@ -175,7 +209,7 @@ const renderTabSwitcher = ({
   return { store };
 };
 
-const waitForOpenThreadsSummary = () =>
+const waitForInboxAttention = () =>
   act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
 describe('MainNavigationDrawerTabSwitcher', () => {
@@ -206,6 +240,7 @@ describe('MainNavigationDrawerTabSwitcher', () => {
       .mocked(useActiveNavigationDrawerTab)
       .mockReturnValue(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
     jest.mocked(useSwitchNavigationDrawerTab).mockReturnValue({
+      closeSettings: jest.fn(),
       switchNavigationDrawerTab: mockSwitchNavigationDrawerTab,
       switchToNavigationMenu: jest.fn(),
       switchToNavigationMenuTab: mockSwitchToNavigationMenuTab,
@@ -286,25 +321,38 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     },
   );
 
-  it('marks the inbox while one of its open chats is unread', async () => {
-    renderTabSwitcher({ hasUnreadOpenThread: true });
+  it.each([
+    [InboxAttentionLevel.RED, 'AI, needs your attention', 'red'],
+    [InboxAttentionLevel.GRAY, 'AI, has updates', 'tertiary'],
+  ] as const)(
+    'labels and counts the inbox by its %s attention',
+    async (level, expectedName, expectedBadgeColor) => {
+      renderTabSwitcher({ inboxAttention: { count: 3, level } });
 
-    expect(
-      await screen.findByRole('button', { name: 'AI, 1 unread' }),
-    ).toBeInTheDocument();
-  });
+      const inboxButton = await screen.findByRole('button', {
+        name: expectedName,
+      });
 
-  it('does not mark the inbox when its open chats are read', async () => {
+      expect(within(inboxButton).getByText('3')).toHaveAttribute(
+        'data-badge-color',
+        expectedBadgeColor,
+      );
+    },
+  );
+
+  it('does not mark the inbox when nothing needs attention', async () => {
     renderTabSwitcher();
-    await waitForOpenThreadsSummary();
+    await waitForInboxAttention();
 
     expect(screen.getByRole('button', { name: 'AI' })).toBeInTheDocument();
   });
 
-  it('does not mark unread chats while the inbox feature flag is off', async () => {
+  it('does not mark the inbox while the inbox feature flag is off', async () => {
     mockIsInboxEnabled = false;
-    renderTabSwitcher({ hasUnreadOpenThread: true });
-    await waitForOpenThreadsSummary();
+    renderTabSwitcher({
+      inboxAttention: { count: 1, level: InboxAttentionLevel.RED },
+    });
+    await waitForInboxAttention();
 
     expect(screen.getByRole('button', { name: 'AI' })).toBeInTheDocument();
   });
@@ -313,8 +361,10 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     jest
       .mocked(useActiveNavigationDrawerTab)
       .mockReturnValue(NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY);
-    renderTabSwitcher({ hasUnreadOpenThread: true });
-    await waitForOpenThreadsSummary();
+    renderTabSwitcher({
+      inboxAttention: { count: 1, level: InboxAttentionLevel.RED },
+    });
+    await waitForInboxAttention();
 
     expect(screen.getByRole('button', { name: 'AI' })).toBeInTheDocument();
   });
@@ -413,7 +463,209 @@ describe('MainNavigationDrawerTabSwitcher', () => {
     expect(await screen.findByText('Delete tab')).toBeInTheDocument();
   });
 
-  it('does not open the sidebar tab menu on right-click outside edit mode', async () => {
+  it('brings a deleted tab back with its sections from the add tab menu', async () => {
+    const deletedChatsTab = {
+      ...salesTab,
+      id: 'chats-tab-id',
+      name: 'Chats',
+      icon: 'IconMessage',
+      isActive: false,
+    };
+    const chatsSection = {
+      ...salesTab,
+      id: 'chats-section-id',
+      type: NavigationMenuItemType.SECTION,
+      name: 'Channels',
+      parentId: deletedChatsTab.id,
+    };
+    const { store } = renderTabSwitcher({
+      isLayoutCustomizationModeEnabled: true,
+      navigationMenuItems: [deletedChatsTab, chatsSection],
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add tab' }));
+
+    expect(
+      await screen.findByRole('menuitem', { name: 'New tab' }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Chats' }));
+
+    await waitFor(() =>
+      expect(store.get(navigationMenuItemsDraftState.atom)).toEqual([
+        expect.objectContaining({ id: deletedChatsTab.id, isActive: true }),
+        expect.objectContaining({ id: chatsSection.id }),
+      ]),
+    );
+  });
+
+  it('keeps the add tab button a plain button when no tab is deleted', async () => {
+    renderTabSwitcher({
+      isLayoutCustomizationModeEnabled: true,
+      navigationMenuItems: [],
+    });
+
+    expect(screen.getByRole('button', { name: 'Add tab' })).not.toHaveAttribute(
+      'aria-haspopup',
+    );
+  });
+
+  it('resets Home from its tab menu in edit mode', async () => {
+    const hiddenSection = {
+      ...salesTab,
+      id: 'hidden-section-id',
+      type: NavigationMenuItemType.SECTION,
+      name: 'Workspace',
+      isActive: false,
+    };
+    const restoredSection = {
+      __typename: 'NavigationMenuItem' as const,
+      ...hiddenSection,
+      isActive: true,
+    };
+    const { store } = renderTabSwitcher({
+      isLayoutCustomizationModeEnabled: true,
+      navigationMenuItems: [hiddenSection],
+      mocks: [
+        {
+          request: { query: ResetNavigationMenuHomeToDefaultDocument },
+          result: {
+            data: { resetNavigationMenuHomeToDefault: [restoredSection] },
+          },
+        },
+      ],
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Home' }));
+    await userEvent.click(await screen.findByText('Reset Home'));
+
+    expect(
+      await screen.findByText('Reset Home to default'),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+
+    await waitFor(() =>
+      expect(store.get(navigationMenuItemsDraftState.atom)).toEqual([
+        expect.objectContaining({ id: hiddenSection.id, isActive: true }),
+      ]),
+    );
+  });
+
+  it('shows the current Home name in its tab menu in edit mode', async () => {
+    const homeTab = {
+      ...salesTab,
+      id: 'home-tab-id',
+      universalIdentifier:
+        STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS.homeTab
+          .universalIdentifier,
+      name: 'Home base',
+      icon: 'IconHome',
+    };
+    const { store } = renderTabSwitcher({
+      isLayoutCustomizationModeEnabled: true,
+      navigationMenuItems: [homeTab],
+    });
+
+    act(() => store.set(navigationMenuItemsDraftState.atom, [homeTab]));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Home' }));
+
+    expect(await screen.findByLabelText('Tab name')).toHaveValue('Home base');
+  });
+
+  it('opens Home and its menu on right-click in edit mode', async () => {
+    jest
+      .mocked(useWorkspaceNavigationMenuContainers)
+      .mockReturnValue([salesTab]);
+    jest.mocked(useActiveNavigationMenuTab).mockReturnValue(salesTab);
+
+    renderTabSwitcher({ isLayoutCustomizationModeEnabled: true });
+
+    await userEvent.pointer({
+      keys: '[MouseRight]',
+      target: screen.getByRole('button', { name: 'Home' }),
+    });
+
+    expect(mockSwitchNavigationDrawerTab).toHaveBeenCalledWith(
+      NAVIGATION_DRAWER_TABS.NAVIGATION_MENU,
+    );
+    expect(await screen.findByText('Reset Home')).toBeInTheDocument();
+  });
+
+  it('explains in edit mode that Home is a standard tab', async () => {
+    renderTabSwitcher({ isLayoutCustomizationModeEnabled: true });
+
+    await userEvent.hover(screen.getByRole('button', { name: 'Home' }));
+
+    expect(await screen.findByText('Standard tab')).toBeInTheDocument();
+    expect(
+      screen.getByText("Customizable, but can't be deleted or reordered"),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the Home tab without a menu outside edit mode', async () => {
+    renderTabSwitcher();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Home' }));
+
+    expect(screen.queryByText('Reset Home')).not.toBeInTheDocument();
+  });
+
+  it('offers Customize tab on right-click of a sidebar tab outside edit mode', async () => {
+    jest
+      .mocked(useWorkspaceNavigationMenuContainers)
+      .mockReturnValue([salesTab]);
+
+    const { store } = renderTabSwitcher();
+
+    mockEnterLayoutCustomizationMode.mockImplementationOnce(() => {
+      store.set(isLayoutCustomizationModeEnabledState.atom, true);
+      return true;
+    });
+
+    await userEvent.pointer({
+      keys: '[MouseRight]',
+      target: screen.getByLabelText('Sales'),
+    });
+
+    expect(mockSwitchToNavigationMenuTab).not.toHaveBeenCalled();
+
+    await userEvent.click(await screen.findByText('Customize tab'));
+
+    expect(await screen.findByText('Delete tab')).toBeInTheDocument();
+    expect(mockSwitchToNavigationMenuTab).toHaveBeenCalledWith('sales-tab-id');
+  });
+
+  it('offers Customize tab on right-click of Home outside edit mode', async () => {
+    const homeTab = {
+      ...salesTab,
+      id: 'home-tab-id',
+      universalIdentifier:
+        STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS.homeTab
+          .universalIdentifier,
+      name: 'Home',
+      icon: 'IconHome',
+    };
+    const { store } = renderTabSwitcher({ navigationMenuItems: [homeTab] });
+
+    mockEnterLayoutCustomizationMode.mockImplementationOnce(() => {
+      store.set(navigationMenuItemsDraftState.atom, [homeTab]);
+      store.set(isLayoutCustomizationModeEnabledState.atom, true);
+      return true;
+    });
+
+    await userEvent.pointer({
+      keys: '[MouseRight]',
+      target: screen.getByRole('button', { name: 'Home' }),
+    });
+    await userEvent.click(await screen.findByText('Customize tab'));
+
+    expect(await screen.findByText('Reset Home')).toBeInTheDocument();
+  });
+
+  it('leaves the right-click of tabs alone when the sidebar cannot be customized', async () => {
+    mockCanCustomizeSidebar = false;
     jest
       .mocked(useWorkspaceNavigationMenuContainers)
       .mockReturnValue([salesTab]);
@@ -425,8 +677,7 @@ describe('MainNavigationDrawerTabSwitcher', () => {
       target: screen.getByLabelText('Sales'),
     });
 
-    expect(mockSwitchToNavigationMenuTab).not.toHaveBeenCalled();
-    expect(screen.queryByText('Delete tab')).not.toBeInTheDocument();
+    expect(screen.queryByText('Customize tab')).not.toBeInTheDocument();
   });
 
   it('opens the Customize tab menu when the active sidebar tab is clicked again', async () => {
@@ -547,7 +798,7 @@ describe('MainNavigationDrawerTabSwitcher', () => {
 
   it.each([
     [true, 'Sales'],
-    [false, 'Sales, needs your input'],
+    [false, 'Sales, needs your attention'],
   ] as const)(
     'drops the attention from the open sidebar tab only while the drawer is expanded (expanded=%s)',
     (isExpanded, expectedName) => {
@@ -559,9 +810,9 @@ describe('MainNavigationDrawerTabSwitcher', () => {
         .mockReturnValue([salesTab]);
       jest.mocked(useActiveNavigationMenuTab).mockReturnValue(salesTab);
       mockChatAttention = {
-        chatAttention: 'needs-input',
-        unreadOpenThreadCount: 0,
-        getTabChatAttention: () => 'needs-input',
+        inboxAttention: { count: 1, level: InboxAttentionLevel.RED },
+        hasRedChatAttention: true,
+        getTabChatAttentionLevel: () => 'RED',
       };
 
       renderTabSwitcher();
@@ -595,21 +846,21 @@ describe('MainNavigationDrawerTabSwitcher', () => {
       .mockReturnValue([salesTab]);
     jest.mocked(useActiveNavigationMenuTab).mockReturnValue(salesTab);
     mockChatAttention = {
-      chatAttention: 'unread',
-      unreadOpenThreadCount: 0,
-      getTabChatAttention: (tabId) => (tabId === null ? 'unread' : null),
+      inboxAttention: { count: 1, level: InboxAttentionLevel.GRAY },
+      hasRedChatAttention: false,
+      getTabChatAttentionLevel: (tabId) => (tabId === null ? 'GRAY' : 'NONE'),
     };
 
     renderTabSwitcher();
 
     expect(
-      screen.getByRole('button', { name: 'Home, unread' }),
+      screen.getByRole('button', { name: 'Home, has updates' }),
     ).toBeInTheDocument();
   });
 
   it.each([
     [true, 'Home'],
-    [false, 'Home, unread'],
+    [false, 'Home, has updates'],
   ] as const)(
     'drops the attention from open Home only while the drawer is expanded (expanded=%s)',
     (isExpanded, expectedName) => {
@@ -617,9 +868,9 @@ describe('MainNavigationDrawerTabSwitcher', () => {
         .mocked(useIsNavigationDrawerContentExpanded)
         .mockReturnValue(isExpanded);
       mockChatAttention = {
-        chatAttention: 'unread',
-        unreadOpenThreadCount: 0,
-        getTabChatAttention: (tabId) => (tabId === null ? 'unread' : null),
+        inboxAttention: { count: 1, level: InboxAttentionLevel.GRAY },
+        hasRedChatAttention: false,
+        getTabChatAttentionLevel: (tabId) => (tabId === null ? 'GRAY' : 'NONE'),
       };
 
       renderTabSwitcher();

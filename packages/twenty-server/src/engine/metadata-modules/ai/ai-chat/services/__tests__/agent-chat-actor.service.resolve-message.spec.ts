@@ -42,6 +42,7 @@ const buildService = (
         workspaceMemberId: OWNER_WORKSPACE_MEMBER_ID,
       }),
     } as never,
+    { findOne: jest.fn().mockResolvedValue(null) } as never,
     {} as never,
     { resolveWorkspaceMember } as never,
     {} as never,

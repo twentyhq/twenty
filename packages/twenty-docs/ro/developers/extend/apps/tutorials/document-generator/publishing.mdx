@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Adaugă metadate marketplace
+## Adaugă metadate marketplace {#add-marketplace-metadata}
 
 [application config](/ro/developers/extend/apps/config/application) posedă identitatea
 care apare în bazar: author, categorie, logo, and support
@@ -42,7 +42,7 @@ Adăugați de asemenea cuvântul cheie `douăzeci și douăzeci de aplicații` �
 { "keywords": ["twenty-app"] }
 ```
 
-## Adaugă capturi de ecran galerie
+## Adaugă capturi de ecran galerie {#add-gallery-screenshots}
 
 O listă de marketplace se vinde cu capturi de ecran. Plasează câteva fișiere PNG în
 `public/gallery/` și fă referire la ele cu `galleryImages` — acestea sunt afișate ca o
@@ -70,7 +70,7 @@ Dă același tratament `README.md` — este prima pagină pe npm și GitHub.
 Deschideți cu o propunere de valoare și o captură de ecran, listați funcțiile titlului,
 și păstrați detaliile de construcție sub îndoit.
 
-## Verifică înainte de livrare
+## Verifică înainte de livrare {#check-before-you-ship}
 
 Rulează aceleași porți CI face:
 
@@ -86,7 +86,7 @@ o bună verificare finală. Vezi
 [Testing](/ro/developers/extend/apps/operations/testing) şi
 [Sincronizare şi Recuperare](/ro/developers/extend/apps/operations/sync-and-recovery).
 
-## Publicare
+## Publicare {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -103,7 +103,7 @@ twenty app publish --private -r <remote>
 Detalii complete şi lista de verificare a versiunii:
 [Publishing](/ro/developers/extend/apps/operations/publishing).
 
-## Ai construit o aplicație 🎉
+## Ai construit o aplicație 🎉 {#you-built-an-app-}
 
 În şase capitole aţi folosit cea mai mare parte a suprafeţei SDK:
 
@@ -116,7 +116,7 @@ Detalii complete şi lista de verificare a versiunii:
 Aplicația finalizată este la
 [`packages/twenty-apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator).
 
-## Unde să mergi mai departe
+## Unde să mergi mai departe {#where-to-go-next}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ro/developers/extend/apps/data/overview" img="/images/documentation/section-overview-icons-v1/apps-data.svg">

@@ -15,6 +15,7 @@ const StyledDropdownMenuInnerSelectDropdownButton = styled.div`
   cursor: pointer;
 
   display: flex;
+  flex-shrink: 0;
   font-size: ${themeCssVariables.font.size.sm};
 
   font-weight: ${themeCssVariables.font.weight.medium};

@@ -1,4 +1,6 @@
 import { useAuth } from '@/auth/hooks/useAuth';
+import { CREATE_NEW_WORKSPACE_ACTION } from '@/auth/sign-in-up/constants/CreateNewWorkspaceAction';
+import { SIGN_IN_UP_ACTION_SEARCH_PARAM } from '@/auth/sign-in-up/constants/SignInUpActionSearchParam';
 import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { countAvailableWorkspaces } from '@/auth/utils/availableWorkspacesUtils';
@@ -14,7 +16,6 @@ import { DEFAULT_WORKSPACE_LOGO } from '@/ui/navigation/navigation-drawer/consta
 import { OPEN_RECORD_IN_OPTIONS } from '@/navigation/constants/OpenRecordInOptions';
 import { useColorScheme } from '@/workspace-member/hooks/useColorScheme';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { getWorkspaceAvatarColorSeed } from '@/workspace/utils/getWorkspaceAvatarColorSeed';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -36,7 +37,6 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const MultiWorkspaceDropdownDefaultComponents = () => {
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
@@ -58,9 +58,6 @@ export const MultiWorkspaceDropdownDefaultComponents = () => {
   const navigateSettings = useNavigateSettings();
   const isMobile = useIsMobile();
   const canDisplaySidePanel = !isMobile;
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
 
   const handleSettings = () => {
     navigateSettings(SettingsPath.ProfilePage);
@@ -73,7 +70,9 @@ export const MultiWorkspaceDropdownDefaultComponents = () => {
   const createWorkspace = () => {
     redirectToDefaultDomain({
       pathname: AppPath.SignInUp,
-      searchParams: { action: 'create-new-workspace' },
+      searchParams: {
+        [SIGN_IN_UP_ACTION_SEARCH_PARAM]: CREATE_NEW_WORKSPACE_ACTION,
+      },
     });
   };
 
@@ -150,14 +149,6 @@ export const MultiWorkspaceDropdownDefaultComponents = () => {
         </>
       )}
       <Dropdown.Section>
-        {!isCustomizableSidebarEnabled && isMobile && (
-          <Dropdown.ActionItem
-            startIcon={<IconSettings />}
-            onClick={handleSettings}
-          >
-            {t`Settings`}
-          </Dropdown.ActionItem>
-        )}
         <Dropdown.ActionItem
           startIcon={
             <SelectOptionIcon
@@ -203,19 +194,15 @@ export const MultiWorkspaceDropdownDefaultComponents = () => {
           </Dropdown.ActionItem>
         )}
       </Dropdown.Section>
-      {isCustomizableSidebarEnabled && (
-        <>
-          <Dropdown.Separator />
-          <Dropdown.Section>
-            <Dropdown.ActionItem
-              startIcon={<IconSettings />}
-              onClick={handleSettings}
-            >
-              {t`Settings`}
-            </Dropdown.ActionItem>
-          </Dropdown.Section>
-        </>
-      )}
+      <Dropdown.Separator />
+      <Dropdown.Section>
+        <Dropdown.ActionItem
+          startIcon={<IconSettings />}
+          onClick={handleSettings}
+        >
+          {t`Settings`}
+        </Dropdown.ActionItem>
+      </Dropdown.Section>
     </>
   );
 };

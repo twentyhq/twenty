@@ -19,8 +19,6 @@ import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/d
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type NavigationMenuAiChatRecentsSectionProps = {
   visibleItemLimit?: number | null;
@@ -33,14 +31,9 @@ export const NavigationMenuAiChatRecentsSection = ({
 }: NavigationMenuAiChatRecentsSectionProps) => {
   const { t } = useLingui();
   const currentThreadId = useAiChatPageThreadId();
-  const isAiChatInboxEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-  );
-  const { handleThreadClick } = useAiChatThreadClick(
-    isAiChatInboxEnabled
-      ? { shouldOpenInFullPage: true }
-      : { resetNavigationStack: true },
-  );
+  const { handleThreadClick } = useAiChatThreadClick({
+    shouldOpenInFullPage: true,
+  });
   const isExpanded = useIsNavigationDrawerContentExpanded();
   const { threads, inboxThreadList, isLoading } = useInboxThreadList(
     INBOX_RECENT_THREAD_LIST_SOURCE,

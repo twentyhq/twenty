@@ -95,6 +95,37 @@ describe('buildSettingsSearchEntries', () => {
     ]);
   });
 
+  it('should index a tab with its own keywords', () => {
+    const entries = buildSettingsSearchEntries({
+      pageDefinitions: [
+        {
+          path: SettingsPath.AdminPanel,
+          label: message('Admin Panel'),
+          Icon: IconCode,
+          tabs: {
+            'config-variables': {
+              label: message('Config'),
+              Icon: IconApi,
+              keywords: [message('Config Variables')],
+            },
+          },
+        },
+      ],
+      translate,
+    });
+
+    expect(
+      entries.map(({ label, keywords, link }) => ({ label, keywords, link })),
+    ).toEqual([
+      { label: 'Admin Panel', keywords: [], link: '/settings/admin-panel' },
+      {
+        label: 'Config',
+        keywords: ['Config Variables'],
+        link: '/settings/admin-panel#config-variables',
+      },
+    ]);
+  });
+
   it('should skip a tab that repeats the page label, keep its sections under the page and move a repeated section keywords to the page', () => {
     const entries = buildSettingsSearchEntries({
       pageDefinitions: [

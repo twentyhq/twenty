@@ -5,7 +5,7 @@ description: Rulați mediul complet de dezvoltare Twenty cu CLI-ul.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Porniți Twenty local
+## Porniți Twenty local {#start-twenty-locally}
 
 Instalați și porniți Docker, apoi rulați:
 
@@ -37,7 +37,7 @@ Instanțele noi ascultă numai pe loopback, pe portul `2020`. Utilizați `--port
 creați o instanță pentru a alege alt port. Utilizați un context local pentru socket Docker;
 motoarele Docker la distanță nu sunt acceptate de aceste comenzi.
 
-## Faceți upgrade sau resetați
+## Faceți upgrade sau resetați {#upgrade-or-reset}
 
 ```bash
 twenty local upgrade 2.53.1
@@ -68,7 +68,7 @@ twenty local start
 Resetarea cere confirmare. Scripturile trebuie să treacă de `--yes`. Credențialele de la telecomenzi salvate și
 nu sunt șterse.
 
-## Teste de integrare
+## Teste de integrare {#integration-tests}
 
 Utilizați instanța de test separată, cu portul implicit `2021`:
 
@@ -86,7 +86,7 @@ Fluxul de lucru CI generat configurează o instanță izolată prin
 `twentyhq/twenty/.github/actions/spawn-twenty-app-dev-test@main` și instalează separat
 CLI-ul independent.
 
-## Alte configurări locale
+## Alte configurări locale {#other-local-setups}
 
 Pentru un checkout al codului-sursă Twenty, funcționează și mediul de dezvoltare existent:
 
@@ -100,7 +100,7 @@ Utilizați URL-ul și portul efective ale serverului dvs. Pentru spațiile de lu
 numele de gazdă al spațiului de lucru. Pentru implementarea în producție, urmați
 [ghidul de auto-găzduire](/ro/developers/self-host/self-host).
 
-## Dependențele proiectului
+## Dependențele proiectului {#project-dependencies}
 
 `twenty app init` declară `twenty-sdk`, `twenty-client-sdk` și `twenty-ui` în
 `devDependencies`, dar nu le instalează. Cu CLI-ul `twenty` instalat

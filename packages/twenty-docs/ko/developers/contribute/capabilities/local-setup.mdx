@@ -3,7 +3,7 @@ title: 로컬 설정
 description: 콘트리뷰터(기여자)나 호기심 많은 개발자를 위한 가이드로서, Twenty를 로컬에서 실행하고자 하는 분들에게 드리는 안내입니다.
 ---
 
-## 사전 준비
+## 사전 준비 {#prerequisites}
 
 <Tabs>
 <Tab title="Linux 및 macOS">
@@ -70,7 +70,7 @@ corepack enable
 
 ---
 
-## 1단계: Git 복제
+## 1단계: Git 복제 {#step-1-git-clone}
 
 터미널에서 다음 명령어를 실행하세요.
 
@@ -90,7 +90,7 @@ git clone https://github.com/twentyhq/twenty.git
 </Tab>
 </Tabs>
 
-## 2단계: 루트 위치 설정
+## 2단계: 루트 위치 설정 {#step-2-position-yourself-at-the-root}
 
 ```bash
 cd twenty
@@ -98,7 +98,7 @@ cd twenty
 
 다음 단계의 모든 명령어는 프로젝트 루트에서 실행하세요.
 
-## 3단계: PostgreSQL 데이터베이스 설정
+## 3단계: PostgreSQL 데이터베이스 설정 {#step-3-set-up-a-postgresql-database}
 
 <Tabs>
   <Tab title="리눅스">
@@ -194,7 +194,7 @@ cd twenty
 
 위의 Docker 옵션을 사용했다면, 기본 자격 증명은 사용자 `postgres`와 비밀번호 `postgres`입니다. 네이티브 PostgreSQL 설치의 경우, 로컬 머신에 구성된 자격 증명과 역할을 사용하세요.
 
-## 4단계: Redis 데이터베이스 (캐시) 설정
+## 4단계: Redis 데이터베이스 (캐시) 설정 {#step-4-set-up-a-redis-database-cache}
 
 Twenty는 최상의 성능을 제공하기 위해 Redis 캐시가 필요합니다.
 
@@ -236,7 +236,7 @@ Twenty는 최상의 성능을 제공하기 위해 Redis 캐시가 필요합니�
 
 클라이언트 GUI가 필요하다면 [Redis Insight](https://redis.io/insight/)를 권장합니다(무료 버전 제공).
 
-## 5단계: 환경 변수 설정
+## 5단계: 환경 변수 설정 {#step-5-set-up-environment-variables}
 
 프로젝트를 구성하기 위해 환경 변수나 `.env` 파일을 사용하세요. 자세한 내용은 [여기](/ko/developers/self-host/capabilities/setup)에서 확인하세요.
 
@@ -251,7 +251,7 @@ cp ./packages/twenty-server/.env.example ./packages/twenty-server/.env
 **멀티 워크스페이스 모드:** 기본적으로 Twenty는 하나의 워크스페이스만 생성할 수 있는 단일 워크스페이스 모드로 실행됩니다. 멀티 워크스페이스 지원을 활성화하려면(서브도메인 기반 기능을 테스트할 때 유용합니다), 서버의 `.env` 파일에서 `IS_MULTIWORKSPACE_ENABLED=true`로 설정하세요. 자세한 내용은 [멀티 워크스페이스 모드](/ko/developers/self-host/capabilities/setup#multi-workspace-mode)를 참조하세요.
 </Info>
 
-## 6단계: 의존성 설치
+## 6단계: 의존성 설치 {#step-6-installing-dependencies}
 
 Twenty 서버를 빌드하고 데이터베이스에 몇 가지 데이터를 시드하기 위해, 다음 명령어를 실행하세요:
 
@@ -261,7 +261,7 @@ yarn
 
 `npm`이나 `pnpm`은 작동하지 않음을 주의하세요.
 
-## 7단계: 프로젝트 실행
+## 7단계: 프로젝트 실행 {#step-7-running-the-project}
 
 <Tabs>
   <Tab title="리눅스">
@@ -300,7 +300,7 @@ npx nx start twenty-front
 npx nx start
 ```
 
-## 8단계: Twenty 사용하기
+## 8단계: Twenty 사용하기 {#step-8-use-twenty}
 
 **프론트엔드**
 
@@ -313,6 +313,6 @@ Twenty의 프론트엔드는 [http://localhost:3001](http://localhost:3001)에�
 * GraphQL API는 [http://localhost:3000/graphql](http://localhost:3000/graphql)에서 액세스할 수 있습니다
 * REST API는 [http://localhost:3000/rest](http://localhost:3000/rest)에서 액세스할 수 있습니다
 
-## 문제 해결
+## 문제 해결 {#troubleshooting}
 
 문제가 발생하면 [문제 해결](/ko/developers/self-host/capabilities/troubleshooting)에서 해결책을 확인하십시오.

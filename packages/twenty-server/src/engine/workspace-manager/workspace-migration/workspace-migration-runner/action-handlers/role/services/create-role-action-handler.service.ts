@@ -28,35 +28,36 @@ export class CreateRoleActionHandlerService extends WorkspaceMigrationRunnerActi
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRoleAction>): Promise<FlatCreateRoleAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'role',
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          applicationId: flatApplication.id,
-          id:
-            action.createdEntityIdByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
-          workspaceId,
-          roleTargetIds: [],
-          rowLevelPermissionPredicateIds: [],
-          rowLevelPermissionPredicateGroupIds: [],
-          objectPermissionIds: [],
-          rolePermissionFlagIds: [],
-          fieldPermissionIds: [],
-          rowLevelPermissionRuleIds: [],
-          agentChatChannelRoleIds: [],
-          ...emptyUniversalForeignKeyAggregators,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'role',
+            });
+
+          return {
+            ...universalFlatEntity,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            roleTargetIds: [],
+            rowLevelPermissionPredicateIds: [],
+            rowLevelPermissionPredicateGroupIds: [],
+            objectPermissionIds: [],
+            rolePermissionFlagIds: [],
+            fieldPermissionIds: [],
+            rowLevelPermissionRuleIds: [],
+            agentChatChannelRoleIds: [],
+            ...emptyUniversalForeignKeyAggregators,
+          };
         },
-      ],
+      }),
     };
   }
 

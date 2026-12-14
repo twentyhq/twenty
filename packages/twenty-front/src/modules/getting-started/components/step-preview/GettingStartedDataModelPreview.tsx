@@ -61,7 +61,7 @@ const StyledAnswer = styled.span`
   &[data-primary] {
     background-color: ${themeCssVariables.accent.accent9};
     border-color: ${themeCssVariables.accent.accent9};
-    color: ${themeCssVariables.font.color.inverted};
+    color: ${themeCssVariables.font.color.onAccent};
   }
 `;
 

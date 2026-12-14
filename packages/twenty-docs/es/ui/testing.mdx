@@ -8,11 +8,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import ComponentStorybookLayoutReference from '/snippets/ui/generated/testing/component-storybook-layout.mdx';
 import GroupedCatalogReference from '/snippets/ui/generated/testing/grouped-catalog.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `twenty-ui/testing` expone decoradores de Storybook, asistentes de diseño de vista previa y anulaciones de consultas de medios. Configura estilos y un [ThemeProvider](/es/ui/theming) en tu vista previa de Storybook antes de renderizar componentes con tema.
 
-## Roles de las historias
+## Roles de las historias {#story-roles}
 
 Comienza cada guía de componentes con una historia `Display` que muestre un ejemplo representativo y utilizable. Continúa con código de uso que reproduzca la vista previa mediante importaciones públicas. Los componentes compuestos demuestran sus partes en conjunto. Los proveedores y las ayudas de accesibilidad demuestran su efecto en contexto.
 
@@ -41,7 +41,7 @@ export default meta;
 export const Display = { args: { children: 'Save changes' } };
 ```
 
-## Catálogo agrupado
+## Catálogo agrupado {#groupedcatalog}
 
 `GroupedCatalog` proporciona a los catálogos seleccionados un diseño compartido para encabezados, filas ajustadas y espaciado. Cada grupo tiene un `label` y un array `examples`. Cada ejemplo necesita un `label` único dentro de su grupo; puede incluir cualquier otro dato utilizado por `renderExample`.
 
@@ -121,7 +121,7 @@ export const ButtonPreview = () => (
 
 <ComponentStorybookLayoutReference />
 
-## Anulaciones de consultas de medios
+## Anulaciones de consultas de medios {#media-query-overrides}
 
 Usa `overrideMediaQueryMatches` en el `beforeEach` de una historia para forzar los resultados de los hooks responsivos. Devuelve su función de limpieza para restaurar `window.matchMedia` después de la historia:
 
@@ -146,7 +146,7 @@ export const Mobile = {
 
 Las consultas omitidas de la anulación conservan su comportamiento nativo. Anula `TOUCH_DEVICE_MEDIA_QUERY` por separado cuando un ejemplo dependa de la entrada táctil. Estas anulaciones controlan los resultados de `matchMedia`; usa una ventana gráfica de Storybook para cambiar las consultas de medios de CSS y el ancho de la vista previa.
 
-## Vistas previas de la documentación
+## Vistas previas de la documentación {#documentation-previews}
 
 Las historias incorporadas en la documentación deben ser de presentación y no tener una función `play`. Mantén las pruebas de interacción en historias separadas. Comparte explícitamente `args`, `render`, `decorators` y `parameters` cuando sea necesario, en lugar de propagar una historia de interacción en una vista previa. La comprobación de incorporaciones de documentación rechaza las historias marcadas con la etiqueta `play-fn` de Storybook, incluidas las funciones play heredadas.
 

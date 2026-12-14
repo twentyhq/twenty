@@ -16,9 +16,9 @@ import GraphQLJSON from 'graphql-type-json';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { type PathCommandMenuItemPayload } from 'src/engine/metadata-modules/command-menu-item/dtos/types/path-command-menu-item-payload.type';
 import {
-  COMMAND_MENU_CORE_OBJECT_NAMES,
   CommandMenuItemAvailabilityType,
-  type CommandMenuCoreObjectName,
+  NATIVE_PAGE_KEYS,
+  type NativePageKey,
 } from 'twenty-shared/types';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 
@@ -94,10 +94,19 @@ export class CreateCommandMenuItemInput {
   @Field(() => UUIDScalarType, { nullable: true })
   availabilityObjectMetadataId?: string;
 
-  @IsIn(COMMAND_MENU_CORE_OBJECT_NAMES)
+  @IsIn(NATIVE_PAGE_KEYS)
   @IsOptional()
   @Field(() => String, { nullable: true })
-  availabilityCoreObjectName?: CommandMenuCoreObjectName | null;
+  availabilityNativePageKey?: NativePageKey | null;
+
+  // TODO(@thomtrp): remove the deprecated availabilityCoreObjectName alias once API clients use availabilityNativePageKey
+  @IsIn(['workflow'])
+  @IsOptional()
+  @Field(() => String, {
+    nullable: true,
+    deprecationReason: 'Use availabilityNativePageKey instead.',
+  })
+  availabilityCoreObjectName?: 'workflow' | null;
 
   @IsObject()
   @IsOptional()

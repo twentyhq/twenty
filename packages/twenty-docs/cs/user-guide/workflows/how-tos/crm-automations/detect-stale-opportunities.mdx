@@ -5,7 +5,7 @@ description: Automaticky upozorňujte manažery, když příležitosti nebyly ak
 
 Udržujte svou obchodní pipeline zdravou tím, že budete upozorňovat manažery, když příležitosti zastarávají. Tento pracovní postup kontroluje příležitosti, které nebyly aktualizovány po zadaný počet dní.
 
-## Problém
+## Problém {#the-problem}
 
 Příležitosti bez aktualizací vedou k:
 
@@ -13,24 +13,24 @@ Příležitosti bez aktualizací vedou k:
 * Nespolehlivé prognózy
 * Ztracené tržby
 
-## Řešení
+## Řešení {#the-solution}
 
 Vytvořte plánovaný pracovní postup, který najde zastaralé příležitosti a odešle e-mail jejich manažerům.
 
-## Nastavení krok za krokem
+## Nastavení krok za krokem {#step-by-step-setup}
 
-### Krok 1: Vytvořte pracovní postup
+### Krok 1: Vytvořte pracovní postup {#step-1-create-the-workflow}
 
 1. Přejděte na **Nastavení → Pracovní postupy**
 2. Klikněte na **+ Nový pracovní postup**
 3. Pojmenujte jej "Upozornění na zastaralé příležitosti"
 
-### Krok 2: Nakonfigurujte spouštěč
+### Krok 2: Nakonfigurujte spouštěč {#step-2-configure-the-trigger}
 
 1. Vyberte **Podle plánu**
 2. Nastavte spouštění denně (např. každý den v 8:00)
 
-### Krok 3: Vyhledejte zastaralé příležitosti
+### Krok 3: Vyhledejte zastaralé příležitosti {#step-3-search-for-stale-opportunities}
 
 1. Přidejte akci **Vyhledat záznamy**
 2. Nakonfigurujte:
@@ -42,13 +42,13 @@ Vytvořte plánovaný pracovní postup, který najde zastaralé příležitosti 
 | **Filtr**  | Fáze není "Closed Won" a není "Closed Lost"   |
 | **Limit**  | 100                                           |
 
-### Krok 4: Zkontrolujte, zda se něco našlo
+### Krok 4: Zkontrolujte, zda se něco našlo {#step-4-check-if-any-found}
 
 1. Přidejte akci **Filtr**
 2. Podmínka: `{{searchRecords.length}}` je větší než 0
 3. Pokud nejsou žádné zastaralé příležitosti, pracovní postup se zde zastaví
 
-### Krok 5: Naformátujte upozornění (akce Code)
+### Krok 5: Naformátujte upozornění (akce Code) {#step-5-format-the-alert-code-action}
 
 Přidejte akci **Code** pro formátování e-mailu:
 
@@ -88,7 +88,7 @@ export const main = async (params) => {
 };
 ```
 
-### Krok 6: Odešlete upozornění e-mailem
+### Krok 6: Odešlete upozornění e-mailem {#step-6-send-alert-email}
 
 Přidejte akci **Odeslat e-mail**:
 
@@ -98,15 +98,15 @@ Přidejte akci **Odeslat e-mail**:
 | **Předmět**     | `🚨 {{code.totalCount}} zastaralých příležitostí vyžaduje pozornost` |
 | **Text zprávy** | `{{code.summary}}`                                                   |
 
-### Krok 7: Otestujte a aktivujte
+### Krok 7: Otestujte a aktivujte {#step-7-test-and-activate}
 
 1. Klikněte na **Test** a spusťte pracovní postup
 2. Zkontrolujte, že e-mail obsahuje správné údaje
 3. Až budete připraveni, aktivujte
 
-## Možnosti přizpůsobení
+## Možnosti přizpůsobení {#customization-options}
 
-### Změňte hranici zastarání
+### Změňte hranici zastarání {#change-staleness-threshold}
 
 Upravte filtr akce Vyhledat záznamy a změňte ze 7 dnů na vámi preferované období:
 
@@ -114,11 +114,11 @@ Upravte filtr akce Vyhledat záznamy a změňte ze 7 dnů na vámi preferované 
 * 14 dní pro podnikové obchody
 * 30 dní pro dlouhé prodejní cykly
 
-### Upozorněte jednotlivé obchodní zástupce
+### Upozorněte jednotlivé obchodní zástupce {#alert-individual-reps}
 
 Místo jednoho e-mailu manažerovi použijte **Iterator** k odeslání personalizovaných e-mailů každému zástupci o jeho vlastních zastaralých obchodech.
 
-### Přidejte eskalaci
+### Přidejte eskalaci {#add-escalation}
 
 Vytvořte více pracovních postupů se zvyšující se závažností:
 
@@ -126,11 +126,11 @@ Vytvořte více pracovních postupů se zvyšující se závažností:
 2. Den 14: E-mail zástupci + manažerovi
 3. Den 21: Vytvořte úkol pro manažera k zásahu
 
-### Zahrňte do Slacku
+### Zahrňte do Slacku {#include-in-slack}
 
 Použijte **HTTP Request** k odeslání na webhook ve Slacku místo e-mailu nebo navíc k e-mailu.
 
-## Související
+## Související {#related}
 
 * [Akce pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-actions)
 * [Odesílání e-mailů z pracovních postupů](/cs/user-guide/workflows/capabilities/send-emails-from-workflows)

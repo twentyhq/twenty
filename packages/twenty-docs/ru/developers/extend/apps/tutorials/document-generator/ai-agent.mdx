@@ -7,13 +7,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Обзор
+## Обзор {#overview}
 
 Потому что `generate-document` выставляется как **инструмент**, агент ИИ может назвать его.
 Давайте добавим агента и навыка, чтобы пользователи могли просто сказать *"создать предложение для
 Джеффера Гриффина"*.
 
-## Навык
+## Навык {#the-skill}
 
 [Навык](/ru/developers/extend/apps/logic/skills-and-agents) — это многократно используемые инструкции, то есть знания, которые вы прикрепляете к агентам. Мы учим модель использования
 инструмента.
@@ -37,7 +37,7 @@ export default defineSkill({
 });
 ```
 
-## Агент
+## Агент {#the-agent}
 
 [Агент](/ru/developers/extend/apps/logic/skills-and-agents) сочетает промпт с моделью. Установите `responseFormat` явно во избежание предупреждения о строительстве.
 
@@ -66,7 +66,7 @@ export default defineAgent({
 [Глава 2](/ru/developers/extend/apps/tutorials/document-generator/generating-documents#grant-it-access).
 </Note>
 
-## Попробовать
+## Попробовать {#try-it}
 
 Откройте чат с **Document Assistant** и попросите его подготовить черновик документа для
 персоны в вашей CRM-системе. Она находит запись, называет `generate-document` и сообщает

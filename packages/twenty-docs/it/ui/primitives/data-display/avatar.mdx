@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import AvatarReference from '/snippets/ui/generated/data-display/avatar.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Avatar` mostra un'immagine con un'alternativa basata sulla prima lettera. Usalo accanto al nome di un record o all'interno di un [Chip](/it/ui/primitives/data-display/chip). La relativa radice predefinita è uno `span` di presentazione.
 
 <StoryEmbed storyId="ui-data-display-avatar--display" title="Esempio di Avatar" height={90} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Avatar } from 'twenty-ui/primitives/data-display';
@@ -61,7 +61,7 @@ export const RecordAvatar = ({
 );
 ```
 
-## Componi le parti
+## Componi le parti {#compose-the-parts}
 
 Usa `Avatar.Root`, `Avatar.Image` e `Avatar.Fallback` quando gestisci l'anatomia. Root fornisce dimensione, forma e aspetto del fallback; non genera elementi figlio né etichette accessibili.
 
@@ -100,7 +100,7 @@ Il renderer del componente front supporta attualmente il percorso di precaricame
 
 I tipi pubblici `AvatarRootProps`, `AvatarImageProps`, `AvatarFallbackProps`, `AvatarRootState`, `AvatarImageState`, `AvatarFallbackState` e `AvatarImageLoadingStatus` sono esportati da `twenty-ui/primitives/data-display`. Le ref puntano all'elemento DOM sottoposto a rendering: `span`, `img` e `span` per impostazione predefinita, oppure l'elemento fornito tramite `render`.
 
-## Forma e aspetto
+## Forma e aspetto {#shape-and-appearance}
 
 <StoryEmbed storyId="ui-data-display-avatar--catalog" title="Dimensioni e forme dell'avatar" height={320} />
 
@@ -127,7 +127,7 @@ export const ContactIcon = () => (
 
 Un'`icon` ha la precedenza sia sull'immagine sia sull'alternativa basata sulla prima lettera. L'icona stessa è decorativa, quindi etichetta la radice quando trasmette informazioni. `pulsing` anima l'opacità e rispetta le preferenze di riduzione del movimento.
 
-## Apri un profilo
+## Apri un profilo {#open-a-profile}
 
 ```tsx
 import { Avatar } from 'twenty-ui/primitives/data-display';
@@ -176,7 +176,7 @@ export const ProfileLink = () => (
 );
 ```
 
-## Migra gli avatar selezionabili
+## Migra gli avatar selezionabili {#migrate-clickable-avatars}
 
 Componi un pulsante nativo tramite `render` per le azioni, oppure un'ancora o un link del router per la navigazione. Sposta `onClick` e `disabled` su tale proprietario e rimuovi `nativeButton`. Assegna al proprietario un nome accessibile utile ed evita di annidare elementi interattivi. `Avatar.Root` e le altre parti esplicite mantengono il contratto completo degli eventi di Base UI.
 

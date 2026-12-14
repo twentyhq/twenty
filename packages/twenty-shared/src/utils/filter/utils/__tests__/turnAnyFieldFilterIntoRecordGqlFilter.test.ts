@@ -393,7 +393,7 @@ describe('turnAnyFieldFilterIntoRecordGqlFilter', () => {
           {
             [emailsFieldMetadataItem.name]: {
               additionalEmails: {
-                like: `%${filterValue}%`,
+                ilike: `%${filterValue}%`,
               },
             },
           },

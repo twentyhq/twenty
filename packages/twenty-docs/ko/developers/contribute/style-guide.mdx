@@ -3,9 +3,9 @@ title: 스타일 가이드
 description: Twenty에 기여하기 위한 코드 컨벤션과 모범 사례.
 ---
 
-## 리액트
+## 리액트 {#react}
 
-### 함수형 컴포넌트만 사용
+### 함수형 컴포넌트만 사용 {#functional-components-only}
 
 항상 네임드 export가 있는 TSX 함수형 컴포넌트를 사용하십시오.
 
@@ -22,7 +22,7 @@ export function MyComponent() {
 };
 ```
 
-### 프로퍼티
+### 프로퍼티 {#props}
 
 이름이 `{ComponentName}Props`인 타입을 생성하십시오. 구조 분해 할당을 사용하십시오. `React.FC`를 사용하지 마십시오.
 
@@ -34,7 +34,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-### 단일 변수 prop 스프레딩 금지
+### 단일 변수 prop 스프레딩 금지 {#no-single-variable-prop-spreading}
 
 ```tsx
 // ❌ Bad
@@ -44,9 +44,9 @@ const MyComponent = (props: MyComponentProps) => <Other {...props} />;
 const MyComponent = ({ prop1, prop2 }: MyComponentProps) => <Other {...{ prop1, prop2 }} />;
 ```
 
-## 상태 관리
+## 상태 관리 {#state-management}
 
-### 전역 상태를 위한 Jotai 아톰
+### 전역 상태를 위한 Jotai 아톰 {#jotai-atoms-for-global-state}
 
 ```tsx
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
@@ -62,7 +62,7 @@ export const myAtomState = createAtomState<string>({
 * 상태에는 `useRef`를 사용하지 말고 — `useState` 또는 아톰을 사용하십시오
 * 목록에는 아톰 패밀리와 셀렉터를 사용하십시오
 
-### 불필요한 리렌더링을 피하십시오
+### 불필요한 리렌더링을 피하십시오 {#avoid-unnecessary-re-renders}
 
 * `useEffect`와 데이터 패칭을 형제 사이드카 컴포넌트로 분리하십시오
 * `useEffect`보다 이벤트 핸들러(`handleClick`, `handleChange`)를 선호하십시오
@@ -91,7 +91,7 @@ export const Page = () => {
 };
 ```
 
-## 타입스크립트
+## 타입스크립트 {#typescript}
 
 * **`interface`보다 `type`** — 더 유연하고 조합하기 쉽습니다
 * **열거형보다 문자열 리터럴** — GraphQL codegen enum 및 내부 라이브러리 API는 예외
@@ -99,7 +99,7 @@ export const Page = () => {
 * **타입 import 금지** — 일반 import를 사용하십시오 (Oxlint `typescript/consistent-type-imports`로 강제)
 * **[Zod](https://github.com/colinhacks/zod)을 사용**하여 타입이 없는 객체를 런타임에 검증하십시오
 
-## 자바스크립트
+## 자바스크립트 {#javascript}
 
 ```tsx
 // Use nullish-coalescing (??) instead of ||
@@ -109,7 +109,7 @@ const value = process.env.MY_VALUE ?? 'default';
 onClick?.();
 ```
 
-## 이름 지정
+## 이름 지정 {#naming}
 
 * **변수**: camelCase, 의미를 잘 드러내도록 작성 (`value`가 아닌 `email`, `fm`이 아닌 `fieldMetadata`)
 * **상수**: SCREAMING_SNAKE_CASE
@@ -119,7 +119,7 @@ onClick?.();
 * **컴포넌트 props**: 컴포넌트 이름을 접두사로 붙이십시오 (`ButtonProps`)
 * **스타일드 컴포넌트**: `Styled` 접두사를 붙이십시오 (`StyledTitle`)
 
-## 스타일링
+## 스타일링 {#styling}
 
 [Linaria](https://github.com/callstack/linaria) 스타일드 컴포넌트를 사용하십시오. 테마 값을 사용하십시오 — 하드코딩된 `px`, `rem` 또는 색상은 피하십시오.
 
@@ -139,7 +139,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## 가져오기
+## 가져오기 {#imports}
 
 상대 경로 대신 별칭을 사용하십시오:
 
@@ -152,7 +152,7 @@ import { Foo } from '~/testing/decorators/Foo';
 import { Bar } from '@/modules/bar/components/Bar';
 ```
 
-## 폴더 구조
+## 폴더 구조 {#folder-structure}
 
 ```
 front

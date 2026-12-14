@@ -44,7 +44,9 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
   'create',
   'fieldMetadata',
 ) {
-  protected override readonly maxEntityCountPerCreateAction = 2;
+  protected override get maxEntityCountPerCreateAction(): number {
+    return 2;
+  }
 
   constructor(
     private readonly workspaceSchemaManagerService: WorkspaceSchemaManagerService,
@@ -184,15 +186,16 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     }
   }
 
-  override getDeferredOperation(
+  override getDeferredOperations(
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldAction>,
   ) {
-    return (
+    const deferredOperation =
       getDeferredForeignKeyValidation(context) ??
       getDeferredStoredFormulaFieldsComputation({
         flatFieldMetadata: context.flatAction.flatEntities[0],
-      })
-    );
+      });
+
+    return isDefined(deferredOperation) ? [deferredOperation] : [];
   }
 
   private async executeSingleFieldMetadataWorkspaceSchema({

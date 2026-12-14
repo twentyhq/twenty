@@ -32,51 +32,53 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateCommandMenuItemAction>): Promise<FlatCreateCommandMenuItemAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const {
-      availabilityObjectMetadataId,
-      frontComponentId,
-      pageLayoutId,
-      navigationTargetObjectMetadataId,
-    } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: universalFlatEntity,
-    });
-
-    const overrides = isDefined(universalFlatEntity.universalOverrides)
-      ? fromUniversalOverridesToCommandMenuItemOverrides({
-          universalOverrides: universalFlatEntity.universalOverrides,
-          flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
-          flatPageLayoutMaps: allFlatEntityMaps.flatPageLayoutMaps,
-        })
-      : null;
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'commandMenuItem',
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          availabilityObjectMetadataId,
-          frontComponentId,
-          pageLayoutId,
-          navigationTargetObjectMetadataId,
-          overrides,
-          applicationId: flatApplication.id,
-          id:
-            action.createdEntityIdByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
-          workspaceId,
-          ...emptyUniversalForeignKeyAggregators,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const {
+            availabilityObjectMetadataId,
+            frontComponentId,
+            pageLayoutId,
+            navigationTargetObjectMetadataId,
+          } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          const overrides = isDefined(universalFlatEntity.universalOverrides)
+            ? fromUniversalOverridesToCommandMenuItemOverrides({
+                universalOverrides: universalFlatEntity.universalOverrides,
+                flatObjectMetadataMaps:
+                  allFlatEntityMaps.flatObjectMetadataMaps,
+                flatPageLayoutMaps: allFlatEntityMaps.flatPageLayoutMaps,
+              })
+            : null;
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'commandMenuItem',
+            });
+
+          return {
+            ...universalFlatEntity,
+            availabilityObjectMetadataId,
+            frontComponentId,
+            pageLayoutId,
+            navigationTargetObjectMetadataId,
+            overrides,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
         },
-      ],
+      }),
     };
   }
 

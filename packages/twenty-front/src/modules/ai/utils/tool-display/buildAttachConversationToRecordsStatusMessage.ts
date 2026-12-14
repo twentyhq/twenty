@@ -8,7 +8,15 @@ import { type ToolInput } from '@/ai/types/ToolInput';
 import { hasToolOutputFailed } from '@/ai/utils/tool-display/hasToolOutputFailed';
 import { pickStatusLabel } from '@/ai/utils/tool-display/pickStatusLabel';
 
-const RecordToAttachSchema = z.object({ objectNameSingular: z.string() });
+// Messages saved before the argument was renamed carry objectNameSingular
+const RecordToAttachSchema = z.union([
+  z
+    .object({ objectName: z.string() })
+    .transform(({ objectName }) => objectName),
+  z
+    .object({ objectNameSingular: z.string() })
+    .transform(({ objectNameSingular }) => objectNameSingular),
+]);
 const AttachConversationToRecordsInputSchema = z.object({
   records: z.array(RecordToAttachSchema),
 });
@@ -36,9 +44,7 @@ export const buildAttachConversationToRecordsStatusMessage = ({
       : (AttachConversationToRecordsInputSchema.safeParse(input).data
           ?.records ?? []);
 
-  const objectNamesSingular = new Set(
-    records.map((record) => record.objectNameSingular),
-  );
+  const objectNamesSingular = new Set(records);
   const objectMetadataItem =
     objectNamesSingular.size === 1
       ? displayContext.objectMetadataItems.find((metadataItem) =>

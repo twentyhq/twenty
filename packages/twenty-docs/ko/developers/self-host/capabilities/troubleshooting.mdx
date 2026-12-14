@@ -2,11 +2,11 @@
 title: 문제 해결
 ---
 
-## 문제 해결
+## 문제 해결 {#troubleshooting}
 
 개발 환경을 설정하거나 인스턴스를 업그레이드하거나 자체 호스팅하는 도중 문제가 발생하는 경우, 여기에는 일반적인 문제들에 대한 몇 가지 해결책이 있습니다.
 
-### 셀프 호스팅
+### 셀프 호스팅 {#self-hosting}
 
 #### 첫 설치 시 `사용자 "postgres"에 대한 비밀번호 인증 실패`라는 메시지가 표시됨
 
@@ -27,7 +27,7 @@ docker compose down --volumes
 docker compose up -d
 ```
 
-#### CR 줄바꿈이 발견되었습니다 [Windows]
+#### CR 줄바꿈이 발견되었습니다 [Windows] {#cr-line-breaks-found-windows}
 
 이는 Windows 줄 바꿈 문자와 Git 구성의 조합으로 인해 발생합니다. 다음 명령을 실행해 보세요:
 
@@ -37,7 +37,7 @@ git config --global core.autocrlf false
 
 그런 다음 저장소를 삭제하고 다시 클론하세요.
 
-#### 메타데이터 스키마 누락
+#### 메타데이터 스키마 누락 {#missing-metadata-schema}
 
 Twenty 설치 중에 적절한 스키마, 확장, 사용자를 사용하여 postgres 데이터베이스를 프로비저닝해야 합니다.
 프로비저닝이 성공적으로 이루어지면 데이터베이스에 `기본` 및 `메타데이터` 스키마가 있어야 합니다.
@@ -47,11 +47,11 @@ Twenty 설치 중에 적절한 스키마, 확장, 사용자를 사용하여 post
 
 데이터베이스 초기화를 실행하기 전에 `twenty-emails` 패키지(`npx nx run twenty-emails:build`)를 빌드해야 합니다.
 
-#### twenty-x 패키지가 누락됨
+#### twenty-x 패키지가 누락됨 {#missing-twenty-x-package}
 
 루트 디렉토리에서 yarn을 실행한 다음 `npx nx server:dev twenty-server` 를 실행하십시오. 여전히 작동하지 않으면 누락된 패키지를 수동으로 빌드해보세요.
 
-#### 저장 시 린트가 작동하지 않음
+#### 저장 시 린트가 작동하지 않음 {#lint-on-save-not-working}
 
 Oxc 확장 프로그램(`oxc.oxc-vscode`)이 설치된 상태에서는 기본 설정으로 작동해야 합니다. 이렇게 해도 작동하지 않는 경우, VS Code 설정(개발 컨테이너 범위)에 다음을 추가해 보십시오:
 
@@ -63,7 +63,7 @@ Oxc 확장 프로그램(`oxc.oxc-vscode`)이 설치된 상태에서는 기본 �
 }
 ```
 
-#### `npx nx start` 또는 `npx nx start twenty-front`를 실행하는 동안 메모리 부족 오류가 발생합니다
+#### `npx nx start` 또는 `npx nx start twenty-front`를 실행하는 동안 메모리 부족 오류가 발생합니다 {#while-running-npx-nx-start-or-npx-nx-start-twenty-front-an-out-of-memory-error-is-thrown}
 
 `npx nx start` 대신 필요한 서비스만 실행하십시오. 예를 들어, 서버에서 작업하는 경우, `npx nx worker twenty-server`만 실행하십시오.
 
@@ -85,11 +85,11 @@ WSL에서 `npx nx run twenty-server:start`만 실행하려고 했으나 아래�
 **작동하지 않는 경우:**
 머신을 다시 시작하면 유령 프로세스를 정리하는 데 도움이 됩니다.
 
-#### `npx nx start`를 실행할 때 로그에 이상한 [0]과 [1]이 표시됨
+#### `npx nx start`를 실행할 때 로그에 이상한 [0]과 [1]이 표시됨 {#while-running-npx-nx-start-there-are-weird-0-and-1-in-logs}
 
 이는 `npx nx start` 명령이 내부적으로 더 많은 명령을 실행하기 때문에 예상된 것입니다.
 
-#### 이메일이 전송되지 않음
+#### 이메일이 전송되지 않음 {#no-emails-are-sent}
 
 대부분의 경우, 이는 `worker`가 백그라운드에서 실행되지 않기 때문입니다. 실행해 보세요
 
@@ -97,21 +97,21 @@ WSL에서 `npx nx run twenty-server:start`만 실행하려고 했으나 아래�
 npx nx worker twenty-server
 ```
 
-#### Microsoft 365 계정을 Twenty에 연결할 수 없습니다
+#### Microsoft 365 계정을 Twenty에 연결할 수 없습니다 {#cannot-connect-my-microsoft-365-account-to-twenty}
 
 대부분의 경우, 관리자님께서 계정에 대한 Microsoft 365 라이센스를 활성화하지 않았기 때문입니다. [https://admin.microsoft.com/](https://admin.microsoft.com/Adminportal/Home)에서 확인하십시오.
 
 `AADSTS50020` 오류 코드가 표시되는 경우, 개인 Microsoft 계정을 사용하고 있을 가능성이 높습니다. 이는 아직 지원되지 않습니다. 추가 정보는 [여기](https://learn.microsoft.com/fr-fr/troubleshoot/entra/entra-id/app-integration/error-code-aadsts50020-user-account-identity-provider-does-not-exist)에서 확인하십시오
 
-#### `yarn`을 실행하는 동안 콘솔에 경고가 나타납니다
+#### `yarn`을 실행하는 동안 콘솔에 경고가 나타납니다 {#while-running-yarn-warnings-appear-in-the-console}
 
 경고는 `package.json`에 명시적으로 나타나지 않는 추가 종속성을 끌어오는 것에 대한 정보입니다. 중대한 오류가 나타나지 않는 한 모든 것이 예상대로 작동해야 합니다.
 
-#### 사용자가 로그인 페이지에 접근할 때, 작업 공간에 접근하려는 권한 없는 사용자에 대한 오류가 로그에 나타납니다
+#### 사용자가 로그인 페이지에 접근할 때, 작업 공간에 접근하려는 권한 없는 사용자에 대한 오류가 로그에 나타납니다 {#when-a-user-accesses-the-login-page-an-error-about-an-unauthorized-user-trying-to-access-a-workspace-appears-in-the-logs}
 
 로그아웃된 상태에서 사용자의 신원이 확인되지 않았기 때문에, 해당 사용자는 권한이 없으며 이는 예상된 동작입니다.
 
-#### 작업자가 작동 중인지 확인하는 방법은?
+#### 작업자가 작동 중인지 확인하는 방법은? {#how-to-check-if-your-worker-is-running}
 
 * [webhook-test.com](https://webhook-test.com/)으로 이동하여 **고유한 웹훅 URL**을 복사하십시오.
 
@@ -162,7 +162,7 @@ plugins: [
     ],
 ```
 
-#### 관리자 패널에 액세스할 수 없음
+#### 관리자 패널에 액세스할 수 없음 {#admin-panel-not-accessible}
 
 관리자 패널에 액세스하기 위해 데이터베이스 컨테이너에서 `UPDATE core."user" SET "canAccessFullAdminPanel" = TRUE WHERE email = 'you@yourdomain.com';`를 실행하십시오.
 
@@ -192,9 +192,9 @@ add_header X-Accel-Buffering no always;
 }
 ```
 
-### 1-클릭 Docker Compose
+### 1-클릭 Docker Compose {#1-click-docker-compose}
 
-#### 로그인할 수 없음
+#### 로그인할 수 없음 {#unable-to-log-in}
 
 설정 후 로그인할 수 없는 경우:
 
@@ -211,7 +211,7 @@ add_header X-Accel-Buffering no always;
 
 `database:reset` 명령은 데이터베이스를 완전히 삭제하고 처음부터 다시 생성한다는 점에 유의하십시오.
 
-#### 리버스 프록시 뒤에서 연결 문제
+#### 리버스 프록시 뒤에서 연결 문제 {#connection-issues-behind-a-reverse-proxy}
 
 Twenty를 리버스 프록시 뒤에서 실행 중이며 연결 문제가 있는 경우:
 
@@ -228,7 +228,7 @@ Twenty를 리버스 프록시 뒤에서 실행 중이며 연결 문제가 있는
 
    변경 후, 리버스 프록시와 Twenty 컨테이너를 모두 다시 시작하십시오.
 
-#### 이미지 업로드 시 권한 거부 오류 발생
+#### 이미지 업로드 시 권한 거부 오류 발생 {#error-when-uploading-an-image-permission-denied}
 
 호스트의 데이터 폴더 소유권을 루트에서 다른 사용자 및 그룹으로 전환하면 이 문제가 해결됩니다.
 
@@ -236,7 +236,7 @@ Twenty를 리버스 프록시 뒤에서 실행 중이며 연결 문제가 있는
 
 누락된 종속성 문제를 해결하려면 twenty-server 컨테이너에서 `yarn command:prod application:rebuild-default-deps` 명령을 실행하세요.
 
-## 도움 받기
+## 도움 받기 {#getting-help}
 
 이 가이드에 다루지 않은 문제를 겪는 경우:
 

@@ -21,20 +21,20 @@ describe('parseAgentChatAssistantReferenceBody', () => {
   });
 
   it.each([
-    'record:agentChatAssistant:agentChatAssistant:Ada\r',
+    'record:agentChatAssistant:agentChatAssistant:Marcel\r',
     'record:agentChatAssistant:agentChatAssistant:Ad\ra',
-    'record:agentChatAssistant:agentChatAssistant:Ada\n',
-    'record:agentChatAssistant:agentChatAssistant:Ada]',
-    'record:agentChatAssistant:agentChatAssistant:Ada[team',
+    'record:agentChatAssistant:agentChatAssistant:Marcel\n',
+    'record:agentChatAssistant:agentChatAssistant:Marcel]',
+    'record:agentChatAssistant:agentChatAssistant:Marcel[team',
     'record:agentChatAssistant:agentChatAssistant:[[team]]',
   ])('rejects malformed reference bodies: %j', (body) => {
     expect(parseAgentChatAssistantReferenceBody(body)).toBeUndefined();
   });
 
   it.each([
-    'agentChatAssistant:agentChatAssistant:Ada',
-    'record:workspaceMember:agentChatAssistant:Ada',
-    'record:agentChatAssistant:11111111-1111-1111-1111-111111111111:Ada',
+    'agentChatAssistant:agentChatAssistant:Marcel',
+    'record:workspaceMember:agentChatAssistant:Marcel',
+    'record:agentChatAssistant:11111111-1111-1111-1111-111111111111:Marcel',
   ])(
     'ignores bodies that do not use the exact canonical assistant identity: %s',
     (body) => {

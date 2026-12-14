@@ -16,7 +16,7 @@ export class WorkflowRunUpdateOnePreQueryHook implements WorkspacePreQueryHookIn
     _objectName: string,
     payload: UpdateOneResolverArgs<WorkflowRunWorkspaceEntity>,
   ): Promise<UpdateOneResolverArgs<WorkflowRunWorkspaceEntity>> {
-    const allowedFields = ['name'];
+    const allowedFields = ['name', 'updatedBy'];
     const payloadKeys = Object.keys(payload.data);
 
     if (payloadKeys.every((key) => allowedFields.includes(key))) {

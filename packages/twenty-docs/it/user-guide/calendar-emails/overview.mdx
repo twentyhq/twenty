@@ -6,7 +6,7 @@ description: Collega i tuoi account email e calendario a Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Opzioni di Connessione
+## Opzioni di Connessione {#connection-options}
 
 <Note>Gli account sono gestiti in **Impostazioni → Preferenze app**. Questa pagina appare solo se il tuo ruolo ha il permesso **User Apps**.</Note>
 
@@ -28,7 +28,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 5. Configurare le impostazioni di sincronizzazione calendario (visibilità, auto-creazione) → fare clic su **Completare la configurazione**
 6. Le tue email e gli eventi del calendario inizieranno a sincronizzarsi automaticamente
 
-### Configurazione IMAP/SMTP/CalDAV (Altri Fornitori)
+### Configurazione IMAP/SMTP/CalDAV (Altri Fornitori) {#imap/smtp/caldav-setup-other-providers}
 
 Per altri fornitori di email e calendario:
 
@@ -47,7 +47,7 @@ OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS=mail.internal,keycloak,192.168.1.10
 Le voci vengono confrontate solo in base al nome host (`keycloak`, non `http://keycloak:8080/realms/…`), senza caratteri jolly. Ogni altra richiesta in uscita (azioni del workflow HTTP, webhook, connessioni SSO e IMAP/SMTP/CalDAV) rimane protetta e persino un host consentito non può mai raggiungere l'intervallo di indirizzi dei metadati cloud. Impostala su `*` per disabilitare completamente la protezione, operazione appropriata solo su reti affidabili e isolate. Se in precedenza hai impostato `OUTBOUND_HTTP_SAFE_MODE_ENABLED=false`, rimuovilo: finché è impostato, la protezione rimane completamente disattivata e l'elenco viene ignorato.
 </Note>
 
-### Caselle Multiple
+### Caselle Multiple {#multiple-mailboxes}
 
 * **Account Illimitati**: Collega vari account email per utente
 * **Selezione del mittente**: scegli quale account invia ogni email che scrivi in Twenty
@@ -57,9 +57,9 @@ Le voci vengono confrontate solo in base al nome host (`keycloak`, non `http://k
 Solo vere caselle di posta possono essere collegate (es. supporto@dominio.com con la propria inbox). Alias email che inoltrano ad un'altra casella non possono essere collegati a Twenty.
 </Warning>
 
-## Configurazione Email
+## Configurazione Email {#email-configuration}
 
-### Visibilità Messaggi
+### Visibilità Messaggi {#message-visibility}
 
 Scegli diversi livelli di visibilità per le tue email:
 
@@ -67,7 +67,7 @@ Scegli diversi livelli di visibilità per le tue email:
 * **Oggetto e metadati**: Condividi la linea dell'oggetto con i metadati
 * **Tutto**: Condividi oggetto, corpo e allegati
 
-### Creazione Automatica Contatti
+### Creazione Automatica Contatti {#contact-auto-creation}
 
 * **Inviato e Ricevuto**: Crea contatti per le persone che hai inviato email a e ricevuto email da
 * **Inviato**: Crea contatti solo per le persone a cui hai inviato email
@@ -84,7 +84,7 @@ Scegli diversi livelli di visibilità per le tue email:
 Questa è un’impostazione valida per l’intero spazio di lavoro (utile per università o organizzazioni con dominio condiviso).
 </Note>
 
-### Controlla quali email vengono sincronizzate con la Selezione Cartelle Messaggi
+### Controlla quali email vengono sincronizzate con la Selezione Cartelle Messaggi {#control-which-emails-get-synced-with-message-folder-selection}
 
 Controlla quali cartelle email sincronizzano con Twenty:
 
@@ -105,23 +105,23 @@ Questo ti offre un controllo preciso su quali email appaiono nel tuo CRM senza s
 
 **Nota**: Non forniamo un indirizzo email CC per la sincronizzazione selettiva. Invece, usa la funzionalità Cartella Messaggi sopra per ottenere lo stesso livello di controllo su quali email sincronizzano con Twenty.
 
-## Configurazione Calendario
+## Configurazione Calendario {#calendar-configuration}
 
-### Visibilità Eventi
+### Visibilità Eventi {#event-visibility}
 
 Scegli cosa sarà visibile ad altri utenti nel tuo spazio di lavoro:
 
 * **Tutto**: I dettagli dell'evento saranno condivisi con il tuo team
 * **Metadata**: Solo data e partecipanti saranno condivisi con il tuo team
 
-### Creazione Automatica Contatti per Riunioni
+### Creazione Automatica Contatti per Riunioni {#contact-auto-creation-for-meetings}
 
 * **Auto-creazione** su: Crea automaticamente i contatti per i partecipanti alla riunione non nel tuo CRM
 * **Auto-creazione** off: Collega solo le riunioni ai contatti esistenti
 
 <Note>Quando è attivata, i contatti vengono collegati automaticamente ai relativi record di Azienda in base al loro dominio email. Se l'Azienda non esiste ancora, Twenty la crea per te.</Note>
 
-### Controlla quali eventi vengono sincronizzati
+### Controlla quali eventi vengono sincronizzati {#control-which-events-get-synced}
 
 * **Sincronizza calendario**: Pausa o riprende l'importazione di eventi da questo account
 * **Escludi eventi privati**: Non importare eventi contrassegnati come privati
@@ -132,7 +132,7 @@ Scegli cosa sarà visibile ad altri utenti nel tuo spazio di lavoro:
 * **Collegamento Contatti**: Eventi collegati automaticamente ai record CRM
 * **Eventi di Team**: Visibilità del calendario condiviso
 
-## Frequenza di Sincronizzazione
+## Frequenza di Sincronizzazione {#sync-frequency}
 
 **Aggiornamenti ogni 5 minuti**: Sia i dati delle email che del calendario vengono sincronizzati automaticamente ogni 5 minuti dopo l'importazione iniziale.
 
@@ -140,7 +140,7 @@ Scegli cosa sarà visibile ad altri utenti nel tuo spazio di lavoro:
 **Tempistiche di sincronizzazione iniziale**: La sincronizzazione del calendario si completa rapidamente (di solito in pochi minuti), mentre la sincronizzazione delle email richiede più tempo per le caselle di posta di grandi dimensioni. Twenty importa email a circa **400 messaggi al minuto** (limitato dal rate limiting dell'API di Gmail), quindi una casella di posta con 10.000 email impiega circa 25 minuti. Non preoccuparti se vedi contatti provenienti dagli eventi del calendario apparire prima dei tuoi contatti email; è un comportamento normale.
 </Note>
 
-## Prossimi Passi
+## Prossimi Passi {#next-steps}
 
 * [Funzionalità della casella di posta](/it/user-guide/calendar-emails/capabilities/mailbox)
 * [Risolvi i problemi delle email mancanti](/it/user-guide/calendar-emails/how-tos/i-dont-see-emails-on-records)

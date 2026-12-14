@@ -2,18 +2,18 @@
 title: Backend Befehle
 ---
 
-## Nützliche Befehle
+## Nützliche Befehle {#useful-commands}
 
 Diese Befehle sollten aus dem Verzeichnis packages/twenty-server ausgeführt werden.
 Von jedem anderen Verzeichnis aus können Sie `npx nx {command} twenty-server` (oder `npx nx run twenty-server:{command}`) verwenden.
 
-### Erstmalige Einrichtung
+### Erstmalige Einrichtung {#first-time-setup}
 
 ```
 npx nx database:reset twenty-server # setup the database with dev seeds
 ```
 
-### Server starten
+### Server starten {#starting-the-server}
 
 ```
 npx nx run twenty-server:start
@@ -34,7 +34,7 @@ npx nx run twenty-server:test:integration   # run integration tests
 
 Hinweis: Sie können `npx nx run twenty-server:test:integration:with-db-reset` ausführen, falls Sie die Datenbank zurücksetzen müssen, bevor Sie die Integrationstests durchführen.
 
-### Datenbank zurücksetzen
+### Datenbank zurücksetzen {#resetting-the-database}
 
 Wenn Sie die Datenbank zurücksetzen und seeden möchten, können Sie den folgenden Befehl ausführen:
 
@@ -42,15 +42,15 @@ Wenn Sie die Datenbank zurücksetzen und seeden möchten, können Sie den folgen
 npx nx run twenty-server:database:reset
 ```
 
-### Migrationen
+### Migrationen {#migrations}
 
-#### Für Objekte in Core/Metadata-Schemas (TypeORM)
+#### Für Objekte in Core/Metadata-Schemas (TypeORM) {#for-objects-in-core/metadata-schemas-typeorm}
 
 ```bash
 npx nx run twenty-server:database:migrate:generate
 ```
 
-## Technologie-Stack
+## Technologie-Stack {#tech-stack}
 
 Twenty verwendet in erster Linie NestJS für das Backend.
 

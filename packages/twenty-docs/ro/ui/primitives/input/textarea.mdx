@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TextareaReference from '/snippets/ui/generated/input/textarea.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Utilizați `Textarea` pentru note, descrieri și alte valori pe mai multe linii. Se integrează cu [Câmp](/ro/ui/primitives/input/field) pentru etichete și validare.
 
 <StoryEmbed storyId="ui-input-textarea--display" title="Exemplu de Textarea" height={190} />
 
-## Utilizare
+## Utilizare {#usage}
 
-### Stare necontrolată
+### Stare necontrolată {#uncontrolled-state}
 
 Utilizați `defaultValue` pentru a seta notițele inițiale. Zona de text gestionează modificările ulterioare.
 
@@ -34,13 +34,13 @@ export const NotesField = () => (
 
 Sunt disponibile atribute native pentru zona de text, precum `rows`, `maxLength`, `required` și `readOnly`. `size` acceptă `sm` sau `md` și are valoarea implicită `md`.
 
-## Opțiuni vizuale
+## Opțiuni vizuale {#visual-choices}
 
 Comparați cele două dimensiuni în stările implicită, focalizată, nevalidă și dezactivată. Redimensionarea automată este prezentată separat mai jos.
 
 <StoryEmbed storyId="ui-input-textarea--catalog" title="Opțiuni vizuale pentru zona de text" height={440} />
 
-## Aspect simplu
+## Aspect simplu {#plain-appearance}
 
 Utilizați `variant="plain"` pentru text pe mai multe rânduri într-o suprafață existentă. Elimină umplerea, bordura, colțurile rotunjite și toată spațierea interioară, păstrând stilizarea comună pentru text, substituent și starea dezactivată. Conturul albastru urmează comportamentul nativ `:focus-visible` al browserului. Pentru controalele de text, aceasta poate include focalizarea cu indicatorul și focalizarea automată, precum și focalizarea cu tastatura. Starea nevalidă utilizează un contur de pericol fără a modifica aspectul.
 
@@ -57,7 +57,7 @@ export const InlineNotes = () => (
 
 Elementul părinte furnizează spațierea. `rows`, `maxRows` și dimensionarea automată controlează în continuare înălțimea conținutului. Limita de rânduri exclude spațierea interioară și bordurile în aspectul simplu. Modificarea lui `variant` în timp ce dimensionarea automată este activată măsoară noul aspect.
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 Transmiteți `value` și actualizați-l cu `onValueChange` pentru a gestiona aceleași notițe în starea React. Funcția callback primește următoarea valoare de tip șir și detaliile evenimentului; este disponibil și `onChange` nativ.
 
@@ -78,7 +78,7 @@ export const NotesField = () => {
 };
 ```
 
-## Redimensionare automată
+## Redimensionare automată {#automatic-resizing}
 
 Redimensionarea automată funcționează în oricare dintre modurile de stare. Acest exemplu utilizează, de asemenea, valoarea controlată pentru un număr de caractere.
 
@@ -112,7 +112,7 @@ export const DescriptionField = () => {
 
 Dimensionarea automată controlează `blockSize` inline cât timp este activată. Dezactivarea acesteia restaurează valoarea curentă `style.blockSize` sau elimină dimensiunea automată dacă nu este furnizată niciuna. Când dimensionarea automată este dezactivată, `rows` și stilurile native controlează înălțimea. Redimensionarea manuală este dezactivată implicit; setează `style={{ resize: 'vertical' }}` atunci când apelanții trebuie să redimensioneze ei înșiși controlul.
 
-## Control nativ și compunerea randării
+## Control nativ și compunerea randării {#native-control-and-render-composition}
 
 Atributele și gestionarii zonei de text native, `className`, `style` și `ref` vizează zona de text. Referința primește un `HTMLTextAreaElement`. `render` acceptă un element de zonă de text sau un callback care primește proprietățile native ale zonei de text și starea Field. Transmite proprietățile și referința furnizate către zona de text nativă, astfel încât etichetele, validarea, evenimentele și măsurarea automată să continue să funcționeze. Adaugă un element de aspect separat atunci când este necesară personalizarea învelișului.
 
@@ -120,7 +120,7 @@ Atributele și gestionarii zonei de text native, `className`, `style` și `ref` 
 
 `name`, `form`, `required`, `readOnly`, `disabled` native, comportamentul de trimitere și cel de resetare rămân disponibile. Field furnizează asocierea pentru etichetă, descriere, nume și validare. Enter inserează un salt de linie în zona de text.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința este generată din tipurile publice ale componentei. Atributele native, inclusiv numele accesibile și gestionarele de evenimente, sunt acceptate și pe părțile care redau elemente.
 

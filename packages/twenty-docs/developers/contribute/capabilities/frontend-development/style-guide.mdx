@@ -182,14 +182,15 @@ It's also better to use an enum when using an internal library, so the internal 
 Example:
 
 ```TSX
-const {
-  setHotkeyScopeAndMemorizePreviousScope,
-  goBackToPreviousHotkeyScope,
-} = usePreviousHotkeyScope();
+const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
 
-setHotkeyScopeAndMemorizePreviousScope(
-  RelationPickerHotkeyScope.RelationPicker,
-);
+pushFocusItemToFocusStack({
+  focusId: dropdownId,
+  component: {
+    type: FocusComponentType.DROPDOWN,
+    instanceId: dropdownId,
+  },
+});
 ```
 
 ## Styling

@@ -5,7 +5,7 @@ description: Păstrați rezultatele intermediare, puneți datele în cache și p
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Funcțiile logice rulează în sandbox în procese Node.js de scurtă durată — odată ce o rulare se termină, nimic din ce a fost păstrat în memorie nu supraviețuiește. Când ai nevoie să **îți amintești ceva între rulări** (să pui în cache un răspuns API costisitor, să stochezi un cursor pentru sincronizări incrementale, să aplici debounce sau să transmiți starea de la o funcție la alta), salvează-l în spațiul de stocare cheie-valoare integrat.
 
@@ -37,7 +37,7 @@ await kv.set('sync-cursor:linear', newCursor);
 await kv.delete('sync-cursor:linear');
 ```
 
-## Domenii de aplicare
+## Domenii de aplicare {#scopes}
 
 Fiecare intrare are un domeniu de aplicare, transmis ca opțiune la fiecare apel. Valoarea implicită este `WORKSPACE`.
 
@@ -58,7 +58,7 @@ const workspaceId = await kv.get<string>(`slack:team:${teamId}`, {
 
 Deoarece o cheie de tip server poate fi revendicată doar pentru propriul workspace al apelantului și nu poate fi niciodată suprascrisă de un altul, un workspace nu poate deturna o mapare care aparține altcuiva. `kv.set` aruncă o eroare atunci când cheia este deja revendicată de un alt workspace.
 
-## Folosește-l: păstrează în cache un apel costisitor
+## Folosește-l: păstrează în cache un apel costisitor {#use-it-cache-an-expensive-call}
 
 O utilizare tipică este păstrarea în cache a unui răspuns lent sau cu limitare de rată de la un terț, astfel încât rulările repetate să îl refolosească în loc să plătească costul de fiecare dată.
 
@@ -103,7 +103,7 @@ export default defineLogicFunction({
 * **Ce să stochezi.** Orice valoare serializabilă JSON — numere, stringuri, array-uri, obiecte. Păstrează intrările mici; acesta este pentru coordonare și caching, nu pentru blob-uri mari sau fișiere. Pentru fișiere, folosește un câmp `FILES` și [`uploadFile`](/ro/developers/extend/apps/logic/logic-functions#uploading-files).
 * **Vizibilitate.** Intrările se află în baza de date Postgres a instanței, nu ca înregistrări ale spațiului de lucru — nu apar niciodată în interfața spațiului de lucru, nu fac parte din modelul de date al aplicației tale și nu necesită permisiuni de rol sau de obiect.
 
-## Alternativă: un obiect de stocare interogabil
+## Alternativă: un obiect de stocare interogabil {#alternative-a-queryable-store-object}
 
 Spațiul de stocare integrat este, în mod deliberat, opac: intrările nu sunt înregistrări, astfel că nu le poți răsfoi în UI, nu le poți corela cu alte obiecte și nu le poți filtra cu interogări de înregistrări. Când ai nevoie de oricare dintre acestea — de exemplu un jurnal de sincronizare vizibil sau o stare per-înregistrare — definește în schimb un mic **obiect tehnic** cu un câmp `key` unic și un câmp `RAW_JSON` `value`, și interoghează-l prin [clientul API tipizat](/ro/developers/extend/apps/logic/logic-functions#typed-api-clients-twenty-client-sdk). Vezi [Objects](/ro/developers/extend/apps/data/objects) pentru referința `defineObject` și [Data → Unique indexes](/ro/developers/extend/apps/data/overview#unique-indexes) pentru aplicarea unicității cheilor.
 

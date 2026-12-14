@@ -9,7 +9,8 @@ import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/age
 import { type FlatAgentChatChannelWithRoleIds } from 'src/engine/metadata-modules/agent-chat-channel/types/flat-agent-chat-channel-with-role-ids.type';
 import { type AgentChatChannelRoleDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-channel-role.dto';
 import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
-import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
+import { AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
 import { buildAgentChatChannelDeletionLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-channel-deletion-lock-key.util';
@@ -50,7 +51,8 @@ export class AgentChatChannelService {
     private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
     private readonly channelMetadataService: AgentChatChannelMetadataService,
     private readonly channelAccessService: AgentChatChannelAccessService,
-    private readonly channelGrantService: AgentChatChannelGrantService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
+    private readonly agentChatThreadRuleSyncService: AgentChatThreadRuleSyncService,
     private readonly sharingService: AgentChatSharingService,
     private readonly threadRecordEventService: AgentChatThreadRecordEventService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -67,7 +69,7 @@ export class AgentChatChannelService {
     authContext: AgentInboxCallerAuthContext;
     canManageChannels: boolean;
   }): Promise<(FlatAgentChatChannelWithRoleIds & { isAccessible: boolean })[]> {
-    const [channels, roles] = await Promise.all([
+    const [channels, callerRoles] = await Promise.all([
       this.channelMetadataService.findChannels(authContext.workspace.id),
       this.channelAccessService.findCallerRoles(authContext),
     ]);
@@ -75,7 +77,10 @@ export class AgentChatChannelService {
     return channels
       .map((channel) => ({
         ...channel,
-        isAccessible: isAgentChatChannelOpenToRoles({ channel, roles }),
+        isAccessible: isAgentChatChannelOpenToRoles({
+          channel,
+          ...callerRoles,
+        }),
       }))
       .filter(({ isAccessible }) => canManageChannels || isAccessible);
   }
@@ -123,16 +128,7 @@ export class AgentChatChannelService {
     });
 
     if (isDefined(roleIds)) {
-      await this.channelGrantService
-        .rewriteChannelGrants({ workspaceId, channelId })
-        .catch(async (error: unknown) => {
-          await this.channelGrantService.enqueueChannelGrantsRewrite({
-            workspaceId,
-            channelId,
-          });
-
-          throw error;
-        });
+      await this.agentChatThreadRuleSyncService.syncWorkspace(workspaceId);
     }
 
     return channel;
@@ -142,12 +138,12 @@ export class AgentChatChannelService {
   // move to another channel first
   async deleteChannel({
     workspaceId,
-    workspaceMemberId,
+    callerAuthContext,
     channelId,
     destinationChannelId,
   }: {
     workspaceId: string;
-    workspaceMemberId: string;
+    callerAuthContext: AgentInboxCallerAuthContext;
     channelId: string;
     destinationChannelId: string | null;
   }): Promise<void> {
@@ -169,9 +165,8 @@ export class AgentChatChannelService {
     }
 
     if (isDefined(destinationChannelId)) {
-      await this.channelAccessService.assertChannelAccess({
-        workspaceId,
-        workspaceMemberId,
+      await this.channelAccessService.assertCallerChannelAccessOrThrow({
+        authContext: callerAuthContext,
         channelId: destinationChannelId,
       });
     }
@@ -371,11 +366,11 @@ export class AgentChatChannelService {
             withDeleted: true,
           });
 
-          await this.channelGrantService.rewriteThreadGrantsInTransaction({
-            transactionScope,
+          await this.threadAccessService.recomputeThreadsAccess({
             workspaceId,
             threadIds: movedThreadIds,
-            affectedChannelIds: [...sourceChannelIds, destinationChannelId],
+            participantIds: [],
+            transactionScope,
           });
 
           return { threadsBefore, threadsAfter };

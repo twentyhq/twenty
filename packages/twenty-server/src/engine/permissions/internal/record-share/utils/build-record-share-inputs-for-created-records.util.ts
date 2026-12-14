@@ -131,7 +131,6 @@ export const buildRecordShareInputsForCreatedRecords = ({
   apiKeyRoleMap,
   applicationRoleId,
   shareWith,
-  isPrivateByDefault,
   isPrivate,
 }: {
   recordIds: string[];
@@ -140,7 +139,6 @@ export const buildRecordShareInputsForCreatedRecords = ({
   apiKeyRoleMap: Record<string, string>;
   applicationRoleId?: string;
   shareWith?: ShareWithInput[] | null;
-  isPrivateByDefault: boolean;
   isPrivate: boolean;
 }): RecordShareInput[] => {
   const shareWithEntries = shareWith ?? [];
@@ -158,8 +156,7 @@ export const buildRecordShareInputsForCreatedRecords = ({
     );
 
   // An application or API key has no createdBy member to keep its private records through
-  const shouldWriteCreatorRows =
-    isPrivateByDefault || (isPrivate && !isUserAuthContext(authContext));
+  const shouldWriteCreatorRows = isPrivate && !isUserAuthContext(authContext);
 
   return [
     ...recordIds.flatMap((recordId) => [

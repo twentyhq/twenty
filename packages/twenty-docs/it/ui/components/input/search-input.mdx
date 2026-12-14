@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SearchInputReference from '/snippets/ui/generated/components/input/search-input.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `SearchInput` fornisce un'icona di ricerca e un input di testo. `onValueChange` riceve la nuova stringa; `onChange` riceve l'evento di modifica React nativo. Il filtraggio, il recupero e il debounce spettano alla tua applicazione.
 
 <StoryEmbed storyId="ui-input-searchinput--display" title="Esempio di SearchInput" height={110} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -37,7 +37,7 @@ Usa `aria-label` o `aria-labelledby` per un nome accessibile.
 
 Le proprietà dell'input nativo, `className`, `style` e `ref` si applicano all'input stesso. L'`InputGroup` condiviso gestisce l'elemento decorativo di ricerca e il comportamento del focus. Il wrapper che dispone il campo e le relative azioni non accetta props; inserisci `SearchInput` nel tuo contenitore per dimensionarlo o posizionarlo. Usa `size="sm"` per un campo di ricerca compatto.
 
-## Azioni
+## Azioni {#actions}
 
 `actions` visualizza i controlli dopo il campo di ricerca. Crea un popup di filtro con un [Dropdown](/it/ui/components/navigation/dropdown) il cui trigger è un `IconButton` e assegna a tale pulsante un nome accessibile.
 

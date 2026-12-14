@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DialogReference from '/snippets/ui/generated/surfaces/dialog.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Usa `Dialog` para formularios, detalles y otras tareas que se abren sobre la página. Gestiona el foco, el cierre con el teclado, los clics fuera y el desplazamiento. Usa [AlertDialog](/es/ui/primitives/surfaces/alert-dialog) cuando el usuario debe responder explícitamente a una decisión.
 
@@ -16,9 +16,9 @@ Esta API es para Twenty UI independiente y la aplicación host de Twenty. Los co
 
 <StoryEmbed storyId="ui-surfaces-dialog--display" title="Ejemplo de diálogo" height={440} />
 
-## "Uso"
+## "Uso" {#usage}
 
-### Estado no controlado
+### Estado no controlado {#uncontrolled-state}
 
 `Root` gestiona la visibilidad de forma predeterminada. Establece `defaultOpen` para su estado inicial. Los activadores, los controles de cierre, Escape y los clics fuera actualizan ese estado.
 
@@ -54,7 +54,7 @@ export const AccountDialog = () => (
 );
 ```
 
-## Anatomía
+## Anatomía {#anatomy}
 
 ```text
 Dialog.Root
@@ -86,7 +86,7 @@ Dialog.Root
 
 Ensamble `Portal`, `Backdrop`, `Viewport` y `Popup` explícitamente. Cada parte del DOM acepta sus propios atributos nativos, controladores, `className`, `style`, ref y composición de `render`. Una ref apunta al elemento renderizado de esa parte. `Popup` no crea un portal, fondo ni viewport.
 
-## Estado controlado
+## Estado controlado {#controlled-state}
 
 Pasa `open` y `onOpenChange` cuando la aplicación gestiona la visibilidad. El callback recibe el estado solicitado y los detalles del evento de Base UI, incluidos `reason`, `event`, `trigger` y `cancel()`. Actualiza el estado para aceptar un cambio o llama a `eventDetails.cancel()` para rechazarlo. `onOpenChangeComplete` se ejecuta cuando finaliza la animación de apertura o cierre.
 
@@ -131,7 +131,7 @@ export const AccountDialog = () => {
 
 Para un formulario asíncrono, mantén el diálogo abierto durante el envío. Ciérralo después de que se complete correctamente y muestra los errores dentro del diálogo.
 
-## Composición
+## Composición {#composition}
 
 `Trigger` y `Close` aceptan `render` para componerse con `Button`, como se muestra arriba. Los envoltorios personalizados deben [reenviar las props y refs proporcionadas](/es/ui/primitives/overview#custom-components). Las partes del DOM conservan los nombres de clase, estilos y contratos de `render` con reconocimiento de estado de Base UI. `Header`, `Body` y `Footer` conservan su diseño con estilo y composición de div nativa.
 
@@ -153,7 +153,7 @@ Las acciones imperativas solo tienen efecto mientras el Root asociado está mont
 
 `Popup` no tiene relleno. `Header`, `Body` y `Footer` proporcionan la sangría, por lo que el contenido colocado directamente en `Popup` queda junto a sus bordes.
 
-## Foco, desplazamiento y cierre
+## Foco, desplazamiento y cierre {#focus-scrolling-and-dismissal}
 
 `Root.modal` controla el límite de interacción:
 
@@ -169,7 +169,7 @@ Establece `Popup.initialFocus` o `Popup.finalFocus` en una ref o devolución de 
 
 `Root.disablePointerDismissal` evita que los clics fuera soliciten el cierre. Para evitar el cierre con Escape, cancela el cambio `escape-key` en `onOpenChange`. Proporciona siempre una forma visible de cerrar un diálogo modal.
 
-## Tamaños y portales
+## Tamaños y portales {#sizes-and-portals}
 
 `Popup.size` acepta `sm`, `compact`, `md`, `lg`, `xl` y `fullscreen`, y su valor predeterminado es `md`. El contenido largo se desplaza dentro del popup. El ancho está limitado a la ventana gráfica.
 
@@ -186,7 +186,7 @@ Configure `Portal.container` para elegir un destino:
 
 Personalice `Backdrop` y `Viewport` mediante sus propias props. Sus atributos nativos, controladores, refs y `render` se aplican a esos elementos independientemente de Popup. `forceRender` de Backdrop mantiene visible el fondo de un diálogo anidado cuando es necesario. El estado de apertura y transición de Base UI sigue estando disponible para estilos con reconocimiento de estado y callbacks de renderizado.
 
-## Migración
+## Migración {#migration}
 
 Envuelva el contenido existente de `Dialog.Popup` en `Dialog.Portal` y `Dialog.Viewport`, y agregue un `Dialog.Backdrop` hermano dentro de Portal. Mueva `container` y `keepMounted` de Popup a Portal. Mueva las props anteriores de `backdrop` a Backdrop; sustituya `backdrop={false}` omitiendo Backdrop. Mueva `viewportProps` a Viewport, conservando `data-backdrop-hidden="true"` cuando el viewport deba permitir el paso de eventos de puntero externos. Mantenga `size`, `initialFocus`, `finalFocus`, los atributos nativos de popup y las refs de popup en Popup. Se eliminan las props de ensamblaje de Popup fusionadas.
 

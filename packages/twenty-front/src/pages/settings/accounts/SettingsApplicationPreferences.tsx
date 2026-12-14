@@ -24,7 +24,6 @@ export const SettingsApplicationPreferences = () => {
     return (
       <SettingsApplicationPreferencesDetail
         applicationWithPreferences={applicationWithPreferences}
-        refetchApplicationsWithPreferences={refetch}
       />
     );
   }

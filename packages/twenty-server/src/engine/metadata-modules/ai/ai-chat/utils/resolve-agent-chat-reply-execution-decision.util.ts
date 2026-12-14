@@ -25,18 +25,16 @@ export const resolveAgentChatReplyExecutionDecision = ({
       : AgentChatReplyExecutionDecision.SKIP;
   }
 
-  const hasAssistantChatExemption =
-    context.isDirectAssistantChat || context.isStructuredRequestContinuation;
   const effectiveAudience =
-    audience === AgentChatAudience.ASSISTANT_CHAT && !hasAssistantChatExemption
+    audience === AgentChatAudience.ASSISTANT_CHAT &&
+    !context.isDirectAssistantChat
       ? AgentChatAudience.CONVERSATION
       : audience;
   const replyDecision = resolveAgentChatReplyDecision({
     mode,
     audience: effectiveAudience,
     isAssistantParticipant,
-    isAssistantMentioned:
-      context.isAssistantMentioned || context.isStructuredRequestContinuation,
+    isAssistantMentioned: context.isAssistantMentioned,
   });
 
   if (replyDecision === AgentChatReplyDecision.SKIP) {

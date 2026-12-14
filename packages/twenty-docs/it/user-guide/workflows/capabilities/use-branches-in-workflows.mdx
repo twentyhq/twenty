@@ -5,31 +5,31 @@ description: Comprendi come funzionano le diramazioni e come controllare quale p
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Come funzionano le diramazioni
+## Come funzionano le diramazioni {#how-branches-work}
 
 Nell'editor dei flussi di lavoro, puoi creare più percorsi (diramazioni) che partono da un singolo nodo. Questo ti consente di creare automazioni complesse con risultati diversi.
 
 **Importante**: Quando un flusso di lavoro viene eseguito, **tutti i rami eseguono in parallelo per impostazione predefinita**: ogni tracciato prelevato da un nodo verrà eseguito contemporaneamente. Per eseguire esattamente un percorso, usa un'azione **If/else** (vedere [Rami del flusso di lavoro](/it/user-guide/workflows/capabilities/workflow-branches)) o il pattern Filtro qui sotto.
 
-## Controllare quale diramazione viene eseguita
+## Controllare quale diramazione viene eseguita {#controlling-which-branch-runs}
 
 Per eseguire una sola diramazione in base a condizioni specifiche, **aggiungi un nodo Filtro all'inizio di ogni diramazione**.
 
-### Esempio di configurazione
+### Esempio di configurazione {#example-setup}
 
 1. Crea il tuo flusso di lavoro con più diramazioni da un singolo nodo
 2. Aggiungi un nodo **Filtro** come primo passaggio in ogni diramazione
 3. Imposta le condizioni su ciascun Filtro per determinare quando quella diramazione deve continuare
 4. Procederanno solo le diramazioni per cui le condizioni del Filtro sono soddisfatte
 
-### Come funzionano i filtri
+### Come funzionano i filtri {#how-filters-work}
 
 * Se la condizione del Filtro è **soddisfatta**: la diramazione continua l'esecuzione
 * Se la condizione del Filtro **non è soddisfatta**: la diramazione si ferma al nodo Filtro
 
 Questo crea di fatto una logica condizionale in cui, in base ai tuoi dati, viene eseguita solo la diramazione appropriata.
 
-## Esempio: instradare in base al valore dell'opportunità
+## Esempio: instradare in base al valore dell'opportunità {#example-route-by-deal-size}
 
 **Scenario**: Quando un'opportunità viene chiusa, invia notifiche diverse in base al valore dell'opportunità.
 
@@ -39,7 +39,7 @@ Questo crea di fatto una logica condizionale in cui, in base ai tuoi dati, viene
 
 Entrambe le diramazioni iniziano, ma solo quella che corrisponde all'importo dell'opportunità continuerà oltre il suo Filtro.
 
-## Creare le diramazioni
+## Creare le diramazioni {#creating-branches}
 
 <Note>
 Per creare una nuova diramazione da un passaggio esistente, fai clic sul pulsante **+** nel passaggio e aggiungi la tua azione. Puoi aggiungere più diramazioni facendo clic su **+** più volte.
@@ -51,7 +51,7 @@ Per creare una nuova diramazione da un passaggio esistente, fai clic sul pulsant
 4. Fai di nuovo clic su **+** sullo stesso passaggio per creare diramazioni aggiuntive
 5. Ogni diramazione può avere la propria sequenza di azioni
 
-## Riunire le diramazioni
+## Riunire le diramazioni {#merging-branches-back-together}
 
 Dopo che le diramazioni parallele hanno completato il loro lavoro, puoi riunirle in un unico percorso:
 
@@ -60,7 +60,7 @@ Dopo che le diramazioni parallele hanno completato il loro lavoro, puoi riunirle
 3. Trascina una connessione dall'ultimo passaggio di ciascuna diramazione verso questo nuovo passaggio
 4. Il passaggio riunito attende il completamento di tutte le diramazioni collegate prima di essere eseguito
 
-### Esempio: elabora quindi notifica
+### Esempio: elabora quindi notifica {#example-process-then-notify}
 
 ```
 Trigger
@@ -76,7 +76,7 @@ Trigger
 
 L'email di conferma viene inviata solo dopo che sia l'aggiornamento del cliente che la creazione del ticket sono stati effettuati.
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
 * Usa sempre i **nodi Filtro** all'inizio delle diramazioni quando desideri un'esecuzione condizionale
 * Mantieni le condizioni delle diramazioni **mutuamente esclusive** per evitare azioni duplicate
@@ -84,7 +84,7 @@ L'email di conferma viene inviata solo dopo che sia l'aggiornamento del cliente 
 * **Rinomina i passaggi delle diramazioni** in modo descrittivo, così è chiaro cosa fa ogni percorso
 * **Riunisci le diramazioni** quando ti serve un'azione finale dopo l'elaborazione parallela
 
-## Correlati
+## Correlati {#related}
 
 * [Domande frequenti sui flussi di lavoro](/it/user-guide/workflows/how-tos/need-more-help/workflows-faq) — risposte sull'esecuzione parallela
 * [Azioni dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-actions) — azioni disponibili per le diramazioni

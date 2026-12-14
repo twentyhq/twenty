@@ -5,23 +5,23 @@ description: Crea un flujo de trabajo que utilice IA para clasificar los correos
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Responde a los correos entrantes en segundos — no en horas. Este flujo de trabajo utiliza un agente de IA para filtrar el ruido (boletines, spam, respuestas automáticas) y redactar una respuesta personalizada a los mensajes reales. Luego, AI lo envía como una respuesta en hilos dentro de la conversación original.
 
-## Cómo funcionan los hilos de correo electrónico
+## Cómo funcionan los hilos de correo electrónico {#how-email-threading-works}
 
 Cada correo electrónico lleva un encabezado oculto `Message-ID` — un identificador único asignado por el servidor de correo del remitente. Cuando respondes a un correo electrónico, tu cliente de correo establece un encabezado `In-Reply-To` que hace referencia a esa huella. Así es como Gmail, Outlook y cualquier otro cliente agrupan los mensajes en hilos.
 
 En Twenty, esa huella se almacena como `headerMessageId` en el objeto Message. Tu flujo de trabajo la toma y la pasa al campo In-Reply-To de la acción Send Email.
 
-## Crear el flujo de trabajo
+## Crear el flujo de trabajo {#building-the-workflow}
 
-### Paso 1: Crear un nuevo flujo de trabajo
+### Paso 1: Crear un nuevo flujo de trabajo {#step-1-create-a-new-workflow}
 
 Ve a **Settings -> Workflows** y haz clic en **+ New Workflow**.
 
-### Paso 2: Activar con mensajes entrantes
+### Paso 2: Activar con mensajes entrantes {#step-2-trigger-on-incoming-messages}
 
 Selecciona **When a Record is Created** y elige **Messages**.
 
@@ -29,7 +29,7 @@ Cada vez que un correo electrónico llega a Twenty, esto se activa.
 
 <img src="/images/user-guide/workflows/auto-reply/workflow-overview.png" style={{width:'100%'}} />
 
-### Paso 3: Buscar quién lo envió
+### Paso 3: Buscar quién lo envió {#step-3-look-up-who-sent-it}
 
 Añade una acción **Search Records**.
 
@@ -46,7 +46,7 @@ Esto te da el correo electrónico del remitente en `handle` y su nombre en `disp
 
 <img src="/images/user-guide/workflows/auto-reply/find-sender.png" style={{width:'100%'}} />
 
-### Paso 4: Trienal y redactar una respuesta con IA
+### Paso 4: Trienal y redactar una respuesta con IA {#step-4-triage-and-draft-a-reply-with-ai}
 
 Añade una acción **AI Agent**. Este único paso hace dos cosas: decide si el correo merece una respuesta y, en ese caso, redacta una.
 
@@ -75,7 +75,7 @@ El AI Agent genera su respuesta en un campo `response` que los siguientes pasos 
 
 <img src="/images/user-guide/workflows/auto-reply/ai-triage.png" style={{width:'100%'}} />
 
-### Paso 5: Ramificar según la decisión de la IA
+### Paso 5: Ramificar según la decisión de la IA {#step-5-branch-on-the-ai-decision}
 
 Añade una acción **If/Else** para comprobar si la IA decidió responder u omitir.
 
@@ -89,7 +89,7 @@ El spam, los boletines y los mensajes autogenerados se descartan. Todo lo demás
 
 <img src="/images/user-guide/workflows/auto-reply/should-reply.png" style={{width:'100%'}} />
 
-### Paso 6: Enviar una respuesta en hilo
+### Paso 6: Enviar una respuesta en hilo {#step-6-send-a-threaded-reply}
 
 Añade una acción **Send Email** en la rama "si es verdadero". Haz clic en **Advanced options**, y luego en **Add In-Reply-To**.
 
@@ -112,13 +112,13 @@ El campo In-Reply-To es lo que hace que esto sea una respuesta en lugar de una c
 Gmail usa la línea de asunto para agrupar los mensajes en hilos. El asunto **debe** comenzar con `Re:` (incluidos los dos puntos y el espacio) para que Gmail muestre la respuesta dentro del hilo original. Sin eso, la respuesta aparecerá como una conversación separada — incluso si el encabezado In-Reply-To está configurado correctamente.
 </Warning>
 
-### Paso 7: Probar y activar
+### Paso 7: Probar y activar {#step-7-test-and-activate}
 
 Haz clic en **Test** y luego revisa tu cliente de correo. La respuesta debería aparecer anidada debajo del mensaje original.
 
 Actívalo cuando estés satisfecho con el resultado.
 
-## Ideas para ampliar
+## Ideas para ampliar {#ideas-to-build-on}
 
 * **Responder solo a VIPs** — añade una rama que compruebe el dominio del remitente o si existe como Contact en Twenty
 * **Enrutar por intención** — usa prompts de AI Agent separados para tratar las consultas de ventas de forma diferente a las solicitudes de soporte

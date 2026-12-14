@@ -51,6 +51,7 @@ export const fromCreateAgentInputToFlatAgent = ({
     icon: createAgentInput.icon ?? null,
     avatarColor: createAgentInput.avatarColor ?? null,
     avatarShape: createAgentInput.avatarShape ?? null,
+    avatarFace: createAgentInput.avatarFace ?? null,
     description: createAgentInput.description ?? null,
     prompt: createAgentInput.prompt,
     modelId: createAgentInput.modelId,

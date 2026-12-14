@@ -19,6 +19,7 @@ import {
   AgentChatChannelAssignmentFilter,
   AgentChatChannelThreadFilter,
   AgentChatChannelThreadStatus,
+  InboxAttentionLevel,
 } from '~/generated-metadata/graphql';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
@@ -37,7 +38,7 @@ const OPEN_VIEW: InboxChannelView = {
   filter: AgentChatChannelThreadFilter.ANY,
 };
 
-const OPEN_CHANNEL_LABEL_PATTERN = /^Open\s*·\s*6$/;
+const OPEN_CHANNEL_LABEL_PATTERN = /^Open$/;
 const INACCESSIBLE_CHANNEL_LABEL_PATTERN = /^Sales\s*·\s*Not open to you$/;
 
 const onOptions = fn();
@@ -51,10 +52,11 @@ const CHANNEL_OPTIONS = (
 const ChannelNavigationStory = ({
   channel,
   summary,
+  attention,
   rightOptions,
 }: Pick<
   ComponentProps<typeof NavigationDrawerInboxChannelNavigation>,
-  'channel' | 'summary' | 'rightOptions'
+  'channel' | 'summary' | 'attention' | 'rightOptions'
 >) => {
   const channelView = useAtomStateValue(inboxSelectedChannelViewSelector);
 
@@ -63,6 +65,7 @@ const ChannelNavigationStory = ({
       <NavigationDrawerInboxChannelNavigation
         channel={channel}
         summary={summary}
+        attention={attention}
         channelView={channelView}
         isActive={channelView?.channelId === channel.id}
         rightOptions={rightOptions}
@@ -102,7 +105,6 @@ const meta = {
       mentionedCount: 0,
       assignedCount: 0,
       unassignedCount: 0,
-      hasUnreadOpen: false,
       assignedToMeCount: 1,
       snoozedCount: 0,
       doneCount: 0,
@@ -277,7 +279,6 @@ export const Empty: Story = {
       mentionedCount: 0,
       assignedCount: 0,
       unassignedCount: 0,
-      hasUnreadOpen: false,
       assignedToMeCount: 0,
       snoozedCount: 0,
       doneCount: 0,
@@ -285,12 +286,44 @@ export const Empty: Story = {
   },
 };
 
-export const Unread: Story = {
+export const NeedsAttention: Story = {
   args: {
-    summary: {
-      ...meta.args.summary,
-      hasUnreadOpen: true,
-    },
+    attention: { count: 2, level: InboxAttentionLevel.RED },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getByRole('button', {
+        name: /^Sales\s*, unread\s*·\s*Needs your attention$/,
+      }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: /^Open\s*, unread\s*·\s*2$/ }),
+    ).toBeVisible();
+    await expect(canvas.getByText('2')).toHaveAttribute(
+      'data-badge-color',
+      'red',
+    );
+  },
+};
+
+export const HasUpdates: Story = {
+  args: {
+    attention: { count: 3, level: InboxAttentionLevel.GRAY },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getByRole('button', {
+        name: /^Sales\s*, unread\s*·\s*Has updates$/,
+      }),
+    ).toBeVisible();
+    await expect(canvas.getByText('3')).toHaveAttribute(
+      'data-badge-color',
+      'tertiary',
+    );
   },
 };
 

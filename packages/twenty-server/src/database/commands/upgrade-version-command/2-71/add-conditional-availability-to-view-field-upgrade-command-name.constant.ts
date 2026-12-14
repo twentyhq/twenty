@@ -1,0 +1,2 @@
+export const ADD_CONDITIONAL_AVAILABILITY_TO_VIEW_FIELD_UPGRADE_COMMAND_NAME =
+  '2.71.0_AddConditionalAvailabilityToViewFieldFastInstanceCommand_1796669781821';

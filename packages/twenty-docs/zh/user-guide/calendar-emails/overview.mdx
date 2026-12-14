@@ -3,7 +3,7 @@ title: 日历与电子邮件
 description: 将您的电子邮件和日历账户连接到 Twenty。
 ---
 
-## 连接选项
+## 连接选项 {#connection-options}
 
 ### Google账号（Gmail和Google日历）
 
@@ -25,7 +25,7 @@ description: 将您的电子邮件和日历账户连接到 Twenty。
 6. 配置日历同步设置（可见性、自动创建）→ 点击 **添加账户**
 7. 您的电子邮件和日历事件将自动开始同步
 
-### IMAP/SMTP/CalDAV设置（其他提供商）
+### IMAP/SMTP/CalDAV设置（其他提供商） {#imap/smtp/caldav-setup-other-providers}
 
 对于其他电子邮件和日历提供商：
 
@@ -44,7 +44,7 @@ OUTBOUND_HTTP_SAFE_MODE_ENABLED=false
 这会为**所有**出站请求（HTTP 工作流操作、Webhook，以及 IMAP/SMTP/CalDAV 连接）禁用安全模式，因此只应在无需 SSRF 保护的受信任、隔离网络中进行此设置。
 </Note>
 
-### 多个邮箱
+### 多个邮箱 {#multiple-mailboxes}
 
 * **无限账户**：每用户可连接多个电子邮件账户
 * **账户管理**：在不同邮箱之间切换
@@ -54,9 +54,9 @@ OUTBOUND_HTTP_SAFE_MODE_ENABLED=false
 只能连接真正的邮箱（如：support@domain.com及其独立收件箱）。 电子邮件别名转发到其他邮箱不能连接到Twenty。
 </Warning>
 
-## 电子邮件配置
+## 电子邮件配置 {#email-configuration}
 
-### 邮件可见性
+### 邮件可见性 {#message-visibility}
 
 为您的电子邮件选择不同的可见性级别：
 
@@ -64,7 +64,7 @@ OUTBOUND_HTTP_SAFE_MODE_ENABLED=false
 * **主题和元数据**：分享主题行以及元数据
 * **所有电子邮件内容**：分享全部电子邮件内容，包括附件
 
-### 联系人自动创建
+### 联系人自动创建 {#contact-auto-creation}
 
 * **已停用**：无自动联系人创建
 * **发送和接收消息**：为所有外部电子邮件交互创建联系人
@@ -82,7 +82,7 @@ OUTBOUND_HTTP_SAFE_MODE_ENABLED=false
 这是一个针对整个工作区的设置（对大学或共享域组织非常有用）。
 </Note>
 
-### 通过消息文件夹选择控制哪些电子邮件同步
+### 通过消息文件夹选择控制哪些电子邮件同步 {#control-which-emails-get-synced-with-message-folder-selection}
 
 控制哪些电子邮件文件夹与Twenty同步：
 
@@ -103,23 +103,23 @@ OUTBOUND_HTTP_SAFE_MODE_ENABLED=false
 
 **注意**：我们不提供选择性同步的CC电子邮件地址。 相反，使用上述消息文件夹功能来实现同样水平的电子邮件同步控制。
 
-## 日历配置
+## 日历配置 {#calendar-configuration}
 
-### 事件可见性
+### 事件可见性 {#event-visibility}
 
 选择其他用户在您的工作区中可见的内容：
 
 * **Everything**：整个事件的详细信息将与您的团队分享
 * **Metadata**：只有日期和参与者将共享给您的团队
 
-### 会议的联系人自动创建
+### 会议的联系人自动创建 {#contact-auto-creation-for-meetings}
 
 * **是**：自动为非CRM中的会议参与者创建联系人
 * **否**：仅将会议链接到现有联系人
 
 <Note>启用后，联系人会根据其电子邮件域名自动关联到其公司记录。 如果该公司尚不存在，Twenty 会为您创建该公司。</Note>
 
-### 控制哪些事件被同步
+### 控制哪些事件被同步 {#control-which-events-get-synced}
 
 * **会议导入**：自动导入日历事件
 * **联系人链接**：将会议链接到人员和公司记录
@@ -130,7 +130,7 @@ OUTBOUND_HTTP_SAFE_MODE_ENABLED=false
 * **联系人链接**：事件自动链接到CRM记录
 * **团队事件**：共享日历可见性
 
-## 同步频率
+## 同步频率 {#sync-frequency}
 
 **每5分钟更新**：电子邮件和日历数据在首次导入后每5分钟自动同步。
 
@@ -138,7 +138,7 @@ OUTBOUND_HTTP_SAFE_MODE_ENABLED=false
 **初始同步耗时**: 日历同步完成很快 (通常在几分钟内)，而对于大型邮箱，邮件同步耗时更长。 Twenty 以约**每分钟 400 封**的速度导入邮件 (受 Gmail API 速率限制)，因此包含 10,000 封邮件的邮箱大约需要 25 分钟。 如果您看到来自日历事件的联系人早于电子邮件联系人出现，请不必担心；这是正常行为。
 </Note>
 
-## 下一步
+## 下一步 {#next-steps}
 
 * [邮箱功能](/zh/user-guide/calendar-emails/capabilities/mailbox)
 * [排查缺失的电子邮件](/zh/user-guide/calendar-emails/how-tos/i-dont-see-emails-on-records)

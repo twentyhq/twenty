@@ -88,7 +88,7 @@ describe('interpolateNavigationCommandMenuItemEvent', () => {
       buildI18nContext: buildStandardI18nContext,
     });
 
-    expect(result.label).toBe('Go to People');
+    expect(result.label).toBe('People');
     expect(result.shortLabel).toBe('People');
     expect(result.icon).toBe('IconUser');
   });
@@ -175,7 +175,7 @@ describe('interpolateNavigationCommandMenuItemEvent', () => {
       buildI18nContext: buildStandardI18nContext,
     });
 
-    expect(result.label).toBe('Go to Contacts');
+    expect(result.label).toBe('Contacts');
     expect(result.shortLabel).toBe('Contacts');
     expect(result.icon).toBe('IconContacts');
   });
@@ -197,7 +197,7 @@ describe('interpolateNavigationCommandMenuItemEvent', () => {
       buildI18nContext: buildStandardI18nContext,
     });
 
-    expect(result.label).toBe('Go to Companies');
+    expect(result.label).toBe('Companies');
     expect(result.shortLabel).toBe('Companies');
     expect(result.icon).toBe('IconBuilding');
   });

@@ -8,7 +8,7 @@ const JULIA = {
 
 const AUTHOR_CONTEXT = {
   workspaceMembers: [JULIA],
-  assistantDisplayName: 'Ada',
+  assistantDisplayName: 'Marcel',
   currentWorkspace: null,
 };
 
@@ -55,7 +55,11 @@ describe('getAiChatMessageAuthor', () => {
         },
         authorLookup: AUTHOR_CONTEXT,
       }),
-    ).toEqual({ type: 'builtInAssistant', name: 'Ada', isNameResolved: true });
+    ).toEqual({
+      type: 'builtInAssistant',
+      name: 'Marcel',
+      isNameResolved: true,
+    });
   });
 
   it('names an agent once its name is known', () => {

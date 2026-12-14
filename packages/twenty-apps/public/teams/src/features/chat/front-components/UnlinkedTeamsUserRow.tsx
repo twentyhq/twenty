@@ -3,50 +3,30 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
 import { enqueueSnackbar, useTranslate } from 'twenty-sdk/front-component';
 import { isDefined } from 'twenty-sdk/utils';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
-import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { InlineWorkspaceMemberPicker } from 'src/features/chat/front-components/InlineWorkspaceMemberPicker';
+import { TeamsIdentity } from 'src/features/chat/front-components/TeamsIdentity';
 import {
   TeamsTableCell,
   TeamsTableRow,
 } from 'src/features/chat/front-components/TeamsSettingsTable';
-import { type WorkspaceMemberOption } from 'src/features/chat/front-components/types/workspace-member-option.type';
+import { WorkspaceMemberDropdown } from 'src/features/chat/front-components/WorkspaceMemberDropdown';
 import { useSetTeamsUserLink } from 'src/features/chat/front-components/hooks/use-set-teams-user-link';
+import { type WorkspaceMemberOption } from 'src/features/chat/front-components/types/workspace-member-option.type';
 import { type TeamsUserSearchOption } from 'src/features/chat/logic-functions/types/teams-user-search-option.type';
-
-const StyledIdentity = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${() => themeCssVariables.spacing[2]};
-  min-width: 0;
-`;
-
-const StyledName = styled.div`
-  color: ${() => themeCssVariables.font.color.primary};
-  min-width: 0;
-`;
-
-const StyledNoEmail = styled.span`
-  color: ${() => themeCssVariables.font.color.tertiary};
-`;
 
 const StyledMemberCell = styled.div`
   align-items: center;
   display: flex;
   flex: 1;
   gap: ${() => themeCssVariables.spacing[2]};
-  justify-content: space-between;
   min-width: 0;
 `;
 
-const StyledLinkControls = styled.div`
-  align-items: center;
-  display: flex;
-  flex-shrink: 0;
-  gap: ${() => themeCssVariables.spacing[2]};
+const StyledMemberPicker = styled.div`
+  flex: 1;
+  min-width: 0;
 `;
 
 type UnlinkedTeamsUserRowProps = {
@@ -78,6 +58,7 @@ export const UnlinkedTeamsUserRow = ({
       workspaceMemberId: selectedMember.id,
       teamsUserAadObjectId: teamsUser.teamsUserAadObjectId,
       name: teamsUser.displayName,
+      email: teamsUser.email,
     });
 
     enqueueSnackbar({
@@ -94,44 +75,32 @@ export const UnlinkedTeamsUserRow = ({
   return (
     <TeamsTableRow gridTemplateColumns={gridTemplateColumns}>
       <TeamsTableCell>
-        <StyledIdentity>
-          <Avatar
-            name={displayedName}
-            colorSeed={teamsUser.teamsUserAadObjectId}
-            shape="circle"
-            size="md"
-          />
-          <StyledName>
-            <OverflowingTextWithTooltip text={displayedName} />
-          </StyledName>
-        </StyledIdentity>
-      </TeamsTableCell>
-      <TeamsTableCell>
-        {isNonEmptyString(teamsUser.email) ? (
-          <OverflowingTextWithTooltip text={teamsUser.email} />
-        ) : (
-          <StyledNoEmail>{t('No email')}</StyledNoEmail>
-        )}
+        <TeamsIdentity
+          name={displayedName}
+          email={teamsUser.email}
+          colorSeed={teamsUser.teamsUserAadObjectId}
+        />
       </TeamsTableCell>
       <TeamsTableCell>
         <StyledMemberCell>
-          <InlineWorkspaceMemberPicker
-            selectedMember={selectedMember}
-            onSelect={setSelectedMember}
-            disabled={isSubmitting}
-          />
-          <StyledLinkControls>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              color="accent"
-              disabled={!isDefined(selectedMember) || isSubmitting}
-              onClick={handleLink}
-            >
-              {isSubmitting ? t('Linking…') : t('Link')}
-            </Button>
-          </StyledLinkControls>
+          <StyledMemberPicker>
+            <WorkspaceMemberDropdown
+              selectedMember={selectedMember}
+              onSelect={setSelectedMember}
+              disabled={isSubmitting}
+            />
+          </StyledMemberPicker>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            color="accent"
+            disabled={!isDefined(selectedMember) || isSubmitting}
+            loading={isSubmitting}
+            onClick={handleLink}
+          >
+            {t('Link')}
+          </Button>
         </StyledMemberCell>
       </TeamsTableCell>
     </TeamsTableRow>

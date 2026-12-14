@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CheckboxReference from '/snippets/ui/generated/input/checkbox.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Usa `Checkbox` quando ogni opzione può essere selezionata indipendentemente. Per una scelta mutuamente esclusiva, usa [RadioGroup](/it/ui/primitives/input/radio-group).
 
 <StoryEmbed storyId="ui-input-checkbox-checkbox--display" title="Esempio di casella di controllo" height={100} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
-### Stato non controllato
+### Stato non controllato {#uncontrolled-state}
 
 Usa `defaultChecked` per impostare lo stato iniziale della selezione. La casella di controllo gestisce le modifiche successive.
 
@@ -42,7 +42,7 @@ export const EmailPreference = () => {
 
 Una casella di controllo selezionata e con nome contribuisce con il proprio valore a un modulo. Imposta `uncheckedValue` se il modulo deve inviare un valore anche quando non è selezionata.
 
-## Aspetto e interazione
+## Aspetto e interazione {#appearance-and-interaction}
 
 Confronta gli stati selezionato, indeterminato e disabilitato, quindi scegli in modo indipendente colore, dimensione, forma e variante. Gli esempi abilitati possono essere attivati o disattivati.
 
@@ -57,7 +57,7 @@ Confronta gli stati selezionato, indeterminato e disabilitato, quindi scegli in 
 
 Tab porta il focus sulla casella di controllo e Spazio ne cambia lo stato. Facendo clic sulla relativa etichetta ne cambia anch'esso lo stato. Usa `disabled` per impedire l'interazione oppure `readOnly` quando il valore deve rimanere invariato mantenendo il controllo selezionabile tramite focus. Mantieni il significato nell'etichetta anziché comunicarlo solo tramite il colore.
 
-## Stato controllato
+## Stato controllato {#controlled-state}
 
 Passa `checked` e aggiornalo con `onCheckedChange` per gestire la stessa preferenza nello stato di React. Il callback riceve il valore booleano successivo e i dettagli dell'evento.
 
@@ -88,7 +88,7 @@ export const EmailPreference = () => {
 };
 ```
 
-## Stato indeterminato
+## Stato indeterminato {#indeterminate-state}
 
 Una casella di controllo indeterminata rappresenta una selezione parziale. Derivalo dalle opzioni figlie indipendentemente dallo stato selezionato della casella di controllo.
 
@@ -127,7 +127,7 @@ export const ColumnSelection = () => {
 };
 ```
 
-## Parti e contenuti personalizzati
+## Parti e contenuti personalizzati {#parts-and-custom-content}
 
 `Checkbox` assembla la radice con stile e le relative icone di selezione e stato indeterminato predefinite. Usa `Checkbox.Root` con `Checkbox.Indicator` per gestire il contenuto dell'indicatore. Root gestisce lo stato e l'aspetto della casella; Indicator esegue il rendering del contenuto fornito.
 

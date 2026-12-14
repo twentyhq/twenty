@@ -2,6 +2,7 @@ import { type TeamsUserLinkSource } from 'src/features/chat/logic-functions/type
 
 export type TeamsUserLinkDraft = {
   name: string;
+  email: string | undefined;
   teamsTenantId: string;
   teamsUserAadObjectId: string;
   workspaceMemberId: string;

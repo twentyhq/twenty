@@ -13,6 +13,7 @@ exports[`Standard related record paths declares the standard paths and their inh
   "dashboard.attachments inherent",
   "dashboard.timelineActivities inherent",
   "inboxThread.attachments inherent",
+  "inboxThread.recordTargets inherent",
   "message.attachments inherent",
   "message.messageChannelMessageAssociations inherent",
   "message.messageChannelMessageAssociations.messageFolders inherent",

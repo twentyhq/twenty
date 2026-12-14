@@ -1,46 +1,38 @@
-import { type ChatReferenceIdentity } from 'twenty-shared/ai';
-import { getChipLabel } from '@/ui/field/display/utils/getChipLabel';
-import { LinkChip } from '@/ui/navigation/link/components/LinkChip/LinkChip';
 import { useContext } from 'react';
+import { Link } from 'react-router-dom';
+import { type ChatReferenceIdentity } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { Chip } from 'twenty-ui/primitives/data-display';
 
-import { StyledChatReferenceChipContainer } from '@/ai-chat/message-content/components/StyledChatReferenceChipContainer';
+import { ChatLinkChip } from '@/ai-chat/message-content/components/ChatLinkChip';
 import { ChatReferenceNavigationEnabledContext } from '@/ai-chat/message-content/contexts/ChatReferenceNavigationEnabledContext';
 import { useChatReferenceTarget } from '@/ai-chat/message-content/hooks/useChatReferenceTarget';
 
 type ChatReferenceChipProps = {
-  reference: ChatReferenceIdentity & { displayName: string };
+  reference: ChatReferenceIdentity & { displayName: string; linkPath?: string };
 };
 
 export const ChatReferenceChip = ({ reference }: ChatReferenceChipProps) => {
   const isNavigationEnabled = useContext(ChatReferenceNavigationEnabledContext);
   const target = useChatReferenceTarget(reference);
 
-  if (!isDefined(target)) {
-    return <span>{reference.displayName}</span>;
-  }
-
-  if (!isDefined(target.to) || !isNavigationEnabled) {
+  if (isDefined(target)) {
     return (
-      <StyledChatReferenceChipContainer>
-        <Chip variant="soft" startElement={target.leftComponent}>
-          {getChipLabel(reference.displayName).content}
-        </Chip>
-      </StyledChatReferenceChipContainer>
+      <ChatLinkChip
+        label={reference.displayName}
+        startElement={target.leftComponent}
+        to={target.to}
+        onClick={target.onClick}
+      />
     );
   }
 
+  if (!isDefined(reference.linkPath) || !isNavigationEnabled) {
+    return <span>{reference.displayName}</span>;
+  }
+
   return (
-    <StyledChatReferenceChipContainer>
-      <LinkChip
-        to={target.to}
-        onClick={target.onClick}
-        variant="soft"
-        startElement={target.leftComponent}
-      >
-        {getChipLabel(reference.displayName).content}
-      </LinkChip>
-    </StyledChatReferenceChipContainer>
+    <Link className="markdown-link" to={reference.linkPath}>
+      {reference.displayName}
+    </Link>
   );
 };

@@ -5,11 +5,11 @@ import { useNavigationMenuChatAttention } from '@/navigation-menu-item/display/h
 
 export const WorkspaceAppPageFavicon = () => {
   const theme = useTheme();
-  const { hasChatNeedingInput } = useNavigationMenuChatAttention();
+  const { hasRedChatAttention } = useNavigationMenuChatAttention();
 
   return (
     <PageFavicon
-      attentionDotColor={hasChatNeedingInput ? theme.color.red : undefined}
+      attentionDotColor={hasRedChatAttention ? theme.color.red : undefined}
     />
   );
 };

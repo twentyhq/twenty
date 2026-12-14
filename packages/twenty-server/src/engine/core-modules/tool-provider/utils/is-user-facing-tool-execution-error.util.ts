@@ -96,7 +96,6 @@ const USER_FACING_PERMISSIONS_EXCEPTION_CODES = [
   PermissionsExceptionCode.RECORD_NOT_EDITABLE,
   PermissionsExceptionCode.DEFAULT_ROLE_CANNOT_BE_DELETED,
   PermissionsExceptionCode.CANNOT_ADD_OBJECT_PERMISSION_ON_SYSTEM_OBJECT,
-  PermissionsExceptionCode.CANNOT_ADD_FIELD_PERMISSION_ON_SYSTEM_OBJECT,
   PermissionsExceptionCode.INVALID_ARG,
   PermissionsExceptionCode.RECORD_PERMISSION_QUERY_INVALID,
   PermissionsExceptionCode.RLS_VALIDATION_FAILED,
@@ -115,6 +114,7 @@ const USER_FACING_PERMISSIONS_EXCEPTION_CODES = [
   PermissionsExceptionCode.FIELD_METADATA_NOT_FOUND,
   PermissionsExceptionCode.FIELD_PERMISSION_NOT_FOUND,
   PermissionsExceptionCode.PERMISSION_NOT_FOUND,
+  PermissionsExceptionCode.WORKSPACE_MEMBER_NOT_FOUND,
 ];
 
 // TODO: this allowlist duplicates the per-domain classification already done by the REST

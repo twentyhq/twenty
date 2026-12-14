@@ -12,7 +12,6 @@ export const getScopedRelationColumn = ({
   recordField,
   fieldMetadataItem,
   objectMetadataItems,
-  isLookupColumnsEnabled,
 }: {
   recordField: Pick<
     RecordField,
@@ -20,7 +19,6 @@ export const getScopedRelationColumn = ({
   >;
   fieldMetadataItem: FieldMetadataItem;
   objectMetadataItems: EnrichedObjectMetadataItem[];
-  isLookupColumnsEnabled: boolean;
 }):
   | (Pick<
       ScopedRelationAlias,
@@ -32,7 +30,6 @@ export const getScopedRelationColumn = ({
       Partial<Pick<ScopedRelationAlias, 'isRestricted'>>)
   | undefined => {
   if (
-    !isLookupColumnsEnabled ||
     isCanonicalRecordField(recordField) ||
     !isDefined(recordField.relationScope)
   ) {

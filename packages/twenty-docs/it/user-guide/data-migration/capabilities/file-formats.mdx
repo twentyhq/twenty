@@ -5,7 +5,7 @@ description: Formati di file supportati per l'importazione dei dati in Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Formati supportati
+## Formati supportati {#supported-formats}
 
 Twenty supporta tre formati di file per l'importazione:
 
@@ -15,7 +15,7 @@ Twenty supporta tre formati di file per l'importazione:
 | **Excel**          | .xlsx      | Formato Excel moderno           |
 | **Excel (Legacy)** | .xls       | Formato Excel precedente        |
 
-## Requisiti dei file
+## Requisiti dei file {#file-requirements}
 
 | Requisito            | Valore                                                  |
 | -------------------- | ------------------------------------------------------- |
@@ -24,14 +24,14 @@ Twenty supporta tre formati di file per l'importazione:
 | **Struttura**        | La prima riga deve contenere le intestazioni di colonna |
 | **Contenuto**        | Un solo tipo di oggetto per file                        |
 
-## Migliori pratiche per CSV
+## Migliori pratiche per CSV {#csv-best-practices}
 
 * **Delimitatore**: usa la virgola (`,`) o il punto e virgola (`;`)
 * **Qualificatore di testo**: usa le virgolette doppie (`"`) per il testo che contiene virgole
 * **Terminatori di riga**: Windows (CRLF) o Unix (LF), entrambi supportati
 * **Valori vuoti**: lascia le celle vuote, non usare "NULL" o "N/A"
 
-## Migliori pratiche per Excel
+## Migliori pratiche per Excel {#excel-best-practices}
 
 Durante l'esportazione da Excel:
 
@@ -40,7 +40,7 @@ Durante l'esportazione da Excel:
 * Assicurati che non ci siano celle unite
 * Usa solo il primo foglio
 
-## Set di dati di grandi dimensioni
+## Set di dati di grandi dimensioni {#large-datasets}
 
 Per set di dati superiori a 10.000 record:
 

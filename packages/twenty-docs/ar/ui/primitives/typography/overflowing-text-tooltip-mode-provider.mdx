@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import OverflowingTextTooltipModeProviderReference from '/snippets/ui/generated/typography/overflowing-text-tooltip-mode-provider.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يحدد `OverflowingTextTooltipModeProvider` كيفية تعامل كل [OverflowingTextWithTooltip](/ar/ui/primitives/typography/overflowing-text-with-tooltip) داخله مع تلميح الأدوات الخاص به. لا يعرض أي عنصر DOM.
 
 <StoryEmbed storyId="ui-typography-overflowingtexttooltipmodeprovider--display" title="مثال على موفر وضع تلميح الأدوات للنص المتجاوز" height={180} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import {
@@ -38,7 +38,7 @@ export const RecordCell = () => (
 
 مرر المؤشر فوق التسمية المقتطعة أو ركز عليها لقراءة قيمتها الكاملة. غيّر `mode` في عناصر التحكم في Storybook لمقارنة وقت توفر تلميح الأدوات.
 
-## الأوضاع
+## الأوضاع {#modes}
 
 * `measure-on-hover`، وهو الوضع الافتراضي دون موفر، يتحقق من الاقتطاع عند دخول المؤشر وعند التركيز. يبقى التصنيف الملائم بعيدًا عن تلميح الأداة الخاص بالعنصر الأب.
 * يتحقق `measure-on-open` من الاقتطاع عندما يحاول تلميح الأداة الفتح. استخدمه للتصنيفات التي تُركَّب تحت المؤشر، مثل تراكب التمرير، حيث لا يحدث دخول للمؤشر.
@@ -48,7 +48,7 @@ export const RecordCell = () => (
 
 تتجاوز الموفرات المتداخلة الوضع للشجرة الفرعية الخاصة بها.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <OverflowingTextTooltipModeProviderReference />
 

@@ -5,13 +5,13 @@ description: Erweitern Sie Twenty mit Code – benutzerdefinierte Objekte, serve
 
 Die meisten CRMs bieten Ihnen ein Konfigurationspanel. Twenty bietet Ihnen eine Plattform. Apps sind die Art und Weise, wie Entwickler Twenty über das hinaus erweitern, was die UI bietet – sie definieren Datenmodelle, serverseitige Logik, UI-Komponenten und KI-Funktionen als Code und stellen diese dann in einem oder mehreren Workspaces bereit.
 
-## Warum Apps existieren
+## Warum Apps existieren {#why-apps-exist}
 
 Workflows decken No-Code-Automatisierung ab. Aber einige Dinge erfordern Code: eine benutzerdefinierte Preis-Engine, eine proprietäre Enrichment-Pipeline, eine Compliance-Prüfung, die bei jeder Datensatzaktualisierung ausgeführt wird, ein benutzerdefiniertes UI-Panel, das Daten aus einem internen Tool abruft.
 
 Mit Apps können Sie diese als erstklassige Erweiterungen erstellen – nicht als fragile Skripte, die von außen mit einer API sprechen, sondern als Code, der auf der Plattform läuft und vollen Zugriff auf das Typsystem, das Berechtigungsmodell und die UI hat.
 
-## Was eine App definieren kann
+## Was eine App definieren kann {#what-an-app-can-define}
 
 Eine App ist ein TypeScript-Paket, das **Entitäten** mit dem `twenty-sdk` deklariert:
 
@@ -25,13 +25,13 @@ Eine App ist ein TypeScript-Paket, das **Entitäten** mit dem `twenty-sdk` dekla
 
 Alles wird zur Build-Zeit über eine AST-Analyse erkannt – keine Konfigurationsdateien, kein Registrierungs-Boilerplate. Fügen Sie `export default defineObject(...)` in jede `.ts`-Datei ein, und das SDK erkennt es automatisch.
 
-## Wie sie ausgeführt werden
+## Wie sie ausgeführt werden {#how-they-run}
 
 * **Logikfunktionen** werden in isolierten Node.js-Prozessen ausgeführt, die vom Host getrennt sind. Sie greifen über einen typisierten API-Client auf Daten zu, der auf die Rollenberechtigungen der App begrenzt ist.
 * **Frontend-Komponenten** laufen in Web Workers mit Remote DOM — von der Hauptseite isoliert, rendern aber native DOM-Elemente (keine iframes).
 * **Berechtigungen** werden auf API-Ebene durchgesetzt. Eine App sieht nur das, was ihre Rolle zulässt.
 
-## Die Developer Experience
+## Die Developer Experience {#the-developer-experience}
 
 Sie schreiben Ihre App als TypeScript-Projekt auf Ihrem Rechner. Die CLI beobachtet Ihre Quelldateien und synchronisiert sie in Echtzeit mit einem laufenden Twenty-Server – bearbeiten Sie eine Datei und sehen Sie die Änderung innerhalb einer Sekunde in der UI. Der typisierte API-Client wird automatisch neu generiert, wenn sich das Schema ändert. Wenn Sie fertig sind, pusht `yarn twenty app:publish --private` auf einen Produktionsserver, oder `yarn twenty app:publish` listet Ihre App auf npm und im Twenty-Marktplatz.
 

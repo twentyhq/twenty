@@ -18,7 +18,6 @@ import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FORM_FIELD_PLACEHOLDER_STYLES } from '@/ui/input/constants/FormFieldPlaceholderStyles';
-import { SettingsValidationRuleAskAiButton } from '@/validation-rules/components/SettingsValidationRuleAskAiButton';
 import { SettingsValidationRuleHelperPanel } from '@/validation-rules/components/SettingsValidationRuleHelperPanel';
 import { VALIDATION_RULE_HIGHLIGHT_COLORS } from '@/validation-rules/constants/ValidationRuleHighlightColors';
 import { ValidationRuleExpressionExtension } from '@/validation-rules/extensions/ValidationRuleExpressionExtension';
@@ -39,12 +38,6 @@ import { handleValidationRuleEditorPaste } from '@/validation-rules/utils/handle
 import { insertValidationRuleHelperItem } from '@/validation-rules/utils/insertValidationRuleHelperItem';
 
 const SingleParagraphDocument = Document.extend({ content: 'paragraph' });
-
-const StyledAskAiButtonContainer = styled.div`
-  position: absolute;
-  right: ${themeCssVariables.spacing[2]};
-  top: ${themeCssVariables.spacing[3]};
-`;
 
 const StyledEditorSection = styled.div<{ hasError: boolean }>`
   background: ${themeCssVariables.background.secondary};
@@ -299,9 +292,6 @@ export const ValidationRuleExpressionEditor = ({
         <Field.Root>
           <StyledEditor>
             <EditorContent editor={editor} />
-            <StyledAskAiButtonContainer>
-              <SettingsValidationRuleAskAiButton />
-            </StyledAskAiButtonContainer>
           </StyledEditor>
           {isDefined(errorMessage) && (
             <StyledEditorMessage>
