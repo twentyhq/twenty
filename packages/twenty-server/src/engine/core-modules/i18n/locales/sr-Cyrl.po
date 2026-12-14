@@ -6809,6 +6809,11 @@ msgctxt "fieldMetadata.label"
 msgid "File ID"
 msgstr "ИД датотеке"
 
+#. js-lingui-id: VgkaSW
+#: src/engine/core-modules/file/file.exception.ts
+msgid "File is too large."
+msgstr ""
+
 #. js-lingui-id: OR7oBd
 #: src/engine/core-modules/sdk-client/exceptions/sdk-client.exception.ts
 msgid "File not found in SDK client archive."
