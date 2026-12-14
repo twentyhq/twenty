@@ -11,6 +11,7 @@ import { setupMicrosoftMock } from 'test/integration/microsoft/mocks/setup-micro
 import { connectMessagingAccount } from 'test/integration/utils/connect-messaging-account.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { findImportedCalendarEventTitles } from 'test/integration/utils/find-imported-records.util';
+import { findRecordNodesByFilter } from 'test/integration/utils/find-records-by-filter.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { removePendingWakeUpJobs } from 'test/integration/utils/remove-pending-wake-up-jobs.util';
 import { resetCalendarChannelSyncState } from 'test/integration/utils/reset-channel-sync-state.util';
@@ -28,6 +29,7 @@ import { RESUME_PENDING_WAKE_UP_JOB_NAME } from 'src/engine/core-modules/pending
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { CALENDAR_RECURRING_EVENT_HORIZON_MS } from 'src/modules/calendar/calendar-event-import-manager/constants/calendar-recurring-event-horizon-ms.constant';
 import { CALENDAR_RECURRING_EVENT_WAKE_UP_OWNER_TYPE } from 'src/modules/calendar/calendar-event-import-manager/constants/calendar-recurring-event-wake-up-owner-type.constant';
+import { MICROSOFT_CALENDAR_SERIES_LISTING_THRESHOLD } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/constants/microsoft-calendar-series-listing-threshold.constant';
 import { CalendarEventListFetchJob } from 'src/modules/calendar/calendar-event-import-manager/jobs/calendar-event-list-fetch.job';
 
 const HANDLE = 'microsoft-calendar-recurring-events@apple.dev';
@@ -277,6 +279,51 @@ describe('Microsoft calendar recurring event horizon (integration)', () => {
         resumeAt: getExpectedWakeUpTime(distantOccurrence),
       },
     ]);
+  }, 120000);
+
+  it('lists a long series instead of fetching each of its occurrences', async () => {
+    const seriesMasterId = buildSeriesMasterId();
+    const seriesMaster = buildSeriesMaster({
+      seriesMasterId,
+      daysFromNow: -70,
+    });
+    const occurrences = Array.from({ length: 20 }, (_, week) => ({
+      ...buildOccurrence({ seriesMasterId, daysFromNow: week * 7 - 70 }),
+      body: { contentType: 'text' as const, content: `Agenda ${week}` },
+    }));
+    const singleFetchedEventIds: string[] = [];
+
+    microsoft.serveRecurringEventInstances({
+      seriesMasterId,
+      instances: occurrences,
+      pageSize: 6,
+      onSingleEventFetch: (eventId) => singleFetchedEventIds.push(eventId),
+    });
+
+    await runCalendarSync({ events: [seriesMaster] });
+
+    const importedEvents = await findRecordNodesByFilter<{
+      title: string;
+      description: string;
+    }>('calendarEvent', 'calendarEvents', 'title description', {
+      title: { in: getSortedEventTitles(occurrences) },
+    });
+
+    expect(
+      importedEvents
+        .map(({ title, description }) => ({ title, description }))
+        .sort((first, second) => first.title.localeCompare(second.title)),
+    ).toEqual(
+      occurrences
+        .map(({ subject, body }) => ({
+          title: subject ?? '',
+          description: body.content,
+        }))
+        .sort((first, second) => first.title.localeCompare(second.title)),
+    );
+    expect(singleFetchedEventIds).toHaveLength(
+      MICROSOFT_CALENDAR_SERIES_LISTING_THRESHOLD,
+    );
   }, 120000);
 
   it('arms a wake-up for a series that starts more than a year ahead', async () => {

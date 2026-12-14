@@ -41,6 +41,8 @@ export type MicrosoftMock = {
   serveRecurringEventInstances: (recurringEventInstances: {
     seriesMasterId: string;
     instances: Event[];
+    pageSize?: number;
+    onSingleEventFetch?: (eventId: string) => void;
   }) => void;
   moveMessageToFolder: (messageId: string, targetFolderId: string) => void;
   deleteMessage: (messageId: string) => void;
