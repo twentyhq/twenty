@@ -35,6 +35,7 @@ PRIVATE_RANGES.addSubnet('::', 128, 'ipv6');
 PRIVATE_RANGES.addSubnet('fc00::', 7, 'ipv6');
 PRIVATE_RANGES.addSubnet('fe80::', 10, 'ipv6');
 PRIVATE_RANGES.addSubnet('64:ff9b:1::', 48, 'ipv6');
+PRIVATE_RANGES.addSubnet('2001::', 32, 'ipv6');
 
 export const isPrivateIp = (addr: string): boolean =>
   matchesIpRanges(PRIVATE_RANGES, addr);
