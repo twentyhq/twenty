@@ -78,8 +78,8 @@ The steps read `{{trigger.properties.<name>}}`:
 
 A workflow cannot be activated without an account. A workflow activated before 1.8.0 without one starts no more runs: open its trigger, pick the account and activate it again. To narrow further, add conditions under the trigger's **Conditions**; messages that do not match start no run.
 
-- **History imports start it too.** Each received message of an imported conversation starts a run, however old. Add a condition on `receivedAt` in a workflow that must only react to new messages.
-- **A message starts a workflow once.** A message imported again within a day does not start it again; importing the history again later does.
+- **Only new messages start it.** Messages brought in by a history import start no run, however recent.
+- **A message starts a workflow once.** When LinkedIn delivers the same new message again, it does not start the workflow a second time.
 - **Runs act as the workflow's creator.** A LinkedIn workflow action in it can only send from the creator's own personal account.
 
 ## Workflow actions
