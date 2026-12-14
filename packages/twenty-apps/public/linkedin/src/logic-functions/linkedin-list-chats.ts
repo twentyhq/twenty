@@ -48,11 +48,15 @@ export const linkedinListChatsHandler = async (
     limit,
     deadlineAtMs,
   });
-  let deadlineTimeoutId: ReturnType<typeof setTimeout> | undefined;
+  const deadlineTimer = new AbortController();
   const deadlineReached = new Promise<undefined>((resolve) => {
-    deadlineTimeoutId = setTimeout(
+    const deadlineTimeoutId = setTimeout(
       () => resolve(undefined),
       Math.max(deadlineAtMs - Date.now(), 0),
+    );
+
+    deadlineTimer.signal.addEventListener('abort', () =>
+      clearTimeout(deadlineTimeoutId),
     );
   });
   // A name lookup still running at the deadline must not cost the whole list
@@ -66,7 +70,7 @@ export const linkedinListChatsHandler = async (
     ),
   );
 
-  clearTimeout(deadlineTimeoutId);
+  deadlineTimer.abort();
 
   return {
     chats: chatsWithCounterpart.map(buildLinkedinChatOption),

@@ -3,12 +3,10 @@ import { kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_HISTORY_IMPORT_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-history-import-daily-profile-lookup-limit.constant';
-import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
 import { getLinkedinChatCounterparts } from 'src/logic-functions/utils/get-linkedin-chat-counterparts.util';
 import { getLinkedinDisplayNameKey } from 'src/logic-functions/utils/get-linkedin-display-name-key.util';
-import { getLinkedinPublicIdentifierKey } from 'src/logic-functions/utils/get-linkedin-public-identifier-key.util';
+import { lookUpLinkedinProfile } from 'src/logic-functions/utils/look-up-linkedin-profile.util';
 import { type UnipileChat } from 'src/unipile/types/unipile-chat.type';
-import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
 const lookUpDisplayName = async ({
   unipileAccountId,
@@ -24,24 +22,12 @@ const lookUpDisplayName = async ({
   }
 
   // History import limit: keeps the headroom live messages and workflow actions rely on
-  await consumeLinkedinProfileLookupOrThrow({
+  const profile = await lookUpLinkedinProfile({
     unipileAccountId,
-    dailyLimit: LINKEDIN_HISTORY_IMPORT_DAILY_PROFILE_LOOKUP_LIMIT,
-  });
-
-  const profile = await getUnipileUser({
-    accountId: unipileAccountId,
     userId,
+    dailyLookupLimit: LINKEDIN_HISTORY_IMPORT_DAILY_PROFILE_LOOKUP_LIMIT,
     deadlineAtMs,
   });
-
-  if (isNonEmptyString(profile.public_identifier)) {
-    await kv.set(
-      getLinkedinPublicIdentifierKey(userId),
-      profile.public_identifier,
-    );
-  }
-
   const displayName =
     profile.display_name?.trim() ||
     [profile.first_name, profile.last_name]
