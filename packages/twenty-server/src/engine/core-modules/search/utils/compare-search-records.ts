@@ -41,8 +41,6 @@ export const buildCompareSearchRecords =
       return bObjectRank.priorityRank - aObjectRank.priorityRank;
     }
 
-    return (
-      compareStrings(a.objectNameSingular, b.objectNameSingular) ||
-      compareStrings(a.recordId, b.recordId)
-    );
+    // Same-object ties stay in query order (label, then id); sort is stable.
+    return compareStrings(a.objectNameSingular, b.objectNameSingular);
   };

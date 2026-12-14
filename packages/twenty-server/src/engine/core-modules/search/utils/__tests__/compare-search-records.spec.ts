@@ -125,13 +125,13 @@ describe('compareSearchRecords', () => {
     ]);
   });
 
-  it('breaks exact ties by object name, then record id', () => {
+  it('breaks exact ties by object name, keeping query order within an object', () => {
     const records = [
       buildRecord('pet', 'b', 0.1),
       buildRecord('pet', 'a', 0.1),
       buildRecord('account', 'c', 0.1),
     ];
 
-    expect(sortRecordIds(records)).toEqual(['c', 'a', 'b']);
+    expect(sortRecordIds(records)).toEqual(['c', 'b', 'a']);
   });
 });

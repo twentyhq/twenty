@@ -1,4 +1,5 @@
-import { isNonEmptyString, isNumber } from '@sniptt/guards';
+import { isNonEmptyString, isNull, isNumber, isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 
 import {
   CommonQueryRunnerException,
@@ -9,8 +10,12 @@ import { type SearchCursor } from 'src/engine/core-modules/search/types/search-c
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 
 export const decodeSearchCursorOrThrow = (after: string): SearchCursor => {
-  const { lastRanks, lastObjectNameSingular, lastRecordId } =
-    decodeCursor<Partial<SearchCursor>>(after);
+  const {
+    lastRanks,
+    lastObjectNameSingular,
+    lastRecordId,
+    lastLabelIdentifierValues,
+  } = decodeCursor<Partial<SearchCursor>>(after);
 
   const tsRankCD = lastRanks?.tsRankCD;
   const tsRank = lastRanks?.tsRank;
@@ -19,7 +24,12 @@ export const decodeSearchCursorOrThrow = (after: string): SearchCursor => {
     !isNumber(tsRankCD) ||
     !isNumber(tsRank) ||
     !isNonEmptyString(lastObjectNameSingular) ||
-    !isNonEmptyString(lastRecordId)
+    !isNonEmptyString(lastRecordId) ||
+    (isDefined(lastLabelIdentifierValues) &&
+      (!Array.isArray(lastLabelIdentifierValues) ||
+        !lastLabelIdentifierValues.every(
+          (value) => isString(value) || isNull(value),
+        )))
   ) {
     throw new CommonQueryRunnerException(
       `Invalid cursor: ${after}`,
@@ -32,5 +42,6 @@ export const decodeSearchCursorOrThrow = (after: string): SearchCursor => {
     lastRanks: { tsRankCD, tsRank },
     lastObjectNameSingular,
     lastRecordId,
+    lastLabelIdentifierValues,
   };
 };
