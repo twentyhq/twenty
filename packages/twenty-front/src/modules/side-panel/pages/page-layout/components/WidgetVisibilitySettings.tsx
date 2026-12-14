@@ -5,7 +5,6 @@ import { useUpdatePageLayoutWidget } from '@/page-layout/hooks/useUpdatePageLayo
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
-import { getWidgetConditionalAvailabilityUpdate } from '@/side-panel/pages/page-layout/utils/getWidgetConditionalAvailabilityUpdate';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import {
   type ConditionalEvaluationMetadataName,
@@ -47,10 +46,7 @@ export const WidgetVisibilitySettings = ({
         updatePageLayoutTab(target.id, { conditionalAvailability });
         return;
       case 'pageLayoutWidget':
-        updatePageLayoutWidget(
-          target.id,
-          getWidgetConditionalAvailabilityUpdate({ conditionalAvailability }),
-        );
+        updatePageLayoutWidget(target.id, { conditionalAvailability });
         return;
       default:
         assertUnreachable(metadataName);

@@ -55,11 +55,14 @@ Scegli l'identificatore più stabile offerto dal provider. Un handle che cambia 
 
 `visibility` è **obbligatorio**, senza valore predefinito, perché determina chi nel workspace può leggere queste conversazioni:
 
-| Valore             | Gli altri membri vedono                  |
-| ------------------ | ---------------------------------------- |
-| `METADATA`         | solo partecipanti e date                 |
-| `SUBJECT`          | quanto sopra, più l'oggetto              |
-| `SHARE_EVERYTHING` | quanto sopra, più il corpo del messaggio |
+| Valore             | Gli altri membri vedono                                        |
+| ------------------ | -------------------------------------------------------------- |
+| `NONE`             | niente: le conversazioni rimangono private per il proprietario |
+| `METADATA`         | solo partecipanti e date                                       |
+| `SUBJECT`          | quanto sopra, più l'oggetto                                    |
+| `SHARE_EVERYTHING` | quanto sopra, più il corpo del messaggio                       |
+
+Le app e le chiavi API con accesso esteso al ruolo possono comunque visualizzare i record oscurati provenienti da canali impostati su `NONE`.
 
 Il membro proprietario della connessione sottostante legge sempre integralmente i propri messaggi, indipendentemente da questa impostazione.
 

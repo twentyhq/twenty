@@ -37,5 +37,8 @@ export const buildAgentChatChannelViewsToCreateForChannels = <
     viewFieldsToCreate: channelViewsToCreate.flatMap(
       ({ viewFieldsToCreate }) => viewFieldsToCreate,
     ),
+    viewSortsToCreate: channelViewsToCreate.flatMap(
+      ({ viewSortsToCreate }) => viewSortsToCreate,
+    ),
   };
 };

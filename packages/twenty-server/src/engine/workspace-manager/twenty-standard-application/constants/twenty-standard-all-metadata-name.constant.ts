@@ -9,6 +9,7 @@ export const TWENTY_STANDARD_ALL_METADATA_NAME = [
   'viewField',
   'viewFieldGroup',
   'viewFilter',
+  'viewSort',
   'viewGroup',
   'view',
   'navigationMenuItem',

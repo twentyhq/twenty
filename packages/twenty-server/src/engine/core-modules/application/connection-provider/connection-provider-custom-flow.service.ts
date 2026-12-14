@@ -133,6 +133,19 @@ export class ConnectionProviderCustomFlowService {
               statePayload.reconnectingConnectedAccountId,
           });
 
+        await this.connectedAccountService.assertAccountNotConnectedByAnotherMemberOrThrow(
+          {
+            provider,
+            workspaceId: statePayload.workspaceId,
+            userWorkspaceId: statePayload.userWorkspaceId,
+            externalAccountId,
+            connectedAccountId:
+              statePayload.reconnectingConnectedAccountId ??
+              existingConnectedAccount?.id ??
+              null,
+          },
+        );
+
         if (
           isDefined(existingConnectedAccount) &&
           wasStateIssuedBeforeAccountChange({
