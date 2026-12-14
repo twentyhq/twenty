@@ -54,7 +54,8 @@ evaluated on their own; imported helpers run as dependencies of a definition.
 ## Definition evaluation
 
 Definitions are bundled using the app's tsconfig and imports, then evaluated
-with a require rooted at the app. React resolves from the app. UI and
+with a require rooted at the app. React and `twenty-sdk`, which stays out of
+the bundles, resolve from the app. UI and
 generated-client imports use extraction stubs; these are not working UI or
 client implementations. CSS imports are ignored and conditional-availability
 expressions are transformed for extraction.

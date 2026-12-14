@@ -104,6 +104,38 @@ describe('createUpdateFormFieldsTool', () => {
     );
   });
 
+  it('should accept a list of labels with one of the listed colors', () => {
+    const tool = createUpdateFormFieldsTool({
+      editableFields: [
+        {
+          name: 'options',
+          label: 'Options',
+          type: 'LIST',
+          isNullable: false,
+          itemColors: ['green', 'red'],
+        },
+      ],
+      onUpdate: jest.fn(),
+    });
+
+    expect(
+      tool.inputSchema.safeParse({
+        options: [{ label: 'Won', color: 'green' }, { label: 'Lost' }],
+      }).success,
+    ).toBe(true);
+    expect(
+      tool.inputSchema.safeParse({
+        options: [{ label: 'Won', color: 'gold' }],
+      }).success,
+    ).toBe(false);
+    expect(
+      tool.inputSchema.safeParse({ options: [{ label: ' ' }] }).success,
+    ).toBe(false);
+    expect(tool.inputSchema.shape.options.description).toContain(
+      'Item colors: green, red.',
+    );
+  });
+
   it('should fail when no field is passed', async () => {
     const { tool, onUpdate } = buildTool();
 

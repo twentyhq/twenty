@@ -1,0 +1,18 @@
+import { msg } from '@lingui/core/macro';
+
+import { type ProgramStepperStep } from './program-stepper-step';
+
+export const CREATOR_STEPPER_STEPS: readonly ProgramStepperStep[] = [
+  {
+    heading: msg`Apply to *the program*`,
+    body: msg`We review every application within 5 business days, then send your link.`,
+  },
+  {
+    heading: msg`Share *your link*`,
+    body: msg`Every signup within 30 days of a click on it is yours.`,
+  },
+  {
+    heading: msg`Earn 20% *for 12 months*`,
+    body: msg`On seat revenue from Cloud Organization and Enterprise plans, per customer.`,
+  },
+];

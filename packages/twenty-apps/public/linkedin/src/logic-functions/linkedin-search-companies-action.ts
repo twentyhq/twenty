@@ -75,7 +75,7 @@ export default defineLogicFunction({
     'Searches LinkedIn company pages by keywords from a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Search LinkedIn Companies',
+    label: 'Search Companies',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {
