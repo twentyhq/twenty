@@ -56,6 +56,8 @@ const importChatMessagesPage = async ({
       counterparts: payload.counterparts,
       personIdByHandle: new Map(Object.entries(payload.personIdByHandle)),
       messages: page.items,
+      // Workflows on received messages must not fire for past conversations
+      shouldEmitMessageReceivedEvents: false,
     });
   const hasImportedMessages =
     (payload.hasImportedMessages ?? false) || ingestedMessageCount > 0;
