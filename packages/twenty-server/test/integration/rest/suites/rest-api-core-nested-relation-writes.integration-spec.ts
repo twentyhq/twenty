@@ -88,7 +88,9 @@ describe('Core REST API nested relation writes', () => {
       },
     }).expect(400);
 
-    expect(response.body.messages[0]).toContain('not found');
+    expect(response.body.messages[0]).toContain(
+      'Expected 1 record to connect to company, but found 0',
+    );
   });
 
   it('should create the related record in the same call', async () => {
