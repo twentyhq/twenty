@@ -1,5 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { type WorkspaceIteratorContext } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type ParsedUpgradeCommandOptions } from 'src/database/commands/upgrade-version-command/upgrade.command';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -22,6 +24,8 @@ export type RunWorkspaceCommandsArgs = {
 @Injectable()
 export class WorkspaceCommandRunnerService {
   private readonly logger = new Logger(WorkspaceCommandRunnerService.name);
+  private readonly pendingFirstRuns = new Map<string, Promise<void>>();
+  private readonly succeededCommandNames = new Set<string>();
 
   constructor(
     private readonly twentyConfigService: TwentyConfigService,
@@ -119,13 +123,15 @@ export class WorkspaceCommandRunnerService {
     const { name, command: workspaceCommand } = workspaceCommandEntry;
 
     try {
-      await workspaceCommand.runOnWorkspace({
-        options,
-        workspaceId,
-        dataSource: iteratorContext.dataSource,
-        index: iteratorContext.index,
-        total: iteratorContext.total,
-      });
+      await this.runAloneUntilFirstSuccess(name, () =>
+        workspaceCommand.runOnWorkspace({
+          options,
+          workspaceId,
+          dataSource: iteratorContext.dataSource,
+          index: iteratorContext.index,
+          total: iteratorContext.total,
+        }),
+      );
 
       if (!options.dryRun) {
         await this.upgradeMigrationService.recordUpgradeMigration({
@@ -150,5 +156,36 @@ export class WorkspaceCommandRunnerService {
 
       throw error;
     }
+  }
+
+  // Released commands may run instance-global DDL once behind an in-memory
+  // flag, so with --jobs a command stays serial until its first success.
+  private async runAloneUntilFirstSuccess(
+    name: string,
+    run: () => Promise<void>,
+  ): Promise<void> {
+    while (!this.succeededCommandNames.has(name)) {
+      const pendingFirstRun = this.pendingFirstRuns.get(name);
+
+      if (isDefined(pendingFirstRun)) {
+        await Promise.allSettled([pendingFirstRun]);
+        continue;
+      }
+
+      const firstRun = run();
+
+      this.pendingFirstRuns.set(name, firstRun);
+
+      try {
+        await firstRun;
+        this.succeededCommandNames.add(name);
+      } finally {
+        this.pendingFirstRuns.delete(name);
+      }
+
+      return;
+    }
+
+    await run();
   }
 }

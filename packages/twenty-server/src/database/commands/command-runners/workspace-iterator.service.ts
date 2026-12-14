@@ -96,37 +96,55 @@ export class WorkspaceIteratorService {
     }
 
     let nextIndex = 0;
+    let fatalError: { error: unknown } | undefined;
 
-    const runWorker = async (): Promise<void> => {
-      while (nextIndex < workspaceIdsToProcess.length) {
-        if (this.commandShutdownService.isShutdownRequested()) {
-          if (!report.interrupted) {
-            this.logger.warn(
-              `Shutdown requested, stopping before workspace ${workspaceIdsToProcess[nextIndex]}. ` +
-                `${workspaceIdsToProcess.length - nextIndex} workspace(s) left untouched.`,
-            );
+    const canStartNextWorkspace = (): boolean => {
+      if (nextIndex >= workspaceIdsToProcess.length || isDefined(fatalError)) {
+        return false;
+      }
 
-            report.interrupted = true;
-          }
+      if (this.commandShutdownService.isShutdownRequested()) {
+        if (!report.interrupted) {
+          this.logger.warn(
+            `Shutdown requested, stopping before workspace ${workspaceIdsToProcess[nextIndex]}. ` +
+              `${workspaceIdsToProcess.length - nextIndex} workspace(s) left untouched.`,
+          );
 
-          return;
+          report.interrupted = true;
         }
 
+        return false;
+      }
+
+      return true;
+    };
+
+    const runWorker = async (): Promise<void> => {
+      while (canStartNextWorkspace()) {
         const index = nextIndex++;
 
-        await this.processWorkspace({
-          workspaceId: workspaceIdsToProcess[index],
-          index,
-          total: workspaceIdsToProcess.length,
-          report,
-          callback,
-        });
+        try {
+          await this.processWorkspace({
+            workspaceId: workspaceIdsToProcess[index],
+            index,
+            total: workspaceIdsToProcess.length,
+            report,
+            callback,
+          });
+        } catch (error) {
+          fatalError ??= { error };
+        }
       }
     };
 
+    // Workers never reject, so a fatal error waits for in-flight workspaces before surfacing.
     await Promise.all(
       Array.from({ length: options.concurrency ?? 1 }, runWorker),
     );
+
+    if (isDefined(fatalError)) {
+      throw fatalError.error;
+    }
 
     report.fail.forEach(({ error, workspaceId }) => {
       this.logger.error(
