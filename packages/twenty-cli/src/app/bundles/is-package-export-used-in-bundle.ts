@@ -1,8 +1,6 @@
 import ts from 'typescript';
 import { isDefined } from 'twenty-shared/utils';
 
-// esbuild bundles `export * from '<package>'` in a local barrel as
-// `__reExport(barrel_exports, package_namespace)`.
 const RE_EXPORT_HELPER_NAME = /^__reExport\d*$/;
 
 const isReExportCall = (node: ts.Node): node is ts.CallExpression =>
