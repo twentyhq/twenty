@@ -37,18 +37,26 @@ export class WorkspaceVersionService {
       ? queryRunner.manager.getRepository(WorkspaceEntity)
       : this.workspaceRepository;
 
-    const queryBuilder = this.buildProvisionedWorkspaceQuery(repository)
-      .select('workspace.id', 'id')
-      .addSelect(
-        `workspace."activationStatus"::text IN (:...userFacingStatuses)`,
-        'isUserFacing',
-      )
-      .setParameter(
-        'userFacingStatuses',
-        PROVISIONED_WORKSPACE_ACTIVATION_STATUSES,
-      )
-      .orderBy('"isUserFacing"', 'ASC')
-      .addOrderBy('workspace.id', 'ASC');
+    const queryBuilder = this.buildProvisionedWorkspaceQuery(repository).select(
+      'workspace.id',
+      'id',
+    );
+
+    // batches resume from an id, so only a full run can put the pool first
+    if (!isDefined(startFromWorkspaceId) && !isDefined(workspaceCountLimit)) {
+      queryBuilder
+        .addSelect(
+          `workspace."activationStatus"::text IN (:...userFacingStatuses)`,
+          'isUserFacing',
+        )
+        .setParameter(
+          'userFacingStatuses',
+          PROVISIONED_WORKSPACE_ACTIVATION_STATUSES,
+        )
+        .orderBy('"isUserFacing"', 'ASC');
+    }
+
+    queryBuilder.addOrderBy('workspace.id', 'ASC');
 
     if (isDefined(startFromWorkspaceId)) {
       queryBuilder.andWhere('workspace.id >= :startFromWorkspaceId', {

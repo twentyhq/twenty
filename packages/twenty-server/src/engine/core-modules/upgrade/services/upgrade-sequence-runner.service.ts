@@ -457,7 +457,14 @@ export class UpgradeSequenceRunnerService {
       return options.workspaceIds;
     }
 
-    let workspaceIds = allProvisionedWorkspaceIds;
+    const isBatched =
+      isDefined(options.startFromWorkspaceId) ||
+      isDefined(options.workspaceCountLimit);
+
+    // batches resume from an id, so they need plain id order rather than pool-first order
+    let workspaceIds = isBatched
+      ? [...allProvisionedWorkspaceIds].sort()
+      : allProvisionedWorkspaceIds;
 
     if (isDefined(options.startFromWorkspaceId)) {
       workspaceIds = workspaceIds.filter(
