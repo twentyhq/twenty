@@ -537,8 +537,7 @@ export class ObjectMetadataService {
     return createdFlatObjectMetadata;
   }
 
-  // One migration for the whole batch: a migration per object would leave the
-  // next one refused while the previous one's deferred index builds still run.
+  // One migration for the batch: a per-object one is refused while the previous one's deferred index builds run.
   async createManyObjects({
     createObjectInputs,
     workspaceId,
