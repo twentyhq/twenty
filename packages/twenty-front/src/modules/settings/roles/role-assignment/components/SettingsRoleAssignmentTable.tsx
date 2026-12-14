@@ -157,7 +157,6 @@ export const SettingsRoleAssignmentTable = <T extends RoleTargetType>({
             placeholder={t`Search an assigned ${roleTargetDisplayName}...`}
             fullWidth
             LeftIcon={IconSearch}
-            sizeVariant="lg"
           />
         </StyledSearchInputContainer>
       </StyledSearchContainer>

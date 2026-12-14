@@ -1,3 +1,4 @@
+import { type InputSize } from 'twenty-ui/primitives/input';
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useTextField } from '@/object-record/record-field/ui/meta-types/hooks/useTextField';
 import { useRegisterInputEvents } from '@/ui/input/hooks/useRegisterInputEvents';
@@ -9,7 +10,7 @@ import { turnIntoUndefinedIfWhitespacesOnly } from '~/utils/string/turnIntoUndef
 
 type RecordTitleCellTextFieldInputProps = {
   instanceId: string;
-  sizeVariant?: 'xs' | 'sm' | 'md';
+  sizeVariant?: InputSize;
 };
 
 export const RecordTitleCellTextFieldInput = ({

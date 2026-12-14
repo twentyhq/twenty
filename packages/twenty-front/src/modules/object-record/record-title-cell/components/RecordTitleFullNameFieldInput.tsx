@@ -1,3 +1,4 @@
+import { type InputSize } from 'twenty-ui/primitives/input';
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useFullNameField } from '@/object-record/record-field/ui/meta-types/hooks/useFullNameField';
 import { addCharactersToAvoidPasswordManagers } from '@/object-record/record-field/ui/meta-types/input/utils/addCharactersToAvoidPasswordManagers';
@@ -9,7 +10,7 @@ import { useContext } from 'react';
 import { RecordTitleDoubleTextInput } from './RecordTitleDoubleTextInput';
 
 type RecordTitleFullNameFieldInputProps = {
-  sizeVariant?: 'xs' | 'sm' | 'md';
+  sizeVariant?: InputSize;
 };
 
 export const RecordTitleFullNameFieldInput = ({

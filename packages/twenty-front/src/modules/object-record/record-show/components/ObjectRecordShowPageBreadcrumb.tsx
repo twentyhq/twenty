@@ -150,7 +150,7 @@ export const ObjectRecordShowPageBreadcrumb = ({
       <StyledTitle isEmphasized={isMobile}>
         <FieldContext.Provider value={titleFieldContextValue}>
           <RecordTitleCell
-            sizeVariant={isMobile ? 'sm' : 'xs'}
+            sizeVariant="sm"
             containerType={RecordTitleCellContainerType.PageHeader}
           />
         </FieldContext.Provider>

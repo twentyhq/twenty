@@ -29,20 +29,12 @@ export const Disabled: Story = {
   args: { disabled: true, value: 'Disabled Title' },
 };
 
-export const ExtraSmall: Story = {
-  args: { sizeVariant: 'xs', value: 'Extra Small Title' },
-};
-
 export const Small: Story = {
   args: { sizeVariant: 'sm', value: 'Small Title' },
 };
 
 export const Medium: Story = {
   args: { sizeVariant: 'md', value: 'Medium Title' },
-};
-
-export const Large: Story = {
-  args: { sizeVariant: 'lg', value: 'Large Title' },
 };
 
 export const WithLongText: Story = {

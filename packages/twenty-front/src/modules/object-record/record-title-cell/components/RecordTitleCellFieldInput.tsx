@@ -1,3 +1,4 @@
+import { type InputSize } from 'twenty-ui/primitives/input';
 import { useContext } from 'react';
 
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
@@ -9,7 +10,7 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 
 type RecordTitleCellFieldInputProps = {
   instanceId: string;
-  sizeVariant?: 'xs' | 'sm' | 'md';
+  sizeVariant?: InputSize;
 };
 
 export const RecordTitleCellFieldInput = ({

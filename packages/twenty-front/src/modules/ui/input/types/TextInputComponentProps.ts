@@ -1,6 +1,6 @@
+import { type InputSize } from 'twenty-ui/primitives/input';
 import { type ComponentPropsWithRef, type InputHTMLAttributes } from 'react';
 import { type IconComponent } from 'twenty-ui/icon';
-import { type TextInputSize } from '@/ui/input/types/TextInputSize';
 
 export type TextInputComponentProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -18,7 +18,7 @@ export type TextInputComponentProps = Omit<
   LeftIcon?: IconComponent;
   autoGrow?: boolean;
   dataTestId?: string;
-  sizeVariant?: TextInputSize;
+  sizeVariant?: InputSize;
   inheritFontStyles?: boolean;
   rightAdornment?: string;
   leftAdornment?: string;

@@ -1,10 +1,13 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 
+import { Input, InputGroup } from '@ui/primitives/input';
 import { DirectionProvider } from '@ui/primitives/layout/DirectionProvider/DirectionProvider';
 import { Text } from '@ui/primitives/typography/Text/Text';
 import { ComponentDecorator } from '@ui/testing';
 
+import { PhoneCountryPicker } from '../PhoneCountryPicker';
+import { PHONE_COUNTRY_OPTIONS } from './phoneCountryOptions';
 import { PhoneCountryPickerExample } from './PhoneCountryPickerExample';
 import { PHONE_COUNTRY_PICKER_STORY_A11Y_PARAMETERS } from './phoneCountryPickerStoryA11yParameters';
 import { testDisabledPhoneCountryPicker } from './testDisabledPhoneCountryPicker';
@@ -42,6 +45,33 @@ export const Display: Story = {
     ],
     searchLabel: 'Search countries',
     emptyLabel: 'No countries found',
+  },
+};
+
+export const SmallInputGroup: Story = {
+  render: () => (
+    <InputGroup
+      role="group"
+      aria-label="Phone number"
+      size="sm"
+      startElement={
+        <PhoneCountryPicker
+          aria-label="Phone country"
+          countries={PHONE_COUNTRY_OPTIONS}
+          defaultValue="FR"
+        />
+      }
+    >
+      <Input aria-label="Phone number" />
+    </InputGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole('group', { name: 'Phone number' });
+    const trigger = canvas.getByRole('button', { name: 'Phone country' });
+    await expect(trigger.getBoundingClientRect().height).toBe(
+      group.getBoundingClientRect().height,
+    );
   },
 };
 
