@@ -1,7 +1,6 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
-import { ToolPartialResultError } from 'src/engine/core-modules/tool-provider/exceptions/tool-partial-result.error';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -25,7 +24,7 @@ const createObjectsInputSchema = z.object({
   accessPolicy: OBJECT_METADATA_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
-    'Create objects in the workspace data model. Each object is created in turn; if one fails, the ones before it stay created and the error names the failing one. Add their fields with create_fields.',
+    'Create objects in the workspace data model, all in one migration: if one is invalid, none is created. Add their fields with create_fields.',
 })
 export class CreateObjectsTool extends BaseTool<
   typeof createObjectsInputSchema
@@ -40,44 +39,27 @@ export class CreateObjectsTool extends BaseTool<
     input,
     context: { workspaceId },
   }: ToolExecuteArgs<typeof createObjectsInputSchema>): Promise<ToolOutput> {
-    const createdObjects: {
-      id: string;
-      nameSingular: string;
-      labelSingular: string;
-    }[] = [];
-
-    // each creation runs its own migration, and concurrent ones race on the workspace schema
-    for (const { icon, ...createObjectInput } of input.objects) {
-      try {
-        const flatObjectMetadata =
-          await this.objectMetadataService.createOneObject({
-            createObjectInput: {
-              ...createObjectInput,
-              icon: normalizeIconName(icon),
-            },
-            workspaceId,
-          });
-
-        createdObjects.push({
-          id: flatObjectMetadata.id,
-          nameSingular: flatObjectMetadata.nameSingular,
-          labelSingular: flatObjectMetadata.labelSingular,
-        });
-      } catch (error) {
-        throw new ToolPartialResultError({
-          partialOutput: {
-            message: `Created ${createdObjects.length} of ${input.objects.length} object(s); "${createObjectInput.nameSingular}" failed.`,
-            result: { objects: createdObjects },
-          },
-          failure: error,
-        });
-      }
-    }
+    const flatObjectMetadatas =
+      await this.objectMetadataService.createManyObjects({
+        createObjectInputs: input.objects.map(
+          ({ icon, ...createObjectInput }) => ({
+            ...createObjectInput,
+            icon: normalizeIconName(icon),
+          }),
+        ),
+        workspaceId,
+      });
 
     return {
       success: true,
-      message: `Created ${createdObjects.length} object(s).`,
-      result: { objects: createdObjects },
+      message: `Created ${flatObjectMetadatas.length} object(s).`,
+      result: {
+        objects: flatObjectMetadatas.map((flatObjectMetadata) => ({
+          id: flatObjectMetadata.id,
+          nameSingular: flatObjectMetadata.nameSingular,
+          labelSingular: flatObjectMetadata.labelSingular,
+        })),
+      },
     };
   }
 }

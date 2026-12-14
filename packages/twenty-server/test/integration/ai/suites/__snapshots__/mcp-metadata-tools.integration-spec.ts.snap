@@ -36,7 +36,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "list_objects",
   },
   {
-    "description": "Create objects in the workspace data model. Each object is created in turn; if one fails, the ones before it stay created and the error names the failing one. Add their fields with create_fields.",
+    "description": "Create objects in the workspace data model, all in one migration: if one is invalid, none is created. Add their fields with create_fields.",
     "inputSchema": {
       "properties": {
         "objects": {

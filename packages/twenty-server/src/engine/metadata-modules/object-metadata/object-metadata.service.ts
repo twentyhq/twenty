@@ -39,7 +39,7 @@ import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { STANDARD_NAVIGATION_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant';
 
-const MAX_OBJECTS_PER_BATCH_UPDATE = 100;
+const MAX_OBJECTS_PER_BATCH = 100;
 
 const NON_BATCHABLE_UPDATE_PROPERTIES = [
   'nameSingular',
@@ -73,9 +73,9 @@ export class ObjectMetadataService {
       return [];
     }
 
-    if (updateObjectInputs.length > MAX_OBJECTS_PER_BATCH_UPDATE) {
+    if (updateObjectInputs.length > MAX_OBJECTS_PER_BATCH) {
       throw new ObjectMetadataException(
-        `Cannot update more than ${MAX_OBJECTS_PER_BATCH_UPDATE} objects in one batch`,
+        `Cannot update more than ${MAX_OBJECTS_PER_BATCH} objects in one batch`,
         ObjectMetadataExceptionCode.INVALID_OBJECT_INPUT,
       );
     }
@@ -527,6 +527,53 @@ export class ObjectMetadataService {
     ownerFlatApplication?: FlatApplication;
     shouldDeferActions?: boolean;
   }): Promise<FlatObjectMetadata> {
+    const [createdFlatObjectMetadata] = await this.createManyObjects({
+      createObjectInputs: [createObjectInput],
+      workspaceId,
+      ownerFlatApplication,
+      shouldDeferActions,
+    });
+
+    return createdFlatObjectMetadata;
+  }
+
+  // One migration for the whole batch: a migration per object would leave the
+  // next one refused while the previous one's deferred index builds still run.
+  async createManyObjects({
+    createObjectInputs,
+    workspaceId,
+    ownerFlatApplication,
+    shouldDeferActions,
+  }: {
+    createObjectInputs: CreateObjectInput[];
+    workspaceId: string;
+    ownerFlatApplication?: FlatApplication;
+    shouldDeferActions?: boolean;
+  }): Promise<FlatObjectMetadata[]> {
+    if (createObjectInputs.length === 0) {
+      return [];
+    }
+
+    if (createObjectInputs.length > MAX_OBJECTS_PER_BATCH) {
+      throw new ObjectMetadataException(
+        `Cannot create more than ${MAX_OBJECTS_PER_BATCH} objects in one batch`,
+        ObjectMetadataExceptionCode.INVALID_OBJECT_INPUT,
+      );
+    }
+
+    const objectNames = createObjectInputs.flatMap(
+      ({ nameSingular, namePlural }) => [
+        ...new Set([nameSingular, namePlural]),
+      ],
+    );
+
+    if (new Set(objectNames).size !== objectNames.length) {
+      throw new ObjectMetadataException(
+        'Cannot create two objects with the same name in one batch',
+        ObjectMetadataExceptionCode.INVALID_OBJECT_INPUT,
+      );
+    }
+
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         {
@@ -537,31 +584,46 @@ export class ObjectMetadataService {
     const resolvedOwnerFlatApplication =
       ownerFlatApplication ?? workspaceCustomFlatApplication;
 
-    const { flatObjectMetadataToCreate, flatFieldMetadataToCreateOnObject } =
-      fromCreateObjectInputToFlatObjectMetadataAndFlatFieldMetadatasToCreate({
-        createObjectInput,
-        flatApplication: resolvedOwnerFlatApplication,
-      });
+    const isWorkspaceCustomApplicationBuild =
+      resolvedOwnerFlatApplication.universalIdentifier ===
+      workspaceCustomFlatApplication.universalIdentifier;
 
-    const flatNavigationMenuItemToCreate =
-      await this.computeFlatNavigationMenuItemToCreate({
-        objectMetadata: flatObjectMetadataToCreate,
+    const conversions = createObjectInputs.map((createObjectInput) => {
+      const { flatObjectMetadataToCreate, flatFieldMetadataToCreateOnObject } =
+        fromCreateObjectInputToFlatObjectMetadataAndFlatFieldMetadatasToCreate({
+          createObjectInput,
+          flatApplication: resolvedOwnerFlatApplication,
+        });
+
+      return {
+        flatObjectMetadataToCreate,
+        flatFieldMetadataToCreateOnObject,
+        initialObjectViewOperations: isWorkspaceCustomApplicationBuild
+          ? computeInitialObjectViewOperationsOnObjectCreation({
+              flatObjectMetadataToCreate,
+              callerFlatFieldMetadatasToCreate:
+                flatFieldMetadataToCreateOnObject,
+            })
+          : undefined,
+      };
+    });
+
+    const flatObjectMetadatasToCreate = conversions.map(
+      ({ flatObjectMetadataToCreate }) => flatObjectMetadataToCreate,
+    );
+
+    const flatNavigationMenuItemsToCreate =
+      await this.computeFlatNavigationMenuItemsToCreate({
+        objectMetadatas: flatObjectMetadatasToCreate,
         workspaceId,
         workspaceCustomApplicationId: workspaceCustomFlatApplication.id,
         workspaceCustomApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
       });
 
-    const isWorkspaceCustomApplicationBuild =
-      resolvedOwnerFlatApplication.universalIdentifier ===
-      workspaceCustomFlatApplication.universalIdentifier;
-
-    const initialObjectViewOperations = isWorkspaceCustomApplicationBuild
-      ? computeInitialObjectViewOperationsOnObjectCreation({
-          flatObjectMetadataToCreate,
-          callerFlatFieldMetadatasToCreate: flatFieldMetadataToCreateOnObject,
-        })
-      : undefined;
+    const initialObjectViewOperations = conversions
+      .map(({ initialObjectViewOperations }) => initialObjectViewOperations)
+      .filter(isDefined);
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -569,12 +631,15 @@ export class ObjectMetadataService {
           shouldDeferActions,
           allFlatEntityOperationByMetadataName: {
             objectMetadata: {
-              flatEntityToCreate: [flatObjectMetadataToCreate],
+              flatEntityToCreate: flatObjectMetadatasToCreate,
               flatEntityToDelete: [],
               flatEntityToUpdate: [],
             },
             fieldMetadata: {
-              flatEntityToCreate: [...flatFieldMetadataToCreateOnObject],
+              flatEntityToCreate: conversions.flatMap(
+                ({ flatFieldMetadataToCreateOnObject }) =>
+                  flatFieldMetadataToCreateOnObject,
+              ),
               flatEntityToDelete: [],
               flatEntityToUpdate: [],
             },
@@ -583,32 +648,30 @@ export class ObjectMetadataService {
               flatEntityToDelete: [],
               flatEntityToUpdate: [],
             },
-            ...(isDefined(initialObjectViewOperations)
+            ...(initialObjectViewOperations.length > 0
               ? {
                   view: {
-                    flatEntityToCreate: [
-                      initialObjectViewOperations.flatInitialViewToCreate,
-                    ],
+                    flatEntityToCreate: initialObjectViewOperations.map(
+                      ({ flatInitialViewToCreate }) => flatInitialViewToCreate,
+                    ),
                     flatEntityToDelete: [],
                     flatEntityToUpdate: [],
                   },
                   viewField: {
-                    flatEntityToCreate:
-                      initialObjectViewOperations.flatInitialViewFieldsToCreate,
+                    flatEntityToCreate: initialObjectViewOperations.flatMap(
+                      ({ flatInitialViewFieldsToCreate }) =>
+                        flatInitialViewFieldsToCreate,
+                    ),
                     flatEntityToDelete: [],
                     flatEntityToUpdate: [],
                   },
                 }
               : {}),
-            ...(isDefined(flatNavigationMenuItemToCreate)
-              ? {
-                  navigationMenuItem: {
-                    flatEntityToCreate: [flatNavigationMenuItemToCreate],
-                    flatEntityToDelete: [],
-                    flatEntityToUpdate: [],
-                  },
-                }
-              : {}),
+            navigationMenuItem: {
+              flatEntityToCreate: flatNavigationMenuItemsToCreate,
+              flatEntityToDelete: [],
+              flatEntityToUpdate: [],
+            },
           },
           workspaceId,
           isSystemBuild: false,
@@ -620,7 +683,7 @@ export class ObjectMetadataService {
     if (validateAndBuildResult.status === 'fail') {
       throw new WorkspaceMigrationBuilderException(
         validateAndBuildResult,
-        'Multiple validation errors occurred while creating object',
+        `Multiple validation errors occurred while creating object${createObjectInputs.length > 1 ? 's' : ''}`,
       );
     }
 
@@ -632,32 +695,34 @@ export class ObjectMetadataService {
         },
       );
 
-    const createdFlatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: flatObjectMetadataToCreate.id,
-      flatEntityMaps: recomputedFlatObjectMetadataMaps,
+    return flatObjectMetadatasToCreate.map(({ id }) => {
+      const createdFlatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: id,
+        flatEntityMaps: recomputedFlatObjectMetadataMaps,
+      });
+
+      if (!isDefined(createdFlatObjectMetadata)) {
+        throw new ObjectMetadataException(
+          'Created object metadata not found in recomputed cache',
+          ObjectMetadataExceptionCode.INTERNAL_SERVER_ERROR,
+        );
+      }
+
+      return createdFlatObjectMetadata;
     });
-
-    if (!isDefined(createdFlatObjectMetadata)) {
-      throw new ObjectMetadataException(
-        'Created object metadata not found in recomputed cache',
-        ObjectMetadataExceptionCode.INTERNAL_SERVER_ERROR,
-      );
-    }
-
-    return createdFlatObjectMetadata;
   }
 
-  private async computeFlatNavigationMenuItemToCreate({
-    objectMetadata,
+  private async computeFlatNavigationMenuItemsToCreate({
+    objectMetadatas,
     workspaceId,
     workspaceCustomApplicationId,
     workspaceCustomApplicationUniversalIdentifier,
   }: {
-    objectMetadata: { id: string; universalIdentifier: string };
+    objectMetadatas: { id: string; universalIdentifier: string }[];
     workspaceId: string;
     workspaceCustomApplicationId: string;
     workspaceCustomApplicationUniversalIdentifier: string;
-  }): Promise<FlatNavigationMenuItem> {
+  }): Promise<FlatNavigationMenuItem[]> {
     const { flatNavigationMenuItemMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatNavigationMenuItemMaps',
@@ -684,48 +749,51 @@ export class ObjectMetadataService {
         ? Math.max(...siblingItems.map((item) => item.position)) + 1
         : 0;
 
-    const newId = v4();
-    const now = new Date().toISOString();
+    return objectMetadatas.map((objectMetadata, index) => {
+      const newId = v4();
+      const now = new Date().toISOString();
 
-    return {
-      id: newId,
-      type: NavigationMenuItemType.OBJECT,
-      universalIdentifier: newId,
-      userWorkspaceId: null,
-      targetRecordId: null,
-      targetObjectMetadataId: objectMetadata.id,
-      targetObjectMetadataUniversalIdentifier:
-        objectMetadata.universalIdentifier,
-      viewId: null,
-      viewUniversalIdentifier: null,
-      parentId: workspaceSection?.id ?? null,
-      parentUniversalIdentifier: workspaceSection?.universalIdentifier ?? null,
-      pageLayoutId: null,
-      pageLayoutUniversalIdentifier: null,
-      agentChatChannelId: null,
-      agentChatChannelUniversalIdentifier: null,
-      workflowId: null,
-      workflowUniversalIdentifier: null,
-      agentId: null,
-      agentUniversalIdentifier: null,
-      name: null,
-      link: null,
-      nativePageKey: null,
-      builtInSectionKey: null,
-      visibleItemLimit: null,
-      conditionalAvailability: null,
-      icon: null,
-      color: null,
-      position: nextPosition,
-      workspaceId,
-      applicationId: workspaceCustomApplicationId,
-      applicationUniversalIdentifier:
-        workspaceCustomApplicationUniversalIdentifier,
-      isActive: true,
-      overrides: null,
-      createdAt: now,
-      updatedAt: now,
-    };
+      return {
+        id: newId,
+        type: NavigationMenuItemType.OBJECT,
+        universalIdentifier: newId,
+        userWorkspaceId: null,
+        targetRecordId: null,
+        targetObjectMetadataId: objectMetadata.id,
+        targetObjectMetadataUniversalIdentifier:
+          objectMetadata.universalIdentifier,
+        viewId: null,
+        viewUniversalIdentifier: null,
+        parentId: workspaceSection?.id ?? null,
+        parentUniversalIdentifier:
+          workspaceSection?.universalIdentifier ?? null,
+        pageLayoutId: null,
+        pageLayoutUniversalIdentifier: null,
+        agentChatChannelId: null,
+        agentChatChannelUniversalIdentifier: null,
+        workflowId: null,
+        workflowUniversalIdentifier: null,
+        agentId: null,
+        agentUniversalIdentifier: null,
+        name: null,
+        link: null,
+        nativePageKey: null,
+        builtInSectionKey: null,
+        visibleItemLimit: null,
+        conditionalAvailability: null,
+        icon: null,
+        color: null,
+        position: nextPosition + index,
+        workspaceId,
+        applicationId: workspaceCustomApplicationId,
+        applicationUniversalIdentifier:
+          workspaceCustomApplicationUniversalIdentifier,
+        isActive: true,
+        overrides: null,
+        createdAt: now,
+        updatedAt: now,
+      };
+    });
   }
 
   public async findOneWithinWorkspace(

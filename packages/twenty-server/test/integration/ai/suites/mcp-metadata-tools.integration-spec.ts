@@ -50,7 +50,8 @@ const PARCEL_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Parcel`;
 const PARCEL_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Parcels`;
 const CRATE_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Crate`;
 const CRATE_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Crates`;
-const SKIPPED_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Skipped`;
+const PALLET_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Pallet`;
+const PALLET_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Pallets`;
 const TICKET_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Ticket`;
 const TICKET_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Tickets`;
 
@@ -798,44 +799,49 @@ describe('MCP metadata tools (integration)', () => {
     }
   });
 
-  it('should stop a batch at the failed item and return what it applied', async () => {
+  it('should create several objects in one call, or none when one is invalid', async () => {
     const crateObject = {
       nameSingular: CRATE_NAME_SINGULAR,
       namePlural: CRATE_NAME_PLURAL,
       labelSingular: 'MCP metadata tools crate',
       labelPlural: 'MCP metadata tools crates',
     };
+    const palletObject = {
+      nameSingular: PALLET_NAME_SINGULAR,
+      namePlural: PALLET_NAME_PLURAL,
+      labelSingular: 'MCP metadata tools pallet',
+      labelPlural: 'MCP metadata tools pallets',
+    };
 
-    const createObjectsOutput = await runFailingMetadataTool({
-      toolName: 'create_objects',
-      toolArguments: {
-        objects: [
-          crateObject,
-          crateObject,
-          {
-            nameSingular: SKIPPED_NAME_SINGULAR,
-            namePlural: `${SKIPPED_NAME_SINGULAR}s`,
-            labelSingular: 'MCP metadata tools skipped',
-            labelPlural: 'MCP metadata tools skipped items',
-          },
-        ],
-      },
-    });
-
-    expect(createObjectsOutput).toMatchObject({
+    expect(
+      await runFailingMetadataTool({
+        toolName: 'create_objects',
+        toolArguments: { objects: [crateObject, palletObject, crateObject] },
+      }),
+    ).toMatchObject({
       success: false,
-      message: `Created 1 of 3 object(s); "${CRATE_NAME_SINGULAR}" failed.`,
-      error: expect.any(String),
-      result: {
-        objects: [
-          expect.objectContaining({ nameSingular: CRATE_NAME_SINGULAR }),
-        ],
-      },
+      error: 'Cannot create two objects with the same name in one batch',
     });
-    expect(await listObjects({ objectName: SKIPPED_NAME_SINGULAR })).toEqual(
-      [],
-    );
+    expect(await listObjects({ objectName: CRATE_NAME_SINGULAR })).toEqual([]);
+    expect(await listObjects({ objectName: PALLET_NAME_SINGULAR })).toEqual([]);
 
+    expect(
+      await runMetadataTool({
+        toolName: 'create_objects',
+        toolArguments: { objects: [crateObject, palletObject] },
+      }),
+    ).toEqual({
+      objects: [
+        expect.objectContaining({ nameSingular: CRATE_NAME_SINGULAR }),
+        expect.objectContaining({ nameSingular: PALLET_NAME_SINGULAR }),
+      ],
+    });
+    expect(await findObjectOrThrow(PALLET_NAME_SINGULAR)).toMatchObject({
+      namePlural: PALLET_NAME_PLURAL,
+    });
+  });
+
+  it('should stop a field batch at the failed item and return what it applied', async () => {
     const [width, height] = await Promise.all(
       ['width', 'height'].map((name) =>
         createField({
