@@ -25,8 +25,6 @@ const { whatsappSendMessageActionHandler } =
   await import('src/logic-functions/whatsapp-send-message-action');
 const { whatsappCreateGroupActionHandler } =
   await import('src/logic-functions/whatsapp-create-group-action');
-const { whatsappListAccountOptionsHandler } =
-  await import('src/logic-functions/whatsapp-list-account-options');
 
 const CONNECTION = {
   id: 'connection-ada',
@@ -193,21 +191,5 @@ describe('Create WhatsApp Group', () => {
       ),
     ).rejects.toThrow('"Daphné" is not a phone number');
     expect(mocks.startChat).not.toHaveBeenCalled();
-  });
-});
-
-describe('WhatsApp account options', () => {
-  it('lists only the requesting member’s accounts', async () => {
-    await expect(
-      whatsappListAccountOptionsHandler({}, CONTEXT),
-    ).resolves.toEqual([
-      { value: CONNECTION.id, label: CONNECTION.name, isDefault: true },
-    ]);
-  });
-
-  it('lists nothing outside a member’s run', async () => {
-    await expect(
-      whatsappListAccountOptionsHandler({}, { userWorkspaceId: null }),
-    ).resolves.toEqual([]);
   });
 });

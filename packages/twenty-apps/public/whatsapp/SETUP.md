@@ -96,7 +96,7 @@ Pick them under **Apps** when choosing a workflow trigger. The steps read `{{tri
 
 ## Workflow actions
 
-**Send WhatsApp Message** sends text to a phone number, in the existing conversation with it or in a new one. **Create WhatsApp Group** creates a group named as given with the listed phone numbers (comma-separated, or a list), and posts the optional first message. Both take numbers in international form (`+33 6 12 34 56 78`), have a **Send from** dropdown listing the WhatsApp accounts of the member configuring the step, and return `chatId` and `messageId`.
+**Send WhatsApp Message** sends text to a phone number, in the existing conversation with it or in a new one. **Create WhatsApp Group** creates a group named as given with the listed phone numbers (comma-separated, or a list), and posts the optional first message. Both take numbers in international form (`+33 6 12 34 56 78`), have a **Send from** account picker listing the WhatsApp accounts of the member configuring the step, with an **Add account** row that opens the app's preferences, and return `chatId` and `messageId`.
 
 - **They only run as the account's owner.** Personal accounts can only be used by a workflow launched manually by their owner; the actions fail in a workflow started by a record, schedule, webhook or app trigger.
 - **WhatsApp watches outreach.** A recent account can be restricted after a few new conversations, and so can one sending many messages nobody answers. Space out sends and favour people who already talk with the account.
