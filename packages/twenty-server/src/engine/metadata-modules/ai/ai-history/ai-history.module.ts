@@ -6,6 +6,7 @@ import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/a
 import { AgentHistoryTransactionService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-transaction.service';
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 import { AgentHistoryWorkspaceStorageService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
+import { InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { getAgentHistoryRepositoryToken } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -29,6 +30,7 @@ const REPOSITORY_PROVIDERS = AGENT_HISTORY_OBJECT_NAMES.map((objectName) => ({
     AgentConversationReaderService,
     AgentConversationWriterService,
     AgentTurnRecorderService,
+    InboxChannelThreadDetachService,
     ...REPOSITORY_PROVIDERS,
   ],
   exports: [
@@ -36,6 +38,7 @@ const REPOSITORY_PROVIDERS = AGENT_HISTORY_OBJECT_NAMES.map((objectName) => ({
     AgentConversationReaderService,
     AgentConversationWriterService,
     AgentTurnRecorderService,
+    InboxChannelThreadDetachService,
     ...REPOSITORY_PROVIDERS,
   ],
 })
