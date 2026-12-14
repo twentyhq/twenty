@@ -1,11 +1,12 @@
+import { Test } from '@nestjs/testing';
+
 import { Kind, parse } from 'graphql';
 import { FieldMetadataType } from 'twenty-shared/types';
 
 import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
 import { CommonFindManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-find-many-query-runner.service';
 import { type RecordQueryTimer } from 'src/engine/api/common/common-query-runners/metrics/create-record-query-timer.util';
-import { type ViewRecordQueryService } from 'src/engine/api/common/common-query-runners/view/services/view-record-query.service';
-import { type CommonExtendedQueryRunnerContext } from 'src/engine/api/common/types/common-extended-query-runner-context.type';
+import { ViewRecordQueryService } from 'src/engine/api/common/common-query-runners/view/services/view-record-query.service';
 import {
   buildCommonSelectedFields,
   isConnectionPageSelected,
@@ -18,12 +19,17 @@ import {
   applyRowAccessCondition,
   buildQueryBuilder,
 } from 'src/engine/twenty-orm/query-builder/__tests__/workspace-select-query-builder-test-shapes.util';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 jest.mock(
   'src/engine/api/common/common-query-runners/common-base-query-runner.service',
   () => ({
     CommonBaseQueryRunnerService: class {
-      getReadRepository({ repository }: CommonExtendedQueryRunnerContext) {
+      getReadRepository<ReadRepository>({
+        repository,
+      }: {
+        repository: ReadRepository;
+      }) {
         return repository;
       }
     },
@@ -60,10 +66,26 @@ const workspaceSchemaBuilderContext = {
   flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
 };
 
-const runFindMany = async (
-  selection: string,
-  aggregates: Record<string, number>,
-) => {
+let runner: CommonFindManyQueryRunnerService;
+
+beforeAll(async () => {
+  const module = await Test.createTestingModule({
+    providers: [
+      CommonFindManyQueryRunnerService,
+      { provide: ViewRecordQueryService, useValue: {} },
+    ],
+  }).compile();
+
+  runner = module.get(CommonFindManyQueryRunnerService);
+});
+
+const runFindMany = async ({
+  selection,
+  aggregates = {},
+}: {
+  selection: string;
+  aggregates?: Record<string, number>;
+}) => {
   const [operation] = parse(`{ people { ${selection} } }`).definitions;
 
   if (
@@ -87,9 +109,6 @@ const runFindMany = async (
     phases.push(phase);
     return run();
   };
-  const runner = new CommonFindManyQueryRunnerService(
-    {} as ViewRecordQueryService,
-  );
   const selectedFields = buildCommonSelectedFields({
     ...workspaceSchemaBuilderContext,
     selectionKind: 'connection',
@@ -102,16 +121,20 @@ const runFindMany = async (
   const { result } = await runner.run(
     {
       first: 1,
-      includePage: isConnectionPageSelected(fieldSelections),
+      shouldIncludePage: isConnectionPageSelected(fieldSelections),
       selectedFieldsResult:
         commonQueryParser.parseSelectedFields(selectedFields),
     },
     {
       ...workspaceSchemaBuilderContext,
+      authContext: buildSystemAuthContext('workspace'),
+      objectIdByNameSingular: { person: idField.objectMetadataId },
+      flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
+      permissionsPrincipals: undefined,
       commonQueryParser,
       measureQueryPhase,
       repository: { createQueryBuilder: () => queryBuilder },
-    } as unknown as CommonExtendedQueryRunnerContext,
+    },
   );
 
   return { result, phases, executedStatements };
@@ -142,10 +165,10 @@ describe('findMany connection selections', () => {
   ] as const)(
     'executes only the aggregate query for $selection',
     async ({ selection, phase, aggregates }) => {
-      const { result, phases, executedStatements } = await runFindMany(
+      const { result, phases, executedStatements } = await runFindMany({
         selection,
         aggregates,
-      );
+      });
 
       expect(phases).toEqual([phase]);
       expect(executedStatements).toHaveLength(1);
@@ -164,10 +187,9 @@ describe('findMany connection selections', () => {
   );
 
   it('only fetches the page when pageInfo is requested on its own', async () => {
-    const { result, phases, executedStatements } = await runFindMany(
-      'pageInfo { hasNextPage endCursor }',
-      {},
-    );
+    const { result, phases, executedStatements } = await runFindMany({
+      selection: 'pageInfo { hasNextPage endCursor }',
+    });
 
     expect(phases).toEqual(['page']);
     expect(executedStatements).toHaveLength(1);
@@ -180,10 +202,10 @@ describe('findMany connection selections', () => {
     'items: edges { cursor }',
     '... on PersonConnection { paging: pageInfo { hasNextPage } }',
   ])('keeps the page with totalCount and %s', async (selection) => {
-    const { result, phases, executedStatements } = await runFindMany(
-      `totalCount ${selection}`,
-      { totalCount: 2 },
-    );
+    const { result, phases, executedStatements } = await runFindMany({
+      selection: `totalCount ${selection}`,
+      aggregates: { totalCount: 2 },
+    });
 
     expect(phases).toEqual(['page', 'total_count']);
     expect(executedStatements).toHaveLength(2);

@@ -56,6 +56,20 @@ import {
 } from 'src/engine/api/utils/resolve-order-by-leaves.util';
 import { type CommonQueryResultProcessingArgs } from 'src/engine/api/common/types/common-query-result-processing-args.type';
 
+type FindManyQueryRunnerContext = CommonBaseQueryRunnerContext &
+  Pick<
+    CommonExtendedQueryRunnerContext,
+    | 'commonQueryParser'
+    | 'measureQueryPhase'
+    | 'flatFieldMetadataOptionMaps'
+    | 'permissionsPrincipals'
+  > & {
+    repository: Pick<
+      CommonExtendedQueryRunnerContext['repository'],
+      'createQueryBuilder'
+    >;
+  };
+
 @Injectable()
 export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerService<
   FindManyQueryArgs,
@@ -70,7 +84,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
   async run(
     args: CommonExtendedInput<FindManyQueryArgs>,
-    queryRunnerContext: CommonExtendedQueryRunnerContext,
+    queryRunnerContext: FindManyQueryRunnerContext,
   ): Promise<CommonQueryRunResult<CommonFindManyOutput>> {
     const {
       flatObjectMetadata,
@@ -215,7 +229,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
     const shouldFetchPage =
-      args.includePage !== false || aggregateNames.length === 0;
+      args.shouldIncludePage !== false || aggregateNames.length === 0;
 
     // Raw rows carry the ordered join columns, so cursors get relation values whatever the client selected
     const { entities: fetchedObjectRecords, raw: fetchedRawRows } =

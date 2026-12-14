@@ -150,7 +150,7 @@ export class WorkspaceResolverRunnerService {
           {
             ...args,
             selectedFields,
-            includePage: isConnectionPageSelected(fieldSelections),
+            shouldIncludePage: isConnectionPageSelected(fieldSelections),
           },
           queryRunnerContext,
         );
