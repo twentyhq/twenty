@@ -18,12 +18,10 @@ export const useApplyAiChatPreprompt = () => {
     threadId,
     serializedDocument,
     mode,
-    senderApplicationAccessToken,
   }: {
     threadId: string;
     serializedDocument: string;
     mode: AiChatPrepromptMode;
-    senderApplicationAccessToken?: string;
   }) => {
     const isThreadSending = store.get(
       aiChatThreadReplyIsSendingFamilyState.atomFamily({ threadId }),
@@ -42,7 +40,6 @@ export const useApplyAiChatPreprompt = () => {
       await sendAiChatMessage({
         threadId,
         onThreadChange: selectAiChatThreadFromNewChat,
-        senderApplicationAccessToken,
       });
 
       return;
