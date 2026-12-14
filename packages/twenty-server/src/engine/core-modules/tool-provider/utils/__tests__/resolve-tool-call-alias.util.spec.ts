@@ -85,4 +85,67 @@ describe('resolveToolCallAlias', () => {
       resolveToolCallAlias({ toolName: 'create_objects', toolArguments }),
     ).toEqual({ toolName: 'create_objects', toolArguments });
   });
+
+  it('adds the status an old activation tool implied', () => {
+    expect(
+      resolveToolCallAlias({
+        toolName: 'deactivate_workflow_version',
+        toolArguments: { coreWorkflowVersionId: 'version-id' },
+      }),
+    ).toEqual({
+      toolName: 'update_workflow',
+      toolArguments: {
+        coreWorkflowVersionId: 'version-id',
+        status: 'DEACTIVATED',
+      },
+    });
+  });
+
+  it('drops the arguments the new tool no longer takes', () => {
+    expect(
+      resolveToolCallAlias({
+        toolName: 'create_complete_workflow',
+        toolArguments: { name: 'Onboarding', description: 'Welcome emails' },
+      }),
+    ).toEqual({
+      toolName: 'save_workflow',
+      toolArguments: { name: 'Onboarding' },
+    });
+  });
+
+  it.each([
+    ['preview_campaign_send', { campaignId: 'campaign-id' }, true],
+    [
+      'send_campaign_test',
+      { campaignId: 'campaign-id', toAddress: 'test@example.com' },
+      false,
+    ],
+  ])(
+    'maps the old campaignId of %s to id and pins dryRun',
+    (toolName, toolArguments, dryRun) => {
+      const { campaignId, ...otherArguments } = toolArguments;
+
+      expect(
+        resolveToolCallAlias({
+          toolName,
+          toolArguments: { ...toolArguments, dryRun: !dryRun },
+        }),
+      ).toEqual({
+        toolName: 'send_campaign',
+        toolArguments: { ...otherArguments, id: campaignId, dryRun },
+      });
+    },
+  );
+
+  it('keeps id when an old campaign tool is already called with it', () => {
+    expect(
+      resolveToolCallAlias({
+        toolName: 'preview_campaign_send',
+        toolArguments: { id: 'campaign-id' },
+      }),
+    ).toEqual({
+      toolName: 'send_campaign',
+      toolArguments: { id: 'campaign-id', dryRun: true },
+    });
+  });
 });

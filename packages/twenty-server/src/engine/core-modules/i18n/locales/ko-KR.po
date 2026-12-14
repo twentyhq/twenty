@@ -16057,6 +16057,11 @@ msgstr "이 레코드에는 현재 역할이 볼 수 없는 필드의 데이터�
 msgid "These two relation fields do not point to the same object"
 msgstr "이 두 관계 필드는 동일한 객체를 가리키지 않습니다"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "이 계정은 이미 이 워크스페이스의 다른 멤버가 연결했습니다."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."

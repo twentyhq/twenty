@@ -54,13 +54,15 @@ export const buildMcpServerInstructions = ({
       ? `Non-CRUD tools:`
       : `Non-CRUD tools — use learn_tools for schemas:`,
     `  ACTION:           ${actionToolNames.join(' | ')}`,
-    `  WORKFLOW:         list_workflows | create_complete_workflow | create/update/delete_workflow_version_step | activate/deactivate_workflow_version | run_workflow_version | list_workflow_runs | get_workflow_run | get_workflow_current_version`,
+    `  WORKFLOW:         list_workflows | get_workflow | save_workflow | update/duplicate/delete_workflow | discard_workflow_draft | run_workflow | list_workflow_runs | get_workflow_run | update_workflow_run`,
     `  METADATA:         list_objects | create_objects | update_objects | delete_object | list_fields | create_fields | update_fields | delete_field`,
     `                     Both list tools return system items as compact summaries by default — keep that default for listing/inspecting; only set includeFullSystemObjects / includeFullSystemFields=true when you specifically need a system item's full configuration`,
     `  VIEW:             list_views | get_view_query_parameters | create/update/delete_view | manage view fields, filters, sorts`,
     `  WEBHOOK:          list_webhooks | create/update/delete_webhook`,
     `  NAVIGATION:       list_navigation_menu_items | create/update/delete_navigation_menu_item`,
     `  INBOX_CHANNEL:    list_inbox_channels | create/update/delete_inbox_channel`,
+    `  APPLICATION:      search_marketplace | list_applications | install_application | uninstall_application | update_application_variable`,
+    `                     Only apps reviewed by Twenty are listed or installable. Show the user what an app can access (search_marketplace with its universalIdentifier) before installing it. Secret settings are entered by the user in Twenty, never through you.`,
     ...(isDirectMode
       ? [
           `  LOGIC_FUNCTION:   app_{function_name} — workspace-specific; listed with the other tools`,

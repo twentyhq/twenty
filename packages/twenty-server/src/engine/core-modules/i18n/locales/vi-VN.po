@@ -16057,6 +16057,11 @@ msgstr "Các bản ghi này chứa dữ liệu trong các trường mà vai trò
 msgid "These two relation fields do not point to the same object"
 msgstr "Hai trường quan hệ này không trỏ đến cùng một đối tượng"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Tài khoản này đã được kết nối bởi một thành viên khác của không gian làm việc này."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."

@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { IconUser } from '@tabler/icons-react';
+import { IconUser } from '@/icons';
 import { render, screen } from '@testing-library/react';
 
 import { type ColumnMapping } from '../types/column-mapping';

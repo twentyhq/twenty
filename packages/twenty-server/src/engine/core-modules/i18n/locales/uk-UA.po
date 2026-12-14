@@ -16057,6 +16057,11 @@ msgstr "Ці записи містять дані в полях, які ваша
 msgid "These two relation fields do not point to the same object"
 msgstr "Ці два поля зв’язку не посилаються на той самий об’єкт"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Цей обліковий запис уже підключено іншим учасником цього робочого простору."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."
