@@ -126,6 +126,11 @@ msgstr "Поля типа {fieldType} не могут иметь значени�
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
 
+#. js-lingui-id: O/Z2Ci
+#: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
+msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
+msgstr "{handle} уже подключён пользователем {ownerName}. Попросите его переподключить эту учётную запись в разделе Настройки > Учётные записи."
+
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
 msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
@@ -3167,11 +3172,6 @@ msgstr "Отменено"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Невозможно активировать нечерновую или не последнюю опубликованную версию"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Нельзя добавлять разрешения на поля для системных объектов."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3634,10 +3634,20 @@ msgstr "Выберите активный виджет в этом макете.
 msgid "Choose an existing timeline activity type to override"
 msgstr "Выберите существующий тип активности временной шкалы для переопределения"
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Выберите от {minimum} до {maximum} кредитов."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Выберите одного человека или одну роль, с которой хотите поделиться."
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Выберите аккаунт, события которого запускают рабочий процесс"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3678,6 +3688,11 @@ msgstr "Выберите связь, используемую этим типо�
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Выберите поле выбора, из которого берутся параметры фильтра"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Для выбора роли в приглашении требуется разрешение «Роли»."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -4665,6 +4680,11 @@ msgstr "Срок действия предоставленного кредит�
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Предоставленный кредит не найден."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Кредиты можно приобрести только при активной подписке в USD с оплатой через сохранённый способ оплаты."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -6864,11 +6884,6 @@ msgstr "Фильтры можно добавлять только на пане�
 msgid "Find"
 msgstr "Найти"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Найти подключённые аккаунты"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8666,6 +8681,11 @@ msgstr "Недопустимая версия рабочего процесса.
 msgid "Invitation not found"
 msgstr "Приглашение не найдено"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Приглашения может отправлять только участник рабочего пространства."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9165,6 +9185,11 @@ msgstr "Список"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Список"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Список подключенных аккаунтов"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -9954,6 +9979,12 @@ msgstr "Сообщения"
 msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "Сообщения"
+
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr "Сообщения, доставленные участнику с момента, когда он в последний раз читал ветку"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -11158,6 +11189,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Открывать записи в"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "Операнд \"{operand}\" не поддерживается в фильтрах макета страницы {type}. Поддерживаемые операнды: {supportedOperandList}."
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11168,11 +11204,6 @@ msgstr "Операнд \"{operand}\" не поддерживается для п
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "Операнд \"{operand}\" не поддерживается для типа поля \"{filterType}\". Поддерживаемые операнды: {0}."
-
-#. js-lingui-id: Sq5/Pl
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr "Операнд \"{operand}\" не поддерживается в фильтрах макета страницы с выбором. Поддерживаемые операнды: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -12917,16 +12948,6 @@ msgstr "Связи"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Связи"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Относительные даты не поддерживаются в фильтрах панели мониторинга"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Относительные даты не поддерживаются в фильтрах макета страницы."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -16547,6 +16568,11 @@ msgstr "Этот фильтр журнала недопустим."
 msgid "This log table is not valid."
 msgstr "Эта таблица журнала недопустима."
 
+#. js-lingui-id: HG8thj
+#: src/engine/core-modules/auth/auth.exception.ts
+msgid "This mailbox is already connected by another workspace member."
+msgstr "Этот почтовый ящик уже подключён другим участником рабочего пространства."
+
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -17704,6 +17730,12 @@ msgstr "отвязал(а) связанную заметку"
 msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "отвязал(а) связанную задачу"
+
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr "Количество непрочитанных сообщений"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19759,6 +19791,11 @@ msgstr "Можно разрешить до {MAX_ALLOWED_IFRAME_ORIGINS} исто
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Вы можете иметь не более {MAX_CUSTOM_INDEXES_PER_OBJECT} пользовательских индексов на объект. Удалите один перед созданием нового."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Вы можете покинуть рабочее пространство в собственных настройках, а не с помощью инструмента."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19826,11 +19863,6 @@ msgstr "Вы не можете выбрать эту запись в этой ф
 msgid "You cannot send from this address."
 msgstr "Вы не можете отправлять сообщения с этого адреса."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Вы не можете устанавливать разрешения на поля системных объектов, так как они управляются платформой."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19857,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "У вас нет доступа к этой папке сообщений."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "У вас нет разрешения на доступ к этой функции. Пожалуйста, обратитесь к администратору вашей рабочей группы за доступом."
@@ -19883,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "У вас нет разрешения на создание пунктов меню навигации уровня рабочего пространства. Пожалуйста, обратитесь к администратору вашего рабочего пространства за доступом."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "У вас нет разрешения на удаление этого пользователя из рабочего пространства. Пожалуйста, обратитесь к администратору вашей рабочей группы за доступом."
 

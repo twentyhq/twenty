@@ -18,7 +18,7 @@ import { FrontComponentBuilderBaseTool } from 'src/engine/metadata-modules/ai/ai
   accessPolicy: FRONT_COMPONENT_BUILDER_TOOL_ACCESS_POLICY,
   icon: 'IconLayoutGridAdd',
   description:
-    'Create or revise a frontend component preview with sample data. Inspect object metadata first. Choose one surface, DASHBOARD or RECORD_PAGE. Pass previousDraftId to revise a draft. Returns draftId and checksum after compilation, without saving the component or confirming browser rendering. Use inspect_front_component to read reported browser errors.' +
+    'Create or revise a frontend component preview with sample data. Inspect object metadata first. Choose one surface, DASHBOARD or RECORD_PAGE. Pass previousDraftId to revise a draft. Returns draftId and checksum after compilation, without saving the component or confirming browser rendering. Use get_front_component_draft to read reported browser errors.' +
     FRONT_COMPONENT_UI_INSTRUCTIONS,
 })
 export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<

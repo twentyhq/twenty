@@ -214,7 +214,7 @@ When a marketplace app upgrade requests wider permissions than the workspace has
 
 Notes:
 
-- It only runs after an approval. A fresh install, an upgrade with nothing pending and an app under development (`twenty app dev`) get their access straight away and never run it, so keep the same work in post-install for those cases.
+- It only runs after an approval. A fresh install, an upgrade with nothing pending and an app that `twenty app dev` installed get their access straight away and never run it, so keep the same work in post-install for those cases.
 - It always runs asynchronously: it is queued with 3 retries, like an async post-install hook. A failure never undoes the approval.
 - It receives `PermissionsApprovalPayload`: `approvedVersion`, the version whose permissions were approved, and `approvedPermissions`, what the approval added to the app's access. `approvedPermissions` has the shape of a role manifest (`recordsPermissions` with `canReadAllRecords`…, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `canAccessAllTools`…, `permissionFlagUniversalIdentifiers`), where `true` means the approval added that access.
 - Several upgrades can be approved at once, for example when 2.0 and then 3.0 both waited for approval. Branch on `approvedPermissions` rather than on versions, and keep the work idempotent.

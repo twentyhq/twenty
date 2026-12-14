@@ -45,6 +45,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     EmailingDomainTenantStatusService,
     EmailingDomainDriverFactory,
     UnsubscribeTokenService,
+    UnsubscribeHostnameService,
     EmailGroupAccessService,
     CheckEmailingDomainVerificationCronCommand,
   ],

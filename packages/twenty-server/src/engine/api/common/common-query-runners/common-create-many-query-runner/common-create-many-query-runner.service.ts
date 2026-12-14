@@ -46,7 +46,6 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { assertMutationNotOnRemoteObject } from 'src/engine/metadata-modules/object-metadata/utils/assert-mutation-not-on-remote-object.util';
 import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
-import { isCreatedPrivateByDefault } from 'src/engine/permissions/private-record/utils/is-created-private-by-default.util';
 import { isRecordSharingEnabled } from 'src/engine/permissions/record-share/utils/is-record-sharing-enabled.util';
 import { resolveCreatedRecordSharingOrThrow } from 'src/engine/permissions/record-share/utils/resolve-created-record-sharing-or-throw.util';
 import { WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
@@ -73,9 +72,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
     args: CommonExtendedInput<CreateManyQueryArgs>,
     queryRunnerContext: CommonExtendedQueryRunnerContext,
   ): Promise<CommonQueryRunResult<ObjectRecord[]>> {
-    const isPrivateByDefault = isCreatedPrivateByDefault(queryRunnerContext);
-
-    if (isPrivateByDefault || isNonEmptyArray(args.shareWith)) {
+    if (isNonEmptyArray(args.shareWith)) {
       await this.recordSharingWriteService.assertShareWithOrThrow({
         authContext: queryRunnerContext.authContext,
         shareWith: args.shareWith,
@@ -87,7 +84,6 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       (isDefined(
         resolveCreatedRecordSharingOrThrow({
           isRecordSharingEnabled: isRecordSharingEnabled(queryRunnerContext),
-          isPrivateByDefault,
           shareWith: args.shareWith,
         }),
       ) ||
@@ -154,12 +150,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-      repository:
-        isPrivateByDefault && isDefined(queryRunnerContext.transactionScope)
-          ? queryRunnerContext.transactionScope.getRepositoryWithoutPermissionChecks(
-              flatObjectMetadata.nameSingular,
-            )
-          : repository,
+      repository,
       selectedFieldsResult: args.selectedFieldsResult,
     });
 
@@ -561,7 +552,6 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       queryRunnerContext;
     const createdRecordSharing = resolveCreatedRecordSharingOrThrow({
       isRecordSharingEnabled: isRecordSharingEnabled(queryRunnerContext),
-      isPrivateByDefault: isCreatedPrivateByDefault(queryRunnerContext),
       shareWith,
     });
 

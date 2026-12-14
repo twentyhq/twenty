@@ -3,8 +3,8 @@ import {
   type AdvancedFilterSidePanelRecordFilterColumnProps,
 } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelRecordFilterColumn';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
-import { ChartDashboardDateFilterControls } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterControls';
-import { isRecordFilterConnectableToDashboardDateFilter } from '@/side-panel/pages/page-layout/utils/isRecordFilterConnectableToDashboardDateFilter';
+import { ChartDashboardFilterControls } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterControls';
+import { isRecordFilterConnectableToDashboardFilter } from '@/side-panel/pages/page-layout/utils/isRecordFilterConnectableToDashboardFilter';
 import { useContext } from 'react';
 import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
 
@@ -20,16 +20,16 @@ export const ChartDashboardRecordFilterColumn = ({
 }: ChartDashboardRecordFilterColumnProps) => {
   const { objectMetadataItem, readonly } = useContext(AdvancedFilterContext);
 
-  const canConnectDashboardDateFilter =
+  const canConnectDashboardFilter =
     !readonly &&
     recordFilterGroup.logicalOperator ===
       RecordFilterGroupLogicalOperator.AND &&
-    isRecordFilterConnectableToDashboardDateFilter({
+    isRecordFilterConnectableToDashboardFilter({
       recordFilter,
       fieldMetadataItems: objectMetadataItem.fields,
     });
 
-  if (!canConnectDashboardDateFilter) {
+  if (!canConnectDashboardFilter) {
     return (
       <AdvancedFilterSidePanelRecordFilterColumn
         recordFilter={recordFilter}
@@ -45,7 +45,7 @@ export const ChartDashboardRecordFilterColumn = ({
       recordFilterGroup={recordFilterGroup}
       recordFilterIndex={recordFilterIndex}
     >
-      <ChartDashboardDateFilterControls
+      <ChartDashboardFilterControls
         recordFilterId={recordFilter.id}
         fieldMetadataId={recordFilter.fieldMetadataId}
         operand={recordFilter.operand}

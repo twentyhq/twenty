@@ -360,7 +360,7 @@ Când un spațiu de lucru actualizează o aplicație instalată din marketplace,
 * Permisiunile mai restrictive și accesul la obiectele definite de aplicație însăși se aplică imediat.
 * Orice acces mai extins așteaptă până când un membru al spațiului de lucru cu ambele permisiuni **Aplicații spațiu de lucru** și **Roluri** îl aprobă: acces la alte obiecte, o acordare pentru "toate înregistrările", o setare precum `canAccessAllTools` sau un nou indicator de permisiune.
 
-Actualizarea în sine nu este niciodată blocată, inclusiv actualizările automate, și nimic nu este aprobat automat. Până când cineva aprobă, aplicația continuă să ruleze cu accesul pe care îl avea deja. O primă instalare și o aplicație sincronizată cu `twenty app dev` primesc ceea ce solicită rolul lor.
+Actualizarea în sine nu este niciodată blocată, inclusiv actualizările automate, și nimic nu este aprobat automat. Până când cineva aprobă, aplicația continuă să ruleze cu accesul pe care îl avea deja. O instalare inițială și o aplicație pe care a instalat-o `twenty app dev` primesc ceea ce solicită rolul lor. Când aplicația a fost instalată din marketplace sau dintr-un tarball, `twenty app dev` se sincronizează cu acea instalare, iar orice are un domeniu mai larg așteaptă în continuare aprobarea.
 
 ### Verificarea înainte de a utiliza acces nou {#checking-before-you-use-new-access}
 

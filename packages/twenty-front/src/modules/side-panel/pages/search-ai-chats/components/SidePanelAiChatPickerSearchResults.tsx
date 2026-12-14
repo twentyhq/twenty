@@ -15,8 +15,6 @@ import { aiChatPickerOpeningThreadIdComponentState } from '@/side-panel/pages/se
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { getAiChatThreadSearchFilter } from '@/side-panel/pages/search-ai-chats/utils/getAiChatThreadSearchFilter';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type SidePanelAiChatPickerSearchResultsProps = {
   searchTerm: string;
@@ -32,9 +30,6 @@ export const SidePanelAiChatPickerSearchResults = ({
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,
   );
-  const isDirectMessageEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
-  );
   const aiChatPickerOpeningThreadId = useAtomComponentStateValue(
     aiChatPickerOpeningThreadIdComponentState,
   );
@@ -47,7 +42,6 @@ export const SidePanelAiChatPickerSearchResults = ({
         searchTerm,
         workspaceMembers: currentWorkspaceMembers,
         currentWorkspaceMemberId: currentWorkspaceMember?.id,
-        isDirectMessageEnabled,
       }),
       orderBy: [{ lastActivityAt: 'DescNullsLast' }],
       fetchPolicy: 'network-only',

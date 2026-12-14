@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { FieldActorSource } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
@@ -26,6 +25,7 @@ import {
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { type WorkflowRunInfo } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
+import { getManualRunWorkspaceMemberId } from 'src/modules/workflow/workflow-executor/utils/get-manual-run-workspace-member-id.util';
 import { resolveWorkflowRunApplicationOrThrow } from 'src/modules/workflow/workflow-executor/utils/resolve-workflow-run-application-or-throw.util';
 import { WorkflowRunWorkspaceService as WorkflowRunService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 
@@ -140,13 +140,15 @@ export class WorkflowExecutionContextService {
       flatRoleTargetByApplicationIdMaps,
     });
 
-    const isActingOnBehalfOfUser =
-      workflowRun.createdBy.source === FieldActorSource.MANUAL &&
-      isDefined(workflowRun.createdBy.workspaceMemberId);
+    const actingWorkspaceMemberId = await this.findActingWorkspaceMemberId({
+      workflowRun,
+      workflow,
+      workspace,
+    });
 
-    const authContext = isActingOnBehalfOfUser
+    const authContext = isDefined(actingWorkspaceMemberId)
       ? await this.buildMemberAuthContext({
-          workflowRun,
+          workspaceMemberId: actingWorkspaceMemberId,
           workspace,
           application,
         })
@@ -168,7 +170,6 @@ export class WorkflowExecutionContextService {
     }
 
     return {
-      isActingOnBehalfOfUser,
       initiator: workflowRun.createdBy,
       authContext,
       application,
@@ -249,18 +250,69 @@ export class WorkflowExecutionContextService {
       : undefined;
   }
 
-  private async buildMemberAuthContext({
+  private async findActingWorkspaceMemberId({
     workflowRun,
+    workflow,
+    workspace,
+  }: {
+    workflowRun: Pick<WorkflowRunWorkspaceEntity, 'createdBy'>;
+    workflow: Pick<FlatWorkflow, 'applicationId' | 'createdByUserWorkspaceId'>;
+    workspace: Pick<FlatWorkspace, 'id' | 'workspaceCustomApplicationId'>;
+  }): Promise<string | null> {
+    const manualRunWorkspaceMemberId = getManualRunWorkspaceMemberId(
+      workflowRun.createdBy,
+    );
+
+    if (isDefined(manualRunWorkspaceMemberId)) {
+      return manualRunWorkspaceMemberId;
+    }
+
+    return this.findWorkflowCreatorWorkspaceMemberId({ workflow, workspace });
+  }
+
+  private async findWorkflowCreatorWorkspaceMemberId({
+    workflow,
+    workspace,
+  }: {
+    workflow: Pick<FlatWorkflow, 'applicationId' | 'createdByUserWorkspaceId'>;
+    workspace: Pick<FlatWorkspace, 'id' | 'workspaceCustomApplicationId'>;
+  }): Promise<string | null> {
+    const isWorkspaceWorkflow =
+      workflow.applicationId === workspace.workspaceCustomApplicationId;
+
+    // App workflows keep their application role
+    if (!isWorkspaceWorkflow) {
+      return null;
+    }
+
+    if (!isDefined(workflow.createdByUserWorkspaceId)) {
+      return null;
+    }
+
+    const { flatWorkspaceMemberMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspace.id, [
+        'flatWorkspaceMemberMaps',
+      ]);
+
+    return (
+      flatWorkspaceMemberMaps.idByUserWorkspaceId[
+        workflow.createdByUserWorkspaceId
+      ] ?? null
+    );
+  }
+
+  private async buildMemberAuthContext({
+    workspaceMemberId,
     workspace,
     application,
   }: {
-    workflowRun: WorkflowRunWorkspaceEntity;
+    workspaceMemberId: string;
     workspace: FlatWorkspace;
     application: FlatApplication;
   }): Promise<WorkspaceAuthContext> {
     const workspaceMember =
       await this.userWorkspaceService.getWorkspaceMemberOrThrow({
-        workspaceMemberId: workflowRun.createdBy.workspaceMemberId!,
+        workspaceMemberId,
         workspaceId: workspace.id,
       });
 

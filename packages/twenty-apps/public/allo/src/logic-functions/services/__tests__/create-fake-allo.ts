@@ -18,6 +18,8 @@ export type FakeAlloWebhook = {
   created_at?: string | null;
 };
 
+type FakeAlloCreation = Pick<FakeAlloWebhook, 'id' | 'created_at'>;
+
 type FakeAlloAnswer = () =>
   Response | undefined | Promise<Response | undefined>;
 
@@ -61,6 +63,7 @@ export const createFakeAllo = () => {
   const answers = new Map<string, FakeAlloAnswer>();
   const webhooks = new Map<string, FakeAlloWebhook>();
   const created = { count: 0 };
+  const nextCreations: FakeAlloCreation[] = [];
   const clock = { tick: 0 };
 
   const storeWebhook = (webhook: FakeAlloWebhook) => {
@@ -101,17 +104,19 @@ export const createFakeAllo = () => {
 
     created.count += 1;
 
-    const webhookId = `ep_created_${created.count}`;
+    const creation = nextCreations.shift() ?? {
+      id: `ep_created_${created.count}`,
+    };
 
     storeWebhook({
       ...webhookRequest,
-      id: webhookId,
+      ...creation,
       enabled: true,
       signing_secret: `whsec_created_${created.count}`,
     });
 
     return jsonResponse({
-      body: { data: webhooks.get(webhookId) },
+      body: { data: webhooks.get(creation.id) },
       status: 201,
     });
   };
@@ -199,6 +204,9 @@ export const createFakeAllo = () => {
       }
     },
     listWebhooks: () => [...webhooks.values()],
+    createNextWebhooksAs: (creations: FakeAlloCreation[]) => {
+      nextCreations.push(...creations);
+    },
     answer: ({
       method,
       path,

@@ -241,4 +241,18 @@ describe('jsonSchemaToInputSchema', () => {
     expect(result[0]?.properties?.empty).toEqual({ type: 'string' });
     expect(result[0]?.properties?.missing).toEqual({ type: 'string' });
   });
+
+  it('preserves format on string properties', () => {
+    const result = jsonSchemaToInputSchema({
+      type: 'object',
+      properties: {
+        sender: { type: 'string', format: 'connection' },
+      },
+    });
+
+    expect(result[0]?.properties?.sender).toEqual({
+      type: 'string',
+      format: 'connection',
+    });
+  });
 });

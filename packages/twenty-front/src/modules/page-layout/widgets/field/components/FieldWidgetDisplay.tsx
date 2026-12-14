@@ -12,7 +12,7 @@ import { FieldWidgetCellEditModePortal } from '@/page-layout/widgets/field/compo
 import { FieldWidgetCellHoveredPortal } from '@/page-layout/widgets/field/components/FieldWidgetCellHoveredPortal';
 import { FieldWidgetInlineCell } from '@/page-layout/widgets/field/components/FieldWidgetInlineCell';
 import { fieldWidgetHoverComponentState } from '@/page-layout/widgets/field/states/fieldWidgetHoverComponentState';
-import { generateFieldWidgetInstanceId } from '@/page-layout/widgets/field/utils/generateFieldWidgetInstanceId';
+import { useFieldWidgetInstanceId } from '@/page-layout/widgets/field/hooks/useFieldWidgetInstanceId';
 import { useCurrentWidget } from '@/page-layout/widgets/hooks/useCurrentWidget';
 import { SidePanelProvider } from '@/ui/layout/side-panel/contexts/SidePanelContext';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
@@ -43,7 +43,7 @@ export const FieldWidgetDisplay = ({
     fieldWidgetHoverComponentState,
   );
 
-  const instanceId = generateFieldWidgetInstanceId({
+  const instanceId = useFieldWidgetInstanceId({
     widgetId: widget.id,
     recordId,
     fieldName: fieldMetadataItem.name,

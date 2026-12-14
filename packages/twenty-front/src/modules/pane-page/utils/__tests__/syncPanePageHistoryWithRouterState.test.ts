@@ -4,8 +4,9 @@ import { AppPath } from 'twenty-shared/types';
 
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
-import { getPanePageRecordIndexId } from '@/object-record/record-index/utils/getPanePageRecordIndexId';
+import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
 import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/createAtomComponentState';
@@ -151,9 +152,8 @@ describe('syncPanePageHistoryWithRouterState', () => {
     syncWithPath({ store, path: '/objects/people' });
     syncWithPath({ store, path: '/objects/companies' });
 
-    const companiesListInstanceId = getPanePageRecordIndexId({
-      objectNamePlural: 'companies',
-      viewId: 'view-id',
+    const companiesListInstanceId = getPanePageScopedId({
+      id: getRecordIndexIdFromObjectNamePluralAndViewId('companies', 'view-id'),
       panePageId: getContextStoreEntryId({
         store,
         contextStoreInstanceId: 'first',
