@@ -1,10 +1,11 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { workflowActionSchema } from '@/workflow/schemas/workflow-action-schema';
 import { workflowTriggerSchema } from '@/workflow/schemas/workflow-trigger-schema';
-import { isDefined, isVariableReference } from '@/utils';
+import { isDefined } from '@/utils';
 import { parseJson } from '@/utils/parseJson';
 import { parseEmailDocument } from '@/utils/tiptap/parse-email-document';
 import { WorkflowActionType } from '@/workflow/types/WorkflowActionType';
+import { isStandaloneVariableString } from '@/workflow/utils/isStandaloneVariableString';
 import {
   type ValidatableWorkflow,
   type WorkflowValidationIssue,
@@ -28,7 +29,7 @@ const formatZodIssue = (issue: z.ZodIssue): string => {
 const formatZodIssues = (zodError: z.ZodError): string[] =>
   zodError.issues.map(formatZodIssue);
 
-// resolveInput compares a key without {{ }} as literal text, so the condition never matches
+// resolveInput reads a step output only from a lone {{ }} reference; anything else is compared as text
 const findLiteralStepOutputKeys = (
   stepFilters: { stepOutputKey: string }[] | undefined,
 ): string[] =>
@@ -36,13 +37,17 @@ const findLiteralStepOutputKeys = (
     .map(({ stepOutputKey }) => stepOutputKey)
     .filter(
       (stepOutputKey) =>
-        isNonEmptyString(stepOutputKey) && !isVariableReference(stepOutputKey),
+        isNonEmptyString(stepOutputKey) &&
+        !isStandaloneVariableString(stepOutputKey),
     );
 
-const buildLiteralStepOutputKeyMessage = (
-  owner: string,
-  stepOutputKey: string,
-): string =>
+const buildLiteralStepOutputKeyMessage = ({
+  owner,
+  stepOutputKey,
+}: {
+  owner: string;
+  stepOutputKey: string;
+}): string =>
   `${owner} has a condition on "${stepOutputKey}", which is compared as plain text and never matches: set stepOutputKey to a variable such as "{{<stepId>.${stepOutputKey}}}".`;
 
 export const validateWorkflowStepParams = ({
@@ -71,11 +76,11 @@ export const validateWorkflowStepParams = ({
       )) {
         issues.push({
           severity: 'error',
-          code: 'INVALID_TRIGGER_PARAMS',
-          message: buildLiteralStepOutputKeyMessage(
-            'The trigger',
+          code: 'STEP_FILTER_NOT_A_VARIABLE',
+          message: buildLiteralStepOutputKeyMessage({
+            owner: 'The trigger',
             stepOutputKey,
-          ),
+          }),
         });
       }
     }
@@ -124,11 +129,11 @@ export const validateWorkflowStepParams = ({
       )) {
         issues.push({
           severity: 'error',
-          code: 'INVALID_STEP_PARAMS',
-          message: buildLiteralStepOutputKeyMessage(
-            `Step "${step.name ?? step.id}"`,
+          code: 'STEP_FILTER_NOT_A_VARIABLE',
+          message: buildLiteralStepOutputKeyMessage({
+            owner: `Step "${step.name ?? step.id}"`,
             stepOutputKey,
-          ),
+          }),
           stepId: step.id,
         });
       }
