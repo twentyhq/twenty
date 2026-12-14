@@ -516,12 +516,7 @@ export class AgentInboxService {
     threadId: string;
     title: string;
   }): Promise<AgentChatThreadWorkspaceEntity> {
-    await this.threadRepository.query(workspaceId, ({ manager, table }) =>
-      manager.query(
-        `INSERT INTO ${table('agentChatThread')} (id, title) VALUES ($1, $2)`,
-        [threadId, title],
-      ),
-    );
+    await this.threadRepository.insert(workspaceId, { id: threadId, title });
 
     return this.threadRepository.findOneOrFail(workspaceId, {
       where: { id: threadId },
