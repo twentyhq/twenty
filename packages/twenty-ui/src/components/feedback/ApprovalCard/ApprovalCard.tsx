@@ -1,11 +1,12 @@
 import { clsx } from 'clsx';
-import { type CSSProperties } from 'react';
 
 import { Card } from '@ui/primitives/surfaces/Card/Card';
 import { isRenderableSlot } from '@ui/utilities/internal/isRenderableSlot';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './ApprovalCard.module.scss';
+import { getApprovalCardScrollStyle } from './internal/getApprovalCardScrollStyle';
+import { getVisibleApprovalCardContent } from './internal/getVisibleApprovalCardContent';
 import { type ApprovalCardProps } from './types/ApprovalCardProps';
 
 const observeContentOverflow = (content: HTMLDivElement | null) => {
@@ -84,21 +85,7 @@ const ApprovalCardComponent = ({
   );
 };
 
-// A stack sets the limit once, above all mounted card drafts.
-const getScrollStyle = (
-  maxHeight: string,
-): CSSProperties & {
-  '--approval-card-max-height': string;
-  '--approval-card-content-overflow': 'auto';
-} => ({
-  '--approval-card-max-height': maxHeight,
-  '--approval-card-content-overflow': 'auto',
-});
-
-const getVisibleContent = (container: HTMLElement) =>
-  container.querySelector<HTMLElement>(`.${styles.content}:not([hidden] *)`);
-
 export const ApprovalCard = Object.assign(ApprovalCardComponent, {
-  getScrollStyle,
-  getVisibleContent,
+  getScrollStyle: getApprovalCardScrollStyle,
+  getVisibleContent: getVisibleApprovalCardContent,
 });

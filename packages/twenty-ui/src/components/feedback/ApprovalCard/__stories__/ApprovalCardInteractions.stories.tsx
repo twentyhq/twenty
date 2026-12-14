@@ -64,6 +64,14 @@ export const ContentOnly: Story = {
 };
 
 export const ScrollableContent: Story = {
+  render: (args) => (
+    <>
+      <div hidden>
+        <ApprovalCard>Previous draft</ApprovalCard>
+      </div>
+      <ApprovalCard {...args} />
+    </>
+  ),
   args: {
     style: ApprovalCard.getScrollStyle('200px'),
     title: 'Review meetings',
@@ -77,6 +85,9 @@ export const ScrollableContent: Story = {
     const title = canvas.getByText('Review meetings');
     const action = canvas.getByRole('button', { name: 'Confirm' });
     const lastMeeting = canvas.getByText('Meeting 12');
+    await expect(
+      ApprovalCard.getVisibleContent(canvasElement),
+    ).toContainElement(lastMeeting);
     const titleTop = title.getBoundingClientRect().top;
     const actionTop = action.getBoundingClientRect().top;
 
