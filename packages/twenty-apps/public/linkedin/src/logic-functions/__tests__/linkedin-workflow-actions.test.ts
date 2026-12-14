@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   getUserChat: vi.fn(),
   sendMessage: vi.fn(),
   createRelationRequest: vi.fn(),
+  downloadSendMessageAttachmentOrThrow: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
@@ -49,6 +50,14 @@ vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
   getUnipileUser: mocks.getUnipileUser,
 }));
 
+vi.mock(
+  'src/logic-functions/utils/download-send-message-attachment.util',
+  () => ({
+    downloadSendMessageAttachmentOrThrow:
+      mocks.downloadSendMessageAttachmentOrThrow,
+  }),
+);
+
 const { linkedinSendMessageActionHandler, default: messageAction } =
   await import('src/logic-functions/linkedin-send-message-action');
 const {
@@ -74,6 +83,13 @@ const INPUT = {
   connectedAccountId: CONNECTION.id,
   recipientProfileUrl: 'https://www.linkedin.com/in/Grace-Hopper/',
   messageText: 'Hello Grace',
+};
+
+const ATTACHMENT = {
+  filename: 'deck.pdf',
+  contentType: 'application/pdf',
+  size: 1024,
+  downloadUrl: 'https://twenty.example/file/email-attachment/file-1?token=t',
 };
 
 beforeEach(() => {
@@ -270,6 +286,62 @@ describe('LinkedIn message action', () => {
     ).rejects.toThrow('Unipile get user chat failed (403): Forbidden');
     expect(mocks.sendMessage).not.toHaveBeenCalled();
   });
+
+  it('sends the attachments with the message once the conversation is found', async () => {
+    mocks.downloadSendMessageAttachmentOrThrow.mockResolvedValue({
+      content: Buffer.from('report'),
+      contentType: 'application/pdf',
+      filename: 'deck.pdf',
+    });
+
+    await linkedinSendMessageActionHandler(
+      { ...INPUT, messageText: '', attachments: [ATTACHMENT] },
+      CONTEXT,
+    );
+
+    expect(
+      mocks.downloadSendMessageAttachmentOrThrow,
+    ).toHaveBeenCalledExactlyOnceWith({
+      attachment: ATTACHMENT,
+      maxSizeBytes: 25 * 1024 * 1024,
+      deadlineAtMs: expect.any(Number),
+    });
+    expect(mocks.sendMessage).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { account_id: 'acc_ada', chat_id: 'chat-1' },
+        body: { text: '' },
+        bodySerializer: expect.any(Function),
+      }),
+    );
+
+    const [{ bodySerializer }] = mocks.sendMessage.mock.calls[0];
+    const formData = bodySerializer() as FormData;
+
+    expect(formData.get('text')).toBe('');
+    expect((formData.get('attachments[0]') as File).name).toBe('deck.pdf');
+  });
+
+  it('does not download attachments when there is no conversation', async () => {
+    mocks.getUserChat.mockResolvedValue({ data: { data: [] } });
+
+    await expect(
+      linkedinSendMessageActionHandler(
+        { ...INPUT, attachments: [ATTACHMENT] },
+        CONTEXT,
+      ),
+    ).rejects.toThrow('No existing LinkedIn conversation with this profile.');
+    expect(mocks.downloadSendMessageAttachmentOrThrow).not.toHaveBeenCalled();
+  });
+
+  it.each([null, 'deck.pdf', [{ filename: 'deck.pdf' }]])(
+    'rejects attachments that are not files (%j)',
+    async (attachments) => {
+      await expect(
+        linkedinSendMessageActionHandler({ ...INPUT, attachments }, CONTEXT),
+      ).rejects.toThrow('attachments must be a list of files.');
+      expect(mocks.listConnections).not.toHaveBeenCalled();
+    },
+  );
 
   it('fails on a failed send without retrying it', async () => {
     mocks.sendMessage.mockRejectedValue({
