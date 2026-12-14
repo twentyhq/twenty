@@ -4,6 +4,7 @@ import type * as LogicFunctionRuntime from 'twenty-sdk/logic-function';
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   startChat: vi.fn(),
+  downloadSendMessageAttachmentOrThrow: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
@@ -20,6 +21,14 @@ vi.mock('@unipile/sdk', () => ({
 vi.mock('src/unipile/utils/get-unipile-request-options.util', () => ({
   getUnipileRequestOptions: () => ({ auth: 'key', throwOnError: true }),
 }));
+
+vi.mock(
+  'src/logic-functions/utils/download-send-message-attachment.util',
+  () => ({
+    downloadSendMessageAttachmentOrThrow:
+      mocks.downloadSendMessageAttachmentOrThrow,
+  }),
+);
 
 const { whatsappSendMessageActionHandler } =
   await import('src/logic-functions/whatsapp-send-message-action');
@@ -94,6 +103,70 @@ describe('Send WhatsApp Message', () => {
         whatsappSendMessageActionHandler({ ...INPUT, messageText }, CONTEXT),
       ).rejects.toThrow('messageText is required.');
       expect(mocks.startChat).not.toHaveBeenCalled();
+    },
+  );
+
+  it('sends the attachments in a multipart form', async () => {
+    const attachment = {
+      filename: 'deck.pdf',
+      contentType: 'application/pdf',
+      size: 1024,
+      downloadUrl:
+        'https://twenty.example/file/email-attachment/file-1?token=t',
+    };
+
+    mocks.downloadSendMessageAttachmentOrThrow.mockResolvedValue({
+      content: Buffer.from('report'),
+      contentType: 'application/pdf',
+      filename: 'deck.pdf',
+    });
+
+    await whatsappSendMessageActionHandler(
+      { ...INPUT, messageText: '', attachments: [attachment] },
+      CONTEXT,
+    );
+
+    expect(
+      mocks.downloadSendMessageAttachmentOrThrow,
+    ).toHaveBeenCalledExactlyOnceWith({
+      attachment,
+      maxSizeBytes: 25 * 1024 * 1024,
+      deadlineAtMs: expect.any(Number),
+    });
+
+    const [{ bodySerializer, headers }] = mocks.startChat.mock.calls[0];
+    const formData = bodySerializer() as FormData;
+
+    expect(headers).toEqual({ 'Content-Type': null });
+    expect([...formData.keys()]).toEqual([
+      'text',
+      'users_ids',
+      'attachments[0]',
+    ]);
+    expect(formData.get('text')).toBe('');
+    expect(formData.get('users_ids')).toBe('33622222222@s.whatsapp.net');
+    expect((formData.get('attachments[0]') as File).name).toBe('deck.pdf');
+  });
+
+  it('sends a JSON body when there are no attachments', async () => {
+    await whatsappSendMessageActionHandler(
+      { ...INPUT, attachments: [] },
+      CONTEXT,
+    );
+
+    expect(mocks.startChat.mock.calls[0][0]).not.toHaveProperty(
+      'bodySerializer',
+    );
+    expect(mocks.downloadSendMessageAttachmentOrThrow).not.toHaveBeenCalled();
+  });
+
+  it.each([null, 'deck.pdf', [{ filename: 'deck.pdf' }]])(
+    'rejects attachments that are not files (%j)',
+    async (attachments) => {
+      await expect(
+        whatsappSendMessageActionHandler({ ...INPUT, attachments }, CONTEXT),
+      ).rejects.toThrow('attachments must be a list of files.');
+      expect(mocks.listConnections).not.toHaveBeenCalled();
     },
   );
 

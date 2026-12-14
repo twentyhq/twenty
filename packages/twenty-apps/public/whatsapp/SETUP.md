@@ -92,13 +92,13 @@ Pick them under **Apps** when choosing a workflow trigger. The steps read `{{tri
 - **Readers must share their read receipts.** WhatsApp sends no receipt for someone who turned them off.
 - **Only imported messages are read.** A receipt that arrives before its message is imported is tried again for about half an hour. A receipt for a message Twenty never imports, such as one in a chat with nobody in Twenty, starts nothing.
 - **Workflows see the phone numbers.** Anyone who can build workflows in the workspace can read the sender's and reader's numbers from these triggers, even for conversations that stay private on timelines.
-- **Runs have no member**, so the WhatsApp workflow actions below cannot send from them.
+- **Runs act as the workflow's creator**, so the WhatsApp workflow actions below can only send from the creator's own account.
 
 ## Workflow actions
 
-**Send WhatsApp Message** sends text to a phone number, in the existing conversation with it or in a new one. **Create WhatsApp Group** creates a group named as given with the listed phone numbers (comma-separated, or a list), and posts the optional first message. Both take numbers in international form (`+33 6 12 34 56 78`), have a **Send from** dropdown listing the WhatsApp accounts of the member configuring the step, and return `chatId` and `messageId`.
+**Send WhatsApp Message** sends text, and optionally files from its **Attachments** input (25 MB in total, like replies sent from Twenty), to a phone number, in the existing conversation with it or in a new one. **Create WhatsApp Group** creates a group named as given with the listed phone numbers (comma-separated, or a list), and posts the optional first message. Both take numbers in international form (`+33 6 12 34 56 78`), have a **Send from** dropdown listing the WhatsApp accounts of the member configuring the step, and return `chatId` and `messageId`.
 
-- **They only run as the account's owner.** Personal accounts can only be used by a workflow launched manually by their owner; the actions fail in a workflow started by a record, schedule, webhook or app trigger.
+- **They only run as the account's owner.** A workflow launched manually runs as the member who launched it; one started by a record, schedule, webhook or app trigger runs as the member who created it. The actions fail in a workflow created by someone else, in one whose creator was removed, and in a workflow shipped by an app.
 - **WhatsApp watches outreach.** A recent account can be restricted after a few new conversations, and so can one sending many messages nobody answers. Space out sends and favour people who already talk with the account.
 - **Groups follow members' privacy settings.** WhatsApp can refuse to add someone who only lets their contacts add them to groups.
 
