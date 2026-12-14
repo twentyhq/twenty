@@ -1,4 +1,4 @@
-import { isNonEmptyString, isUndefined } from '@sniptt/guards';
+import { isNonEmptyString, isString, isUndefined } from '@sniptt/guards';
 import {
   type SettingsFormAiEditableField,
   type SettingsFormAiForm,
@@ -109,7 +109,9 @@ export const createUpdateFormFieldsTool = ({
       Object.fromEntries(
         updatedFields.map(({ name, isNullable }) => [
           name,
-          isNullable && input[name] === '' ? null : (input[name] ?? null),
+          isNullable && isString(input[name]) && !isNonEmptyString(input[name])
+            ? null
+            : (input[name] ?? null),
         ]),
       ),
     );
