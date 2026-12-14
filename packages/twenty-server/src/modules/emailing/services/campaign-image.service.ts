@@ -13,6 +13,7 @@ import {
 import { v4 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import {
   EmailingDomainException,
   EmailingDomainExceptionCode,
@@ -213,9 +214,18 @@ export class CampaignImageService {
       );
     }
 
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
     const storedImages = await Promise.all(
       imageFiles.map(async (file): Promise<[string, CampaignImage]> => {
-        const fileId = await this.storeFile({ file, workspaceId });
+        const fileId = await this.storeFile({
+          file,
+          targetApplication: workspaceCustomFlatApplication,
+          workspaceId,
+        });
         const src = await this.fileUrlService.signFileByIdUrl({
           fileId,
           workspaceId,
@@ -231,9 +241,11 @@ export class CampaignImageService {
 
   private async storeFile({
     file,
+    targetApplication,
     workspaceId,
   }: {
     file: FileEntity;
+    targetApplication: FlatApplication;
     workspaceId: string;
   }): Promise<string> {
     const sourceFileFolder = CAMPAIGN_IMAGE_SOURCE_FOLDERS.find((fileFolder) =>
@@ -247,16 +259,11 @@ export class CampaignImageService {
       return file.id;
     }
 
-    const [sourceApplication, { workspaceCustomFlatApplication }] =
-      await Promise.all([
-        this.applicationService.findInstalledFlatApplicationOrThrow({
-          applicationId: file.applicationId,
-          workspaceId,
-        }),
-        this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-          { workspaceId },
-        ),
-      ]);
+    const sourceApplication =
+      await this.applicationService.findInstalledFlatApplicationOrThrow({
+        applicationId: file.applicationId,
+        workspaceId,
+      });
 
     const fileId = v4();
 
@@ -269,13 +276,12 @@ export class CampaignImageService {
       },
       to: {
         workspaceId,
-        applicationUniversalIdentifier:
-          workspaceCustomFlatApplication.universalIdentifier,
+        applicationUniversalIdentifier: targetApplication.universalIdentifier,
         fileFolder: FileFolder.EmailImage,
         resourcePath: `${fileId}${extname(file.path)}`,
       },
       fileId,
-      applicationId: workspaceCustomFlatApplication.id,
+      applicationId: targetApplication.id,
       mimeType: file.mimeType,
       size: file.size,
       settings: { isTemporaryFile: false, toDelete: false },

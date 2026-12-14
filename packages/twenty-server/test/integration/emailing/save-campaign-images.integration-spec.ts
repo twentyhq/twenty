@@ -3,6 +3,7 @@ import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-th
 import { uploadFileWithDirectUpload } from 'test/integration/graphql/utils/upload-file-with-direct-upload.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
+import { isDefined } from 'twenty-shared/utils';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -26,7 +27,7 @@ describe('Saving a campaign draft with images', () => {
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });
 
-    if (output.result) {
+    if (isDefined(output.result)) {
       campaignIds.push(output.result.campaignId);
     }
 

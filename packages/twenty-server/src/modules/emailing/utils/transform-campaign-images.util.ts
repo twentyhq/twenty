@@ -54,15 +54,17 @@ export const transformCampaignImages = ({
       case TIPTAP_NODE_TYPES.HTML_DOCUMENT: {
         const html = node.attrs?.html;
 
-        return isString(html)
-          ? {
-              ...node,
-              attrs: {
-                ...node.attrs,
-                html: transformHtmlImages({ html, transformImage }),
-              },
-            }
-          : node;
+        if (!isString(html)) {
+          return node;
+        }
+
+        return {
+          ...node,
+          attrs: {
+            ...node.attrs,
+            html: transformHtmlImages({ html, transformImage }),
+          },
+        };
       }
       default:
         return {
