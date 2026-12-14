@@ -8,7 +8,7 @@ import { isRecordBoardCardFocusedComponentFamilyState } from '@/object-record/re
 import { type BoardCardIndexes } from '@/object-record/record-board/types/BoardCardIndexes';
 import { recordGroupDefinitionFamilyState } from '@/object-record/record-group/states/recordGroupDefinitionFamilyState';
 import { recordGroupIdsComponentState } from '@/object-record/record-group/states/recordGroupIdsComponentState';
-import { type RecordGroupDefinition } from '@/object-record/record-group/types/RecordGroupDefinition';
+import { RecordGroupDefinitionType } from '@/object-record/record-group/types/RecordGroupDefinition';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import {
   jotaiStore,
@@ -52,10 +52,13 @@ describe('useRecordBoardCardNavigation', () => {
         recordGroupDefinitionFamilyState.atomFamily(recordGroupId),
         {
           id: recordGroupId,
+          type: RecordGroupDefinitionType.Value,
+          title: recordGroupId,
+          value: recordGroupId,
+          color: 'blue',
           position,
           isVisible: true,
-          title: recordGroupId,
-        } as RecordGroupDefinition,
+        },
       );
       jotaiStore.set(
         recordIndexRecordIdsByGroupComponentFamilyState.atomFamily({
