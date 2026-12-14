@@ -1,15 +1,15 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
-import { FILE_TEXT_MAX_BYTES } from 'src/engine/core-modules/tool/tools/read-file-tool/constants/file-text-max-bytes.constant';
+import { FILE_TEXT_MAX_BYTES } from 'src/engine/core-modules/tool/file-text-extraction/constants/file-text-max-bytes.constant';
 import {
-  ReadFileToolException,
-  ReadFileToolExceptionCode,
-} from 'src/engine/core-modules/tool/tools/read-file-tool/exceptions/read-file-tool.exception';
-import { extractDocxTextOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/extract-docx-text-or-throw.util';
-import { extractPdfTextOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/extract-pdf-text-or-throw.util';
-import { extractPptxTextOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/extract-pptx-text-or-throw.util';
-import { extractXlsxTextOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/extract-xlsx-text-or-throw.util';
+  FileTextExtractionException,
+  FileTextExtractionExceptionCode,
+} from 'src/engine/core-modules/tool/file-text-extraction/exceptions/file-text-extraction.exception';
+import { extractDocxTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-docx-text-or-throw.util';
+import { extractPdfTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-pdf-text-or-throw.util';
+import { extractPptxTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-pptx-text-or-throw.util';
+import { extractXlsxTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-xlsx-text-or-throw.util';
 import { truncateHeadTail } from 'src/engine/core-modules/tool/utils/truncate-head-tail.util';
 
 const extractFullFileTextOrThrow = async ({
@@ -51,10 +51,11 @@ export const extractFileTextOrThrow = async ({
   }
 
   if (!isNonEmptyString(text.trim())) {
-    throw new ReadFileToolException(
-      'The file holds no text, it may only hold images or scanned pages',
-      ReadFileToolExceptionCode.FILE_CONTENT_UNREADABLE,
-    );
+    throw new FileTextExtractionException({
+      message:
+        'The file holds no text, it may only hold images or scanned pages',
+      code: FileTextExtractionExceptionCode.FILE_CONTENT_UNREADABLE,
+    });
   }
 
   return truncateHeadTail({

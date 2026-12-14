@@ -24,8 +24,8 @@ import { getToolMetricName } from 'src/engine/core-modules/tool-provider/utils/g
 import { isFailedToolOutput } from 'src/engine/core-modules/tool-provider/utils/is-failed-tool-output.util';
 import { resolveToolName } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name.util';
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
-import { FILE_TEXT_SOURCE_MAX_SIZE_BYTES } from 'src/engine/core-modules/tool/tools/read-file-tool/constants/file-text-source-max-size-bytes.constant';
-import { extractFileTextOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/extract-file-text-or-throw.util';
+import { FILE_TEXT_SOURCE_MAX_SIZE_BYTES } from 'src/engine/core-modules/tool/file-text-extraction/constants/file-text-source-max-size-bytes.constant';
+import { extractFileTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-file-text-or-throw.util';
 import { getModelInputFile } from 'src/engine/core-modules/tool/utils/get-model-input-file.util';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 

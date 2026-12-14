@@ -58,10 +58,13 @@ describe('read_file through MCP (integration)', () => {
   const createdAttachmentIds: string[] = [];
   const createdNoteIds: string[] = [];
 
-  const attachFile = async (
-    filename: string,
-    content: Buffer = ONE_PIXEL_PNG,
-  ) => {
+  const attachFile = async ({
+    filename,
+    content = ONE_PIXEL_PNG,
+  }: {
+    filename: string;
+    content?: Buffer;
+  }) => {
     const uploadedFile = await uploadFileWithDirectUpload({
       filename,
       content,
@@ -105,7 +108,9 @@ describe('read_file through MCP (integration)', () => {
   });
 
   it('should return an image of a record as MCP image content', async () => {
-    const { attachmentId, fileId } = await attachFile('logo.png');
+    const { attachmentId, fileId } = await attachFile({
+      filename: 'logo.png',
+    });
 
     const result = await readFileThroughMcp({
       objectName: 'attachment',
@@ -179,10 +184,10 @@ describe('read_file through MCP (integration)', () => {
   });
 
   it('should return the text of a PDF as MCP text content', async () => {
-    const { attachmentId, fileId } = await attachFile(
-      'contract.pdf',
-      await readSampleFile('sample-contract.pdf'),
-    );
+    const { attachmentId, fileId } = await attachFile({
+      filename: 'contract.pdf',
+      content: await readSampleFile('sample-contract.pdf'),
+    });
 
     const result = await readFileThroughMcp({
       objectName: 'attachment',
@@ -199,10 +204,10 @@ describe('read_file through MCP (integration)', () => {
   });
 
   it('should return the text of an Excel workbook in the tool result', async () => {
-    const { attachmentId, fileId } = await attachFile(
-      'budget.xlsx',
-      await readSampleFile('budget-2024.xlsx'),
-    );
+    const { attachmentId, fileId } = await attachFile({
+      filename: 'budget.xlsx',
+      content: await readSampleFile('budget-2024.xlsx'),
+    });
 
     const result = await readFileThroughMcp({
       objectName: 'attachment',
@@ -224,8 +229,8 @@ describe('read_file through MCP (integration)', () => {
 
   it('should refuse a file that is not in the given record', async () => {
     const { attachmentId: otherAttachmentId, fileId: otherRecordFileId } =
-      await attachFile('confidential.png');
-    const { attachmentId } = await attachFile('public.png');
+      await attachFile({ filename: 'confidential.png' });
+    const { attachmentId } = await attachFile({ filename: 'public.png' });
 
     const ownRecordResult = await readFileThroughMcp({
       objectName: 'attachment',

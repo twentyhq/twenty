@@ -1,7 +1,7 @@
 import { type File as ZipEntry } from 'unzipper';
 
-import { getXmlLocalName } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/get-xml-local-name.util';
-import { parseOfficeDocumentEntryOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/parse-office-document-entry-or-throw.util';
+import { getXmlLocalName } from 'src/engine/core-modules/tool/file-text-extraction/utils/get-xml-local-name.util';
+import { parseOfficeDocumentEntryOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/parse-office-document-entry-or-throw.util';
 
 export const readOfficeEntryParagraphs = async (
   entry: ZipEntry,

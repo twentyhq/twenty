@@ -1,6 +1,6 @@
-import { openOfficeDocumentOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/open-office-document-or-throw.util';
-import { readOfficeEntryParagraphs } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/read-office-entry-paragraphs.util';
-import { readOrderedOfficePartsOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/read-ordered-office-parts-or-throw.util';
+import { openOfficeDocumentOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/open-office-document-or-throw.util';
+import { readOfficeEntryParagraphs } from 'src/engine/core-modules/tool/file-text-extraction/utils/read-office-entry-paragraphs.util';
+import { readOrderedOfficePartsOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/read-ordered-office-parts-or-throw.util';
 
 export const extractPptxTextOrThrow = async (
   buffer: Buffer,

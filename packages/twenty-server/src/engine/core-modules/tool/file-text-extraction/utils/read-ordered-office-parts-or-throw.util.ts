@@ -4,11 +4,11 @@ import { isDefined } from 'twenty-shared/utils';
 import { type File as ZipEntry } from 'unzipper';
 
 import {
-  ReadFileToolException,
-  ReadFileToolExceptionCode,
-} from 'src/engine/core-modules/tool/tools/read-file-tool/exceptions/read-file-tool.exception';
-import { getXmlLocalName } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/get-xml-local-name.util';
-import { parseOfficeDocumentEntryOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/parse-office-document-entry-or-throw.util';
+  FileTextExtractionException,
+  FileTextExtractionExceptionCode,
+} from 'src/engine/core-modules/tool/file-text-extraction/exceptions/file-text-extraction.exception';
+import { getXmlLocalName } from 'src/engine/core-modules/tool/file-text-extraction/utils/get-xml-local-name.util';
+import { parseOfficeDocumentEntryOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/parse-office-document-entry-or-throw.util';
 
 type OfficePart = {
   name: string | undefined;
@@ -30,10 +30,10 @@ export const readOrderedOfficePartsOrThrow = async ({
   const relationships = entries.get(relationshipsPath);
 
   if (!isDefined(mainPart) || !isDefined(relationships)) {
-    throw new ReadFileToolException(
-      `The document has no ${mainPartPath} or no ${relationshipsPath}`,
-      ReadFileToolExceptionCode.FILE_CONTENT_UNREADABLE,
-    );
+    throw new FileTextExtractionException({
+      message: `The document has no ${mainPartPath} or no ${relationshipsPath}`,
+      code: FileTextExtractionExceptionCode.FILE_CONTENT_UNREADABLE,
+    });
   }
 
   const targetPathByRelationshipId = new Map<string, string>();
@@ -68,10 +68,10 @@ export const readOrderedOfficePartsOrThrow = async ({
       const entry = isDefined(targetPath) ? entries.get(targetPath) : undefined;
 
       if (!isDefined(entry)) {
-        throw new ReadFileToolException(
-          `The document links ${relationshipId} to no file of the archive`,
-          ReadFileToolExceptionCode.FILE_CONTENT_UNREADABLE,
-        );
+        throw new FileTextExtractionException({
+          message: `The document links ${relationshipId} to no file of the archive`,
+          code: FileTextExtractionExceptionCode.FILE_CONTENT_UNREADABLE,
+        });
       }
 
       parts.push({ name: attributes.name, entry });

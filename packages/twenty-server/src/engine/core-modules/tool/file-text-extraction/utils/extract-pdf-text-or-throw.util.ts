@@ -1,3 +1,5 @@
+import { setImmediate } from 'node:timers/promises';
+
 export const extractPdfTextOrThrow = async (
   buffer: Buffer,
 ): Promise<string> => {
@@ -27,6 +29,9 @@ export const extractPdfTextOrThrow = async (
       );
 
       page.cleanup();
+
+      // pdfjs has no worker in Node, so a long PDF would block every other request
+      await setImmediate();
     }
 
     return pageTexts.join('\n\n').trim();

@@ -8,9 +8,9 @@ import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/ut
 import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
-import { FILE_TEXT_SOURCE_MAX_SIZE_BYTES } from 'src/engine/core-modules/tool/tools/read-file-tool/constants/file-text-source-max-size-bytes.constant';
+import { FILE_TEXT_SOURCE_MAX_SIZE_BYTES } from 'src/engine/core-modules/tool/file-text-extraction/constants/file-text-source-max-size-bytes.constant';
+import { extractFileTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-file-text-or-throw.util';
 import { ReadFileInputZodSchema } from 'src/engine/core-modules/tool/tools/read-file-tool/read-file-tool.schema';
-import { extractFileTextOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/extract-file-text-or-throw.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';

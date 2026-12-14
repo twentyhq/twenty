@@ -4,9 +4,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { type File as ZipEntry } from 'unzipper';
 
 import {
-  ReadFileToolException,
-  ReadFileToolExceptionCode,
-} from 'src/engine/core-modules/tool/tools/read-file-tool/exceptions/read-file-tool.exception';
+  FileTextExtractionException,
+  FileTextExtractionExceptionCode,
+} from 'src/engine/core-modules/tool/file-text-extraction/exceptions/file-text-extraction.exception';
 
 type ParseOfficeDocumentEntryArgs = {
   entry: ZipEntry;
@@ -43,10 +43,10 @@ export const parseOfficeDocumentEntryOrThrow = async ({
 
     // openOfficeDocumentOrThrow only checks the sizes the archive declares
     if (readBytes > entry.uncompressedSize) {
-      throw new ReadFileToolException(
-        `${entry.path} unpacks to more bytes than it declares`,
-        ReadFileToolExceptionCode.FILE_CONTENT_UNREADABLE,
-      );
+      throw new FileTextExtractionException({
+        message: `${entry.path} unpacks to more bytes than it declares`,
+        code: FileTextExtractionExceptionCode.FILE_CONTENT_UNREADABLE,
+      });
     }
 
     parser.write(decoder.write(chunk));

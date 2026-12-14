@@ -1,9 +1,9 @@
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 
-import { FILE_TEXT_MAX_BYTES } from 'src/engine/core-modules/tool/tools/read-file-tool/constants/file-text-max-bytes.constant';
-import { OFFICE_DOCUMENT_MAX_UNCOMPRESSED_SIZE_BYTES } from 'src/engine/core-modules/tool/tools/read-file-tool/constants/office-document-max-uncompressed-size-bytes.constant';
-import { extractFileTextOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/extract-file-text-or-throw.util';
+import { FILE_TEXT_MAX_BYTES } from 'src/engine/core-modules/tool/file-text-extraction/constants/file-text-max-bytes.constant';
+import { OFFICE_DOCUMENT_MAX_UNCOMPRESSED_SIZE_BYTES } from 'src/engine/core-modules/tool/file-text-extraction/constants/office-document-max-uncompressed-size-bytes.constant';
+import { extractFileTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-file-text-or-throw.util';
 
 const DOCX_MIME_TYPE =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -16,10 +16,21 @@ const readSampleFile = (filename: string) =>
   readFile(
     join(
       __dirname,
-      '../../../../../../workspace-manager/dev-seeder/data/sample-files',
+      '../../../../../workspace-manager/dev-seeder/data/sample-files',
       filename,
     ),
   );
+
+const buildWorkbook = (sheetData: string) =>
+  buildZip({
+    'xl/workbook.xml':
+      '<workbook xmlns:r="r"><sheets><sheet name="Deals" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':
+      '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/sharedStrings.xml':
+      '<sst><si><t>Acme</t></si><si><r><t>Big </t></r><r><t>Deal</t></r><rPh><t>biggu</t></rPh></si></sst>',
+    'xl/worksheets/sheet1.xml': `<worksheet><sheetData>${sheetData}</sheetData></worksheet>`,
+  });
 
 const buildZip = async (entries: Record<string, string | Buffer>) => {
   const { ZipArchive } = await import('archiver');
@@ -95,18 +106,10 @@ describe('extractFileTextOrThrow', () => {
   });
 
   it('should resolve shared strings, booleans and empty cells of an Excel workbook', async () => {
-    const buffer = await buildZip({
-      'xl/workbook.xml':
-        '<workbook xmlns:r="r"><sheets><sheet name="Deals" r:id="rId1"/></sheets></workbook>',
-      'xl/_rels/workbook.xml.rels':
-        '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>',
-      'xl/sharedStrings.xml':
-        '<sst><si><t>Acme</t></si><si><r><t>Big </t></r><r><t>Deal</t></r><rPh><t>biggu</t></rPh></si></sst>',
-      'xl/worksheets/sheet1.xml': `<worksheet><sheetData>
-        <row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="b"><v>1</v></c></row>
-        <row r="2"><c r="B2" t="s"><v>1</v></c><c r="C2"><f>SUM(1,2)</f><v>3</v></c></row>
-      </sheetData></worksheet>`,
-    });
+    const buffer = await buildWorkbook(`
+      <row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="b"><v>1</v></c></row>
+      <row r="2"><c r="A2" t="s"/><c r="B2" t="s"><v>1</v></c><c r="C2"><f>SUM(1,2)</f><v>3</v></c></row>
+    `);
 
     const text = await extractFileTextOrThrow({
       buffer,
@@ -114,6 +117,16 @@ describe('extractFileTextOrThrow', () => {
     });
 
     expect(text).toBe('Sheet: Deals\nAcme,,TRUE\n,Big Deal,3');
+  });
+
+  it('should throw when a cell refers to a shared string the workbook does not have', async () => {
+    const buffer = await buildWorkbook(
+      '<row r="1"><c r="A1" t="s"><v>9</v></c></row>',
+    );
+
+    await expect(
+      extractFileTextOrThrow({ buffer, mimeType: XLSX_MIME_TYPE }),
+    ).rejects.toThrow('shared string 9');
   });
 
   it('should read CSV and plain text files as they are', async () => {
