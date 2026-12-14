@@ -8,7 +8,6 @@ import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-m
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { type WorkspaceMigrationValidationBuildOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 
-// The workspace owns the roles at these identifiers: base access roles are resolved by them, grant roles are created at them
 export const validateRoleUniversalIdentifierIsNotReserved = ({
   flatRole,
   buildOptions: {
