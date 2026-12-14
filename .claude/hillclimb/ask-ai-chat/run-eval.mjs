@@ -124,15 +124,14 @@ const TURN_TIMEOUT_MS = 8 * 60_000;
 const MAX_AUTO_APPROVALS = 4;
 const WRITE_TOOL = /^(create|update|upsert|delete|destroy|merge|restore|activate|deactivate|add|place|run|send|assign|save|set)_/;
 
-const sql = (query) => execFileSync('psql', ['-h', 'localhost', '-U', 'postgres', '-d', DB, '-At', '-F', '\x1f', '-R', '\x1e', '-c',
-  query.replaceAll('{S}', SCHEMA).replaceAll('{W}', WORKSPACE_ID)], { env: { ...process.env, PGPASSWORD: 'postgres' }, maxBuffer: 64 << 20 }).toString();
+const PG_ENV = { ...process.env, PGPASSWORD: 'postgres' };
+const sqlOn = (database, query) => execFileSync('psql', ['-h', 'localhost', '-U', 'postgres', '-d', database, '-At', '-F', '\x1f', '-R', '\x1e', '-v', 'ON_ERROR_STOP=1', '-c',
+  query.replaceAll('{S}', SCHEMA).replaceAll('{W}', WORKSPACE_ID)], { env: PG_ENV, maxBuffer: 64 << 20 }).toString();
+const sql = (query) => sqlOn(DB, query);
 const rows = (query) => sql(query).split('\x1e').map(r => r.replace(/^\n|\n$/g, '')).filter(r => r.length).map(r => r.split('\x1f'));
 const json = (value) => { try { return JSON.parse(value); } catch { return value || null; } };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const harnessError = (message) => Object.assign(new Error(message), { failure_class: 'harness' });
-const PG_ENV = { ...process.env, PGPASSWORD: 'postgres' };
-const sqlOn = (db, query) => execFileSync('psql', ['-h', 'localhost', '-U', 'postgres', '-d', db, '-At', '-F', ' ', '-v', 'ON_ERROR_STOP=1', '-c',
-  query.replaceAll('{S}', SCHEMA).replaceAll('{W}', WORKSPACE_ID)], { env: PG_ENV, maxBuffer: 64 << 20 }).toString();
 
 // --- isolation: every case starts from the seed snapshot -----------------------------------------------
 // Workspace data is restored before each case (about a second, app running). Views, workflows, favorites
@@ -205,7 +204,7 @@ async function waitForIdleQueues() {
 
 async function fullReset() {
   await stopApp();
-  execFileSync('bash', [RESET_SCRIPT], { env: PG_ENV, stdio: ['ignore', 'ignore', 'inherit'] });
+  execFileSync('bash', [RESET_SCRIPT], { env: { ...PG_ENV, EVAL_DB: DB, EVAL_TEMPLATE_DB: TEMPLATE_DB }, stdio: ['ignore', 'ignore', 'inherit'] });
   await startApp();
   await gql('query{currentUser{id}}');
   await waitForIdleQueues();
@@ -427,7 +426,7 @@ async function gradeCase(input, run) {
   const explanation = {};
   const failures = [];
   for (const q of input.answer_numbers ?? []) {
-    const gold = Number(execFileSync('psql', ['-h', 'localhost', '-U', 'postgres', '-d', 'eval_seed_template', '-At', '-c', q.replaceAll('{S}', SCHEMA).replaceAll('{W}', WORKSPACE_ID)], { env: { ...process.env, PGPASSWORD: 'postgres' } }).toString().trim());
+    const gold = Number(sqlOn(TEMPLATE_DB, q).trim());
     if (!matchesNumber(run.output, gold)) failures.push(`answer lacks ${gold}`);
   }
   for (const re of input.answer_regex ?? []) if (!new RegExp(re, 'i').test(run.output)) failures.push(`answer lacks /${re}/`);
