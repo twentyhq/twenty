@@ -137,6 +137,8 @@ const loadModule = async ({
     jsx: 'automatic',
     tsconfig: hasTsconfig ? tsconfigPath : undefined,
     loader: { '.css': 'empty' },
+    // Required once from the app instead of copied into every definition bundle
+    external: ['twenty-sdk', 'twenty-sdk/*'],
     alias: {
       ...(reactPath && { react: reactPath }),
       ...(reactDomPath && { 'react-dom': reactDomPath }),
