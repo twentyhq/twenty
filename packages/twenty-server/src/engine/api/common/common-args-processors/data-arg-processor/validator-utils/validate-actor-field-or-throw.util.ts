@@ -1,7 +1,6 @@
-import { FieldMetadataType } from 'twenty-shared/types';
 import { msg } from '@lingui/core/macro';
 import { isNull } from '@sniptt/guards';
-import { FieldActorSource } from 'twenty-shared/types';
+import { FieldActorSource, FieldMetadataType } from 'twenty-shared/types';
 
 import { buildExpectedCompositeShapeMessage } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message.util';
 import { validateRatingAndSelectFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rating-and-select-field-or-throw.util';

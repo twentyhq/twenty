@@ -1,8 +1,8 @@
-import { FieldMetadataType } from 'twenty-shared/types';
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString, isNull } from '@sniptt/guards';
 import {
   type FieldLinksVariant,
+  FieldMetadataType,
   type LinkMetadataNullable,
 } from 'twenty-shared/types';
 import { isValidDomain } from 'twenty-shared/utils';

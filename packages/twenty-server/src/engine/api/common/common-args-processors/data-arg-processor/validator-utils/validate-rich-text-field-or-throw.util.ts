@@ -1,8 +1,8 @@
-import { FieldMetadataType } from 'twenty-shared/types';
 import { inspect } from 'util';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString, isNull, isString } from '@sniptt/guards';
+import { FieldMetadataType } from 'twenty-shared/types';
 import {
   isPlainObject,
   isSafeUrl,

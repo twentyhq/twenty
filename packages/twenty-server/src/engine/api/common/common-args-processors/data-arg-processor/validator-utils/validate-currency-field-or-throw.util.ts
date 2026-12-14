@@ -1,6 +1,6 @@
-import { FieldMetadataType } from 'twenty-shared/types';
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString, isNull } from '@sniptt/guards';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { CurrencyCode } from 'twenty-shared/constants';
 
 import { buildExpectedCompositeShapeMessage } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message.util';
