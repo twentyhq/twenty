@@ -770,7 +770,7 @@ msgstr "Naslov je obavezan za kreiranje događaja u kalendaru"
 #. js-lingui-id: pHg7Hm
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
-msgstr ""
+msgstr "Kartica alata ove aplikacije ne može da odgovara na odobrenja, pa aplikacija ne može da se instalira."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts

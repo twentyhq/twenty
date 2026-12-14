@@ -9089,7 +9089,7 @@ msgstr "Opret en ny post i denne visning. Detaljer: "
 #. js-lingui-id: yIRev4
 #: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
 msgid "Create a password"
-msgstr ""
+msgstr "Opret en adgangskode"
 
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
@@ -11112,6 +11112,11 @@ msgstr "Beskrivelse leveret af applikationen"
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 msgid "Desktop"
 msgstr "Computer"
+
+#. js-lingui-id: rZHq1P
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+msgid "Destination object"
+msgstr "Destinationsobjekt"
 
 #. js-lingui-id: +ow7t4
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -16630,6 +16635,11 @@ msgstr "Ikon og farve"
 msgid "Icon and Name"
 msgstr "Ikon og navn"
 
+#. js-lingui-id: PHl3wn
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+msgid "Icon on destination"
+msgstr "Ikon på destination"
+
 #. js-lingui-id: mcmuCe
 #: src/modules/ui/input/components/IconPicker.tsx
 #: src/modules/ui/input/components/IconPicker.tsx
@@ -20805,6 +20815,11 @@ msgstr "Navn på {destinationObjectLabelPlural}"
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on {sourceObjectLabelPlural}"
 msgstr "Navn på {sourceObjectLabelPlural}"
+
+#. js-lingui-id: 1Ec5/z
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+msgid "Name on destination"
+msgstr "Navn på destination"
 
 #. js-lingui-id: fyYEe5
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
@@ -26178,6 +26193,11 @@ msgstr "Relation"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 msgid "Relation between this object and other objects"
 msgstr "Relation mellem dette objekt og andre objekter"
+
+#. js-lingui-id: UiAJoB
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+msgid "Relation type"
+msgstr "Relationstype"
 
 #. js-lingui-id: g87L9j
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx

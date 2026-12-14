@@ -770,7 +770,7 @@ msgstr "Для создания события календаря требует
 #. js-lingui-id: pHg7Hm
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
-msgstr ""
+msgstr "Карточка инструмента этого приложения не может отвечать на запросы на одобрение, поэтому приложение нельзя установить."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts

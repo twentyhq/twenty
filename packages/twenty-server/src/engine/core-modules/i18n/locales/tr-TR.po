@@ -770,7 +770,7 @@ msgstr "Takvim etkinliği oluşturmak için bir başlık gereklidir"
 #. js-lingui-id: pHg7Hm
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
-msgstr ""
+msgstr "Bu uygulamanın bir araç kartı onayları yanıtlayamaz; bu nedenle uygulama yüklenemez."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts

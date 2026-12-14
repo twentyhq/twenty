@@ -770,7 +770,7 @@ msgstr "’n Titel word vereis om ’n kalendergebeurtenis te skep"
 #. js-lingui-id: pHg7Hm
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
-msgstr ""
+msgstr "’n Hulpmiddelkaart van hierdie toepassing kan nie goedkeurings beantwoord nie, dus kan die toepassing nie geïnstalleer word nie."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts

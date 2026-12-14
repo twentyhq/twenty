@@ -770,7 +770,7 @@ msgstr "Un titre est requis pour créer un événement de calendrier"
 #. js-lingui-id: pHg7Hm
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
-msgstr ""
+msgstr "Une carte d’outil de cette application ne peut pas répondre aux approbations ; l’application ne peut donc pas être installée."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts

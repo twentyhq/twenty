@@ -770,7 +770,7 @@ msgstr "Απαιτείται τίτλος για τη δημιουργία εν�
 #. js-lingui-id: pHg7Hm
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
-msgstr ""
+msgstr "Μια κάρτα εργαλείου αυτής της εφαρμογής δεν μπορεί να απαντήσει σε εγκρίσεις, επομένως η εφαρμογή δεν μπορεί να εγκατασταθεί."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
