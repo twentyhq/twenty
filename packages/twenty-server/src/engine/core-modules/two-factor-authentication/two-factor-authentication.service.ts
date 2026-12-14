@@ -396,19 +396,13 @@ export class TwoFactorAuthenticationService {
       return;
     }
 
-    if (!isNonEmptyString(otp)) {
-      throw new TwoFactorAuthenticationException(
-        'A two-factor authentication code is required for this action',
-        TwoFactorAuthenticationExceptionCode.STEP_UP_AUTHENTICATION_REQUIRED,
-        { userFriendlyMessage: otpRequiredMessage },
-      );
-    }
-
-    await this.verifyTwoFactorAuthenticationMethodForAuthenticatedUser(
+    await this.assertFreshStepUpAuthenticationOrThrow({
       userId,
-      otp,
       workspaceId,
-    );
+      otp,
+      otpRequiredMessage,
+      twoFactorAuthenticationRequiredMessage: otpRequiredMessage,
+    });
   }
 
   async verifyTwoFactorAuthenticationMethodForAuthenticatedUser(
