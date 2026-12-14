@@ -9086,6 +9086,11 @@ msgstr "新しい連絡先を作成し、会社に関連付けます。詳細：
 msgid "Create a new record in this view. Details: "
 msgstr "このビューに新しいレコードを作成する。詳細: "
 
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
+
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts

@@ -9086,6 +9086,11 @@ msgstr "Opprett en ny kontakt og koble vedkommende til et selskap. Detaljer: "
 msgid "Create a new record in this view. Details: "
 msgstr "Opprett en ny oppføring i denne visningen. Detaljer: "
 
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
+
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts

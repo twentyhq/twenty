@@ -9086,6 +9086,11 @@ msgstr "Creați un contact nou și legați-l de o companie. Detalii: "
 msgid "Create a new record in this view. Details: "
 msgstr "Creează o înregistrare nouă în această vizualizare. Detalii: "
 
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
+
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts

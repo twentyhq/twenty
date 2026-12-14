@@ -9086,6 +9086,11 @@ msgstr "Креирајте нови контакт и повежите га са
 msgid "Create a new record in this view. Details: "
 msgstr "Направи нови запис у овом приказу. Детаљи: "
 
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
+
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
