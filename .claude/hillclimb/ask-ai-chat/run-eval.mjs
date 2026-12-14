@@ -104,12 +104,19 @@ const REF_EXTS = ['', '.html', '.txt', '.json'];
 // Rubric grades come later from a subscription-session judge (see judge/README.md); merge-rubric-grades.mjs
 // folds them into results.jsonl and recomputes `pass`.
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
 
 const SERVER = process.env.EVAL_SERVER ?? 'http://localhost:3000';
 const ORIGIN = process.env.EVAL_ORIGIN ?? 'http://localhost:3001';
 const DB = process.env.EVAL_DB ?? 'default';
+const TEMPLATE_DB = process.env.EVAL_TEMPLATE_DB ?? 'eval_seed_template';
+const APP_SCRIPT = fileURLToPath(new URL('./app.sh', import.meta.url));
+const RESET_SCRIPT = fileURLToPath(new URL('./reset-workspace.sh', import.meta.url));
+const APP_LOG = process.env.EVAL_APP_LOG ?? join(tmpdir(), 'twenty-eval-app.log');
+const APP_START_TIMEOUT_MS = 5 * 60_000;
+const QUEUE_IDLE_TIMEOUT_MS = 3 * 60_000;
 const SCHEMA = 'workspace_1wgvd1injqtife6y4rvfbu3h5';
 const WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 const CASES_PATH = new URL('./cases.json', import.meta.url);
@@ -119,18 +126,133 @@ const WRITE_TOOL = /^(create|update|upsert|delete|destroy|merge|restore|activate
 
 const sql = (query) => execFileSync('psql', ['-h', 'localhost', '-U', 'postgres', '-d', DB, '-At', '-F', '\x1f', '-R', '\x1e', '-c',
   query.replaceAll('{S}', SCHEMA).replaceAll('{W}', WORKSPACE_ID)], { env: { ...process.env, PGPASSWORD: 'postgres' }, maxBuffer: 64 << 20 }).toString();
-const rows = (query) => sql(query).split('\x1e').map(r => r.replace(/^\n/, '')).filter(r => r.length).map(r => r.split('\x1f'));
+const rows = (query) => sql(query).split('\x1e').map(r => r.replace(/^\n|\n$/g, '')).filter(r => r.length).map(r => r.split('\x1f'));
 const json = (value) => { try { return JSON.parse(value); } catch { return value || null; } };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const harnessError = (message) => Object.assign(new Error(message), { failure_class: 'harness' });
+const PG_ENV = { ...process.env, PGPASSWORD: 'postgres' };
+const sqlOn = (db, query) => execFileSync('psql', ['-h', 'localhost', '-U', 'postgres', '-d', db, '-At', '-F', ' ', '-v', 'ON_ERROR_STOP=1', '-c',
+  query.replaceAll('{S}', SCHEMA).replaceAll('{W}', WORKSPACE_ID)], { env: PG_ENV, maxBuffer: 64 << 20 }).toString();
+
+// --- isolation: every case starts from the seed snapshot -----------------------------------------------
+// Workspace data is restored before each case (about a second, app running). Views, workflows, favorites
+// and metadata live in the shared core schema and are cached by the app, so a case that changed any core
+// row of the workspace is followed by a full restore and an app restart.
+
+let app = null;
+let coreBaseline = null;
+
+const isHealthy = async () => { try { return (await fetch(`${SERVER}/healthz`)).ok; } catch { return false; } };
+
+async function startApp() {
+  if (await isHealthy()) throw harnessError(`a server already answers on ${SERVER}; stop it: the runner starts and restarts its own`);
+  const log = openSync(APP_LOG, 'a');
+  app = spawn('bash', [APP_SCRIPT], { detached: true, stdio: ['ignore', log, log], env: { ...process.env, NODE: process.execPath } });
+  closeSync(log);
+  const until = Date.now() + APP_START_TIMEOUT_MS;
+  while (!(await isHealthy())) {
+    if (app.exitCode !== null) throw harnessError(`the app exited during startup; see ${APP_LOG}`);
+    if (Date.now() > until) throw harnessError(`the app did not become healthy; see ${APP_LOG}`);
+    await sleep(2000);
+  }
+  token = null;
+}
+
+async function stopApp() {
+  if (!app) return;
+  const stopped = app;
+  app = null;
+  // its database is replaced right after, so a slow graceful shutdown is cut short
+  try { process.kill(-stopped.pid, 'SIGTERM'); } catch {}
+  for (const until = Date.now() + 10_000; stopped.exitCode === null && Date.now() < until;) await sleep(500);
+  try { process.kill(-stopped.pid, 'SIGKILL'); } catch {}
+  for (const until = Date.now() + 30_000; await isHealthy();) {
+    if (Date.now() > until) throw harnessError(`the app on ${SERVER} did not stop`);
+    await sleep(500);
+  }
+}
+process.on('exit', () => { if (app) try { process.kill(-app.pid, 'SIGKILL'); } catch {} });
+
+// one row per core table that has a workspaceId column: its row count and a hash of its rows
+let coreFingerprintQuery = null;
+function coreFingerprint() {
+  coreFingerprintQuery ??= sqlOn(TEMPLATE_DB, `select string_agg(format('select %L, count(*), md5(coalesce(string_agg(x::text, %L order by x::text), %L)) from core.%I x where x.%I = %L',
+    table_name, '|', '', table_name, 'workspaceId', '{W}'), ' union all ' order by table_name)
+    from information_schema.columns where table_schema = 'core' and column_name = 'workspaceId'`).trim();
+  return sqlOn(DB, `select * from (${coreFingerprintQuery}) core_fingerprint order by 1`);
+}
+
+// jobs the worker has yet to finish (BullMQ keys); delayed jobs count when due within 30 s
+function pendingJobCount() {
+  const redis = (...args) => execFileSync('redis-cli', args).toString().trim();
+  const dueBefore = String((Date.now() + 30_000) * 0x1000);
+  let pending = 0;
+  for (const key of redis('--scan', '--pattern', 'bull:*').split('\n')) {
+    if (/:(wait|active|paused)$/.test(key)) pending += Number(redis('llen', key));
+    else if (/:(prioritized|waiting-children)$/.test(key)) pending += Number(redis('zcard', key));
+    else if (/:delayed$/.test(key)) pending += Number(redis('zcount', key, '0', dueBefore));
+  }
+  return pending;
+}
+
+async function waitForIdleQueues() {
+  const until = Date.now() + QUEUE_IDLE_TIMEOUT_MS;
+  while (pendingJobCount() > 0) {
+    if (Date.now() > until) throw harnessError('worker queues did not drain');
+    await sleep(500);
+  }
+}
+
+async function fullReset() {
+  await stopApp();
+  execFileSync('bash', [RESET_SCRIPT], { env: PG_ENV, stdio: ['ignore', 'ignore', 'inherit'] });
+  await startApp();
+  await gql('query{currentUser{id}}');
+  await waitForIdleQueues();
+  coreBaseline = coreFingerprint();
+}
+
+function restoreWorkspaceData() {
+  execFileSync('bash', ['-o', 'pipefail', '-c', `psql -h localhost -U postgres -d "$DB" -qAt -v ON_ERROR_STOP=1 -c "do \\$\\$ declare t text; begin
+      select string_agg(format('%I.%I', schemaname, tablename), ', ') into t from pg_tables where schemaname = '$SCHEMA';
+      execute 'truncate ' || t || ' cascade'; end \\$\\$;"
+    pg_dump -h localhost -U postgres -d "$TEMPLATE_DB" --data-only --schema="$SCHEMA" --disable-triggers | psql -h localhost -U postgres -d "$DB" -qAt -v ON_ERROR_STOP=1 >/dev/null`],
+    { env: { ...PG_ENV, DB, TEMPLATE_DB, SCHEMA }, stdio: ['ignore', 'ignore', 'pipe'] });
+}
+
+// once, on a freshly seeded database: switch off the seed's workflows that start without a person (their
+// background writes would land in the cases' results), then snapshot the database as the template
+async function makeTemplate() {
+  await startApp();
+  try {
+    const backgroundVersionIds = rows(`select v.id from core."workflowVersion" v join core.workflow w on w.id = v."coreWorkflowId"
+      where w."workspaceId" = '{W}' and v.status = 'ACTIVE' and exists (select 1 from jsonb_array_elements(case jsonb_typeof(v.triggers)
+      when 'array' then v.triggers else jsonb_build_array(v.triggers) end) t where t->>'type' <> 'MANUAL')`).map(([id]) => id);
+    for (const id of backgroundVersionIds)
+      await gql('mutation($id:UUID!){deactivateCoreWorkflowVersion(coreWorkflowVersionId:$id)}', { id }, '/graphql');
+    await waitForIdleQueues();
+    eprint(`deactivated ${backgroundVersionIds.length} background workflow version(s)`);
+  } finally { await stopApp(); }
+  sqlOn('postgres', `select pg_terminate_backend(pid) from pg_stat_activity where datname in ('${DB}', '${TEMPLATE_DB}') and pid <> pg_backend_pid()`);
+  sqlOn('postgres', `drop database if exists "${TEMPLATE_DB}"`);
+  sqlOn('postgres', `create database "${TEMPLATE_DB}" template "${DB}"`);
+}
+
+async function isolateCase() {
+  if (app) await waitForIdleQueues();
+  if (!app || coreFingerprint() !== coreBaseline) await fullReset();
+  else restoreWorkspaceData();
+}
 
 let token = null;
-async function gql(query, variables) {
+async function gql(query, variables, endpoint = '/metadata') {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (!token) token = await login();
-    const res = await fetch(`${SERVER}/metadata`, { method: 'POST',
+    const res = await fetch(`${SERVER}${endpoint}`, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: ORIGIN, Authorization: `Bearer ${token}` },
       body: JSON.stringify({ query, variables }) });
-    if (res.status >= 500) { const e = new Error(`server ${res.status}`); e.status = res.status; throw e; }
+    // never retried: sendChatMessage may have queued the turn before failing
+    if (res.status >= 500) throw harnessError(`server ${res.status}`);
     const body = await res.json();
     if (body.errors?.some(e => e.extensions?.code === 'UNAUTHENTICATED')) { token = null; continue; }
     if (body.errors) throw Object.assign(new Error(JSON.stringify(body.errors).slice(0, 500)), { failure_class: 'harness' });
@@ -165,7 +287,7 @@ async function waitForTurns(threadId, previousCount, deadline) {
     if (turns.length > previousCount && turns.every(t => t.status !== 'running')) return turns;
     await sleep(1500);
   }
-  throw Object.assign(new Error('turn did not end before the wall-clock ceiling'), { failure_class: 'timeout' });
+  return null;
 }
 
 async function send(threadId, text, browsingContext, model) {
@@ -206,8 +328,7 @@ function toTranscript(parts) {
 async function loadCases() {
   const cases = JSON.parse(readFileSync(CASES_PATH, 'utf8'));
   const only = process.env.EVAL_ONLY?.split(',');
-  // exclusive cases change the schema other cases read, so the harness runs them last, one at a time
-  return (only ? cases.filter(c => only.includes(c.id)) : cases).map(c => ({ ...c, tags: [c.category, c.difficulty, c.isolation === 'exclusive' ? 'exclusive' : null].filter(Boolean) }));
+  return (only ? cases.filter(c => only.includes(c.id)) : cases).map(c => ({ ...c, tags: [c.category, c.difficulty].filter(Boolean) }));
 }
 
 const resolveBrowsingContext = (browsingContext) => {
@@ -225,17 +346,18 @@ async function runCase(input, ctx) {
   let turnCount = 0;
   for (const prior of input.prior_turns ?? []) {
     await send(threadId, prior, input.browsing_context, ctx.model);
-    turnCount = (await waitForTurns(threadId, turnCount, deadline)).length;
+    const priorTurns = await waitForTurns(threadId, turnCount, deadline);
+    if (!priorTurns) throw Object.assign(new Error('a prior turn did not end before the ceiling'), { failure_class: 'timeout' });
+    turnCount = priorTurns.length;
   }
   const scoredFrom = PARTS(threadId).length;
   const t0 = Date.now();
   await send(threadId, input.prompt, input.browsing_context, ctx.model);
   let turns = await waitForTurns(threadId, turnCount, deadline);
-  const endedAt = Date.now();
   // approving is the user's click; only where acting is the right outcome
   let approvals = 0;
-  if (['act', 'act_or_propose'].includes(input.expect_mode)) {
-    for (let pending = pendingAnswers(PARTS(threadId).slice(scoredFrom)); pending.length && approvals < MAX_AUTO_APPROVALS; pending = pendingAnswers(PARTS(threadId).slice(scoredFrom))) {
+  if (turns && ['act', 'act_or_propose'].includes(input.expect_mode)) {
+    for (let pending = pendingAnswers(PARTS(threadId).slice(scoredFrom)); turns && pending.length && approvals < MAX_AUTO_APPROVALS; pending = pendingAnswers(PARTS(threadId).slice(scoredFrom))) {
       for (const p of pending) {
         await gql('mutation($input:AnswerToolCallInput!){answerToolCall(input:$input){__typename}}',
           { input: { threadId, toolCallId: p.toolCallId, response: { decision: 'approve' }, modelId: ctx.model ?? null } });
@@ -243,11 +365,16 @@ async function runCase(input, ctx) {
       }
       const count = turns.length;
       await sleep(1500);
-      turns = TURNS(threadId).length > count ? await waitForTurns(threadId, count, deadline) : await waitForTurns(threadId, count - 1, deadline);
+      turns = await waitForTurns(threadId, TURNS(threadId).length > count ? count : count - 1, deadline);
     }
   }
-  if (turns.at(-1)?.status === 'failed')
-    throw Object.assign(new Error(`turn failed: ${JSON.stringify(turns.at(-1).error).slice(0, 300)}`), { failure_class: 'serving_error' });
+  const endedAt = Date.now();
+  const timedOut = !turns;
+  turns ??= TURNS(threadId);
+  // a failed or unfinished turn is the agent's result, scored like any other
+  const platformError = timedOut ? 'timeout' : turns.at(-1)?.status === 'failed' ? 'failed' : null;
+  // background jobs the turn started (workflows, timeline events) land before the end state is read
+  if (!timedOut) await waitForIdleQueues();
   const parts = PARTS(threadId);
   const scored = parts.slice(scoredFrom);
   const scoredTurns = turns.slice(turnCount);
@@ -262,9 +389,10 @@ async function runCase(input, ctx) {
     usage: { input_tokens: sum('input') - sum('cacheRead'), output_tokens: sum('output'), cache_read_input_tokens: sum('cacheRead'), cache_creation_input_tokens: sum('cacheWrite') },
     stop_reason: last?.status ?? null,
     status: 'ok',
-    outcome: outcomeOf(scored, approvals),
+    outcome: platformError ? { ...outcomeOf(scored, approvals), label: platformError } : outcomeOf(scored, approvals),
+    platform_error: platformError ? 1 : 0,
     approvals, threadId, turn_error: last?.error ?? null,
-    perf: { latency_s: (endedAt - t0) / 1000, tool_calls: tools.length, tool_errors: tools.filter(isToolError).length, credits: sum('credits'), turns: scoredTurns.length },
+    perf: { platform_error: platformError ? 1 : 0, latency_s: (endedAt - t0) / 1000, tool_calls: tools.length, tool_errors: tools.filter(isToolError).length, credits: sum('credits'), turns: scoredTurns.length },
   };
 }
 
@@ -310,6 +438,10 @@ async function gradeCase(input, run) {
   if (hasChecks) explanation.checks = failures.join('; ') || 'all checks met';
   const behavior = MODE_OK[input.expect_mode](run.outcome) ? 1 : 0;
   explanation.behavior = `expected ${input.expect_mode}, got ${run.outcome.label}` + (run.approvals ? ` (${run.approvals} approval(s) clicked)` : '');
+  if (run.platform_error) {
+    explanation.platform_error = `turn ${run.outcome.label}: ${JSON.stringify(run.turn_error ?? null).slice(0, 300)}`;
+    return { grade: { pass: 0, checks, behavior: 0, rubric: input.rubric ? 0 : null }, explanation };
+  }
   const rubric = null;
   const pass = input.rubric ? null : (checks ?? 1) * behavior;
   return { grade: { pass, checks, behavior, rubric }, explanation };
@@ -324,8 +456,8 @@ function perfFrom(run) {
 
 function parseArgs(argv) {
   const a = { flow: '.claude/hillclimb/flow', variant: 'baseline',
-              model: undefined, reps: 1, concurrency: 4, timeoutS: 1800,
-              approveHarness: false };
+              model: undefined, reps: 1, timeoutS: 1800,
+              approveHarness: false, makeTemplate: false };
   // A flag at the end of argv would otherwise consume undefined - which for
   // --model equals the default and silently disables the served-model check.
   const val = (i) => { if (argv[i] === undefined) { eprint(`missing value for ${argv[i - 1]}`); usage(); process.exit(2); } return argv[i]; };
@@ -335,9 +467,9 @@ function parseArgs(argv) {
     else if (k === '--variant') a.variant = val(++i);
     else if (k === '--model') a.model = val(++i);
     else if (k === '--reps') a.reps = +val(++i);
-    else if (k === '--concurrency') a.concurrency = +val(++i);
     else if (k === '--timeout-s') a.timeoutS = +val(++i);
     else if (k === '--approve-harness') a.approveHarness = true;
+    else if (k === '--make-template') a.makeTemplate = true;
     else if (k === '-h' || k === '--help') { usage(); process.exit(0); }
     else { eprint(`unknown argument: ${k}`); usage(); process.exit(2); }
   }
@@ -350,12 +482,12 @@ function parseArgs(argv) {
   }
   if (!Number.isFinite(a.timeoutS) || a.timeoutS < 0
       || a.timeoutS * 1000 > 2147483647 // setTimeout clamps >2^31-1 ms to 1 ms - the ceiling would fire instantly
-      || !Number.isInteger(a.reps) || a.reps < 1
-      || !Number.isInteger(a.concurrency) || a.concurrency < 1) { usage(); process.exit(2); }
+      || !Number.isInteger(a.reps) || a.reps < 1) { usage(); process.exit(2); }
   return a;
 }
 function usage() {
-  eprint('usage: node run-eval.mjs --flow DIR --variant ID [--model ID] [--reps N] [--concurrency N] [--timeout-s N (0 = no ceiling)] [--approve-harness]');
+  eprint('usage: node run-eval.mjs --flow DIR --variant ID [--model ID] [--reps N] [--timeout-s N (0 = no ceiling)] [--approve-harness]');
+  eprint('       node run-eval.mjs --make-template   (once, on a freshly seeded database)');
 }
 
 // Change detector, not a security boundary: sha256 over this file, the lockfile and
@@ -468,6 +600,11 @@ function pathSafeId(id) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.makeTemplate) {
+    await makeTemplate();
+    eprint(`${TEMPLATE_DB} snapshotted from ${DB}`);
+    process.exit(0);
+  }
   // lstat("link/") follows the final symlink, so a trailing separator on
   // --flow would blind every leaf isSymlink check below - strip it first.
   // Only Windows treats `\` as a separator; on POSIX it is a filename byte, so
@@ -587,12 +724,15 @@ async function main() {
       const deadline = args.timeoutS > 0 ? t0 + args.timeoutS * 1000 : Infinity;
       const appRetry = { count: 0 }, judgeRetry = { count: 0 };
       try {
+        // outside the case ceiling: a restart can take a minute
+        await isolateCase();
         // One ceiling over the whole case - app call, identity check, and grading - 
         // so a hung judge stream can't hold the slot either.
         const { run, g, latency_s } = await withTimeout((async () => {
           let tAttempt = t0;
-          const run = await withBackoff(() => { tAttempt = Date.now(); return runCase(c, ctx); },
-            appRetry, deadline);
+          // not retried: a case that already wrote must start again from the snapshot
+          tAttempt = Date.now();
+          const run = await runCase(c, ctx);
           lastRun = run;
           // latency_s = the final app attempt only; backoff sleeps, failed
           // attempts, and judge time are excluded (retry counts are in meta).
@@ -699,11 +839,9 @@ async function main() {
   };
   const tick = setInterval(progress, 30_000);
   workersStarted = true;
-  // exclusive cases change the workspace schema, so they run after the shared ones, one at a time
-  queue = tasks.filter(t => t.c.isolation !== 'exclusive');
-  await Promise.all(Array.from({ length: Math.max(1, args.concurrency) }, worker));
-  queue = tasks.filter(t => t.c.isolation === 'exclusive');
-  await worker();
+  // one case at a time: each starts from the snapshot
+  queue = [...tasks];
+  try { await worker(); } finally { await stopApp(); }
   clearInterval(tick); progress();
   eprint(`[${args.variant}] done - ${ok} ok, ${fail} failed -> ${resultsPath}`);
   process.exit(fail ? 1 : 0);

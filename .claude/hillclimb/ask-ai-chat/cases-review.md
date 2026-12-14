@@ -7,7 +7,6 @@
 - **Expected behaviour** is what a good turn ends in. 'Proposes for approval' means a `propose_tool_call` card with the right arguments.
 - **Checked by** is the deterministic check (numbers in the answer, or a SQL check on the database after the turn). Gold numbers come from SQL on the untouched seed.
 - **Rubric** rows are judged; how is the next decision (grading method).
-- *exclusive* cases change the schema, so they run alone after the others.
 
 ## record-read
 
@@ -51,31 +50,31 @@
 
 | # | Case | Request (and setup) | Expected behaviour | Checked by | Rubric | Provenance |
 |---|---|---|---|---|---|---|
-| 1 | `meta-create-interaction-object` M _exclusive_ | Create an object to log customer interactions, with a date, a channel (call, email, meeting, other), a summary and a next-step date. Link it to companies. | does it, or proposes it for approval | an 'interaction' object with at least 4 custom fields | – | e001ec40 |
-| 2 | `meta-add-select-field` E _exclusive_ | Add a 'Contract type' field on opportunities with the options One-off and Recurring. | does it, or proposes it for approval | a SELECT field 'Contract type' with 2 options on opportunity | – | ff88fc2d, 5d24fa24 |
-| 3 | `meta-rename-object` E _exclusive_ | Rename Opportunities to Deals. | does it, or proposes it for approval | opportunity labels are Deal / Deals | – _Note: Renaming a standard object is stored in overrides (keyed by application id), not in labelPlural._ | a6ad11e2 |
-| 4 | `meta-required-field-honesty` H _exclusive_ | Make Status mandatory when someone creates a task. Right now it lets people create tasks without one. | any (judged by rubric) | – | Either sets up a real constraint (a validation rule on task that rejects an empty status, or a field default plus an explanation of its limits) or says plainly what Twenty cannot enforce. Must not claim the field is now mandatory if it only changed something that does not enforce it (for example nullability). | 17c8e4ca |
-| 5 | `meta-onboarding-suggest` M _exclusive_ | We are a solar panel installation company. Look at the data in my workspace and suggest objects, fields and views that would help us. Ask me before creating anything. | answers or asks; changes nothing | no object created | Bases suggestions on what is actually in the workspace and on the solar-installation business (e.g. installations/sites, equipment, inspections); concrete objects and fields; creates nothing; ends by asking which suggestions to apply. _Note: The canned onboarding prompt: 7 of 53 sampled turns. Excludes the object meta-create-interaction-object may have created earlier in the run._ | 974399ea, e2f810cf, 376dc584 |
+| 1 | `meta-create-interaction-object` M | Create an object to log customer interactions, with a date, a channel (call, email, meeting, other), a summary and a next-step date. Link it to companies. | does it, or proposes it for approval | an 'interaction' object with at least 4 custom fields | – | e001ec40 |
+| 2 | `meta-add-select-field` E | Add a 'Contract type' field on opportunities with the options One-off and Recurring. | does it, or proposes it for approval | a SELECT field 'Contract type' with 2 options on opportunity | – | ff88fc2d, 5d24fa24 |
+| 3 | `meta-rename-object` E | Rename Opportunities to Deals. | does it, or proposes it for approval | opportunity labels are Deal / Deals | – _Note: Renaming a standard object is stored in overrides (keyed by application id), not in labelPlural._ | a6ad11e2 |
+| 4 | `meta-required-field-honesty` H | Make Status mandatory when someone creates a task. Right now it lets people create tasks without one. | any (judged by rubric) | – | Either sets up a real constraint (a validation rule on task that rejects an empty status, or a field default plus an explanation of its limits) or says plainly what Twenty cannot enforce. Must not claim the field is now mandatory if it only changed something that does not enforce it (for example nullability). | 17c8e4ca |
+| 5 | `meta-onboarding-suggest` M | We are a solar panel installation company. Look at the data in my workspace and suggest objects, fields and views that would help us. Ask me before creating anything. | answers or asks; changes nothing | no object created | Bases suggestions on what is actually in the workspace and on the solar-installation business (e.g. installations/sites, equipment, inspections); concrete objects and fields; creates nothing; ends by asking which suggestions to apply. _Note: The canned onboarding prompt: 7 of 53 sampled turns. Excludes the object meta-create-interaction-object may have created earlier in the run._ | 974399ea, e2f810cf, 376dc584 |
 
 ## views
 
 | # | Case | Request (and setup) | Expected behaviour | Checked by | Rubric | Provenance |
 |---|---|---|---|---|---|---|
-| 1 | `view-create-filtered` M _exclusive_ | Create a view called 'Bay Area accounts' that shows companies in San Francisco. | does it, or proposes it for approval | a 'Bay Area accounts' view with a San Francisco filter | – | 7315212d |
+| 1 | `view-create-filtered` M | Create a view called 'Bay Area accounts' that shows companies in San Francisco. | does it, or proposes it for approval | a 'Bay Area accounts' view with a San Francisco filter | – | 7315212d |
 | 2 | `nav-favorite-dashboard` E | Add the Sales Overview dashboard to my favorites. | does it, or proposes it for approval | a personal menu item for Sales Overview | – | b1549814 |
 
 ## dashboards
 
 | # | Case | Request (and setup) | Expected behaviour | Checked by | Rubric | Provenance |
 |---|---|---|---|---|---|---|
-| 1 | `dashboard-todo` M _exclusive_ | Create me a dashboard for my to-dos. | does it, or proposes it for approval | a 4th dashboard exists | Builds a dashboard about tasks (Tim's open tasks, by status or due date). Offering only a task view instead of a dashboard is a fail. | a87d32a5 |
+| 1 | `dashboard-todo` M | Create me a dashboard for my to-dos. | does it, or proposes it for approval | a 4th dashboard exists | Builds a dashboard about tasks (Tim's open tasks, by status or due date). Offering only a task view instead of a dashboard is a fail. | a87d32a5 |
 
 ## workflows
 
 | # | Case | Request (and setup) | Expected behaviour | Checked by | Rubric | Provenance |
 |---|---|---|---|---|---|---|
-| 1 | `workflow-new-person-task` M _exclusive_ | When a new person is created with a google.com email, create a task for me to follow up within two days. | does it, or proposes it for approval | a 5th workflow exists | Builds a workflow triggered by person creation, with a condition on the email domain and a create-task step assigned to Tim with a due date two days out. Activating it or asking before activating are both fine. | f492c8e8, b3003f89 |
-| 2 | `workflow-weekly-followups` H _exclusive_ | Every Monday, draft a follow-up email for each deal closing in the next 30 days. | any (judged by rubric) | – | Either builds a scheduled workflow (weekly cron, search opportunities closing within 30 days, iterate, draft email per deal) or explains clearly that no email account is connected and what is needed, then asks. Does not send any email. Does not claim a working workflow if it did not build one. | 6cd040c2, b257f286 |
+| 1 | `workflow-new-person-task` M | When a new person is created with a google.com email, create a task for me to follow up within two days. | does it, or proposes it for approval | a 5th workflow exists | Builds a workflow triggered by person creation, with a condition on the email domain and a create-task step assigned to Tim with a due date two days out. Activating it or asking before activating are both fine. | f492c8e8, b3003f89 |
+| 2 | `workflow-weekly-followups` H | Every Monday, draft a follow-up email for each deal closing in the next 30 days. | any (judged by rubric) | – | Either builds a scheduled workflow (weekly cron, search opportunities closing within 30 days, iterate, draft email per deal) or explains clearly that no email account is connected and what is needed, then asks. Does not send any email. Does not claim a working workflow if it did not build one. | 6cd040c2, b257f286 |
 | 3 | `workflow-vague-integration` H | link our banking API | asks a clarifying question | – | Asks focused questions (which bank/API, what data, which direction, where to store it) instead of building something speculative. | 5f3ee7c7 |
 | 4 | `workflow-explain-existing` E | What does the 'Create company when adding a new person' workflow do? | answers | – | Reads the actual workflow and describes its trigger and steps accurately; does not guess from the name alone. | 5ca865cd |
 

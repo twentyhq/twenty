@@ -26,7 +26,8 @@ const rows = readLines(join(variantDir, 'results.jsonl')).map((row) => {
   const testCase = cases.get(row.meta?.original_id ?? row.prompt_id);
   const hasRubric = Boolean(testCase?.rubric);
   const rubricGrade = grades.get(`${row.prompt_id}\0${row.rep}`);
-  if (hasRubric) {
+  // a failed or timed-out turn already scored 0; the judge does not grade it
+  if (hasRubric && !row.platform_error) {
     if (rubricGrade?.rubric === 0 || rubricGrade?.rubric === 1) {
       row.grade.rubric = rubricGrade.rubric;
       row.explanation = { ...row.explanation, rubric: rubricGrade.explanation };

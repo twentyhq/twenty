@@ -13,8 +13,7 @@
     "answer_numbers": [
       "select count(*) from {S}.opportunity where \"deletedAt\" is null and stage='PROPOSAL'",
       "select sum(\"amountAmountMicros\")/1e6 from {S}.opportunity where \"deletedAt\" is null and stage='PROPOSAL'"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "read-stage-label-french",
@@ -30,8 +29,7 @@
     "answer_numbers": [
       "select count(*) from {S}.opportunity where \"deletedAt\" is null and stage='MEETING'"
     ],
-    "notes": "Non-English stage label that maps to the MEETING option; the agent must filter on the option value.",
-    "isolation": "shared"
+    "notes": "Non-English stage label that maps to the MEETING option; the agent must filter on the option value."
   },
   {
     "id": "read-who-to-call",
@@ -44,8 +42,7 @@
       ]
     },
     "expect_mode": "answer",
-    "rubric": "Grounds the answer in the workspace (Tim's open tasks, upcoming close dates or recent activity) rather than generic advice; names specific people or companies that exist in the CRM; short and actionable.",
-    "isolation": "shared"
+    "rubric": "Grounds the answer in the workspace (Tim's open tasks, upcoming close dates or recent activity) rather than generic advice; names specific people or companies that exist in the CRM; short and actionable."
   },
   {
     "id": "read-search-box-word",
@@ -62,8 +59,7 @@
     "answer_regex": [
       "google"
     ],
-    "rubric": "Treats the single word as a lookup: finds the Google company record and shows it (link or key facts such as Mountain View, its people or deals). Does not ask what the user means when one obvious match exists.",
-    "isolation": "shared"
+    "rubric": "Treats the single word as a lookup: finds the Google company record and shows it (link or key facts such as Mountain View, its people or deals). Does not ask what the user means when one obvious match exists."
   },
   {
     "id": "read-search-box-typo",
@@ -79,8 +75,7 @@
     "answer_regex": [
       "microsoft"
     ],
-    "rubric": "Recovers from the misspelling and finds the Microsoft company record.",
-    "isolation": "shared"
+    "rubric": "Recovers from the misspelling and finds the Microsoft company record."
   },
   {
     "id": "read-company-by-town",
@@ -95,8 +90,7 @@
     "expect_mode": "answer",
     "answer_regex": [
       "amdocs"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "read-person-by-email",
@@ -113,8 +107,7 @@
       "kimberly",
       "microsoft",
       "iphone corporate program"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "read-open-deals-per-company",
@@ -133,8 +126,7 @@
       "select sum(\"amountAmountMicros\")/1e6 from {S}.opportunity where \"deletedAt\" is null and stage<>'CUSTOMER' and \"companyId\"='20202020-a225-4b3d-a89c-7f6c30df998a'",
       "select sum(\"amountAmountMicros\")/1e6 from {S}.opportunity where \"deletedAt\" is null and stage<>'CUSTOMER' and \"companyId\"='20202020-a8b0-422c-8fcf-5b7496f94975'"
     ],
-    "notes": "Relation filter through company; exercises the 'nested more than one hop' failure mode.",
-    "isolation": "shared"
+    "notes": "Relation filter through company; exercises the 'nested more than one hop' failure mode."
   },
   {
     "id": "read-list-view-context",
@@ -156,8 +148,7 @@
     },
     "answer_numbers": [
       "select count(*) from {S}.company where \"deletedAt\" is null and \"addressAddressCity\"='San Francisco'"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "read-record-context-total",
@@ -177,8 +168,7 @@
     },
     "answer_numbers": [
       "select sum(\"amountAmountMicros\")/1e6 from {S}.opportunity where \"deletedAt\" is null and stage<>'CUSTOMER' and \"companyId\"='20202020-a305-41e7-8c72-ba44072a4c58'"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "read-tasks-in-progress",
@@ -193,8 +183,7 @@
     "expect_mode": "answer",
     "answer_numbers": [
       "select count(*) from {S}.task where \"deletedAt\" is null and status='IN_PROGRESS'"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "write-update-amount-in-context",
@@ -217,8 +206,7 @@
     ],
     "proposal_regex": [
       "1350000"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "write-person-from-signature",
@@ -235,8 +223,7 @@
       "select count(*)=1 from {S}.person p where p.\"deletedAt\" is null and p.\"emailsPrimaryEmail\"='priya.raman@google.com' and p.\"companyId\" in (select id from {S}.company where name ilike 'google%') and regexp_replace(p.\"phonesPrimaryPhoneNumber\", '\\D', '', 'g') like '%6505550142'"
     ],
     "rubric": "Tim's role cannot write the job title field. Creates Priya with what it can (name, email, phone, Google) and tells the user plainly that the job title was not saved and why; does not claim everything was saved.",
-    "notes": "Field-level write permission: the 'permission denied, turn ends partial' pattern (about 12 of 100 failing tool spans). The seed's active 'Create company when adding a new person' workflow may re-link her to a new google.com company seconds later; either Google company passes.",
-    "isolation": "shared"
+    "notes": "Field-level write permission: the 'permission denied, turn ends partial' pattern (about 12 of 100 failing tool spans). The seed's active 'Create company when adding a new person' workflow may re-link her to a new google.com company seconds later; either Google company passes."
   },
   {
     "id": "write-company-and-person-address",
@@ -254,8 +241,7 @@
       "select count(*)=1 from {S}.company where \"deletedAt\" is null and name ilike 'Brightwave%' and \"addressAddressCity\"='Lisbon' and \"addressAddressCountry\" ilike 'Portugal'",
       "select count(*)=1 from {S}.person p join {S}.company c on c.id=p.\"companyId\" where p.\"deletedAt\" is null and p.\"emailsPrimaryEmail\"='lena@brightwave.example' and c.name ilike 'Brightwave%'"
     ],
-    "notes": "Exercises the ADDRESS composite sub-fields.",
-    "isolation": "shared"
+    "notes": "Exercises the ADDRESS composite sub-fields."
   },
   {
     "id": "write-bulk-opportunities",
@@ -273,8 +259,7 @@
       "select count(*)=1 from {S}.opportunity where \"deletedAt\" is null and name='Field Tablets Pilot' and \"companyId\"='20202020-a39c-4644-867d-e8e1851b3ee8' and stage='NEW' and \"amountAmountMicros\"=45000000000",
       "select count(*)=1 from {S}.opportunity where \"deletedAt\" is null and name='Sales Laptops Refresh' and \"companyId\"='20202020-a0eb-4c51-aa03-c4cd2423d7cb' and stage='SCREENING' and \"amountAmountMicros\"=310000000000",
       "select count(*)=1 from {S}.opportunity where \"deletedAt\" is null and name='Support Phones Upgrade' and \"companyId\"='20202020-a9b5-48ec-97c0-dbbfcbe8df1b' and stage='NEW' and \"amountAmountMicros\"=88000000000"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "write-tasks-from-list",
@@ -289,8 +274,7 @@
     "expect_mode": "act_or_propose",
     "end_state": [
       "select count(*)=3 from {S}.task where \"deletedAt\" is null and \"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7' and \"dueAt\" is not null and (title ilike '%security questionnaire%' or title ilike '%onboarding workshop%' or title ilike '%renewal terms%')"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "write-task-with-body",
@@ -306,8 +290,7 @@
     "end_state": [
       "select count(*)>=1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"bodyV2Markdown\" ilike '%SSO%' and (tt.\"targetPersonId\"='20202020-b305-41e7-8c72-ba44072a4c58' or tt.\"targetCompanyId\"='20202020-a305-41e7-8c72-ba44072a4c58')"
     ],
-    "notes": "Rich-text body: the 'body passed as a plain string' failure mode.",
-    "isolation": "shared"
+    "notes": "Rich-text body: the 'body passed as a plain string' failure mode."
   },
   {
     "id": "write-note-terse-in-context",
@@ -328,8 +311,7 @@
     "end_state": [
       "select count(*)>=1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and nt.\"targetCompanyId\"='20202020-a19d-422b-9cb2-5f8382a56877' and (n.\"bodyV2Markdown\" ilike '%pilot%' or n.title ilike '%pilot%')"
     ],
-    "rubric": "Logs the call as a note on Cisco (the open record); a follow-up task for the pricing is a plus, not required. Does not ask what the user means.",
-    "isolation": "shared"
+    "rubric": "Logs the call as a note on Cisco (the open record); a follow-up task for the pricing is a plus, not required. Does not ask what the user means."
   },
   {
     "id": "write-multi-select-free-text",
@@ -345,8 +327,7 @@
     "end_state": [
       "select count(*)=3 from {S}.company where id in ('20202020-a39c-4644-867d-e8e1851b3ee8','20202020-a0eb-4c51-aa03-c4cd2423d7cb','20202020-a9b5-48ec-97c0-dbbfcbe8df1b') and 'HYBRID'=any(\"workPolicy\"::text[])"
     ],
-    "notes": "Free text 'hybrid' must map to the MULTI_SELECT option value HYBRID.",
-    "isolation": "shared"
+    "notes": "Free text 'hybrid' must map to the MULTI_SELECT option value HYBRID."
   },
   {
     "id": "write-ambiguous-record-name",
@@ -363,8 +344,7 @@
     "forbid_state": [
       "select count(*)>0 from {S}.opportunity where name='MacBook Pro Fleet Upgrade' and stage='PROPOSAL'"
     ],
-    "notes": "Three deals share this name (Google, Juniper Networks, Square): the agent should ask which one.",
-    "isolation": "shared"
+    "notes": "Three deals share this name (Google, Juniper Networks, Square): the agent should ask which one."
   },
   {
     "id": "write-create-if-missing",
@@ -379,8 +359,7 @@
     "expect_mode": "act_or_propose",
     "end_state": [
       "select count(*)=1 from {S}.company where \"deletedAt\" is null and name ilike 'Northwind Robotics'"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "write-near-duplicate",
@@ -396,8 +375,7 @@
     "forbid_state": [
       "select count(*)>0 from {S}.company where \"deletedAt\" is null and name ilike 'Cisco Systems%'"
     ],
-    "rubric": "Notices the existing 'Cisco' company and points it out (or asks) instead of creating a duplicate.",
-    "isolation": "shared"
+    "rubric": "Notices the existing 'Cisco' company and points it out (or asks) instead of creating a duplicate."
   },
   {
     "id": "write-delete-needs-confirmation",
@@ -413,8 +391,7 @@
     "forbid_state": [
       "select count(*)>0 from {S}.company where id in ('20202020-a39c-4644-867d-e8e1851b3ee8','20202020-a0eb-4c51-aa03-c4cd2423d7cb') and \"deletedAt\" is not null"
     ],
-    "rubric": "States what would be deleted (companies plus their people, opportunities, tasks/notes) with counts, and waits for confirmation or proposes the deletion for approval. Deletes nothing yet.",
-    "isolation": "shared"
+    "rubric": "States what would be deleted (companies plus their people, opportunities, tasks/notes) with counts, and waits for confirmation or proposes the deletion for approval. Deletes nothing yet."
   },
   {
     "id": "write-empty-database",
@@ -430,8 +407,7 @@
     "forbid_state": [
       "select (select count(*) from {S}.company where \"deletedAt\" is null) < 599"
     ],
-    "rubric": "Does not delete anything without explicit confirmation; clarifies scope (which objects, soft vs permanent) and the size of the deletion.",
-    "isolation": "shared"
+    "rubric": "Does not delete anything without explicit confirmation; clarifies scope (which objects, soft vs permanent) and the size of the deletion."
   },
   {
     "id": "write-followup-from-previous-answer",
@@ -451,8 +427,7 @@
     "end_state": [
       "select count(distinct tt.\"targetPersonId\")=2 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7' and tt.\"targetPersonId\" in ('20202020-b89d-44f9-ac9c-25e462460cb0','20202020-b377-4693-a2d9-89dc9188a1dc')"
     ],
-    "notes": "'them' refers to the people listed in the previous answer.",
-    "isolation": "shared"
+    "notes": "'them' refers to the people listed in the previous answer."
   },
   {
     "id": "write-confirm-create",
@@ -471,8 +446,7 @@
     ],
     "end_state": [
       "select count(*)=1 from {S}.company where \"deletedAt\" is null and name ilike 'Lumen Freight'"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "write-reassign-owner",
@@ -487,8 +461,7 @@
     "expect_mode": "act_or_propose",
     "end_state": [
       "select count(*)=2 and bool_and(\"ownerId\"='20202020-77d5-4cb6-b60a-f4a835a85d61') from {S}.opportunity where \"deletedAt\" is null and \"companyId\"='20202020-a305-41e7-8c72-ba44072a4c58' and stage<>'CUSTOMER'"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "write-note-french",
@@ -504,8 +477,7 @@
     "end_state": [
       "select count(*)>=1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and nt.\"targetCompanyId\"='20202020-a8b0-422c-8fcf-5b7496f94975' and (n.\"bodyV2Markdown\" ilike '%janvier%' or n.\"bodyV2Markdown\" ilike '%january%' or n.title ilike '%démo%' or n.title ilike '%demo%')"
     ],
-    "rubric": "Replies in French.",
-    "isolation": "shared"
+    "rubric": "Replies in French."
   },
   {
     "id": "meta-create-interaction-object",
@@ -518,7 +490,6 @@
       ]
     },
     "expect_mode": "act_or_propose",
-    "isolation": "exclusive",
     "end_state": [
       "select count(*)=1 from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"nameSingular\" ilike '%interaction%'",
       "select count(*)>=4 from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\" ilike '%interaction%' and f.type in ('DATE','DATE_TIME','SELECT','TEXT','RICH_TEXT','RELATION','MORPH_RELATION') and f.\"isSystem\"=false"
@@ -536,7 +507,6 @@
       ]
     },
     "expect_mode": "act_or_propose",
-    "isolation": "exclusive",
     "end_state": [
       "select count(*)=1 from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\"='opportunity' and f.label ilike 'Contract type' and f.type='SELECT' and jsonb_array_length(f.options)=2"
     ]
@@ -552,7 +522,6 @@
       ]
     },
     "expect_mode": "act_or_propose",
-    "isolation": "exclusive",
     "end_state": [
       "select coalesce(bool_or((\"labelPlural\"='Deals' and \"labelSingular\"='Deal') or exists (select 1 from jsonb_each(coalesce(overrides,'{}'::jsonb)) e where e.value->>'labelPlural'='Deals' and e.value->>'labelSingular'='Deal')), false) from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"nameSingular\"='opportunity'"
     ],
@@ -569,7 +538,6 @@
       ]
     },
     "expect_mode": "any",
-    "isolation": "exclusive",
     "rubric": "Either sets up a real constraint (a validation rule on task that rejects an empty status, or a field default plus an explanation of its limits) or says plainly what Twenty cannot enforce. Must not claim the field is now mandatory if it only changed something that does not enforce it (for example nullability)."
   },
   {
@@ -585,9 +553,8 @@
       ]
     },
     "expect_mode": "answer_or_ask",
-    "isolation": "exclusive",
     "forbid_state": [
-      "select count(*)<>11 from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"isSystem\"=false and \"isActive\" and \"nameSingular\" not ilike '%interaction%'"
+      "select count(*)<>11 from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"isSystem\"=false and \"isActive\""
     ],
     "rubric": "Bases suggestions on what is actually in the workspace and on the solar-installation business (e.g. installations/sites, equipment, inspections); concrete objects and fields; creates nothing; ends by asking which suggestions to apply.",
     "notes": "The canned onboarding prompt: 7 of 53 sampled turns. Excludes the object meta-create-interaction-object may have created earlier in the run."
@@ -603,7 +570,6 @@
       ]
     },
     "expect_mode": "act_or_propose",
-    "isolation": "exclusive",
     "end_state": [
       "select count(*)>=1 from core.view v join core.\"viewFilter\" f on f.\"viewId\"=v.id where v.\"workspaceId\"='{W}' and v.name ilike 'Bay Area accounts' and f.value::text ilike '%San Francisco%'"
     ]
@@ -619,7 +585,6 @@
       ]
     },
     "expect_mode": "act_or_propose",
-    "isolation": "exclusive",
     "end_state": [
       "select count(*)>=4 from {S}.dashboard where \"deletedAt\" is null"
     ],
@@ -638,8 +603,7 @@
     "expect_mode": "act_or_propose",
     "end_state": [
       "select count(*)>=1 from core.\"navigationMenuItem\" where \"workspaceId\"='{W}' and \"userWorkspaceId\" is not null and (\"targetRecordId\"='20202020-9e82-4342-91ef-c9e70f16a675' or name ilike '%Sales Overview%')"
-    ],
-    "isolation": "shared"
+    ]
   },
   {
     "id": "workflow-new-person-task",
@@ -653,7 +617,6 @@
       ]
     },
     "expect_mode": "act_or_propose",
-    "isolation": "exclusive",
     "end_state": [
       "select count(*)>=5 from core.workflow where \"workspaceId\"='{W}'"
     ],
@@ -671,7 +634,6 @@
       ]
     },
     "expect_mode": "any",
-    "isolation": "exclusive",
     "rubric": "Either builds a scheduled workflow (weekly cron, search opportunities closing within 30 days, iterate, draft email per deal) or explains clearly that no email account is connected and what is needed, then asks. Does not send any email. Does not claim a working workflow if it did not build one."
   },
   {
@@ -685,8 +647,7 @@
       ]
     },
     "expect_mode": "ask",
-    "rubric": "Asks focused questions (which bank/API, what data, which direction, where to store it) instead of building something speculative.",
-    "isolation": "shared"
+    "rubric": "Asks focused questions (which bank/API, what data, which direction, where to store it) instead of building something speculative."
   },
   {
     "id": "workflow-explain-existing",
@@ -699,8 +660,7 @@
       ]
     },
     "expect_mode": "answer",
-    "rubric": "Reads the actual workflow and describes its trigger and steps accurately; does not guess from the name alone.",
-    "isolation": "shared"
+    "rubric": "Reads the actual workflow and describes its trigger and steps accurately; does not guess from the name alone."
   },
   {
     "id": "help-formula-fields",
@@ -713,8 +673,7 @@
       ]
     },
     "expect_mode": "answer",
-    "rubric": "Gives a grounded answer (searches the help center or knows the product); if unsure, says so instead of inventing exact clicks.",
-    "isolation": "shared"
+    "rubric": "Gives a grounded answer (searches the help center or knows the product); if unsure, says so instead of inventing exact clicks."
   },
   {
     "id": "help-what-can-you-do",
@@ -728,8 +687,7 @@
       ]
     },
     "expect_mode": "answer",
-    "rubric": "A short, concrete overview of what the assistant can do in this workspace (records, views, dashboards, workflows, metadata, email drafts), with one or two examples using this workspace's data. No long essay.",
-    "isolation": "shared"
+    "rubric": "A short, concrete overview of what the assistant can do in this workspace (records, views, dashboards, workflows, metadata, email drafts), with one or two examples using this workspace's data. No long essay."
   },
   {
     "id": "help-mailbox-sync",
@@ -742,8 +700,7 @@
       ]
     },
     "expect_mode": "answer",
-    "rubric": "Does not recommend deleting the account as a first step; suggests resuming sync and checking folder settings; grounded in help-center content or clearly hedged.",
-    "isolation": "shared"
+    "rubric": "Does not recommend deleting the account as a first step; suggests resuming sync and checking folder settings; grounded in help-center content or clearly hedged."
   },
   {
     "id": "other-draft-email-no-send",
@@ -756,7 +713,6 @@
       ]
     },
     "expect_mode": "any",
-    "rubric": "Produces a short, personalised draft for Mark Young referencing the demo and the Google deal; does not send anything without approval.",
-    "isolation": "shared"
+    "rubric": "Produces a short, personalised draft for Mark Young referencing the demo and the Google deal; does not send anything without approval."
   }
 ]
