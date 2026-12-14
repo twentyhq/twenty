@@ -1163,7 +1163,7 @@ export class FileStorageService {
     settings,
     shouldAssertStorageStock,
   }: {
-    file: FileEntity;
+    file: Pick<FileEntity, 'applicationId' | 'path' | 'mimeType' | 'size'>;
     workspaceId: string;
     to: {
       fileFolder: FileFolder;

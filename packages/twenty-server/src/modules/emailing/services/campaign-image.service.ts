@@ -105,7 +105,10 @@ export class CampaignImageService {
     );
   }
 
-  private isUploadedEmailImage({ status, mimeType }: FileEntity): boolean {
+  private isUploadedEmailImage({
+    status,
+    mimeType,
+  }: Pick<FileEntity, 'status' | 'mimeType'>): boolean {
     return (
       status === FILE_STATUS.UPLOADED &&
       EMAIL_IMAGE_MIME_TYPES.some(

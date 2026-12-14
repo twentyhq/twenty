@@ -1,5 +1,9 @@
 import { isNonEmptyString, isString } from '@sniptt/guards';
-import { type EmailDocumentNode, TIPTAP_NODE_TYPES } from 'twenty-shared/utils';
+import {
+  type EmailDocumentNode,
+  isDefined,
+  TIPTAP_NODE_TYPES,
+} from 'twenty-shared/utils';
 
 import { HTML_IMAGE_SRC_PATTERN } from 'src/modules/emailing/constants/html-image-src-pattern.constant';
 import { type CampaignImage } from 'src/modules/emailing/types/campaign-image.type';
@@ -79,7 +83,7 @@ export const transformCampaignImages = async ({
         default:
           return {
             ...node,
-            ...(node.content && {
+            ...(isDefined(node.content) && {
               content: await transformCampaignImages({
                 nodes: node.content,
                 transformImage,
