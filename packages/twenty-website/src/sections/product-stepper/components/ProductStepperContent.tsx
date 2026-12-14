@@ -3,10 +3,17 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { type CSSProperties } from 'react';
 
 import { INFORMATIVE_MARKS } from '@/icons';
-import { color, fontFamily, mediaUp, radius, spacing } from '@/tokens';
+import {
+  color,
+  fontFamily,
+  mediaUp,
+  radius,
+  spacing,
+  EASING,
+  DURATION,
+} from '@/tokens';
 import {
   Body,
   Eyebrow,
@@ -14,6 +21,7 @@ import {
   HeadingPair,
   StepperProgressRail,
   StepperSwipeDeck,
+  cssVariableStyle,
 } from '@/ui';
 
 import { PRODUCT_STEPPER_STEPS } from '../data/product-stepper-data';
@@ -73,8 +81,8 @@ const StepBlock = styled.div`
   }
 
   transition:
-    opacity 0.4s ease,
-    transform 0.4s ease;
+    opacity ${DURATION.lg} ${EASING.gentle},
+    transform ${DURATION.lg} ${EASING.standard};
 
   ${mediaUp('md')} {
     opacity: var(--step-opacity, 1);
@@ -213,12 +221,10 @@ export function ProductStepperContent({
             return (
               <StepBlock
                 key={step.visual}
-                style={
-                  {
-                    '--step-opacity': opacity,
-                    '--step-transform': transform,
-                  } as CSSProperties
-                }
+                style={cssVariableStyle({
+                  '--step-opacity': opacity,
+                  '--step-transform': transform,
+                })}
               >
                 {renderStepContent(step, stepNumber <= activeStepIndex)}
               </StepBlock>

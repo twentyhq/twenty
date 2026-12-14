@@ -1,6 +1,8 @@
 import { msg } from '@lingui/core/macro';
+import { RelationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { isRelationUniversalFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-relation-universal-flat-field-metadata-of-type.util';
 import { type MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity-and-related-flat-entity-maps-for-validation.type';
 import { getPageLayoutFilterBindingValidationMessage } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util';
 import { buildPageLayoutFilterBindingValidationError } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/build-page-layout-filter-binding-validation-error.util';
@@ -125,6 +127,7 @@ export const validatePageLayoutFilterBindingTarget = ({
     filter: {
       pageLayoutId: filter.pageLayoutUniversalIdentifier,
       type: filter.type,
+      targetObjectMetadataId: filter.targetObjectMetadataUniversalIdentifier,
     },
     shouldIgnoreUnavailableTargets,
     widget: isDefined(effectiveWidget)
@@ -151,6 +154,12 @@ export const validatePageLayoutFilterBindingTarget = ({
             type: filterField.type,
             objectMetadataId: field.objectMetadataUniversalIdentifier,
             isActive: isFieldActive,
+            isManyToOneRelation: isRelationUniversalFlatFieldMetadataOfType({
+              flatFieldMetadata: filterField,
+              relationType: RelationType.MANY_TO_ONE,
+            }),
+            relationTargetObjectMetadataId:
+              filterField.relationTargetObjectMetadataUniversalIdentifier,
           }
         : undefined,
   });

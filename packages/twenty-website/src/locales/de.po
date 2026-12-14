@@ -8,7 +8,7 @@ msgstr ""
 "Language: de\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-11 16:15\n"
+"PO-Revision-Date: 2026-12-14 12:20\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -22,6 +22,11 @@ msgstr ""
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "-33% off"
 msgstr "-33 % Rabatt"
+
+#. js-lingui-id: H4uZsO
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "— The Ops Letter"
+msgstr "— Der Ops-Newsletter"
 
 #. js-lingui-id: AGZHx4
 #: src/sections/product-hero/ProductHero.tsx
@@ -52,6 +57,12 @@ msgstr "{0} Case Study"
 msgid "{0} of {total} apps"
 msgstr "{0} von {total} Apps"
 
+#. js-lingui-id: ZF1UIl
+#. placeholder {0}: visiblePartners.length
+#: src/sections/partners-directory/PartnersDirectory.tsx
+msgid "{0} of {total} partners"
+msgstr "{0} von {total} Partnern"
+
 #. js-lingui-id: jC5JCB
 #: src/sections/case-study-promo/CaseStudyPromo.tsx
 msgid "{count} Case Studies"
@@ -67,8 +78,13 @@ msgstr "{fieldCount, plural, one {# Feld} other {# Felder}}"
 msgid "{functionCount, plural, one {# function} other {# functions}}"
 msgstr "{functionCount, plural, one {# Funktion} other {# Funktionen}}"
 
+#. js-lingui-id: 7x04eh
+#: src/sections/partners-directory/PartnerDetail.tsx
+msgid "{hourly} an hour"
+msgstr "{hourly} pro Stunde"
+
 #. js-lingui-id: NSO/FI
-#: src/partners-marketplace/PartnerRatesPanel.tsx
+#: src/sections/partners-directory/describe-partner.ts
 msgid "{hourly}/hr"
 msgstr "{hourly}/Std"
 
@@ -88,26 +104,20 @@ msgstr "Filter {label}"
 msgid "{label} filter, {0} selected"
 msgstr "Filter {label}, {0} ausgewählt"
 
-#. js-lingui-id: rAP+km
-#: src/partners-marketplace/FilterDropdown.tsx
-msgid "{labelText} filter"
-msgstr "Filter {labelText}"
-
-#. js-lingui-id: 7hlEpj
-#. placeholder {0}: selected.size
-#: src/partners-marketplace/FilterDropdown.tsx
-msgid "{labelText} filter, {0} selected"
-msgstr "Filter {labelText}, {0} ausgewählt"
+#. js-lingui-id: /+py6Q
+#: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
+msgid "{seats} seats"
+msgstr "{seats} Plätze"
 
 #. js-lingui-id: x6M5kb
 #: src/apps-marketplace/AppsCatalogue.tsx
 msgid "{total, plural, one {# app} other {# apps}}"
 msgstr "{total, plural, one {# App} other {# Apps}}"
 
-#. js-lingui-id: WWLSqV
-#: src/partners-marketplace/FilterBar.tsx
-msgid "{totalCount, plural, one {# certified partner ready to take on your project} other {# certified partners ready to take on your project}}"
-msgstr "{totalCount, plural, one {# zertifizierter Partner, der bereit ist, Ihr Projekt zu übernehmen} other {# zertifizierte Partner, die bereit sind, Ihr Projekt zu übernehmen}}"
+#. js-lingui-id: 64LiwH
+#: src/sections/partners-directory/PartnersDirectory.tsx
+msgid "{total, plural, one {# partner} other {# partners}}"
+msgstr "{total, plural, one {# Partner} other {# Partner}}"
 
 #. js-lingui-id: 0Qb9by
 #: src/case-studies/case-study-stories.ts
@@ -157,11 +167,6 @@ msgstr "© {year} – Twenty"
 #: src/client-brief/client-brief-copy.ts
 msgid "← Back"
 msgstr "← Zurück"
-
-#. js-lingui-id: 9j/bUt
-#: src/partners-marketplace/BackToMarketplaceLink.tsx
-msgid "← Twenty partners"
-msgstr "← Twenty‑Partner"
 
 #. js-lingui-id: WYQYI0
 #: src/sections/partner-programs/partner-levels.data.ts
@@ -231,6 +236,16 @@ msgstr ""
 #: src/sections/compare/compare-data.ts
 msgid "+30% of spend"
 msgstr "+30 % der Ausgaben"
+
+#. js-lingui-id: QJ0KnY
+#: src/sections/partner-programs/IntegratorLedger.tsx
+msgid "<0>{seatPrice} a seat a month</0> on the Organization plan, billed yearly"
+msgstr "<0>{seatPrice} pro Platz und Monat</0> im Organization-Plan, jährliche Abrechnung"
+
+#. js-lingui-id: NESAHE
+#: src/sections/partner-programs/IntegratorLedger.tsx
+msgid "<0>{seats, plural, one {# seat} other {# seats}}</0> on the workspaces you set up"
+msgstr "<0>{seats, plural, one {# Platz} other {# Plätze}}</0> in den von Ihnen eingerichteten Workspaces"
 
 #. js-lingui-id: BmAWVq
 #: src/platform/releases/ReleaseNotes.tsx
@@ -314,7 +329,6 @@ msgstr "≈ 7× weniger"
 
 #. js-lingui-id: be30i9
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
 #: src/sections/compare/compare-data.ts
 #: src/sections/compare/compare-data.ts
 msgid "$0"
@@ -493,11 +507,6 @@ msgstr "42.000 $/Jahr"
 msgid "$49/user/mo"
 msgstr "49 $ pro Benutzer/Monat"
 
-#. js-lingui-id: +GoalU
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "$50"
-msgstr "50 $"
-
 #. js-lingui-id: ft5bJk
 #: src/sections/compare/compare-data.ts
 msgid "$500/user/mo"
@@ -593,13 +602,13 @@ msgstr ""
 "11 Berechtigungs-\n"
 "gruppen"
 
-#. js-lingui-id: J00CPN
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "12 months"
-msgstr "12 Monate"
+#. js-lingui-id: jZUeoI
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "12 clients"
+msgstr "12 Kunden"
 
 #. js-lingui-id: HeDrOu
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "12k newsletter subscribers"
 msgstr "12.000 Newsletter-Abonnenten"
@@ -665,10 +674,13 @@ msgstr "20 × Sales Hub Enterprise (150 $)"
 
 #. js-lingui-id: ewzpPG
 #: src/sections/partner-programs/partner-levels.data.ts
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-#: src/sections/partner-hero/creator-hero-stats.data.ts
 msgid "20%"
 msgstr "20 %"
+
+#. js-lingui-id: jPm8IC
+#: src/sections/partner-programs/IntegratorEarnings.tsx
+msgid "20% of seat revenue on every client you bring, every month for a year."
+msgstr "20 % des Umsatzes aus Nutzerlizenzen für jeden Kunden, den Sie gewinnen, jeden Monat ein Jahr lang."
 
 #. js-lingui-id: vbPxj+
 #: src/sections/faq/become-partner-faq.data.ts
@@ -677,13 +689,9 @@ msgstr "20 % der Sitzplatzumsätze jedes von dir gewonnenen Kunden für 12 Monat
 
 #. js-lingui-id: NmKuTq
 #: src/sections/partner-programs/partner-levels.data.ts
+#: src/sections/partner-programs/partner-levels.data.ts
 msgid "20% on every client you bring"
 msgstr "20% für jeden Kunden, den du vermittelst"
-
-#. js-lingui-id: g1xpgV
-#: src/sections/partner-programs/partner-levels.data.ts
-msgid "20% on the clients you bring yourself"
-msgstr "20 % auf die Kunden, die du selbst gewinnst"
 
 #. js-lingui-id: FKcV/y
 #: src/case-studies/case-study-catalog.ts
@@ -712,25 +720,10 @@ msgstr ""
 msgid "3 product lines"
 msgstr "3 Produktlinien"
 
-#. js-lingui-id: M5Eoob
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-msgid "3 steps"
-msgstr "3 Schritte"
-
-#. js-lingui-id: P9cEa2
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "30 days"
-msgstr "30 Tage"
-
 #. js-lingui-id: /wTvaM
 #: src/sections/faq/affiliate-program-faq.data.ts
 msgid "30 days after the click. If the visitor creates their workspace within that time and later becomes a paying Cloud Organization or Enterprise customer, the commission is yours. If they click another partner's link before creating their workspace, that partner gets the credit. Once the workspace is created, the credit is final."
 msgstr "30 Tage nach dem Klick. Wenn der Besucher innerhalb dieser Zeit seinen Arbeitsbereich erstellt und später zahlender Cloud-Organization- oder Enterprise-Kunde wird, steht Ihnen die Provision zu. Wenn er vor der Erstellung seines Arbeitsbereichs auf den Link eines anderen Partners klickt, erhält dieser Partner die Zuordnung. Sobald der Arbeitsbereich erstellt ist, ist die Zuordnung endgültig."
-
-#. js-lingui-id: MW3Qpb
-#: src/partners-marketplace/PartnerProfileCtas.tsx
-msgid "30 minutes, no commitment"
-msgstr "30 Minuten, keine Verpflichtung"
 
 #. js-lingui-id: 7SJhyh
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -1051,7 +1044,6 @@ msgstr "Aktive Automatisierungen"
 
 #. js-lingui-id: Yyn/dP
 #: src/ui/FilterBar.tsx
-#: src/partners-marketplace/ActiveFilterPills.tsx
 msgid "Active filters"
 msgstr "Aktive Filter"
 
@@ -1226,11 +1218,6 @@ msgstr "Afrika"
 msgid "Agencies and freelancers apply through the Twenty partner program page, which lists the requirements and carries the application form."
 msgstr "Agenturen und Freelancer bewerben sich über die Seite des Twenty-Partnerprogramms, auf der die Anforderungen und das Bewerbungsformular aufgeführt sind."
 
-#. js-lingui-id: BvtK0/
-#: src/sections/partner-lead/PartnerBecomeStrip.tsx
-msgid "Agencies and freelancers who implement Twenty can join as integrators."
-msgstr "Agenturen und Freelancer, die Twenty implementieren, können als Integratoren beitreten."
-
 #. js-lingui-id: NmHsVh
 #: src/partner-application/data/partner-team-type-options.ts
 msgid "Agency"
@@ -1389,6 +1376,11 @@ msgstr "Algerien 🇩🇿"
 msgid "All apps"
 msgstr "Alle Apps"
 
+#. js-lingui-id: JyOn6x
+#: src/sections/partners-directory/PartnerDetail.tsx
+msgid "All partners"
+msgstr "Alle Partner"
+
 #. js-lingui-id: LIGwFL
 #: src/sections/three-cards/three-cards.data.ts
 #: src/case-studies/case-study-stories.ts
@@ -1527,16 +1519,21 @@ msgstr "App-Protokolle"
 msgid "App not found — Twenty"
 msgstr "App nicht gefunden – Twenty"
 
+#. js-lingui-id: ayK6FE
+#: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
+msgid "Application approved"
+msgstr "Bewerbung genehmigt"
+
 #. js-lingui-id: xHy9tF
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "Application received"
 msgstr "Bewerbung eingegangen"
 
-#. js-lingui-id: DB8zMK
-#: src/sections/partner-programs/integrator-steps.data.ts
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Apply"
-msgstr "Bewerben"
+#. js-lingui-id: ABGcoD
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+#: src/sections/partner-programs/creator-step-visuals/CreatorWalkthrough.tsx
+msgid "Application sent"
+msgstr "Bewerbung gesendet"
 
 #. js-lingui-id: YlcqKV
 #: src/affiliate-application/affiliate-application-copy.ts
@@ -1548,17 +1545,20 @@ msgstr ""
 "*Twenty Creator* bewerben"
 
 #. js-lingui-id: IBo99W
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-#: src/app/[locale]/(site)/partners/creators/page.tsx
+#: src/sections/partner-programs/CreatorApplyButton.tsx
 msgid "Apply as a creator"
 msgstr "Als Creator bewerben"
 
 #. js-lingui-id: wc3bHr
-#: src/sections/partner-lead/PartnerBecomeStrip.tsx
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
+#: src/sections/partner-programs/IntegratorApplyButton.tsx
 msgid "Apply as an integrator"
 msgstr "Als Integrator bewerben"
+
+#. js-lingui-id: bPQcMB
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "Apply to *the program*"
+msgstr "Bewirb dich für *das Programm*"
 
 #. js-lingui-id: k8I7/G
 #: src/partner-application/partner-application-copy.ts
@@ -1630,11 +1630,6 @@ msgstr "Bitten Sie die KI, Dateien, die Sie im Chat hochladen, direkt an Datens�
 msgid "Ask AI to build or reconfigure dashboards and views from your workspace data."
 msgstr "Bitten Sie die KI, Dashboards und Ansichten anhand Ihrer Arbeitsbereichsdaten zu erstellen oder neu zu konfigurieren."
 
-#. js-lingui-id: gXJd56
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "Ask our team and partners on the partner Discord."
-msgstr "Frag unser Team und unsere Partner im Partner-Discord."
-
 #. js-lingui-id: S+Q+1d
 #: src/sections/product-hero/ProductHero.tsx
 msgid "Ask questions, automate tasks, and get insights with AI that understands your data and helps you move faster every day, end to end across teams."
@@ -1670,6 +1665,11 @@ msgstr "Anhänge werden auf einer eigenen Seite mit einer Inline-Vorschau geöff
 msgid "Attachments without the chaos."
 msgstr "Anhänge ohne Chaos."
 
+#. js-lingui-id: Bwcl3l
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
+msgid "Audience size"
+msgstr "Größe deiner Zielgruppe"
+
 #. js-lingui-id: qAjvYv
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "Audience size must be 200 characters or fewer."
@@ -1704,6 +1704,11 @@ msgstr "Sich automatisch verlängernde Laufzeitverträge"
 #: src/sections/pricing-plans/plans-data.ts
 msgid "Automate the busywork"
 msgstr "Automatisieren Sie die Routinearbeit"
+
+#. js-lingui-id: S+GNkS
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "Automated lead routing"
+msgstr "Automatisierte Lead-Zuweisung"
 
 #. js-lingui-id: FFv0Vh
 #: src/sections/product-stepper/data/product-stepper-data.ts
@@ -1885,12 +1890,6 @@ msgstr "Bertrams"
 msgid "Best proof first: a live Twenty instance URL, a public repo, or a YouTube link. Loom, Drive and file links are accepted but slower to review."
 msgstr "Am besten zuerst einen Nachweis vorlegen: eine URL einer aktiven Twenty-Instanz, ein öffentliches Repository oder einen YouTube-Link. Links zu Loom, Drive und Dateien werden akzeptiert, aber langsamer geprüft."
 
-#. js-lingui-id: YBt9YP
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "Beta"
-msgstr "Beta"
-
 #. js-lingui-id: BSmDFu
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Better sorted kanban boards"
@@ -1952,7 +1951,7 @@ msgid "Bolivia 🇧🇴"
 msgstr "Bolivien 🇧🇴"
 
 #. js-lingui-id: 4fKvqx
-#: src/partners-marketplace/PartnerProfileCtas.tsx
+#: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Book intro call"
 msgstr "Einführungstermin buchen"
 
@@ -1976,10 +1975,16 @@ msgstr "Botswana 🇧🇼"
 msgid "Brazil 🇧🇷"
 msgstr "Brasilien 🇧🇷"
 
-#. js-lingui-id: e+xWFk
-#: src/sections/partner-programs/integrator-steps.data.ts
-msgid "Bring your clients"
-msgstr "Gewinnen Sie Ihre Kunden"
+#. js-lingui-id: nY33B+
+#: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "Brightline Studio"
+msgstr "Brightline Studio"
+
+#. js-lingui-id: 5Bq7Fz
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "Bring *your clients*"
+msgstr "Bringen Sie *Ihre Kunden*"
 
 #. js-lingui-id: ISQOxf
 #: src/sections/pricing-plans/plans-data.ts
@@ -2003,7 +2008,7 @@ msgid "Browse the *apps*"
 msgstr "*Apps* durchsuchen"
 
 #. js-lingui-id: jkVxe+
-#: src/sections/partner-lead/PartnerDirectory.tsx
+#: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "Browse the *certified partners*"
 msgstr "Die *zertifizierten Partner* durchsuchen"
 
@@ -2188,7 +2193,6 @@ msgstr "Pro Tarifstufe begrenzt"
 
 #. js-lingui-id: qLBo3s
 #: src/sections/testimonials/TestimonialsCarousel.tsx
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
 msgid "carousel"
 msgstr "Karussell"
 
@@ -2198,14 +2202,9 @@ msgid "Case"
 msgstr "Fallstudie"
 
 #. js-lingui-id: ZaqvFY
-#: src/partners-marketplace/PartnerSelectedWork.tsx
+#: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Case studies"
 msgstr "Fallstudien"
-
-#. js-lingui-id: QuY9hS
-#: src/partners-marketplace/CaseStudyModal.tsx
-msgid "Case study"
-msgstr "Fallstudie"
 
 #. js-lingui-id: M1RLfx
 #: src/partners-marketplace/spoken-language-labels.ts
@@ -2228,7 +2227,7 @@ msgid "Central African Republic 🇨🇫"
 msgstr "Zentralafrikanische Republik 🇨🇫"
 
 #. js-lingui-id: 4W4gsr
-#: src/sections/partner-hero/PartnerLeadHero.tsx
+#: src/sections/partners-directory/PartnersHero.tsx
 msgid "Certified partners who set up your CRM to match how your company works, from the migration to the custom apps."
 msgstr "Zertifizierte Partner, die Ihr CRM von der Migration bis hin zu den benutzerdefinierten Apps so einrichten, dass es zur Arbeitsweise Ihres Unternehmens passt."
 
@@ -2334,12 +2333,6 @@ msgstr "Datensätze in Workflows klassifizieren"
 msgid "Clear all"
 msgstr "Alle löschen"
 
-#. js-lingui-id: u8JHrO
-#: src/partners-marketplace/FilterBar.tsx
-#: src/partners-marketplace/EmptyState.tsx
-msgid "Clear filters"
-msgstr "Filter löschen"
-
 #. js-lingui-id: zwMBoX
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Clearer dashboard numbers"
@@ -2355,18 +2348,27 @@ msgstr "Klicken Sie auf „Als Integrator bewerben“ und füllen Sie die kurze 
 msgid "Clicking a call in the Call recordings widget now opens its calendar event, with the summary, transcript and participants in one place."
 msgstr "Durch Klicken auf einen Anruf im Widget „Anrufaufzeichnungen“ wird jetzt dessen Kalenderereignis geöffnet, mit Zusammenfassung, Transkript und Teilnehmern an einem Ort."
 
-#. js-lingui-id: yuosVb
-#: src/sections/partner-programs/partner-levels.data.ts
-msgid "Client briefs"
-msgstr "Kundenbriefings"
-
 #. js-lingui-id: oA4gy0
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Clients from briefs do not earn a commission"
 msgstr "Kunden aus Briefings erhalten keine Provision"
 
+#. js-lingui-id: 3qH/En
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Clients from Twenty"
+msgstr "Kunden von Twenty"
+
+#. js-lingui-id: 90h8Nt
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "Clients on Twenty"
+msgstr "Kunden auf Twenty"
+
+#. js-lingui-id: z2F6Jy
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Clients who sign up through it are credited to you"
+msgstr "Kunden, die sich darüber anmelden, werden Ihnen zugeordnet"
+
 #. js-lingui-id: yz7wBu
-#: src/partners-marketplace/CaseStudyModal.tsx
 #: src/app-preview/stage/TrafficLights.tsx
 msgid "Close"
 msgstr "Schließen"
@@ -2468,18 +2470,14 @@ msgstr "Kommerzielle Lizenz (keine AGPL‑Verpflichtungen)"
 msgid "Commercials"
 msgstr "Kommerzielle Informationen"
 
-#. js-lingui-id: uM200J
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "Commission on Cloud Organization and Enterprise plans"
-msgstr "Provision für Cloud-Organization- und Enterprise-Tarife"
-
-#. js-lingui-id: XeFlm0
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "Commission on Organization and Enterprise plans"
-msgstr "Provision für Organization- und Enterprise-Tarife"
+#. js-lingui-id: +qgAQ8
+#: src/sections/partner-programs/IntegratorEarnings.tsx
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "Commission"
+msgstr "Provision"
 
 #. js-lingui-id: /XN91V
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Communities"
 msgstr "Communitys"
 
@@ -2518,6 +2516,7 @@ msgstr "Unternehmen reichen ein Projektbriefing mit Umfang, Zeitplan und Budget 
 #: src/sections/product-stepper/DataModelVisual/data/data-model-data.ts
 #: src/sections/product-stepper/DataModelVisual/data/data-model-data.ts
 #: src/sections/product-feature/ImportVisual/data/import-mappings.ts
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 msgid "Company"
 msgstr "Unternehmen"
 
@@ -2555,6 +2554,11 @@ msgstr "Stellen Sie Ihr CRM und interne Apps mit einem einzigen Erweiterungs‑T
 #: src/sections/home-stepper/data/stepper.data.ts
 msgid "Compose your CRM and internal apps with a single extensibility toolkit. Data model, layout, and automation."
 msgstr "Stellen Sie Ihr CRM und interne Apps mit einem einzigen Erweiterungs‑Toolkit zusammen. Datenmodell, Layout und Automatisierung."
+
+#. js-lingui-id: 5fatQn
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "Confirmation email"
+msgstr "Bestätigungs-E-Mail"
 
 #. js-lingui-id: 2DQw7/
 #: src/partner-application/data/partner-country-options.ts
@@ -2602,7 +2606,7 @@ msgid "Consultant or agency"
 msgstr "Berater oder Agentur"
 
 #. js-lingui-id: m6jsHY
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Consultants and agencies"
 msgstr "Berater und Agenturen"
 
@@ -2610,11 +2614,6 @@ msgstr "Berater und Agenturen"
 #: src/case-studies/case-study-catalog.ts
 msgid "Consulting"
 msgstr "Beratung"
-
-#. js-lingui-id: jfC/xh
-#: src/partners-marketplace/PartnerProfileCtas.tsx
-msgid "Contact"
-msgstr "Kontakt"
 
 #. js-lingui-id: Oii3vg
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -2627,7 +2626,7 @@ msgid "Content creator"
 msgstr "Content-Creator"
 
 #. js-lingui-id: iTgJXO
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Content creators"
 msgstr "Content-Creators"
 
@@ -2796,10 +2795,10 @@ msgstr "Apps auf Twenty erstellen"
 msgid "Create calendar events directly from a record’s timeline, with the current contact prefilled as a guest."
 msgstr "Erstellen Sie Kalenderereignisse direkt aus der Zeitleiste eines Datensatzes, wobei der aktuelle Kontakt als Gast vorausgefüllt wird."
 
-#. js-lingui-id: qYvjpx
+#. js-lingui-id: SZonCW
 #: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "Create content or run a community. Earn 20% on every team you bring to Twenty, every month for a year."
-msgstr "Erstellen Sie Inhalte oder leiten Sie eine Community. Verdienen Sie 20 % an jedem Team, das Sie zu Twenty bringen, jeden Monat ein Jahr lang."
+msgid "Create content or run a community. Earn 20% on every team you bring to Twenty, every month for a year."
+msgstr "Erstelle Inhalte oder leite eine Community. Verdiene ein Jahr lang jeden Monat 20 % an jedem Team, das du zu Twenty bringst."
 
 #. js-lingui-id: 20ZdFp
 #: src/platform/releases/ReleaseNotes.tsx
@@ -2862,6 +2861,7 @@ msgid "Creation date"
 msgstr "Erstellungsdatum"
 
 #. js-lingui-id: ztTeY6
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 #: src/affiliate-application/AffiliateApplicationModal.tsx
 msgid "Creator application"
 msgstr "Creator-Bewerbung"
@@ -3050,7 +3050,7 @@ msgid "Custom objects"
 msgstr "Benutzerdefinierte Objekte"
 
 #. js-lingui-id: 14p823
-#: src/sections/partner-lead/partner-services.data.ts
+#: src/sections/partners-directory/PartnersServices.tsx
 msgid "Custom objects, workflows and apps built on the platform."
 msgstr "Benutzerdefinierte Objekte, Workflows und Apps, die auf der Plattform entwickelt wurden."
 
@@ -3129,10 +3129,10 @@ msgstr "Kunden"
 msgid "Customization"
 msgstr "Anpassung"
 
-#. js-lingui-id: hiB8fo
-#: src/sections/partner-lead/partner-services.data.ts
-msgid "Customization & apps"
-msgstr "Anpassungen & Apps"
+#. js-lingui-id: 3yRBPO
+#: src/sections/partners-directory/PartnersServices.tsx
+msgid "Customization and apps"
+msgstr "Anpassung und Apps"
 
 #. js-lingui-id: 4urq82
 #: src/sections/compare/compare-data.ts
@@ -3335,7 +3335,7 @@ msgid "Denmark 🇩🇰"
 msgstr "Dänemark 🇩🇰"
 
 #. js-lingui-id: w9Q2vI
-#: src/sections/partner-lead/partner-services.data.ts
+#: src/sections/partners-directory/PartnersServices.tsx
 msgid "Deploy, upgrade and operate Twenty on your own infrastructure."
 msgstr "Stellen Sie Twenty auf Ihrer eigenen Infrastruktur bereit, aktualisieren und betreiben Sie es."
 
@@ -3382,7 +3382,8 @@ msgid "Dictate prompts in supported browsers, and get suggested actions based on
 msgstr "Diktieren Sie Eingabeaufforderungen in unterstützten Browsern und erhalten Sie vorgeschlagene Aktionen basierend auf der angezeigten Seite."
 
 #. js-lingui-id: C39swB
-#: src/partners-marketplace/MarketplaceBriefPrompt.tsx
+#: src/sections/partners-directory/PartnersClosing.tsx
+#: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Didn't find the *right partner*?"
 msgstr "Nicht den *richtigen Partner* gefunden?"
 
@@ -3406,7 +3407,7 @@ msgid "Director, W3villa Technologies, Partner"
 msgstr "Director, W3villa Technologies, Partner"
 
 #. js-lingui-id: GhgbAN
-#: src/sections/partner-lead/PartnerDirectory.tsx
+#: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "Directory"
 msgstr "Verzeichnis"
 
@@ -3601,15 +3602,15 @@ msgstr "Jedes Mitglied hat ein eigenes KI-Kontingent, das jeden Montag erneuert 
 msgid "Each workspace now gets a dedicated sub-domain for a more secure experience. And soon you will be able to set your own domain."
 msgstr "Jeder Workspace erhält jetzt eine eigene Subdomain für ein sichereres Erlebnis. Und bald können Sie Ihre eigene Domain festlegen."
 
-#. js-lingui-id: OD5uww
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Earn 20% for 12 months"
-msgstr "Verdiene 20% für 12 Monate"
+#. js-lingui-id: W0TVH6
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "Earn 20% *for 12 months*"
+msgstr "Verdiene 20 % *für 12 Monate*"
 
-#. js-lingui-id: LZphlk
-#: src/sections/partner-programs/integrator-steps.data.ts
-msgid "Earn 20% of seat revenue for 12 months on every client on Organization or Enterprise."
-msgstr "Verdienen Sie 12 Monate lang 20 % der Sitzplatzumsätze mit jedem Kunden im Organization- oder Enterprise-Tarif."
+#. js-lingui-id: u3TpPI
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "Earn 20% of seat revenue for 12 months on every Organization or Enterprise client."
+msgstr "Verdienen Sie 20 % des Umsatzes aus Nutzerlizenzen für 12 Monate mit jedem Organization- oder Enterprise-Kunden."
 
 #. js-lingui-id: BEQmN/
 #: src/platform/routing/static-website-routes.ts
@@ -3618,8 +3619,14 @@ msgstr "Verdienen Sie 12 Monate lang 20 % der Sitzplatzumsätze mit jedem Team, 
 
 #. js-lingui-id: LGRdoM
 #: src/sections/menu/data/menu.ts
+#: src/app/[locale]/(site)/partners/integrators/page.tsx
 msgid "Earn 20% on every client you bring, every month for a year."
 msgstr "Verdienen Sie an jedem Kunden, den Sie vermitteln, 20 %, jeden Monat ein Jahr lang."
+
+#. js-lingui-id: f0vbeU
+#: src/app/[locale]/(site)/partners/creators/page.tsx
+msgid "Earn 20% on every team you bring to Twenty, every month for a year."
+msgstr "Verdiene ein Jahr lang jeden Monat 20 % an jedem Team, das du zu Twenty bringst."
 
 #. js-lingui-id: c4NUZh
 #: src/sections/menu/data/menu.ts
@@ -3630,6 +3637,16 @@ msgstr "Verdienen Sie an jedem Team, das Sie vermitteln, 20 %, jeden Monat ein J
 #: src/sections/menu/data/menu.ts
 msgid "Earn by sharing Twenty"
 msgstr "Verdienen durch das Teilen von Twenty"
+
+#. js-lingui-id: 7AGg5F
+#: src/sections/partner-programs/IntegratorEarnings.tsx
+msgid "Earn from *day one*"
+msgstr "Verdienen Sie *ab dem ersten Tag*"
+
+#. js-lingui-id: oss9j7
+#: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
+msgid "Earned"
+msgstr "Verdient"
 
 #. js-lingui-id: eBNtzO
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3980,6 +3997,16 @@ msgstr "Jedes neue Release von Twenty, dem #1 Open‑Source‑CRM, mit Changelog
 msgid "Every partner is certified by Twenty and reviewed on delivered projects, technical depth, and customer feedback before joining the directory."
 msgstr "Jeder Partner wird von Twenty zertifiziert und vor der Aufnahme in das Verzeichnis anhand ausgelieferter Projekte, technischer Tiefe und Kundenfeedback geprüft."
 
+#. js-lingui-id: SMDMbE
+#: src/sections/partner-programs/IntegratorLevelCards.tsx
+msgid "Every partner starts as an integrator. We invite the most experienced to become leads."
+msgstr "Jeder Partner beginnt als Integrator. Die erfahrensten laden wir ein, Leads zu werden."
+
+#. js-lingui-id: 1Oeikb
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "Every signup within 30 days of a click on it is yours."
+msgstr "Jede Anmeldung innerhalb von 30 Tagen nach einem Klick darauf wird dir zugeordnet."
+
 #. js-lingui-id: rkZTD7
 #: src/sections/product-feature/data/feature-tiles.ts
 msgid "Every thread, on the right record."
@@ -4017,9 +4044,7 @@ msgstr "z. B.: {example}"
 
 #. js-lingui-id: Dcm8+x
 #. placeholder {0}: option.examples
-#. placeholder {0}: i18n._(scope.examples)
 #: src/ui/CategoryCardSelect.tsx
-#: src/partners-marketplace/PartnerCoverageSection.tsx
 msgid "ex. {0}"
 msgstr "z. B. {0}"
 
@@ -4233,13 +4258,8 @@ msgstr "Apps filtern"
 msgid "Filter by Multi-Select"
 msgstr "Nach Multi-Select filtern"
 
-#. js-lingui-id: V5L7Y4
-#: src/sections/partner-lead/PartnerDirectory.tsx
-msgid "Filter by region, language, and specialty, then read a profile and book a call with the partner yourself."
-msgstr "Filtern Sie nach Region, Sprache und Spezialisierung, lesen Sie anschließend ein Profil und buchen Sie selbst einen Anruf mit dem Partner."
-
 #. js-lingui-id: bOidm7
-#: src/partners-marketplace/FilterBar.tsx
+#: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "Filter partners"
 msgstr "Partner filtern"
 
@@ -4308,6 +4328,11 @@ msgstr "Finnisch"
 msgid "First name *"
 msgstr "Vorname *"
 
+#. js-lingui-id: O6GVRU
+#: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
+msgid "First payment"
+msgstr "Erste Zahlung"
+
 #. js-lingui-id: PHM5wp
 #: src/case-studies/case-study-stories.ts
 msgid "Flexibility"
@@ -4372,15 +4397,15 @@ msgstr "Footer"
 msgid "For a firm that once ran on sticky notes, this is more than an upgrade. It is a complete transformation."
 msgstr "Für ein Unternehmen, das einst mit Haftnotizen arbeitete, ist dies mehr als ein Upgrade. Es ist eine vollständige Transformation."
 
+#. js-lingui-id: ellUhE
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "For experienced Twenty integrators"
+msgstr "Für erfahrene Twenty-Integratoren"
+
 #. js-lingui-id: Suco2Z
 #: src/sections/pricing-plans/plans-data.ts
 msgid "For one team, on your servers."
 msgstr "Für ein Team, auf Ihren Servern."
-
-#. js-lingui-id: oRdST7
-#: src/sections/partner-programs/partner-levels.data.ts
-msgid "For partners with extensive experience implementing Twenty"
-msgstr "Für Partner mit umfangreicher Erfahrung bei der Implementierung von Twenty"
 
 #. js-lingui-id: jCGEo0
 #: src/sections/pricing-plans/plans-data.ts
@@ -4416,7 +4441,7 @@ msgid "Founder, Wintactix"
 msgstr "Gründer, Wintactix"
 
 #. js-lingui-id: iAVWWq
-#: src/sections/partner-lead/PartnerServicesExplainer.tsx
+#: src/sections/partners-directory/PartnersServices.tsx
 msgid "Four kinds of work, delivered by teams that build on Twenty every day."
 msgstr "Vier Arten von Leistungen, erbracht von Teams, die jeden Tag mit Twenty arbeiten."
 
@@ -4444,23 +4469,14 @@ msgstr "ab"
 #. js-lingui-id: ejVYRQ
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
+#: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
 msgid "From"
 msgstr "Ab"
 
-#. js-lingui-id: 04Bp5R
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "From $50, after a 30-day hold."
-msgstr "Ab 50 $, nach einer Sperrfrist von 30 Tagen."
-
-#. js-lingui-id: ZmSqhT
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "From application *to clients*"
-msgstr "Von der Bewerbung *zu Kunden*"
-
-#. js-lingui-id: J8YeMT
-#: src/sections/partner-programs/partner-levels.data.ts
-msgid "From companies looking for a Twenty partner"
-msgstr "Von Unternehmen, die einen Twenty-Partner suchen"
+#. js-lingui-id: ebVoP2
+#: src/sections/partners-directory/describe-partner.ts
+msgid "From {minimum}"
+msgstr "Ab {minimum}"
 
 #. js-lingui-id: Iuxc00
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -4476,11 +4492,6 @@ msgstr "Von Dokumenten zu *offenen APIs*"
 #: src/case-studies/case-study-stories.ts
 msgid "From documents to open APIs"
 msgstr "Von Dokumenten zu offenen APIs"
-
-#. js-lingui-id: rGsM2c
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "From link *to payout*"
-msgstr "Vom Link *zur Auszahlung*"
 
 #. js-lingui-id: 2CtZ6T
 #: src/case-studies/case-study-stories.ts
@@ -4595,27 +4606,19 @@ msgstr "Deutsch"
 msgid "Germany 🇩🇪"
 msgstr "Deutschland 🇩🇪"
 
-#. js-lingui-id: KoRwQ3
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "Get help anytime"
-msgstr "Jederzeit Hilfe erhalten"
-
 #. js-lingui-id: zn+MlF
 #: src/platform/routing/static-website-routes.ts
 msgid "Get help with Twenty, whether you run it on our cloud or host it yourself, including the Twenty app for Slack."
 msgstr "Erhalten Sie Hilfe zu Twenty, unabhängig davon, ob Sie es in unserer Cloud betreiben oder selbst hosten, einschließlich der Twenty-App für Slack."
 
 #. js-lingui-id: b+jRGN
-#: src/sections/partner-lead/PartnerDirectoryPanel.tsx
-#: src/sections/partner-hero/PartnerLeadHero.tsx
 #: src/client-brief/ClientBriefModal.tsx
+#: src/app/[locale]/(site)/partners/page.tsx
+#: src/app/[locale]/(site)/partners/page.tsx
+#: src/app/[locale]/(site)/partners/page.tsx
+#: src/app/[locale]/(site)/partners/profile/[slug]/page.tsx
 msgid "Get matched"
 msgstr "Passenden Partner finden"
-
-#. js-lingui-id: k3465f
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Get paid monthly"
-msgstr "Monatlich bezahlt werden"
 
 #. js-lingui-id: WClQV1
 #: src/sections/menu/data/menu.ts
@@ -4637,10 +4640,10 @@ msgstr "Lassen Sie sich für das Teilen von Twenty bezahlen"
 msgid "Get started"
 msgstr "Loslegen"
 
-#. js-lingui-id: 4GorJz
-#: src/sections/partner-programs/integrator-steps.data.ts
-msgid "Get your partner code"
-msgstr "Erhalten Sie Ihren Partnercode"
+#. js-lingui-id: X52hXW
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "Get your *partner code*"
+msgstr "Erhalten Sie *Ihren Partner-Code*"
 
 #. js-lingui-id: 7hktsm
 #: src/sections/compare/compare-data.ts
@@ -4781,6 +4784,11 @@ msgstr "Halftone‑Generator"
 msgid "Halftone Generator | Twenty"
 msgstr "Halftone Generator | Twenty"
 
+#. js-lingui-id: VlIXzl
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
+msgid "Hands-on CRM guides"
+msgstr "Praxisnahe CRM-Leitfäden"
+
 #. js-lingui-id: nYmi60
 #: src/sections/product-feature/EmailsVisual/data/threads.ts
 msgid "Hello, I wanted to share some positive feedback from our recent customer satisfaction survey."
@@ -4812,6 +4820,11 @@ msgstr "Hilfe aus der Community"
 msgid "Hey team, I've been in touch with Notion and Figma about potential integrations."
 msgstr "Hey Team, ich stand mit Notion und Figma wegen möglicher Integrationen in Kontakt."
 
+#. js-lingui-id: OQiuJs
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "Hi readers,"
+msgstr "Hallo Leserinnen und Leser,"
+
 #. js-lingui-id: EB4Pk9
 #: src/sections/product-feature/EmailsVisual/data/threads.ts
 msgid "Hi, I wanted to follow up on our conversation from last week regarding the new initiative."
@@ -4829,7 +4842,7 @@ msgid "Hindi"
 msgstr "Hindi"
 
 #. js-lingui-id: 6NGgln
-#: src/sections/partner-hero/PartnerLeadHero.tsx
+#: src/sections/partners-directory/PartnersHero.tsx
 msgid "Hire the people who *build on Twenty*"
 msgstr "Engagieren Sie die Menschen, die *auf Twenty aufbauen*"
 
@@ -4880,10 +4893,10 @@ msgstr "Hosting & Infrastruktur"
 msgid "Hosting preference"
 msgstr "Hosting-Präferenz"
 
-#. js-lingui-id: SHZNBm
-#: src/partners-marketplace/PartnerRatesPanel.tsx
-msgid "Hourly"
-msgstr "Stündlich"
+#. js-lingui-id: Ivq5+7
+#: src/sections/partners-directory/PartnerDetail.tsx
+msgid "Hourly rate"
+msgstr "Stundensatz"
 
 #. js-lingui-id: +puxRS
 #: src/partner-application/partner-application-copy.ts
@@ -4942,8 +4955,6 @@ msgstr "Wie Elevate Consulting von Dokumenten und Tabellenkalkulationen zu Twent
 
 #. js-lingui-id: 8AULTO
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-#: src/app/[locale]/(site)/partners/creators/page.tsx
 #: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "How it works"
 msgstr "So funktioniert es"
@@ -5064,6 +5075,11 @@ msgstr "Identität"
 msgid "If it's their first Twenty workspace and no partner code is set on it yet, they can enter yours on the /settings/partner page of their workspace during their free trial. Within 30 days of the first payment, they can also ask us to add it. Once a code is saved on a workspace, it can't be changed."
 msgstr "Wenn es ihr erster Twenty-Workspace ist und noch kein Partnercode dafür festgelegt wurde, können sie deinen während ihres kostenlosen Testzeitraums auf der Seite /settings/partner ihres Workspace eingeben. Innerhalb von 30 Tagen nach der ersten Zahlung können sie uns auch bitten, ihn hinzuzufügen. Sobald ein Code in einem Workspace gespeichert wurde, kann er nicht mehr geändert werden."
 
+#. js-lingui-id: JxIy8e
+#: src/sections/partner-programs/CreatorAudiences.tsx
+msgid "If teams ask you which software to use, your recommendation can pay."
+msgstr "Wenn Teams dich fragen, welche Software sie nutzen sollen, kann sich deine Empfehlung auszahlen."
+
 #. js-lingui-id: 6M+L8e
 #: src/sections/compare/compare-data.ts
 msgid "If your business already runs on S/4HANA, Sales Cloud speaks its language natively and handles global-enterprise compliance at serious scale."
@@ -5094,10 +5110,10 @@ msgstr "Benutzer imitieren"
 msgid "Implement Twenty for clients"
 msgstr "Implementieren Sie Twenty für Kunden"
 
-#. js-lingui-id: NUAkZc
+#. js-lingui-id: hKbY5G
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "Implement Twenty for your clients. Earn 20% on every client you bring, every month for a year."
-msgstr "Implementieren Sie Twenty für Ihre Kunden. Verdienen Sie 20 % an jedem Kunden, den Sie vermitteln, jeden Monat ein Jahr lang."
+msgid "Implement Twenty for your clients. Earn 20% on every client you bring, every month for a year."
+msgstr "Implementieren Sie Twenty für Ihre Kunden. Verdienen Sie 20 % mit jedem Kunden, den Sie gewinnen, jeden Monat ein Jahr lang."
 
 #. js-lingui-id: N4OVNn
 #: src/sections/compare/compare-data.ts
@@ -5379,6 +5395,11 @@ msgstr "Wir haben einen neuen Linkfeld-Typ eingeführt, um eine oder mehrere ext
 msgid "Introducing workflows, a powerful way to let you automate actions with form triggers, conditions, HTTP requests, webhooks, and serverless functions!"
 msgstr "Wir führen Workflows ein – eine leistungsstarke Möglichkeit, Aktionen mit Formular-Triggers, Bedingungen, HTTP-Requests, Webhooks und serverlosen Funktionen zu automatisieren!"
 
+#. js-lingui-id: 559yXO
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Intros by Twenty"
+msgstr "Vermittlungen durch Twenty"
+
 #. js-lingui-id: KBwqIW
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Invite roles"
@@ -5483,7 +5504,7 @@ msgid "Join our ecosystem and help businesses take control of their customer dat
 msgstr "Treten Sie unserem Ökosystem bei und helfen Sie Unternehmen, die Kontrolle über ihre Kundendaten mit Open-Source-Primitives zu übernehmen."
 
 #. js-lingui-id: 1qiriB
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
+#: src/sections/testimonials/PartnerTestimonials.tsx
 msgid "Join our growing partner ecosystem"
 msgstr "Treten Sie unserem wachsenden Partner‑Ökosystem bei"
 
@@ -5590,8 +5611,8 @@ msgstr "Labs"
 
 #. js-lingui-id: GAmD3h
 #: src/sections/pricing-plan-table/plan-table-data.ts
-#: src/partners-marketplace/PartnerReachFacts.tsx
-#: src/partners-marketplace/FilterBar.tsx
+#: src/sections/partners-directory/PartnersDirectory.tsx
+#: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Languages"
 msgstr "Sprachen"
 
@@ -5601,7 +5622,6 @@ msgid "Languages needed"
 msgstr "Benötigte Sprachen"
 
 #. js-lingui-id: u6jooT
-#: src/partners-marketplace/PartnerReachFacts.tsx
 #: src/partner-application/partner-application-copy.ts
 msgid "Languages spoken"
 msgstr "Gesprochene Sprachen"
@@ -5651,11 +5671,6 @@ msgstr "Lead-Integrator"
 msgid "Learn how to use Twenty"
 msgstr "Lernen Sie, wie man Twenty nutzt"
 
-#. js-lingui-id: uiVldn
-#: src/sections/partner-lead/PartnerBecomeStrip.tsx
-msgid "Learn more about the integrator program"
-msgstr "Mehr über das Integratorenprogramm erfahren"
-
 #. js-lingui-id: wB0DGn
 #: src/partner-application/data/partner-country-options.ts
 msgid "Lebanon 🇱🇧"
@@ -5671,20 +5686,15 @@ msgstr "Rechtliches"
 msgid "Lesotho 🇱🇸"
 msgstr "Lesotho 🇱🇸"
 
-#. js-lingui-id: 4jcSf4
-#: src/partners-marketplace/MarketplaceMatchCard.tsx
-msgid "Let us *match* you"
-msgstr "Lassen Sie uns *den passenden Partner* für Sie finden"
+#. js-lingui-id: oy77yE
+#: src/sections/partners-directory/PartnersDirectory.tsx
+msgid "Let us match you"
+msgstr "Lassen Sie uns den passenden Partner für Sie finden"
 
-#. js-lingui-id: aAvjMq
-#: src/sections/partner-programs/partner-levels.data.ts
-msgid "Level 01"
-msgstr "Stufe 01"
-
-#. js-lingui-id: /70BjY
-#: src/sections/partner-programs/partner-levels.data.ts
-msgid "Level 02"
-msgstr "Stufe 02"
+#. js-lingui-id: JAeCrU
+#: src/sections/partner-programs/IntegratorLevelCards.tsx
+msgid "Levels"
+msgstr "Stufen"
 
 #. js-lingui-id: rJargy
 #: src/partner-application/data/partner-country-options.ts
@@ -5880,6 +5890,7 @@ msgid "Madagascar 🇲🇬"
 msgstr "Madagaskar 🇲🇬"
 
 #. js-lingui-id: +bVhvT
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "Main channel (URL)"
 msgstr "Hauptkanal (URL)"
@@ -6045,7 +6056,7 @@ msgid "Middleware licensed separately"
 msgstr "Middleware separat lizenziert"
 
 #. js-lingui-id: u6h8ps
-#: src/sections/partner-lead/partner-services.data.ts
+#: src/sections/partners-directory/PartnersServices.tsx
 msgid "Migration"
 msgstr "Migration"
 
@@ -6068,11 +6079,6 @@ msgstr "Minimieren"
 #: src/sections/compare/compare-data.ts
 msgid "Minimum 10 users"
 msgstr "Mindestens 10 Benutzer"
-
-#. js-lingui-id: 8jQGWT
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "Minimum payout"
-msgstr "Mindestauszahlung"
 
 #. js-lingui-id: 5IvRfo
 #: src/partner-application/partner-application-copy.ts
@@ -6159,6 +6165,12 @@ msgstr "Weitere Informationen"
 msgid "More options available!"
 msgstr "Weitere Optionen verfügbar!"
 
+#. js-lingui-id: 4LXV7C
+#. placeholder {0}: i18n._(SERVED_GEO_LABELS[baseRegion])
+#: src/sections/partners-directory/RelatedPartners.tsx
+msgid "More partners in {0}"
+msgstr "Weitere Partner in {0}"
+
 #. js-lingui-id: AZrhlt
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "More powerful search"
@@ -6200,7 +6212,7 @@ msgid "Move widgets between record page tabs with drag and drop, including direc
 msgstr "Verschieben Sie Widgets per Drag-and-Drop zwischen Tabs auf Datensatzseiten, auch direkt auf einen leeren Tab."
 
 #. js-lingui-id: iTpW7h
-#: src/sections/partner-lead/partner-services.data.ts
+#: src/sections/partners-directory/PartnersServices.tsx
 msgid "Move your data out of Salesforce, HubSpot or spreadsheets."
 msgstr "Übertragen Sie Ihre Daten aus Salesforce, HubSpot oder Tabellenkalkulationen."
 
@@ -6360,11 +6372,6 @@ msgstr "Neues Seitenpanel"
 msgid "New Zealand 🇳🇿"
 msgstr "Neuseeland 🇳🇿"
 
-#. js-lingui-id: hXzOVo
-#: src/partners-marketplace/CaseStudyModal.tsx
-msgid "Next"
-msgstr "Weiter"
-
 #. js-lingui-id: GY6uSc
 #: src/partner-application/partner-application-copy.ts
 msgid "Next →"
@@ -6377,7 +6384,6 @@ msgstr "Nächste Schritte"
 
 #. js-lingui-id: awYrJD
 #: src/sections/testimonials/TestimonialsCarousel.tsx
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
 msgid "Next testimonial"
 msgstr "Nächstes Testimonial"
 
@@ -6444,14 +6450,9 @@ msgid "No more renting someone else's structure"
 msgstr "Kein Mieten der Struktur eines anderen mehr"
 
 #. js-lingui-id: UxK4so
-#: src/partners-marketplace/EmptyState.tsx
+#: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "No partners match your filters"
 msgstr "Keine Partner entsprechen Ihren Filtern"
-
-#. js-lingui-id: KoCaEV
-#: src/partners-marketplace/FilterBar.tsx
-msgid "No partners to show right now"
-msgstr "Derzeit keine Partner verfügbar"
 
 #. js-lingui-id: nDjC8E
 #: src/sections/enterprise-activate/EnterpriseActivateClient.tsx
@@ -6557,26 +6558,10 @@ msgstr "Anzahl der Dashboards"
 msgid "Objects, folders, links and pages now have colored icons in the sidebar, headers and pickers."
 msgstr "Objekte, Ordner, Links und Seiten haben jetzt farbige Symbole in der Seitenleiste, in Kopfzeilen und in Auswahlfeldern."
 
-#. js-lingui-id: 7+RZba
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "Of credit per click"
-msgstr "An Guthaben pro Klick"
-
 #. js-lingui-id: EucUI+
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "of seat revenue"
 msgstr "des Umsatzes pro Sitz"
-
-#. js-lingui-id: snThJv
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "Of seat revenue"
-msgstr "Des Umsatzes pro Sitz"
-
-#. js-lingui-id: T4tAHU
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Of seat revenue on Cloud Organization and Enterprise plans, per customer, counted from their first payment."
-msgstr "Des Umsatzes pro Sitz bei Cloud-Organization- und Enterprise-Tarifen, pro Kunde, gerechnet ab der ersten Zahlung."
 
 #. js-lingui-id: pkrZnO
 #: src/case-studies/case-study-stories.ts
@@ -6633,6 +6618,11 @@ msgstr "Auf Salesforce"
 msgid "On SAP"
 msgstr "Auf SAP"
 
+#. js-lingui-id: a0Veup
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "On seat revenue from Cloud Organization and Enterprise plans, per customer."
+msgstr "Auf Sitzplatzumsätze aus Cloud-Organization- und Enterprise-Tarifen, pro Kunde."
+
 #. js-lingui-id: XhXmzW
 #: src/sections/case-study-detail/CaseStudyArticleNav.tsx
 msgid "On this page"
@@ -6644,7 +6634,7 @@ msgid "On Twenty"
 msgstr "Auf Twenty"
 
 #. js-lingui-id: sRJVQ1
-#: src/sections/partner-lead/partner-services.data.ts
+#: src/sections/partners-directory/PartnersServices.tsx
 msgid "Onboard your team and design your sales process."
 msgstr "Arbeiten Sie Ihr Team ein und gestalten Sie Ihren Vertriebsprozess."
 
@@ -6699,19 +6689,13 @@ msgstr "Eine Besprechung über ihre Aufzeichnung öffnen"
 msgid "Open an app to see what it adds, then install it in a click."
 msgstr "Öffne eine App, um zu sehen, was sie hinzufügt, und installiere sie dann mit einem Klick."
 
-#. js-lingui-id: VWC0s5
-#. placeholder {0}: caseStudy.title
-#: src/partners-marketplace/PartnerSelectedWork.tsx
-msgid "Open case study: {0}"
-msgstr "Fallstudie öffnen: {0}"
-
 #. js-lingui-id: GSr0rF
 #: src/sections/menu/Menu.tsx
 msgid "Open menu"
 msgstr "Menü öffnen"
 
 #. js-lingui-id: BvalIr
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Open source, Engineering and GTM communities."
 msgstr "Open-Source-, Engineering- und GTM-Communities."
 
@@ -6765,6 +6749,11 @@ msgstr "Aktivierung der Organisation | Twenty"
 #: src/sections/faq/affiliate-program-faq.data.ts
 msgid "Organization and Enterprise plans on Twenty Cloud. Pro plans and AI credits are not included."
 msgstr "Organization- und Enterprise-Pläne in Twenty Cloud. Pro-Pläne und KI-Guthaben sind nicht enthalten."
+
+#. js-lingui-id: 3hL1RF
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Organization or Enterprise · 1 year"
+msgstr "Organization oder Enterprise · 1 Jahr"
 
 #. js-lingui-id: 3Yz0mq
 #: src/sections/compare/compare-data.ts
@@ -6838,6 +6827,11 @@ msgstr "Vorgefertigte CRMs lassen jedes Unternehmen gleich aussehen. Twenty ist 
 msgid "Pagination builds character."
 msgstr "Pagination stärkt den Charakter."
 
+#. js-lingui-id: 8E8Xoy
+#: src/sections/partner-programs/IntegratorLedger.tsx
+msgid "Paid every month for <0>{months} months</0>"
+msgstr "Wird jeden Monat für <0>{months} Monate</0> ausgezahlt"
+
 #. js-lingui-id: sW3DaS
 #: src/partner-application/data/partner-country-options.ts
 msgid "Pakistan 🇵🇰"
@@ -6869,6 +6863,7 @@ msgid "Paraguay 🇵🇾"
 msgstr "Paraguay 🇵🇾"
 
 #. js-lingui-id: cLitIC
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 #: src/partner-application/PartnerApplicationModal.tsx
 msgid "Partner application"
 msgstr "Partneranfrage"
@@ -6879,14 +6874,14 @@ msgid "Partner Discord"
 msgstr "Partner-Discord"
 
 #. js-lingui-id: mYGIvm
-#: src/partners-marketplace/PartnerProfile.tsx
+#: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Partner facts and contact"
 msgstr "Partner-Fakten und Kontakt"
 
-#. js-lingui-id: UbWqbA
-#: src/partners-marketplace/MarketplaceMatchCard.tsx
-msgid "Partner matching"
-msgstr "Partnerzuordnung"
+#. js-lingui-id: 7BE2rp
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Partner link"
+msgstr "Partner-Link"
 
 #. js-lingui-id: 4RPECg
 #: src/app/[locale]/(site)/partners/profile/[slug]/page.tsx
@@ -6902,11 +6897,6 @@ msgstr "Teilnahmebedingungen des Partnerprogramms"
 #: src/platform/routing/static-website-routes.ts
 msgid "Partner Program Terms | Twenty"
 msgstr "Teilnahmebedingungen des Partnerprogramms | Twenty"
-
-#. js-lingui-id: dRIK0d
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
-msgid "Partner testimonials"
-msgstr "Partner-Testimonials"
 
 #. js-lingui-id: c8VLsy
 #: src/sections/partner-programs/partner-levels.data.ts
@@ -6947,25 +6937,20 @@ msgid "People"
 msgstr "Personen"
 
 #. js-lingui-id: EvCCGa
-#: src/sections/affiliate-program/AffiliateAudiences.tsx
+#: src/sections/partner-programs/CreatorAudiences.tsx
 msgid "People that teams trust *to pick their tools*"
 msgstr "Menschen, denen Teams vertrauen, *ihre Tools auszuwählen*"
-
-#. js-lingui-id: 4GZOjx
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-msgid "Per client you bring"
-msgstr "Pro Kunde, den du vermittelst"
-
-#. js-lingui-id: 58ybKx
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "Per customer"
-msgstr "Pro Kunde"
 
 #. js-lingui-id: nU1kSZ
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "per member"
 msgstr "pro Mitglied"
+
+#. js-lingui-id: 4QrWVd
+#: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
+msgid "per month"
+msgstr "pro Monat"
 
 #. js-lingui-id: cSBVtF
 #: src/sections/compare/compare-data.ts
@@ -7133,7 +7118,7 @@ msgid "Polish"
 msgstr "Polnisch"
 
 #. js-lingui-id: /LAeug
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
+#: src/sections/testimonials/TestimonialsCarousel.tsx
 msgid "Portrait of {authorName}"
 msgstr "Porträt von {authorName}"
 
@@ -7173,14 +7158,8 @@ msgstr "Onboarding-Deck vorbereiten"
 msgid "Preview records while you search"
 msgstr "Datensätze während der Suche in der Vorschau anzeigen"
 
-#. js-lingui-id: DHhJ7s
-#: src/partners-marketplace/CaseStudyModal.tsx
-msgid "Previous"
-msgstr "Zurück"
-
 #. js-lingui-id: LZoO8F
 #: src/sections/testimonials/TestimonialsCarousel.tsx
-#: src/sections/testimonials/PartnerTestimonialsCarousel.tsx
 msgid "Previous testimonial"
 msgstr "Vorheriges Testimonial"
 
@@ -7286,7 +7265,7 @@ msgid "Programs that previously needed heavy manual coordination now run end-to-
 msgstr "Programme, die zuvor schwere manuelle Koordination erforderten, laufen jetzt End‑to‑End mit Automatisierung. Institutionen erhalten ein skalierbares, intelligentes System; Studierende bekommen schnellere Vorbereitung auf Interviews, die zählen; W3villa hat ein Produkt ausgeliefert, mit dem Institutionen Umsatz generieren können."
 
 #. js-lingui-id: PaHxQd
-#: src/partners-marketplace/PartnerRatesPanel.tsx
+#: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Project minimum"
 msgstr "Projektminimum"
 
@@ -7294,6 +7273,16 @@ msgstr "Projektminimum"
 #: src/sections/compare/compare-data.ts
 msgid "Project-based"
 msgstr "Projektbasiert"
+
+#. js-lingui-id: QImOa+
+#: src/sections/partners-directory/PartnerDetail.tsx
+msgid "Projects from {minimum}"
+msgstr "Projekte ab {minimum}"
+
+#. js-lingui-id: b3hsQf
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
+msgid "Promotion plan"
+msgstr "Werbeplan"
 
 #. js-lingui-id: wwBgHX
 #: src/partner-application/partner-application-copy.ts
@@ -7357,11 +7346,6 @@ msgstr "Ermitteln Sie schnell, wer einen bestimmten Datensatz erstellt hat und w
 msgid "Quote-based"
 msgstr "Angebotsbasiert"
 
-#. js-lingui-id: 3XOwjg
-#: src/partners-marketplace/PartnerRatesPanel.tsx
-msgid "Rates"
-msgstr "Sätze"
-
 #. js-lingui-id: F4EefJ
 #: src/sections/faq/partner-faq.data.ts
 msgid "Rates vary by partner and scope. Each partner profile lists their published rates, and you can compare before booking a call."
@@ -7378,14 +7362,14 @@ msgid "Rating fields can now show their average, minimum and maximum in views an
 msgstr "Bewertungsfelder können jetzt ihren Durchschnitt, ihr Minimum und ihr Maximum in Ansichten und Diagrammen anzeigen, und Balkendiagramme können nach Erstellt von gruppiert werden."
 
 #. js-lingui-id: DnWJal
-#: src/partners-marketplace/PartnerProfileCtas.tsx
+#: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Reach out"
 msgstr "Kontakt aufnehmen"
 
-#. js-lingui-id: IUmx6x
-#: src/partners-marketplace/PartnerSelectedWork.tsx
-msgid "Read case study"
-msgstr "Fallstudie lesen"
+#. js-lingui-id: NgV7re
+#: src/sections/partners-directory/PartnersDirectory.tsx
+msgid "Read a profile and book a call with the partner yourself."
+msgstr "Lesen Sie ein Profil und buchen Sie selbst einen Anruf mit dem Partner."
 
 #. js-lingui-id: gSQVmr
 #: src/sections/helped/HelpedCard.tsx
@@ -7403,16 +7387,26 @@ msgstr "Dokumentation lesen"
 msgid "Read/Edit/Delete permissions"
 msgstr "Lese-/Bearbeitungs-/Lösch‑Berechtigungen"
 
+#. js-lingui-id: A0/mpR
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "Reader pitches in Twenty"
+msgstr "Leservorschläge in Twenty"
+
 #. js-lingui-id: PvsAB9
 #: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plans/plans-data.ts
 msgid "Ready for your security review"
 msgstr "Bereit für Ihre Sicherheitsprüfung"
 
-#. js-lingui-id: a9GTrA
+#. js-lingui-id: AMRZJT
 #: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "Ready to *apply?*"
-msgstr "Bereit, sich *zu bewerben?*"
+msgid "Ready to become *a Twenty creator?*"
+msgstr "Bereit, *Twenty-Creator zu werden?*"
+
+#. js-lingui-id: +3Q2b4
+#: src/app/[locale]/(site)/partners/integrators/page.tsx
+msgid "Ready to become *a Twenty integrator?*"
+msgstr "Bereit, *ein Twenty-Integrator zu werden?*"
 
 #. js-lingui-id: LNWY6D
 #: src/sections/customers-catalog-signoff/CustomersCatalogSignoff.tsx
@@ -7461,7 +7455,7 @@ msgid "Real-time is a state of mind, not a feature."
 msgstr "Echtzeit ist ein Geisteszustand, kein Feature."
 
 #. js-lingui-id: /ajiMH
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Recommend Twenty to your clients, even on projects you don't implement."
 msgstr "Empfiehl Twenty deinen Kunden, auch bei Projekten, die du nicht implementierst."
 
@@ -7510,14 +7504,18 @@ msgstr "Wiederkehrende Google-Kalenderereignisse"
 msgid "Reference records and skills in AI chat"
 msgstr "Datensätze und Skills im KI-Chat referenzieren"
 
+#. js-lingui-id: omA0xo
+#: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
+msgid "Referral earnings"
+msgstr "Einnahmen durch Empfehlungen"
+
 #. js-lingui-id: q45OlW
-#: src/partners-marketplace/PartnerReachFacts.tsx
-#: src/partners-marketplace/FilterBar.tsx
+#: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "Regions"
 msgstr "Regionen"
 
 #. js-lingui-id: Mjbud+
-#: src/partners-marketplace/PartnerReachFacts.tsx
+#: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Regions served"
 msgstr "Bediente Regionen"
 
@@ -7559,9 +7557,7 @@ msgstr "Zuverlässige KI-Datenimporte"
 
 #. js-lingui-id: BkBq/5
 #. placeholder {0}: option.label
-#. placeholder {0}: pill.text
 #: src/ui/FilterBar.tsx
-#: src/partners-marketplace/ActiveFilterPills.tsx
 msgid "Remove {0} filter"
 msgstr "Filter {0} entfernen"
 
@@ -8008,15 +8004,15 @@ msgstr "Die Suche in Feldauswahlen und \"Spalte hinzufügen\"-Menüs beschleunig
 msgid "Search Records"
 msgstr "Datensätze suchen"
 
-#. js-lingui-id: yUHbxC
-#: src/sections/partner-programs/partner-levels.data.ts
-msgid "Seat revenue on Organization or Enterprise, for 12 months"
-msgstr "Umsatz pro Sitz bei Organization oder Enterprise, für 12 Monate"
-
 #. js-lingui-id: HVOGoW
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Seats limit"
 msgstr "Sitzplatzlimit"
+
+#. js-lingui-id: DSmQU+
+#: src/sections/partner-programs/IntegratorLedger.tsx
+msgid "Seats you bring"
+msgstr "Von Ihnen gewonnene Nutzerlizenzen"
 
 #. js-lingui-id: a3LDKx
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -8066,11 +8062,6 @@ msgstr "Verknüpfte Datensätze über Beziehungen hinweg anzeigen"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "See the devices on your account"
 msgstr "Zeigen Sie die Geräte in Ihrem Konto an"
-
-#. js-lingui-id: 8F9rVy
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "See the integrator program"
-msgstr "Das Integratorenprogramm ansehen"
 
 #. js-lingui-id: 8Zhz04
 #: src/sections/compare/ComparePage.tsx
@@ -8167,7 +8158,7 @@ msgid "Self-hosted means control"
 msgstr "Selbsthosting bedeutet Kontrolle"
 
 #. js-lingui-id: L6yOTN
-#: src/sections/partner-lead/partner-services.data.ts
+#: src/sections/partners-directory/PartnersServices.tsx
 msgid "Self-hosted operations"
 msgstr "Self-Hosted-Betrieb"
 
@@ -8242,6 +8233,11 @@ msgstr "Das aktualisierte Jahresangebot senden."
 msgid "Senegal 🇸🇳"
 msgstr "Senegal 🇸🇳"
 
+#. js-lingui-id: h69WC6
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "Sent"
+msgstr "Gesendet"
+
 #. js-lingui-id: u2ouFU
 #: src/sections/compare/compare-data.ts
 msgid "Separate Power Apps licensing"
@@ -8253,8 +8249,8 @@ msgid "Serbia 🇷🇸"
 msgstr "Serbien 🇷🇸"
 
 #. js-lingui-id: MILoeL
-#: src/sections/partner-lead/PartnerServicesExplainer.tsx
-#: src/partners-marketplace/PartnerServices.tsx
+#: src/sections/partners-directory/PartnersServices.tsx
+#: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Services"
 msgstr "Leistungen"
 
@@ -8279,6 +8275,11 @@ msgstr "Datensätze an Ihr Unternehmen anpassen"
 msgid "Shaped around how you sell"
 msgstr "Auf Ihre Vertriebsweise zugeschnitten"
 
+#. js-lingui-id: hg+l8l
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "Share *your link*"
+msgstr "Teile *deinen Link*"
+
 #. js-lingui-id: 3PvOYS
 #: src/sections/faq/partner-faq.data.ts
 msgid "Share a short brief on your project, timeline, and budget. We hand-pick certified partners who fit and introduce you within 48 hours."
@@ -8289,23 +8290,18 @@ msgstr "Teilen Sie eine kurze Beschreibung Ihres Projekts, Zeitplans und Budgets
 msgid "Share call insights"
 msgstr "Anruferkenntnisse teilen"
 
+#. js-lingui-id: mvQdzV
+#: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
+msgid "Share this partner code with your clients."
+msgstr "Teilen Sie diesen Partner-Code mit Ihren Kunden."
+
 #. js-lingui-id: XawGZE
 #: src/client-brief/client-brief-copy.ts
 msgid "Share your CRM project brief and our team will match you with a certified Twenty partner."
 msgstr "Teilen Sie uns die Eckdaten Ihres CRM-Projekts mit, und unser Team bringt Sie mit einem zertifizierten Twenty-Partner zusammen."
 
-#. js-lingui-id: 36Zpp9
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Share your link"
-msgstr "Teile deinen Link"
-
-#. js-lingui-id: WzpFll
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "Share your link, we credit the signups it brings, and you get paid every month the customer stays, for up to 12 months."
-msgstr "Teile deinen Link. Wir schreiben dir die dadurch erzielten Anmeldungen gut und du wirst für jeden Monat, in dem der Kunde bleibt, bis zu 12 Monate lang bezahlt."
-
 #. js-lingui-id: /beeoq
-#: src/partners-marketplace/MarketplaceMatchCard.tsx
+#: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "Share your project in a few minutes. We pair you with a certified partner who fits."
 msgstr "Teilen Sie Ihr Projekt in wenigen Minuten mit uns. Wir bringen Sie mit einem zertifizierten Partner zusammen, der zu Ihnen passt."
 
@@ -8339,11 +8335,6 @@ msgstr "Weniger anzeigen"
 msgid "Show records in dashboard widgets as grouped tables, kanban boards, or calendars instead of flat tables only."
 msgstr "Zeigen Sie Datensätze in Dashboard-Widgets als gruppierte Tabellen, Kanban-Boards oder Kalender anstatt nur als flache Tabellen an."
 
-#. js-lingui-id: RhU4bB
-#: src/partners-marketplace/FilterBar.tsx
-msgid "Showing {visibleCount} of {totalCount} partners"
-msgstr "Es werden {visibleCount} von {totalCount} Partnern angezeigt"
-
 #. js-lingui-id: 9k9PMD
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Sidebar items"
@@ -8359,10 +8350,10 @@ msgstr "Sierra Leone 🇸🇱"
 msgid "Sign up for Cloud in under a minute and start your 30-day trial. For larger rollouts, our team can support you along the way. Reach out to discuss what you need."
 msgstr "Melden Sie sich in weniger als einer Minute für Cloud an und starten Sie Ihre 30-tägige Testphase. Bei größeren Rollouts unterstützt Sie unser Team auf dem Weg dorthin. Kontaktieren Sie uns, um zu besprechen, was Sie benötigen."
 
-#. js-lingui-id: qZwLzB
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Signups within 30 days of a click on your link are yours."
-msgstr "Anmeldungen innerhalb von 30 Tagen nach einem Klick auf Ihren Link werden Ihnen zugeordnet."
+#. js-lingui-id: t8SqKm
+#: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
+msgid "Signed up"
+msgstr "Registriert"
 
 #. js-lingui-id: qTFDyz
 #: src/sections/pricing-plans/PricingIntro.tsx
@@ -8403,11 +8394,6 @@ msgstr "Sitemap"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Skeleton Loading"
 msgstr "Skeleton Loading"
-
-#. js-lingui-id: PCSkw2
-#: src/partners-marketplace/PartnerCoverageSection.tsx
-msgid "Skills"
-msgstr "Fähigkeiten"
 
 #. js-lingui-id: hnlGzG
 #: src/client-brief/client-brief-copy.ts
@@ -8465,7 +8451,7 @@ msgid "Soft delete feature added: Deleted records are now hidden from view but r
 msgstr "Soft-Delete-Funktion hinzugefügt: Gelöschte Datensätze werden jetzt in der Ansicht ausgeblendet, können aber über die Option \"Gelöschter Datensatz\" im Optionsmenü eines Objekts wiederhergestellt werden. Kein Drama mehr!"
 
 #. js-lingui-id: mOUTs1
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Software companies whose customers need a CRM."
 msgstr "Softwareunternehmen, deren Kunden ein CRM benötigen."
 
@@ -8573,7 +8559,7 @@ msgid "SSO & security rules: move to Ultimate"
 msgstr "SSO & Sicherheitsregeln: Wechsel zu Ultimate"
 
 #. js-lingui-id: bHl+Jk
-#: src/sections/partner-programs/PartnerLevels.tsx
+#: src/sections/partner-programs/IntegratorLevelCards.tsx
 msgid "Start as an integrator, *grow into a lead*"
 msgstr "Starten Sie als Integrator, *werden Sie zum Lead*"
 
@@ -8673,9 +8659,13 @@ msgstr "Subfeld-Filterung wird jetzt für Währungs-, Adress-, Namens-, E-Mail-,
 msgid "Subdomain (yourco.twenty.com)"
 msgstr "Subdomain (yourco.twenty.com)"
 
+#. js-lingui-id: UJmAAK
+#: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
+msgid "Subject"
+msgstr "Betreff"
+
 #. js-lingui-id: 578pU6
 #: src/app/[locale]/(site)/partners/page.tsx
-#: src/app/[locale]/(site)/partners/profile/[slug]/page.tsx
 msgid "Submit a brief"
 msgstr "Kurze Projektbeschreibung einreichen"
 
@@ -8690,6 +8680,8 @@ msgid "Submit a project brief and get matched with a certified Twenty partner fo
 msgstr "Reichen Sie eine Projektbeschreibung ein und lassen Sie sich für Migration, Anpassung und CRM-Einführung mit einem zertifizierten Twenty-Partner zusammenbringen."
 
 #. js-lingui-id: H5/rZQ
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 #: src/partner-application/partner-application-copy.ts
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "Submit application"
@@ -8821,6 +8813,9 @@ msgstr "Vertrieb kontaktieren"
 #: src/sections/customers-catalog-signoff/CustomersCatalogSignoff.tsx
 #: src/sections/case-study-detail/CustomersCaseStudySignoff.tsx
 #: src/contact-cal/ContactCalModal.tsx
+#: src/app/[locale]/(site)/partners/page.tsx
+#: src/app/[locale]/(site)/partners/integrators/page.tsx
+#: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "Talk to us"
 msgstr "Kontaktieren Sie uns"
 
@@ -8865,7 +8860,7 @@ msgid "Tech partner"
 msgstr "Technologiepartner"
 
 #. js-lingui-id: 8UHeD8
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Tech partners"
 msgstr "Technologiepartner"
 
@@ -8875,7 +8870,6 @@ msgid "Technical notes"
 msgstr "Technische Hinweise"
 
 #. js-lingui-id: y+bLyB
-#: src/partners-marketplace/PartnerCoverageSection.tsx
 #: src/partner-application/partner-application-copy.ts
 msgid "Technical skills"
 msgstr "Technische Fähigkeiten"
@@ -8885,10 +8879,10 @@ msgstr "Technische Fähigkeiten"
 msgid "Tell us about the implementation *"
 msgstr "Erzähle uns etwas über die Implementierung *"
 
-#. js-lingui-id: 5aDkVu
-#: src/sections/partner-programs/integrator-steps.data.ts
-msgid "Tell us about your company, the clients you work with and what you have built with Twenty. It takes a few minutes."
-msgstr "Erzähl uns von deinem Unternehmen, den Kunden, mit denen du arbeitest, und was du mit Twenty aufgebaut hast. Es dauert nur ein paar Minuten."
+#. js-lingui-id: WMi4Yc
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "Tell us about your company, your clients and what you've built with Twenty."
+msgstr "Erzählen Sie uns von Ihrem Unternehmen, Ihren Kunden und dem, was Sie mit Twenty entwickelt haben."
 
 #. js-lingui-id: 5N30dV
 #: src/client-brief/client-brief-copy.ts
@@ -8910,7 +8904,8 @@ msgid "Tell us what you need and get matched with a certified Twenty partner in 
 msgstr "Teilen Sie uns mit, was Sie benötigen, und wir vermitteln Ihnen innerhalb von 48 Stunden einen zertifizierten Twenty-Partner, oder durchsuchen Sie das Verzeichnis von Agenturen und Beratern, die das Open-Source-CRM migrieren, anpassen und betreiben."
 
 #. js-lingui-id: kjnQvE
-#: src/partners-marketplace/MarketplaceBriefPrompt.tsx
+#: src/sections/partners-directory/PartnersClosing.tsx
+#: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Tell us what you need and we'll match you with a certified Twenty partner."
 msgstr "Sagen Sie uns, was Sie brauchen, und wir bringen Sie mit einem zertifizierten Twenty-Partner zusammen."
 
@@ -9272,8 +9267,13 @@ msgstr "Die Timeline auf jeder Datensatzseite wurde deutlich verbessert. Sie lie
 msgid "The Update Record step can now fill custom fields on emails and calendar events, such as a category picked by a Classify step."
 msgstr "Der Schritt „Datensatz aktualisieren“ kann jetzt benutzerdefinierte Felder in E-Mails und Kalenderereignissen ausfüllen, beispielsweise eine von einem Klassifizierungsschritt ausgewählte Kategorie."
 
+#. js-lingui-id: ttBM7V
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "Their brief, company and contact, in your workspace"
+msgstr "Ihr Briefing, Unternehmen und Kontakt in Ihrem Workspace"
+
 #. js-lingui-id: u0uFxg
-#: src/sections/testimonials/TestimonialsCarousel.tsx
+#: src/sections/testimonials/Testimonials.tsx
 msgid "They are the real sales"
 msgstr "Sie sind der eigentliche Vertrieb"
 
@@ -9307,11 +9307,6 @@ msgstr "Denkt nach"
 msgid "This feature gives you the ability to merge two records into one. This combines their information and keeps linked data, helping you remove duplicates and keep records accurate."
 msgstr "Mit dieser Funktion können Sie zwei Datensätze zu einem zusammenführen. Dadurch werden ihre Informationen kombiniert und verknüpfte Daten erhalten, sodass Sie Duplikate entfernen und Datensätze korrekt halten können."
 
-#. js-lingui-id: 8Zj6he
-#: src/app/[locale]/(site)/partners/integrators/page.tsx
-msgid "Three steps, and no fee to join. You set your own rates and keep what you bill."
-msgstr "Drei Schritte und keine Teilnahmegebühr. Du legst deine eigenen Preise fest und behältst, was du in Rechnung stellst."
-
 #. js-lingui-id: cklVjM
 #: src/client-brief/client-brief-copy.ts
 msgid "Timeline"
@@ -9322,25 +9317,25 @@ msgstr "Zeitplan"
 msgid "Timor-Leste 🇹🇱"
 msgstr "Timor‑Leste 🇹🇱"
 
+#. js-lingui-id: /jQctM
+#: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
+msgid "To"
+msgstr "An"
+
 #. js-lingui-id: WwTFtc
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "To enhance privacy, you can now add specific email addresses to a blocklist within the \"Accounts\" settings. This feature prevents sensitive content from being synced to the CRM when corresponding with certain individuals. This can be particularly useful when managing sensitive deals."
 msgstr "Zur Verbesserung des Datenschutzes können Sie jetzt bestimmte E-Mail-Adressen in den \"Accounts\"-Einstellungen zu einer Blockliste hinzufügen. Diese Funktion verhindert, dass sensible Inhalte beim Austausch mit bestimmten Personen mit dem CRM synchronisiert werden. Das ist besonders nützlich beim Management sensibler Deals."
 
-#. js-lingui-id: nbbO2k
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-msgid "To get started"
-msgstr "Für den Einstieg"
-
-#. js-lingui-id: N4bU08
-#: src/sections/partner-hero/integrator-hero-stats.data.ts
-msgid "To join"
-msgstr "Zum Beitritt"
-
 #. js-lingui-id: ijf9QM
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "To maintain the simplicity of Twenty, we are introducing \"Advanced Settings.\" This option consolidates all settings intended for advanced use cases, often preferred by developers, such as API and function settings or security settings."
 msgstr "Um die Einfachheit von Twenty zu bewahren, führen wir \"Advanced Settings\" ein. Diese Option fasst alle Einstellungen für fortgeschrittene Use Cases zusammen, die häufig von Entwicklern bevorzugt werden, wie API- und Funktions-Einstellungen oder Sicherheitseinstellungen."
+
+#. js-lingui-id: 1i1VFl
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "To: Newsletter subscribers"
+msgstr "An: Newsletter-Abonnentinnen und -Abonnenten"
 
 #. js-lingui-id: aeKe9G
 #: src/sections/product-feature/TasksVisual/TasksVisual.tsx
@@ -9402,10 +9397,10 @@ msgstr "Verfolgen Sie jede Release mit Changelogs, Highlights und Demos der neue
 msgid "Track relationships, manage pipelines, and take action quickly with an intuitive CRM that helps your team move faster from day one with confidence."
 msgstr "Verfolgen Sie Beziehungen, managen Sie Pipelines und handeln Sie schnell – mit einem intuitiven CRM, das Ihrem Team hilft, ab dem ersten Tag mit Vertrauen schneller voranzukommen."
 
-#. js-lingui-id: OYcL1T
-#: src/sections/partner-lead/partner-services.data.ts
-msgid "Training & RevOps"
-msgstr "Schulung & RevOps"
+#. js-lingui-id: wI5PeU
+#: src/sections/partners-directory/PartnersServices.tsx
+msgid "Training and RevOps"
+msgstr "Schulung und RevOps"
 
 #. js-lingui-id: MtCqjl
 #: src/partners-marketplace/data/partner-scope-options.ts
@@ -9457,11 +9452,6 @@ msgstr "Versuche es in ein paar Minuten erneut."
 #: src/ui/FilterEmptyState.tsx
 msgid "Try removing a filter."
 msgstr "Versuche, einen Filter zu entfernen."
-
-#. js-lingui-id: qhmtws
-#: src/partners-marketplace/EmptyState.tsx
-msgid "Try removing some filters or browse all partners."
-msgstr "Versuchen Sie, einige Filter zu entfernen, oder durchsuchen Sie alle Partner."
 
 #. js-lingui-id: D5Kf4t
 #: src/sections/why-twenty-editorial/editorials.data.ts
@@ -9909,20 +9899,10 @@ msgstr "Vietnam 🇻🇳"
 msgid "Vietnamese"
 msgstr "Vietnamesisch"
 
-#. js-lingui-id: 9nyGVq
-#: src/partners-marketplace/CaseStudyModal.tsx
-msgid "View case study"
-msgstr "Fallstudie ansehen"
-
 #. js-lingui-id: V4nZs/
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "View Groups"
 msgstr "Ansichtsgruppen"
-
-#. js-lingui-id: 73lp8c
-#: src/partners-marketplace/PartnerCard.tsx
-msgid "View profile"
-msgstr "Profil ansehen"
 
 #. js-lingui-id: BAzC1v
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -9990,11 +9970,6 @@ msgstr "W3villa Technologies wollte das Problem richtig lösen – nicht mit ein
 msgid "W3villa used Twenty as a production-grade framework for the data model, permissions, authentication, and workflow engine they would otherwise have rebuilt themselves."
 msgstr "W3villa nutzte Twenty als produktionsreifes Framework für das Datenmodell, Berechtigungen, Authentifizierung und die Workflow‑Engine, die sie sonst selbst neu aufgebaut hätten."
 
-#. js-lingui-id: +uJeMJ
-#: src/sections/partner-lead/PartnerBecomeStrip.tsx
-msgid "Want to *offer* Twenty services?"
-msgstr "Möchten Sie Twenty-Dienstleistungen *anbieten*?"
-
 #. js-lingui-id: 9cL2b3
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Watch recordings alongside their transcripts. Click a transcript entry to jump to that moment, and follow along with highlighted words and automatic scrolling during playback."
@@ -10031,17 +10006,30 @@ msgstr "Wir haben die Performance der App verbessert und pro Seite über 500 ms 
 msgid "We have significantly enhanced our search performance, making it feel instantaneous when searching for records such as people, companies, or tasks."
 msgstr "Wir haben unsere Such-Performance deutlich verbessert, sodass sich die Suche nach Datensätzen wie People, Companies oder Tasks nahezu sofortig anfühlt."
 
-#. js-lingui-id: VAOWAS
-#: src/sections/partner-programs/integrator-steps.data.ts
-msgid "We review every application by hand, then send you your partner code."
-msgstr "Wir prüfen jede Bewerbung manuell und senden Ihnen anschließend Ihren Partnercode."
+#. js-lingui-id: E1Lj/n
+#: src/sections/partner-programs/partner-levels.data.ts
+msgid "We introduce you to the client"
+msgstr "Wir stellen Ihnen den Kunden vor"
+
+#. js-lingui-id: PIsLhv
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "We keep reader pitches in Twenty. When it’s time to plan an issue, our shortlist is already there."
+msgstr "Wir verwalten Leservorschläge in Twenty. Wenn es Zeit ist, eine Ausgabe zu planen, ist unsere Vorauswahl bereits da."
+
+#. js-lingui-id: 0p08ek
+#: src/sections/partner-programs/integrator-stepper-steps.data.ts
+msgid "We review every application by hand, then send you your code."
+msgstr "Wir prüfen jede Bewerbung manuell und senden Ihnen dann Ihren Code."
 
 #. js-lingui-id: 7YB68b
-#: src/sections/partner-programs/creator-steps.data.ts
-#: src/app/[locale]/(site)/partners/creators/page.tsx
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "We review every application within 5 business days and send your link once you're approved."
 msgstr "Wir prüfen jede Bewerbung innerhalb von 5 Werktagen und senden Ihnen Ihren Link, sobald Sie angenommen wurden."
+
+#. js-lingui-id: YR1iN5
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "We review every application within 5 business days, then send your link."
+msgstr "Wir prüfen jede Bewerbung innerhalb von 5 Werktagen und senden dir anschließend deinen Link."
 
 #. js-lingui-id: l7iJRt
 #: src/platform/releases/ReleaseNotes.tsx
@@ -10101,7 +10089,7 @@ msgid "Website or GitHub *"
 msgstr "Website oder GitHub *"
 
 #. js-lingui-id: KINqeH
-#: src/sections/partner-lead/PartnerServicesExplainer.tsx
+#: src/sections/partners-directory/PartnersServices.tsx
 msgid "What a Twenty partner does"
 msgstr "Was ein Twenty-Partner macht"
 
@@ -10222,6 +10210,11 @@ msgstr "Was sie abdecken"
 msgid "What this means"
 msgstr "Was das bedeutet"
 
+#. js-lingui-id: zS4M16
+#: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
+msgid "What you built"
+msgstr "Was Sie entwickelt haben"
+
 #. js-lingui-id: QCHIzm
 #: src/partner-application/partner-application-copy.ts
 msgid "What you cover *"
@@ -10322,7 +10315,7 @@ msgid "Who it was for, what you built, which of the four areas you used…"
 msgstr "Für wen es war, was du gebaut hast, welche der vier Bereiche du verwendet hast …"
 
 #. js-lingui-id: G3PhW3
-#: src/sections/affiliate-program/AffiliateAudiences.tsx
+#: src/sections/partner-programs/CreatorAudiences.tsx
 msgid "Who it's for"
 msgstr "Für wen es ist"
 
@@ -10689,11 +10682,6 @@ msgstr "Sie können Ihre Datensätze jetzt in einer monatlichen Kalenderansicht 
 msgid "You don't buy your deployment pipeline off the shelf. You don't rent your data warehouse from a vendor who decides the schema. You build it, you own it, you iterate on it every week. CRM is going the same way. The teams that treat it as infrastructure they own will compound an advantage every quarter."
 msgstr "Ihre Deployment‑Pipeline kaufen Sie nicht von der Stange. Ihr Data Warehouse mieten Sie nicht von einem Anbieter, der das Schema festlegt. Sie bauen es, Sie besitzen es, Sie iterieren jede Woche daran. Mit CRM ist es genauso. Teams, die es als Infrastruktur behandeln, die ihnen gehört, werden sich jedes Quartal einen Vorteil aufbauen."
 
-#. js-lingui-id: ioTagD
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "You implement Twenty *for your clients?*"
-msgstr "Du implementierst Twenty *für deine Kunden?*"
-
 #. js-lingui-id: lcwHh9
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "You implement Twenty for clients you bring yourself."
@@ -10718,6 +10706,11 @@ msgstr "Ihre Kurzbeschreibung"
 #: src/sections/enterprise-activate/EnterpriseActivateHero.tsx
 msgid "Your checkout is complete. Follow the steps below to copy your license key into your Twenty instance."
 msgstr "Ihr Checkout ist abgeschlossen. Folgen Sie den Schritten unten, um Ihren Lizenzschlüssel in Ihre Twenty‑Instanz zu kopieren."
+
+#. js-lingui-id: d/bkba
+#: src/sections/partner-programs/IntegratorLedger.tsx
+msgid "Your commission"
+msgstr "Ihre Provision"
 
 #. js-lingui-id: rcT2v7
 #: src/sections/pricing-plans/plans-data.ts
@@ -10750,7 +10743,7 @@ msgid "Your workspace is backed by a git repo, so you can branch, review in pull
 msgstr "Ihr Workspace wird von einem Git-Repo unterstützt, sodass Sie Branches erstellen, in Pull Requests reviewen und Änderungen auf dieselbe Weise zurückrollen können, wie Sie Code ausliefern."
 
 #. js-lingui-id: MWF4pS
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "YouTube, newsletters, LinkedIn, TikTok: anyone covering GTM tools."
 msgstr "YouTube, Newsletter, LinkedIn, TikTok: alle, die über GTM-Tools berichten."
 

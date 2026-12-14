@@ -1,8 +1,5 @@
 import { useApplicationConnectedAccountSelectOptions } from '@/accounts/hooks/useApplicationConnectedAccountSelectOptions';
-import { myConnectedAccountsState } from '@/accounts/states/myConnectedAccountsState';
-import { filterActiveConnectedAccountsOfApplication } from '@/accounts/utils/filterActiveConnectedAccountsOfApplication';
 import { AppMenuItemIcon } from '@/applications/components/AppMenuItemIcon';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { Select } from '@/ui/input/components/Select';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -13,7 +10,7 @@ import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/Workflo
 import { WorkflowStepFilterBuilder } from '@/workflow/workflow-steps/filters/components/WorkflowStepFilterBuilder';
 import { type FilterSettings } from '@/workflow/workflow-steps/filters/types/FilterSettings';
 import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useAppEventsForWorkflowTrigger';
-import { buildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/utils/buildAppEventWorkflowTrigger';
+import { useBuildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useBuildAppEventWorkflowTrigger';
 import { getAppEventSelectOptions } from '@/workflow/workflow-trigger/utils/getAppEventSelectOptions';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -41,8 +38,7 @@ export const WorkflowEditTriggerAppEventForm = ({
   const { t } = useLingui();
   const { appEvents } = useAppEventsForWorkflowTrigger();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const myConnectedAccounts = useAtomStateValue(myConnectedAccountsState);
-  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const buildAppEventWorkflowTrigger = useBuildAppEventWorkflowTrigger();
   const { eventUniversalIdentifier, connectedAccountId } = trigger.settings;
 
   const selectedAppEvent = appEvents.find(
@@ -96,28 +92,9 @@ export const WorkflowEditTriggerAppEventForm = ({
       return;
     }
 
-    const appEventWorkflowTrigger = buildAppEventWorkflowTrigger(appEvent);
-
-    const myConnectedAccountId = isDefined(
-      getEventSchemaConnectionPropertyName(appEvent.schema),
-    )
-      ? filterActiveConnectedAccountsOfApplication({
-          connectedAccounts: myConnectedAccounts,
-          applicationId: appEvent.applicationId,
-        }).find(
-          (connectedAccount) =>
-            connectedAccount.userWorkspaceId ===
-            currentWorkspaceMember?.userWorkspaceId,
-        )?.id
-      : undefined;
-
     triggerOptions.onTriggerUpdate({
       ...trigger,
-      ...appEventWorkflowTrigger,
-      settings: {
-        ...appEventWorkflowTrigger.settings,
-        connectedAccountId: myConnectedAccountId,
-      },
+      ...buildAppEventWorkflowTrigger(appEvent),
     });
   };
 

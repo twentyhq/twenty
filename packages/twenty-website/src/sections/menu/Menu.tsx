@@ -3,12 +3,11 @@
 import { Drawer } from '@base-ui/react/drawer';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
-import { IconMenu2, IconX } from '@tabler/icons-react';
+import { IconMenu2, IconX, TwentyLogo } from '@/icons';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { useCallback, useState } from 'react';
 
-import { TwentyLogo } from '@/icons';
 import { type CommunityStats } from '@/platform/community';
 import { LocalizedLink } from '@/platform/i18n/LocalizedLink';
 import { MENU_STYLE_BACKGROUND_VAR, useMenuStyle } from '@/platform/menu-style';
@@ -17,13 +16,13 @@ import {
   DURATION,
   EASING,
   buildSchemeDeclarations,
-  color,
   mediaUp,
   MENU_HEIGHT_PX,
   type Scheme,
   semanticColor,
   spacing,
   Z_INDEX,
+  FOCUS_RING,
 } from '@/tokens';
 import { Button, Container, IconButton } from '@/ui';
 
@@ -80,8 +79,7 @@ const LogoLink = styled(LocalizedLink)`
   text-decoration: none;
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
 
