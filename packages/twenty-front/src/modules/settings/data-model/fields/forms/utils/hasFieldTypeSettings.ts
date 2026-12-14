@@ -1,5 +1,5 @@
-import { SETTINGS_PREVIEWABLE_FIELD_TYPES } from '@/settings/data-model/constants/SettingsPreviewableFieldTypes';
 import { canBeUnique } from '@/settings/data-model/fields/forms/utils/canBeUnique';
+import { isFieldTypeSupportedInSettings } from '@/settings/data-model/utils/isFieldTypeSupportedInSettings';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 const FIELD_TYPES_WITH_SETTINGS: FieldMetadataType[] = [
@@ -20,6 +20,6 @@ const FIELD_TYPES_WITH_SETTINGS: FieldMetadataType[] = [
 ];
 
 export const hasFieldTypeSettings = (fieldType: FieldMetadataType) =>
-  SETTINGS_PREVIEWABLE_FIELD_TYPES.includes(fieldType) &&
   (FIELD_TYPES_WITH_SETTINGS.includes(fieldType) ||
-    canBeUnique({ type: fieldType }));
+    canBeUnique({ type: fieldType })) &&
+  isFieldTypeSupportedInSettings(fieldType);

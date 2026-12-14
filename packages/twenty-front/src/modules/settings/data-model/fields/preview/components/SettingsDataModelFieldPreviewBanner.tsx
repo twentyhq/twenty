@@ -4,9 +4,9 @@ import { useFormContext } from 'react-hook-form';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { SettingsPreviewBanner } from '@/settings/components/SettingsPreviewBanner';
-import { SETTINGS_PREVIEWABLE_FIELD_TYPES } from '@/settings/data-model/constants/SettingsPreviewableFieldTypes';
 import { SettingsDataModelFieldPreviewWidget } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewWidget';
 import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model/types/SettingsDataModelFieldEditFormValues';
+import { isFieldTypeSupportedInSettings } from '@/settings/data-model/utils/isFieldTypeSupportedInSettings';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 type PreviewFieldMetadataItem = Pick<
@@ -83,7 +83,10 @@ export const SettingsDataModelFieldPreviewBanner = ({
   const { t } = useLingui();
   const { watch } = useFormContext<SettingsDataModelFieldEditFormValues>();
 
-  if (!SETTINGS_PREVIEWABLE_FIELD_TYPES.includes(fieldType)) {
+  if (
+    fieldType === FieldMetadataType.ACTOR ||
+    !isFieldTypeSupportedInSettings(fieldType)
+  ) {
     return null;
   }
 
