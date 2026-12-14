@@ -24,7 +24,7 @@ let merged = 0;
 let missing = 0;
 const rows = readLines(join(variantDir, 'results.jsonl')).map((row) => {
   const testCase = cases.get(row.meta?.original_id ?? row.prompt_id);
-  const hasRubric = Boolean(testCase?.rubric);
+  const hasRubric = typeof testCase?.rubric === 'string' && testCase.rubric !== '';
   const rubricGrade = grades.get(`${row.prompt_id}\0${row.rep}`);
   // a failed or timed-out turn already scored 0; the judge does not grade it
   if (hasRubric && !row.platform_error) {
