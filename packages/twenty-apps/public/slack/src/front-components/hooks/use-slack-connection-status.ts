@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { SLACK_ROSTER_MATCH_RUN_OUTCOME_KV_KEY } from 'src/logic-functions/constants/slack-roster-match-run-outcome-kv-key';
 import { asRecord } from 'src/logic-functions/utils/as-record.util';
+import { findPreferredSlackConnection } from 'src/logic-functions/utils/find-preferred-slack-connection';
 import { getSlackConnectedAccountTeamKvKey } from 'src/logic-functions/utils/get-slack-connected-account-team-kv-key';
 
 type SlackConnectionStatus = {
@@ -49,9 +50,7 @@ const fetchSlackConnectionStatus = async (): Promise<SlackConnectionStatus> => {
       readAppKeyValue(SLACK_ROSTER_MATCH_RUN_OUTCOME_KV_KEY),
     ]);
 
-    const connection =
-      appConnections.find(({ scope }) => scope === 'WORKSPACE') ??
-      appConnections[0];
+    const connection = findPreferredSlackConnection(appConnections);
 
     if (!isDefined(connection)) {
       return DISCONNECTED_SLACK_CONNECTION_STATUS;
