@@ -9,6 +9,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Logic functions are server-side TypeScript functions that run on the Twenty platform. They can be triggered by HTTP requests, cron schedules, or database events — and can also be exposed as tools for AI agents.
 
+Keep inline work short and predictable. For bulk edits, long imports and
+rate-limited services, see [when to batch or queue work](/developers/extend/apps/guides/logic-and-performance).
+
 <AccordionGroup>
 <Accordion title="defineLogicFunction" description="Define logic functions and their triggers">
 
@@ -44,15 +47,6 @@ export default defineLogicFunction({
     httpMethod: 'POST',
     isAuthRequired: true,
   },
-  /*eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-    action: 'created',
-  },*/
-  /*cronTriggerSettings: {
-    pattern: '0 0 1 1 *',
-  },*/
 });
 ```
 
@@ -450,6 +444,7 @@ The payload includes:
 | `workspaceId`                                    | Workspace where the event happened.                                                                        |
 | `objectMetadata`                                 | Metadata for the object that changed.                                                                      |
 | `recordId`                                       | Id of the changed record.                                                                                  |
+| `eventId`                                        | Stable ID of this change, shared across deliveries and retries.                                             |
 | `userId`, `userWorkspaceId`, `workspaceMemberId` | Actor fields when the event was caused by a workspace user.                                                |
 | `properties`                                     | Record data for the event, with `before`, `after`, `diff`, and `updatedFields` depending on the operation. |
 
@@ -572,24 +567,27 @@ const handler = async (event: PersonDestroyedEvent) => {
 
 #### Batching database events
 
-A bulk write emits many events at once: importing a mailbox, for instance, can update thousands of records in a single operation, and one call per record floods the queue. Set `batchMode` to receive them together:
+A bulk write can update thousands of records at once. Set `batchMode` to receive
+events together and watch the fields the handler uses. See [Queue enrichment
+after a bulk edit](/developers/extend/apps/guides/logic-and-performance#queue-enrichment-after-a-bulk-edit)
+for a complete trigger that paces calls to an external provider.
+
+The handler receives a `DatabaseEventBatchPayload` with the same metadata
+as `DatabaseEventPayload` and an `events` array for the individual changes.
 
 ```ts
-export default defineLogicFunction({
-  ...,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-    action: 'updated',
-    batchMode: true,
-  },
-});
-```
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+import type {
+  DatabaseEventBatchPayload,
+  ObjectRecordUpdateEvent,
+} from 'twenty-sdk/logic-function';
 
-The handler then receives a `DatabaseEventBatchPayload`, which carries the same metadata as `DatabaseEventPayload` but replaces the record-level fields with an `events` array:
+const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
 
-```ts
+type Person = { emails?: { primaryEmail?: string } };
 type PeopleUpdatedBatch = DatabaseEventBatchPayload<
   ObjectRecordUpdateEvent<Person>
 >;
@@ -601,6 +599,20 @@ const handler = async (batch: PeopleUpdatedBatch) => {
 
   return { workspaceId: batch.workspaceId, updatedEmails };
 };
+
+export default defineLogicFunction({
+  universalIdentifier: 'dea21374-eb9d-4c0a-b163-515051269ca2',
+  name: 'on-person-email-updated',
+  timeoutSeconds: 5,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: PERSON.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+    batchMode: true,
+  },
+  handler,
+});
 ```
 
 <Note>
