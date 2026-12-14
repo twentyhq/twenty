@@ -1,30 +1,159 @@
 import { t } from '@lingui/core/macro';
-import { isString } from '@sniptt/guards';
-import { type SettingsFormAiForm } from 'twenty-shared/ai';
+import { isNonEmptyString, isNull, isString } from '@sniptt/guards';
+import {
+  type SettingsFormAiEditableField,
+  type SettingsFormAiForm,
+  type SettingsFormAiValue,
+} from 'twenty-shared/ai';
 import { TAG_COLORS } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { isDefined, isFieldMetadataOptionActive } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isFieldMetadataOptionActive,
+  isFormulaFieldMetadataType,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
+import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOptionValueFromLabel';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
+import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
 import { convertSettingsFormAiListToSelectOptions } from '@/settings/data-model/fields/forms/select/utils/convertSettingsFormAiListToSelectOptions';
 import {
   FieldMetadataType,
   SettingsFormAiFormType,
 } from '~/generated-metadata/graphql';
 
-export type NewFieldSettingsFormAiValues = {
+type NewFieldBaseSettingsFormAiValues = {
   label: string;
   icon: string | null;
+};
+
+type NewFieldSelectSettingsFormAiValues = {
   options?: FieldMetadataItemOption[];
 };
+
+type NewFieldFormulaSettingsFormAiValues = Pick<
+  SettingsDataModelFieldFormulaFormValues,
+  'formula' | 'formulaCurrencyCode'
+>;
+
+export type NewFieldSettingsFormAiValues = NewFieldBaseSettingsFormAiValues &
+  NewFieldSelectSettingsFormAiValues &
+  NewFieldFormulaSettingsFormAiValues;
 
 const SELECT_FIELD_TYPES: FieldMetadataType[] = [
   FieldMetadataType.SELECT,
   FieldMetadataType.MULTI_SELECT,
 ];
+
+const getCurrentOptionValuesDescription = (
+  activeOptions: FieldMetadataItemOption[],
+) => {
+  if (!isNonEmptyArray(activeOptions)) {
+    return undefined;
+  }
+
+  const optionValues = activeOptions
+    .map(({ label, value }) => doNotTranslate(`'${value}' for ${label}`))
+    .join(', ');
+
+  return doNotTranslate(`Current option values: ${optionValues}.`);
+};
+
+const OPTION_VALUE_EXAMPLE_LABELS = [
+  doNotTranslate('In progress'),
+  doNotTranslate('2nd round'),
+];
+
+const getNewOptionValueDescription = () => {
+  const examples = OPTION_VALUE_EXAMPLE_LABELS.map((label) =>
+    doNotTranslate(`'${computeOptionValueFromLabel(label)}' for ${label}`),
+  ).join(' and ');
+
+  return doNotTranslate(
+    `A new option's value comes from its label: transliterated without accents, in upper case, with every run of other characters as one underscore, and OPT before a leading digit, e.g. ${examples}.`,
+  );
+};
+
+const getFormulaReturnDescription = ({
+  fieldType,
+  activeOptions,
+}: {
+  fieldType: FieldMetadataType;
+  activeOptions: FieldMetadataItemOption[];
+}) => {
+  switch (fieldType) {
+    case FieldMetadataType.SELECT:
+      return [
+        doNotTranslate(
+          'Must return the value of one of the options, in single quotes.',
+        ),
+        getCurrentOptionValuesDescription(activeOptions),
+        getNewOptionValueDescription(),
+      ]
+        .filter(isDefined)
+        .join(' ');
+    case FieldMetadataType.RATING:
+      return doNotTranslate('Must return a number from 1 to 5.');
+    case FieldMetadataType.CURRENCY:
+      return doNotTranslate(
+        'Returns the amount in micros: 1 unit is 1,000,000.',
+      );
+    default:
+      return undefined;
+  }
+};
+
+const getFormulaEditableFields = ({
+  fieldType,
+  activeOptions,
+}: {
+  fieldType: FieldMetadataType;
+  activeOptions: FieldMetadataItemOption[];
+}): SettingsFormAiEditableField[] => {
+  const formulaField: SettingsFormAiEditableField = {
+    name: 'formula',
+    label: t`Formula`,
+    description: [
+      doNotTranslate(
+        'Computes the field from other fields of the record. Null when people enter the value by hand.',
+      ),
+      getFormulaReturnDescription({ fieldType, activeOptions }),
+    ]
+      .filter(isDefined)
+      .join(' '),
+    type: 'TEXT',
+    isNullable: true,
+  };
+
+  if (fieldType !== FieldMetadataType.CURRENCY) {
+    return [formulaField];
+  }
+
+  return [
+    formulaField,
+    {
+      name: 'formulaCurrencyCode',
+      label: t`Formula currency`,
+      description: doNotTranslate(
+        "Currency of the computed amount, required when the formula is set: a code in single quotes such as 'USD', or another field's currency code such as amount.currencyCode.",
+      ),
+      type: 'TEXT',
+      isNullable: true,
+    },
+  ];
+};
+
+const toFormulaExpression = (value: SettingsFormAiValue | undefined) => {
+  if (isNull(value)) {
+    return '';
+  }
+
+  return isString(value) ? value : undefined;
+};
 
 export const buildNewFieldSettingsFormAiIntegration = ({
   objectMetadataItem,
@@ -45,6 +174,12 @@ export const buildNewFieldSettingsFormAiIntegration = ({
   const currentOptions = SELECT_FIELD_TYPES.includes(fieldType)
     ? values.options
     : undefined;
+  const activeOptions = (currentOptions ?? []).filter(
+    isFieldMetadataOptionActive,
+  );
+  const hasFormula = isFormulaFieldMetadataType(fieldType);
+  const hasFormulaCurrencyCode =
+    hasFormula && fieldType === FieldMetadataType.CURRENCY;
 
   return {
     formType: SettingsFormAiFormType.FIELD,
@@ -74,14 +209,23 @@ export const buildNewFieldSettingsFormAiIntegration = ({
             },
           ]
         : []),
+      ...(hasFormula
+        ? getFormulaEditableFields({ fieldType, activeOptions })
+        : []),
     ],
     values: {
       label: values.label,
       icon: values.icon,
       ...(isDefined(currentOptions) && {
-        options: currentOptions
-          .filter(isFieldMetadataOptionActive)
-          .map(({ label, color }) => ({ label, color })),
+        options: activeOptions.map(({ label, color }) => ({ label, color })),
+      }),
+      ...(hasFormula && {
+        formula: isNonEmptyString(values.formula) ? values.formula : null,
+      }),
+      ...(hasFormulaCurrencyCode && {
+        formulaCurrencyCode: isNonEmptyString(values.formulaCurrencyCode)
+          ? values.formulaCurrencyCode
+          : null,
       }),
     },
     validationErrors,
@@ -99,7 +243,12 @@ export const buildNewFieldSettingsFormAiIntegration = ({
         }),
       ),
     },
-    onUpdate: (update) =>
+    onUpdate: (update) => {
+      const formula = toFormulaExpression(update.formula);
+      const formulaCurrencyCode = toFormulaExpression(
+        update.formulaCurrencyCode,
+      );
+
       onUpdate({
         ...(isString(update.label) && { label: update.label }),
         ...(isString(update.icon) && { icon: update.icon }),
@@ -110,6 +259,10 @@ export const buildNewFieldSettingsFormAiIntegration = ({
               currentOptions,
             }),
           }),
-      }),
+        ...(hasFormula && isDefined(formula) && { formula }),
+        ...(hasFormulaCurrencyCode &&
+          isDefined(formulaCurrencyCode) && { formulaCurrencyCode }),
+      });
+    },
   };
 };
