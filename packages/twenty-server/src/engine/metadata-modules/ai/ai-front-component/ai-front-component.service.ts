@@ -30,8 +30,9 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FrontComponentQuery } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-query.type';
+import { getApplicationChangeApproval } from 'src/engine/core-modules/application/application-tools/utils/get-application-change-approval.util';
 import { buildFrontComponentPreviewContext } from 'src/engine/metadata-modules/ai/ai-front-component/utils/build-front-component-preview-context.util';
-import { isFrontComponentPublishApproved } from 'src/engine/metadata-modules/ai/ai-front-component/utils/is-front-component-publish-approved.util';
+import { PUBLISH_FRONT_COMPONENT_TOOL } from 'src/engine/metadata-modules/ai/ai-front-component/constants/publish-front-component-tool.constant';
 
 const DRAFT_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
@@ -391,8 +392,14 @@ export class AiFrontComponentService {
   }) {
     const { workspaceId, userWorkspaceId, authContext } = context;
 
+    const approval = getApplicationChangeApproval({
+      context,
+      toolName: PUBLISH_FRONT_COMPONENT_TOOL.name,
+      actionDescription: 'Saving a component',
+    });
+
     if (
-      !isFrontComponentPublishApproved(context) ||
+      !approval.isApproved ||
       !isDefined(userWorkspaceId) ||
       !isDefined(authContext)
     ) {
