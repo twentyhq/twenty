@@ -192,4 +192,97 @@ describe('validateWorkflowStepParams', () => {
       ).toEqual([]);
     });
   });
+
+  describe('step filter left operand', () => {
+    const CONDITION_STEP_ID = '3f2b8c1e-6d4a-4b7e-9c2f-1a5e8d7b6c40';
+
+    const stepFilterInput = (stepOutputKey: string) => ({
+      stepFilterGroups: [{ id: 'group-1', logicalOperator: 'AND' }],
+      stepFilters: [
+        {
+          id: 'filter-1',
+          type: 'boolean',
+          stepOutputKey,
+          operand: 'IS',
+          value: 'true',
+          stepFilterGroupId: 'group-1',
+        },
+      ],
+    });
+
+    const filterStepIssues = (
+      type: 'IF_ELSE' | 'FILTER',
+      stepOutputKey: string,
+    ) =>
+      validateWorkflowStepParams({
+        trigger: undefined,
+        steps: [
+          {
+            id: CONDITION_STEP_ID,
+            name: 'Is Google',
+            type,
+            valid: true,
+            settings: {
+              input: {
+                ...stepFilterInput(stepOutputKey),
+                ...(type === 'IF_ELSE'
+                  ? {
+                      branches: [
+                        { id: 'if', nextStepIds: [], filterGroupId: 'group-1' },
+                        { id: 'else', nextStepIds: [] },
+                      ],
+                    }
+                  : {}),
+              },
+              outputSchema: {},
+              errorHandlingOptions: {
+                retryOnFailure: { value: 0 },
+                continueOnFailure: { value: false },
+              },
+            },
+          },
+        ],
+      });
+
+    it.each(['IF_ELSE', 'FILTER'] as const)(
+      'should flag a %s condition whose stepOutputKey is not a variable',
+      (type) => {
+        expect(filterStepIssues(type, 'isGoogle')).toEqual([
+          expect.objectContaining({
+            code: 'INVALID_STEP_PARAMS',
+            stepId: CONDITION_STEP_ID,
+            message: expect.stringContaining('{{<stepId>.isGoogle}}'),
+          }),
+        ]);
+      },
+    );
+
+    it.each(['IF_ELSE', 'FILTER'] as const)(
+      'should accept a %s condition on a variable or a condition not filled in yet',
+      (type) => {
+        expect(filterStepIssues(type, '{{code-step.isGoogle}}')).toEqual([]);
+        expect(filterStepIssues(type, '')).toEqual([]);
+      },
+    );
+
+    it('should flag a trigger filter whose stepOutputKey is not a variable', () => {
+      const triggerIssues = (stepOutputKey: string) =>
+        validateWorkflowStepParams({
+          trigger: {
+            type: 'DATABASE_EVENT',
+            settings: {
+              eventName: 'person.created',
+              outputSchema: {},
+              filter: stepFilterInput(stepOutputKey),
+            },
+          },
+          steps: [],
+        });
+
+      expect(triggerIssues('properties.after.city')).toEqual([
+        expect.objectContaining({ code: 'INVALID_TRIGGER_PARAMS' }),
+      ]);
+      expect(triggerIssues('{{trigger.properties.after.city}}')).toEqual([]);
+    });
+  });
 });

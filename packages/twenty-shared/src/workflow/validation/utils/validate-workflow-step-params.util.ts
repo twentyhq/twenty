@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { workflowActionSchema } from '@/workflow/schemas/workflow-action-schema';
 import { workflowTriggerSchema } from '@/workflow/schemas/workflow-trigger-schema';
-import { isDefined } from '@/utils';
+import { isDefined, isVariableReference } from '@/utils';
 import { parseJson } from '@/utils/parseJson';
 import { parseEmailDocument } from '@/utils/tiptap/parse-email-document';
 import { WorkflowActionType } from '@/workflow/types/WorkflowActionType';
@@ -28,6 +28,23 @@ const formatZodIssue = (issue: z.ZodIssue): string => {
 const formatZodIssues = (zodError: z.ZodError): string[] =>
   zodError.issues.map(formatZodIssue);
 
+// resolveInput compares a key without {{ }} as literal text, so the condition never matches
+const findLiteralStepOutputKeys = (
+  stepFilters: { stepOutputKey: string }[] | undefined,
+): string[] =>
+  (stepFilters ?? [])
+    .map(({ stepOutputKey }) => stepOutputKey)
+    .filter(
+      (stepOutputKey) =>
+        isNonEmptyString(stepOutputKey) && !isVariableReference(stepOutputKey),
+    );
+
+const buildLiteralStepOutputKeyMessage = (
+  owner: string,
+  stepOutputKey: string,
+): string =>
+  `${owner} has a condition on "${stepOutputKey}", which is compared as plain text and never matches: set stepOutputKey to a variable such as "{{<stepId>.${stepOutputKey}}}".`;
+
 export const validateWorkflowStepParams = ({
   trigger,
   steps,
@@ -43,6 +60,22 @@ export const validateWorkflowStepParams = ({
           severity: 'error',
           code: 'INVALID_TRIGGER_PARAMS',
           message: `Trigger configuration is invalid - ${message}`,
+        });
+      }
+    } else if (
+      triggerResult.data.type === 'DATABASE_EVENT' ||
+      triggerResult.data.type === 'APP_EVENT'
+    ) {
+      for (const stepOutputKey of findLiteralStepOutputKeys(
+        triggerResult.data.settings.filter?.stepFilters,
+      )) {
+        issues.push({
+          severity: 'error',
+          code: 'INVALID_TRIGGER_PARAMS',
+          message: buildLiteralStepOutputKeyMessage(
+            'The trigger',
+            stepOutputKey,
+          ),
         });
       }
     }
@@ -80,6 +113,25 @@ export const validateWorkflowStepParams = ({
         message: `Step "${step.name ?? step.id}" configuration is invalid - settings.input.body: must be a serialized email document ({"type":"doc","content":[...]}), not HTML or plain text`,
         stepId: step.id,
       });
+    }
+
+    if (
+      parsedStep.type === WorkflowActionType.IF_ELSE ||
+      parsedStep.type === WorkflowActionType.FILTER
+    ) {
+      for (const stepOutputKey of findLiteralStepOutputKeys(
+        parsedStep.settings.input.stepFilters,
+      )) {
+        issues.push({
+          severity: 'error',
+          code: 'INVALID_STEP_PARAMS',
+          message: buildLiteralStepOutputKeyMessage(
+            `Step "${step.name ?? step.id}"`,
+            stepOutputKey,
+          ),
+          stepId: step.id,
+        });
+      }
     }
 
     if (
