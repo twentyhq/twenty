@@ -2,7 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { isNull } from '@sniptt/guards';
 import { FieldMetadataType } from 'twenty-shared/types';
 
-import { buildExpectedCompositeShapeMessage } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message.util';
+import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
 import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
@@ -17,7 +17,7 @@ export const validateFullNameFieldOrThrow = (
   firstName?: string | null;
   lastName?: string | null;
 } | null => {
-  const expectedShapeMessage = buildExpectedCompositeShapeMessage(
+  const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
     FieldMetadataType.FULL_NAME,
   );
   const preValidatedValue = validateRawJsonFieldOrThrow(

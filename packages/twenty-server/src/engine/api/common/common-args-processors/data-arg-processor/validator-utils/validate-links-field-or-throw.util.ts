@@ -8,7 +8,7 @@ import {
 import { isValidDomain } from 'twenty-shared/utils';
 
 import { parseArrayOrJsonStringToArray } from 'src/engine/api/graphql/graphql-query-runner/utils/parse-additional-items.util';
-import { buildExpectedCompositeShapeMessage } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message.util';
+import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
 import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
@@ -40,7 +40,7 @@ export const validateLinksFieldOrThrow = ({
   fieldName: string;
   linksVariant?: FieldLinksVariant;
 }): LinksFieldGraphQLInput | null => {
-  const expectedShapeMessage = buildExpectedCompositeShapeMessage(
+  const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
     FieldMetadataType.LINKS,
   );
   const preValidatedValue = validateRawJsonFieldOrThrow(

@@ -8,7 +8,7 @@ import {
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 import { type CompositeFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/types/composite-field-metadata-type.type';
 
-export const buildExpectedCompositeShapeMessage = (
+export const buildExpectedCompositeShapeMessageOrThrow = (
   fieldType: CompositeFieldMetadataType,
 ): string => {
   const compositeType = compositeTypeDefinitions.get(fieldType);

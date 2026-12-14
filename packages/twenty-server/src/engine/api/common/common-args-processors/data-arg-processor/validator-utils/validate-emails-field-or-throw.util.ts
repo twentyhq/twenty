@@ -2,7 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { isNull } from '@sniptt/guards';
 import { FieldMetadataType } from 'twenty-shared/types';
 
-import { buildExpectedCompositeShapeMessage } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message.util';
+import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message-or-throw.util';
 import { validateEmailsAdditionalEmailsSubfieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-emails-additional-emails-subfield-or-throw.util';
 import { validateEmailsPrimaryEmailSubfieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-emails-primary-email-subfield-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
@@ -18,7 +18,7 @@ export const validateEmailsFieldOrThrow = (
   primaryEmail?: string | null;
   additionalEmails?: string[] | null;
 } | null => {
-  const expectedShapeMessage = buildExpectedCompositeShapeMessage(
+  const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
     FieldMetadataType.EMAILS,
   );
   const preValidatedValue = validateRawJsonFieldOrThrow(

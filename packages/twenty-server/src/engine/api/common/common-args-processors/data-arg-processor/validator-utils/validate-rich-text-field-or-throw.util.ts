@@ -12,7 +12,7 @@ import {
 import { z } from 'zod';
 
 import { type FileInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/file-item.type';
-import { buildExpectedCompositeShapeMessage } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message.util';
+import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message-or-throw.util';
 import { validateFilesFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
 import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
@@ -122,7 +122,7 @@ export const validateRichTextFieldOrThrow = (
   tiptap?: string | null;
   files?: FileInput[] | null;
 } | null => {
-  const expectedShapeMessage = buildExpectedCompositeShapeMessage(
+  const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
     FieldMetadataType.RICH_TEXT,
   );
   const preValidatedValue = validateRawJsonFieldOrThrow(
