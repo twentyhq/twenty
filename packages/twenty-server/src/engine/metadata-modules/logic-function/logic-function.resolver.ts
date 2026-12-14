@@ -89,8 +89,6 @@ const LOGIC_FUNCTION_WORKFLOWS_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
 };
 
-// Workspace custom application code runs with that application's role, so
-// callers that do not act for a member must not write it
 const LOGIC_FUNCTION_WRITE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
