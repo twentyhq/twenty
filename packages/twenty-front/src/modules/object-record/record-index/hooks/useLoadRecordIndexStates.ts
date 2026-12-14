@@ -40,7 +40,6 @@ import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewCompon
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { hasInitializedCurrentRecordFieldsComponentFamilyState } from '@/views/states/hasInitializedCurrentRecordFieldsComponentFamilyState';
 import { hasInitializedCurrentRecordFiltersComponentFamilyState } from '@/views/states/hasInitializedCurrentRecordFiltersComponentFamilyState';
-import { hasInitializedCurrentRecordSortsComponentFamilyState } from '@/views/states/hasInitializedCurrentRecordSortsComponentFamilyState';
 import { type View } from '@/views/types/View';
 import { mapViewFieldToRecordField } from '@/views/utils/mapViewFieldToRecordField';
 import { mapViewFieldsToColumnDefinitions } from '@/views/utils/mapViewFieldsToColumnDefinitions';
@@ -320,11 +319,6 @@ export const useLoadRecordIndexStates = () => {
           instanceId: recordIndexId,
           familyKey: { viewId: view.id },
         });
-      const hasInitializedSortsAtom =
-        hasInitializedCurrentRecordSortsComponentFamilyState.atomFamily({
-          instanceId: recordIndexId,
-          familyKey: { viewId: view.id },
-        });
 
       syncRecordIndexViewFields(view, objectMetadataItem, {
         recordIndexId,
@@ -338,7 +332,6 @@ export const useLoadRecordIndexStates = () => {
           batchSet(hasInitializedFiltersAtom, true);
 
           batchSet(currentRecordSortsAtom, view.viewSorts);
-          batchSet(hasInitializedSortsAtom, true);
 
           const prevRule = get(contextStoreTargetedRecordsRuleAtom);
           batchSet(contextStoreTargetedRecordsRuleAtom, {
