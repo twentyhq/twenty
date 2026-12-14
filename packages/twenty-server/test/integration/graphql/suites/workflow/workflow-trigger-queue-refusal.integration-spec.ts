@@ -102,10 +102,13 @@ describe('Workflow trigger queue refusal (e2e)', () => {
       return getConfig(key as never);
     }) as never);
 
-    const limitTriggerJobSize = async <TResult>(
-      jobName: string,
-      enqueue: () => Promise<TResult>,
-    ) => {
+    const limitTriggerJobSize = async <TResult>({
+      jobName,
+      enqueue,
+    }: {
+      jobName: string;
+      enqueue: () => Promise<TResult>;
+    }) => {
       isEnqueuingTriggerJob = jobName === WORKFLOW_TRIGGER_JOB_NAME;
 
       try {
@@ -120,12 +123,18 @@ describe('Workflow trigger queue refusal (e2e)', () => {
     const queueAdd = jest
       .spyOn(queue, 'add')
       .mockImplementation((jobName, data, options) =>
-        limitTriggerJobSize(jobName, () => add(jobName, data, options)),
+        limitTriggerJobSize({
+          jobName,
+          enqueue: () => add(jobName, data, options),
+        }),
       );
     const queueBulkAdd = jest
       .spyOn(queue, 'bulkAdd')
       .mockImplementation((jobName, jobs, options) =>
-        limitTriggerJobSize(jobName, () => bulkAdd(jobName, jobs, options)),
+        limitTriggerJobSize({
+          jobName,
+          enqueue: () => bulkAdd(jobName, jobs, options),
+        }),
       );
 
     return {
