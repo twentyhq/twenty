@@ -28,6 +28,60 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
     expect(context.existingFields).toHaveLength(company.fields.length);
   });
 
+  it('should expose the active options of a select field as a list', () => {
+    const { editableFields, values } = buildNewFieldSettingsFormAiIntegration({
+      objectMetadataItem: company,
+      fieldType: FieldMetadataType.SELECT,
+      values: {
+        label: 'Stage',
+        icon: 'IconTag',
+        options: [
+          {
+            id: 'won-id',
+            label: 'Won',
+            value: 'WON',
+            color: 'green',
+            position: 0,
+          },
+          {
+            id: 'old-id',
+            label: 'Old',
+            value: 'OLD',
+            color: 'gray',
+            position: 1,
+            isActive: false,
+          },
+        ],
+      },
+      validationErrors: [],
+      onUpdate: jest.fn(),
+    });
+
+    expect(editableFields.map(({ name }) => name)).toEqual([
+      'label',
+      'icon',
+      'options',
+    ]);
+    expect(values.options).toEqual([{ label: 'Won', color: 'green' }]);
+  });
+
+  it('should turn a list update into select options', () => {
+    const onUpdate = jest.fn();
+
+    buildNewFieldSettingsFormAiIntegration({
+      objectMetadataItem: company,
+      fieldType: FieldMetadataType.MULTI_SELECT,
+      values: { label: 'Tags', icon: 'IconTag', options: [] },
+      validationErrors: [],
+      onUpdate,
+    }).onUpdate({ options: [{ label: 'Hot', color: 'red' }] });
+
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate.mock.calls[0][0].options).toMatchObject([
+      { label: 'Hot', value: 'HOT', color: 'red', position: 0 },
+    ]);
+  });
+
   it('should pass on only the fields the update sets', () => {
     const onUpdate = jest.fn();
 

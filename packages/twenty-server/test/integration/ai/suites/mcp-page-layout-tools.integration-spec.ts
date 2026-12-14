@@ -243,7 +243,7 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
-  it('places a widget by list index on a new record-page tab', async () => {
+  it('places a widget by list index and moves another into the tab', async () => {
     const tab = await runPageLayoutTool<{
       pageLayoutTabId: string;
       layoutMode: PageLayoutTabLayoutMode;
@@ -252,6 +252,7 @@ describe('MCP page layout tools (integration)', () => {
       toolArguments: { pageLayoutId, title: `${NAME_PREFIX} details` },
     });
     let widgetId: string | undefined;
+    let movedWidgetId: string | undefined;
     try {
       expect(tab.layoutMode).toBe(PageLayoutTabLayoutMode.VERTICAL_LIST);
       const position = { layoutMode: tab.layoutMode, index: 0 };
@@ -278,12 +279,35 @@ describe('MCP page layout tools (integration)', () => {
       ).toMatchObject({
         widget: { pageLayoutTabId: tab.pageLayoutTabId, position },
       });
+
+      movedWidgetId = await createFieldWidget({
+        title: 'Moved',
+        row: 20,
+        fieldMetadataId: await findFieldMetadataIdByName({
+          objectMetadataId: companyObjectMetadataId,
+          fieldName: 'name',
+        }),
+        fieldDisplayMode: FieldDisplayMode.FIELD,
+      });
+      const destination = {
+        pageLayoutTabId: tab.pageLayoutTabId,
+        position: { ...position, index: 1 },
+      };
+
+      expect(
+        await runPageLayoutTool({
+          toolName: 'update_page_layout_widget',
+          toolArguments: { id: movedWidgetId, ...destination },
+        }),
+      ).toMatchObject(destination);
     } finally {
-      if (isDefined(widgetId)) {
-        await destroyOnePageLayoutWidget({
-          expectToFail: false,
-          input: { id: widgetId },
-        });
+      for (const createdWidgetId of [widgetId, movedWidgetId]) {
+        if (isDefined(createdWidgetId)) {
+          await destroyOnePageLayoutWidget({
+            expectToFail: false,
+            input: { id: createdWidgetId },
+          });
+        }
       }
       await destroyOnePageLayoutTab({
         expectToFail: false,
