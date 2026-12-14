@@ -147,6 +147,11 @@ msgstr "{operationLabel} z {aggregateFieldLabel}"
 msgid "{senderName} in {threadLabel}"
 msgstr "{senderName} w {threadLabel}"
 
+#. js-lingui-id: ZSfmYl
+#: src/modules/emailing/services/campaign-sender.service.ts
+msgid "{toAddress} has unsubscribed."
+msgstr ""
+
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -586,6 +591,11 @@ msgstr "Osoba"
 msgctxt "objectMetadata.description"
 msgid "A person's membership in a list"
 msgstr "Członkostwo osoby na liście"
+
+#. js-lingui-id: DnsBgN
+#: src/modules/emailing/services/campaign-inbox-send-allowance.service.ts
+msgid "A personal inbox can send {emailsPerDay} campaign emails a day. {handle} has {remainingEmailCount} left and this campaign has {recipientCount}. Use a shared inbox instead."
+msgstr ""
 
 #. js-lingui-id: 0keAOg
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -11150,6 +11160,11 @@ msgstr "Jedyny błąd"
 msgid "Only field restrictions are allowed."
 msgstr "Dozwolone są tylko ograniczenia pól."
 
+#. js-lingui-id: vsJS8K
+#: src/modules/emailing/services/campaign-sender-validation.service.ts
+msgid "Only its owner can send from the personal inbox {fromAddress}. Pick another sender."
+msgstr ""
+
 #. js-lingui-id: KmZMUH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only non-canonical view fields can have a relation scope"
@@ -12594,6 +12609,11 @@ msgstr "Odbiorcy"
 msgctxt "pageLayoutWidget.title"
 msgid "Recipients"
 msgstr "Odbiorcy"
+
+#. js-lingui-id: 4HLkJQ
+#: src/modules/emailing/services/campaign-sender-validation.service.ts
+msgid "Reconnect {handle} in Settings to send from it."
+msgstr ""
 
 #. js-lingui-id: Ba9XCy
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -15958,6 +15978,12 @@ msgstr "Subskrypcja nie jest już dostępna u dostawcy."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The target relation used by this timeline activity type is not available"
 msgstr "Relacja docelowa używana przez ten typ aktywności na osi czasu nie jest dostępna."
+
+#. js-lingui-id: p+sdIP
+#. placeholder {0}: connectedAccount.handle
+#: src/modules/emailing/services/campaign-sender.service.ts
+msgid "The test email could not be sent from {0}."
+msgstr ""
 
 #. js-lingui-id: PLlXuR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
