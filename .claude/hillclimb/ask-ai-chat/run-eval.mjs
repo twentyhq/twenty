@@ -244,28 +244,29 @@ async function isolateCase() {
 }
 
 let token = null;
+async function postGraphql({ query, variables, endpoint = '/metadata', accessToken }) {
+  const headers = { 'Content-Type': 'application/json', Origin: ORIGIN };
+  if (accessToken) { headers.Authorization = `Bearer ${accessToken}`; }
+  const res = await fetch(`${SERVER}${endpoint}`, { method: 'POST', headers, body: JSON.stringify({ query, variables }) });
+  // never retried: sendChatMessage may have queued the turn before failing
+  if (res.status >= 500) { throw harnessError(`server ${res.status}`); }
+  return res.json();
+}
 async function gql(query, variables, endpoint = '/metadata') {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (!token) { token = await login(); }
-    const res = await fetch(`${SERVER}${endpoint}`, { method: 'POST',
-      headers: { 'Content-Type': 'application/json', Origin: ORIGIN, Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ query, variables }) });
-    // never retried: sendChatMessage may have queued the turn before failing
-    if (res.status >= 500) { throw harnessError(`server ${res.status}`); }
-    const body = await res.json();
+    const body = await postGraphql({ query, variables, endpoint, accessToken: token });
     if (body.errors?.some(e => e.extensions?.code === 'UNAUTHENTICATED')) { token = null; continue; }
-    if (body.errors) { throw Object.assign(new Error(JSON.stringify(body.errors).slice(0, 500)), { failure_class: 'harness' }); }
+    if (body.errors) { throw harnessError(JSON.stringify(body.errors).slice(0, 500)); }
     return body.data;
   }
-  throw Object.assign(new Error('could not authenticate'), { failure_class: 'harness' });
+  throw harnessError('could not authenticate');
 }
 async function login() {
-  const post = async (query, variables) => (await (await fetch(`${SERVER}/metadata`, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', Origin: ORIGIN }, body: JSON.stringify({ query, variables }) })).json());
-  const a = await post('mutation($e:String!,$p:String!,$o:String!){getLoginTokenFromCredentials(email:$e,password:$p,origin:$o){loginToken{token}}}',
-    { e: 'tim@apple.dev', p: 'tim@apple.dev', o: ORIGIN });
-  const b = await post('mutation($t:String!,$o:String!){getAuthTokensFromLoginToken(loginToken:$t,origin:$o){tokens{accessOrWorkspaceAgnosticToken{token}}}}',
-    { t: a.data.getLoginTokenFromCredentials.loginToken.token, o: ORIGIN });
+  const a = await postGraphql({ query: 'mutation($e:String!,$p:String!,$o:String!){getLoginTokenFromCredentials(email:$e,password:$p,origin:$o){loginToken{token}}}',
+    variables: { e: 'tim@apple.dev', p: 'tim@apple.dev', o: ORIGIN } });
+  const b = await postGraphql({ query: 'mutation($t:String!,$o:String!){getAuthTokensFromLoginToken(loginToken:$t,origin:$o){tokens{accessOrWorkspaceAgnosticToken{token}}}}',
+    variables: { t: a.data.getLoginTokenFromCredentials.loginToken.token, o: ORIGIN } });
   return b.data.getAuthTokensFromLoginToken.tokens.accessOrWorkspaceAgnosticToken.token;
 }
 
