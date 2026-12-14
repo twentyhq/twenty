@@ -19240,6 +19240,11 @@ msgstr "نوع ویجت VIEW هنوز پشتیبانی نمی‌شود."
 msgid "Widget views must use a widget view type"
 msgstr "نماهای ویجت باید از نوع نمای ویجت استفاده کنند"
 
+#. js-lingui-id: TWXyY2
+#: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
+msgid "Widgets can only move to a tab of the same page layout."
+msgstr ""
+
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.label"
