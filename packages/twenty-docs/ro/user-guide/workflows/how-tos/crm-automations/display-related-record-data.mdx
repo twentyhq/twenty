@@ -99,7 +99,7 @@ Creaţi câmpurile de destinaţie în **Setări → Modelul de date → Oportuni
    * Dimensiunea Companiei: `{{searchRecords[0].employees}}`
 
 <Note>
-**Limitare Tasks and Notes**: Relațiile pentru Tasks și Notes sunt codificate ca many-to-many și nu sunt încă disponibile în declanșatoare sau acțiuni de flux de lucru. Pentru a accesa aceste relații, utilizați [API-ul](/ro/developers/extend/api) în schimb.
+**Conectarea sarcinilor și notițelor la înregistrări**: în acțiunile **Create Record** și **Update Record**, câmpul **Relations** al unei sarcini sau al unei notițe o conectează la alte înregistrări. Adăugați câte o înregistrare pe rând sau selectați o listă de înregistrări, cum ar fi rezultatul unui pas **Search Records**, pentru a conecta simultan fiecare înregistrare din aceasta. **Update Record** înlocuiește legăturile existente cu cele pe care le setați. Aceste relații nu sunt disponibile în declanșatoarele fluxurilor de lucru sau în **Upsert Record**.
 </Note>
 
 ## Sincronizare bidirecțională {#bidirectional-sync}

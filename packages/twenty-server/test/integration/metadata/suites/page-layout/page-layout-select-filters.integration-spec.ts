@@ -170,7 +170,7 @@ describe('Page layout select filters', () => {
     },
     {
       title: 'a date filter with a source field',
-      message: 'Choose the date field on each widget binding',
+      message: 'Choose the field on each widget binding',
       getFilter: () => ({
         ...buildDateFilter(),
         fieldMetadataId: fixture.opportunity.dateFieldMetadataId,

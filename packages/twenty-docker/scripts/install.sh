@@ -104,6 +104,7 @@ download "https://raw.githubusercontent.com/twentyhq/twenty/$branch/packages/twe
 # Copy twenty/packages/twenty-docker/.env.example to .env
 echo -e "\t• Setting up .env file"
 download "https://raw.githubusercontent.com/twentyhq/twenty/$branch/packages/twenty-docker/.env.example" .env
+chmod 600 .env
 
 # Replace TAG=latest by TAG=<latest_release or version input>
 if [[ $(uname) == "Darwin" ]]; then
