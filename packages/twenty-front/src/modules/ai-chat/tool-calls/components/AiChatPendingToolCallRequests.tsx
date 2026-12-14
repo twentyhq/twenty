@@ -1,29 +1,16 @@
-import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { memo, type ReactElement, useMemo } from 'react';
+import { memo, type ReactElement } from 'react';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { CountPager } from 'twenty-ui/components/navigation';
-import { Tooltip } from 'twenty-ui/primitives/surfaces';
 
 import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
-import { AiChatApprovalPager } from '@/ai-chat/tool-calls/components/AiChatApprovalPager';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
-import { useAiChatApprovalPager } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalPager';
-import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
-import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
-import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
-import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
-import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
+import { type useAiChatPendingRequestNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatPendingRequestNavigation';
 import { useAiChatRequestSelection } from '@/ai-chat/tool-calls/hooks/useAiChatRequestSelection';
-import { getAiChatRequestCards } from '@/ai-chat/tool-calls/utils/getAiChatRequestCards';
-import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
-import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
-import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 
 const StyledRequests = styled.div`
   display: flex;
@@ -95,74 +82,36 @@ const QuestionGroup = memo(({ questions }: QuestionGroupProps) => {
   );
 });
 
-export const AiChatPendingToolCallRequests = () => {
-  const { t } = useLingui();
-  const { threadId } = useAiChatInstanceOrThrow();
-  const requests = useAiChatToolCallRequests();
-  const cards = useMemo(() => getAiChatRequestCards(requests), [requests]);
-  const pendingToolCalls = useAiChatPendingToolCalls();
-  const { currentIndex, selectRequest } = useAiChatRequestSelection(cards);
-  const { pagerProps } = useAiChatApprovalPager();
+type AiChatPendingToolCallRequestsProps = {
+  navigation: ReturnType<typeof useAiChatPendingRequestNavigation>;
+};
 
-  const aiChatRecordApprovalAnsweringToolCallIds = useAtomFamilyStateValue(
-    aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
-    { threadId },
-  );
-  const hasQueuedToolCall = useAtomFamilySelectorValue(
-    aiChatThreadHasQueuedToolCallFamilySelector,
-    { threadId },
-  );
+export const AiChatPendingToolCallRequests = ({
+  navigation,
+}: AiChatPendingToolCallRequestsProps) => {
+  const {
+    isReviewingRecordApprovals,
+    recordApprovals,
+    requestCards,
+    currentIndex,
+  } = navigation;
 
-  if (
-    isReviewingAiChatRecordApprovals({
-      pendingToolCalls,
-      recordApprovalAnsweringToolCallIds:
-        aiChatRecordApprovalAnsweringToolCallIds,
-    })
-  ) {
+  if (isReviewingRecordApprovals) {
     return (
       <AiChatRecordApprovalDeck
-        recordApprovals={pendingToolCalls.filter(isAiChatPendingRecordApproval)}
+        recordApprovals={recordApprovals}
+        activeIndex={currentIndex}
       />
     );
   }
 
-  const requestCount = cards.length;
-  const requestNumber = currentIndex + 1;
-
-  const hasSeveralRequests = requestCount > 1;
-  const isLastRequestOfQueuedBatch =
-    hasQueuedToolCall &&
-    pendingToolCalls.length === 1 &&
-    cards[currentIndex].status === 'pending';
-
-  const batchHint = isLastRequestOfQueuedBatch
-    ? t`Approved requests run once this one is answered`
-    : t`Nothing runs until every request is answered`;
-  const pager = hasSeveralRequests ? (
-    <Tooltip content={batchHint} delay={TooltipDelay.shortDelay} side="top">
-      <CountPager
-        isCompact
-        isFocusableAtBoundary={pagerProps.isFocusableAtBoundary}
-        orientation={pagerProps.orientation}
-        aria-label={t`Requests`}
-        index={currentIndex}
-        count={requestCount}
-        onIndexChange={selectRequest}
-        positionText={`${requestNumber}/${requestCount}`}
-        previousLabel={t`Previous request`}
-        nextLabel={t`Next request`}
-      />
-    </Tooltip>
-  ) : null;
-
   return (
     <StyledRequests>
       <AiChatApprovalStack
-        activeCardId={cards[currentIndex]?.toolCallId}
-        cardCount={requestCount}
+        activeCardId={requestCards[currentIndex]?.toolCallId}
+        cardCount={requestCards.length}
       >
-        {cards.map((card, index) => (
+        {requestCards.map((card, index) => (
           <div key={card.toolCallId} hidden={index !== currentIndex}>
             {card.requests.length > 1 ? (
               <QuestionGroup questions={card.requests} />
@@ -175,7 +124,6 @@ export const AiChatPendingToolCallRequests = () => {
           </div>
         ))}
       </AiChatApprovalStack>
-      <AiChatApprovalPager>{pager}</AiChatApprovalPager>
     </StyledRequests>
   );
 };

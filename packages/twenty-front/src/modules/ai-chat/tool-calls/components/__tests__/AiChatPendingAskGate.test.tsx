@@ -703,6 +703,30 @@ describe('AiChatPendingAskGate', () => {
     ).toBeNull();
   });
 
+  it('pages record approvals from the composer', async () => {
+    mockPendingToolCalls([
+      RECORD_APPROVAL,
+      {
+        ...RECORD_APPROVAL,
+        toolCallId: 'call-7',
+        proposal: { ...RECORD_APPROVAL.proposal, template: 'recordUpdate' },
+      },
+    ]);
+
+    renderGate();
+
+    expect(
+      screen.getByRole('group', { name: 'Record approvals' }),
+    ).not.toContainElement(
+      screen.getByRole('button', { name: 'Next approval' }),
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Next approval' }),
+    );
+    expect(screen.getByText('2/2')).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeVisible();
+  });
+
   it('keeps the deck for the record approvals left once another request of the step is answered', () => {
     useAiChatToolCallRequests.mockReturnValue([
       toAnsweredRequest('call-1'),

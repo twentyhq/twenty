@@ -8,9 +8,8 @@ import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApprovalOutcome';
-import { AiChatApprovalPager } from '@/ai-chat/tool-calls/components/AiChatApprovalPager';
+import { AiChatApprovalPagerChip } from '@/ai-chat/tool-calls/components/AiChatApprovalPagerChip';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
-import { useAiChatApprovalPager } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalPager';
 import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
@@ -54,7 +53,7 @@ const StyledEmpty = styled.div`
 type AiChatApprovalReviewDeckProps = {
   cards: readonly AiChatApprovalReviewCard[];
   activeIndex: number;
-  onActiveIndexChange: (index: number) => void;
+  onActiveIndexChange?: (index: number) => void;
   onRequestApproval: (cardIds: string[]) => void;
   onDeny: (cardId: string) => void;
   getApproveAllLabel?: (pendingCardCount: number) => string;
@@ -75,7 +74,6 @@ export const AiChatApprovalReviewDeck = ({
   disabled = false,
 }: AiChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
-  const { pagerProps } = useAiChatApprovalPager();
   const activeCard = cards[activeIndex];
 
   if (!isDefined(activeCard)) {
@@ -99,11 +97,9 @@ export const AiChatApprovalReviewDeck = ({
   const selectionSummary = t`${activeCard.selectedCount} selected · ${activeCard.skippedCount} skipped`;
   const hint = activeCard.skippedCount > 0 ? selectionSummary : activeCard.hint;
   const pager =
-    cards.length > 1 ? (
+    isDefined(onActiveIndexChange) && cards.length > 1 ? (
       <CountPager
         isCompact
-        isFocusableAtBoundary={pagerProps.isFocusableAtBoundary}
-        orientation={pagerProps.orientation}
         index={activeIndex}
         count={cards.length}
         disabled={disabled}
@@ -190,7 +186,9 @@ export const AiChatApprovalReviewDeck = ({
           </StyledStatus>
         </ApprovalCard>
       </AiChatApprovalStack>
-      <AiChatApprovalPager>{pager}</AiChatApprovalPager>
+      {isDefined(pager) && (
+        <AiChatApprovalPagerChip>{pager}</AiChatApprovalPagerChip>
+      )}
     </StyledDeck>
   );
 };

@@ -66,7 +66,10 @@ const renderDeck = ({
     <I18nProvider i18n={i18n}>
       <Provider store={store}>
         <AiChatTestInstance>
-          <AiChatRecordApprovalDeck recordApprovals={recordApprovals} />
+          <AiChatRecordApprovalDeck
+            recordApprovals={recordApprovals}
+            activeIndex={0}
+          />
         </AiChatTestInstance>
       </Provider>
     </I18nProvider>,
@@ -149,18 +152,6 @@ describe('AiChatRecordApprovalDeck', () => {
           response: { decision: 'approve', arguments: { city: 'Paris' } },
         }),
       ),
-    );
-  });
-
-  it('keeps navigation outside the record approval when there is no composer', () => {
-    renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
-
-    const card = screen.getByRole('group', { name: 'Update 1 person' });
-    expect(card).toContainElement(
-      screen.getByRole('button', { name: 'Update person' }),
-    );
-    expect(card).not.toContainElement(
-      screen.getByRole('button', { name: 'Next approval' }),
     );
   });
 

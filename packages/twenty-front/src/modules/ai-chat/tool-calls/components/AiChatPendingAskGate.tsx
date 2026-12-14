@@ -14,9 +14,11 @@ import { AiChatComposerHoverEnabledContext } from '@/ai-chat/contexts/AiChatComp
 import { aiChatInputIsEmptyFamilySelector } from '@/ai-chat/states/selectors/aiChatInputIsEmptyFamilySelector';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { AiChatApprovalPagerChip } from '@/ai-chat/tool-calls/components/AiChatApprovalPagerChip';
+import { AiChatPendingRequestsPager } from '@/ai-chat/tool-calls/components/AiChatPendingRequestsPager';
 import { AiChatPendingToolCallRequests } from '@/ai-chat/tool-calls/components/AiChatPendingToolCallRequests';
-import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatApprovalPagerContext';
 import { useAiChatApprovalComposer } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalComposer';
+import { useAiChatPendingRequestNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatPendingRequestNavigation';
 import { APPROVAL_STACK_HEIGHT_LIMIT } from '@/ai-chat/tool-calls/constants/ApprovalStackHeightLimit';
 
 const StyledInputStack = styled.div`
@@ -91,10 +93,6 @@ const StyledPagerSlot = styled.div`
       ${themeCssVariables.spacing[2]} - var(--composer-border-width)
     );
   }
-
-  &:empty {
-    display: none;
-  }
 `;
 
 type AiChatPendingAskGateProps = {
@@ -113,20 +111,15 @@ export const AiChatPendingAskGate = ({
   );
   const { hasPendingToolCalls, isComposerShown, hasApprovalComposer } =
     useAiChatApprovalComposer();
-  const [pagerContainer, setPagerContainer] = useState<HTMLDivElement | null>(
-    null,
-  );
+  const navigation = useAiChatPendingRequestNavigation();
+  const hasPager = navigation.cardCount > 1;
   const [isComposerEditing, setIsComposerEditing] = useState(false);
   const [isHoverEnabled, setIsHoverEnabled] = useState(true);
   const isCompact =
     hasApprovalComposer && canCollapse && isInputEmpty && !isComposerEditing;
 
-  const handleMouseDownCapture = (event: MouseEvent<HTMLDivElement>) => {
-    if (
-      isComposerEditing &&
-      event.target instanceof Node &&
-      pagerContainer?.contains(event.target)
-    ) {
+  const handlePagerMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+    if (isComposerEditing) {
       event.preventDefault();
     }
   };
@@ -134,7 +127,7 @@ export const AiChatPendingAskGate = ({
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (
       !(event.relatedTarget instanceof Node) ||
-      !pagerContainer?.parentElement?.contains(event.relatedTarget)
+      !event.currentTarget.contains(event.relatedTarget)
     ) {
       setIsComposerEditing(false);
     }
@@ -160,25 +153,18 @@ export const AiChatPendingAskGate = ({
   };
 
   return (
-    <StyledInputStack
-      data-with-composer={hasApprovalComposer || undefined}
-      onMouseDownCapture={handleMouseDownCapture}
-      onBlur={handleBlur}
-    >
+    <StyledInputStack data-with-composer={hasApprovalComposer || undefined}>
       {hasPendingToolCalls && (
         <div
           data-pending-tool-calls
           style={ApprovalCard.getScrollStyle(APPROVAL_STACK_HEIGHT_LIMIT)}
         >
-          <AiChatApprovalPagerContext.Provider
-            value={
-              hasApprovalComposer && isDefined(pagerContainer)
-                ? { container: pagerContainer, isCompact }
-                : null
-            }
-          >
-            <AiChatPendingToolCallRequests />
-          </AiChatApprovalPagerContext.Provider>
+          <AiChatPendingToolCallRequests navigation={navigation} />
+          {hasPager && !isComposerShown && (
+            <AiChatApprovalPagerChip>
+              <AiChatPendingRequestsPager navigation={navigation} />
+            </AiChatApprovalPagerChip>
+          )}
         </div>
       )}
       {isComposerShown && (
@@ -193,9 +179,18 @@ export const AiChatPendingAskGate = ({
             isHoverEnabled ? undefined : () => setIsHoverEnabled(true)
           }
           onFocus={handleFocus}
+          onBlur={handleBlur}
           onKeyDown={handleKeyDown}
         >
-          <StyledPagerSlot ref={setPagerContainer} />
+          {hasPager && hasApprovalComposer && (
+            <StyledPagerSlot onMouseDown={handlePagerMouseDown}>
+              <AiChatPendingRequestsPager
+                navigation={navigation}
+                orientation={isCompact ? 'horizontal' : 'vertical'}
+                isFocusableAtBoundary
+              />
+            </StyledPagerSlot>
+          )}
           <AiChatComposerHoverEnabledContext.Provider value={isHoverEnabled}>
             {children}
           </AiChatComposerHoverEnabledContext.Provider>
