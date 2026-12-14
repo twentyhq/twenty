@@ -40,6 +40,7 @@ import {
   type AutomatedTriggerSettings,
   type BaseDatabaseEventTriggerSettings,
 } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
+import { type WorkflowTriggerJobToEnqueue } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger-job-to-enqueue.type';
 import { isTriggerPayloadMatchingFilter } from 'src/modules/workflow/workflow-trigger/utils/is-trigger-payload-matching-filter.util';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
@@ -391,6 +392,7 @@ export class WorkflowDatabaseEventTriggerListener {
       string,
       ObjectRecordEvent[]
     >();
+    const triggerJobs: WorkflowTriggerJobToEnqueue[] = [];
 
     for (const eventListener of eventListeners) {
       const { applicationId } = eventListener;
@@ -418,29 +420,30 @@ export class WorkflowDatabaseEventTriggerListener {
             : undefined,
       });
 
+      const jobScope = buildApplicationQueueJobScope({
+        workspaceId,
+        applicationId,
+        flatApplicationMaps,
+      });
+
       for (const eventPayload of eventsWithWatchedFields) {
         if (this.eventMatchesRecordFilter({ eventPayload, eventListener })) {
-          await this.workflowTriggerDispatchWorkspaceService.enqueueTriggerOrFailRun(
-            {
-              jobData: {
-                workspaceId,
-                workflowId: eventListener.workflowId,
-                coreWorkflowVersionId: eventListener.coreWorkflowVersionId,
-                payload: eventPayload,
-              },
-              jobOptions: {
-                retryLimit: 3,
-                ...buildApplicationQueueJobScope({
-                  workspaceId,
-                  applicationId,
-                  flatApplicationMaps,
-                }),
-              },
+          triggerJobs.push({
+            jobData: {
+              workspaceId,
+              workflowId: eventListener.workflowId,
+              coreWorkflowVersionId: eventListener.coreWorkflowVersionId,
+              payload: eventPayload,
             },
-          );
+            jobScope,
+          });
         }
       }
     }
+
+    await this.workflowTriggerDispatchWorkspaceService.enqueueTriggersOrFailRuns(
+      { jobs: triggerJobs, jobSettings: { retryLimit: 3 } },
+    );
   }
 
   private async getDatabaseEventListeners(

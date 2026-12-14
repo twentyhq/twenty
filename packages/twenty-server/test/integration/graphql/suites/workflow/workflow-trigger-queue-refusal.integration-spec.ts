@@ -104,8 +104,9 @@ describe('Workflow trigger queue refusal (e2e)', () => {
           isEnqueuingTriggerJob = false;
         }
       });
+    const queueBulkAdd = jest.spyOn(queue, 'bulkAdd');
     const countTriggerEnqueueAttempts = () =>
-      queueAdd.mock.calls.filter(
+      [...queueAdd.mock.calls, ...queueBulkAdd.mock.calls].filter(
         ([jobName]) => jobName === WORKFLOW_TRIGGER_JOB_NAME,
       ).length;
     const findRuns = () =>
