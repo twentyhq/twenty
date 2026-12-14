@@ -7,7 +7,8 @@ const PERSIST_DEBOUNCE_MS = 500;
 
 type UseRecordSeededDraftArgs<TDraft extends object> = {
   upstreamDraft: TDraft;
-  onPersist: (draft: TDraft) => void;
+  // Return the save's promise so its stale echo or rollback is not adopted as a remote change.
+  onPersist: (draft: TDraft) => void | Promise<unknown>;
   persistDebounceMs?: number;
   // Changing it reseeds the draft and drops any pending persist of the previous record.
   resetKey?: string;
@@ -34,6 +35,7 @@ export const useRecordSeededDraft = <TDraft extends object>({
   const [resyncCount, setResyncCount] = useState(0);
   const [resetGeneration, setResetGeneration] = useState(0);
   const [hasUncommittedEdit, setHasUncommittedEdit] = useState(false);
+  const [inFlightPersistCount, setInFlightPersistCount] = useState(0);
 
   // Cancelling the timer during render is unsafe, so each persist carries its reset generation and is dropped once stale.
   // A counter rather than the key, so going A to B back to A still drops A's first pending persist.
@@ -46,7 +48,14 @@ export const useRecordSeededDraft = <TDraft extends object>({
         return;
       }
 
-      onPersist(draftToPersist);
+      const settlePersist = () =>
+        setInFlightPersistCount((count) => count - 1);
+
+      setInFlightPersistCount((count) => count + 1);
+      Promise.resolve(onPersist(draftToPersist)).then(
+        settlePersist,
+        settlePersist,
+      );
     },
     persistDebounceMs,
   );
@@ -62,6 +71,7 @@ export const useRecordSeededDraft = <TDraft extends object>({
     const isDraftPristine =
       !hasUncommittedEdit &&
       !persistDebounced.isPending() &&
+      inFlightPersistCount === 0 &&
       isDeeplyEqual(draft, lastUpstreamDraft);
 
     setLastUpstreamDraft(upstreamDraft);
@@ -99,6 +109,7 @@ export const useRecordSeededDraft = <TDraft extends object>({
     isDirty:
       hasUncommittedEdit ||
       persistDebounced.isPending() ||
+      inFlightPersistCount > 0 ||
       !isDeeplyEqual(draft, lastUpstreamDraft),
     draftResyncKey: resyncCount,
   };

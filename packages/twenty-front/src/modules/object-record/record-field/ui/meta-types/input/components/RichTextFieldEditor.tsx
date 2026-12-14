@@ -169,7 +169,7 @@ export const RichTextFieldEditor = ({
           return;
         }
 
-        updateOneRecord({
+        return updateOneRecord({
           idToUpdate: recordId,
           objectNameSingular,
           updateOneRecordInput: { [fieldName]: richTextValue },

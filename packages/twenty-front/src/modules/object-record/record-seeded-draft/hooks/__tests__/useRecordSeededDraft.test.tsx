@@ -28,7 +28,7 @@ describe('useRecordSeededDraft', () => {
   afterEach(() => {
     jest.runOnlyPendingTimers();
     jest.useRealTimers();
-    jest.clearAllMocks();
+    jest.resetAllMocks();
   });
 
   it('should adopt a remote change when the draft is pristine', () => {
@@ -82,14 +82,14 @@ describe('useRecordSeededDraft', () => {
     expect(mockPersist).toHaveBeenCalledWith({ subject: 'Typed locally' });
   });
 
-  it('should adopt a remote change arriving after local edits were persisted and echoed', () => {
+  it('should adopt a remote change arriving after local edits were persisted and echoed', async () => {
     const { result, rerender } = renderDraftHook({ subject: '' });
 
     act(() => {
       result.current.updateDraft({ subject: 'Typed locally' });
     });
 
-    act(() => {
+    await act(async () => {
       jest.runOnlyPendingTimers();
     });
 
@@ -101,6 +101,47 @@ describe('useRecordSeededDraft', () => {
 
     expect(result.current.draft.subject).toBe('Updated remotely afterwards');
     expect(result.current.draftResyncKey).not.toBe(resyncKeyAfterEcho);
+  });
+
+  it('should not adopt the stale echo of an older save while a newer one is in flight', async () => {
+    const pendingSaves: (() => void)[] = [];
+
+    mockPersist.mockImplementation(
+      () => new Promise<void>((resolve) => pendingSaves.push(resolve)),
+    );
+
+    const { result, rerender } = renderDraftHook({ subject: '' });
+
+    act(() => {
+      result.current.updateDraft({ subject: 'First line' });
+    });
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    rerender({ subject: 'First line' });
+
+    act(() => {
+      result.current.updateDraft({ subject: 'First line, second line' });
+    });
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    rerender({ subject: 'First line, second line' });
+
+    const resyncKeyBeforeStaleEcho = result.current.draftResyncKey;
+
+    rerender({ subject: 'First line' });
+
+    expect(result.current.draft.subject).toBe('First line, second line');
+    expect(result.current.draftResyncKey).toBe(resyncKeyBeforeStaleEcho);
+
+    await act(async () => {
+      pendingSaves.forEach((resolveSave) => resolveSave());
+    });
+    rerender({ subject: 'First line, second line' });
+
+    expect(result.current.draft.subject).toBe('First line, second line');
+    expect(result.current.isDirty).toBe(false);
   });
 
   it('should flush the pending persist on unmount', () => {
