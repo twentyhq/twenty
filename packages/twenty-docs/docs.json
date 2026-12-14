@@ -3824,6 +3824,15 @@
                     ]
                   },
                   {
+                    "group": "Costruire grandi app",
+                    "pages": [
+                      "it/developers/extend/apps/guides/designing-your-app",
+                      "it/developers/extend/apps/guides/user-interface",
+                      "it/developers/extend/apps/guides/logic-and-performance",
+                      "it/developers/extend/apps/guides/checklist"
+                    ]
+                  },
+                  {
                     "group": "Tutorial",
                     "root": "it/developers/extend/apps/tutorials/document-generator/overview",
                     "pages": [
@@ -5878,6 +5887,15 @@
                       "ro/developers/extend/apps/getting-started/scaffolding",
                       "ro/developers/extend/apps/getting-started/good-practices",
                       "ro/developers/extend/apps/getting-started/troubleshooting"
+                    ]
+                  },
+                  {
+                    "group": "Construirea de aplicații extraordinare",
+                    "pages": [
+                      "ro/developers/extend/apps/guides/designing-your-app",
+                      "ro/developers/extend/apps/guides/user-interface",
+                      "ro/developers/extend/apps/guides/logic-and-performance",
+                      "ro/developers/extend/apps/guides/checklist"
                     ]
                   },
                   {
