@@ -19240,6 +19240,11 @@ msgstr "Le type de widget VIEW n'est pas encore pris en charge."
 msgid "Widget views must use a widget view type"
 msgstr "Les vues de widget doivent utiliser un type de vue de widget"
 
+#. js-lingui-id: TWXyY2
+#: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
+msgid "Widgets can only move to a tab of the same page layout."
+msgstr ""
+
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.label"
