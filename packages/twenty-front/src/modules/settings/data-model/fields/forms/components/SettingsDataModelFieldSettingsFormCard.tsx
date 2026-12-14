@@ -1,14 +1,14 @@
 import { SettingsFormCard } from '@/settings/components/SettingsFormCard';
-import { SettingsDataModelFieldAddressSettingsFormCard } from '@/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressSettingsFormCard';
-import { SettingsDataModelFieldBooleanSettingsFormCard } from '@/settings/data-model/fields/forms/boolean/components/SettingsDataModelFieldBooleanSettingsFormCard';
+import { SettingsDataModelFieldAddressForm } from '@/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm';
+import { SettingsDataModelFieldBooleanForm } from '@/settings/data-model/fields/forms/boolean/components/SettingsDataModelFieldBooleanForm';
 import { SettingsDataModelFieldIsUniqueForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm';
 import { SettingsDataModelFieldMaxValuesForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldMaxValuesForm';
 import { SettingsDataModelFieldTextSettingsFormCard } from '@/settings/data-model/fields/forms/components/text/SettingsDataModelFieldTextSettingsFormCard';
-import { SettingsDataModelFieldCurrencySettingsFormCard } from '@/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencySettingsFormCard';
+import { SettingsDataModelFieldCurrencyForm } from '@/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm';
 import { SettingsDataModelFieldDateSettingsFormCard } from '@/settings/data-model/fields/forms/date/components/SettingsDataModelFieldDateSettingsFormCard';
 import { SettingsDataModelFieldNumberSettingsFormCard } from '@/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberSettingsFormCard';
 import { SettingsDataModelFieldPhonesSettingsFormCard } from '@/settings/data-model/fields/forms/phones/components/SettingsDataModelFieldPhonesSettingsFormCard';
-import { SettingsDataModelFieldSelectSettingsFormCard } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectSettingsFormCard';
+import { SettingsDataModelFieldSelectForm } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm';
 
 import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparator';
 import { SettingsDataModelFieldLinksVariantForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm';
@@ -35,19 +35,23 @@ export const SettingsDataModelFieldSettingsFormCard = ({
 
   if (fieldType === FieldMetadataType.BOOLEAN) {
     return (
-      <SettingsDataModelFieldBooleanSettingsFormCard
-        existingFieldMetadataId={existingFieldMetadataId}
-        disabled={disabled}
-      />
+      <SettingsFormCard>
+        <SettingsDataModelFieldBooleanForm
+          existingFieldMetadataId={existingFieldMetadataId}
+          disabled={disabled}
+        />
+      </SettingsFormCard>
     );
   }
 
   if (fieldType === FieldMetadataType.CURRENCY) {
     return (
-      <SettingsDataModelFieldCurrencySettingsFormCard
-        existingFieldMetadataId={existingFieldMetadataId}
-        disabled={disabled}
-      />
+      <SettingsFormCard>
+        <SettingsDataModelFieldCurrencyForm
+          existingFieldMetadataId={existingFieldMetadataId}
+          disabled={disabled}
+        />
+      </SettingsFormCard>
     );
   }
 
@@ -88,10 +92,12 @@ export const SettingsDataModelFieldSettingsFormCard = ({
 
   if (fieldType === FieldMetadataType.ADDRESS) {
     return (
-      <SettingsDataModelFieldAddressSettingsFormCard
-        existingFieldMetadataId={existingFieldMetadataId}
-        disabled={disabled}
-      />
+      <SettingsFormCard>
+        <SettingsDataModelFieldAddressForm
+          existingFieldMetadataId={existingFieldMetadataId}
+          disabled={disabled}
+        />
+      </SettingsFormCard>
     );
   }
 
@@ -110,12 +116,13 @@ export const SettingsDataModelFieldSettingsFormCard = ({
     fieldType === FieldMetadataType.MULTI_SELECT
   ) {
     return (
-      <SettingsDataModelFieldSelectSettingsFormCard
-        key={fieldType}
-        existingFieldMetadataId={existingFieldMetadataId}
-        fieldType={fieldType}
-        disabled={disabled}
-      />
+      <SettingsFormCard key={fieldType}>
+        <SettingsDataModelFieldSelectForm
+          existingFieldMetadataId={existingFieldMetadataId}
+          fieldType={fieldType}
+          disabled={disabled}
+        />
+      </SettingsFormCard>
     );
   }
 
