@@ -1,9 +1,11 @@
-import { Controller, useFormContext } from 'react-hook-form';
+import { useState } from 'react';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import {
   FIELD_METADATA_FORMULA_EVALUATIONS,
   EXPRESSION_PREVIOUS_VARIABLE_NAME,
 } from 'twenty-shared/constants';
 import { Card } from 'twenty-ui/primitives/surfaces';
+import { v4 } from 'uuid';
 import { z } from 'zod';
 
 import { type FormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
@@ -46,6 +48,14 @@ export const SettingsDataModelFieldFormulaForm = ({
 }: SettingsDataModelFieldFormulaFormProps) => {
   const { control, setValue } =
     useFormContext<SettingsDataModelFieldFormulaFormValues>();
+  const formExpression = useWatch({ control, name }) ?? '';
+  const [editorExpression, setEditorExpression] = useState(formExpression);
+  const [editorKey, setEditorKey] = useState(() => v4());
+
+  if (formExpression !== editorExpression) {
+    setEditorExpression(formExpression);
+    setEditorKey(v4());
+  }
 
   return (
     <Controller
@@ -54,10 +64,12 @@ export const SettingsDataModelFieldFormulaForm = ({
       render={({ field: { onChange, value } }) => (
         <Card.Root fullWidth>
           <ValidationRuleExpressionEditor
+            key={editorKey}
             value={value ?? ''}
             fields={fields}
             editorFields={editorFields}
             onChange={(expression) => {
+              setEditorExpression(expression);
               onChange(expression);
 
               // An aggregate is always computed in the background, so the form never sends it otherwise
