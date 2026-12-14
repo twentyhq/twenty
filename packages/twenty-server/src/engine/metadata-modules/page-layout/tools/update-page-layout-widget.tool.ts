@@ -29,50 +29,44 @@ import {
   resolveConfigurationFieldNamesToIds,
 } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-field-names-to-metadata-ids.util';
 
-const updatePageLayoutWidgetSchema = z
-  .object({
-    id: z.string().uuid().describe('The UUID of the widget to update'),
-    title: z.string().optional().describe('New widget title'),
-    type: widgetTypeSchema.optional().describe('New widget type'),
-    pageLayoutTabId: z
-      .uuid()
-      .optional()
-      .describe(
-        'Move the widget to another tab of the same page layout. Requires a position matching that tab layoutMode.',
-      ),
-    position: widgetPositionSchema
-      .optional()
-      .describe(
-        'New position matching the tab layoutMode: grid coordinates, or a vertical-list index where the other widgets shift to make room',
-      ),
-    objectMetadataId: z
-      .uuid()
-      .optional()
-      .describe('New object metadata ID. Provide this or objectName.'),
-    objectName: z
-      .string()
-      .optional()
-      .describe(
-        'New object name, singular or plural. Resolved to a UUID — alternative to objectMetadataId.',
-      ),
-    configuration: widgetConfigurationSchemaWithoutDefaults.optional(),
-    fieldDisplayMode: z
-      .enum(FieldDisplayMode)
-      .exclude(['VIEW'])
-      .optional()
-      .describe(
-        'Display a field as Field, Card, or Editor, or use TABLE to show its related records scoped to the open record. TABLE creates the view if the widget has none.',
-      ),
-    isUIEditable: z
-      .boolean()
-      .optional()
-      .describe('Allow inline editing on a Table or Kanban widget.'),
-  })
-  .refine(
-    ({ pageLayoutTabId, position }) =>
-      !isDefined(pageLayoutTabId) || isDefined(position),
-    'Provide a position for the destination tab.',
-  );
+const updatePageLayoutWidgetSchema = z.object({
+  id: z.string().uuid().describe('The UUID of the widget to update'),
+  title: z.string().optional().describe('New widget title'),
+  type: widgetTypeSchema.optional().describe('New widget type'),
+  pageLayoutTabId: z
+    .uuid()
+    .optional()
+    .describe(
+      'Destination tab in the same page layout. Also provide a position matching its layoutMode.',
+    ),
+  position: widgetPositionSchema
+    .optional()
+    .describe(
+      'Grid coordinates or a vertical-list index. Other list widgets shift to make room.',
+    ),
+  objectMetadataId: z
+    .uuid()
+    .optional()
+    .describe('New object metadata ID. Provide this or objectName.'),
+  objectName: z
+    .string()
+    .optional()
+    .describe(
+      'New object name, singular or plural. Resolved to a UUID — alternative to objectMetadataId.',
+    ),
+  configuration: widgetConfigurationSchemaWithoutDefaults.optional(),
+  fieldDisplayMode: z
+    .enum(FieldDisplayMode)
+    .exclude(['VIEW'])
+    .optional()
+    .describe(
+      'Display a field as Field, Card, or Editor, or use TABLE to show its related records scoped to the open record. TABLE creates the view if the widget has none.',
+    ),
+  isUIEditable: z
+    .boolean()
+    .optional()
+    .describe('Allow inline editing on a Table or Kanban widget.'),
+});
 
 @DefineTool({
   name: 'update_page_layout_widget',
@@ -91,7 +85,11 @@ Only provide fields you want to change - others remain unchanged.`,
 export class UpdatePageLayoutWidgetTool extends BaseTool<
   typeof updatePageLayoutWidgetSchema
 > {
-  readonly inputSchema = updatePageLayoutWidgetSchema;
+  readonly inputSchema = updatePageLayoutWidgetSchema.refine(
+    ({ pageLayoutTabId, position }) =>
+      !isDefined(pageLayoutTabId) || isDefined(position),
+    'Provide a position for the destination tab.',
+  );
 
   constructor(
     private readonly pageLayoutToolService: PageLayoutToolService,
@@ -127,21 +125,16 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
       let resolvedConfiguration: AllPageLayoutWidgetConfiguration | undefined;
 
       if (isDefined(rest.pageLayoutTabId)) {
-        const [existingWidget, destinationPageLayout] = await Promise.all([
-          this.pageLayoutWidgetService.findByIdOrThrow({
-            id: widgetId,
-            workspaceId: context.workspaceId,
-          }),
-          this.pageLayoutToolService.findActivePageLayoutForTabOrThrow({
+        const { tabs } =
+          await this.pageLayoutToolService.findActivePageLayoutForTabOrThrow({
             pageLayoutTabId: rest.pageLayoutTabId,
             position: rest.position,
             workspaceId: context.workspaceId,
-          }),
-        ]);
+          });
 
         if (
-          !destinationPageLayout.tabs?.some(
-            (tab) => tab.id === existingWidget.pageLayoutTabId,
+          !tabs?.some(({ widgets }) =>
+            widgets?.some((widget) => widget.id === widgetId),
           )
         ) {
           throw new PageLayoutWidgetException(
@@ -156,16 +149,19 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
           WidgetConfigurationType.FRONT_COMPONENT ||
         configuration?.configurationType === WidgetConfigurationType.TASKS
       ) {
-        const existingWidget =
-          await this.pageLayoutWidgetService.findByIdOrThrow({
-            id: widgetId,
-            workspaceId: context.workspaceId,
-          });
+        const pageLayoutTabId =
+          rest.pageLayoutTabId ??
+          (
+            await this.pageLayoutWidgetService.findByIdOrThrow({
+              id: widgetId,
+              workspaceId: context.workspaceId,
+            })
+          ).pageLayoutTabId;
+
         await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
           {
             configuration,
-            pageLayoutTabId:
-              rest.pageLayoutTabId ?? existingWidget.pageLayoutTabId,
+            pageLayoutTabId,
             position: parameters.position,
             context: {
               workspaceId: context.workspaceId,

@@ -243,7 +243,7 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
-  it('places a widget by list index on a new record-page tab', async () => {
+  it('inserts and reorders widgets in a record-page list through MCP', async () => {
     const tab = await runPageLayoutTool<{
       pageLayoutTabId: string;
       layoutMode: PageLayoutTabLayoutMode;
@@ -251,80 +251,8 @@ describe('MCP page layout tools (integration)', () => {
       toolName: 'create_page_layout_tab',
       toolArguments: { pageLayoutId, title: `${NAME_PREFIX} details` },
     });
-    let widgetId: string | undefined;
-    try {
-      expect(tab.layoutMode).toBe(PageLayoutTabLayoutMode.VERTICAL_LIST);
-      const position = { layoutMode: tab.layoutMode, index: 0 };
-      const widget = await runPageLayoutTool<{ widgetId: string }>({
-        toolName: 'create_page_layout_widget',
-        toolArguments: {
-          pageLayoutTabId: tab.pageLayoutTabId,
-          title: 'Company name',
-          type: WidgetType.FIELD,
-          configuration: {
-            configurationType: WidgetConfigurationType.FIELD,
-            fieldName: 'name',
-            fieldDisplayMode: FieldDisplayMode.FIELD,
-          },
-          position,
-        },
-      });
-      widgetId = widget.widgetId;
-      expect(
-        await runPageLayoutTool<GetPageLayoutWidgetResult>({
-          toolName: 'get_page_layout_widget',
-          toolArguments: { id: widgetId },
-        }),
-      ).toMatchObject({
-        widget: { pageLayoutTabId: tab.pageLayoutTabId, position },
-      });
-    } finally {
-      if (isDefined(widgetId)) {
-        await destroyOnePageLayoutWidget({
-          expectToFail: false,
-          input: { id: widgetId },
-        });
-      }
-      await destroyOnePageLayoutTab({
-        expectToFail: false,
-        input: { id: tab.pageLayoutTabId },
-      });
-    }
-  });
-
-  it('moves a widget into a vertical-list tab and reorders it through MCP', async () => {
-    const tab = await runPageLayoutTool<{ pageLayoutTabId: string }>({
-      toolName: 'create_page_layout_tab',
-      toolArguments: { pageLayoutId, title: `${NAME_PREFIX} moves` },
-    });
-    const listIndex = (index: number) => ({
-      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-      index,
-    });
     const widgetIds: string[] = [];
-    const createNameWidget = async (
-      title: string,
-      targetTabId: string,
-      position: Record<string, unknown>,
-    ) => {
-      const { widgetId } = await runPageLayoutTool<{ widgetId: string }>({
-        toolName: 'create_page_layout_widget',
-        toolArguments: {
-          pageLayoutTabId: targetTabId,
-          title,
-          type: WidgetType.FIELD,
-          configuration: {
-            configurationType: WidgetConfigurationType.FIELD,
-            fieldName: 'name',
-            fieldDisplayMode: FieldDisplayMode.FIELD,
-          },
-          position,
-        },
-      });
-      widgetIds.push(widgetId);
-      return widgetId;
-    };
-    const readTabWidgetPositions = async () => {
+    const readPositions = async () => {
       const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
         toolName: 'list_record_page_layouts',
         toolArguments: { objectName: 'company' },
@@ -339,51 +267,63 @@ describe('MCP page layout tools (integration)', () => {
     };
 
     try {
-      const first = await createNameWidget(
-        'First',
-        tab.pageLayoutTabId,
-        listIndex(0),
-      );
-      const second = await createNameWidget(
-        'Second',
-        tab.pageLayoutTabId,
-        listIndex(1),
-      );
-      const moved = await createNameWidget('Moved', pageLayoutTabId, {
-        layoutMode: PageLayoutTabLayoutMode.GRID,
-        row: 20,
-        column: 0,
-        rowSpan: 1,
-        columnSpan: 1,
+      expect(tab.layoutMode).toBe(PageLayoutTabLayoutMode.VERTICAL_LIST);
+      const position = { layoutMode: tab.layoutMode, index: 0 };
+      const secondPosition = { ...position, index: 1 };
+      const { widgetId } = await runPageLayoutTool<{ widgetId: string }>({
+        toolName: 'create_page_layout_widget',
+        toolArguments: {
+          pageLayoutTabId: tab.pageLayoutTabId,
+          title: 'Company name',
+          type: WidgetType.FIELD,
+          configuration: {
+            configurationType: WidgetConfigurationType.FIELD,
+            fieldName: 'name',
+            fieldDisplayMode: FieldDisplayMode.FIELD,
+          },
+          position,
+        },
       });
+      widgetIds.push(widgetId);
+      expect(
+        await runPageLayoutTool<GetPageLayoutWidgetResult>({
+          toolName: 'get_page_layout_widget',
+          toolArguments: { id: widgetId },
+        }),
+      ).toMatchObject({
+        widget: { pageLayoutTabId: tab.pageLayoutTabId, position },
+      });
+
+      const movedId = await createFieldWidget({
+        title: 'Moved',
+        row: 20,
+        fieldMetadataId: await findFieldMetadataIdByName({
+          objectMetadataId: companyObjectMetadataId,
+          fieldName: 'name',
+        }),
+        fieldDisplayMode: FieldDisplayMode.FIELD,
+      });
+      widgetIds.push(movedId);
+      const destination = { pageLayoutTabId: tab.pageLayoutTabId, position };
 
       expect(
         await runPageLayoutTool({
           toolName: 'update_page_layout_widget',
-          toolArguments: {
-            id: moved,
-            pageLayoutTabId: tab.pageLayoutTabId,
-            position: listIndex(0),
-          },
+          toolArguments: { id: movedId, ...destination },
         }),
-      ).toMatchObject({
-        pageLayoutTabId: tab.pageLayoutTabId,
-        position: listIndex(0),
-      });
-      expect(await readTabWidgetPositions()).toMatchObject({
-        [moved]: listIndex(0),
-        [first]: listIndex(1),
-        [second]: listIndex(2),
+      ).toMatchObject(destination);
+      expect(await readPositions()).toMatchObject({
+        [movedId]: position,
+        [widgetId]: secondPosition,
       });
 
       await runPageLayoutTool({
         toolName: 'update_page_layout_widget',
-        toolArguments: { id: second, position: listIndex(0) },
+        toolArguments: { id: widgetId, position },
       });
-      expect(await readTabWidgetPositions()).toMatchObject({
-        [second]: listIndex(0),
-        [moved]: listIndex(1),
-        [first]: listIndex(2),
+      expect(await readPositions()).toMatchObject({
+        [widgetId]: position,
+        [movedId]: secondPosition,
       });
     } finally {
       for (const widgetId of widgetIds) {

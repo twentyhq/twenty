@@ -219,6 +219,7 @@ describe('update_page_layout_widget tool', () => {
       workspaceId: WORKSPACE_ID,
       updateData: { title: 'Renamed widget' },
       shouldCreateRelatedRecordsView: false,
+      shouldShiftVerticalListSiblings: true,
     });
     expect(result).toEqual({
       success: false,
