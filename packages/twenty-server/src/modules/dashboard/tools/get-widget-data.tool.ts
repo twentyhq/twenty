@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import omit from 'lodash.omit';
 import { ToolCategory } from 'twenty-shared/ai';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
@@ -12,6 +13,10 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { PAGE_LAYOUT_WIDGET_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout-widget/constants/page-layout-widget-read-access-policy.constant';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import {
+  PageLayoutWidgetException,
+  PageLayoutWidgetExceptionCode,
+} from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
 import { graphConfigurationSchema } from 'src/engine/metadata-modules/page-layout/tools/schemas/widget.schema';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
@@ -108,7 +113,12 @@ export class GetWidgetDataTool extends BaseTool<typeof getWidgetDataSchema> {
         });
 
         if (!isDefined(objectMetadataId)) {
-          throw new Error('objectName is required');
+          const objectName = input.widget.objectName;
+
+          throw new PageLayoutWidgetException(
+            t`Unknown object "${objectName}". Call get_workspace_schema for the object names.`,
+            PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+          );
         }
 
         const data = await this.computeData({
