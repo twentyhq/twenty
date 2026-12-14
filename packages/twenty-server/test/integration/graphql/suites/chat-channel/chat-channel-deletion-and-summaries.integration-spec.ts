@@ -440,9 +440,9 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
       ),
     );
 
-    for (const token of [
-      APPLE_JANE_ADMIN_ACCESS_TOKEN,
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    for (const { token, isCreator } of [
+      { token: APPLE_JANE_ADMIN_ACCESS_TOKEN, isCreator: true },
+      { token: APPLE_JONY_MEMBER_ACCESS_TOKEN, isCreator: false },
     ]) {
       expect(
         (await getChannelSummaries(token)).find(
@@ -451,7 +451,7 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
       ).toEqual({
         channelId,
         openCount: 1,
-        assignedToMeCount: 0,
+        assignedToMeCount: isCreator ? 1 : 0,
         snoozedCount: 0,
         doneCount: 1,
       });
@@ -593,8 +593,8 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
       channelId,
       needsInputCount: 1,
       mentionedCount: 1,
-      assignedCount: 0,
-      unassignedCount: 2,
+      assignedCount: 2,
+      unassignedCount: 0,
     });
   });
 
@@ -609,6 +609,15 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
         variables: {
           threadId: assignedThreadId,
           assigneeWorkspaceMemberId: JONY,
+        },
+      }),
+    );
+    assertGraphQLSuccessfulResponse(
+      await makeMetadataApiRequest({
+        query: ASSIGN,
+        variables: {
+          threadId: unassignedThreadId,
+          assigneeWorkspaceMemberId: null,
         },
       }),
     );
