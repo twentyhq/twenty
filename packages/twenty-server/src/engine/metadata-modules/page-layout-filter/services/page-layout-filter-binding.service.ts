@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 import groupBy from 'lodash.groupby';
+import { RelationType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -11,6 +12,7 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
+import { isRelationUniversalFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-relation-universal-flat-field-metadata-of-type.util';
 import { type FlatPageLayoutFilterBinding } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/types/flat-page-layout-filter-binding.type';
 import { getPageLayoutFilterBindingValidationMessage } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
@@ -52,7 +54,10 @@ export class PageLayoutFilterBindingService {
       'id' | 'universalIdentifier'
     >;
     pageLayoutId: string;
-    filters: Pick<UpdatePageLayoutFilterInput, 'id' | 'type' | 'bindings'>[];
+    filters: Pick<
+      UpdatePageLayoutFilterInput,
+      'id' | 'type' | 'targetObjectMetadataId' | 'bindings'
+    >[];
     createdFilters: FlatEntityToCreateDeleteUpdate<'pageLayoutFilter'>['flatEntityToCreate'];
     tabs: Pick<UpdatePageLayoutTabWithWidgetsInput, 'id' | 'widgets'>[];
     changedTabs: FlatPageLayoutTab[];
@@ -65,8 +70,11 @@ export class PageLayoutFilterBindingService {
   >): Promise<
     FlatEntityToCreateDeleteUpdate<'pageLayoutFilterBinding'> | undefined
   > {
-    const filtersWithBindings = filters.flatMap(({ id, type, bindings }) =>
-      isDefined(bindings) ? [{ id, type, bindings }] : [],
+    const filtersWithBindings = filters.flatMap(
+      ({ id, type, targetObjectMetadataId, bindings }) =>
+        isDefined(bindings)
+          ? [{ id, type, targetObjectMetadataId, bindings }]
+          : [],
     );
 
     if (!isNonEmptyArray(filtersWithBindings)) {
@@ -131,11 +139,23 @@ export class PageLayoutFilterBindingService {
       universalIdentifier: applicationUniversalIdentifier,
     } = workspaceCustomApplication;
 
-    for (const { id, type, bindings } of filtersWithBindings) {
+    for (const {
+      id,
+      type,
+      targetObjectMetadataId: targetObjectMetadataIdInput,
+      bindings,
+    } of filtersWithBindings) {
       const filterId = id.toLowerCase();
       const filterUniversalIdentifier =
         flatPageLayoutFilterMaps.universalIdentifierById[filterId] ??
         createdFilterUniversalIdentifierById.get(filterId);
+      const savedFilter = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: filterId,
+        flatEntityMaps: flatPageLayoutFilterMaps,
+      });
+      const targetObjectMetadataId = isDefined(savedFilter)
+        ? savedFilter.targetObjectMetadataId
+        : (targetObjectMetadataIdInput?.toLowerCase() ?? null);
 
       if (!isDefined(filterUniversalIdentifier)) {
         throw new PageLayoutFilterException({
@@ -212,7 +232,7 @@ export class PageLayoutFilterBindingService {
         });
 
         const validationMessage = getPageLayoutFilterBindingValidationMessage({
-          filter: { pageLayoutId, type },
+          filter: { pageLayoutId, type, targetObjectMetadataId },
           widget,
           tab,
           field: isDefined(field)
@@ -224,6 +244,14 @@ export class PageLayoutFilterBindingService {
                   flatEntity: field,
                   property: 'isActive',
                 }),
+                isManyToOneRelation: isRelationUniversalFlatFieldMetadataOfType(
+                  {
+                    flatFieldMetadata: field,
+                    relationType: RelationType.MANY_TO_ONE,
+                  },
+                ),
+                relationTargetObjectMetadataId:
+                  field.relationTargetObjectMetadataId,
               }
             : undefined,
         });

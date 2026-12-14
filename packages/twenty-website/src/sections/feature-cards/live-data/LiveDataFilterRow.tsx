@@ -1,15 +1,10 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import {
-  IconHeartHandshake,
-  IconPlus,
-  IconUser,
-  IconX,
-} from '@tabler/icons-react';
+import { IconHeartHandshake, IconPlus, IconUser, IconX } from '@/icons';
 import { type RefObject } from 'react';
 
-import { EASING, FONT_WEIGHT } from '@/tokens';
+import { EASING, FONT_WEIGHT, DURATION } from '@/tokens';
 import { LIVE_DATA_SCENE } from '@/tokens/feature-scenes/live-data-scene';
 
 import { type LiveDataPhase } from './use-live-data-demo-timeline';
@@ -72,8 +67,8 @@ const FilterChip = styled.div<{
   opacity: 1;
   transform: ${({ $pressed }) => ($pressed ? 'scale(0.985)' : 'scale(1)')};
   transition:
-    box-shadow 180ms ease,
-    transform 180ms ease;
+    box-shadow ${DURATION.xs} ${EASING.gentle},
+    transform ${DURATION.xs} ${EASING.standard};
   white-space: nowrap;
 
   animation: ${({ $removing }) =>
@@ -148,7 +143,7 @@ const FilterCloseButton = styled.button<{ $pressed?: boolean }>`
   height: 20px;
   justify-content: center;
   padding: 0;
-  transition: background-color 140ms ease;
+  transition: background-color ${DURATION.xxs} ${EASING.gentle};
   width: 20px;
 
   &:hover {

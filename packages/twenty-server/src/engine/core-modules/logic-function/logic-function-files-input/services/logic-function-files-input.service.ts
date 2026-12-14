@@ -8,7 +8,7 @@ import { FileService } from 'src/engine/core-modules/file/services/file.service'
 import { type FileReference } from 'src/engine/core-modules/file/types/file-reference.type';
 import { resolveFileReferences } from 'src/engine/core-modules/file/utils/resolve-file-references.util';
 import { mapLogicFunctionFilesInputs } from 'src/engine/core-modules/logic-function/logic-function-files-input/utils/map-logic-function-files-inputs.util';
-import { EMAIL_ATTACHMENT_FILE_FOLDERS } from 'src/engine/core-modules/tool/tools/email-tool/constants/email-attachment-file-folders.const';
+import { EMAIL_ATTACHMENT_FILE_FOLDERS } from 'src/engine/core-modules/tool/tools/email-tool/constants/email-attachment-file-folders.constant';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
