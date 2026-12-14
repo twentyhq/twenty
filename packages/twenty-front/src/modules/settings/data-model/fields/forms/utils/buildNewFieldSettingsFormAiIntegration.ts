@@ -44,9 +44,11 @@ const getCurrentOptionValuesDescription = (
     return undefined;
   }
 
-  return `Current option values: ${activeOptions
-    .map(({ label, value }) => `'${value}' for ${label}`)
-    .join(', ')}.`;
+  const optionValues = activeOptions
+    .map(({ label, value }) => doNotTranslate(`'${value}' for ${label}`))
+    .join(', ');
+
+  return doNotTranslate(`Current option values: ${optionValues}.`);
 };
 
 const getFormulaReturnDescription = ({
@@ -59,16 +61,22 @@ const getFormulaReturnDescription = ({
   switch (fieldType) {
     case FieldMetadataType.SELECT:
       return [
-        'Must return the value of one of the options, in single quotes.',
+        doNotTranslate(
+          'Must return the value of one of the options, in single quotes.',
+        ),
         getCurrentOptionValuesDescription(activeOptions),
-        "A new option's value comes from its label: transliterated without accents, in upper case, with every run of other characters as one underscore, and OPT before a leading digit, e.g. 'IN_PROGRESS' for In progress and 'OPT2ND_ROUND' for 2nd round.",
+        doNotTranslate(
+          "A new option's value comes from its label: transliterated without accents, in upper case, with every run of other characters as one underscore, and OPT before a leading digit, e.g. 'IN_PROGRESS' for In progress and 'OPT2ND_ROUND' for 2nd round.",
+        ),
       ]
         .filter(isDefined)
         .join(' ');
     case FieldMetadataType.RATING:
-      return 'Must return a number from 1 to 5.';
+      return doNotTranslate('Must return a number from 1 to 5.');
     case FieldMetadataType.CURRENCY:
-      return 'Returns the amount in micros: 1 unit is 1,000,000.';
+      return doNotTranslate(
+        'Returns the amount in micros: 1 unit is 1,000,000.',
+      );
     default:
       return undefined;
   }
@@ -84,14 +92,14 @@ const getFormulaEditableFields = ({
   const formulaField: SettingsFormAiEditableField = {
     name: 'formula',
     label: t`Formula`,
-    description: doNotTranslate(
-      [
+    description: [
+      doNotTranslate(
         'Computes the field from other fields of the record. Null when people enter the value by hand.',
-        getFormulaReturnDescription({ fieldType, activeOptions }),
-      ]
-        .filter(isDefined)
-        .join(' '),
-    ),
+      ),
+      getFormulaReturnDescription({ fieldType, activeOptions }),
+    ]
+      .filter(isDefined)
+      .join(' '),
     type: 'TEXT',
     isNullable: true,
   };
