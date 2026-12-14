@@ -1,5 +1,6 @@
 import { listConnections } from 'twenty-sdk/logic-function';
 
+import { findPreferredSlackConnection } from 'src/logic-functions/utils/find-preferred-slack-connection';
 import { getConnectionAccessTokenOrThrow } from 'src/logic-functions/utils/get-connection-access-token-or-throw';
 
 export const getSlackConnection = async (): Promise<
@@ -8,9 +9,7 @@ export const getSlackConnection = async (): Promise<
 > => {
   try {
     const connections = await listConnections({ providerName: 'slack' });
-    const connection =
-      connections.find((item) => item.visibility === 'workspace') ??
-      connections[0];
+    const connection = findPreferredSlackConnection(connections);
 
     if (!connection) {
       return {
