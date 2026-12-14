@@ -1,15 +1,14 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { compileFormulaExpression, isDefined } from 'twenty-shared/utils';
+import { type FieldMetadataFormulaEvaluation } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
 import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
-import { buildFormulaFieldEditorInputs } from '@/settings/data-model/fields/forms/formula/utils/buildFormulaFieldEditorInputs';
-import { isAggregatingFormulaExpression } from '@/settings/data-model/fields/forms/formula/utils/isAggregatingFormulaExpression';
+import { useFormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
 import {
   buildNewFieldSettingsFormAiIntegration,
   type NewFieldSettingsFormAiValues,
@@ -19,6 +18,7 @@ import { type FieldMetadataType } from '~/generated-metadata/graphql';
 type SettingsDataModelNewFieldFormAiFormValues =
   NewFieldSettingsFormAiValues & {
     name: string;
+    formulaEvaluation?: FieldMetadataFormulaEvaluation;
   };
 
 type SettingsDataModelNewFieldFormAiProps = {
@@ -36,7 +36,9 @@ export const SettingsDataModelNewFieldFormAi = ({
     control,
     name: ['label', 'icon', 'options', 'formula', 'formulaCurrencyCode'],
   });
-  const { objectMetadataItems } = useObjectMetadataItems();
+  const { isAggregatingExpression } = useFormulaExpressionAnalysis({
+    objectMetadataItem,
+  });
   const labelErrorMessage = getErrorMessageFromError(
     formState.errors.label?.message,
   );
@@ -78,25 +80,14 @@ export const SettingsDataModelNewFieldFormAi = ({
       });
     }
 
-    if (isDefined(update.formulaEvaluation)) {
-      setValue('formulaEvaluation', update.formulaEvaluation, {
-        shouldDirty: true,
-      });
+    if (
+      [update.formula, update.formulaCurrencyCode].some(
+        (expression) =>
+          isDefined(expression) && isAggregatingExpression(expression),
+      )
+    ) {
+      setValue('formulaEvaluation', 'STORED', { shouldDirty: true });
     }
-  };
-
-  const isAggregatingFormula = (formulaExpression: string) => {
-    const { fields } = buildFormulaFieldEditorInputs({
-      objectMetadataItem,
-      objectMetadataItems,
-    });
-
-    return isAggregatingFormulaExpression({
-      expression: formulaExpression,
-      fields,
-      compile: ({ expression, evaluation }) =>
-        compileFormulaExpression({ expression, fields, evaluation }),
-    });
   };
 
   return (
@@ -108,7 +99,6 @@ export const SettingsDataModelNewFieldFormAi = ({
         validationErrors: isNonEmptyString(labelErrorMessage)
           ? [{ field: 'label', message: labelErrorMessage }]
           : [],
-        isAggregatingFormulaExpression: isAggregatingFormula,
         onUpdate: handleUpdate,
       })}
     />

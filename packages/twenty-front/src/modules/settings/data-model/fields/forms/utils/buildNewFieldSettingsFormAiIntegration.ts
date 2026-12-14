@@ -7,11 +7,11 @@ import {
 } from 'twenty-shared/ai';
 import { TAG_COLORS } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { type FieldMetadataFormulaEvaluation } from 'twenty-shared/types';
 import {
   isDefined,
   isFieldMetadataOptionActive,
   isFormulaFieldMetadataType,
+  isNonEmptyArray,
 } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -30,7 +30,6 @@ export type NewFieldSettingsFormAiValues = {
   options?: FieldMetadataItemOption[];
   formula?: string;
   formulaCurrencyCode?: string;
-  formulaEvaluation?: FieldMetadataFormulaEvaluation;
 };
 
 const SELECT_FIELD_TYPES: FieldMetadataType[] = [
@@ -38,25 +37,49 @@ const SELECT_FIELD_TYPES: FieldMetadataType[] = [
   FieldMetadataType.MULTI_SELECT,
 ];
 
-const FORMULA_RETURN_DESCRIPTIONS: Partial<Record<FieldMetadataType, string>> =
-  {
-    [FieldMetadataType.SELECT]:
-      "Must return the value of one of the options, in single quotes. An option's value is its label in upper case with underscores, e.g. 'IN_PROGRESS' for In progress.",
-    [FieldMetadataType.RATING]: 'Must return a number from 1 to 5.',
-    [FieldMetadataType.CURRENCY]:
-      'Returns the amount in micros: 1 unit is 1,000,000.',
-  };
+const getFormulaReturnDescription = ({
+  fieldType,
+  activeOptions,
+}: {
+  fieldType: FieldMetadataType;
+  activeOptions: FieldMetadataItemOption[];
+}) => {
+  switch (fieldType) {
+    case FieldMetadataType.SELECT:
+      return [
+        'Must return the value of one of the options, in single quotes.',
+        ...(isNonEmptyArray(activeOptions)
+          ? [
+              `Current option values: ${activeOptions
+                .map(({ label, value }) => `'${value}' for ${label}`)
+                .join(', ')}.`,
+            ]
+          : []),
+        "A new option's value comes from its label: transliterated without accents, in upper case, with every run of other characters as one underscore, and OPT before a leading digit, e.g. 'IN_PROGRESS' for In progress and 'OPT2ND_ROUND' for 2nd round.",
+      ].join(' ');
+    case FieldMetadataType.RATING:
+      return 'Must return a number from 1 to 5.';
+    case FieldMetadataType.CURRENCY:
+      return 'Returns the amount in micros: 1 unit is 1,000,000.';
+    default:
+      return undefined;
+  }
+};
 
-const getFormulaEditableFields = (
-  fieldType: FieldMetadataType,
-): SettingsFormAiEditableField[] => [
+const getFormulaEditableFields = ({
+  fieldType,
+  activeOptions,
+}: {
+  fieldType: FieldMetadataType;
+  activeOptions: FieldMetadataItemOption[];
+}): SettingsFormAiEditableField[] => [
   {
     name: 'formula',
     label: t`Formula`,
     description: doNotTranslate(
       [
         'Computes the field from other fields of the record. Null when people enter the value by hand.',
-        FORMULA_RETURN_DESCRIPTIONS[fieldType],
+        getFormulaReturnDescription({ fieldType, activeOptions }),
       ]
         .filter(isDefined)
         .join(' '),
@@ -70,7 +93,7 @@ const getFormulaEditableFields = (
           name: 'formulaCurrencyCode',
           label: t`Formula currency`,
           description: doNotTranslate(
-            "Currency of the computed amount: a code in single quotes such as 'USD', or another field's currency code such as amount.currencyCode.",
+            "Currency of the computed amount, required when the formula is set: a code in single quotes such as 'USD', or another field's currency code such as amount.currencyCode.",
           ),
           type: 'TEXT' as const,
           isNullable: true,
@@ -87,7 +110,6 @@ export const buildNewFieldSettingsFormAiIntegration = ({
   fieldType,
   values,
   validationErrors,
-  isAggregatingFormulaExpression,
   onUpdate,
 }: {
   objectMetadataItem: Pick<
@@ -97,12 +119,14 @@ export const buildNewFieldSettingsFormAiIntegration = ({
   fieldType: FieldMetadataType;
   values: NewFieldSettingsFormAiValues;
   validationErrors: SettingsFormAiForm['validationErrors'];
-  isAggregatingFormulaExpression: (expression: string) => boolean;
   onUpdate: (update: Partial<NewFieldSettingsFormAiValues>) => void;
 }): SettingsFormAiIntegration => {
   const currentOptions = SELECT_FIELD_TYPES.includes(fieldType)
     ? values.options
     : undefined;
+  const activeOptions = (currentOptions ?? []).filter(
+    isFieldMetadataOptionActive,
+  );
   const hasFormula = isFormulaFieldMetadataType(fieldType);
   const hasFormulaCurrencyCode =
     hasFormula && fieldType === FieldMetadataType.CURRENCY;
@@ -135,15 +159,15 @@ export const buildNewFieldSettingsFormAiIntegration = ({
             },
           ]
         : []),
-      ...(hasFormula ? getFormulaEditableFields(fieldType) : []),
+      ...(hasFormula
+        ? getFormulaEditableFields({ fieldType, activeOptions })
+        : []),
     ],
     values: {
       label: values.label,
       icon: values.icon,
       ...(isDefined(currentOptions) && {
-        options: currentOptions
-          .filter(isFieldMetadataOptionActive)
-          .map(({ label, color }) => ({ label, color })),
+        options: activeOptions.map(({ label, color }) => ({ label, color })),
       }),
       ...(hasFormula && {
         formula: isNonEmptyString(values.formula) ? values.formula : null,
@@ -169,23 +193,7 @@ export const buildNewFieldSettingsFormAiIntegration = ({
         }),
       ),
     },
-    onUpdate: (update) => {
-      const formulaUpdate: Pick<
-        NewFieldSettingsFormAiValues,
-        'formula' | 'formulaCurrencyCode'
-      > = {
-        ...(hasFormula &&
-          'formula' in update && {
-            formula: toFormulaExpression(update.formula),
-          }),
-        ...(hasFormulaCurrencyCode &&
-          'formulaCurrencyCode' in update && {
-            formulaCurrencyCode: toFormulaExpression(
-              update.formulaCurrencyCode,
-            ),
-          }),
-      };
-
+    onUpdate: (update) =>
       onUpdate({
         ...(isString(update.label) && { label: update.label }),
         ...(isString(update.icon) && { icon: update.icon }),
@@ -196,13 +204,16 @@ export const buildNewFieldSettingsFormAiIntegration = ({
               currentOptions,
             }),
           }),
-        ...formulaUpdate,
-        ...([formulaUpdate.formula, formulaUpdate.formulaCurrencyCode]
-          .filter(isNonEmptyString)
-          .some((expression) => isAggregatingFormulaExpression(expression)) && {
-          formulaEvaluation: 'STORED' as const,
-        }),
-      });
-    },
+        ...(hasFormula &&
+          'formula' in update && {
+            formula: toFormulaExpression(update.formula),
+          }),
+        ...(hasFormulaCurrencyCode &&
+          'formulaCurrencyCode' in update && {
+            formulaCurrencyCode: toFormulaExpression(
+              update.formulaCurrencyCode,
+            ),
+          }),
+      }),
   };
 };

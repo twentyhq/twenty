@@ -4,16 +4,12 @@ import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectM
 
 const company = getMockObjectMetadataItemOrThrow('company');
 
-const isAggregatingFormulaExpression = (expression: string) =>
-  expression.startsWith('count(');
-
 const buildIntegration = (onUpdate = jest.fn()) =>
   buildNewFieldSettingsFormAiIntegration({
     objectMetadataItem: company,
     fieldType: FieldMetadataType.DATE,
     values: { label: 'Renewal', icon: 'IconCalendarEvent' },
     validationErrors: [],
-    isAggregatingFormulaExpression,
     onUpdate,
   });
 
@@ -66,7 +62,6 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
         ],
       },
       validationErrors: [],
-      isAggregatingFormulaExpression,
       onUpdate: jest.fn(),
     });
 
@@ -79,6 +74,43 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
     expect(values.options).toEqual([{ label: 'Won', color: 'green' }]);
   });
 
+  it('should give a select formula the values of the active options', () => {
+    const { editableFields } = buildNewFieldSettingsFormAiIntegration({
+      objectMetadataItem: company,
+      fieldType: FieldMetadataType.SELECT,
+      values: {
+        label: 'Stage',
+        icon: 'IconTag',
+        options: [
+          {
+            id: 'won-id',
+            label: 'Won',
+            value: 'CLOSED_WON',
+            color: 'green',
+            position: 0,
+          },
+          {
+            id: 'old-id',
+            label: 'Old',
+            value: 'OLD',
+            color: 'gray',
+            position: 1,
+            isActive: false,
+          },
+        ],
+      },
+      validationErrors: [],
+      onUpdate: jest.fn(),
+    });
+
+    const formulaDescription = editableFields.find(
+      ({ name }) => name === 'formula',
+    )?.description;
+
+    expect(formulaDescription).toContain("'CLOSED_WON' for Won");
+    expect(formulaDescription).not.toContain('OLD');
+  });
+
   it('should turn a list update into select options', () => {
     const onUpdate = jest.fn();
 
@@ -87,7 +119,6 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
       fieldType: FieldMetadataType.MULTI_SELECT,
       values: { label: 'Tags', icon: 'IconTag', options: [] },
       validationErrors: [],
-      isAggregatingFormulaExpression,
       onUpdate,
     }).onUpdate({ options: [{ label: 'Hot', color: 'red' }] });
 
@@ -115,7 +146,6 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
       fieldType: FieldMetadataType.EMAILS,
       values: { label: 'Emails', icon: 'IconMail', formula: 'name' },
       validationErrors: [],
-      isAggregatingFormulaExpression,
       onUpdate: jest.fn(),
     });
 
@@ -134,7 +164,6 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
         formulaCurrencyCode: '',
       },
       validationErrors: [],
-      isAggregatingFormulaExpression,
       onUpdate: jest.fn(),
     });
 
@@ -150,14 +179,15 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
     });
   });
 
-  it('should compute an aggregate formula in the background', () => {
+  it('should pass on a formula update', () => {
     const onUpdate = jest.fn();
 
-    buildIntegration(onUpdate).onUpdate({ formula: 'count(people)' });
+    buildIntegration(onUpdate).onUpdate({
+      formula: "dateAdd(createdAt, 1, 'YEAR')",
+    });
 
     expect(onUpdate).toHaveBeenCalledWith({
-      formula: 'count(people)',
-      formulaEvaluation: 'STORED',
+      formula: "dateAdd(createdAt, 1, 'YEAR')",
     });
   });
 

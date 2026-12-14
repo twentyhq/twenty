@@ -17,12 +17,12 @@ The label is what people see in the app. Keep it short, in the workspace languag
 
 Pick an icon that matches what the field holds.
 
-When the form has a formula, the field can compute its value from other fields instead of being entered by hand. Write a formula only when the request asks for a computed value, and leave it empty otherwise.
+When the form has a formula field, the field can compute its value from other fields instead of being entered by hand. Write a formula only when the request asks for a computed value, and leave it empty otherwise.
 
 ${FORMULA_EXPRESSION_DESCRIPTION}
 
-The operators and functions are those of validation rule conditions:
+Formulas use the operators and functions of validation rule conditions. This guide is written for those conditions; only its syntax applies to a formula:
 ${VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION}
 
-Read a related object's fields with list_objects before using them. Check a formula with validate_formula_expression before you put it in the form: pass the field type from the form context and leave fieldName out, since the field is new.`,
+Read a related object's fields with list_objects before using them. Check a formula with validate_formula_expression before you put it in the form: pass the field type from the form context, evaluation STORED for a formula that aggregates related records, and no fieldName, since the field is new.`,
 };
