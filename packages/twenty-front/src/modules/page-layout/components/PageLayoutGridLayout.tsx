@@ -1,3 +1,4 @@
+import { DeferredDashboardWidget } from '@/page-layout/components/DeferredDashboardWidget';
 import { PageLayoutGridLayoutDragSelector } from '@/page-layout/components/PageLayoutGridLayoutDragSelector';
 import { PageLayoutGridOverlay } from '@/page-layout/components/PageLayoutGridOverlay';
 import { PageLayoutGridResizeHandle } from '@/page-layout/components/PageLayoutGridResizeHandle';
@@ -26,13 +27,15 @@ import { filterPendingPlaceholderFromLayouts } from '@/page-layout/utils/filterP
 import { prepareGridLayoutItemsWithPlaceholders } from '@/page-layout/utils/prepareGridLayoutItemsWithPlaceholders';
 import { WidgetPlaceholder } from '@/page-layout/widgets/components/WidgetPlaceholder';
 import { WidgetRenderer } from '@/page-layout/widgets/components/WidgetRenderer';
+import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { TabListComponentInstanceContext } from '@/ui/layout/tab-list/states/contexts/TabListComponentInstanceContext';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   type Layout,
   Responsive,
@@ -42,6 +45,7 @@ import {
 } from 'react-grid-layout';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { PageLayoutType, WidgetType } from '~/generated-metadata/graphql';
 
 const disabledTransitionsClass = css`
   .react-grid-layout {
@@ -159,6 +163,31 @@ export const PageLayoutGridLayout = ({ tabId }: PageLayoutGridLayoutProps) => {
   } = useContainerWidth();
 
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
+  const { layoutType } = useLayoutRenderingContext();
+  const isDashboard = layoutType === PageLayoutType.DASHBOARD;
+  const [shouldLoadAllWidgets, setShouldLoadAllWidgets] = useState(
+    () =>
+      isPageLayoutInEditMode || window.matchMedia?.('print')?.matches === true,
+  );
+
+  useEffect(() => {
+    if (!isDashboard || shouldLoadAllWidgets) {
+      return;
+    }
+
+    if (isPageLayoutInEditMode) {
+      setShouldLoadAllWidgets(true);
+
+      return;
+    }
+
+    const handleBeforePrint = () =>
+      flushSync(() => setShouldLoadAllWidgets(true));
+
+    window.addEventListener('beforeprint', handleBeforePrint);
+
+    return () => window.removeEventListener('beforeprint', handleBeforePrint);
+  }, [isDashboard, isPageLayoutInEditMode, shouldLoadAllWidgets]);
 
   const pageLayoutCurrentLayouts = useAtomComponentStateValue(
     pageLayoutCurrentLayoutsComponentState,
@@ -285,6 +314,16 @@ export const PageLayoutGridLayout = ({ tabId }: PageLayoutGridLayoutProps) => {
             <ReactGridLayoutCardWrapper key={item.id}>
               {item.type === 'placeholder' ? (
                 <WidgetPlaceholder />
+              ) : isDashboard &&
+                (item.widget.type === WidgetType.GRAPH ||
+                  item.widget.type === WidgetType.RECORD_TABLE) ? (
+                <DeferredDashboardWidget
+                  loadImmediately={
+                    isPageLayoutInEditMode || shouldLoadAllWidgets
+                  }
+                >
+                  <WidgetRenderer widget={item.widget} />
+                </DeferredDashboardWidget>
               ) : (
                 <WidgetRenderer widget={item.widget} />
               )}
