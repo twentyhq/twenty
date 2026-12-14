@@ -177,6 +177,8 @@ export type {
 export type {
   SettingsFormAiForm,
   SettingsFormAiEditableField,
+  SettingsFormAiValue,
+  SettingsFormAiListItem,
   SettingsFormAiValidationError,
 } from './types/SettingsFormAiForm';
 export type { ToolApproval } from './types/ToolApproval';
