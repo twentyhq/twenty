@@ -1,8 +1,7 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 
-import { SKELETON_HEIGHT_SIZES } from '@ui/primitives/feedback';
 import { ComponentDecorator } from '@ui/testing';
-import { themeCssVariables } from '@ui/theme';
 
 import { SkeletonLine } from '../SkeletonLine';
 
@@ -13,33 +12,46 @@ const meta: Meta<typeof SkeletonLine> = {
   decorators: [ComponentDecorator],
   parameters: {
     container: { width: 400 },
-    controls: { include: ['width', 'height', 'count', 'gap', 'animated'] },
   },
-  argTypes: {
-    count: { control: { type: 'number', min: 1, step: 1 } },
-  },
-  render: (args) => (
-    <div style={{ width: '100%' }}>
-      <SkeletonLine {...args} />
-    </div>
-  ),
 };
 
 export default meta;
 type Story = StoryObj<typeof SkeletonLine>;
 
-export const Display: Story = {
-  args: { width: '40%', height: SKELETON_HEIGHT_SIZES.s },
-};
+export const Display: Story = {};
 
-export const MultipleLines: Story = {
-  args: {
-    count: 3,
-    height: SKELETON_HEIGHT_SIZES.s,
-    gap: themeCssVariables.spacing[2],
+export const WideContainer: Story = {
+  parameters: { container: { width: 712 } },
+  play: async ({ canvasElement }) => {
+    const line = canvasElement.querySelector('[data-skeleton]');
+
+    await expect(
+      canvasElement.querySelectorAll('[data-skeleton]'),
+    ).toHaveLength(1);
+    const availableWidth = line?.parentElement?.clientWidth ?? 0;
+
+    await expect(line?.getBoundingClientRect().width).toBeCloseTo(
+      Math.min(availableWidth * 0.4, 160),
+      1,
+    );
+    await expect(line).toHaveStyle({ height: '16px' });
+    await expect(line).toHaveAttribute('aria-hidden', 'true');
+    await expect(line).toHaveAttribute('data-animated');
   },
 };
 
 export const Static: Story = {
-  args: { ...Display.args, animated: false },
+  args: { isAnimated: false },
+  parameters: { container: { width: 300 } },
+  play: async ({ canvasElement }) => {
+    const region = canvasElement.querySelector('[aria-live="polite"]');
+    const line = canvasElement.querySelector('[data-skeleton]');
+
+    await expect(region).toHaveAttribute('aria-busy', 'true');
+    await expect(line?.getBoundingClientRect().width).toBeCloseTo(
+      (region?.clientWidth ?? 0) * 0.4,
+      1,
+    );
+    await expect(line).not.toHaveAttribute('data-animated');
+  },
 };
