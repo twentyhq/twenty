@@ -9,7 +9,9 @@ import { parseGoogleChatEvent } from 'src/logic-functions/utils/parse-google-cha
 
 describe('parsing a Google Chat event', () => {
   it('reads a direct message and replies outside its thread', () => {
-    expect(parseGoogleChatEvent(buildDirectMessageEvent(' hello '))).toEqual({
+    expect(
+      parseGoogleChatEvent(buildDirectMessageEvent({ text: ' hello ' })),
+    ).toEqual({
       kind: 'MESSAGE',
       sender: {
         googleChatUserId: 'users/115509827760933330055',
@@ -52,7 +54,7 @@ describe('parsing a Google Chat event', () => {
   it('ignores events that are not from a person or carry nothing to answer', () => {
     expect(
       parseGoogleChatEvent(
-        buildDirectMessageEvent('hello', { user: { type: 'BOT' } }),
+        buildDirectMessageEvent({ text: 'hello', user: { type: 'BOT' } }),
       ),
     ).toBeUndefined();
     expect(parseGoogleChatEvent({ chat: {} })).toBeUndefined();

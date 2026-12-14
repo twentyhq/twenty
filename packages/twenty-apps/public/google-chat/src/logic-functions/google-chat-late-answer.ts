@@ -22,10 +22,10 @@ export const googleChatLateAnswerHandler = async (
 }> => {
   const deliveryDeadlineAtMs =
     Date.now() + GOOGLE_CHAT_LATE_ANSWER_DELIVERY_BUDGET_SECONDS * 1000;
-  const { requestId, replyTarget, giveUpAtMs } = payload;
+  const { requestId, replyTarget, giveUpAtMilliseconds } = payload;
   const runOutcome = await readGoogleChatAssistantRunOutcome(requestId);
 
-  if (runOutcome.status === 'RUNNING' && Date.now() < giveUpAtMs) {
+  if (runOutcome.status === 'RUNNING' && Date.now() < giveUpAtMilliseconds) {
     await enqueueGoogleChatLateAnswer(payload);
 
     return { outcome: 'STILL_RUNNING' };

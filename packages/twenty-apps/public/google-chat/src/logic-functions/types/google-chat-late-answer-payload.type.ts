@@ -3,5 +3,5 @@ import { type GoogleChatReplyTarget } from 'src/logic-functions/types/google-cha
 export type GoogleChatLateAnswerPayload = {
   requestId: string;
   replyTarget: GoogleChatReplyTarget;
-  giveUpAtMs: number;
+  giveUpAtMilliseconds: number;
 };

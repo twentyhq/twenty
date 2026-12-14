@@ -24,12 +24,17 @@ const ROOM_SPACE = {
 };
 
 // Shaped like the events Google sent to a test app on 2026-12-11
-export const buildDirectMessageEvent = (
-  text: string,
-  overrides: { user?: Partial<typeof SENDER>; attachment?: object[] } = {},
-): GoogleChatEvent => ({
+export const buildDirectMessageEvent = ({
+  text,
+  user,
+  attachment,
+}: {
+  text: string;
+  user?: Partial<typeof SENDER>;
+  attachment?: object[];
+}): GoogleChatEvent => ({
   chat: {
-    user: { ...SENDER, ...overrides.user },
+    user: { ...SENDER, ...user },
     messagePayload: {
       space: DIRECT_MESSAGE_SPACE,
       message: {
@@ -38,7 +43,7 @@ export const buildDirectMessageEvent = (
         argumentText: text,
         thread: { name: 'spaces/5-V3-aAAAAE/threads/Xy-Bl2clKhc' },
         space: DIRECT_MESSAGE_SPACE,
-        attachment: overrides.attachment,
+        attachment,
       },
     },
   },

@@ -28,10 +28,13 @@ import { verifyGoogleChatRequestTokenOrThrow } from 'src/logic-functions/utils/v
 // Google Chat shows "not responding" for any body it does not know, so every outcome answers with an empty one
 const acknowledge = () => new Response({});
 
-export const googleChatEventsResolverHandler = async (
-  routePayload: Pick<RoutePayload<GoogleChatEvent>, 'headers' | 'body'>,
+export const googleChatEventsResolverHandler = async ({
+  routePayload,
   verifyRequestToken = verifyGoogleChatRequestTokenOrThrow,
-): Promise<ServerRouteResolverResult> => {
+}: {
+  routePayload: Pick<RoutePayload<GoogleChatEvent>, 'headers' | 'body'>;
+  verifyRequestToken?: typeof verifyGoogleChatRequestTokenOrThrow;
+}): Promise<ServerRouteResolverResult> => {
   const credentialsResult = getGoogleChatCredentials();
 
   if (!credentialsResult.success) {
@@ -147,7 +150,7 @@ export default defineLogicFunction({
     'Receives Google Chat app events, verifies the Google-signed token, and routes messages to the workspace that connected the Google Workspace organization of their sender. A direct message holding a connect code is routed to the workspace that created the code. Senders of an organization no workspace connected get a fixed reply and nothing is stored.',
   timeoutSeconds: 25,
   handler: (routePayload: RoutePayload<GoogleChatEvent>) =>
-    googleChatEventsResolverHandler(routePayload),
+    googleChatEventsResolverHandler({ routePayload }),
   serverRouteTriggerSettings: {
     httpMethods: ['POST'],
     forwardedRequestHeaders: ['authorization'],

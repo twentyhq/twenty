@@ -28,31 +28,29 @@ import { disconnectGoogleChatDomain } from 'src/logic-functions/utils/disconnect
 
 type KvFake = ReturnType<typeof createKvFake>;
 
-const holder = vi.hoisted(() => ({
-  kv: undefined as unknown,
-  coreClient: undefined as unknown,
-  runAgent: undefined as unknown,
-}));
+type Holder = {
+  kv?: KvFake['kv'];
+  coreClient?: ReturnType<typeof createCoreClientFake>['client'];
+  runAgent?: (...args: unknown[]) => unknown;
+};
+
+const holder = vi.hoisted((): Holder => ({}));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   kv: new Proxy(
     {},
     {
-      get: (_target, property) =>
-        (holder.kv as KvFake['kv'])[property as 'get'],
+      get: (_target, property) => Reflect.get(holder.kv ?? {}, property),
     },
   ),
-  runAgent: (...args: unknown[]) =>
-    (holder.runAgent as (...args: unknown[]) => unknown)(...args),
+  runAgent: (...args: unknown[]) => holder.runAgent?.(...args),
 }));
 
 vi.mock('twenty-client-sdk/core', () => ({
-  CoreApiClient: class {
-    constructor() {
-      return holder.coreClient as object;
-    }
-  },
+  CoreApiClient: vi.fn(function () {
+    return holder.coreClient;
+  }),
 }));
 
 vi.mock('twenty-client-sdk/metadata', () => ({
@@ -75,16 +73,15 @@ describe('Google Chat events', () => {
   const runAgent = vi.fn();
 
   const receive = (event: GoogleChatEvent | null, isTokenValid = true) =>
-    googleChatEventsResolverHandler(
-      { headers: { authorization: 'Bearer token' }, body: event },
-      async () => {
+    googleChatEventsResolverHandler({
+      routePayload: { headers: { authorization: 'Bearer token' }, body: event },
+      verifyRequestToken: async () => {
         if (!isTokenValid) {
-          throw new GoogleChatRequestTokenInvalidError('invalid');
+          throw new GoogleChatRequestTokenInvalidError({ message: 'invalid' });
         }
       },
-    );
+    });
 
-  // Plays the server: runs the handler in the workspace the resolver chose
   const deliver = async (event: GoogleChatEvent) => {
     const result = await receive(event);
 
@@ -106,7 +103,7 @@ describe('Google Chat events', () => {
 
     const { code } = await createGoogleChatConnectCode();
 
-    return deliver(buildDirectMessageEvent(`connect ${code}`));
+    return deliver(buildDirectMessageEvent({ text: `connect ${code}` }));
   };
 
   const sentTexts = () => apiCalls.map((call) => call.body.text);
@@ -144,20 +141,24 @@ describe('Google Chat events', () => {
     it('answers 503 while the server variables are missing', async () => {
       vi.stubEnv('GOOGLE_CHAT_SERVICE_ACCOUNT_KEY', '');
 
-      expect(await receive(buildDirectMessageEvent('hello'))).toMatchObject({
+      expect(
+        await receive(buildDirectMessageEvent({ text: 'hello' })),
+      ).toMatchObject({
         status: 503,
       });
     });
 
     it('answers 401 to a request Google did not sign', async () => {
       expect(
-        await receive(buildDirectMessageEvent('hello'), false),
+        await receive(buildDirectMessageEvent({ text: 'hello' }), false),
       ).toMatchObject({ status: 401 });
       expect(apiCalls).toHaveLength(0);
     });
 
     it('tells a sender of an organization nobody connected how to connect it', async () => {
-      const { result } = await deliver(buildDirectMessageEvent('hello'));
+      const { result } = await deliver(
+        buildDirectMessageEvent({ text: 'hello' }),
+      );
 
       expect(result).toMatchObject({ body: {} });
       expect(sentTexts()).toEqual([GOOGLE_CHAT_NOT_CONNECTED_TEXT]);
@@ -165,14 +166,19 @@ describe('Google Chat events', () => {
 
     it('asks a personal Google account for a work account', async () => {
       await deliver(
-        buildDirectMessageEvent('hello', { user: { domainId: undefined } }),
+        buildDirectMessageEvent({
+          text: 'hello',
+          user: { domainId: undefined },
+        }),
       );
 
       expect(sentTexts()).toEqual([GOOGLE_CHAT_WORK_ACCOUNT_REQUIRED_TEXT]);
     });
 
     it('refuses a connect code no workspace created', async () => {
-      await deliver(buildDirectMessageEvent('connect ABCD-EFGH-JKLM'));
+      await deliver(
+        buildDirectMessageEvent({ text: 'connect ABCD-EFGH-JKLM' }),
+      );
 
       expect(sentTexts()).toEqual([GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT]);
     });
@@ -195,7 +201,9 @@ describe('Google Chat events', () => {
         response: { body: {} },
       });
       expect(sentTexts()).toEqual([GOOGLE_CHAT_DOMAIN_CONNECTED_TEXT]);
-      expect(await receive(buildDirectMessageEvent('hello'))).toMatchObject({
+      expect(
+        await receive(buildDirectMessageEvent({ text: 'hello' })),
+      ).toMatchObject({
         workspaceId: 'workspace-7',
       });
     });
@@ -205,8 +213,8 @@ describe('Google Chat events', () => {
 
       const { code } = await createGoogleChatConnectCode();
 
-      await deliver(buildDirectMessageEvent(`connect ${code}`));
-      await deliver(buildDirectMessageEvent(`connect ${code}`));
+      await deliver(buildDirectMessageEvent({ text: `connect ${code}` }));
+      await deliver(buildDirectMessageEvent({ text: `connect ${code}` }));
 
       expect(sentTexts()).toEqual([
         GOOGLE_CHAT_DOMAIN_CONNECTED_TEXT,
@@ -223,7 +231,7 @@ describe('Google Chat events', () => {
       vi.advanceTimersByTime(16 * 60 * 1000);
 
       const { outcome } = await deliver(
-        buildDirectMessageEvent(`connect ${code}`),
+        buildDirectMessageEvent({ text: `connect ${code}` }),
       );
 
       vi.useRealTimers();
@@ -266,7 +274,7 @@ describe('Google Chat events', () => {
 
     it('answers a direct message as the member with the same email, replacing the placeholder', async () => {
       const { outcome } = await deliver(
-        buildDirectMessageEvent('How many open deals?'),
+        buildDirectMessageEvent({ text: 'How many open deals?' }),
       );
 
       expect(outcome).toBe('ANSWERED');
@@ -318,7 +326,7 @@ describe('Google Chat events', () => {
     });
 
     it('answers a message only once when Google delivers it twice', async () => {
-      const event = buildDirectMessageEvent('How many open deals?');
+      const event = buildDirectMessageEvent({ text: 'How many open deals?' });
 
       await deliver(event);
 
@@ -328,7 +336,8 @@ describe('Google Chat events', () => {
 
     it('tells a sender no member matches and stores nothing', async () => {
       const { outcome } = await deliver(
-        buildDirectMessageEvent('How many open deals?', {
+        buildDirectMessageEvent({
+          text: 'How many open deals?',
           user: { email: 'stranger@acme.example' },
         }),
       );
@@ -340,9 +349,11 @@ describe('Google Chat events', () => {
     });
 
     it('sends the answer as a new message when the placeholder could not be sent', async () => {
-      apiCalls = stubGoogleChatApi({ failures: [500] });
+      apiCalls = stubGoogleChatApi({ nextFailureStatuses: [500] });
 
-      const { outcome } = await deliver(buildDirectMessageEvent('hello there'));
+      const { outcome } = await deliver(
+        buildDirectMessageEvent({ text: 'hello there' }),
+      );
 
       expect(outcome).toBe('ANSWERED');
       expect(apiCalls[apiCalls.length - 1]).toMatchObject({
@@ -354,7 +365,9 @@ describe('Google Chat events', () => {
     it('reports a failed agent run in place of the placeholder', async () => {
       runAgent.mockResolvedValue({ success: false, error: 'model down' });
 
-      const { outcome } = await deliver(buildDirectMessageEvent('hello there'));
+      const { outcome } = await deliver(
+        buildDirectMessageEvent({ text: 'hello there' }),
+      );
 
       expect(outcome).toBe('FAILED');
       expect(apiCalls[apiCalls.length - 1].httpMethod).toBe('PATCH');
@@ -374,9 +387,9 @@ describe('Google Chat events', () => {
     });
 
     it('explains itself when asked for help', async () => {
-      expect((await deliver(buildDirectMessageEvent('help'))).outcome).toBe(
-        'HELPED',
-      );
+      expect(
+        (await deliver(buildDirectMessageEvent({ text: 'help' }))).outcome,
+      ).toBe('HELPED');
       expect(runAgent).not.toHaveBeenCalled();
     });
   });

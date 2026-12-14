@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_API_BASE_URL } from 'src/logic-functions/constants/google-chat-api-base-url';
 import { GOOGLE_CHAT_API_REQUEST_TIMEOUT_MS } from 'src/logic-functions/constants/google-chat-api-request-timeout-ms';
@@ -46,7 +47,7 @@ export const callGoogleChatApiOrThrow = async <TResult>({
   const responseBody: (TResult & GoogleChatApiErrorBody) | undefined =
     await response.json().catch(() => undefined);
 
-  if (!response.ok || responseBody === undefined) {
+  if (!response.ok || !isDefined(responseBody)) {
     throw new GoogleChatApiError({
       operation,
       errorCode: responseBody?.error?.code ?? response.status,

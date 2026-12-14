@@ -26,7 +26,8 @@ export const keepWaitingForGoogleChatAssistantAnswer = async ({
     await enqueueGoogleChatLateAnswer({
       requestId,
       replyTarget: reply.replyTarget,
-      giveUpAtMs: Date.now() + GOOGLE_CHAT_LATE_ANSWER_GIVE_UP_AFTER_MS,
+      giveUpAtMilliseconds:
+        Date.now() + GOOGLE_CHAT_LATE_ANSWER_GIVE_UP_AFTER_MS,
     });
   } catch (error) {
     console.error('[google-chat] could not keep waiting for the answer', error);

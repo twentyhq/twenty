@@ -9,13 +9,12 @@ type GoogleChatApiCall = {
 };
 
 export const stubGoogleChatApi = ({
-  failures = [],
+  nextFailureStatuses = [],
 }: {
-  // Statuses answered to the next message writes, in order
-  failures?: number[];
+  nextFailureStatuses?: number[];
 } = {}): GoogleChatApiCall[] => {
   const calls: GoogleChatApiCall[] = [];
-  const pendingFailures = [...failures];
+  const pendingFailures = [...nextFailureStatuses];
 
   vi.stubGlobal(
     'fetch',

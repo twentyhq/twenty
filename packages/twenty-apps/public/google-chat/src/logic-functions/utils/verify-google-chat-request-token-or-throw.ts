@@ -46,9 +46,10 @@ export const verifyGoogleChatRequestTokenOrThrow = async ({
   const token = extractBearerToken(authorizationHeader);
 
   if (!isNonEmptyString(token)) {
-    throw new GoogleChatRequestTokenInvalidError(
-      'Missing or malformed Authorization header on the Google Chat event',
-    );
+    throw new GoogleChatRequestTokenInvalidError({
+      message:
+        'Missing or malformed Authorization header on the Google Chat event',
+    });
   }
 
   const { payload } = await jwtVerify(token, getKey, {
@@ -58,7 +59,7 @@ export const verifyGoogleChatRequestTokenOrThrow = async ({
     clockTolerance: GOOGLE_CHAT_TOKEN_CLOCK_TOLERANCE_SECONDS,
   }).catch((error: unknown) => {
     if (error instanceof errors.JOSEError) {
-      throw new GoogleChatRequestTokenInvalidError(error.message);
+      throw new GoogleChatRequestTokenInvalidError({ message: error.message });
     }
 
     throw error;
@@ -69,8 +70,9 @@ export const verifyGoogleChatRequestTokenOrThrow = async ({
     payload.email !== buildGoogleChatRequestTokenEmail(projectNumber) ||
     payload.email_verified !== true
   ) {
-    throw new GoogleChatRequestTokenInvalidError(
-      'Google Chat event token was not issued to the service agent of this project',
-    );
+    throw new GoogleChatRequestTokenInvalidError({
+      message:
+        'Google Chat event token was not issued to the service agent of this project',
+    });
   }
 };

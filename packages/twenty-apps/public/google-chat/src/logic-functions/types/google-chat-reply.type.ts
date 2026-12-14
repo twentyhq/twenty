@@ -3,6 +3,5 @@ import { type GoogleChatReplyTarget } from 'src/logic-functions/types/google-cha
 export type GoogleChatReply = {
   accessToken: string;
   replyTarget: GoogleChatReplyTarget;
-  // The "working on it" message, which the reply replaces when there is one
   placeholderMessageName: string | undefined;
 };
