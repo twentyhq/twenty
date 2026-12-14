@@ -216,6 +216,24 @@ describe('MCP dashboard tools (integration)', () => {
       ]);
     });
 
+    it('should store each tab with its icon', async () => {
+      const output = await executeToolThroughMcp<{
+        layout: { tabs: { title: string; icon: string | null }[] };
+      }>({
+        toolName: 'get_dashboard',
+        toolArguments: { id: dashboard.dashboardId },
+      });
+
+      expect(output.success).toBe(true);
+      jestExpectToBeDefined(output.result);
+      expect(
+        output.result.layout.tabs.map(({ title, icon }) => ({ title, icon })),
+      ).toEqual([
+        { title: 'Overview', icon: 'IconChartBar' },
+        { title: 'Notes', icon: null },
+      ]);
+    });
+
     it('should read a KPI widget value as the app computes it', async () => {
       const companies = await callListedTool<{ count: number | string }>({
         toolName: 'find_records',
