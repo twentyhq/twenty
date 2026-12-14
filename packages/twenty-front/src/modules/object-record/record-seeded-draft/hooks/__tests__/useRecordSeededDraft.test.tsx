@@ -1,3 +1,4 @@
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { act, renderHook } from '@testing-library/react';
 
 import { useRecordSeededDraft } from '@/object-record/record-seeded-draft/hooks/useRecordSeededDraft';
@@ -201,7 +202,7 @@ describe('useRecordSeededDraft', () => {
       jest.runOnlyPendingTimers();
     });
 
-    expect(result.current.hasSaveFailed).toBe(true);
+    expect(result.current.saveFailureStatus).toBe('retrying');
     expect(result.current.isDirty).toBe(true);
 
     await act(async () => {
@@ -210,7 +211,28 @@ describe('useRecordSeededDraft', () => {
 
     expect(mockPersist).toHaveBeenCalledTimes(2);
     expect(mockPersist).toHaveBeenLastCalledWith({ subject: 'Typed offline' });
-    expect(result.current.hasSaveFailed).toBe(false);
+    expect(result.current.saveFailureStatus).toBeNull();
+  });
+
+  it('should not retry a save the server rejected and report it as failed', async () => {
+    mockPersist.mockRejectedValueOnce(
+      new CombinedGraphQLErrors({ errors: [{ message: 'Forbidden' }] }),
+    );
+
+    const { result } = renderDraftHook({ subject: '' });
+
+    act(() => {
+      result.current.updateDraft({ subject: 'Not allowed' });
+    });
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+
+    expect(mockPersist).toHaveBeenCalledTimes(1);
+    expect(result.current.saveFailureStatus).toBe('failed');
   });
 
   it('should send a newer edit instead of retrying the failed save', async () => {
@@ -244,7 +266,7 @@ describe('useRecordSeededDraft', () => {
     });
 
     expect(mockPersist).toHaveBeenCalledTimes(2);
-    expect(result.current.hasSaveFailed).toBe(false);
+    expect(result.current.saveFailureStatus).toBeNull();
   });
 
   it('should retry a failed save as soon as the browser is back online', async () => {
@@ -268,7 +290,7 @@ describe('useRecordSeededDraft', () => {
     });
 
     expect(mockPersist).toHaveBeenCalledTimes(2);
-    expect(result.current.hasSaveFailed).toBe(false);
+    expect(result.current.saveFailureStatus).toBeNull();
   });
 
   it('should flush the pending persist on unmount', () => {

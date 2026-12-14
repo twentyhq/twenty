@@ -2,13 +2,16 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
 import { useIsRecordFieldReadOnly } from '@/object-record/read-only/hooks/useIsRecordFieldReadOnly';
-import { RecordSeededDraftSaveFailedBanner } from '@/object-record/record-seeded-draft/components/RecordSeededDraftSaveFailedBanner';
 import { useRecordSeededDraft } from '@/object-record/record-seeded-draft/hooks/useRecordSeededDraft';
 import { isFieldTextValue } from '@/object-record/record-field/ui/types/guards/isFieldTextValue';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { TextArea } from '@/ui/input/components/TextArea';
 import { useAtomFamilySelectorState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorState';
+import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
+import { isDefined } from 'twenty-shared/utils';
+import { InlineBanner } from 'twenty-ui/components/feedback';
+import { IconAlertTriangle } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
@@ -31,6 +34,7 @@ export const FieldWidgetTextEditor = ({
   objectMetadataItem,
   recordId,
 }: FieldWidgetTextEditorProps) => {
+  const { t } = useLingui();
   const fieldName = fieldMetadataItem.name;
   const { updateOneRecord } = useUpdateOneRecord();
 
@@ -53,13 +57,13 @@ export const FieldWidgetTextEditor = ({
   );
   const fieldTextValue = isFieldTextValue(fieldValue) ? fieldValue : '';
 
-  const { draft, updateDraft, flush, hasSaveFailed, retryFailedSave } =
+  const { draft, updateDraft, flush, saveFailureStatus, retryFailedSave } =
     useRecordSeededDraft({
       upstreamDraft: { text: fieldTextValue },
       persistDebounceMs: PERSIST_DEBOUNCE_MS,
       resetKey: `${recordId}-${fieldMetadataItem.id}`,
       onPersist: ({ text }) => {
-        if (isRecordFieldReadOnly === true) {
+        if (isRecordFieldReadOnly) {
           return;
         }
 
@@ -76,7 +80,7 @@ export const FieldWidgetTextEditor = ({
     });
 
   const handleChange = (text: string) => {
-    if (isRecordFieldReadOnly === true) {
+    if (isRecordFieldReadOnly) {
       return;
     }
 
@@ -86,8 +90,21 @@ export const FieldWidgetTextEditor = ({
 
   return (
     <StyledContainer>
-      {hasSaveFailed && (
-        <RecordSeededDraftSaveFailedBanner onRetry={retryFailedSave} />
+      {isDefined(saveFailureStatus) && (
+        <InlineBanner
+          status={saveFailureStatus === 'failed' ? 'error' : 'warning'}
+          layout="compact"
+          icon={<IconAlertTriangle aria-hidden="true" />}
+          action={
+            <InlineBanner.Action onClick={retryFailedSave}>
+              {t`Retry`}
+            </InlineBanner.Action>
+          }
+        >
+          {saveFailureStatus === 'failed'
+            ? t`Your latest changes could not be saved.`
+            : t`Your latest changes are not saved yet. Retrying automatically.`}
+        </InlineBanner>
       )}
       <TextArea
         textAreaId={textAreaId}

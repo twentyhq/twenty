@@ -3,6 +3,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { useListenToBrowserEvent } from '@/browser-event/hooks/useListenToBrowserEvent';
+import { type SaveFailureStatus } from '@/object-record/record-seeded-draft/types/SaveFailureStatus';
+import { isRetryableSaveError } from '@/object-record/record-seeded-draft/utils/isRetryableSaveError';
 
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
@@ -28,6 +30,14 @@ type SaveQueue = {
   retryTimeoutId?: ReturnType<typeof setTimeout>;
 };
 
+const startSave = (save: Save): Promise<unknown> => {
+  try {
+    return Promise.resolve(save());
+  } catch (error) {
+    return Promise.reject(error);
+  }
+};
+
 type ScheduledPersist<TDraft> = {
   draftToPersist: TDraft;
   scheduledResetGeneration: number;
@@ -50,7 +60,8 @@ export const useRecordSeededDraft = <TDraft extends object>({
   const [resetGeneration, setResetGeneration] = useState(0);
   const [hasUncommittedEdit, setHasUncommittedEdit] = useState(false);
   const [isSavePending, setIsSavePending] = useState(false);
-  const [hasSaveFailed, setHasSaveFailed] = useState(false);
+  const [saveFailureStatus, setSaveFailureStatus] =
+    useState<SaveFailureStatus | null>(null);
   // oxlint-disable-next-line twenty/no-state-useref
   const saveQueueRef = useRef<SaveQueue>({
     isSaving: false,
@@ -90,7 +101,7 @@ export const useRecordSeededDraft = <TDraft extends object>({
     };
 
     const handleSaveSucceeded = () => {
-      setHasSaveFailed(false);
+      setSaveFailureStatus(null);
 
       if (!runNextSave()) {
         setIsSavePending(false);
@@ -99,18 +110,25 @@ export const useRecordSeededDraft = <TDraft extends object>({
 
     const handleSaveFailed = (error: unknown) => {
       saveQueue.failedAttempts += 1;
-      setHasSaveFailed(true);
 
       if (runNextSave()) {
+        setSaveFailureStatus('retrying');
         return;
       }
 
       saveQueue.failedSave = save;
 
-      if (saveQueue.failedAttempts >= MAX_FAILED_SAVE_ATTEMPTS) {
-        throw error;
+      const shouldRetry =
+        isRetryableSaveError(error) &&
+        saveQueue.failedAttempts < MAX_FAILED_SAVE_ATTEMPTS;
+
+      if (!shouldRetry) {
+        setSaveFailureStatus('failed');
+        setIsSavePending(false);
+        return;
       }
 
+      setSaveFailureStatus('retrying');
       saveQueue.retryTimeoutId = setTimeout(
         retryFailedSave,
         Math.min(
@@ -120,15 +138,7 @@ export const useRecordSeededDraft = <TDraft extends object>({
       );
     };
 
-    let savePromise: Promise<unknown>;
-
-    try {
-      savePromise = Promise.resolve(save());
-    } catch (error) {
-      savePromise = Promise.reject(error);
-    }
-
-    savePromise.then(handleSaveSucceeded, handleSaveFailed);
+    startSave(save).then(handleSaveSucceeded, handleSaveFailed);
   };
 
   const retryFailedSave = () => {
@@ -212,7 +222,7 @@ export const useRecordSeededDraft = <TDraft extends object>({
       isSavePending ||
       !isDeeplyEqual(draft, lastUpstreamDraft),
     draftResyncKey: resyncCount,
-    hasSaveFailed,
+    saveFailureStatus,
     retryFailedSave,
   };
 };

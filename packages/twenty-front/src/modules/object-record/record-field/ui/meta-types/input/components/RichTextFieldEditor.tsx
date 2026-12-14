@@ -22,7 +22,6 @@ import {
 import { computeRichTextFieldFilesToPersist } from '@/object-record/record-field/ui/utils/computeRichTextFieldFilesToPersist';
 import { getRichTextFieldSerializedContent } from '@/object-record/record-field/ui/utils/getRichTextFieldSerializedContent';
 import { stripRichTextFileUrlTokens } from '@/object-record/record-field/ui/utils/stripRichTextFileUrlTokens';
-import { RecordSeededDraftSaveFailedBanner } from '@/object-record/record-seeded-draft/components/RecordSeededDraftSaveFailedBanner';
 import { useRecordSeededDraft } from '@/object-record/record-seeded-draft/hooks/useRecordSeededDraft';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { useIsRecordFieldReadOnly } from '@/object-record/read-only/hooks/useIsRecordFieldReadOnly';
@@ -34,7 +33,8 @@ import { styled } from '@linaria/react';
 import { type Editor } from '@tiptap/core';
 import { Key } from 'ts-key-enum';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
+import { InlineBanner, useToast } from 'twenty-ui/components/feedback';
+import { IconAlertTriangle } from 'twenty-ui/icon';
 import { useDebouncedCallback } from 'use-debounce';
 import { useLingui } from '@lingui/react/macro';
 import { FileFolder } from '~/generated-metadata/graphql';
@@ -146,7 +146,7 @@ export const RichTextFieldEditor = ({
     markDirty,
     flush,
     draftResyncKey,
-    hasSaveFailed,
+    saveFailureStatus,
     retryFailedSave,
   } = useRecordSeededDraft({
     upstreamDraft: {
@@ -298,8 +298,21 @@ export const RichTextFieldEditor = ({
 
   return (
     <StyledEditorContainer>
-      {hasSaveFailed && (
-        <RecordSeededDraftSaveFailedBanner onRetry={retryFailedSave} />
+      {isDefined(saveFailureStatus) && (
+        <InlineBanner
+          status={saveFailureStatus === 'failed' ? 'error' : 'warning'}
+          layout="compact"
+          icon={<IconAlertTriangle aria-hidden="true" />}
+          action={
+            <InlineBanner.Action onClick={retryFailedSave}>
+              {t`Retry`}
+            </InlineBanner.Action>
+          }
+        >
+          {saveFailureStatus === 'failed'
+            ? t`Your latest changes could not be saved.`
+            : t`Your latest changes are not saved yet. Retrying automatically.`}
+        </InlineBanner>
       )}
       <AdvancedTextEditor
         editor={editor}
