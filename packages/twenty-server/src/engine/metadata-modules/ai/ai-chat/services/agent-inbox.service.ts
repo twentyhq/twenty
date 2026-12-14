@@ -332,6 +332,7 @@ export class AgentInboxService {
             id: threadId,
             title,
             isArchived,
+            isAssignedToOwner: false,
           })
         : await this.createUnaddressedThread({ workspaceId, threadId, title });
 
