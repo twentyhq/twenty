@@ -33,7 +33,6 @@ type SettingsDataModelFieldFormulaFormProps = {
   fields: FormulaExpressionAnalysis['fields'];
   editorFields: FormulaExpressionAnalysis['editorFields'];
   compileExpression: FormulaExpressionAnalysis['compileExpression'];
-  isAggregatingExpression: FormulaExpressionAnalysis['isAggregatingExpression'];
   name: 'formula' | 'formulaCurrencyCode';
   ariaLabel: string;
 };
@@ -42,12 +41,10 @@ export const SettingsDataModelFieldFormulaForm = ({
   fields,
   editorFields,
   compileExpression,
-  isAggregatingExpression,
   name,
   ariaLabel,
 }: SettingsDataModelFieldFormulaFormProps) => {
-  const { control, setValue } =
-    useFormContext<SettingsDataModelFieldFormulaFormValues>();
+  const { control } = useFormContext<SettingsDataModelFieldFormulaFormValues>();
   const formExpression = useWatch({ control, name }) ?? '';
   const [editorExpression, setEditorExpression] = useState(formExpression);
   const [editorKey, setEditorKey] = useState(() => v4());
@@ -71,11 +68,6 @@ export const SettingsDataModelFieldFormulaForm = ({
             onChange={(expression) => {
               setEditorExpression(expression);
               onChange(expression);
-
-              // An aggregate is always computed in the background, so the form never sends it otherwise
-              if (isAggregatingExpression(expression)) {
-                setValue('formulaEvaluation', 'STORED', { shouldDirty: true });
-              }
             }}
             compileExpression={({ expression }) =>
               compileExpression(expression)

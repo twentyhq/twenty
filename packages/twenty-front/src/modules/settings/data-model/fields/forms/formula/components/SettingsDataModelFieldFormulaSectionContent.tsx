@@ -1,11 +1,16 @@
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import { useEffect } from 'react';
+import { useFormContext } from 'react-hook-form';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { Section } from 'twenty-ui/components/layout';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsDataModelFieldFormulaEvaluationField } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField';
-import { SettingsDataModelFieldFormulaForm } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
+import {
+  SettingsDataModelFieldFormulaForm,
+  type SettingsDataModelFieldFormulaFormValues,
+} from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
 import { useFormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
 
 const getFormulaSectionDescription = (fieldType: FieldMetadataType) => {
@@ -36,11 +41,12 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
   existingFieldMetadataId,
 }: SettingsDataModelFieldFormulaSectionContentProps) => {
   const { t } = useLingui();
+  const { getValues, setValue } =
+    useFormContext<SettingsDataModelFieldFormulaFormValues>();
   const {
     fields,
     editorFields,
     compileExpression,
-    isAggregatingExpression,
     hasFormula,
     isAggregating,
     isComputableOnSave,
@@ -49,6 +55,12 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
     objectMetadataItem,
     existingFieldMetadataId,
   });
+
+  useEffect(() => {
+    if (isAggregating && getValues('formulaEvaluation') !== 'STORED') {
+      setValue('formulaEvaluation', 'STORED', { shouldDirty: true });
+    }
+  }, [isAggregating, getValues, setValue]);
 
   return (
     <>
@@ -61,7 +73,6 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
           fields={fields}
           editorFields={editorFields}
           compileExpression={compileExpression}
-          isAggregatingExpression={isAggregatingExpression}
           name="formula"
           ariaLabel={t`Formula`}
         />
@@ -76,7 +87,6 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
             fields={fields}
             editorFields={editorFields}
             compileExpression={compileExpression}
-            isAggregatingExpression={isAggregatingExpression}
             name="formulaCurrencyCode"
             ariaLabel={t`Formula currency`}
           />
