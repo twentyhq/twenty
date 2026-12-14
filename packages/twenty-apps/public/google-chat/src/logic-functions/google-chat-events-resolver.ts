@@ -84,7 +84,7 @@ export const googleChatEventsResolverHandler = async ({
     workspaceId: string;
     connectCode?: string;
   }): ServerRouteResolverResult => {
-    // Built outside the return so it type-checks against SDK versions that predate `response`
+    // Built outside the return so it type-checks against SDK versions that predate `acknowledgement`
     const dispatchResult = {
       workspaceId,
       targetLogicFunctionUniversalIdentifier:
@@ -93,7 +93,7 @@ export const googleChatEventsResolverHandler = async ({
         event: rawEvent,
         connectCode,
       } satisfies GoogleChatEventsDispatchPayload,
-      response: acknowledge(),
+      acknowledgement: acknowledge(),
     };
 
     return dispatchResult;

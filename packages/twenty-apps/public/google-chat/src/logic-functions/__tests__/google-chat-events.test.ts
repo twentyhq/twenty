@@ -209,7 +209,7 @@ describe('Google Chat events', () => {
         workspaceId: 'workspace-7',
         targetLogicFunctionUniversalIdentifier:
           GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER,
-        response: { body: {} },
+        acknowledgement: { body: {} },
       });
       expect(sentTexts()).toEqual([GOOGLE_CHAT_DOMAIN_CONNECTED_TEXT]);
       expect(
