@@ -18,9 +18,12 @@ import { SendMessageCampaignOutputDTO } from 'src/engine/core-modules/emailing-d
 import { EmailGroupAccessService } from 'src/engine/core-modules/emailing-domain/services/email-group-access.service';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { type I18nContext } from 'src/engine/core-modules/i18n/types/i18n-context.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { buildUsageSpendersFromAuthContext } from 'src/engine/core-modules/usage/utils/build-usage-spenders-from-auth-context.util';
 import { UsageLimitGraphqlApiExceptionFilter } from 'src/engine/core-modules/usage-limit/filters/usage-limit-graphql-api-exception.filter';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { ThrottlerGraphqlApiExceptionFilter } from 'src/engine/core-modules/throttler/filters/throttler-graphql-api-exception.filter';
@@ -92,14 +95,13 @@ export class EmailingSendResolver {
   async sendMessageCampaignTest(
     @Args('input') input: SendMessageCampaignTestInput,
     @AuthWorkspace() currentWorkspace: WorkspaceEntity,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<SendEmailViaDomainOutputDTO> {
     this.emailGroupAccessService.validateEmailGroupAccessOrThrow();
 
     const result = await this.messageCampaignService.sendTest({
       workspaceId: currentWorkspace.id,
-      spenders: { userWorkspaceId },
+      spenders: buildUsageSpendersFromAuthContext(authContext),
       toAddress: input.toAddress,
       unsubscribeTopicId: input.unsubscribeTopicId,
       subject: input.subject,
@@ -110,8 +112,9 @@ export class EmailingSendResolver {
     return { messageId: result.messageId };
   }
 
+  // Previews use send_campaign's dry-run policy: any caller with the Workspace permission
   @Query(() => CampaignAudiencePreviewDTO)
-  @UseGuards(AccessPolicyGuard(MESSAGE_CAMPAIGN_SEND_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(MESSAGE_CAMPAIGN_WRITE_ACCESS_POLICY))
   async previewMessageCampaignAudience(
     @Args('input') input: PreviewMessageCampaignAudienceInput,
     @AuthWorkspace() currentWorkspace: WorkspaceEntity,
@@ -126,18 +129,18 @@ export class EmailingSendResolver {
   }
 
   @Query(() => PreviewMessageCampaignSendOutputDTO)
-  @UseGuards(AccessPolicyGuard(MESSAGE_CAMPAIGN_SEND_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(MESSAGE_CAMPAIGN_WRITE_ACCESS_POLICY))
   async previewMessageCampaignSend(
     @Args('input') input: PreviewMessageCampaignSendInput,
     @AuthWorkspace() currentWorkspace: WorkspaceEntity,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Context() context: I18nContext,
   ): Promise<PreviewMessageCampaignSendOutputDTO> {
     this.emailGroupAccessService.validateEmailGroupAccessOrThrow();
 
     return this.messageCampaignService.previewSend({
       workspaceId: currentWorkspace.id,
-      userWorkspaceId,
+      spenders: buildUsageSpendersFromAuthContext(authContext),
       campaignId: input.campaignId,
       scheduledAt: input.scheduledAt,
       locale: context.req.locale,

@@ -48,7 +48,7 @@ const listWorkflowsSchema = z.object({
   icon: 'IconSettingsAutomation',
   isReadOnly: true,
   description:
-    'List all workflows in the workspace. Supports filtering by status and cursor pagination. Returns core workflow IDs (coreWorkflowId), which every other workflow tool expects. Use get_workflow_current_version to get the workflow current core version.',
+    'List all workflows in the workspace. Supports filtering by status and cursor pagination. Returns core workflow IDs (coreWorkflowId), which every other workflow tool expects. Use get_workflow to read the graph and versions of a workflow.',
 })
 export class ListWorkflowsTool extends WorkflowBaseTool<
   typeof listWorkflowsSchema
