@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 
+import { useListenToBrowserEvent } from '@/browser-event/hooks/useListenToBrowserEvent';
+
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 const PERSIST_DEBOUNCE_MS = 500;
+const MAX_SAVE_RETRY_DELAY_MS = 30_000;
+const MAX_FAILED_SAVE_ATTEMPTS = 10;
 
 type UseRecordSeededDraftArgs<TDraft extends object> = {
   upstreamDraft: TDraft;
@@ -19,6 +23,9 @@ type Save = () => void | Promise<unknown>;
 type SaveQueue = {
   isSaving: boolean;
   nextSave?: Save;
+  failedSave?: Save;
+  failedAttempts: number;
+  retryTimeoutId?: ReturnType<typeof setTimeout>;
 };
 
 type ScheduledPersist<TDraft> = {
@@ -42,9 +49,13 @@ export const useRecordSeededDraft = <TDraft extends object>({
   const [resyncCount, setResyncCount] = useState(0);
   const [resetGeneration, setResetGeneration] = useState(0);
   const [hasUncommittedEdit, setHasUncommittedEdit] = useState(false);
-  const [isSaveInFlight, setIsSaveInFlight] = useState(false);
+  const [isSavePending, setIsSavePending] = useState(false);
+  const [hasSaveFailed, setHasSaveFailed] = useState(false);
   // oxlint-disable-next-line twenty/no-state-useref
-  const saveQueueRef = useRef<SaveQueue>({ isSaving: false });
+  const saveQueueRef = useRef<SaveQueue>({
+    isSaving: false,
+    failedAttempts: 0,
+  });
 
   const runSaveInOrder = (save: Save) => {
     const saveQueue = saveQueueRef.current;
@@ -54,35 +65,84 @@ export const useRecordSeededDraft = <TDraft extends object>({
       return;
     }
 
-    saveQueue.isSaving = true;
-    setIsSaveInFlight(true);
+    if (save !== saveQueue.failedSave) {
+      saveQueue.failedAttempts = 0;
+    }
 
-    const settleSave = () => {
+    clearTimeout(saveQueue.retryTimeoutId);
+    saveQueue.retryTimeoutId = undefined;
+    saveQueue.failedSave = undefined;
+    saveQueue.isSaving = true;
+    setIsSavePending(true);
+
+    const runNextSave = () => {
       const nextSave = saveQueue.nextSave;
 
       saveQueue.isSaving = false;
       saveQueue.nextSave = undefined;
 
-      if (isDefined(nextSave)) {
-        runSaveInOrder(nextSave);
+      if (!isDefined(nextSave)) {
+        return false;
+      }
+
+      runSaveInOrder(nextSave);
+      return true;
+    };
+
+    const handleSaveSucceeded = () => {
+      setHasSaveFailed(false);
+
+      if (!runNextSave()) {
+        setIsSavePending(false);
+      }
+    };
+
+    const handleSaveFailed = (error: unknown) => {
+      saveQueue.failedAttempts += 1;
+      setHasSaveFailed(true);
+
+      if (runNextSave()) {
         return;
       }
 
-      setIsSaveInFlight(false);
+      saveQueue.failedSave = save;
+
+      if (saveQueue.failedAttempts >= MAX_FAILED_SAVE_ATTEMPTS) {
+        throw error;
+      }
+
+      saveQueue.retryTimeoutId = setTimeout(
+        retryFailedSave,
+        Math.min(
+          1000 * 2 ** (saveQueue.failedAttempts - 1),
+          MAX_SAVE_RETRY_DELAY_MS,
+        ),
+      );
     };
 
-    const settleFailedSave = (error: unknown) => {
-      settleSave();
-      throw error;
-    };
+    let savePromise: Promise<unknown>;
 
     try {
-      Promise.resolve(save()).then(settleSave, settleFailedSave);
+      savePromise = Promise.resolve(save());
     } catch (error) {
-      settleSave();
-      throw error;
+      savePromise = Promise.reject(error);
+    }
+
+    savePromise.then(handleSaveSucceeded, handleSaveFailed);
+  };
+
+  const retryFailedSave = () => {
+    const { failedSave, isSaving } = saveQueueRef.current;
+
+    if (isDefined(failedSave) && !isSaving) {
+      runSaveInOrder(failedSave);
     }
   };
+
+  useListenToBrowserEvent({
+    eventName: 'online',
+    onBrowserEvent: retryFailedSave,
+  });
 
   // Cancelling the timer during render is unsafe, so each persist carries its reset generation and is dropped once stale.
   // A counter rather than the key, so going A to B back to A still drops A's first pending persist.
@@ -111,7 +171,7 @@ export const useRecordSeededDraft = <TDraft extends object>({
     const isDraftPristine =
       !hasUncommittedEdit &&
       !persistDebounced.isPending() &&
-      !isSaveInFlight &&
+      !isSavePending &&
       isDeeplyEqual(draft, lastUpstreamDraft);
 
     setLastUpstreamDraft(upstreamDraft);
@@ -149,8 +209,10 @@ export const useRecordSeededDraft = <TDraft extends object>({
     isDirty:
       hasUncommittedEdit ||
       persistDebounced.isPending() ||
-      isSaveInFlight ||
+      isSavePending ||
       !isDeeplyEqual(draft, lastUpstreamDraft),
     draftResyncKey: resyncCount,
+    hasSaveFailed,
+    retryFailedSave,
   };
 };

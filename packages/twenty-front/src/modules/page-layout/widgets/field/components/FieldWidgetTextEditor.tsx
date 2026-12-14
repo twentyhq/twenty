@@ -2,6 +2,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
 import { useIsRecordFieldReadOnly } from '@/object-record/read-only/hooks/useIsRecordFieldReadOnly';
+import { RecordSeededDraftSaveFailedBanner } from '@/object-record/record-seeded-draft/components/RecordSeededDraftSaveFailedBanner';
 import { useRecordSeededDraft } from '@/object-record/record-seeded-draft/hooks/useRecordSeededDraft';
 import { isFieldTextValue } from '@/object-record/record-field/ui/types/guards/isFieldTextValue';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
@@ -52,26 +53,27 @@ export const FieldWidgetTextEditor = ({
   );
   const fieldTextValue = isFieldTextValue(fieldValue) ? fieldValue : '';
 
-  const { draft, updateDraft, flush } = useRecordSeededDraft({
-    upstreamDraft: { text: fieldTextValue },
-    persistDebounceMs: PERSIST_DEBOUNCE_MS,
-    resetKey: `${recordId}-${fieldMetadataItem.id}`,
-    onPersist: ({ text }) => {
-      if (isRecordFieldReadOnly === true) {
-        return;
-      }
+  const { draft, updateDraft, flush, hasSaveFailed, retryFailedSave } =
+    useRecordSeededDraft({
+      upstreamDraft: { text: fieldTextValue },
+      persistDebounceMs: PERSIST_DEBOUNCE_MS,
+      resetKey: `${recordId}-${fieldMetadataItem.id}`,
+      onPersist: ({ text }) => {
+        if (isRecordFieldReadOnly === true) {
+          return;
+        }
 
-      setFieldValue(text);
+        setFieldValue(text);
 
-      return updateOneRecord({
-        objectNameSingular: objectMetadataItem.nameSingular,
-        idToUpdate: recordId,
-        updateOneRecordInput: {
-          [fieldName]: text,
-        },
-      });
-    },
-  });
+        return updateOneRecord({
+          objectNameSingular: objectMetadataItem.nameSingular,
+          idToUpdate: recordId,
+          updateOneRecordInput: {
+            [fieldName]: text,
+          },
+        });
+      },
+    });
 
   const handleChange = (text: string) => {
     if (isRecordFieldReadOnly === true) {
@@ -84,6 +86,9 @@ export const FieldWidgetTextEditor = ({
 
   return (
     <StyledContainer>
+      {hasSaveFailed && (
+        <RecordSeededDraftSaveFailedBanner onRetry={retryFailedSave} />
+      )}
       <TextArea
         textAreaId={textAreaId}
         value={draft.text}

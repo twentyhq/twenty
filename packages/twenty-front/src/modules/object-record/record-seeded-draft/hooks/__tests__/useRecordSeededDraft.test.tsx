@@ -187,6 +187,90 @@ describe('useRecordSeededDraft', () => {
     });
   });
 
+  it('should retry a failed save until it lands and report the failure meanwhile', async () => {
+    mockPersist
+      .mockRejectedValueOnce(new Error('Offline'))
+      .mockResolvedValueOnce(undefined);
+
+    const { result } = renderDraftHook({ subject: '' });
+
+    act(() => {
+      result.current.updateDraft({ subject: 'Typed offline' });
+    });
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+
+    expect(result.current.hasSaveFailed).toBe(true);
+    expect(result.current.isDirty).toBe(true);
+
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+
+    expect(mockPersist).toHaveBeenCalledTimes(2);
+    expect(mockPersist).toHaveBeenLastCalledWith({ subject: 'Typed offline' });
+    expect(result.current.hasSaveFailed).toBe(false);
+  });
+
+  it('should send a newer edit instead of retrying the failed save', async () => {
+    mockPersist
+      .mockRejectedValueOnce(new Error('Offline'))
+      .mockResolvedValue(undefined);
+
+    const { result } = renderDraftHook({ subject: '' });
+
+    act(() => {
+      result.current.updateDraft({ subject: 'Typed offline' });
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+
+    act(() => {
+      result.current.updateDraft({ subject: 'Typed offline, then more' });
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+
+    expect(mockPersist).toHaveBeenCalledTimes(2);
+    expect(mockPersist).toHaveBeenLastCalledWith({
+      subject: 'Typed offline, then more',
+    });
+
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+
+    expect(mockPersist).toHaveBeenCalledTimes(2);
+    expect(result.current.hasSaveFailed).toBe(false);
+  });
+
+  it('should retry a failed save as soon as the browser is back online', async () => {
+    mockPersist
+      .mockRejectedValueOnce(new Error('Offline'))
+      .mockResolvedValueOnce(undefined);
+
+    const { result } = renderDraftHook({ subject: '' });
+
+    act(() => {
+      result.current.updateDraft({ subject: 'Typed offline' });
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+
+    expect(mockPersist).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      window.dispatchEvent(new Event('online'));
+    });
+
+    expect(mockPersist).toHaveBeenCalledTimes(2);
+    expect(result.current.hasSaveFailed).toBe(false);
+  });
+
   it('should flush the pending persist on unmount', () => {
     const { result, unmount } = renderDraftHook({ subject: '' });
 
