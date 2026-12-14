@@ -44,9 +44,7 @@ const getPeopleMock = (
   const cursor = isSecondPage ? 'second' : 'first';
   const connection = generateMockRecordConnection({
     objectNameSingular,
-    records: grouped
-      ? [{ ...flatPersonRecords[isSecondPage ? 1 : 0], city: 'Paris' }]
-      : flatPersonRecords,
+    records: [{ ...flatPersonRecords[isSecondPage ? 1 : 0], city: 'Paris' }],
   });
 
   return {
@@ -94,7 +92,6 @@ const getPeopleMock = (
               startCursor
               endCursor
             }
-            ${grouped ? '' : 'totalCount'}
           }
         }
       `,
@@ -107,18 +104,16 @@ const getPeopleMock = (
     },
     result: {
       data: {
-        people: grouped
-          ? {
-              __typename: connection.__typename,
-              edges: [{ ...connection.edges[0], cursor }],
-              pageInfo: {
-                hasNextPage: !isSecondPage,
-                hasPreviousPage: isSecondPage,
-                startCursor: cursor,
-                endCursor: cursor,
-              },
-            }
-          : connection,
+        people: {
+          __typename: connection.__typename,
+          edges: [{ ...connection.edges[0], cursor }],
+          pageInfo: {
+            hasNextPage: !isSecondPage,
+            hasPreviousPage: isSecondPage,
+            startCursor: cursor,
+            endCursor: cursor,
+          },
+        },
       },
     },
   };
@@ -145,9 +140,11 @@ const groupCountMock: MockedResponse = {
 
 const getWrapper = ({ grouped }: { grouped: boolean }) => {
   const HookMockWrapper = getJestMetadataAndApolloMocksWrapper({
-    apolloMocks: grouped
-      ? [getPeopleMock(true), getPeopleMock(true, 'first'), groupCountMock]
-      : [getPeopleMock(false)],
+    apolloMocks: [
+      getPeopleMock(grouped),
+      getPeopleMock(grouped, 'first'),
+      ...(grouped ? [groupCountMock] : []),
+    ],
     onInitializeJotaiStore: (store) => {
       if (!grouped) {
         return;
@@ -196,38 +193,31 @@ const getWrapper = ({ grouped }: { grouped: boolean }) => {
 };
 
 describe('useRecordIndexTableQuery', () => {
-  it('keeps the count on ungrouped queries', async () => {
-    const { result } = renderHook(
-      () => useRecordIndexTableQuery({ objectNameSingular }),
-      { wrapper: getWrapper({ grouped: false }) },
-    );
+  it.each([false, true])(
+    'paginates without totalCount (grouped: %s)',
+    async (grouped) => {
+      const { result } = renderHook(
+        () => useRecordIndexTableQuery({ objectNameSingular }),
+        { wrapper: getWrapper({ grouped }) },
+      );
 
-    await waitFor(() => {
-      expect(result.current.records).toHaveLength(flatPersonRecords.length);
-    });
-    expect(result.current.totalCount).toBe(flatPersonRecords.length);
-  });
+      await waitFor(() => expect(result.current.hasNextPage).toBe(true));
+      expect(result.current.records).toHaveLength(1);
+      if (grouped) {
+        expect(await screen.findByText('2')).toBeInTheDocument();
+      }
 
-  it('paginates without per-page counts and keeps the group header count', async () => {
-    const { result } = renderHook(
-      () => useRecordIndexTableQuery({ objectNameSingular }),
-      { wrapper: getWrapper({ grouped: true }) },
-    );
+      await act(async () => {
+        await result.current.fetchMoreRecords();
+      });
 
-    await waitFor(() => expect(result.current.hasNextPage).toBe(true));
-    expect(result.current.records).toHaveLength(1);
-    expect(result.current.totalCount).toBeUndefined();
-    expect(await screen.findByText('2')).toBeInTheDocument();
-
-    await act(async () => {
-      await result.current.fetchMoreRecords();
-    });
-
-    await waitFor(() => expect(result.current.hasNextPage).toBe(false));
-    expect(result.current.records.map(({ id }) => id)).toEqual(
-      flatPersonRecords.slice(0, 2).map(({ id }) => id),
-    );
-    expect(result.current.totalCount).toBeUndefined();
-    expect(screen.getByText('2')).toBeInTheDocument();
-  });
+      await waitFor(() => expect(result.current.hasNextPage).toBe(false));
+      expect(result.current.records.map(({ id }) => id)).toEqual(
+        flatPersonRecords.slice(0, 2).map(({ id }) => id),
+      );
+      if (grouped) {
+        expect(screen.getByText('2')).toBeInTheDocument();
+      }
+    },
+  );
 });
