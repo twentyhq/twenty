@@ -391,8 +391,7 @@ export class SearchService {
 
     const isRanked = isNonEmptyString(searchTerms);
 
-    // Without search terms every rank is 0: computing them would rank and sort
-    // the whole table instead of walking the primary key index.
+    // Without search terms every rank is 0, so skip them to keep the primary key index walk
     const tsRankCDExpr = isRanked
       ? `ts_rank_cd("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTerms)))`
       : '0';
