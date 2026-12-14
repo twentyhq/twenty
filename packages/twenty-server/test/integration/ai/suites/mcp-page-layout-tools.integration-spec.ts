@@ -29,24 +29,25 @@ import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layou
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
-import { type GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
-import { type ListRecordPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-record-page-layouts.tool';
+import { type GetPageLayoutTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout.tool';
 import { type UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { type GetWidgetDataTool } from 'src/modules/dashboard/tools/get-widget-data.tool';
 
 const NAME_PREFIX = 'MCP page layout tools';
 
-type GetPageLayoutWidgetResult = NonNullable<
-  Awaited<ReturnType<GetPageLayoutWidgetTool['execute']>>['result']
->;
+type GetWidgetDataResult = {
+  widget: Record<string, unknown> & { configuration: object };
+  view: { id: string; mainGroupByFieldMetadataId: string | null } | null;
+};
 
 type UpdateWidgetViewSettings = Omit<
   Parameters<UpdatePageLayoutWidgetViewTool['execute']>[0]['input'],
   'id'
 >;
 
-type ListRecordPageLayoutsResult = NonNullable<
-  Awaited<ReturnType<ListRecordPageLayoutsTool['execute']>>['result']
+type GetPageLayoutResult = NonNullable<
+  Awaited<ReturnType<GetPageLayoutTool['execute']>>['result']
 >;
 
 const runPageLayoutTool = async <TResult>({
@@ -272,9 +273,9 @@ describe('MCP page layout tools (integration)', () => {
       });
       widgetId = widget.widgetId;
       expect(
-        await runPageLayoutTool<GetPageLayoutWidgetResult>({
-          toolName: 'get_page_layout_widget',
-          toolArguments: { id: widgetId },
+        await runPageLayoutTool<GetWidgetDataResult>({
+          toolName: 'get_widget_data',
+          toolArguments: { widgetId: widgetId },
         }),
       ).toMatchObject({
         widget: { pageLayoutTabId: tab.pageLayoutTabId, position },
@@ -317,40 +318,40 @@ describe('MCP page layout tools (integration)', () => {
   });
 
   it('should list each widget with its layout and field', async () => {
-    const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
-      toolName: 'list_record_page_layouts',
-      toolArguments: { objectName: 'company' },
+    const { tabs } = await runPageLayoutTool<GetPageLayoutResult>({
+      toolName: 'get_page_layout',
+      toolArguments: { id: pageLayoutId },
     });
 
-    const listedWidgets = layouts
-      .find(({ id }) => id === pageLayoutId)
-      ?.tabs.flatMap(({ widgets }) => widgets);
+    const listedWidgets = tabs.flatMap(({ widgets }) => widgets);
 
     expect(listedWidgets).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           id: relatedRecordsWidgetId,
           layout: 'KANBAN',
-          fieldName: 'opportunities',
+          configuration: expect.objectContaining({
+            fieldName: 'opportunities',
+          }),
         }),
         expect.objectContaining({
           id: cardWidgetId,
           layout: 'CARD',
-          fieldName: 'opportunities',
+          configuration: expect.objectContaining({
+            fieldName: 'opportunities',
+          }),
         }),
       ]),
     );
-    expect(listedWidgets?.map(({ id }) => id)).not.toContain(inactiveWidgetId);
+    expect(listedWidgets.map(({ id }) => id)).not.toContain(inactiveWidgetId);
   });
 
   const readLayoutTabs = async () => {
-    const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
-      toolName: 'list_record_page_layouts',
-      toolArguments: { objectName: 'company' },
+    const { tabs } = await runPageLayoutTool<GetPageLayoutResult>({
+      toolName: 'get_page_layout',
+      toolArguments: { id: pageLayoutId },
     });
-    const layout = layouts.find(({ id }) => id === pageLayoutId);
-    jestExpectToBeDefined(layout);
-    return layout.tabs;
+    return tabs;
   };
 
   it('renames a populated tab and changes only its icon through MCP', async () => {
@@ -408,11 +409,7 @@ describe('MCP page layout tools (integration)', () => {
         }),
       ).toMatchObject({ id: last, position: 5.5 });
 
-      expect(await readLayoutTabs()).toEqual([
-        before[0],
-        { ...before[2], position: 5.5 },
-        before[1],
-      ]);
+      expect(await readLayoutTabs()).toEqual([before[0], before[2], before[1]]);
     } finally {
       for (const id of createdIds) {
         await destroyOnePageLayoutTab({ expectToFail: false, input: { id } });
@@ -421,21 +418,18 @@ describe('MCP page layout tools (integration)', () => {
   });
 
   it('reads the widget and returns a view ID the view tools can inspect', async () => {
-    const { widget, view } = await runPageLayoutTool<GetPageLayoutWidgetResult>(
-      {
-        toolName: 'get_page_layout_widget',
-        toolArguments: { id: relatedRecordsWidgetId },
-      },
-    );
+    const { widget, view } = await runPageLayoutTool<GetWidgetDataResult>({
+      toolName: 'get_widget_data',
+      toolArguments: { widgetId: relatedRecordsWidgetId },
+    });
 
     expect(widget).toMatchObject({
       id: relatedRecordsWidgetId,
       pageLayoutId,
       pageLayoutTabId,
       layout: 'KANBAN',
-      configuration: { fieldDisplayMode: FieldDisplayMode.TABLE },
+      configuration: { fieldDisplayMode: FieldDisplayMode.TABLE, viewId },
     });
-    expect(widget.configuration).not.toHaveProperty('viewId');
     jestExpectToBeDefined(view);
     expect(view).toMatchObject({
       id: viewId,
@@ -504,9 +498,9 @@ describe('MCP page layout tools (integration)', () => {
         }),
       ]);
       expect(
-        await runPageLayoutTool<GetPageLayoutWidgetResult>({
-          toolName: 'get_page_layout_widget',
-          toolArguments: { id: widgetId },
+        await runPageLayoutTool<GetWidgetDataResult>({
+          toolName: 'get_widget_data',
+          toolArguments: { widgetId: widgetId },
         }),
       ).toMatchObject({
         widget: { configuration: { newFieldDefaultVisibility: true } },
@@ -592,9 +586,9 @@ describe('MCP page layout tools (integration)', () => {
         widgetViewId: pipelineViewId,
       });
       const readWidget = () =>
-        runPageLayoutTool<GetPageLayoutWidgetResult>({
-          toolName: 'get_page_layout_widget',
-          toolArguments: { id: widgetId },
+        runPageLayoutTool<GetWidgetDataResult>({
+          toolName: 'get_widget_data',
+          toolArguments: { widgetId: widgetId },
         });
       const readFields = () =>
         runPageLayoutTool({
@@ -694,9 +688,9 @@ describe('MCP page layout tools (integration)', () => {
         error: expect.stringContaining(message),
       });
 
-      const { view } = await runPageLayoutTool<GetPageLayoutWidgetResult>({
-        toolName: 'get_page_layout_widget',
-        toolArguments: { id: relatedRecordsWidgetId },
+      const { view } = await runPageLayoutTool<GetWidgetDataResult>({
+        toolName: 'get_widget_data',
+        toolArguments: { widgetId: relatedRecordsWidgetId },
       });
       expect(view?.mainGroupByFieldMetadataId).toBe(stageFieldMetadataId);
     },
@@ -709,9 +703,9 @@ describe('MCP page layout tools (integration)', () => {
         toolArguments: { id: relatedRecordsWidgetId, ...displaySettings },
       });
     const readWidget = () =>
-      runPageLayoutTool<GetPageLayoutWidgetResult>({
-        toolName: 'get_page_layout_widget',
-        toolArguments: { id: relatedRecordsWidgetId },
+      runPageLayoutTool<GetWidgetDataResult>({
+        toolName: 'get_widget_data',
+        toolArguments: { widgetId: relatedRecordsWidgetId },
       });
 
     expect(await readWidget()).toMatchObject({
@@ -844,8 +838,8 @@ describe('MCP page layout tools (integration)', () => {
       });
       expect(
         await runPageLayoutTool({
-          toolName: 'get_page_layout_widget',
-          toolArguments: { id: widgetId },
+          toolName: 'get_widget_data',
+          toolArguments: { widgetId: widgetId },
         }),
       ).toMatchObject({
         widget: { isUIEditable: false, configuration: { recordLimit: 15 } },
@@ -868,8 +862,8 @@ describe('MCP page layout tools (integration)', () => {
     ).toMatchObject({ success: false });
     expect(
       await runPageLayoutTool({
-        toolName: 'get_page_layout_widget',
-        toolArguments: { id: cardWidgetId },
+        toolName: 'get_widget_data',
+        toolArguments: { widgetId: cardWidgetId },
       }),
     ).toMatchObject({ widget: { layout: 'CARD' }, view: null });
   });
@@ -1054,9 +1048,9 @@ describe('MCP page layout tools (integration)', () => {
           fieldDisplayMode: FieldDisplayMode.TABLE,
         },
       });
-      const { view } = await runPageLayoutTool<GetPageLayoutWidgetResult>({
-        toolName: 'get_page_layout_widget',
-        toolArguments: { id: widgetId },
+      const { view } = await runPageLayoutTool<GetWidgetDataResult>({
+        toolName: 'get_widget_data',
+        toolArguments: { widgetId: widgetId },
       });
       jestExpectToBeDefined(view);
       createdViewId = view.id;
@@ -1155,8 +1149,8 @@ describe('MCP page layout tools (integration)', () => {
 
       expect(
         await executeToolThroughMcp({
-          toolName: 'get_page_layout_widget',
-          toolArguments: { id: cardWidgetId },
+          toolName: 'get_widget_data',
+          toolArguments: { widgetId: cardWidgetId },
         }),
       ).toMatchObject({
         success: false,
@@ -1282,8 +1276,8 @@ describe('MCP page layout tools (integration)', () => {
   it('does not return an inactive widget by ID', async () => {
     expect(
       await executeToolThroughMcp({
-        toolName: 'get_page_layout_widget',
-        toolArguments: { id: inactiveWidgetId },
+        toolName: 'get_widget_data',
+        toolArguments: { widgetId: inactiveWidgetId },
       }),
     ).toMatchObject({ success: false });
   });

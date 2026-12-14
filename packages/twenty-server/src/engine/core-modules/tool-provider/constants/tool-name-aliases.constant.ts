@@ -19,6 +19,19 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   get_validation_rules: 'list_validation_rules',
   add_page_layout_tab: 'create_page_layout_tab',
   add_page_layout_widget: 'create_page_layout_widget',
+  list_dashboards: {
+    toolName: 'list_page_layouts',
+    toToolArguments: addToolArguments({ type: 'DASHBOARD' }),
+  },
+  list_record_page_layouts: {
+    toolName: 'list_page_layouts',
+    toToolArguments: addToolArguments({ type: 'RECORD_PAGE' }),
+  },
+  get_dashboard: 'get_page_layout',
+  get_page_layout_widget: {
+    toolName: 'get_widget_data',
+    toToolArguments: renameToolArgument({ fromKey: 'id', toKey: 'widgetId' }),
+  },
   find_campaign_suppressions: 'list_campaign_suppressions',
   preview_campaign_send: {
     toolName: 'send_campaign',

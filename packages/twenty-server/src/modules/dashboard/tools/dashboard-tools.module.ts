@@ -9,12 +9,8 @@ import { PageLayoutToolsModule } from 'src/engine/metadata-modules/page-layout/t
 import { ChartDataModule } from 'src/modules/dashboard/chart-data/chart-data.module';
 import { DashboardModule } from 'src/modules/dashboard/dashboard.module';
 import { CreateCompleteDashboardTool } from 'src/modules/dashboard/tools/create-complete-dashboard.tool';
-import { DeleteDashboardTool } from 'src/modules/dashboard/tools/delete-dashboard.tool';
 import { DuplicateDashboardTool } from 'src/modules/dashboard/tools/duplicate-dashboard.tool';
-import { GetDashboardTool } from 'src/modules/dashboard/tools/get-dashboard.tool';
-import { GetPageLayoutWidgetDataTool } from 'src/modules/dashboard/tools/get-page-layout-widget-data.tool';
-import { ListDashboardsTool } from 'src/modules/dashboard/tools/list-dashboards.tool';
-import { UpdateDashboardTool } from 'src/modules/dashboard/tools/update-dashboard.tool';
+import { GetWidgetDataTool } from 'src/modules/dashboard/tools/get-widget-data.tool';
 
 @Module({
   imports: [
@@ -29,12 +25,8 @@ import { UpdateDashboardTool } from 'src/modules/dashboard/tools/update-dashboar
   ],
   providers: [
     CreateCompleteDashboardTool,
-    DeleteDashboardTool,
     DuplicateDashboardTool,
-    GetDashboardTool,
-    GetPageLayoutWidgetDataTool,
-    ListDashboardsTool,
-    UpdateDashboardTool,
+    GetWidgetDataTool,
   ],
 })
 export class DashboardToolsModule {}

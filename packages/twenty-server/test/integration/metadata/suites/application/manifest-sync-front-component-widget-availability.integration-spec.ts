@@ -342,19 +342,13 @@ describe('Manifest sync - front component widgetAvailability', () => {
         'create_complete_dashboard',
         'create_page_layout_tab',
         'create_page_layout_widget',
-        'delete_dashboard',
-        'delete_page_layout_tab',
         'delete_page_layout_widget',
         'duplicate_dashboard',
-        'get_dashboard',
-        'get_page_layout_widget',
-        'get_page_layout_widget_data',
-        'list_dashboards',
+        'get_page_layout',
+        'get_widget_data',
         'list_front_components',
-        'list_record_page_layouts',
+        'list_page_layouts',
         'place_front_component',
-        'reset_page_layout',
-        'update_dashboard',
         'update_page_layout_tab',
         'update_page_layout_widget',
         'update_page_layout_widget_view',
@@ -376,13 +370,13 @@ describe('Manifest sync - front component widgetAvailability', () => {
       try {
         expect(
           await executeTool({
-            name: 'list_record_page_layouts',
+            name: 'list_page_layouts',
             arguments: { objectName: 'company' },
           }),
         ).toMatchObject({
           success: true,
           result: {
-            layouts: expect.arrayContaining([
+            pageLayouts: expect.arrayContaining([
               expect.objectContaining({ id: pageLayoutId }),
             ]),
           },
@@ -419,21 +413,18 @@ describe('Manifest sync - front component widgetAvailability', () => {
       async (objectName) => {
         expect(
           await executeTool({
-            name: 'list_record_page_layouts',
+            name: 'list_page_layouts',
             arguments: { objectName },
           }),
         ).toMatchObject({
           success: true,
           result: {
-            layouts: expect.arrayContaining([
+            pageLayouts: expect.arrayContaining([
               expect.objectContaining({
                 id: pageLayoutId,
-                objectMetadataId: companyObjectMetadataId,
+                objectName: 'company',
                 tabs: expect.arrayContaining([
-                  expect.objectContaining({
-                    id: pageLayoutTabId,
-                    layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-                  }),
+                  expect.objectContaining({ id: pageLayoutTabId }),
                 ]),
               }),
             ]),
@@ -445,7 +436,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
     it('rejects an unknown object instead of listing every layout', async () => {
       expect(
         await executeTool({
-          name: 'list_record_page_layouts',
+          name: 'list_page_layouts',
           arguments: { objectName: 'unknown-placement-object' },
         }),
       ).toMatchObject({

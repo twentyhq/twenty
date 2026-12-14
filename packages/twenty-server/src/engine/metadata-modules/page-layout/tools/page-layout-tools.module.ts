@@ -3,11 +3,10 @@ import { Module } from '@nestjs/common';
 import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { PlaceFrontComponentTool } from 'src/engine/metadata-modules/page-layout/tools/place-front-component.tool';
-import { GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
-import { ListRecordPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-record-page-layouts.tool';
-import { DeletePageLayoutTabTool } from 'src/engine/metadata-modules/page-layout/tools/delete-page-layout-tab.tool';
+import { GetPageLayoutTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout.tool';
+import { ListPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-page-layouts.tool';
+import { DashboardPageLayoutAdapterService } from 'src/engine/metadata-modules/page-layout/tools/services/dashboard-page-layout-adapter.service';
 import { DeletePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/delete-page-layout-widget.tool';
-import { ResetPageLayoutTool } from 'src/engine/metadata-modules/page-layout/tools/reset-page-layout.tool';
 import { UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { UpdatePageLayoutTabTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-tab.tool';
 import { UpdatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool';
@@ -30,11 +29,10 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
   ],
   providers: [
     PlaceFrontComponentTool,
-    ListRecordPageLayoutsTool,
-    GetPageLayoutWidgetTool,
-    DeletePageLayoutTabTool,
+    ListPageLayoutsTool,
+    GetPageLayoutTool,
+    DashboardPageLayoutAdapterService,
     DeletePageLayoutWidgetTool,
-    ResetPageLayoutTool,
     UpdatePageLayoutTabTool,
     UpdatePageLayoutWidgetTool,
     UpdatePageLayoutWidgetViewTool,
@@ -42,6 +40,6 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     CreatePageLayoutTabTool,
     PageLayoutToolService,
   ],
-  exports: [PageLayoutToolService],
+  exports: [PageLayoutToolService, DashboardPageLayoutAdapterService],
 })
 export class PageLayoutToolsModule {}

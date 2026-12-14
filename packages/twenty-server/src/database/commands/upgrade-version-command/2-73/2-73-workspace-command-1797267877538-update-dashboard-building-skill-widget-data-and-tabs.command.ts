@@ -8,7 +8,7 @@ import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-app
 @Command({
   name: 'upgrade:2-73:update-dashboard-building-skill-widget-data-and-tabs',
   description:
-    'Update the dashboard-building skill for get_page_layout_widget_data, update_dashboard, delete_dashboard, multi-tab create_complete_dashboard and relation group-by labels',
+    'Update the dashboard-building skill for list_page_layouts, get_page_layout, get_widget_data, multi-tab create_complete_dashboard and relation group-by labels',
 })
 export class UpdateDashboardBuildingSkillWidgetDataAndTabsCommand extends StandardSkillContentUpdateCommandRunner {
   protected readonly updatedSkillUniversalIdentifiers = [
