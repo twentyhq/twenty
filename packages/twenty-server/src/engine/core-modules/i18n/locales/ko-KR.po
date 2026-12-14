@@ -767,6 +767,11 @@ msgstr "이 애플리케이션에 해당 이름의 타임라인 활동 유형이
 msgid "A title is required to create a calendar event"
 msgstr "캘린더 이벤트를 만들려면 제목이 필요합니다"
 
+#. js-lingui-id: pHg7Hm
+#: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
+msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
+msgstr ""
+
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
 msgid "A two-factor authentication recovery code was generated for you"

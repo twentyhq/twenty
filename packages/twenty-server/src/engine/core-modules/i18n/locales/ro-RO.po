@@ -767,6 +767,11 @@ msgstr "Există deja un tip de activitate din cronologie cu acest nume pentru ac
 msgid "A title is required to create a calendar event"
 msgstr "Este necesar un titlu pentru a crea un eveniment de calendar"
 
+#. js-lingui-id: pHg7Hm
+#: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
+msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
+msgstr ""
+
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
 msgid "A two-factor authentication recovery code was generated for you"

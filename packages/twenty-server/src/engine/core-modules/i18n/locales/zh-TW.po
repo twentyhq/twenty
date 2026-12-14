@@ -767,6 +767,11 @@ msgstr "此應用程式中已存在具有此名稱的時間軸活動類型"
 msgid "A title is required to create a calendar event"
 msgstr "建立行事曆事件需要標題"
 
+#. js-lingui-id: pHg7Hm
+#: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
+msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
+msgstr ""
+
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
 msgid "A two-factor authentication recovery code was generated for you"

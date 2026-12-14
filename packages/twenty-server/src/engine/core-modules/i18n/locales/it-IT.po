@@ -767,6 +767,11 @@ msgstr "Esiste già un tipo di attività della timeline con questo nome per ques
 msgid "A title is required to create a calendar event"
 msgstr "È richiesto un titolo per creare un evento di calendario"
 
+#. js-lingui-id: pHg7Hm
+#: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
+msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
+msgstr ""
+
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
 msgid "A two-factor authentication recovery code was generated for you"
