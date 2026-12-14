@@ -37,6 +37,7 @@ describe('Sign up on a pre-created workspace (integration)', () => {
   const email = `pre-created-${randomUUID()}@example.com`;
   let preCreatedWorkspaceId: string;
   let poolWorkspaceIds: string[];
+  let configSpy: jest.SpyInstance;
 
   beforeAll(async () => {
     jest.useRealTimers();
@@ -52,7 +53,7 @@ describe('Sign up on a pre-created workspace (integration)', () => {
     );
     const originalGet = twentyConfigService.get.bind(twentyConfigService);
 
-    const configSpy = jest
+    configSpy = jest
       .spyOn(twentyConfigService, 'get')
       .mockImplementation(((key: Parameters<typeof originalGet>[0]) =>
         key === 'PRE_CREATED_WORKSPACE_POOL_SIZE'
@@ -62,8 +63,6 @@ describe('Sign up on a pre-created workspace (integration)', () => {
     await getAppProviderByClassName<WorkspaceService>(
       'WorkspaceService',
     ).refillPreCreatedWorkspacePool();
-
-    configSpy.mockRestore();
 
     const preCreatedWorkspaces = await globalThis.testDataSource.query(
       `SELECT id FROM core."workspace" WHERE "activationStatus" = $1 ORDER BY "createdAt"`,
@@ -79,6 +78,8 @@ describe('Sign up on a pre-created workspace (integration)', () => {
   }, 120000);
 
   afterAll(async () => {
+    configSpy.mockRestore();
+
     for (const workspaceId of poolWorkspaceIds) {
       await getAppProviderByClassName<WorkspaceService>(
         'WorkspaceService',

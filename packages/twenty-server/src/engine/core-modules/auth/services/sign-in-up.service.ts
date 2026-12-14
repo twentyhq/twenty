@@ -936,6 +936,10 @@ export class SignInUpService {
     subdomain: string;
     displayName: string;
   }): Promise<WorkspaceEntity | null> {
+    if (this.twentyConfigService.get('PRE_CREATED_WORKSPACE_POOL_SIZE') === 0) {
+      return null;
+    }
+
     return this.cacheLockService.withLock(async () => {
       const preCreatedWorkspace = await this.workspaceRepository.findOne({
         where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
@@ -959,7 +963,6 @@ export class SignInUpService {
     }, PRE_CREATED_WORKSPACE_CLAIM_LOCK_KEY);
   }
 
-  // the claim commits before the sign-up transaction, so a failed sign-up must hand the workspace back
   private async releasePreCreatedWorkspace(workspaceId: string): Promise<void> {
     try {
       await this.workspaceRepository.update(

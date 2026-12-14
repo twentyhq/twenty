@@ -172,11 +172,15 @@ const PREFILLED_OPPORTUNITY_IDS = [
 ];
 
 // prefill runs before the creator has a workspace member, so ownership is set once they do
-export const assignPrefilledOpportunitiesToCreator = async (
-  entityManager: EntityManager,
-  schemaName: string,
-  userId: string,
-) => {
+export const assignPrefilledOpportunitiesToCreator = async ({
+  entityManager,
+  schemaName,
+  userId,
+}: {
+  entityManager: EntityManager;
+  schemaName: string;
+  userId: string;
+}) => {
   await entityManager.query(
     `UPDATE "${schemaName}"."opportunity"
      SET "ownerId" = (SELECT "id" FROM "${schemaName}"."workspaceMember" WHERE "userId" = $1 LIMIT 1)

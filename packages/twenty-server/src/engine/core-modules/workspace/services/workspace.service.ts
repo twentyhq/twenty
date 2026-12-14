@@ -770,11 +770,11 @@ export class WorkspaceService {
 
       await this.userWorkspaceService.createWorkspaceMember(workspace.id, user);
 
-      await assignPrefilledOpportunitiesToCreator(
-        this.coreDataSource.manager,
-        getWorkspaceSchemaName(workspace.id),
-        user.id,
-      );
+      await assignPrefilledOpportunitiesToCreator({
+        entityManager: this.coreDataSource.manager,
+        schemaName: getWorkspaceSchemaName(workspace.id),
+        userId: user.id,
+      });
 
       const activationStatus =
         (await this.billingService.hasWorkspaceAnySubscription(workspace.id))
