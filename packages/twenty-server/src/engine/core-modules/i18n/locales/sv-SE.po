@@ -301,11 +301,6 @@ msgstr "En instrumentpanel"
 msgid "A database event trigger in this application is invalid."
 msgstr "En databashändelseutlösare i den här applikationen är ogiltig."
 
-#. js-lingui-id: ePuBKW
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "A date filter cannot have a source field"
-msgstr "Ett datumfilter kan inte ha ett källfält"
-
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -341,6 +336,11 @@ msgstr "En filterbindning kan inte flyttas till ett annat filter eller en annan 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Ett filter kan inte flyttas till en annan sidlayout"
+
+#. js-lingui-id: +xlrfF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's object cannot be changed"
+msgstr ""
 
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -638,6 +638,11 @@ msgstr "En relaterad posts relation kan inte visas i en kolumn"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "A related record's relation cannot be used to filter or sort"
 msgstr "En relaterad posts relation kan inte användas för att filtrera eller sortera"
+
+#. js-lingui-id: w+HOMy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "A relation filter requires an active target object"
+msgstr ""
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -3580,6 +3585,16 @@ msgstr "Välj ett diagram eller en posttabell."
 msgid "Choose a date or date-time field."
 msgstr "Välj ett datum- eller datum/tid-fält."
 
+#. js-lingui-id: FK6j7B
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a many-to-one relation field."
+msgstr ""
+
+#. js-lingui-id: ZcvUBO
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a relation field pointing to the filter's object."
+msgstr ""
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3644,6 +3659,12 @@ msgstr "Välj mellan {minimum} och {maximum} krediter."
 msgid "Choose one person or one role to share with."
 msgstr "Välj en person eller en roll att dela med."
 
+#. js-lingui-id: ChvOxq
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Choose records or Me"
+msgstr ""
+
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
@@ -3654,15 +3675,15 @@ msgstr "Välj kontot vars händelser startar arbetsflödet"
 msgid "Choose the app event that starts the workflow"
 msgstr "Välj apphändelsen som startar arbetsflödet"
 
-#. js-lingui-id: 3amuX+
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "Choose the date field on each widget binding"
-msgstr "Välj datumfältet för varje widgetbindning"
-
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
 msgstr "Välj fältet och värdena som ska behållas i de relaterade posterna"
+
+#. js-lingui-id: IQRP/K
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the field on each widget binding"
+msgstr ""
 
 #. js-lingui-id: IkeRn2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3673,6 +3694,11 @@ msgstr "Välj fältet som ska läsas i de relaterade posterna"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the object that emits this timeline activity type"
 msgstr "Välj objektet som genererar denna tidslinjeaktivitetstyp."
+
+#. js-lingui-id: iuSwdc
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Choose the object the filter's records come from"
+msgstr ""
 
 #. js-lingui-id: fr9dvq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -6865,6 +6891,7 @@ msgid "Filter uses a select option that does not exist"
 msgstr "Filtret använder ett markeringsalternativ som inte finns"
 
 #. js-lingui-id: NCkLG1
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Filtervärdet är inte giltigt för denna operand"
@@ -9470,6 +9497,16 @@ msgstr "MCP-servern hittades inte"
 msgid "MCP server not found."
 msgstr "MCP-servern hittades inte."
 
+#. js-lingui-id: cI28Ms
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me can only be selected on relation filters targeting workspace members."
+msgstr ""
+
+#. js-lingui-id: NScu6+
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me is only available for workspace members"
+msgstr ""
+
 #. js-lingui-id: DICk6O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -11035,6 +11072,16 @@ msgstr "Endast ett fält som länkar till en post kan sorteras efter ett fält i
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Endast ett fält som länkar till en post kan använda ett fält från den posten"
 
+#. js-lingui-id: vyABRy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter can have a target object"
+msgstr ""
+
+#. js-lingui-id: ZiKEf4
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter picks records from an object"
+msgstr ""
+
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
 msgid "Only a root row level permission predicate group can grant operations"
@@ -11044,6 +11091,11 @@ msgstr "Endast en rotgrupp med predikat för behörighet på radnivå kan bevilj
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Only a scheduled or sending campaign can be canceled."
 msgstr "Endast en schemalagd eller pågående kampanj kan avbrytas."
+
+#. js-lingui-id: keshiB
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Only a select filter can have a source field"
+msgstr ""
 
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -11556,6 +11608,11 @@ msgstr "Sidlayoutfilter hittades inte."
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "Sidlayouten för sidlayoutfiltret kan inte ändras efter att det har skapats"
 
+#. js-lingui-id: FK8ivJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter target object cannot be changed after creation"
+msgstr ""
+
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter type cannot be changed after creation"
@@ -11589,6 +11646,16 @@ msgstr "Sidlayouten hittades inte"
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
 msgid "Page layout not found."
 msgstr "Sidlayouten hittades inte."
+
+#. js-lingui-id: dMAgsM
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters checking emptiness take no value."
+msgstr ""
+
+#. js-lingui-id: NedkxI
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters only accept record ids."
+msgstr ""
 
 #. js-lingui-id: qJ9V6q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
@@ -15315,6 +15382,11 @@ msgstr "Skaparen av länken"
 msgctxt "fieldMetadata.description"
 msgid "The creator of the record"
 msgstr "Skaparen av posten"
+
+#. js-lingui-id: KDOcJK
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "The current record cannot be selected on page layout filters."
+msgstr ""
 
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
