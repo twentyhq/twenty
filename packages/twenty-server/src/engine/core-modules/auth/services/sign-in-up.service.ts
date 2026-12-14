@@ -7,6 +7,7 @@ import { isDefined, isWorkEmail } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import {
   IsNull,
+  Not,
   QueryFailedError,
   Repository,
   type DataSource,
@@ -562,20 +563,10 @@ export class SignInUpService {
   ): Promise<void> {
     await this.assertSignUpEnabled();
 
-    // unclaimed pool workspaces have no user yet, so they must not use up the quota they are meant to serve
-    const workspaceCount = await this.workspaceRepository
-      .createQueryBuilder('workspace')
-      .where(
-        `NOT (workspace."activationStatus" IN (:...poolStatuses)
-          AND NOT EXISTS (SELECT 1 FROM core."userWorkspace" "userWorkspace" WHERE "userWorkspace"."workspaceId" = workspace.id))`,
-        {
-          poolStatuses: [
-            WorkspaceActivationStatus.PRE_CREATED,
-            WorkspaceActivationStatus.ONGOING_CREATION,
-          ],
-        },
-      )
-      .getCount();
+    // pool reserves have no user yet, so they must not use up the quota they are meant to serve
+    const workspaceCount = await this.workspaceRepository.countBy({
+      activationStatus: Not(WorkspaceActivationStatus.PRE_CREATED),
+    });
 
     if (workspaceCount === 0) {
       return;
@@ -895,10 +886,12 @@ export class SignInUpService {
         });
       }
 
-      await this.coreEntityCacheService.invalidate(
-        'workspaceEntity',
-        workspace.id,
-      );
+      if (isDefined(preCreatedWorkspace)) {
+        await this.coreEntityCacheService.invalidate(
+          'workspaceEntity',
+          workspace.id,
+        );
+      }
 
       await this.enqueuePreCreatedWorkspacePoolRefill();
 
