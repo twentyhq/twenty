@@ -196,9 +196,9 @@ export class AiFrontComponentService {
 
     if (!isDefined(userWorkspaceId) || !isDefined(context.authContext)) {
       throw new ApplicationException(
-        doNotTranslate('A signed-in chat is required.'),
+        doNotTranslate('A signed-in user is required.'),
         ApplicationExceptionCode.FORBIDDEN,
-        { userFriendlyMessage: msg`A signed-in chat is required.` },
+        { userFriendlyMessage: msg`A signed-in user is required.` },
       );
     }
     await this.assertCanAuthorOrThrow({
