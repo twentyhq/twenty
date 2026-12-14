@@ -8,7 +8,7 @@ msgstr ""
 "Language: cs\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-11 16:15\n"
+"PO-Revision-Date: 2026-12-14 12:20\n"
 "Last-Translator: \n"
 "Language-Team: Czech\n"
 "Plural-Forms: nplurals=4; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 3;\n"
@@ -26,7 +26,7 @@ msgstr "-33 % sleva"
 #. js-lingui-id: H4uZsO
 #: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
 msgid "— The Ops Letter"
-msgstr ""
+msgstr "— Dopis o provozu"
 
 #. js-lingui-id: AGZHx4
 #: src/sections/product-hero/ProductHero.tsx
@@ -61,7 +61,7 @@ msgstr "{0} z celkem {total} aplikací"
 #. placeholder {0}: visiblePartners.length
 #: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "{0} of {total} partners"
-msgstr ""
+msgstr "{0} z {total} partnerů"
 
 #. js-lingui-id: jC5JCB
 #: src/sections/case-study-promo/CaseStudyPromo.tsx
@@ -81,7 +81,7 @@ msgstr "{functionCount, plural, one {# funkce} few {# funkce} many {# funkce} ot
 #. js-lingui-id: 7x04eh
 #: src/sections/partners-directory/PartnerDetail.tsx
 msgid "{hourly} an hour"
-msgstr ""
+msgstr "{hourly} za hodinu"
 
 #. js-lingui-id: NSO/FI
 #: src/sections/partners-directory/describe-partner.ts
@@ -107,7 +107,7 @@ msgstr "Filtr {label}, vybráno {0}"
 #. js-lingui-id: /+py6Q
 #: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
 msgid "{seats} seats"
-msgstr ""
+msgstr "{seats} míst"
 
 #. js-lingui-id: x6M5kb
 #: src/apps-marketplace/AppsCatalogue.tsx
@@ -117,7 +117,7 @@ msgstr "{total, plural, one {# aplikace} few {# aplikace} many {# aplikace} othe
 #. js-lingui-id: 64LiwH
 #: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "{total, plural, one {# partner} other {# partners}}"
-msgstr ""
+msgstr "{total, plural, one {# partner} few {# partneři} many {# partnera} other {# partnerů}}"
 
 #. js-lingui-id: 0Qb9by
 #: src/case-studies/case-study-stories.ts
@@ -240,12 +240,12 @@ msgstr "+30 % z útraty"
 #. js-lingui-id: QJ0KnY
 #: src/sections/partner-programs/IntegratorLedger.tsx
 msgid "<0>{seatPrice} a seat a month</0> on the Organization plan, billed yearly"
-msgstr ""
+msgstr "<0>{seatPrice} za místo měsíčně</0> v tarifu Organization při roční fakturaci"
 
 #. js-lingui-id: NESAHE
 #: src/sections/partner-programs/IntegratorLedger.tsx
 msgid "<0>{seats, plural, one {# seat} other {# seats}}</0> on the workspaces you set up"
-msgstr ""
+msgstr "<0>{seats, plural, one {# místo} few {# místa} many {# míst} other {# místa}}</0> v pracovních prostorech, které nastavíte"
 
 #. js-lingui-id: BmAWVq
 #: src/platform/releases/ReleaseNotes.tsx
@@ -605,7 +605,7 @@ msgstr ""
 #. js-lingui-id: jZUeoI
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 msgid "12 clients"
-msgstr ""
+msgstr "12 zákazníků"
 
 #. js-lingui-id: HeDrOu
 #: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
@@ -680,7 +680,7 @@ msgstr "20 %"
 #. js-lingui-id: jPm8IC
 #: src/sections/partner-programs/IntegratorEarnings.tsx
 msgid "20% of seat revenue on every client you bring, every month for a year."
-msgstr ""
+msgstr "20 % z příjmů z licencí za každého zákazníka, kterého přivedete, každý měsíc po dobu jednoho roku."
 
 #. js-lingui-id: vbPxj+
 #: src/sections/faq/become-partner-faq.data.ts
@@ -1379,7 +1379,7 @@ msgstr "Všechny aplikace"
 #. js-lingui-id: JyOn6x
 #: src/sections/partners-directory/PartnerDetail.tsx
 msgid "All partners"
-msgstr ""
+msgstr "Všichni partneři"
 
 #. js-lingui-id: LIGwFL
 #: src/sections/three-cards/three-cards.data.ts
@@ -1522,7 +1522,7 @@ msgstr "Aplikace nenalezena — Twenty"
 #. js-lingui-id: ayK6FE
 #: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
 msgid "Application approved"
-msgstr ""
+msgstr "Žádost schválena"
 
 #. js-lingui-id: xHy9tF
 #: src/affiliate-application/affiliate-application-copy.ts
@@ -1533,7 +1533,7 @@ msgstr "Přihláška přijata"
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 #: src/sections/partner-programs/creator-step-visuals/CreatorWalkthrough.tsx
 msgid "Application sent"
-msgstr ""
+msgstr "Žádost odeslána"
 
 #. js-lingui-id: YlcqKV
 #: src/affiliate-application/affiliate-application-copy.ts
@@ -1558,7 +1558,7 @@ msgstr "Přihlásit se jako integrátor"
 #: src/sections/partner-programs/integrator-stepper-steps.data.ts
 #: src/sections/partner-programs/creator-stepper-steps.data.ts
 msgid "Apply to *the program*"
-msgstr ""
+msgstr "Přihlaste se do *programu*"
 
 #. js-lingui-id: k8I7/G
 #: src/partner-application/partner-application-copy.ts
@@ -1668,7 +1668,7 @@ msgstr "Přílohy bez chaosu."
 #. js-lingui-id: Bwcl3l
 #: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 msgid "Audience size"
-msgstr ""
+msgstr "Velikost publika"
 
 #. js-lingui-id: qAjvYv
 #: src/affiliate-application/affiliate-application-copy.ts
@@ -1708,7 +1708,7 @@ msgstr "Automatizujte rutinní práci"
 #. js-lingui-id: S+GNkS
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 msgid "Automated lead routing"
-msgstr ""
+msgstr "Automatizované směrování leadů"
 
 #. js-lingui-id: FFv0Vh
 #: src/sections/product-stepper/data/product-stepper-data.ts
@@ -1979,12 +1979,12 @@ msgstr "Brazil 🇧🇷"
 #: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 msgid "Brightline Studio"
-msgstr ""
+msgstr "Studio Brightline"
 
 #. js-lingui-id: 5Bq7Fz
 #: src/sections/partner-programs/integrator-stepper-steps.data.ts
 msgid "Bring *your clients*"
-msgstr ""
+msgstr "Přiveďte *své zákazníky*"
 
 #. js-lingui-id: ISQOxf
 #: src/sections/pricing-plans/plans-data.ts
@@ -2356,17 +2356,17 @@ msgstr "Za klienty ze zadání nezískáte provizi"
 #. js-lingui-id: 3qH/En
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Clients from Twenty"
-msgstr ""
+msgstr "Zákazníci od Twenty"
 
 #. js-lingui-id: 90h8Nt
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 msgid "Clients on Twenty"
-msgstr ""
+msgstr "Zákazníci na Twenty"
 
 #. js-lingui-id: z2F6Jy
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Clients who sign up through it are credited to you"
-msgstr ""
+msgstr "Zákazníci, kteří se přes něj zaregistrují, budou přiřazeni vám"
 
 #. js-lingui-id: yz7wBu
 #: src/app-preview/stage/TrafficLights.tsx
@@ -2474,7 +2474,7 @@ msgstr "Komerční podmínky"
 #: src/sections/partner-programs/IntegratorEarnings.tsx
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 msgid "Commission"
-msgstr ""
+msgstr "Provize"
 
 #. js-lingui-id: /XN91V
 #: src/sections/partner-programs/creator-audiences.data.ts
@@ -2558,7 +2558,7 @@ msgstr "Poskládejte si své CRM a interní aplikace pomocí jediné sady nástr
 #. js-lingui-id: 5fatQn
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 msgid "Confirmation email"
-msgstr ""
+msgstr "Potvrzovací e-mail"
 
 #. js-lingui-id: 2DQw7/
 #: src/partner-application/data/partner-country-options.ts
@@ -2798,7 +2798,7 @@ msgstr "Vytvářejte události kalendáře přímo z časové osy záznamu s akt
 #. js-lingui-id: SZonCW
 #: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "Create content or run a community. Earn 20% on every team you bring to Twenty, every month for a year."
-msgstr ""
+msgstr "Vytvářejte obsah nebo veďte komunitu. Získejte 20 % z každého týmu, který přivedete do Twenty, každý měsíc po dobu jednoho roku."
 
 #. js-lingui-id: 20ZdFp
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3132,7 +3132,7 @@ msgstr "Přizpůsobení"
 #. js-lingui-id: 3yRBPO
 #: src/sections/partners-directory/PartnersServices.tsx
 msgid "Customization and apps"
-msgstr ""
+msgstr "Přizpůsobení a aplikace"
 
 #. js-lingui-id: 4urq82
 #: src/sections/compare/compare-data.ts
@@ -3605,12 +3605,12 @@ msgstr "Každý workspace teď získá vlastní sub‑doménu pro bezpečnějš�
 #. js-lingui-id: W0TVH6
 #: src/sections/partner-programs/creator-stepper-steps.data.ts
 msgid "Earn 20% *for 12 months*"
-msgstr ""
+msgstr "Získejte 20 % *po dobu 12 měsíců*"
 
 #. js-lingui-id: u3TpPI
 #: src/sections/partner-programs/integrator-stepper-steps.data.ts
 msgid "Earn 20% of seat revenue for 12 months on every Organization or Enterprise client."
-msgstr ""
+msgstr "Získejte 20 % z příjmů z licencí po dobu 12 měsíců za každého zákazníka s tarifem Organization nebo Enterprise."
 
 #. js-lingui-id: BEQmN/
 #: src/platform/routing/static-website-routes.ts
@@ -3626,7 +3626,7 @@ msgstr "Získejte 20 % za každého klienta, kterého přivedete, každý měsí
 #. js-lingui-id: f0vbeU
 #: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "Earn 20% on every team you bring to Twenty, every month for a year."
-msgstr ""
+msgstr "Získejte 20 % z každého týmu, který přivedete do Twenty, každý měsíc po dobu jednoho roku."
 
 #. js-lingui-id: c4NUZh
 #: src/sections/menu/data/menu.ts
@@ -3641,12 +3641,12 @@ msgstr "Vydělávejte sdílením Twenty"
 #. js-lingui-id: 7AGg5F
 #: src/sections/partner-programs/IntegratorEarnings.tsx
 msgid "Earn from *day one*"
-msgstr ""
+msgstr "Vydělávejte *od prvního dne*"
 
 #. js-lingui-id: oss9j7
 #: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
 msgid "Earned"
-msgstr ""
+msgstr "Vyděláno"
 
 #. js-lingui-id: eBNtzO
 #: src/platform/releases/ReleaseNotes.tsx
@@ -4000,12 +4000,12 @@ msgstr "Každý partner je před zařazením do adresáře certifikován společ
 #. js-lingui-id: SMDMbE
 #: src/sections/partner-programs/IntegratorLevelCards.tsx
 msgid "Every partner starts as an integrator. We invite the most experienced to become leads."
-msgstr ""
+msgstr "Každý partner začíná jako integrátor. Ty nejzkušenější zveme, aby se stali leady."
 
 #. js-lingui-id: 1Oeikb
 #: src/sections/partner-programs/creator-stepper-steps.data.ts
 msgid "Every signup within 30 days of a click on it is yours."
-msgstr ""
+msgstr "Každá registrace do 30 dnů od kliknutí na něj se vám započítá."
 
 #. js-lingui-id: rkZTD7
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -4331,7 +4331,7 @@ msgstr "Jméno *"
 #. js-lingui-id: O6GVRU
 #: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
 msgid "First payment"
-msgstr ""
+msgstr "První platba"
 
 #. js-lingui-id: PHM5wp
 #: src/case-studies/case-study-stories.ts
@@ -4400,7 +4400,7 @@ msgstr "Pro firmu, která dříve běžela na lístečcích, je to víc než upg
 #. js-lingui-id: ellUhE
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "For experienced Twenty integrators"
-msgstr ""
+msgstr "Pro zkušené integrátory Twenty"
 
 #. js-lingui-id: Suco2Z
 #: src/sections/pricing-plans/plans-data.ts
@@ -4476,7 +4476,7 @@ msgstr "Od"
 #. js-lingui-id: ebVoP2
 #: src/sections/partners-directory/describe-partner.ts
 msgid "From {minimum}"
-msgstr ""
+msgstr "Od {minimum}"
 
 #. js-lingui-id: Iuxc00
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -4643,7 +4643,7 @@ msgstr "Začít"
 #. js-lingui-id: X52hXW
 #: src/sections/partner-programs/integrator-stepper-steps.data.ts
 msgid "Get your *partner code*"
-msgstr ""
+msgstr "Získejte svůj *partnerský kód*"
 
 #. js-lingui-id: 7hktsm
 #: src/sections/compare/compare-data.ts
@@ -4787,7 +4787,7 @@ msgstr "Halftone generátor | Twenty"
 #. js-lingui-id: VlIXzl
 #: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 msgid "Hands-on CRM guides"
-msgstr ""
+msgstr "Praktické průvodce CRM"
 
 #. js-lingui-id: nYmi60
 #: src/sections/product-feature/EmailsVisual/data/threads.ts
@@ -4823,7 +4823,7 @@ msgstr "Ahoj týme, byl jsem v kontaktu s Notion a Figma ohledně možných inte
 #. js-lingui-id: OQiuJs
 #: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
 msgid "Hi readers,"
-msgstr ""
+msgstr "Ahoj čtenáři,"
 
 #. js-lingui-id: EB4Pk9
 #: src/sections/product-feature/EmailsVisual/data/threads.ts
@@ -4896,7 +4896,7 @@ msgstr "Preferovaný způsob hostingu"
 #. js-lingui-id: Ivq5+7
 #: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Hourly rate"
-msgstr ""
+msgstr "Hodinová sazba"
 
 #. js-lingui-id: +puxRS
 #: src/partner-application/partner-application-copy.ts
@@ -5078,7 +5078,7 @@ msgstr "Pokud je to jejich první pracovní prostor Twenty a ještě na něm nen
 #. js-lingui-id: JxIy8e
 #: src/sections/partner-programs/CreatorAudiences.tsx
 msgid "If teams ask you which software to use, your recommendation can pay."
-msgstr ""
+msgstr "Pokud se vás týmy ptají, jaký software používat, vaše doporučení vám může vydělávat."
 
 #. js-lingui-id: 6M+L8e
 #: src/sections/compare/compare-data.ts
@@ -5113,7 +5113,7 @@ msgstr "Implementujte Twenty pro klienty"
 #. js-lingui-id: hKbY5G
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
 msgid "Implement Twenty for your clients. Earn 20% on every client you bring, every month for a year."
-msgstr ""
+msgstr "Implementujte Twenty pro své zákazníky. Získejte 20 % za každého zákazníka, kterého přivedete, každý měsíc po dobu jednoho roku."
 
 #. js-lingui-id: N4OVNn
 #: src/sections/compare/compare-data.ts
@@ -5398,7 +5398,7 @@ msgstr "Představujeme workflows, výkonný způsob, jak automatizovat akce pomo
 #. js-lingui-id: 559yXO
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Intros by Twenty"
-msgstr ""
+msgstr "Představení od Twenty"
 
 #. js-lingui-id: KBwqIW
 #: src/platform/releases/ReleaseNotes.tsx
@@ -5689,12 +5689,12 @@ msgstr "Lesotho 🇱🇸"
 #. js-lingui-id: oy77yE
 #: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "Let us match you"
-msgstr ""
+msgstr "Nechte nás vás spárovat"
 
 #. js-lingui-id: JAeCrU
 #: src/sections/partner-programs/IntegratorLevelCards.tsx
 msgid "Levels"
-msgstr ""
+msgstr "Úrovně"
 
 #. js-lingui-id: rJargy
 #: src/partner-application/data/partner-country-options.ts
@@ -6169,7 +6169,7 @@ msgstr "K dispozici další možnosti!"
 #. placeholder {0}: i18n._(SERVED_GEO_LABELS[baseRegion])
 #: src/sections/partners-directory/RelatedPartners.tsx
 msgid "More partners in {0}"
-msgstr ""
+msgstr "Další partneři v {0}"
 
 #. js-lingui-id: AZrhlt
 #: src/platform/releases/ReleaseNotes.tsx
@@ -6621,7 +6621,7 @@ msgstr "Na SAP"
 #. js-lingui-id: a0Veup
 #: src/sections/partner-programs/creator-stepper-steps.data.ts
 msgid "On seat revenue from Cloud Organization and Enterprise plans, per customer."
-msgstr ""
+msgstr "Z příjmů za uživatele u plánů Cloud Organization a Enterprise, za každého zákazníka."
 
 #. js-lingui-id: XhXmzW
 #: src/sections/case-study-detail/CaseStudyArticleNav.tsx
@@ -6753,7 +6753,7 @@ msgstr "Tarify Organization a Enterprise v Twenty Cloud. Tarif Pro a kredity AI 
 #. js-lingui-id: 3hL1RF
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Organization or Enterprise · 1 year"
-msgstr ""
+msgstr "Organization nebo Enterprise · 1 rok"
 
 #. js-lingui-id: 3Yz0mq
 #: src/sections/compare/compare-data.ts
@@ -6830,7 +6830,7 @@ msgstr "Stránkování buduje charakter."
 #. js-lingui-id: 8E8Xoy
 #: src/sections/partner-programs/IntegratorLedger.tsx
 msgid "Paid every month for <0>{months} months</0>"
-msgstr ""
+msgstr "Vypláceno každý měsíc po dobu <0>{months} měsíců</0>"
 
 #. js-lingui-id: sW3DaS
 #: src/partner-application/data/partner-country-options.ts
@@ -6881,7 +6881,7 @@ msgstr "Fakta o partnerovi a kontakt"
 #. js-lingui-id: 7BE2rp
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Partner link"
-msgstr ""
+msgstr "Partnerský odkaz"
 
 #. js-lingui-id: 4RPECg
 #: src/app/[locale]/(site)/partners/profile/[slug]/page.tsx
@@ -6950,7 +6950,7 @@ msgstr "na člena"
 #. js-lingui-id: 4QrWVd
 #: src/sections/partner-programs/integrator-step-visuals/CommissionStepVisual.tsx
 msgid "per month"
-msgstr ""
+msgstr "za měsíc"
 
 #. js-lingui-id: cSBVtF
 #: src/sections/compare/compare-data.ts
@@ -7277,12 +7277,12 @@ msgstr "Na bázi projektu"
 #. js-lingui-id: QImOa+
 #: src/sections/partners-directory/PartnerDetail.tsx
 msgid "Projects from {minimum}"
-msgstr ""
+msgstr "Projekty od {minimum}"
 
 #. js-lingui-id: b3hsQf
 #: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 msgid "Promotion plan"
-msgstr ""
+msgstr "Plán propagace"
 
 #. js-lingui-id: wwBgHX
 #: src/partner-application/partner-application-copy.ts
@@ -7369,7 +7369,7 @@ msgstr "Napište jim"
 #. js-lingui-id: NgV7re
 #: src/sections/partners-directory/PartnersDirectory.tsx
 msgid "Read a profile and book a call with the partner yourself."
-msgstr ""
+msgstr "Přečtěte si profil a sami si domluvte hovor s partnerem."
 
 #. js-lingui-id: gSQVmr
 #: src/sections/helped/HelpedCard.tsx
@@ -7390,7 +7390,7 @@ msgstr "Oprávnění Číst/Upravit/Smazat"
 #. js-lingui-id: A0/mpR
 #: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
 msgid "Reader pitches in Twenty"
-msgstr ""
+msgstr "Návrhy čtenářů v Twenty"
 
 #. js-lingui-id: PvsAB9
 #: src/sections/pricing-plans/plans-data.ts
@@ -7401,12 +7401,12 @@ msgstr "Připraveno na vaši bezpečnostní kontrolu"
 #. js-lingui-id: AMRZJT
 #: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "Ready to become *a Twenty creator?*"
-msgstr ""
+msgstr "Jste připraveni stát se *tvůrcem Twenty?*"
 
 #. js-lingui-id: +3Q2b4
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
 msgid "Ready to become *a Twenty integrator?*"
-msgstr ""
+msgstr "Jste připraveni stát se *integrátorem Twenty?*"
 
 #. js-lingui-id: LNWY6D
 #: src/sections/customers-catalog-signoff/CustomersCatalogSignoff.tsx
@@ -7507,7 +7507,7 @@ msgstr "Odkazujte na záznamy a dovednosti v chatu AI"
 #. js-lingui-id: omA0xo
 #: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
 msgid "Referral earnings"
-msgstr ""
+msgstr "Výdělky z doporučení"
 
 #. js-lingui-id: q45OlW
 #: src/sections/partners-directory/PartnersDirectory.tsx
@@ -8012,7 +8012,7 @@ msgstr "Limit míst"
 #. js-lingui-id: DSmQU+
 #: src/sections/partner-programs/IntegratorLedger.tsx
 msgid "Seats you bring"
-msgstr ""
+msgstr "Licence, které přivedete"
 
 #. js-lingui-id: a3LDKx
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -8236,7 +8236,7 @@ msgstr "Senegal 🇸🇳"
 #. js-lingui-id: h69WC6
 #: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
 msgid "Sent"
-msgstr ""
+msgstr "Odesláno"
 
 #. js-lingui-id: u2ouFU
 #: src/sections/compare/compare-data.ts
@@ -8278,7 +8278,7 @@ msgstr "Přizpůsobené způsobu vašeho prodeje"
 #. js-lingui-id: hg+l8l
 #: src/sections/partner-programs/creator-stepper-steps.data.ts
 msgid "Share *your link*"
-msgstr ""
+msgstr "Sdílejte *svůj odkaz*"
 
 #. js-lingui-id: 3PvOYS
 #: src/sections/faq/partner-faq.data.ts
@@ -8293,7 +8293,7 @@ msgstr "Sdílení poznatků z hovorů"
 #. js-lingui-id: mvQdzV
 #: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
 msgid "Share this partner code with your clients."
-msgstr ""
+msgstr "Sdílejte tento partnerský kód se svými zákazníky."
 
 #. js-lingui-id: XawGZE
 #: src/client-brief/client-brief-copy.ts
@@ -8353,7 +8353,7 @@ msgstr "Zaregistrujte se do Cloudu za méně než minutu a spusťte svou 30denn�
 #. js-lingui-id: t8SqKm
 #: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
 msgid "Signed up"
-msgstr ""
+msgstr "Zaregistrováno"
 
 #. js-lingui-id: qTFDyz
 #: src/sections/pricing-plans/PricingIntro.tsx
@@ -8662,7 +8662,7 @@ msgstr "Subdoména (yourco.twenty.com)"
 #. js-lingui-id: UJmAAK
 #: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
 msgid "Subject"
-msgstr ""
+msgstr "Předmět"
 
 #. js-lingui-id: 578pU6
 #: src/app/[locale]/(site)/partners/page.tsx
@@ -8882,7 +8882,7 @@ msgstr "Napište nám o implementaci *"
 #. js-lingui-id: WMi4Yc
 #: src/sections/partner-programs/integrator-stepper-steps.data.ts
 msgid "Tell us about your company, your clients and what you've built with Twenty."
-msgstr ""
+msgstr "Řekněte nám o své společnosti, svých zákaznících a o tom, co jste vytvořili s Twenty."
 
 #. js-lingui-id: 5N30dV
 #: src/client-brief/client-brief-copy.ts
@@ -9270,7 +9270,7 @@ msgstr "Krok Aktualizovat záznam nyní může vyplnit vlastní pole u e-mailů 
 #. js-lingui-id: ttBM7V
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "Their brief, company and contact, in your workspace"
-msgstr ""
+msgstr "Jejich zadání, společnost a kontakt ve vašem pracovním prostoru"
 
 #. js-lingui-id: u0uFxg
 #: src/sections/testimonials/Testimonials.tsx
@@ -9320,7 +9320,7 @@ msgstr "Timor-Leste 🇹🇱"
 #. js-lingui-id: /jQctM
 #: src/sections/partner-programs/integrator-step-visuals/PartnerCodeStepVisual.tsx
 msgid "To"
-msgstr ""
+msgstr "Komu"
 
 #. js-lingui-id: WwTFtc
 #: src/platform/releases/ReleaseNotes.tsx
@@ -9335,7 +9335,7 @@ msgstr "Abychom zachovali jednoduchost Twenty, zavádíme \"Advanced Settings\".
 #. js-lingui-id: 1i1VFl
 #: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
 msgid "To: Newsletter subscribers"
-msgstr ""
+msgstr "Komu: Odběratelé newsletteru"
 
 #. js-lingui-id: aeKe9G
 #: src/sections/product-feature/TasksVisual/TasksVisual.tsx
@@ -9400,7 +9400,7 @@ msgstr "Sledujte vztahy, spravujte pipeline a jednejte rychle díky intuitivním
 #. js-lingui-id: wI5PeU
 #: src/sections/partners-directory/PartnersServices.tsx
 msgid "Training and RevOps"
-msgstr ""
+msgstr "Školení a RevOps"
 
 #. js-lingui-id: MtCqjl
 #: src/partners-marketplace/data/partner-scope-options.ts
@@ -10009,17 +10009,17 @@ msgstr "Výrazně jsme vylepšili výkon vyhledávání, takže při hledání z
 #. js-lingui-id: E1Lj/n
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "We introduce you to the client"
-msgstr ""
+msgstr "Představíme vás zákazníkovi"
 
 #. js-lingui-id: PIsLhv
 #: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
 msgid "We keep reader pitches in Twenty. When it’s time to plan an issue, our shortlist is already there."
-msgstr ""
+msgstr "Návrhy čtenářů uchováváme v Twenty. Když je čas naplánovat vydání, náš užší výběr už je připraven."
 
 #. js-lingui-id: 0p08ek
 #: src/sections/partner-programs/integrator-stepper-steps.data.ts
 msgid "We review every application by hand, then send you your code."
-msgstr ""
+msgstr "Každou žádost posuzujeme ručně a poté vám zašleme váš kód."
 
 #. js-lingui-id: 7YB68b
 #: src/affiliate-application/affiliate-application-copy.ts
@@ -10029,7 +10029,7 @@ msgstr "Každou přihlášku posoudíme do 5 pracovních dnů a po schválení v
 #. js-lingui-id: YR1iN5
 #: src/sections/partner-programs/creator-stepper-steps.data.ts
 msgid "We review every application within 5 business days, then send your link."
-msgstr ""
+msgstr "Každou žádost posoudíme do 5 pracovních dnů a poté vám zašleme odkaz."
 
 #. js-lingui-id: l7iJRt
 #: src/platform/releases/ReleaseNotes.tsx
@@ -10203,7 +10203,7 @@ msgstr "Co to znamená"
 #. js-lingui-id: zS4M16
 #: src/sections/partner-programs/integrator-step-visuals/ApplyStepVisual.tsx
 msgid "What you built"
-msgstr ""
+msgstr "Co jste vytvořili"
 
 #. js-lingui-id: QCHIzm
 #: src/partner-application/partner-application-copy.ts
@@ -10700,7 +10700,7 @@ msgstr "Platba je dokončena. Podle kroků níže vložte svůj licenční klí�
 #. js-lingui-id: d/bkba
 #: src/sections/partner-programs/IntegratorLedger.tsx
 msgid "Your commission"
-msgstr ""
+msgstr "Vaše provize"
 
 #. js-lingui-id: rcT2v7
 #: src/sections/pricing-plans/plans-data.ts
