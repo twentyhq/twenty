@@ -1171,7 +1171,7 @@ msgstr "{morphRelationCount} objectes"
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} will be able to"
-msgstr ""
+msgstr "{name} podrà"
 
 #. js-lingui-id: 430IKF
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
@@ -3161,7 +3161,7 @@ msgstr "Adreces que el vostre espai de treball utilitza per enviar i rebre corre
 #. js-lingui-id: 1xqkUq
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Adds to your workspace"
-msgstr ""
+msgstr "Afegeix al teu espai de treball"
 
 #. js-lingui-id: U3pytU
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -6583,7 +6583,7 @@ msgstr "Canvia"
 #. js-lingui-id: IkcqlE
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Change {name} setting"
-msgstr ""
+msgstr "Canvia la configuració {name}"
 
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
@@ -15758,7 +15758,7 @@ msgstr "L'autorització de GitHub ha fallat o s'ha denegat. Torna a connectar el
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Gives the AI"
-msgstr ""
+msgstr "Dona a la IA"
 
 #. js-lingui-id: 2GT3Hf
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -17247,7 +17247,7 @@ msgstr "Instal·la {appLabel}"
 #. js-lingui-id: NQVepz
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Install {name}"
-msgstr ""
+msgstr "Instal·la {name}"
 
 #. js-lingui-id: sOOkDn
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -23570,7 +23570,7 @@ msgstr "Opció 1"
 #. js-lingui-id: AWA6XY
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "optional"
-msgstr ""
+msgstr "opcional"
 
 #. js-lingui-id: LLAa/9
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
@@ -26526,12 +26526,12 @@ msgstr "Elimina el giny"
 #. js-lingui-id: N+MjGG
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Removes {objectLabels} and all their records. This cannot be undone."
-msgstr ""
+msgstr "Elimina {objectLabels} i tots els seus registres. Aquesta acció no es pot desfer."
 
 #. js-lingui-id: B0k3VI
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Removes the app and everything it added. This cannot be undone."
-msgstr ""
+msgstr "Elimina l'aplicació i tot el que ha afegit. Aquesta acció no es pot desfer."
 
 #. js-lingui-id: 2wxgft
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
@@ -26697,7 +26697,7 @@ msgstr "Requereix autenticació"
 #. js-lingui-id: sW5OjU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "required"
-msgstr ""
+msgstr "obligatori"
 
 #. js-lingui-id: TMLAx2
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
@@ -27049,7 +27049,7 @@ msgstr "Revisa l'accés als mitjans"
 #. js-lingui-id: s/7KnM
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Reviewed by Twenty"
-msgstr ""
+msgstr "Revisada per Twenty"
 
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
@@ -28241,7 +28241,7 @@ msgstr "Clau d'accés secreta"
 #. js-lingui-id: F0yVoU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "secret, you enter it in Settings"
-msgstr ""
+msgstr "secret, l'introduïu a Configuració"
 
 #. js-lingui-id: YTsmM8
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -31426,7 +31426,7 @@ msgstr "El punt final de l'API per al vostre proveïdor compatible amb OpenAI"
 #. js-lingui-id: rzkpNc
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "The app changed since it was proposed, so nothing was run."
-msgstr ""
+msgstr "L'aplicació ha canviat des que es va proposar, de manera que no s'ha executat res."
 
 #. js-lingui-id: FZYeVf
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
@@ -32166,7 +32166,7 @@ msgstr "Aquesta aplicació ja ha estat reclamada."
 #. js-lingui-id: Q030S0
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "This application has not been reviewed by Twenty."
-msgstr ""
+msgstr "Aquesta aplicació no ha estat revisada per Twenty."
 
 #. js-lingui-id: GUB/rD
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -32789,7 +32789,7 @@ msgstr "A"
 #. js-lingui-id: b02uSC
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "To set up after installing"
-msgstr ""
+msgstr "Per configurar després d'instal·lar-la"
 
 #. js-lingui-id: ecUA8p
 #: src/modules/chat/utils/getChatMessageDayLabel.ts
@@ -32970,7 +32970,7 @@ msgstr "Eines"
 #. js-lingui-id: 41cuHv
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Tools from {name}"
-msgstr ""
+msgstr "Eines de {name}"
 
 #. js-lingui-id: OGOaH+
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
@@ -33676,7 +33676,7 @@ msgstr ""
 #. js-lingui-id: QcScEc
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Uninstall {name}"
-msgstr ""
+msgstr "Desinstal·la {name}"
 
 #. js-lingui-id: Qtg9Qc
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx

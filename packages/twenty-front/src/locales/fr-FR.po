@@ -1171,7 +1171,7 @@ msgstr "{morphRelationCount} objets"
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} will be able to"
-msgstr ""
+msgstr "{name} pourra"
 
 #. js-lingui-id: 430IKF
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
@@ -3161,7 +3161,7 @@ msgstr "Adresses que votre espace de travail utilise pour envoyer et recevoir de
 #. js-lingui-id: 1xqkUq
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Adds to your workspace"
-msgstr ""
+msgstr "Ajoute à votre espace de travail"
 
 #. js-lingui-id: U3pytU
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -6583,7 +6583,7 @@ msgstr "Changer"
 #. js-lingui-id: IkcqlE
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Change {name} setting"
-msgstr ""
+msgstr "Modifier le paramètre {name}"
 
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
@@ -15758,7 +15758,7 @@ msgstr "L’autorisation GitHub a échoué ou a été refusée. Veuillez connect
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Gives the AI"
-msgstr ""
+msgstr "Donne à l'IA"
 
 #. js-lingui-id: 2GT3Hf
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -17247,7 +17247,7 @@ msgstr "Installer {appLabel}"
 #. js-lingui-id: NQVepz
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Install {name}"
-msgstr ""
+msgstr "Installer {name}"
 
 #. js-lingui-id: sOOkDn
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -23570,7 +23570,7 @@ msgstr "Option 1"
 #. js-lingui-id: AWA6XY
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "optional"
-msgstr ""
+msgstr "facultatif"
 
 #. js-lingui-id: LLAa/9
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
@@ -26526,12 +26526,12 @@ msgstr "Supprimer le widget"
 #. js-lingui-id: N+MjGG
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Removes {objectLabels} and all their records. This cannot be undone."
-msgstr ""
+msgstr "Supprime {objectLabels} et tous leurs enregistrements. Cette action est irréversible."
 
 #. js-lingui-id: B0k3VI
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Removes the app and everything it added. This cannot be undone."
-msgstr ""
+msgstr "Supprime l'application et tout ce qu'elle a ajouté. Cette action est irréversible."
 
 #. js-lingui-id: 2wxgft
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
@@ -26697,7 +26697,7 @@ msgstr "Exiger l'authentification"
 #. js-lingui-id: sW5OjU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "required"
-msgstr ""
+msgstr "obligatoire"
 
 #. js-lingui-id: TMLAx2
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
@@ -27049,7 +27049,7 @@ msgstr "Examiner l'accès aux médias"
 #. js-lingui-id: s/7KnM
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Reviewed by Twenty"
-msgstr ""
+msgstr "Vérifié par Twenty"
 
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
@@ -28241,7 +28241,7 @@ msgstr "Clé d'accès secrète"
 #. js-lingui-id: F0yVoU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "secret, you enter it in Settings"
-msgstr ""
+msgstr "secret, vous le saisissez dans les paramètres"
 
 #. js-lingui-id: YTsmM8
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -31426,7 +31426,7 @@ msgstr "Le point de terminaison d'API pour votre fournisseur compatible OpenAI"
 #. js-lingui-id: rzkpNc
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "The app changed since it was proposed, so nothing was run."
-msgstr ""
+msgstr "L'application a changé depuis qu'elle a été proposée, donc rien n'a été exécuté."
 
 #. js-lingui-id: FZYeVf
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
@@ -32168,7 +32168,7 @@ msgstr "Cette application a déjà été revendiquée."
 #. js-lingui-id: Q030S0
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "This application has not been reviewed by Twenty."
-msgstr ""
+msgstr "Cette application n'a pas été vérifiée par Twenty."
 
 #. js-lingui-id: GUB/rD
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -32791,7 +32791,7 @@ msgstr "À"
 #. js-lingui-id: b02uSC
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "To set up after installing"
-msgstr ""
+msgstr "À configurer après l'installation"
 
 #. js-lingui-id: ecUA8p
 #: src/modules/chat/utils/getChatMessageDayLabel.ts
@@ -32972,7 +32972,7 @@ msgstr "Outils"
 #. js-lingui-id: 41cuHv
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Tools from {name}"
-msgstr ""
+msgstr "Outils de {name}"
 
 #. js-lingui-id: OGOaH+
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
@@ -33678,7 +33678,7 @@ msgstr "Désinstaller"
 #. js-lingui-id: QcScEc
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Uninstall {name}"
-msgstr ""
+msgstr "Désinstaller {name}"
 
 #. js-lingui-id: Qtg9Qc
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
