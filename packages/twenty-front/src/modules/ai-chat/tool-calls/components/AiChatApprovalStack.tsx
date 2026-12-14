@@ -1,8 +1,7 @@
 import { styled } from '@linaria/react';
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatApprovalStackEffect } from '@/ai-chat/tool-calls/components/AiChatApprovalStackEffect';
 import { APPROVAL_STACK_HEIGHT_LIMIT } from '@/ai-chat/tool-calls/constants/ApprovalStackHeightLimit';
 
 const STACK_CARD_RADIUS = `calc(${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]})`;
@@ -43,29 +42,19 @@ const StyledCardScroller = styled.div`
 `;
 
 type AiChatApprovalStackProps = {
-  activeCardId: string | undefined;
   cardCount: number;
   children: ReactNode;
 };
 
 export const AiChatApprovalStack = ({
-  activeCardId,
   cardCount,
   children,
-}: AiChatApprovalStackProps) => {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-
-  return (
-    <StyledStack>
-      <AiChatApprovalStackEffect
-        activeCardId={activeCardId}
-        scrollerRef={scrollerRef}
-      />
-      {cardCount > 2 && <StyledStackEdge inset={STACK_BACK_EDGE_INSET_PX} />}
-      {cardCount > 1 && <StyledStackEdge inset={STACK_MIDDLE_EDGE_INSET_PX} />}
-      <StyledCardSurface>
-        <StyledCardScroller ref={scrollerRef}>{children}</StyledCardScroller>
-      </StyledCardSurface>
-    </StyledStack>
-  );
-};
+}: AiChatApprovalStackProps) => (
+  <StyledStack>
+    {cardCount > 2 && <StyledStackEdge inset={STACK_BACK_EDGE_INSET_PX} />}
+    {cardCount > 1 && <StyledStackEdge inset={STACK_MIDDLE_EDGE_INSET_PX} />}
+    <StyledCardSurface>
+      <StyledCardScroller>{children}</StyledCardScroller>
+    </StyledCardSurface>
+  </StyledStack>
+);

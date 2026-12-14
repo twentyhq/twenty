@@ -6,7 +6,6 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './ApprovalCard.module.scss';
 import { getApprovalCardScrollStyle } from './internal/getApprovalCardScrollStyle';
-import { getVisibleApprovalCardContent } from './internal/getVisibleApprovalCardContent';
 import { type ApprovalCardProps } from './types/ApprovalCardProps';
 
 const observeContentOverflow = (content: HTMLDivElement | null) => {
@@ -87,5 +86,4 @@ const ApprovalCardComponent = ({
 
 export const ApprovalCard = Object.assign(ApprovalCardComponent, {
   getScrollStyle: getApprovalCardScrollStyle,
-  getVisibleContent: getVisibleApprovalCardContent,
 });

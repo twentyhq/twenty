@@ -112,10 +112,7 @@ export const AiChatApprovalReviewDeck = ({
 
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
-      <AiChatApprovalStack
-        activeCardId={activeCard.id}
-        cardCount={cards.length}
-      >
+      <AiChatApprovalStack cardCount={cards.length}>
         <ApprovalCard
           role="group"
           aria-label={activeCard.ariaLabel ?? activeCard.title}
