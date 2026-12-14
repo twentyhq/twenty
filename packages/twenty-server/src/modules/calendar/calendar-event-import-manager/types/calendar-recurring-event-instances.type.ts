@@ -1,4 +1,4 @@
-export type GoogleCalendarRecurringEventInstances = {
+export type CalendarRecurringEventInstances = {
   instanceExternalIdsWithinHorizon: string[];
   earliestInstanceStartTimeBeyondHorizon: number | null;
 };
