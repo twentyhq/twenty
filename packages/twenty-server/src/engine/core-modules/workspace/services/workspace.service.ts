@@ -41,6 +41,7 @@ import {
   QueryRunner,
   Repository,
 } from 'typeorm';
+import { v4 } from 'uuid';
 
 import { PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -126,6 +127,7 @@ import {
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
 import { WorkspaceCacheStorageService } from 'src/engine/workspace-cache-storage/workspace-cache-storage.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { WorkspaceSchemaService } from 'src/engine/workspace-datasource/workspace-schema.service';
 import { prefillCompanies } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-companies.util';
@@ -214,6 +216,7 @@ export class WorkspaceService {
     private readonly preInstalledAppsService: PreInstalledAppsService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly workspaceCacheStorageService: WorkspaceCacheStorageService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly subdomainManagerService: SubdomainManagerService,
     private readonly workspaceSchemaService: WorkspaceSchemaService,
     private readonly customDomainManagerService: CustomDomainManagerService,
@@ -746,34 +749,39 @@ export class WorkspaceService {
     );
 
     try {
-      await this.workspaceManagerService.init({
-        workspace,
+      // only a pre-created workspace has an upgrade cursor before activation
+      const isPreCreated = (
+        await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName(
+          [workspace.id],
+        )
+      ).has(workspace.id);
+
+      if (!isPreCreated) {
+        await this.provisionWorkspace(workspace);
+      }
+
+      await this.workspaceManagerService.assignAdminRoleToUser({
+        workspaceId: workspace.id,
         userId: user.id,
       });
 
-      await this.featureFlagService.enableFeatureFlags(
-        DEFAULT_FEATURE_FLAGS,
-        workspace.id,
-      );
-
       await this.userWorkspaceService.createWorkspaceMember(workspace.id, user);
 
-      await this.prefillCreatedWorkspaceRecords({
-        workspaceId: workspace.id,
-        schemaName: getWorkspaceSchemaName(workspace.id),
-      });
+      const activationStatus =
+        (await this.billingService.hasWorkspaceAnySubscription(workspace.id))
+          ? WorkspaceActivationStatus.ACTIVE
+          : WorkspaceActivationStatus.CREATED;
 
-      await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
-        { workspaceId: workspace.id },
-      );
-      await this.agentChatRoleWideAccessService.revokeOrThrow({
-        workspaceId: workspace.id,
-        isDryRun: false,
-      });
-
-      await this.activateAndInitializeUpgradeState({
-        workspaceId: workspace.id,
-      });
+      if (isPreCreated) {
+        await this.workspaceRepository.update(workspace.id, {
+          activationStatus,
+        });
+      } else {
+        await this.markWorkspaceProvisioned({
+          workspaceId: workspace.id,
+          activationStatus,
+        });
+      }
 
       await this.enqueuePreInstalledAppsInstallation(workspace.id);
     } catch (error) {
@@ -810,10 +818,95 @@ export class WorkspaceService {
     });
   }
 
-  private async activateAndInitializeUpgradeState({
+  async refillPreCreatedWorkspacePool(): Promise<void> {
+    const poolSize = this.twentyConfigService.get(
+      'PRE_CREATED_WORKSPACE_POOL_SIZE',
+    );
+
+    const preCreatedWorkspaceCount = await this.workspaceRepository.countBy({
+      activationStatus: WorkspaceActivationStatus.PRE_CREATED,
+    });
+
+    for (let index = preCreatedWorkspaceCount; index < poolSize; index++) {
+      try {
+        await this.preCreateWorkspace();
+      } catch (error) {
+        this.logger.error('Failed to pre-create a workspace', error);
+        this.exceptionHandlerService.captureExceptions([error as Error]);
+      }
+    }
+  }
+
+  private async preCreateWorkspace(): Promise<void> {
+    const workspaceId = v4();
+    const workspaceCustomApplicationId = v4();
+
+    await this.coreDataSource.transaction(async (entityManager) => {
+      await entityManager.save(WorkspaceEntity, {
+        id: workspaceId,
+        subdomain: await this.subdomainManagerService.generateSubdomain({}),
+        workspaceCustomApplicationId,
+        inviteHash: v4(),
+        activationStatus: WorkspaceActivationStatus.ONGOING_CREATION,
+      });
+
+      await this.applicationService.createWorkspaceCustomApplication(
+        { workspaceId, applicationId: workspaceCustomApplicationId },
+        entityManager.queryRunner as QueryRunner,
+      );
+    });
+
+    try {
+      await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+      await this.provisionWorkspace(
+        await this.workspaceRepository.findOneByOrFail({ id: workspaceId }),
+      );
+
+      await this.markWorkspaceProvisioned({
+        workspaceId,
+        activationStatus: WorkspaceActivationStatus.PRE_CREATED,
+      });
+    } catch (error) {
+      await this.deleteWorkspace(workspaceId).catch((deletionError) =>
+        this.exceptionHandlerService.captureExceptions([deletionError]),
+      );
+
+      throw error;
+    }
+  }
+
+  private async provisionWorkspace(workspace: WorkspaceEntity): Promise<void> {
+    await this.workspaceManagerService.init({ workspace });
+
+    await this.featureFlagService.enableFeatureFlags(
+      DEFAULT_FEATURE_FLAGS,
+      workspace.id,
+    );
+
+    await this.prefillCreatedWorkspaceRecords({
+      workspaceId: workspace.id,
+      schemaName: getWorkspaceSchemaName(workspace.id),
+    });
+
+    await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
+      { workspaceId: workspace.id },
+    );
+    await this.agentChatRoleWideAccessService.revokeOrThrow({
+      workspaceId: workspace.id,
+      isDryRun: false,
+    });
+  }
+
+  // the upgrade cursor and the provisioned status must land together, or upgrades skip or trip on the workspace
+  private async markWorkspaceProvisioned({
     workspaceId,
+    activationStatus,
   }: {
     workspaceId: string;
+    activationStatus: WorkspaceActivationStatus;
   }): Promise<void> {
     const lastAttemptedInstanceCommand =
       await this.upgradeMigrationService.getLastAttemptedInstanceCommandOrThrow();
@@ -826,9 +919,6 @@ export class WorkspaceService {
     const executedByVersion =
       this.twentyConfigService.get('APP_VERSION') ?? 'unknown';
 
-    const hasWorkspaceAnySubscription =
-      await this.billingService.hasWorkspaceAnySubscription(workspaceId);
-
     const queryRunner = this.coreDataSource.createQueryRunner();
 
     await queryRunner.connect();
@@ -836,9 +926,7 @@ export class WorkspaceService {
 
     try {
       await queryRunner.manager.update(WorkspaceEntity, workspaceId, {
-        activationStatus: hasWorkspaceAnySubscription
-          ? WorkspaceActivationStatus.ACTIVE
-          : WorkspaceActivationStatus.CREATED,
+        activationStatus,
       });
 
       await this.upgradeMigrationService.markAsWorkspaceInitial({

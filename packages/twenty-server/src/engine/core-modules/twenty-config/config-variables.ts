@@ -2462,6 +2462,15 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.ADVANCED_SETTINGS,
     description:
+      'Number of workspaces provisioned ahead of sign-up so new users get one instantly (0 disables the pool)',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  PRE_CREATED_WORKSPACE_POOL_SIZE = 0;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.ADVANCED_SETTINGS,
+    description:
       'Maximum number of workspaces that can be deleted in a single execution',
     type: ConfigVariableType.NUMBER,
   })

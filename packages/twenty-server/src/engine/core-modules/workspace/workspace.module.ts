@@ -40,6 +40,7 @@ import { RoleModule } from 'src/engine/metadata-modules/role/role.module';
 import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/role-assignment.module';
 import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 import { WorkspaceCacheStorageModule } from 'src/engine/workspace-cache-storage/workspace-cache-storage.module';
+import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceDataSourceModule } from 'src/engine/workspace-datasource/workspace-datasource.module';
 import { WorkspaceManagerModule } from 'src/engine/workspace-manager/workspace-manager.module';
 import { EmailingDomainModule } from 'src/engine/core-modules/emailing-domain/emailing-domain.module';
@@ -70,6 +71,7 @@ import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibili
     WorkspaceDataSourceModule,
     PermissionsModule,
     WorkspaceCacheStorageModule,
+    WorkspaceCacheModule,
     RoleModule,
     RoleAssignmentModule,
     AiAgentModule,

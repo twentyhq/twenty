@@ -24,6 +24,8 @@ import {
   type AppTokenEntity,
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
+import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
+import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import {
@@ -55,6 +57,9 @@ import { SubdomainManagerService } from 'src/engine/core-modules/domain/subdomai
 import { EnterprisePlanService } from 'src/engine/core-modules/enterprise/services/enterprise-plan.service';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { FileCorePictureService } from 'src/engine/core-modules/file/file-core-picture/services/file-core-picture.service';
+import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { OnboardingService } from 'src/engine/core-modules/onboarding/onboarding.service';
@@ -64,6 +69,7 @@ import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/use
 import { UserService } from 'src/engine/core-modules/user/services/user.service';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { WorkspaceInvitationService } from 'src/engine/core-modules/workspace-invitation/services/workspace-invitation.service';
+import { RefillPreCreatedWorkspacePoolJob } from 'src/engine/core-modules/workspace/jobs/refill-pre-created-workspace-pool.job';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
@@ -101,6 +107,9 @@ export class SignInUpService {
     private readonly eventLogEmitterService: EventLogEmitterService,
     private readonly billingService: BillingService,
     private readonly billingSeatService: BillingSeatService,
+    private readonly coreEntityCacheService: CoreEntityCacheService,
+    @InjectMessageQueue(MessageQueue.workspaceQueue)
+    private readonly workspaceQueueService: MessageQueueService,
     @InjectDataSource()
     private readonly dataSource: DataSource,
   ) {}
@@ -737,7 +746,7 @@ export class SignInUpService {
 
     const isWorkEmailFound = isWorkEmail(email);
 
-    const workspaceId = v4();
+    let workspaceId = v4();
     const workspaceCustomApplicationId = v4();
 
     try {
@@ -745,32 +754,45 @@ export class SignInUpService {
         await this.dataSource.transaction(async (entityManager) => {
           const queryRunner = entityManager.queryRunner as QueryRunner;
 
-          const workspaceToCreate = this.workspaceRepository.create({
-            id: workspaceId,
-            subdomain: isDefined(requestedSubdomain)
-              ? requestedSubdomain
-              : await this.subdomainManagerService.generateSubdomain(
-                  isWorkEmailFound ? { userEmail: email } : {},
-                ),
-            workspaceCustomApplicationId,
+          const subdomain = isDefined(requestedSubdomain)
+            ? requestedSubdomain
+            : await this.subdomainManagerService.generateSubdomain(
+                isWorkEmailFound ? { userEmail: email } : {},
+              );
+
+          const preCreatedWorkspace = await this.claimPreCreatedWorkspace({
+            queryRunner,
+            subdomain,
             displayName,
-            inviteHash: v4(),
-            activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
           });
 
-          const workspace = await queryRunner.manager.save(
-            WorkspaceEntity,
-            workspaceToCreate,
-          );
+          const workspace =
+            preCreatedWorkspace ??
+            (await queryRunner.manager.save(
+              WorkspaceEntity,
+              this.workspaceRepository.create({
+                id: workspaceId,
+                subdomain,
+                workspaceCustomApplicationId,
+                displayName,
+                inviteHash: v4(),
+                activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
+              }),
+            ));
 
-          const customApplication =
-            await this.applicationService.createWorkspaceCustomApplication(
-              {
-                workspaceId,
-                applicationId: workspaceCustomApplicationId,
-              },
-              queryRunner,
-            );
+          workspaceId = workspace.id;
+
+          const customApplication = isDefined(preCreatedWorkspace)
+            ? await queryRunner.manager.findOneByOrFail(ApplicationEntity, {
+                id: preCreatedWorkspace.workspaceCustomApplicationId,
+              })
+            : await this.applicationService.createWorkspaceCustomApplication(
+                {
+                  workspaceId,
+                  applicationId: workspaceCustomApplicationId,
+                },
+                queryRunner,
+              );
 
           const isExistingUser = userData.type === 'existingUser';
           const user = isExistingUser
@@ -849,6 +871,13 @@ export class SignInUpService {
         });
       }
 
+      await this.coreEntityCacheService.invalidate(
+        'workspaceEntity',
+        workspace.id,
+      );
+
+      await this.enqueuePreCreatedWorkspacePoolRefill();
+
       return { user, workspace };
     } catch (error) {
       await this.fileStorageService.invalidateStorageStock({
@@ -873,6 +902,68 @@ export class SignInUpService {
       await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
         'flatApplicationMaps',
       ]);
+    }
+  }
+
+  // SKIP LOCKED lets concurrent sign-ups each take a different workspace instead of waiting on the same row
+  private async claimPreCreatedWorkspace({
+    queryRunner,
+    subdomain,
+    displayName,
+  }: {
+    queryRunner: QueryRunner;
+    subdomain: string;
+    displayName: string;
+  }): Promise<WorkspaceEntity | null> {
+    const [claimedRows]: [{ id: string }[], number] = await queryRunner.query(
+      `UPDATE core."workspace"
+       SET "activationStatus" = $1, "subdomain" = $2, "displayName" = $3, "createdAt" = now()
+       WHERE "id" = (
+         SELECT "id" FROM core."workspace"
+         WHERE "activationStatus" = $4 AND "deletedAt" IS NULL
+         ORDER BY "createdAt"
+         LIMIT 1
+         FOR UPDATE SKIP LOCKED
+       )
+       RETURNING "id"`,
+      [
+        WorkspaceActivationStatus.PENDING_CREATION,
+        subdomain,
+        displayName,
+        WorkspaceActivationStatus.PRE_CREATED,
+      ],
+    );
+
+    const claimedWorkspaceId = claimedRows[0]?.id;
+
+    if (!isDefined(claimedWorkspaceId)) {
+      return null;
+    }
+
+    return queryRunner.manager.findOneByOrFail(WorkspaceEntity, {
+      id: claimedWorkspaceId,
+    });
+  }
+
+  private async enqueuePreCreatedWorkspacePoolRefill(): Promise<void> {
+    if (this.twentyConfigService.get('PRE_CREATED_WORKSPACE_POOL_SIZE') === 0) {
+      return;
+    }
+
+    try {
+      await this.workspaceQueueService.add(
+        RefillPreCreatedWorkspacePoolJob.name,
+        {},
+        {
+          isSystemJob: true,
+          deduplication: {
+            id: RefillPreCreatedWorkspacePoolJob.name,
+            keepLastIfActive: true,
+          },
+        },
+      );
+    } catch (error) {
+      this.exceptionHandlerService.captureExceptions([error as Error]);
     }
   }
 
