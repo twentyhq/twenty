@@ -1,6 +1,7 @@
 import { ApplicationDisplay } from '@/applications/components/ApplicationDisplay';
 import { useApolloAdminClient } from '@/settings/admin-panel/apollo/hooks/useApolloAdminClient';
 import { SettingsEmptyPlaceholder } from '@/settings/components/SettingsEmptyPlaceholder';
+import { SettingsTableTextCell } from '@/settings/components/SettingsTableTextCell';
 import { StyledNameTableCell } from '@/settings/data-model/object-details/components/SettingsObjectItemTableRowStyledComponents';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -351,9 +352,9 @@ const SettingsAdminAppsTableRow = ({
         />
       </StyledNameTableCell>
       <TableCell overflow="hidden">{registration.author ?? '—'}</TableCell>
-      <TableCell overflow="hidden">
-        {registration.latestAvailableVersion ?? '—'}
-      </TableCell>
+      <SettingsTableTextCell
+        text={registration.latestAvailableVersion ?? '—'}
+      />
       <TableCell align="right">
         {registration.isListed ? t`Yes` : t`No`}
       </TableCell>
