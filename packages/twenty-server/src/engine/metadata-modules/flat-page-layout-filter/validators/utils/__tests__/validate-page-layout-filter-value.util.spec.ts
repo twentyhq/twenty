@@ -191,6 +191,14 @@ describe('validatePageLayoutFilterValue', () => {
         targetFlatObjectMetadata: workspaceMemberObject,
       },
       {
+        title: 'a workflow variable in the id array form',
+        filterValue: {
+          operand: ViewFilterOperand.IS,
+          value: JSON.stringify(['{{trigger.id}}']),
+        },
+        targetFlatObjectMetadata: workspaceMemberObject,
+      },
+      {
         title: 'Me on another object',
         filterValue: { operand: ViewFilterOperand.IS, value: ME_VALUE },
         targetFlatObjectMetadata: companyObject,

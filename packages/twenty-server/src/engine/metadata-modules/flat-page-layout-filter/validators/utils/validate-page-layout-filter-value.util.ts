@@ -6,6 +6,7 @@ import {
   type PageLayoutFilterType,
 } from 'twenty-shared/types';
 import {
+  arrayOfUuidOrVariableSchema,
   getPageLayoutFilterOperands,
   instantFilterValueSchema,
   isDefined,
@@ -104,10 +105,12 @@ const getRelationValueErrors = ({
   }
 
   // View filters allow workflow {{variables}} here; a dashboard has no workflow to resolve them.
-  if (
-    isDefined(relationValue) &&
-    !relationValue.selectedRecordIds.every(isValidUuid)
-  ) {
+  // The value is valid here, so it is either the object form or a plain id array.
+  const selectedRecordIds =
+    relationValue?.selectedRecordIds ??
+    arrayOfUuidOrVariableSchema.parse(value);
+
+  if (!selectedRecordIds.every(isValidUuid)) {
     return [
       {
         message: t`Page layout relation filters only accept record ids.`,

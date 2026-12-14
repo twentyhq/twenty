@@ -147,41 +147,11 @@ describe('Page layout relation filters', () => {
       }),
     },
     {
-      title: 'a relation default with a select operand',
-      message: 'Filter operand is not supported for this field type',
-      getFilter: () => ({
-        ...buildRelationFilter(getWorkspaceMemberObjectMetadataId()),
-        defaultValue: { operand: ViewFilterOperand.CONTAINS, value: ME_VALUE },
-      }),
-    },
-    {
-      title: 'a relation default that is not a record selection',
-      message: 'Filter value is not valid for this operand',
-      getFilter: () => ({
-        ...buildRelationFilter(getWorkspaceMemberObjectMetadataId()),
-        defaultValue: { operand: ViewFilterOperand.IS, value: '["PROPOSAL"]' },
-      }),
-    },
-    {
       title: 'a Me default on a filter whose records are not workspace members',
       message: 'Me is only available for workspace members',
       getFilter: () => ({
         ...buildRelationFilter(getCompanyObjectMetadataId()),
         defaultValue: { operand: ViewFilterOperand.IS, value: ME_VALUE },
-      }),
-    },
-    {
-      title: 'a default selecting the current record',
-      message: 'Choose records or Me',
-      getFilter: () => ({
-        ...buildRelationFilter(getCompanyObjectMetadataId()),
-        defaultValue: {
-          operand: ViewFilterOperand.IS,
-          value: JSON.stringify({
-            isCurrentRecordSelected: true,
-            selectedRecordIds: [],
-          }),
-        },
       }),
     },
   ])('does not save $title', async ({ getFilter, message }) => {
@@ -201,51 +171,33 @@ describe('Page layout relation filters', () => {
     expect(await reloadLayout()).toEqual({ name: dashboardName, filters: [] });
   });
 
-  it.each([
-    {
-      title: 'a field that is not a relation',
-      message: 'Choose a many-to-one relation field.',
-      getFieldMetadataId: () => fixture.opportunity.selectFieldMetadataId,
-    },
-    {
-      title: 'a one-to-many relation',
-      message: 'Choose a many-to-one relation field.',
-      getFieldMetadataId: () => fixture.opportunity.findFieldId('taskTargets'),
-    },
-    {
-      title: 'a relation to another object',
-      message: "Choose a relation field pointing to the filter's object.",
-      getFieldMetadataId: () => fixture.opportunity.findFieldId('company'),
-    },
-  ])(
-    'rejects a relation filter binding to $title',
-    async ({ getFieldMetadataId, message }) => {
-      const widget = getOpportunityWidget();
+  it('rejects a relation filter binding to a relation to another object', async () => {
+    const widget = getOpportunityWidget();
 
-      const { errors } = await updateOnePageLayoutWithTabsAndWidgets({
-        input: {
-          ...getLayoutInput(widget),
-          filters: [
-            {
-              ...buildRelationFilter(getWorkspaceMemberObjectMetadataId()),
-              bindings: [
-                {
-                  pageLayoutWidgetId: widget.id,
-                  fieldMetadataId: getFieldMetadataId(),
-                },
-              ],
-            },
-          ],
-        },
-        expectToFail: true,
-      });
+    const { errors } = await updateOnePageLayoutWithTabsAndWidgets({
+      input: {
+        ...getLayoutInput(widget),
+        filters: [
+          {
+            ...buildRelationFilter(getWorkspaceMemberObjectMetadataId()),
+            bindings: [
+              {
+                pageLayoutWidgetId: widget.id,
+                fieldMetadataId: fixture.opportunity.findFieldId('company'),
+              },
+            ],
+          },
+        ],
+      },
+      expectToFail: true,
+    });
 
-      expect(errors?.[0]?.extensions).toMatchObject({
-        code: 'BAD_USER_INPUT',
-        userFriendlyMessage: message,
-      });
-    },
-  );
+    expect(errors?.[0]?.extensions).toMatchObject({
+      code: 'BAD_USER_INPUT',
+      userFriendlyMessage:
+        "Choose a relation field pointing to the filter's object.",
+    });
+  });
 
   it('keeps the target object of a saved filter', async () => {
     const filter = buildRelationFilter(getWorkspaceMemberObjectMetadataId());

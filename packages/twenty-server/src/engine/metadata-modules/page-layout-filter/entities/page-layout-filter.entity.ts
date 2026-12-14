@@ -14,6 +14,7 @@ import { PAGE_LAYOUT_FILTER_TYPES } from 'twenty-shared/constants';
 import { type PageLayoutFilterType } from 'twenty-shared/types';
 
 import { ADD_PAGE_LAYOUT_FILTER_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-page-layout-filter-upgrade-command-name.constant';
+import { ADD_RELATION_PAGE_LAYOUT_FILTER_TYPE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-relation-page-layout-filter-type-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
@@ -82,7 +83,10 @@ export class PageLayoutFilterEntity
   @JoinColumn({ name: 'fieldMetadataId' })
   fieldMetadata: Relation<FieldMetadataEntity> | null;
 
-  // Relation filters only: the object whose records the filter offers.
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_RELATION_PAGE_LAYOUT_FILTER_TYPE_UPGRADE_COMMAND_NAME,
+  })
   @Column({ nullable: true, type: 'uuid' })
   targetObjectMetadataId: string | null;
 

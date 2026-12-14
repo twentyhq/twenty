@@ -181,7 +181,7 @@ describe('validatePageLayoutFilterBindingTarget', () => {
 
   describe('relation filters', () => {
     const buildRelationFilter = (
-      targetObjectMetadataUniversalIdentifier: string,
+      targetObjectMetadataUniversalIdentifier: string | null,
     ): UniversalFlatPageLayoutFilter => ({
       ...filter,
       type: 'RELATION',
@@ -204,6 +204,15 @@ describe('validatePageLayoutFilterBindingTarget', () => {
           pageLayoutFilter: buildRelationFilter('company'),
         })?.message,
       ).toBe("Choose a relation field pointing to the filter's object.");
+    });
+
+    it('leaves a missing filter object to the filter validator', () => {
+      expect(
+        validate({
+          fieldMetadataUniversalIdentifier: 'opportunity',
+          pageLayoutFilter: buildRelationFilter(null),
+        }),
+      ).toBeUndefined();
     });
 
     it('rejects a field that is not a relation', () => {

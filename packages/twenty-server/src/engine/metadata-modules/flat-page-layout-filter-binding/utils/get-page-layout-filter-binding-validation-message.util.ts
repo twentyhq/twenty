@@ -114,7 +114,11 @@ export const getPageLayoutFilterBindingValidationMessage = ({
     return INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE.RELATION;
   }
 
-  if (field.relationTargetObjectMetadataId !== filter.targetObjectMetadataId) {
+  // A filter without a target object is reported by the filter validator.
+  if (
+    isDefined(filter.targetObjectMetadataId) &&
+    field.relationTargetObjectMetadataId !== filter.targetObjectMetadataId
+  ) {
     return msg`Choose a relation field pointing to the filter's object.`;
   }
 

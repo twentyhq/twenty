@@ -7,7 +7,7 @@ const EMPTY_CHECK_OPERANDS = [
   ViewFilterOperand.IS_NOT_EMPTY,
 ] as const;
 
-// Dashboards offer no relative dates, and a select's "No value" option covers empty.
+// Dashboards offer no relative dates. A select's "No value" option covers empty; the design doc gives relations is / is not only.
 const EXCLUDED_OPERANDS_BY_PAGE_LAYOUT_FILTER_TYPE: Record<
   PageLayoutFilterType,
   readonly ViewFilterOperand[]
