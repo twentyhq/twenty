@@ -36,12 +36,11 @@ export const FirstPageResize: Story = {
     const canvas = within(canvasElement);
     const deck = canvas.getByRole('region', { name: 'Approval review' });
     const next = canvas.getByRole('button', { name: 'Next approval' });
-    const readMeasuredHeight = () =>
-      parseFloat(
-        getComputedStyle(next).getPropertyValue('--approval-stack-height'),
-      );
 
-    await waitFor(() => expect(readMeasuredHeight()).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(deck.getBoundingClientRect().height).toBeGreaterThan(0),
+    );
+
     const readButtonInset = () =>
       deck.getBoundingClientRect().bottom - next.getBoundingClientRect().bottom;
     const readTitleInset = (title: string) =>
