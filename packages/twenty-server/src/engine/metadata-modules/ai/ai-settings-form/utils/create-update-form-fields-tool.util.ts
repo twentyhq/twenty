@@ -1,9 +1,49 @@
-import { isNonEmptyString, isUndefined } from '@sniptt/guards';
-import { type SettingsFormAiEditableField } from 'twenty-shared/ai';
+import { isNonEmptyString, isString, isUndefined } from '@sniptt/guards';
+import {
+  type SettingsFormAiEditableField,
+  type SettingsFormAiForm,
+  type SettingsFormAiValue,
+} from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+
+const TYPE_DESCRIPTIONS: Partial<
+  Record<SettingsFormAiEditableField['type'], string>
+> = {
+  ICON: ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper. Whenever you fill or rename the form, also set one that matches what it describes.',
+  LIST: ' The whole list, in order: include every item to keep.',
+};
+
+const buildValueSchema = ({
+  type,
+  options,
+  itemColors,
+}: Pick<SettingsFormAiEditableField, 'type' | 'options' | 'itemColors'>) => {
+  switch (type) {
+    case 'SELECT': {
+      const optionValues = options?.map(({ value }) => value) ?? [];
+
+      return isNonEmptyArray(optionValues) ? z.enum(optionValues) : z.null();
+    }
+    case 'LIST':
+      return z
+        .array(
+          z
+            .object({
+              label: z.string().trim().min(1),
+              ...(isNonEmptyArray(itemColors) && {
+                color: z.enum(itemColors).optional(),
+              }),
+            })
+            .strict(),
+        )
+        .max(2000);
+    default:
+      return z.string();
+  }
+};
 
 const buildFieldValueSchema = ({
   label,
@@ -11,27 +51,23 @@ const buildFieldValueSchema = ({
   type,
   isNullable,
   options,
+  itemColors,
 }: Pick<
   SettingsFormAiEditableField,
-  'label' | 'description' | 'type' | 'isNullable' | 'options'
+  'label' | 'description' | 'type' | 'isNullable' | 'options' | 'itemColors'
 >) => {
-  const optionValues = options?.map(({ value }) => value) ?? [];
-  const selectSchema = isNonEmptyArray(optionValues)
-    ? z.enum(optionValues)
-    : z.null();
-  const valueSchema = type === 'SELECT' ? selectSchema : z.string();
-  const iconDescription =
-    type === 'ICON'
-      ? ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper. Whenever you fill or rename the form, also set one that matches what it describes.'
-      : '';
+  const valueSchema = buildValueSchema({ type, options, itemColors });
   const optionsDescription = isNonEmptyArray(options)
     ? ` Options: ${options.map(({ value, label: optionLabel }) => `${value} (${optionLabel})`).join(', ')}.`
+    : '';
+  const itemColorsDescription = isNonEmptyArray(itemColors)
+    ? ` Item colors: ${itemColors.join(', ')}.`
     : '';
 
   return (isNullable ? valueSchema.nullable() : valueSchema)
     .optional()
     .describe(
-      `${label}${isNonEmptyString(description) ? `: ${description}` : ''}.${iconDescription}${optionsDescription}`,
+      `${label}${isNonEmptyString(description) ? `: ${description}` : ''}.${TYPE_DESCRIPTIONS[type] ?? ''}${optionsDescription}${itemColorsDescription}`,
     );
 };
 
@@ -40,7 +76,7 @@ export const createUpdateFormFieldsTool = ({
   onUpdate,
 }: {
   editableFields: SettingsFormAiEditableField[];
-  onUpdate: (update: Record<string, string | null>) => void;
+  onUpdate: (update: SettingsFormAiForm['values']) => void;
 }) => ({
   description:
     "Put values in the person's form when you finish. They stay unsaved until the person saves the form. Pass only the fields to change; each value replaces the whole field.",
@@ -55,7 +91,7 @@ export const createUpdateFormFieldsTool = ({
     )
     .strict(),
   execute: async (
-    input: Record<string, string | null | undefined>,
+    input: Record<string, SettingsFormAiValue | undefined>,
   ): Promise<ToolOutput> => {
     const updatedFields = editableFields.filter(
       ({ name }) => !isUndefined(input[name]),
@@ -73,7 +109,7 @@ export const createUpdateFormFieldsTool = ({
       Object.fromEntries(
         updatedFields.map(({ name, isNullable }) => [
           name,
-          isNullable && !isNonEmptyString(input[name])
+          isNullable && isString(input[name]) && !isNonEmptyString(input[name])
             ? null
             : (input[name] ?? null),
         ]),

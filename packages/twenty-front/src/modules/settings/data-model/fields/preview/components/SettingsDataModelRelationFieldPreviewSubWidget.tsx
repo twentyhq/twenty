@@ -14,7 +14,6 @@ export type SettingsDataModelRelationFieldPreviewSubWidgetProps = {
   >;
   objectNameSingulars: string[];
   fieldPreviewTargetObjectNameSingular: string;
-  shrink?: boolean;
   withFieldLabel?: boolean;
   className?: string;
   pluralizeLabel?: boolean;
@@ -31,7 +30,6 @@ export const SettingsDataModelRelationFieldPreviewSubWidget = ({
   fieldMetadataItem,
   objectNameSingulars,
   fieldPreviewTargetObjectNameSingular,
-  shrink,
   withFieldLabel = true,
   pluralizeLabel = false,
 }: SettingsDataModelRelationFieldPreviewSubWidgetProps) => {
@@ -45,17 +43,20 @@ export const SettingsDataModelRelationFieldPreviewSubWidget = ({
 
   return (
     <StyledCardContainer className={className}>
-      <SettingsDataModelPreviewMiniCard>
-        <SettingsDataModelObjectPreview
-          objectMetadataItems={targetObjectMetadataItems}
-          pluralizeLabel={pluralizeLabel}
-        />
+      <SettingsDataModelPreviewMiniCard
+        isFramed
+        header={
+          <SettingsDataModelObjectPreview
+            objectMetadataItems={targetObjectMetadataItems}
+            pluralizeLabel={pluralizeLabel}
+          />
+        }
+      >
         <SettingsDataModelRelationFieldPreview
           fieldMetadataItem={fieldMetadataItem}
           relationTargetObjectNameSingular={
             fieldPreviewTargetObjectNameSingular
           }
-          shrink={shrink}
           withFieldLabel={withFieldLabel}
         />
       </SettingsDataModelPreviewMiniCard>

@@ -29,7 +29,10 @@ export const SettingsDataModelNewFieldFormAi = ({
 }: SettingsDataModelNewFieldFormAiProps) => {
   const { control, setValue, formState } =
     useFormContext<SettingsDataModelNewFieldFormAiFormValues>();
-  const [label, icon] = useWatch({ control, name: ['label', 'icon'] });
+  const [label, icon, options] = useWatch({
+    control,
+    name: ['label', 'icon', 'options'],
+  });
   const labelErrorMessage = getErrorMessageFromError(
     formState.errors.label?.message,
   );
@@ -53,6 +56,13 @@ export const SettingsDataModelNewFieldFormAi = ({
         shouldValidate: true,
       });
     }
+
+    if (isDefined(update.options)) {
+      setValue('options', update.options, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
   };
 
   return (
@@ -60,7 +70,7 @@ export const SettingsDataModelNewFieldFormAi = ({
       integration={buildNewFieldSettingsFormAiIntegration({
         objectMetadataItem,
         fieldType,
-        values: { label, icon },
+        values: { label, icon, options },
         validationErrors: isNonEmptyString(labelErrorMessage)
           ? [{ field: 'label', message: labelErrorMessage }]
           : [],
