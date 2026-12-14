@@ -16052,6 +16052,11 @@ msgstr "These records hold data in fields your role cannot see. Ask someone with
 msgid "These two relation fields do not point to the same object"
 msgstr "These two relation fields do not point to the same object"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "This account is already connected by another member of this workspace."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."
