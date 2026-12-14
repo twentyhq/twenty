@@ -5,7 +5,6 @@ import { isDefined } from '@/utils';
 import { parseJson } from '@/utils/parseJson';
 import { parseEmailDocument } from '@/utils/tiptap/parse-email-document';
 import { WorkflowActionType } from '@/workflow/types/WorkflowActionType';
-import { getStepFilterStructureIssues } from '@/workflow/utils/getStepFilterStructureIssues';
 import {
   type ValidatableWorkflow,
   type WorkflowValidationIssue,
@@ -29,23 +28,6 @@ const formatZodIssue = (issue: z.ZodIssue): string => {
 const formatZodIssues = (zodError: z.ZodError): string[] =>
   zodError.issues.map(formatZodIssue);
 
-const getTriggerFilterStructureMessages = (
-  trigger: z.infer<typeof workflowTriggerSchema>,
-): string[] => {
-  if (trigger.type !== 'DATABASE_EVENT' && trigger.type !== 'APP_EVENT') {
-    return [];
-  }
-
-  if (!isDefined(trigger.settings.filter)) {
-    return [];
-  }
-
-  return getStepFilterStructureIssues(trigger.settings.filter).map(
-    ({ path, message }) =>
-      `${formatZodPath(['settings', 'filter', ...path])}: ${message}`,
-  );
-};
-
 export const validateWorkflowStepParams = ({
   trigger,
   steps,
@@ -55,16 +37,14 @@ export const validateWorkflowStepParams = ({
   if (isDefined(trigger)) {
     const triggerResult = workflowTriggerSchema.safeParse(trigger);
 
-    const triggerMessages = triggerResult.success
-      ? getTriggerFilterStructureMessages(triggerResult.data)
-      : formatZodIssues(triggerResult.error);
-
-    for (const message of triggerMessages) {
-      issues.push({
-        severity: 'error',
-        code: 'INVALID_TRIGGER_PARAMS',
-        message: `Trigger configuration is invalid - ${message}`,
-      });
+    if (!triggerResult.success) {
+      for (const message of formatZodIssues(triggerResult.error)) {
+        issues.push({
+          severity: 'error',
+          code: 'INVALID_TRIGGER_PARAMS',
+          message: `Trigger configuration is invalid - ${message}`,
+        });
+      }
     }
   }
 

@@ -10,8 +10,6 @@
 export { CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX } from './constants/CaptureAllVariableTagInnerRegex';
 export { CODE_STEP_SOURCE_MAX_LENGTH } from './constants/CodeStepSourceMaxLength';
 export { CONTENT_TYPE_VALUES_HTTP_REQUEST } from './constants/ContentTypeValuesHttpRequest';
-export { MAX_STEP_FILTER_GROUPS } from './constants/MaxStepFilterGroups';
-export { MAX_STEP_FILTERS } from './constants/MaxStepFilters';
 export { OBJECTS_BLOCKED_FROM_AUTOMATION } from './constants/ObjectsBlockedFromAutomation';
 export { OBJECTS_SYNCED_FROM_CONNECTED_ACCOUNTS } from './constants/ObjectsSyncedFromConnectedAccounts';
 export { STEP_RETRY_DELAYS_MS } from './constants/StepRetryDelaysMs';
@@ -178,8 +176,6 @@ export { canObjectBeManagedByAutomation } from './utils/canObjectBeManagedByAuto
 export { extractRawVariableNamePart } from './utils/extractRawVariableNameParts';
 export { getDefaultMcpToolInputFromJsonSchema } from './utils/getDefaultMcpToolInputFromJsonSchema';
 export { getFunctionInputFromInputSchema } from './utils/getFunctionInputFromInputSchema';
-export type { StepFilterStructureIssue } from './utils/getStepFilterStructureIssues';
-export { getStepFilterStructureIssues } from './utils/getStepFilterStructureIssues';
 export { getWorkflowAiAgentStepConfigIssues } from './utils/getWorkflowAiAgentStepConfigIssues';
 export { getWorkflowRunContext } from './utils/getWorkflowRunContext';
 export { hasWorkflowAiAgentConfig } from './utils/hasWorkflowAiAgentConfig';

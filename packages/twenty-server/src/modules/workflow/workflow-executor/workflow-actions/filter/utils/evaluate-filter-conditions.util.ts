@@ -109,53 +109,55 @@ type FilterGroupEvaluationContext = {
   groupIdsInEvaluation: Set<string>;
 };
 
-const groupByKey = <TItem>(
-  items: TItem[],
-  getKey: (item: TItem) => string | undefined,
-): Map<string, TItem[]> => {
-  const itemsByKey = new Map<string, TItem[]>();
+const appendToMapEntry = <TItem>(
+  itemsByKey: Map<string, TItem[]>,
+  key: string,
+  item: TItem,
+) => {
+  const items = itemsByKey.get(key);
 
-  for (const item of items) {
-    const key = getKey(item);
-
-    if (!isDefined(key)) {
-      continue;
-    }
-
-    const itemsWithSameKey = itemsByKey.get(key);
-
-    if (isDefined(itemsWithSameKey)) {
-      itemsWithSameKey.push(item);
-    } else {
-      itemsByKey.set(key, [item]);
-    }
+  if (isDefined(items)) {
+    items.push(item);
+  } else {
+    itemsByKey.set(key, [item]);
   }
-
-  return itemsByKey;
 };
 
 const buildFilterGroupEvaluationContext = (
   filterGroups: StepFilterGroup[],
   filters: ResolvedFilter[],
 ): FilterGroupEvaluationContext => {
-  const groupById = new Map<string, StepFilterGroup>();
-
-  for (const filterGroup of filterGroups) {
-    if (!groupById.has(filterGroup.id)) {
-      groupById.set(filterGroup.id, filterGroup);
-    }
-  }
-
-  return {
-    groupById,
-    childGroupsByParentId: groupByKey(
-      filterGroups,
-      (filterGroup) => filterGroup.parentStepFilterGroupId,
-    ),
-    filtersByGroupId: groupByKey(filters, (filter) => filter.stepFilterGroupId),
+  const context: FilterGroupEvaluationContext = {
+    groupById: new Map(),
+    childGroupsByParentId: new Map(),
+    filtersByGroupId: new Map(),
     resultByGroupId: new Map(),
     groupIdsInEvaluation: new Set(),
   };
+
+  for (const filterGroup of filterGroups) {
+    if (!context.groupById.has(filterGroup.id)) {
+      context.groupById.set(filterGroup.id, filterGroup);
+    }
+
+    if (isDefined(filterGroup.parentStepFilterGroupId)) {
+      appendToMapEntry(
+        context.childGroupsByParentId,
+        filterGroup.parentStepFilterGroupId,
+        filterGroup,
+      );
+    }
+  }
+
+  for (const filter of filters) {
+    appendToMapEntry(
+      context.filtersByGroupId,
+      filter.stepFilterGroupId,
+      filter,
+    );
+  }
+
+  return context;
 };
 
 function evaluateFilterGroup(
@@ -180,31 +182,28 @@ function evaluateFilterGroup(
 
   context.groupIdsInEvaluation.add(groupId);
 
-  const filterResults = (context.filtersByGroupId.get(groupId) ?? []).map(
-    (filter) => evaluateFilter(filter),
-  );
+  const allResults = [
+    ...(context.filtersByGroupId.get(groupId) ?? []).map((filter) =>
+      evaluateFilter(filter),
+    ),
+    ...(context.childGroupsByParentId.get(groupId) ?? []).map((childGroup) =>
+      evaluateFilterGroup(childGroup.id, context),
+    ),
+  ];
 
-  const childGroupResults = (
-    context.childGroupsByParentId.get(groupId) ?? []
-  ).map((childGroup) => evaluateFilterGroup(childGroup.id, context));
-
-  const allResults = [...filterResults, ...childGroupResults];
-
-  const result = evaluateGroupResults(group.logicalOperator, allResults);
+  const result =
+    allResults.length === 0 ||
+    evaluateLogicalOperator(group.logicalOperator, allResults);
 
   context.resultByGroupId.set(groupId, result);
 
   return result;
 }
 
-function evaluateGroupResults(
+function evaluateLogicalOperator(
   logicalOperator: StepFilterGroup['logicalOperator'],
   results: boolean[],
 ): boolean {
-  if (results.length === 0) {
-    return true;
-  }
-
   switch (logicalOperator) {
     case 'AND':
       return results.every((result) => result);

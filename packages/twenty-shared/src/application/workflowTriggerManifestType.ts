@@ -11,24 +11,100 @@ import { workflowAppEventTriggerSchema } from '@/workflow/schemas/app-event-trig
 import { workflowCronTriggerSchema } from '@/workflow/schemas/cron-trigger-schema';
 import { stepFilterGroupSchema } from '@/workflow/schemas/step-filter-group-schema';
 import { workflowWebhookTriggerSchema } from '@/workflow/schemas/webhook-trigger-schema';
-import { getStepFilterStructureIssues } from '@/workflow/utils/getStepFilterStructureIssues';
 
 const DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS = ['updated', 'upserted'];
 
-const workflowTriggerFilterManifestSchema = z
-  .strictObject({
-    stepFilterGroups: z.array(stepFilterGroupSchema),
-    stepFilters: z.array(
-      workflowStepFilterManifestSchema.extend({
-        operand: z.enum(ViewFilterOperand),
-      }),
-    ),
-  })
-  .superRefine((filter, context) => {
-    getStepFilterStructureIssues(filter).forEach(({ path, message }) =>
-      context.addIssue({ code: 'custom', path, message }),
+const workflowTriggerFilterManifestSchema = z.strictObject({
+  stepFilterGroups: z.array(stepFilterGroupSchema),
+  stepFilters: z.array(
+    workflowStepFilterManifestSchema.extend({
+      operand: z.enum(ViewFilterOperand),
+    }),
+  ),
+});
+
+const addWorkflowTriggerFilterManifestIssues = ({
+  filter,
+  context,
+}: {
+  filter: z.infer<typeof workflowTriggerFilterManifestSchema> | undefined;
+  context: z.RefinementCtx;
+}) => {
+  if (!isDefined(filter)) {
+    return;
+  }
+
+  const parentIdByStepFilterGroupId = new Map<string, string | undefined>();
+
+  filter.stepFilterGroups.forEach((stepFilterGroup, index) => {
+    if (parentIdByStepFilterGroupId.has(stepFilterGroup.id)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['filter', 'stepFilterGroups', index, 'id'],
+        message: `Filter group ${stepFilterGroup.id} is declared more than once`,
+      });
+    }
+
+    parentIdByStepFilterGroupId.set(
+      stepFilterGroup.id,
+      stepFilterGroup.parentStepFilterGroupId,
     );
   });
+
+  filter.stepFilterGroups.forEach((stepFilterGroup, index) => {
+    const parentId = stepFilterGroup.parentStepFilterGroupId;
+    const path = [
+      'filter',
+      'stepFilterGroups',
+      index,
+      'parentStepFilterGroupId',
+    ];
+
+    if (!isDefined(parentId)) {
+      return;
+    }
+
+    if (!parentIdByStepFilterGroupId.has(parentId)) {
+      context.addIssue({
+        code: 'custom',
+        path,
+        message: `Filter group ${parentId} is not declared in stepFilterGroups`,
+      });
+
+      return;
+    }
+
+    const visitedIds = new Set([stepFilterGroup.id]);
+
+    for (
+      let ancestorId: string | undefined = parentId;
+      isDefined(ancestorId);
+      ancestorId = parentIdByStepFilterGroupId.get(ancestorId)
+    ) {
+      if (visitedIds.has(ancestorId)) {
+        context.addIssue({
+          code: 'custom',
+          path,
+          message: `Filter group ${stepFilterGroup.id} is not reachable from a root group`,
+        });
+
+        return;
+      }
+
+      visitedIds.add(ancestorId);
+    }
+  });
+
+  filter.stepFilters.forEach((stepFilter, index) => {
+    if (!parentIdByStepFilterGroupId.has(stepFilter.stepFilterGroupId)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['filter', 'stepFilters', index, 'stepFilterGroupId'],
+        message: `Filter group ${stepFilter.stepFilterGroupId} is not declared in stepFilterGroups`,
+      });
+    }
+  });
+};
 
 const manualTriggerAvailabilityManifestSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('GLOBAL') }),
@@ -151,6 +227,11 @@ const workflowTriggerManifestOptions = [
             message: `Watched fields only apply to ${DATABASE_EVENT_ACTIONS_WITH_WATCHED_FIELDS.join(' and ')} events`,
           });
         }
+
+        addWorkflowTriggerFilterManifestIssues({
+          filter: settings.filter,
+          context,
+        });
       }),
   }),
   z.strictObject({
@@ -164,7 +245,13 @@ const workflowTriggerManifestOptions = [
     settings: workflowAppEventTriggerSchema.shape.settings
       .omit({ outputSchema: true, filter: true, connectedAccountId: true })
       .extend({ filter: workflowTriggerFilterManifestSchema.optional() })
-      .strict(),
+      .strict()
+      .superRefine((settings, context) =>
+        addWorkflowTriggerFilterManifestIssues({
+          filter: settings.filter,
+          context,
+        }),
+      ),
   }),
 ] as const;
 
