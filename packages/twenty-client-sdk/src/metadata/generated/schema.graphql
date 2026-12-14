@@ -1008,6 +1008,11 @@ input ArchiveInboxThreadInput {
   workspaceMemberIds: [UUID!]
 }
 
+input AssignInboxThreadInput {
+  assigneeWorkspaceMemberId: UUID
+  threadId: UUID!
+}
+
 type AuthBypassProviders {
   google: Boolean!
   microsoft: Boolean!
@@ -3810,6 +3815,7 @@ type Mutation {
   approveApplicationPendingPermissions(applicationId: UUID!, applicationVersion: String!): Application!
   archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
   assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
+  assignInboxThread(input: AssignInboxThreadInput!): Boolean!
   assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!
   assignRoleToApiKey(apiKeyId: UUID!, roleId: UUID!): Boolean!
   attachRecordToInboxThread(input: InboxThreadRecordInput!): Boolean!

@@ -171,6 +171,23 @@ await sendInboxMessage({
 - An assignee who cannot reply, for example without the `AI` permission, fails the call with `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY`, and nothing is written.
 - When the assignee marks a channel conversation done in their own inbox, it is marked done in the channel too.
 
+To assign a conversation later, reassign it or unassign it, call `assignInboxThread()` with its `threadId`. Pass `null` as `assigneeWorkspaceMemberId` to unassign it.
+
+```ts src/logic-functions/on-review-requested.ts
+import { assignInboxThread } from 'twenty-sdk/logic-function';
+
+await assignInboxThread({
+  threadId,
+  assigneeWorkspaceMemberId: reviewer.id,
+});
+
+await assignInboxThread({ threadId, assigneeWorkspaceMemberId: null });
+```
+
+- The call runs with the same access as [sending a message](#who-sends-the-message), which needs the `AI` permission. A member must be able to edit the conversation, and your application can act on a conversation it wrote in itself or one its default role was granted; otherwise the call fails with `THREAD_NOT_FOUND`.
+- The new assignee gets the conversation as with `assigneeWorkspaceMemberId` above. One who cannot reply fails the call with `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY`, and the conversation keeps its assignee.
+- A previous assignee keeps following the conversation after a reassignment or an unassignment, and can unsubscribe again.
+
 ## Mentions and record references
 
 The inbox renders reference tokens in `text` as chips. Write them with these helpers rather than by hand:

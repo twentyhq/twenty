@@ -18,6 +18,7 @@ import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { ArchiveInboxThreadInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/archive-inbox-thread.input';
+import { AssignInboxThreadInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/assign-inbox-thread.input';
 import { SendInboxMessageResultDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-inbox-message-result.dto';
 import { SendInboxMessageInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-inbox-message.input';
 import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
@@ -124,6 +125,19 @@ export class AgentInboxResolver {
       workspaceId: authContext.workspace.id,
       threadId: input.threadId,
       workspaceMemberIds: input.workspaceMemberIds,
+    });
+
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  async assignInboxThread(
+    @Args('input') input: AssignInboxThreadInputDTO,
+  ): Promise<boolean> {
+    await this.threadService.assign({
+      authContext: getAgentInboxCallerAuthContextOrThrow(),
+      threadId: input.threadId,
+      assigneeWorkspaceMemberId: input.assigneeWorkspaceMemberId ?? null,
     });
 
     return true;
