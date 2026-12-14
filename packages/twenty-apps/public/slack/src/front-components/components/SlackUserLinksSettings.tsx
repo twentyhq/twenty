@@ -25,7 +25,6 @@ import { useResendSlackUserLinkConsent } from 'src/front-components/hooks/use-re
 import { useSlackUserLinks } from 'src/front-components/hooks/use-slack-user-links';
 import { useUnlinkedSlackUsers } from 'src/front-components/hooks/use-unlinked-slack-users';
 import { type SlackUserLinkRecord } from 'src/front-components/types/slack-user-link-record.type';
-import { SLACK_CONNECTION_HEALTH } from 'src/logic-functions/constants/slack-connection-health';
 
 const StyledContainer = styled.div`
   box-sizing: border-box;
@@ -58,7 +57,7 @@ const SlackUserLinksSettingsContent = () => {
   const {
     isSlackConnected,
     installedSlackTeamId,
-    connectionHealth,
+    isConnectionBroken,
     hasRosterMatchFailed,
     isConnectionStatusLoading,
     hasConnectionStatusFailed,
@@ -159,10 +158,6 @@ const SlackUserLinksSettingsContent = () => {
       await refetchSlackUserLinks();
     }
   };
-
-  const isConnectionBroken =
-    isDefined(connectionHealth) &&
-    connectionHealth !== SLACK_CONNECTION_HEALTH.OK;
 
   if (isConnectionStatusLoading || isPermissionLoading) {
     return <SlackUserLinksSettingsSkeleton />;
