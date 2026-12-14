@@ -354,10 +354,7 @@ describe('MCP page layout tools (integration)', () => {
     expect(await readTab()).toEqual({ ...before, title, icon });
   });
 
-  it('moves tabs to active indices through MCP and preserves widgets and inactive slots', async () => {
-    const tabs = getAppProviderByClassName<DataSource>(
-      'DataSource',
-    ).getRepository<PageLayoutTabEntity>('PageLayoutTabEntity');
+  it('moves a tab between two others through MCP', async () => {
     const createdIds: string[] = [];
     const createTab = async (position: number) => {
       const { pageLayoutTabId: id } = await runPageLayoutTool<{
@@ -372,17 +369,7 @@ describe('MCP page layout tools (integration)', () => {
 
     try {
       const first = await createTab(10);
-      const hidden = await createTab(25);
       const last = await createTab(30);
-      const { workspaceId } = await tabs.findOneByOrFail({ id: hidden });
-      await tabs.update(hidden, { isActive: false });
-      const cache = getAppProviderByClassName<WorkspaceCacheService>(
-        'WorkspaceCacheService',
-      );
-      await cache.invalidateAndRecompute(workspaceId, [
-        'flatPageLayoutTabMaps',
-      ]);
-
       const before = await readLayoutTabs();
       expect(before.map(({ id }) => id)).toEqual([
         pageLayoutTabId,
@@ -390,64 +377,18 @@ describe('MCP page layout tools (integration)', () => {
         last,
       ]);
 
-      const move = (id: string, position: number) =>
-        executeToolThroughMcp({
-          toolName: 'update_page_layout_tab',
-          toolArguments: { id, position },
-        });
-
-      expect(await move(first, 0)).toMatchObject({ success: false });
-      expect(await move(first, 3)).toMatchObject({ success: false });
-      expect(await readLayoutTabs()).toEqual(before);
-
-      expect(await move(pageLayoutTabId, 2)).toMatchObject({
-        success: true,
-        result: { id: pageLayoutTabId, position: 2 },
-      });
-      expect(await readLayoutTabs()).toEqual([before[1], before[2], before[0]]);
-
-      expect(await move(pageLayoutTabId, 1)).toMatchObject({
-        success: true,
-        result: { id: pageLayoutTabId, position: 1 },
-      });
-      const stored = await tabs.findBy({ pageLayoutId });
       expect(
-        Object.fromEntries(stored.map(({ id, position }) => [id, position])),
-      ).toEqual({
-        [first]: 10,
-        [pageLayoutTabId]: 20,
-        [hidden]: 25,
-        [last]: 30,
-      });
+        await runPageLayoutTool({
+          toolName: 'update_page_layout_tab',
+          toolArguments: { id: last, position: 5.5 },
+        }),
+      ).toMatchObject({ id: last, position: 5.5 });
 
-      const results = await Promise.all([
-        move(first, 2),
-        move(pageLayoutTabId, 2),
+      expect(await readLayoutTabs()).toEqual([
+        before[0],
+        { ...before[2], position: 5.5 },
+        before[1],
       ]);
-      expect(results).toMatchObject([{ success: true }, { success: true }]);
-      const reordered = await readLayoutTabs();
-      expect(reordered[0]).toEqual(before[2]);
-      expect(reordered.slice(1)).toEqual(
-        expect.arrayContaining([before[0], before[1]]),
-      );
-
-      const activeTabs = await tabs.findBy({ pageLayoutId, isActive: true });
-      expect(new Set(activeTabs.map(({ position }) => position)).size).toBe(3);
-
-      await tabs.update([first, last], { position: 10 });
-      await cache.invalidateAndRecompute(workspaceId, [
-        'flatPageLayoutTabMaps',
-      ]);
-      const tied = await readLayoutTabs();
-      expect(await move(pageLayoutTabId, 1)).toMatchObject({
-        success: true,
-        result: { position: 1 },
-      });
-      expect(await readLayoutTabs()).toEqual([tied[0], before[0], tied[1]]);
-      expect(await tabs.findOneByOrFail({ id: hidden })).toMatchObject({
-        isActive: false,
-        position: 25,
-      });
     } finally {
       for (const id of createdIds) {
         await destroyOnePageLayoutTab({ expectToFail: false, input: { id } });

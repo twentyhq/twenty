@@ -1,4 +1,4 @@
-import { getPositionBetween } from 'twenty-shared/utils';
+import { getPositionBetween } from '@/navigation-menu-item/common/utils/getPositionBetween';
 
 export const computeDndReorderPosition = ({
   sortedList,

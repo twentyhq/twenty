@@ -138,10 +138,11 @@ export class ListRecordPageLayoutsTool extends BaseTool<
               tabs
                 ?.filter((tab) => tab.isActive)
                 .sort((a, b) => a.position - b.position)
-                .map(({ id, title, icon, layoutMode, widgets }) => ({
+                .map(({ id, title, icon, position, layoutMode, widgets }) => ({
                   id,
                   title,
                   icon,
+                  position,
                   layoutMode,
                   widgets:
                     widgets
