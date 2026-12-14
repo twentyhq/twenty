@@ -290,7 +290,7 @@ export const SettingsAdminApps = () => {
               >
                 <TableHeader>{t`Name`}</TableHeader>
                 <TableHeader>{t`Author`}</TableHeader>
-                <TableHeader>{t`Latest version`}</TableHeader>
+                <TableHeader>{t`Latest`}</TableHeader>
                 <TableHeader align="right">{t`Listed`}</TableHeader>
                 <TableHeader align="right">{t`Installs`}</TableHeader>
                 <TableHeader align="right">{t`Configured`}</TableHeader>
