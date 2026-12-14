@@ -22,7 +22,6 @@ type UseAiChatHoverCardParams = {
   role: 'tooltip' | 'dialog';
   onOpen?: () => void;
   shouldStayOpen?: boolean;
-  isHoverEnabled?: boolean;
   boundary?: Element | null;
 };
 
@@ -31,7 +30,6 @@ export const useAiChatHoverCard = ({
   role,
   onOpen,
   shouldStayOpen,
-  isHoverEnabled = true,
   boundary,
 }: UseAiChatHoverCardParams) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -69,7 +67,7 @@ export const useAiChatHoverCard = ({
   });
 
   const { getReferenceProps, getFloatingProps } = useInteractions([
-    useHover(context, { enabled: isHoverEnabled, handleClose: safePolygon() }),
+    useHover(context, { handleClose: safePolygon() }),
     useFocus(context),
     useClick(context),
     useDismiss(context),

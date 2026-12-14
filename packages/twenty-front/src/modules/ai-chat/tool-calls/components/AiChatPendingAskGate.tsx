@@ -10,7 +10,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatComposerHoverEnabledContext } from '@/ai-chat/contexts/AiChatComposerHoverEnabledContext';
 import { aiChatInputIsEmptyFamilySelector } from '@/ai-chat/states/selectors/aiChatInputIsEmptyFamilySelector';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -114,7 +113,6 @@ export const AiChatPendingAskGate = ({
   const navigation = useAiChatPendingRequestNavigation();
   const hasPager = navigation.cardCount > 1;
   const [isComposerEditing, setIsComposerEditing] = useState(false);
-  const [isHoverEnabled, setIsHoverEnabled] = useState(true);
   const isCompact =
     hasApprovalComposer && canCollapse && isInputEmpty && !isComposerEditing;
 
@@ -171,13 +169,6 @@ export const AiChatPendingAskGate = ({
         <StyledComposer
           data-approval-composer={hasApprovalComposer || undefined}
           data-compact-composer={isCompact || undefined}
-          onPointerDownCapture={() => setIsHoverEnabled(!isCompact)}
-          onPointerMove={
-            isHoverEnabled ? undefined : () => setIsHoverEnabled(true)
-          }
-          onPointerLeave={
-            isHoverEnabled ? undefined : () => setIsHoverEnabled(true)
-          }
           onFocus={handleFocus}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
@@ -191,9 +182,7 @@ export const AiChatPendingAskGate = ({
               />
             </StyledPagerSlot>
           )}
-          <AiChatComposerHoverEnabledContext.Provider value={isHoverEnabled}>
-            {children}
-          </AiChatComposerHoverEnabledContext.Provider>
+          {children}
         </StyledComposer>
       )}
     </StyledInputStack>
