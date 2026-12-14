@@ -18,6 +18,7 @@ Read the relevant sections of [Design Patterns](https://docs.twenty.com/develope
 - Use `Button` for simple actions. Use `Tag`, `Status`, `Chip`, and `Avatar` for categories, states, selections and people.
 - Use the component's props for appearance and containers for layout. Keep built-in labels, keyboard behavior, focus and actions. Use [icons](https://docs.twenty.com/ui/icons) from `twenty-ui/icon` and provide accessible names for icon-only controls.
 - Follow [Theming](https://docs.twenty.com/ui/theming) and [Tokens](https://docs.twenty.com/ui/tokens). Use `themeCssVariables` during render. Token values are CSS references. Use them directly in styles and pass numbers where a prop requires a number. Use a token for the container's `gap`.
+- Use `ApprovalCard` from `twenty-ui/components/feedback` for a tool call that waits for approval: `title` for the action, the proposal as children, and the reject and approve `Button`s in `actions`. A tool's front component must render it; follow `../develop-app/front-components.md`.
 - Keep forms inline or in a side panel. Follow the runtime reference for supported overlays and host confirmation dialogs.
 
 ## Menus and pickers

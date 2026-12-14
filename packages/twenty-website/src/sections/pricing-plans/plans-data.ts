@@ -19,10 +19,10 @@ import {
   IconStack2,
   IconUsers,
   IconVersions,
-} from '@tabler/icons-react';
+  type IconComponent,
+} from '@/icons';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
-import { type IconComponent } from '@/icons';
 import { SITE_URLS } from '@/platform/site-urls';
 import { type PlansHostingMode } from '@/pricing-state';
 

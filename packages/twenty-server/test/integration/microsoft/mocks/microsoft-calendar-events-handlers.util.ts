@@ -11,7 +11,7 @@ export const microsoftCalendarEventsHandlers = (
   http.get('*/me/calendar/events/delta', () =>
     HttpResponse.json({
       value: [
-        ...events.map((event) => ({ id: event.id })),
+        ...events.map(({ id, type, start, end }) => ({ id, type, start, end })),
         ...removedEventIds.map((id) => ({
           id,
           '@removed': { reason: 'deleted' },

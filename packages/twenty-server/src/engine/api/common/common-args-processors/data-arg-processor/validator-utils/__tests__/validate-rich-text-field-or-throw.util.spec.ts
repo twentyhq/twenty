@@ -54,6 +54,14 @@ describe('validateRichTextFieldOrThrow', () => {
       ).toThrow(CommonQueryRunnerException);
     });
 
+    it('should name the accepted sub-fields when value is a plain string', () => {
+      expect(() =>
+        validateRichTextFieldOrThrow('not an object', 'testField'),
+      ).toThrow(
+        'Expected an object with sub-fields: blocknote, markdown, tiptap, files.',
+      );
+    });
+
     it('should throw when value has invalid subfields', () => {
       const value = { invalidField: 'value' };
 

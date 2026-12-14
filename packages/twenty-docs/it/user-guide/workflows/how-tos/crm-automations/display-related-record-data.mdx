@@ -99,7 +99,7 @@ Creare i campi di destinazione in **Impostazioni → Modello di dati → Opportu
    * Dimensione aziendale: `{{searchRecords[0].employees}}`
 
 <Note>
-**Limitazione di Attività e Note**: Le relazioni su Attività e Note sono codificate come molte-a-molte e non sono ancora disponibili nei trigger o nelle azioni dei flussi di lavoro. Per accedere a queste relazioni, usa invece le [API](/it/developers/extend/api).
+**Collegamento di attività e note ai record**: nelle azioni **Crea record** e **Aggiorna record**, il campo **Relazioni** di un'attività o di una nota la collega ad altri record. Aggiungi un record per riga oppure seleziona un elenco di record, ad esempio l'output di un passaggio **Cerca record**, per collegare contemporaneamente tutti i record al suo interno. **Aggiorna record** sostituisce i collegamenti esistenti con quelli impostati. Queste relazioni non sono disponibili nei trigger del workflow o in **Upsert Record**.
 </Note>
 
 ## Sincronizzazione bidirezionale {#bidirectional-sync}
