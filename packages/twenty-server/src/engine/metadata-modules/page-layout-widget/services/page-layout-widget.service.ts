@@ -235,17 +235,6 @@ export class PageLayoutWidgetService {
     const flatPageLayoutWidgetMaps =
       await this.getFlatPageLayoutWidgetMaps(workspaceId);
 
-    return this.getTabWidgets(pageLayoutTabId, flatPageLayoutWidgetMaps).sort(
-      (widgetA, widgetB) =>
-        widgetA.createdAt.getTime() - widgetB.createdAt.getTime() ||
-        widgetA.id.localeCompare(widgetB.id),
-    );
-  }
-
-  private getTabWidgets(
-    pageLayoutTabId: string,
-    flatPageLayoutWidgetMaps: FlatPageLayoutWidgetMaps,
-  ): PageLayoutWidgetDTO[] {
     return Object.values(flatPageLayoutWidgetMaps.byUniversalIdentifier)
       .filter(isDefined)
       .filter(
@@ -256,6 +245,13 @@ export class PageLayoutWidgetService {
             property: 'pageLayoutTabId',
           }) === pageLayoutTabId && !isDefined(widget.deletedAt),
       )
+      .sort((widgetA, widgetB) => {
+        const createdAtComparison =
+          new Date(widgetA.createdAt).getTime() -
+          new Date(widgetB.createdAt).getTime();
+
+        return createdAtComparison || widgetA.id.localeCompare(widgetB.id);
+      })
       .map(fromFlatPageLayoutWidgetToPageLayoutWidgetDto);
   }
 
@@ -361,12 +357,21 @@ export class PageLayoutWidgetService {
       flatPageLayoutWidgetToCreate.position?.layoutMode ===
       PageLayoutTabLayoutMode.VERTICAL_LIST
     ) {
+      const parentTab = findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityId: createInput.pageLayoutTabId,
+        flatEntityMaps: flatPageLayoutTabMaps,
+      });
+      const siblings = parentTab.widgetUniversalIdentifiers
+        .map(
+          (universalIdentifier) =>
+            flatPageLayoutWidgetMaps.byUniversalIdentifier[universalIdentifier],
+        )
+        .filter(isDefined)
+        .filter((widget) => !isDefined(widget.deletedAt))
+        .map(fromFlatPageLayoutWidgetToPageLayoutWidgetDto);
       const positions = getVerticalListWidgetInsertionPositions({
-        widgets: this.getTabWidgets(
-          createInput.pageLayoutTabId,
-          flatPageLayoutWidgetMaps,
-        ),
-        widgetToInsert: {
+        widgets: siblings,
+        widgetToCreate: {
           id: flatPageLayoutWidgetToCreate.id,
           type: flatPageLayoutWidgetToCreate.type,
           position: flatPageLayoutWidgetToCreate.position,
@@ -376,6 +381,18 @@ export class PageLayoutWidgetService {
       for (const { id, position } of positions) {
         if (id === flatPageLayoutWidgetToCreate.id) {
           flatPageLayoutWidgetToCreate.position = position;
+          continue;
+        }
+
+        const previousPosition = siblings.find(
+          (widget) => widget.id === id,
+        )?.position;
+
+        if (
+          previousPosition?.layoutMode ===
+            PageLayoutTabLayoutMode.VERTICAL_LIST &&
+          previousPosition.index === position.index
+        ) {
           continue;
         }
 
@@ -432,14 +449,12 @@ export class PageLayoutWidgetService {
     workspaceId,
     updateData,
     shouldCreateRelatedRecordsView = false,
-    shouldShiftVerticalListSiblings = false,
     authContext,
   }: {
     id: string;
     workspaceId: string;
     updateData: UpdatePageLayoutWidgetInput;
     shouldCreateRelatedRecordsView?: boolean;
-    shouldShiftVerticalListSiblings?: boolean;
     authContext?: WorkspaceAuthContext;
   }): Promise<PageLayoutWidgetDTO> {
     const existingFlatPageLayoutWidgetMaps =
@@ -514,37 +529,14 @@ export class PageLayoutWidgetService {
           }
         : updateData;
 
-    let widgetUpdates: UpdatePageLayoutWidgetInputWithId[] = [
-      { id, update: processedUpdateData },
-    ];
+    const updatePageLayoutWidgetInput: UpdatePageLayoutWidgetInputWithId = {
+      id,
+      update: {
+        ...processedUpdateData,
+      },
+    };
 
-    if (
-      shouldShiftVerticalListSiblings &&
-      processedUpdateData.position?.layoutMode ===
-        PageLayoutTabLayoutMode.VERTICAL_LIST
-    ) {
-      const currentWidget =
-        fromFlatPageLayoutWidgetToPageLayoutWidgetDto(existingWidget);
-      const positions = getVerticalListWidgetInsertionPositions({
-        widgets: this.getTabWidgets(
-          processedUpdateData.pageLayoutTabId ?? currentWidget.pageLayoutTabId,
-          existingFlatPageLayoutWidgetMaps,
-        ),
-        widgetToInsert: {
-          id,
-          type: processedUpdateData.type ?? currentWidget.type,
-          position: processedUpdateData.position,
-        },
-      });
-
-      widgetUpdates = positions.map(({ id: widgetId, position }) => ({
-        id: widgetId,
-        update:
-          widgetId === id ? { ...processedUpdateData, position } : { position },
-      }));
-    }
-
-    const widgetsToUpdate = widgetUpdates.map((updatePageLayoutWidgetInput) =>
+    const flatPageLayoutWidgetToUpdate =
       fromUpdatePageLayoutWidgetInputToFlatPageLayoutWidgetToUpdateOrThrow({
         updatePageLayoutWidgetInput,
         flatPageLayoutWidgetMaps: existingFlatPageLayoutWidgetMaps,
@@ -558,8 +550,7 @@ export class PageLayoutWidgetService {
           workspaceCustomFlatApplication.universalIdentifier,
         workspaceCustomApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
-      }),
-    );
+      });
 
     const shouldValidateConfigurationFields =
       isConfigurationBeingUpdated ||
@@ -599,7 +590,7 @@ export class PageLayoutWidgetService {
         ...relatedRecordsView?.flatEntityOperations,
         pageLayoutWidget: {
           flatEntityToCreate: [],
-          flatEntityToUpdate: widgetsToUpdate,
+          flatEntityToUpdate: [flatPageLayoutWidgetToUpdate],
           flatEntityToDelete: [],
         },
       },

@@ -243,7 +243,7 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
-  it('inserts and reorders widgets in a record-page list through MCP', async () => {
+  it('places a widget by list index and moves another into the tab', async () => {
     const tab = await runPageLayoutTool<{
       pageLayoutTabId: string;
       layoutMode: PageLayoutTabLayoutMode;
@@ -251,26 +251,12 @@ describe('MCP page layout tools (integration)', () => {
       toolName: 'create_page_layout_tab',
       toolArguments: { pageLayoutId, title: `${NAME_PREFIX} details` },
     });
-    const widgetIds: string[] = [];
-    const readPositions = async () => {
-      const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
-        toolName: 'list_record_page_layouts',
-        toolArguments: { objectName: 'company' },
-      });
-      const widgets = layouts
-        .find(({ id }) => id === pageLayoutId)
-        ?.tabs.find(({ id }) => id === tab.pageLayoutTabId)?.widgets;
-      jestExpectToBeDefined(widgets);
-      return Object.fromEntries(
-        widgets.map(({ id, position }) => [id, position]),
-      );
-    };
-
+    let widgetId: string | undefined;
+    let movedWidgetId: string | undefined;
     try {
       expect(tab.layoutMode).toBe(PageLayoutTabLayoutMode.VERTICAL_LIST);
       const position = { layoutMode: tab.layoutMode, index: 0 };
-      const secondPosition = { ...position, index: 1 };
-      const { widgetId } = await runPageLayoutTool<{ widgetId: string }>({
+      const widget = await runPageLayoutTool<{ widgetId: string }>({
         toolName: 'create_page_layout_widget',
         toolArguments: {
           pageLayoutTabId: tab.pageLayoutTabId,
@@ -284,7 +270,7 @@ describe('MCP page layout tools (integration)', () => {
           position,
         },
       });
-      widgetIds.push(widgetId);
+      widgetId = widget.widgetId;
       expect(
         await runPageLayoutTool<GetPageLayoutWidgetResult>({
           toolName: 'get_page_layout_widget',
@@ -294,7 +280,7 @@ describe('MCP page layout tools (integration)', () => {
         widget: { pageLayoutTabId: tab.pageLayoutTabId, position },
       });
 
-      const movedId = await createFieldWidget({
+      movedWidgetId = await createFieldWidget({
         title: 'Moved',
         row: 20,
         fieldMetadataId: await findFieldMetadataIdByName({
@@ -303,34 +289,25 @@ describe('MCP page layout tools (integration)', () => {
         }),
         fieldDisplayMode: FieldDisplayMode.FIELD,
       });
-      widgetIds.push(movedId);
-      const destination = { pageLayoutTabId: tab.pageLayoutTabId, position };
+      const destination = {
+        pageLayoutTabId: tab.pageLayoutTabId,
+        position: { ...position, index: 1 },
+      };
 
       expect(
         await runPageLayoutTool({
           toolName: 'update_page_layout_widget',
-          toolArguments: { id: movedId, ...destination },
+          toolArguments: { id: movedWidgetId, ...destination },
         }),
       ).toMatchObject(destination);
-      expect(await readPositions()).toMatchObject({
-        [movedId]: position,
-        [widgetId]: secondPosition,
-      });
-
-      await runPageLayoutTool({
-        toolName: 'update_page_layout_widget',
-        toolArguments: { id: widgetId, position },
-      });
-      expect(await readPositions()).toMatchObject({
-        [widgetId]: position,
-        [movedId]: secondPosition,
-      });
     } finally {
-      for (const widgetId of widgetIds) {
-        await destroyOnePageLayoutWidget({
-          expectToFail: false,
-          input: { id: widgetId },
-        });
+      for (const createdWidgetId of [widgetId, movedWidgetId]) {
+        if (isDefined(createdWidgetId)) {
+          await destroyOnePageLayoutWidget({
+            expectToFail: false,
+            input: { id: createdWidgetId },
+          });
+        }
       }
       await destroyOnePageLayoutTab({
         expectToFail: false,
