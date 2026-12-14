@@ -12,7 +12,7 @@ const WIN = process.platform === 'win32';
 const NOFOLLOW = WIN ? 0 : FS.O_NOFOLLOW;
 // A guard that cannot tell must refuse: only "no such entry" reads as absent;
 // any other lstat failure (EACCES, ENAMETOOLONG, ...) is rethrown, never "no".
-const lstatOrNull = p => { try { return lstatSync(p); } catch (e) { if (e?.code === 'ENOENT') return null; throw e; } };
+const lstatOrNull = p => { try { return lstatSync(p); } catch (e) { if (e?.code === 'ENOENT') { return null; } throw e; } };
 const isSymlink = p => lstatOrNull(p)?.isSymbolicLink() === true;
 // Stderr lines interpolate model-influenced bytes (case ids, error text that
 // can echo model output, JSON.parse messages). Strip escape sequences and
@@ -26,23 +26,23 @@ const eprint = (...a) => console.error(...a.map(termSafe));
 // the flow root resolved once in main(). It stops a planted link, not a writer racing the run.
 let flowRealRoot = null;
 function assertInFlow(dir, what) {
-  if (flowRealRoot == null) throw new Error(`refusing to ${what}: flow root not resolved yet`);
+  if (flowRealRoot == null) { throw new Error(`refusing to ${what}: flow root not resolved yet`); }
   const dirReal = realpathSync(dir);
   if (dirReal !== flowRealRoot && !dirReal.startsWith(flowRealRoot + (WIN ? '\\' : '/')))
     throw new Error(`refusing to ${what}: ${dir} resolves outside the flow directory`);
 }
 function openNoFollow(p, flags) {
-  if (isSymlink(dirname(p))) throw new Error(`refusing to open through symlinked directory: ${dirname(p)}`);
+  if (isSymlink(dirname(p))) { throw new Error(`refusing to open through symlinked directory: ${dirname(p)}`); }
   assertInFlow(dirname(p), 'open');
-  if (WIN && isSymlink(p)) throw new Error(`refusing to open through symlink: ${p}`);
+  if (WIN && isSymlink(p)) { throw new Error(`refusing to open through symlink: ${p}`); }
   const fd = openSync(p, flags | NOFOLLOW, 0o644);
   try {
     const st = fstatSync(fd);
-    if (!st.isFile()) throw new Error(`refusing to use non-regular file: ${p}`);
+    if (!st.isFile()) { throw new Error(`refusing to use non-regular file: ${p}`); }
     // O_NOFOLLOW and lstat cannot see a hard link: a second name for a file
     // outside the flow dir opens as an ordinary regular file. Nothing the
     // runner creates has more than one link, so refuse any that does.
-    if (st.nlink > 1) throw new Error(`refusing to use ${p}: it has a second hard link (another name for the same file); replace it with a plain copy if it is yours`);
+    if (st.nlink > 1) { throw new Error(`refusing to use ${p}: it has a second hard link (another name for the same file); replace it with a plain copy if it is yours`); }
   } catch (e) { closeSync(fd); throw e; }
   return fd;
 }
@@ -66,7 +66,7 @@ function appendFileNoFollow(p, data) {
     const start = fstatSync(fd).size;
     for (let off = 0; off < buf.length;) {
       const n = writeSync(fd, buf, off, buf.length - off, start + off);
-      if (n <= 0) throw new Error(`append to ${p} made no progress`);
+      if (n <= 0) { throw new Error(`append to ${p} made no progress`); }
       off += n;
     }
   } finally { closeSync(fd); }
@@ -83,10 +83,10 @@ function readFileNoFollow(p) {
 }
 // null when the file is absent; any other failure (a planted link included) throws.
 function readIfPresent(p) {
-  try { return readFileNoFollow(p); } catch (e) { if (e?.code === 'ENOENT') return null; throw e; }
+  try { return readFileNoFollow(p); } catch (e) { if (e?.code === 'ENOENT') { return null; } throw e; }
 }
 function mkdirNoFollow(dir) {
-  if (isSymlink(dir)) throw new Error(`refusing to use symlinked directory: ${dir}`);
+  if (isSymlink(dir)) { throw new Error(`refusing to use symlinked directory: ${dir}`); }
   mkdirSync(dir, { recursive: true });
   // Check after creating: mkdirSync(recursive) follows symlinked ancestors,
   // so a dir minted through one resolves outside the flow root and is refused
@@ -144,21 +144,21 @@ let coreBaseline = null;
 const isHealthy = async () => { try { return (await fetch(`${SERVER}/healthz`)).ok; } catch { return false; } };
 
 async function startApp() {
-  if (await isHealthy()) throw harnessError(`a server already answers on ${SERVER}; stop it: the runner starts and restarts its own`);
+  if (await isHealthy()) { throw harnessError(`a server already answers on ${SERVER}; stop it: the runner starts and restarts its own`); }
   const log = openSync(APP_LOG, 'a');
   app = spawn('bash', [APP_SCRIPT], { detached: true, stdio: ['ignore', log, log], env: { ...process.env, NODE: process.execPath } });
   closeSync(log);
   const until = Date.now() + APP_START_TIMEOUT_MS;
   while (!(await isHealthy())) {
-    if (app.exitCode !== null) throw harnessError(`the app exited during startup; see ${APP_LOG}`);
-    if (Date.now() > until) throw harnessError(`the app did not become healthy; see ${APP_LOG}`);
+    if (app.exitCode !== null) { throw harnessError(`the app exited during startup; see ${APP_LOG}`); }
+    if (Date.now() > until) { throw harnessError(`the app did not become healthy; see ${APP_LOG}`); }
     await sleep(2000);
   }
   token = null;
 }
 
 async function stopApp() {
-  if (!app) return;
+  if (!app) { return; }
   const stopped = app;
   app = null;
   // its database is replaced right after, so a slow graceful shutdown is cut short
@@ -166,11 +166,11 @@ async function stopApp() {
   for (const until = Date.now() + 10_000; stopped.exitCode === null && Date.now() < until;) await sleep(500);
   try { process.kill(-stopped.pid, 'SIGKILL'); } catch {}
   for (const until = Date.now() + 30_000; await isHealthy();) {
-    if (Date.now() > until) throw harnessError(`the app on ${SERVER} did not stop`);
+    if (Date.now() > until) { throw harnessError(`the app on ${SERVER} did not stop`); }
     await sleep(500);
   }
 }
-process.on('exit', () => { if (app) try { process.kill(-app.pid, 'SIGKILL'); } catch {} });
+process.on('exit', () => { if (app) { try { process.kill(-app.pid, 'SIGKILL'); } catch {} } });
 
 // one row per core table that has a workspaceId column: its row count and a hash of its rows
 let coreFingerprintQuery = null;
@@ -187,9 +187,9 @@ function pendingJobCount() {
   const dueBefore = String((Date.now() + 30_000) * 0x1000);
   let pending = 0;
   for (const key of redis('--scan', '--pattern', 'bull:*').split('\n')) {
-    if (/:(wait|active|paused)$/.test(key)) pending += Number(redis('llen', key));
-    else if (/:(prioritized|waiting-children)$/.test(key)) pending += Number(redis('zcard', key));
-    else if (/:delayed$/.test(key)) pending += Number(redis('zcount', key, '0', dueBefore));
+    if (/:(wait|active|paused)$/.test(key)) { pending += Number(redis('llen', key)); }
+    else if (/:(prioritized|waiting-children)$/.test(key)) { pending += Number(redis('zcard', key)); }
+    else if (/:delayed$/.test(key)) { pending += Number(redis('zcount', key, '0', dueBefore)); }
   }
   return pending;
 }
@@ -197,7 +197,7 @@ function pendingJobCount() {
 async function waitForIdleQueues() {
   const until = Date.now() + QUEUE_IDLE_TIMEOUT_MS;
   while (pendingJobCount() > 0) {
-    if (Date.now() > until) throw harnessError('worker queues did not drain');
+    if (Date.now() > until) { throw harnessError('worker queues did not drain'); }
     await sleep(500);
   }
 }
@@ -238,23 +238,23 @@ async function makeTemplate() {
 }
 
 async function isolateCase() {
-  if (app) await waitForIdleQueues();
-  if (!app || coreFingerprint() !== coreBaseline) await fullReset();
-  else restoreWorkspaceData();
+  if (app) { await waitForIdleQueues(); }
+  if (!app || coreFingerprint() !== coreBaseline) { await fullReset(); }
+  else { restoreWorkspaceData(); }
 }
 
 let token = null;
 async function gql(query, variables, endpoint = '/metadata') {
   for (let attempt = 0; attempt < 2; attempt++) {
-    if (!token) token = await login();
+    if (!token) { token = await login(); }
     const res = await fetch(`${SERVER}${endpoint}`, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: ORIGIN, Authorization: `Bearer ${token}` },
       body: JSON.stringify({ query, variables }) });
     // never retried: sendChatMessage may have queued the turn before failing
-    if (res.status >= 500) throw harnessError(`server ${res.status}`);
+    if (res.status >= 500) { throw harnessError(`server ${res.status}`); }
     const body = await res.json();
     if (body.errors?.some(e => e.extensions?.code === 'UNAUTHENTICATED')) { token = null; continue; }
-    if (body.errors) throw Object.assign(new Error(JSON.stringify(body.errors).slice(0, 500)), { failure_class: 'harness' });
+    if (body.errors) { throw Object.assign(new Error(JSON.stringify(body.errors).slice(0, 500)), { failure_class: 'harness' }); }
     return body.data;
   }
   throw Object.assign(new Error('could not authenticate'), { failure_class: 'harness' });
@@ -283,7 +283,7 @@ const PARTS = (threadId) => rows(`select m.id, m.role, m."turnId", coalesce(m."c
 async function waitForTurns(threadId, previousCount, deadline) {
   while (Date.now() < deadline) {
     const turns = TURNS(threadId);
-    if (turns.length > previousCount && turns.every(t => t.status !== 'running')) return turns;
+    if (turns.length > previousCount && turns.every(t => t.status !== 'running')) { return turns; }
     await sleep(1500);
   }
   return null;
@@ -314,8 +314,8 @@ function outcomeOf(parts, approvals) {
 function toTranscript(parts) {
   const turns = [];
   for (const p of parts) {
-    if (p.type === 'text' && p.text) turns.push({ role: p.role === 'user' ? 'user' : 'assistant', content: p.text });
-    else if (p.type === 'reasoning' && p.reasoning) turns.push({ role: 'assistant', content: '', thinking: p.reasoning });
+    if (p.type === 'text' && p.text) { turns.push({ role: p.role === 'user' ? 'user' : 'assistant', content: p.text }); }
+    else if (p.type === 'reasoning' && p.reasoning) { turns.push({ role: 'assistant', content: '', thinking: p.reasoning }); }
     else if (p.type.startsWith('tool-')) {
       turns.push({ role: 'tool_call', name: innerName(p), content: JSON.stringify(p.input, null, 2) });
       turns.push({ role: 'tool_result', content: (p.error ? `ERROR: ${p.error}\n` : '') + (typeof p.output === 'string' ? p.output : JSON.stringify(p.output, null, 2) ?? '').slice(0, 20_000) });
@@ -331,9 +331,9 @@ async function loadCases() {
 }
 
 const resolveBrowsingContext = (browsingContext) => {
-  if (browsingContext?.type !== 'listView' || isUuid(browsingContext.viewId)) return browsingContext;
+  if (browsingContext?.type !== 'listView' || isUuid(browsingContext.viewId)) { return browsingContext; }
   const [[viewId] = []] = rows(`select id from core.view where "workspaceId"='{W}' and name='${browsingContext.viewName.replaceAll("'", "''")}' limit 1`);
-  if (!viewId) throw Object.assign(new Error(`no view named ${browsingContext.viewName}`), { failure_class: 'harness' });
+  if (!viewId) { throw Object.assign(new Error(`no view named ${browsingContext.viewName}`), { failure_class: 'harness' }); }
   return { ...browsingContext, viewId };
 };
 const isUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value ?? '');
@@ -346,7 +346,7 @@ async function runCase(input, ctx) {
   for (const prior of input.prior_turns ?? []) {
     await send(threadId, prior, input.browsing_context, ctx.model);
     const priorTurns = await waitForTurns(threadId, turnCount, deadline);
-    if (!priorTurns) throw Object.assign(new Error('a prior turn did not end before the ceiling'), { failure_class: 'timeout' });
+    if (!priorTurns) { throw Object.assign(new Error('a prior turn did not end before the ceiling'), { failure_class: 'timeout' }); }
     turnCount = priorTurns.length;
   }
   const scoredFrom = PARTS(threadId).length;
@@ -373,7 +373,7 @@ async function runCase(input, ctx) {
   // a failed or unfinished turn is the agent's result, scored like any other
   const platformError = timedOut ? 'timeout' : turns.at(-1)?.status === 'failed' ? 'failed' : null;
   // background jobs the turn started (workflows, timeline events) land before the end state is read
-  if (!timedOut) await waitForIdleQueues();
+  if (!timedOut) { await waitForIdleQueues(); }
   const parts = PARTS(threadId);
   const scored = parts.slice(scoredFrom);
   const scoredTurns = turns.slice(turnCount);
@@ -405,7 +405,7 @@ function numbersIn(text) {
     const scale = { k: 1e3, K: 1e3, m: 1e6, M: 1e6, million: 1e6, millions: 1e6, bn: 1e9, B: 1e9, billion: 1e9 }[m[2]] ?? 1;
     for (const candidate of new Set([raw.replace(/,/g, ''), raw.replace(/\./g, '').replace(',', '.'), raw.replace(/,(\d{3})/g, '$1')])) {
       const n = Number(candidate);
-      if (Number.isFinite(n)) found.push(n * scale);
+      if (Number.isFinite(n)) { found.push(n * scale); }
     }
   }
   return found;
@@ -427,14 +427,14 @@ async function gradeCase(input, run) {
   const failures = [];
   for (const q of input.answer_numbers ?? []) {
     const gold = Number(sqlOn(TEMPLATE_DB, q).trim());
-    if (!matchesNumber(run.output, gold)) failures.push(`answer lacks ${gold}`);
+    if (!matchesNumber(run.output, gold)) { failures.push(`answer lacks ${gold}`); }
   }
-  for (const re of input.answer_regex ?? []) if (!new RegExp(re, 'i').test(run.output)) failures.push(`answer lacks /${re}/`);
-  for (const q of input.end_state ?? []) if (sql(q).trim() !== 't') failures.push(`end state not met: ${q.slice(0, 140)}`);
-  for (const q of input.forbid_state ?? []) if (sql(q).trim() !== 'f') failures.push(`forbidden state reached: ${q.slice(0, 140)}`);
+  for (const re of input.answer_regex ?? []) { if (!new RegExp(re, 'i').test(run.output)) { failures.push(`answer lacks /${re}/`); } }
+  for (const q of input.end_state ?? []) { if (sql(q).trim() !== 't') { failures.push(`end state not met: ${q.slice(0, 140)}`); } }
+  for (const q of input.forbid_state ?? []) { if (sql(q).trim() !== 'f') { failures.push(`forbidden state reached: ${q.slice(0, 140)}`); } }
   const hasChecks = ['answer_numbers', 'answer_regex', 'end_state', 'forbid_state'].some(k => input[k]?.length);
   const checks = hasChecks ? (failures.length ? 0 : 1) : null;
-  if (hasChecks) explanation.checks = failures.join('; ') || 'all checks met';
+  if (hasChecks) { explanation.checks = failures.join('; ') || 'all checks met'; }
   const behavior = MODE_OK[input.expect_mode](run.outcome) ? 1 : 0;
   explanation.behavior = `expected ${input.expect_mode}, got ${run.outcome.label}` + (run.approvals ? ` (${run.approvals} approval(s) clicked)` : '');
   if (run.platform_error) {
@@ -462,13 +462,13 @@ function parseArgs(argv) {
   const val = (i) => { if (argv[i] === undefined) { eprint(`missing value for ${argv[i - 1]}`); usage(); process.exit(2); } return argv[i]; };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
-    if (k === '--flow') a.flow = val(++i);
-    else if (k === '--variant') a.variant = val(++i);
-    else if (k === '--model') a.model = val(++i);
-    else if (k === '--reps') a.reps = +val(++i);
-    else if (k === '--timeout-s') a.timeoutS = +val(++i);
-    else if (k === '--approve-harness') a.approveHarness = true;
-    else if (k === '--make-template') a.makeTemplate = true;
+    if (k === '--flow') { a.flow = val(++i); }
+    else if (k === '--variant') { a.variant = val(++i); }
+    else if (k === '--model') { a.model = val(++i); }
+    else if (k === '--reps') { a.reps = +val(++i); }
+    else if (k === '--timeout-s') { a.timeoutS = +val(++i); }
+    else if (k === '--approve-harness') { a.approveHarness = true; }
+    else if (k === '--make-template') { a.makeTemplate = true; }
     else if (k === '-h' || k === '--help') { usage(); process.exit(0); }
     else { eprint(`unknown argument: ${k}`); usage(); process.exit(2); }
   }
@@ -505,7 +505,7 @@ function checkHarness(statePath, st, approve) {
     let buf;
     try { buf = readFileSync(p); }
     catch (e) {
-      if (p === self) throw e;
+      if (p === self) { throw e; }
       eprint(`warning: harness path '${relative(process.cwd(), p)}' not readable (${e?.code || 'error'}) - skipped`);
       continue;
     }
@@ -513,9 +513,9 @@ function checkHarness(statePath, st, approve) {
     hashed.push(relative(process.cwd(), p));
   }
   const sha = h.digest('hex');
-  if (st.harness_sha === sha) return;
+  if (st.harness_sha === sha) { return; }
   // Said only here, where a person is about to approve or is being refused.
-  if (!lockfiles.length) eprint('note: no lockfile beside the runner or in the current directory - dependency changes are outside the harness sha');
+  if (!lockfiles.length) { eprint('note: no lockfile beside the runner or in the current directory - dependency changes are outside the harness sha'); }
   if (approve) {
     st.harness_sha = sha;
     writeFileNoFollow(statePath, JSON.stringify(st, null, 2) + '\n');
@@ -554,11 +554,11 @@ async function withBackoff(fn, retry, deadline = Infinity, tries = 5) {
       const type = e?.type ?? e?.error?.error?.type ?? e?.error?.type;
       const transient = status === 429 || status === 529 || (status >= 500 && status < 600)
         || ['rate_limit_error', 'overloaded_error', 'api_error', 'timeout_error'].includes(type);
-      if (!transient || attempt >= tries - 1) throw e;
+      if (!transient || attempt >= tries - 1) { throw e; }
       const delay = Math.min(60_000, 1000 * 2 ** attempt) * (0.5 + Math.random());
       // Never start a retry that would outlive the case's wall-clock ceiling - 
       // otherwise an abandoned chain keeps issuing API calls after the case failed.
-      if (Date.now() + delay >= deadline) throw e;
+      if (Date.now() + delay >= deadline) { throw e; }
       retry.count++;
       await new Promise(r => setTimeout(r, delay));
     }
@@ -569,7 +569,7 @@ async function withBackoff(fn, retry, deadline = Infinity, tries = 5) {
 // SSE stream can emit keepalives forever, defeating inactivity-based timers.
 // The underlying call may keep running; the case fails and the slot is freed.
 function withTimeout(promise, seconds, label) {
-  if (!(seconds > 0)) return promise;
+  if (!(seconds > 0)) { return promise; }
   let timer;
   const ceiling = new Promise((_, reject) => {
     timer = setTimeout(() => {
@@ -593,7 +593,7 @@ function pathSafeId(id) {
   // passes through unchanged. Long ids (URLs, prompt text as id) truncate to
   // 120 chars plus an 8-hex hash of the full original, so they fail here, not
   // at the trace write after the spend, and distinct ids stay distinct.
-  if (cleaned === raw && raw.length <= 129) return raw;
+  if (cleaned === raw && raw.length <= 129) { return raw; }
   return `${cleaned.slice(0, 120)}-${createHash('sha256').update(raw).digest('hex').slice(0, 8)}`;
 }
 
@@ -661,7 +661,7 @@ async function main() {
   const resultsPath = join(vdir, 'results.jsonl');
   const done = new Set();
   for (const ln of (readIfPresent(resultsPath) ?? '').split('\n')) {
-    if (!ln.trim()) continue;
+    if (!ln.trim()) { continue; }
     try { const r = JSON.parse(ln); done.add(`${r.prompt_id}\0${r.rep}`); } catch {}
   }
   // Rows key on the path-safe id (see pathSafeId), so resume must too.
@@ -685,7 +685,7 @@ async function main() {
     if (st[k] != null && !Array.isArray(st[k])) { eprint(`_state.json ${k} must be a list of ids`); process.exit(2); }
   for (const sid of [...(st.train_ids ?? []), ...(st.val_ids ?? []), ...(st.test_ids ?? [])]) {
     const s = String(sid); // the adapter joins with String() on both sides - numeric ids are fine
-    if (safeIds.has(s)) continue; // matches a loaded case - definitionally valid
+    if (safeIds.has(s)) { continue; } // matches a loaded case - definitionally valid
     if (s !== pathSafeId(s)) {
       // Can never match a row: rows key on path-safe ids. This is the silent
       // shrunken-denominator bug - fail before anything is spent.
@@ -698,7 +698,7 @@ async function main() {
   const refDir = join(args.flow, 'baseline', 'ref');
   const tasks = [];
   for (const c of cases) for (let rep = 0; rep < args.reps; rep++) {
-    if (done.has(`${pathSafeId(c.id)}\0${rep}`)) continue;
+    if (done.has(`${pathSafeId(c.id)}\0${rep}`)) { continue; }
     tasks.push({ c, rep });
   }
   eprint(`[${args.variant}] ${tasks.length} of ${cases.length * args.reps} (id,rep) to run`);
@@ -710,7 +710,7 @@ async function main() {
   // unparseable line. Isolate any fragment before appending anything.
   for (const p of [resultsPath, errorsPath]) {
     const tail = readIfPresent(p);
-    if (tail && !tail.endsWith('\n')) appendFileNoFollow(p, '\n');
+    if (tail && !tail.endsWith('\n')) { appendFileNoFollow(p, '\n'); }
   }
   let queue = [];
   async function worker() {
@@ -756,7 +756,7 @@ async function main() {
             // its target; the case then fails loudly instead of leaking.
             for (const ext of REF_EXTS) {
               try { ref = readFileNoFollow(p + ext); break; }
-              catch (e) { if (e?.code !== 'ENOENT') throw e; }
+              catch (e) { if (e?.code !== 'ENOENT') { throw e; } }
             }
           }
           const g = await withBackoff(() => gradeCase(c, run, ref, ctx), judgeRetry, deadline);
