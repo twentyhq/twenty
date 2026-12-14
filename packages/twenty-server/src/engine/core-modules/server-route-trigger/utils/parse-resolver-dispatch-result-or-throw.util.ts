@@ -15,7 +15,7 @@ const resolverDispatchResultSchema = z.object({
   workspaceId: z.uuid(),
   targetLogicFunctionUniversalIdentifier: z.uuid(),
   payload: z.custom<object>((value) => isObject(value)).optional(),
-  response: z
+  acknowledgement: z
     .custom<LogicFunctionHttpResponse>(isLogicFunctionHttpResponse)
     .optional(),
 });
@@ -27,7 +27,7 @@ export const parseResolverDispatchResultOrThrow = (
 
   if (!parsedDispatchResult.success) {
     throw new ServerRouteTriggerException(
-      'Resolver logic function must return either a Response, or { workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object; response?: Response }',
+      'Resolver logic function must return either a Response, or { workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object; acknowledgement?: Response }',
       ServerRouteTriggerExceptionCode.RESOLVER_INVALID_RESULT,
     );
   }

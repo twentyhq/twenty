@@ -188,8 +188,8 @@ export class ServerRouteTriggerService {
       });
 
       return {
-        response: isDefined(dispatchResult.response)
-          ? buildRouteTriggerResponse(dispatchResult.response)
+        response: isDefined(dispatchResult.acknowledgement)
+          ? buildRouteTriggerResponse(dispatchResult.acknowledgement)
           : defaultDispatchResponse,
         isResolvedThroughDeprecatedRoute,
       };

@@ -53,9 +53,9 @@ const UNKNOWN_TARGET_RESOLVER_UNIVERSAL_IDENTIFIER =
 const UNKNOWN_TARGET_FUNCTION_UNIVERSAL_IDENTIFIER =
   'c3cf983f-5c1a-4c60-a3c8-7d0e2a4ac3c3';
 
-const CUSTOM_RESPONSE_DISPATCH_RESOLVER_UNIVERSAL_IDENTIFIER =
+const CUSTOM_ACKNOWLEDGEMENT_DISPATCH_RESOLVER_UNIVERSAL_IDENTIFIER =
   'd4df983f-5c1a-4c60-a3c8-7d0e2a4ad4d4';
-const CUSTOM_RESPONSE_NOT_INSTALLED_WORKSPACE_RESOLVER_UNIVERSAL_IDENTIFIER =
+const CUSTOM_ACKNOWLEDGEMENT_NOT_INSTALLED_WORKSPACE_RESOLVER_UNIVERSAL_IDENTIFIER =
   'e5ef983f-5c1a-4c60-a3c8-7d0e2a4ae5e5';
 
 const findApplicationRegistrationId = async (): Promise<string> => {
@@ -89,18 +89,18 @@ const UNKNOWN_TARGET_RESOLVER_BUILT_HANDLER_CODE = `export const main = async ()
 });
 `;
 
-const CUSTOM_DISPATCH_RESPONSE_STATUS = 202;
-const CUSTOM_DISPATCH_RESPONSE_BODY = { text: 'received' };
+const CUSTOM_ACKNOWLEDGEMENT_STATUS = 202;
+const CUSTOM_ACKNOWLEDGEMENT_BODY = { text: 'received' };
 
-const buildCustomResponseDispatchResolverBuiltHandlerCode = (
+const buildCustomAcknowledgementResolverBuiltHandlerCode = (
   workspaceId: string,
 ) => `export const main = async () => ({
   workspaceId: '${workspaceId}',
   targetLogicFunctionUniversalIdentifier: '${TARGET_FUNCTION_UNIVERSAL_IDENTIFIER}',
-  response: {
+  acknowledgement: {
     ${LOGIC_FUNCTION_HTTP_RESPONSE_MARKER}: true,
-    status: ${CUSTOM_DISPATCH_RESPONSE_STATUS},
-    body: ${JSON.stringify(CUSTOM_DISPATCH_RESPONSE_BODY)},
+    status: ${CUSTOM_ACKNOWLEDGEMENT_STATUS},
+    body: ${JSON.stringify(CUSTOM_ACKNOWLEDGEMENT_BODY)},
   },
 });
 `;
@@ -255,15 +255,15 @@ describe('ServerRouteTrigger authorization (integration)', () => {
     });
 
     await uploadBuiltHandlerFile({
-      builtHandlerPath: 'dist/custom-response-dispatch-resolver.mjs',
+      builtHandlerPath: 'dist/custom-acknowledgement-dispatch-resolver.mjs',
       builtHandlerCode:
-        buildCustomResponseDispatchResolverBuiltHandlerCode(OWNER_WORKSPACE_ID),
+        buildCustomAcknowledgementResolverBuiltHandlerCode(OWNER_WORKSPACE_ID),
     });
 
     await uploadBuiltHandlerFile({
       builtHandlerPath:
-        'dist/custom-response-not-installed-workspace-resolver.mjs',
-      builtHandlerCode: buildCustomResponseDispatchResolverBuiltHandlerCode(
+        'dist/custom-acknowledgement-not-installed-workspace-resolver.mjs',
+      builtHandlerCode: buildCustomAcknowledgementResolverBuiltHandlerCode(
         SEED_YCOMBINATOR_WORKSPACE_ID,
       ),
     });
@@ -341,15 +341,15 @@ describe('ServerRouteTrigger authorization (integration)', () => {
             }),
             buildLogicFunctionManifest({
               universalIdentifier:
-                CUSTOM_RESPONSE_DISPATCH_RESOLVER_UNIVERSAL_IDENTIFIER,
-              name: 'custom-response-dispatch-resolver',
+                CUSTOM_ACKNOWLEDGEMENT_DISPATCH_RESOLVER_UNIVERSAL_IDENTIFIER,
+              name: 'custom-acknowledgement-dispatch-resolver',
               serverRouteExposed: true,
               authRequired: false,
             }),
             buildLogicFunctionManifest({
               universalIdentifier:
-                CUSTOM_RESPONSE_NOT_INSTALLED_WORKSPACE_RESOLVER_UNIVERSAL_IDENTIFIER,
-              name: 'custom-response-not-installed-workspace-resolver',
+                CUSTOM_ACKNOWLEDGEMENT_NOT_INSTALLED_WORKSPACE_RESOLVER_UNIVERSAL_IDENTIFIER,
+              name: 'custom-acknowledgement-not-installed-workspace-resolver',
               serverRouteExposed: true,
               authRequired: false,
             }),
@@ -402,26 +402,26 @@ describe('ServerRouteTrigger authorization (integration)', () => {
       });
     }, 60000);
 
-    it('acks a queued dispatch with the response the resolver chose', async () => {
+    it('acks a queued dispatch with the acknowledgement the resolver chose', async () => {
       const response = await request(baseUrl)
         .post(
-          `/webhooks/server/${CUSTOM_RESPONSE_DISPATCH_RESOLVER_UNIVERSAL_IDENTIFIER}`,
+          `/webhooks/server/${CUSTOM_ACKNOWLEDGEMENT_DISPATCH_RESOLVER_UNIVERSAL_IDENTIFIER}`,
         )
         .send({ any: 'payload' });
 
-      expect(response.status).toBe(CUSTOM_DISPATCH_RESPONSE_STATUS);
-      expect(response.body).toEqual(CUSTOM_DISPATCH_RESPONSE_BODY);
+      expect(response.status).toBe(CUSTOM_ACKNOWLEDGEMENT_STATUS);
+      expect(response.body).toEqual(CUSTOM_ACKNOWLEDGEMENT_BODY);
     }, 60000);
 
-    it('acks a dispatch to a workspace that does not have the app with the response the resolver chose', async () => {
+    it('acks a dispatch to a workspace that does not have the app with the acknowledgement the resolver chose', async () => {
       const response = await request(baseUrl)
         .post(
-          `/webhooks/server/${CUSTOM_RESPONSE_NOT_INSTALLED_WORKSPACE_RESOLVER_UNIVERSAL_IDENTIFIER}`,
+          `/webhooks/server/${CUSTOM_ACKNOWLEDGEMENT_NOT_INSTALLED_WORKSPACE_RESOLVER_UNIVERSAL_IDENTIFIER}`,
         )
         .send({ any: 'payload' });
 
-      expect(response.status).toBe(CUSTOM_DISPATCH_RESPONSE_STATUS);
-      expect(response.body).toEqual(CUSTOM_DISPATCH_RESPONSE_BODY);
+      expect(response.status).toBe(CUSTOM_ACKNOWLEDGEMENT_STATUS);
+      expect(response.body).toEqual(CUSTOM_ACKNOWLEDGEMENT_BODY);
     }, 60000);
 
     it('still answers 404 when the resolver routes to a function its installed app does not have', async () => {

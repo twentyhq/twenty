@@ -4,5 +4,5 @@ export type ServerRouteDispatchResult = {
   workspaceId: string;
   targetLogicFunctionUniversalIdentifier: string;
   payload?: object;
-  response?: LogicFunctionHttpResponse;
+  acknowledgement?: LogicFunctionHttpResponse;
 };
