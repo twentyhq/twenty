@@ -17,6 +17,7 @@ import {
   AxisNameDisplay,
   type BarChartConfiguration,
   BarChartLayout,
+  FindOneFrontComponentDocument,
   FindOnePageLayoutDocument,
   GraphOrderBy,
   PageLayoutTabLayoutMode,
@@ -26,6 +27,7 @@ import {
   WidgetType,
 } from '~/generated-metadata/graphql';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
+import { createTestWidget } from '~/testing/mock-data/widget-configurations';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
@@ -174,6 +176,20 @@ const mixedGraphsPageLayoutMocks = {
   ],
 };
 
+const FRONT_COMPONENT_ID = 'forecast-front-component';
+
+const forecastWidget = createTestWidget({
+  id: 'forecast-widget',
+  title: 'Sales forecast',
+  type: WidgetType.FRONT_COMPONENT,
+  objectMetadataId: null,
+  configuration: {
+    __typename: 'FrontComponentConfiguration',
+    configurationType: WidgetConfigurationType.FRONT_COMPONENT,
+    frontComponentId: FRONT_COMPONENT_ID,
+  },
+});
+
 const scrollingDashboard = {
   ...mixedGraphsPageLayoutMocks,
   id: 'scrolling-dashboard',
@@ -181,7 +197,7 @@ const scrollingDashboard = {
     ...tab,
     id: 'scrolling-tab',
     pageLayoutId: 'scrolling-dashboard',
-    widgets: tab.widgets.map((widget, index) => ({
+    widgets: [...tab.widgets, forecastWidget].map((widget, index) => ({
       ...widget,
       id: `scrolling-${widget.id}`,
       pageLayoutTabId: 'scrolling-tab',
@@ -202,6 +218,13 @@ const barChartGroupByQuery = generateGroupByAggregateQuery({
 });
 
 const graphqlMocks: MockedResponse[] = [
+  {
+    request: {
+      query: FindOneFrontComponentDocument,
+      variables: { id: FRONT_COMPONENT_ID },
+    },
+    delay: Infinity,
+  },
   ...[mixedGraphsPageLayoutMocks, scrollingDashboard].map((pageLayout) => ({
     request: {
       query: FindOnePageLayoutDocument,
@@ -355,15 +378,15 @@ export const ScrollAndPrint: Story = {
     await expect(
       canvas.queryByText('Quarterly Comparison'),
     ).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Sales forecast')).not.toBeInTheDocument();
     scrollWrapper.scrollTop = scrollWrapper.scrollHeight;
-    await expect(
-      await canvas.findByText('Quarterly Comparison'),
-    ).toBeInTheDocument();
+    await expect(await canvas.findByText('Sales forecast')).toBeVisible();
     await expect(canvas.getByText('Revenue')).toBe(firstChart);
     await expect(canvas.queryByText('Revenue Sources')).not.toBeInTheDocument();
 
     window.dispatchEvent(new Event('beforeprint'));
     await expect(canvas.getByText('Revenue Sources')).toBeInTheDocument();
+    await expect(canvas.getByText('Quarterly Comparison')).toBeInTheDocument();
   },
 };
 
@@ -372,6 +395,7 @@ export const EditOffscreenWidgets: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByText('Revenue');
+    await expect(canvas.queryByText('Sales forecast')).not.toBeInTheDocument();
     await expect(
       canvas.queryByText('Quarterly Comparison'),
     ).not.toBeInTheDocument();
@@ -384,6 +408,9 @@ export const EditOffscreenWidgets: Story = {
       jotaiStore.set(editMode, true);
       await expect(
         await canvas.findByText('Quarterly Comparison'),
+      ).toBeInTheDocument();
+      await expect(
+        await canvas.findByText('Sales forecast'),
       ).toBeInTheDocument();
     } finally {
       jotaiStore.set(editMode, false);

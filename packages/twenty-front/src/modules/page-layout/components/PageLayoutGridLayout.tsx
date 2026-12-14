@@ -303,7 +303,8 @@ export const PageLayoutGridLayout = ({ tabId }: PageLayoutGridLayoutProps) => {
                 <WidgetPlaceholder />
               ) : isDashboard &&
                 (item.widget.type === WidgetType.GRAPH ||
-                  item.widget.type === WidgetType.RECORD_TABLE) ? (
+                  item.widget.type === WidgetType.RECORD_TABLE ||
+                  item.widget.type === WidgetType.FRONT_COMPONENT) ? (
                 <DeferredDashboardWidget
                   shouldLoadImmediately={
                     isPageLayoutInEditMode || shouldLoadAllWidgets
