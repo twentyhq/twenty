@@ -19,13 +19,12 @@ const RUN_ON_WORKSPACE_ARGUMENTS = {
 const EXCLUDE_DIRECT_MESSAGES_CLAUSE =
   ' and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
 
-const FORMER_EXPRESSION_BY_UNIVERSAL_IDENTIFIER: Record<string, string> = {
+const EXPRESSIONS_AFTER_COMMAND_BY_UNIVERSAL_IDENTIFIER: Record<
+  string,
+  string
+> = {
   [STANDARD_COMMAND_MENU_ITEMS.shareRecord.universalIdentifier]:
-    'numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")',
-  [STANDARD_COMMAND_MENU_ITEMS.subscribeToAiChat.universalIdentifier]:
-    'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", false)',
-  [STANDARD_COMMAND_MENU_ITEMS.unsubscribeFromAiChat.universalIdentifier]:
-    'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", true) and noneEquals(selectedRecords, "inboxStatus.isAssignedToMe", true)',
+    `numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")${EXCLUDE_DIRECT_MESSAGES_CLAUSE}`,
 };
 
 const CHAT_COMMAND_MENU_ITEMS = [
@@ -35,14 +34,18 @@ const CHAT_COMMAND_MENU_ITEMS = [
 ].map(({ universalIdentifier, conditionalAvailabilityExpression }) => {
   assertIsDefinedOrThrow(conditionalAvailabilityExpression);
 
-  const formerExpression =
-    FORMER_EXPRESSION_BY_UNIVERSAL_IDENTIFIER[universalIdentifier];
+  const expressionAfterCommand =
+    EXPRESSIONS_AFTER_COMMAND_BY_UNIVERSAL_IDENTIFIER[universalIdentifier] ??
+    conditionalAvailabilityExpression;
 
   return {
     universalIdentifier,
-    seededExpression: conditionalAvailabilityExpression,
-    formerExpression,
-    currentExpression: `${formerExpression}${EXCLUDE_DIRECT_MESSAGES_CLAUSE}`,
+    currentExpression: conditionalAvailabilityExpression,
+    expressionAfterCommand,
+    formerExpression: expressionAfterCommand.replace(
+      EXCLUDE_DIRECT_MESSAGES_CLAUSE,
+      '',
+    ),
   };
 });
 
@@ -87,9 +90,9 @@ describe('2-66 workspace command - hide chat share and subscribe on direct messa
   afterAll(async () => {
     for (const {
       universalIdentifier,
-      seededExpression,
+      currentExpression,
     } of CHAT_COMMAND_MENU_ITEMS) {
-      await setExpression(universalIdentifier, seededExpression);
+      await setExpression(universalIdentifier, currentExpression);
     }
   });
 
@@ -105,9 +108,11 @@ describe('2-66 workspace command - hide chat share and subscribe on direct messa
 
     for (const {
       universalIdentifier,
-      currentExpression,
+      expressionAfterCommand,
     } of CHAT_COMMAND_MENU_ITEMS) {
-      expect(await readExpression(universalIdentifier)).toBe(currentExpression);
+      expect(await readExpression(universalIdentifier)).toBe(
+        expressionAfterCommand,
+      );
     }
   });
 
