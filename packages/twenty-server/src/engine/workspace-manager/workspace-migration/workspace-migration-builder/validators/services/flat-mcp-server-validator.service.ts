@@ -17,6 +17,7 @@ import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manag
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
+import { getMcpServerConnectionProviderBindingErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util';
 
 @Injectable()
 export class FlatMcpServerValidatorService {
@@ -51,6 +52,11 @@ export class FlatMcpServerValidatorService {
           flatMcpServer.connectionProviderUniversalIdentifier,
         applicationUniversalIdentifier:
           flatMcpServer.applicationUniversalIdentifier,
+        flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
+      }),
+      ...getMcpServerConnectionProviderBindingErrors({
+        existingBinding: undefined,
+        nextBinding: flatMcpServer,
         flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
       }),
     );
@@ -145,22 +151,16 @@ export class FlatMcpServerValidatorService {
             flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
           })
         : []),
+      ...getMcpServerConnectionProviderBindingErrors({
+        existingBinding: existingMcpServer,
+        nextBinding: {
+          url: url ?? existingMcpServer.url,
+          connectionProviderUniversalIdentifier:
+            nextConnectionProviderUniversalIdentifier,
+        },
+        flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
+      }),
     );
-
-    // Tokens minted for the current resource must not be sent to another host.
-    if (
-      isDefined(url) &&
-      url !== existingMcpServer.url &&
-      isDefined(nextConnectionProviderUniversalIdentifier) &&
-      nextConnectionProviderUniversalIdentifier ===
-        existingMcpServer.connectionProviderUniversalIdentifier
-    ) {
-      validationResult.errors.push({
-        code: McpServerExceptionCode.MCP_SERVER_URL_CHANGE_WHILE_CONNECTED,
-        message: t`Disconnect the MCP server before changing its URL`,
-        userFriendlyMessage: msg`Disconnect the MCP server before changing its URL`,
-      });
-    }
 
     return validationResult;
   }
