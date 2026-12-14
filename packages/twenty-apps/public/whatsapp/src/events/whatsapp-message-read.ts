@@ -1,4 +1,7 @@
-import { defineEvent } from 'twenty-sdk/define';
+import {
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+  defineEvent,
+} from 'twenty-sdk/define';
 
 import { WHATSAPP_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
@@ -7,20 +10,29 @@ export default defineEvent({
   name: 'messageRead',
   label: 'WhatsApp Message Read',
   description:
-    'A message sent from a connected WhatsApp account was read. In a group conversation, each member who reads it triggers it once.',
+    'Someone read a message a connected WhatsApp account sent, in a conversation imported into Twenty.',
   icon: 'IconBrandWhatsapp',
   schema: {
     type: 'object',
     properties: {
-      connectedAccountId: { type: 'string', label: 'Account ID' },
+      connectedAccountId: {
+        type: 'string',
+        format: 'connection',
+        label: 'Account',
+      },
       accountPhoneNumber: { type: 'string', label: 'Account phone number' },
       messageId: {
-        type: 'string',
-        label: 'Message ID',
+        type: 'record',
+        label: 'Message',
+        objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.message.universalIdentifier,
       },
       messageThreadId: {
-        type: 'string',
-        label: 'Conversation ID',
+        type: 'record',
+        label: 'Conversation',
+        objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageThread
+            .universalIdentifier,
       },
       readerPersonId: {
         type: 'string',

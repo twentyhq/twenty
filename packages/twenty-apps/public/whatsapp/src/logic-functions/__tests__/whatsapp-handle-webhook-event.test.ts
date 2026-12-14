@@ -832,7 +832,7 @@ describe('whatsappHandleWebhookEventHandler', () => {
         whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
       ).resolves.toEqual({
         handled: false,
-        reason: 'Read message was not sent by the account',
+        reason: 'Message was not sent by the account',
       });
       expect(mocks.emitEvent).not.toHaveBeenCalled();
     });
@@ -844,14 +844,14 @@ describe('whatsappHandleWebhookEventHandler', () => {
         whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
       ).resolves.toEqual({
         handled: false,
-        reason: 'Read message is not in Twenty yet, retried in 60s',
+        reason: 'Message is not in Twenty yet, retried in 60s',
       });
       expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith({
         logicFunctionUniversalIdentifier: expect.any(String),
         jobs: [
           {
-            jobId: 'whatsapp-webhook-event-evt_3-missing-message-1',
-            payload: { ...READ_RECEIPT_EVENT, missingMessageRetryCount: 1 },
+            jobId: 'whatsapp-webhook-event-evt_3-message-read-1',
+            payload: { ...READ_RECEIPT_EVENT, messageReadRetryCount: 1 },
           },
         ],
         delayMs: 60_000,
@@ -865,12 +865,11 @@ describe('whatsappHandleWebhookEventHandler', () => {
       await expect(
         whatsappHandleWebhookEventHandler({
           ...READ_RECEIPT_EVENT,
-          missingMessageRetryCount: 3,
+          messageReadRetryCount: 3,
         }),
       ).resolves.toEqual({
         handled: false,
-        reason: 'Read message is not in Twenty',
-        isMessageMissing: true,
+        reason: 'Message is not in Twenty',
       });
       expect(mocks.enqueueJobs).not.toHaveBeenCalled();
       expect(mocks.emitEvent).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
-import { type UnipileMessageReadReceipt } from 'src/unipile/types/unipile-message-read-receipt.type';
+import { type UnipileMessageReceipt } from 'src/unipile/types/unipile-message-receipt.type';
 import { type UnipileProvider } from 'src/unipile/types/unipile-provider.type';
 
 type UnipileWebhookEventEnvelope = {
@@ -12,7 +12,7 @@ type UnipileWebhookEventEnvelope = {
 export type UnipileWebhookEvent = UnipileWebhookEventEnvelope &
   (
     | { type: 'message.new'; payload: UnipileMessage }
-    | { type: 'message.receipt.read'; payload: UnipileMessageReadReceipt }
+    | { type: 'message.receipt.read'; payload: UnipileMessageReceipt }
     | {
         type:
           | 'account.status.disconnected'

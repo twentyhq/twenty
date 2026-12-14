@@ -7,23 +7,26 @@ export default defineEvent({
   name: 'messageReceived',
   label: 'WhatsApp Message Received',
   description:
-    'A connected WhatsApp account received a message in a conversation it imports. Messages brought in by a history import do not trigger it.',
+    'A connected WhatsApp account received a new message in a conversation it imports. Messages imported from its history emit none.',
   icon: 'IconBrandWhatsapp',
   schema: {
     type: 'object',
     properties: {
-      connectedAccountId: { type: 'string', label: 'Account ID' },
-      accountPhoneNumber: { type: 'string', label: 'Account phone number' },
-      messageId: {
+      connectedAccountId: {
         type: 'string',
-        label: 'Message ID',
+        format: 'connection',
+        label: 'Account',
       },
+      accountPhoneNumber: { type: 'string', label: 'Account phone number' },
+      messageId: { type: 'string', format: 'uuid', label: 'Message ID' },
       messageThreadId: {
         type: 'string',
+        format: 'uuid',
         label: 'Conversation ID',
       },
       senderPersonId: {
         type: 'string',
+        format: 'uuid',
         label: 'Sender person ID',
         description: 'Left out when the sender matches no Person.',
       },

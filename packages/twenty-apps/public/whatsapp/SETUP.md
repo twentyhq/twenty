@@ -36,7 +36,7 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 | Connect | `whatsapp-authorize`, `whatsapp-callback` | Sends the member to Unipile's hosted page, restricted to the QR code they scan from WhatsApp → Linked devices, then confirms the account it returns |
 | On connect | `whatsapp-on-connect` | Creates a private message channel on the member's phone number, matched on the Person **Phones** field and bound to the `whatsapp-messaging` provider, and routes the Unipile account's webhooks to this workspace |
 | Webhook | `whatsapp-webhook-resolver` | Checks the `unipile-signature` header and dispatches the event to the workspace that connected the account |
-| New message | `whatsapp-handle-webhook-event` | Ingests the message into the member's channel and emits the workflow triggers; flags the connection when the device is unlinked from the phone; imports the history again once WhatsApp has handed it over |
+| New message, read receipt | `whatsapp-handle-webhook-event` | Ingests the message into the member's channel and emits the **WhatsApp Message Received** and **WhatsApp Message Read** triggers; flags the connection when the device is unlinked from the phone; imports the history again once WhatsApp has handed it over |
 | Connection check | `whatsapp-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `whatsapp-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
 | Upgrade | `whatsapp-post-install` | Keeps connections that never saved an import policy on the default they had: **All chats** before 0.2.0, **Contacts only** before 1.2.0 |
@@ -62,9 +62,13 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 
 ## Workflow triggers
 
-Pick them under **Apps** when choosing a workflow trigger. The steps read `{{trigger.properties.<name>}}`.
+Pick them under **Apps** when choosing a workflow trigger.
 
-**WhatsApp Message Received** starts a workflow each time a connected account receives a message in a conversation it imports. Messages the member sent do not start it.
+### WhatsApp Message Received
+
+**WhatsApp Message Received** starts a workflow each time the WhatsApp account picked in the trigger's **Account** input receives a message in a conversation it imports. Messages the member sent do not start it.
+
+The steps read `{{trigger.properties.<name>}}`:
 
 | Property | Value |
 |---|---|
@@ -77,22 +81,31 @@ Pick them under **Apps** when choosing a workflow trigger. The steps read `{{tri
 | `isGroupChat` | Whether the conversation is a group |
 | `receivedAt` | When WhatsApp received the message |
 
-**WhatsApp Message Read** starts a workflow each time a message sent from a connected account is read, in a conversation it imports. In a group, each member who reads it starts one run.
+A workflow cannot be activated without an account. To narrow further, add conditions under the trigger's **Conditions**; messages that do not match start no run.
+
+- **Only new messages start it.** Messages brought in by a history import start no run, however recent.
+- **A message starts a workflow once.** When WhatsApp delivers the same new message again, it does not start the workflow a second time.
+- **Workflows see the phone numbers.** Anyone who can build workflows in the workspace can read the sender's number, even for conversations that stay private on timelines.
+- **Runs act as the workflow's creator.** A WhatsApp workflow action in it can only send from the creator's own account.
+
+### WhatsApp Message Read
+
+**WhatsApp Message Read** starts a workflow each time someone reads a message sent by the WhatsApp account picked in the trigger's **Account** input. Only messages imported into Twenty count: a conversation that is not imported starts no run.
 
 | Property | Value |
 |---|---|
-| `connectedAccountId`, `accountPhoneNumber`, `messageId`, `messageThreadId`, `isGroupChat` | As above, for the message that was read |
+| `connectedAccountId`, `accountPhoneNumber` | The account that sent the message, as in **WhatsApp Message Received** |
+| `messageId` | The Message record that was read |
+| `messageThreadId` | The conversation the message belongs to |
 | `readerPersonId` | ID of the Person linked to the reader, left out when nobody matches |
 | `readerPhoneNumber` | Phone number of the reader, left out when WhatsApp hides it |
+| `isGroupChat` | Whether the conversation is a group |
 | `readAt` | When the message was read |
 
-- **Only live messages start them.** Messages brought in by a history import do not, so old conversations never start a run.
-- **A message starts a workflow once.** A webhook delivered again does not start it again.
-- **They run for every account connected in the workspace.** To keep one, add a condition on **Account phone number** under the trigger's **Conditions**.
+As with **WhatsApp Message Received**, a workflow cannot be activated without an account, conditions narrow it further, the reader's number is visible to workflow builders, and runs act as the workflow's creator. In a group conversation, each member who reads the message starts a run; each reader starts it once per message.
+
 - **Readers must share their read receipts.** WhatsApp sends no receipt for someone who turned them off.
-- **Only imported messages are read.** A receipt that arrives before its message is imported is tried again for about half an hour. A receipt for a message Twenty never imports, such as one in a chat with nobody in Twenty, starts nothing.
-- **Workflows see the phone numbers.** Anyone who can build workflows in the workspace can read the sender's and reader's numbers from these triggers, even for conversations that stay private on timelines.
-- **Runs act as the workflow's creator**, so the WhatsApp workflow actions below can only send from the creator's own account.
+- **A receipt can come before its message.** A receipt that arrives before its message is imported is tried again for about half an hour. A receipt for a message Twenty never imports, such as one in a chat with nobody in Twenty, starts nothing.
 
 ## Workflow actions
 
