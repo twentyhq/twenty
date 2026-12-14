@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -72,7 +72,7 @@ export class WorkflowTriggerDispatchWorkspaceService {
     jobs: WorkflowTriggerJobToEnqueue[];
     jobSettings: QueueJobSettings;
   }): Promise<void> {
-    if (jobs.length === 0) {
+    if (!isNonEmptyArray(jobs)) {
       return;
     }
 
