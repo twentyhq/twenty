@@ -72,7 +72,7 @@ export const SettingsDataModelFieldRelationPreviewBanner = ({
             relationObjectMetadataItems[0]?.nameSingular ??
             fallbackRelationObjectMetadataItem.nameSingular
           }
-          pluralizeLabel={watch('relationType') === RelationType.MANY_TO_ONE}
+          pluralizeLabel={relationType === RelationType.MANY_TO_ONE}
         />
         <SettingsDataModelRelationPreviewImage
           src={relationTypeConfig.imageSrc}
@@ -96,7 +96,7 @@ export const SettingsDataModelFieldRelationPreviewBanner = ({
               : [fallbackRelationObjectMetadataItem.nameSingular]
           }
           fieldPreviewTargetObjectNameSingular={objectNameSingular}
-          pluralizeLabel={watch('relationType') !== RelationType.MANY_TO_ONE}
+          pluralizeLabel={relationType !== RelationType.MANY_TO_ONE}
         />
       </SettingsDataModelFieldRelationPreviewContent>
     </SettingsPreviewBanner>
