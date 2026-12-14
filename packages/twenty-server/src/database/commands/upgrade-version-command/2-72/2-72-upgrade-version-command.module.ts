@@ -25,7 +25,6 @@ import { PrivateRecordModule } from 'src/engine/permissions/private-record/priva
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { UpdateRolesSkillSetToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797072571586-update-roles-skill-set-tool-names.command';
 import { UpdateWorkflowBuildingSkillLifecycleToolsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797072725002-update-workflow-building-skill-lifecycle-tools.command';
-import { UpdateCampaignEmailCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797120776038-update-campaign-email-command-menu-items.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -64,7 +63,6 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     AgentChatShareToParticipantService,
     UpdateRolesSkillSetToolNamesCommand,
     UpdateWorkflowBuildingSkillLifecycleToolsCommand,
-    UpdateCampaignEmailCommandMenuItemsCommand,
   ],
 })
 export class V2_72_UpgradeVersionCommandModule {}

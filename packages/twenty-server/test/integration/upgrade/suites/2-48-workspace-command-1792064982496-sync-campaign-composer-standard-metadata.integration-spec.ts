@@ -3,7 +3,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type SyncCampaignComposerStandardMetadataCommand } from 'src/database/commands/upgrade-version-command/2-48/2-48-workspace-command-1792064982496-sync-campaign-composer-standard-metadata.command';
-import { type UpdateCampaignEmailCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797120776038-update-campaign-email-command-menu-items.command';
+import { type UpdateCampaignEmailCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797250981186-update-campaign-email-command-menu-items.command';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
@@ -135,7 +135,7 @@ describe('2-48 workspace command - sync campaign composer standard metadata (int
       'WorkspaceCacheService',
     );
 
-    // The seed is on today's standard, which 2-72 moved past 2-48's Add Block.
+    // The seed is on today's standard, which 2-73 moved past 2-48's Add Block.
     await global.testDataSource.query(
       `UPDATE core."commandMenuItem" SET label = $3, "shortLabel" = $4
        WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,

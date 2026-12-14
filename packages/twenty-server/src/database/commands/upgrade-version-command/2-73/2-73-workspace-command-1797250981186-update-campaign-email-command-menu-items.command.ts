@@ -5,15 +5,15 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { buildCampaignEmailCommandMenuItemUpdates } from 'src/database/commands/upgrade-version-command/2-72/utils/build-campaign-email-command-menu-item-updates.util';
+import { buildCampaignEmailCommandMenuItemUpdates } from 'src/database/commands/upgrade-version-command/2-73/utils/build-campaign-email-command-menu-item-updates.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-@RegisteredWorkspaceCommand('2.72.0', 1797120776038)
+@RegisteredWorkspaceCommand('2.73.0', 1797250981186)
 @Command({
-  name: 'upgrade:2-72:update-campaign-email-command-menu-items',
+  name: 'upgrade:2-73:update-campaign-email-command-menu-items',
   description:
     'Rename the campaign Add Block command menu item to Insert and pin Email Style in existing workspaces',
 })
