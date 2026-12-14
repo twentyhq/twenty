@@ -5,12 +5,17 @@ import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilte
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsWizardStepBar } from '@/settings/components/layout/SettingsWizardStepBar';
-import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { SettingsObjectNewFieldHeaderIcon } from '@/settings/data-model/fields/components/SettingsObjectNewFieldHeaderIcon';
-import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { SettingsDataModelNewFieldFormAi } from '@/settings/data-model/fields/forms/components/SettingsDataModelNewFieldFormAi';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
+import { SettingsDataModelFieldTypeSelect } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect';
+import { SettingsDataModelFieldRelationPreviewBanner } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationPreviewBanner';
+import { SettingsDataModelFieldRelationSection } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection';
+import { SettingsDataModelFieldPreviewBanner } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewBanner';
+import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
+import { SettingsDataModelNewFieldNameAndTypeForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelNewFieldNameAndTypeForm';
+import { type SettingsFieldType } from '@/settings/data-model/types/SettingsFieldType';
 import { settingsFieldFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsFieldFormSchema';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -25,7 +30,11 @@ import {
   type RelationCreationPayload,
   SettingsPath,
 } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import {
+  getSettingsPath,
+  isDefined,
+  isFormulaFieldMetadataType,
+} from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
 import { Button } from 'twenty-ui/primitives/input';
@@ -50,7 +59,7 @@ export const SettingsObjectNewFieldConfigure = () => {
   const workspaceSurface = useWorkspaceSurface();
 
   const { objectNamePlural = '' } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const fieldType =
     (searchParams.get('fieldType') as FieldMetadataType) ||
     FieldMetadataType.TEXT;
@@ -86,6 +95,26 @@ export const SettingsObjectNewFieldConfigure = () => {
       FIELD_TYPE_DEFAULT_ICONS[fieldType] ?? DEFAULT_ICON_FOR_NEW_FIELD,
     );
   }, [fieldType, formConfig]);
+
+  const isMorphRelationField = fieldType === FieldMetadataType.MORPH_RELATION;
+
+  const handleFieldTypeChange = (nextFieldType: SettingsFieldType) => {
+    const { label, name, formula, formulaEvaluation } = formConfig.getValues();
+    const isFormulaKept = isFormulaFieldMetadataType(
+      nextFieldType as FieldMetadataType,
+    );
+
+    formConfig.reset({
+      type: nextFieldType,
+      icon:
+        FIELD_TYPE_DEFAULT_ICONS[nextFieldType] ?? DEFAULT_ICON_FOR_NEW_FIELD,
+      label,
+      name,
+      formula: isFormulaKept ? formula : undefined,
+      formulaEvaluation: isFormulaKept ? formulaEvaluation : undefined,
+    });
+    setSearchParams({ fieldType: nextFieldType }, { replace: true });
+  };
 
   const [isSaving, setIsSaving] = useState(false);
 
@@ -224,13 +253,9 @@ export const SettingsObjectNewFieldConfigure = () => {
         ]}
         secondaryBar={
           <SettingsWizardStepBar
-            label={t`2. Configure field`}
+            label={t`New field`}
             onBack={() =>
-              navigate(
-                SettingsPath.ObjectNewFieldSelect,
-                { objectNamePlural },
-                { fieldType },
-              )
+              navigate(SettingsPath.ObjectDetail, { objectNamePlural })
             }
             trailing={
               <Button
@@ -245,27 +270,57 @@ export const SettingsObjectNewFieldConfigure = () => {
         }
       >
         <SettingsPageContainer>
-          <Section.Root>
-            <Section.Header
-              title={t`Icon and Name`}
-              description={t`The name and icon of this field`}
-            />
-            <SettingsDataModelFieldIconLabelForm
-              maxLength={FIELD_NAME_MAXIMUM_LENGTH}
-              isCreationMode={true}
-            />
-          </Section.Root>
-          <Section.Root>
-            <Section.Header
-              title={t`Customization`}
-              description={t`Customize field settings`}
-            />
-            <SettingsDataModelFieldSettingsFormCard
-              fieldType={fieldType}
-              existingFieldMetadataId=""
-              objectNameSingular={activeObjectMetadataItem.nameSingular}
-            />
-          </Section.Root>
+          {isMorphRelationField ? (
+            <>
+              <SettingsDataModelFieldRelationPreviewBanner
+                objectNameSingular={activeObjectMetadataItem.nameSingular}
+              />
+              <Section.Root>
+                <Section.Header
+                  title={t`Type`}
+                  description={t`What this field holds`}
+                />
+                <SettingsDataModelFieldTypeSelect
+                  value={fieldType}
+                  onChange={handleFieldTypeChange}
+                  isLabelVisible={false}
+                />
+              </Section.Root>
+              <SettingsDataModelFieldRelationSection
+                objectMetadataItem={activeObjectMetadataItem}
+              />
+            </>
+          ) : (
+            <>
+              <SettingsDataModelFieldPreviewBanner
+                fieldType={fieldType}
+                objectNameSingular={activeObjectMetadataItem.nameSingular}
+              />
+              <Section.Root>
+                <Section.Header
+                  title={t`Name and type`}
+                  description={t`What this field is called and what it holds`}
+                />
+                <SettingsDataModelNewFieldNameAndTypeForm
+                  fieldType={fieldType}
+                  onFieldTypeChange={handleFieldTypeChange}
+                />
+              </Section.Root>
+              {hasFieldTypeSettings(fieldType) && (
+                <Section.Root>
+                  <Section.Header
+                    title={t`Customization`}
+                    description={t`Customize field settings`}
+                  />
+                  <SettingsDataModelFieldSettingsFormCard
+                    fieldType={fieldType}
+                    existingFieldMetadataId=""
+                    objectNameSingular={activeObjectMetadataItem.nameSingular}
+                  />
+                </Section.Root>
+              )}
+            </>
+          )}
           <SettingsDataModelFieldFormulaSection
             objectMetadataItem={activeObjectMetadataItem}
             fieldType={fieldType}

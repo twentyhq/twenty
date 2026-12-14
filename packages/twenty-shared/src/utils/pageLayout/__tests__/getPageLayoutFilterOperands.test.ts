@@ -16,4 +16,13 @@ describe('getPageLayoutFilterOperands', () => {
       ViewFilterOperand.IS_NOT,
     ]);
   });
+
+  it('should offer is, is not and the empty checks on relation filters', () => {
+    expect(getPageLayoutFilterOperands('RELATION')).toEqual([
+      ViewFilterOperand.IS,
+      ViewFilterOperand.IS_NOT,
+      ViewFilterOperand.IS_EMPTY,
+      ViewFilterOperand.IS_NOT_EMPTY,
+    ]);
+  });
 });

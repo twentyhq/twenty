@@ -84,9 +84,9 @@ The workflow runs for the messages of every account connected in the workspace. 
 
 ## Workflow actions
 
-**Send LinkedIn Message** sends text, and optionally files from its **Attachments** input, to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. **Follow LinkedIn Person** follows a profile, or sends a follow request to a private one (`status` is `followed`, `requested`, or `alreadyFollowing` when the account already follows them). **Follow LinkedIn Company** follows a company page from its URL or identifier, and succeeds with `status` `alreadyFollowing` when the account already follows it. **Visit LinkedIn Profile** views a profile, so the visit shows in that person's "Who viewed your profile". All have a **Send from** dropdown listing the personal LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier (a company URL or identifier for **Follow LinkedIn Company**). This uses Twenty's dynamic workflow input options; older versions render a text input accepting the Twenty connection ID returned by `listConnections({ providerName: 'linkedin' })`.
+**Send LinkedIn Message** sends text, and optionally files from its **Attachments** input, to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. **Follow LinkedIn Person** follows a profile, or sends a follow request to a private one (`status` is `followed`, `requested`, or `alreadyFollowing` when the account already follows them). **Follow LinkedIn Company** follows a company page from its URL or identifier, and succeeds with `status` `alreadyFollowing` when the account already follows it. **Visit LinkedIn Profile** views a profile, so the visit shows in that person's "Who viewed your profile". All have a **Send from** account picker listing the LinkedIn accounts of the member configuring the workflow step, with an **Add account** row that opens the app's preferences, alongside the recipient's LinkedIn profile URL or identifier (a company URL or identifier for **Follow LinkedIn Company**).
 
-The input remains a regular string, with `optionsLogicFunctionUniversalIdentifier` pointing to `linkedin-list-account-options`. The dropdown displays account names and saves the chosen Twenty connection ID in `connectedAccountId`. An unknown or inaccessible ID fails at execution; the action never falls back to another account. Opening an existing step preserves its selection. A member with a single LinkedIn account gets it preselected when the field is empty; with several accounts, the choice stays theirs.
+The input is a string with `format: 'connection'`, so the step saves the chosen Twenty connection ID in `connectedAccountId`. An unknown or inaccessible ID fails at execution; the action never falls back to another account. Opening an existing step preserves its selection.
 
 Personal accounts can only be used by a workflow running as their owner. A workflow launched manually runs as the member who launched it; from Twenty 2.72.0, one started by a record, schedule, webhook or app event trigger runs as the member who created it. The actions therefore fail in a workflow created by someone else, in one whose creator was removed, and in a workflow shipped by an app. A run without a member can only use a workspace-shared account; the app currently declares personal connections. Entering an account ID does not grant permission to use it.
 
@@ -96,7 +96,7 @@ Message sending requires an existing LinkedIn conversation. Start the conversati
 
 ### Prospecting actions
 
-These actions use the same **Send from** dropdown and rules as the ones above. A person is a LinkedIn profile URL or identifier, and a company a company page URL or identifier.
+These actions use the same **Send from** account picker and rules as the ones above. A person is a LinkedIn profile URL or identifier, and a company a company page URL or identifier.
 
 | Action | What it does | Output |
 | --- | --- | --- |
