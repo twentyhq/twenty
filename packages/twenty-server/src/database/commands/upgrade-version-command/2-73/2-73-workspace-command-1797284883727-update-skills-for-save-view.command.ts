@@ -4,9 +4,9 @@ import { StandardSkillContentUpdateCommandRunner } from 'src/database/commands/u
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-skill.constant';
 
-@RegisteredWorkspaceCommand('2.72.0', 1797072836813)
+@RegisteredWorkspaceCommand('2.73.0', 1797284883727)
 @Command({
-  name: 'upgrade:2-72:update-skills-for-save-view',
+  name: 'upgrade:2-73:update-skills-for-save-view',
   description:
     'Update the skills that build views to get_view and save_view, which replace the view, view field, view filter and view sort tools',
 })
