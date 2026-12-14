@@ -60,7 +60,7 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 
 ## Workflow trigger
 
-**LinkedIn Message Received** starts a workflow each time a connected LinkedIn account receives a message. Pick it under **Apps** when choosing the trigger. Messages the member sent do not start it.
+**LinkedIn Message Received** starts a workflow each time the LinkedIn account picked in the trigger's **Account** input receives a message. Pick it under **Apps** when choosing the trigger. Messages the member sent do not start it.
 
 The steps read `{{trigger.properties.<name>}}`:
 
@@ -76,7 +76,7 @@ The steps read `{{trigger.properties.<name>}}`:
 | `senderHandle` | LinkedIn handle of the sender, such as `john-ternus` |
 | `receivedAt` | When LinkedIn received the message |
 
-The workflow runs for the messages of every account connected in the workspace. To keep one account, add a condition on **Account profile URL** under the trigger's **Conditions**; messages that do not match start no run. Conditions need Twenty 2.72.0 or later.
+A workflow cannot be activated without an account. A workflow activated before 1.8.0 without one starts no more runs: open its trigger, pick the account and activate it again. To narrow further, add conditions under the trigger's **Conditions**; messages that do not match start no run.
 
 - **History imports start it too.** Each received message of an imported conversation starts a run, however old. Add a condition on `receivedAt` in a workflow that must only react to new messages.
 - **A message starts a workflow once.** A message imported again within a day does not start it again; importing the history again later does.
