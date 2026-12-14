@@ -1,11 +1,7 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import {
-  IconArrowBackUp,
-  IconChevronDown,
-  IconChevronUp,
-} from '@tabler/icons-react';
+import { IconArrowBackUp, IconChevronDown, IconChevronUp } from '@/icons';
 import { useState } from 'react';
 
 import { EASING } from '@/tokens';
