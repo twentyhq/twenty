@@ -1,7 +1,7 @@
 {
   "name": "@twentyhq/google-chat",
   "version": "0.1.0",
-  "description": "Ask Twenty from Google Chat as the workspace member whose email matches your Google account.",
+  "description": "Google Chat for Twenty. This version only installs the data model; answering in Google Chat comes in a later version.",
   "author": "Twenty",
   "license": "MIT",
   "engines": {

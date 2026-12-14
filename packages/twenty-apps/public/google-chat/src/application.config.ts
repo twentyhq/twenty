@@ -6,7 +6,7 @@ export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: 'Google Chat',
   description:
-    'Ask Twenty from Google Chat, in a direct message or by mentioning the app in a space. It answers as the workspace member whose email matches the Google account.',
+    'Google Chat for Twenty. This version only installs the data model; answering in Google Chat comes in a later version.',
   logo: 'public/google-chat.svg',
   author: 'Twenty',
   category: 'Communication',
