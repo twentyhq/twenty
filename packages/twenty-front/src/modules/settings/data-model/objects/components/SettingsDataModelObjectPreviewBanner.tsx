@@ -26,6 +26,7 @@ export const SettingsDataModelObjectPreviewBanner = ({
       {isDefined(labelIdentifierFieldMetadataItem) ? (
         <SettingsDataModelObjectRecordsPreview
           objectMetadataItem={objectMetadataItem}
+          labelIdentifierFieldMetadataItem={labelIdentifierFieldMetadataItem}
           fallback={
             <SettingsDataModelFieldPreviewWidget
               objectNameSingular={objectMetadataItem.nameSingular}

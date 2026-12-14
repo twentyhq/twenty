@@ -13,7 +13,6 @@ import { SettingsDataModelFieldSelectSettingsFormCard } from '@/settings/data-mo
 import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparator';
 import { SettingsDataModelFieldLinksVariantForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm';
 import { SettingsDataModelFieldOnClickActionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm';
-import { SETTINGS_PREVIEWABLE_FIELD_TYPES } from '@/settings/data-model/constants/SettingsPreviewableFieldTypes';
 import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
@@ -30,7 +29,7 @@ export const SettingsDataModelFieldSettingsFormCard = ({
   objectNameSingular,
   disabled = false,
 }: SettingsDataModelFieldSettingsFormCardProps) => {
-  if (!SETTINGS_PREVIEWABLE_FIELD_TYPES.includes(fieldType)) {
+  if (!hasFieldTypeSettings(fieldType)) {
     return null;
   }
 
@@ -118,10 +117,6 @@ export const SettingsDataModelFieldSettingsFormCard = ({
         disabled={disabled}
       />
     );
-  }
-
-  if (!hasFieldTypeSettings(fieldType)) {
-    return null;
   }
 
   return (

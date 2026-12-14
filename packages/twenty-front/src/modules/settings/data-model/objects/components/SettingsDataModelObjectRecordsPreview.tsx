@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
@@ -8,6 +7,7 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
 import { useSettingsObjectRecordsPreviewColumns } from '@/settings/data-model/objects/hooks/useSettingsObjectRecordsPreviewColumns';
 import { generateDepthRecordGqlFieldsFromFields } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromFields';
@@ -35,19 +35,23 @@ const StyledValueCell = styled(StyledSettingsPreviewTableCell)`
 
 type SettingsDataModelObjectRecordsPreviewProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
+  labelIdentifierFieldMetadataItem: FieldMetadataItem;
   fallback: ReactNode;
 };
 
 export const SettingsDataModelObjectRecordsPreview = ({
   objectMetadataItem,
+  labelIdentifierFieldMetadataItem,
   fallback,
 }: SettingsDataModelObjectRecordsPreviewProps) => {
   const theme = useTheme();
   const { getIcon } = useIcons();
 
   const { objectMetadataItems } = useObjectMetadataItems();
-  const { labelIdentifierFieldMetadataItem, columns } =
-    useSettingsObjectRecordsPreviewColumns(objectMetadataItem);
+  const { columns } = useSettingsObjectRecordsPreviewColumns({
+    objectMetadataItem,
+    labelIdentifierFieldMetadataItem,
+  });
 
   const { records } = useFindManyRecords({
     objectNameSingular: objectMetadataItem.nameSingular,
@@ -67,7 +71,7 @@ export const SettingsDataModelObjectRecordsPreview = ({
     },
   });
 
-  if (records.length === 0 || !isDefined(labelIdentifierFieldMetadataItem)) {
+  if (records.length === 0) {
     return fallback;
   }
 

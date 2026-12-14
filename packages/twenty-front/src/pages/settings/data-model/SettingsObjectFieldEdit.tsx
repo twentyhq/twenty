@@ -26,7 +26,6 @@ import { SettingsDataModelFieldPreviewBanner } from '@/settings/data-model/field
 import { isCustomNonRelationField } from '@/settings/data-model/fields/forms/utils/isCustomNonRelationField';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
-import { SETTINGS_PREVIEWABLE_FIELD_TYPES } from '@/settings/data-model/constants/SettingsPreviewableFieldTypes';
 import { settingsFieldFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsFieldFormSchema';
 import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model/types/SettingsDataModelFieldEditFormValues';
 import { usePageLayoutWidgetsReadingField } from '@/page-layout/hooks/usePageLayoutWidgetsReadingField';
@@ -511,9 +510,6 @@ export const SettingsObjectFieldEdit = () => {
                   />
                 </Section.Root>
                 {!isReverseJunctionRelation &&
-                  SETTINGS_PREVIEWABLE_FIELD_TYPES.includes(
-                    fieldMetadataItem.type,
-                  ) &&
                   hasFieldTypeSettings(fieldMetadataItem.type) && (
                     <Section.Root>
                       {fieldMetadataItem.isUnique ? (
