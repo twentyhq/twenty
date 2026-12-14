@@ -161,8 +161,10 @@ export const useFrontComponentExecutionContext = ({
   const location = useLocation();
   const store = useStore();
   const contextStoreInstanceId = useContextStoreInstanceId();
-  const { requestApplicationAccessTokenRefresh } =
-    useFrontComponentApplicationTokenPair();
+  const {
+    loadFrontComponentApplicationTokenPair,
+    requestApplicationAccessTokenRefresh,
+  } = useFrontComponentApplicationTokenPair();
   const { openConfirmationModal } = useCommandMenuConfirmationModal();
   const { openAskAiPageWithPreprompt } = useOpenAskAiPageWithPreprompt();
   const { navigateSidePanel } = useNavigateSidePanel();
@@ -412,12 +414,19 @@ export const useFrontComponentExecutionContext = ({
         isDefined(params.preprompt) &&
         isNonEmptyString(params.preprompt.text)
       ) {
+        const senderApplicationAccessToken =
+          params.preprompt.mode === 'SEND'
+            ? (await loadFrontComponentApplicationTokenPair(applicationId))
+                .applicationAccessToken.token
+            : undefined;
+
         openAskAiPageWithPreprompt({
           serializedDocument: serializePlainTextAsAdvancedTextEditorDocument(
             params.preprompt.text,
           ),
-          mode: 'PREFILL',
+          mode: params.preprompt.mode,
           model: params.preprompt.model,
+          senderApplicationAccessToken,
         });
 
         if (params.shouldResetSearchState === true) {

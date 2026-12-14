@@ -36,11 +36,13 @@ export const useOpenAskAiPageWithPreprompt = () => {
     mode = 'PREFILL',
     model,
     files,
+    senderApplicationAccessToken,
   }: {
     serializedDocument: string;
     mode?: AiChatPrepromptMode;
     model?: AiChatModelPreselection;
     files?: File[];
+    senderApplicationAccessToken?: string;
   }): Promise<string | null> => {
     const newAiChatThreadId = switchToNewAiChat();
 
@@ -55,6 +57,7 @@ export const useOpenAskAiPageWithPreprompt = () => {
         threadId: newAiChatThreadId,
         serializedDocument,
         mode,
+        senderApplicationAccessToken,
       });
 
       return newAiChatThreadId;
@@ -103,6 +106,7 @@ export const useOpenAskAiPageWithPreprompt = () => {
       serializedDocument,
       mode:
         isNonEmptyArray(uploadedFiles) && !hasFailedUpload ? mode : 'PREFILL',
+      senderApplicationAccessToken,
     });
 
     return newAiChatThreadId;

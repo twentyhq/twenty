@@ -1,5 +1,7 @@
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
+import { useAiChatTurnSenderRequestContext } from '@/ai-chat/hooks/useAiChatTurnSenderRequestContext';
 import { refetchAiChatThreadMessages } from '@/ai-chat/utils/refetchAiChatThreadMessages';
+import { isToolUIPart } from 'ai';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -29,6 +31,8 @@ export const useAnswerAiChatToolCall = () => {
   const store = useStore();
   const { enqueueToast } = useToast();
   const { threadId: aiChatThreadId } = useAiChatInstanceOrThrow();
+  const { getAiChatTurnSenderRequestContext } =
+    useAiChatTurnSenderRequestContext();
 
   const answerAiChatToolCall = useCallback(
     async ({
@@ -56,10 +60,13 @@ export const useAnswerAiChatToolCall = () => {
         threadId,
       });
 
-      const previousToolOutput = findToolPart({
-        messages: store.get(messagesAtom),
-        toolCallId,
-      })?.output;
+      const messages = store.get(messagesAtom);
+      const previousToolOutput = findToolPart({ messages, toolCallId })?.output;
+      const toolCallMessageId = messages.find((message) =>
+        message.parts.some(
+          (part) => isToolUIPart(part) && part.toolCallId === toolCallId,
+        ),
+      )?.id;
 
       if (isDefined(optimisticToolOutput)) {
         store.set(messagesAtom, (messages) =>
@@ -78,6 +85,10 @@ export const useAnswerAiChatToolCall = () => {
       );
 
       try {
+        const context = await getAiChatTurnSenderRequestContext({
+          messages,
+          untilMessageId: toolCallMessageId,
+        });
         const { data } = await apolloCoreClient.mutate({
           mutation: AnswerToolCallDocument,
           variables: {
@@ -88,6 +99,7 @@ export const useAnswerAiChatToolCall = () => {
               modelId: getAiChatModelIdForRequest(store),
             },
           },
+          context,
         });
         const streamId = data?.answerToolCall.streamId;
 
@@ -136,7 +148,13 @@ export const useAnswerAiChatToolCall = () => {
         return false;
       }
     },
-    [apolloCoreClient, store, enqueueToast, aiChatThreadId],
+    [
+      apolloCoreClient,
+      store,
+      enqueueToast,
+      aiChatThreadId,
+      getAiChatTurnSenderRequestContext,
+    ],
   );
 
   return { answerAiChatToolCall };

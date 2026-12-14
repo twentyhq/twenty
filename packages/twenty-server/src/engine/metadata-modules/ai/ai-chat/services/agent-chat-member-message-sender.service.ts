@@ -127,8 +127,11 @@ export class AgentChatMemberMessageSenderService {
       threadId: target.threadId,
       excludedMessage: storedMessage ?? undefined,
     }));
-    const writableThread =
-      await this.chatThreadService.getWritableThread(threadAccess);
+    const writableThread = await this.chatThreadService.getWritableThread(
+      isDefined(createdThread)
+        ? { ...threadAccess, applicationId: null }
+        : threadAccess,
+    );
     const isDirectMessage =
       writableThread.conversationType ===
       AgentChatThreadConversationType.DIRECT_MESSAGE;
