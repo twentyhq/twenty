@@ -120,7 +120,7 @@ export default defineLogicFunction({
     'Searches LinkedIn people from a connected LinkedIn account by keywords, name, title, company and network distance.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Search LinkedIn People',
+    label: 'Search People',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {
