@@ -1,8 +1,10 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect, useState } from 'react';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import { useSelectedRecordIds, useTranslate } from 'twenty-sdk/front-component';
+import { isDefined } from 'twenty-sdk/utils';
 import { Callout } from 'twenty-ui/components/feedback';
 import { Button } from 'twenty-ui/primitives/input';
 import { Text } from 'twenty-ui/primitives/typography';
@@ -41,7 +43,7 @@ const DocumentPreview = ({ recordId }: DocumentPreviewProps) => {
         const document = documents?.edges?.[0]?.node;
 
         setPreview(
-          document
+          isDefined(document)
             ? {
                 content: document.content ?? '',
                 pdfUrl: document.file?.[0]?.url ?? undefined,
@@ -111,7 +113,7 @@ const DocumentPreview = ({ recordId }: DocumentPreviewProps) => {
           <Button href={webUrl} target="_blank" rel="noopener noreferrer">
             {t('Open web page')}
           </Button>
-          {preview.pdfUrl && (
+          {isNonEmptyString(preview.pdfUrl) && (
             <Button
               href={preview.pdfUrl}
               target="_blank"
@@ -142,7 +144,7 @@ const DocumentViewer = () => {
   const selectedRecordIds = useSelectedRecordIds();
   const recordId = selectedRecordIds.length === 1 ? selectedRecordIds[0] : null;
 
-  return recordId ? (
+  return isNonEmptyString(recordId) ? (
     <DocumentPreview key={recordId} recordId={recordId} />
   ) : (
     <Text>{t('Open a document to preview it here.')}</Text>

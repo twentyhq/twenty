@@ -76,6 +76,13 @@ below show the decisions behind it.
 
 ### Load the choices
 
+Both front components use `isNonEmptyString` from `@sniptt/guards` to check IDs,
+cursors and links. Install it as a development dependency.
+
+```bash filename="Terminal"
+yarn add -D @sniptt/guards
+```
+
 Read the selection with `useSelectedRecordIds()` from `twenty-sdk/front-component`.
 The [route from the previous chapter](/developers/extend/apps/tutorials/document-generator/http-routes)
 accepts a single record, so stop when the selection is empty or contains more
@@ -91,12 +98,13 @@ When `hasNextPage` is true, offer **Load more templates** and pass the previous
 `endCursor` as `after`. Append the options so the current choice stays selected.
 
 ```ts
+const isNextPage = isNonEmptyString(after);
 const { documentTemplates } = await new CoreApiClient().query({
   documentTemplates: {
     __args: {
       filter: { target: { eq: TEMPLATE_TARGET_PERSON } },
       first: 100,
-      ...(after ? { after } : {}),
+      ...(isNextPage ? { after } : {}),
     },
     edges: { node: { id: true, name: true } },
     pageInfo: { hasNextPage: true, endCursor: true },
@@ -123,7 +131,7 @@ the template ID as its `value` and the template name as its `label`.
     items={templates}
     value={templateId}
     onValueChange={setTemplateId}
-    disabled={submitting}
+    disabled={isSubmitting}
   >
     <Select.Trigger>
       <Select.Value />
@@ -163,8 +171,8 @@ Use `MainButton` from `twenty-ui/components/input` for the main action. Its
 <MainButton
   color="accent"
   onClick={handleGenerate}
-  disabled={!templateId || loading}
-  loading={submitting}
+  disabled={!isNonEmptyString(templateId) || isLoading}
+  loading={isSubmitting}
 >
   {t('Generate')}
 </MainButton>
@@ -280,7 +288,7 @@ in this example is public. Anyone with the link can read the document.
   <Button href={webUrl} target="_blank" rel="noopener noreferrer">
     {t('Open web page')}
   </Button>
-  {preview.pdfUrl && (
+  {isNonEmptyString(preview.pdfUrl) && (
     <Button
       href={preview.pdfUrl}
       target="_blank"

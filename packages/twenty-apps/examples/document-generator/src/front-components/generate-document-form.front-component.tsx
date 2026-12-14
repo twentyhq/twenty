@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { useCallback, useEffect, useState } from 'react';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { RestApiClient, RestApiClientError } from 'twenty-client-sdk/rest';
@@ -31,22 +32,23 @@ const GenerateDocumentForm = () => {
   const [templates, setTemplates] = useState<TemplateOption[]>([]);
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [nextCursor, setNextCursor] = useState<string>();
-  const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasLoadFailed, setHasLoadFailed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const loadTemplates = useCallback(
     async (after?: string) => {
-      setLoading(true);
-      setLoadFailed(false);
+      setIsLoading(true);
+      setHasLoadFailed(false);
 
       try {
+        const isNextPage = isNonEmptyString(after);
         const { documentTemplates } = await new CoreApiClient().query({
           documentTemplates: {
             __args: {
               filter: { target: { eq: TEMPLATE_TARGET_PERSON } },
               first: 100,
-              ...(after ? { after } : {}),
+              ...(isNextPage ? { after } : {}),
             },
             edges: { node: { id: true, name: true } },
             pageInfo: { hasNextPage: true, endCursor: true },
@@ -61,22 +63,24 @@ const GenerateDocumentForm = () => {
         );
         const { hasNextPage, endCursor } = documentTemplates.pageInfo;
 
-        setTemplates((current) => (after ? [...current, ...options] : options));
+        setTemplates((current) =>
+          isNextPage ? [...current, ...options] : options,
+        );
         setTemplateId((current) =>
-          after ? current : (options[0]?.value ?? null),
+          isNextPage ? current : (options[0]?.value ?? null),
         );
         setNextCursor(hasNextPage ? (endCursor ?? undefined) : undefined);
       } catch {
-        setLoadFailed(true);
+        setHasLoadFailed(true);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     },
     [t],
   );
 
   useEffect(() => {
-    if (recordId) {
+    if (isNonEmptyString(recordId)) {
       void loadTemplates();
     }
   }, [loadTemplates, recordId]);
@@ -87,11 +91,15 @@ const GenerateDocumentForm = () => {
   };
 
   const handleGenerate = async () => {
-    if (!templateId || !recordId || submitting) {
+    if (
+      !isNonEmptyString(templateId) ||
+      !isNonEmptyString(recordId) ||
+      isSubmitting
+    ) {
       return;
     }
 
-    setSubmitting(true);
+    setIsSubmitting(true);
 
     try {
       const result = await new RestApiClient().post<GenerateDocumentResult>(
@@ -131,11 +139,11 @@ const GenerateDocumentForm = () => {
         variant: 'error',
       });
     } finally {
-      setSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 
-  if (!recordId) {
+  if (!isNonEmptyString(recordId)) {
     return (
       <Callout
         status="warning"
@@ -153,7 +161,7 @@ const GenerateDocumentForm = () => {
         padding: theme.spacing[4],
       }}
     >
-      {loadFailed && (
+      {hasLoadFailed && (
         <Callout
           role="alert"
           status="error"
@@ -161,15 +169,15 @@ const GenerateDocumentForm = () => {
           action={
             <Callout.Action
               onClick={() => loadTemplates(nextCursor)}
-              disabled={submitting}
+              disabled={isSubmitting}
             >
               {t('Retry')}
             </Callout.Action>
           }
         />
       )}
-      {loading && <Text role="status">{t('Loading templates…')}</Text>}
-      {!loading && !loadFailed && templates.length === 0 && (
+      {isLoading && <Text role="status">{t('Loading templates…')}</Text>}
+      {!isLoading && !hasLoadFailed && templates.length === 0 && (
         <Callout
           role="status"
           status="neutral"
@@ -186,7 +194,7 @@ const GenerateDocumentForm = () => {
             items={templates}
             value={templateId}
             onValueChange={setTemplateId}
-            disabled={submitting}
+            disabled={isSubmitting}
           >
             <Select.Trigger>
               <Select.Value />
@@ -210,10 +218,10 @@ const GenerateDocumentForm = () => {
           </Field.Description>
         </Field.Root>
       )}
-      {nextCursor && !loading && !loadFailed && (
+      {isNonEmptyString(nextCursor) && !isLoading && !hasLoadFailed && (
         <LightButton
           onClick={() => loadTemplates(nextCursor)}
-          disabled={submitting}
+          disabled={isSubmitting}
         >
           {t('Load more templates')}
         </LightButton>
@@ -226,14 +234,14 @@ const GenerateDocumentForm = () => {
           gap: theme.spacing[2],
         }}
       >
-        <Button onClick={handleClose} disabled={submitting}>
+        <Button onClick={handleClose} disabled={isSubmitting}>
           {t('Cancel')}
         </Button>
         <MainButton
           color="accent"
           onClick={handleGenerate}
-          disabled={!templateId || loading}
-          loading={submitting}
+          disabled={!isNonEmptyString(templateId) || isLoading}
+          loading={isSubmitting}
         >
           {t('Generate')}
         </MainButton>
