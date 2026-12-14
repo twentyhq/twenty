@@ -4084,6 +4084,7 @@
                           "it/ui/components/input/form-field-row",
                           "it/ui/components/input/image-input",
                           "it/ui/components/input/search-input",
+                          "it/ui/components/input/text-input",
                           "it/ui/components/input/number-stepper",
                           "it/ui/components/input/segmented-control"
                         ]
@@ -6150,6 +6151,7 @@
                           "ro/ui/components/input/form-field-row",
                           "ro/ui/components/input/image-input",
                           "ro/ui/components/input/search-input",
+                          "ro/ui/components/input/text-input",
                           "ro/ui/components/input/number-stepper",
                           "ro/ui/components/input/segmented-control"
                         ]
