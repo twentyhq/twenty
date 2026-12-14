@@ -16060,7 +16060,7 @@ msgstr "这两个关联字段未指向同一对象"
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "This account is already connected by another member of this workspace."
-msgstr ""
+msgstr "此账户已由此工作区的另一位成员连接。"
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts

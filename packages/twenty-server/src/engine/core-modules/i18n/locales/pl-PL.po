@@ -16060,7 +16060,7 @@ msgstr "Te dwa pola relacji nie wskazują tego samego obiektu"
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "This account is already connected by another member of this workspace."
-msgstr ""
+msgstr "To konto jest już połączone przez innego członka tej przestrzeni roboczej."
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts

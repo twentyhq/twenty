@@ -16060,7 +16060,7 @@ msgstr "Questi due campi di relazione non puntano allo stesso oggetto"
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "This account is already connected by another member of this workspace."
-msgstr ""
+msgstr "Questo account è già connesso da un altro membro di questo spazio di lavoro."
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts

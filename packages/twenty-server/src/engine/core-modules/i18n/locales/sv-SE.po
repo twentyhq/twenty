@@ -16066,7 +16066,7 @@ msgstr "Dessa två relationsfält pekar inte på samma objekt"
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "This account is already connected by another member of this workspace."
-msgstr ""
+msgstr "Det här kontot är redan anslutet av en annan medlem i den här arbetsytan."
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts

@@ -12476,7 +12476,7 @@ msgstr "Angajați"
 #. js-lingui-id: QOINDn
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover.tsx
 msgid "empty"
-msgstr ""
+msgstr "gol"
 
 #. js-lingui-id: N2S1rs
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventFieldDiff.tsx
@@ -22711,7 +22711,7 @@ msgstr "acum"
 #. js-lingui-id: cH5kXP
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover.tsx
 msgid "Now"
-msgstr ""
+msgstr "Acum"
 
 #. js-lingui-id: hzMYNj
 #: src/modules/settings/applications/components/SettingsApplicationsTableApplicationRow.tsx
@@ -35440,7 +35440,7 @@ msgstr "Warp"
 #. js-lingui-id: RQbRv4
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover.tsx
 msgid "Was"
-msgstr ""
+msgstr "Era"
 
 #. js-lingui-id: zFSQY3
 #: src/modules/activities/timeline-activities/rows/main-object/components/EventRowMainObject.tsx
@@ -35827,7 +35827,7 @@ msgstr "Ce ar trebui să decidă modelul?"
 #. js-lingui-id: /AYAHr
 #: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 msgid "What should this field hold?"
-msgstr ""
+msgstr "Ce ar trebui să conțină acest câmp?"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx

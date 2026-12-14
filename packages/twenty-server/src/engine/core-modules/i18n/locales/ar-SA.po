@@ -16060,7 +16060,7 @@ msgstr "حَقلا العلاقة هذان لا يشيران إلى الكائن
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "This account is already connected by another member of this workspace."
-msgstr ""
+msgstr "هذا الحساب متصل بالفعل بواسطة عضو آخر في مساحة العمل هذه."
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
