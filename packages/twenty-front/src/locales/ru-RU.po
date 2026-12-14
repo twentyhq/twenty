@@ -1812,11 +1812,6 @@ msgstr "1 год"
 msgid "1. Email"
 msgstr "1. Электронная почта"
 
-#. js-lingui-id: vb5TwV
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
-msgid "1. Select a field type"
-msgstr "1. Выберите тип поля"
-
 #. js-lingui-id: 6WQdu8
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1848,11 +1843,6 @@ msgstr "2 часа"
 #: src/modules/settings/developers/constants/ExpirationDates.ts
 msgid "2 years"
 msgstr "2 лет"
-
-#. js-lingui-id: 0HAF12
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-msgid "2. Configure field"
-msgstr "2. Настройка поля"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -3245,7 +3235,6 @@ msgstr "Администраторы"
 
 #. js-lingui-id: sxkWRg
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -3845,11 +3834,6 @@ msgstr "Все задачи решены. Сохраняйте темп."
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
 msgid "All the applications currently installed on this workspace"
 msgstr "Все приложения, которые сейчас установлены в этом рабочем пространстве"
-
-#. js-lingui-id: JOwsLs
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryDescriptions.ts
-msgid "All the basic field types you need to start"
-msgstr "Все основные типы полей, необходимые для начала работы"
 
 #. js-lingui-id: xP6s/m
 #: src/pages/settings/layout/SettingsLayout.tsx
@@ -5572,7 +5556,6 @@ msgid "Base URL is required"
 msgstr "Требуется базовый URL"
 
 #. js-lingui-id: 0wJVK+
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "Basic"
 msgstr "Базовый"
@@ -6602,6 +6585,8 @@ msgstr "Изменить электронную почту для выставл
 
 #. js-lingui-id: feCRNv
 #: src/modules/auth/sign-in-up/components/EmailVerificationSent.tsx
+#: src/modules/settings/profile/components/EmailField.tsx
+#: src/modules/settings/profile/components/EmailField.tsx
 msgid "Change email"
 msgstr "Изменить электронную почту"
 
@@ -8104,6 +8089,11 @@ msgstr "Подтвердить удаление роли {roleName}? Это де
 msgid "Confirm downgrade"
 msgstr "Подтвердить понижающий переход"
 
+#. js-lingui-id: 5/Lbx1
+#: src/modules/settings/profile/components/EmailField.tsx
+msgid "Confirm it is you before changing your email address."
+msgstr ""
+
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "Confirm role update"
@@ -9101,11 +9091,6 @@ msgstr "Создать новую запись в этом представле�
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
 msgid "Create a record"
 msgstr "Создать запись"
-
-#. js-lingui-id: LhCBaa
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryDescriptions.ts
-msgid "Create a relation with other objects"
-msgstr "Создавайте связи с другими объектами"
 
 #. js-lingui-id: OW4ZDC
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
@@ -11870,6 +11855,11 @@ msgstr "Например: \"Мы — B2B SaaS-компания. Всегда и�
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 msgid "e.g., summary, status, count"
 msgstr "например, резюме, статус, количество"
+
+#. js-lingui-id: jBwjgM
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Each {sourceObjectLabelSingular}"
+msgstr ""
 
 #. js-lingui-id: npNQJR
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -14651,13 +14641,9 @@ msgstr "Поле должно быть уникальным"
 
 #. js-lingui-id: nrXDdR
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+#: src/modules/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewLabel.tsx
 msgid "Field name"
 msgstr "Имя поля"
-
-#. js-lingui-id: x07QTl
-#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
-msgid "Field on destination"
-msgstr "Поле назначения"
 
 #. js-lingui-id: 5Lk6iG
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -14788,11 +14774,6 @@ msgstr "Поля для просмотра"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
 msgid "Fields to update"
 msgstr "Поля для обновления"
-
-#. js-lingui-id: Dgd3Oe
-#: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
-msgid "Fields used in the condition show their values here."
-msgstr "Здесь отображаются значения полей, используемых в условии."
 
 #. js-lingui-id: 9k2rvq
 #: src/modules/views/types/ViewType.ts
@@ -16445,6 +16426,12 @@ msgstr "Часы"
 msgid "Hours between triggers"
 msgstr "Часы между триггерами"
 
+#. js-lingui-id: 8kjtmk
+#. placeholder {0}: objectMetadataItem.labelPlural
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection.tsx
+msgid "How {0} connect to another object"
+msgstr ""
+
 #. js-lingui-id: xUNmcx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "How credits work"
@@ -16632,7 +16619,6 @@ msgid "Icon and color"
 msgstr "Иконка и цвет"
 
 #. js-lingui-id: XTWO+W
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Icon and Name"
 msgstr "Иконка и название"
@@ -20432,11 +20418,6 @@ msgstr "Ещё ({remainingCount})"
 msgid "More actions"
 msgstr "Дополнительные действия"
 
-#. js-lingui-id: TzzH0D
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryDescriptions.ts
-msgid "More advanced fields for advanced projects"
-msgstr "Больше расширенных полей для расширенных проектов"
-
 #. js-lingui-id: 3Siwmw
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
@@ -20707,6 +20688,7 @@ msgstr "Н/Д"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelNewFieldNameAndTypeForm.tsx
 #: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
@@ -20762,6 +20744,11 @@ msgstr "Название и описание вашей функции"
 msgid "Name and description"
 msgstr "Название и описание"
 
+#. js-lingui-id: wa8ACs
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
+msgid "Name and type"
+msgstr ""
+
 #. js-lingui-id: VVSh3E
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
 msgid "Name cannot be empty."
@@ -20799,6 +20786,21 @@ msgstr "Название вашего API ключа"
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Name of your workspace"
 msgstr "Название вашего рабочего пространства"
+
+#. js-lingui-id: uvmJQI
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Name on {destinationObjectLabelPlural}"
+msgstr ""
+
+#. js-lingui-id: MxB1Ks
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Name on {sourceObjectLabelPlural}"
+msgstr ""
+
+#. js-lingui-id: fyYEe5
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Name on destination objects"
+msgstr ""
 
 #. js-lingui-id: lxgzPN
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
@@ -21044,12 +21046,12 @@ msgstr "Новый почтовый канал"
 
 #. js-lingui-id: kV1LSq
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "New field"
 msgstr "Новое поле"
 
 #. js-lingui-id: 8YPqRx
-#: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberSettingsFormCard.tsx
+#: src/modules/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewBanner.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 msgid "New Field"
 msgstr "Новое поле"
@@ -22868,11 +22870,6 @@ msgstr "Объект"
 msgid "Object deleted"
 msgstr "Объект удалён"
 
-#. js-lingui-id: Zrauom
-#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
-msgid "Object destination"
-msgstr "Назначение объекта"
-
 #. js-lingui-id: /clmEa
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Object Events"
@@ -22915,7 +22912,6 @@ msgstr "Уникальные поля объекта"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsObjectsList.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
@@ -22948,6 +22944,11 @@ msgstr "Произошло в"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "of"
 msgstr "из"
+
+#. js-lingui-id: F/NzHy
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Of"
+msgstr ""
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -23626,6 +23627,7 @@ msgstr "Необязательный секрет, который использ
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableFilterDropdown.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/side-panel/components/SidePanelOptionsDropdown.tsx
 #: src/modules/sign-in-background-mock/components/BackgroundMockViewBar.tsx
@@ -24872,7 +24874,6 @@ msgstr "Предотвратить назначение пользователя
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
 #: src/modules/settings/components/SettingsPreviewCard.tsx
-#: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
@@ -26153,13 +26154,13 @@ msgstr "Виджет связанных записей"
 
 #. js-lingui-id: h9AYFD
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection.tsx
 msgid "Relation"
 msgstr "Связь"
 
 #. js-lingui-id: Kh9wUo
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
-#: src/modules/settings/data-model/fields/forms/components/SettingsObjectNewFieldSelector.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
 msgctxt "Field type"
 msgid "Relation"
 msgstr "Связь"
@@ -26168,11 +26169,6 @@ msgstr "Связь"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 msgid "Relation between this object and other objects"
 msgstr "Связь между этим объектом и другими объектами"
-
-#. js-lingui-id: UiAJoB
-#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
-msgid "Relation type"
-msgstr "Тип отношения"
 
 #. js-lingui-id: g87L9j
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -27784,11 +27780,6 @@ msgstr "Поиск участника..."
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Search a tool..."
 msgstr "Поиск инструмента..."
-
-#. js-lingui-id: lnDfeK
-#: src/modules/settings/data-model/fields/forms/components/SettingsObjectNewFieldSelector.tsx
-msgid "Search a type"
-msgstr "Поиск типа"
 
 #. js-lingui-id: JVbOF1
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
@@ -31667,7 +31658,6 @@ msgid "The modes people and agents choose between"
 msgstr "Режимы, между которыми выбирают пользователи и агенты"
 
 #. js-lingui-id: h8mvCd
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "The name and icon of this field"
 msgstr "Название и значок этого поля"
@@ -32261,11 +32251,6 @@ msgstr "В этом столбце может отображаться до {QUE
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentPreviewTab.tsx
 msgid "This component runs without a UI and renders nothing here."
 msgstr "Этот компонент работает без интерфейса и ничего здесь не отображает."
-
-#. js-lingui-id: 2p+00J
-#: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
-msgid "This condition doesn't read any field."
-msgstr "Это условие не считывает ни одного поля."
 
 #. js-lingui-id: LqhE3c
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
@@ -33524,6 +33509,8 @@ msgstr "Двухфакторная аутентификация была сбр�
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
 #: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
@@ -33532,6 +33519,7 @@ msgstr "Двухфакторная аутентификация была сбр�
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormFieldSettings.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -34070,6 +34058,7 @@ msgstr "До {snoozedUntilDay}"
 #: src/modules/object-record/record-title-cell/components/RecordTitleCellTextFieldDisplay.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleFullNameFieldDisplay.tsx
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
+#: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
@@ -35856,6 +35845,16 @@ msgstr "Что должно содержать это поле?"
 msgid "What this API can do: Select a user role to define its permissions."
 msgstr "Что может делать этот API: выберите роль пользователя, чтобы определить его разрешения."
 
+#. js-lingui-id: OutoqL
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
+msgid "What this field holds"
+msgstr ""
+
+#. js-lingui-id: 3p/Lz9
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
+msgid "What this field is called and what it holds"
+msgstr ""
+
 #. js-lingui-id: w7CKq8
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "What tools can this agent use for its mission"
@@ -36264,7 +36263,6 @@ msgstr "Начало рабочего времени"
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx

@@ -5920,6 +5920,11 @@ msgstr "Insira uma chave de API."
 msgid "Enter an HTTPS origin without a path or wildcard"
 msgstr "Insira uma origem HTTPS sem um caminho ou curinga"
 
+#. js-lingui-id: XUmz86
+#: src/engine/core-modules/user/user.resolver.ts
+msgid "Enter your two-factor authentication code to change your email."
+msgstr ""
+
 #. js-lingui-id: q1jHuq
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Enter your two-factor authentication code to continue."
@@ -6803,6 +6808,11 @@ msgstr "ID do arquivo"
 msgctxt "fieldMetadata.label"
 msgid "File ID"
 msgstr "ID do arquivo"
+
+#. js-lingui-id: VgkaSW
+#: src/engine/core-modules/file/file.exception.ts
+msgid "File is too large."
+msgstr ""
 
 #. js-lingui-id: OR7oBd
 #: src/engine/core-modules/sdk-client/exceptions/sdk-client.exception.ts
