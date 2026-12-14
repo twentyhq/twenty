@@ -49,7 +49,7 @@ export default defineLogicFunction({
     'Removes a LinkedIn profile from the connections of a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Remove LinkedIn Connection',
+    label: 'Remove Connection',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

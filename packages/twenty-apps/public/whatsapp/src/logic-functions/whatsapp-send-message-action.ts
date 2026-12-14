@@ -70,7 +70,7 @@ export default defineLogicFunction({
     'Sends a WhatsApp message, with optional attachments, to a phone number from a connected WhatsApp account, starting the conversation when there is none yet.',
   timeoutSeconds: WHATSAPP_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Send WhatsApp Message',
+    label: 'Send Message',
     icon: 'IconBrandWhatsapp',
     inputSchema: [
       {
