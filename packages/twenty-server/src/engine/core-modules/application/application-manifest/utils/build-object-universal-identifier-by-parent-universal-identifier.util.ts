@@ -9,10 +9,7 @@ import { computeSystemViewToCreate } from 'src/engine/metadata-modules/metadata-
 
 type ParentFlatEntityMaps = Pick<
   AllFlatEntityMaps,
-  | 'flatObjectMetadataMaps'
-  | 'flatPageLayoutMaps'
-  | 'flatPageLayoutTabMaps'
-  | 'flatViewMaps'
+  'flatPageLayoutMaps' | 'flatPageLayoutTabMaps' | 'flatViewMaps'
 >;
 
 const computeSystemViewsAndPageLayouts = (
@@ -52,9 +49,13 @@ const computeSystemViewsAndPageLayouts = (
 };
 
 // A parent is the view, page layout or tab that holds an entity
-export const buildObjectUniversalIdentifierByParentUniversalIdentifier = (
-  allFlatEntityMapsList: ParentFlatEntityMaps[],
-): Map<string | undefined, string | null | undefined> => {
+export const buildObjectUniversalIdentifierByParentUniversalIdentifier = ({
+  allFlatEntityMapsList,
+  createdObjectMetadatas,
+}: {
+  allFlatEntityMapsList: ParentFlatEntityMaps[];
+  createdObjectMetadatas: FlatObjectMetadata[];
+}): Map<string | undefined, string | null | undefined> => {
   const listFlatEntities = <TKey extends keyof ParentFlatEntityMaps>(
     flatEntityMapsKey: TKey,
   ) =>
@@ -66,8 +67,7 @@ export const buildObjectUniversalIdentifierByParentUniversalIdentifier = (
       )
       .filter(isDefined);
 
-  // The system views and page layouts of a new object are only added once it is created
-  const systemEntities = listFlatEntities('flatObjectMetadataMaps').map(
+  const systemEntities = createdObjectMetadatas.map(
     computeSystemViewsAndPageLayouts,
   );
 
