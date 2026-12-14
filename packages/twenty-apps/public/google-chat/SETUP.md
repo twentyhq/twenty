@@ -31,7 +31,8 @@ The key is a secret. Twenty uses it only to send the app's replies, with the
 ## 3. Configure the Chat app
 
 Install the Google Chat app in a workspace, open its settings and copy the
-**endpoint URL** shown there. The URL has to be reachable from the internet
+**endpoint URL** shown at the bottom of the organizations section (members
+with the roles permission see it). The URL has to be reachable from the internet
 over HTTPS.
 
 In the Google Cloud console, open the Google Chat API, then **Configuration**:

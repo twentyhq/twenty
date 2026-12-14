@@ -107,6 +107,13 @@ const GoogleChatConnectionContent = () => {
     );
   }
 
+  const endpointUrl = (
+    <span>
+      {t('Endpoint URL for the Google Chat app configuration:')}{' '}
+      <StyledCode>{connectionStatus.endpointUrl}</StyledCode>
+    </span>
+  );
+
   if (!connectionStatus.isConfigured) {
     return (
       <StyledContent>
@@ -117,10 +124,7 @@ const GoogleChatConnectionContent = () => {
             'A server admin has to set the Google Chat server variables first. The setup guide lists the steps.',
           )}
         />
-        <span>
-          {t('Endpoint URL for the Google Chat app configuration:')}{' '}
-          <StyledCode>{connectionStatus.endpointUrl}</StyledCode>
-        </span>
+        {endpointUrl}
       </StyledContent>
     );
   }
@@ -136,11 +140,11 @@ const GoogleChatConnectionContent = () => {
       ) : (
         <StyledList>
           {connectedDomains.map((connectedDomain) => {
-            const organizationName = isNonEmptyString(
-              connectedDomain.connectedByEmail,
-            )
-              ? t('Organization of {email}', {
-                  email: connectedDomain.connectedByEmail,
+            const { connectedByEmail } = connectedDomain;
+            const organizationName = isNonEmptyString(connectedByEmail)
+              ? t('{emailDomain}, connected by {email}', {
+                  emailDomain: connectedByEmail.split('@').pop() ?? '',
+                  email: connectedByEmail,
                 })
               : t('Organization {domainId}', {
                   domainId: connectedDomain.domainId,
@@ -195,6 +199,7 @@ const GoogleChatConnectionContent = () => {
           </Button>
         </span>
       )}
+      {canManage && endpointUrl}
     </StyledContent>
   );
 };
