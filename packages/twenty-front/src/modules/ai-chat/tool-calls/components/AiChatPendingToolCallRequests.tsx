@@ -1,7 +1,8 @@
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { memo, type ReactElement, useState } from 'react';
+import { isFrontComponentProposedToolCall } from 'twenty-shared/ai';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
@@ -15,6 +16,7 @@ import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatP
 import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
+import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 import { getCurrentAiChatToolCallRequestIndex } from '@/ai-chat/tool-calls/utils/getCurrentAiChatToolCallRequestIndex';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
 import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
@@ -28,6 +30,33 @@ const StyledRequests = styled.div`
   flex-direction: column;
   width: 100%;
 `;
+
+type RequestCardProps = {
+  request: AiChatToolCallRequest;
+  pager: ReactElement | null;
+  isFrontComponentActive: boolean;
+};
+
+// Inactive cards stay mounted for their drafts, but shouldn't re-render on every drag.
+const RequestCard = memo(
+  ({ request, pager, isFrontComponentActive }: RequestCardProps) => (
+    <AiChatToolCallRequestStackContext.Provider value={{ pager }}>
+      {request.status === 'pending' ? (
+        <AiChatAskCard
+          pendingToolCall={request.pendingToolCall}
+          isActive={isFrontComponentActive}
+        />
+      ) : (
+        <ApprovalCard contentVariant="plain" actions={pager}>
+          <AiChatPausingToolStatusRenderer
+            toolPart={request.toolPart}
+            isStreaming={false}
+          />
+        </ApprovalCard>
+      )}
+    </AiChatToolCallRequestStackContext.Provider>
+  ),
+);
 
 type RequestSelection = {
   toolCallId: string | null;
@@ -125,29 +154,23 @@ export const AiChatPendingToolCallRequests = () => {
         activeIndex={currentIndex}
         cards={toolCallRequests}
         onIndexChange={pagerProps.onIndexChange}
+        onDragSelect={selectRequest}
       >
-        {(index, isCurrent) => {
-          const toolCallRequest = toolCallRequests[index];
-          const currentPager = isCurrent ? inlinePager : null;
+        {(index, isCurrent, isPreview) => {
+          const request = toolCallRequests[index];
+          const isFrontComponent =
+            request.status === 'pending' &&
+            request.pendingToolCall.kind === 'toolCallApproval' &&
+            isFrontComponentProposedToolCall(request.pendingToolCall.proposal);
 
           return (
-            <AiChatToolCallRequestStackContext.Provider
-              value={{ pager: currentPager }}
-            >
-              {toolCallRequest.status === 'pending' ? (
-                <AiChatAskCard
-                  pendingToolCall={toolCallRequest.pendingToolCall}
-                  isActive={isCurrent}
-                />
-              ) : (
-                <ApprovalCard contentVariant="plain" actions={currentPager}>
-                  <AiChatPausingToolStatusRenderer
-                    toolPart={toolCallRequest.toolPart}
-                    isStreaming={false}
-                  />
-                </ApprovalCard>
-              )}
-            </AiChatToolCallRequestStackContext.Provider>
+            <RequestCard
+              request={request}
+              pager={isCurrent ? inlinePager : null}
+              isFrontComponentActive={
+                isFrontComponent && (isCurrent || isPreview)
+              }
+            />
           );
         }}
       </AiChatApprovalStack>

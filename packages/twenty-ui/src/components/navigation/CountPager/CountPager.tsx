@@ -2,6 +2,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { isInteger } from '@sniptt/guards';
 import { clsx } from 'clsx';
 
+import { IconButton } from '@ui/components/input/IconButton/IconButton';
 import { LightIconButton } from '@ui/components/input/LightIconButton/LightIconButton';
 import { IconChevronLeft, IconChevronRight } from '@ui/icon';
 import { Text } from '@ui/primitives/typography/Text/Text';
@@ -26,6 +27,7 @@ export const CountPager = ({
   className,
   ...props
 }: CountPagerProps) => {
+  const PagerButton = isCompact ? IconButton : LightIconButton;
   const isVertical = orientation === 'vertical';
   const isIndexInRange =
     isInteger(index) && isInteger(count) && index >= 0 && index < count;
@@ -62,7 +64,8 @@ export const CountPager = ({
       children: (
         <>
           {positionPlacement === 'start' && position}
-          <LightIconButton
+          <PagerButton
+            variant="ghost"
             size="sm"
             shape={isCompact && !isVertical ? 'round' : 'square'}
             focusableWhenDisabled={canFocusBoundary}
@@ -71,9 +74,10 @@ export const CountPager = ({
             aria-label={previousLabel}
           >
             <IconChevronLeft className={styles.icon} />
-          </LightIconButton>
+          </PagerButton>
           {positionPlacement === 'between' && position}
-          <LightIconButton
+          <PagerButton
+            variant="ghost"
             size="sm"
             shape={isCompact && !isVertical ? 'round' : 'square'}
             focusableWhenDisabled={canFocusBoundary}
@@ -82,7 +86,7 @@ export const CountPager = ({
             aria-label={nextLabel}
           >
             <IconChevronRight className={styles.icon} />
-          </LightIconButton>
+          </PagerButton>
         </>
       ),
     },

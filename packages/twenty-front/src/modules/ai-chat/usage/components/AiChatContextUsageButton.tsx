@@ -14,6 +14,7 @@ import { IconWindow, IconGauge, IconUser } from 'twenty-ui/icon';
 import { Separator } from 'twenty-ui/primitives/layout';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { AiChatComposerHoverEnabledContext } from '@/ai-chat/contexts/AiChatComposerHoverEnabledContext';
 import { AiChatComposerActionsRowContext } from '@/ai-chat/contexts/AiChatComposerActionsRowContext';
 import { AiChatContextChatDetails } from '@/ai-chat/usage/components/AiChatContextChatDetails';
 import { AiChatContextUsageDetails } from '@/ai-chat/usage/components/AiChatContextUsageDetails';
@@ -65,6 +66,7 @@ export const AiChatContextUsageButton = () => {
     getFloatingProps,
   } = useAiChatHoverCard({
     placement: 'top-start',
+    isHoverEnabled: useContext(AiChatComposerHoverEnabledContext),
     role: 'dialog',
     onOpen: () => {
       setIsOverflowOpen(false);

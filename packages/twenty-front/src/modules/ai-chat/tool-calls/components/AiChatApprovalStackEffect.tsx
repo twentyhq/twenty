@@ -4,9 +4,17 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { ANIMATION } from 'twenty-ui/theme';
 
+const getCardBody = (surface: HTMLElement) =>
+  surface.querySelector<HTMLElement>(
+    doNotTranslate('[data-approval-card-content]'),
+  );
+
 type AiChatApprovalStackEffectProps = {
   activeCardId: string | undefined;
   isPaged: boolean;
+  dragHeight: number | undefined;
+  fadingIndex: number | undefined;
+  onFadeComplete: () => void;
   scrollerRef: RefObject<HTMLDivElement | null>;
   leavingRef: RefObject<HTMLDivElement | null>;
   onLeaveComplete: () => void;
@@ -15,6 +23,9 @@ type AiChatApprovalStackEffectProps = {
 export const AiChatApprovalStackEffect = ({
   activeCardId,
   isPaged,
+  dragHeight,
+  fadingIndex,
+  onFadeComplete,
   scrollerRef,
   leavingRef,
   onLeaveComplete,
@@ -29,17 +40,28 @@ export const AiChatApprovalStackEffect = ({
       return;
     }
 
-    const content = scroller.querySelector<HTMLElement>(
-      doNotTranslate('[data-approval-card-content]'),
+    const surface = scroller.parentElement;
+    const stack = surface?.parentElement;
+    if (isDefined(dragHeight)) {
+      stack?.style.setProperty('--approval-drag-height', `${dragHeight}px`);
+      if (isDefined(leaving)) {
+        onLeaveComplete();
+      }
+      return;
+    }
+
+    const heldHeight = parseFloat(
+      stack?.style.getPropertyValue('--approval-drag-height') ?? '',
     );
+    stack?.style.removeProperty('--approval-drag-height');
+    const wasDragging = Number.isFinite(heldHeight);
+    const content = getCardBody(scroller);
 
     scroller.scrollTop = 0;
     if (isDefined(content)) {
       content.scrollTop = 0;
     }
 
-    const surface = scroller.parentElement;
-    const stack = surface?.parentElement;
     if (
       !isDefined(stack) ||
       !isDefined(surface) ||
@@ -53,9 +75,9 @@ export const AiChatApprovalStackEffect = ({
       return;
     }
 
-    const previousHeight = parseFloat(
-      stack.style.getPropertyValue('--approval-stack-height'),
-    );
+    const previousHeight = wasDragging
+      ? heldHeight
+      : parseFloat(stack.style.getPropertyValue('--approval-stack-height'));
     const observer = new ResizeObserver(([entry]) => {
       stack.style.setProperty(
         '--approval-stack-height',
@@ -69,104 +91,111 @@ export const AiChatApprovalStackEffect = ({
     }
 
     const options = {
-      duration: (ANIMATION.duration.normal + ANIMATION.duration.instant) * 1000,
+      duration: ANIMATION.duration.normal * 1000,
       easing: 'ease-in-out',
     };
-
-    const exit = leaving?.animate(
-      [
-        { transform: 'none', opacity: 1 },
-        {
-          transform: 'translate(-4%, -28px) scale(0.9)',
-          opacity: 1,
-          offset: 0.5,
-        },
-        { transform: 'translateY(-36px) scale(0.82)', opacity: 0 },
-      ],
-      { ...options, fill: 'forwards' },
-    );
+    const exit = leaving?.animate([{ opacity: 1 }, { opacity: 0 }], options);
     if (isDefined(exit)) {
       exit.onfinish = onLeaveComplete;
     }
 
-    const enter = surface.animate(
-      isDefined(exit)
-        ? [
-            {
-              transform: 'translateY(-16px) scale(0.88)',
-              opacity: 0,
-              pointerEvents: 'none',
-            },
-            {
-              transform: 'translateX(5%) scale(0.9)',
-              opacity: 0,
-              offset: 0.22,
-              pointerEvents: 'none',
-            },
-            {
-              transform: 'translateX(3%) scale(0.94)',
-              opacity: 1,
-              offset: 0.43,
-              pointerEvents: 'none',
-            },
-            { transform: 'none', opacity: 1, pointerEvents: 'none' },
-          ]
-        : [{ opacity: 0.5 }, { opacity: 1 }],
-      options,
-    );
-    const fade = isDefined(exit)
-      ? scroller.animate(
+    const enter = wasDragging
+      ? undefined
+      : surface.animate(
           [
-            { opacity: 0 },
-            { opacity: 0, offset: 0.4 },
-            { opacity: 1, offset: 0.8 },
-            { opacity: 1 },
+            { opacity: isDefined(exit) ? 1 : 0.5, pointerEvents: 'none' },
+            { opacity: 1, pointerEvents: 'none' },
           ],
           options,
-        )
-      : undefined;
-
+        );
     const heightDelta =
       (leaving?.offsetHeight || previousHeight) - scroller.offsetHeight;
-    // Resize only the body so the header and actions stay in view.
-    const height = content?.offsetHeight ?? 0;
-    const resize =
-      isDefined(content) && Math.abs(heightDelta) >= 1
-        ? content.animate(
-            [
-              {
-                height: `${Math.max(0, height + heightDelta)}px`,
-                overflow: 'clip',
-              },
-              { height: `${height}px`, overflow: 'clip' },
-            ],
-            {
-              ...options,
-              easing: isDefined(exit)
-                ? 'cubic-bezier(0.64, 0, 0.3, 1)'
-                : 'ease-out',
-            },
-          )
-        : undefined;
+
+    // Keep both footers on the same baseline throughout the fade.
+    const resizeBody = (body: HTMLElement | null, isLeaving: boolean) => {
+      if (!isDefined(body) || Math.abs(heightDelta) < 1) {
+        return;
+      }
+
+      const start = body.offsetHeight + (isLeaving ? 0 : heightDelta);
+      return body.animate(
+        [
+          { height: `${Math.max(0, start)}px`, overflow: 'clip' },
+          { height: `${Math.max(0, start - heightDelta)}px`, overflow: 'clip' },
+        ],
+        options,
+      );
+    };
+
+    const resize = resizeBody(content, false);
+    const resizeLeaving = isDefined(leaving)
+      ? resizeBody(getCardBody(leaving), true)
+      : undefined;
 
     return () => {
       observer.disconnect();
-      enter.cancel();
+      enter?.cancel();
       if (isDefined(exit)) {
         exit.onfinish = null;
         exit.cancel();
       }
-      fade?.cancel();
       resize?.cancel();
+      resizeLeaving?.cancel();
     };
   }, [
     activeCardId,
+    dragHeight,
     isPaged,
     scrollerRef,
     leavingRef,
     onLeaveComplete,
     shouldReduceMotion,
   ]);
+
+  useLayoutEffect(() => {
+    const stack = scrollerRef.current?.parentElement?.parentElement;
+    if (!isDefined(stack) || !isDefined(dragHeight)) {
+      return;
+    }
+
+    // The cards can have different header and action heights.
+    const surfaces = Array.from(
+      stack.querySelectorAll<HTMLElement>(doNotTranslate('[data-turn]')),
+    );
+    const bodies = surfaces.map((surface) => {
+      const body = getCardBody(surface);
+      const fixedHeight =
+        (surface.firstElementChild?.clientHeight ?? 0) -
+        (body?.offsetHeight ?? 0);
+
+      return { body, height: Math.max(0, dragHeight - fixedHeight) };
+    });
+
+    for (const { body, height } of bodies) {
+      body?.style.setProperty('--body-height', `${height}px`);
+    }
+
+    const outgoing = surfaces.find(
+      (surface) => surface.dataset.turn === 'from',
+    );
+    const fade = outgoing?.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: ANIMATION.duration.fast * 1000,
+      easing: 'ease-out',
+    });
+    if (isDefined(fade)) {
+      fade.onfinish = onFadeComplete;
+    }
+
+    return () => {
+      if (isDefined(fade)) {
+        fade.onfinish = null;
+        fade.cancel();
+      }
+      for (const { body } of bodies) {
+        body?.style.removeProperty('--body-height');
+      }
+    };
+  }, [activeCardId, dragHeight, fadingIndex, onFadeComplete, scrollerRef]);
 
   return null;
 };

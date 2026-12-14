@@ -152,6 +152,28 @@ describe('AiChatRecordApprovalDeck', () => {
     );
   });
 
+  it('moves the front approval to the back when pulling the header without answering', async () => {
+    const user = userEvent.setup();
+    renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
+    const header = screen.getByText('Update');
+
+    await user.pointer([
+      { keys: '[MouseLeft>]', target: header, coords: { y: 80 } },
+      { target: header, coords: { y: 180 } },
+    ]);
+    expect(screen.getByText('2/2')).toBeVisible();
+    await user.pointer({
+      keys: '[/MouseLeft]',
+      target: screen.getByText('Create 3'),
+    });
+    await waitFor(() => expect(screen.queryByText('Update person')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Create 3' })).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Show request 1 of 2' }),
+    ).toBeVisible();
+    expect(answerAiChatToolCall).not.toHaveBeenCalled();
+  });
+
   it('counts records, not cards, in the approve all label', () => {
     renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
 

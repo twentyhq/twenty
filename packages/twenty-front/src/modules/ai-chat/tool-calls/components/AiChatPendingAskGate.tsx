@@ -9,6 +9,7 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { AiChatComposerHoverEnabledContext } from '@/ai-chat/contexts/AiChatComposerHoverEnabledContext';
 import { aiChatInputIsEmptyFamilySelector } from '@/ai-chat/states/selectors/aiChatInputIsEmptyFamilySelector';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -44,33 +45,49 @@ const StyledComposer = styled.div`
       --composer-transition: 0s;
     }
 
-    gap: ${themeCssVariables.spacing[2]};
+    background: ${themeCssVariables.background.primary};
+    border: var(--composer-border-width) solid
+      ${themeCssVariables.border.color.medium};
+    border-radius: calc(
+      ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]}
+    );
+    box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
+      ${themeCssVariables.boxShadow.color};
+    transition:
+      border-radius var(--composer-transition),
+      corner-shape var(--composer-transition);
+  }
+
+  &[data-compact-composer] {
+    border-radius: ${themeCssVariables.spacing[5]};
+    corner-shape: round;
   }
 `;
 
 const StyledPagerSlot = styled.div`
   align-items: center;
-  background: ${themeCssVariables.background.secondary};
-  border: var(--composer-border-width) solid
-    ${themeCssVariables.border.color.medium};
-  border-radius: calc(
-    ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]}
-  );
-  box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
-    ${themeCssVariables.boxShadow.color};
+  background-color: ${themeCssVariables.background.secondary};
+  border-end-start-radius: inherit;
+  border-inline-end: var(--composer-border-width) solid
+    ${themeCssVariables.border.color.light};
+  border-start-start-radius: inherit;
+  box-sizing: border-box;
+  corner-shape: inherit;
   display: flex;
   flex-shrink: 0;
   justify-content: center;
-  padding-inline: calc(
-    ${themeCssVariables.spacing[2]} - var(--composer-border-width)
+  min-inline-size: calc(
+    ${themeCssVariables.spacing[10]} - var(--composer-border-width)
   );
-  transition:
-    border-radius var(--composer-transition),
-    corner-shape var(--composer-transition);
+  padding-inline: calc(
+    ${themeCssVariables.spacing[0.5]} - var(--composer-border-width)
+  );
+  transition: padding-inline var(--composer-transition);
 
   [data-compact-composer] & {
-    border-radius: ${themeCssVariables.spacing[5]};
-    corner-shape: round;
+    padding-inline: calc(
+      ${themeCssVariables.spacing[2]} - var(--composer-border-width)
+    );
   }
 
   &:empty {
@@ -98,6 +115,7 @@ export const AiChatPendingAskGate = ({
     null,
   );
   const [isComposerEditing, setIsComposerEditing] = useState(false);
+  const [isHoverEnabled, setIsHoverEnabled] = useState(true);
   const isCompact =
     hasApprovalComposer && canCollapse && isInputEmpty && !isComposerEditing;
 
@@ -162,11 +180,20 @@ export const AiChatPendingAskGate = ({
         <StyledComposer
           data-approval-composer={hasApprovalComposer || undefined}
           data-compact-composer={isCompact || undefined}
+          onPointerDownCapture={() => setIsHoverEnabled(!isCompact)}
+          onPointerMove={
+            isHoverEnabled ? undefined : () => setIsHoverEnabled(true)
+          }
+          onPointerLeave={
+            isHoverEnabled ? undefined : () => setIsHoverEnabled(true)
+          }
           onFocus={handleFocus}
           onKeyDown={handleKeyDown}
         >
           <StyledPagerSlot ref={setPagerContainer} />
-          {children}
+          <AiChatComposerHoverEnabledContext.Provider value={isHoverEnabled}>
+            {children}
+          </AiChatComposerHoverEnabledContext.Provider>
         </StyledComposer>
       )}
     </StyledInputStack>

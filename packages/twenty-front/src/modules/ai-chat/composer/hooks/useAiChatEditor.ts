@@ -264,5 +264,5 @@ export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
     );
   }, [draft, editor]);
 
-  return { editor, hasPendingApproval };
+  return { editor };
 };

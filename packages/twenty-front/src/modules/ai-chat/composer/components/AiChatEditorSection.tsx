@@ -10,7 +10,6 @@ import { EditorContent } from '@tiptap/react';
 import { useLingui } from '@lingui/react/macro';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
 import { AiChatComposerQuote } from '@/ai-chat/composer/components/AiChatComposerQuote';
 import { AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK } from '@/ai-chat/composer/constants/AiChatComposerInputAreaPaddingBlock';
 import { AI_CHAT_COMPOSER_OVERLAP } from '@/ai-chat/constants/AiChatComposerOverlap';
@@ -103,22 +102,24 @@ const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
     isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
 
   [data-approval-composer] & {
-    border-width: var(--composer-border-width);
-    min-height: ${AI_CHAT_COMPOSER_MIN_HEIGHT};
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    min-height: calc(
+      ${AI_CHAT_COMPOSER_MIN_HEIGHT} - 2 * var(--composer-border-width)
+    );
     min-width: 0;
     padding-bottom: ${themeCssVariables.spacing[10]};
     position: relative;
     transition:
-      border-radius var(--composer-transition),
-      corner-shape var(--composer-transition),
       min-height var(--composer-transition),
       padding var(--composer-transition);
   }
 
   [data-compact-composer] & {
-    border-radius: ${themeCssVariables.spacing[5]};
-    corner-shape: round;
-    min-height: ${themeCssVariables.spacing[10]};
+    min-height: calc(
+      ${themeCssVariables.spacing[10]} - 2 * var(--composer-border-width)
+    );
     padding: 0;
   }
 `;
@@ -127,22 +128,6 @@ const StyledComposerStack = styled.div`
   display: flex;
   flex-direction: column;
   width: 100%;
-`;
-
-const StyledApprovalAvatar = styled.div`
-  display: flex;
-  inset-inline-start: calc(
-    ${themeCssVariables.spacing[2]} + var(--composer-border-width)
-  );
-  opacity: 0;
-  pointer-events: none;
-  position: absolute;
-  top: calc(${themeCssVariables.spacing[2]} + var(--composer-border-width));
-  transition: opacity var(--composer-transition);
-
-  [data-compact-composer] & {
-    opacity: 1;
-  }
 `;
 
 const StyledEditorWrapper = styled.div<{ isMobile: boolean }>`
@@ -168,9 +153,7 @@ const StyledEditorWrapper = styled.div<{ isMobile: boolean }>`
     padding-block: calc(
       ${themeCssVariables.spacing[3]} - var(--composer-border-width)
     );
-    padding-inline-start: calc(
-      ${themeCssVariables.spacing[9]} + var(--composer-border-width)
-    );
+    padding-inline-start: ${themeCssVariables.spacing[3]};
     padding-inline-end: ${themeCssVariables.spacing[10]};
 
     p,
@@ -245,11 +228,10 @@ const EditableAiChatEditorSection = () => {
   const isAssistantInConversation = !isDirectMessage && isAssistantParticipant;
 
   const { sendAiChatComposerMessage } = useSendAiChatComposerMessage();
-  const { editor, hasPendingApproval } = useAiChatEditor({
+  const { editor } = useAiChatEditor({
     onSend: sendAiChatComposerMessage,
   });
 
-  const [isInputHovered, setIsInputHovered] = useState(false);
   const insertDictatedText = useInsertDictatedText(editor);
   const [dictationInterimText, setDictationInterimText] = useState('');
   const aiChatComposerAttachments = useAtomFamilyStateValue(
@@ -274,24 +256,7 @@ const EditableAiChatEditorSection = () => {
     <StyledInputBox isMobile={isMobile}>
       <AiChatComposerQuote />
       <AiChatComposerAttachmentPreviews />
-      <StyledEditorWrapper
-        isMobile={isMobile}
-        onPointerEnter={(event) => {
-          if (hasPendingApproval && event.pointerType === 'mouse') {
-            setIsInputHovered(true);
-          }
-        }}
-        onPointerLeave={() => setIsInputHovered(false)}
-      >
-        {hasPendingApproval && (
-          <StyledApprovalAvatar>
-            <AiChatAssistantAvatar
-              size={20}
-              activity={isInputHovered ? 'idle' : 'static'}
-              followsPointer={isInputHovered}
-            />
-          </StyledApprovalAvatar>
-        )}
+      <StyledEditorWrapper isMobile={isMobile}>
         <EditorContent editor={editor} />
       </StyledEditorWrapper>
       {!isDirectMessage && (

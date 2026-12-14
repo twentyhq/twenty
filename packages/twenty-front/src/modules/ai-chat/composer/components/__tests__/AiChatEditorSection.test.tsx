@@ -91,24 +91,6 @@ describe('AiChatEditorSection', () => {
     expect(screen.getByRole('button', { name: /send/i })).toBeInTheDocument();
   });
 
-  it('animates the approval assistant only while hovering the input', async () => {
-    useAiChatEditor.mockReturnValue({ editor, hasPendingApproval: true });
-    const { container } = renderEditorSection({ threadId: NEW_CHAT_THREAD_ID });
-    const avatar = container.querySelector('[data-size="20"][data-activity]');
-
-    expect(avatar).toHaveAttribute('data-activity', 'static');
-    expect(avatar).not.toHaveAttribute('data-tracks-pointer');
-
-    const user = userEvent.setup();
-    await user.hover(editor.view.dom);
-    expect(avatar).toHaveAttribute('data-activity', 'idle');
-    expect(avatar).toHaveAttribute('data-tracks-pointer');
-
-    await user.unhover(editor.view.dom);
-    expect(avatar).toHaveAttribute('data-activity', 'static');
-    expect(avatar).not.toHaveAttribute('data-tracks-pointer');
-  });
-
   it('shows attachments above the message editor and removes them', async () => {
     renderEditorSection({
       threadId: NEW_CHAT_THREAD_ID,

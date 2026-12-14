@@ -201,6 +201,7 @@ export const AiChatApprovalReviewDeck = ({
         cards={cards}
         disabled={disabled}
         onIndexChange={pagerProps.onIndexChange}
+        onDragSelect={onActiveIndexChange}
       >
         {renderCard}
       </AiChatApprovalStack>

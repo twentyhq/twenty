@@ -422,6 +422,38 @@ describe('AiChatPendingAskGate', () => {
     expect(pager).toHaveAttribute('data-orientation', 'horizontal');
   });
 
+  it.each([4, 15])(
+    'keeps the pager vertical through all %i requests while editing',
+    async (count) => {
+      mockPendingToolCalls(
+        Array.from({ length: count }, (_, index) => ({
+          ...EMAIL_APPROVAL,
+          toolCallId: `call-${index}`,
+        })),
+      );
+      renderGate();
+
+      const user = userEvent.setup();
+      const input = screen.getByRole('textbox', { name: 'Message' });
+      const pager = screen.getByRole('group', { name: 'Requests' });
+      await user.click(input);
+      for (let index = 1; index <= count; index++) {
+        expect(pager).toHaveAttribute('data-orientation', 'vertical');
+        expect(pager).toHaveTextContent(`${index}/${count}`);
+        expect(input).toHaveFocus();
+        if (index < count) {
+          await user.click(
+            screen.getByRole('button', { name: 'Next request' }),
+          );
+        }
+      }
+
+      await user.keyboard('{Escape}');
+      expect(pager).toHaveAttribute('data-orientation', 'horizontal');
+      expect(pager).toHaveTextContent(`${count}/${count}`);
+    },
+  );
+
   it('shows up to nine pending cards behind the current request without losing editor focus', async () => {
     mockPendingToolCalls(
       Array.from({ length: 15 }, (_, index) => ({
@@ -450,6 +482,130 @@ describe('AiChatPendingAskGate', () => {
       screen.getByRole('button', { name: 'Show request 1 of 15' }),
     );
     expect(screen.getByText('1/15')).toBeVisible();
+  });
+
+  it('wraps backwards through requests without losing the draft', async () => {
+    mockPendingToolCalls([
+      APP_TOOL_APPROVAL,
+      {
+        ...EMAIL_APPROVAL,
+        toolCallId: 'call-3',
+        proposal: { ...EMAIL_APPROVAL.proposal, summary: 'Other email' },
+      },
+      EMAIL_APPROVAL,
+    ]);
+    renderGate();
+
+    const user = userEvent.setup();
+    const input = screen.getByRole('textbox', { name: 'Message' });
+    await user.type(input, 'Change the date');
+    const edge = screen.getByRole('button', { name: 'Show request 3 of 3' });
+    const preview = screen.getByText('Your renewal');
+
+    expect(preview).not.toBeVisible();
+    await user.pointer([
+      { keys: '[MouseLeft>]', target: edge, coords: { y: 200 } },
+      { target: edge, coords: { y: 80 } },
+    ]);
+    expect(preview).toBeVisible();
+    expect(screen.getByText('3/3')).toBeVisible();
+
+    await user.pointer({ keys: '[/MouseLeft]', target: preview });
+    expect(screen.getByText('3/3')).toBeVisible();
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue('Change the date');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Show request 1 of 3' }),
+    );
+    expect(screen.getByText('1/3')).toBeVisible();
+  });
+
+  it('cycles the whole pile in either direction during a single drag', async () => {
+    mockPendingToolCalls(
+      Array.from({ length: 15 }, (_, index) => ({
+        ...EMAIL_APPROVAL,
+        toolCallId: `call-${index}`,
+      })),
+    );
+    renderGate();
+    const user = userEvent.setup();
+    const target = screen.getByRole('button', { name: 'Show request 5 of 15' });
+
+    await user.pointer([
+      { keys: '[MouseLeft>]', target, coords: { y: 200 } },
+      { target, coords: { y: 216 } },
+    ]);
+    expect(screen.getByText('1/15')).toBeVisible();
+    await user.pointer({ target, coords: { y: 310 } });
+    expect(screen.getByText('2/15')).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Show request 1 of 15' }),
+    ).toBeNull();
+
+    await user.pointer({ target, coords: { y: 430 } });
+    expect(screen.getByText('3/15')).toBeVisible();
+    await user.pointer({ target, coords: { y: 90 } });
+    expect(screen.getByText('15/15')).toBeVisible();
+    await user.pointer({ keys: '[/MouseLeft]', target });
+    expect(screen.getByText('15/15')).toBeVisible();
+  });
+
+  it('keeps the held request visible at the back until release in a long pile', async () => {
+    mockPendingToolCalls(
+      Array.from({ length: 15 }, (_, index) => ({
+        ...EMAIL_APPROVAL,
+        toolCallId: `call-${index}`,
+      })),
+    );
+    renderGate();
+    const user = userEvent.setup();
+    const held = screen.getByRole('button', { name: 'Show request 2 of 15' });
+    const target = screen.getByRole('button', { name: 'Show request 4 of 15' });
+
+    await user.pointer([
+      { keys: '[MouseLeft>]', target: held, coords: { y: 200 } },
+      { target, coords: { y: 424 } },
+    ]);
+
+    expect(screen.getByText('3/15')).toBeVisible();
+    expect(
+      screen.getAllByRole('button', { name: /Show request/ }),
+    ).toHaveLength(9);
+    expect(
+      screen.getByRole('button', { name: 'Show request 2 of 15' }),
+    ).toBeVisible();
+
+    await user.pointer({ keys: '[/MouseLeft]', target });
+    expect(
+      screen.queryByRole('button', { name: 'Show request 2 of 15' }),
+    ).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Show request 12 of 15' }),
+    ).toBeVisible();
+  });
+
+  it('skips answered requests when rotating and snaps back on a short pull', async () => {
+    useAiChatToolCallRequests.mockReturnValue([
+      toPendingRequest(APP_TOOL_APPROVAL),
+      toAnsweredRequest('call-1'),
+      toPendingRequest(EMAIL_APPROVAL),
+    ]);
+    renderGate();
+    const user = userEvent.setup();
+    const target = screen.getByRole('button', { name: 'Show request 3 of 3' });
+    await user.pointer([
+      { keys: '[MouseLeft>]', target, coords: { y: 100 } },
+      { target, coords: { y: 120 } },
+      { keys: '[/MouseLeft]', target },
+    ]);
+    expect(screen.getByText('1/3')).toBeVisible();
+    await user.pointer([
+      { keys: '[MouseLeft>]', target, coords: { y: 100 } },
+      { target, coords: { y: 200 } },
+      { keys: '[/MouseLeft]', target: screen.getByText('Your renewal') },
+    ]);
+    expect(screen.getByText('3/3')).toBeVisible();
   });
 
   it('only shows pending requests behind the active card', async () => {
