@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { extname } from 'path';
-
 import { EMAIL_IMAGE_MIME_TYPES } from 'twenty-shared/constants';
 import { FileFolder } from 'twenty-shared/types';
 import {
@@ -10,10 +8,8 @@ import {
   isDefined,
   isHttpUrl,
 } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import {
   EmailingDomainException,
   EmailingDomainExceptionCode,
@@ -24,7 +20,6 @@ import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.s
 import { fileFolderConfigs } from 'src/engine/core-modules/file/interfaces/file-folder.interface';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
-import { removeFileFolderFromFileEntityPath } from 'src/engine/core-modules/file/utils/remove-file-folder-from-file-entity-path.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type CampaignImage } from 'src/modules/emailing/types/campaign-image.type';
 import { transformCampaignImages } from 'src/modules/emailing/utils/transform-campaign-images.util';
@@ -33,7 +28,7 @@ const CAMPAIGN_IMAGE_SOURCE_FOLDERS = [
   FileFolder.EmailImage,
   FileFolder.AgentChat,
   FileFolder.FilesField,
-] as const;
+];
 
 @Injectable()
 export class CampaignImageService {
@@ -180,7 +175,7 @@ export class CampaignImageService {
     const files = await this.fileService.getFilesByIds({
       fileIds,
       workspaceId,
-      allowedFileFolders: [...CAMPAIGN_IMAGE_SOURCE_FOLDERS],
+      allowedFileFolders: CAMPAIGN_IMAGE_SOURCE_FOLDERS,
     });
     const recordFileIdsWithoutSignedUrl = files
       .filter(
@@ -223,7 +218,7 @@ export class CampaignImageService {
       imageFiles.map(async (file): Promise<[string, CampaignImage]> => {
         const fileId = await this.storeFile({
           file,
-          targetApplication: workspaceCustomFlatApplication,
+          applicationId: workspaceCustomFlatApplication.id,
           workspaceId,
         });
         const src = await this.fileUrlService.signFileByIdUrl({
@@ -241,52 +236,24 @@ export class CampaignImageService {
 
   private async storeFile({
     file,
-    targetApplication,
+    applicationId,
     workspaceId,
   }: {
     file: FileEntity;
-    targetApplication: FlatApplication;
+    applicationId: string;
     workspaceId: string;
   }): Promise<string> {
-    const sourceFileFolder = CAMPAIGN_IMAGE_SOURCE_FOLDERS.find((fileFolder) =>
-      file.path.startsWith(`${fileFolder}/`),
-    );
-
-    if (
-      !isDefined(sourceFileFolder) ||
-      sourceFileFolder === FileFolder.EmailImage
-    ) {
+    if (file.path.startsWith(`${FileFolder.EmailImage}/`)) {
       return file.id;
     }
 
-    const sourceApplication =
-      await this.applicationService.findInstalledFlatApplicationOrThrow({
-        applicationId: file.applicationId,
-        workspaceId,
-      });
-
-    const fileId = v4();
-
-    await this.fileStorageService.copyFile({
-      from: {
-        workspaceId,
-        applicationUniversalIdentifier: sourceApplication.universalIdentifier,
-        fileFolder: sourceFileFolder,
-        resourcePath: removeFileFolderFromFileEntityPath(file.path),
-      },
-      to: {
-        workspaceId,
-        applicationUniversalIdentifier: targetApplication.universalIdentifier,
-        fileFolder: FileFolder.EmailImage,
-        resourcePath: `${fileId}${extname(file.path)}`,
-      },
-      fileId,
-      applicationId: targetApplication.id,
-      mimeType: file.mimeType,
-      size: file.size,
+    const copiedFile = await this.fileStorageService.copyFileToFolder({
+      file,
+      workspaceId,
+      to: { fileFolder: FileFolder.EmailImage, applicationId },
       settings: { isTemporaryFile: false, toDelete: false },
     });
 
-    return fileId;
+    return copiedFile.id;
   }
 }
