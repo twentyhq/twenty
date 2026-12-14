@@ -10,6 +10,7 @@ import { useRelevantRecordsGqlFields } from '@/object-record/record-field/hooks/
 import { recordIndexCalendarFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexCalendarFieldMetadataIdComponentState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { buildGroupByFieldObject } from '@/page-layout/widgets/graph/utils/buildGroupByFieldObject';
+import { useDashboardWidgetQueryContext } from '@/page-layout/widgets/hooks/useDashboardWidgetQueryContext';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { useQuery } from '@apollo/client/react';
 import { useMemo } from 'react';
@@ -74,9 +75,12 @@ export const useRecordCalendarGroupByRecords = (
   });
 
   const apolloCoreClient = useApolloCoreClient();
+  const dashboardWidgetQueryContext =
+    useDashboardWidgetQueryContext('group_records');
 
   const { data, loading, error } = useQuery(groupByRecordsQuery, {
     client: apolloCoreClient,
+    context: dashboardWidgetQueryContext,
     skip:
       !isDefined(calendarFieldMetadataItem) ||
       groupBy.length === 0 ||

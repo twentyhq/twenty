@@ -2,6 +2,7 @@ import { useLazyQuery } from '@apollo/client/react';
 import { useCallback, useMemo } from 'react';
 
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
+import { useDashboardWidgetQueryContext } from '@/page-layout/widgets/hooks/useDashboardWidgetQueryContext';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { getRecordsFromRecordConnection } from '@/object-record/cache/utils/getRecordsFromRecordConnection';
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
@@ -43,6 +44,7 @@ export const useLazyFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
   });
 
   const apolloCoreClient = useApolloCoreClient();
+  const dashboardWidgetQueryContext = useDashboardWidgetQueryContext('records');
 
   const { findManyRecordsQuery, relationsWithArgumentsVariables } =
     useFindManyRecordsQuery({
@@ -118,6 +120,7 @@ export const useLazyFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
     // the ObservableQuery is updated, preventing AbortError rejections.
     const result = await findManyRecords({
       variables: defaultVariables,
+      context: dashboardWidgetQueryContext,
     }).retain();
 
     if (isDefined(result?.error) && shouldToastOnError) {
@@ -159,6 +162,7 @@ export const useLazyFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
   }, [
     hasReadPermission,
     findManyRecords,
+    dashboardWidgetQueryContext,
     defaultVariables,
     objectMetadataItem.namePlural,
     queryIdentifier,

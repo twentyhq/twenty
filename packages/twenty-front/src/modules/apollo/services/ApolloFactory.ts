@@ -17,6 +17,7 @@ import { logDebug } from '~/utils/logDebug';
 
 import { REST_API_BASE_URL } from '@/apollo/constants/RestApiBaseUrl';
 import { type ApolloManager } from '@/apollo/types/ApolloManager';
+import { dashboardWidgetTraceLink } from '@/apollo/utils/dashboardWidgetTraceLink';
 import { isSessionSupersededGraphQLError } from '@/apollo/utils/isSessionSupersededGraphQLError';
 import { isUnauthenticatedGraphQLError } from '@/apollo/utils/isUnauthenticatedGraphQLError';
 import { loggerLink } from '@/apollo/utils/loggerLink';
@@ -302,6 +303,7 @@ export class ApolloFactory implements ApolloManager {
         retryLink,
         streamingRestLink,
         restLink,
+        dashboardWidgetTraceLink,
         uploadLink,
       ] as ApolloLink[];
 

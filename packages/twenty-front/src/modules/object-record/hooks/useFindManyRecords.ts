@@ -7,6 +7,7 @@ import {
 } from 'twenty-shared/utils';
 
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
+import { useDashboardWidgetQueryContext } from '@/page-layout/widgets/hooks/useDashboardWidgetQueryContext';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type ObjectMetadataItemIdentifier } from '@/object-metadata/types/ObjectMetadataItemIdentifier';
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
@@ -55,6 +56,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
     objectNameSingular,
   });
   const apolloCoreClient = useApolloCoreClient();
+  const dashboardWidgetQueryContext = useDashboardWidgetQueryContext('records');
   const { findManyRecordsQuery, relationsWithArgumentsVariables } =
     useFindManyRecordsQuery({
       objectNameSingular,
@@ -112,6 +114,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
       },
       fetchPolicy: fetchPolicy,
       client: apolloCoreClient,
+      context: dashboardWidgetQueryContext,
     });
 
   // TODO: Refactor these useEffects to avoid unnecessary re-renders (see PR #18584 review)

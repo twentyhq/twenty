@@ -1,4 +1,5 @@
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
+import { useDashboardWidgetQueryContext } from '@/page-layout/widgets/hooks/useDashboardWidgetQueryContext';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -31,6 +32,8 @@ export const useRecordIndexGroupsRecordsLazyGroupBy = ({
 }) => {
   const { objectMetadataItems } = useObjectMetadataItems();
   const apolloCoreClient = useApolloCoreClient();
+  const dashboardWidgetQueryContext =
+    useDashboardWidgetQueryContext('group_records');
 
   const { combinedFilters, orderBy, recordGqlFields, recordGroupsLimit } =
     useRecordIndexGroupCommonQueryVariables();
@@ -79,11 +82,13 @@ export const useRecordIndexGroupsRecordsLazyGroupBy = ({
     (options?: { variables?: Record<string, unknown> }) =>
       apolloCoreClient.query<GroupsRecordsGroupByLazyResult>({
         query: recordIndexGroupsRecordGroupsGroupByQuery,
+        context: dashboardWidgetQueryContext,
         variables: { ...defaultVariables, ...options?.variables },
         fetchPolicy: 'no-cache',
       }),
     [
       apolloCoreClient,
+      dashboardWidgetQueryContext,
       recordIndexGroupsRecordGroupsGroupByQuery,
       defaultVariables,
     ],

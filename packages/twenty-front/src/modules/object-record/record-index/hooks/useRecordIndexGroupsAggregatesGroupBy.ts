@@ -1,4 +1,5 @@
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
+import { useDashboardWidgetQueryContext } from '@/page-layout/widgets/hooks/useDashboardWidgetQueryContext';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
@@ -44,6 +45,8 @@ export const useRecordIndexGroupsAggregatesGroupBy = ({
   recordIndexGroupAggregateOperation: ExtendedAggregateOperations;
 }) => {
   const apolloCoreClient = useApolloCoreClient();
+  const dashboardWidgetQueryContext =
+    useDashboardWidgetQueryContext('group_aggregates');
 
   const currentRecordFilterGroups = useAtomComponentStateValue(
     currentRecordFilterGroupsComponentState,
@@ -146,6 +149,7 @@ export const useRecordIndexGroupsAggregatesGroupBy = ({
         : {}),
     },
     client: apolloCoreClient,
+    context: dashboardWidgetQueryContext,
   });
 
   return {

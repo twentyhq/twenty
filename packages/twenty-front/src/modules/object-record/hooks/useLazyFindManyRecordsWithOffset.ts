@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
+import { useDashboardWidgetQueryContext } from '@/page-layout/widgets/hooks/useDashboardWidgetQueryContext';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { getRecordsFromRecordConnection } from '@/object-record/cache/utils/getRecordsFromRecordConnection';
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
@@ -33,6 +34,7 @@ export const useLazyFindManyRecordsWithOffset = ({
   });
 
   const apolloCoreClient = useApolloCoreClient();
+  const dashboardWidgetQueryContext = useDashboardWidgetQueryContext('records');
 
   const { findManyRecordsQuery, relationsWithArgumentsVariables } =
     useFindManyRecordsQuery({
@@ -67,6 +69,7 @@ export const useLazyFindManyRecordsWithOffset = ({
       const result =
         await apolloCoreClient.query<RecordGqlOperationFindManyResult>({
           query: findManyRecordsQuery,
+          context: dashboardWidgetQueryContext,
           variables: {
             ...params,
             limit,
@@ -100,6 +103,7 @@ export const useLazyFindManyRecordsWithOffset = ({
     [
       hasReadPermission,
       apolloCoreClient,
+      dashboardWidgetQueryContext,
       findManyRecordsQuery,
       params,
       relationsWithArgumentsVariables,

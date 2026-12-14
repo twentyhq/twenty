@@ -1,6 +1,7 @@
 import { useQuery } from '@apollo/client/react';
 
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
+import { useDashboardWidgetQueryContext } from '@/page-layout/widgets/hooks/useDashboardWidgetQueryContext';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type RecordGqlFieldsAggregate } from '@/object-record/graphql/types/RecordGqlFieldsAggregate';
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
@@ -36,6 +37,8 @@ export const useAggregateRecords = <T extends AggregateRecordsData>({
   });
 
   const apolloCoreClient = useApolloCoreClient();
+  const dashboardWidgetQueryContext =
+    useDashboardWidgetQueryContext('aggregate');
 
   const { aggregateQuery, gqlFieldToFieldMap } = useAggregateRecordsQuery({
     objectNameSingular,
@@ -58,6 +61,7 @@ export const useAggregateRecords = <T extends AggregateRecordsData>({
         filter,
       },
       client: apolloCoreClient,
+      context: dashboardWidgetQueryContext,
     });
 
   const formattedData: AggregateRecordsData = {};

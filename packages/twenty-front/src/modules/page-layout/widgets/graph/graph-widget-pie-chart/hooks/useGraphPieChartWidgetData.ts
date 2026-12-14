@@ -10,6 +10,7 @@ import { determineGraphColorMode } from '@/page-layout/widgets/graph/utils/deter
 import { extractPieChartDataConfiguration } from '@/page-layout/widgets/graph/utils/extractPieChartDataConfiguration';
 import { parseGraphColor } from '@/page-layout/widgets/graph/utils/parseGraphColor';
 import { useQuery } from '@apollo/client/react';
+import { useDashboardWidgetQueryContext } from '@/page-layout/widgets/hooks/useDashboardWidgetQueryContext';
 import { isString } from '@sniptt/guards';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -49,6 +50,7 @@ export const useGraphPieChartWidgetData = ({
   });
 
   const dashboardChartFilterInput = useDashboardChartFilterInput(widgetId);
+  const dashboardWidgetQueryContext = useDashboardWidgetQueryContext('chart');
 
   const dashboardChartConfiguration = useDashboardChartConfiguration({
     widgetId,
@@ -65,6 +67,7 @@ export const useGraphPieChartWidgetData = ({
     loading,
     error,
   } = useQuery(PieChartDataDocument, {
+    context: dashboardWidgetQueryContext,
     variables: {
       input: {
         objectMetadataId: objectMetadataItemId,

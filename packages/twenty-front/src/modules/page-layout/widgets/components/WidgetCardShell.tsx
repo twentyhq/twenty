@@ -4,6 +4,7 @@ import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { PageLayoutWidgetForbiddenDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay';
 import { PageLayoutWidgetInvalidConfigDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetInvalidConfigDisplay';
 import { WidgetContentRenderer } from '@/page-layout/widgets/components/WidgetContentRenderer';
+import { DashboardWidgetContext } from '@/page-layout/widgets/states/contexts/DashboardWidgetContext';
 import { WidgetComponentInstanceContext } from '@/page-layout/widgets/states/contexts/WidgetComponentInstanceContext';
 import { type WidgetAccessDenialInfo } from '@/page-layout/widgets/types/WidgetAccessDenialInfo';
 import { type WidgetCardVariant } from '@/page-layout/widgets/types/WidgetCardVariant';
@@ -148,7 +149,15 @@ export const WidgetCardShell = ({
                 widget.objectMetadataId,
               ]}
             >
-              <WidgetContentRenderer widget={widget} />
+              <DashboardWidgetContext.Provider
+                value={
+                  currentPageLayout.type === PageLayoutType.DASHBOARD
+                    ? widget
+                    : null
+                }
+              >
+                <WidgetContentRenderer widget={widget} />
+              </DashboardWidgetContext.Provider>
             </ErrorBoundary>
           ) : (
             <StyledNoAccessContainer>
