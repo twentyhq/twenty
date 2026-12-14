@@ -2901,7 +2901,7 @@ msgstr "Dodaj sekcję"
 #. js-lingui-id: 5mylAo
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Add shared inbox"
-msgstr ""
+msgstr "Dodaj wspólną skrzynkę odbiorczą"
 
 #. js-lingui-id: TdZwYb
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
@@ -8092,7 +8092,7 @@ msgstr "Potwierdź obniżenie"
 #. js-lingui-id: 5/Lbx1
 #: src/modules/settings/profile/components/EmailField.tsx
 msgid "Confirm it is you before changing your email address."
-msgstr ""
+msgstr "Potwierdź, że to Ty, przed zmianą adresu e-mail."
 
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -9085,6 +9085,11 @@ msgstr "Utwórz nowy kontakt i powiąż go z firmą. Szczegóły: "
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Create a new record in this view. Details: "
 msgstr "Utwórz nowy rekord w tym widoku. Szczegóły: "
+
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
 
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
@@ -11859,7 +11864,7 @@ msgstr "np. podsumowanie, status, liczba"
 #. js-lingui-id: jBwjgM
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Each {sourceObjectLabelSingular}"
-msgstr ""
+msgstr "Każdy {sourceObjectLabelSingular}"
 
 #. js-lingui-id: npNQJR
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -15275,6 +15280,7 @@ msgstr "Formularze są przeznaczone dla ręcznych wyzwalaczy"
 #. js-lingui-id: lpxWKi
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "Formuła"
@@ -15282,6 +15288,7 @@ msgstr "Formuła"
 #. js-lingui-id: 2eN5Wv
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 msgid "Formula currency"
 msgstr "Waluta formuły"
 
@@ -16430,7 +16437,7 @@ msgstr "Godziny pomiędzy wyzwalaczami"
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection.tsx
 msgid "How {0} connect to another object"
-msgstr ""
+msgstr "Jak {0} łączą się z innym obiektem"
 
 #. js-lingui-id: xUNmcx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
@@ -18398,6 +18405,7 @@ msgstr "Później dzisiaj"
 
 #. js-lingui-id: wL3cK8
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Latest"
 msgstr "Najnowszy"
 
@@ -20747,10 +20755,11 @@ msgstr "Nazwa i opis"
 #. js-lingui-id: wa8ACs
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Name and type"
-msgstr ""
+msgstr "Nazwa i typ"
 
 #. js-lingui-id: VVSh3E
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Name cannot be empty."
 msgstr "Nazwa nie może być pusta."
 
@@ -20790,17 +20799,17 @@ msgstr "Nazwa twojej przestrzeni roboczej"
 #. js-lingui-id: uvmJQI
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on {destinationObjectLabelPlural}"
-msgstr ""
+msgstr "Nazwa w {destinationObjectLabelPlural}"
 
 #. js-lingui-id: MxB1Ks
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on {sourceObjectLabelPlural}"
-msgstr ""
+msgstr "Nazwa w {sourceObjectLabelPlural}"
 
 #. js-lingui-id: fyYEe5
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on destination objects"
-msgstr ""
+msgstr "Nazwa w obiektach docelowych"
 
 #. js-lingui-id: lxgzPN
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
@@ -22948,7 +22957,7 @@ msgstr "z"
 #. js-lingui-id: F/NzHy
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Of"
-msgstr ""
+msgstr "Z"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -24445,7 +24454,7 @@ msgstr "Osobiste użycie AI"
 #. js-lingui-id: uTWh6Z
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Personal inbox"
-msgstr ""
+msgstr "Skrzynka osobista"
 
 #. js-lingui-id: /SoAQl
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
@@ -29014,7 +29023,7 @@ msgstr "Wysyłanie..."
 #. js-lingui-id: 4l4XLe
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Sends up to {emailsPerDay} emails a day, {emailsPerMinute} a minute. Bounces are not tracked."
-msgstr ""
+msgstr "Wysyła do {emailsPerDay} e-maili dziennie, {emailsPerMinute} na minutę. Odbicia nie są śledzone."
 
 #. js-lingui-id: h69WC6
 #: src/modules/chat/components/ChatMessageReceipt.tsx
@@ -32317,7 +32326,7 @@ msgstr "To przyznaje dostęp do tej aplikacji wszystkim osobom w Twojej przestrz
 #. js-lingui-id: uWGsHv
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "This inbox is not connected to your account."
-msgstr ""
+msgstr "Ta skrzynka nie jest połączona z Twoim kontem."
 
 #. js-lingui-id: 6IcJ94
 #: src/modules/settings/admin-panel/ai/hooks/useCustomAiProviderAccess.ts
@@ -35848,12 +35857,12 @@ msgstr "Do czego ten interfejs API może służyć: Wybierz rolę użytkownika, 
 #. js-lingui-id: OutoqL
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field holds"
-msgstr ""
+msgstr "Co zawiera to pole"
 
 #. js-lingui-id: 3p/Lz9
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field is called and what it holds"
-msgstr ""
+msgstr "Jak nazywa się to pole i co zawiera"
 
 #. js-lingui-id: w7CKq8
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
