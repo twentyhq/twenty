@@ -12,7 +12,11 @@ export default defineEvent({
   schema: {
     type: 'object',
     properties: {
-      connectedAccountId: { type: 'string', label: 'Account ID' },
+      connectedAccountId: {
+        type: 'string',
+        format: 'connection',
+        label: 'Account',
+      },
       accountProfileUrl: { type: 'string', label: 'Account profile URL' },
       accountProfileHandle: {
         type: 'string',
