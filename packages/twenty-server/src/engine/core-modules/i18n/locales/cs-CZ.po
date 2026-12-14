@@ -16057,6 +16057,11 @@ msgstr "Tyto záznamy obsahují data v polích, která vaše role nemůže zobra
 msgid "These two relation fields do not point to the same object"
 msgstr "Tato dvě relační pole neodkazují na stejný objekt"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Tento účet je již propojen jiným členem tohoto pracovního prostoru."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."

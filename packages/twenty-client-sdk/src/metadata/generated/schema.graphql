@@ -5433,6 +5433,7 @@ input SetInboxAttentionPreferencesInput {
 }
 
 enum SettingsFormAiFormType {
+  FIELD
   VALIDATION_RULE
 }
 

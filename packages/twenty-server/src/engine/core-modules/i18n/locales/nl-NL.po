@@ -16057,6 +16057,11 @@ msgstr "Deze records bevatten gegevens in velden die uw rol niet kan zien. Vraag
 msgid "These two relation fields do not point to the same object"
 msgstr "Deze twee relatievelden verwijzen niet naar hetzelfde object"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Dit account is al verbonden door een ander lid van deze werkruimte."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."

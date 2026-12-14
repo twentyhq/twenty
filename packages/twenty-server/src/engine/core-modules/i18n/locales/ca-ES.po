@@ -16057,6 +16057,11 @@ msgstr "Aquests registres contenen dades en camps que el vostre rol no pot veure
 msgid "These two relation fields do not point to the same object"
 msgstr "Aquests dos camps de relació no apunten al mateix objecte"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Aquest compte ja està connectat per un altre membre d'aquest espai de treball."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."

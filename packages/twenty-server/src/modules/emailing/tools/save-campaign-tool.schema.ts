@@ -1,13 +1,19 @@
 import { emailDocumentSchema, isValidUuid } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-export const SaveCampaignToolInputZodSchema = z.object({
-  campaignId: z
+export const SaveCampaignToolInputZodSchema = z.strictObject({
+  id: z
     .string()
     .refine((value) => isValidUuid(value))
     .optional()
     .describe(
       'Omit to create a new draft campaign. Provide the UUID of an existing messageCampaign record to edit it; when the user refers to the campaign they are viewing, take it from the browsing context.',
+    ),
+  copyFromId: z
+    .uuid()
+    .optional()
+    .describe(
+      'Creates the new draft as a copy of this campaign, in any status: its subject, body, sender, list and unsubscribe topic, named "<name> (Copy)". Other arguments override the copied values. Not with id.',
     ),
   name: z
     .string()
@@ -21,6 +27,22 @@ export const SaveCampaignToolInputZodSchema = z.object({
     .optional()
     .describe(
       'The email subject line. Supports the same {{variables}} as the body.',
+    ),
+  fromAddress: z
+    .email()
+    .optional()
+    .describe(
+      'The sender address. Its domain must be a verified sending domain before the campaign can be sent.',
+    ),
+  listId: z
+    .uuid()
+    .optional()
+    .describe('The UUID of the messageList record the campaign is sent to.'),
+  unsubscribeTopicId: z
+    .uuid()
+    .optional()
+    .describe(
+      'The UUID of an unsubscribe topic from list_unsubscribe_topics. Recipients unsubscribed from it are skipped.',
     ),
   body: emailDocumentSchema
     .optional()

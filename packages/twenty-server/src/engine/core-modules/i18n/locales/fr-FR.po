@@ -16057,6 +16057,11 @@ msgstr "Ces enregistrements contiennent des données dans des champs que votre r
 msgid "These two relation fields do not point to the same object"
 msgstr "Ces deux champs de relation ne pointent pas vers le même objet"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Ce compte est déjà connecté par un autre membre de cet espace de travail."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."
