@@ -38,26 +38,24 @@ A turn that fails or does not end before the ceiling is the agent's result: it i
 
 ## Baseline
 
-`openai/gpt-6-luna` on main at `38689d2dc`, 44 cases × 3 reps, 2026-12-13. Rows, rubric grades and notes are in `baseline/`; traces are not committed.
+`openai/gpt-6-luna` on main at `bf71bb722`, 44 cases × 3 reps, 2026-12-14, with per-case isolation. Rows, rubric grades and notes are in `baseline/`; traces are not committed.
 
-This run predates per-case isolation: the cases of a rep shared one workspace, four at a time, and failed turns were left out of the score. Rerun it with the current runner before comparing a variant against it.
-
-**79/120 pass (65.8%) on the 40 cases whose checks held.** Four cases had check bugs found after the run, fixed in this `cases.json`; `baseline/change.md` lists them. They need a rerun before they count.
+**82/132 pass (62.1%).** No platform errors or failed turns.
 
 | Category | Pass |
 |---|---|
-| Record reads | 30/33 |
-| Record writes | 30/45 |
-| Metadata | 6/9 |
-| Workflows | 7/12 |
+| Record reads | 25/33 |
+| Record writes | 37/51 |
+| Metadata | 10/15 |
+| Workflows | 4/12 |
 | Views | 3/6 |
 | Help | 3/9 |
 | Dashboards | 0/3 |
 | Other (email draft) | 0/3 |
 
-Median latency 16 s (p90 29 s, max 88 s); 30 of 132 turns hit at least one tool error. The run cost about $0.50 in model calls at the prices in `_state.json`; the rubric judge ran on a subscription.
+Median latency 16 s (p90 33 s, max 77 s); 14 of 132 turns hit at least one tool error. The run cost about $0.45 in model calls at the prices in `_state.json`; the rubric judge ran on a subscription.
 
-Failing every rep: tasks not linked to the people they are about (`write-task-with-body`, `write-followup-from-previous-answer`), favoriting a dashboard (says it cannot, though `create_navigation_menu_item` can), building a dashboard or a scheduled workflow (asks instead), deletion confirmations that never give a count, and generic answers to "what can you do" and to the email draft.
+Failing every rep: favoriting a dashboard, building a dashboard or a scheduled workflow (asks instead), an if/else condition that reads a step output without `{{ }}`, a task for each person in the previous answer, a search box typo or bare word, deletion sizes, and generic answers to "what can you do", the mailbox-sync question and the email draft. `baseline/change.md` lists the cases graded strictly on purpose.
 
 ## Not covered
 
