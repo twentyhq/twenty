@@ -7,7 +7,7 @@ import {
   IconChecklist,
   IconHierarchy3,
   IconLayoutKanban,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import {
   color,
@@ -16,6 +16,9 @@ import {
   fontSize,
   radius,
   spacing,
+  FOCUS_RING,
+  EASING,
+  DURATION,
 } from '@/tokens';
 
 import { type AiHeroTab, type AiHeroTabIcon } from './ai-hero-tabs';
@@ -55,10 +58,10 @@ const StyledButton = styled.button`
   padding: calc(${spacing(2)} + 1px) ${spacing(2)};
   text-align: left;
   transition:
-    background-color 0.2s ease,
-    background-image 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+    background-color ${DURATION.xs} ${EASING.gentle},
+    background-image ${DURATION.xs} ${EASING.standard},
+    border-color ${DURATION.xs} ${EASING.gentle},
+    color ${DURATION.xs} ${EASING.gentle};
 
   &[data-active='true'] {
     background-color: ${color('white')};
@@ -93,8 +96,7 @@ const StyledButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
 

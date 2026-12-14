@@ -397,7 +397,8 @@ describe('Manifest sync - front component widgetAvailability', () => {
           }),
         ).toMatchObject({
           success: false,
-          message: 'Tool "place_front_component" not found',
+          message:
+            'Tool "place_front_component" needs the "Layouts" permission',
         });
         const { data } = await findPageLayoutWidgets({
           input: { pageLayoutTabId },

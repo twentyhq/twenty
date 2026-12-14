@@ -16,12 +16,9 @@ import { AgentChatThreadLifecycleModule } from 'src/engine/metadata-modules/ai/a
 import { EndAgentChatChannelSnoozeJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-channel-snooze.job';
 import { EndAgentChatThreadSnoozeJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-thread-snooze.job';
 import { MoveDeletedAgentChatChannelThreadsJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/move-deleted-agent-chat-channel-threads.job';
-import { RewriteAgentChatChannelGrantsJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/rewrite-agent-chat-channel-grants.job';
 import { AgentChatChannelMetadataSyncListener } from 'src/engine/metadata-modules/ai/ai-chat/listeners/agent-chat-channel-metadata-sync.listener';
-import { AgentChatChannelRoleAccessListener } from 'src/engine/metadata-modules/ai/ai-chat/listeners/agent-chat-channel-role-access.listener';
 import { AgentChatAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-assistant-policy.service';
 import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
-import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
 import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
 import { AgentChatChannelThreadsService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-threads.service';
 import { AgentChatDirectMessageIdentityService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-direct-message-identity.service';
@@ -72,9 +69,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     AgentChatAssistantPolicyService,
     AgentChatChannelAccessService,
     AgentChatChannelMetadataSyncListener,
-    AgentChatChannelRoleAccessListener,
     AgentChatThreadAccessService,
-    AgentChatChannelGrantService,
     AgentChatChannelService,
     AgentChatChannelThreadsService,
     AgentChatDirectMessageIdentityService,
@@ -89,7 +84,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     EndAgentChatChannelSnoozeJob,
     EndAgentChatThreadSnoozeJob,
     MoveDeletedAgentChatChannelThreadsJob,
-    RewriteAgentChatChannelGrantsJob,
     provideWorkspaceScopedRepository(AgentChatChannelEntity),
     provideWorkspaceScopedRepository(AgentChatChannelRoleEntity),
     provideWorkspaceScopedRepository(RoleEntity),
@@ -100,7 +94,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     AgentChatInboxDeliveryService,
     AgentChatAssistantPolicyService,
     AgentChatThreadAccessService,
-    AgentChatChannelGrantService,
     AgentChatChannelService,
     AgentChatChannelThreadsService,
     AgentChatDirectMessageIdentityService,

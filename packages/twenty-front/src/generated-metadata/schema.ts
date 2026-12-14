@@ -1232,6 +1232,20 @@ export type BillingApplicationConnectedAccountOwner = {
   userWorkspaceId: Scalars['UUID']['output'];
 };
 
+export type BillingCreditOneTimeTopUp = {
+  __typename?: 'BillingCreditOneTimeTopUp';
+  /** Stripe page where the customer completes a payment that needs their action */
+  hostedInvoiceUrl?: Maybe<Scalars['String']['output']>;
+  status: BillingCreditOneTimeTopUpStatus;
+};
+
+/** Where a one-time credit top-up stands */
+export enum BillingCreditOneTimeTopUpStatus {
+  PAID = 'PAID',
+  PROCESSING = 'PROCESSING',
+  REQUIRES_ACTION = 'REQUIRES_ACTION'
+}
+
 export type BillingCustomer = {
   __typename?: 'BillingCustomer';
   hasPaymentMethod?: Maybe<Scalars['Boolean']['output']>;
@@ -1475,6 +1489,7 @@ export enum CalendarChannelSyncStatus {
 
 export enum CalendarChannelVisibility {
   METADATA = 'METADATA',
+  NONE = 'NONE',
   SHARE_EVERYTHING = 'SHARE_EVERYTHING'
 }
 
@@ -2789,8 +2804,6 @@ export type FeatureFlag = {
 
 export enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED',
-  IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED = 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED',
-  IS_AGENT_CHAT_RULE_ACCESS_ENABLED = 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
   IS_APPLICATION_GRANT_APPROVAL_ENABLED = 'IS_APPLICATION_GRANT_APPROVAL_ENABLED',
@@ -2808,8 +2821,7 @@ export enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
-  IS_SETTINGS_FORM_AI_ENABLED = 'IS_SETTINGS_FORM_AI_ENABLED',
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+  IS_SETTINGS_FORM_AI_ENABLED = 'IS_SETTINGS_FORM_AI_ENABLED'
 }
 
 export type Field = {
@@ -3804,6 +3816,7 @@ export enum MessageChannelType {
 
 export enum MessageChannelVisibility {
   METADATA = 'METADATA',
+  NONE = 'NONE',
   SHARE_EVERYTHING = 'SHARE_EVERYTHING',
   SUBJECT = 'SUBJECT'
 }
@@ -4145,6 +4158,7 @@ export type Mutation = {
   moveAgentChatThreadToChannel: Scalars['Boolean']['output'];
   openDirectMessage: Scalars['UUID']['output'];
   prepareGettingStartedWorkflow: GettingStartedWorkflow;
+  purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp;
   refreshEnterpriseValidityToken: Scalars['Boolean']['output'];
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDto;
   removeAgentChatMessageReaction: Array<AgentMessageReactionSummary>;
@@ -5139,6 +5153,12 @@ export type MutationPrepareGettingStartedWorkflowArgs = {
 };
 
 
+export type MutationPurchaseCreditOneTimeTopUpArgs = {
+  creditAmount: Scalars['Int']['input'];
+  idempotencyKey: Scalars['UUID']['input'];
+};
+
+
 export type MutationRemoveAgentChatMessageReactionArgs = {
   emoji: Scalars['String']['input'];
   messageId: Scalars['UUID']['input'];
@@ -5751,6 +5771,7 @@ export type MutationUpdateUserCreditsFallbackArgs = {
 
 export type MutationUpdateUserEmailArgs = {
   newEmail: Scalars['String']['input'];
+  otp?: InputMaybe<Scalars['String']['input']>;
   verifyEmailRedirectPath?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -6232,7 +6253,6 @@ export type PageLayout = {
   filters: Array<PageLayoutFilter>;
   id: Scalars['UUID']['output'];
   isFirstTabPinned: Scalars['Boolean']['output'];
-  isFullWidth: Scalars['Boolean']['output'];
   isSystemSideEffect: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   objectMetadataId?: Maybe<Scalars['UUID']['output']>;
@@ -6240,6 +6260,7 @@ export type PageLayout = {
   type: PageLayoutType;
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
+  width: PageLayoutWidth;
 };
 
 export type PageLayoutFilter = {
@@ -6251,6 +6272,7 @@ export type PageLayoutFilter = {
   id: Scalars['UUID']['output'];
   label: Scalars['String']['output'];
   position: Scalars['Float']['output'];
+  targetObjectMetadataId?: Maybe<Scalars['UUID']['output']>;
   type: PageLayoutFilterType;
 };
 
@@ -6274,6 +6296,7 @@ export type PageLayoutFilterDefaultValueInput = {
 
 export enum PageLayoutFilterType {
   DATE = 'DATE',
+  RELATION = 'RELATION',
   SELECT = 'SELECT'
 }
 
@@ -6369,6 +6392,12 @@ export type PageLayoutWidgetVerticalListPosition = {
   index: Scalars['Int']['output'];
   layoutMode: PageLayoutTabLayoutMode;
 };
+
+export enum PageLayoutWidth {
+  FULL = 'FULL',
+  NARROW = 'NARROW',
+  WIDE = 'WIDE'
+}
 
 export type PathCommandMenuItemPayload = {
   __typename?: 'PathCommandMenuItemPayload';
@@ -7878,6 +7907,7 @@ export type SetInboxAttentionPreferencesInput = {
 };
 
 export enum SettingsFormAiFormType {
+  FIELD = 'FIELD',
   VALIDATION_RULE = 'VALIDATION_RULE'
 }
 
@@ -8572,6 +8602,7 @@ export type UpdatePageLayoutFilterInput = {
   id: Scalars['UUID']['input'];
   label: Scalars['String']['input'];
   position: Scalars['Float']['input'];
+  targetObjectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type: PageLayoutFilterType;
 };
 
@@ -8601,8 +8632,6 @@ export type UpdatePageLayoutTabWithWidgetsInput = {
 
 export type UpdatePageLayoutWidgetInput = {
   conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
-  conditionalAvailabilityExpression?: InputMaybe<Scalars['String']['input']>;
-  conditionalDisplay?: InputMaybe<Scalars['JSON']['input']>;
   configuration?: InputMaybe<Scalars['JSON']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
@@ -8614,8 +8643,6 @@ export type UpdatePageLayoutWidgetInput = {
 
 export type UpdatePageLayoutWidgetWithIdInput = {
   conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
-  conditionalAvailabilityExpression?: InputMaybe<Scalars['String']['input']>;
-  conditionalDisplay?: InputMaybe<Scalars['JSON']['input']>;
   configuration?: InputMaybe<Scalars['JSON']['input']>;
   id: Scalars['UUID']['input'];
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
@@ -9081,6 +9108,7 @@ export enum UsageOperationType {
   CODE_EXECUTION = 'CODE_EXECUTION',
   EMAIL_SEND = 'EMAIL_SEND',
   MESSAGE_CAMPAIGN_SEND = 'MESSAGE_CAMPAIGN_SEND',
+  MESSAGE_CAMPAIGN_TEST_SEND = 'MESSAGE_CAMPAIGN_TEST_SEND',
   RECORD_WRITE = 'RECORD_WRITE',
   STORAGE_FILE = 'STORAGE_FILE',
   SUBSCRIPTION = 'SUBSCRIPTION',
@@ -9798,6 +9826,7 @@ export enum WorkspaceActivationStatus {
   INACTIVE = 'INACTIVE',
   ONGOING_CREATION = 'ONGOING_CREATION',
   PENDING_CREATION = 'PENDING_CREATION',
+  PRE_CREATED = 'PRE_CREATED',
   SUSPENDED = 'SUSPENDED'
 }
 

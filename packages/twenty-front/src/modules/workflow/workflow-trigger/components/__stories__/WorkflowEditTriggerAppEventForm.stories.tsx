@@ -16,6 +16,9 @@ import { graphqlMocks } from '~/testing/graphqlMocks';
 const MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER =
   'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
+const CONNECTION_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER =
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+
 const DEFAULT_TRIGGER: WorkflowAppEventTrigger = {
   name: 'Message received',
   type: 'APP_EVENT',
@@ -47,6 +50,17 @@ const FILTERED_TRIGGER: WorkflowAppEventTrigger = {
   },
 };
 
+const CONNECTION_TRIGGER: WorkflowAppEventTrigger = {
+  name: 'Account message received',
+  type: 'APP_EVENT',
+  settings: {
+    eventUniversalIdentifier:
+      CONNECTION_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER,
+    connectedAccountId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+    outputSchema: {},
+  },
+};
+
 const onTriggerUpdate = fn();
 
 const meta: Meta<typeof WorkflowEditTriggerAppEventForm> = {
@@ -74,6 +88,27 @@ const meta: Meta<typeof WorkflowEditTriggerAppEventForm> = {
                     properties: {
                       accountHandle: { type: 'string', label: 'Account' },
                     },
+                  },
+                },
+                {
+                  __typename: 'EventMetadata',
+                  id: 'account-message-received-id',
+                  universalIdentifier:
+                    CONNECTION_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER,
+                  applicationId: 'application-id',
+                  name: 'accountMessageReceived',
+                  label: 'Account message received',
+                  description: null,
+                  icon: null,
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      connectedAccountId: {
+                        type: 'string',
+                        format: 'connection',
+                      },
+                    },
+                    required: ['connectedAccountId'],
                   },
                 },
               ],
@@ -150,5 +185,15 @@ export const ReadOnly: Story = {
     expect(
       canvas.queryByRole('button', { name: 'Add filter rule' }),
     ).not.toBeInTheDocument();
+  },
+};
+
+export const BoundToAnotherMemberAccount: Story = {
+  args: { trigger: CONNECTION_TRIGGER, triggerOptions: { readonly: true } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Account')).toBeVisible();
+    expect(await canvas.findByText("Another member's account")).toBeVisible();
   },
 };

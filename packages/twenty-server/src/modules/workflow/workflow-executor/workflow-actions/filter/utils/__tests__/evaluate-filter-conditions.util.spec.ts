@@ -2292,6 +2292,71 @@ describe('evaluateFilterConditions', () => {
       });
     });
 
+    describe('repeated group ids', () => {
+      const LEVEL_COUNT = 20;
+      const COPIES_PER_LEVEL = 10;
+
+      const repeatedGroupsPerLevel: StepFilterGroup[] = [
+        { id: 'level-0', logicalOperator: StepLogicalOperator.AND },
+        ...Array.from({ length: LEVEL_COUNT }, (_, levelIndex) =>
+          Array.from({ length: COPIES_PER_LEVEL }, () => ({
+            id: `level-${levelIndex + 1}`,
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: `level-${levelIndex}`,
+          })),
+        ).flat(),
+      ];
+
+      const deepestFilter = (leftOperand: string): ResolvedFilter => ({
+        id: 'deepest-filter',
+        type: 'TEXT',
+        rightOperand: 'open',
+        operand: ViewFilterOperand.IS,
+        stepFilterGroupId: `level-${LEVEL_COUNT}`,
+        leftOperand,
+      });
+
+      it('should evaluate each group id once instead of once per copy', () => {
+        expect(
+          evaluateFilterConditions({
+            filterGroups: repeatedGroupsPerLevel,
+            filters: [deepestFilter('open')],
+          }),
+        ).toBe(true);
+        expect(
+          evaluateFilterConditions({
+            filterGroups: repeatedGroupsPerLevel,
+            filters: [deepestFilter('closed')],
+          }),
+        ).toBe(false);
+      });
+
+      it('should throw when a repeated id nests a group in itself', () => {
+        const filterGroups: StepFilterGroup[] = [
+          { id: 'root', logicalOperator: StepLogicalOperator.AND },
+          {
+            id: 'looping',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'root',
+          },
+          {
+            id: 'inner',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'looping',
+          },
+          {
+            id: 'looping',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'inner',
+          },
+        ];
+
+        expect(() =>
+          evaluateFilterConditions({ filterGroups, filters: [] }),
+        ).toThrow('Filter group with id looping is nested in itself');
+      });
+    });
+
     describe('empty groups', () => {
       it('should return true for empty filter groups', () => {
         const filterGroups: StepFilterGroup[] = [
