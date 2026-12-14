@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { type FieldMetadataFormulaEvaluation } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
@@ -30,12 +30,9 @@ export const SettingsDataModelNewFieldFormAi = ({
   objectMetadataItem,
   fieldType,
 }: SettingsDataModelNewFieldFormAiProps) => {
-  const { control, setValue, formState } =
+  const { control, getValues, setValue, formState } =
     useFormContext<SettingsDataModelNewFieldFormAiFormValues>();
-  const [label, icon, options, formula, formulaCurrencyCode] = useWatch({
-    control,
-    name: ['label', 'icon', 'options', 'formula', 'formulaCurrencyCode'],
-  });
+  useWatch({ control });
   const { isAggregatingExpression } = useFormulaExpressionAnalysis({
     objectMetadataItem,
   });
@@ -43,45 +40,30 @@ export const SettingsDataModelNewFieldFormAi = ({
     formState.errors.label?.message,
   );
 
-  const handleUpdate = (update: Partial<NewFieldSettingsFormAiValues>) => {
-    if (isDefined(update.label)) {
-      const label = update.label.slice(0, FIELD_NAME_MAXIMUM_LENGTH);
+  const handleUpdate = ({
+    label,
+    ...otherUpdates
+  }: Partial<NewFieldSettingsFormAiValues>) => {
+    if (isDefined(label)) {
+      const truncatedLabel = label.slice(0, FIELD_NAME_MAXIMUM_LENGTH);
 
-      setValue('name', computeMetadataNameFromLabel(label), {
+      setValue('name', computeMetadataNameFromLabel(truncatedLabel), {
         shouldDirty: true,
       });
-      setValue('label', label, {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
-    }
-
-    if (isDefined(update.icon)) {
-      setValue('icon', update.icon, {
+      setValue('label', truncatedLabel, {
         shouldDirty: true,
         shouldValidate: true,
       });
     }
 
-    if (isDefined(update.options)) {
-      setValue('options', update.options, {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
-    }
-
-    if (isDefined(update.formula)) {
-      setValue('formula', update.formula, { shouldDirty: true });
-    }
-
-    if (isDefined(update.formulaCurrencyCode)) {
-      setValue('formulaCurrencyCode', update.formulaCurrencyCode, {
-        shouldDirty: true,
-      });
+    for (const [name, value] of typedObjectEntries(otherUpdates)) {
+      if (isDefined(value)) {
+        setValue(name, value, { shouldDirty: true, shouldValidate: true });
+      }
     }
 
     if (
-      [update.formula, update.formulaCurrencyCode].some(
+      [otherUpdates.formula, otherUpdates.formulaCurrencyCode].some(
         (expression) =>
           isDefined(expression) && isAggregatingExpression(expression),
       )
@@ -95,7 +77,7 @@ export const SettingsDataModelNewFieldFormAi = ({
       integration={buildNewFieldSettingsFormAiIntegration({
         objectMetadataItem,
         fieldType,
-        values: { label, icon, options, formula, formulaCurrencyCode },
+        values: getValues(),
         validationErrors: isNonEmptyString(labelErrorMessage)
           ? [{ field: 'label', message: labelErrorMessage }]
           : [],
