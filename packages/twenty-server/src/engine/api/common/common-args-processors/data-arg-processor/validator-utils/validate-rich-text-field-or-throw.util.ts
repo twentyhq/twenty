@@ -1,3 +1,4 @@
+import { FieldMetadataType } from 'twenty-shared/types';
 import { inspect } from 'util';
 
 import { msg } from '@lingui/core/macro';
@@ -11,6 +12,7 @@ import {
 import { z } from 'zod';
 
 import { type FileInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/file-item.type';
+import { buildExpectedCompositeShapeMessage } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message.util';
 import { validateFilesFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
 import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
@@ -120,7 +122,14 @@ export const validateRichTextFieldOrThrow = (
   tiptap?: string | null;
   files?: FileInput[] | null;
 } | null => {
-  const preValidatedValue = validateRawJsonFieldOrThrow(value, fieldName);
+  const expectedShapeMessage = buildExpectedCompositeShapeMessage(
+    FieldMetadataType.RICH_TEXT,
+  );
+  const preValidatedValue = validateRawJsonFieldOrThrow(
+    value,
+    fieldName,
+    expectedShapeMessage,
+  );
 
   if (isNull(preValidatedValue)) {
     return null;
@@ -149,7 +158,7 @@ export const validateRichTextFieldOrThrow = (
         break;
       default:
         throw new CommonQueryRunnerException(
-          `Invalid subfield ${inspect(subField)} for rich text field "${fieldName}"`,
+          `Invalid subfield ${inspect(subField)} for rich text field "${fieldName}". ${expectedShapeMessage}`,
           CommonQueryRunnerExceptionCode.INVALID_ARGS_DATA,
           { userFriendlyMessage: msg`Invalid value for rich text.` },
         );

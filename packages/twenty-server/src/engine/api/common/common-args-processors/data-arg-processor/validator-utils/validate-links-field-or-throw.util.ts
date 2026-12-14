@@ -1,3 +1,4 @@
+import { FieldMetadataType } from 'twenty-shared/types';
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString, isNull } from '@sniptt/guards';
 import {
@@ -7,6 +8,7 @@ import {
 import { isValidDomain } from 'twenty-shared/utils';
 
 import { parseArrayOrJsonStringToArray } from 'src/engine/api/graphql/graphql-query-runner/utils/parse-additional-items.util';
+import { buildExpectedCompositeShapeMessage } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
 import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
@@ -38,7 +40,14 @@ export const validateLinksFieldOrThrow = ({
   fieldName: string;
   linksVariant?: FieldLinksVariant;
 }): LinksFieldGraphQLInput | null => {
-  const preValidatedValue = validateRawJsonFieldOrThrow(value, fieldName);
+  const expectedShapeMessage = buildExpectedCompositeShapeMessage(
+    FieldMetadataType.LINKS,
+  );
+  const preValidatedValue = validateRawJsonFieldOrThrow(
+    value,
+    fieldName,
+    expectedShapeMessage,
+  );
 
   if (isNull(preValidatedValue)) {
     return null;
@@ -71,7 +80,7 @@ export const validateLinksFieldOrThrow = ({
         break;
       default:
         throw new CommonQueryRunnerException(
-          `Invalid subfield ${subField} for links field "${fieldName}"`,
+          `Invalid subfield ${subField} for links field "${fieldName}". ${expectedShapeMessage}`,
           CommonQueryRunnerExceptionCode.INVALID_ARGS_DATA,
           { userFriendlyMessage: msg`Invalid value for links.` },
         );
