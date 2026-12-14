@@ -84,12 +84,23 @@ export class AgentChatService {
   }): ActorMetadata | undefined {
     const context = workspaceAuthContextStorage.getStore();
 
-    return isDefined(context) &&
-      isUserAuthContext(context) &&
-      context.workspace.id === workspaceId &&
-      context.workspaceMemberId === workspaceMemberId
-      ? buildActorMetadataFromAuthContext(context)
-      : undefined;
+    if (
+      !isDefined(context) ||
+      !isUserAuthContext(context) ||
+      context.workspace.id !== workspaceId ||
+      context.workspaceMemberId !== workspaceMemberId
+    ) {
+      return undefined;
+    }
+
+    const actor = buildActorMetadataFromAuthContext(context);
+
+    return isDefined(context.application)
+      ? {
+          ...actor,
+          context: { ...actor.context, applicationId: context.application.id },
+        }
+      : actor;
   }
 
   // A message opening its own turn runs the agent unless the caller says nothing will
@@ -150,24 +161,12 @@ export class AgentChatService {
     workspaceId: string;
     workspaceMemberId: string;
   }): Promise<string> {
-    const actor = this.getMessageSenderActor({
-      workspaceId,
-      workspaceMemberId,
-    });
-    const applicationId = resolveMessageSenderApplicationId({
-      workspaceId,
-      workspaceMemberId,
-    });
-
     return this.conversationWriterService.insertTurn({
       workspaceId,
       threadId,
       agentId: null,
       status: AgentTurnStatus.RUNNING,
-      createdBy:
-        isDefined(actor) && isDefined(applicationId)
-          ? { ...actor, context: { ...actor.context, applicationId } }
-          : actor,
+      createdBy: this.getMessageSenderActor({ workspaceId, workspaceMemberId }),
     });
   }
 
@@ -361,6 +360,9 @@ export class AgentChatService {
     return this.getMessagesVisibleTo({
       threadId,
       workspaceMemberId,
+      applicationId:
+        resolveMessageSenderApplicationId({ workspaceId, workspaceMemberId }) ??
+        undefined,
       workspaceId,
     });
   }

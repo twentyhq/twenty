@@ -104,6 +104,7 @@ export class AgentChatMemberMessageSenderService {
         isNonEmptyArray(addressing.mentionedWorkspaceMemberIds));
     const createdThread = await this.chatThreadService.createThreadIfMissing({
       ...threadAccess,
+      applicationId: null,
       isAssistantMentioned,
       isInitialAssistantParticipant: assistant.isInitiallyIncluded,
       mentionedWorkspaceMemberIds: addressing.mentionedWorkspaceMemberIds,

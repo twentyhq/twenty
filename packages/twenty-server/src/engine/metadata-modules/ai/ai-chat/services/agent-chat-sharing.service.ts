@@ -258,7 +258,7 @@ export class AgentChatSharingService {
   }): Promise<boolean> {
     const firstMessage = await this.agentMessageRepository.findOne(
       workspaceId,
-      { where: { threadId }, order: { createdAt: 'ASC' } },
+      { where: { threadId }, order: { createdAt: 'ASC', id: 'ASC' } },
     );
 
     return firstMessage?.senderApplicationId === applicationId;
@@ -394,6 +394,7 @@ export class AgentChatSharingService {
   async createThread(args: {
     workspaceId: string;
     workspaceMemberId: string;
+    applicationId?: string | null;
     id?: string;
     title?: string;
     // filed under done for its owner, until activity brings it back to their inbox
@@ -406,10 +407,7 @@ export class AgentChatSharingService {
       transactionScope: WorkspaceTransactionScope;
     }) => Promise<void>;
   }): Promise<AgentChatThreadWorkspaceEntity> {
-    const authContext = await this.getAuthContextOrThrow({
-      ...args,
-      applicationId: null,
-    });
+    const authContext = await this.getAuthContextOrThrow(args);
 
     await this.validateThreadCreationIsPermitted({
       authContext,
