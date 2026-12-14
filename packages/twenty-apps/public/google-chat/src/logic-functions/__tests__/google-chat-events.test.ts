@@ -72,7 +72,13 @@ describe('Google Chat events', () => {
   let serviceAccountKeyJson: string;
   const runAgent = vi.fn();
 
-  const receive = (event: GoogleChatEvent | null, isTokenValid = true) =>
+  const receive = ({
+    event,
+    isTokenValid = true,
+  }: {
+    event: GoogleChatEvent | null;
+    isTokenValid?: boolean;
+  }) =>
     googleChatEventsResolverHandler({
       routePayload: { headers: { authorization: 'Bearer token' }, body: event },
       verifyRequestToken: async () => {
@@ -83,7 +89,7 @@ describe('Google Chat events', () => {
     });
 
   const deliver = async (event: GoogleChatEvent) => {
-    const result = await receive(event);
+    const result = await receive({ event });
 
     if (!('workspaceId' in result)) {
       return { result, outcome: undefined };
@@ -142,7 +148,7 @@ describe('Google Chat events', () => {
       vi.stubEnv('GOOGLE_CHAT_SERVICE_ACCOUNT_KEY', '');
 
       expect(
-        await receive(buildDirectMessageEvent({ text: 'hello' })),
+        await receive({ event: buildDirectMessageEvent({ text: 'hello' }) }),
       ).toMatchObject({
         status: 503,
       });
@@ -150,7 +156,10 @@ describe('Google Chat events', () => {
 
     it('answers 401 to a request Google did not sign', async () => {
       expect(
-        await receive(buildDirectMessageEvent({ text: 'hello' }), false),
+        await receive({
+          event: buildDirectMessageEvent({ text: 'hello' }),
+          isTokenValid: false,
+        }),
       ).toMatchObject({ status: 401 });
       expect(apiCalls).toHaveLength(0);
     });
@@ -184,8 +193,10 @@ describe('Google Chat events', () => {
     });
 
     it('acknowledges an event with nothing to answer', async () => {
-      expect(await receive({ chat: {} })).toMatchObject({ body: {} });
-      expect(await receive(null)).toMatchObject({ body: {} });
+      expect(await receive({ event: { chat: {} } })).toMatchObject({
+        body: {},
+      });
+      expect(await receive({ event: null })).toMatchObject({ body: {} });
     });
   });
 
@@ -202,7 +213,7 @@ describe('Google Chat events', () => {
       });
       expect(sentTexts()).toEqual([GOOGLE_CHAT_DOMAIN_CONNECTED_TEXT]);
       expect(
-        await receive(buildDirectMessageEvent({ text: 'hello' })),
+        await receive({ event: buildDirectMessageEvent({ text: 'hello' }) }),
       ).toMatchObject({
         workspaceId: 'workspace-7',
       });

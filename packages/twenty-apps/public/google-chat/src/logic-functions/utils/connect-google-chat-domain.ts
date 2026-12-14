@@ -14,7 +14,7 @@ export const connectGoogleChatDomain = async ({
   sender,
   connectCode,
 }: {
-  sender: GoogleChatSender;
+  sender: Pick<GoogleChatSender, 'domainId' | 'email'>;
   connectCode: string;
 }): Promise<'CONNECTED' | 'CONFLICT' | 'INVALID_CODE'> => {
   const { domainId } = sender;
