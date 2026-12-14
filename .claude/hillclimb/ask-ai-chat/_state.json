@@ -41,6 +41,8 @@
   "harness_paths": [
     ".claude/hillclimb/ask-ai-chat/cases.json",
     ".claude/hillclimb/ask-ai-chat/merge-rubric-grades.mjs",
-    ".claude/hillclimb/ask-ai-chat/judge/JUDGE.md"
+    ".claude/hillclimb/ask-ai-chat/judge/JUDGE.md",
+    ".claude/hillclimb/ask-ai-chat/app.sh",
+    ".claude/hillclimb/ask-ai-chat/reset-workspace.sh"
   ]
 }
