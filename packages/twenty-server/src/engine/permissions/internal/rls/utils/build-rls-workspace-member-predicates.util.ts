@@ -15,9 +15,21 @@ const isWorkspaceMemberBoundPredicate = (
 ): predicate is WorkspaceMemberBoundPredicate =>
   isDefined(predicate.workspaceMemberFieldMetadataId);
 
+// Cached roles permissions are replaced, never mutated, on recompute, so the predicates are built once per version
+const rlsWorkspaceMemberPredicatesCache = new WeakMap<
+  Record<string, RoleRecordsPermissions>,
+  RlsWorkspaceMemberPredicates
+>();
+
 export const buildRlsWorkspaceMemberPredicates = (
   rolesPermissions: Record<string, RoleRecordsPermissions>,
 ): RlsWorkspaceMemberPredicates => {
+  const cached = rlsWorkspaceMemberPredicatesCache.get(rolesPermissions);
+
+  if (isDefined(cached)) {
+    return cached;
+  }
+
   const workspaceMemberBoundPredicates: WorkspaceMemberBoundPredicate[] = [];
   const workspaceMemberRelationPredicateByMemberFieldKey = new Map<
     string,
@@ -47,8 +59,15 @@ export const buildRlsWorkspaceMemberPredicates = (
     }
   }
 
-  return {
+  const rlsWorkspaceMemberPredicates = {
     bound: workspaceMemberBoundPredicates,
     relation: [...workspaceMemberRelationPredicateByMemberFieldKey.values()],
   };
+
+  rlsWorkspaceMemberPredicatesCache.set(
+    rolesPermissions,
+    rlsWorkspaceMemberPredicates,
+  );
+
+  return rlsWorkspaceMemberPredicates;
 };

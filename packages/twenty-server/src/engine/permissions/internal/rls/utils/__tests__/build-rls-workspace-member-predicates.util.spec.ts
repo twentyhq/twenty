@@ -114,4 +114,18 @@ describe('buildRlsWorkspaceMemberPredicates', () => {
         .relation,
     ).toEqual([sameTeamForSales]);
   });
+
+  it('should reuse the predicates until the roles permissions are replaced', () => {
+    const predicates = buildRlsWorkspaceMemberPredicates(rolesPermissions);
+
+    expect(buildRlsWorkspaceMemberPredicates(rolesPermissions)).toBe(
+      predicates,
+    );
+    expect(
+      buildRlsWorkspaceMemberPredicates({
+        ...rolesPermissions,
+        sales: buildRole({}),
+      }).bound,
+    ).toEqual([sameTeamForSupport]);
+  });
 });
