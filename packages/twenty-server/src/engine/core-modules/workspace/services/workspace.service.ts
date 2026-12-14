@@ -706,7 +706,7 @@ export class WorkspaceService {
 
   async activateWorkspace(user: AuthContextUser, workspace: WorkspaceEntity) {
     if (workspace.activationStatus === WorkspaceActivationStatus.CLAIMED) {
-      return this.activateClaimedWorkspace(user, workspace.id);
+      return this.activateClaimedWorkspace({ user, workspaceId: workspace.id });
     }
 
     // a workspace stuck in ONGOING_CREATION is reclaimed only once its lock is stale, so a live activation is never interrupted;
@@ -760,7 +760,10 @@ export class WorkspaceService {
 
       await this.markWorkspaceProvisioned({
         workspaceId: workspace.id,
-        activationStatus: await this.setUpWorkspaceCreator(user, workspace.id),
+        activationStatus: await this.setUpWorkspaceCreator({
+          user,
+          workspaceId: workspace.id,
+        }),
       });
 
       await this.enqueuePreInstalledAppsInstallation(workspace.id);
@@ -779,12 +782,14 @@ export class WorkspaceService {
     return this.completeWorkspaceActivation(workspace.id);
   }
 
-  // a claimed workspace is already provisioned, so a Redis lock stands in for the
-  // ONGOING_CREATION lock: a crash then leaves it CLAIMED and a retry resumes it
-  private async activateClaimedWorkspace(
-    user: AuthContextUser,
-    workspaceId: string,
-  ) {
+  // a Redis lock instead of ONGOING_CREATION keeps a crashed activation CLAIMED, so a retry resumes it
+  private async activateClaimedWorkspace({
+    user,
+    workspaceId,
+  }: {
+    user: AuthContextUser;
+    workspaceId: string;
+  }) {
     await this.cacheLockService.withLock(async () => {
       const workspace = await this.workspaceRepository.findOneByOrFail({
         id: workspaceId,
@@ -795,7 +800,10 @@ export class WorkspaceService {
       }
 
       await this.workspaceRepository.update(workspaceId, {
-        activationStatus: await this.setUpWorkspaceCreator(user, workspaceId),
+        activationStatus: await this.setUpWorkspaceCreator({
+          user,
+          workspaceId,
+        }),
       });
       await this.enqueuePreInstalledAppsInstallation(workspaceId);
     }, `workspace-activation:${workspaceId}`);
@@ -803,10 +811,13 @@ export class WorkspaceService {
     return this.completeWorkspaceActivation(workspaceId);
   }
 
-  private async setUpWorkspaceCreator(
-    user: AuthContextUser,
-    workspaceId: string,
-  ): Promise<WorkspaceActivationStatus> {
+  private async setUpWorkspaceCreator({
+    user,
+    workspaceId,
+  }: {
+    user: AuthContextUser;
+    workspaceId: string;
+  }): Promise<WorkspaceActivationStatus> {
     await this.workspaceManagerService.assignAdminRoleToUser({
       workspaceId,
       userId: user.id,

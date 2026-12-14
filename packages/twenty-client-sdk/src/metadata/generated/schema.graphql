@@ -7276,6 +7276,7 @@ type Workspace {
 
 enum WorkspaceActivationStatus {
   ACTIVE
+  CLAIMED
   CREATED
   INACTIVE
   ONGOING_CREATION

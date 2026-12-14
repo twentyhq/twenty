@@ -4789,7 +4789,7 @@ export interface Workspace {
     __typename: 'Workspace'
 }
 
-export type WorkspaceActivationStatus = 'ACTIVE' | 'CREATED' | 'INACTIVE' | 'ONGOING_CREATION' | 'PENDING_CREATION' | 'PRE_CREATED' | 'SUSPENDED'
+export type WorkspaceActivationStatus = 'ACTIVE' | 'CLAIMED' | 'CREATED' | 'INACTIVE' | 'ONGOING_CREATION' | 'PENDING_CREATION' | 'PRE_CREATED' | 'SUSPENDED'
 
 export interface WorkspaceAiStats {
     conversationsCount: Scalars['Int']
@@ -14911,6 +14911,7 @@ export const enumWorkflowActionType = {
 
 export const enumWorkspaceActivationStatus = {
    ACTIVE: 'ACTIVE' as const,
+   CLAIMED: 'CLAIMED' as const,
    CREATED: 'CREATED' as const,
    INACTIVE: 'INACTIVE' as const,
    ONGOING_CREATION: 'ONGOING_CREATION' as const,
