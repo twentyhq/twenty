@@ -1,10 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { Request } from 'express';
-import {
-  isLogicFunctionHttpResponse,
-  type LogicFunctionHttpResponse,
-} from 'twenty-shared/types';
+import { isLogicFunctionHttpResponse } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { type SelectQueryBuilder } from 'typeorm';
 
@@ -181,16 +178,19 @@ export class ServerRouteTriggerService {
         resolverResult.data,
       );
 
+      const defaultDispatchResponse = await this.enqueueTargetFunction({
+        resolver,
+        logicFunctionUniversalIdentifier:
+          dispatchResult.targetLogicFunctionUniversalIdentifier,
+        workspaceId: dispatchResult.workspaceId,
+        payload: dispatchResult.payload ?? event,
+        applicationRegistrationId,
+      });
+
       return {
-        response: await this.enqueueTargetFunction({
-          resolver,
-          logicFunctionUniversalIdentifier:
-            dispatchResult.targetLogicFunctionUniversalIdentifier,
-          workspaceId: dispatchResult.workspaceId,
-          payload: dispatchResult.payload ?? event,
-          applicationRegistrationId,
-          acknowledgement: dispatchResult.response,
-        }),
+        response: isDefined(dispatchResult.response)
+          ? buildRouteTriggerResponse(dispatchResult.response)
+          : defaultDispatchResponse,
         isResolvedThroughDeprecatedRoute,
       };
     } catch (error) {
@@ -352,14 +352,12 @@ export class ServerRouteTriggerService {
     workspaceId,
     payload,
     applicationRegistrationId,
-    acknowledgement,
   }: {
     resolver: ServerRouteLogResolver;
     logicFunctionUniversalIdentifier: string;
     workspaceId: string;
     payload: object;
     applicationRegistrationId: string;
-    acknowledgement?: LogicFunctionHttpResponse;
   }): Promise<RouteTriggerResponse> {
     const logicFunction = await this.findLogicFunction({
       logicFunctionUniversalIdentifier,
@@ -373,7 +371,6 @@ export class ServerRouteTriggerService {
         logicFunctionUniversalIdentifier,
         workspaceId,
         applicationRegistrationId,
-        acknowledgement,
       });
     }
 
@@ -394,9 +391,7 @@ export class ServerRouteTriggerService {
       },
     );
 
-    return isDefined(acknowledgement)
-      ? buildRouteTriggerResponse(acknowledgement)
-      : { statusCode: 200, headers: {}, body: { queued: true } };
+    return { statusCode: 200, headers: {}, body: { queued: true } };
   }
 
   private async skipDispatchToWorkspaceWithoutApplicationOrThrow({
@@ -404,13 +399,11 @@ export class ServerRouteTriggerService {
     logicFunctionUniversalIdentifier,
     workspaceId,
     applicationRegistrationId,
-    acknowledgement,
   }: {
     resolver: ServerRouteLogResolver;
     logicFunctionUniversalIdentifier: string;
     workspaceId: string;
     applicationRegistrationId: string;
-    acknowledgement?: LogicFunctionHttpResponse;
   }): Promise<RouteTriggerResponse> {
     const isApplicationInstalled = await this.applicationRepository.existsBy(
       workspaceId,
@@ -430,10 +423,6 @@ export class ServerRouteTriggerService {
         applicationRegistrationId,
       }),
     });
-
-    if (isDefined(acknowledgement)) {
-      return buildRouteTriggerResponse(acknowledgement);
-    }
 
     return {
       statusCode: 200,
