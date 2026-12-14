@@ -16057,6 +16057,11 @@ msgstr "これらのレコードには、あなたのロールでは表示でき
 msgid "These two relation fields do not point to the same object"
 msgstr "この二つのリレーションフィールドは同じオブジェクトを指していません"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "このアカウントは、このワークスペースの別のメンバーによってすでに接続されています。"
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."

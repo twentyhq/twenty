@@ -17,10 +17,9 @@ export class SaveCampaignTool implements Tool {
   private readonly logger = new Logger(SaveCampaignTool.name);
 
   description =
-    'Create a draft email campaign (messageCampaign record) or edit an existing one: name, subject and body. ' +
+    'Create a draft email campaign (messageCampaign record), copy one into a new draft with copyFromId, or edit a draft: name, subject, body, sender, list and unsubscribe topic. ' +
     'The body is a structured email document validated against the campaign email schema before anything is written. ' +
-    'Only draft campaigns can be edited, and this tool never sends anything. ' +
-    'Requires create/update permission on campaigns.';
+    'Only draft campaigns can be edited, and this tool never sends anything: use send_campaign for that.';
   inputSchema = SaveCampaignToolInputZodSchema;
 
   constructor(
@@ -31,14 +30,11 @@ export class SaveCampaignTool implements Tool {
     parameters: SaveCampaignToolInput,
     context: ToolExecutionContext,
   ): Promise<ToolOutput> {
-    if (
-      !isDefined(context.userWorkspaceId) ||
-      !isDefined(context.authContext)
-    ) {
+    if (!isDefined(context.authContext)) {
       return {
         success: false,
         message: 'Failed to save campaign',
-        error: 'This tool can only run on behalf of a workspace member',
+        error: 'This tool needs an authenticated caller',
       };
     }
 
@@ -46,16 +42,24 @@ export class SaveCampaignTool implements Tool {
       const result = await this.messageCampaignDraftService.saveDraft({
         workspaceId: context.workspaceId,
         authContext: context.authContext,
-        campaignId: parameters.campaignId,
+        campaignId: parameters.id,
+        copyFromCampaignId: parameters.copyFromId,
         name: parameters.name,
         subject: parameters.subject,
         body: parameters.body,
+        fromAddress: parameters.fromAddress,
+        listId: parameters.listId,
+        unsubscribeTopicId: parameters.unsubscribeTopicId,
       });
+
+      const createdVerb = isDefined(parameters.copyFromId)
+        ? 'copied'
+        : 'created';
 
       return {
         success: true,
         message: result.created
-          ? `Draft campaign "${result.campaignName}" created`
+          ? `Draft campaign "${result.campaignName}" ${createdVerb}`
           : `Campaign "${result.campaignName}" updated`,
         result,
       };

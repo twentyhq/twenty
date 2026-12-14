@@ -8,7 +8,7 @@ import {
   IconLink,
   IconMapPin,
   IconUser,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { PersonAvatar } from '../../primitives/PersonAvatar';
 import { PreviewRoundedLink } from '../../primitives/PreviewRoundedLink';

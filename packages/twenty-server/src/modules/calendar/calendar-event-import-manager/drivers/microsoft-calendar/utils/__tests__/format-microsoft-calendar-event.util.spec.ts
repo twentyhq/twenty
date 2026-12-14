@@ -102,6 +102,23 @@ describe('formatMicrosoftCalendarEvents', () => {
     );
   });
 
+  it('should link an occurrence to its series master', () => {
+    const [formattedEvent] = formatMicrosoftCalendarEvents([
+      { ...mockMicrosoftEvent, type: 'occurrence', seriesMasterId: 'series1' },
+    ]);
+
+    expect(formattedEvent.id).toBe('event123');
+    expect(formattedEvent.recurringEventExternalId).toBe('series1');
+  });
+
+  it('should leave a single event without a recurring event', () => {
+    const [formattedEvent] = formatMicrosoftCalendarEvents([
+      mockMicrosoftEvent,
+    ]);
+
+    expect(formattedEvent.recurringEventExternalId).toBe('');
+  });
+
   it('should list resource attendees as resources', () => {
     const [formattedEvent] = formatMicrosoftCalendarEvents([
       {

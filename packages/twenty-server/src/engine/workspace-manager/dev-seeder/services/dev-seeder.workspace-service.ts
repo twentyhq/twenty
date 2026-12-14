@@ -116,6 +116,7 @@ export class DevSeederWorkspaceService {
       seedBilling: isBillingEnabled,
       appVersion,
       initialCursor,
+      light,
     });
 
     await this.applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(
@@ -292,11 +293,13 @@ export class DevSeederWorkspaceService {
     appVersion,
     initialCursor,
     seedBilling = true,
+    light = false,
   }: {
     workspaceId: SeededWorkspacesIds;
     appVersion: string;
     initialCursor: { name: string; status: UpgradeMigrationStatus };
     seedBilling?: boolean;
+    light?: boolean;
   }): Promise<void> {
     const schemaName = 'core';
     const createWorkspaceStaticInput =
@@ -327,8 +330,13 @@ export class DevSeederWorkspaceService {
       );
 
       await seedServerId({ queryRunner, schemaName });
-      await seedUsers({ queryRunner, schemaName });
-      await seedUserWorkspaces({ queryRunner, schemaName, workspaceId });
+      await seedUsers({ queryRunner, schemaName, light });
+      await seedUserWorkspaces({
+        queryRunner,
+        schemaName,
+        workspaceId,
+        light,
+      });
       await seedTwoFactorAuthenticationMethods({
         queryRunner,
         schemaName,

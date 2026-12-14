@@ -16057,6 +16057,11 @@ msgstr "Te rekordy zawierają dane w polach, których Twoja rola nie może zobac
 msgid "These two relation fields do not point to the same object"
 msgstr "Te dwa pola relacji nie wskazują tego samego obiektu"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "To konto jest już połączone przez innego członka tej przestrzeni roboczej."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."
