@@ -20752,6 +20752,7 @@ msgstr "이름 및 유형"
 
 #. js-lingui-id: VVSh3E
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Name cannot be empty."
 msgstr "이름은 비워 둘 수 없습니다."
 
