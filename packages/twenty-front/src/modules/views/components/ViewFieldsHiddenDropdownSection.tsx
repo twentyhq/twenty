@@ -15,6 +15,7 @@ import { IconEye } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { ListItem } from 'twenty-ui/primitives/navigation';
 import { useLingui } from '@lingui/react/macro';
+import { sortByProperty } from '~/utils/array/sortByProperty';
 
 export const ViewFieldsHiddenDropdownSection = () => {
   const { t } = useLingui();
@@ -48,15 +49,17 @@ export const ViewFieldsHiddenDropdownSection = () => {
     objectMetadataItem,
   });
 
-  const availableFieldMetadataItemsToShow = activeFieldMetadataItems.filter(
-    (fieldMetadataItemToFilter) =>
-      !isDefined(
-        findCanonicalRecordField({
-          recordFields: visibleRecordFields,
-          fieldMetadataItemId: fieldMetadataItemToFilter.id,
-        }),
-      ),
-  );
+  const availableFieldMetadataItemsToShow = activeFieldMetadataItems
+    .filter(
+      (fieldMetadataItemToFilter) =>
+        !isDefined(
+          findCanonicalRecordField({
+            recordFields: visibleRecordFields,
+            fieldMetadataItemId: fieldMetadataItemToFilter.id,
+          }),
+        ),
+    )
+    .toSorted(sortByProperty('label'));
 
   const { getIcon } = useIcons();
 
