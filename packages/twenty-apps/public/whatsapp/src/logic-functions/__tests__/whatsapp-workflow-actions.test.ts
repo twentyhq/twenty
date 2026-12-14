@@ -135,7 +135,12 @@ describe('Send WhatsApp Message', () => {
     });
 
     const [{ bodySerializer, headers }] = mocks.startChat.mock.calls[0];
-    const formData = bodySerializer() as FormData;
+    const formData: FormData = bodySerializer();
+    const deck = formData.get('attachments[0]');
+
+    if (!(deck instanceof File)) {
+      throw new Error('Attachment was not sent as a file');
+    }
 
     expect(headers).toEqual({ 'Content-Type': null });
     expect([...formData.keys()]).toEqual([
@@ -145,7 +150,7 @@ describe('Send WhatsApp Message', () => {
     ]);
     expect(formData.get('text')).toBe('');
     expect(formData.get('users_ids')).toBe('33622222222@s.whatsapp.net');
-    expect((formData.get('attachments[0]') as File).name).toBe('deck.pdf');
+    expect(deck.name).toBe('deck.pdf');
   });
 
   it('sends a JSON body when there are no attachments', async () => {
