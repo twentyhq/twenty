@@ -14,6 +14,17 @@ type SettingsPreviewCardProps = {
   hasPreviewGutter?: boolean;
 };
 
+const StyledContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing[2]};
+  width: 100%;
+`;
+
+const StyledPreviewTitle = styled(StyledFormCardTitle)`
+  margin-bottom: 0;
+`;
+
 const StyledPreviewContent = styled(Card.Content)`
   background-color: ${themeCssVariables.background.transparent.lighter};
 `;
@@ -36,17 +47,19 @@ export const SettingsPreviewCard = ({
     ? StyledPreviewContent
     : StyledFlushPreviewContent;
 
+  const hasContent = isDefined(content);
+
   return (
-    <Card.Root fullWidth>
-      <PreviewContent divider={isDefined(content)}>
-        {isPreviewTitleVisible && (
-          <StyledFormCardTitle>
-            <Trans>Preview</Trans>
-          </StyledFormCardTitle>
-        )}
-        {preview}
-      </PreviewContent>
-      {isDefined(content) && <StyledContent>{content}</StyledContent>}
-    </Card.Root>
+    <StyledContainer>
+      {isPreviewTitleVisible && (
+        <StyledPreviewTitle>
+          <Trans>Preview</Trans>
+        </StyledPreviewTitle>
+      )}
+      <Card.Root fullWidth>
+        <PreviewContent divider={hasContent}>{preview}</PreviewContent>
+        {hasContent && <StyledContent>{content}</StyledContent>}
+      </Card.Root>
+    </StyledContainer>
   );
 };
