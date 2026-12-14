@@ -3,6 +3,7 @@ import { parseConditionalEvaluationExpression } from 'twenty-shared/conditional-
 import {
   fastDeepEqual,
   isDefined,
+  isNonEmptyArray,
   printStoredExpressionTree,
 } from 'twenty-shared/utils';
 
@@ -27,16 +28,24 @@ export const printConditionalAvailabilityTreesThroughMutation = ({
     | 'flatViewMaps'
   >;
 }): void => {
+  const entitiesWithConditionalAvailability =
+    listManifestEntitiesWithConditionalAvailability(manifestToMutate);
+
+  if (!isNonEmptyArray(entitiesWithConditionalAvailability)) {
+    return;
+  }
+
   const objectUniversalIdentifierByParentUniversalIdentifier =
-    buildObjectUniversalIdentifierByParentUniversalIdentifier([
-      allFlatEntityMaps,
-    ]);
+    buildObjectUniversalIdentifierByParentUniversalIdentifier({
+      allFlatEntityMapsList: [allFlatEntityMaps],
+      createdObjectMetadatas: [],
+    });
 
   for (const {
     metadataName,
     entityManifest,
     parentUniversalIdentifier,
-  } of listManifestEntitiesWithConditionalAvailability(manifestToMutate)) {
+  } of entitiesWithConditionalAvailability) {
     const { conditionalAvailability } = entityManifest;
 
     if (isString(conditionalAvailability)) {

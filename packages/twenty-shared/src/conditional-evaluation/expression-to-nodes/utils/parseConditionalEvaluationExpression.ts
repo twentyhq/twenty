@@ -83,7 +83,6 @@ export const parseConditionalEvaluationExpression = ({
 }: {
   expression: string | null | undefined;
   metadataName: ConditionalEvaluationMetadataName;
-  // Without them, only the syntax and the variable names are checked
   fields?: ExpressionFieldDescriptor[];
 }): ConditionalEvaluationParseResult => {
   if (!isNonEmptyString(expression) || expression.trim() === '') {

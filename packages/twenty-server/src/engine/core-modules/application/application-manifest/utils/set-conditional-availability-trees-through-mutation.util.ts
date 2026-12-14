@@ -1,6 +1,6 @@
 import { isString } from '@sniptt/guards';
 import { parseConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type DatabaseEventTriggerManifestLookup } from 'src/engine/core-modules/application/application-manifest/types/database-event-trigger-manifest-lookup.type';
 import { buildObjectUniversalIdentifierByParentUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/build-object-universal-identifier-by-parent-universal-identifier.util';
@@ -30,18 +30,41 @@ export const setConditionalAvailabilityTreesThroughMutation = ({
   existingAllFlatEntityMaps: AllFlatEntityMaps;
   allUniversalFlatEntityMapsToMutate: AllFlatEntityMaps;
 }): void => {
+  const entitiesWithConditionalAvailability =
+    listManifestEntitiesWithConditionalAvailability(manifest);
+
+  if (!isNonEmptyArray(entitiesWithConditionalAvailability)) {
+    return;
+  }
+
+  const createdObjectMetadatas = Object.values(
+    allUniversalFlatEntityMapsToMutate.flatObjectMetadataMaps
+      .byUniversalIdentifier,
+  )
+    .filter(isDefined)
+    .filter(
+      ({ universalIdentifier }) =>
+        !isDefined(
+          existingAllFlatEntityMaps.flatObjectMetadataMaps
+            .byUniversalIdentifier[universalIdentifier],
+        ),
+    );
+
   const objectUniversalIdentifierByParentUniversalIdentifier =
-    buildObjectUniversalIdentifierByParentUniversalIdentifier([
-      existingAllFlatEntityMaps,
-      allUniversalFlatEntityMapsToMutate,
-    ]);
+    buildObjectUniversalIdentifierByParentUniversalIdentifier({
+      allFlatEntityMapsList: [
+        existingAllFlatEntityMaps,
+        allUniversalFlatEntityMapsToMutate,
+      ],
+      createdObjectMetadatas,
+    });
 
   for (const {
     metadataName,
     entityManifest: { universalIdentifier, conditionalAvailability },
     label,
     parentUniversalIdentifier,
-  } of listManifestEntitiesWithConditionalAvailability(manifest)) {
+  } of entitiesWithConditionalAvailability) {
     const flatEntityMapsKey = getMetadataFlatEntityMapsKey(metadataName);
     const universalFlatEntity =
       allUniversalFlatEntityMapsToMutate[flatEntityMapsKey]
