@@ -23,6 +23,7 @@ import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { UsageLimitModule } from 'src/engine/core-modules/usage-limit/usage-limit.module';
 import { EmailingDomainSenderModule } from 'src/modules/emailing/emailing-domain-sender.module';
+import { MessagingSendManagerModule } from 'src/modules/messaging/message-outbound-manager/messaging-send-manager.module';
 import { CampaignTrackingController } from 'src/modules/emailing/controllers/campaign-tracking.controller';
 import { UnsubscribeController } from 'src/modules/emailing/controllers/unsubscribe.controller';
 import { RecordCampaignEngagementJob } from 'src/modules/emailing/jobs/record-campaign-engagement.job';
@@ -49,6 +50,7 @@ import { MessageCampaignStatisticsService } from 'src/modules/emailing/services/
 import { MessageCampaignAudienceService } from 'src/modules/emailing/services/message-campaign-audience.service';
 import { MessageCampaignDeliveryFeedbackService } from 'src/modules/emailing/services/message-campaign-delivery-feedback.service';
 import { MessageCampaignBatchDeliveryService } from 'src/modules/emailing/services/message-campaign-batch-delivery.service';
+import { CampaignInboxSendAllowanceService } from 'src/modules/emailing/services/campaign-inbox-send-allowance.service';
 import { CampaignSendSlotService } from 'src/modules/emailing/services/campaign-send-slot.service';
 import { CampaignSenderService } from 'src/modules/emailing/services/campaign-sender.service';
 import { CampaignSenderValidationService } from 'src/modules/emailing/services/campaign-sender-validation.service';
@@ -79,6 +81,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     UserWorkspaceModule,
     EmailingDomainModule,
     EmailingDomainSenderModule,
+    MessagingSendManagerModule,
     ThrottlerModule,
     MessageChannelMetadataModule,
     FileUrlModule,
@@ -100,6 +103,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     MessageCampaignService,
     MessageCampaignScheduleService,
     MessageCampaignAudienceService,
+    CampaignInboxSendAllowanceService,
     CampaignSendSlotService,
     CampaignSenderService,
     CampaignSenderValidationService,

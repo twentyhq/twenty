@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { In } from 'typeorm';
+import { MessageChannelType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -197,14 +198,16 @@ export class MessageCampaignBatchDeliveryService {
     const messageChannel =
       await this.messageChannelMetadataService.findCampaignChannel({
         fromAddress: campaign.fromAddress?.primaryEmail ?? '',
+        userWorkspaceId: data.userWorkspaceId,
         workspaceId,
       });
 
     const sendSlotRefusal =
       deliverableRecipientCount === 0
         ? null
-        : await this.campaignSendSlotService.findSendSlotRefusal({
+        : await this.findSendSlotRefusal({
             workspaceId,
+            messageChannel,
             requestedSlotCount: deliverableRecipientCount,
           });
 
@@ -242,6 +245,28 @@ export class MessageCampaignBatchDeliveryService {
       claimToken,
       claimedRecipients,
     });
+  }
+
+  private async findSendSlotRefusal({
+    workspaceId,
+    messageChannel,
+    requestedSlotCount,
+  }: {
+    workspaceId: string;
+    messageChannel: MessageChannelEntity | null;
+    requestedSlotCount: number;
+  }): Promise<SendSlotRefusal | null> {
+    switch (messageChannel?.type) {
+      case MessageChannelType.EMAIL:
+        return this.campaignSendSlotService.findInboxSendSlotRefusal(
+          messageChannel.id,
+        );
+      default:
+        return this.campaignSendSlotService.findSendSlotRefusal({
+          workspaceId,
+          requestedSlotCount,
+        });
+    }
   }
 
   private async findDeliverableRecipients({
@@ -556,6 +581,7 @@ export class MessageCampaignBatchDeliveryService {
         deliveryId: settlement.deliveryId,
         providerMessageId,
         headerMessageId: sentEntry?.headerMessageId ?? providerMessageId,
+        threadExternalId: sentEntry?.threadExternalId,
         template,
         replacements: replacementsByDeliveryId.get(settlement.deliveryId) ?? {},
       });
@@ -584,12 +610,14 @@ export class MessageCampaignBatchDeliveryService {
     deliveryId,
     providerMessageId,
     headerMessageId,
+    threadExternalId,
     template,
     replacements,
   }: {
     deliveryId: string;
     providerMessageId: string;
     headerMessageId: string;
+    threadExternalId?: string;
     template: EmailingDomainEmailTemplate;
     replacements: Record<string, string>;
   }): Promise<void> {
@@ -613,7 +641,10 @@ export class MessageCampaignBatchDeliveryService {
 
     await associationRepository.update(
       { messageId: deliveryId },
-      { messageExternalId: providerMessageId },
+      {
+        messageExternalId: providerMessageId,
+        messageThreadExternalId: threadExternalId,
+      },
     );
   }
 
