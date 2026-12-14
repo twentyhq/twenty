@@ -61,18 +61,21 @@ describe('defineNavigationMenuItem', () => {
     });
   });
 
-  it('should reject a visibility rule that reads the current record', () => {
-    const result = defineNavigationMenuItem({
-      ...LINK_ITEM_CONFIG,
-      conditionalAvailability: {
-        type: 'VARIABLE',
-        path: 'currentRecord.amount',
-      },
-    });
+  it.each<ConditionalEvaluationNode | string>([
+    { type: 'VARIABLE', path: 'currentRecord.amount' },
+    'currentRecord.amount',
+  ])(
+    'should reject a visibility rule that reads the current record: %j',
+    (conditionalAvailability) => {
+      const result = defineNavigationMenuItem({
+        ...LINK_ITEM_CONFIG,
+        conditionalAvailability,
+      });
 
-    expect(result.success).toBe(false);
-    expect(result.errors).toEqual([
-      expect.stringContaining('NavigationMenuItem "Docs"'),
-    ]);
-  });
+      expect(result.success).toBe(false);
+      expect(result.errors).toEqual([
+        expect.stringContaining('navigationMenuItem "Docs"'),
+      ]);
+    },
+  );
 });

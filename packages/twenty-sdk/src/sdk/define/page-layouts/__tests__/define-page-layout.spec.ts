@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { definePageLayout } from '@/sdk/define';
+import { definePageLayout, ruleExpression } from '@/sdk/define';
 
 const makePageLayoutConfig = (
   headerCommandMenuItemUniversalIdentifiers?: string[],
@@ -57,6 +57,44 @@ describe('definePageLayout', () => {
     expect(result.errors).toEqual([
       expect.stringContaining('pageLayoutTab "Preview"'),
       expect.stringContaining('pageLayoutWidget "Post card preview"'),
+    ]);
+  });
+
+  it('writes ruleExpression visibility rules of a tab and its widget as text', () => {
+    const { and, eq, field } = ruleExpression;
+    const config = makePageLayoutConfig();
+    const [tab] = config.tabs;
+
+    const result = definePageLayout({
+      ...config,
+      tabs: [
+        {
+          ...tab,
+          conditionalAvailability: and(
+            eq(field('currentRecord.stage'), 'PROPOSAL'),
+            eq(field('device'), 'DESKTOP'),
+          ),
+          widgets: tab.widgets.map((widget) => ({
+            ...widget,
+            conditionalAvailability: eq(field('device'), 'MOBILE'),
+          })),
+        },
+      ],
+    });
+
+    expect(result.errors).toEqual([]);
+    expect(result.config.tabs).toEqual([
+      {
+        ...tab,
+        conditionalAvailability:
+          '(currentRecord.stage == "PROPOSAL") and (device == "DESKTOP")',
+        widgets: [
+          {
+            ...tab.widgets[0],
+            conditionalAvailability: 'device == "MOBILE"',
+          },
+        ],
+      },
     ]);
   });
 

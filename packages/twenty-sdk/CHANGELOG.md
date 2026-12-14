@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Visibility rules written as text or with `ruleExpression` for tabs, widgets, navigation menu items and view fields.** Write `conditionalAvailability: 'currentRecord.stage == "PROPOSAL"'` or `eq(field('currentRecord.stage'), 'PROPOSAL')` instead of a `ConditionalEvaluationNode` tree. Trees are still accepted. View fields now accept `conditionalAvailability`, and `twenty app pull` writes these rules as text. Requires Twenty 2.73.
+
 - **`logoUrl` on the connections returned by `listConnections` and `getConnection`.** The absolute URL of the connection provider's `logo`, or `null` when the provider declares none. Both calls now always request it, so from this SDK version `listConnections` and `getConnection` require Twenty 2.72.
 
 - **`useToolCallApproval()` in `twenty-sdk/front-component`.** A tool's front component now draws the whole approval card, buttons included, and answers with `approve(arguments?)` or `reject()`. `canAnswer` and `pendingDecision` drive the buttons' disabled and loading states. Use `ApprovalCard` from `twenty-ui/components/feedback` to match the built-in cards. Once the call is decided, the chat shows the decision, the arguments and any feedback or error instead of the component, and the tool's result stays in the agent's reply. Requires Twenty 2.67.

@@ -3,6 +3,7 @@ import {
   EXPRESSION_NOW_VARIABLE_NAME,
   EXPRESSION_PREVIOUS_VARIABLE_NAME,
 } from 'twenty-shared/constants';
+import { isPlainObject } from 'twenty-shared/utils';
 
 export type RuleExpression = {
   readonly source: string;
@@ -23,9 +24,8 @@ type RuleExpressionFunctionBuilders = {
   ) => RuleExpression;
 };
 
-const isRuleExpression = (
-  operand: RuleExpressionOperand,
-): operand is RuleExpression => typeof operand === 'object';
+export const isRuleExpression = (value: unknown): value is RuleExpression =>
+  isPlainObject(value) && 'isCompound' in value;
 
 const toLiteralOrThrow = (value: string | number | boolean): string => {
   if (typeof value === 'number' && !Number.isFinite(value)) {

@@ -1,3 +1,5 @@
 import { type PageLayoutManifest } from 'twenty-shared/application';
 
-export type PageLayoutConfig = PageLayoutManifest;
+import { type AllowRuleExpression } from '@/sdk/define/conditional-availability/allow-rule-expression.type';
+
+export type PageLayoutConfig = AllowRuleExpression<PageLayoutManifest>;
