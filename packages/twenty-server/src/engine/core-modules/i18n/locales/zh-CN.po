@@ -16057,6 +16057,11 @@ msgstr "这些记录在您的角色无权查看的字段中包含数据。请让
 msgid "These two relation fields do not point to the same object"
 msgstr "这两个关联字段未指向同一对象"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "此账户已由此工作区的另一位成员连接。"
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."
