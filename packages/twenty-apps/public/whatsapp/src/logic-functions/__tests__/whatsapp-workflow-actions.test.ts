@@ -58,7 +58,7 @@ beforeEach(() => {
   });
 });
 
-describe('Send WhatsApp Message', () => {
+describe('Send Message', () => {
   const INPUT = {
     connectedAccountId: CONNECTION.id,
     recipientPhoneNumber: '+33 6 22 22 22 22',
@@ -184,7 +184,7 @@ describe('Send WhatsApp Message', () => {
   });
 });
 
-describe('Create WhatsApp Group', () => {
+describe('Create Group', () => {
   const INPUT = {
     connectedAccountId: CONNECTION.id,
     groupName: '  Acme onboarding ',

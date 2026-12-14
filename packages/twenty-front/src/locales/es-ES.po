@@ -9086,6 +9086,11 @@ msgstr "Crea un nuevo contacto y vincúlalo a una empresa. Detalles: "
 msgid "Create a new record in this view. Details: "
 msgstr "Crea un nuevo registro en esta vista. Detalles: "
 
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
+
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts

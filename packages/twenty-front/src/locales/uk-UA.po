@@ -9086,6 +9086,11 @@ msgstr "Створіть новий контакт і прив'яжіть йог
 msgid "Create a new record in this view. Details: "
 msgstr "Створити новий запис у цьому поданні. Подробиці: "
 
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
+
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts

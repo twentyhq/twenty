@@ -9086,6 +9086,11 @@ msgstr "Maak een nieuw contact aan en koppel deze aan een bedrijf. Details: "
 msgid "Create a new record in this view. Details: "
 msgstr "Een nieuw record maken in deze weergave. Details: "
 
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
+
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
