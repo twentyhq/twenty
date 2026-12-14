@@ -1,3 +1,4 @@
+import { DashboardWidgetLoadingEffect } from '@/page-layout/components/DashboardWidgetLoadingEffect';
 import { DeferredDashboardWidget } from '@/page-layout/components/DeferredDashboardWidget';
 import { PageLayoutGridLayoutDragSelector } from '@/page-layout/components/PageLayoutGridLayoutDragSelector';
 import { PageLayoutGridOverlay } from '@/page-layout/components/PageLayoutGridOverlay';
@@ -34,8 +35,7 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
-import { useEffect, useMemo, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { useMemo, useState } from 'react';
 import {
   type Layout,
   Responsive,
@@ -167,27 +167,9 @@ export const PageLayoutGridLayout = ({ tabId }: PageLayoutGridLayoutProps) => {
   const isDashboard = layoutType === PageLayoutType.DASHBOARD;
   const [shouldLoadAllWidgets, setShouldLoadAllWidgets] = useState(
     () =>
-      isPageLayoutInEditMode || window.matchMedia?.('print')?.matches === true,
+      isPageLayoutInEditMode ||
+      (window.matchMedia?.('print')?.matches ?? false),
   );
-
-  useEffect(() => {
-    if (!isDashboard || shouldLoadAllWidgets) {
-      return;
-    }
-
-    if (isPageLayoutInEditMode) {
-      setShouldLoadAllWidgets(true);
-
-      return;
-    }
-
-    const handleBeforePrint = () =>
-      flushSync(() => setShouldLoadAllWidgets(true));
-
-    window.addEventListener('beforeprint', handleBeforePrint);
-
-    return () => window.removeEventListener('beforeprint', handleBeforePrint);
-  }, [isDashboard, isPageLayoutInEditMode, shouldLoadAllWidgets]);
 
   const pageLayoutCurrentLayouts = useAtomComponentStateValue(
     pageLayoutCurrentLayoutsComponentState,
@@ -249,6 +231,11 @@ export const PageLayoutGridLayout = ({ tabId }: PageLayoutGridLayoutProps) => {
         shouldDisableTransitions ? disabledTransitionsClass : undefined
       }
     >
+      {isDashboard && !shouldLoadAllWidgets && (
+        <DashboardWidgetLoadingEffect
+          setShouldLoadAllWidgets={setShouldLoadAllWidgets}
+        />
+      )}
       {isPageLayoutInEditMode && (
         <>
           <PageLayoutGridOverlay />
@@ -318,7 +305,7 @@ export const PageLayoutGridLayout = ({ tabId }: PageLayoutGridLayoutProps) => {
                 (item.widget.type === WidgetType.GRAPH ||
                   item.widget.type === WidgetType.RECORD_TABLE) ? (
                 <DeferredDashboardWidget
-                  loadImmediately={
+                  shouldLoadImmediately={
                     isPageLayoutInEditMode || shouldLoadAllWidgets
                   }
                 >

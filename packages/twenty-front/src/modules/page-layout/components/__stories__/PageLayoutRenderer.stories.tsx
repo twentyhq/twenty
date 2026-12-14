@@ -9,7 +9,9 @@ import { ApolloCoreClientContext } from '@/object-metadata/contexts/ApolloCoreCl
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { generateGroupByAggregateQuery } from '@/object-record/record-aggregate/utils/generateGroupByAggregateQuery';
 import { PageLayoutRenderer } from '@/page-layout/components/PageLayoutRenderer';
+import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { LayoutRenderingProvider } from '@/ui/layout/contexts/LayoutRenderingContext';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
   AggregateOperations,
   AxisNameDisplay,
@@ -172,25 +174,41 @@ const mixedGraphsPageLayoutMocks = {
   ],
 };
 
+const scrollingDashboard = {
+  ...mixedGraphsPageLayoutMocks,
+  id: 'scrolling-dashboard',
+  tabs: mixedGraphsPageLayoutMocks.tabs.map((tab) => ({
+    ...tab,
+    id: 'scrolling-tab',
+    pageLayoutId: 'scrolling-dashboard',
+    widgets: tab.widgets.map((widget, index) => ({
+      ...widget,
+      id: `scrolling-${widget.id}`,
+      pageLayoutTabId: 'scrolling-tab',
+      position: {
+        ...widget.position,
+        column: 0,
+        columnSpan: 12,
+        row: index * 12,
+        rowSpan: 12,
+      },
+    })),
+  })),
+};
+
 const barChartGroupByQuery = generateGroupByAggregateQuery({
   objectMetadataItem: mockPersonObjectMetadataItem,
   aggregateOperationGqlFields: ['totalCount'],
 });
 
 const graphqlMocks: MockedResponse[] = [
-  {
+  ...[mixedGraphsPageLayoutMocks, scrollingDashboard].map((pageLayout) => ({
     request: {
       query: FindOnePageLayoutDocument,
-      variables: {
-        id: 'mixed-graphs-layout',
-      },
+      variables: { id: pageLayout.id },
     },
-    result: {
-      data: {
-        getPageLayout: mixedGraphsPageLayoutMocks,
-      },
-    },
-  },
+    result: { data: { getPageLayout: pageLayout } },
+  })),
   {
     request: {
       query: barChartGroupByQuery,
@@ -259,7 +277,7 @@ const meta: Meta<typeof PageLayoutRenderer> = {
   title: 'Modules/PageLayout/PageLayoutRenderer',
   component: PageLayoutRenderer,
   decorators: [
-    (Story) => (
+    (Story, { args }) => (
       <MemoryRouter>
         <JestMetadataAndApolloMocksWrapper>
           <CoreClientProviderWrapper>
@@ -269,7 +287,7 @@ const meta: Meta<typeof PageLayoutRenderer> = {
                 targetRecordIdentifier: {
                   targetObjectNameSingular:
                     StandardObjectNameSingular.Dashboard,
-                  id: mixedGraphsPageLayoutMocks.id,
+                  id: args.pageLayoutId,
                 },
               }}
             >
@@ -311,5 +329,64 @@ export const MobileView: Story = {
   },
   play: async ({ canvasElement }) => {
     await validatePageLayoutContent(canvasElement);
+  },
+};
+
+const scrollingDashboardStory: Story = {
+  args: { pageLayoutId: scrollingDashboard.id },
+  render: (args) => (
+    <div style={{ height: 320 }}>
+      <PageLayoutRenderer {...args} />
+    </div>
+  ),
+};
+
+export const ScrollAndPrint: Story = {
+  ...scrollingDashboardStory,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const firstChart = await canvas.findByText('Revenue');
+    const scrollWrapper = firstChart.closest('.page-layout-scroll-wrapper');
+
+    if (!scrollWrapper) {
+      throw new Error('Dashboard scroll wrapper not found');
+    }
+
+    await expect(
+      canvas.queryByText('Quarterly Comparison'),
+    ).not.toBeInTheDocument();
+    scrollWrapper.scrollTop = scrollWrapper.scrollHeight;
+    await expect(
+      await canvas.findByText('Quarterly Comparison'),
+    ).toBeInTheDocument();
+    await expect(canvas.getByText('Revenue')).toBe(firstChart);
+    await expect(canvas.queryByText('Revenue Sources')).not.toBeInTheDocument();
+
+    window.dispatchEvent(new Event('beforeprint'));
+    await expect(canvas.getByText('Revenue Sources')).toBeInTheDocument();
+  },
+};
+
+export const EditOffscreenWidgets: Story = {
+  ...scrollingDashboardStory,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('Revenue');
+    await expect(
+      canvas.queryByText('Quarterly Comparison'),
+    ).not.toBeInTheDocument();
+
+    const editMode = isDashboardInEditModeComponentState.atomFamily({
+      instanceId: scrollingDashboard.id,
+    });
+
+    try {
+      jotaiStore.set(editMode, true);
+      await expect(
+        await canvas.findByText('Quarterly Comparison'),
+      ).toBeInTheDocument();
+    } finally {
+      jotaiStore.set(editMode, false);
+    }
   },
 };

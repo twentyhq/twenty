@@ -9,12 +9,12 @@ const StyledWidgetSlot = styled.div`
 
 type DeferredDashboardWidgetProps = {
   children: ReactNode;
-  loadImmediately: boolean;
+  shouldLoadImmediately: boolean;
 };
 
 export const DeferredDashboardWidget = ({
   children,
-  loadImmediately,
+  shouldLoadImmediately,
 }: DeferredDashboardWidgetProps) => {
   const { scrollWrapperHTMLElement } = useScrollWrapperHTMLElement();
   const { ref, inView } = useInView({
@@ -22,8 +22,12 @@ export const DeferredDashboardWidget = ({
     rootMargin: '200px 0px',
     triggerOnce: true,
     fallbackInView: true,
-    skip: loadImmediately,
+    skip: shouldLoadImmediately,
   });
 
-  return loadImmediately || inView ? children : <StyledWidgetSlot ref={ref} />;
+  return shouldLoadImmediately || inView ? (
+    children
+  ) : (
+    <StyledWidgetSlot ref={ref} />
+  );
 };
