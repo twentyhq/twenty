@@ -7,10 +7,8 @@ import { isArray, isBoolean, isString } from '@sniptt/guards';
 import * as esbuild from 'esbuild';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
-import { conditionalAvailabilityTransformPlugin } from '@/app/source/conditional-availability-transform-plugin';
 import { type SourceValidationResult } from '@/app/source/types/source-validation-result.type';
-import { getWatchInputPlugins } from '@/app/dev/collect-watch-inputs';
-import { pathExists } from '@/app/fs-utils';
+import { getManifestModuleBuildOptions } from '@/app/source/get-manifest-module-build-options';
 import { CliError } from '@/output/cli-error';
 
 type CompiledModuleWrapper = (
@@ -54,53 +52,18 @@ const getCompiledWrapper = (
   return compiledWrapper;
 };
 
-const MANIFEST_MOCK_MODULES = [
-  'twenty-client-sdk/core',
-  'twenty-client-sdk/metadata',
-];
-
-// Its own prototype, since esbuild resolves named imports through a copy inheriting from it
-const MANIFEST_MOCK_MODULE_SOURCE = `
-const mock = new Proxy(function () {}, {
-  get: (_target, key) => (key === Symbol.toPrimitive ? () => '' : mock),
-  apply: () => mock,
-  construct: () => mock,
-  getPrototypeOf: () => mock,
-});
-module.exports = mock;
-`;
-
-const escapeRegExp = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-const manifestMockPlugin: esbuild.Plugin = {
-  name: 'manifest-mock',
-  setup: (build) => {
-    const escapedModules = MANIFEST_MOCK_MODULES.map(escapeRegExp);
-    const filter = new RegExp(`^(${escapedModules.join('|')})(/.*)?$`);
-
-    build.onResolve({ filter }, ({ path: modulePath }) => ({
-      path: modulePath,
-      namespace: 'manifest-mock',
-    }));
-
-    build.onLoad({ filter: /.*/, namespace: 'manifest-mock' }, () => ({
-      contents: MANIFEST_MOCK_MODULE_SOURCE,
-      loader: 'js',
-    }));
-  },
-};
-
 export const extractManifestFromFile = async <
   TConfig = Record<string, unknown>,
 >({
   filePath,
   appPath,
+  bundledCodeByFilePath,
 }: {
   filePath: string;
   appPath: string;
+  bundledCodeByFilePath?: Map<string, string>;
 }): Promise<SourceValidationResult<TConfig>> => {
-  const module = await loadModule({ filePath, appPath });
+  const module = await loadModule({ filePath, appPath, bundledCodeByFilePath });
 
   return extractDefaultConfigFromModuleOrThrow(
     module,
@@ -111,45 +74,23 @@ export const extractManifestFromFile = async <
 const loadModule = async ({
   filePath,
   appPath,
+  bundledCodeByFilePath,
 }: {
   filePath: string;
   appPath: string;
+  bundledCodeByFilePath?: Map<string, string>;
 }): Promise<Record<string, unknown>> => {
-  const tsconfigPath = path.join(appPath, 'tsconfig.json');
-  const hasTsconfig = await pathExists(tsconfigPath);
-
   const appRequire = createRequire(path.join(appPath, 'package.json'));
-  let reactPath: string | undefined;
-  let reactDomPath: string | undefined;
 
-  try {
-    reactPath = path.dirname(appRequire.resolve('react/package.json'));
-    reactDomPath = path.dirname(appRequire.resolve('react-dom/package.json'));
-  } catch {}
-
-  const result = await esbuild.build({
-    entryPoints: [filePath],
-    bundle: true,
-    write: false,
-    format: 'cjs',
-    platform: 'node',
-    target: 'node18',
-    jsx: 'automatic',
-    tsconfig: hasTsconfig ? tsconfigPath : undefined,
-    loader: { '.css': 'empty' },
-    alias: {
-      ...(reactPath && { react: reactPath }),
-      ...(reactDomPath && { 'react-dom': reactDomPath }),
-    },
-    plugins: [
-      ...getWatchInputPlugins(),
-      conditionalAvailabilityTransformPlugin,
-      manifestMockPlugin,
-    ],
-    logLevel: 'silent',
-  });
-
-  const code = result.outputFiles[0].text;
+  const code =
+    bundledCodeByFilePath?.get(filePath) ??
+    (
+      await esbuild.build({
+        ...(await getManifestModuleBuildOptions(appPath)),
+        entryPoints: [filePath],
+        write: false,
+      })
+    ).outputFiles[0].text;
 
   const compiledWrapper = getCompiledWrapper(code, filePath);
 

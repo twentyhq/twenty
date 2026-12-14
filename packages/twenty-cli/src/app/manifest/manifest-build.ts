@@ -8,6 +8,7 @@ import {
   DEFINE_ENTITY_KEYS,
 } from '@/app/source/extract-define-entity';
 import { extractManifestFromFile } from '@/app/source/extract-manifest-from-file';
+import { bundleManifestModules } from '@/app/source/bundle-manifest-modules';
 import { addMissingFieldOptionIds } from '@/app/manifest/utils/add-missing-field-option-ids';
 import { fromRoleConfigToRoleManifest } from '@/app/manifest/utils/from-role-config-to-role-manifest';
 import { extractFrontComponentSharedDependencies } from '@/app/manifest/utils/extract-front-component-shared-dependencies';
@@ -182,6 +183,21 @@ export const buildManifest = async (
   const timelineActivityTypesFilePaths: string[] = [];
   const settingsMenuItemsFilePaths: string[] = [];
 
+  const definitionFilePaths: string[] = [];
+
+  for (const filePath of filePaths) {
+    const fileContent = await readFile(filePath, 'utf-8');
+
+    if (isDefined(extractDefineEntity({ fileContent, filePath }))) {
+      definitionFilePaths.push(filePath);
+    }
+  }
+
+  const bundledCodeByFilePath = await bundleManifestModules({
+    appPath,
+    filePaths: definitionFilePaths,
+  });
+
   for (const filePath of filePaths) {
     const fileContent = await readFile(filePath, 'utf-8');
     const relativePath = relative(appPath, filePath);
@@ -206,6 +222,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<ApplicationConfig>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         applicationConfig = extract.config;
@@ -218,6 +235,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<ObjectConfig>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         objectConfigs.push(extract.config);
@@ -231,6 +249,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<FieldManifest>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
         const fieldConfig = addMissingFieldOptionIds(extract.config);
         fields.push(fieldConfig);
@@ -243,6 +262,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<PermissionFlagManifest>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
         permissionFlags.push(extract.config);
         errors.push(...extract.errors);
@@ -254,6 +274,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<RoleConfig>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
         roleConfigs.push(extract.config);
         errors.push(...extract.errors);
@@ -272,6 +293,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<SkillManifest>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
         skills.push(extract.config);
         errors.push(...extract.errors);
@@ -283,6 +305,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<AgentManifest>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
         agents.push(extract.config);
         errors.push(...extract.errors);
@@ -294,6 +317,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<WorkflowManifest>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
         workflows.push(extract.config);
         errors.push(...extract.errors);
@@ -306,6 +330,7 @@ export const buildManifest = async (
           await extractManifestFromFile<ConnectionProviderManifest>({
             appPath,
             filePath,
+            bundledCodeByFilePath,
           });
         connectionProviders.push(
           withDeprecatedConnectionProviderReferences(extract.config),
@@ -320,6 +345,7 @@ export const buildManifest = async (
           await extractManifestFromFile<MessagingProviderManifest>({
             appPath,
             filePath,
+            bundledCodeByFilePath,
           });
         messagingProviders.push(
           withDeprecatedMessagingProviderReferences(extract.config),
@@ -333,6 +359,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<McpServerManifest>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
         mcpServers.push(withDeprecatedMcpServerReferences(extract.config));
         errors.push(...extract.errors);
@@ -345,6 +372,7 @@ export const buildManifest = async (
           await extractManifestFromFile<RelatedRecordPathManifest>({
             appPath,
             filePath,
+            bundledCodeByFilePath,
           });
         relatedRecordPaths.push(extract.config);
         errors.push(...extract.errors);
@@ -356,6 +384,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<InboxChannelManifest>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
         inboxChannels.push(extract.config);
         errors.push(...extract.errors);
@@ -367,6 +396,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<EventManifest>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
         events.push(extract.config);
         errors.push(...extract.errors);
@@ -384,6 +414,7 @@ export const buildManifest = async (
         >({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         errors.push(...extract.errors);
@@ -459,6 +490,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<FrontComponentConfig>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         errors.push(...extract.errors);
@@ -484,6 +516,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<ViewConfig>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         const viewManifest: ViewManifest = {
@@ -501,6 +534,7 @@ export const buildManifest = async (
           await extractManifestFromFile<StandaloneViewFieldManifest>({
             appPath,
             filePath,
+            bundledCodeByFilePath,
           });
 
         viewFields.push(extract.config);
@@ -514,6 +548,7 @@ export const buildManifest = async (
           await extractManifestFromFile<NavigationMenuItemManifest>({
             appPath,
             filePath,
+            bundledCodeByFilePath,
           });
         navigationMenuItems.push(extract.config);
         errors.push(...extract.errors);
@@ -525,6 +560,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<PageLayoutConfig>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         const pageLayoutManifest: PageLayoutManifest = {
@@ -541,6 +577,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<IndexConfig>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         const indexManifest: IndexManifest = {
@@ -557,6 +594,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<ValidationRuleManifest>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         validationRules.push(extract.config);
@@ -569,6 +607,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<PageLayoutTabConfig>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         const pageLayoutTabManifest: PageLayoutTabManifest = {
@@ -586,6 +625,7 @@ export const buildManifest = async (
           await extractManifestFromFile<StandalonePageLayoutWidgetManifest>({
             appPath,
             filePath,
+            bundledCodeByFilePath,
           });
 
         pageLayoutWidgets.push(extract.config);
@@ -598,6 +638,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<CommandMenuItemConfig>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         commandMenuItems.push(
@@ -613,6 +654,7 @@ export const buildManifest = async (
           await extractManifestFromFile<TimelineActivityTypeConfig>({
             appPath,
             filePath,
+            bundledCodeByFilePath,
           });
 
         timelineActivityTypes.push(extract.config);
@@ -625,6 +667,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<SettingsMenuItemConfig>({
           appPath,
           filePath,
+          bundledCodeByFilePath,
         });
 
         settingsMenuItems.push(extract.config);

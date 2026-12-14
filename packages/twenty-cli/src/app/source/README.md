@@ -59,6 +59,9 @@ generated-client imports use extraction stubs; these are not working UI or
 client implementations. CSS imports are ignored and conditional-availability
 expressions are transformed for extraction.
 
+A manifest build bundles all definitions in one esbuild call, one entry each,
+and falls back to one build per file if that call fails.
+
 ## Failures and identity
 
 An ordinary extraction failure marks a scanned definition unreadable, retaining
