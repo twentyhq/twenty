@@ -16057,6 +16057,11 @@ msgstr "Hierdie rekords bevat data in velde wat jou rol nie kan sien nie. Vra ie
 msgid "These two relation fields do not point to the same object"
 msgstr "Hierdie twee relasievelde wys nie na dieselfde voorwerp nie"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Hierdie rekening is reeds deur ’n ander lid van hierdie werksruimte gekoppel."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."

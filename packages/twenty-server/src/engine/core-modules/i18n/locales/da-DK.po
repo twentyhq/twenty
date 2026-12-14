@@ -16057,6 +16057,11 @@ msgstr "Disse poster indeholder data i felter, som din rolle ikke kan se. Bed en
 msgid "These two relation fields do not point to the same object"
 msgstr "Disse to relationsfelter peger ikke på det samme objekt"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Denne konto er allerede forbundet af et andet medlem af dette arbejdsområde."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."

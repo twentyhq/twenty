@@ -16057,6 +16057,11 @@ msgstr "Bu kayıtlar, rolünüzün göremediği alanlarda veri içeriyor. Bu ala
 msgid "These two relation fields do not point to the same object"
 msgstr "Bu iki ilişki alanı aynı nesneyi göstermez"
 
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Bu hesap, bu çalışma alanının başka bir üyesi tarafından zaten bağlanmış."
+
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
 msgid "This action is currently unavailable."

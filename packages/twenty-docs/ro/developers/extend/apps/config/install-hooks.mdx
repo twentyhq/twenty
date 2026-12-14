@@ -214,7 +214,7 @@ Când o actualizare a unei aplicații din marketplace solicită permisiuni mai e
 
 Notițe:
 
-* Rulează numai după o aprobare. O instalare nouă, o actualizare fără nimic în așteptare și o aplicație în curs de dezvoltare (`twenty app dev`) își primesc accesul imediat și nu îl rulează niciodată, așadar păstrați aceeași activitate în post-instalare pentru aceste cazuri.
+* Rulează numai după o aprobare. O instalare nouă, o actualizare fără nimic în așteptare și o aplicație pe care a instalat-o `twenty app dev` își obțin accesul imediat și nu îl rulează niciodată, așa că păstrează aceeași activitate în post-instalare pentru aceste cazuri.
 * Rulează întotdeauna asincron: este pus în coadă cu 3 reîncercări, precum un hook post-instalare asincron. O eșuare nu anulează niciodată aprobarea.
 * Primește `PermissionsApprovalPayload`: `approvedVersion`, versiunea ale cărei permisiuni au fost aprobate, și `approvedPermissions`, ce a adăugat aprobarea la accesul aplicației. `approvedPermissions` are structura unui manifest de rol (`recordsPermissions` cu `canReadAllRecords`…, `recordsPermissions.objects` indexat după `objectUniversalIdentifier`, `canAccessAllTools`…, `permissionFlagUniversalIdentifiers`), unde `true` înseamnă că aprobarea a adăugat accesul respectiv.
 * Mai multe actualizări pot fi aprobate simultan, de exemplu atunci când atât 2.0, cât și 3.0 au așteptat aprobarea. Ramificați în funcție de `approvedPermissions`, nu de versiuni, și păstrați activitatea idempotentă.
