@@ -107,8 +107,6 @@ export class WorkspaceIteratorService {
     const untouchedWorkspaceIds: string[] = [];
     let hasUnexpectedError = false;
 
-    // The limiter starts tasks in submission order, so every workspace before
-    // the first untouched one has finished once all tasks settle.
     const settledTasks = await Promise.allSettled(
       workspaceIdsToProcess.map((workspaceId, index) =>
         runWithConcurrencyLimit(async () => {
