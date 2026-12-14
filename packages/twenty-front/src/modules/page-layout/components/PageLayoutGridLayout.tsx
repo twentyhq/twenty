@@ -45,7 +45,7 @@ import {
 } from 'react-grid-layout';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { PageLayoutType, WidgetType } from '~/generated-metadata/graphql';
+import { PageLayoutType } from '~/generated-metadata/graphql';
 
 const disabledTransitionsClass = css`
   .react-grid-layout {
@@ -301,10 +301,7 @@ export const PageLayoutGridLayout = ({ tabId }: PageLayoutGridLayoutProps) => {
             <ReactGridLayoutCardWrapper key={item.id}>
               {item.type === 'placeholder' ? (
                 <WidgetPlaceholder />
-              ) : isDashboard &&
-                (item.widget.type === WidgetType.GRAPH ||
-                  item.widget.type === WidgetType.RECORD_TABLE ||
-                  item.widget.type === WidgetType.FRONT_COMPONENT) ? (
+              ) : isDashboard ? (
                 <DeferredDashboardWidget
                   shouldLoadImmediately={
                     isPageLayoutInEditMode || shouldLoadAllWidgets

@@ -27,7 +27,10 @@ import {
   WidgetType,
 } from '~/generated-metadata/graphql';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
-import { createTestWidget } from '~/testing/mock-data/widget-configurations';
+import {
+  createTestWidget,
+  TEST_STANDALONE_RICH_TEXT_CONFIGURATION,
+} from '~/testing/mock-data/widget-configurations';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
@@ -178,6 +181,14 @@ const mixedGraphsPageLayoutMocks = {
 
 const FRONT_COMPONENT_ID = 'forecast-front-component';
 
+const notesWidget = createTestWidget({
+  id: 'notes-widget',
+  title: 'Notes',
+  type: WidgetType.STANDALONE_RICH_TEXT,
+  objectMetadataId: null,
+  configuration: TEST_STANDALONE_RICH_TEXT_CONFIGURATION,
+});
+
 const forecastWidget = createTestWidget({
   id: 'forecast-widget',
   title: 'Sales forecast',
@@ -197,18 +208,20 @@ const scrollingDashboard = {
     ...tab,
     id: 'scrolling-tab',
     pageLayoutId: 'scrolling-dashboard',
-    widgets: [...tab.widgets, forecastWidget].map((widget, index) => ({
-      ...widget,
-      id: `scrolling-${widget.id}`,
-      pageLayoutTabId: 'scrolling-tab',
-      position: {
-        ...widget.position,
-        column: 0,
-        columnSpan: 12,
-        row: index * 12,
-        rowSpan: 12,
-      },
-    })),
+    widgets: [...tab.widgets, notesWidget, forecastWidget].map(
+      (widget, index) => ({
+        ...widget,
+        id: `scrolling-${widget.id}`,
+        pageLayoutTabId: 'scrolling-tab',
+        position: {
+          ...widget.position,
+          column: 0,
+          columnSpan: 12,
+          row: index * 12,
+          rowSpan: 12,
+        },
+      }),
+    ),
   })),
 };
 
@@ -379,12 +392,18 @@ export const ScrollAndPrint: Story = {
       canvas.queryByText('Quarterly Comparison'),
     ).not.toBeInTheDocument();
     await expect(canvas.queryByText('Sales forecast')).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByTestId('scrolling-notes-widget'),
+    ).not.toBeInTheDocument();
     scrollWrapper.scrollTop = scrollWrapper.scrollHeight;
     await expect(await canvas.findByText('Sales forecast')).toBeVisible();
     await expect(canvas.getByText('Revenue')).toBe(firstChart);
     await expect(canvas.queryByText('Revenue Sources')).not.toBeInTheDocument();
 
     window.dispatchEvent(new Event('beforeprint'));
+    await expect(
+      canvas.getByTestId('scrolling-notes-widget'),
+    ).toBeInTheDocument();
     await expect(canvas.getByText('Revenue Sources')).toBeInTheDocument();
     await expect(canvas.getByText('Quarterly Comparison')).toBeInTheDocument();
   },
