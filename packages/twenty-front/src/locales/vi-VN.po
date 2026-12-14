@@ -1812,11 +1812,6 @@ msgstr "1 năm"
 msgid "1. Email"
 msgstr "1. Email"
 
-#. js-lingui-id: vb5TwV
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
-msgid "1. Select a field type"
-msgstr "1. Chọn một loại trường"
-
 #. js-lingui-id: 6WQdu8
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1848,11 +1843,6 @@ msgstr "2 giờ"
 #: src/modules/settings/developers/constants/ExpirationDates.ts
 msgid "2 years"
 msgstr "2 năm"
-
-#. js-lingui-id: 0HAF12
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-msgid "2. Configure field"
-msgstr "2. Cấu hình trường"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -2908,6 +2898,11 @@ msgstr "Thêm nhóm quy tắc"
 msgid "Add section"
 msgstr "Thêm phần"
 
+#. js-lingui-id: 5mylAo
+#: src/modules/activities/emails/components/CampaignDetailsFields.tsx
+msgid "Add shared inbox"
+msgstr "Thêm hộp thư đến dùng chung"
+
 #. js-lingui-id: TdZwYb
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
@@ -3240,7 +3235,6 @@ msgstr "Các quản trị viên"
 
 #. js-lingui-id: sxkWRg
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -3840,11 +3834,6 @@ msgstr "Tất cả nhiệm vụ đã được xử lý. Hãy duy trì đà này.
 #: src/modules/settings/applications/components/SettingsApplicationsInstalledAppsSection.tsx
 msgid "All the applications currently installed on this workspace"
 msgstr "Tất cả các ứng dụng hiện được cài đặt trong không gian làm việc này"
-
-#. js-lingui-id: JOwsLs
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryDescriptions.ts
-msgid "All the basic field types you need to start"
-msgstr "Tất cả các loại trường cơ bản bạn cần để bắt đầu"
 
 #. js-lingui-id: xP6s/m
 #: src/pages/settings/layout/SettingsLayout.tsx
@@ -5567,7 +5556,6 @@ msgid "Base URL is required"
 msgstr "URL cơ sở là bắt buộc"
 
 #. js-lingui-id: 0wJVK+
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "Basic"
 msgstr "Cơ bản"
@@ -6597,6 +6585,8 @@ msgstr "Thay đổi email thanh toán"
 
 #. js-lingui-id: feCRNv
 #: src/modules/auth/sign-in-up/components/EmailVerificationSent.tsx
+#: src/modules/settings/profile/components/EmailField.tsx
+#: src/modules/settings/profile/components/EmailField.tsx
 msgid "Change email"
 msgstr "Thay đổi địa chỉ email"
 
@@ -8099,6 +8089,11 @@ msgstr "Xác nhận xóa vai trò {roleName}? Điều này không thể hoàn t�
 msgid "Confirm downgrade"
 msgstr "Xác nhận hạ cấp"
 
+#. js-lingui-id: 5/Lbx1
+#: src/modules/settings/profile/components/EmailField.tsx
+msgid "Confirm it is you before changing your email address."
+msgstr "Xác nhận đó là bạn trước khi thay đổi địa chỉ email của bạn."
+
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "Confirm role update"
@@ -9091,16 +9086,16 @@ msgstr "Tạo một liên hệ mới và liên kết họ với một công ty. 
 msgid "Create a new record in this view. Details: "
 msgstr "Tạo bản ghi mới trong chế độ xem này. Chi tiết: "
 
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
+
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
 msgid "Create a record"
 msgstr "Tạo một bản ghi"
-
-#. js-lingui-id: LhCBaa
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryDescriptions.ts
-msgid "Create a relation with other objects"
-msgstr "Tạo quan hệ với các đối tượng khác"
 
 #. js-lingui-id: OW4ZDC
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
@@ -11865,6 +11860,11 @@ msgstr "Ví dụ: \"Chúng tôi là một công ty SaaS B2B. Luôn sử dụng n
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/AgentOutputSchemaBuilder.tsx
 msgid "e.g., summary, status, count"
 msgstr "Ví dụ: tóm tắt, trạng thái, số lượng"
+
+#. js-lingui-id: jBwjgM
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Each {sourceObjectLabelSingular}"
+msgstr "Mỗi {sourceObjectLabelSingular}"
 
 #. js-lingui-id: npNQJR
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -14646,13 +14646,9 @@ msgstr "Trường phải là duy nhất"
 
 #. js-lingui-id: nrXDdR
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+#: src/modules/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewLabel.tsx
 msgid "Field name"
 msgstr "Tên trường"
-
-#. js-lingui-id: x07QTl
-#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
-msgid "Field on destination"
-msgstr "Trường ở điểm đến"
 
 #. js-lingui-id: 5Lk6iG
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -14783,11 +14779,6 @@ msgstr "Các trường cần xem"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
 msgid "Fields to update"
 msgstr "Các trường cần cập nhật"
-
-#. js-lingui-id: Dgd3Oe
-#: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
-msgid "Fields used in the condition show their values here."
-msgstr "Các trường được dùng trong điều kiện sẽ hiển thị giá trị của chúng tại đây."
 
 #. js-lingui-id: 9k2rvq
 #: src/modules/views/types/ViewType.ts
@@ -15289,6 +15280,7 @@ msgstr "Biểu mẫu dành cho các kích hoạt thủ công"
 #. js-lingui-id: lpxWKi
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "Công thức"
@@ -15296,6 +15288,7 @@ msgstr "Công thức"
 #. js-lingui-id: 2eN5Wv
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 msgid "Formula currency"
 msgstr "Loại tiền tệ của công thức"
 
@@ -16440,6 +16433,12 @@ msgstr "Giờ"
 msgid "Hours between triggers"
 msgstr "Số giờ giữa các kích hoạt"
 
+#. js-lingui-id: 8kjtmk
+#. placeholder {0}: objectMetadataItem.labelPlural
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection.tsx
+msgid "How {0} connect to another object"
+msgstr "Cách {0} kết nối với một đối tượng khác"
+
 #. js-lingui-id: xUNmcx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "How credits work"
@@ -16627,7 +16626,6 @@ msgid "Icon and color"
 msgstr "Biểu tượng và màu sắc"
 
 #. js-lingui-id: XTWO+W
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Icon and Name"
 msgstr ""
@@ -18407,6 +18405,7 @@ msgstr "Cuối hôm nay"
 
 #. js-lingui-id: wL3cK8
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Latest"
 msgstr "Mới nhất"
 
@@ -20427,11 +20426,6 @@ msgstr "Xem thêm ({remainingCount})"
 msgid "More actions"
 msgstr "Hành động khác"
 
-#. js-lingui-id: TzzH0D
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryDescriptions.ts
-msgid "More advanced fields for advanced projects"
-msgstr "Nhiều trường nâng cao hơn cho các dự án nâng cao"
-
 #. js-lingui-id: 3Siwmw
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
@@ -20702,6 +20696,7 @@ msgstr "N/A"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelNewFieldNameAndTypeForm.tsx
 #: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
@@ -20757,8 +20752,14 @@ msgstr "Đặt tên và mô tả chức năng của bạn"
 msgid "Name and description"
 msgstr "Tên và mô tả"
 
+#. js-lingui-id: wa8ACs
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
+msgid "Name and type"
+msgstr "Tên và loại"
+
 #. js-lingui-id: VVSh3E
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Name cannot be empty."
 msgstr "Tên không thể để trống."
 
@@ -20794,6 +20795,21 @@ msgstr "Tên của khóa API của bạn"
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Name of your workspace"
 msgstr "Tên không gian làm việc của bạn"
+
+#. js-lingui-id: uvmJQI
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Name on {destinationObjectLabelPlural}"
+msgstr "Tên trên {destinationObjectLabelPlural}"
+
+#. js-lingui-id: MxB1Ks
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Name on {sourceObjectLabelPlural}"
+msgstr "Tên trên {sourceObjectLabelPlural}"
+
+#. js-lingui-id: fyYEe5
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Name on destination objects"
+msgstr "Tên trên các đối tượng đích"
 
 #. js-lingui-id: lxgzPN
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
@@ -21039,12 +21055,12 @@ msgstr "Kênh email mới"
 
 #. js-lingui-id: kV1LSq
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "New field"
 msgstr "Trường mới"
 
 #. js-lingui-id: 8YPqRx
-#: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberSettingsFormCard.tsx
+#: src/modules/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewBanner.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 msgid "New Field"
 msgstr "Trường mới"
@@ -22863,11 +22879,6 @@ msgstr "Đối tượng"
 msgid "Object deleted"
 msgstr "Đã xóa đối tượng"
 
-#. js-lingui-id: Zrauom
-#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
-msgid "Object destination"
-msgstr "Điểm đến đối tượng"
-
 #. js-lingui-id: /clmEa
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Object Events"
@@ -22910,7 +22921,6 @@ msgstr "Các trường duy nhất của đối tượng"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsObjectsList.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
@@ -22943,6 +22953,11 @@ msgstr "Xảy ra lúc"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "of"
 msgstr "của"
+
+#. js-lingui-id: F/NzHy
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Of"
+msgstr "Của"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -23621,6 +23636,7 @@ msgstr "Bí mật tùy chọn dùng để tính toán chữ ký HMAC cho tải t
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableFilterDropdown.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/side-panel/components/SidePanelOptionsDropdown.tsx
 #: src/modules/sign-in-background-mock/components/BackgroundMockViewBar.tsx
@@ -24435,6 +24451,11 @@ msgstr "ID người"
 msgid "Personal AI usage"
 msgstr "Mức sử dụng AI cá nhân"
 
+#. js-lingui-id: uTWh6Z
+#: src/modules/activities/emails/components/CampaignDetailsFields.tsx
+msgid "Personal inbox"
+msgstr "Hộp thư cá nhân"
+
 #. js-lingui-id: /SoAQl
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
 msgid "Personal usage"
@@ -24862,7 +24883,6 @@ msgstr "Ngăn không gán cùng một giá trị cho các bản ghi khác nhau"
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
 #: src/modules/settings/components/SettingsPreviewCard.tsx
-#: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
@@ -26143,13 +26163,13 @@ msgstr "Tiện ích bản ghi liên quan"
 
 #. js-lingui-id: h9AYFD
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection.tsx
 msgid "Relation"
 msgstr "Quan hệ"
 
 #. js-lingui-id: Kh9wUo
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
-#: src/modules/settings/data-model/fields/forms/components/SettingsObjectNewFieldSelector.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
 msgctxt "Field type"
 msgid "Relation"
 msgstr "Quan hệ"
@@ -26158,11 +26178,6 @@ msgstr "Quan hệ"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 msgid "Relation between this object and other objects"
 msgstr "Mối quan hệ giữa đối tượng này và các đối tượng khác"
-
-#. js-lingui-id: UiAJoB
-#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
-msgid "Relation type"
-msgstr "Loại quan hệ"
 
 #. js-lingui-id: g87L9j
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -27775,11 +27790,6 @@ msgstr "Tìm kiếm một thành viên..."
 msgid "Search a tool..."
 msgstr "Tìm kiếm công cụ..."
 
-#. js-lingui-id: lnDfeK
-#: src/modules/settings/data-model/fields/forms/components/SettingsObjectNewFieldSelector.tsx
-msgid "Search a type"
-msgstr "Tìm kiếm một loại"
-
 #. js-lingui-id: JVbOF1
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
 msgid "Search activity types"
@@ -29010,6 +29020,11 @@ msgstr "Việc gửi bắt đầu ngay lập tức, sớm hơn thời gian đã 
 msgid "Sending..."
 msgstr "Đang gửi..."
 
+#. js-lingui-id: 4l4XLe
+#: src/modules/activities/emails/components/CampaignDetailsFields.tsx
+msgid "Sends up to {emailsPerDay} emails a day, {emailsPerMinute} a minute. Bounces are not tracked."
+msgstr "Gửi tối đa {emailsPerDay} email mỗi ngày, {emailsPerMinute} email mỗi phút. Không theo dõi email bị trả lại."
+
 #. js-lingui-id: h69WC6
 #: src/modules/chat/components/ChatMessageReceipt.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageAutoCreationCard.tsx
@@ -29351,6 +29366,7 @@ msgid "Shared email"
 msgstr "Email dùng chung"
 
 #. js-lingui-id: YpRmvo
+#: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
 msgid "Shared inbox"
 msgstr "Hộp thư chung"
@@ -31651,7 +31667,6 @@ msgid "The modes people and agents choose between"
 msgstr "Các chế độ mà mọi người và tác tử lựa chọn"
 
 #. js-lingui-id: h8mvCd
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "The name and icon of this field"
 msgstr "Tên và biểu tượng của trường này"
@@ -32246,11 +32261,6 @@ msgstr "Cột này có thể hiển thị tối đa {QUERY_MAX_RECORDS_FROM_RELA
 msgid "This component runs without a UI and renders nothing here."
 msgstr "Thành phần này chạy không có giao diện người dùng và không hiển thị gì tại đây."
 
-#. js-lingui-id: 2p+00J
-#: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
-msgid "This condition doesn't read any field."
-msgstr "Điều kiện này không đọc bất kỳ trường nào."
-
 #. js-lingui-id: LqhE3c
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "This connection does not exist or is not available for this application."
@@ -32312,6 +32322,11 @@ msgstr "Hàm này không có trình kích hoạt được cấu hình, vì vậy
 #: src/modules/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection.tsx
 msgid "This grants access to this app for everyone in your workspace."
 msgstr "Thao tác này cấp quyền truy cập ứng dụng này cho mọi người trong không gian làm việc của bạn."
+
+#. js-lingui-id: uWGsHv
+#: src/modules/activities/emails/components/CampaignDetailsFields.tsx
+msgid "This inbox is not connected to your account."
+msgstr "Hộp thư này chưa được kết nối với tài khoản của bạn."
 
 #. js-lingui-id: 6IcJ94
 #: src/modules/settings/admin-panel/ai/hooks/useCustomAiProviderAccess.ts
@@ -33503,6 +33518,8 @@ msgstr "Xác thực hai yếu tố đã được đặt lại cho không gian l�
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
 #: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
@@ -33511,6 +33528,7 @@ msgstr "Xác thực hai yếu tố đã được đặt lại cho không gian l�
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormFieldSettings.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -34049,6 +34067,7 @@ msgstr "Đến {snoozedUntilDay}"
 #: src/modules/object-record/record-title-cell/components/RecordTitleCellTextFieldDisplay.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleFullNameFieldDisplay.tsx
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
+#: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
@@ -35835,6 +35854,16 @@ msgstr "Trường này nên chứa gì?"
 msgid "What this API can do: Select a user role to define its permissions."
 msgstr "Những gì API này có thể làm: Chọn một vai trò người dùng để xác định quyền của nó."
 
+#. js-lingui-id: OutoqL
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
+msgid "What this field holds"
+msgstr "Trường này chứa gì"
+
+#. js-lingui-id: 3p/Lz9
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
+msgid "What this field is called and what it holds"
+msgstr "Tên trường này và nội dung trường chứa"
+
 #. js-lingui-id: w7CKq8
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "What tools can this agent use for its mission"
@@ -36243,7 +36272,6 @@ msgstr "Giờ bắt đầu làm việc"
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx

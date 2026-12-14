@@ -10627,6 +10627,9 @@ export default {
                         4,
                         "String!"
                     ],
+                    "otp": [
+                        4
+                    ],
                     "verifyEmailRedirectPath": [
                         4
                     ]
@@ -11574,6 +11577,9 @@ export default {
             ],
             "position": [
                 9
+            ],
+            "targetObjectMetadataId": [
+                612
             ],
             "type": [
                 465
@@ -16045,6 +16051,9 @@ export default {
             ],
             "position": [
                 9
+            ],
+            "targetObjectMetadataId": [
+                612
             ],
             "type": [
                 465

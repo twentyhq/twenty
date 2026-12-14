@@ -52,7 +52,7 @@ import {
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
-import { detachAgentChatChannelThreadsFromWorkspaceMember } from 'src/engine/metadata-modules/ai/ai-chat/utils/detach-agent-chat-channel-threads-from-workspace-member.util';
+import { InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -88,6 +88,7 @@ export class UserService {
     @InjectAgentHistoryRepository('agentChatThread')
     private readonly agentChatThreadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly inboxChannelThreadDetachService: InboxChannelThreadDetachService,
   ) {}
 
   async refreshWorkspaceIfPendingOrOngoingCreation<
@@ -471,14 +472,7 @@ export class UserService {
       actingUserWorkspaceId,
     });
 
-    const { flatFieldMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatFieldMetadataMaps',
-      ]);
-
-    await detachAgentChatChannelThreadsFromWorkspaceMember({
-      threadRepository: this.agentChatThreadRepository,
-      flatFieldMetadataMaps,
+    await this.inboxChannelThreadDetachService.detachFromWorkspaceMember({
       workspaceId,
       workspaceMemberId: workspaceMember.id,
     });
