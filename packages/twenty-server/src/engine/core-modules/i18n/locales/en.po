@@ -5915,6 +5915,11 @@ msgstr "Enter an API key."
 msgid "Enter an HTTPS origin without a path or wildcard"
 msgstr "Enter an HTTPS origin without a path or wildcard"
 
+#. js-lingui-id: XUmz86
+#: src/engine/core-modules/user/user.resolver.ts
+msgid "Enter your two-factor authentication code to change your email."
+msgstr "Enter your two-factor authentication code to change your email."
+
 #. js-lingui-id: q1jHuq
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Enter your two-factor authentication code to continue."
