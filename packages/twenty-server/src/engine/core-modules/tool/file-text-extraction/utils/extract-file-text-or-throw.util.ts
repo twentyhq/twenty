@@ -10,7 +10,6 @@ import { extractDocxTextOrThrow } from 'src/engine/core-modules/tool/file-text-e
 import { extractPdfTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-pdf-text-or-throw.util';
 import { extractPptxTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-pptx-text-or-throw.util';
 import { extractXlsxTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-xlsx-text-or-throw.util';
-import { truncateHeadTail } from 'src/engine/core-modules/tool/utils/truncate-head-tail.util';
 
 const extractFullFileTextOrThrow = async ({
   buffer,
@@ -40,10 +39,12 @@ const extractFullFileTextOrThrow = async ({
 export const extractFileTextOrThrow = async ({
   buffer,
   mimeType,
+  offset = 0,
 }: {
   buffer: Buffer;
   mimeType: string;
-}): Promise<string | undefined> => {
+  offset?: number;
+}): Promise<{ text: string; nextOffset?: number } | undefined> => {
   const text = await extractFullFileTextOrThrow({ buffer, mimeType });
 
   if (!isDefined(text)) {
@@ -58,9 +59,26 @@ export const extractFileTextOrThrow = async ({
     });
   }
 
-  return truncateHeadTail({
-    text,
-    maxBytes: FILE_TEXT_MAX_BYTES,
-    guidance: 'Tell the user that the middle of the file was left out.',
-  });
+  if (offset >= text.length) {
+    throw new FileTextExtractionException({
+      message: `The offset is past the end of the file, which holds ${text.length} characters`,
+      code: FileTextExtractionExceptionCode.FILE_CONTENT_UNREADABLE,
+    });
+  }
+
+  const remainingText = text.slice(offset);
+  // encodeInto stops before a character that does not fit, so a part never ends in the middle of one
+  const { read: partLength } = new TextEncoder().encodeInto(
+    remainingText,
+    new Uint8Array(FILE_TEXT_MAX_BYTES),
+  );
+
+  if (partLength === remainingText.length) {
+    return { text: remainingText };
+  }
+
+  return {
+    text: remainingText.slice(0, partLength),
+    nextOffset: offset + partLength,
+  };
 };

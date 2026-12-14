@@ -1,6 +1,8 @@
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { FILE_TEXT_MAX_BYTES } from 'src/engine/core-modules/tool/file-text-extraction/constants/file-text-max-bytes.constant';
 import { OFFICE_DOCUMENT_MAX_UNCOMPRESSED_SIZE_BYTES } from 'src/engine/core-modules/tool/file-text-extraction/constants/office-document-max-uncompressed-size-bytes.constant';
 import { extractFileTextOrThrow } from 'src/engine/core-modules/tool/file-text-extraction/utils/extract-file-text-or-throw.util';
@@ -61,12 +63,12 @@ describe('extractFileTextOrThrow', () => {
   });
 
   it('should read the text of a PDF', async () => {
-    const text = await extractFileTextOrThrow({
+    const fileText = await extractFileTextOrThrow({
       buffer: await readSampleFile('sample-contract.pdf'),
       mimeType: 'application/pdf',
     });
 
-    expect(text).toContain('Sample Contract Document');
+    expect(fileText).toEqual({ text: 'Sample Contract Document' });
   });
 
   it('should read the paragraphs of a Word document', async () => {
@@ -77,32 +79,34 @@ describe('extractFileTextOrThrow', () => {
       </w:body></w:document>`,
     });
 
-    const text = await extractFileTextOrThrow({
+    const fileText = await extractFileTextOrThrow({
       buffer,
       mimeType: DOCX_MIME_TYPE,
     });
 
-    expect(text).toBe('Terms & conditions\nPayment within 30 days');
+    expect(fileText).toEqual({
+      text: 'Terms & conditions\nPayment within 30 days',
+    });
   });
 
   it('should read the slides of a PowerPoint presentation', async () => {
-    const text = await extractFileTextOrThrow({
+    const fileText = await extractFileTextOrThrow({
       buffer: await readSampleFile('presentation.pptx'),
       mimeType: PPTX_MIME_TYPE,
     });
 
-    expect(text).toBe('Slide 1\nProduct Presentation');
+    expect(fileText).toEqual({ text: 'Slide 1\nProduct Presentation' });
   });
 
   it('should read the sheets of an Excel workbook as CSV', async () => {
-    const text = await extractFileTextOrThrow({
+    const fileText = await extractFileTextOrThrow({
       buffer: await readSampleFile('budget-2024.xlsx'),
       mimeType: XLSX_MIME_TYPE,
     });
 
-    expect(text).toBe(
-      'Sheet: Sheet1\nBudget 2024\nItem,Amount\nRevenue,"$100,000"',
-    );
+    expect(fileText).toEqual({
+      text: 'Sheet: Sheet1\nBudget 2024\nItem,Amount\nRevenue,"$100,000"',
+    });
   });
 
   it('should resolve shared strings, booleans and empty cells of an Excel workbook', async () => {
@@ -111,12 +115,14 @@ describe('extractFileTextOrThrow', () => {
       <row r="2"><c r="A2" t="s"/><c r="B2" t="s"><v>1</v></c><c r="C2"><f>SUM(1,2)</f><v>3</v></c></row>
     `);
 
-    const text = await extractFileTextOrThrow({
+    const fileText = await extractFileTextOrThrow({
       buffer,
       mimeType: XLSX_MIME_TYPE,
     });
 
-    expect(text).toBe('Sheet: Deals\nAcme,,TRUE\n,Big Deal,3');
+    expect(fileText).toEqual({
+      text: 'Sheet: Deals\nAcme,,TRUE\n,Big Deal,3',
+    });
   });
 
   it('should throw when a cell refers to a shared string the workbook does not have', async () => {
@@ -137,7 +143,7 @@ describe('extractFileTextOrThrow', () => {
         buffer: Buffer.from(csv),
         mimeType: 'text/csv',
       }),
-    ).resolves.toBe(csv);
+    ).resolves.toEqual({ text: csv });
   });
 
   it('should return undefined for a file type it cannot read', async () => {
@@ -159,18 +165,39 @@ describe('extractFileTextOrThrow', () => {
     ).rejects.toThrow('The file holds no text');
   });
 
-  it('should leave out the middle of a long text', async () => {
-    const text = await extractFileTextOrThrow({
-      buffer: Buffer.from(`start ${'a'.repeat(FILE_TEXT_MAX_BYTES * 2)} end`),
-      mimeType: 'text/plain',
-    });
+  it('should read a long text in parts without losing or splitting a character', async () => {
+    const longText = `a${'é😀'.repeat(FILE_TEXT_MAX_BYTES / 4)}`;
+    const parts: string[] = [];
+    let offset: number | undefined = 0;
 
-    expect(Buffer.byteLength(text ?? '')).toBeLessThanOrEqual(
-      FILE_TEXT_MAX_BYTES,
-    );
-    expect(text).toMatch(/^start /);
-    expect(text).toMatch(/ end$/);
-    expect(text).toContain('[TRUNCATED');
+    while (isDefined(offset)) {
+      const fileText = await extractFileTextOrThrow({
+        buffer: Buffer.from(longText),
+        mimeType: 'text/plain',
+        offset,
+      });
+
+      parts.push(fileText?.text ?? '');
+      offset = fileText?.nextOffset;
+    }
+
+    expect(parts).toHaveLength(2);
+    expect(parts.join('')).toBe(longText);
+
+    for (const part of parts) {
+      expect(Buffer.byteLength(part)).toBeLessThanOrEqual(FILE_TEXT_MAX_BYTES);
+      expect(Buffer.from(part).toString()).toBe(part);
+    }
+  });
+
+  it('should throw when the offset is past the end of the file', async () => {
+    await expect(
+      extractFileTextOrThrow({
+        buffer: Buffer.from('short'),
+        mimeType: 'text/plain',
+        offset: 5,
+      }),
+    ).rejects.toThrow('which holds 5 characters');
   });
 
   it('should refuse a document that unpacks beyond the size limit', async () => {

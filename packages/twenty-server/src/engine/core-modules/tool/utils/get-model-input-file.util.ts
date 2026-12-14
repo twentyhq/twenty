@@ -8,6 +8,7 @@ const TOOL_OUTPUT_WITH_MODEL_INPUT_FILE_SCHEMA = z.object({
     url: z.string().refine(isHttpUrl),
     filename: z.string(),
     mediaType: z.string(),
+    textOffset: z.number().optional(),
   }),
 });
 

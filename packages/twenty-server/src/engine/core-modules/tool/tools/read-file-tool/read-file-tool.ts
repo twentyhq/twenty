@@ -37,7 +37,7 @@ const failure = (error: string): ToolOutput => ({
 @Injectable()
 export class ReadFileTool implements Tool {
   description =
-    'Read a file of a record, from a files field such as the "file" field of an attachment, or the files of a rich text field such as the body of a note. An image or a PDF is added to the conversation right after this call. A Word, Excel, PowerPoint, CSV or text file comes back as text, with the middle left out when it is very long. For other file types, pass the url of the file to code_interpreter instead.';
+    'Read a file of a record, from a files field such as the "file" field of an attachment, or the files of a rich text field such as the body of a note. An image or a PDF is added to the conversation right after this call. A Word, Excel, PowerPoint, CSV or text file comes back as text. A long text comes in parts: when nextOffset is returned, call again with it as offset to read the next part. For other file types, pass the url of the file to code_interpreter instead.';
   inputSchema = ReadFileInputZodSchema;
 
   constructor(
@@ -60,7 +60,8 @@ export class ReadFileTool implements Tool {
       return failure('Reading a file needs an authenticated request.');
     }
 
-    const { objectName, recordId, fieldName, fileId } = parseResult.data;
+    const { objectName, recordId, fieldName, fileId, offset } =
+      parseResult.data;
 
     const fileNotFound = failure(
       `No file ${fileId} in the field "${fieldName}" of this record.`,
@@ -127,6 +128,7 @@ export class ReadFileTool implements Tool {
           url: fileOfField.url,
           filename: fileOfField.label,
           mediaType: file.mimeType,
+          textOffset: offset,
         },
       };
     }
@@ -134,6 +136,7 @@ export class ReadFileTool implements Tool {
     return this.readFileText({
       file,
       label: fileOfField.label,
+      offset,
       workspaceId: context.workspaceId,
     });
   }
@@ -141,10 +144,12 @@ export class ReadFileTool implements Tool {
   private async readFileText({
     file,
     label,
+    offset,
     workspaceId,
   }: {
     file: FileEntity;
     label: string;
+    offset?: number;
     workspaceId: string;
   }): Promise<ToolOutput> {
     if (file.size > FILE_TEXT_SOURCE_MAX_SIZE_BYTES) {
@@ -163,19 +168,20 @@ export class ReadFileTool implements Tool {
     }
 
     try {
-      const text = await extractFileTextOrThrow({
+      const fileText = await extractFileTextOrThrow({
         buffer: await streamToBuffer(fileStream.stream),
         mimeType: file.mimeType,
+        offset,
       });
 
-      if (!isDefined(text)) {
+      if (!isDefined(fileText)) {
         return failure(`The text of ${file.mimeType} files cannot be read.`);
       }
 
       return {
         success: true,
         message: `Read the text of ${label}`,
-        result: { text },
+        result: fileText,
       };
     } catch (error) {
       return failure(

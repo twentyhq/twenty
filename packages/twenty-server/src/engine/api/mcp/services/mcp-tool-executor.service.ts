@@ -215,16 +215,26 @@ export class McpToolExecutorService {
     }
 
     try {
-      const text = await extractFileTextOrThrow({
+      const fileText = await extractFileTextOrThrow({
         buffer,
         mimeType: modelInputFile.mediaType,
+        offset: modelInputFile.textOffset,
       });
+
+      if (!isDefined(fileText)) {
+        return {
+          type: 'text',
+          text: `The text of ${modelInputFile.mediaType} files cannot be read.`,
+        };
+      }
+
+      const content = `Content of ${modelInputFile.filename}:\n${fileText.text}`;
 
       return {
         type: 'text',
-        text: isDefined(text)
-          ? `Content of ${modelInputFile.filename}:\n${text}`
-          : `The text of ${modelInputFile.mediaType} files cannot be read.`,
+        text: isDefined(fileText.nextOffset)
+          ? `${content}\n\n[The file continues, nextOffset: ${fileText.nextOffset}]`
+          : content,
       };
     } catch (error) {
       return {

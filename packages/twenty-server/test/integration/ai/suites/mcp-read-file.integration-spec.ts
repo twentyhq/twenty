@@ -33,6 +33,30 @@ const readSampleFile = (filename: string) =>
     ),
   );
 
+// Has no cross-reference table, which PDF readers rebuild
+const buildPdf = (pages: string[][]) => {
+  const pageIds = pages.map((_, index) => 4 + index * 2);
+
+  return Buffer.from(
+    [
+      '%PDF-1.4',
+      '1 0 obj <</Type /Catalog /Pages 2 0 R>> endobj',
+      `2 0 obj <</Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pages.length}>> endobj`,
+      '3 0 obj <</Type /Font /Subtype /Type1 /BaseFont /Helvetica>> endobj',
+      ...pages.flatMap((lines, index) => {
+        const content = `BT /F1 10 Tf 12 TL 50 750 Td ${lines.map((line) => `(${line}) Tj T*`).join('\n')} ET`;
+
+        return [
+          `${pageIds[index]} 0 obj <</Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Contents ${pageIds[index] + 1} 0 R /Resources <</Font <</F1 3 0 R>>>>>> endobj`,
+          `${pageIds[index] + 1} 0 obj <</Length ${content.length}>> stream\n${content}\nendstream endobj`,
+        ];
+      }),
+      'trailer <</Root 1 0 R>>',
+      '%%EOF',
+    ].join('\n'),
+  );
+};
+
 const readFileThroughMcp = async (
   toolArguments: Record<string, unknown>,
 ): Promise<McpCallResult> => {
@@ -225,6 +249,75 @@ describe('read_file through MCP (integration)', () => {
     ).toEqual({
       text: 'Sheet: Sheet1\nBudget 2024\nItem,Amount\nRevenue,"$100,000"',
     });
+  });
+
+  it('should return a long PDF in parts', async () => {
+    const { attachmentId, fileId } = await attachFile({
+      filename: 'long-contract.pdf',
+      content: buildPdf(
+        Array.from({ length: 40 }, (_page, pageIndex) =>
+          Array.from(
+            { length: 50 },
+            (_line, lineIndex) =>
+              `Clause ${pageIndex * 50 + lineIndex + 1}: the customer pays within 45 days.`,
+          ),
+        ),
+      ),
+    });
+    const toolArguments = {
+      objectName: 'attachment',
+      recordId: attachmentId,
+      fieldName: 'file',
+      fileId,
+    };
+
+    const firstPart = JSON.stringify(await readFileThroughMcp(toolArguments));
+    const nextOffset = Number(
+      firstPart.match(/The file continues, nextOffset: (\d+)/)?.[1],
+    );
+
+    expect(firstPart).toContain('Clause 1:');
+    expect(firstPart).not.toContain('Clause 2000:');
+
+    const lastPart = JSON.stringify(
+      await readFileThroughMcp({ ...toolArguments, offset: nextOffset }),
+    );
+
+    expect(lastPart).not.toContain('Clause 1:');
+    expect(lastPart).toContain('Clause 2000:');
+    expect(lastPart).not.toContain('The file continues');
+  });
+
+  it('should return a long CSV file in parts', async () => {
+    const csv = Array.from(
+      { length: 10_000 },
+      (_, index) => `Company ${index + 1},100`,
+    ).join('\n');
+    const { attachmentId, fileId } = await attachFile({
+      filename: 'companies.csv',
+      content: Buffer.from(csv),
+    });
+
+    const readPart = async (offset?: number) => {
+      const { content } = await readFileThroughMcp({
+        objectName: 'attachment',
+        recordId: attachmentId,
+        fieldName: 'file',
+        fileId,
+        offset,
+      });
+
+      return content[0].type === 'text'
+        ? JSON.parse(content[0].text).result
+        : null;
+    };
+
+    const firstPart = await readPart();
+    const secondPart = await readPart(firstPart.nextOffset);
+    const thirdPart = await readPart(secondPart.nextOffset);
+
+    expect(thirdPart.nextOffset).toBeUndefined();
+    expect(firstPart.text + secondPart.text + thirdPart.text).toBe(csv);
   });
 
   it('should refuse a file that is not in the given record', async () => {
