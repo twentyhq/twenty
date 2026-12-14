@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { IconCheck, IconX } from '@tabler/icons-react';
+import { IconCheck, IconX } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
 import { Chip } from '@/app-preview/primitives/Chip';

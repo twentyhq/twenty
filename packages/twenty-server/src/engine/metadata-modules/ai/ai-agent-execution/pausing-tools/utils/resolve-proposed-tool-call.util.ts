@@ -6,6 +6,7 @@ import {
 import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
+import { buildApplicationProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/build-application-proposal.util';
 import { buildEmailProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/build-email-proposal.util';
 import { type ProposedToolCallResolution } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/proposed-tool-call-resolution.type';
 import { type PausingToolCompletionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/pausing-tool-completion-context.type';
@@ -142,6 +143,8 @@ export const resolveProposedToolCall = async ({
     }
     case 'email':
       return buildEmailProposal(baseProposal);
+    case 'application':
+      return buildApplicationProposal({ baseProposal, executeTool });
     case 'recordCreate':
     case 'recordUpdate':
     case 'recordDelete':

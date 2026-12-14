@@ -1,10 +1,7 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import {
-  CalendarChannelSyncStage,
-  ConnectedAccountProvider,
-} from 'twenty-shared/types';
+import { CalendarChannelSyncStage } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Any, Repository } from 'typeorm';
 
@@ -21,7 +18,7 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 import { CALENDAR_RECURRING_EVENT_HORIZON_MS } from 'src/modules/calendar/calendar-event-import-manager/constants/calendar-recurring-event-horizon-ms.constant';
 import { CALENDAR_RECURRING_EVENT_WAKE_UP_OWNER_TYPE } from 'src/modules/calendar/calendar-event-import-manager/constants/calendar-recurring-event-wake-up-owner-type.constant';
 import { PAUSED_OR_FAILED_CALENDAR_CHANNEL_RECHECK_DELAY_MS } from 'src/modules/calendar/calendar-event-import-manager/constants/paused-or-failed-calendar-channel-recheck-delay-ms.constant';
-import { GoogleCalendarGetEventsService } from 'src/modules/calendar/calendar-event-import-manager/drivers/google-calendar/services/google-calendar-get-events.service';
+import { CalendarGetCalendarEventsService } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-get-events.service';
 import { type CalendarChannelEventAssociationWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-channel-event-association.workspace-entity';
 @Injectable()
 export class CalendarRecurringEventWakeUpService
@@ -32,7 +29,7 @@ export class CalendarRecurringEventWakeUpService
     private readonly pendingWakeUpService: PendingWakeUpService,
     @InjectRepository(CalendarChannelEntity)
     private readonly calendarChannelRepository: Repository<CalendarChannelEntity>,
-    private readonly googleCalendarGetEventsService: GoogleCalendarGetEventsService,
+    private readonly calendarGetCalendarEventsService: CalendarGetCalendarEventsService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectCacheStorage(CacheStorageNamespace.ModuleCalendar)
     private readonly cacheStorage: CacheStorageService,
@@ -84,11 +81,7 @@ export class CalendarRecurringEventWakeUpService
       relations: ['connectedAccount'],
     });
 
-    if (
-      !isDefined(calendarChannel) ||
-      calendarChannel.connectedAccount.provider !==
-        ConnectedAccountProvider.GOOGLE
-    ) {
+    if (!isDefined(calendarChannel)) {
       await this.pendingWakeUpService.claim({
         workspaceId,
         wakeUpId: wakeUp.id,
@@ -121,7 +114,7 @@ export class CalendarRecurringEventWakeUpService
       instanceExternalIdsWithinHorizon,
       earliestInstanceStartTimeBeyondHorizon,
     } =
-      await this.googleCalendarGetEventsService.getUpcomingRecurringEventInstances(
+      await this.calendarGetCalendarEventsService.getUpcomingRecurringEventInstances(
         {
           connectedAccount: calendarChannel.connectedAccount,
           recurringEventExternalId,

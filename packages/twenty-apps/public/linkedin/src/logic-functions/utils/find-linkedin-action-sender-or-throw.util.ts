@@ -33,7 +33,7 @@ export const findLinkedinActionSenderOrThrow = async ({
 
   if (!isDefined(connection)) {
     throw new Error(
-      'This LinkedIn account is unavailable to this run. A personal account only works in a workflow launched manually by its owner, not from a record, schedule or webhook trigger.',
+      'This LinkedIn account is unavailable to this run. A personal account only works in a workflow that runs as its owner: launched manually by them, or created by them when an automatic trigger starts it.',
     );
   }
 

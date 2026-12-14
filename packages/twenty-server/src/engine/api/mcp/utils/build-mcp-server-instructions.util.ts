@@ -61,6 +61,8 @@ export const buildMcpServerInstructions = ({
     `  WEBHOOK:          list_webhooks | create/update/delete_webhook`,
     `  NAVIGATION:       list_navigation_menu_items | create/update/delete_navigation_menu_item`,
     `  INBOX_CHANNEL:    list_inbox_channels | create/update/delete_inbox_channel`,
+    `  APPLICATION:      search_marketplace | list_applications | install_application | uninstall_application | update_application_variable`,
+    `                     Only apps reviewed by Twenty are listed or installable. Show the user what an app can access (search_marketplace with its universalIdentifier) before installing it. Secret settings are entered by the user in Twenty, never through you.`,
     ...(isDirectMode
       ? [
           `  LOGIC_FUNCTION:   app_{function_name} — workspace-specific; listed with the other tools`,
