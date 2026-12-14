@@ -71,7 +71,7 @@ export const ActivityRichTextEditor = ({
       ) as Task | Note | null;
 
       if (isDefined(activity)) {
-        upsertActivity({
+        return upsertActivity({
           activity,
           input: { bodyV2: richTextValue },
         });

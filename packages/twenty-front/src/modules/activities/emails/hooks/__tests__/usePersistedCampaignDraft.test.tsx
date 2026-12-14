@@ -141,14 +141,14 @@ describe('usePersistedCampaignDraft', () => {
     });
   });
 
-  it('should adopt a remote change arriving after local edits were persisted and echoed', () => {
+  it('should adopt a remote change arriving after local edits were persisted and echoed', async () => {
     const { result, rerender } = renderDraftHook('');
 
     act(() => {
       result.current.updateDraft({ subject: 'Typed locally' });
     });
 
-    act(() => {
+    await act(async () => {
       jest.runOnlyPendingTimers();
     });
 

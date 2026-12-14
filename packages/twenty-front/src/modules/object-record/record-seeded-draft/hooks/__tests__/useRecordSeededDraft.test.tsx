@@ -103,7 +103,7 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draftResyncKey).not.toBe(resyncKeyAfterEcho);
   });
 
-  it('should not adopt the stale echo of an older save while a newer one is in flight', async () => {
+  it('should send one save at a time and ignore the late echo of an older one', async () => {
     const pendingSaves: (() => void)[] = [];
 
     mockPersist.mockImplementation(
@@ -128,6 +128,8 @@ describe('useRecordSeededDraft', () => {
     });
     rerender({ subject: 'First line, second line' });
 
+    expect(mockPersist).toHaveBeenCalledTimes(1);
+
     const resyncKeyBeforeStaleEcho = result.current.draftResyncKey;
 
     rerender({ subject: 'First line' });
@@ -136,12 +138,53 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draftResyncKey).toBe(resyncKeyBeforeStaleEcho);
 
     await act(async () => {
-      pendingSaves.forEach((resolveSave) => resolveSave());
+      pendingSaves[0]();
+    });
+
+    expect(mockPersist).toHaveBeenCalledTimes(2);
+    expect(mockPersist).toHaveBeenLastCalledWith({
+      subject: 'First line, second line',
+    });
+
+    await act(async () => {
+      pendingSaves[1]();
     });
     rerender({ subject: 'First line, second line' });
 
     expect(result.current.draft.subject).toBe('First line, second line');
     expect(result.current.isDirty).toBe(false);
+  });
+
+  it('should still send a save that was waiting when the editor goes away', async () => {
+    const pendingSaves: (() => void)[] = [];
+
+    mockPersist.mockImplementation(
+      () => new Promise<void>((resolve) => pendingSaves.push(resolve)),
+    );
+
+    const { result, unmount } = renderDraftHook({ subject: '' });
+
+    act(() => {
+      result.current.updateDraft({ subject: 'Saving slowly' });
+    });
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    act(() => {
+      result.current.updateDraft({ subject: 'Typed then navigated away' });
+    });
+
+    unmount();
+
+    expect(mockPersist).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      pendingSaves[0]();
+    });
+
+    expect(mockPersist).toHaveBeenLastCalledWith({
+      subject: 'Typed then navigated away',
+    });
   });
 
   it('should flush the pending persist on unmount', () => {
