@@ -13,7 +13,6 @@ import { computePermissionIntersection } from 'src/engine/permissions/internal/r
 import { computePermissionUnion } from 'src/engine/permissions/internal/role/utils/compute-permission-union.util';
 import { restrictRecordsPermissionsToDisabledActions } from 'src/engine/permissions/internal/role/utils/restrict-records-permissions-to-disabled-actions.util';
 import { toLimitingRoleRecordsPermissions } from 'src/engine/permissions/internal/role/utils/to-limiting-role-records-permissions.util';
-import { restrictRecordsPermissionsToRuntimeLimitingRole } from 'src/engine/permissions/internal/role/utils/restrict-records-permissions-to-runtime-limiting-role.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { type TemporaryChannelWriteAccess } from 'src/engine/permissions/channel-visibility/types/temporary-channel-write-access.type';
 import { findTemporaryChannelWriteAccessRoleIds } from 'src/engine/permissions/channel-visibility/utils/find-temporary-channel-write-access-role-ids.util';
@@ -28,10 +27,7 @@ export const computePrincipalsRecordsPermissions = ({
 }: {
   principals: Pick<
     PermissionsPrincipalsWithRolesContext,
-    | 'mainPrincipal'
-    | 'limitingPrincipal'
-    | 'applicationPrincipal'
-    | 'runtimeLimitingRole'
+    'mainPrincipal' | 'limitingPrincipal' | 'applicationPrincipal'
   >;
   rolesPermissions: Record<string, RoleRecordsPermissions>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
@@ -119,14 +115,5 @@ export const computePrincipalsRecordsPermissions = ({
     ...limitingRecordsPermissionsPerRole,
   ];
 
-  const recordsPermissions = computePermissionIntersection(
-    recordsPermissionsPerRole,
-  );
-
-  return isDefined(principals.runtimeLimitingRole)
-    ? restrictRecordsPermissionsToRuntimeLimitingRole({
-        recordsPermissions,
-        runtimeLimitingRole: principals.runtimeLimitingRole,
-      })
-    : recordsPermissions;
+  return computePermissionIntersection(recordsPermissionsPerRole);
 };

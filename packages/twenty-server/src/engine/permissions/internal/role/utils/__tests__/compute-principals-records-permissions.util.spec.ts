@@ -27,6 +27,7 @@ import {
 } from 'src/engine/permissions/internal/principal/utils/resolve-permissions-principals-with-roles.util';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { computePrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/compute-principals-records-permissions.util';
+import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 type PrincipalsWithRoles = Pick<
@@ -882,7 +883,7 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
   });
 });
 
-describe('computePrincipalsRecordsPermissions with a scope', () => {
+describe('getPermissionsPrincipalsRecordsPermissions with a scope', () => {
   const USER_PREDICATE: RowLevelPermissionPredicate = {
     id: 'predicate-id',
     fieldMetadataId: AMOUNT_FIELD_ID,
@@ -955,11 +956,13 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
     });
 
     return isDefined(principals)
-      ? computePrincipalsRecordsPermissions({
+      ? getPermissionsPrincipalsRecordsPermissions({
           principals,
-          rolesPermissions: rolesPermissionsWithPredicate,
-          flatObjectMetadataMaps,
-          flatFieldMetadataMaps,
+          metadataMaps: {
+            rolesPermissions: rolesPermissionsWithPredicate,
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+          },
         }).objects[INVOICE_ID]
       : undefined;
   };
