@@ -1,4 +1,4 @@
-import { isObject, isString } from '@sniptt/guards';
+import { isObject } from '@sniptt/guards';
 
 import {
   FieldMetadataType,
@@ -10,7 +10,6 @@ import {
   type FieldReferenceFilter,
   type FilesFilter,
   type FloatFilter,
-  type LeafFilter,
   type LeafObjectRecordFilter,
   type MultiSelectFilter,
   type NotObjectRecordFilter,
@@ -53,6 +52,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { computePossibleMorphGqlFieldForFieldName } from '@/object-record/cache/utils/computePossibleMorphGqlFieldForFieldName';
 import { isObjectRecordConnection } from '@/object-record/cache/utils/isObjectRecordConnection';
 import { isMatchingFieldReferenceFilter } from '@/object-record/record-filter/utils/isMatchingFieldReferenceFilter';
+import { isUnloadedRelationRuledOutByJoinColumn } from '@/object-record/record-filter/utils/isUnloadedRelationRuledOutByJoinColumn';
 
 const isLeafFilter = (
   filter: RecordGqlOperationFilter,
@@ -132,37 +132,6 @@ const getJoinColumnValue = ({
   return isObject(relationRecord)
     ? (relationRecord.id ?? null)
     : relationRecord;
-};
-
-const isUnloadedRelationRuledOutByJoinColumn = ({
-  joinColumnValue,
-  relatedRecordIdFilter,
-  relationTargetObjectMetadataItem,
-  objectMetadataItems,
-}: {
-  joinColumnValue: unknown;
-  relatedRecordIdFilter: LeafFilter | undefined;
-  relationTargetObjectMetadataItem: EnrichedObjectMetadataItem | undefined;
-  objectMetadataItems: EnrichedObjectMetadataItem[];
-}): boolean => {
-  if (joinColumnValue === null) {
-    return true;
-  }
-
-  if (
-    !isString(joinColumnValue) ||
-    !isDefined(relatedRecordIdFilter) ||
-    !isDefined(relationTargetObjectMetadataItem)
-  ) {
-    return false;
-  }
-
-  return !isRecordMatchingFilter({
-    record: { id: joinColumnValue },
-    filter: { id: relatedRecordIdFilter },
-    objectMetadataItem: relationTargetObjectMetadataItem,
-    objectMetadataItems,
-  });
 };
 
 const isRecordMatchingNestedRelationFilter = ({
