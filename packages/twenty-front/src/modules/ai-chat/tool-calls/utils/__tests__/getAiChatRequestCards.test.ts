@@ -1,0 +1,181 @@
+import { type ToolUIPart } from 'ai';
+import { ASK_QUESTION_TOOL_NAME } from 'twenty-shared/ai';
+
+import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
+import { getAiChatRequestCards } from '@/ai-chat/tool-calls/utils/getAiChatRequestCards';
+
+type MessageRequest = AiChatToolCallRequest & { messageId: string };
+
+const QUESTION = {
+  header: 'Plan',
+  question: 'Which plan?',
+  options: [{ label: 'Pro' }, { label: 'Team' }],
+};
+
+const answeredPart = ({
+  toolCallId,
+  toolName,
+}: {
+  toolCallId: string;
+  toolName: string;
+}): ToolUIPart => ({
+  type: `tool-${toolName}`,
+  toolCallId,
+  state: 'output-available',
+  input: {},
+  output: { success: true, result: { status: 'answered' } },
+});
+
+const pendingQuestion = (
+  toolCallId: string,
+  messageId = 'message-1',
+): MessageRequest => ({
+  status: 'pending',
+  messageId,
+  toolCallId,
+  pendingToolCall: { toolCallId, kind: 'question', question: QUESTION },
+});
+
+const answeredQuestion = (
+  toolCallId: string,
+  messageId = 'message-1',
+): MessageRequest => ({
+  status: 'answered',
+  messageId,
+  toolCallId,
+  toolPart: answeredPart({ toolCallId, toolName: ASK_QUESTION_TOOL_NAME }),
+});
+
+const pendingApproval = (
+  toolCallId: string,
+  messageId = 'message-1',
+): MessageRequest => ({
+  status: 'pending',
+  messageId,
+  toolCallId,
+  pendingToolCall: {
+    toolCallId,
+    kind: 'toolCallApproval',
+    isPostedByWorkflow: false,
+    proposal: {
+      toolName: 'send_email',
+      toolLabel: 'Send email',
+      summary: 'Follow up with Ana',
+      arguments: { to: 'ana@example.com' },
+      template: 'email',
+    },
+  },
+});
+
+const answeredApproval = (
+  toolCallId: string,
+  messageId = 'message-1',
+): MessageRequest => ({
+  status: 'answered',
+  messageId,
+  toolCallId,
+  toolPart: answeredPart({ toolCallId, toolName: 'propose_tool_call' }),
+});
+
+const summarize = (requests: MessageRequest[]) =>
+  getAiChatRequestCards(requests).map((card) => ({
+    toolCallId: card.toolCallId,
+    status: card.status,
+    requestIds: card.requests.map(({ toolCallId }) => toolCallId),
+  }));
+
+describe('getAiChatRequestCards', () => {
+  it('gives every approval its own card', () => {
+    expect(
+      summarize([pendingApproval('call-1'), answeredApproval('call-2')]),
+    ).toEqual([
+      { toolCallId: 'call-1', status: 'pending', requestIds: ['call-1'] },
+      { toolCallId: 'call-2', status: 'answered', requestIds: ['call-2'] },
+    ]);
+  });
+
+  it('groups consecutive questions of one message on the first one', () => {
+    expect(
+      summarize([pendingQuestion('question-1'), pendingQuestion('question-2')]),
+    ).toEqual([
+      {
+        toolCallId: 'question-1',
+        status: 'pending',
+        requestIds: ['question-1', 'question-2'],
+      },
+    ]);
+  });
+
+  it('keeps answered questions in the group of the pending ones', () => {
+    expect(
+      summarize([
+        answeredQuestion('question-1'),
+        pendingQuestion('question-2'),
+        answeredQuestion('question-3'),
+      ]),
+    ).toEqual([
+      {
+        toolCallId: 'question-1',
+        status: 'pending',
+        requestIds: ['question-1', 'question-2', 'question-3'],
+      },
+    ]);
+  });
+
+  it('marks a group answered once all of its questions are answered', () => {
+    expect(
+      summarize([
+        answeredQuestion('question-1'),
+        answeredQuestion('question-2'),
+      ]),
+    ).toEqual([
+      {
+        toolCallId: 'question-1',
+        status: 'answered',
+        requestIds: ['question-1', 'question-2'],
+      },
+    ]);
+  });
+
+  it('keeps questions from separate messages in separate cards', () => {
+    expect(
+      summarize([
+        pendingQuestion('question-1', 'message-1'),
+        pendingQuestion('question-2', 'message-2'),
+      ]),
+    ).toEqual([
+      {
+        toolCallId: 'question-1',
+        status: 'pending',
+        requestIds: ['question-1'],
+      },
+      {
+        toolCallId: 'question-2',
+        status: 'pending',
+        requestIds: ['question-2'],
+      },
+    ]);
+  });
+
+  it('splits questions of one message around an approval', () => {
+    expect(
+      summarize([
+        pendingQuestion('question-1'),
+        pendingApproval('call-1'),
+        pendingQuestion('question-2'),
+      ]),
+    ).toEqual([
+      {
+        toolCallId: 'question-1',
+        status: 'pending',
+        requestIds: ['question-1'],
+      },
+      { toolCallId: 'call-1', status: 'pending', requestIds: ['call-1'] },
+      {
+        toolCallId: 'question-2',
+        status: 'pending',
+        requestIds: ['question-2'],
+      },
+    ]);
+  });
+});
