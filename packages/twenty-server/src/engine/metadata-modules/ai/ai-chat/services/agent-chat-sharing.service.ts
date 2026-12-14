@@ -510,7 +510,7 @@ export class AgentChatSharingService {
     threadIds,
     isArchived = false,
     isSubscribed = true,
-    isAssignedToOwner = false,
+    isAssignedToOwner = true,
   }: {
     transactionScope: WorkspaceTransactionScope;
     workspaceId: string;

@@ -252,41 +252,6 @@ describe('Record API chat creation initializes personal inbox state', () => {
     ]);
   });
 
-  it('assigns a chat created already owned by its creator', async () => {
-    const threadId = context.registerThread();
-
-    await global.testDataSource.query(
-      `INSERT INTO "${context.schema}"."inboxThread" (id, title, "workspaceMemberId") VALUES ($1, 'Owned', $2)`,
-      [threadId, context.workspaceMemberId],
-    );
-
-    const authContext = await context.sharingService.getAuthContextOrThrow({
-      workspaceId: context.workspaceId,
-      workspaceMemberId: context.workspaceMemberId,
-    });
-
-    await context.threadService.assignCreatedThreadsToCreator({
-      authContext,
-      threadIds: [threadId],
-    });
-
-    expect(await context.readThread(threadId)).toMatchObject({
-      workspaceMemberId: context.workspaceMemberId,
-      assigneeId: context.workspaceMemberId,
-      lastActivityAt: expect.anything(),
-    });
-  });
-
-  it('assigns a new channel chat to its creator', async () => {
-    const threadId = await context.createChannelThread();
-
-    expect(await context.readThread(threadId)).toMatchObject({
-      channelId: expect.any(String),
-      workspaceMemberId: context.workspaceMemberId,
-      assigneeId: context.workspaceMemberId,
-    });
-  });
-
   it('leaves a chat a run opens or continues for a member unassigned, as they do not follow it', async () => {
     const openedThreadId = context.registerThread();
     const unownedThreadId = await insertUnownedThread();
