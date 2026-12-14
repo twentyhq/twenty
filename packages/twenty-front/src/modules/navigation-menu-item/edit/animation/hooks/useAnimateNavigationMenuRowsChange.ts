@@ -12,11 +12,19 @@ export const useAnimateNavigationMenuRowsChange = (
   const shouldReduceMotion = useReducedMotion();
   const isAnimated = section === 'workspace' && !shouldReduceMotion;
   const durationInMs = theme.animation.duration.normal * 1000;
+  const insertionPreviewReplacementDurationInMs =
+    theme.animation.duration.fast * 1000;
 
   const animateNavigationMenuRowsChange = useCallback(
     <TResult>(change: () => TResult): TResult =>
-      isAnimated ? animateRowsChange({ change, durationInMs }) : change(),
-    [durationInMs, isAnimated],
+      isAnimated
+        ? animateRowsChange({
+            change,
+            durationInMs,
+            insertionPreviewReplacementDurationInMs,
+          })
+        : change(),
+    [durationInMs, insertionPreviewReplacementDurationInMs, isAnimated],
   );
 
   return { animateNavigationMenuRowsChange };

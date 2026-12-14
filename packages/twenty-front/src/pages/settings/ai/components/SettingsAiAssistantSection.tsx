@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
@@ -9,7 +9,7 @@ import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Radio, RadioGroup } from 'twenty-ui/primitives/input';
 import { SettingsAiAssistantChoiceContent } from '~/pages/settings/ai/components/SettingsAiAssistantChoiceContent';
 import { SettingsAiAssistantCustomize } from '~/pages/settings/ai/components/SettingsAiAssistantCustomize';
-import { SETTINGS_AI_ASSISTANT_COLOR_LABELS } from '~/pages/settings/ai/constants/SettingsAiAssistantColorLabels';
+import { AI_CHAT_ASSISTANT_AVATAR_COLOR_LABELS } from '@/ai-chat/constants/AiChatAssistantAvatarColorLabels';
 import { SETTINGS_AI_ASSISTANT_PRESETS } from '~/pages/settings/ai/constants/SettingsAiAssistantPresets';
 import { AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS } from '@/ai-chat/constants/AiChatAssistantAvatarShapeLabels';
 import { type SettingsAiAssistantSectionProps } from '~/pages/settings/ai/types/SettingsAiAssistantSectionProps';
@@ -23,6 +23,7 @@ export const SettingsAiAssistantSection = ({
   errorMessage,
 }: SettingsAiAssistantSectionProps) => {
   const { t } = useLingui();
+  const [hoveredPreset, setHoveredPreset] = useState<string | null>(null);
   const sectionId = useId();
   const errorId = `${sectionId}-error`;
   const hasError = isNonEmptyString(errorMessage);
@@ -30,7 +31,6 @@ export const SettingsAiAssistantSection = ({
     value,
     presets: SETTINGS_AI_ASSISTANT_PRESETS,
   });
-  const isDisabled = disabled || isSaving;
 
   return (
     <Section.Root aria-busy={isSaving}>
@@ -44,14 +44,15 @@ export const SettingsAiAssistantSection = ({
         aria-busy={isSaving}
         aria-describedby={hasError ? errorId : undefined}
         value={selectedPreset?.displayName ?? null}
-        disabled={isDisabled}
+        disabled={disabled}
+        readOnly={isSaving}
         onValueChange={(displayName) => {
           const preset = SETTINGS_AI_ASSISTANT_PRESETS.find(
             (profile) => profile.displayName === displayName,
           );
 
           if (isDefined(preset)) {
-            onChange(preset);
+            onChange({ ...preset, isAvatarAnimated: value.isAvatarAnimated });
           }
         }}
       >
@@ -61,18 +62,29 @@ export const SettingsAiAssistantSection = ({
             value={preset.displayName}
             aria-label={preset.displayName}
             variant="card"
+            onPointerEnter={(event) => {
+              if (event.pointerType !== 'touch') {
+                setHoveredPreset(preset.displayName);
+              }
+            }}
+            onPointerLeave={() => setHoveredPreset(null)}
           >
             <SettingsAiAssistantChoiceContent
+              isPreviewingIdle={
+                !disabled && hoveredPreset === preset.displayName
+              }
+              followsPointer={!disabled && selectedPreset === preset}
               value={preset}
               title={preset.displayName}
-              description={t`${t(AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS[preset.avatarShape])} · ${t(SETTINGS_AI_ASSISTANT_COLOR_LABELS[preset.avatarColor])}`}
+              description={t`${t(AI_CHAT_ASSISTANT_AVATAR_SHAPE_LABELS[preset.avatarShape])} · ${t(AI_CHAT_ASSISTANT_AVATAR_COLOR_LABELS[preset.avatarColor])}`}
             />
           </Radio>
         ))}
         <SettingsAiAssistantCustomize
           value={value}
           onChange={onChange}
-          disabled={isDisabled}
+          disabled={disabled}
+          isSaving={isSaving}
           isCustom={!isDefined(selectedPreset)}
           describedBy={hasError ? errorId : undefined}
         />

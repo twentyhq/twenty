@@ -3,13 +3,13 @@ title: Importujte kontakty pomocí CSV
 description: Kompletní podrobný návod krok za krokem k importu osob/kontaktů do Twenty.
 ---
 
-## Přehled
+## Přehled {#overview}
 
 Tento průvodce vás provede importem vašich kontaktů (People) do Twenty.
 
-## Než začnete
+## Než začnete {#before-you-start}
 
-### Kontrolní seznam předpokladů
+### Kontrolní seznam předpokladů {#prerequisites-checklist}
 
 <Check>
 Váš soubor je ve formátu CSV, XLSX nebo XLS
@@ -37,9 +37,9 @@ Všechna vlastní pole existují v **Settings → Data Model**
 Pokud chcete propojovat osoby se Společnostmi, nejprve importujte Společnosti. Společnost musí existovat dříve, než na ni můžete odkazovat.
 </Warning>
 
-## Krok 1: Připravte si data kontaktů
+## Krok 1: Připravte si data kontaktů {#step-1-prepare-your-contact-data}
 
-### Povinná a doporučená pole
+### Povinná a doporučená pole {#required-and-recommended-fields}
 
 | Pole                | Povinné?   | Formát            | Poznámky                          |
 | ------------------- | ---------- | ----------------- | --------------------------------- |
@@ -51,7 +51,7 @@ Pokud chcete propojovat osoby se Společnostmi, nejprve importujte Společnosti.
 | **Pracovní pozice** | Volitelné  | Text              |                                   |
 | **Vlastní pole**    | Volitelné  | Různé             | Musí existovat v Data Model       |
 
-### Formát e-mailu
+### Formát e-mailu {#email-format}
 
 * Musí mít platný formát e-mailu: `name@domain.com`
 * **Musí být jedinečná** — žádné duplicity ve vašem souboru ani v Twenty
@@ -61,7 +61,7 @@ Pokud chcete propojovat osoby se Společnostmi, nejprve importujte Společnosti.
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Formát telefonu
+### Formát telefonu {#phone-format}
 
 Telefon je **vnořené pole**, které vyžaduje více sloupců:
 
@@ -71,7 +71,7 @@ Telefon je **vnořené pole**, které vyžaduje více sloupců:
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Propojení se Společnostmi
+### Propojení se Společnostmi {#linking-to-companies}
 
 Přidejte sloupec s jedinečným identifikátorem Společnosti:
 
@@ -84,7 +84,7 @@ Přidejte sloupec s jedinečným identifikátorem Společnosti:
 **Použijte formát URL domény** (`https://acme.com`), ne název. To odpovídá způsobu, jakým jsou Společnosti uloženy v Twenty.
 </Note>
 
-### Ukázková struktura CSV
+### Ukázková struktura CSV {#sample-csv-structure}
 
 ```csv
 firstName,lastName,email,jobTitle,companyDomain,Phones / Primary Phone Number,Phones / Primary Phone Country Code
@@ -96,7 +96,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 **Tip pro profíky:** Během importu klikněte na **Download sample file** nebo vyexportujte několik existujících osob, abyste viděli přesné názvy sloupců, které Twenty očekává.
 </Note>
 
-## Krok 2: Přejděte na funkci importu
+## Krok 2: Přejděte na funkci importu {#step-2-access-the-import-feature}
 
 **Možnost 1: Z pohledu People**
 
@@ -111,13 +111,13 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 3. Vyberte **Import records**
 4. Zvolte **People**
 
-## Krok 3: Nahrajte svůj soubor
+## Krok 3: Nahrajte svůj soubor {#step-3-upload-your-file}
 
 1. Klikněte na **Select file**
 2. Vyberte svůj soubor CSV, XLSX nebo XLS
 3. Počkejte, až Twenty analyzuje váš soubor
 
-## Krok 4: Namapujte své sloupce
+## Krok 4: Namapujte své sloupce {#step-4-map-your-columns}
 
 Twenty se automaticky pokusí přiřadit vaše sloupce k polím. Zkontrolujte a upravte:
 
@@ -125,7 +125,7 @@ Twenty se automaticky pokusí přiřadit vaše sloupce k polím. Zkontrolujte a 
 2. **Opravte nesprávná mapování** — klikněte na rozbalovací nabídku a vyberte správné pole
 3. **Přeskočte sloupce** — vyberte **Do not map** u sloupců, které nechcete importovat
 
-### Důležitá pravidla mapování
+### Důležitá pravidla mapování {#important-mapping-rules}
 
 | Typ sloupce             | Mapovat na                     | Poznámky                             |
 | ----------------------- | ------------------------------ | ------------------------------------ |
@@ -136,7 +136,7 @@ Twenty se automaticky pokusí přiřadit vaše sloupce k polím. Zkontrolujte a 
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-### Mapování relace Společnost
+### Mapování relace Společnost {#mapping-the-company-relation}
 
 Při mapování sloupce společnosti:
 
@@ -150,7 +150,7 @@ Při mapování sloupce společnosti:
 Nemapujte současně `companyId` a `companyDomain`. Vyberte jednu možnost — ideálně doménu, protože je lidsky čitelná.
 </Warning>
 
-## Krok 5: Mapujte hodnoty polí typu Select
+## Krok 5: Mapujte hodnoty polí typu Select {#step-5-map-select-field-values}
 
 Pokud máte pole typu Select nebo Multi-Select (např. Zdroj leadu):
 
@@ -162,7 +162,7 @@ Pokud máte pole typu Select nebo Multi-Select (např. Zdroj leadu):
 Možnosti typu Select používají **názvy API**, nikoli zobrazované štítky. V části **Nastavení → Datový model** → povolte **Pokročilý režim**, abyste viděli názvy API.
 </Note>
 
-## Krok 6: Zkontrolujte a opravte chyby
+## Krok 6: Zkontrolujte a opravte chyby {#step-6-review-and-fix-errors}
 
 Před dokončením importu Twenty ověří vaše data:
 
@@ -171,7 +171,7 @@ Před dokončením importu Twenty ověří vaše data:
 3. **Opravte chyby přímo** — klikněte na buňku a upravte hodnotu
 4. **Odstraňte problematické řádky** — klikněte na X a řádek přeskočte
 
-### Běžné chyby při importu kontaktů
+### Běžné chyby při importu kontaktů {#common-contact-import-errors}
 
 | Chyba                       | Příčina                                     | Řešení                                                 |
 | --------------------------- | ------------------------------------------- | ------------------------------------------------------ |
@@ -180,14 +180,14 @@ Před dokončením importu Twenty ověří vaše data:
 | **Vztah nebyl nalezen**     | Společnost neexistuje                       | Nejprve importujte společnosti nebo opravte odkaz      |
 | **Chybí povinné pole**      | Povinné pole je prázdné                     | Doplňte hodnotu nebo řádek odstraňte                   |
 
-## Krok 7: Dokončete import
+## Krok 7: Dokončete import {#step-7-complete-the-import}
 
 1. Zkontrolujte souhrn importu
 2. Klikněte na **Potvrdit** pro import
 3. Počkejte na dokončení importu
 4. Ověřte to kontrolou několika záznamů a jejich vazeb na společnost
 
-## Po importu kontaktů
+## Po importu kontaktů {#after-importing-contacts}
 
 Vaše kontakty jsou nyní v Twenty! Další kroky:
 
@@ -195,7 +195,7 @@ Vaše kontakty jsou nyní v Twenty! Další kroky:
 2. **Importujte Příležitosti** — v případě potřeby je propojte s Osobami a Společnostmi
 3. **Nastavte synchronizaci e-mailů** — připojte svou poštovní schránku, abyste viděli historii e-mailů u záznamů kontaktů
 
-## Aktualizace stávajících kontaktů
+## Aktualizace stávajících kontaktů {#updating-existing-contacts}
 
 Chcete-li aktualizovat kontakty místo vytváření nových:
 
@@ -205,7 +205,7 @@ Chcete-li aktualizovat kontakty místo vytváření nových:
 
 Podrobnosti viz [Jak aktualizovat existující záznamy](/cs/user-guide/data-migration/how-tos/update-existing-records-via-import).
 
-## Časté dotazy
+## Časté dotazy {#faq}
 
 <AccordionGroup>
   <Accordion title="Proč nemohou mít dvě Osoby stejný e-mail?">
@@ -233,7 +233,7 @@ Podrobnosti viz [Jak aktualizovat existující záznamy](/cs/user-guide/data-mig
   </Accordion>
 </AccordionGroup>
 
-## Řešení potíží
+## Řešení potíží {#troubleshooting}
 
 Máte potíže? Podívejte se na:
 

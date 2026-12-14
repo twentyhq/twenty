@@ -5,7 +5,7 @@ description: Expón componentes de frontend como acciones rápidas y entradas de
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Un **elemento del menú de comandos** es el puente entre el usuario y un [componente de frontend](/es/developers/extend/apps/layout/front-components). Registra el componente en el menú de comandos de Twenty (Cmd+K) y, opcionalmente, como un botón de acción rápida anclado en la esquina superior derecha de la página.
 
@@ -22,7 +22,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## Campos de configuración
+## Campos de configuración {#configuration-fields}
 
 | Campo                                   | Obligatorio | Descripción                                                                                                                                                                                                                                                                                                |
 | --------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,7 +38,7 @@ export default defineCommandMenuItem({
 | `conditionalAvailabilityExpression`     | No          | Una expresión booleana que controla dinámicamente la visibilidad (ver abajo)                                                                                                                                                                                                                               |
 | `conditionalPinnedExpression`           | No          | Una expresión booleana que restringe `isPinned`: el comando se muestra como un botón de acción rápida solo mientras se cumple y, de lo contrario, permanece en el menú de comandos. La misma sintaxis y variables que `conditionalAvailabilityExpression`                                                  |
 
-## Comandos sin interfaz
+## Comandos sin interfaz {#headless-commands}
 
 Un elemento del menú de comandos emparejado con un [headless front component](/es/developers/extend/apps/layout/front-components#headless-vs-non-headless) es la forma idónea de ofrecer una acción de un solo clic: ejecutar código, navegar o confirmar y ejecutar. La página Front Components abarca los [SDK Command components](/es/developers/extend/apps/layout/front-components#sdk-command-components) (`Command`, `CommandLink`, `CommandModal`, `CommandOpenSidePanelPage`) que gestionan el patrón de acción y desmontaje.
 
@@ -54,7 +54,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## Expresiones de disponibilidad condicional
+## Expresiones de disponibilidad condicional {#conditional-availability-expressions}
 
 El campo `conditionalAvailabilityExpression` te permite controlar cuándo es visible un comando en función del contexto de la página actual. Importa variables tipadas y operadores desde `twenty-sdk` para construir expresiones:
 
@@ -82,7 +82,7 @@ export default defineCommandMenuItem({
   `RECORD_SELECTION` ya implica una selección no vacía; usa `numberOfSelectedRecords` solo para recuentos específicos (por ejemplo, `>= 2`).
 </Note>
 
-### Variables de contexto
+### Variables de contexto {#context-variables}
 
 Estas representan el estado actual de la página:
 
@@ -103,7 +103,7 @@ Estas representan el estado actual de la página:
 | `currentView`                  | `object \| null` | La vista mostrada en una página de índice, como `{ id, universalIdentifier }`; de lo contrario, `null` |
 | `hasAnySoftDeleteFilterOnView` | `boolean`        | Si la vista actual tiene un filtro de eliminación lógica                                               |
 
-### Operadores
+### Operadores {#operators}
 
 Combina variables en expresiones booleanas:
 

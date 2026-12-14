@@ -5,7 +5,7 @@ description: Urmărește cum se comportă aplicația ta în fiecare spațiu de l
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 După ce aplicația ta este instalată în alte spații de lucru, trebuie să știi când se defectează. Twenty înregistrează ce se întâmplă cu aplicația ta pe platformă și afișează informațiile în două locuri:
 
@@ -24,13 +24,13 @@ După ce aplicația ta este instalată în alte spații de lucru, trebuie să ș
    all installs, aggregated         one workspace, row by row
 ```
 
-## Deschide pagina de monitorizare
+## Deschide pagina de monitorizare {#open-the-monitoring-page}
 
 Accesează **Settings → Developers → Apps**, deschide aplicația ta, apoi fă clic pe **View monitoring** în fila **General**. Aveți nevoie de permisiunea **Developers** (pentru gestionarea cheilor API, a webhookurilor și a aplicațiilor) în spațiul de lucru care deține înregistrarea aplicației.
 
 Alege o perioadă în antet: ultimele 2 ore, 24 de ore, 7 zile, 30 de zile sau 90 de zile. Datele sunt păstrate timp de **90 de zile**. Fără dreptul **Audit logs**, sunt vizibile numai ultimele 2 ore.
 
-## Ce afișează pagina
+## Ce afișează pagina {#what-the-page-shows}
 
 | Secțiune                                   | Ce îți arată                                                                                                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,7 +44,7 @@ Alege o perioadă în antet: ultimele 2 ore, 24 de ore, 7 zile, 30 de zile sau 9
 
 Numărătorile sunt exacte: fiecare solicitare respinsă și fiecare sarcină omisă sunt numărate, chiar și atunci când jurnalele de mai jos păstrează doar un rând pe minut.
 
-## Ce se înregistrează
+## Ce se înregistrează {#what-gets-recorded}
 
 Fiecare eveniment de mai jos este numărat pe pagina de monitorizare. Fiecare dintre acestea scrie și jurnale ale aplicației în spațiul de lucru în care a avut loc, cu o **sursă** care indică de unde provine:
 
@@ -60,13 +60,13 @@ Fiecare eveniment de mai jos este numărat pe pagina de monitorizare. Fiecare di
 
 Eșecurile de limitare a ratei și ale rutelor de server se pot repeta de multe ori pe secundă, astfel încât jurnalele păstrează **un rând pe minut** pentru fiecare instalare, funcție și cod de eroare. Pagina de monitorizare numără în continuare fiecare apariție.
 
-## Jurnalele spațiului de lucru
+## Jurnalele spațiului de lucru {#workspace-logs}
 
 Administratorii unui spațiu de lucru care a instalat aplicația ta văd aceleași evenimente, numai pentru spațiul lor de lucru, în **Settings → General → Logs**. Aceștia pot filtra după sursă, de exemplu pentru a lista numai eșecurile `INSTALL` sau limitările de rată. Îndrumă-ți utilizatorii acolo când raportează o problemă: codul de eroare și mesajul îți spun unde să cauți.
 
 Pentru propriul tău server de dezvoltare, `twenty app logs` transmite în timp real jurnalele funcțiilor în terminal. Vezi [CLI](/ro/developers/extend/apps/operations/cli#watching-function-logs).
 
-## Interpretarea semnalelor
+## Interpretarea semnalelor {#reading-the-signals}
 
 * **Erorile cresc imediat după o lansare**: compară versiunile în tabelul **Versiuni**, apoi remediază problema și publică o versiune mai nouă. Consultați [Publicarea](/ro/developers/extend/apps/operations/publishing).
 * **Solicitările API sunt limitate ca rată**: aplicația ta apelează API-ul prea des. Grupează citirile și scrierile și evită apelarea API-ului în bucle strânse.

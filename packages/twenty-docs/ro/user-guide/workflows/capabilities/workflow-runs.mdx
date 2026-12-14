@@ -5,25 +5,25 @@ description: Monitorizați și gestionați execuțiile fluxurilor de lucru.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Despre Rulări
+## Despre Rulări {#about-runs}
 
 O **rulare** este o înregistrare a execuției unui flux de lucru. De fiecare dată când un flux de lucru este declanșat—fie de un eveniment al unei înregistrări, de o planificare, o acțiune manuală sau un webhook—se creează o nouă rulare.
 
-## Vizualizarea Rulărilor
+## Vizualizarea Rulărilor {#viewing-runs}
 
-### Din editorul de fluxuri de lucru
+### Din editorul de fluxuri de lucru {#from-the-workflow-editor}
 
 1. Deschideți fluxul de lucru pe care doriți să îl monitorizați
 2. Deschideți fila **Runs**
 3. Vedeți o listă cu rulările recente și starea lor
 
-### Din vizualizarea Rulări ale fluxurilor de lucru
+### Din vizualizarea Rulări ale fluxurilor de lucru {#from-the-workflow-runs-view}
 
 1. Accesați **Execuții ale fluxurilor de lucru** în folderul **Automatizări** din bara laterală
 2. Vizualizați rulările din toate fluxurile de lucru
 3. Filtrați după stare, flux de lucru sau dată
 
-## Stările rulărilor
+## Stările rulărilor {#run-statuses}
 
 | Status             | Descriere                                                                                                             |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ O **rulare** este o înregistrare a execuției unui flux de lucru. De fiecare da
 | **Oprire în curs** | A fost solicitată o oprire, iar execuția se încheie                                                                   |
 | **Oprit**          | Fluxul de lucru a fost oprit cu comanda **Stop**                                                                      |
 
-## Detalii despre rulare
+## Detalii despre rulare {#run-details}
 
 Faceți clic pe orice rulare pentru a vedea:
 
@@ -45,7 +45,7 @@ Faceți clic pe orice rulare pentru a vedea:
 * **Ieșirile pașilor**: Datele returnate de fiecare pas
 * **Mesaje de eroare**: Dacă rularea a eșuat, ce a mers prost
 
-## Execuție pas cu pas
+## Execuție pas cu pas {#step-by-step-execution}
 
 Fiecare rulare afișează progresul în fluxul dvs. de lucru:
 
@@ -54,7 +54,7 @@ Fiecare rulare afișează progresul în fluxul dvs. de lucru:
 3. Vizualizați datele transmise între pași
 4. Depanați problemele examinând intrările și ieșirile pașilor
 
-## Gestionarea erorilor
+## Gestionarea erorilor {#error-handling}
 
 Când o rulare eșuează:
 
@@ -69,7 +69,7 @@ Probleme comune:
 * Erori ale API-urilor externe
 * Probleme de permisiuni
 
-## Rularea din nou a fluxurilor de lucru
+## Rularea din nou a fluxurilor de lucru {#re-running-workflows}
 
 Dacă o rulare eșuează, puteți:
 
@@ -78,20 +78,20 @@ Dacă o rulare eșuează, puteți:
 * Pentru fluxurile de lucru manuale, declanșați din nou cu aceleași date sau cu date actualizate
 * Revizuiți logica fluxului de lucru pentru a preveni eșecuri viitoare
 
-## Sfaturi privind performanța
+## Sfaturi privind performanța {#performance-tips}
 
-### Gestionarea istoricului rulărilor
+### Gestionarea istoricului rulărilor {#managing-run-history}
 
 * Execuțiile finalizate și eșuate sunt șterse automat după 14 zile
 * Sunt păstrate doar cele mai recente 1.000 de execuții finalizate sau eșuate pentru fiecare flux de lucru
 * Exportați datele rulărilor dacă trebuie să păstrați înregistrări
 
-### Cele mai bune practici de monitorizare
+### Cele mai bune practici de monitorizare {#monitoring-best-practices}
 
 * Verificați regulat rulările după activarea unor fluxuri de lucru noi
 * Analizați rulările eșuate pentru a identifica tipare
 
-## Conexe
+## Conexe {#related}
 
 * [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)

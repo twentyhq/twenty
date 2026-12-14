@@ -3,14 +3,22 @@ import { Inject, Logger, Scope } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { type CodeExecutionData } from 'twenty-shared/ai';
+import {
+  AgentChatThreadConversationType,
+  type CodeExecutionData,
+} from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
-import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import {
+  assertUnreachable,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { type MessageQueueJobContext } from 'src/engine/core-modules/message-queue/interfaces/message-queue-job.interface';
 
 import { buildActorMetadataFromAuthContext } from 'src/engine/core-modules/actor/utils/build-actor-metadata-from-auth-context.util';
+import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -20,7 +28,9 @@ import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { STREAM_AGENT_CHAT_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-agent-chat-job-name.constant';
 import { type StreamAgentChatJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-agent-chat-job.types';
+import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
 import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
+import { AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
 import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
 import { AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
 import { AgentChatReplyExecutionPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-reply-execution-policy.service';
@@ -28,7 +38,9 @@ import { AgentTurnStreamService } from 'src/engine/metadata-modules/ai/ai-chat/s
 import { ChatExecutionService } from 'src/engine/metadata-modules/ai/ai-chat/services/chat-execution.service';
 import { type AgentChatTurnOutcome } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-turn-outcome.type';
 import { type AgentChatStreamClaim } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
+import { findAgentChatReplyMentionedWorkspaceMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-reply-mentioned-workspace-member-ids.util';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
+import { getAgentChatThreadMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-chat-thread-member-ids.util';
 import { tagAiChatStreamScope } from 'src/engine/metadata-modules/ai/ai-chat/utils/tag-ai-chat-stream-scope.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -69,6 +81,8 @@ export class StreamAgentChatJob {
     private readonly turnRecorderService: AgentTurnRecorderService,
     private readonly workspaceAiDataPolicyService: WorkspaceAiDataPolicyService,
     private readonly featureFlagService: FeatureFlagService,
+    private readonly inboxDeliveryService: AgentChatInboxDeliveryService,
+    private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
   @Process(STREAM_AGENT_CHAT_JOB_NAME)
@@ -226,7 +240,7 @@ export class StreamAgentChatJob {
       data.workspaceId,
     );
 
-    const { finish } = await this.turnStreamService.streamTurn({
+    const { streamed, finish } = await this.turnStreamService.streamTurn({
       workspaceId: data.workspaceId,
       claim,
       turnId,
@@ -312,12 +326,47 @@ export class StreamAgentChatJob {
       this.recordTurnOutcome(finish.outcome, turnModelId);
 
       if (isDefined(finish.threadBefore)) {
-        await this.agentChatService.notifyThreadUsageUpdated({
-          threadBefore: finish.threadBefore,
-          workspaceMemberId:
-            authorizedConversation.authContext.workspaceMemberId,
-          workspaceId: data.workspaceId,
-        });
+        const mentionedWorkspaceMemberIds =
+          findAgentChatReplyMentionedWorkspaceMemberIds({
+            replyParts: streamed.replyParts,
+            threadMemberIds: getAgentChatThreadMemberIds(finish.threadBefore),
+          });
+
+        if (
+          isAiChatInboxEnabled &&
+          finish.threadBefore.conversationType !==
+            AgentChatThreadConversationType.DIRECT_MESSAGE &&
+          isNonEmptyArray(mentionedWorkspaceMemberIds)
+        ) {
+          await this.inboxDeliveryService
+            .deliverThreadToMemberInboxes({
+              workspaceId: data.workspaceId,
+              threadId: data.threadId,
+              workspaceMemberId:
+                authorizedConversation.authContext.workspaceMemberId,
+              applicationId: sender.applicationId,
+              workspaceMemberIds: mentionedWorkspaceMemberIds,
+              reason: AgentChatInboxDeliveryReason.MENTION,
+            })
+            .catch((error: unknown) =>
+              this.exceptionHandlerService.captureExceptions([error], {
+                workspace: { id: data.workspaceId },
+                additionalData: {
+                  threadId: data.threadId,
+                  assistantMessageId: streamed.assistantMessageId,
+                },
+              }),
+            );
+        }
+
+        if (!finish.isSuperseded) {
+          await this.agentChatService.notifyThreadUsageUpdated({
+            threadBefore: finish.threadBefore,
+            workspaceMemberId:
+              authorizedConversation.authContext.workspaceMemberId,
+            workspaceId: data.workspaceId,
+          });
+        }
       }
     }
   }

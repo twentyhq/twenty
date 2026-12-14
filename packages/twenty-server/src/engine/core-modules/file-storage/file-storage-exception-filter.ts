@@ -18,6 +18,7 @@ export class FileStorageExceptionFilter implements ExceptionFilter {
   catch(exception: FileStorageException) {
     switch (exception.code) {
       case FileStorageExceptionCode.INVALID_EXTENSION:
+      case FileStorageExceptionCode.INVALID_FILE_PATH:
         throw new UserInputError(exception);
       case FileStorageExceptionCode.ACCESS_DENIED:
         throw new ForbiddenError(exception);

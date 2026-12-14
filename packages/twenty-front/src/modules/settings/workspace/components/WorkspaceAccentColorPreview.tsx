@@ -132,7 +132,8 @@ const StyledBar = styled.div`
 
 const StyledPageBar = styled(StyledBar)`
   height: ${themeCssVariables.spacing[10]};
-  padding-inline: ${themeCssVariables.spacing[2]};
+  padding-inline: ${themeCssVariables.spacing[3]}
+    ${themeCssVariables.spacing[2]};
 `;
 
 const StyledPageTitle = styled.div`

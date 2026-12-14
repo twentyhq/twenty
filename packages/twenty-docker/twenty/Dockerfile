@@ -65,7 +65,7 @@ RUN npx nx run twenty-server:build
 
 # Clean server build output (type declarations and compiled tests are not needed at runtime;
 # source maps are kept because twenty-infra extracts them from the image for Sentry uploads)
-RUN find /app/packages/twenty-server/dist -name '*.d.ts' -delete \
+RUN find /app/packages/twenty-server/dist -name '*.d.ts' -not -path '/app/packages/twenty-server/dist/assets/twenty-client-sdk/*' -delete \
  && rm -rf /app/packages/twenty-server/dist/packages/twenty-server/test
 
 RUN yarn workspaces focus --production twenty-emails twenty-shared twenty-client-sdk twenty-server
@@ -211,7 +211,7 @@ USER 1000
 #   docker build --target twenty-app-dev -f packages/twenty-docker/twenty/Dockerfile .
 # ===========================================================================
 
-FROM alpine:3.20 AS s6-fetch
+FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS s6-fetch
 ARG S6_OVERLAY_VERSION=3.2.0.2
 ARG TARGETARCH
 RUN if [ "$TARGETARCH" = "arm64" ]; then echo "aarch64" > /tmp/s6arch; \

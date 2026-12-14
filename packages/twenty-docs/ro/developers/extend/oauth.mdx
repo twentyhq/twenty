@@ -5,11 +5,11 @@ description: Fluxul codului de autorizare cu PKCE și acreditări de client pent
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Twenty implementează OAuth 2.0 cu cod de autorizare + PKCE pentru aplicațiile orientate către utilizatori și acreditări de client pentru acces server-la-server. Clienții sunt înregistrați dinamic prin [RFC 7591](https://datatracker.ietf.org/doc/html/rfc7591) — fără configurare manuală într-un panou de control.
 
-## Când să folosiți OAuth
+## Când să folosiți OAuth {#when-to-use-oauth}
 
 | Scenariu                                                    | Metodă de autentificare                                                                         |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -18,7 +18,7 @@ Twenty implementează OAuth 2.0 cu cod de autorizare + PKCE pentru aplicațiile 
 | Server-la-server, fără context de utilizator                | **OAuth — Acreditări de client**                                                                |
 | Aplicație Twenty cu extensii UI                             | [Aplicații](/ro/developers/extend/apps/getting-started/quick-start) (OAuth este gestionat automat) |
 
-## Înregistrați un client
+## Înregistrați un client {#register-a-client}
 
 Twenty acceptă **înregistrarea dinamică a clienților** conform [RFC 7591](https://datatracker.ietf.org/doc/html/rfc7591). Nu este necesară configurare manuală — înregistrați programatic:
 
@@ -52,7 +52,7 @@ Content-Type: application/json
 Înregistrarea dinamică creează un client public: nu este emis niciun `client_secret`. Valorile `token_endpoint_auth_method` acceptate sunt `none`, `client_secret_post` şi `client_secret_basic`, şi toate sunt înregistrate ca `none'; orice altă metodă este respinsă. Doar tipurile de granturi `authorization_code`şi`refresh_token\` sunt acceptate. Aceşti clienţi trebuie să folosească PKCE.
 </Warning>
 
-## Domenii de aplicare
+## Domenii de aplicare {#scopes}
 
 | Domeniu de aplicare | Acces                                                                         |
 | ------------------- | ----------------------------------------------------------------------------- |
@@ -61,11 +61,11 @@ Content-Type: application/json
 
 Solicitați domeniile de aplicare ca un șir separat prin spații: `scope=api profile`
 
-## Fluxul codului de autorizare
+## Fluxul codului de autorizare {#authorization-code-flow}
 
 Folosiți acest flux când aplicația dvs. acționează în numele unui utilizator Twenty.
 
-### 1. Redirecționați utilizatorul pentru autorizare
+### 1. Redirecționați utilizatorul pentru autorizare {#1-redirect-the-user-to-authorize}
 
 ```
 GET /authorize?
@@ -92,7 +92,7 @@ Preia adresa URL exactă din `authorization_endpoint` în [Discovery Server](#se
 
 Utilizatorul vede un ecran de consimțământ și aprobă sau refuză accesul.
 
-### 2. Gestionați callback-ul
+### 2. Gestionați callback-ul {#2-handle-the-callback}
 
 După autorizare, Twenty redirecționează înapoi către `redirect_uri`-ul dvs.:
 
@@ -102,7 +102,7 @@ https://myapp.com/callback?code=AUTH_CODE&state=random_state_value
 
 Verificați că `state` corespunde cu ceea ce ați trimis.
 
-### 3. Schimbați codul pe tokenuri
+### 3. Schimbați codul pe tokenuri {#3-exchange-the-code-for-tokens}
 
 ```bash
 POST /oauth/token
@@ -130,14 +130,14 @@ Clienţii confidenţiali trebuie să trimită `client_secret`. Dacă aţi folosi
 }
 ```
 
-### 4. Utilizați tokenul de acces
+### 4. Utilizați tokenul de acces {#4-use-the-access-token}
 
 ```bash
 GET /rest/companies
 Authorization: Bearer ACCESS_TOKEN
 ```
 
-### 5. Reîmprospătați la expirare
+### 5. Reîmprospătați la expirare {#5-refresh-when-expired}
 
 ```bash
 POST /oauth/token
@@ -151,7 +151,7 @@ client_secret=YOUR_CLIENT_SECRET
 
 Clienţii publici omit `client_secret`.
 
-## Fluxul cu acreditări de client
+## Fluxul cu acreditări de client {#client-credentials-flow}
 
 Pentru integrări server-la-server fără interacțiune cu utilizatorul. Acest grant necesită un client confidențial: o aplicație de înregistrare cu un client secret (**Setări → Dezvoltatori → Aplicații**, apoi fila **OAuth** a aplicației), instalată în exact un spațiu de lucru.
 
@@ -167,7 +167,7 @@ scope=api
 
 Tokenul returnat are acces la nivel de spațiu de lucru, neasociat unui utilizator specific.
 
-## Descoperirea serverului
+## Descoperirea serverului {#server-discovery}
 
 Twenty publică configurația sa OAuth la un endpoint standard de descoperire:
 
@@ -177,7 +177,7 @@ GET /.well-known/oauth-authorization-server
 
 Acesta returnează toate endpoint-urile, tipurile de grant acceptate, domeniile de aplicare și capabilitățile — util pentru construirea de clienți OAuth generici.
 
-## Rezumatul endpoint-urilor API
+## Rezumatul endpoint-urilor API {#api-endpoints-summary}
 
 | Endpoint                                  | Scop                                   |
 | ----------------------------------------- | -------------------------------------- |
@@ -193,7 +193,7 @@ Acesta returnează toate endpoint-urile, tipurile de grant acceptate, domeniile 
 | **Cloud**            | `https://api.twenty.com` |
 | **Găzduire proprie** | `https://{your-domain}`  |
 
-## OAuth vs Chei API
+## OAuth vs Chei API {#oauth-vs-api-keys}
 
 |                                  | Chei API                            | OAuth                                         |
 | -------------------------------- | ----------------------------------- | --------------------------------------------- |

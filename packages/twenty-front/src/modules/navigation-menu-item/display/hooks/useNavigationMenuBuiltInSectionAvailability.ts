@@ -6,34 +6,48 @@ import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFla
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useWorkspaceFeatureFlagsMap } from '@/workspace/hooks/useWorkspaceFeatureFlagsMap';
 
+const findBuiltInSection = (
+  builtInSectionKey: string | null | undefined,
+): NavigationMenuBuiltInSectionRequirements | undefined =>
+  NAVIGATION_MENU_BUILT_IN_SECTIONS.find(
+    ({ key }) => key === builtInSectionKey,
+  );
+
 export const useNavigationMenuBuiltInSectionAvailability = () => {
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
   const featureFlagsMap = useWorkspaceFeatureFlagsMap();
 
+  const hasRequiredFeatureFlags = (
+    builtInSection: NavigationMenuBuiltInSectionRequirements,
+  ) =>
+    (builtInSection.requiredFeatureFlags ?? []).every(
+      (requiredFeatureFlag) => featureFlagsMap[requiredFeatureFlag],
+    );
+
+  const hasBuiltInSectionFeatureFlags = (
+    builtInSectionKey: string | null | undefined,
+  ) => {
+    const builtInSection = findBuiltInSection(builtInSectionKey);
+
+    return isDefined(builtInSection) && hasRequiredFeatureFlags(builtInSection);
+  };
+
   const isBuiltInSectionAvailable = (
     builtInSectionKey: string | null | undefined,
   ) => {
-    const builtInSection: NavigationMenuBuiltInSectionRequirements | undefined =
-      NAVIGATION_MENU_BUILT_IN_SECTIONS.find(
-        ({ key }) => key === builtInSectionKey,
-      );
+    const builtInSection = findBuiltInSection(builtInSectionKey);
 
     if (!isDefined(builtInSection)) {
       return false;
     }
 
-    const { requiredPermissionFlag, requiredFeatureFlags = [] } =
-      builtInSection;
-
+    const { requiredPermissionFlag } = builtInSection;
     const hasRequiredPermission =
       !isDefined(requiredPermissionFlag) ||
       permissionFlagMap[requiredPermissionFlag];
-    const hasRequiredFeatures = requiredFeatureFlags.every(
-      (requiredFeatureFlag) => featureFlagsMap[requiredFeatureFlag],
-    );
 
-    return hasRequiredPermission && hasRequiredFeatures;
+    return hasRequiredPermission && hasRequiredFeatureFlags(builtInSection);
   };
 
-  return { isBuiltInSectionAvailable };
+  return { isBuiltInSectionAvailable, hasBuiltInSectionFeatureFlags };
 };

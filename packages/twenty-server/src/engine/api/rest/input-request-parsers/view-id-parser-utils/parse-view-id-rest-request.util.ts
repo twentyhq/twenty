@@ -1,16 +1,11 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isString } from '@sniptt/guards';
 
 import { type AuthenticatedRequest } from 'src/engine/api/rest/types/authenticated-request.type';
 
 export const parseViewIdRestRequest = (
   request: AuthenticatedRequest,
 ): string | undefined => {
-  if (
-    !isDefined(request.query.viewId) ||
-    typeof request.query.viewId !== 'string'
-  ) {
-    return undefined;
-  }
+  const viewId = request.query.view_id;
 
-  return request.query.viewId;
+  return isString(viewId) ? viewId : undefined;
 };

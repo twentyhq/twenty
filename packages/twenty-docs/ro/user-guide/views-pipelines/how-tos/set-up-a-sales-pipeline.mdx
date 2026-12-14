@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Un pipeline de vânzări în Twenty este o vizualizare Kanban a obiectului Oportunități, în care fiecare coloană reprezintă o etapă în procesul dvs. de vânzări.
 
-## Pasul 1: Configurați etapele
+## Pasul 1: Configurați etapele {#step-1-configure-your-stages}
 
 Etapele sunt definite în câmpul **Etapă** al obiectului Oportunități.
 
@@ -22,7 +22,7 @@ Etapele sunt definite în câmpul **Etapă** al obiectului Oportunități.
 
 <VimeoEmbed videoId="927890428" title="Demonstrație video" />
 
-### Etape recomandate
+### Etape recomandate {#recommended-stages}
 
 | Etapa               | Scop                                 |
 | ------------------- | ------------------------------------ |
@@ -38,7 +38,7 @@ Etapele sunt definite în câmpul **Etapă** al obiectului Oportunități.
 **5-7 etape este optim.** Prea multe etape fac conducta greu de scanat; prea puțini își pierd vizibilitatea în progresul tranzacției.
 </Note>
 
-## Pasul 2: Creați o vizualizare pentru pipeline
+## Pasul 2: Creați o vizualizare pentru pipeline {#step-2-create-a-pipeline-view}
 
 1. Accesați **Oportunități**
 2. Faceți clic pe meniul derulant al vizualizării → **+ Adaugă vizualizare**
@@ -46,15 +46,15 @@ Etapele sunt definite în câmpul **Etapă** al obiectului Oportunități.
 4. Setează **View type** la **Kanban** și alege **Scena** sub **Stagi**
 5. Faceți clic pe **Creare**
 
-## Pasul 3: Configurați vizualizarea
+## Pasul 3: Configurați vizualizarea {#step-3-configure-your-view}
 
-### Afișați câmpurile cheie
+### Afișați câmpurile cheie {#show-key-fields}
 
 1. Faceți clic pe **Opțiuni → Câmpuri**
 2. Căutați câmpurile în secțiunea "Câmpuri ascunse"
 3. Faceți clic pe **pictograma ochi** pentru a afișa: Companie, Sumă, Data închiderii, Proprietar
 
-### Activați agregările
+### Activați agregările {#enable-aggregations}
 
 Afișați totalurile în partea de sus a fiecărei coloane:
 
@@ -64,14 +64,14 @@ Afișați totalurile în partea de sus a fiecărei coloane:
 
 **Exemplu:** Afișați valoarea totală a tranzacțiilor pe etapă prin agregarea câmpului Sumă cu operația Sumă.
 
-### Utilizați vizualizarea compactă (opțional)
+### Utilizați vizualizarea compactă (opțional) {#use-compact-view-optional}
 
 Pentru o privire de ansamblu la nivel înalt, cu conținut minim pe card:
 
 1. Click \*\*Opţiuni → Aspect \*\*
 2. Activați comutatorul pentru **Vizualizare compactă**
 
-## Pasul 4: Creați vizualizări personale și de echipă
+## Pasul 4: Creați vizualizări personale și de echipă {#step-4-create-personal-and-team-views}
 
 ### "Pipeline-ul meu"
 
@@ -89,34 +89,34 @@ Pentru o privire de ansamblu la nivel înalt, cu conținut minim pe card:
 * **Filtru**: Data închiderii = Luna aceasta, Etapa ≠ Închis câștigat, Etapa ≠ Închis pierdut
 * **Sortare**: Data închiderii crescător
 
-## Lucrul cu oportunitățile
+## Lucrul cu oportunitățile {#working-with-opportunities}
 
-### Crearea oportunităților
+### Crearea oportunităților {#creating-opportunities}
 
 * Faceți clic pe **+ Nou** în vizualizarea Oportunități
 * Sau faceți clic pe **+** într-o coloană a unei etape specifice
 
-### Trecerea prin etape
+### Trecerea prin etape {#moving-through-stages}
 
 Trageți și plasați cardurile oportunităților între coloane pentru a le actualiza etapa.
 
 <VimeoEmbed videoId="927888627" title="Demonstrație video" />
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
-### Igiena pipeline-ului
+### Igiena pipeline-ului {#pipeline-hygiene}
 
 * Actualizați zilnic tranzacțiile pe măsură ce progresează
 * Mutați sau închideți prompt tranzacțiile stagnante
 * Mențineți datele de închidere realiste
 
-### Disciplina etapelor
+### Disciplina etapelor {#stage-discipline}
 
 * Definiți criterii clare pentru fiecare etapă
 * Mutați tranzacțiile prompt atunci când criteriile sunt îndeplinite
 * Nu lăsați tranzacțiile să stea prea mult timp în etape
 
-## Conexe
+## Conexe {#related}
 
 * [Vizualizări Kanban](/ro/user-guide/views-pipelines/capabilities/kanban-views) — agregări și vizualizare compactă
 * [Filtre și sortare](/ro/user-guide/views-pipelines/capabilities/filters-and-sorting) — crearea vizualizărilor filtrate

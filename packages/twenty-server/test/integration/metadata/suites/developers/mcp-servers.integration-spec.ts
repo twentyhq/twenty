@@ -96,7 +96,7 @@ describe('mcpServersResolver (e2e)', () => {
 
   afterEach(async () => {
     for (const id of createdMcpServerIds.splice(0)) {
-      await deleteMcpServer(id);
+      await deleteMcpServer({ id: id });
     }
   });
 
@@ -235,7 +235,7 @@ describe('mcpServersResolver (e2e)', () => {
     it('deletes and then returns null on fetch', async () => {
       const created = (await createAndTrack()).body.data.createMcpServer;
 
-      const deleteResponse = await deleteMcpServer(created.id);
+      const deleteResponse = await deleteMcpServer({ id: created.id });
 
       expect(deleteResponse.body.errors).toBeUndefined();
       expect(deleteResponse.body.data.deleteMcpServer.id).toBe(created.id);

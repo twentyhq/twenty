@@ -37,9 +37,15 @@ export const fromRowLevelPermissionPredicateManifestToUniversalFlatRowLevelPermi
         null,
       workspaceMemberSubFieldName:
         rowLevelPermissionPredicateManifest.workspaceMemberSubFieldName ?? null,
-      workspaceMemberRelationFieldMetadataUniversalIdentifier: null,
-      workspaceMemberRelationFilterFieldMetadataUniversalIdentifier: null,
-      workspaceMemberRelationFilterValues: null,
+      workspaceMemberRelationFieldMetadataUniversalIdentifier:
+        rowLevelPermissionPredicateManifest.workspaceMemberRelationFieldUniversalIdentifier ??
+        null,
+      workspaceMemberRelationFilterFieldMetadataUniversalIdentifier:
+        rowLevelPermissionPredicateManifest.workspaceMemberRelationFilterFieldUniversalIdentifier ??
+        null,
+      workspaceMemberRelationFilterValues:
+        rowLevelPermissionPredicateManifest.workspaceMemberRelationFilterValues ??
+        null,
       rowLevelPermissionPredicateGroupUniversalIdentifier:
         rowLevelPermissionPredicateManifest.predicateGroupUniversalIdentifier ??
         null,

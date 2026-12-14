@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import FormFieldRowReference from '/snippets/ui/generated/components/input/form-field-row.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `FormFieldRow` aranjează o etichetă de câmp, o pictogramă decorativă opțională, conținutul câmpului și controalele de final. Utilizează-l pentru câmpuri de compunere sau alte grupuri de câmpuri aliniate. Aplicația dvs. gestionează valorile câmpurilor, validarea, permisiunile și persistența.
 
 <StoryEmbed storyId="ui-input-formfieldrow--display" title="Rând de câmpuri de formular" height={110} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -45,7 +45,7 @@ export const SubjectField = () => {
 };
 ```
 
-## Aspect și etichete
+## Aspect și etichete {#layout-and-labels}
 
 `labelWidth` are implicit 80 de pixeli și acceptă o lățime CSS. Utilizați aceeași valoare pe rândurile înrudite pentru a le alinia etichetele. Coloana etichetelor este limitată la 40% din rând, iar conținutul se poate încadra pe mai multe rânduri în aspecte înguste. `startIcon` este decorativ; apelantul îi furnizează dimensiunile. Setați `hasDivider={false}` pe un rând final atunci când suprafața înconjurătoare îi oferă chenarul.
 
@@ -55,13 +55,13 @@ Rădăcina este un grup denumit prin `label`. Furnizați `aria-label` sau `aria-
 
 <StoryEmbed storyId="ui-input-formfieldrow--without-label" title="Rând de destinatari fără etichetă vizibilă" height={110} />
 
-## Evenimente și personalizare
+## Evenimente și personalizare {#events-and-customization}
 
 Atributele native, gestionarii de evenimente, `className`, `style`, `ref` și `render` se aplică rădăcinii grupului. Transmiteți mai departe props și ref furnizate atunci când înlocuiți rădăcina prin `render`. Un gestionar `onClick` afișează un cursor indicator. Apelantul gestionează comportamentul de focalizare la clic și, când este necesar, protejează evenimentele provenite de la controale imbricate sau portaluri. `isHoverable` activează independent un fundal neutru la trecerea cursorului.
 
 `trailingProps` aplică atribute native, gestionari și ref containerului final existent. `className` al acestuia este îmbinat cu clasa de aspect partajată. Utilizați gestionarul său `onClick` pentru a împiedica o acțiune finală să declanșeze un gestionar de clic al rândului. Containerul există numai atunci când `trailing` are conținut care poate fi redat.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <FormFieldRowReference />
 

@@ -35,6 +35,18 @@ describe('useStableMediaUrl', () => {
     expect(result.current.hasMediaFailedToLoad).toBe(true);
   });
 
+  it('keeps the same error handler across renders', () => {
+    const { result, rerender } = renderHook(
+      ({ url }) => useStableMediaUrl(url),
+      { initialProps: { url: FIRST_URL } },
+    );
+    const firstHandleMediaError = result.current.handleMediaError;
+
+    rerender({ url: RESIGNED_URL });
+
+    expect(result.current.handleMediaError).toBe(firstHandleMediaError);
+  });
+
   it('uses a url that only arrives after mount', () => {
     const initialProps: { url: string | undefined } = { url: undefined };
     const { result, rerender } = renderHook(

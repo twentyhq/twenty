@@ -5,13 +5,13 @@ description: Guía paso a paso para migrar tus datos desde cualquier CRM a Twent
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Esta guía te lleva paso a paso para migrar tus datos desde cualquier CRM a Twenty. El proceso implica auditar tus datos, preparar tu espacio de trabajo de Twenty, exportar desde tu sistema actual e importar en Twenty.
 
 <Note>Las vistas, los flujos de trabajo y los permisos deben recrearse manualmente después de la migración. Planifica tiempo para este trabajo de configuración.</Note>
 
-## Paso 1: Audita tus datos actuales
+## Paso 1: Audita tus datos actuales {#step-1-audit-your-current-data}
 
 La migración es una oportunidad para un nuevo comienzo. No migres datos innecesarios.
 
@@ -29,7 +29,7 @@ La migración es una oportunidad para un nuevo comienzo. No migres datos inneces
 * Datos de prueba
 * Campos personalizados no utilizados
 
-## Paso 2: Mapea tu modelo de datos
+## Paso 2: Mapea tu modelo de datos {#step-2-map-your-data-model}
 
 Crea un documento de mapeo entre tu CRM actual y Twenty:
 
@@ -49,11 +49,11 @@ Crea un documento de mapeo entre tu CRM actual y Twenty:
 
 <Note>Mantén este documento de asignación a mano durante la importación—lo consultarás al asignar columnas.</Note>
 
-## Paso 3: Configura tu espacio de trabajo en Twenty
+## Paso 3: Configura tu espacio de trabajo en Twenty {#step-3-set-up-your-twenty-workspace}
 
 Antes de importar datos, prepara tu espacio de trabajo en Twenty:
 
-### Crea objetos y campos personalizados
+### Crea objetos y campos personalizados {#create-custom-objects-and-fields}
 
 1. Ve a **Configuración → Modelo de datos**
 2. Crea los objetos personalizados que necesites
@@ -66,7 +66,7 @@ Antes de importar datos, prepara tu espacio de trabajo en Twenty:
 La importación de CSV crea registros, no campos. Crea todos los campos personalizados en Configuración → Modelo de datos antes de importar.
 </Warning>
 
-### Invita a tu equipo
+### Invita a tu equipo {#invite-your-team}
 
 <Warning>
 **Invita a los usuarios ANTES de importar datos.**
@@ -79,7 +79,7 @@ Si tus datos incluyen referencias a usuarios (propietario de la cuenta, asignado
 3. **Espera a que todos acepten** su invitación
 4. Verifica que todos los usuarios aparezcan en tu lista de miembros
 
-## Paso 4: Exporta desde tu CRM actual
+## Paso 4: Exporta desde tu CRM actual {#step-4-export-from-your-current-crm}
 
 Exporta tus datos desde tu CRM actual:
 
@@ -96,17 +96,17 @@ Exporta tus datos desde tu CRM actual:
 4. Notas y actividades
 5. Objetos personalizados
 
-## Paso 5: Limpia y da formato a tus datos
+## Paso 5: Limpia y da formato a tus datos {#step-5-clean-and-format-your-data}
 
 Abre cada CSV exportado en una aplicación de hojas de cálculo y prepáralo para Twenty.
 
-### Elimina duplicados
+### Elimina duplicados {#remove-duplicates}
 
 1. Ordena por el campo único (correo electrónico para Personas, dominio para Empresas)
 2. Elimina o combina filas duplicadas
 3. Verifica que no existan duplicados ya en Twenty
 
-### Da formato a los campos correctamente
+### Da formato a los campos correctamente {#format-fields-correctly}
 
 | Tipo de campo           | Formato requerido                                        |
 | ----------------------- | -------------------------------------------------------- |
@@ -125,7 +125,7 @@ Usa `https://domain.com` (no `domain.com` ni `www.domain.com`). Esto coincide co
 
 Consulta [Cómo preparar tus archivos CSV](/es/user-guide/data-migration/how-tos/prepare-your-csv-files) para conocer los requisitos de formato completos para todos los tipos de campos.
 
-### Añade columnas de relación
+### Añade columnas de relación {#add-relation-columns}
 
 Para vincular registros (p. ej., Personas con Empresas), añade una columna con el identificador único del registro padre.
 
@@ -139,7 +139,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 Consulta [Cómo importar relaciones](/es/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) para obtener instrucciones detalladas sobre cómo vincular registros.
 
-### Actualiza las referencias de usuario
+### Actualiza las referencias de usuario {#update-user-references}
 
 Si tus datos incluyen asignaciones de usuarios (propietario, asignado):
 
@@ -148,7 +148,7 @@ Si tus datos incluyen asignaciones de usuarios (propietario, asignado):
 
 Consulta [Cómo preparar tus archivos CSV](/es/user-guide/data-migration/how-tos/prepare-your-csv-files) para obtener la guía de formato completa.
 
-## Paso 6: Importa a Twenty
+## Paso 6: Importa a Twenty {#step-6-import-to-twenty}
 
 <Warning>
 **¡El orden de importación importa!**
@@ -163,7 +163,7 @@ Importa siempre en este orden:
 El registro padre debe existir antes de que puedas hacer referencia a él.
 </Warning>
 
-### Importa cada objeto
+### Importa cada objeto {#import-each-object}
 
 Para cada archivo CSV, en orden:
 
@@ -183,7 +183,7 @@ Para cada archivo CSV, en orden:
 * [Cómo importar Contactos](/es/user-guide/data-migration/how-tos/import-contacts-via-csv)
 * [Cómo importar relaciones](/es/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)
 
-## Paso 7: Migraciones grandes (50.000+ registros)
+## Paso 7: Migraciones grandes (50.000+ registros) {#step-7-large-migrations-50000+-records}
 
 Para migraciones grandes:
 
@@ -199,38 +199,38 @@ Para migraciones grandes:
 * Admite operaciones por lotes (hasta 60 registros por llamada)
 * Consulta [Cómo importar datos mediante la API](/es/user-guide/data-migration/how-tos/import-data-via-api)
 
-## Paso 8: Configuración posterior a la migración
+## Paso 8: Configuración posterior a la migración {#step-8-post-migration-setup}
 
 Después de importar los datos, completa la configuración de tu espacio de trabajo:
 
-### Recrea las vistas
+### Recrea las vistas {#recreate-views}
 
 * Configura vistas guardadas con filtros, ordenaciones y configuraciones de columnas
 * Crea cualquier vista de kanban o calendario que necesites
 
-### Recrear flujos de trabajo
+### Recrear flujos de trabajo {#recreate-workflows}
 
 * Vuelve a crear tus automatizaciones en **Configuración → Flujos de trabajo**
 * Empieza por los flujos de trabajo más críticos
 * Prueba cada uno antes de depender de él
 
-### Configura roles y permisos
+### Configura roles y permisos {#configure-roles-and-permissions}
 
 * Configura los roles en **Configuración → Miembros → Roles**
 * Asigna a los usuarios a los roles adecuados
 
-### Conecta el correo electrónico y el calendario
+### Conecta el correo electrónico y el calendario {#connect-email-and-calendar}
 
 * Cada usuario conecta su propia cuenta en **Configuración → Cuentas**
 * Twenty comenzará a sincronizar los correos electrónicos con los registros de contactos
 * Consulta [Correo y calendario](/es/user-guide/calendar-emails/overview)
 
-### Capacita a tu equipo
+### Capacita a tu equipo {#train-your-team}
 
 * Recorran juntos la nueva interfaz
 * Documenta cualquier proceso específico del equipo
 
-## Problemas Comunes y Soluciones
+## Problemas Comunes y Soluciones {#common-issues-and-solutions}
 
 | Problema                           | Causa                                   | Solución                                                                                                     |
 | ---------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -242,9 +242,9 @@ Después de importar los datos, completa la configuración de tu espacio de trab
 
 Consulta [Cómo corregir errores de importación](/es/user-guide/data-migration/how-tos/fix-import-errors) para obtener pasos detallados de solución de problemas.
 
-## Lista de verificación post-migración
+## Lista de verificación post-migración {#post-migration-checklist}
 
-### Integridad de los datos
+### Integridad de los datos {#data-integrity}
 
 <Check>Todos los registros importados (compara los recuentos con el sistema de origen)</Check>
 <Check>Relaciones funcionando correctamente (Personas vinculadas a Empresas)</Check>
@@ -252,19 +252,19 @@ Consulta [Cómo corregir errores de importación](/es/user-guide/data-migration/
 <Check>Campos personalizados completados</Check>
 <Check>Sin duplicados inesperados</Check>
 
-### Configuración
+### Configuración {#configuration}
 
 <Check>Vistas recreadas</Check>
 <Check>Flujos de trabajo recreados y probados</Check>
 <Check>Roles y permisos configurados</Check>
 <Check>Sincronización de correo/calendario conectada</Check>
 
-### Preparación del equipo
+### Preparación del equipo {#team-readiness}
 
 <Check>Equipo capacitado en el nuevo sistema</Check>
 <Check>Plan de acceso al CRM antiguo decidido (¿mantenerlo como referencia? ¿Cuándo deshabilitarlo?)</Check>
 
-## Preguntas frecuentes
+## Preguntas frecuentes {#faq}
 
 <AccordionGroup>
   <Accordion title="¿Puedo migrar los flujos de trabajo automáticamente?">
@@ -284,7 +284,7 @@ Consulta [Cómo corregir errores de importación](/es/user-guide/data-migration/
   </Accordion>
 </AccordionGroup>
 
-## ¿Necesitas Ayuda?
+## ¿Necesitas Ayuda? {#need-help}
 
 <Tip>
   ¿Quieres ayuda con tu migración? [Encuentra un Veinte socio certificado](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-migrate-crm) para mover tus datos, tuberías y usuarios de extremo a extremo.

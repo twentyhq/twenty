@@ -5,7 +5,7 @@ description: Probleme comune la prima rulare — Docker, versiunea Node, Yarn, d
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Probleme comune
+## Probleme comune {#common-issues}
 
 * **Erori de mediu local**, verifică `twenty local status` și `twenty local logs --no-follow`. Docker trebuie să fie instalat și să ruleze cu un context de socket local. Adaugă `--test` pentru instanța de test. O pornire eșuată păstrează containerul și datele sale pentru diagnosticare.
 * **Versiune Node greșită** — Este nevoie de 24.5+ sau 26.5.1+ (`engines.node: ^24.5.0 || ^26.5.1`). Verificați cu `node -v`.

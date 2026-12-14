@@ -30,34 +30,35 @@ export class CreateWorkflowVersionActionHandlerService extends WorkspaceMigratio
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateWorkflowVersionAction>): Promise<FlatCreateWorkflowVersionAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const { coreWorkflowId } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: universalFlatEntity,
-    });
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'workflowVersion',
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          applicationId: flatApplication.id,
-          coreWorkflowId,
-          id:
-            action.createdEntityIdByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
-          workspaceId,
-          ...emptyUniversalForeignKeyAggregators,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { coreWorkflowId } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'workflowVersion',
+            });
+
+          return {
+            ...universalFlatEntity,
+            applicationId: flatApplication.id,
+            coreWorkflowId,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
         },
-      ],
+      }),
     };
   }
 

@@ -5,27 +5,27 @@ description: Gestisci il payload del webhook di Typeform per creare lead dalle r
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prima di iniziare
+## Prima di iniziare {#before-you-start}
 
 Per la configurazione standard del webhook, vedi [Configura un trigger webhook](/it/user-guide/workflows/how-tos/connect-to-other-tools/set-up-a-webhook-trigger). Questo articolo tratta la gestione specifica richiesta dalla struttura di payload personalizzata di Typeform.
 
-## Passaggi
+## Passaggi {#steps}
 
-### Passaggio 1: Crea un flusso di lavoro webhook
+### Passaggio 1: Crea un flusso di lavoro webhook {#step-1-create-a-webhook-workflow}
 
 1. Vai a **Flussi di lavoro** nella barra laterale
 2. Clicca Su **Nuovo Workflow**
 3. Seleziona **Webhook** come trigger e imposta **HTTP method** su **POST**
 4. Copia l'URL del webhook
 
-### Passaggio 2: Configura Typeform
+### Passaggio 2: Configura Typeform {#step-2-configure-typeform}
 
 1. In Typeform, apri il tuo modulo
 2. Vai a **Connect → Webhooks**
 3. Incolla l'URL del webhook di Twenty
 4. Salva
 
-### Passaggio 3: Comprendi il payload di Typeform
+### Passaggio 3: Comprendi il payload di Typeform {#step-3-understand-the-typeform-payload}
 
 Typeform invia una struttura JSON annidata. Ecco un esempio semplificato:
 
@@ -72,7 +72,7 @@ Punti chiave da notare:
 * **Le risposte vengono restituite come array**, non come campi denominati
 * Ogni risposta include il tipo e il titolo del campo come riferimento
 
-### Passaggio 4: Estrai i campi dall'array delle risposte
+### Passaggio 4: Estrai i campi dall'array delle risposte {#step-4-extract-fields-from-the-answers-array}
 
 Poiché `answers` è un array, nei passaggi successivi puoi selezionare solo l'intero array — non i singoli campi. Aggiungi un'azione **Code** per estrarre i campi di cui hai bisogno:
 
@@ -112,7 +112,7 @@ Ora, nei passaggi successivi, puoi selezionare `contact.firstName`, `contact.ema
 Per maggiori dettagli sulla gestione degli array, vedi [Gestire gli array nelle azioni Code](/it/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions).
 </Tip>
 
-### Passaggio 5: Crea il record
+### Passaggio 5: Crea il record {#step-5-create-the-record}
 
 Aggiungi un'azione **Create Record**:
 
@@ -124,13 +124,13 @@ Aggiungi un'azione **Create Record**:
 | **Email**   | `{{code.contact.email}}`                          |
 | **Azienda** | Cerca o crea in base a `{{code.contact.company}}` |
 
-### Passaggio 6: Testa e attiva
+### Passaggio 6: Testa e attiva {#step-6-test-and-activate}
 
 1. Attiva il flusso di lavoro (il webhook URL inizia solo una volta che il flusso di lavoro è attivo)
 2. Invia una risposta di prova in Typeform
 3. Controlla l'esecuzione del flusso di lavoro per verificare che i dati siano stati acquisiti
 
-## Correlati
+## Correlati {#related}
 
 * [Configura un trigger webhook](/it/user-guide/workflows/how-tos/connect-to-other-tools/set-up-a-webhook-trigger)
 * [Gestire gli array nelle azioni Code](/it/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions)

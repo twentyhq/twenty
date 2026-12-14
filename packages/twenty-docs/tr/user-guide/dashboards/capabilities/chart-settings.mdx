@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { ChartIcon } from '/snippets/chart-icon.mdx';
 
-## Grafik Ayarlarına Erişim
+## Grafik Ayarlarına Erişim {#accessing-chart-settings}
 
 1. Panelinizin sağ üst köşesindeki **Düzenle** düğmesine tıklayın
 
@@ -30,9 +30,9 @@ Bazı ayarlar yalnızca diğer ayarlar yapılandırıldığında görünür. Ör
 
 ---
 
-## Veri Ayarları
+## Veri Ayarları {#data-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Kaynak </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Kaynak </span> {#source}
 
 Verilerin hangi nesneden çekileceğini seçin.
 
@@ -43,7 +43,7 @@ Tüm standart ve özel nesneleriniz kullanılabilir. Kaynağı değiştirmek di�
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-source.png" alt="Kaynak" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />Filtre </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />Filtre </span> {#filter}
 
 Grafiğe dahil edilecek kayıtları sınırlandırın.
 
@@ -69,11 +69,11 @@ Gelişmiş filtreler desteklenir—birden fazla filtre kuralı ekleyin ve bunlar
 
 ---
 
-## X Ekseni Ayarları
+## X Ekseni Ayarları {#x-axis-settings}
 
 Bu ayarlar, çubuk ve çizgi grafiklerin yatay eksenini kontrol eder—genellikle verilerinizin kategorilere nasıl gruplandırılacağını belirler.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Görüntülenen veri </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Görüntülenen veri </span> {#data-on-display}
 
 Verilerinizi gruplandıracağınız alanı seçin. Bu, X ekseninde gösterilen kategorileri belirler.
 
@@ -81,7 +81,7 @@ Verilerinizi gruplandıracağınız alanı seçin. Bu, X ekseninde gösterilen k
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-x-data-on-display.png" alt="Görüntülenen veriler" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Tarih ayrıntı düzeyi </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Tarih ayrıntı düzeyi </span> {#date-granularity}
 
 Bir tarih alanına göre gruplandırırken, gruplandırma için zaman aralığını seçin.
 
@@ -98,7 +98,7 @@ Bir tarih alanına göre gruplandırırken, gruplandırma için zaman aralığı
 
 "hafta/yıl" seçenekleri tüm zaman genelinde birleştirme yapar. **Haftanın günü**nü, genellikle en çok anlaşmanın hangi günde gerçekleştiğini görmek için kullanın. **Ay** seçeneğini, aylara göre eğilimleri görmek için kullanın.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Şuna göre sırala </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Şuna göre sırala </span> {#sort-by}
 
 X eksenindeki kategorilerin sırasını kontrol edin.
 
@@ -119,7 +119,7 @@ Gösterilen seçenekler, alan türünüze bağlıdır. Seçim alanlarında tüm 
 **El ile** sıralamada, özel bir sıra oluşturmak için kategorileri sürükleyin—belirli bölümleri vurgulamak veya verilerinizle bir hikâye anlatmak için idealdir.
 </Tip>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Sıfır değerleri hariç tut </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Sıfır değerleri hariç tut </span> {#omit-zero-values}
 
 Sıfır olan veya verisi olmayan kategorileri gizleyin.
 
@@ -130,11 +130,11 @@ Seyrek veriye sahip grafikleri sadeleştirmek için bunu kullanın.
 
 ---
 
-## Y Ekseni Ayarları
+## Y Ekseni Ayarları {#y-axis-settings}
 
 Bu ayarlar, neyi ölçtüğünüzü ve nasıl görüntülendiğini kontrol eder.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Görüntülenen veri </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Görüntülenen veri </span> {#data-on-display-2}
 
 Metrik değerinizi hesaplamak için alanı ve işlemi seçin.
 
@@ -152,7 +152,7 @@ Boolean alanlar için Doğru/Yanlış sayımı eklenir. Tarih alanlarına sahip 
 Gösterilen seçenekler, alanınıza ve grafik türünüze bağlıdır. Beklediğiniz bir işlem görünmüyorsa, alan türünüzü kontrol edin.
 </Note>
 
-### Oran
+### Oran {#ratio}
 
 Seçim, Çoklu seçim veya Boolean alanları için belirli bir değerin yüzdesini hesaplayabilirsiniz.
 
@@ -162,7 +162,7 @@ Seçim, Çoklu seçim veya Boolean alanları için belirli bir değerin yüzdesi
 
 **Örnek**: "Kazanıldı" anlaşmalarını tüm fırsatların yüzdesi olarak gösterin. Toplam 50'de 10 Kazanıldı varsa, grafik %20 gösterir.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Şuna göre grupla </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Şuna göre grupla </span> {#group-by}
 
 Birden çok seri oluşturmak için ikinci bir boyut ekleyin (birden çok çubuk veya çizgi).
 
@@ -176,17 +176,17 @@ Birden çok seri oluşturmak için ikinci bir boyut ekleyin (birden çok çubuk 
 
 Şuna göre grupla ayarlandığında, grafikte birden fazla renk görürsünüz ve bir açıklama görünür.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Tarih ayrıntı düzeyi </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Tarih ayrıntı düzeyi </span> {#date-granularity-2}
 
 Şuna göre grupla bir tarih alanı olduğunda, zaman aralığını seçin (X eksenindeki seçeneklerle aynıdır).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Şuna göre sırala </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Şuna göre sırala </span> {#sort-by-2}
 
 **Şuna göre grupla** ayarlandığında, gruplanmış serilerin sırasını kontrol edin (ör. her kategoride hangi sahibin çubuğunun önce görüneceği).
 
 X ekseni sıralamasıyla aynı seçenekler—Konum, Alfabetik ve El ile—ancak ikincil gruplandırma için **değer temelli sıralama kullanılamaz**.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Kümülatif </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Kümülatif </span> {#cumulative}
 
 Tek tek değerler yerine kümülatif toplamları gösterin.
 
@@ -202,7 +202,7 @@ Zaman içinde bir hedefe doğru ilerlemeyi izlemek için kümülatifi kullanın.
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-y-cumulative.png" alt="Kümülatif" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Alt sınır / <ChartIcon icon="math-max" />Üst sınır </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Alt sınır / <ChartIcon icon="math-max" />Üst sınır </span> {#min-range-/-max-range}
 
 Y ekseni için sabit minimum ve maksimum değerler ayarlayın.
 
@@ -217,9 +217,9 @@ Y ekseni için sabit minimum ve maksimum değerler ayarlayın.
 
 ---
 
-## Stil Ayarları
+## Stil Ayarları {#style-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Renkler </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Renkler </span> {#colors}
 
 Grafiğiniz için renk düzenini ayarlayın. Çeşitli renk paletleri arasından seçim yapın.
 
@@ -227,11 +227,11 @@ Grafiğiniz için renk düzenini ayarlayın. Çeşitli renk paletleri arasından
 Bir Seçim alanına göre gruplandırırken, grafik alan ayarlarınızda her seçenek için tanımlanan renkleri otomatik olarak kullanır.
 </Note>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Eksen adı </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Eksen adı </span> {#axis-name}
 
 Hangi eksen etiketlerinin gösterileceğini seçin: **Yok**, **X ekseni**, **Y ekseni** veya **Her ikisi** (yalnızca çubuk ve çizgi grafikler).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Yığılmış çubuklar / Yığılmış çizgiler </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Yığılmış çubuklar / Yığılmış çizgiler </span> {#stacked-bars-/-stacked-lines}
 
 Şuna göre grupla ayarlandığında, birden çok serinin nasıl görüntüleneceğini seçin.
 
@@ -243,14 +243,14 @@ Hangi eksen etiketlerinin gösterileceğini seçin: **Yok**, **X ekseni**, **Y e
 * Gruplanmış: Her sahibin kesin sayılarını yan yana görün
 * Yığılmış: Aşama başına toplam anlaşmaları ve her sahibin katkısının yığıldığını görün
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Veri etiketleri </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Veri etiketleri </span> {#data-labels}
 
 Değerleri grafik öğelerinin üzerinde doğrudan gösterin (çubuklar, noktalar, dilimler).
 
 * **Açık**: Değerler grafikte görünür
 * **Kapalı**: Değerler gösterilmez (daha sade görünüm)
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Açıklama </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Açıklama </span> {#legend}
 
 Açıklamayı gösterin veya gizleyin (yalnızca Şuna göre grupla ayarlandığında görünür).
 
@@ -263,15 +263,15 @@ Bir açıklama öğesinin üzerine **gelin**, o grubu vurgulamak için. Geçici 
 
 ---
 
-## Grafiğe Özel Notlar
+## Grafiğe Özel Notlar {#chart-specific-notes}
 
-### Pasta grafikleri
+### Pasta grafikleri {#pie-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="chart-pie" size={16} /></span> **Her dilim şunu temsil eder** – Dilimlerin nasıl gruplandığını tanımlayın
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="eye-off" size={16} /></span> **Boş kategoriyi gizle** – Sıfır değerli dilimleri kaldırın
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="number-123" size={16} /></span> **Merkezde değeri göster** – Toplulaştırılmış değeri görüntüleyin (toplam, ortalama, sayım vb.)
 
-### Toplama grafikleri
+### Toplama grafikleri {#aggregate-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-left" size={16} /></span> **Önek** – Sayının önüne metin ekleyin (ör. `$`)
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-right" size={16} /></span> **Sonek** – Sayının sonuna metin ekleyin (ör. `%`)

@@ -3,7 +3,7 @@ title: Vorhandene Datensätze per Import aktualisieren
 description: Vollständige Schritt-für-Schritt-Anleitung zur Massenaktualisierung von Datensätzen per CSV-Import.
 ---
 
-## Übersicht
+## Übersicht {#overview}
 
 Müssen Sie viele Datensätze auf einmal aktualisieren? Statt sie einzeln zu bearbeiten, verwenden Sie den CSV-Import, um vorhandene Datensätze massenhaft zu aktualisieren.
 
@@ -14,7 +14,7 @@ Müssen Sie viele Datensätze auf einmal aktualisieren? Statt sie einzeln zu bea
 * Daten zu neuen benutzerdefinierten Feldern hinzufügen
 * Datenfehler in vielen Datensätzen korrigieren
 
-## Wie es funktioniert
+## Wie es funktioniert {#how-it-works}
 
 Wenn Sie eine Datei importieren, die einen **eindeutigen Bezeichner** enthält, der mit einem vorhandenen Datensatz übereinstimmt, aktualisiert Twenty diesen Datensatz, anstatt ein Duplikat zu erstellen.
 
@@ -32,7 +32,7 @@ Wenn in einem Datensatz `Option A` und `Option B` ausgewählt sind und Sie `["Op
 Um vorhandene Werte beizubehalten, schließen Sie sie alle in Ihren Import ein: `["Option A","Option B","Option C"]`
 </Warning>
 
-## Schritt 1: Exportieren Sie Ihre aktuellen Daten
+## Schritt 1: Exportieren Sie Ihre aktuellen Daten {#step-1-export-your-current-data}
 
 Exportieren Sie zunächst die Datensätze, die Sie aktualisieren möchten:
 
@@ -44,13 +44,13 @@ Exportieren Sie zunächst die Datensätze, die Sie aktualisieren möchten:
 
 <Note>**Warum zuerst exportieren?** Die exportierte Datei hat das richtige Format, enthält eindeutige Bezeichner und wird beim Import automatisch zugeordnet.</Note>
 
-### Was exportiert wird
+### Was exportiert wird {#what-gets-exported}
 
 * Alle sichtbaren Spalten in Ihrer aktuellen Ansicht
 * Die eindeutigen Bezeichner des Datensatzes (`id`, `email`, `domain`)
 * Aktuelle Feldwerte, die Sie ändern können
 
-## Schritt 2: Bearbeiten Sie die CSV-Datei
+## Schritt 2: Bearbeiten Sie die CSV-Datei {#step-2-edit-the-csv-file}
 
 Öffnen Sie die exportierte Datei in Ihrer Tabellenkalkulation (Excel, Google Sheets usw.):
 
@@ -59,7 +59,7 @@ Exportieren Sie zunächst die Datensätze, die Sie aktualisieren möchten:
 3. **Entfernen Sie Spalten, die Sie nicht aktualisieren müssen** (optional, aber übersichtlicher)
 4. **Ändern Sie die Werte der eindeutigen Bezeichner nicht** — sonst erstellt Twenty neue Datensätze
 
-### Beispiel: Aktualisieren von Positionsbezeichnungen
+### Beispiel: Aktualisieren von Positionsbezeichnungen {#example-updating-job-titles}
 
 **Exportierte Datei:**
 
@@ -85,7 +85,7 @@ id,email,firstName,lastName,jobTitle
 Wenn Sie `john@acme.com` in `john.smith@acme.com` ändern, erstellt Twenty einen neuen Datensatz, anstatt den vorhandenen zu aktualisieren.
 </Warning>
 
-## Schritt 3: Importieren Sie die aktualisierte Datei
+## Schritt 3: Importieren Sie die aktualisierte Datei {#step-3-import-the-updated-file}
 
 1. Navigieren Sie zum Objekt
 2. Klicken Sie auf **⋮** → **Datensätze importieren**
@@ -97,7 +97,7 @@ Wenn Sie `john@acme.com` in `john.smith@acme.com` ändern, erstellt Twenty einen
 
 Twenty gleicht Datensätze anhand des eindeutigen Bezeichners ab und aktualisiert sie mit neuen Werten.
 
-## Den richtigen eindeutigen Bezeichner wählen
+## Den richtigen eindeutigen Bezeichner wählen {#choosing-the-right-unique-identifier}
 
 | Objekt                         | Empfohlen                   | Alternative | Notizen                                                |
 | ------------------------------ | --------------------------- | ----------- | ------------------------------------------------------ |
@@ -107,7 +107,7 @@ Twenty gleicht Datensätze anhand des eindeutigen Bezeichners ab und aktualisier
 
 <Note>**Verwenden Sie nur EINEN eindeutigen Bezeichner.** Ordnen Sie nicht sowohl `email` ALS AUCH `id` zu. Dies kann zu Verwirrung und Fehlern führen.</Note>
 
-### Benutzerdefinierte eindeutige Felder verwenden
+### Benutzerdefinierte eindeutige Felder verwenden {#using-custom-unique-fields}
 
 Wenn Sie ein benutzerdefiniertes Feld als eindeutig markiert haben (z. B. eine externe ID aus einem anderen System):
 
@@ -115,7 +115,7 @@ Wenn Sie ein benutzerdefiniertes Feld als eindeutig markiert haben (z. B. eine e
 2. Ordnen Sie es beim Import zu
 3. Twenty gleicht anhand dieses Feldes ab
 
-## Schritt 4: Überprüfen Sie die Aktualisierungen
+## Schritt 4: Überprüfen Sie die Aktualisierungen {#step-4-verify-the-updates}
 
 Nach dem Import:
 
@@ -123,7 +123,7 @@ Nach dem Import:
 2. Prüfen Sie, ob die Änderungen übernommen wurden
 3. Stellen Sie sicher, dass keine doppelten Datensätze erstellt wurden
 
-## Was ist mit Feldern, die nicht in Ihrer Datei enthalten sind?
+## Was ist mit Feldern, die nicht in Ihrer Datei enthalten sind? {#what-about-fields-not-in-your-file}
 
 **Felder, die nicht in Ihrer Importdatei enthalten sind, bleiben unverändert.**
 
@@ -134,7 +134,7 @@ Nach dem Import:
 
 Das heißt, Sie müssen nur die Felder einschließen, die Sie ändern möchten (plus den eindeutigen Bezeichner).
 
-## Aktualisierungen und neue Datensätze kombinieren
+## Aktualisierungen und neue Datensätze kombinieren {#combining-updates-and-new-records}
 
 Sie können vorhandene Datensätze aktualisieren UND neue im selben Import erstellen:
 
@@ -144,7 +144,7 @@ john@acme.com,John,Smith,Senior Manager    ← Updates existing (email matches)
 newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 ```
 
-## Häufige Fehler, die Sie vermeiden sollten
+## Häufige Fehler, die Sie vermeiden sollten {#common-mistakes-to-avoid}
 
 | Fehler                                     | Problem                                                        | Ergebnis                                              | Lösung                                                  |
 | ------------------------------------------ | -------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------- |
@@ -181,7 +181,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
   </Accordion>
 </AccordionGroup>
 
-## Beste Praktiken
+## Beste Praktiken {#best-practices}
 
 1. **Zuerst exportieren** — beginnen Sie immer mit einem Export, um das richtige Format sicherzustellen
 2. **Vor dem Aktualisieren sichern** — exportieren Sie Ihre Daten, bevor Sie umfangreiche Änderungen vornehmen
@@ -189,7 +189,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 4. **Verwenden Sie menschenlesbare Bezeichner** — `email` und `domain` sind leichter zu überprüfen als `id`
 5. **Nur notwendige Spalten einschließen** — weniger Spalten bedeuten geringere Fehlerwahrscheinlichkeit
 
-## Fehlerbehebung
+## Fehlerbehebung {#troubleshooting}
 
 Gibt es Probleme? Prüfen Sie:
 

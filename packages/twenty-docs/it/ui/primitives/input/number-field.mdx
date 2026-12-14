@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import NumberFieldReference from '/snippets/ui/generated/input/number-field.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `NumberField` espone tutte e sette le parti del campo numerico Base UI installato: `Root`, `Group`, `Input`, `Decrement`, `Increment`, `ScrubArea` e `ScrubAreaCursor`. Importalo da `twenty-ui/primitives/input`. Mantiene lo stato numerico, la formattazione, gli incrementi, i dettagli degli eventi e l'integrazione con i moduli nativi di Base UI, con lo stile di Twenty UI per i controlli di input, gruppo e regolazione.
 
@@ -16,7 +16,7 @@ Per il preset compatto con formattazione fissa e valori predefiniti dei passaggi
 
 <StoryEmbed storyId="ui-input-numberfield--display" title="Esempio di NumberField" height={140} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 `Root` gestisce lo stato numerico. `Input` è l'input di testo visibile. Usa `Group` per disporre attorno a esso i controlli facoltativi di decremento e incremento. Fornisci contenuto e nomi accessibili per i controlli; il componente primitivo non inserisce icone né etichette.
 
@@ -45,7 +45,7 @@ export const QuantityInput = () => (
 
 `Field.Label`, `Field.Description` e `Field.Error` si associano all'input visibile. In alternativa, passa `aria-label` o `aria-labelledby` a `Input`. Il valore predefinito di `aria-roledescription` è `Number field`; non fornisce un nome accessibile.
 
-## Valori e callback
+## Valori e callback {#values-and-callbacks}
 
 Ometti `value` per un campo non controllato e fornisci un `defaultValue` numerico quando è necessario un valore iniziale. Omettendo `defaultValue`, il campo inizia vuoto. Per un campo controllato, passa un numero o `null` tramite `value` e aggiornalo da `onValueChange`.
 
@@ -81,7 +81,7 @@ La cancellazione restituisce `null`, incluso quando è impostato `min`. Bozze in
 
 `onValueCommitted(value, details)` viene eseguito alla perdita del focus dopo la modifica, al rilascio del puntatore dopo il passaggio o lo scrubbing e immediatamente per le regolazioni tramite tastiera e rotellina. La cancellazione conferma `null` alla perdita del focus. I dettagli del commit contengono `event` e `reason`; sono dettagli generici senza metodi di annullamento delle modifiche. Mettere e togliere il focus a un campo non modificato non conferma di per sé un valore quando non è necessaria alcuna normalizzazione numerica. Le opzioni esplicite di arrotondamento possono normalizzare e confermare un valore non modificato.
 
-## Lingua e formattazione
+## Lingua e formattazione {#locale-and-formatting}
 
 Imposta `locale` e `format` su `Root`. Mantengono il contratto Base UI installato: `locale` accetta `Intl.LocalesArgument` e `format` accetta `Intl.NumberFormatOptions`. La formattazione visualizzata è separata dal valore numerico non elaborato inviato dal modulo. Il componente primitivo non impone cifre latine, raggruppamento, precisione o passaggi modificatori.
 
@@ -110,7 +110,7 @@ export const AmountInput = () => (
 
 La digitazione e l'incollamento usano la lingua configurata e i simboli di formato supportati. La perdita del focus normalizza il testo visualizzato. Le opzioni esplicite di precisione o arrotondamento possono inoltre normalizzare il numero confermato; senza tali opzioni, la sola formattazione non sostituisce un valore numerico non modificato con testo visualizzato arrotondato.
 
-## Passaggi e limiti
+## Passaggi e limiti {#stepping-and-bounds}
 
 `step` è predefinito a `1`, `smallStep` a `0.1` mentre si tiene premuto Alt e `largeStep` a `10` mentre si tiene premuto Shift. Il passaggio attivo si applica a pulsanti, Freccia su e Freccia giù, rotellina e movimento nell'area di scrubbing. `snapOnStep` è predefinito a `false`; abilitalo per allineare le regolazioni al passaggio attivo. Home ed End selezionano il limite esplicito corrispondente. I gestori di tasti nativi possono chiamare `event.preventBaseUIHandler()` quando il proprietario deve sovrascrivere il comportamento della tastiera di Base UI.
 
@@ -118,7 +118,7 @@ La digitazione e l'incollamento usano la lingua configurata e i simboli di forma
 
 `step="any"` disabilita la convalida nativa del passaggio, mentre il passaggio interattivo usa `1` e i passaggi modificatori configurati. Con un passaggio numerico, fornisci esplicitamente `min` quando l'invio nativo deve convalidare l'allineamento al passaggio. Il passaggio numerico non arrotonda ogni valore digitato a un passaggio.
 
-## Scorrimento
+## Scorrimento {#scrubbing}
 
 `ScrubArea` modifica il valore numerico mentre il puntatore si muove. Supporta il movimento orizzontale o verticale, `pixelSensitivity` e `teleportDistance` facoltativo. Il passaggio attivo e i limiti si applicano anche allo scrubbing. Usa un'etichetta visibile come destinazione dello scrubbing mantenendo disponibile l'input per la modifica tramite tastiera.
 
@@ -126,13 +126,13 @@ La digitazione e l'incollamento usano la lingua configurata e i simboli di forma
 
 Componi `ScrubAreaCursor` all'interno di `ScrubArea` per un cursore personalizzato durante lo scrubbing con blocco del puntatore. Quando è attivo, viene inserito tramite portale nel corpo del documento. Base UI usa il cursore normale come fallback per l'input touch, il blocco del puntatore negato e WebKit. Imposta `allowWheelScrub` su `Root` per consentire la regolazione tramite rotellina mentre l'input ha il focus e il puntatore è sopra di esso; il valore predefinito è `false`.
 
-## Moduli e stato disabilitato
+## Moduli e stato disabilitato {#forms-and-disabled-state}
 
 `Root` esegue il rendering di un `input type="number"` nativo nascosto per l'invio numerico non elaborato e la convalida nativa. Imposta `name`, `form`, `required`, `min`, `max` e `step` su `Root`. `form` può associare il campo a un modulo in un'altra posizione del documento. I controlli di regolazione predefiniti usano `type="button"`, quindi il passaggio non invia il modulo.
 
 `disabled` impedisce l'interazione ed esclude il valore dall'invio. `readOnly` impedisce le modifiche mantenendo l'input visibile selezionabile tramite focus e rendendo disponibile il suo valore del modulo. Usa un valore controllato quando l'applicazione deve reimpostare lo stato numerico; il reimpostazione del modulo nativo non lo reimposta.
 
-## Destinazioni DOM e personalizzazione
+## Destinazioni DOM e personalizzazione {#dom-targets-and-customization}
 
 | Parte o prop              | Destinazione DOM e ref predefinita                                                                             |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -151,7 +151,7 @@ Ogni parte accetta un elemento o un callback tramite `render`, con il tipo di st
 
 I punti di ingresso pubblici esportano le props e il tipo di stato per ogni parte, oltre a `NumberFieldRootChangeEventDetails`, `NumberFieldRootChangeEventReason`, `NumberFieldRootCommitEventDetails` e `NumberFieldRootCommitEventReason`.
 
-## Renderer del componente front-end
+## Renderer del componente front-end {#front-component-renderer}
 
 Le fixture sandbox di React e Preact verificano la formattazione iniziale della lingua, l'incollamento localizzato, i valori numerici non elaborati del modulo, le etichette accessibili, i ref, la composizione del rendering, i commit alla perdita del focus, i dettagli di modifica e commit tramite tastiera e i dettagli di modifica tramite puntatore.
 

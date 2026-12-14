@@ -3,9 +3,8 @@ import { useContext } from 'react';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconDotsVertical } from 'twenty-ui/icon';
-import { useIcons } from 'twenty-ui/icon/provider';
 
-import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
+import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
 import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
@@ -36,7 +35,7 @@ export const MainNavigationDrawerMoreTabsMenuItem = ({
   onSelect,
 }: MainNavigationDrawerMoreTabsMenuItemProps) => {
   const { t } = useLingui();
-  const { getIcon } = useIcons();
+  const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
   const sortableHandleRef = useContext(DragDropItemSortableHandleRefContext);
   const [navigationMenuItemIdToRename, setNavigationMenuItemIdToRename] =
@@ -52,9 +51,7 @@ export const MainNavigationDrawerMoreTabsMenuItem = ({
     <Dropdown.OptionItem
       ref={sortableHandleRef}
       startIcon={
-        <SelectOptionIcon
-          Icon={getIcon(tab.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT)}
-        />
+        <SelectOptionIcon Icon={getNavigationMenuTabDisplay(tab).Icon} />
       }
       selected={isSelected}
       indicator={isEditable ? 'none' : 'check'}

@@ -7,9 +7,9 @@ import { Provider as JotaiProvider } from 'jotai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { ThemeProvider } from 'twenty-ui/theme';
 
-import { SignInUpTwoFactorAuthenticationRecovery } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery';
+import { SignInUpTwoFactorAuthentication } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthentication';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -63,7 +63,7 @@ const renderRecoveryStep = () =>
     <JotaiProvider store={jotaiStore}>
       <ThemeProvider colorScheme="light">
         <I18nProvider i18n={i18n}>
-          <SignInUpTwoFactorAuthenticationRecovery />
+          <SignInUpTwoFactorAuthentication />
         </I18nProvider>
       </ThemeProvider>
     </JotaiProvider>,
@@ -126,7 +126,13 @@ describe('SignInUpTwoFactorAuthenticationRecovery', () => {
     expect(jotaiStore.get(signInUpStepState.atom)).toBe(
       SignInUpStep.TwoFactorAuthenticationProvision,
     );
-    expect(jotaiStore.get(qrCodeState.atom)).toBe(provisioningUri);
+    expect(
+      jotaiStore.get(
+        twoFactorAuthenticationProvisioningUriComponentState.atomFamily({
+          instanceId: 'login-token',
+        }),
+      ),
+    ).toBe(provisioningUri);
     expect(jotaiStore.get(loginTokenState.atom)).toBe('login-token');
     expect(mockEnqueueToast).not.toHaveBeenCalled();
   });

@@ -28,27 +28,28 @@ export class CreateConnectionProviderActionHandlerService extends WorkspaceMigra
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateConnectionProviderAction>): Promise<FlatCreateConnectionProviderAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'connectionProvider',
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          applicationId: flatApplication.id,
-          id:
-            action.createdEntityIdByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
-          workspaceId,
-          ...emptyUniversalForeignKeyAggregators,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'connectionProvider',
+            });
+
+          return {
+            ...universalFlatEntity,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
         },
-      ],
+      }),
     };
   }
 

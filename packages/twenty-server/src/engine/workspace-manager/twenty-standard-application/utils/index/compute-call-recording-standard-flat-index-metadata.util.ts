@@ -28,4 +28,16 @@ export const buildCallRecordingStandardFlatIndexMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
+  callIdIndex: createStandardIndexFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      indexName: 'callIdIndex',
+      relatedFieldNames: ['call'],
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
 });

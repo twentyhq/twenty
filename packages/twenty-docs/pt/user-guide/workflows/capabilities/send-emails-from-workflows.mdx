@@ -5,16 +5,16 @@ description: Envie e-mails personalizados automaticamente usando ações de Flux
 
 Envie e-mails automaticamente quando eventos específicos ocorrerem no seu CRM — dê boas-vindas a novos contatos, faça acompanhamento de oportunidades ou notifique membros da equipe.
 
-## Pré-requisitos
+## Pré-requisitos {#prerequisites}
 
 Antes de enviar e-mails a partir de fluxos de trabalho:
 
 1. Conecte uma conta de e-mail em **Configurações → Contas**
 2. Garanta que a conta tenha as permissões de envio ativadas
 
-## Fluxo de Trabalho de E-mail Básico
+## Fluxo de Trabalho de E-mail Básico {#basic-email-workflow}
 
-### Exemplo: E-mail de boas-vindas para novos contatos
+### Exemplo: E-mail de boas-vindas para novos contatos {#example-welcome-email-for-new-contacts}
 
 **Objetivo**: Enviar um e-mail de boas-vindas quando uma nova pessoa for adicionada ao CRM.
 
@@ -37,7 +37,7 @@ Antes de enviar e-mails a partir de fluxos de trabalho:
 
 4. **Testar e ativar**: Teste com um registro de exemplo e, em seguida, ative
 
-## Usando variáveis em e-mails
+## Usando variáveis em e-mails {#using-variables-in-emails}
 
 Referencie dados de etapas anteriores usando a sintaxe `{{variable}}`:
 
@@ -52,7 +52,7 @@ Best regards,
 The Team
 ```
 
-### Variáveis disponíveis dos gatilhos
+### Variáveis disponíveis dos gatilhos {#available-variables-from-triggers}
 
 | Tipo de Trigger                | Variáveis comuns                       |
 | ------------------------------ | -------------------------------------- |
@@ -60,9 +60,9 @@ The Team
 | **Manual**                     | `{{trigger.selectedRecord.fieldName}}` |
 | **Webhook**                    | `{{trigger.body.fieldName}}`           |
 
-## Avançado: E-mails condicionais
+## Avançado: E-mails condicionais {#advanced-conditional-emails}
 
-### Exemplo: E-mails diferentes com base na origem do lead
+### Exemplo: E-mails diferentes com base na origem do lead {#example-different-emails-based-on-lead-source}
 
 **Objetivo**: Enviar e-mails de boas-vindas diferentes com base na origem do lead.
 
@@ -78,9 +78,9 @@ The Team
    * Crie ramificações paralelas para origens diferentes
    * Cada ramificação tem sua própria ação Enviar E-mail
 
-## Envio de e-mails para vários destinatários
+## Envio de e-mails para vários destinatários {#sending-emails-to-multiple-recipients}
 
-### Exemplo: Notificar a equipe quando o negócio for fechado
+### Exemplo: Notificar a equipe quando o negócio for fechado {#example-notify-team-when-deal-closes}
 
 **Objetivo**: Enviar e-mail ao representante de vendas e ao seu gerente quando uma oportunidade for ganha.
 
@@ -98,9 +98,9 @@ The Team
    * Para: `{{searchRecords.manager.email}}`
    * Assunto: `Deal Won: {{trigger.object.name}}`
 
-## E-mails de acompanhamento agendados
+## E-mails de acompanhamento agendados {#scheduled-follow-up-emails}
 
-### Exemplo: Acompanhar 3 dias após a reunião
+### Exemplo: Acompanhar 3 dias após a reunião {#example-follow-up-3-days-after-meeting}
 
 **Objetivo**: Enviar um e-mail de acompanhamento 3 dias após o registro de uma reunião.
 
@@ -115,17 +115,17 @@ The Team
    * Assunto: Acompanhamento da nossa conversa
    * Corpo: Referencie detalhes da reunião a partir do gatilho
 
-## Anexos de e-mail
+## Anexos de e-mail {#email-attachments}
 
 Você pode anexar arquivos a e-mails enviados a partir de fluxos de trabalho. O anexo é um arquivo estático que você faz upload ao configurar o fluxo de trabalho.
 
-### Como adicionar um anexo
+### Como adicionar um anexo {#how-to-add-an-attachment}
 
 1. Na ação **Enviar e-mail**, clique no botão **Anexos**
 2. Clique para fazer upload de um arquivo do seu computador
 3. O arquivo será anexado a todos os e-mails enviados por esta ação
 
-### Casos de Uso Comuns
+### Casos de Uso Comuns {#common-use-cases}
 
 | Caso de uso                   | Arquivo de exemplo                      |
 | ----------------------------- | --------------------------------------- |
@@ -138,30 +138,30 @@ Você pode anexar arquivos a e-mails enviados a partir de fluxos de trabalho. O 
 Os anexos são estáticos — o mesmo arquivo é enviado a todos os destinatários. Para documentos dinâmicos (como cotações personalizadas), gere e anexe arquivos usando uma [Função Lógica](/pt/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty).
 </Note>
 
-## Melhores Práticas
+## Melhores Práticas {#best-practices}
 
-### Conteúdo do e-mail
+### Conteúdo do e-mail {#email-content}
 
 * Mantenha as linhas de assunto concisas e relevantes
 * Personalize com o nome do destinatário
 * Inclua uma chamada para ação clara
 * Teste os e-mails antes de ativar
 
-### Entregabilidade
+### Entregabilidade {#deliverability}
 
 * Não envie muitos e-mails muito rapidamente
 * Use assinaturas de e-mail profissionais
 * Evite palavras que acionem spam
 * Garanta opções de cancelamento de inscrição para e-mails de marketing
 
-### Resolução de Problemas
+### Resolução de Problemas {#troubleshooting}
 
 * Verifique se a conta de e-mail está conectada e ativa
 * Verifique se o endereço de e-mail do destinatário é válido
 * Revise as execuções do fluxo de trabalho em busca de mensagens de erro
 * Teste primeiro com o seu próprio endereço de e-mail
 
-## Relacionados
+## Relacionados {#related}
 
 * [Gatilhos de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-triggers)
 * [Ações de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-actions)

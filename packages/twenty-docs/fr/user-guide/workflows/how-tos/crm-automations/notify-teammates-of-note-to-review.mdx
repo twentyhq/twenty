@@ -9,11 +9,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 **La mention directe des collègues dans les notes n'est pas encore prise en charge.** Cette fonctionnalité est prévue pour le second semestre 2026. En attendant, ce workflow constitue une solution de contournement pratique.
 </Note>
 
-## Le défi
+## Le défi {#the-challenge}
 
 Vous souhaitez mentionner un collègue dans une note afin qu'il reçoive une notification pour la relire. À ce jour, Twenty ne prend pas en charge les @mentions dans les notes ou les tâches.
 
-## La solution de contournement
+## La solution de contournement {#the-workaround}
 
 Au lieu de mentionner dans le texte de la note, vous pouvez :
 
@@ -25,9 +25,9 @@ Au lieu de mentionner dans le texte de la note, vous pouvez :
 **Limitation** : Cette approche permet d'attribuer un seul relecteur par champ. Si vous devez notifier plusieurs personnes, créez des champs de relation supplémentaires (par ex. : Relecteur 1, Relecteur 2). Cela ne s'adaptera pas bien si vous devez mentionner de nombreux collaborateurs à la fois.
 </Warning>
 
-## Configuration pas à pas
+## Configuration pas à pas {#step-by-step-setup}
 
-### Étape 1 : Créer le champ Relecteur
+### Étape 1 : Créer le champ Relecteur {#step-1-create-the-reviewer-field}
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
@@ -44,18 +44,18 @@ Au lieu de mentionner dans le texte de la note, vous pouvez :
 
 4. Enregistrez le champ
 
-### Étape 2 : Créer le workflow
+### Étape 2 : Créer le workflow {#step-2-create-the-workflow}
 
 <VimeoEmbed videoId="1151897168" title="Démonstration vidéo" />
 
-#### Créer le déclencheur du workflow
+#### Créer le déclencheur du workflow {#create-the-workflow-trigger}
 
 1. Allez dans la vue principale et créez un nouveau workflow
 2. Sélectionnez **Record Updated** comme déclencheur
 3. Choisissez **Note** comme objet et indiquez le champ Relecteur.
 4. Cela se déclenchera chaque fois que le relecteur d'une note est mis à jour.
 
-#### Ajouter un filtre pour vérifier qu'un relecteur vient d'être attribué
+#### Ajouter un filtre pour vérifier qu'un relecteur vient d'être attribué {#add-a-filter-to-check-reviewer-was-just-assigned}
 
 Ajoutez une action **Filtre** pour garantir que le workflow ne continue que lorsqu'un relecteur est attribué :
 
@@ -63,7 +63,7 @@ Ajoutez une action **Filtre** pour garantir que le workflow ne continue que lors
 | ------------- | -------------- |
 | **Relecteur** | n'est pas vide |
 
-#### Rechercher le membre de l'espace de travail
+#### Rechercher le membre de l'espace de travail {#search-for-the-workspace-member}
 
 1. Ajoutez une action **Search Records**
 2. Sélectionnez **Membre de l'espace de travail** (dans les objets avancés)
@@ -75,7 +75,7 @@ Ajoutez une action **Filtre** pour garantir que le workflow ne continue que lors
 
 Cela récupère l'enregistrement complet du membre de l'espace de travail, y compris son adresse e-mail et son nom.
 
-#### Envoyer l'e-mail de notification
+#### Envoyer l'e-mail de notification {#send-the-notification-email}
 
 1. Ajoutez l'action **Envoyer un e-mail**
 2. Configurer :
@@ -104,14 +104,14 @@ Twenty
 Remplacez `yourSubDomain` par le sous-domaine réel de votre espace de travail Twenty.
 </Note>
 
-#### Tester et activer
+#### Tester et activer {#test-and-activate}
 
 1. Cliquez sur **Test** pour exécuter le workflow manuellement
 2. Créez ou modifiez une note et attribuez un relecteur
 3. Vérifiez la boîte de réception du relecteur pour l'e-mail de notification
 4. Activez le flux de travail
 
-## Utilisation
+## Utilisation {#usage}
 
 Une fois configuré, votre équipe peut utiliser ce workflow de la manière suivante :
 
@@ -119,7 +119,7 @@ Une fois configuré, votre équipe peut utiliser ce workflow de la manière suiv
 2. Sélectionner un collègue dans le champ **Relecteur**
 3. Le collègue reçoit automatiquement un e-mail avec un lien direct vers la note
 
-## Articles connexes
+## Articles connexes {#related}
 
 * [Déclencheurs de workflows](/fr/user-guide/workflows/capabilities/workflow-triggers)
 * [Envoyer des e-mails depuis des flux de travail](/fr/user-guide/workflows/capabilities/send-emails-from-workflows)

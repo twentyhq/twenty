@@ -7,6 +7,7 @@ export type InputSchemaPropertyType =
   | 'array'
   | 'record'
   | 'records'
+  | 'files'
   | 'unknown'
   | FieldMetadataType;
 

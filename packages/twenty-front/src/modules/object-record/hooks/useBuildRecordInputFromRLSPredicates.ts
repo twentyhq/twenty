@@ -158,6 +158,15 @@ export const useBuildRecordInputFromRLSPredicates = ({
         return;
       }
 
+      // A value reached through a member relation can match several records, so there is no single default
+      if (
+        isDefined(
+          filter.rlsDynamicValue?.workspaceMemberRelationFieldMetadataId,
+        )
+      ) {
+        return;
+      }
+
       if (isDefined(filter.rlsDynamicValue)) {
         const recordInputField = getRecordInputFieldName(fieldMetadataItem);
         const currentWorkspaceMemberFieldValue = getWorkspaceMemberFieldValue({

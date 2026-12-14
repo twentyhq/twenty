@@ -6,13 +6,13 @@ description: أنشئ سير عمل لحساب عدد رسائل البريد ا
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 <img src="/images/user-guide/workflows/workflow-number-of-emails-received.png" style={{width:'100%'}} />
 
 يعمل سير العمل هذا في كل مرة يتم فيها استلام بريد إلكتروني جديد، ويحدّث حقلًا مخصصًا في سجل Person بالقيمة الإجمالية لعدد الرسائل من ذلك المرسِل.
 
-## المتطلبات الأساسية
+## المتطلبات الأساسية {#prerequisites}
 
 قبل إعداد سير العمل هذا، أنشئ حقلًا مخصصًا على كائن **People**:
 
@@ -20,11 +20,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 2. أضف حقل **Number** جديدًا
 3. قم بتسميته بشيء مثل "عدد رسائل البريد الإلكتروني المستلمة من هذا الشخص"
 
-## إعداد خطوة بخطوة
+## إعداد خطوة بخطوة {#step-by-step-setup}
 
 <VimeoEmbed videoId="1148700336" title="عرض توضيحي بالفيديو" />
 
-### الخطوة 1: تهيئة المشغّل
+### الخطوة 1: تهيئة المشغّل {#step-1-configure-the-trigger}
 
 1. انتقل إلى **سير العمل** وأنشئ سير عمل جديدًا
 2. اختر **Record is Created** كالمشغّل
@@ -34,14 +34,14 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 يمثّل Message Participant مزيجًا بين معرّف الرسالة ومعرّف الشخص، ما ينشئ سجلًا فريدًا واحدًا لكل رسالة. يكون هذا أسهل في التتبع من Messages مباشرةً لأننا نستطيع الوصول إلى الحقل `handle` الذي يحتوي على عنوان البريد الإلكتروني للمرسل (أو المستلم).
 </Note>
 
-### الخطوة 2: التصفية حسب Role
+### الخطوة 2: التصفية حسب Role {#step-2-filter-on-role}
 
 1. أضف إجراء **Filter**
 2. عيّن الشرط: **Role** يساوي **FROM**
 
 يضمن هذا أن تحسب الرسائل المُرسلة من هذا الشخص فقط، وليس الرسائل المُرسلة إليه.
 
-### الخطوة 3: البحث عن جميع Message Participants الذين لديهم نفس الـ Handle
+### الخطوة 3: البحث عن جميع Message Participants الذين لديهم نفس الـ Handle {#step-3-search-all-message-participants-with-same-handle}
 
 1. أضف إجراء **Search Records**
 2. حدّد **Message Participants** كالكائن
@@ -54,7 +54,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 إجراء Search Records محدود بإرجاع 200 سجل كحد أقصى. ومع ذلك، بما أنك تستخدم قيمة `totalCount` فقط (وليس السجلات الفردية)، فستُرجِع هذه الخطوة إجمالي عدد رسائل البريد الإلكتروني المُرسلة من هذا الشخص.
 </Note>
 
-### الخطوة 4: تحديث سجل Person باستخدام إجراء Create or Update Record
+### الخطوة 4: تحديث سجل Person باستخدام إجراء Create or Update Record {#step-4-update-the-person-record-with-a-create-or-update-record-action}
 
 1. أضف إجراء **Create or Update Record**
 2. حدّد **People** كالكائن
@@ -63,7 +63,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 تمثّل قيمة `totalCount` من إجراء Search Records إجمالي عدد رسائل البريد الإلكتروني المستلمة من هذا الشخص.
 
-## ذات صلة
+## ذات صلة {#related}
 
 * [إجراءات سير العمل](/ar/user-guide/workflows/capabilities/workflow-actions)
 * [إنشاء حقول مخصصة](/ar/user-guide/data-model/how-tos/customize-your-data-model)

@@ -55,6 +55,9 @@ describe('whatsappSyncHistoryHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
+    mocks.kvStore.set('whatsapp-settings:connection-id', {
+      importPolicy: 'CONTACTS_ONLY',
+    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'connection-id',

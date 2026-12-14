@@ -5,7 +5,7 @@ description: Inicia sesión en un espacio de trabajo, explora sus datos y crea a
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Ejecutar la CLI
+## Ejecutar la CLI {#running-the-cli}
 
 La CLI `twenty` se conecta a espacios de trabajo de Twenty desde tu terminal. Úsala para inspeccionar metadatos, leer registros, enviar solicitudes de API y crear, sincronizar y depurar aplicaciones. La propia CLI requiere **Node.js 24.5+**. El desarrollo de aplicaciones también necesita una versión de Node compatible con el SDK instalado; consulta [Inicio rápido](/es/developers/extend/apps/getting-started/quick-start#before-you-start).
 
@@ -38,7 +38,7 @@ Los ejemplos siguientes usan `twenty`. Sustituye `twenty` por `npx twenty@latest
 
 Cada comando que se comunica con un espacio de trabajo acepta `--remote \<name>` para dirigirse a una conexión guardada distinta de la predeterminada y `--json` para obtener una salida estructurada.
 
-## Conectarse a un espacio de trabajo
+## Conectarse a un espacio de trabajo {#connecting-to-a-workspace}
 
 Inicia sesión con tu navegador. `--use` convierte esta conexión en la predeterminada:
 
@@ -73,7 +73,7 @@ Los comandos seleccionan un espacio de trabajo en este orden:
 
 `auth login --name \<name>` guarda una conexión, pero mantiene un valor predeterminado existente. Añade `--use`, o ejecuta `twenty remote use \<name>`, para cambiar el valor predeterminado.
 
-### Detrás de un proxy de autenticación
+### Detrás de un proxy de autenticación {#behind-an-authenticating-proxy}
 
 Si un proxy con reconocimiento de identidad, como Cloudflare Access, Google IAP, Pomerium u oauth2-proxy, se encuentra delante del servidor, los comandos fallan con `PROXY_AUTH_REQUIRED`. Proporcione a la CLI las credenciales del proxy como encabezados. Use un comando que imprima credenciales nuevas o valores fijos para un token de servicio:
 
@@ -88,7 +88,7 @@ twenty auth login --url https://twenty.example.com \
 
 Ambos se guardan en la conexión. El comando imprime una línea `Name: value` por encabezado. La CLI lo ejecuta de nuevo cuando el proxy rechaza los encabezados, y `PROXY_HEADERS_FAILED` informa de un comando que falla. En CI, configure `TWENTY_PROXY_HEADERS` (un `Name: value` por línea) o `TWENTY_PROXY_HEADER_COMMAND` en su lugar. Los encabezados del proxy solo se envían a la URL de la API de la conexión y no pueden reemplazar `Authorization`. Consulte la [referencia de la CLI](https://github.com/twentyhq/twenty/blob/main/packages/twenty-cli/docs/commands.md#authenticating-proxies) para ver todas las opciones.
 
-## Explorar tus datos
+## Explorar tus datos {#exploring-your-data}
 
 ```bash filename="Terminal"
 # Objects and fields
@@ -111,7 +111,7 @@ twenty open settings/developers
 
 Los nombres de los objetos son nombres exactos de API, en singular o plural (`company` o `companies`). Las escrituras de API sin procesar se ejecutan sin un paso de confirmación, y tus permisos en el espacio de trabajo se siguen aplicando.
 
-## Compilar una aplicación
+## Compilar una aplicación {#building-an-app}
 
 ```bash filename="Terminal"
 npx twenty@latest app init my-app
@@ -142,7 +142,7 @@ Otros comandos de la aplicación:
 
 Las definiciones que faltan en tu código fuente se eliminan del espacio de trabajo de forma predeterminada. Pasa `--no-prune` para conservarlos. La aplicación personalizada del espacio de trabajo los conserva a menos que pases `--prune`. Eliminar objetos o campos también elimina sus datos, por lo que requiere confirmación. Consulta [Sincronización y recuperación](/es/developers/extend/apps/operations/sync-and-recovery) para obtener más detalles.
 
-## Ejecutar funciones
+## Ejecutar funciones {#executing-functions}
 
 Ejecuta una función de lógica implementada sin activarla mediante una ruta, un cron o un evento de base de datos. Primero sincroniza tus cambios locales con `app apply` o `app dev`.
 
@@ -158,7 +158,7 @@ twenty app exec --uninstall-hook
 
 La ejecución de funciones requiere iniciar sesión en el navegador. Las claves de API no pueden ejecutarlas.
 
-## Supervisar los registros de funciones
+## Supervisar los registros de funciones {#watching-function-logs}
 
 Transmite la salida de las funciones de lógica de tu aplicación a medida que finalizan las ejecuciones:
 
@@ -169,7 +169,7 @@ twenty app logs --name create-new-post-card
 
 Solo muestra ejecuciones nuevas, no las anteriores.
 
-## Desinstalar una aplicación
+## Desinstalar una aplicación {#uninstalling-an-app}
 
 ```bash filename="Terminal"
 twenty app uninstall
@@ -178,7 +178,7 @@ twenty app uninstall --yes
 
 Esto ejecuta el enlace de desinstalación de la aplicación y elimina todo lo que posee, incluidos sus objetos, campos y sus datos. La aplicación permanece registrada, por lo que `twenty app apply` puede instalarla de nuevo.
 
-## Diagnosticar problemas
+## Diagnosticar problemas {#diagnosing-problems}
 
 ```bash filename="Terminal"
 twenty doctor
@@ -187,17 +187,17 @@ twenty doctor --offline
 
 `doctor` comprueba tu versión de Node, qué binario `twenty` está en tu `PATH`, tus conexiones guardadas y el SDK de aplicaciones, y luego informa de lo que debes corregir.
 
-## Scripts y pruebas
+## Scripts y pruebas {#scripts-and-tests}
 
 La salida de compilación pertenece a la CLI. No lea `.twenty/output/manifest.json` ni importe código de compilación interno; lea `data.manifest` de `twenty app build --json`.
 
-## Referencia completa
+## Referencia completa {#full-reference}
 
 La [referencia de comandos](https://github.com/twentyhq/twenty/blob/main/packages/twenty-cli/docs/commands.md) abarca todas las opciones, permisos, formatos de salida y códigos de salida.
 
 <PageBanner illustration="card-page-cli" />
 
-## Exporta registros del espacio de trabajo
+## Exporta registros del espacio de trabajo {#export-workspace-records}
 
 ```bash
 twenty data export companies --output companies.csv

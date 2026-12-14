@@ -342,20 +342,9 @@ describe('Record access through related record paths', () => {
     });
 
     await createRoleWithProjectRule();
-    await upsertObjectPermissions({
-      expectToFail: false,
-      input: {
-        roleId: (await findOneRoleByLabel({ label: 'Member' })).id,
-        objectPermissions: [
-          {
-            objectMetadataId: taskObjectMetadataId,
-            canReadObjectRecords: false,
-            canUpdateObjectRecords: false,
-            canSoftDeleteObjectRecords: false,
-            canDestroyObjectRecords: false,
-          },
-        ],
-      },
+    await revokeObjectRecordsPermissions({
+      roleId: (await findOneRoleByLabel({ label: 'Member' })).id,
+      objectMetadataId: taskObjectMetadataId,
     });
 
     projectFieldNameOnTask = `${projectTasksField.relation.targetFieldMetadata.name}Id`;

@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import TintedIconTileReference from '/snippets/ui/generated/components/data-display/tinted-icon-tile.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Passa il contenuto dell'icona tramite lo slot del nodo `icon` in minuscolo. Il riquadro deriva lo sfondo e il colore di primo piano ereditato dalla tavolozza del tema. Il contenuto dell'icona è decorativo. Mantieni un'etichetta visibile accanto a essa oppure assegna alla radice `role="img"` e un nome accessibile per un'immagine etichettata autonoma.
 
 <StoryEmbed storyId="ui-components-data-display-tintedicontile--display" title="Icona dell'azienda su un riquadro colorato" height={100} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { TintedIconTile } from 'twenty-ui/components/data-display';
@@ -30,7 +30,7 @@ export const CompanyLabel = () => (
 );
 ```
 
-## Geometria e composizione native
+## Geometria e composizione native {#geometry-and-native-composition}
 
 Il riquadro è impostato per impostazione predefinita a 16px tramite il token di spaziatura e utilizza il token piccolo per border-radius. Imposta le dimensioni e il tratto dell'icona sul nodo stesso. `style` o `className` dell'elemento radice controllano larghezza, altezza, bordo, forma e colori del riquadro; gli stili espliciti sovrascrivono i valori predefiniti della tavolozza. La grafica personalizzata deve ereditare `currentColor` quando utilizza il colore di primo piano della tavolozza.
 

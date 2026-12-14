@@ -5,7 +5,7 @@ description: Definire gli eventi di audit automatico e gli eventi espliciti dell
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Un tipo di attività della timeline definisce il vocabolario stabile per un evento mostrato nella timeline di un record. Oggetti standard e oggetti app utilizzano lo stesso contratto: un tipo ha un'etichetta e un'icona, può opzionalmente dichiarare quando viene emesso, e può opzionalmente renderizzare attraverso uno dei [componenti anteriori](/it/developers/extend/apps/layout/front-components).
 
@@ -32,7 +32,7 @@ export default defineTimelineActivityType({
 });
 ```
 
-## Eventi automatici ed espliciti
+## Eventi automatici ed espliciti {#automatic-and-explicit-events}
 
 Aggiungi `emit` quando Twenty dovrebbe creare questo tipo automaticamente. `emit.on` supporta `created`, `updated`, `deleted`, `restored`, `linked`, e `unlinked`, mentre `emit.objectUniversalIdentifier` identifica l'oggetto sorgente. Solo un tipo efficace può gestire la stessa chiave di emissione — `on`, oggetto e opzionale attraverso la relazione — in uno spazio di lavoro.
 
@@ -87,7 +87,7 @@ export default defineTimelineActivityType({
 
 Crea eventi espliciti con [`createTimelineActivity()`](/it/developers/extend/apps/logic/logic-functions#create-a-timeline-activity). Il codice dell'app usa identificatori universali stabili; Twenty risolve gli ID dei metadati specifici dell'installazione.
 
-## Rendering personalizzato
+## Rendering personalizzato {#custom-rendering}
 
 Senza un componente front, Twenty esegue il rendering di una riga generica nativa a partire dall'etichetta del tipo, dall'icona e dai metadati dell'oggetto collegato. Questo funziona per oggetti standard e personalizzati senza un renderer specifico dell'oggetto.
 
@@ -126,7 +126,7 @@ export default defineTimelineActivityType({
 
 Una sostituzione deve includere `emit`, perché sostituisce uno slot di emissione automatica esistente anziché un tipo solo esplicito. Il tipo a cui viene fatto riferimento deve appartenere all'applicazione dell'oggetto di destinazione e descrivere la stessa azione e lo stesso percorso. La rimozione dell'app che effettua la sostituzione ripristina il tipo di base; la rimozione del tipo di base disabilita la sostituzione.
 
-## Sostituzioni e disattivazione dell'area di lavoro
+## Sostituzioni e disattivazione dell'area di lavoro {#workspace-overrides-and-muting}
 
 Gli amministratori dell'area di lavoro possono modificare la presentazione di un tipo o disattivare i relativi eventi automatici ed espliciti senza effettuare un fork dell'applicazione. Usa la mutazione `updateTimelineActivityType` dell'API dei metadati con l'ID del tipo specifico dell'installazione:
 
@@ -163,7 +163,7 @@ mutation ResetTimelineActivityType($id: UUID!) {
 }
 ```
 
-## Campi di configurazione
+## Campi di configurazione {#configuration-fields}
 
 | Campo                                             | Obbligatorio | Descrizione                                                                                                                       |
 | ------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------- |

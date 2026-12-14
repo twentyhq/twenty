@@ -2,24 +2,24 @@
 title: Backend Komutları
 ---
 
-## Faydalı Komutlar
+## Faydalı Komutlar {#useful-commands}
 
 Bu komutlar packages/twenty-server klasöründen çalıştırılmalıdır.
 Diğer herhangi bir klasörden `npx nx {command} twenty-server` (veya `npx nx run twenty-server:{command}`) çalıştırabilirsiniz.
 
-### İlk Kurulum
+### İlk Kurulum {#first-time-setup}
 
 ```
 npx nx database:reset twenty-server # setup the database with dev seeds
 ```
 
-### Sunucuyu Başlatma
+### Sunucuyu Başlatma {#starting-the-server}
 
 ```
 npx nx run twenty-server:start
 ```
 
-### Kod Temizleme
+### Kod Temizleme {#lint}
 
 ```
 npx nx run twenty-server:lint # pass --fix to fix lint errors
@@ -34,7 +34,7 @@ npx nx run twenty-server:test:integration   # run integration tests
 
 Not: Entegrasyon testlerini çalıştırmadan önce veritabanını sıfırlamanız gerekirse `npx nx run twenty-server:test:integration:with-db-reset` komutunu kullanabilirsiniz.
 
-### Veritabanını Sıfırlama
+### Veritabanını Sıfırlama {#resetting-the-database}
 
 Veritabanını sıfırlamak ve tohum yüklemek istiyorsanız, aşağıdaki komutu kullanabilirsiniz:
 
@@ -42,15 +42,15 @@ Veritabanını sıfırlamak ve tohum yüklemek istiyorsanız, aşağıdaki komut
 npx nx run twenty-server:database:reset
 ```
 
-### Geçişler
+### Geçişler {#migrations}
 
-#### Core/Metadata şemalarında (TypeORM) nesneler için
+#### Core/Metadata şemalarında (TypeORM) nesneler için {#for-objects-in-core/metadata-schemas-typeorm}
 
 ```bash
 npx nx run twenty-server:database:migrate:generate
 ```
 
-## Teknoloji Yığını
+## Teknoloji Yığını {#tech-stack}
 
 Twenty, arka uç için öncelikle NestJS kullanır.
 

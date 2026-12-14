@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import SkeletonReference from '/snippets/ui/generated/feedback/skeleton.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Skeleton` proporciona una forma de marcador de posición con colores de tema y un resaltado en movimiento. Compón formas con el diseño del contenido que se está cargando. La aplicación controla el estado de carga y los diseños específicos de cada funcionalidad.
 
 <StoryEmbed storyId="ui-feedback-skeleton--display" title="Formas de esqueleto" height={110} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { Skeleton, SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
@@ -43,7 +43,7 @@ Las dimensiones numéricas usan píxeles. También se admiten longitudes CSS, co
 
 Cada `Skeleton` representa un marcador de posición. Mantenga las líneas repetidas, el espaciado entre líneas de texto y las regiones de carga en componentes de la aplicación que encapsulen el elemento primitivo.
 
-## Movimiento y accesibilidad
+## Movimiento y accesibilidad {#motion-and-accessibility}
 
 Los esqueletos son decorativos y tienen `aria-hidden="true"` de forma predeterminada. Mantenga los anuncios de carga en una región de estado propiedad del host en lugar de anunciar cada forma. Skeleton no acepta elementos secundarios.
 
@@ -51,7 +51,7 @@ El resaltado se mueve de izquierda a derecha en un bucle de entrada y salida sua
 
 <StoryEmbed storyId="ui-feedback-skeleton--static" title="Esqueleto estático" height={90} />
 
-## Composición y tema
+## Composición y tema {#composition-and-theme}
 
 Las props nativas, `className`, `style` y `ref` se aplican al span del marcador de posición. Use `render` para componer otro elemento. Los estilos nativos explícitos anulan las props de dimensión y color.
 

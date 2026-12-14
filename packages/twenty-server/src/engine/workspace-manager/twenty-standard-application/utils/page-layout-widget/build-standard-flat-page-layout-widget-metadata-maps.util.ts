@@ -92,6 +92,8 @@ const RECORD_PAGE_FIELDS_VIEW_NAME_BY_OBJECT: Partial<
     'calendarChannelEventAssociationRecordPageFields',
   calendarEvent: 'calendarEventRecordPageFields',
   calendarEventParticipant: 'calendarEventParticipantRecordPageFields',
+  call: 'callRecordPageFields',
+  callParticipant: 'callParticipantRecordPageFields',
   callRecording: 'callRecordingRecordPageFields',
   company: 'companyRecordPageFields',
   message: 'messageRecordPageFields',

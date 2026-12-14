@@ -1,8 +1,7 @@
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
-import { isNonEmptyString } from '@sniptt/guards';
-import { compareNonEmptyStrings } from '~/utils/compareNonEmptyStrings';
+import { isViewAnyFieldFilterDifferentFromAnyFieldFilter } from '@/views/utils/isViewAnyFieldFilterDifferentFromAnyFieldFilter';
 
 export const useIsViewAnyFieldFilterDifferentFromCurrentAnyFieldFilter = () => {
   const { currentView } = useGetCurrentViewOnly();
@@ -10,13 +9,11 @@ export const useIsViewAnyFieldFilterDifferentFromCurrentAnyFieldFilter = () => {
     anyFieldFilterValueComponentState,
   );
 
-  const viewAnyFieldFilterValue = currentView?.anyFieldFilterValue;
-
-  const viewAnyFieldFilterDifferentFromCurrentAnyFieldFilter = isNonEmptyString(
-    anyFieldFilterValue,
-  )
-    ? !compareNonEmptyStrings(viewAnyFieldFilterValue, anyFieldFilterValue)
-    : isNonEmptyString(viewAnyFieldFilterValue);
+  const viewAnyFieldFilterDifferentFromCurrentAnyFieldFilter =
+    isViewAnyFieldFilterDifferentFromAnyFieldFilter({
+      viewAnyFieldFilterValue: currentView?.anyFieldFilterValue,
+      anyFieldFilterValue,
+    });
 
   return { viewAnyFieldFilterDifferentFromCurrentAnyFieldFilter };
 };

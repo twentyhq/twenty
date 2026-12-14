@@ -8,11 +8,11 @@ export const doesCommandMenuItemMatchObjectContext =
   (
     item: Pick<
       CommandMenuItemFieldsFragment,
-      'availabilityType' | 'availabilityCoreObjectName'
+      'availabilityType' | 'availabilityNativePageKey'
     >,
   ) =>
     !COMMAND_MENU_ITEM_AVAILABILITY_TYPES_REQUIRING_RECORD_CONTEXT.has(
       item.availabilityType,
     ) ||
     isDefined(objectMetadataItemId) ||
-    isDefined(item.availabilityCoreObjectName);
+    isDefined(item.availabilityNativePageKey);

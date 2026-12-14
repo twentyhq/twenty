@@ -3,9 +3,9 @@ title: Solução de Problemas do Workflow
 description: Problemas comuns de fluxos de trabalho e como resolvê-los.
 ---
 
-## Problemas Comuns e Soluções
+## Problemas Comuns e Soluções {#common-issues-and-solutions}
 
-### Workflow Não Dispara
+### Workflow Não Dispara {#workflow-not-triggering}
 
 **Sintomas**: Seu fluxo de trabalho não é executado quando você espera.
 
@@ -23,7 +23,7 @@ description: Problemas comuns de fluxos de trabalho e como resolvê-los.
 * Revise a configuração do gatilho
 * Entre em contato com o seu administrador sobre permissões
 
-### Gatilhos do fluxo de trabalho ocorrem cedo demais (campos vazios)
+### Gatilhos do fluxo de trabalho ocorrem cedo demais (campos vazios) {#workflow-triggers-too-early-empty-fields}
 
 **Sintomas**: Ao criar um registro manualmente na interface do usuário (UI), o seu fluxo de trabalho é acionado antes de você ter tempo de preencher todos os campos. O fluxo de trabalho é executado com a maioria dos campos vazios.
 
@@ -44,7 +44,7 @@ description: Problemas comuns de fluxos de trabalho e como resolvê-los.
 Se você quer que o fluxo de trabalho seja executado apenas uma vez por registro, adicione uma ação Filter para verificar um campo como `createdAt equals updatedAt` (primeiro salvamento) ou use um campo de caixa de seleção personalizado para acompanhar se o fluxo de trabalho já foi executado.
 </Tip>
 
-### Ações com falha
+### Ações com falha {#actions-failing}
 
 **Sintomas**: O fluxo de trabalho é executado, mas algumas ações falham.
 
@@ -62,7 +62,7 @@ Se você quer que o fluxo de trabalho seja executado apenas uma vez por registro
 * Teste as conexões de API de forma independente
 * Revise as permissões de função
 
-### Erros de requisição HTTP
+### Erros de requisição HTTP {#http-request-errors}
 
 **Sintomas**: Ações de requisição HTTP falham ou retornam resultados inesperados.
 
@@ -82,7 +82,7 @@ Se você quer que o fluxo de trabalho seja executado apenas uma vez por registro
 * Teste a chamada de API primeiro fora do Twenty
 * Adicione tratamento de erros em Ações de Código
 
-### Erros em Ações de Código
+### Erros em Ações de Código {#code-action-errors}
 
 **Sintomas**: O código JavaScript não é executado.
 
@@ -100,7 +100,7 @@ Se você quer que o fluxo de trabalho seja executado apenas uma vez por registro
 * Adicione instruções console.log para depuração
 * Simplifique operações complexas
 
-### E-mail não enviado
+### E-mail não enviado {#email-not-sending}
 
 **Sintomas**: A ação Send Email não entrega os e-mails.
 
@@ -118,9 +118,9 @@ Se você quer que o fluxo de trabalho seja executado apenas uma vez por registro
 * Verifique os limites do provedor de e-mail
 * Revise o conteúdo do e-mail para gatilhos de spam
 
-## Depuração de fluxos de trabalho
+## Depuração de fluxos de trabalho {#debugging-workflows}
 
-### Usando execuções de fluxo de trabalho
+### Usando execuções de fluxo de trabalho {#using-workflow-runs}
 
 1. Vá para o editor de fluxo de trabalho
 2. Abra o painel **Runs**
@@ -128,14 +128,14 @@ Se você quer que o fluxo de trabalho seja executado apenas uma vez por registro
 4. Clique para ver os detalhes passo a passo
 5. Revise as mensagens de erro e os dados de saída
 
-### Testando etapas individuais
+### Testando etapas individuais {#testing-individual-steps}
 
 1. Para Ações de Código, use o botão **Test**
 2. Para requisições HTTP, teste o endpoint separadamente
 3. Crie registros de teste para acionar fluxos de trabalho
 4. Use gatilhos manuais para testes controlados
 
-### Padrões comuns de depuração
+### Padrões comuns de depuração {#common-debugging-patterns}
 
 **Adicione logs**:
 Use Ações de Código para registrar valores intermediários para depuração.
@@ -146,23 +146,23 @@ Teste cada etapa de forma independente para identificar falhas.
 **Verifique o fluxo de dados**:
 Confirme que cada etapa recebe os dados de entrada esperados.
 
-## Boas práticas para evitar problemas
+## Boas práticas para evitar problemas {#best-practices-to-avoid-issues}
 
-### Antes da ativação
+### Antes da ativação {#before-activation}
 
 * Teste cuidadosamente no modo de rascunho
 * Valide todas as conexões de API
 * Revise cuidadosamente as condições do gatilho
 * Documente o comportamento esperado
 
-### Durante o desenvolvimento
+### Durante o desenvolvimento {#during-development}
 
 * Use nomes descritivos para as etapas
 * Adicione comentários nas Ações de Código
 * Teste com dados realistas
 * Planeje casos-limite
 
-### Após a ativação
+### Após a ativação {#after-activation}
 
 * Monitore de perto as execuções iniciais
 * Configure alertas para falhas

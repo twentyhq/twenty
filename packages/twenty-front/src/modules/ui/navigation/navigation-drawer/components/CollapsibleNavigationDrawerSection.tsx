@@ -17,6 +17,7 @@ type CollapsibleNavigationDrawerSectionProps = {
   // Namespaced id (e.g. 'settings/User') used to persist open/closed state.
   sectionId: string;
   label: string;
+  collapsedLabelAccessory?: ReactNode;
   children: ReactNode;
   rightIcon?: ReactNode;
   alwaysShowRightIcon?: boolean;
@@ -25,6 +26,7 @@ type CollapsibleNavigationDrawerSectionProps = {
 export const CollapsibleNavigationDrawerSection = ({
   sectionId,
   label,
+  collapsedLabelAccessory,
   children,
   rightIcon,
   alwaysShowRightIcon,
@@ -38,6 +40,9 @@ export const CollapsibleNavigationDrawerSection = ({
       {isNavigationDrawerExpanded && (
         <NavigationDrawerSectionTitle
           label={label}
+          labelAccessory={
+            isNavigationSectionOpen ? undefined : collapsedLabelAccessory
+          }
           rightIcon={rightIcon}
           alwaysShowRightIcon={alwaysShowRightIcon}
           onClick={toggleNavigationSection}

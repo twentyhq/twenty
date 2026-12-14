@@ -9,6 +9,9 @@ import { type FILTER_OPERANDS_MAP } from 'twenty-shared/utils';
 export type RLSDynamicValue = {
   workspaceMemberFieldMetadataId: string;
   workspaceMemberSubFieldName?: string | null;
+  workspaceMemberRelationFieldMetadataId?: string | null;
+  workspaceMemberRelationFilterFieldMetadataId?: string | null;
+  workspaceMemberRelationFilterValues?: string[] | null;
 };
 
 export type RecordFilter = {

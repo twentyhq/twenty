@@ -5,6 +5,7 @@ import { v4 } from 'uuid';
 import { AGENT_CHAT_CHANNEL_VIEW_DEFINITIONS } from 'src/engine/metadata-modules/agent-chat-channel/constants/agent-chat-channel-view-definitions.constant';
 import { type AgentChatChannelViewsToCreate } from 'src/engine/metadata-modules/agent-chat-channel/types/agent-chat-channel-views-to-create.type';
 import { buildInboxThreadViewFieldsToCreate } from 'src/engine/metadata-modules/agent-chat-channel/utils/build-inbox-thread-view-fields-to-create.util';
+import { buildInboxThreadViewSortToCreate } from 'src/engine/metadata-modules/agent-chat-channel/utils/build-inbox-thread-view-sort-to-create.util';
 import { buildBaseUniversalFlatView } from 'src/engine/metadata-modules/view/utils/build-base-universal-flat-view.util';
 import { INBOX_THREAD_LIST_VIEW_UNIVERSAL_PROPERTIES } from 'src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-list-view-universal-properties.constant';
 
@@ -21,6 +22,8 @@ export const buildAgentChatChannelViewsToCreate = ({
   const viewFiltersToCreate: AgentChatChannelViewsToCreate['viewFiltersToCreate'] =
     [];
   const viewFieldsToCreate: AgentChatChannelViewsToCreate['viewFieldsToCreate'] =
+    [];
+  const viewSortsToCreate: AgentChatChannelViewsToCreate['viewSortsToCreate'] =
     [];
 
   for (const [
@@ -58,6 +61,14 @@ export const buildAgentChatChannelViewsToCreate = ({
       }),
     );
 
+    viewSortsToCreate.push(
+      buildInboxThreadViewSortToCreate({
+        viewUniversalIdentifier: view.universalIdentifier,
+        applicationUniversalIdentifier,
+        createdAt: view.createdAt,
+      }),
+    );
+
     viewFiltersToCreate.push({
       id: v4(),
       universalIdentifier: v4(),
@@ -77,5 +88,10 @@ export const buildAgentChatChannelViewsToCreate = ({
     });
   }
 
-  return { viewsToCreate, viewFiltersToCreate, viewFieldsToCreate };
+  return {
+    viewsToCreate,
+    viewFiltersToCreate,
+    viewFieldsToCreate,
+    viewSortsToCreate,
+  };
 };

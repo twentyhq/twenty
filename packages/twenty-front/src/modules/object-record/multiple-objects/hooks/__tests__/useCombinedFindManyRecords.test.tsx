@@ -552,6 +552,37 @@ describe('useCombinedFindManyRecords', () => {
     });
   });
 
+  it('should not query when no requested object is readable', () => {
+    (useGenerateCombinedFindManyRecordsQuery as jest.Mock).mockReturnValue(
+      null,
+    );
+
+    setTestObjectMetadataItemsInMetadataStore(
+      jotaiStore,
+      getTestEnrichedObjectMetadataItemsMock(),
+    );
+
+    const { result } = renderHook(
+      () =>
+        useCombinedFindManyRecords({
+          operationSignatures: [
+            {
+              objectNameSingular: 'person',
+              fields: {
+                id: true,
+              } satisfies RecordGqlFields,
+              variables: {},
+            },
+          ],
+        }),
+      {
+        wrapper: getJestMetadataAndApolloMocksWrapper({ apolloMocks: [] }),
+      },
+    );
+
+    expect(result.current.loading).toBe(false);
+  });
+
   it('should handle skip flag', async () => {
     await renderUseCombinedFindManyRecordsHook({
       operationSignatures: [

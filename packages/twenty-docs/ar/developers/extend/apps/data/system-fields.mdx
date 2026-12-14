@@ -5,13 +5,13 @@ description: حلّ المعرّفات العالمية الحتمية للبي�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 كل كائن في Twenty يأتي مع **بيانات وصفية نظامية** لا تقوم أنت بتعريفها، مثل مجموعة من الحقول وعرض القائمة الرئيسي مع أعمدته. يقوم الخادم بإنشاء كل ذلك عند توفير الكائن، وتنمو هذه المجموعة مع نمو Twenty.
 
 نظرًا لأنك لا تعرّفها، فلا يوجد ثابت `universalIdentifier` لتقوم باستيراده. بدلًا من ذلك، يقوم الخادم **باستخلاص** كل معرّف بشكل حتمي، ويعرض `twenty-sdk` نفس طريقة الاستخلاص بحيث يمكن لملف البيان (manifest) لديك حلّ القيمة الدقيقة التي يستخدمها الخادم.
 
-## حقول النظام
+## حقول النظام {#system-fields}
 
 الحقول البسيطة (scalar) الموجودة على كل كائن، والتي لا تعرّف أيًا منها باستخدام [`defineField()`](/ar/developers/extend/apps/data/extending-objects):
 
@@ -19,7 +19,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 فكيف تُشير إلى `createdAt` كعمود في [عرض](/ar/developers/extend/apps/layout/views)؟
 
-### المشكلة
+### المشكلة {#the-problem}
 
 منذ Twenty 2.19، يتم اشتقاق المعرّف الشامل للحقل النظامي **بشكل حتمي** بواسطة الخادم من ثلاثة مُدخلات: المعرّف الشامل للتطبيق، والمعرّف الشامل للكائن، واسم الحقل. ابتكار معرّف (id) وتضمينه بشكل ثابت لن ينجح: لن يطابق أي شيء على الخادم، وسترفض المزامنة المرجع المعلّق:
 
@@ -27,7 +27,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 Dev sync failed: viewField: INVALID_VIEW_DATA: Field metadata not found
 ```
 
-### الحل
+### الحل {#the-solution}
 
 <Note>
   يتوفر `getFieldUniversalIdentifier` في `twenty-sdk` بدءًا من الإصدار 2.21 فصاعدًا.
@@ -49,7 +49,7 @@ const createdAtFieldId = getFieldUniversalIdentifier({
 * `objectUniversalIdentifier` هو معرّف الكائن الذي ينتمي إليه الحقل.
 * `name` هو اسم الحقل النظامي، وهو إحدى القيم المُدرجة أعلاه.
 
-### مثال: عمود `createdAt` في عرض
+### مثال: عمود `createdAt` في عرض {#example-a-createdat-column-in-a-view}
 
 الحالة النموذجية هي إضافة عمود `createdAt` إلى عرض لأحد الكائنات المخصّصة لديك. اشتقّ معرّف الحقل واستدعِه كما تستدعي أي `fieldMetadataUniversalIdentifier` آخر:
 
@@ -93,7 +93,7 @@ export default defineView({
   `getFieldUniversalIdentifier` يُبقي مرجعك صحيحًا حتى إذا تغيّرت تلك المُدخلات، ويتجنّب الانحراف إذا تطوّر أسلوب الاشتقاق في أي وقت.
 </Note>
 
-### حقول العلاقات الخاصة بالنظام
+### حقول العلاقات الخاصة بالنظام {#system-relation-fields}
 
 <Note>
   `getSystemRelationFieldUniversalIdentifier` متوفر في `twenty-sdk`
@@ -139,7 +139,7 @@ const attachmentTargetRocketFieldId =
 
 كما هو الحال مع حقول النظام القياسية (scalar)، يعمل المعرّف الناتج في أي موضع يُتوقَّع فيه `fieldMetadataUniversalIdentifier`.
 
-## العروض النظامية
+## العروض النظامية {#system-views}
 
 <Note>
   إن `getSystemViewUniversalIdentifier` و`getSystemViewFieldUniversalIdentifier`
@@ -189,7 +189,7 @@ const rocketNameColumnId = getSystemViewFieldUniversalIdentifier({
   [`defineView()`](/ar/developers/extend/apps/layout/views) مهملة (deprecated) ويتم تجاهلها، لذلك لا يمكن لعرض مُعرَّف في ملف البيان المطالبة بالمفتاح `INDEX` مطلقًا، كما أن الخادم يوفّر بالفعل عمودًا لكل حقل تضيفه، لذا فإن تعريف `defineViewField()` خاصّتك لنفس الحقل على عرض نظامي يتعارض معه.
 </Warning>
 
-## الكائنات القياسية في Twenty
+## الكائنات القياسية في Twenty {#standard-twenty-objects}
 
 بالنسبة إلى كائن Twenty **قياسي** (Person، Company، Opportunity، …)، لا تحتاج إلى اشتقاق أي شيء: فمعرّفات الحقول والعروض النظامية هي ثوابت مُسبقة الحساب يمكنك استيرادها مباشرة.
 

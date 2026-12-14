@@ -3,13 +3,13 @@ title: Modelo de dados
 description: Saiba o que é um modelo de dados e como projetar um que se ajuste ao seu negócio.
 ---
 
-## O que é um modelo de dados?
+## O que é um modelo de dados? {#what-is-a-data-model}
 
 Um modelo de dados é a estrutura que define como as informações são organizadas em seu CRM. Pense nisso como a **planta** dos dados dos seus clientes — você o projeta uma vez e depois o preenche com seus dados reais.
 
-## Conceitos principais
+## Conceitos principais {#key-concepts}
 
-### Objetos
+### Objetos {#objects}
 
 **Objetos** são as principais categorias de dados no seu CRM. Cada objeto representa um tipo de coisa que você quer acompanhar.
 
@@ -23,7 +23,7 @@ O Twenty vem com objetos padrão:
 
 Você também pode criar **objetos personalizados** para qualquer coisa específica do seu negócio (por exemplo, Projetos, Assinaturas, Eventos).
 
-### Campos
+### Campos {#fields}
 
 **Campos** são as propriedades ou atributos que descrevem cada objeto. Eles armazenam as informações reais.
 
@@ -37,7 +37,7 @@ Por exemplo, o objeto **Pessoas** tem campos como:
 
 Os campos têm diferentes **tipos**: texto, número, data, seleção, seleção múltipla, relação e muito mais. Você pode adicionar campos personalizados a qualquer objeto.
 
-### Registros
+### Registros {#records}
 
 **Registros** são as entradas individuais dentro de um objeto — os dados reais que você cria e gerencia.
 
@@ -56,7 +56,7 @@ Por exemplo:
 
 Você projeta o modelo de dados (objetos + campos) uma vez e, em seguida, cria muitos registros dentro dessa estrutura.
 
-## Por que personalizar seu modelo de dados?
+## Por que personalizar seu modelo de dados? {#why-customize-your-data-model}
 
 Cada empresa trabalha de maneira diferente. Personalizar seu modelo de dados significa que você pode moldar o Twenty em torno dos **seus** processos, em vez de forçar os seus a caber em um sistema rígido.
 
@@ -66,9 +66,9 @@ O Twenty oferece total flexibilidade:
 * Adicione um número ilimitado de campos personalizados
 * O preço não muda com base na personalização
 
-## Dicas para projetar seu modelo de dados
+## Dicas para projetar seu modelo de dados {#tips-to-design-your-data-model}
 
-### 1. Comece com seus objetos principais
+### 1. Comece com seus objetos principais {#1-start-with-your-core-objects}
 
 Identifique os principais conceitos com os quais você trabalha. O Twenty já oferece:
 
@@ -82,7 +82,7 @@ Pense no que mais você pode precisar:
 * Airbnb precisaria de um objeto `Trips`
 * Uma aceleradora precisaria de um objeto `Batches`
 
-### 2. Use campos para variações, não novos objetos
+### 2. Use campos para variações, não novos objetos {#2-use-fields-for-variations-not-new-objects}
 
 Se algo for apenas uma característica de um objeto existente, faça dele um **campo**.
 
@@ -92,7 +92,7 @@ Se algo for apenas uma característica de um objeto existente, faça dele um **c
 * Valores de status (por exemplo, `Stage` para Oportunidades)
 * Atributos e propriedades
 
-### 3. Crie um objeto quando ele se sustentar por si só
+### 3. Crie um objeto quando ele se sustentar por si só {#3-create-an-object-when-it-stands-on-its-own}
 
 Se o conceito tem seu próprio ciclo de vida, propriedades ou relacionamentos, ele merece um objeto.
 
@@ -104,7 +104,7 @@ Se o conceito tem seu próprio ciclo de vida, propriedades ou relacionamentos, e
 
 Estes vão além de um único campo, pois carregam seus próprios dados e relações.
 
-### 4. Crie um objeto quando os registros forem em quantidade indefinida
+### 4. Crie um objeto quando os registros forem em quantidade indefinida {#4-create-an-object-when-records-are-open-ended}
 
 Se algo puder ser vinculado várias vezes e você não souber quantas vezes, use um objeto.
 
@@ -114,7 +114,7 @@ Criar campos como `Product 1`, `Product 2`, `Product 3`...
 **Boa abordagem:**
 Crie um objeto `Products` e relacione-o aos registros. Dessa forma, você pode suportar um, dois ou cem produtos sem alterar seu modelo.
 
-### 5. Mantenha simples no início
+### 5. Mantenha simples no início {#5-keep-it-simple-first}
 
 Comece pelos campos. Passe para novos objetos apenas quando perceber as limitações:
 
@@ -122,7 +122,7 @@ Comece pelos campos. Passe para novos objetos apenas quando perceber as limitaç
 * Registros repetidos que deveriam ser separados
 * Relacionamentos que não se encaixam bem
 
-## Nota especial sobre Pessoas, Empresas e Oportunidades
+## Nota especial sobre Pessoas, Empresas e Oportunidades {#special-note-on-people-companies-and-opportunities}
 
 <Warning>
 **A sincronização de e-mail e calendário funciona apenas com Pessoas, Empresas e Oportunidades.**
@@ -138,7 +138,7 @@ Estes são os únicos objetos nos quais você pode acessar e-mails e reuniões s
 
 **Não há problema em ter campos que não se apliquem a todos os registros.** Por exemplo, um campo `Referral Link` em Pessoas que só se aplica quando `Person Type = Partner`. Oculte esse campo das exibições onde ele não for relevante.
 
-## Perguntas para guiar sua escolha
+## Perguntas para guiar sua escolha {#questions-to-guide-your-choice}
 
 Pergunte a si mesmo:
 
@@ -149,7 +149,7 @@ Pergunte a si mesmo:
 
 Se a resposta for "sim" para uma ou mais dessas, provavelmente é hora de um novo objeto.
 
-## Acessando seu Modelo de Dados
+## Acessando seu Modelo de Dados {#accessing-your-data-model}
 
 1. Acesse **Configurações** na barra lateral esquerda
 2. Clique em **Modelo de Dados**
@@ -162,7 +162,7 @@ Se a resposta for "sim" para uma ou mais dessas, provavelmente é hora de um nov
 O acesso ao modelo de dados é geralmente restrito apenas aos administradores. Entre em contato com o administrador do seu espaço de trabalho se precisar de acesso.
 </Note>
 
-## Próximos Passos
+## Próximos Passos {#next-steps}
 
 Depois de planejar seu modelo de dados:
 
@@ -170,7 +170,7 @@ Depois de planejar seu modelo de dados:
 * [Como criar campos personalizados](/pt/user-guide/data-model/how-tos/create-custom-fields)
 * [Como criar campos de relação](/pt/user-guide/data-model/how-tos/create-relation-fields)
 
-## Precisa de ajuda?
+## Precisa de ajuda? {#need-help}
 
 <Tip>
   Quer ajuda para projetar seu modelo de dados? [Encontre um Vinte Parceiro certificado](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-data-model) para projetar e construir seus objetos, campos e relacionamentos.

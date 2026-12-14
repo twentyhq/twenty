@@ -5,7 +5,7 @@ description: 创建一个工作流，用于生成 PDF（例如报价单）并将
 
 自动生成或获取 PDF，并将其附加到 Twenty 中的记录。 这通常用于创建与公司、商机或其他对象关联的报价单、发票或报告。
 
-## 概览
+## 概览 {#overview}
 
 此工作流使用 **手动触发器**，因此用户可以按需为任何选定的记录生成 PDF。 **逻辑函数** 句柄：
 
@@ -13,16 +13,16 @@ description: 创建一个工作流，用于生成 PDF（例如报价单）并将
 2. 将文件上传到 Twenty
 3. 创建与该记录关联的附件
 
-## 先决条件
+## 先决条件 {#prerequisites}
 
 设置工作流之前：
 
 1. **创建 API 密钥**：前往 **设置 → APIs** 并创建一个新的 API 密钥。 逻辑函数需要这个令牌。
 2. **设置 PDF 生成服务**（可选）：如果您想动态生成 PDF（例如报价单），可使用 Carbone、PDFMonkey 或 DocuSeal 等服务来创建 PDF 并获取下载 URL。
 
-## 分步设置
+## 分步设置 {#step-by-step-setup}
 
-### 步骤 1：配置触发器
+### 步骤 1：配置触发器 {#step-1-configure-the-trigger}
 
 1. 转到 **工作流** 并创建一个新工作流
 2. 选择 **手动触发器**
@@ -32,13 +32,13 @@ description: 创建一个工作流，用于生成 PDF（例如报价单）并将
 手动触发， 用户可以使用右上角显示的按钮来运行此工作流——这将运行工作流来生成并附加一个 PDF
 </Tip>
 
-### 步骤 2: 添加逻辑函数
+### 步骤 2: 添加逻辑函数 {#step-2-add-a-logic-function}
 
 1. 添加 **代码** 动作(逻辑函数)
 2. 使用下面的代码创建一个新函数
 3. 配置输入参数
 
-#### 输入参数
+#### 输入参数 {#input-parameters}
 
 | 参数          | 值                       |
 | ----------- | ----------------------- |
@@ -48,7 +48,7 @@ description: 创建一个工作流，用于生成 PDF（例如报价单）并将
 如果附加到一个不同的对象(人员、机会等)，则相应重命名参数(如：`personId`、`opportunityId`)，并更新逻辑函数。
 </Note>
 
-#### 逻辑函数代码
+#### 逻辑函数代码 {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -187,9 +187,9 @@ export const main = async (
 };
 ```
 
-### 步骤 3：根据您的用例自定义
+### 步骤 3：根据您的用例自定义 {#step-3-customize-for-your-use-case}
 
-#### 要附加到其他对象
+#### 要附加到其他对象 {#to-attach-to-a-different-object}
 
 将 `targetCompanyId` 替换为相应的字段：
 
@@ -202,7 +202,7 @@ export const main = async (
 
 同时更新函数参数以及附件的 mutation 中的 `variables.data` 对象。
 
-#### 要使用动态 PDF URL
+#### 要使用动态 PDF URL {#to-use-a-dynamic-pdf-url}
 
 如果使用 PDF 生成服务，您可以：
 
@@ -218,7 +218,7 @@ export const main = async (
 };
 ```
 
-### 步骤 4：测试并启用
+### 步骤 4：测试并启用 {#step-4-test-and-activate}
 
 1. 保存工作流
 2. 导航到一条公司记录
@@ -226,11 +226,11 @@ export const main = async (
 4. 在记录上的 **附件** 部分检查并确认 PDF 已被附加
 5. 激活工作流
 
-## 与 PDF 生成服务结合使用
+## 与 PDF 生成服务结合使用 {#combining-with-pdf-generation-services}
 
 用于创建动态报价单或发票：
 
-### 示例：生成报价单 → 附加 PDF
+### 示例：生成报价单 → 附加 PDF {#example-generate-quote-→-attach-pdf}
 
 | 步骤 | 操作        | 目的                  |
 | -- | --------- | ------------------- |
@@ -239,7 +239,7 @@ export const main = async (
 | 3  | HTTP请求    | 使用记录数据调用 PDF 生成 API |
 | 4  | 逻辑函数      | 下载并附加生成的 PDF        |
 
-### 常用的 PDF 生成服务
+### 常用的 PDF 生成服务 {#popular-pdf-generation-services}
 
 * **Carbone** - 基于模板的文档生成
 * **PDFMonkey** - 基于模板的动态 PDF 创建
@@ -248,7 +248,7 @@ export const main = async (
 
 每个服务提供一个 API 返回一个 PDF URL，然后你可以传递到逻辑函数。
 
-## 故障排除
+## 故障排除 {#troubleshooting}
 
 | 问题         | 解决方案                       |
 | ---------- | -------------------------- |
@@ -256,7 +256,7 @@ export const main = async (
 | "上传失败"     | 验证您的 API 密钥有效且具有写入权限       |
 | "附件创建失败"   | 确保对象 ID 字段名称与您的目标对象匹配      |
 
-## 相关内容
+## 相关内容 {#related}
 
 * [工作流触发器](/zh/user-guide/workflows/capabilities/workflow-triggers)
 * [逻辑函数](/zh/user-guide/workflows/capabilities/workflow-actions#code)

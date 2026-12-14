@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CardReference from '/snippets/ui/generated/surfaces/card.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Card` raggruppa informazioni e azioni correlate in un'unica esportazione denominata. Componi `Card.Root`, `Card.Header`, `Card.Content` e `Card.Footer` per separare un titolo, un corpo e le azioni di supporto. Le parti non gestiscono la selezione, lo stato attivo o lo stato dell'applicazione. L'applicazione gestisce il comportamento di tutti i controlli inseriti al loro interno.
 
 <StoryEmbed storyId="ui-surfaces-card--display" title="Esempio di Card" height={200} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { useId } from 'react';
@@ -45,7 +45,7 @@ export const ImportSummary = () => {
 
 Usa [Heading](/it/ui/primitives/typography/heading) al livello richiesto dalla pagina circostante. Inserisci le azioni in [Button](/it/ui/primitives/input/button) o in un link nativo, affinché gli utenti di tastiera e tecnologie assistive possano attivarle.
 
-## Anatomia
+## Anatomia {#anatomy}
 
 ```text
 Card.Root (outer surface)
@@ -62,7 +62,7 @@ Root, Header, Content e Footer eseguono il rendering di un `div` per impostazion
 
 `CardRootProps`, `CardHeaderProps`, `CardContentProps`, `CardFooterProps`, `CardActionProps` e `CardControlProps` sono esportati da `twenty-ui/primitives/surfaces`, `twenty-ui/primitives` e dal pacchetto root.
 
-## Aspetto e divisori
+## Aspetto e divisori {#appearance-and-dividers}
 
 `Card.Root` ha uno sfondo trasparente per impostazione predefinita. `fullWidth` riempie il relativo contenitore e `backgroundColor` modifica lo sfondo esterno. Le sezioni figlie hanno i propri sfondi.
 
@@ -87,7 +87,7 @@ export const ImportSections = () => (
 );
 ```
 
-## Ancoraggio
+## Ancoraggio {#docking}
 
 Un host può ancorare una scheda alla superficie sottostante, ad esempio un composer, impostando due variabili CSS su un elemento antenato:
 
@@ -102,7 +102,7 @@ Un host può ancorare una scheda alla superficie sottostante, ad esempio un comp
 
 <StoryEmbed storyId="ui-surfaces-card--docked" title="Scheda ancorata" height={260} />
 
-## Composizione interattiva
+## Composizione interattiva {#interactive-composition}
 
 Scegli un pulsante nativo per un'azione o un'ancora per la navigazione tramite `render`. Fornisci attributi specifici della destinazione quali `type`, `disabled`, `href` e `target` su tale elemento. L'elemento proprietario effettivo fornisce il proprio comportamento per tastiera, stato attivo, disabilitazione e collegamento. Card non aggiunge tali comportamenti a un `div` di visualizzazione.
 
@@ -153,7 +153,7 @@ export const ImportLinkCard = () => (
 
 Gli elementi proprietari nativi di pulsanti e collegamenti mantengono il layout della scheda e ottengono un contorno dello stato attivo visibile. Gli elementi proprietari espliciti di pulsanti e collegamenti vengono evidenziati al passaggio del mouse. Gli elementi proprietari disabilitati mantengono il proprio aspetto disabilitato. Gli elementi proprietari personalizzati devono fornire il proprio comportamento di interazione, inclusi l'attivazione da tastiera e la gestione della disabilitazione quando applicabile.
 
-## Azioni estese e controlli indipendenti
+## Azioni estese e controlli indipendenti {#stretched-actions-and-independent-controls}
 
 Usa `Card.Action` quando un'azione primaria copre una sezione della scheda che contiene anche controlli indipendenti. Posiziona l'azione direttamente all'interno di Card.Root, Card.Header, Card.Content o Card.Footer. Quella parte immediata definisce l'area estesa. Mantieni un'azione primaria per area e conserva moduli espansi o altre sezioni indipendenti al di fuori di essa.
 
@@ -193,7 +193,7 @@ Per una riga Switch o Radio, renderizza Action come `<label htmlFor={controlId} 
 
 <StoryEmbed storyId="ui-surfaces-card-interactions--stretched-actions" title="Azioni estese con controlli indipendenti" height={360} />
 
-## Parti indipendenti e wrapper personalizzati
+## Parti indipendenti e wrapper personalizzati {#independent-parts-and-custom-wrappers}
 
 Una sezione può essere utilizzata senza la superficie esterna. I wrapper possono utilizzare il relativo tipo di props esportato e applicarvi lo spread per preservare attributi nativi, gestori di eventi, ref, composizione di rendering, classi e stili. Con una destinazione personalizzata, inserisci il relativo ref specifico della destinazione sull'elemento fornito. Base UI unisce tale ref con il ref della parte e le props composte.
 
@@ -214,7 +214,7 @@ export const StandaloneSummary = () => (
 );
 ```
 
-## Migrazione
+## Migrazione {#migration}
 
 Sostituisci le quattro importazioni separate con `import { Card } from 'twenty-ui/primitives/surfaces'`. Anche il pacchetto radice e `twenty-ui/primitives` esportano lo stesso oggetto `Card`.
 

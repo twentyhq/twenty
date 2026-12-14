@@ -2,7 +2,11 @@ import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 
 export type TestimonialRecord = {
-  author: { name: MessageDescriptor; designation: MessageDescriptor };
+  author: {
+    name: MessageDescriptor;
+    designation: MessageDescriptor;
+    portraitSrc?: string;
+  };
   quote: MessageDescriptor;
 };
 

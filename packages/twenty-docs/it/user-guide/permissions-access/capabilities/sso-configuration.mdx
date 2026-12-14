@@ -5,7 +5,7 @@ description: Configura il Single Sign-On per un'autenticazione aziendale sicura.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Informazioni su SSO
+## Informazioni su SSO {#about-sso}
 
 Il Single Sign-On (SSO) consente ai membri del tuo team di accedere a Twenty utilizzando il provider di identità della tua organizzazione. Questo offre:
 
@@ -13,7 +13,7 @@ Il Single Sign-On (SSO) consente ai membri del tuo team di accedere a Twenty uti
 * **Sicurezza avanzata**: Sfrutta i tuoi criteri di sicurezza esistenti
 * **Migliore esperienza utente**: Un unico set di credenziali per tutti gli strumenti
 
-## Provider supportati
+## Provider supportati {#supported-providers}
 
 Venti supporta SSO con qualsiasi provider di identità che parla:
 
@@ -22,60 +22,60 @@ Venti supporta SSO con qualsiasi provider di identità che parla:
 
 L'accesso con gli account Google o Microsoft è configurato separatamente, sotto **Autenticazione** in **Impostazioni → Generale → Sicurezza**.
 
-## Configurazione dell'SSO
+## Configurazione dell'SSO {#setting-up-sso}
 
-### Prerequisiti
+### Prerequisiti {#prerequisites}
 
 * Piano Organization (spazi di lavoro cloud e self-hosted)
 * Accesso amministratore al tuo provider di identità
 * Il permesso **Sicurezza** nel tuo spazio di lavoro Twenty
 
-### Passaggi di configurazione
+### Passaggi di configurazione {#configuration-steps}
 
-#### 1. Accedi alle impostazioni dell'SSO
+#### 1. Accedi alle impostazioni dell'SSO {#1-access-sso-settings}
 
 1. Vai su **Impostazioni → Generale** e apri la scheda **Sicurezza**
 2. Trova la sezione **SSO**
 3. Clicca Su **Aggiungi Fornitore Di Identità Sso**
 
-#### 2. Nominare la connessione e scegliere un tipo
+#### 2. Nominare la connessione e scegliere un tipo {#2-name-the-connection-and-choose-a-type}
 
 Inserisci un **Nome** per la connessione, poi scegli **OIDC** o **SAML** sotto **Tipo**.
 
-#### 3. Configura il tuo provider di identità
+#### 3. Configura il tuo provider di identità {#3-configure-your-identity-provider}
 
 Copia i valori Venti mostra nel tuo provider di identità:
 
 * **SAML**: **ACS URL** e **Entity ID** sotto **Service Provider Details**, oppure fai clic su **Download file** per ottenere i metadati del provider di servizi
 * **OIDC**: **URL autorizzato** e **URI di reindirizzamento** sotto **Impostazioni client**
 
-#### 4. Inserisci i dettagli del provider in Twenty
+#### 4. Inserisci i dettagli del provider in Twenty {#4-enter-provider-details-in-twenty}
 
 * **SAML**: sotto **Identity Provider Metadata XML**, fai clic su **Carica file** e seleziona i metadati XML esportati dal tuo provider
 * **OIDC**: inserisci il **Client ID**, **Client Secret** e **Issuer URI** dal tuo provider
 
-#### 5. Salva e attiva
+#### 5. Salva e attiva {#5-save-and-activate}
 
 1. Fai clic su **Salva**
 2. La connessione appare nell'elenco **SSO**. Usa il suo menu per **Disattivare**, **Attivare** o **Elimina**
 
-## Provisioning degli utenti
+## Provisioning degli utenti {#user-provisioning}
 
-### Provisioning Just-in-Time (JIT)
+### Provisioning Just-in-Time (JIT) {#just-in-time-jit-provisioning}
 
 * Gli utenti vengono creati automaticamente al primo accesso, se sono stati invitati o il loro dominio di posta elettronica è un [dominio di accesso approvato](/it/user-guide/settings/capabilities/domains-settings#approved-domains)
 * Agli utenti viene assegnato automaticamente il ruolo predefinito, a meno che il loro invito non abbia impostato un altro ruolo
 * Non è necessario creare manualmente l'utente per i domini approvati
 
-### Provisioning manuale
+### Provisioning manuale {#manual-provisioning}
 
 * Invita gli utenti prima che possano accedere
 * Preassegna ruoli specifici
 * Più controllo su chi può accedere allo spazio di lavoro
 
-## Gestione degli utenti SSO
+## Gestione degli utenti SSO {#managing-sso-users}
 
-### Assegnazione dei ruoli
+### Assegnazione dei ruoli {#role-assignment}
 
 Agli utenti SSO possono essere assegnati ruoli come agli utenti normali:
 
@@ -83,35 +83,35 @@ Agli utenti SSO possono essere assegnati ruoli come agli utenti normali:
 2. Trova l'utente
 3. Modifica il loro ruolo secondo necessità
 
-### Revoca dell'accesso
+### Revoca dell'accesso {#access-revocation}
 
 Per rimuovere l'accesso per gli utenti SSO:
 
 * Rimuovili dal tuo provider di identità oppure
 * Rimuovili dallo spazio di lavoro Twenty
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
-### Sicurezza
+### Sicurezza {#security}
 
 * **Richiedi SSO**: Disabilita l'accesso con password per gli utenti SSO
 * **Audit periodici**: Riesamina periodicamente gli accessi
 * **Policy IdP rigorose**: Applica l'MFA nel provider di identità
 
-### Gestione utenti
+### Gestione utenti {#user-management}
 
 * **Nomenclatura chiara**: Usa una nomenclatura coerente con la tua directory
 * **Processo di offboarding**: Includi Twenty nel tuo flusso di lavoro di deprovisioning
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
-### Problemi comuni
+### Problemi comuni {#common-issues}
 
 * **Errori del certificato**: Assicurati che il certificato non sia scaduto
 * **URL non corrisponde**: Verificare che l'URL ACS corrisponda esattamente
 * **Utente non trovato**: Verifica che l'utente sia stato invitato o che il suo dominio di posta elettronica sia un dominio di accesso approvato
 
-### Ottenere aiuto
+### Ottenere aiuto {#getting-help}
 
 Se riscontri problemi, contatta l'assistenza fornendo:
 

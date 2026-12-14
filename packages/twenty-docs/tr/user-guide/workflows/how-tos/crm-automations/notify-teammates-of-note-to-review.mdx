@@ -9,11 +9,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 **Notların içinde ekip arkadaşlarını doğrudan etiketleme henüz desteklenmiyor.** Bu özellik 2026'nın ikinci yarısı için planlanmıştır. Bu arada, bu iş akışı pratik bir geçici çözüm sunar.
 </Note>
 
-## Zorluk
+## Zorluk {#the-challenge}
 
 Bir notta bir meslektaşınızı etiketleyerek gözden geçirmesi için bildirim almasını istiyorsunuz. Bugün itibarıyla, Twenty notlarda veya görevlerde @bahsetmeleri desteklemiyor.
 
-## Geçici Çözüm
+## Geçici Çözüm {#the-workaround}
 
 Not metni içinde etiketlemek yerine şunları yapabilirsiniz:
 
@@ -25,9 +25,9 @@ Not metni içinde etiketlemek yerine şunları yapabilirsiniz:
 **Sınırlama**: Bu yaklaşım, alan başına bir gözden geçiren atanmasına izin verir. Birden fazla kişiyi bilgilendirmeniz gerekiyorsa, ek ilişki alanları oluşturun (ör. Gözden Geçiren 1, Gözden Geçiren 2). Bu yöntem, aynı anda birçok işbirlikçiyi etiketlemeniz gerekirse iyi ölçeklenmez.
 </Warning>
 
-## Adım adım kurulum
+## Adım adım kurulum {#step-by-step-setup}
 
-### Adım 1: Gözden Geçiren Alanını Oluşturun
+### Adım 1: Gözden Geçiren Alanını Oluşturun {#step-1-create-the-reviewer-field}
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
@@ -44,18 +44,18 @@ Not metni içinde etiketlemek yerine şunları yapabilirsiniz:
 
 4. Alanı kaydedin
 
-### Adım 2: İş akışını oluşturun
+### Adım 2: İş akışını oluşturun {#step-2-create-the-workflow}
 
 <VimeoEmbed videoId="1151897168" title="Video gösterimi" />
 
-#### İş Akışı Tetikleyicisini Oluşturun
+#### İş Akışı Tetikleyicisini Oluşturun {#create-the-workflow-trigger}
 
 1. Ana görünüme gidin ve yeni bir iş akışı oluşturun
 2. Tetikleyici olarak **Kayıt Güncellendi**'yi seçin
 3. Nesne olarak **Not**'u seçin ve Gözden Geçiren alanını belirtin.
 4. Bu, bir notun gözden geçireni güncellendiğinde tetiklenecektir.
 
-#### Gözden Geçirenin Az Önce Atandığını Kontrol Etmek İçin Bir Filtre Ekleyin
+#### Gözden Geçirenin Az Önce Atandığını Kontrol Etmek İçin Bir Filtre Ekleyin {#add-a-filter-to-check-reviewer-was-just-assigned}
 
 İş akışının yalnızca bir gözden geçiren atandığında devam etmesini sağlamak için bir **Filtre** eylemi ekleyin:
 
@@ -63,7 +63,7 @@ Not metni içinde etiketlemek yerine şunları yapabilirsiniz:
 | ------------------ | --------- |
 | **Gözden Geçiren** | boş değil |
 
-#### Çalışma Alanı Üyesini Arayın
+#### Çalışma Alanı Üyesini Arayın {#search-for-the-workspace-member}
 
 1. Bir **Kayıtları Ara** eylemi ekleyin
 2. (Gelişmiş Nesneler altında) **Çalışma Alanı Üyesi**'ni seçin
@@ -75,7 +75,7 @@ Not metni içinde etiketlemek yerine şunları yapabilirsiniz:
 
 Bu, e-posta adresi ve adı dahil olmak üzere çalışma alanı üyesinin tam kaydını getirir.
 
-#### Bildirim E-postasını Gönderin
+#### Bildirim E-postasını Gönderin {#send-the-notification-email}
 
 1. **E-posta Gönder** eylemi ekleyin
 2. Alanı Yapılandır:
@@ -104,14 +104,14 @@ Twenty
 `yourSubDomain` değerini, gerçek Twenty çalışma alanı alt alan adınızla değiştirin.
 </Note>
 
-#### Test Edin ve Etkinleştirin
+#### Test Edin ve Etkinleştirin {#test-and-activate}
 
 1. İş akışını manuel olarak çalıştırmak için **Test**'e tıklayın
 2. Bir not oluşturun veya düzenleyin ve bir gözden geçiren atayın
 3. Bildirim e-postası için gözden geçirenin gelen kutusunu kontrol edin
 4. İş akışını etkinleştirin
 
-## Kullanım
+## Kullanım {#usage}
 
 Kurulum tamamlandıktan sonra ekibiniz bu iş akışını şu şekilde kullanabilir:
 
@@ -119,7 +119,7 @@ Kurulum tamamlandıktan sonra ekibiniz bu iş akışını şu şekilde kullanabi
 2. **Gözden Geçiren** alanında bir meslektaş seçerek
 3. Meslektaş, nota doğrudan bağlantı içeren bir e-postayı otomatik olarak alır
 
-## İlgili
+## İlgili {#related}
 
 * [İş Akışı Tetikleyicileri](/tr/user-guide/workflows/capabilities/workflow-triggers)
 * [İş Akışlarından E-posta Gönderme](/tr/user-guide/workflows/capabilities/send-emails-from-workflows)

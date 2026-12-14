@@ -5,7 +5,7 @@ description: Руководство для участников (или любо
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Требования
+## Требования {#prerequisites}
 
 <Tabs>
 <Tab title="Linux и macOS">
@@ -72,7 +72,7 @@ corepack enable
 
 ---
 
-## Шаг 1: Клонирование с помощью Git
+## Шаг 1: Клонирование с помощью Git {#step-1-git-clone}
 
 Выполните следующую команду в терминале.
 
@@ -92,7 +92,7 @@ git clone https://github.com/twentyhq/twenty.git
 </Tab>
 </Tabs>
 
-## Шаг 2: Перейдите в корень
+## Шаг 2: Перейдите в корень {#step-2-position-yourself-at-the-root}
 
 ```bash
 cd twenty
@@ -100,7 +100,7 @@ cd twenty
 
 Все команды в следующих шагах следует выполнять из корня проекта.
 
-## Шаг 3: Настройка базы данных PostgreSQL
+## Шаг 3: Настройка базы данных PostgreSQL {#step-3-set-up-a-postgresql-database}
 
 <Tabs>
   <Tab title="Linux">
@@ -195,7 +195,7 @@ cd twenty
 
 Если вы использовали вариант с Docker выше, учетные данные по умолчанию: пользователь `postgres` и пароль `postgres`. Для нативных установок PostgreSQL используйте учетные данные и роли, настроенные на вашей машине.
 
-## Шаг 4: Настройка базы данных Redis (кэш)
+## Шаг 4: Настройка базы данных Redis (кэш) {#step-4-set-up-a-redis-database-cache}
 
 Twenty требует кэша Redis для обеспечения наилучшей производительности.
 
@@ -237,7 +237,7 @@ Twenty требует кэша Redis для обеспечения наилуч�
 
 Если вам нужен графический интерфейс клиента, мы рекомендуем [Redis Insight](https://redis.io/insight/) (доступна бесплатная версия).
 
-## Шаг 5: Настройка переменных окружения
+## Шаг 5: Настройка переменных окружения {#step-5-set-up-environment-variables}
 
 Используйте переменные окружения или файлы `.env` для настройки вашего проекта. Подробнее [здесь](/ru/developers/self-host/capabilities/setup).
 
@@ -252,7 +252,7 @@ cp ./packages/twenty-server/.env.example ./packages/twenty-server/.env
 **Режим нескольких рабочих пространств:** По умолчанию Twenty работает в режиме одного рабочего пространства, где можно создать только одно рабочее пространство. Чтобы включить поддержку нескольких рабочих пространств (полезно для тестирования функций, основанных на поддоменах), установите `IS_MULTIWORKSPACE_ENABLED=true` в файле `.env` вашего сервера. См. [Режим нескольких рабочих пространств](/ru/developers/self-host/capabilities/setup#multi-workspace-mode) для подробностей.
 </Info>
 
-## Шаг 6: Установка зависимостей
+## Шаг 6: Установка зависимостей {#step-6-installing-dependencies}
 
 Чтобы собрать сервер Twenty и добавить данные в вашу базу данных, выполните следующую команду:
 
@@ -262,7 +262,7 @@ yarn
 
 Обратите внимание, что `npm` или `pnpm` не будут работать
 
-## Шаг 7: Запуск проекта
+## Шаг 7: Запуск проекта {#step-7-running-the-project}
 
 <Tabs>
   <Tab title="Linux">
@@ -301,7 +301,7 @@ npx nx start twenty-front
 npx nx start
 ```
 
-## Шаг 8: Использовать Twenty
+## Шаг 8: Использовать Twenty {#step-8-use-twenty}
 
 **Frontend**
 
@@ -314,7 +314,7 @@ npx nx start
 * К GraphQL API можно получить доступ по адресу [http://localhost:3000/graphql](http://localhost:3000/graphql)
 * К REST API можно обратиться по адресу [http://localhost:3000/rest](http://localhost:3000/rest)
 
-## Устранение неполадок
+## Устранение неполадок {#troubleshooting}
 
 Если у вас возникли проблемы, проверьте [Устранение неполадок](/ru/developers/self-host/capabilities/troubleshooting) для получения решений.
 

@@ -41,8 +41,7 @@ export const askQuestionInputSchema = z.object({
     .min(2)
     .max(4)
     .refine(
-      (options) =>
-        options.filter((option) => option.isRecommended === true).length <= 1,
+      (options) => options.filter((option) => option.isRecommended).length <= 1,
       { message: 'At most one option can be marked as recommended.' },
     )
     .describe('2-4 mutually exclusive options.'),
@@ -90,10 +89,7 @@ const buildAskQuestionOutputSchema = (
         });
       }
 
-      if (
-        question.allowMultiSelect !== true &&
-        selectedOptionIndices.length > 1
-      ) {
+      if (!question.allowMultiSelect && selectedOptionIndices.length > 1) {
         context.addIssue({
           code: 'custom',
           message: 'This question allows only one selection.',

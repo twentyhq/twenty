@@ -5,11 +5,11 @@ description: Quando e come usare le API di Twenty per importazioni di dati su la
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Twenty offre sia **GraphQL** che **API REST** per l'importazione programmatica dei dati. Usa l'API quando l'importazione CSV non è pratica per il tuo volume di dati o quando hai bisogno di importazioni automatizzate e ricorrenti.
 
-## Quando usare l'importazione via API
+## Quando usare l'importazione via API {#when-to-use-api-import}
 
 | Scenario                            | Metodo consigliato                       |
 | ----------------------------------- | ---------------------------------------- |
@@ -23,7 +23,7 @@ Twenty offre sia **GraphQL** che **API REST** per l'importazione programmatica d
 
 <Note>Per set di dati dell'ordine delle centinaia di migliaia, l'API è significativamente più veloce e più affidabile rispetto a importazioni CSV multiple.</Note>
 
-## Limiti di frequenza delle API
+## Limiti di frequenza delle API {#api-rate-limits}
 
 Twenty applica limiti di frequenza per garantire la stabilità del sistema:
 
@@ -39,9 +39,9 @@ Twenty applica limiti di frequenza per garantire la stabilità del sistema:
 Per 100.000 record al throughput massimo, prevedi almeno 5 minuti di tempo di importazione. Aggiungi un margine di tempo per la gestione degli errori e i nuovi tentativi. Il limite di richieste è condiviso da tutte le chiavi API nel workspace.
 </Warning>
 
-## Per iniziare
+## Per iniziare {#getting-started}
 
-### Passaggio 1: Ottieni la tua chiave API
+### Passaggio 1: Ottieni la tua chiave API {#step-1-get-your-api-key}
 
 1. Vai a **Impostazioni → Sviluppatori** (scheda API)
 2. In **Chiavi API**, fai clic su **Crea chiave API**
@@ -61,7 +61,7 @@ La chiave può fare solo ciò che il suo ruolo consente. Per creare oggetti o ca
 Chiunque abbia la tua chiave API può accedere ai dati del tuo spazio di lavoro e modificarli. Non inserirla mai nei repository di codice né condividerla pubblicamente.
 </Warning>
 
-### Passaggio 2: Scegli la tua API
+### Passaggio 2: Scegli la tua API {#step-2-choose-your-api}
 
 Twenty supporta due tipi di API:
 
@@ -77,11 +77,11 @@ Entrambe le API supportano:
 
 **Per le importazioni, usa le operazioni batch** per massimizzare il throughput entro i limiti di frequenza.
 
-### Passaggio 3: Crea i tuoi campi personalizzati
+### Passaggio 3: Crea i tuoi campi personalizzati {#step-3-create-your-custom-fields}
 
 Se il tuo vecchio CRM ha proprietà personalizzate, ricreale in Twenty prima di importare i record. Se sono più di una manciata, usa uno script con l'API Metadata anziché aggiungerli manualmente — vedi [Crea campi con l'API Metadata](/it/developers/extend/api#create-fields-with-the-metadata-api).
 
-### Passaggio 4: Pianifica l'ordine di importazione
+### Passaggio 4: Pianifica l'ordine di importazione {#step-4-plan-your-import-order}
 
 Proprio come per le importazioni CSV, **l'ordine è importante** per le relazioni:
 
@@ -91,43 +91,43 @@ Proprio come per le importazioni CSV, **l'ordine è importante** per le relazion
 4. **Attività/Note** (possono collegarsi a uno qualsiasi dei precedenti)
 5. **Oggetti personalizzati** (seguendo le loro dipendenze)
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
-### Raggruppa le richieste in batch
+### Raggruppa le richieste in batch {#batch-your-requests}
 
 * Non inviare i record uno alla volta
 * Raggruppa fino a **200 record per chiamata API**
 * Questo massimizza il throughput entro i limiti di frequenza
 
-### Gestisci i limiti di frequenza
+### Gestisci i limiti di frequenza {#handle-rate-limits}
 
 * Implementa dei ritardi tra le richieste (minimo 600 ms per importazioni prolungate)
 * Usa un backoff esponenziale quando raggiungi i limiti
 * Monitora le risposte 429 (Too Many Requests)
 
-### Convalida i dati prima
+### Convalida i dati prima {#validate-data-first}
 
 * Pulisci e convalida i tuoi dati prima di importare
 * Verifica che i campi obbligatori siano compilati
 * Verifica che i formati soddisfino i requisiti di Twenty (vedi [Mappatura dei campi](/it/user-guide/data-migration/capabilities/field-mapping))
 
-### Registra tutto
+### Registra tutto {#log-everything}
 
 * Registra ogni record importato (inclusi gli ID)
 * Registra gli errori con tutto il contesto
 * Questo aiuta a eseguire il debug dei problemi e a verificare il completamento
 
-### Testa prima
+### Testa prima {#test-first}
 
 * Esegui un test con un piccolo batch (10-20 record)
 * Verifica che i dati compaiano correttamente in Twenty
 * Poi esegui l'importazione completa
 
-### Usa l'upsert per evitare duplicati
+### Usa l'upsert per evitare duplicati {#upsert-to-avoid-duplicates}
 
 Entrambe le API supportano **l'upsert in batch** — aggiornano se il record esiste, creano se non esiste. Usa `POST /rest/batch/{objects}?upsert=true` (REST) o `create{Objects}(data: [...], upsert: true)` (GraphQL). Questo evita duplicati quando riesegui le importazioni.
 
-## Trovare i nomi di oggetti e campi
+## Trovare i nomi di oggetti e campi {#finding-object-and-field-names}
 
 Per vedere oggetti e campi disponibili:
 
@@ -137,7 +137,7 @@ Per vedere oggetti e campi disponibili:
 
 La documentazione mostra tutti gli oggetti standard e personalizzati, i loro campi e i tipi di dati previsti.
 
-## Servizi Professionali
+## Servizi Professionali {#professional-services}
 
 Per migrazioni API complesse, i nostri partner possono aiutarti:
 
@@ -181,7 +181,7 @@ Contattaci a [contact@twenty.com](mailto:contact@twenty.com) oppure scopri i nos
   </Accordion>
 </AccordionGroup>
 
-## Documentazione API
+## Documentazione API {#api-documentation}
 
 Per i dettagli completi di implementazione, esempi di codice e riferimento allo schema:
 

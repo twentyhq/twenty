@@ -5,7 +5,7 @@ description: Conecta asistentes de IA a tu espacio de trabajo de Twenty mediante
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Twenty expone un servidor [MCP](https://modelcontextprotocol.io/) para que los asistentes de IA — Claude Desktop, Claude Code, Cursor, ChatGPT y otros — puedan leer y escribir tus datos de CRM mediante lenguaje natural.
 
@@ -16,11 +16,11 @@ Usa tu **URL del espacio de trabajo** (la URL que utilizas para acceder a Twenty
 | **Nube**            | `https://{your-workspace-url}/mcp` (p. ej., `https://mycompany.twenty.com/mcp`) |
 | **Autoalojamiento** | `https://{your-domain}/mcp`                                                     |
 
-## Métodos de autenticación
+## Métodos de autenticación {#authentication-methods}
 
 Tienes dos formas de autenticar tu cliente MCP: **OAuth** (recomendado) o **API Key**.
 
-### Opción A — OAuth (recomendado)
+### Opción A — OAuth (recomendado) {#option-a-—-oauth-recommended}
 
 Con OAuth, tu cliente MCP abre una ventana del navegador para que inicies sesión. No se guardan secretos en archivos de configuración y los tokens se actualizan automáticamente.
 
@@ -50,7 +50,7 @@ Eso es todo: no se necesita clave de API. Cuando el cliente se conecte por prime
 
 Las conexiones posteriores reutilizan los tokens almacenados y los actualizan automáticamente.
 
-### Opción B — API Key
+### Opción B — API Key {#option-b-—-api-key}
 
 Si tu cliente MCP no es compatible con OAuth o prefieres credenciales estáticas, pasa una clave de API en el encabezado `Authorization`:
 
@@ -74,9 +74,9 @@ Tu clave de API concede acceso a los datos del espacio de trabajo. Manténla fue
 
 Para crear una clave de API, ve a **Settings → Developers → API → + Create key**. Consulta [APIs](/es/developers/extend/api#create-an-api-key) para más detalles.
 
-## Inicio rápido
+## Inicio rápido {#quick-start}
 
-### 1. Copia la configuración
+### 1. Copia la configuración {#1-copy-the-config}
 
 Ve a **Settings → AI → MCP** en Twenty. Elige tu método de autenticación (OAuth o API Key), copia el fragmento JSON (ya usará la URL de tu espacio de trabajo) y pégalo en el archivo de configuración de tu cliente MCP.
 
@@ -87,11 +87,11 @@ Ve a **Settings → AI → MCP** en Twenty. Elige tu método de autenticación (
 | **Cursor**         | `.cursor/mcp.json` en tu proyecto, o `~/.cursor/mcp.json` de forma global                                                                                           |
 | **ChatGPT**        | Activa Developer Mode en **Settings → Apps & Connectors → Advanced settings**, luego usa **Create** en **Settings → Apps & Connectors** para añadir el servidor MCP |
 
-### 2. Conectar
+### 2. Conectar {#2-connect}
 
 Reinicia tu cliente MCP (o recarga la configuración). Si usas OAuth, se te redirigirá a Twenty para autorizar el acceso. Si usas una clave de API, la conexión es inmediata.
 
-### 3. Empieza a usarlo
+### 3. Empieza a usarlo {#3-start-using-it}
 
 Pídele a tu asistente de IA que interactúe con tu CRM:
 
@@ -99,7 +99,7 @@ Pídele a tu asistente de IA que interactúe con tu CRM:
 * *"Crea una nueva persona llamada Jane Doe en Acme Corp"*
 * *"Encuentra todas las oportunidades abiertas con un valor superior a $10k"*
 
-## Herramientas disponibles
+## Herramientas disponibles {#available-tools}
 
 Una vez conectado, el servidor MCP muestra las mismas herramientas en cada espacio de trabajo:
 
@@ -110,13 +110,13 @@ Una vez conectado, el servidor MCP muestra las mismas herramientas en cada espac
 
 Como la lista no depende de tus objetos, sigue siendo válida para los clientes que la almacenan, como las aplicaciones publicadas en un directorio.
 
-### Modo directo
+### Modo directo {#direct-mode}
 
 Conéctate a `/mcp?mode=direct` para mostrar en su lugar una herramienta por objeto y operación, cada una con el esquema de entrada exacto de ese objeto: `find_many_companies`, `create_one_person` y varios cientos más. Las herramientas para los objetos creados mientras estás conectado aparecen después de volver a conectarte.
 
 Esto necesita un cliente que cargue herramientas bajo demanda, como hacen Claude, Claude Code, Codex y OpenCode de forma predeterminada. Un cliente que carga por adelantado todas las definiciones de herramientas, incluido Claude Code con la búsqueda de herramientas desactivada, puede quedarse sin contexto.
 
-### Modo meta
+### Modo meta {#meta-mode}
 
 Conéctate a `/mcp?mode=meta` para mostrar solo unas pocas metaherramientas:
 
@@ -127,14 +127,14 @@ Los nombres de las operaciones de registros siguen una gramática, por lo que un
 
 Para cualquier otra cosa, `get_tool_catalog` explora las herramientas restantes, una categoría a la vez. Es una alternativa: una llamada sin filtrar devuelve cientos de operaciones y la mayoría de los asistentes truncarán la respuesta.
 
-## Permisos
+## Permisos {#permissions}
 
 Las conexiones MCP heredan los permisos del usuario autenticado (OAuth) o del rol asignado a la clave de API. Para restringir lo que puede hacer el servidor MCP:
 
 * **OAuth**: Se aplica el rol del espacio de trabajo del usuario.
 * **API Key**: Asigna un rol a la clave de API en **Settings → Members → Roles**. Consulta [Permisos](/es/user-guide/permissions-access/capabilities/permissions).
 
-## Configuración autohospedada
+## Configuración autohospedada {#self-hosted-configuration}
 
 Para instancias autohospedadas, reemplaza `{your-workspace-url}` por la URL de tu servidor. Asegúrate de que `SERVER_URL` en tu entorno coincida con la URL pública de tu instancia de Twenty — se utiliza para generar los metadatos de descubrimiento de OAuth.
 
@@ -144,7 +144,7 @@ SERVER_URL=https://twenty.yourcompany.com
 
 El punto de acceso MCP, los puntos de acceso de OAuth y los metadatos de descubrimiento se derivan de este valor.
 
-## Solución de Problemas
+## Solución de Problemas {#troubleshooting}
 
 **Errores "Unauthorized" o 401**
 

@@ -14,7 +14,7 @@ import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInb
 import { useReloadInboxThreads } from '@/inbox/hooks/useReloadInboxThreads';
 import { inboxFavoriteThreadsSelector } from '@/inbox/states/selectors/inboxFavoriteThreadsSelector';
 import { inboxRecentThreadsLoadingSelector } from '@/inbox/states/selectors/inboxRecentThreadsLoadingSelector';
-import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
+import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { useListenToEventsForQuery } from '@/sse-db-event/hooks/useListenToEventsForQuery';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -32,11 +32,10 @@ export const InboxThreadSyncEffect = () => {
   const store = useStore();
   const { chatObjectMetadataItemId, isThreadSyncEnabled, canLoadChatThreads } =
     useInboxThreadSyncStatus();
-  const areFieldMetadataItemsLoaded =
-    useAtomFamilySelectorValue(
-      metadataStoreStatusFamilySelector,
-      'fieldMetadataItems',
-    ) === 'up-to-date';
+  const areFieldMetadataItemsLoaded = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
+    'fieldMetadataItems',
+  );
   const inboxRecentThreadsLoading = useAtomStateValue(
     inboxRecentThreadsLoadingSelector,
   );

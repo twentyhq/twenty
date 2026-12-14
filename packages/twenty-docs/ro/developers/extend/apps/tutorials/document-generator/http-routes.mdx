@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Același gestionar poate răspunde și la solicitările HTTP. Vom adăuga două rute:
 
@@ -19,7 +19,7 @@ Ambele folosesc `httpRouteTriggerSettings`. Rutele aplicației sunt accesate pri
 (de ex. `http://localhost:2020/s/documents/generate`). Pe Twenty Cloud, `RestApiClient`
 rezolvă calea prin domeniul de funcții al spațiului de lucru.
 
-## Ruta POST – generarea la cerere
+## Ruta POST – generarea la cerere {#post-route-—-generate-on-demand}
 
 Aceasta refolosește `generateDocumentHandler`, deci nu există logică de repetat — doar un adaptor subțire
 care citește corpul cererii.
@@ -63,7 +63,7 @@ cu codul `4xx`/`5xx`. `isAuthRequired: true` înseamnă că apelantul
 trebuie să prezinte un token valid - componenta frontală din capitolul următor trece automat indicativul de acces al utilizatorului
 .
 
-## Ruta GET - redare ca pagină web
+## Ruta GET - redare ca pagină web {#get-route-—-render-as-a-web-page}
 
 Pentru a returna HTML în loc de JSON, înfăşuraţi corpul într-un `Răspuns` cu headerul
 `Content-Type`. Această rută este publică (`isAuthRequired: false`) astfel încât un document generat
@@ -137,7 +137,7 @@ aplicației tale: poate rula scripturi și poate urma linkuri, dar nu poate util
 stocare. O pagină statică precum aceasta nu este afectată. Consultați
 [unde rulează paginile de rută](/ro/developers/extend/apps/logic/logic-functions#where-route-pages-run).
 
-## Încearcă-l
+## Încearcă-l {#try-it}
 
 Cu un șablon și o Persoană în spațiul tău de lucru, apelează ruta (obține un token din
 **Setări → Dezvoltatori → API**):

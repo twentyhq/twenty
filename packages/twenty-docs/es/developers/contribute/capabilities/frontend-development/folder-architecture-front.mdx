@@ -6,7 +6,7 @@ info: Una mirada detallada a nuestra arquitectura de carpetas
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Siguiendo esta convención de arquitectura de carpetas, es más fácil encontrar los archivos relacionados con funciones específicas y asegurar que la aplicación sea escalable y mantenible.
 
@@ -25,11 +25,11 @@ front
 └───...
 ```
 
-## Páginas
+## Páginas {#pages}
 
 Incluye los componentes de alto nivel definidos por las rutas de la aplicación. Importan más componentes de bajo nivel de la carpeta de módulos (más detalles abajo).
 
-## Módulos
+## Módulos {#modules}
 
 Cada módulo representa una función o un grupo de funciones, comprendiendo sus componentes específicos, estados y lógica operativa.
 Todos deberían seguir la estructura siguiente. Puedes anidar módulos dentro de módulos (denominados submódulos) y se aplicarán las mismas reglas.
@@ -53,7 +53,7 @@ module1
   └───utils
 ```
 
-### Contextos
+### Contextos {#contexts}
 
 Un contexto es una manera de pasar datos a través del árbol de componentes sin tener que pasar propiedades manualmente en cada nivel.
 
@@ -83,7 +83,7 @@ Ver [GraphQL Mutations](https://graphql.org/learn/queries/#mutations) para más 
 
 Ver [Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks) para más detalles.
 
-### Estados
+### Estados {#states}
 
 Contiene la lógica de gestión de estado. [Jotai](https://jotai.org) maneja esto.
 
@@ -91,11 +91,11 @@ Contiene la lógica de gestión de estado. [Jotai](https://jotai.org) maneja est
 
 La gestión de estado incorporada de React todavía maneja el estado dentro de un componente.
 
-### Utilidades
+### Utilidades {#utils}
 
 Debería contener solo funciones puras reutilizables. De lo contrario, crea hooks personalizados en la carpeta `hooks`.
 
-## Interfaz de usuario
+## Interfaz de usuario {#ui}
 
 Contiene todos los componentes de interfaz de usuario reutilizables utilizados en la aplicación.
 
@@ -103,11 +103,11 @@ Esta carpeta puede contener subcarpetas, como `datos`, `visualización`, `retroa
 
 Al separar los componentes de la interfaz de usuario de otros componentes en la carpeta `modules`, es más fácil mantener un diseño consistente y realizar cambios en la interfaz de usuario sin afectar otras partes (lógica de negocio) del código base.
 
-## Interfaz y dependencias
+## Interfaz y dependencias {#interface-and-dependencies}
 
 Puedes importar otro código de módulo desde cualquier módulo excepto desde la carpeta `ui`. Esto mantendrá su código fácil de probar.
 
-### Interno
+### Interno {#internal}
 
 Cada parte (hooks, estados, ...) de un módulo puede tener una carpeta `internal`, que contiene partes que se usan solo dentro del módulo.
 

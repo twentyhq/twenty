@@ -32,61 +32,62 @@ export class CreateViewActionHandlerService extends WorkspaceMigrationRunnerActi
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewAction>): Promise<FlatCreateViewAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const {
-      calendarFieldMetadataId,
-      calendarEndFieldMetadataId,
-      listPinnedFieldMetadataId,
-      kanbanAggregateOperationFieldMetadataId,
-      mainGroupByFieldMetadataId,
-      objectMetadataId,
-    } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: universalFlatEntity,
-    });
-
-    const overrides = isDefined(universalFlatEntity.universalOverrides)
-      ? fromUniversalOverridesToViewOverrides({
-          universalOverrides: universalFlatEntity.universalOverrides,
-          flatFieldMetadataMaps: allFlatEntityMaps.flatFieldMetadataMaps,
-        })
-      : null;
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'view',
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          calendarFieldMetadataId,
-          calendarEndFieldMetadataId,
-          listPinnedFieldMetadataId,
-          kanbanAggregateOperationFieldMetadataId,
-          mainGroupByFieldMetadataId,
-          objectMetadataId,
-          overrides,
-          id:
-            action.createdEntityIdByUniversalIdentifier?.[
-              universalFlatEntity.universalIdentifier
-            ] ?? v4(),
-          applicationId: flatApplication.id,
-          workspaceId,
-          viewFieldIds: [],
-          viewFieldGroupIds: [],
-          viewGroupIds: [],
-          viewFilterIds: [],
-          viewFilterGroupIds: [],
-          navigationMenuItemIds: [],
-          viewSortIds: [],
-          ...emptyUniversalForeignKeyAggregators,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const {
+            calendarFieldMetadataId,
+            calendarEndFieldMetadataId,
+            listPinnedFieldMetadataId,
+            kanbanAggregateOperationFieldMetadataId,
+            mainGroupByFieldMetadataId,
+            objectMetadataId,
+          } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          const overrides = isDefined(universalFlatEntity.universalOverrides)
+            ? fromUniversalOverridesToViewOverrides({
+                universalOverrides: universalFlatEntity.universalOverrides,
+                flatFieldMetadataMaps: allFlatEntityMaps.flatFieldMetadataMaps,
+              })
+            : null;
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'view',
+            });
+
+          return {
+            ...universalFlatEntity,
+            calendarFieldMetadataId,
+            calendarEndFieldMetadataId,
+            listPinnedFieldMetadataId,
+            kanbanAggregateOperationFieldMetadataId,
+            mainGroupByFieldMetadataId,
+            objectMetadataId,
+            overrides,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            applicationId: flatApplication.id,
+            workspaceId,
+            viewFieldIds: [],
+            viewFieldGroupIds: [],
+            viewGroupIds: [],
+            viewFilterIds: [],
+            viewFilterGroupIds: [],
+            navigationMenuItemIds: [],
+            viewSortIds: [],
+            ...emptyUniversalForeignKeyAggregators,
+          };
         },
-      ],
+      }),
     };
   }
 

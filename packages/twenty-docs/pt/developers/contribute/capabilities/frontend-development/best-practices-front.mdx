@@ -4,11 +4,11 @@ title: Melhores Práticas
 
 Este documento descreve as melhores práticas que você deve seguir ao trabalhar no frontend.
 
-## Gerenciamento de Estado
+## Gerenciamento de Estado {#state-management}
 
 React e Jotai lidam com o gerenciamento de estado na base de código.
 
-### Use átomos do Jotai para armazenar o estado
+### Use átomos do Jotai para armazenar o estado {#use-jotai-atoms-to-store-state}
 
 É uma boa prática criar tantos átomos quanto necessário para armazenar seu estado.
 
@@ -41,7 +41,7 @@ export const MyComponent = () => {
 }
 ```
 
-### Não use `useRef` para armazenar estado
+### Não use `useRef` para armazenar estado {#do-not-use-useref-to-store-state}
 
 Evite usar `useRef` para armazenar estado.
 
@@ -49,7 +49,7 @@ Se quiser armazenar o estado, você deve usar `useState` ou átomos do Jotai com
 
 Veja [como gerenciar re-renderizações](#managing-re-renders) se você sentir que precisa de `useRef` para evitar que algumas re-renderizações aconteçam.
 
-## Gerenciando re-renderizações
+## Gerenciando re-renderizações {#managing-re-renders}
 
 As re-renderizações podem ser difíceis de gerenciar no React.
 
@@ -57,7 +57,7 @@ Aqui estão algumas regras a seguir para evitar re-renderizações desnecessári
 
 Lembre-se de que você pode **sempre** evitar re-renderizações entendendo sua causa.
 
-### Trabalhe no nível raiz
+### Trabalhe no nível raiz {#work-at-the-root-level}
 
 Evitar re-renderizações em novos recursos agora é fácil eliminando-as no nível raiz.
 
@@ -65,7 +65,7 @@ O componente sidecar `PageChangeEffect` contém apenas um `useEffect` que conté
 
 Assim você sabe que há apenas um lugar que pode disparar uma re-renderização.
 
-### Sempre pense duas vezes antes de adicionar `useEffect` em sua base de código
+### Sempre pense duas vezes antes de adicionar `useEffect` em sua base de código {#always-think-twice-before-adding-useeffect-in-your-codebase}
 
 As renderizações são frequentemente causadas por `useEffect` desnecessários.
 
@@ -75,7 +75,7 @@ Você vai achar geralmente fácil mover a lógica na função `handleClick` ou `
 
 Você também pode encontrá-las em bibliotecas como Apollo: `onCompleted`, `onError`, etc.
 
-### Use um componente irmão para extrair `useEffect` ou lógica de busca de dados
+### Use um componente irmão para extrair `useEffect` ou lógica de busca de dados {#use-a-sibling-component-to-extract-useeffect-or-data-fetching-logic}
 
 Se você acha que precisa adicionar um `useEffect` no seu componente raiz, considere extraí-lo em um componente sidecar.
 
@@ -132,7 +132,7 @@ export const App = () => (
 );
 ```
 
-### Use famílias de átomos e seletores de família
+### Use famílias de átomos e seletores de família {#use-atom-family-states-and-selectors}
 
 Famílias de átomos e seletores são uma ótima maneira de evitar re-renderizações.
 
@@ -142,7 +142,7 @@ Eles são úteis quando você precisa armazenar uma lista de itens.
 
 Evite usar `React.memo()` porque não resolve a causa da re-renderização, mas em vez disso quebra a cadeia de re-renderização, o que pode levar a um comportamento inesperado e tornar o código muito difícil de refatorar.
 
-### Limite o uso de `useCallback` ou `useMemo`
+### Limite o uso de `useCallback` ou `useMemo` {#limit-usecallback-or-usememo-usage}
 
 Eles muitas vezes não são necessários e tornarão o código mais difícil de ler e manter por um ganho de desempenho que é imperceptível.
 
@@ -160,13 +160,13 @@ As instruções `console.log` são valiosas durante o desenvolvimento, oferecend
 
 Certifique-se de remover todos os `console.logs` antes de enviar o código para produção.
 
-## Nomeação
+## Nomeação {#naming}
 
-### Nomeação de Variáveis
+### Nomeação de Variáveis {#variable-naming}
 
 Os nomes das variáveis devem descrever precisamente o propósito ou função da variável.
 
-#### O problema com nomes genéricos
+#### O problema com nomes genéricos {#the-issue-with-generic-names}
 
 Nomes genéricos na programação não são ideais porque carecem de especificidade, levando a ambiguidade e reduzindo a legibilidade do código. Tais nomes não conseguem transmitir o propósito da variável ou função, tornando desafiador para os desenvolvedores entender a intenção do código sem uma investigação mais profunda. Isso pode resultar em aumento do tempo de depuração, maior susceptibilidade a erros e dificuldades na manutenção e colaboração. Enquanto isso, nomeação descritiva torna o código auto-explicativo e mais fácil de navegar, melhorando a qualidade do código e a produtividade do desenvolvedor.
 
@@ -181,11 +181,11 @@ const [value, setValue] = useState('');
 const [email, setEmail] = useState('');
 ```
 
-#### Algumas palavras a evitar em nomes de variáveis
+#### Algumas palavras a evitar em nomes de variáveis {#some-words-to-avoid-in-variable-names}
 
 * dummy
 
-### Manipuladores de Eventos
+### Manipuladores de Eventos {#event-handlers}
 
 Os nomes dos manipuladores de eventos devem começar com `handle`, enquanto `on` é um prefixo usado para nomear eventos em props de componentes.
 
@@ -203,7 +203,7 @@ const handleEmailChange = (val: string) => {
 };
 ```
 
-## Props Opcionais
+## Props Opcionais {#optional-props}
 
 Evite passar o valor padrão para um prop opcional.
 
@@ -234,7 +234,7 @@ const Form = () => <EmailField value="username@email.com" disabled={false} />;
 const Form = () => <EmailField value="username@email.com" />;
 ```
 
-## Componente como props
+## Componente como props {#component-as-props}
 
 Tente tanto quanto possível passar componentes não instanciados como props, para que os filhos possam decidir por si mesmos quais props precisam passar.
 
@@ -257,7 +257,7 @@ const MyComponent = ({ MyIcon }: { MyIcon: IconComponent }) => {
 
 Para que o React entenda que o componente é um componente, você precisa usar PascalCase, para depois instanciá-lo com `<MyIcon>`
 
-## Perfuração de Props: Mantenha-a Mínima
+## Perfuração de Props: Mantenha-a Mínima {#prop-drilling-keep-it-minimal}
 
 Perfuração de props, no contexto do React, refere-se à prática de passar variáveis de estado e seus setters por muitas camadas de componentes, mesmo que componentes intermediários não os usem. Embora às vezes seja necessário, perfuração excessiva de props pode levar a:
 
@@ -269,7 +269,7 @@ Perfuração de props, no contexto do React, refere-se à prática de passar var
 
 Se você sentir que está usando perfuração excessiva de props, veja [melhores práticas de gerenciamento de estado](#state-management).
 
-## Importações
+## Importações {#imports}
 
 Ao importar, opte pelos apelidos designados em vez de especificar caminhos completos ou relativos.
 
@@ -303,7 +303,7 @@ import { CatalogDecorator } from '~/testing/decorators/CatalogDecorator';
 import { ComponentDecorator } from 'twenty-ui/testing';
 ```
 
-## Validação de Esquema
+## Validação de Esquema {#schema-validation}
 
 [Zod](https://github.com/colinhacks/zod) é o validador de esquema para objetos não tipados:
 
@@ -323,6 +323,6 @@ const validationSchema = z
 type Form = z.infer<typeof validationSchema>;
 ```
 
-## Alterações Incompatíveis
+## Alterações Incompatíveis {#breaking-changes}
 
 Sempre execute testes manuais completos antes de prosseguir para garantir que as modificações não tenham causado interrupções em outros lugares, dado que os testes ainda não foram extensivamente integrados.

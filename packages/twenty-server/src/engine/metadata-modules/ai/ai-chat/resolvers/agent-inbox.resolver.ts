@@ -78,10 +78,10 @@ export class AgentInboxResolver {
       input,
       fileThreadInChannel: isDefined(channel)
         ? (threadId) =>
-            this.threadService.moveToChannel({
+            this.threadService.fileThreadInChannel({
+              workspaceId: workspace.id,
               threadId,
               channelId: channel.id,
-              authContext,
             })
         : undefined,
       resolveProposal: (proposeToolCallInput) =>

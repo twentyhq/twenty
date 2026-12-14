@@ -1,0 +1,91 @@
+---
+title: ChipsCombobox
+description: Un input di testo che contiene chip rimovibili, con selezione da tastiera e annunci per gli screen reader.
+---
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import ChipsComboboxReference from '/snippets/ui/generated/input/chips-combobox.mdx';
+
+`ChipsCombobox` dispone i chip e un input di testo su un'unica riga con ritorno a capo, per campi quali destinatari, tag o valori di filtro. Gestisce la selezione dei chip, la tastiera e gli annunci. L'applicazione gestisce l'elenco dei chip, il testo digitato, i suggerimenti e la persistenza.
+
+`ChipsCombobox` è un elemento costitutivo. Quando un componente copre già il tuo campo, ad esempio un campo destinatario, usa quel componente invece di assemblare le parti autonomamente.
+
+<StoryEmbed storyId="ui-input-chipscombobox--display" title="Combobox di chip" height={90} />
+
+## Utilizzo {#usage}
+
+Passa le chiavi dei chip nell'ordine visivo a `ChipsCombobox.Root`, esegui il rendering di un `ChipsCombobox.Chip` per chiave, quindi di `ChipsCombobox.Input`. Rimuovi dal tuo stato le chiavi ricevute in `onRemoveChips`.
+
+```tsx
+import { useState } from 'react';
+import { ChipsCombobox } from 'twenty-ui/primitives/input';
+
+const PEOPLE = [
+  { key: 'jane', label: 'Jane Austen' },
+  { key: 'phil', label: 'Phil Schiler' },
+];
+
+export const RecipientsInput = () => {
+  const [people, setPeople] = useState(PEOPLE);
+
+  const getLabels = (chipKeys: string[]) =>
+    people
+      .filter(({ key }) => chipKeys.includes(key))
+      .map(({ label }) => label)
+      .join(', ');
+
+  return (
+    <ChipsCombobox.Root
+      aria-label="Recipients"
+      chipKeys={people.map(({ key }) => key)}
+      onRemoveChips={(removedChipKeys) =>
+        setPeople((currentPeople) =>
+          currentPeople.filter(({ key }) => !removedChipKeys.includes(key)),
+        )
+      }
+      getSelectionAnnouncement={(chipKeys) =>
+        `${getLabels(chipKeys)} selected. Press Backspace to remove.`
+      }
+      getRemovalAnnouncement={(chipKeys) => `${getLabels(chipKeys)} removed.`}
+    >
+      {people.map(({ key, label }) => (
+        <ChipsCombobox.Chip key={key} chipKey={key} removeLabel={`Remove ${label}`}>
+          {label}
+        </ChipsCombobox.Chip>
+      ))}
+      <ChipsCombobox.Input aria-label="Add people" placeholder="Add people" />
+    </ChipsCombobox.Root>
+  );
+};
+```
+
+## Tastiera e selezione {#keyboard-and-selection}
+
+Lo stato attivo rimane nell'input di testo; i chip vengono selezionati attorno a esso.
+
+| Input                                        | Risultato                                                                                 |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Backspace in un input vuoto                  | Seleziona l'ultimo chip. Una seconda pressione lo rimuove e seleziona il chip precedente. |
+| Backspace o Canc con chip selezionati        | Rimuove i chip selezionati, anche mentre viene digitato del testo.                        |
+| Frecce sinistra e destra, cursore all'inizio | Sposta la selezione tra i chip. Andando a destra oltre l'ultimo chip si torna al testo.   |
+| Maiusc con una freccia oppure Maiusc-clic    | Estende la selezione.                                                                     |
+| Clic oppure Cmd/Ctrl-clic                    | Seleziona un chip oppure aggiunge o rimuove un chip dalla selezione.                      |
+| Esc                                          | Cancella la selezione. Un popup di suggerimenti aperto si chiude per primo.               |
+
+Tenendo premuto Backspace o Canc non si raggiungono mai i chip, quindi la cancellazione del testo digitato non può rimuoverli. Digitare o uscire dall'input cancella la selezione. In un layout da destra a sinistra impostato tramite [DirectionProvider](/it/ui/primitives/layout/direction-provider), i tasti freccia sono invertiti.
+
+## Accessibilità {#accessibility}
+
+La radice è un gruppo; assegnale un nome con `aria-label` o `aria-labelledby` ed etichetta separatamente l'input. La selezione viene annunciata tramite un'area di stato discreta. `getSelectionAnnouncement` e `getRemovalAnnouncement` restituiscono il testo annunciato, quindi l'applicazione fornisce stringhe tradotte. Ogni pulsante di rimozione riceve il proprio nome accessibile da `removeLabel` e un chip senza `removeLabel` non ha alcun pulsante di rimozione.
+
+L'input mostra il contorno standard per lo stato attivo. Passa `hasFocusRing={false}` a `ChipsCombobox.Input` solo quando il campo circostante mostra già lo stato attivo.
+
+## Suggerimenti {#suggestions}
+
+Per aggiungere un elenco di suggerimenti, esegui il rendering della radice tramite `Autocomplete.InputGroup` e passa `ChipsCombobox.Input` alla prop `render` di `Autocomplete.Input`. Vedi [Autocomplete](/it/ui/primitives/input/autocomplete).
+
+<StoryEmbed storyId="ui-input-chipscombobox--with-suggestions" title="Combobox di chip con suggerimenti" height={220} />
+
+## Props
+
+<ChipsComboboxReference />

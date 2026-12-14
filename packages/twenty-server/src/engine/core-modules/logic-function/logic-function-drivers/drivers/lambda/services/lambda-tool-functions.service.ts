@@ -95,6 +95,7 @@ import {
   SdkClientExceptionCode,
 } from 'src/engine/core-modules/sdk-client/exceptions/sdk-client.exception';
 import { computeSdkClientPackageTemplateFingerprint } from 'src/engine/core-modules/sdk-client/utils/compute-sdk-client-package-template-fingerprint.util';
+import { type SdkClientArchiveContent } from 'src/engine/core-modules/sdk-client/types/sdk-client-archive-content.type';
 import { copySdkClientPackageTemplate } from 'src/engine/core-modules/sdk-client/utils/copy-sdk-client-package-template.util';
 import { type HttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-request.type';
 import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-response.type';
@@ -390,11 +391,14 @@ export class LambdaToolFunctionsService {
 
   async generateSdkClientArchive({
     schema,
+    content,
   }: {
     schema: string;
+    content: SdkClientArchiveContent;
   }): Promise<Buffer> {
     const payload: SdkClientGenerationLambdaPayload = {
       gzippedSchema: gzipSync(schema).toString('base64'),
+      content,
     };
     const serializedPayload = JSON.stringify(payload);
 

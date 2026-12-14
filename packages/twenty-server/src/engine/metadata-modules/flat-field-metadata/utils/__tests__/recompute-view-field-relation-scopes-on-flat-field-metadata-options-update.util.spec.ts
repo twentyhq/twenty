@@ -97,6 +97,7 @@ const buildScopedViewField = (
   relationScope,
   universalRelationScope: toUniversal(relationScope),
   label: null,
+  conditionalAvailability: null,
   isActive: true,
   isSystemSideEffect: false,
   isCanonical: false,

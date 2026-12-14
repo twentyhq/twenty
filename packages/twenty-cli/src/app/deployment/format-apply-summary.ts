@@ -58,12 +58,16 @@ export const formatApplySummary = ({
       ].join(dimText(' · '))
     : dimText('changes not reported');
   const fileLabel = upload.fileCount === 1 ? 'file' : 'files';
+  const unchangedLabel =
+    upload.unchangedFileCount > 0
+      ? `, ${upload.unchangedFileCount} unchanged`
+      : '';
 
   return [
     formatSuccessLine(
       `Applied ${formatDataValue(applicationName)} to ${apiUrl} ${dimText(`in ${formatAppDuration(durationMilliseconds)}`)}`,
     ),
-    `  ${changes}${dimText(` · ${upload.fileCount} ${fileLabel} uploaded (${formatBytes(upload.byteCount)})`)}`,
+    `  ${changes}${dimText(` · ${upload.fileCount} ${fileLabel} uploaded (${formatBytes(upload.byteCount)})${unchangedLabel}`)}`,
     isRegistrationCreated
       ? dimText('  Registered the app and installed it in this workspace.')
       : '',

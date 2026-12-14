@@ -757,6 +757,18 @@ File bytes go straight to the upload URLs the server returns, without the CLI's
 credentials. Each file is checked against the build's size and SHA-256 before
 anything is uploaded.
 
+Before requesting upload URLs, the CLI asks the server for the files it already
+stores and their SHA-256, and leaves out the ones whose checksum matches the
+build. The summary reports them as unchanged. An older server that does not have
+this lookup gets every file, and so does an application whose list of stored
+files is larger than a response can be (16 MiB, about 100,000 files); any other
+failure of the lookup stops the apply before anything is uploaded.
+
+The stored checksum is never the client's: the server reads it from storage once
+the upload is promoted to its final path. S3 computes it on that copy, and local
+storage hashes the file. A storage backend that does not hash its copies stores
+none, and its files upload on every apply.
+
 ### Record the pull baseline
 
 After an acknowledged sync, the CLI fetches the workspace ID and fresh
@@ -1018,12 +1030,12 @@ workspace UUID and application UUID.
 | --------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Matching baseline, unchanged workspace entity                         | Keep local source                                          |
 | Matching baseline, changed workspace entity                           | Write remote definition and report overwritten local edits |
-| Matching baseline, confirmed remote entity deletion                   | Remove its local definition                                |
+| Matching baseline, entity deleted or made private in the workspace    | Remove its definition (plus Code-step files for workflows) |
 | No matching baseline                                                  | Keep local-only definitions; do not infer deletions        |
 | Coverage gap, unreadable definition or local-only nested entity       | Preserve and report it                                     |
 | Dependency, public asset or front component source unchanged remotely | Keep local edits                                           |
 | Dependency, public asset or front component source changed remotely   | Replace it and report overwritten local edits              |
-| File absent from remote export                                        | Leave the local file untouched                             |
+| Dependency or public asset omitted, or import removed from inventory  | Leave the local file untouched                             |
 
 Coverage gaps do not need `--force` or a partial-mode opt-in. JSON includes
 `coverage`, `skipped`, `unreadableRelativePaths`, `localOnlyRelativePaths` and

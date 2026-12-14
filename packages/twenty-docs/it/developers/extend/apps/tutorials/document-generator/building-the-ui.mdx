@@ -7,14 +7,14 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 In questo momento gli oggetti sono raggiungibili solo attraverso le Impostazioni. Diamo all'app una presenza
 reale nell'UI: viste elenco, voci sidebar, un comando con un solo clic
 **Genera documento** un componente frontale della record-page per **anteprima** un documento
 e una scheda **editor** di testo ricco nativo per i modelli.
 
-## Visualizzazioni e navigazione
+## Visualizzazioni e navigazione {#views-and-navigation}
 
 Un [view](/it/developers/extend/apps/layout/views) è una lista salvata di un dato oggetto.
 Una [voce del menu di navigazione](/it/developers/extend/apps/layout/navigation-menu-items)
@@ -63,7 +63,7 @@ Aggiungi la stessa coppia per i modelli. Entrambi ora mostrano nella barra later
   <img src="/images/docs/developers/extends/apps/document-generator/04-documents-view.png" alt="Vista documenti con un documento generato" />
 </Frame>
 
-## Un componente anteriore
+## Un componente anteriore {#a-front-component}
 
 Un [componente anteriore](/it/developers/extend/apps/layout/front-components) è un componente React
 sabbiato all'interno di Twenty. La nostra legge il record selezionato, carica i modelli di persona
@@ -126,7 +126,7 @@ export default defineFrontComponent({
   completo.
 </Warning>
 
-## Un comando per aprirlo
+## Un comando per aprirlo {#a-command-to-open-it}
 
 Una [voce del menu di comando](/it/developers/extend/apps/layout/command-menu-items) con
 `disponibilitàTipo: 'RECORD_SELECTION'` viene visualizzata quando una persona è selezionata, e
@@ -146,7 +146,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## Prova l'intero flusso
+## Prova l'intero flusso {#try-the-whole-flow}
 
 Aprire **Persone**, spuntare una persona e premere <kbd>국K</kbd> / <kbd>Ctrl K</kbd>.
 "Genera documento" appare, taggato con la tua app:
@@ -168,7 +168,7 @@ Ogni documento generato registra la tua app come suo autore:
   <img src="/images/docs/developers/extends/apps/document-generator/05-document-record.png" alt="Un documento generato" />
 </Frame>
 
-## Anteprima di un documento nella sua pagina di record
+## Anteprima di un documento nella sua pagina di record {#preview-a-document-on-its-record-page}
 
 Un componente frontale non è solo per i menu di comando: puoi montarne uno come \*\*scheda su una pagina di record
 \*\*. Aggiungiamo una scheda *Anteprima* al record di documenti che rende il corpo
@@ -268,7 +268,7 @@ condivisibile e il PDF:
   <img src="/images/docs/developers/extends/apps/document-generator/09-document-viewer.png" alt="Componente frontale del visualizzatore documenti in una scheda record-page" />
 </Frame>
 
-## Modifica un modello con l'editor di testo
+## Modifica un modello con l'editor di testo {#edit-a-template-with-the-rich-text-editor}
 
 I modelli non hanno bisogno di un componente personalizzato. Perché il `body` è un campo
 `RICH_TEXT`, Venti fornisce già un editor di testo completo per esso — l'

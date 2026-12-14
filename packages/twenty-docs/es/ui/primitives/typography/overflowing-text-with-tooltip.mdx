@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import OverflowingTextWithTooltipReference from '/snippets/ui/generated/typography/overflowing-text-with-tooltip.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `OverflowingTextWithTooltip` trunca el contenido dentro del ancho disponible. Comprueba si hay desbordamiento al entrar con el puntero y al enfocar, y luego muestra un tooltip solo cuando es necesario. Gestiona internamente la visibilidad del tooltip y no expone props de estado abierto controladas ni no controladas. Usa [OverflowingTextTooltipModeProvider](/es/ui/primitives/typography/overflowing-text-tooltip-mode-provider) para cambiar cuándo un subárbol comprueba el truncamiento o para desactivar la información sobre herramientas.
 
 <StoryEmbed storyId="ui-surfaces-overflowingtextwithtooltip--display" title="Ejemplo de OverflowingTextWithTooltip" height={180} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import {
@@ -35,7 +35,7 @@ export const RecordTitle = () => (
 
 Restringe el ancho del diseño circundante para que pueda producirse el truncamiento. `isFocusable` proporciona al texto un punto de tabulación y abre el tooltip al enfocar o hacer clic. Mantén disponible la información esencial para las personas usuarias que no pueden colocar el puntero sobre un elemento.
 
-## Elige la tipografía
+## Elige la tipografía {#choose-typography}
 
 `size`, `weight` y `color` coinciden con [Texto](/es/ui/primitives/typography/text). Son opcionales y se heredan de forma independiente cuando se omiten. La tipografía explícita se aplica al texto mostrado; el tooltip conserva su apariencia compartida.
 
@@ -53,7 +53,7 @@ export const WorkspaceCaption = () => (
 );
 ```
 
-## Contenido multilínea
+## Contenido multilínea {#multiline-content}
 
 ```tsx
 import {
@@ -75,7 +75,7 @@ export const RecordDescription = () => (
 
 `lineClamp` coincide con Text y limita las líneas mostradas; usa un entero positivo. `isTooltipMultiline` conserva los espacios en blanco y los saltos de línea dentro del tooltip. Sin un límite de filas, el texto se trunca en una línea.
 
-## Contenido y temporización personalizados
+## Contenido y temporización personalizados {#custom-content-and-timing}
 
 ```tsx
 import {
@@ -102,7 +102,7 @@ El contenido de React requiere un `tooltipContent` de cadena simple. Con texto d
 
 Los atributos nativos, estilos, nombres de clase, controladores de eventos y refs se aplican al elemento Text mostrado, un `div` de forma predeterminada. `render` puede reemplazar ese elemento conservando el comportamiento de truncamiento y de información sobre herramientas. `OverflowingTextWithTooltipProps` se exporta desde `twenty-ui/primitives/typography`. La tipografía se hereda del diseño circundante, a menos que se proporcione una prop de tipografía explícita. Establezca `truncate={false}` para ajustar el texto; elija `truncate` o `lineClamp`. Los elementos representados que pueden recibir el foco y un `tabIndex` proporcionado por el llamador también muestran la información sobre herramientas al recibir el foco. Usa [Text](/es/ui/primitives/typography/text) y [Tooltip](/es/ui/primitives/surfaces/tooltip) directamente cuando necesites una composición personalizada. El contenido emergente interactivo debe colocarse en [Popover](/es/ui/primitives/surfaces/popover).
 
-## Enlaces explícitos
+## Enlaces explícitos {#explicit-links}
 
 ```tsx
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
@@ -120,7 +120,7 @@ export const DocumentationLink = () => (
 
 Use un único enlace para toda la etiqueta o proporcione enlaces individuales en contenido de React con un `tooltipContent` simple. El componente no añade enlaces propios. Mantenga informativo el contenido de la información sobre herramientas.
 
-## Migración
+## Migración {#migration}
 
 Reemplace `displayedMaxRows` por `lineClamp`. Las opciones anteriores `size="small"` y `size="large"` controlaban la altura, no el tamaño de fuente. `large` establecía una altura de 16 px. El nuevo `size` selecciona tamaños de fuente del tema y no acepta alias heredados; usa `style` o `className` nativos para las restricciones de altura. `color` ahora acepta colores semánticos; mueve los colores CSS arbitrarios a `style={{ color: customColor }}`. Mueva el reconocimiento intencional de URL al contenido controlado por el llamador. No queda ninguna conversión automática de URL en enlaces en este componente.
 

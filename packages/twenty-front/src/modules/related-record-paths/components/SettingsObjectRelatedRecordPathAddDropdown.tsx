@@ -26,7 +26,7 @@ export const SettingsObjectRelatedRecordPathAddDropdown = ({
       <Dropdown.Trigger
         render={
           <Button startIcon={<IconPlus />} size="sm" variant="outline">
-            {t`Add path`}
+            {t`Add relation`}
           </Button>
         }
       />

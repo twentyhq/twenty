@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DialogReference from '/snippets/ui/generated/surfaces/dialog.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 Используйте `Dialog` для форм, сведений и других задач, открывающихся поверх страницы. Он управляет фокусом, закрытием с клавиатуры, внешними щелчками и прокруткой. Используйте [AlertDialog](/ru/ui/primitives/surfaces/alert-dialog), когда пользователь должен явно ответить на решение.
 
@@ -16,9 +16,9 @@ import DialogReference from '/snippets/ui/generated/surfaces/dialog.mdx';
 
 <StoryEmbed storyId="ui-surfaces-dialog--display" title="Пример диалога" height={440} />
 
-## Использование
+## Использование {#usage}
 
-### Неконтролируемое состояние
+### Неконтролируемое состояние {#uncontrolled-state}
 
 По умолчанию `Root` управляет видимостью. Задайте `defaultOpen` для его начального состояния. Триггеры, элементы управления закрытием, Escape и внешние щелчки обновляют это состояние.
 
@@ -54,7 +54,7 @@ export const AccountDialog = () => (
 );
 ```
 
-## Структура
+## Структура {#anatomy}
 
 ```text
 Dialog.Root
@@ -86,7 +86,7 @@ Dialog.Root
 
 Явно соберите `Portal`, `Backdrop`, `Viewport` и `Popup`. Каждая DOM-часть принимает собственные нативные атрибуты, обработчики, `className`, `style`, ref и композицию `render`. Ref указывает на отрендеренный элемент этой части. `Popup` не создаёт портал, фон или область просмотра.
 
-## Контролируемое состояние
+## Контролируемое состояние {#controlled-state}
 
 Передайте `open` и `onOpenChange`, когда приложение управляет видимостью. Колбэк получает запрошенное состояние и сведения о событии Base UI, включая `reason`, `event`, `trigger` и `cancel()`. Обновите состояние, чтобы принять изменение, или вызовите `eventDetails.cancel()`, чтобы отклонить его. `onOpenChangeComplete` выполняется, когда завершается анимация открытия или закрытия.
 
@@ -131,7 +131,7 @@ export const AccountDialog = () => {
 
 Для асинхронной формы не закрывайте диалог во время отправки. Закройте его после успеха и отображайте ошибки внутри диалога.
 
-## Композиция
+## Композиция {#composition}
 
 `Trigger` и `Close` принимают `render` для композиции с `Button`, как показано выше. Пользовательские обёртки должны [перенаправлять предоставленные свойства и ссылки](/ru/ui/primitives/overview#custom-components). DOM-части сохраняют зависящие от состояния имена классов, стили и контракты колбэков `render` из Base UI. `Header`, `Body` и `Footer` сохраняют стилизованную компоновку и нативную композицию div.
 
@@ -153,7 +153,7 @@ export const AccountDialog = () => {
 
 `Popup` не имеет внутренних отступов. `Header`, `Body` и `Footer` обеспечивают внутренний отступ, поэтому содержимое, размещенное непосредственно в `Popup`, располагается у его краев.
 
-## Фокус, прокрутка и закрытие
+## Фокус, прокрутка и закрытие {#focus-scrolling-and-dismissal}
 
 `Root.modal` управляет границей взаимодействия:
 
@@ -169,7 +169,7 @@ export const AccountDialog = () => {
 
 `Root.disablePointerDismissal` предотвращает запросы на закрытие при внешних щелчках. Чтобы предотвратить закрытие по Escape, отмените изменение `escape-key` в `onOpenChange`. Всегда предоставляйте видимый способ закрыть модальный диалог.
 
-## Размеры и порталы
+## Размеры и порталы {#sizes-and-portals}
 
 `Popup.size` принимает `sm`, `compact`, `md`, `lg`, `xl` и `fullscreen`; по умолчанию используется `md`. Длинное содержимое прокручивается внутри всплывающего окна. Ширина ограничена областью просмотра.
 
@@ -186,13 +186,13 @@ export const AccountDialog = () => {
 
 Настраивайте `Backdrop` и `Viewport` через их собственные props. Их нативные атрибуты, обработчики, refs и `render` применяются к этим элементам независимо от Popup. `forceRender` Backdrop при необходимости сохраняет видимым фон вложенного диалогового окна. Состояния открытия и перехода Base UI остаются доступными для стилей, зависящих от состояния, и колбэков рендеринга.
 
-## Миграция
+## Миграция {#migration}
 
 Оберните существующее содержимое `Dialog.Popup` в `Dialog.Portal` и `Dialog.Viewport`, а внутри Portal добавьте соседний `Dialog.Backdrop`. Переместите `container` и `keepMounted` из Popup в Portal. Переместите прежние props `backdrop` в Backdrop; замените `backdrop={false}` отсутствием Backdrop. Переместите `viewportProps` в Viewport, сохранив `data-backdrop-hidden="true"`, если область просмотра должна пропускать внешние события указателя. Сохраните `size`, `initialFocus`, `finalFocus`, нативные атрибуты popup и refs popup в Popup. Объединённые props сборки Popup удалены.
 
 Root, Trigger, Close, Title, Description, Header, Body, Footer и существующие дескрипторы сохраняют свои роли. Публичные props частей, состояния, действия и типы сведений о событиях экспортируются из `twenty-ui/primitives/surfaces`.
 
-## Свойства
+## Свойства {#props}
 
 <DialogReference />
 

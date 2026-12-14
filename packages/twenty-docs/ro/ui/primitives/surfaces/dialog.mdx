@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DialogReference from '/snippets/ui/generated/surfaces/dialog.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Utilizați `Dialog` pentru formulare, detalii și alte sarcini care se deschid deasupra paginii. Gestionează focalizarea, închiderea de la tastatură, clicurile în exterior și derularea. Utilizați [AlertDialog](/ro/ui/primitives/surfaces/alert-dialog) când utilizatorul trebuie să răspundă explicit la o decizie.
 
@@ -16,9 +16,9 @@ Acest API este destinat pentru Twenty UI independent și aplicația-gazdă Twent
 
 <StoryEmbed storyId="ui-surfaces-dialog--display" title="Exemplu de dialog" height={440} />
 
-## Utilizare
+## Utilizare {#usage}
 
-### Stare necontrolată
+### Stare necontrolată {#uncontrolled-state}
 
 `Root` gestionează vizibilitatea în mod implicit. Setați `defaultOpen` pentru starea sa inițială. Declanșatoarele, controalele de închidere, Escape și clicurile în exterior actualizează acea stare.
 
@@ -54,7 +54,7 @@ export const AccountDialog = () => (
 );
 ```
 
-## Anatomie
+## Anatomie {#anatomy}
 
 ```text
 Dialog.Root
@@ -86,7 +86,7 @@ Dialog.Root
 
 Asamblați explicit `Portal`, `Backdrop`, `Viewport` și `Popup`. Fiecare parte DOM acceptă propriile atribute native, handlere, `className`, `style`, ref și compunerea `render`. Un ref vizează elementul redat al acelei părți. `Popup` nu creează un portal, un fundal sau un viewport.
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 Transmiteți `open` și `onOpenChange` când aplicația gestionează vizibilitatea. Callbackul primește starea solicitată și detaliile evenimentului Base UI, inclusiv `reason`, `event`, `trigger` și `cancel()`. Actualizați starea pentru a accepta o modificare sau apelați `eventDetails.cancel()` pentru a o respinge. `onOpenChangeComplete` se execută când se termină animația de deschidere sau închidere.
 
@@ -131,7 +131,7 @@ export const AccountDialog = () => {
 
 Pentru un formular asincron, mențineți dialogul deschis în timpul trimiterii. Închideți-l după reușită și afișați erorile în dialog.
 
-## Compoziție
+## Compoziție {#composition}
 
 `Trigger` și `Close` acceptă `render` pentru compunerea cu `Button`, după cum se arată mai sus. Învelișurile personalizate trebuie să [redirecționeze props și refs furnizate](/ro/ui/primitives/overview#custom-components). Părțile DOM păstrează numele claselor, stilurile și contractele callbackului `render` dependente de stare ale Base UI. `Header`, `Body` și `Footer` își păstrează aspectul stilizat și compunerea div nativă.
 
@@ -153,7 +153,7 @@ Acțiunile imperative au efect numai cât timp Root-ul asociat este montat. `act
 
 `Popup` nu are spațiere interioară. `Header`, `Body` și `Footer` asigură spațierea interioară, astfel încât conținutul plasat direct în `Popup` se află lipit de marginile sale.
 
-## Focalizare, derulare și închidere
+## Focalizare, derulare și închidere {#focus-scrolling-and-dismissal}
 
 `Root.modal` controlează limita de interacțiune:
 
@@ -169,7 +169,7 @@ Setați `Popup.initialFocus` sau `Popup.finalFocus` la un ref sau callback pentr
 
 `Root.disablePointerDismissal` împiedică clicurile în exterior să solicite închiderea. Pentru a preveni închiderea cu Escape, anulați modificarea `escape-key` în `onOpenChange`. Furnizați întotdeauna o modalitate vizibilă de a închide un dialog modal.
 
-## Dimensiuni și portaluri
+## Dimensiuni și portaluri {#sizes-and-portals}
 
 `Popup.size` acceptă `sm`, `compact`, `md`, `lg`, `xl` și `fullscreen`, iar valoarea implicită este `md`. Conținutul lung se derulează în popup. Lățimea este limitată la fereastra de vizualizare.
 
@@ -186,13 +186,13 @@ Setați `Portal.container` pentru a alege o destinație:
 
 Personalizați `Backdrop` și `Viewport` prin propriile prop-uri. Atributele native, handlerele, ref-urile și `render` ale acestora se aplică acelor elemente independent de Popup. `forceRender` al Backdrop-ului menține vizibil fundalul unui dialog imbricat atunci când este necesar. Starea de deschidere și de tranziție Base UI rămâne disponibilă pentru stilurile dependente de stare și callbackurile de redare.
 
-## Migrare
+## Migrare {#migration}
 
 Încapsulați conținutul existent `Dialog.Popup` în `Dialog.Portal` și `Dialog.Viewport` și adăugați un `Dialog.Backdrop` frate în Portal. Mutați `container` și `keepMounted` din Popup în Portal. Mutați fostele prop-uri `backdrop` în Backdrop; înlocuiți `backdrop={false}` prin omiterea Backdrop. Mutați `viewportProps` în Viewport, păstrând `data-backdrop-hidden="true"` când viewportul trebuie să permită trecerea evenimentelor de indicator externe. Păstrați `size`, `initialFocus`, `finalFocus`, atributele native ale ferestrei pop-up și ref-urile ferestrei pop-up în Popup. Prop-urile de asamblare Popup fuzionate sunt eliminate.
 
 Root, Trigger, Close, Title, Description, Header, Body, Footer și handle-urile existente își păstrează rolurile. Prop-urile părților publice, starea, acțiunile și tipurile de detalii ale evenimentelor sunt exportate din `twenty-ui/primitives/surfaces`.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <DialogReference />
 

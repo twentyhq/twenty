@@ -20,7 +20,7 @@ describe('isAiChatAssistantMentionedInSerializedDocument', () => {
             recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
             objectNameSingular:
               AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-            label: 'Ada',
+            label: 'Marcel',
             imageUrl: '',
             shouldAddAsParticipant: false,
           }),

@@ -9,11 +9,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 **ノート内でチームメンバーを直接タグ付けすることはまだサポートされていません。** この機能は 2026 年後半に提供予定です。 当面の間、このワークフローが実用的な回避策となります。
 </Note>
 
-## 課題
+## 課題 {#the-challenge}
 
 ノート内で同僚をタグ付けして、レビュー通知が届くようにしたい。 現時点では、Twenty はノートやタスクでの @メンションをサポートしていません。
 
-## 回避策
+## 回避策 {#the-workaround}
 
 ノート本文でのタグ付けの代わりに、次のようにします。
 
@@ -25,9 +25,9 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 **制限**: この方法では、フィールドごとに 1 人のレビュアーしか割り当てられません。 複数人に通知する必要がある場合は、リレーションフィールドを追加で作成します（例: Reviewer 1、Reviewer 2）。 一度に多数のコラボレーターをタグ付けする必要がある場合、拡張性は高くありません。
 </Warning>
 
-## ステップバイステップの設定
+## ステップバイステップの設定 {#step-by-step-setup}
 
-### ステップ 1: Reviewer フィールドを作成
+### ステップ 1: Reviewer フィールドを作成 {#step-1-create-the-reviewer-field}
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
@@ -44,18 +44,18 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 4. フィールドを保存
 
-### ステップ 2: ワークフローを作成
+### ステップ 2: ワークフローを作成 {#step-2-create-the-workflow}
 
 <VimeoEmbed videoId="1151897168" title="デモ動画" />
 
-#### ワークフローのトリガーを作成
+#### ワークフローのトリガーを作成 {#create-the-workflow-trigger}
 
 1. メインビューに移動し、新しいワークフローを作成します
 2. トリガーとして **Record Updated** を選択します
 3. オブジェクトとして **Note** を選択し、**Reviewer** フィールドを指定します。
 4. これにより、ノートのレビュアーが更新されるたびにトリガーされます。
 
-#### レビュアーが割り当てられた直後かを確認するフィルターを追加
+#### レビュアーが割り当てられた直後かを確認するフィルターを追加 {#add-a-filter-to-check-reviewer-was-just-assigned}
 
 レビュアーが割り当てられたときのみ続行するように、**フィルター** アクションを追加します:
 
@@ -63,7 +63,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 | ------------ | ----- |
 | **Reviewer** | 空ではない |
 
-#### ワークスペースメンバーを検索
+#### ワークスペースメンバーを検索 {#search-for-the-workspace-member}
 
 1. 「**Search Records**」アクションを追加します
 2. 「Advanced Objects」内の **Workspace Member** を選択
@@ -75,7 +75,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 これにより、メールアドレスや氏名を含むワークスペースメンバーの完全なレコードが取得されます。
 
-#### 通知メールを送信
+#### 通知メールを送信 {#send-the-notification-email}
 
 1. 「**Send Email**」アクションを追加します
 2. 設定:
@@ -104,14 +104,14 @@ Twenty
 `yourSubDomain` を実際の Twenty ワークスペースのサブドメインに置き換えてください。
 </Note>
 
-#### テストと有効化
+#### テストと有効化 {#test-and-activate}
 
 1. ワークフローを手動で実行するには「**Test**」をクリックします
 2. ノートを作成または編集し、レビュアーを割り当てます
 3. レビュアーの受信トレイに通知メールが届いているか確認します
 4. ワークフローを有効化します
 
-## 使用方法
+## 使用方法 {#usage}
 
 セットアップ後、チームは次の手順でこのワークフローを利用できます。
 
@@ -119,7 +119,7 @@ Twenty
 2. **Reviewer** フィールドで同僚を選択
 3. 同僚に、ノートへの直接リンク付きメールが自動送信されます
 
-## 関連
+## 関連 {#related}
 
 * [ワークフローのトリガー](/ja/user-guide/workflows/capabilities/workflow-triggers)
 * [ワークフローからメールを送信](/ja/user-guide/workflows/capabilities/send-emails-from-workflows)

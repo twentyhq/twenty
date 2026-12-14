@@ -19,7 +19,7 @@ describe('Skill creation should succeed', () => {
     const { data } = await createSkill({
       expectToFail: false,
       input: {
-        name: 'testSkill',
+        name: 'test-skill',
         label: 'Test Skill',
         content: 'This is the skill content with instructions',
       },
@@ -29,7 +29,7 @@ describe('Skill creation should succeed', () => {
 
     expect(data.createSkill).toMatchObject({
       id: expect.any(String),
-      name: 'testSkill',
+      name: 'test-skill',
       label: 'Test Skill',
       icon: null,
       description: null,
@@ -40,7 +40,7 @@ describe('Skill creation should succeed', () => {
 
   it('should create skill with all optional fields', async () => {
     const input = {
-      name: 'customSkillName',
+      name: 'custom-skill-name',
       label: 'Custom Skill Label',
       icon: 'IconSparkles',
       description: 'A custom skill with all fields specified',
@@ -65,7 +65,7 @@ describe('Skill creation should succeed', () => {
     const { data } = await createSkill({
       expectToFail: false,
       input: {
-        name: '  skillWithSpaces  ',
+        name: '  skill-with-spaces  ',
         label: '  Skill With Spaces  ',
         icon: '  IconSparkles  ',
         description: '  Description with spaces  ',
@@ -77,7 +77,7 @@ describe('Skill creation should succeed', () => {
 
     expect(data.createSkill).toMatchObject({
       id: expect.any(String),
-      name: 'skillWithSpaces',
+      name: 'skill-with-spaces',
       label: 'Skill With Spaces',
       icon: 'IconSparkles',
       description: 'Description with spaces',
@@ -92,7 +92,7 @@ describe('Skill creation should succeed', () => {
     const { data } = await createSkill({
       expectToFail: false,
       input: {
-        name: 'longContentSkill',
+        name: 'long-content-skill',
         label: 'Long Content Skill',
         content: longContent,
       },
@@ -102,7 +102,7 @@ describe('Skill creation should succeed', () => {
 
     expect(data.createSkill).toMatchObject({
       id: expect.any(String),
-      name: 'longContentSkill',
+      name: 'long-content-skill',
       label: 'Long Content Skill',
       content: longContent,
       isActive: true,
@@ -124,7 +124,7 @@ Do the second thing.
     const { data } = await createSkill({
       expectToFail: false,
       input: {
-        name: 'markdownSkill',
+        name: 'markdown-skill',
         label: 'Markdown Skill',
         content: markdownContent,
       },
@@ -134,7 +134,7 @@ Do the second thing.
 
     expect(data.createSkill).toMatchObject({
       id: expect.any(String),
-      name: 'markdownSkill',
+      name: 'markdown-skill',
       label: 'Markdown Skill',
       content: markdownContent,
       isActive: true,

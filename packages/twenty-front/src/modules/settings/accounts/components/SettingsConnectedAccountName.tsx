@@ -1,6 +1,7 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { AppChip } from '@/applications/components/AppChip';
 import { SettingsConnectedAccountIcon } from '@/settings/accounts/components/SettingsConnectedAccountIcon';
+import { isGeneratedConnectedAccountName } from '@/settings/accounts/utils/isGeneratedConnectedAccountName';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
@@ -50,21 +51,30 @@ export const SettingsConnectedAccountName = ({
   const { connectionProviders } = useFindApplicationConnectionProviders(
     isAppConnection ? (applicationId ?? undefined) : undefined,
   );
-  const connectionProviderLogoUrl = connectionProviders.find(
-    (connectionProvider) => connectionProvider.id === connectionProviderId,
-  )?.logoUrl;
+  const connectionProvider = connectionProviders.find(
+    ({ id }) => id === connectionProviderId,
+  );
 
   const BuiltInAccountIcon = SettingsConnectedAccountIcon({
     account: connectedAccount,
   });
-  const hasDistinctName = isNonEmptyString(name) && name !== handle;
+  const hasDistinctName =
+    isNonEmptyString(name) &&
+    name !== handle &&
+    !(
+      isDefined(connectionProvider) &&
+      isGeneratedConnectedAccountName({
+        name,
+        connectionProviderDisplayName: connectionProvider.displayName,
+      })
+    );
 
   return (
     <StyledContainer>
       {isAppConnection ? (
         <AppChip
           applicationId={applicationId}
-          logoUrl={connectionProviderLogoUrl}
+          logoUrl={connectionProvider?.logoUrl}
           size="md"
           chipOnly
         />

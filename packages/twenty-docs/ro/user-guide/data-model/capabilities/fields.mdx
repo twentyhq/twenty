@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Despre câmpuri
+## Despre câmpuri {#about-fields}
 
 Câmpurile sunt ca coloanele dintr-o foaie de calcul. Ele stochează diferite tipuri de date, cum ar fi text, numere sau date calendaristice. Câmpurile pot fi standard (încorporate) sau personalizate (cele pe care le creați).
 
-### Câmpuri standard
+### Câmpuri standard {#standard-fields}
 
 Câmpurile standard vin încorporate în Twenty pentru a acoperi nevoile de afaceri uzuale.
 
@@ -23,7 +23,7 @@ De asemenea, puteți personaliza opțiunile câmpurilor standard de tip `SELECT`
 
 <img src="/images/user-guide/fields/standard-fields.png" style={{width:'100%'}} />
 
-### Câmpuri personalizate
+### Câmpuri personalizate {#custom-fields}
 
 Câmpurile personalizate pot fi adăugate la orice obiect. Puteți stoca text, numere, date, selecții din liste derulante și altele. Folosind câmpuri personalizate puteți urmări informații specifice afacerii dumneavoastră.
 
@@ -31,7 +31,7 @@ De exemplu, un câmp personalizat pentru SpaceX ar putea fi `Starea de funcțion
 
 <img src="/images/user-guide/fields/custom-fields.png" style={{width:'100%'}} />
 
-## Tipuri de câmp
+## Tipuri de câmp {#field-types}
 
 Twenty acceptă diverse tipuri de câmp:
 
@@ -57,7 +57,7 @@ Twenty acceptă diverse tipuri de câmp:
 | Select             | O singură alegere dintr-o listă predefinită                | Etapă, Stare               |
 | Text               | O singură linie de text                                    | Nume, Titlu                |
 
-## Creați un câmp personalizat
+## Creați un câmp personalizat {#create-a-custom-field}
 
 Pentru a adăuga un câmp personalizat la orice obiect, urmați acești pași:
 
@@ -74,7 +74,7 @@ Noul câmp creat de dumneavoastră este acum disponibil în cadrul câmpurilor a
 
 <img src="/images/user-guide/fields/quick-new-field.png" style={{width:'100%'}} />
 
-## Dezactivați un câmp
+## Dezactivați un câmp {#deactivate-a-field}
 
 Puteți dezactiva un câmp pentru a-l ascunde din aplicație fără a pierde datele. Gândiți-vă la aceasta ca la ascunderea câmpului, nu la ștergerea lui.
 
@@ -94,33 +94,33 @@ Ce se întâmplă când dezactivați un câmp?
 
 Puteți reactiva câmpuri standard și personalizate sau aveți opțiunea de a le șterge permanent.
 
-## Faceți câmpurile unice
+## Faceți câmpurile unice {#make-fields-unique}
 
 Faceți un câmp unic pentru a vă asigura că înregistrările distincte nu pot avea aceeași valoare. De exemplu, adresele de e-mail sunt unice pentru fiecare persoană.
 
 Dacă primiți o eroare când setați unicitatea, verificați prezența valorilor duplicate în datele dumneavoastră (inclusiv în cele șterse).
 
-## Indexuri (Avansat)
+## Indexuri (Avansat) {#indexes-advanced}
 
 Indexurile bazei de date sunt gestionate automat — adăugarea unor indexuri proprii este rareori necesară și se greșește ușor. Pentru cazurile în care știți că aveți nevoie de unul, deschideți `Settings → Data Model → <object>`, accesați fila **Settings** și faceți clic pe **Manage indexes** în secțiunea **Advanced**.
 
-## Cele mai bune practici pentru configurarea câmpurilor
+## Cele mai bune practici pentru configurarea câmpurilor {#field-configuration-best-practices}
 
-### Convenții de denumire și limitări
+### Convenții de denumire și limitări {#naming-conventions-and-limitations}
 
 * **Numele singular și plural trebuie să fie distincte**: GraphQL API are nevoie de nume distincte pentru mutații
 * **Nume de câmpuri protejate**: unele nume sunt rezervate pentru utilizarea de către sistem (de exemplu, `type`, `workflow`)
 
-### Câmpuri valută și telefon
+### Câmpuri valută și telefon {#currency-and-phone-fields}
 
 * **Valută implicită**: poate fi configurată prin modelul de date
 * **Coduri de țară implicite**: pot fi configurate pentru câmpurile de telefon prin modelul de date
 
-### Câmpuri de selectare
+### Câmpuri de selectare {#select-fields}
 
 * **Se poate selecta o opțiune implicită** pentru fiecare câmp de tip Select
 
-### Câmpuri de text pentru înregistrări
+### Câmpuri de text pentru înregistrări {#record-text-fields}
 
 * **Fiecare obiect are un câmp principal de afișare**: Acest câmp apare în coloana din stânga și reprezintă înregistrarea atunci când este legată de alte obiecte. Trebuie să fie un câmp Text sau Nume complet. De exemplu, Persoane utilizează `Nume` ca câmp principal, astfel încât atunci când legați o persoană de o companie, veți vedea numele ei în vizualizarea companiei.
 

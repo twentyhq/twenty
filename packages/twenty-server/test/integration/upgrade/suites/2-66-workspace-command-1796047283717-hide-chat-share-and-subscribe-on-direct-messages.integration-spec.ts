@@ -19,6 +19,14 @@ const RUN_ON_WORKSPACE_ARGUMENTS = {
 const EXCLUDE_DIRECT_MESSAGES_CLAUSE =
   ' and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
 
+const EXPRESSIONS_AFTER_COMMAND_BY_UNIVERSAL_IDENTIFIER: Record<
+  string,
+  string
+> = {
+  [STANDARD_COMMAND_MENU_ITEMS.shareRecord.universalIdentifier]:
+    `numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")${EXCLUDE_DIRECT_MESSAGES_CLAUSE}`,
+};
+
 const CHAT_COMMAND_MENU_ITEMS = [
   STANDARD_COMMAND_MENU_ITEMS.shareRecord,
   STANDARD_COMMAND_MENU_ITEMS.subscribeToAiChat,
@@ -26,10 +34,15 @@ const CHAT_COMMAND_MENU_ITEMS = [
 ].map(({ universalIdentifier, conditionalAvailabilityExpression }) => {
   assertIsDefinedOrThrow(conditionalAvailabilityExpression);
 
+  const expressionAfterCommand =
+    EXPRESSIONS_AFTER_COMMAND_BY_UNIVERSAL_IDENTIFIER[universalIdentifier] ??
+    conditionalAvailabilityExpression;
+
   return {
     universalIdentifier,
     currentExpression: conditionalAvailabilityExpression,
-    formerExpression: conditionalAvailabilityExpression.replace(
+    expressionAfterCommand,
+    formerExpression: expressionAfterCommand.replace(
       EXCLUDE_DIRECT_MESSAGES_CLAUSE,
       '',
     ),
@@ -95,9 +108,11 @@ describe('2-66 workspace command - hide chat share and subscribe on direct messa
 
     for (const {
       universalIdentifier,
-      currentExpression,
+      expressionAfterCommand,
     } of CHAT_COMMAND_MENU_ITEMS) {
-      expect(await readExpression(universalIdentifier)).toBe(currentExpression);
+      expect(await readExpression(universalIdentifier)).toBe(
+        expressionAfterCommand,
+      );
     }
   });
 

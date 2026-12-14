@@ -5,13 +5,13 @@ description: Guía completa paso a paso para importar personas/contactos en Twen
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Esta guía le llevará paso a paso por el proceso de importar sus contactos (Personas) en Twenty.
 
-## Antes de empezar
+## Antes de empezar {#before-you-start}
 
-### Lista de verificación de requisitos previos
+### Lista de verificación de requisitos previos {#prerequisites-checklist}
 
 <Check>
 Su archivo está en formato CSV, XLSX o XLS
@@ -39,9 +39,9 @@ Todos los campos personalizados existen en **Settings → Data Model**
 Si desea vincular Personas a Empresas, importe primero las Empresas. La Empresa debe existir antes de que pueda hacer referencia a ella.
 </Warning>
 
-## Paso 1: Preparar sus datos de contacto
+## Paso 1: Preparar sus datos de contacto {#step-1-prepare-your-contact-data}
 
-### Campos obligatorios y recomendados
+### Campos obligatorios y recomendados {#required-and-recommended-fields}
 
 | Campo                     | ¿Obligatorio? | Formato           | Notas                              |
 | ------------------------- | ------------- | ----------------- | ---------------------------------- |
@@ -53,7 +53,7 @@ Si desea vincular Personas a Empresas, importe primero las Empresas. La Empresa 
 | **Título del puesto**     | Opcional      | Texto             |                                    |
 | **Campos personalizados** | Opcional      | Varía             | Debe existir en el modelo de datos |
 
-### Formato de correo electrónico
+### Formato de correo electrónico {#email-format}
 
 * Debe tener un formato de correo electrónico válido: `name@domain.com`
 * **Debe ser único** — sin duplicados en su archivo ni en Twenty
@@ -63,7 +63,7 @@ Si desea vincular Personas a Empresas, importe primero las Empresas. La Empresa 
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Formato de teléfono
+### Formato de teléfono {#phone-format}
 
 Teléfono es un **campo anidado** que requiere varias columnas:
 
@@ -73,7 +73,7 @@ Teléfono es un **campo anidado** que requiere varias columnas:
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Vincular con Empresas
+### Vincular con Empresas {#linking-to-companies}
 
 Agregue una columna con el identificador único de la Empresa:
 
@@ -86,7 +86,7 @@ Agregue una columna con el identificador único de la Empresa:
 **Use el formato de URL del dominio** (`https://acme.com`), no la etiqueta. Esto coincide con cómo se almacenan las Empresas en Twenty.
 </Note>
 
-### Estructura de CSV de ejemplo
+### Estructura de CSV de ejemplo {#sample-csv-structure}
 
 ```csv
 firstName,lastName,email,jobTitle,companyDomain,Phones / Primary Phone Number,Phones / Primary Phone Country Code
@@ -98,7 +98,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 **Consejo profesional:** Haga clic en **Download sample file** durante la importación o exporte algunas Personas existentes para ver los nombres de columna exactos que Twenty espera.
 </Note>
 
-## Paso 2: Acceder a la función de importación
+## Paso 2: Acceder a la función de importación {#step-2-access-the-import-feature}
 
 **Opción 1: Desde la vista de Personas**
 
@@ -113,13 +113,13 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 3. Seleccione **Import records**
 4. Elija **People**
 
-## Paso 3: Cargar su archivo
+## Paso 3: Cargar su archivo {#step-3-upload-your-file}
 
 1. Haga clic en **Select file**
 2. Elija su archivo CSV, XLSX o XLS
 3. Espere a que Twenty analice su archivo
 
-## Paso 4: Asignar sus columnas
+## Paso 4: Asignar sus columnas {#step-4-map-your-columns}
 
 Twenty intenta automáticamente hacer coincidir sus columnas con los campos. Revise y ajuste:
 
@@ -127,7 +127,7 @@ Twenty intenta automáticamente hacer coincidir sus columnas con los campos. Rev
 2. **Corrija las asignaciones incorrectas** — haga clic en la lista desplegable para seleccionar el campo correcto
 3. **Omitir columnas** — seleccione **Do not map** para las columnas que no desea importar
 
-### Reglas importantes de asignación
+### Reglas importantes de asignación {#important-mapping-rules}
 
 | Tipo de columna                  | Asignar a                      | Notas                                     |
 | -------------------------------- | ------------------------------ | ----------------------------------------- |
@@ -138,7 +138,7 @@ Twenty intenta automáticamente hacer coincidir sus columnas con los campos. Rev
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-### Asignar la relación Company
+### Asignar la relación Company {#mapping-the-company-relation}
 
 Al asignar la columna de empresa:
 
@@ -152,7 +152,7 @@ Al asignar la columna de empresa:
 No mapees ambos `companyId` y `companyDomain`. Elige uno — preferiblemente el dominio, ya que es legible para humanos.
 </Warning>
 
-## Paso 5: Mapea los valores de campos Select
+## Paso 5: Mapea los valores de campos Select {#step-5-map-select-field-values}
 
 Si tienes campos Select o Multi-Select (como Fuente del lead):
 
@@ -164,7 +164,7 @@ Si tienes campos Select o Multi-Select (como Fuente del lead):
 Las opciones de Select usan **nombres de API**, no las etiquetas visibles. Para verlos, abra el campo en **Configuración → Modelo de datos** y luego elija **Mostrar valores de API** en el menú **⋮** junto a **Opciones**.
 </Note>
 
-## Paso 6: Revisa y corrige errores
+## Paso 6: Revisa y corrige errores {#step-6-review-and-fix-errors}
 
 Antes de completar la importación, Twenty valida tus datos:
 
@@ -173,7 +173,7 @@ Antes de completar la importación, Twenty valida tus datos:
 3. **Corrige los errores directamente** — haz clic en una celda y edita el valor
 4. **Elimina las filas problemáticas** — haz clic en la X para omitir esa fila
 
-### Errores comunes al importar contactos
+### Errores comunes al importar contactos {#common-contact-import-errors}
 
 | Error                                       | Causa                                                     | Solución                                               |
 | ------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------ |
@@ -182,14 +182,14 @@ Antes de completar la importación, Twenty valida tus datos:
 | **Relación no encontrada**                  | La Empresa no existe                                      | Importa primero las Empresas o corrige la referencia   |
 | **Falta un campo obligatorio**              | El campo obligatorio está vacío                           | Rellena el valor o elimina la fila                     |
 
-## Paso 7: Completa la importación
+## Paso 7: Completa la importación {#step-7-complete-the-import}
 
 1. Revisa el resumen de la importación
 2. Haz clic en **Confirmar** para importar
 3. Espera a que la importación finalice
 4. Verifica revisando algunos registros y sus enlaces a la Empresa
 
-## Después de importar contactos
+## Después de importar contactos {#after-importing-contacts}
 
 ¡Tus contactos ya están en Twenty! Próximos Pasos:
 
@@ -197,7 +197,7 @@ Antes de completar la importación, Twenty valida tus datos:
 2. **Importa Oportunidades** — si es necesario, vincúlalas a Personas y Empresas
 3. **Configura la sincronización del correo** — conecta tu buzón para ver el historial de correos en los registros de contacto
 
-## Actualizar contactos existentes
+## Actualizar contactos existentes {#updating-existing-contacts}
 
 Para actualizar contactos en lugar de crear nuevos:
 
@@ -207,7 +207,7 @@ Para actualizar contactos en lugar de crear nuevos:
 
 Consulta [Cómo actualizar registros existentes](/es/user-guide/data-migration/how-tos/update-existing-records-via-import) para más detalles.
 
-## Preguntas frecuentes
+## Preguntas frecuentes {#faq}
 
 <AccordionGroup>
   <Accordion title="¿Por qué dos Personas no pueden tener el mismo correo electrónico?">
@@ -235,7 +235,7 @@ Consulta [Cómo actualizar registros existentes](/es/user-guide/data-migration/h
   </Accordion>
 </AccordionGroup>
 
-## Solución de Problemas
+## Solución de Problemas {#troubleshooting}
 
 ¿Tienes problemas? Consulta:
 

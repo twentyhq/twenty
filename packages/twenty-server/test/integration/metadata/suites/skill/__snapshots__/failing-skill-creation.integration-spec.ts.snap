@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Skill creation should fail when content is empty string 1`] = `
 {
@@ -15,7 +15,7 @@ exports[`Skill creation should fail when content is empty string 1`] = `
             },
           ],
           "flatEntityMinimalInformation": {
-            "name": "emptyContentSkill",
+            "name": "empty-content-skill",
             "universalIdentifier": Any<String>,
           },
           "metadataName": "skill",
@@ -65,7 +65,7 @@ exports[`Skill creation should fail when label is empty string 1`] = `
             },
           ],
           "flatEntityMinimalInformation": {
-            "name": "emptyLabelSkill",
+            "name": "empty-label-skill",
             "universalIdentifier": Any<String>,
           },
           "metadataName": "skill",
@@ -110,12 +110,12 @@ exports[`Skill creation should fail when name already exists 1`] = `
           "errors": [
             {
               "code": "SKILL_ALREADY_EXISTS",
-              "message": "Skill with name "existingTestSkill" already exists",
+              "message": "Skill with name "existing-test-skill" already exists",
               "userFriendlyMessage": "A skill with this name already exists",
             },
           ],
           "flatEntityMinimalInformation": {
-            "name": "existingTestSkill",
+            "name": "existing-test-skill",
             "universalIdentifier": Any<String>,
           },
           "metadataName": "skill",
@@ -146,6 +146,42 @@ exports[`Skill creation should fail when name is missing 1`] = `
     "userFriendlyMessage": "An error occurred.",
   },
   "message": "Field "name" of required type "String!" was not provided.",
+  "name": "GraphQLError",
+}
+`;
+
+exports[`Skill creation should fail when name is not lowercase and hyphenated 1`] = `
+{
+  "extensions": {
+    "code": "METADATA_VALIDATION_FAILED",
+    "errors": {
+      "skill": [
+        {
+          "errors": [
+            {
+              "code": "INVALID_SKILL_INPUT",
+              "message": "Skill name "camelCaseSkill" must be lowercase letters, digits and single hyphens, up to 64 characters",
+              "userFriendlyMessage": "Skill name must be lowercase letters, digits and single hyphens, up to 64 characters",
+            },
+          ],
+          "flatEntityMinimalInformation": {
+            "name": "camelCaseSkill",
+            "universalIdentifier": Any<String>,
+          },
+          "metadataName": "skill",
+          "status": "fail",
+          "type": "create",
+        },
+      ],
+    },
+    "message": "Validation failed for 1 skill",
+    "summary": {
+      "skill": 1,
+      "totalErrors": 1,
+    },
+    "userFriendlyMessage": "Skill name must be lowercase letters, digits and single hyphens, up to 64 characters",
+  },
+  "message": "Multiple validation errors occurred while creating skill",
   "name": "GraphQLError",
 }
 `;

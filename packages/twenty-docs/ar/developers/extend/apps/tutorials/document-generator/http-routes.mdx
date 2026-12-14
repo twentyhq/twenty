@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 نفس المعالج يمكنه أيضا الإجابة على طلبات HTTP. سوف نضيف مسارين:
 
@@ -19,7 +19,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
 (مثلًا: `http://localhost:2020/s/documents/generate`). على Twenty Cloud، يقوم `RestApiClient`
 بمعالجة المسار عبر نطاق وظائف مساحة العمل.
 
-## مسار POST - توليد حسب الطلب
+## مسار POST - توليد حسب الطلب {#post-route-—-generate-on-demand}
 
 هذا يعيد استخدام `generateDocumentHandler`، لذلك لا يوجد منطق لتكراره - مجرد محول رقيق
 الذي يقرأ الجسم المطلوب.
@@ -63,7 +63,7 @@ export default defineLogicFunction({
 أن يقدم رمزا صالحا - المكون الأمامي في الفصل التالي يمر رمز الوصول إلى
 المستخدم تلقائيا.
 
-## مسار GET - يقدم كصفحة على الشبكة
+## مسار GET - يقدم كصفحة على الشبكة {#get-route-—-render-as-a-web-page}
 
 لإرجاع HTML بدلاً من JSON، قم بتدوين الجسم في 'استجابة` مع رأس
 'محتوى - نوع`. هذا المسار عام ('isAuthRerequirered: false\`) بحيث يمكن مشاركة مستند تم إنشاؤه
@@ -135,7 +135,7 @@ export default defineLogicFunction({
 تُعرَض الصفحة باستخدام سياسة بيئة معزولة ما لم تكن واردة من نطاق مخصص لتطبيقك: يمكنها تشغيل البرامج النصية واتباع الروابط، لكنها لا تستطيع استخدام ملفات تعريف الارتباط أو التخزين. لا تتأثر صفحة ثابتة مثل هذه. راجع
 [مكان تشغيل صفحات المسارات](/ar/developers/extend/apps/logic/logic-functions#where-route-pages-run).
 
-## جرب ذلك
+## جرب ذلك {#try-it}
 
 باستخدام قالب وشخص في مساحة العمل الخاصة بك، استدعِ المسار (احصل على رمز من
 **Settings → Developers → API**):

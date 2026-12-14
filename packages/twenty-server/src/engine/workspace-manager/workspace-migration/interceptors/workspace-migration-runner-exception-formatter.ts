@@ -3,6 +3,7 @@ import {
   ConflictError,
   ErrorCode,
 } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
+import { getWorkspaceMigrationRunnerExceptionReportedAction } from 'src/engine/workspace-manager/workspace-migration/interceptors/utils/get-workspace-migration-runner-exception-reported-action.util';
 import {
   type WorkspaceMigrationRunnerException,
   WorkspaceMigrationRunnerExceptionCode,
@@ -32,7 +33,7 @@ export const workspaceMigrationRunnerExceptionFormatter = (
     {
       code: error.code,
       ...(isExecutionFailed && {
-        action: error.action,
+        action: getWorkspaceMigrationRunnerExceptionReportedAction(error),
         errors: {
           ...(error.errors?.actionTranspilation && {
             actionTranspilation: {

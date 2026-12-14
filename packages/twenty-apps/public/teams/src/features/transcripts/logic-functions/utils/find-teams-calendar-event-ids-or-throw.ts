@@ -199,7 +199,14 @@ export const findTeamsCalendarEventIdsOrThrow = async ({
     await listCalendarChannelEventAssociationsOrThrow({
       coreApiClient,
       eventExternalIds: [
-        ...new Set(references.map(({ eventExternalId }) => eventExternalId)),
+        ...new Set(
+          references.flatMap(
+            ({ eventExternalId, seriesMasterEventExternalId }) =>
+              isDefined(seriesMasterEventExternalId)
+                ? [eventExternalId, seriesMasterEventExternalId]
+                : [eventExternalId],
+          ),
+        ),
       ],
     });
   const calendarEventIdsByEventExternalId = groupCalendarEventIdsByKey(
@@ -210,8 +217,14 @@ export const findTeamsCalendarEventIdsOrThrow = async ({
       ],
     ),
   );
-  const isUniquelyAssociated = ({ eventExternalId }: TeamsCalendarReference) =>
-    calendarEventIdsByEventExternalId.get(eventExternalId)?.size === 1;
+  const isUniquelyAssociated = ({
+    eventExternalId,
+    seriesMasterEventExternalId,
+  }: TeamsCalendarReference) =>
+    calendarEventIdsByEventExternalId.get(eventExternalId)?.size === 1 ||
+    (isDefined(seriesMasterEventExternalId) &&
+      calendarEventIdsByEventExternalId.get(seriesMasterEventExternalId)
+        ?.size === 1);
   const uniquelyAssociatedReferences = references.filter(isUniquelyAssociated);
   const iCalUIdFallbackReferences = await addMissingICalUIdsOrThrow({
     accessToken,

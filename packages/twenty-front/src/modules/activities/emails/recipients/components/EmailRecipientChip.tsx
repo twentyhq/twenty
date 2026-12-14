@@ -1,64 +1,19 @@
 import { styled } from '@linaria/react';
-import { type MouseEvent } from 'react';
+import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { LightIconButton } from 'twenty-ui/components/input';
-import { IconX } from 'twenty-ui/icon';
-import { Avatar, Chip } from 'twenty-ui/primitives/data-display';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { ChipsCombobox } from 'twenty-ui/primitives/input';
+import { Avatar } from 'twenty-ui/primitives/data-display';
 
 import { type EmailRecipientResolution } from '@/activities/emails/recipients/hooks/useEmailRecipientsResolution';
 import { type EmailRecipient } from '@/activities/emails/recipients/types/EmailRecipient';
+import { getEmailRecipientKey } from '@/activities/emails/recipients/utils/getEmailRecipientKey';
 import { getEmailIdentityDisplayName } from '@/activities/emails/utils/getEmailIdentityDisplayName';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
-const CHIP_MAX_WIDTH = 240;
-
-const StyledRemove = styled.span`
-  align-items: center;
-  background: ${themeCssVariables.background.tertiary};
-  border-bottom-right-radius: ${themeCssVariables.border.radius.smRound};
-  border-top-right-radius: ${themeCssVariables.border.radius.smRound};
-  bottom: 0;
-  corner-shape: round;
-  display: flex;
-  opacity: 0;
-  pointer-events: none;
-  position: absolute;
-  right: 0;
-  top: 0;
-
-  @media (hover: none) {
-    opacity: 1;
-    pointer-events: auto;
-  }
-`;
-
 const StyledContainer = styled.span`
-  border-radius: ${themeCssVariables.border.radius.smRound};
-  corner-shape: round;
   display: inline-flex;
   max-width: 100%;
   min-width: 0;
-  position: relative;
-
-  &[data-selected='true'] {
-    background: ${themeCssVariables.accent.transparent};
-    box-shadow: 0 0 0 1px ${themeCssVariables.accent.accent9};
-  }
-
-  &[data-invalid='true'] {
-    background: ${themeCssVariables.color.red3};
-    box-shadow: 0 0 0 1px ${themeCssVariables.color.red5};
-  }
-
-  &[data-invalid='true'][data-selected='true'] {
-    box-shadow: 0 0 0 1px ${themeCssVariables.color.red};
-  }
-
-  &:hover ${StyledRemove}, &:focus-within ${StyledRemove} {
-    opacity: 1;
-    pointer-events: auto;
-  }
 
   @keyframes email-recipient-chip-flash {
     0%,
@@ -79,27 +34,20 @@ type EmailRecipientChipProps = {
   recipient: EmailRecipient;
   resolution: EmailRecipientResolution | undefined;
   title: string;
-  chipId?: string;
   isInvalid?: boolean;
-  isSelected?: boolean;
   isFlashing?: boolean;
   onDoubleClick?: () => void;
-  onRemove?: (event: MouseEvent) => void;
-  removeAriaLabel: string;
 };
 
 export const EmailRecipientChip = ({
   recipient,
   resolution,
   title,
-  chipId,
   isInvalid = false,
-  isSelected = false,
   isFlashing = false,
   onDoubleClick,
-  onRemove,
-  removeAriaLabel,
 }: EmailRecipientChipProps) => {
+  const { t } = useLingui();
   const workspaceMember = resolution?.workspaceMember;
   const person = resolution?.person;
 
@@ -118,17 +66,14 @@ export const EmailRecipientChip = ({
   });
 
   return (
-    <StyledContainer
-      id={chipId}
-      title={title}
-      data-selected={isSelected}
-      data-invalid={isInvalid}
-      data-flashing={isFlashing}
-      onDoubleClick={onDoubleClick}
-    >
-      <Chip
-        variant="soft"
-        maxWidth={CHIP_MAX_WIDTH}
+    <StyledContainer data-flashing={isFlashing}>
+      <ChipsCombobox.Chip
+        chipKey={getEmailRecipientKey(recipient.address)}
+        title={title}
+        isInvalid={isInvalid}
+        selectOnClick={false}
+        removeLabel={t`Remove ${recipient.address}`}
+        onDoubleClick={onDoubleClick}
         startElement={
           (isDefined(workspaceMember) || isDefined(person)) && (
             <Avatar
@@ -144,18 +89,7 @@ export const EmailRecipientChip = ({
         }
       >
         {label}
-      </Chip>
-      {isDefined(onRemove) && (
-        <StyledRemove>
-          <LightIconButton
-            size="xs"
-            aria-label={removeAriaLabel}
-            onClick={onRemove}
-          >
-            <IconX />
-          </LightIconButton>
-        </StyledRemove>
-      )}
+      </ChipsCombobox.Chip>
     </StyledContainer>
   );
 };
