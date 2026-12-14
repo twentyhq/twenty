@@ -261,7 +261,7 @@ export class MessageCampaignService {
     const messageChannel =
       await this.messageChannelMetadataService.findCampaignChannel({
         fromAddress,
-        userWorkspaceId,
+        userWorkspaceId: spenders.userWorkspaceId,
         workspaceId,
       });
 
@@ -274,7 +274,7 @@ export class MessageCampaignService {
 
     await this.campaignSenderValidationService.validateSenderOrThrow({
       workspaceId,
-      userWorkspaceId,
+      userWorkspaceId: spenders.userWorkspaceId,
       fromAddress,
       messageChannel,
       recipientCount: sendableRecipients.length,
