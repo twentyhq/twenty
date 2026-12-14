@@ -19,19 +19,30 @@ import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetad
 import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOptionValueFromLabel';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
+import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
 import { convertSettingsFormAiListToSelectOptions } from '@/settings/data-model/fields/forms/select/utils/convertSettingsFormAiListToSelectOptions';
 import {
   FieldMetadataType,
   SettingsFormAiFormType,
 } from '~/generated-metadata/graphql';
 
-export type NewFieldSettingsFormAiValues = {
+type NewFieldBaseSettingsFormAiValues = {
   label: string;
   icon: string | null;
-  options?: FieldMetadataItemOption[];
-  formula?: string;
-  formulaCurrencyCode?: string;
 };
+
+type NewFieldSelectSettingsFormAiValues = {
+  options?: FieldMetadataItemOption[];
+};
+
+type NewFieldFormulaSettingsFormAiValues = Pick<
+  SettingsDataModelFieldFormulaFormValues,
+  'formula' | 'formulaCurrencyCode'
+>;
+
+export type NewFieldSettingsFormAiValues = NewFieldBaseSettingsFormAiValues &
+  NewFieldSelectSettingsFormAiValues &
+  NewFieldFormulaSettingsFormAiValues;
 
 const SELECT_FIELD_TYPES: FieldMetadataType[] = [
   FieldMetadataType.SELECT,
