@@ -1,13 +1,13 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 
-export type AffiliateAudience = {
+type CreatorAudience = {
   title: MessageDescriptor;
   body: MessageDescriptor;
   model: 'megaphone' | 'speech-bubbles' | 'pocket-compass' | 'code-keycap';
 };
 
-export const AFFILIATE_AUDIENCES: readonly AffiliateAudience[] = [
+export const CREATOR_AUDIENCES: readonly CreatorAudience[] = [
   {
     title: msg`Content creators`,
     body: msg`YouTube, newsletters, LinkedIn, TikTok: anyone covering GTM tools.`,
