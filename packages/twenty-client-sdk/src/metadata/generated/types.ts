@@ -10011,6 +10011,18 @@ export default {
                     ]
                 }
             ],
+            "startApplicationChat": [
+                18,
+                {
+                    "modelId": [
+                        4
+                    ],
+                    "text": [
+                        4,
+                        "String!"
+                    ]
+                }
+            ],
             "startChannelSync": [
                 167,
                 {

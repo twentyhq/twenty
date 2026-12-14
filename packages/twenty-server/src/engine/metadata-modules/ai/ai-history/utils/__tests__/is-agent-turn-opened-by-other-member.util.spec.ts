@@ -9,13 +9,6 @@ const RUN_AS_JONY_BY_APPLICATION = {
   context: { applicationId: 'application-id' },
 };
 
-const RUN_AS_JONY = {
-  source: FieldActorSource.MANUAL,
-  workspaceMemberId: 'jony-member-id',
-  name: 'Jony Ive',
-  context: {},
-};
-
 describe('isAgentTurnOpenedByOtherMember', () => {
   it('lets the application read on its own a turn it ran as a member', () => {
     expect(
@@ -51,35 +44,6 @@ describe('isAgentTurnOpenedByOtherMember', () => {
     expect(
       isAgentTurnOpenedByOtherMember({
         createdBy: RUN_AS_JONY_BY_APPLICATION,
-        workspaceMemberId: 'jony-member-id',
-      }),
-    ).toBe(false);
-  });
-
-  it('lets the member read through the application a turn that application ran as them', () => {
-    expect(
-      isAgentTurnOpenedByOtherMember({
-        createdBy: RUN_AS_JONY_BY_APPLICATION,
-        workspaceMemberId: 'jony-member-id',
-        applicationId: 'application-id',
-      }),
-    ).toBe(false);
-  });
-
-  it("keeps the member's own turn from the application reading for them", () => {
-    expect(
-      isAgentTurnOpenedByOtherMember({
-        createdBy: RUN_AS_JONY,
-        workspaceMemberId: 'jony-member-id',
-        applicationId: 'application-id',
-      }),
-    ).toBe(true);
-  });
-
-  it('lets the member read their own turn without an application', () => {
-    expect(
-      isAgentTurnOpenedByOtherMember({
-        createdBy: RUN_AS_JONY,
         workspaceMemberId: 'jony-member-id',
       }),
     ).toBe(false);

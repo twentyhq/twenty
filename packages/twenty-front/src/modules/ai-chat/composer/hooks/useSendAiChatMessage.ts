@@ -38,12 +38,7 @@ export const useSendAiChatMessage = () => {
   const store = useStore();
 
   const sendAiChatMessage = useCallback(
-    async ({
-      threadId,
-      instanceId,
-      onThreadChange,
-      senderApplicationAccessToken,
-    }: AiChatSendTarget) => {
+    async ({ threadId, instanceId, onThreadChange }: AiChatSendTarget) => {
       const currentWorkspace = store.get(currentWorkspaceState.atom);
       const isAiChatInboxEnabled = checkIfFeatureFlagIsEnabledOnWorkspace(
         FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
@@ -162,7 +157,6 @@ export const useSendAiChatMessage = () => {
           quotedMessageId: null,
           instanceId,
           onThreadChange,
-          senderApplicationAccessToken,
         });
         return;
       }
@@ -238,7 +232,6 @@ export const useSendAiChatMessage = () => {
         quotedMessageId,
         instanceId,
         onThreadChange,
-        senderApplicationAccessToken,
       });
     },
     [

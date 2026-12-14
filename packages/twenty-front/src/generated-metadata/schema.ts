@@ -4217,6 +4217,7 @@ export type Mutation = {
   skipSyncEmailOnboardingStep: OnboardingStepSuccess;
   snoozeAgentChatThreadInChannel: Scalars['Boolean']['output'];
   startAppChannelConversation: SendAppChannelMessageOutput;
+  startApplicationChat: AgentChatThread;
   startChannelSync: ChannelSyncSuccess;
   startWorkspaceSetupChat: StartWorkspaceSetupChatResult;
   stopAgentChatStream: Scalars['Boolean']['output'];
@@ -5456,6 +5457,12 @@ export type MutationSnoozeAgentChatThreadInChannelArgs = {
 
 export type MutationStartAppChannelConversationArgs = {
   input: StartAppChannelConversationInput;
+};
+
+
+export type MutationStartApplicationChatArgs = {
+  modelId?: InputMaybe<Scalars['String']['input']>;
+  text: Scalars['String']['input'];
 };
 
 

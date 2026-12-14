@@ -67,7 +67,6 @@ export const useSendAiChatMessageToThread = () => {
       quotedMessageId,
       instanceId,
       onThreadChange,
-      senderApplicationAccessToken,
     }: AiChatMessageToSend) => {
       const isSendingMessageAtom =
         aiChatThreadReplyIsSendingFamilyState.atomFamily({ threadId });
@@ -170,13 +169,6 @@ export const useSendAiChatMessageToThread = () => {
               : undefined,
             quotedMessageId,
           },
-          context: isDefined(senderApplicationAccessToken)
-            ? {
-                headers: {
-                  Authorization: `Bearer ${senderApplicationAccessToken}`,
-                },
-              }
-            : undefined,
         });
 
         const isAssistantReplying =

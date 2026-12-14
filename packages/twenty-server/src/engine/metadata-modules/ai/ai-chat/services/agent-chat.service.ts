@@ -41,6 +41,7 @@ type AddMessageArgs = {
   id?: string;
   workspaceId: string;
   workspaceMemberId?: string;
+  applicationId?: string;
 };
 
 @Injectable()
@@ -62,15 +63,18 @@ export class AgentChatService {
   private getMessageSenderValues({
     workspaceId,
     workspaceMemberId,
+    applicationId,
   }: {
     workspaceId: string;
     workspaceMemberId?: string;
+    applicationId?: string;
   }) {
     return {
       senderWorkspaceMemberId: workspaceMemberId ?? null,
       senderApplicationId: resolveMessageSenderApplicationId({
         workspaceId,
         workspaceMemberId,
+        applicationId,
       }),
     };
   }
@@ -84,23 +88,12 @@ export class AgentChatService {
   }): ActorMetadata | undefined {
     const context = workspaceAuthContextStorage.getStore();
 
-    if (
-      !isDefined(context) ||
-      !isUserAuthContext(context) ||
-      context.workspace.id !== workspaceId ||
-      context.workspaceMemberId !== workspaceMemberId
-    ) {
-      return undefined;
-    }
-
-    const actor = buildActorMetadataFromAuthContext(context);
-
-    return isDefined(context.application)
-      ? {
-          ...actor,
-          context: { ...actor.context, applicationId: context.application.id },
-        }
-      : actor;
+    return isDefined(context) &&
+      isUserAuthContext(context) &&
+      context.workspace.id === workspaceId &&
+      context.workspaceMemberId === workspaceMemberId
+      ? buildActorMetadataFromAuthContext(context)
+      : undefined;
   }
 
   // A message opening its own turn runs the agent unless the caller says nothing will
@@ -111,6 +104,7 @@ export class AgentChatService {
     id,
     workspaceId,
     workspaceMemberId,
+    applicationId,
     scope,
   }: AddMessageArgs & { scope?: AgentHistoryTransactionScope }) {
     const turnId = await this.conversationWriterService.insertTurn({
@@ -125,6 +119,7 @@ export class AgentChatService {
     const senderValues = this.getMessageSenderValues({
       workspaceId,
       workspaceMemberId,
+      applicationId,
     });
     const processedAt = new Date();
 
@@ -156,17 +151,27 @@ export class AgentChatService {
     threadId,
     workspaceId,
     workspaceMemberId,
+    applicationId,
   }: {
     threadId: string;
     workspaceId: string;
     workspaceMemberId: string;
+    applicationId: string | null;
   }): Promise<string> {
+    const actor = this.getMessageSenderActor({
+      workspaceId,
+      workspaceMemberId,
+    });
+
     return this.conversationWriterService.insertTurn({
       workspaceId,
       threadId,
       agentId: null,
       status: AgentTurnStatus.RUNNING,
-      createdBy: this.getMessageSenderActor({ workspaceId, workspaceMemberId }),
+      createdBy:
+        isDefined(actor) && isDefined(applicationId)
+          ? { ...actor, context: { ...actor.context, applicationId } }
+          : actor,
     });
   }
 
@@ -360,9 +365,6 @@ export class AgentChatService {
     return this.getMessagesVisibleTo({
       threadId,
       workspaceMemberId,
-      applicationId:
-        resolveMessageSenderApplicationId({ workspaceId, workspaceMemberId }) ??
-        undefined,
       workspaceId,
     });
   }

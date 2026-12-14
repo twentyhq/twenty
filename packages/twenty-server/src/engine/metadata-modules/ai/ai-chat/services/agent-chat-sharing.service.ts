@@ -13,7 +13,6 @@ import { type ObjectRecordsOperationType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
-import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
 import { buildRecordShareLockKey } from 'src/engine/permissions/record-share/utils/build-record-share-lock-key.util';
@@ -217,51 +216,8 @@ export class AgentChatSharingService {
   }): Promise<void> {
     await this.workspaceOrmManager.executeInWorkspaceContext(
       () => this.assertOperationAllowed(threadId, operationType),
-      await this.resolveThreadAccessAuthContext({ authContext, threadId }),
+      authContext,
     );
-  }
-
-  private async resolveThreadAccessAuthContext({
-    authContext,
-    threadId,
-  }: {
-    authContext: AgentInboxCallerAuthContext;
-    threadId: string;
-  }): Promise<AgentInboxCallerAuthContext> {
-    if (
-      !isUserAuthContext(authContext) ||
-      !isDefined(authContext.application) ||
-      !(await this.isThreadStartedByApplication({
-        workspaceId: authContext.workspace.id,
-        threadId,
-        applicationId: authContext.application.id,
-      }))
-    ) {
-      return authContext;
-    }
-
-    return this.getAuthContextOrThrow({
-      workspaceId: authContext.workspace.id,
-      workspaceMemberId: authContext.workspaceMemberId,
-      applicationId: null,
-    });
-  }
-
-  private async isThreadStartedByApplication({
-    workspaceId,
-    threadId,
-    applicationId,
-  }: {
-    workspaceId: string;
-    threadId: string;
-    applicationId: string;
-  }): Promise<boolean> {
-    const firstMessage = await this.agentMessageRepository.findOne(
-      workspaceId,
-      { where: { threadId }, order: { createdAt: 'ASC', id: 'ASC' } },
-    );
-
-    return firstMessage?.senderApplicationId === applicationId;
   }
 
   async findReadableThreadIds({
@@ -394,7 +350,6 @@ export class AgentChatSharingService {
   async createThread(args: {
     workspaceId: string;
     workspaceMemberId: string;
-    applicationId?: string | null;
     id?: string;
     title?: string;
     // filed under done for its owner, until activity brings it back to their inbox

@@ -104,7 +104,6 @@ export class AgentChatMemberMessageSenderService {
         isNonEmptyArray(addressing.mentionedWorkspaceMemberIds));
     const createdThread = await this.chatThreadService.createThreadIfMissing({
       ...threadAccess,
-      applicationId: null,
       isAssistantMentioned,
       isInitialAssistantParticipant: assistant.isInitiallyIncluded,
       mentionedWorkspaceMemberIds: addressing.mentionedWorkspaceMemberIds,
@@ -128,11 +127,8 @@ export class AgentChatMemberMessageSenderService {
       threadId: target.threadId,
       excludedMessage: storedMessage ?? undefined,
     }));
-    const writableThread = await this.chatThreadService.getWritableThread(
-      isDefined(createdThread)
-        ? { ...threadAccess, applicationId: null }
-        : threadAccess,
-    );
+    const writableThread =
+      await this.chatThreadService.getWritableThread(threadAccess);
     const isDirectMessage =
       writableThread.conversationType ===
       AgentChatThreadConversationType.DIRECT_MESSAGE;

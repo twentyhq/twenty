@@ -45,9 +45,6 @@ const mockNavigateApp = jest.fn<
   options?.onDestinationPageInitialization?.(DESTINATION_PAGE_ID),
 );
 const mockRequestApplicationAccessTokenRefresh = jest.fn();
-const mockLoadFrontComponentApplicationTokenPair = jest.fn(async () => ({
-  applicationAccessToken: { token: 'application-access-token' },
-}));
 const mockOpenConfirmationModal = jest.fn();
 const mockNavigateSidePanel = jest.fn();
 const mockOpenRecordInSidePanel = jest.fn();
@@ -92,8 +89,6 @@ jest.mock(
   '@/front-components/hooks/useFrontComponentApplicationTokenPair',
   () => ({
     useFrontComponentApplicationTokenPair: () => ({
-      loadFrontComponentApplicationTokenPair:
-        mockLoadFrontComponentApplicationTokenPair,
       requestApplicationAccessTokenRefresh:
         mockRequestApplicationAccessTokenRefresh,
     }),
@@ -114,6 +109,14 @@ const mockOpenAskAiPageWithPreprompt = jest.fn();
 jest.mock('@/ai-chat/composer/hooks/useOpenAskAiPageWithPreprompt', () => ({
   useOpenAskAiPageWithPreprompt: () => ({
     openAskAiPageWithPreprompt: mockOpenAskAiPageWithPreprompt,
+  }),
+}));
+
+const mockStartFrontComponentAiChat = jest.fn();
+
+jest.mock('@/front-components/hooks/useStartFrontComponentAiChat', () => ({
+  useStartFrontComponentAiChat: () => ({
+    startFrontComponentAiChat: mockStartFrontComponentAiChat,
   }),
 }));
 
@@ -747,7 +750,7 @@ describe('useFrontComponentExecutionContext', () => {
       expect(mockSetSidePanelSearch).toHaveBeenCalledWith('');
     });
 
-    it('sends an AskAI preprompt with the front component application token', async () => {
+    it('starts the AskAI chat through the application when the preprompt is sent', async () => {
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
       });
@@ -757,25 +760,25 @@ describe('useFrontComponentExecutionContext', () => {
           {
             page: SidePanelPages.AskAI,
             pageTitle: 'Ask AI',
-            preprompt: { text: 'Summarize this company', mode: 'SEND' },
+            preprompt: {
+              text: 'Summarize this company',
+              mode: 'SEND',
+              model: 'FAST',
+            },
           },
         );
       });
 
-      expect(mockLoadFrontComponentApplicationTokenPair).toHaveBeenCalledWith(
-        APPLICATION_ID,
-      );
-      expect(mockOpenAskAiPageWithPreprompt).toHaveBeenCalledTimes(1);
-      expect(mockOpenAskAiPageWithPreprompt).toHaveBeenCalledWith(
-        expect.objectContaining({
-          mode: 'SEND',
-          senderApplicationAccessToken: 'application-access-token',
-        }),
-      );
+      expect(mockStartFrontComponentAiChat).toHaveBeenCalledWith({
+        applicationId: APPLICATION_ID,
+        text: 'Summarize this company',
+        model: 'FAST',
+      });
+      expect(mockOpenAskAiPageWithPreprompt).not.toHaveBeenCalled();
       expect(mockNavigateSidePanel).not.toHaveBeenCalled();
     });
 
-    it('stages an AskAI draft without the application token', async () => {
+    it('stages the AskAI preprompt as a draft when it is not sent', async () => {
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
       });
@@ -790,12 +793,9 @@ describe('useFrontComponentExecutionContext', () => {
         );
       });
 
-      expect(mockLoadFrontComponentApplicationTokenPair).not.toHaveBeenCalled();
+      expect(mockStartFrontComponentAiChat).not.toHaveBeenCalled();
       expect(mockOpenAskAiPageWithPreprompt).toHaveBeenCalledWith(
-        expect.objectContaining({
-          mode: 'PREFILL',
-          senderApplicationAccessToken: undefined,
-        }),
+        expect.objectContaining({ mode: 'PREFILL' }),
       );
     });
   });

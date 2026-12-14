@@ -4010,6 +4010,7 @@ type Mutation {
   skipSyncEmailOnboardingStep(isAutoSkipped: Boolean! = false): OnboardingStepSuccess!
   snoozeAgentChatThreadInChannel(snoozedUntil: DateTime!, threadId: UUID!): Boolean!
   startAppChannelConversation(input: StartAppChannelConversationInput!): SendAppChannelMessageOutput!
+  startApplicationChat(modelId: String, text: String!): AgentChatThread!
   startChannelSync(connectedAccountId: UUID!): ChannelSyncSuccess!
   startWorkspaceSetupChat(companyContext: JSON, personContext: JSON): StartWorkspaceSetupChatResult!
   stopAgentChatStream(threadId: UUID!): Boolean!

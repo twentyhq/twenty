@@ -7,13 +7,18 @@ import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/
 import { UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
 import { Args, Mutation, Query } from '@nestjs/graphql';
 
+import { randomUUID } from 'crypto';
 import GraphQLJSON from 'graphql-type-json';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { withWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
@@ -73,6 +78,7 @@ export class AgentChatResolver {
     private readonly threadLifecycleService: AgentChatThreadLifecycleService,
     private readonly memberMessageSenderService: AgentChatMemberMessageSenderService,
     private readonly directMessageIdentityService: AgentChatDirectMessageIdentityService,
+    private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
   ) {}
 
   @Query(() => AgentChatThreadDTO)
@@ -197,6 +203,64 @@ export class AgentChatResolver {
       recipientParticipantWorkspaceMemberIds:
         result.delivery.deliveredRecipientWorkspaceMemberIds,
     };
+  }
+
+  @Mutation(() => AgentChatThreadDTO)
+  async startApplicationChat(
+    @Args('text') text: string,
+    @Args('modelId', { type: () => String, nullable: true })
+    modelId: string | undefined,
+    @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthApplication() application: FlatApplication,
+  ) {
+    const threadAccess = {
+      workspaceId: workspace.id,
+      workspaceMemberId,
+      threadId: randomUUID(),
+    };
+    const memberAuthContext =
+      await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
+        workspaceId: workspace.id,
+        workspaceMemberId,
+        applicationId: null,
+      });
+
+    return withWorkspaceAuthContext(memberAuthContext, async () => {
+      const result = await this.memberMessageSenderService.sendMemberMessage({
+        actor: {
+          workspaceId: workspace.id,
+          workspaceMemberId,
+          userWorkspaceId,
+          applicationId: application.id,
+        },
+        callerAuthContext: memberAuthContext,
+        target: { threadId: threadAccess.threadId },
+        message: { text },
+        addressing: {
+          mentionedWorkspaceMemberIds: [],
+          initialRecipientWorkspaceMemberIds: [],
+        },
+        assistant: {
+          isMentioned: false,
+          isInitiallyIncluded: true,
+          isReplyRequested: true,
+        },
+        execution: { modelId, browsingContext: null },
+      });
+
+      if (isDefined(result.streamId) && isDefined(result.turnId)) {
+        tagAiChatStreamScope({
+          streamId: result.streamId,
+          turnId: result.turnId,
+          threadId: threadAccess.threadId,
+          workspaceId: workspace.id,
+        });
+      }
+
+      return this.threadService.getWritableThread(threadAccess);
+    });
   }
 
   @Mutation(() => SendChatMessageResultDTO)

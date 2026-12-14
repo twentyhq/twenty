@@ -38,6 +38,7 @@ import { useUnmountCommand } from '@/command-menu-item/engine-command/hooks/useU
 import { commandMenuItemProgressFamilyState } from '@/command-menu-item/states/commandMenuItemProgressFamilyState';
 import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
+import { useStartFrontComponentAiChat } from '@/front-components/hooks/useStartFrontComponentAiChat';
 import { getMediaFileExtension } from '@/front-components/media-session/utils/getMediaFileExtension';
 import { isNonEmptyBlob } from '@/front-components/utils/isNonEmptyBlob';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
@@ -161,12 +162,11 @@ export const useFrontComponentExecutionContext = ({
   const location = useLocation();
   const store = useStore();
   const contextStoreInstanceId = useContextStoreInstanceId();
-  const {
-    loadFrontComponentApplicationTokenPair,
-    requestApplicationAccessTokenRefresh,
-  } = useFrontComponentApplicationTokenPair();
+  const { requestApplicationAccessTokenRefresh } =
+    useFrontComponentApplicationTokenPair();
   const { openConfirmationModal } = useCommandMenuConfirmationModal();
   const { openAskAiPageWithPreprompt } = useOpenAskAiPageWithPreprompt();
+  const { startFrontComponentAiChat } = useStartFrontComponentAiChat();
   const { navigateSidePanel } = useNavigateSidePanel();
   const { openRecordInSidePanel: openRecordInSidePanelInternal } =
     useOpenRecordInSidePanel();
@@ -414,20 +414,21 @@ export const useFrontComponentExecutionContext = ({
         isDefined(params.preprompt) &&
         isNonEmptyString(params.preprompt.text)
       ) {
-        const senderApplicationAccessToken =
-          params.preprompt.mode === 'SEND'
-            ? (await loadFrontComponentApplicationTokenPair(applicationId))
-                .applicationAccessToken.token
-            : undefined;
-
-        openAskAiPageWithPreprompt({
-          serializedDocument: serializePlainTextAsAdvancedTextEditorDocument(
-            params.preprompt.text,
-          ),
-          mode: params.preprompt.mode,
-          model: params.preprompt.model,
-          senderApplicationAccessToken,
-        });
+        if (params.preprompt.mode === 'SEND') {
+          await startFrontComponentAiChat({
+            applicationId,
+            text: params.preprompt.text,
+            model: params.preprompt.model,
+          });
+        } else {
+          openAskAiPageWithPreprompt({
+            serializedDocument: serializePlainTextAsAdvancedTextEditorDocument(
+              params.preprompt.text,
+            ),
+            mode: params.preprompt.mode,
+            model: params.preprompt.model,
+          });
+        }
 
         if (params.shouldResetSearchState === true) {
           setSidePanelSearch('');
