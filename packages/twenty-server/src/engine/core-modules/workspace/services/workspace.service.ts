@@ -132,7 +132,10 @@ import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/ge
 import { WorkspaceSchemaService } from 'src/engine/workspace-datasource/workspace-schema.service';
 import { prefillCompanies } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-companies.util';
 import { prefillDashboards } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-dashboards.util';
-import { prefillOpportunities } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-opportunities.util';
+import {
+  assignPrefilledOpportunitiesToCreator,
+  prefillOpportunities,
+} from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-opportunities.util';
 import { prefillPeople } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-people.util';
 import { prefillWorkflowCommandMenuItems } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-workflow-command-menu-items.util';
 import { prefillWorkflows } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-workflows.util';
@@ -767,6 +770,12 @@ export class WorkspaceService {
 
       await this.userWorkspaceService.createWorkspaceMember(workspace.id, user);
 
+      await assignPrefilledOpportunitiesToCreator(
+        this.coreDataSource.manager,
+        getWorkspaceSchemaName(workspace.id),
+        user.id,
+      );
+
       const activationStatus =
         (await this.billingService.hasWorkspaceAnySubscription(workspace.id))
           ? WorkspaceActivationStatus.ACTIVE
@@ -831,7 +840,6 @@ export class WorkspaceService {
       try {
         await this.preCreateWorkspace();
       } catch (error) {
-        this.logger.error('Failed to pre-create a workspace', error);
         this.exceptionHandlerService.captureExceptions([error as Error]);
       }
     }
@@ -870,6 +878,8 @@ export class WorkspaceService {
         activationStatus: WorkspaceActivationStatus.PRE_CREATED,
       });
     } catch (error) {
+      this.logger.error(`Failed to pre-create workspace ${workspaceId}`, error);
+
       await this.deleteWorkspace(workspaceId).catch((deletionError) =>
         this.exceptionHandlerService.captureExceptions([deletionError]),
       );

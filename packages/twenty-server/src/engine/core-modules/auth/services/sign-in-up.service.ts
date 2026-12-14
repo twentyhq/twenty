@@ -558,7 +558,20 @@ export class SignInUpService {
   ): Promise<void> {
     await this.assertSignUpEnabled();
 
-    const workspaceCount = await this.workspaceRepository.count();
+    // unclaimed pool workspaces have no user yet, so they must not use up the quota they are meant to serve
+    const workspaceCount = await this.workspaceRepository
+      .createQueryBuilder('workspace')
+      .where(
+        `NOT (workspace."activationStatus" IN (:...poolStatuses)
+          AND NOT EXISTS (SELECT 1 FROM core."userWorkspace" "userWorkspace" WHERE "userWorkspace"."workspaceId" = workspace.id))`,
+        {
+          poolStatuses: [
+            WorkspaceActivationStatus.PRE_CREATED,
+            WorkspaceActivationStatus.ONGOING_CREATION,
+          ],
+        },
+      )
+      .getCount();
 
     if (workspaceCount === 0) {
       return;

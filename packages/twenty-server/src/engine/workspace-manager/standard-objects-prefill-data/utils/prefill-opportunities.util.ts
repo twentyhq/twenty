@@ -33,15 +33,6 @@ export const prefillOpportunities = async (
   entityManager: EntityManager,
   schemaName: string,
 ) => {
-  const workspaceMember = await entityManager
-    .createQueryBuilder()
-    .select('id')
-    .from(`${schemaName}.workspaceMember`, 'workspaceMember')
-    .limit(1)
-    .getRawOne();
-
-  const ownerId = workspaceMember?.id ?? null;
-
   await entityManager
     .createQueryBuilder()
     .insert()
@@ -55,7 +46,6 @@ export const prefillOpportunities = async (
       'position',
       'companyId',
       'pointOfContactId',
-      'ownerId',
       'createdBySource',
       'createdByWorkspaceMemberId',
       'createdByName',
@@ -75,7 +65,6 @@ export const prefillOpportunities = async (
         position: 1,
         companyId: STRIPE_ID,
         pointOfContactId: PATRICK_COLLISON_ID,
-        ownerId,
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'System',
@@ -93,7 +82,6 @@ export const prefillOpportunities = async (
         position: 2,
         companyId: ANTHROPIC_ID,
         pointOfContactId: DARIO_AMODEI_ID,
-        ownerId,
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'System',
@@ -111,7 +99,6 @@ export const prefillOpportunities = async (
         position: 3,
         companyId: NOTION_ID,
         pointOfContactId: IVAN_ZHAO_ID,
-        ownerId,
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'System',
@@ -129,7 +116,6 @@ export const prefillOpportunities = async (
         position: 4,
         companyId: STRIPE_ID,
         pointOfContactId: PATRICK_COLLISON_ID,
-        ownerId,
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'System',
@@ -147,7 +133,6 @@ export const prefillOpportunities = async (
         position: 5,
         companyId: AIRBNB_ID,
         pointOfContactId: BRIAN_CHESKY_ID,
-        ownerId,
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'System',
@@ -165,7 +150,6 @@ export const prefillOpportunities = async (
         position: 6,
         companyId: FIGMA_ID,
         pointOfContactId: DYLAN_FIELD_ID,
-        ownerId,
         createdBySource: FieldActorSource.SYSTEM,
         createdByWorkspaceMemberId: null,
         createdByName: 'System',
@@ -176,4 +160,27 @@ export const prefillOpportunities = async (
     ])
     .returning('*')
     .execute();
+};
+
+const PREFILLED_OPPORTUNITY_IDS = [
+  OPPORTUNITY_STRIPE_PLATFORM_MIGRATION_ID,
+  OPPORTUNITY_ANTHROPIC_AI_MODEL_ID,
+  OPPORTUNITY_NOTION_WORKSPACE_ID,
+  OPPORTUNITY_STRIPE_API_INTEGRATION_ID,
+  OPPORTUNITY_AIRBNB_ENTERPRISE_ID,
+  OPPORTUNITY_FIGMA_DESIGN_ID,
+];
+
+// prefill runs before the creator has a workspace member, so ownership is set once they do
+export const assignPrefilledOpportunitiesToCreator = async (
+  entityManager: EntityManager,
+  schemaName: string,
+  userId: string,
+) => {
+  await entityManager.query(
+    `UPDATE "${schemaName}"."opportunity"
+     SET "ownerId" = (SELECT "id" FROM "${schemaName}"."workspaceMember" WHERE "userId" = $1 LIMIT 1)
+     WHERE "id" = ANY($2) AND "ownerId" IS NULL`,
+    [userId, PREFILLED_OPPORTUNITY_IDS],
+  );
 };

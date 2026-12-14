@@ -12,6 +12,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceService } from 'src/engine/core-modules/workspace/services/workspace.service';
+import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
 const ADMIN_PERMISSIONS = {
   isEditable: false,
@@ -92,5 +93,13 @@ describe('A new workspace gives the custom application its own default role', ()
       ...UNASSIGNABLE_ROLE,
       applicationId: customApplicationId,
     });
+  });
+
+  it('makes the creator owner of the prefilled opportunities', async () => {
+    const unownedOpportunities = await globalThis.testDataSource.query(
+      `SELECT 1 FROM "${getWorkspaceSchemaName(workspaceId as string)}"."opportunity" WHERE "ownerId" IS NULL`,
+    );
+
+    expect(unownedOpportunities).toHaveLength(0);
   });
 });
