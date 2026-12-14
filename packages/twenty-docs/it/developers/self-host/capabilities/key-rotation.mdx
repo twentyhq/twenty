@@ -5,7 +5,7 @@ description: Ruota le chiavi di firma JWT e la chiave di crittografia a riposo.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Twenty ha due famiglie di chiavi indipendenti:
 
@@ -14,21 +14,21 @@ Twenty ha due famiglie di chiavi indipendenti:
 
 `APP_SECRET` è un segreto legacy mantenuto per compatibilità con le versioni precedenti: quando `ENCRYPTION_KEY` non è impostata funge da fallback per la crittografia a riposo / cookie di sessione e continua a verificare i token di accesso HS256 preesistenti. Sarà deprecata.
 
-## Chiavi di firma JWT
+## Chiavi di firma JWT {#jwt-signing-keys}
 
 Ogni chiave contiene una `publicKey` (mantenuta indefinitamente così da poter verificare i token emessi in precedenza), una `privateKey` crittografata (utilizzata solo mentre la chiave è quella corrente), un flag `isCurrent` (esattamente una riga alla volta) e un campo `revokedAt` opzionale.
 
-### Ruotare la chiave corrente
+### Ruotare la chiave corrente {#rotate-the-current-key}
 
 Imposta `SIGNING_KEY_ROTATION_DAYS` per aderire: un cron giornaliero emette quindi una nuova chiave corrente quando quella esistente è più vecchia di tale soglia. Le chiavi precedenti *non* vengono revocate, quindi i token firmati con esse continuano a essere verificati. Lascia la variabile non impostata per disattivare la rotazione automatica.
 
 <Note>La rotazione automatica è disponibile a partire dalla versione v2.6+.</Note>
 
-### Revocare una chiave (solo in caso di fuga di dati / emergenza)
+### Revocare una chiave (solo in caso di fuga di dati / emergenza) {#revoke-a-key-leak-/-emergency-only}
 
 **Impostazioni → Pannello di amministrazione → Salute → Firma Chiavi → Revoke** sulla riga della chiave. Cancella il materiale privato crittografato, imposta `revokedAt` e rifiuta ogni token esistente firmato con quel `kid`. Se si revoca la chiave corrente, una nuova viene generata automaticamente alla prossima richiesta e gli utenti potrebbero dover accedere nuovamente.
 
-## Ruotare `ENCRYPTION_KEY`
+## Ruotare `ENCRYPTION_KEY` {#rotate-encryption_key}
 
 <Note>Il comando `secret-encryption:rotate` descritto di seguito è disponibile dalla v2.6+.</Note>
 
@@ -59,7 +59,7 @@ Ogni valore crittografato è incapsulato come `enc:v2:\<keyId>:\<payload>`, dove
 
 4. **Eliminare il fallback** una volta che `--dry-run` mostra zero righe rimanenti: rimuovere `FALLBACK_ENCRYPTION_KEY` e riavviare.
 
-## Supporto legacy per `APP_SECRET`
+## Supporto legacy per `APP_SECRET` {#legacy-app_secret-support}
 
 Le istanze meno recenti che non hanno mai impostato `ENCRYPTION_KEY` usano `APP_SECRET` come chiave di crittografia a riposo (e come segreto del cookie di sessione, derivato da essa). Questo percorso è mantenuto per compatibilità con le versioni precedenti ma è **deprecato** — imposta una `ENCRYPTION_KEY` dedicata e segui la procedura di rotazione sopra per migrare. `APP_SECRET` continua a essere utilizzata per verificare i token di accesso HS256 legacy.
 

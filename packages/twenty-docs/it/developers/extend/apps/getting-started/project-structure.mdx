@@ -5,7 +5,7 @@ description: Cosa contiene un'app Twenty creata con lo scaffold — file, cartel
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Una nuova app generata da `twenty app init` si presenta così:
 
@@ -46,7 +46,7 @@ my-twenty-app/
   README.md, AGENTS.md, CLAUDE.md, CHANGELOG.md, SETUP.md
 ```
 
-## File principali
+## File principali {#key-files}
 
 | File / Cartella                                                            | Scopo                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,7 +65,7 @@ my-twenty-app/
   **L'organizzazione dei file dipende da te.** Le cartelle sopra sono convenzioni — la CLI rileva le entità tramite analisi AST sulle chiamate a `export default defineEntity(...)` indipendentemente da dove si trova il file.
 </Note>
 
-## Dipendenze
+## Dipendenze {#dependencies}
 
 `twenty app init` inserisce `twenty-sdk`, `twenty-client-sdk` e `twenty-ui` in `devDependencies`, bloccati alla versione dell'SDK selezionata da quella versione della CLI. Mantieni le versioni generate per una nuova app e mantieni tutti e tre i pacchetti sincronizzati durante l'aggiornamento. La CLI può ricevere versioni patch in modo indipendente, quindi la sua versione non deve necessariamente corrispondere a quella di questi pacchetti.
 

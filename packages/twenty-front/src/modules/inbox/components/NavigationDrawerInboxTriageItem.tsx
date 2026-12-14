@@ -10,6 +10,7 @@ import { NavigationDrawerInboxCountBadge } from '@/inbox/components/NavigationDr
 import { INBOX_THREAD_PRESET_FILTER_ICONS } from '@/inbox/constants/InboxThreadPresetFilterIcons';
 import { INBOX_THREAD_PRESET_FILTER_LABELS } from '@/inbox/constants/InboxThreadPresetFilterLabels';
 import { INBOX_INSTANCE_ID } from '@/inbox/constants/InboxInstanceId';
+import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
 import { useOpenInboxPresetFilter } from '@/inbox/hooks/useOpenInboxPresetFilter';
 import { inboxSelectedThreadListSourceState } from '@/inbox/states/inboxSelectedThreadListSourceState';
 import { isInboxOpenThreadPresetFilter } from '@/inbox/utils/isInboxOpenThreadPresetFilter';
@@ -20,14 +21,12 @@ import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/dis
 
 type NavigationDrawerInboxTriageItemProps = {
   presetFilter: AgentChatThreadPresetFilter;
-  count?: number;
-  isUnread?: boolean;
+  attention?: InboxAttentionCount;
 };
 
 export const NavigationDrawerInboxTriageItem = ({
   presetFilter,
-  count,
-  isUnread,
+  attention,
 }: NavigationDrawerInboxTriageItemProps) => {
   const { t } = useLingui();
   const location = useLocation();
@@ -42,7 +41,7 @@ export const NavigationDrawerInboxTriageItem = ({
         isInboxOpenThreadPresetFilter(
           inboxSelectedThreadListSource.presetFilter,
         )));
-  const hasCount = isDefined(count) && count > 0;
+  const hasAttention = isDefined(attention) && attention.count > 0;
 
   return (
     <>
@@ -51,17 +50,20 @@ export const NavigationDrawerInboxTriageItem = ({
       />
       <NavigationDrawerItem
         label={t(INBOX_THREAD_PRESET_FILTER_LABELS[presetFilter])}
-        isUnread={isUnread}
+        isUnread={hasAttention}
         Icon={INBOX_THREAD_PRESET_FILTER_ICONS[presetFilter]}
         active={isInboxPath(location.pathname) && isCurrentFilter}
         onClick={() => openInboxPresetFilter(presetFilter)}
         triggerEvent="CLICK"
         rightOptions={
-          hasCount ? (
-            <NavigationDrawerInboxCountBadge count={count} />
+          hasAttention ? (
+            <NavigationDrawerInboxCountBadge
+              count={attention.count}
+              attentionLevel={attention.level}
+            />
           ) : undefined
         }
-        alwaysShowRightOptions={hasCount}
+        alwaysShowRightOptions={hasAttention}
       />
     </>
   );

@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { type AiRunScope } from 'twenty-shared/ai';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type AgentRunPersonaSpec } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-spec.type';
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
@@ -19,6 +21,7 @@ import {
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
@@ -42,12 +45,13 @@ export class AgentRunPersonaService {
     spec: AgentRunPersonaSpec;
   }): Promise<ResolvedAgentRunPersona> {
     if (spec.agentId === null) {
-      await this.assertApplicationExistsOrThrow({
-        workspaceId,
-        applicationId: spec.inlineConfig.applicationId,
+      return resolveAgentRunPersonaFromInlineConfig({
+        inlineConfig: spec.inlineConfig,
+        application: await this.findApplicationOrThrow({
+          workspaceId,
+          applicationId: spec.inlineConfig.applicationId,
+        }),
       });
-
-      return resolveAgentRunPersonaFromInlineConfig(spec.inlineConfig);
     }
 
     const agent = await this.agentRepository.findOne(workspaceId, {
@@ -75,6 +79,10 @@ export class AgentRunPersonaService {
 
     return resolveAgentRunPersonaFromAgent({
       agent: effectiveAgent,
+      application: await this.findApplicationOrThrow({
+        workspaceId,
+        applicationId: effectiveAgent.applicationId,
+      }),
       ...(await this.resolveAgentRoleGrants({
         workspaceId,
         agentId: effectiveAgent.id,
@@ -85,29 +93,51 @@ export class AgentRunPersonaService {
   // What the run reads and acts with, for its tools as for the records that wake it up. Undefined when it may read nothing
   async resolveRunAuthContext({
     workspaceId,
-    persona: {
-      agentId,
-      permissions: { scope, explicitObjectGrants },
-    },
+    persona,
     authContext,
   }: {
     workspaceId: string;
-    persona: Pick<ResolvedAgentRunPersona, 'agentId' | 'permissions'>;
+    persona: ResolvedAgentRunPersona;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<WorkspaceAuthContext | undefined> {
-    if (!isDefined(authContext) || !isDefined(explicitObjectGrants)) {
+    if (
+      !isDefined(authContext) ||
+      !isDefined(persona.permissions.explicitObjectGrants)
+    ) {
       return undefined;
     }
 
-    if (!isDefined(agentId) && !isDefined(scope)) {
-      return authContext;
+    switch (persona.type) {
+      case 'agent':
+        return buildAgentRunAuthContext({
+          authContext,
+          agentId: persona.agentId,
+          application: persona.application,
+        });
+      case 'inline':
+        return buildAgentRunAuthContext({
+          authContext,
+          agentId: undefined,
+          application: persona.application,
+          runtimeLimitingRole: await this.resolveScopeLimitingRole({
+            workspaceId,
+            scope: persona.permissions.scope,
+          }),
+        });
+      default:
+        return assertUnreachable(persona);
     }
+  }
 
+  private async resolveScopeLimitingRole({
+    workspaceId,
+    scope,
+  }: {
+    workspaceId: string;
+    scope: AiRunScope | null;
+  }): Promise<RuntimeLimitingRole | undefined> {
     if (!isDefined(scope)) {
-      return buildAgentRunAuthContext({
-        authContext,
-        agentId: agentId ?? undefined,
-      });
+      return undefined;
     }
 
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
@@ -118,25 +148,21 @@ export class AgentRunPersonaService {
         },
       );
 
-    return buildAgentRunAuthContext({
-      authContext,
-      agentId: agentId ?? undefined,
-      runtimeLimitingRole: resolveRuntimeLimitingRole({
-        scope,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-      }),
+    return resolveRuntimeLimitingRole({
+      scope,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
     });
   }
 
   // like a deleted agent, a deleted application fails the run rather than letting it act for the workspace
-  private async assertApplicationExistsOrThrow({
+  private async findApplicationOrThrow({
     workspaceId,
     applicationId,
   }: {
     workspaceId: string;
     applicationId: string;
-  }): Promise<void> {
+  }): Promise<FlatApplication> {
     const { flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
@@ -150,6 +176,8 @@ export class AgentRunPersonaService {
         AiExceptionCode.INVALID_AGENT_INPUT,
       );
     }
+
+    return application;
   }
 
   private async resolveAgentRoleGrants({

@@ -1,9 +1,11 @@
+import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { completeApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/complete-application-file-uploads.util';
 import { createApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/create-application-file-uploads.util';
+import { findApplicationFiles } from 'test/integration/metadata/suites/application/utils/find-application-files.util';
 import { putApplicationFileUploadTarget } from 'test/integration/metadata/suites/application/utils/put-application-file-upload-target.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { v4 as uuidv4 } from 'uuid';
@@ -199,6 +201,46 @@ describe('Direct application file upload', () => {
       expect(readStoredFile('source', filePath)).toBe(content);
     },
   );
+
+  it('should list an uploaded file with the checksum of its stored content', async () => {
+    jest.useRealTimers();
+
+    const path = 'src/listed.js';
+    const body = Buffer.from('export const listed = true;');
+    const findListedFile = async () => {
+      const { data, errors } = await findApplicationFiles({
+        applicationUniversalIdentifier: TEST_APP_UID,
+      });
+
+      expect(errors).toBeUndefined();
+
+      return data!.findApplicationFiles.find((file) => file.path === path);
+    };
+
+    const { data } = await createApplicationFileUploads({
+      applicationUniversalIdentifier: TEST_APP_UID,
+      files: [{ fileFolder: 'Source', filePath: path, size: body.length }],
+    });
+    const [uploadTarget] = data!.createApplicationFileUploads.targets;
+    const pendingFile = await findListedFile();
+
+    await putApplicationFileUploadTarget({ uploadTarget, body });
+    await completeApplicationFileUploads({
+      applicationUniversalIdentifier: TEST_APP_UID,
+      fileIds: [uploadTarget.fileId],
+    });
+
+    const uploadedFile = await findListedFile();
+
+    jest.useFakeTimers();
+
+    expect(pendingFile).toBeUndefined();
+    expect(uploadedFile).toEqual({
+      fileFolder: 'Source',
+      path,
+      sha256: createHash('sha256').update(body).digest('hex'),
+    });
+  }, 60000);
 
   it('should fail slow: reserve valid files and report a disallowed folder as a per-file error', async () => {
     jest.useRealTimers();

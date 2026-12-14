@@ -10,6 +10,7 @@ export type WhatsappHistoryImportState = {
   processedConversationCount: number;
   totalConversationCount?: number;
   startedAt: string;
+  listingStartedAt?: string;
   resumeAt?: string;
   finishedAt?: string;
   error?: { code: WhatsappHistoryImportErrorCode; message: string };

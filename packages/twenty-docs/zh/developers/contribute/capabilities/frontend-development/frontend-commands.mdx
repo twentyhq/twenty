@@ -2,15 +2,15 @@
 title: 前端命令
 ---
 
-## 实用命令
+## 实用命令 {#useful-commands}
 
-### 启动应用
+### 启动应用 {#starting-the-app}
 
 ```bash
 npx nx start twenty-front
 ```
 
-### 根据API graphql schema重新生成graphql schema
+### 根据API graphql schema重新生成graphql schema {#regenerate-graphql-schema-based-on-api-graphql-schema}
 
 ```bash
 npx nx run twenty-front:graphql:generate --configuration=metadata
@@ -28,14 +28,14 @@ npx nx run twenty-front:graphql:generate
 npx nx run twenty-front:lint # pass --fix to fix lint errors
 ```
 
-## 翻译
+## 翻译 {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract
 npx nx run twenty-front:lingui:compile
 ```
 
-### 测试
+### 测试 {#test}
 
 ```bash
 npx nx run twenty-front:test # run jest tests
@@ -44,7 +44,7 @@ npx nx run twenty-front:storybook:test # run tests # (needs yarn storybook:serve
 npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to be running)
 ```
 
-## 技术栈
+## 技术栈 {#tech-stack}
 
 项目有一个干净且简单的技术栈，使用最少的样板代码。
 
@@ -67,21 +67,21 @@ npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to 
 * [Craco](https://craco.js.org/docs/)
 * [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 
-## 架构
+## 架构 {#architecture}
 
-### 路由
+### 路由 {#routing}
 
 [React Router](https://reactrouter.com/) 负责处理路由。
 
 为了避免不必要的 [re-renders](/zh/developers/contribute/capabilities/frontend-development/best-practices-front#managing-re-renders)，所有路由逻辑都在 `PageChangeEffect`中的 `useEffect` 中。
 
-### 状态管理
+### 状态管理 {#state-management}
 
 [Jotai](https://jotai.org/) 处理状态管理。
 
 查看[最佳实践](/zh/developers/contribute/capabilities/frontend-development/best-practices-front#state-management)以获取有关状态管理的更多信息。
 
-## 测试
+## 测试 {#testing}
 
 [Jest](https://jestjs.io/) 用于单元测试，而 [Storybook](https://storybook.js.org/) 用于组件测试。
 

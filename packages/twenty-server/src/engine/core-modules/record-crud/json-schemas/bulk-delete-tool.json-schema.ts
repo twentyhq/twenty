@@ -5,12 +5,17 @@ import { type JsonSchemaDefinitions } from 'src/engine/core-modules/record-crud/
 import { type ObjectMetadataForToolSchema } from 'src/engine/core-modules/record-crud/types/object-metadata-for-tool-schema.type';
 import { buildObjectJsonSchema } from 'src/engine/core-modules/record-crud/utils/build-object-json-schema.util';
 
+const DEFAULT_FILTER_DESCRIPTION =
+  'Filter to select which records to delete. Supports field-level filters and logical operators (or, and, not). WARNING: A broad filter may delete many records at once. Always verify the filter scope with a find query first.';
+
 export const generateBulkDeleteToolInputSchema = ({
   objectMetadata,
   unreadableFieldMetadataIds,
+  filterDescription = DEFAULT_FILTER_DESCRIPTION,
 }: {
   objectMetadata: Pick<ObjectMetadataForToolSchema, 'fields'>;
   unreadableFieldMetadataIds?: ReadonlySet<string>;
+  filterDescription?: string;
 }): JSONSchema7 => {
   const definitions: JsonSchemaDefinitions = {};
 
@@ -23,8 +28,7 @@ export const generateBulkDeleteToolInputSchema = ({
   return buildObjectJsonSchema({
     properties: {
       filter: {
-        description:
-          'Filter to select which records to delete. Supports field-level filters and logical operators (or, and, not). WARNING: A broad filter may delete many records at once. Always verify the filter scope with a find query first.',
+        description: filterDescription,
         ...filterReference,
       },
     },

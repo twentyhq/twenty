@@ -5,7 +5,7 @@ description: القواعد التي يجب اتباعها عند كتابة ا�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 الهدف هنا هو وجود قاعدة شيفرة متسقة يسهل قراءتها وصيانتها.
 
@@ -17,7 +17,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## React
 
-### استخدام المكونات الوظيفية
+### استخدام المكونات الوظيفية {#use-functional-components}
 
 استخدم دائمًا مكونات TSX الوظيفية.
 
@@ -37,7 +37,7 @@ export function MyComponent() {
 };
 ```
 
-### الإزاحة
+### الإزاحة {#props}
 
 قم بإنشاء نوع الخصائص واطلق عليه `(ComponentName)Props` إذا لم يكن هناك حاجة لتصديره.
 
@@ -55,7 +55,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-#### امتنع عن استخدام `React.FC` أو `React.FunctionComponent` لتحديد أنواع الخصائص
+#### امتنع عن استخدام `React.FC` أو `React.FunctionComponent` لتحديد أنواع الخصائص {#refrain-from-using-react-fc-or-react-functioncomponent-to-define-prop-types}
 
 ```tsx
 /* ❌ - Bad, defines the component type annotations with `FC`
@@ -84,7 +84,7 @@ const EmailField = ({ value }: EmailFieldProps) => (
 );
 ```
 
-#### لا تستخدم انتشار متغير فردي للخصائص في عناصر JSX
+#### لا تستخدم انتشار متغير فردي للخصائص في عناصر JSX {#no-single-variable-prop-spreading-in-jsx-elements}
 
 تجنب استخدام انتشار متغير فردي للخصائص في عناصر JSX، مثل `{...props}`. غالبًا ما تؤدي هذه الممارسة إلى شكل تعليمي أقل قابلية للقراءة وأصعب في الصيانة لأنه من غير الواضح أي الخصائص يتلقاها المكون.
 
@@ -113,7 +113,7 @@ const MyComponent = ({ prop1, prop2, prop3 }: MyComponentProps) => {
 
 ## JavaScript
 
-### استخدم معامل دمج القيم الفارغة `??`
+### استخدم معامل دمج القيم الفارغة `??` {#use-nullish-coalescing-operator-}
 
 ```tsx
 // ❌ Bad, can return 'default' even if value is 0 or ''
@@ -123,7 +123,7 @@ const value = process.env.MY_VALUE || 'default';
 const value = process.env.MY_VALUE ?? 'default';
 ```
 
-### استخدم معامل الربط الاختياري `?.`
+### استخدم معامل الربط الاختياري `?.` {#use-optional-chaining-}
 
 ```tsx
 // ❌ Bad
@@ -135,7 +135,7 @@ onClick?.();
 
 ## TypeScript
 
-### استخدام `type` بدلاً من `interface`
+### استخدام `type` بدلاً من `interface` {#use-type-instead-of-interface}
 
 استخدم دائمًا `type` بدلاً من `interface`، لأنهما تقريبًا دائمًا متداخلين، و `type` أكثر مرونة.
 
@@ -151,7 +151,7 @@ type MyType = {
 };
 ```
 
-### استخدم السلاسل النصية بدلاً من التعدادات
+### استخدم السلاسل النصية بدلاً من التعدادات {#use-string-literals-instead-of-enums}
 
 [الحروف المشفوعة](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types) هي الطريقة المفضلة للتعامل مع القيم الشبيهة بالأعداد المخصصة في TypeScript. من السهل توسيعها باستخدام Pick و Omit، وتقدم تجربة مطور أفضل، خاصة مع إكمال التعليمات البرمجية.
 
@@ -174,7 +174,7 @@ let color = Color.Red;
 let color: "red" | "green" | "blue" = "red";
 ```
 
-#### GraphQL والمكتبات الداخلية
+#### GraphQL والمكتبات الداخلية {#graphql-and-internal-libraries}
 
 يجب عليك استخدام الأعداد التي يقوم بإنشائها GraphQL codegen.
 
@@ -193,9 +193,9 @@ setHotkeyScopeAndMemorizePreviousScope(
 );
 ```
 
-## التنسيق
+## التنسيق {#styling}
 
-### استخدام مكونات منسقة
+### استخدام مكونات منسقة {#use-styledcomponents}
 
 قم بتنسيق المكونات باستخدام [Linaria styled](https://github.com/callstack/linaria).
 
@@ -227,15 +227,15 @@ const StyledTitle = styled.div`
 `;
 ```
 
-### السمات
+### السمات {#theming}
 
 استخدام السمة لتنسيق معظم المكونات هو النهج المفضل.
 
-#### وحدات القياس
+#### وحدات القياس {#units-of-measurement}
 
 تجنب استخدام قيم `px` أو `rem` مباشرة داخل المكونات المنسقة. بشكل عام، عادة ما تكون القيم المحددة مسبقًا موجودة بالفعل في السمة، لذا يفضل استخدام السمة لتحقيق هذا الغرض.
 
-#### ألوان
+#### ألوان {#colors}
 
 امتنع عن تقديم ألوان جديدة، بدلاً من ذلك، استخدم اللوحة الموجودة في السمة. إذا كانت هناك حالة لا تتطابق فيها اللوحة، يرجى ترك تعليق لكي تتمكن الفريق من تصحيحها.
 
@@ -261,7 +261,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## تطبيق قاعدة "عدم استيراد الأنواع"
+## تطبيق قاعدة "عدم استيراد الأنواع" {#enforcing-no-type-imports}
 
 تجنب استيراد الأنواع. لفرض هذا المعيار، تتحقق قاعدة Oxlint وتبلغ عن أي استيرادات للأنواع. يساعد هذا على الحفاظ على الاتساق وقابلية القراءة في كود TypeScript.
 
@@ -276,7 +276,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Meta, StoryObj } from '@storybook/react';
 ```
 
-### لماذا لا نوع استيرادات
+### لماذا لا نوع استيرادات {#why-no-type-imports}
 
 * **الاتساق**: من خلال تجنب استيراد الأنواع واستخدام أسلوب استيراد واحد لكل من الأنواع والقيم، يبقى الكود موحدًا في أسلوب استيراد الوحدة.
 
@@ -284,7 +284,7 @@ import { Meta, StoryObj } from '@storybook/react';
 
 * **الصيانة**: يعزز الصيانة داخل قاعدة الكود لأن المطوّرين يمكنهم تحديد مواقع استيرادات الأنواع فقط عند استعراض أو تعديل الكود.
 
-### قاعدة Oxlint
+### قاعدة Oxlint {#oxlint-rule}
 
 تفرض قاعدة Oxlint، `typescript/consistent-type-imports`, معيار عدم استيراد الأنواع. ستولد هذه القاعدة تحذيرات أو أخطاء عن أي انتهاكات لاستيراد الأنواع.
 

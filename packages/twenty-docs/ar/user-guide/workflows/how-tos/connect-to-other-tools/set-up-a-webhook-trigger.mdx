@@ -5,7 +5,7 @@ description: استقبل بيانات من خدمات خارجية لتشغيل
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## متى تستخدم ربط الويب
+## متى تستخدم ربط الويب {#when-to-use-webhooks}
 
 | حالة الاستخدام          | مثال                                           |
 | ----------------------- | ---------------------------------------------- |
@@ -14,15 +14,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **تكاملات مخصّصة**      | تطبيقك → أتمتة Twenty                          |
 | **أدوات بدون كود**      | اتصالات Zapier وMake وn8n                      |
 
-## إعداد خطوة بخطوة
+## إعداد خطوة بخطوة {#step-by-step-setup}
 
-### الخطوة 1: إنشاء سير العمل
+### الخطوة 1: إنشاء سير العمل {#step-1-create-the-workflow}
 
 1. اذهب إلى **الإعدادات → سير العمل**
 2. انقر **+ سير عمل جديد**
 3. قم بتسميته (مثلًا، "إرسال نموذج الموقع")
 
-### الخطوة 2: تهيئة مشغّل ربط الويب
+### الخطوة 2: تهيئة مشغّل ربط الويب {#step-2-configure-the-webhook-trigger}
 
 1. انقر على كتلة المشغّل
 2. اختر **ربط الويب**
@@ -32,7 +32,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
    ```
 4. انسخ هذا العنوان URL - ستحتاج إليه لخدمتك الخارجية
 
-### الخطوة 3: تحديد بنية البيانات المتوقعة
+### الخطوة 3: تحديد بنية البيانات المتوقعة {#step-3-define-expected-data-structure}
 
 بالنسبة لطلبات **POST**، حدِّد بنية جسم الطلب المتوقعة:
 
@@ -51,7 +51,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 3. انقر **حفظ** - سيؤدي هذا إلى إنشاء متغيّرات يمكنك استخدامها في الخطوات اللاحقة
 
-### الخطوة 4: إضافة إجراءات
+### الخطوة 4: إضافة إجراءات {#step-4-add-actions}
 
 أضف الآن إجراءات تستخدم بيانات ربط الويب:
 
@@ -68,7 +68,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | البريد الإلكتروني | `{{trigger.email}}`                         |
 | الشركة            | ابحث أو أنشئ بناء على `{{trigger.company}}` |
 
-### الخطوة 5: اختبار ربط الويب
+### الخطوة 5: اختبار ربط الويب {#step-5-test-the-webhook}
 
 قبل التفعيل، اختبر ربط الويب لديك:
 
@@ -87,13 +87,13 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 3. أضف جسم JSON الاختباري الخاص بك
 4. أرسل وتحقّق من تشغيلات سير العمل
 
-### الخطوة 6: التفعيل
+### الخطوة 6: التفعيل {#step-6-activate}
 
 بعد الاختبار، انقر **تفعيل** لجعل سير العمل فعّالًا.
 
-## التعامل مع بُنى بيانات مختلفة
+## التعامل مع بُنى بيانات مختلفة {#handling-different-data-structures}
 
-### بيانات متداخلة
+### بيانات متداخلة {#nested-data}
 
 إذا كان ربط الويب يرسل بيانات متداخلة:
 
@@ -109,7 +109,7 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 
 أشر إليها باستخدام: `{{trigger.contact.email}}`
 
-### المصفوفات
+### المصفوفات {#arrays}
 
 إذا كانت البيانات تتضمن مصفوفات:
 
@@ -164,7 +164,7 @@ export const main = async (params: { items: any }) => {
 لمزيد من التفاصيل حول التعامل مع المصفوفات، راجع [التعامل مع المصفوفات في إجراءات Code](/ar/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions).
 </Tip>
 
-## ذات صلة
+## ذات صلة {#related}
 
 * [مشغلات سير العمل](/ar/user-guide/workflows/capabilities/workflow-triggers)
 * [إجراءات سير العمل](/ar/user-guide/workflows/capabilities/workflow-actions)

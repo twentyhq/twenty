@@ -7,6 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
+import { navigationMenuTabIdToPickIconState } from '@/navigation-menu-item/common/states/navigationMenuTabIdToPickIconState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -21,6 +22,9 @@ export const useCreateNavigationMenuTab = () => {
   );
   const setNavigationMenuItemIdToRename = useSetAtomState(
     navigationMenuItemIdToRenameState,
+  );
+  const setNavigationMenuTabIdToPickIcon = useSetAtomState(
+    navigationMenuTabIdToPickIconState,
   );
 
   const createNavigationMenuTab = () => {
@@ -41,6 +45,7 @@ export const useCreateNavigationMenuTab = () => {
     });
     setCurrentNavigationMenuTabId(tabId);
     setNavigationMenuItemIdToRename(tabId);
+    setNavigationMenuTabIdToPickIcon(tabId);
   };
 
   return { createNavigationMenuTab };

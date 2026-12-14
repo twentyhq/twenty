@@ -19,6 +19,7 @@ import {
   FilesFieldExceptionCode,
 } from 'src/engine/core-modules/file/files-field/files-field.exception';
 import { buildRemoteFileExtension } from 'src/engine/core-modules/file/files-field/utils/build-remote-file-extension.util';
+import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/utils/is-field-holding-files.util';
 import { type FileRemoteOrigin } from 'src/engine/core-modules/file/types/file-remote-origin.type';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { extractFileInfoOrThrow } from 'src/engine/core-modules/file/utils/extract-file-info-or-throw.utils';
@@ -91,7 +92,7 @@ export class FilesFieldService {
     const fieldMetadata = await this.fieldMetadataRepository.findOneOrFail(
       workspaceId,
       {
-        select: ['applicationId', 'universalIdentifier'],
+        select: ['applicationId', 'universalIdentifier', 'type'],
         where: {
           ...(fieldMetadataId ? { id: fieldMetadataId } : {}),
           ...(fieldMetadataUniversalIdentifier
@@ -100,6 +101,16 @@ export class FilesFieldService {
         },
       },
     );
+
+    if (!isFieldHoldingFiles(fieldMetadata)) {
+      throw new FilesFieldException(
+        `Field ${fieldMetadata.universalIdentifier} of type ${fieldMetadata.type} does not hold files`,
+        FilesFieldExceptionCode.BAD_REQUEST,
+        {
+          userFriendlyMessage: msg`Files cannot be uploaded to this field.`,
+        },
+      );
+    }
 
     const application = await this.applicationRepository.findOneOrFail(
       workspaceId,

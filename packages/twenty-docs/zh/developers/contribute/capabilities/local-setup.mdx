@@ -3,7 +3,7 @@ title: 本地设置
 description: 本指南适用于希望在本地运行 Twenty 的贡献者或好奇的开发人员。
 ---
 
-## 先决条件
+## 先决条件 {#prerequisites}
 
 <Tabs>
 <Tab title="Linux 和 macOS">
@@ -70,7 +70,7 @@ corepack enable
 
 ---
 
-## 步骤 1：Git 克隆
+## 步骤 1：Git 克隆 {#step-1-git-clone}
 
 在您的终端中，运行以下命令。
 
@@ -90,7 +90,7 @@ git clone https://github.com/twentyhq/twenty.git
 </Tab>
 </Tabs>
 
-## 步骤 2：定位到项目根目录
+## 步骤 2：定位到项目根目录 {#step-2-position-yourself-at-the-root}
 
 ```bash
 cd twenty
@@ -98,7 +98,7 @@ cd twenty
 
 您应该从项目的根目录运行以下步骤中的所有命令。
 
-## 步骤 3：设置 PostgreSQL 数据库
+## 步骤 3：设置 PostgreSQL 数据库 {#step-3-set-up-a-postgresql-database}
 
 <Tabs>
   <Tab title="Linux">
@@ -192,7 +192,7 @@ cd twenty
 
 如果您使用了上面的 Docker 选项，默认凭据为用户 `postgres`、密码 `postgres`。 对于原生 PostgreSQL 安装，请使用在您的机器上已配置的凭据和角色。
 
-## 步骤 4：设置 Redis 数据库（缓存）
+## 步骤 4：设置 Redis 数据库（缓存） {#step-4-set-up-a-redis-database-cache}
 
 Twenty 需要 Redis 缓存来提供最佳性能。
 
@@ -234,7 +234,7 @@ Twenty 需要 Redis 缓存来提供最佳性能。
 
 如果您需要客户端 GUI，我们推荐 [Redis Insight](https://redis.io/insight/)（提供免费版本）。
 
-## 步骤 5：设置环境变量
+## 步骤 5：设置环境变量 {#step-5-set-up-environment-variables}
 
 使用环境变量或 `.env` 文件配置您的项目。 更多信息请参见 [此处](/zh/developers/self-host/capabilities/setup).
 
@@ -249,7 +249,7 @@ cp ./packages/twenty-server/.env.example ./packages/twenty-server/.env
 **多工作区模式：** 默认情况下，Twenty 以单工作区模式运行，在此模式下只能创建一个工作区。 要启用多工作区支持（对于测试基于子域的功能很有用），请在服务器的 `.env` 文件中设置 `IS_MULTIWORKSPACE_ENABLED=true`。 详见 [多工作区模式](/zh/developers/self-host/capabilities/setup#multi-workspace-mode)。
 </Info>
 
-## 步骤 6：安装依赖项
+## 步骤 6：安装依赖项 {#step-6-installing-dependencies}
 
 要构建 Twenty 服务器并向你的数据库预置一些数据，请运行以下命令：
 
@@ -259,7 +259,7 @@ yarn
 
 注意 `npm` 或 `pnpm` 将不起作用
 
-## 步骤 7：运行项目
+## 步骤 7：运行项目 {#step-7-running-the-project}
 
 <Tabs>
   <Tab title="Linux">
@@ -298,7 +298,7 @@ npx nx start twenty-front
 npx nx start
 ```
 
-## 步骤 8：使用 Twenty
+## 步骤 8：使用 Twenty {#step-8-use-twenty}
 
 **前端**
 
@@ -311,6 +311,6 @@ Twenty 的前端将在 [http://localhost:3001](http://localhost:3001) 运行。
 * 可在 [http://localhost:3000/graphql](http://localhost:3000/graphql) 访问 GraphQL API
 * 可通过 [http://localhost:3000/rest](http://localhost:3000/rest) 访问 REST API
 
-## 故障排除
+## 故障排除 {#troubleshooting}
 
 如果您遇到任何问题，请检查[故障排除](/zh/developers/self-host/capabilities/troubleshooting)以获取解决方案。

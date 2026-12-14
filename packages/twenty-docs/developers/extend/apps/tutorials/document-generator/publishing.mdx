@@ -72,7 +72,12 @@ then keep the build details below the fold.
 
 ## Check before you ship
 
-Run the same gates CI does:
+Use the [app quality checklist](/developers/extend/apps/guides/checklist).
+For this app, try a workspace with no templates, switch between documents,
+and verify that a failed request keeps the selected template. Check which
+documents anyone with a link can open.
+
+Run the app's checks and preview the changes.
 
 ```bash filename="Terminal"
 yarn lint          # oxlint
@@ -96,12 +101,11 @@ twenty app publish
 twenty app publish --private -r <remote>
 ```
 
-`twenty app publish` builds and publishes to npm by default; `--private` uploads a
-tarball to a Twenty server's private registry instead. To surface a published app
-in an instance's marketplace, wait for the server's marketplace catalog sync.
-
-Full details and the release checklist:
-[Publishing](/developers/extend/apps/operations/publishing).
+`twenty app publish` builds and publishes to npm by default. Use `--private` to
+upload a tarball to a Twenty server's private registry. An npm release needs
+both [catalog sync](/developers/extend/apps/operations/publishing) and
+[marketplace review](/developers/extend/apps/operations/marketplace-review)
+before it appears as a listed app.
 
 ## You built an app 🎉
 

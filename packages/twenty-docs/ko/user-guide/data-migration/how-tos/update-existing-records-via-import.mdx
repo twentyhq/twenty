@@ -3,7 +3,7 @@ title: 가져오기로 기존 레코드를 업데이트
 description: CSV 가져오기를 사용해 레코드를 일괄 업데이트하는 완전한 단계별 가이드.
 ---
 
-## 개요
+## 개요 {#overview}
 
 여러 레코드를 한 번에 업데이트해야 하나요? 하나씩 편집하는 대신 CSV 가져오기를 사용해 기존 레코드를 일괄 업데이트하세요.
 
@@ -14,7 +14,7 @@ description: CSV 가져오기를 사용해 레코드를 일괄 업데이트하�
 * 새 사용자 지정 필드에 데이터 추가
 * 여러 레코드의 데이터 오류 수정
 
-## 작동 방식
+## 작동 방식 {#how-it-works}
 
 기존 레코드와 일치하는 **고유 식별자**가 포함된 파일을 가져오면, Twenty는 중복을 생성하는 대신 해당 레코드를 업데이트합니다.
 
@@ -32,7 +32,7 @@ description: CSV 가져오기를 사용해 레코드를 일괄 업데이트하�
 기존 값을 유지하려면 가져오기에 모두 포함하세요: `["Option A","Option B","Option C"]`
 </Warning>
 
-## 1단계: 현재 데이터 내보내기
+## 1단계: 현재 데이터 내보내기 {#step-1-export-your-current-data}
 
 먼저, 업데이트하려는 레코드를 내보내세요:
 
@@ -44,13 +44,13 @@ description: CSV 가져오기를 사용해 레코드를 일괄 업데이트하�
 
 <Note>**먼저 내보내는 이유?** 내보낸 파일은 올바른 형식을 갖추고 고유 식별자를 포함하며, 가져오는 동안 자동으로 매핑됩니다.</Note>
 
-### 내보내지는 내용
+### 내보내지는 내용 {#what-gets-exported}
 
 * 현재 보기에서 표시되는 모든 열
 * 레코드의 고유 식별자(`id`, `email`, `domain`)
 * 수정할 수 있는 현재 필드 값
 
-## 2단계: CSV 파일 편집
+## 2단계: CSV 파일 편집 {#step-2-edit-the-csv-file}
 
 내보낸 파일을 스프레드시트 애플리케이션(Excel, Google Sheets 등)에서 여세요:
 
@@ -59,7 +59,7 @@ description: CSV 가져오기를 사용해 레코드를 일괄 업데이트하�
 3. **업데이트할 필요가 없는 열은 제거하세요** (선택 사항이지만 더 깔끔합니다)
 4. **고유 식별자 값을 변경하지 마세요** — 그렇지 않으면 Twenty가 새 레코드를 생성합니다
 
-### 예시: 직함 업데이트
+### 예시: 직함 업데이트 {#example-updating-job-titles}
 
 **내보낸 파일:**
 
@@ -85,7 +85,7 @@ id,email,firstName,lastName,jobTitle
 `john@acme.com`을 `john.smith@acme.com`으로 변경하면 Twenty는 기존 레코드를 업데이트하는 대신 새 레코드를 생성합니다.
 </Warning>
 
-## 3단계: 업데이트된 파일 가져오기
+## 3단계: 업데이트된 파일 가져오기 {#step-3-import-the-updated-file}
 
 1. 객체로 이동
 2. **⋮** → **레코드 가져오기**를 클릭
@@ -97,7 +97,7 @@ id,email,firstName,lastName,jobTitle
 
 Twenty는 고유 식별자로 레코드를 매칭하여 새 값으로 업데이트합니다.
 
-## 적합한 고유 식별자 선택
+## 적합한 고유 식별자 선택 {#choosing-the-right-unique-identifier}
 
 | 객체            | 권장        | 대안   | 노트                  |
 | ------------- | --------- | ---- | ------------------- |
@@ -107,7 +107,7 @@ Twenty는 고유 식별자로 레코드를 매칭하여 새 값으로 업데이�
 
 <Note>**하나의 고유 식별자만 사용하세요.** `email`과 `id`를 둘 다 매핑하지 마세요. 이로 인해 혼란과 오류가 발생할 수 있습니다.</Note>
 
-### 사용자 지정 고유 필드 사용
+### 사용자 지정 고유 필드 사용 {#using-custom-unique-fields}
 
 고유로 표시된 사용자 지정 필드(다른 시스템의 외부 ID 등)가 있는 경우:
 
@@ -115,7 +115,7 @@ Twenty는 고유 식별자로 레코드를 매칭하여 새 값으로 업데이�
 2. 가져올 때 해당 필드를 매핑하세요
 3. Twenty가 해당 필드로 매칭합니다
 
-## 4단계: 업데이트 확인
+## 4단계: 업데이트 확인 {#step-4-verify-the-updates}
 
 가져온 후:
 
@@ -123,7 +123,7 @@ Twenty는 고유 식별자로 레코드를 매칭하여 새 값으로 업데이�
 2. 변경 사항이 적용되었는지 확인하세요
 3. 중복 레코드가 생성되지 않았는지 확인하세요
 
-## 파일에 없는 필드는 어떻게 되나요?
+## 파일에 없는 필드는 어떻게 되나요? {#what-about-fields-not-in-your-file}
 
 **가져오기 파일에 포함되지 않은 필드는 변경되지 않습니다.**
 
@@ -134,7 +134,7 @@ Twenty는 고유 식별자로 레코드를 매칭하여 새 값으로 업데이�
 
 즉, 변경하려는 필드(및 고유 식별자)만 포함하면 됩니다.
 
-## 업데이트와 새 레코드 조합
+## 업데이트와 새 레코드 조합 {#combining-updates-and-new-records}
 
 하나의 가져오기에서 기존 레코드를 업데이트하고 새 레코드를 생성할 수 있습니다:
 
@@ -144,7 +144,7 @@ john@acme.com,John,Smith,Senior Manager    ← Updates existing (email matches)
 newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 ```
 
-## 피해야 할 일반적인 실수
+## 피해야 할 일반적인 실수 {#common-mistakes-to-avoid}
 
 | 실수              | 문제                                                     | 결과                 | 해결책                               |
 | --------------- | ------------------------------------------------------ | ------------------ | --------------------------------- |
@@ -181,7 +181,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
   </Accordion>
 </AccordionGroup>
 
-## 모범 사례
+## 모범 사례 {#best-practices}
 
 1. **먼저 내보내기** — 올바른 형식을 보장하려면 항상 내보내기에서 시작하세요
 2. **업데이트 전에 백업** — 대량 변경 전에 데이터를 내보내세요
@@ -189,7 +189,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 4. **사람이 읽기 쉬운 식별자 사용** — `email`과 `domain`이 `id`보다 확인하기 더 쉽습니다
 5. **필요한 열만 포함** — 열이 적을수록 오류 가능성이 줄어듭니다
 
-## 문제 해결
+## 문제 해결 {#troubleshooting}
 
 문제가 있으신가요? 확인하세요:
 

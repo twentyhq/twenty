@@ -7,6 +7,7 @@
 - **LinkedIn conversations in your CRM**: reply without leaving Twenty
 - **Contacts can be created automatically**
 - **Personal chats stay personal**: imported conversations are private by default
+- **LinkedIn prospecting on autopilot**: +10 workflow actions let your workflows message, connect, follow, enrich, search and fill Sales Navigator lists for you
 
 ## Billing
 

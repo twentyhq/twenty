@@ -5,6 +5,7 @@ export enum StandardObjectNameSingular {
   Attachment = 'attachment',
   Blocklist = 'blocklist',
   CalendarEvent = 'calendarEvent',
+  CalendarEventParticipant = 'calendarEventParticipant',
   CalendarEventTarget = 'calendarEventTarget',
   CallRecording = 'callRecording',
   Company = 'company',

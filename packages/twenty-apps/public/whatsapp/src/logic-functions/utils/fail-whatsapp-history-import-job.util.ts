@@ -10,10 +10,12 @@ import { type WhatsappHistoryImportState } from 'src/types/whatsapp-history-impo
 export const failWhatsappHistoryImportJob = async ({
   error,
   context,
+  logPrefix,
   onFinalFailure,
 }: {
   error: unknown;
   context?: Pick<LogicFunctionExecutionContext, 'retryCount' | 'maxRetries'>;
+  logPrefix: string;
   onFinalFailure: (
     importError: NonNullable<WhatsappHistoryImportState['error']>,
   ) => Promise<void>;
@@ -25,8 +27,16 @@ export const failWhatsappHistoryImportJob = async ({
     isDefined(context) &&
     context.retryCount < context.maxRetries
   ) {
+    console.log(
+      `${logPrefix} failed (${importError.code}: ${importError.message}), retry ${context.retryCount + 1} of ${context.maxRetries}`,
+    );
+
     throw new RetryableLogicFunctionError(importError.message);
   }
+
+  console.log(
+    `${logPrefix} failed for good (${importError.code}: ${importError.message})`,
+  );
 
   await onFinalFailure(importError);
 

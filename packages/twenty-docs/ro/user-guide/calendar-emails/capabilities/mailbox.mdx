@@ -5,15 +5,15 @@ description: Înțelegerea funcțiilor de integrare a emailului în Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Înainte de a începe
+## Înainte de a începe {#before-you-start}
 
 Pentru a conecta conturile de e-mail și a configura setările de sincronizare, vizitați [Configurare Email & Calendar](/ro/user-guide/calendar-emails/overview).
 
-## Cum funcționează integrarea e-mailului
+## Cum funcționează integrarea e-mailului {#how-email-integration-works}
 
 Twenty leagă automat e-mailurile din căsuțele poștale conectate la înregistrările CRM relevante, păstrând toate istoricul comunicațiilor într-un singur loc.
 
-### Obiecte în care pot fi găsite emailuri
+### Obiecte în care pot fi găsite emailuri {#objects-where-emails-can-be-found}
 
 Conversațiile prin e-mail apar în trei obiecte principale:
 
@@ -21,7 +21,7 @@ Conversațiile prin e-mail apar în trei obiecte principale:
 * **Companii**: Vizualizați toate e-mailurile legate de o companie și de angajații săi
 * **Oportunități**: Acces la teme de e-mail legate de firmă legate de oportunitate. Firurile de e-mail de la persoanele individuale din oportunitate nu sunt afișate încă.
 
-### Vizualizarea conversațiilor prin e-mail
+### Vizualizarea conversațiilor prin e-mail {#viewing-email-threads}
 
 1. Navigați la o înregistrare: Accesați înregistrarea oricărei persoane, companii sau oportunități
 2. **Selectați fila Mesaje**: Faceți clic pe fila `Messages` pentru a vizualiza e-mailurile sincronizate
@@ -32,7 +32,7 @@ Conversațiile prin e-mail apar în trei obiecte principale:
 
 ## Ce veți vedea
 
-### Vizualizarea firului de e-mail
+### Vizualizarea firului de e-mail {#email-thread-view}
 
 Când deschideți un fir de e-mail, puteți:
 
@@ -41,7 +41,7 @@ Când deschideți un fir de e-mail, puteți:
 * **Verificați marcajele de timp**: Aflați exact când a fost trimis fiecare e-mail
 * **Accesați contextul**: Înțelegeți întregul istoric al comunicațiilor
 
-### Vizibilitatea e-mailurilor
+### Vizibilitatea e-mailurilor {#email-visibility}
 
 În funcție de setările căsuței poștale, este posibil să vedeți:
 
@@ -49,9 +49,9 @@ Când deschideți un fir de e-mail, puteți:
 * **Subiect și metadate**: Linie de subiect, expeditor, destinatar și timestamp
 * **Metadata**: Informații de bază fără conținut e-mail
 
-## Comportamentul sincronizării e-mailului
+## Comportamentul sincronizării e-mailului {#email-sync-behavior}
 
-### Rată de sincronizare
+### Rată de sincronizare {#sync-rate}
 
 Twenty importă e-mailuri cu aproximativ **400 de mesaje pe minut**. Această rată este în prezent limitată de restricțiile de rată ale API-ului Gmail (și se aplică în mod similar altor furnizori).
 
@@ -61,7 +61,7 @@ Pentru referință:
 * 10,000 de e-mailuri → ~25 minute
 * 50,000 de e-mailuri → ~2 ore
 
-### Ce se sincronizează
+### Ce se sincronizează {#what-gets-synced}
 
 * **E-mailuri externe**: Toate e-mailurile cu contacte din afara organizației
 * **Conectare automată**: E-mailuri care se leagă la înregistrări existente de persoane și companii
@@ -74,14 +74,14 @@ Pentru referință:
 * **E-mailuri de grup**: Liste de distribuție și e-mailuri de grup sunt excluse în mod implicit (opțiunea **Exclude grupuri e-mailuri** în setările căsuței poștale)
 * **Dosare excluse**: Dosare pe care ai ales să nu le sincronizezi (configurate în Setări → Preferinţe Aplicaţii → Conturi)
 
-### E-mailuri interne
+### E-mailuri interne {#internal-emails}
 
 Alegeți dacă e-mailurile interne sunt sincronizate în Twenty:
 
 1. Mergeți la **Setări → Comunicare**
 2. Comutați **Sincronizează e-mailurile interne** activat/dezactivat
 
-### Sincronizare selectivă a folderelor
+### Sincronizare selectivă a folderelor {#selective-folder-sync}
 
 Controlați care foldere de e-mail se sincronizează cu Twenty:
 
@@ -89,9 +89,9 @@ Controlați care foldere de e-mail se sincronizează cu Twenty:
 2. În tab-ul **E-mailuri**, sub **Import**, alege **Câteva dosare**
 3. Alegeți foldere specifice de inclus sau exclus (Inbox, Trimise, Arhivă, foldere personalizate)
 
-## Depanarea sincronizării e-mailurilor
+## Depanarea sincronizării e-mailurilor {#troubleshooting-email-sync}
 
-### Probleme comune de sincronizare
+### Probleme comune de sincronizare {#common-sync-issues}
 
 * **Întârzieri la sincronizare**: E-mailurile apar imediat, dar importurile inițiale durează mai mult
 * **E-mailuri lipsă**: Verificați dacă:
@@ -100,7 +100,7 @@ Controlați care foldere de e-mail se sincronizează cu Twenty:
   * E-mailul este de la colegi (același domeniu) sau liste de grup
   * Căsuța poștală finalizează încă sincronizarea inițială
 
-### Limitări ale e-mailului
+### Limitări ale e-mailului {#email-limitations}
 
 * **Foldere de sistem**: Unele foldere de e-mail s-ar putea să nu fie disponibile pentru sincronizare
 * **Aka**: Numai căsuțele reale de e-mail pot fi conectate (nu aliasurile de e-mail)

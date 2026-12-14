@@ -5,7 +5,7 @@ description: سجّل الدخول إلى مساحة عمل، واستكشف ب�
 
 import { PageBanner } from '/snippets/page-banner.mdx';
 
-## تشغيل واجهة سطر الأوامر
+## تشغيل واجهة سطر الأوامر {#running-the-cli}
 
 تتصل واجهة سطر الأوامر `twenty` بمساحات عمل Twenty من طرفيتك. استخدمها لفحص البيانات الوصفية، وقراءة السجلات، وإرسال طلبات API، وإنشاء التطبيقات ومزامنتها وتصحيح أخطائها. تتطلب واجهة سطر الأوامر نفسها **Node.js 24.5+**. يتطلب تطوير التطبيقات أيضًا إصدار Node تدعمه SDK المثبتة، راجع [البدء السريع](/ar/developers/extend/apps/getting-started/quick-start#before-you-start).
 
@@ -38,7 +38,7 @@ twenty --version
 
 يقبل كل أمر يتصل بمساحة عمل `--remote \<name>` لاستهداف اتصال محفوظ غير الاتصال الافتراضي، و`--json` للحصول على مخرجات منظَّمة.
 
-## الاتصال بمساحة عمل
+## الاتصال بمساحة عمل {#connecting-to-a-workspace}
 
 سجّل الدخول باستخدام متصفحك. يجعل `--use` هذا الاتصال هو الاتصال الافتراضي:
 
@@ -73,7 +73,7 @@ printf '%s' "$TWENTY_API_KEY" | twenty auth login --with-token --url https://acm
 
 يحفظ `auth login --name \<name>` اتصالًا، لكنه يحتفظ بالاتصال الافتراضي الحالي. أضف `--use`، أو شغّل `twenty remote use \<name>`، لتغيير الإعداد الافتراضي.
 
-### خلف وكيل مصادقة
+### خلف وكيل مصادقة {#behind-an-authenticating-proxy}
 
 إذا كان وكيل مدرك للهوية، مثل Cloudflare Access أو Google IAP أو Pomerium أو oauth2-proxy، موجودًا أمام الخادم، تفشل الأوامر مع `PROXY_AUTH_REQUIRED`. زوّد واجهة سطر الأوامر ببيانات اعتماد الوكيل كترويسات. استخدم أمرًا يطبع بيانات جديدة، أو قيمًا ثابتة لرمز خدمة:
 
@@ -88,7 +88,7 @@ twenty auth login --url https://twenty.example.com \
 
 كلاهما محفوظان في الاتصال. يطبع الأمر سطرًا واحدًا من `Name: value` لكل رأس. تعيد واجهة سطر الأوامر تشغيله عندما يرفض الوكيل الرؤوس، ويُبلِغ `PROXY_HEADERS_FAILED` عن أمر يفشل. في CI، عيّن `TWENTY_PROXY_HEADERS` (واحد `Name: value` لكل سطر) أو `TWENTY_PROXY_HEADER_COMMAND` بدلًا من ذلك. تُرسل رؤوس الوكيل إلى عنوان URL لواجهة برمجة التطبيقات الخاص بالاتصال فقط، ولا يمكنها استبدال `Authorization`. راجع [مرجع CLI](https://github.com/twentyhq/twenty/blob/main/packages/twenty-cli/docs/commands.md#authenticating-proxies) للاطلاع على كل خيار.
 
-## استكشاف بياناتك
+## استكشاف بياناتك {#exploring-your-data}
 
 ```bash filename="Terminal"
 # Objects and fields
@@ -111,7 +111,7 @@ twenty open settings/developers
 
 أسماء الكائنات هي أسماء API دقيقة، بصيغة المفرد أو الجمع (`company` أو `companies`). تعمل عمليات الكتابة الأولية عبر API دون خطوة تأكيد، وتظل أذوناتك في مساحة العمل سارية.
 
-## بناء تطبيق
+## بناء تطبيق {#building-an-app}
 
 ```bash filename="Terminal"
 npx twenty@latest app init my-app
@@ -148,7 +148,7 @@ npx twenty@latest app dev
 
 خارج تطبيق Custom الخاص بمساحة العمل، ترفض `plan` و`apply` و`dev` و`publish` الأدوار التي يمكن لأعضاء مساحة العمل أو مفاتيح API شغلها، وأذونات مستوى الحقل أو الصف. راجع [الأدوار خارج تطبيق Custom الخاص بمساحة العمل](/ar/developers/extend/apps/config/roles#roles-outside-the-workspace-custom-application).
 
-## تنفيذ الدوال
+## تنفيذ الدوال {#executing-functions}
 
 شغّل دالة منطقية منشورة دون تشغيلها عبر مسار أو cron أو حدث قاعدة بيانات. زامن تغييراتك المحلية باستخدام `app apply` أو `app dev` أولًا.
 
@@ -164,7 +164,7 @@ twenty app exec --uninstall-hook
 
 يتطلب تنفيذ الدوال تسجيل الدخول عبر المتصفح. لا يمكن لمفاتيح API تنفيذها.
 
-## مراقبة سجلات الدوال
+## مراقبة سجلات الدوال {#watching-function-logs}
 
 بث مخرجات الدوال المنطقية لتطبيقك عند انتهاء عمليات التنفيذ:
 
@@ -175,7 +175,7 @@ twenty app logs --name create-new-post-card
 
 يعرض عمليات التنفيذ الجديدة فقط، وليس السابقة.
 
-## إلغاء تثبيت تطبيق
+## إلغاء تثبيت تطبيق {#uninstalling-an-app}
 
 ```bash filename="Terminal"
 twenty app uninstall
@@ -186,7 +186,7 @@ twenty app uninstall --yes
 
 أثناء استمرار تشغيل عملية لنموذج بيانات في الخلفية ضمن مساحة العمل، يُرفض إلغاء التثبيت قبل تشغيل أو حذف أي شيء (`DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS`). شغّله مرة أخرى عند انتهاء العملية.
 
-## تشخيص المشكلات
+## تشخيص المشكلات {#diagnosing-problems}
 
 ```bash filename="Terminal"
 twenty doctor
@@ -195,17 +195,17 @@ twenty doctor --offline
 
 يتحقق `doctor` من إصدار Node لديك، ومن ملف `twenty` الثنائي الموجود في `PATH` لديك، واتصالاتك المحفوظة وSDK التطبيق، ثم يبلّغك بما يجب إصلاحه.
 
-## البرامج النصية والاختبارات
+## البرامج النصية والاختبارات {#scripts-and-tests}
 
 ناتج البناء يخص واجهة سطر الأوامر. لا تقرأ `.twenty/output/manifest.json` ولا تستورد رمز البناء الداخلي؛ اقرأ `data.manifest` من `twenty app build --json`.
 
-## المرجع الكامل
+## المرجع الكامل {#full-reference}
 
 يغطي [مرجع الأوامر](https://github.com/twentyhq/twenty/blob/main/packages/twenty-cli/docs/commands.md) كل علامة وأذن وتنسيق مخرجات ورمز خروج.
 
 <PageBanner illustration="card-page-cli" />
 
-## تصدير سجلات مساحة العمل
+## تصدير سجلات مساحة العمل {#export-workspace-records}
 
 ```bash
 twenty data export companies --output companies.csv

@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import NumberStepperReference from '/snippets/ui/generated/components/input/number-stepper.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `NumberStepper` es el preajuste compacto y práctico creado a partir de [NumberField](/es/ui/primitives/input/number-field). Combina una entrada de texto numérica con botones opcionales para reducir e incrementar. Impórtalo desde `twenty-ui/components/input`. Usa `NumberField` cuando necesites opciones de configuración regional o formato, distintos pasos de modificadores, arrastre o composición independiente de partes.
 
 <StoryEmbed storyId="ui-input-numberstepper--display" title="Ejemplo de NumberStepper" height={130} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { NumberStepper } from 'twenty-ui/components/input';
@@ -33,13 +33,13 @@ export const QuantityInput = () => (
 );
 ```
 
-## Opciones visuales
+## Opciones visuales {#visual-options}
 
 Compare los estados predeterminado, con límites, deshabilitado, de solo lectura y no válido, con o sin botones de incremento.
 
 <StoryEmbed storyId="ui-input-numberstepper--catalog" title="Límites y estados del selector numérico" height={220} />
 
-## Valor no controlado
+## Valor no controlado {#uncontrolled-value}
 
 Usa `defaultValue` para establecer la cantidad inicial. La entrada gestiona los cambios posteriores.
 
@@ -56,7 +56,7 @@ export const QuantityInput = () => (
 );
 ```
 
-## Valor controlado
+## Valor controlado {#controlled-value}
 
 Pasa un número o `null` mediante `value` y actualízalo en `onValueChange` para gestionar la misma cantidad en el estado de React. La devolución de llamada recibe el siguiente valor numérico y los detalles del evento.
 
@@ -89,13 +89,13 @@ Al borrar el campo, se informa de `null`. El texto incompleto, como `-` o `+`, s
 
 `onValueCommitted(value, details)` informa del valor después de confirmar una edición: al perder el foco tras escribir o borrar, al soltar el puntero tras un ajuste con botón e inmediatamente para los ajustes de teclado. Sus detalles contienen el `event` nativo y `reason`. `onValueChange` conserva los detalles del cambio, incluidos los métodos de cancelación y la dirección de ajuste opcional.
 
-## Validación de la aplicación
+## Validación de la aplicación {#application-validation}
 
 Establece `allowOutOfRange` cuando la aplicación necesite el valor analizado antes de aplicar sus propios límites o validación. Entonces, `onValueChange` recibe números escritos y pegados que están fuera del intervalo. Los campos no controlados, o los campos controlados que aceptan esos valores, los conservan al perder el foco. Los campos controlados que los rechazan vuelven a su valor aceptado al perder el foco. Por ejemplo, sustituir `60` por `45` informa de `4` y después de `45`, incluso cuando `min={30}`. La aplicación puede ignorar el valor intermedio sin guardar accidentalmente el mínimo.
 
 Los botones y los ajustes de teclado siguen deteniéndose en `min` y `max`. La validación nativa de formularios impide el envío mientras un valor aceptado esté fuera de ese intervalo. `allowOutOfRange` tiene como valor predeterminado `false`.
 
-## Límites e interacción
+## Límites e interacción {#bounds-and-interaction}
 
 `min` y `max` son inclusivos. Los botones de incremento y reducción se detienen en el límite correspondiente. Flecha arriba y Flecha abajo ajustan la entrada enfocada en `step`, cuyo valor predeterminado es `1`. Inicio y Fin seleccionan el límite correspondiente cuando se proporciona; en su lugar, llama a `event.preventBaseUIHandler()` en `onKeyDown` para mantener el comportamiento de edición de texto de una tecla. Se aplica el mismo paso cuando se mantiene pulsada Mayús o Alt. Los valores mostrados admiten hasta 15 dígitos fraccionarios; usa un paso positivo dentro de esa precisión para ajustes decimales.
 
@@ -105,7 +105,7 @@ Los valores usan dígitos latinos y muestran separadores de agrupación a partir
 
 Cada botón tiene un nombre accesible predeterminado. Usa `decrementLabel` e `incrementLabel` para proporcionar nombres contextuales o traducidos. Proporciona a la entrada un `Field.Label`, `aria-label` o `aria-labelledby` visible.
 
-## Formularios y foco
+## Formularios y foco {#forms-and-focus}
 
 Usa `name` para incluir el valor numérico en un formulario. `form` lo asocia con un formulario ubicado en otra parte del documento. Los botones de ajuste usan `type="button"`, por lo que ajustar un valor no envía el formulario. `required` participa en la validación nativa.
 
@@ -117,7 +117,7 @@ Los atributos y controladores de entrada nativos, `className`, `style`, `ref` y 
 
 El preajuste usa deliberadamente un estilo compacto, dígitos latinos, hasta 15 dígitos fraccionarios, agrupación a partir de cinco dígitos enteros y el mismo `step` para los ajustes normales, con Mayús y con Alt. Estas opciones se aplican solo a `NumberStepper`. La primitiva completa `NumberField` conserva las opciones de formato y ajuste de Base UI.
 
-## Renderizador de componentes del front-end
+## Renderizador de componentes del front-end {#front-component-renderer}
 
 Los entornos aislados del renderizador de React y Preact admiten escritura, ajustes de teclado, límites, valores de formulario, ajustes con puntero y pegado sobre texto seleccionado. La galería del renderizador verifica estas interacciones en ambos entornos de ejecución. Al igual que con `NumberField`, los ajustes con puntero informan de cambios, pero el entorno aislado no entrega actualmente la devolución de llamada de confirmación correspondiente al soltar el puntero. Los hosts normales de React conservan el comportamiento completo de confirmación.
 

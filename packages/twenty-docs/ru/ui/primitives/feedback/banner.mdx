@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import BannerReference from '/snippets/ui/generated/feedback/banner.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `Banner` размещает содержимое, переданное вызывающей стороной, необязательный узел `icon` и необязательный узел `action`. `status` описывает значение обратной связи: `neutral`, `info`, `success`, `warning` или `error`. `variant` выбирает внешний вид `solid` или `soft`. Явно заданный `color` переопределяет палитру статуса, не меняя его значения.
 
@@ -16,7 +16,7 @@ import BannerReference from '/snippets/ui/generated/feedback/banner.mdx';
 
 <StoryEmbed storyId="ui-feedback-banner--display" title="Пример баннера" height={130} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { Banner } from 'twenty-ui/primitives/feedback';
@@ -28,7 +28,7 @@ export const SyncBanner = () => (
 );
 ```
 
-## Действия и внешний вид
+## Действия и внешний вид {#actions-and-appearance}
 
 <StoryEmbed storyId="ui-feedback-banner--catalog" title="Палитры и варианты баннера обратной связи" height={560} />
 
@@ -72,7 +72,7 @@ export const SyncResult = () => (
 
 Статус не назначает автоматически `role`, `aria-live` или объявления. Выбирайте их на стороне вызывающего кода, когда обновления должны объявляться. Указывайте доступные имена для элементов управления и помечайте декоративные узлы значков с помощью `aria-hidden`. Вызывающая сторона управляет видимостью и закрытием.
 
-## Закрытие
+## Закрытие {#dismissal}
 
 Передайте `onDismiss`, чтобы показать прозрачную кнопку закрытия размером 24 px в логическом конце строки. Элемент управления наследует цвет баннера и имеет `type="button"`. `closeLabel` по умолчанию имеет значение `Close`; укажите локализованный текст в вашем приложении. Сбалансированные интервалы по горизонтали не дают центрированному содержимому и действиям перекрывать элемент управления.
 
@@ -98,11 +98,11 @@ export const DismissibleSyncBanner = () => {
 
 <StoryEmbed storyId="ui-feedback-banner--dismissible" title="Закрываемый баннер" height={160} />
 
-## Миграция
+## Миграция {#migration}
 
 Замените `variant="primary"` на `variant="solid"`, а `variant="secondary"` — на `variant="soft"`. Замените `color="danger"` на `status="error"` или на `color="red"`, если нужно изменить только палитру. Для синих информационных баннеров можно использовать `status="info"`.
 
-## Свойства
+## Свойства {#props}
 
 <BannerReference />
 

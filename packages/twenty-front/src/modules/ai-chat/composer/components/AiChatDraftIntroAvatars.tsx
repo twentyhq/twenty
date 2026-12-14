@@ -48,7 +48,7 @@ export const AiChatDraftIntroAvatars = () => {
   const assistantAvatars = isAssistantParticipant
     ? [
         <StyledParticipantAvatar key="assistant">
-          <AiChatAssistantAvatar size={40} />
+          <AiChatAssistantAvatar size={40} activity="idle" followsPointer />
         </StyledParticipantAvatar>,
       ]
     : [];

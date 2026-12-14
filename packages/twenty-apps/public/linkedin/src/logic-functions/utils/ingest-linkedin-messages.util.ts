@@ -10,6 +10,7 @@ import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/ingest-messages-ma
 import { buildLinkedinChatSubject } from 'src/logic-functions/utils/build-linkedin-chat-subject.util';
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
 import { createLinkedinPerson } from 'src/logic-functions/utils/create-linkedin-person.util';
+import { emitLinkedinMessageReceivedEvents } from 'src/logic-functions/utils/emit-linkedin-message-received-events.util';
 import { hasPersonNamedLikeLinkedinUser } from 'src/logic-functions/utils/has-person-named-like-linkedin-user.util';
 import { importLinkedinMessageAttachments } from 'src/logic-functions/utils/import-linkedin-message-attachments.util';
 import { isLinkedinContactCreationAllowed } from 'src/logic-functions/utils/is-linkedin-contact-creation-allowed.util';
@@ -187,14 +188,16 @@ export const ingestLinkedinChatMessages = async ({
   counterparts,
   personIdByHandle,
   messages,
+  shouldEmitMessageReceivedEvents,
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
-  channel: Pick<AppMessageChannel, 'id' | 'handle'>;
+  channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
   chat: UnipileChat;
   counterparts: UnipileUser[];
   personIdByHandle: Map<string, string>;
   messages: UnipileMessage[];
+  shouldEmitMessageReceivedEvents: boolean;
 }): Promise<
   Pick<LinkedinIngestResult, 'ingestedMessageCount' | 'importedAttachmentCount'>
 > => {
@@ -272,6 +275,23 @@ export const ingestLinkedinChatMessages = async ({
     },
   });
 
+  if (shouldEmitMessageReceivedEvents) {
+    const sentMessageExternalIds = new Set(
+      ingestableMessages
+        .filter((message) => message.is_sender)
+        .map((message) => message.id),
+    );
+
+    await emitLinkedinMessageReceivedEvents({
+      connectedAccountId: channel.connectedAccountId,
+      accountProfileUrl: channel.handle,
+      receivedMessages: ingestMessagesInput.filter(
+        (message) => !sentMessageExternalIds.has(message.externalId),
+      ),
+      ingestedMessages,
+    });
+  }
+
   return {
     ingestedMessageCount: ingestMessagesInput.length,
     importedAttachmentCount,
@@ -290,7 +310,7 @@ export const ingestLinkedinMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
-  channel: Pick<AppMessageChannel, 'id' | 'handle'>;
+  channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
   settings: LinkedinSettings;
   chat: UnipileChat;
   counterparts: UnipileUser[];
@@ -335,6 +355,7 @@ export const ingestLinkedinMessages = async ({
     counterparts: chatPersons.counterparts,
     personIdByHandle: chatPersons.personIdByHandle,
     messages: ingestableMessages,
+    shouldEmitMessageReceivedEvents: true,
   });
 
   await setLinkedinChatPersonAvatars({

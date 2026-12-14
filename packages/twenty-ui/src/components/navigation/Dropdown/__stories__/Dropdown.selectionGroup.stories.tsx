@@ -923,7 +923,9 @@ export const SubmenuDismissalKeepsOwner: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(picker).not.toBeInTheDocument());
     await waitFor(() => expect(owner).toHaveFocus());
-    expect(body.getByRole('menu', { name: 'People menu' })).toBeVisible();
+    await waitFor(() =>
+      expect(body.getByRole('menu', { name: 'People menu' })).toBeVisible(),
+    );
     expect(onOwnerChange).not.toHaveBeenCalled();
     await userEvent.keyboard('{ArrowRight}');
     await userEvent.click(

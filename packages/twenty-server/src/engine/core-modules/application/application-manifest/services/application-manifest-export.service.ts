@@ -260,6 +260,9 @@ export class ApplicationManifestExportService {
           metadataName: 'role',
         }),
     });
+    const { events, coverage: eventsCoverage } = reconstructEventsManifest({
+      applicationAllFlatEntityMaps,
+    });
     const { workflows, coverage: workflowsCoverage } =
       reconstructWorkflowsManifest({
         applicationAllFlatEntityMaps,
@@ -269,13 +272,13 @@ export class ApplicationManifestExportService {
         exportedAgentUniversalIdentifiers: new Set(
           agents.map(({ universalIdentifier }) => universalIdentifier),
         ),
+        exportedEventUniversalIdentifiers: new Set(
+          events.map(({ universalIdentifier }) => universalIdentifier),
+        ),
         isWorkspaceCustomApplication:
           flatApplication.id === workspaceCustomFlatApplication.id,
         connectedAccounts,
       });
-    const { events, coverage: eventsCoverage } = reconstructEventsManifest({
-      applicationAllFlatEntityMaps,
-    });
     const { skills, coverage: skillsCoverage } = reconstructSkillsManifest({
       applicationAllFlatEntityMaps,
     });

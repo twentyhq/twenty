@@ -1,4 +1,5 @@
 import { useTranslate } from 'twenty-sdk/front-component';
+import { IconMessage } from 'twenty-ui/icon';
 
 import { CHAT_ENABLED_APPLICATION_VARIABLE_KEY } from 'src/features/chat/constants/chat-enabled-application-variable-key';
 import { TeamsUserLinksSettings } from 'src/features/chat/front-components/TeamsUserLinksSettings';
@@ -21,6 +22,7 @@ export const ChatSettings = () => {
   return (
     <>
       <FeatureSettingsSection
+        Icon={IconMessage}
         title={t('Chat')}
         label={t('Enable chat')}
         description={t(

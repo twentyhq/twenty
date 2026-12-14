@@ -57,6 +57,7 @@ import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/
 import { CustomDomainManagerService } from 'src/engine/core-modules/domain/custom-domain-manager/services/custom-domain-manager.service';
 import { SubdomainManagerService } from 'src/engine/core-modules/domain/subdomain-manager/services/subdomain-manager.service';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
+import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
 import { EventLogRetentionService } from 'src/engine/core-modules/event-logs/retention/services/event-log-retention.service';
 import {
   EmailingDomainWorkspaceCleanupJob,
@@ -136,6 +137,7 @@ import { prefillWorkflows } from 'src/engine/workspace-manager/standard-objects-
 import { WorkspaceManagerService } from 'src/engine/workspace-manager/workspace-manager.service';
 import { DEFAULT_FEATURE_FLAGS } from 'src/engine/workspace-manager/workspace-migration/constant/default-feature-flags';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { AgentChatRoleWideAccessService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-role-wide-access.service';
 import { ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
 
 // far longer than a real activation, so an older ONGOING_CREATION is a crashed attempt that may be reclaimed
@@ -187,6 +189,7 @@ export class WorkspaceService {
 
   constructor(
     private readonly channelVisibilityRoleWideAccessRevokeService: ChannelVisibilityRoleWideAccessRevokeService,
+    private readonly agentChatRoleWideAccessService: AgentChatRoleWideAccessService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly eventEmitter: EventEmitter2,
@@ -205,6 +208,7 @@ export class WorkspaceService {
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly dnsManagerService: DnsManagerService,
+    private readonly unsubscribeHostnameService: UnsubscribeHostnameService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly preInstalledAppsService: PreInstalledAppsService,
@@ -762,6 +766,10 @@ export class WorkspaceService {
       await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
         { workspaceId: workspace.id },
       );
+      await this.agentChatRoleWideAccessService.revokeOrThrow({
+        workspaceId: workspace.id,
+        isDryRun: false,
+      });
 
       await this.activateAndInitializeUpgradeState({
         workspaceId: workspace.id,
@@ -977,6 +985,15 @@ export class WorkspaceService {
   private async hardDeleteWorkspace(
     workspace: WorkspaceEntity,
   ): Promise<WorkspaceEntity> {
+    const emailingDomains = await this.coreDataSource
+      .getRepository(EmailingDomainEntity)
+      .find({ where: { workspaceId: workspace.id } });
+
+    // Runs first: the domain rows still stop other workspaces adopting these hostnames.
+    await this.unsubscribeHostnameService.deprovisionAllOrThrow(
+      emailingDomains,
+    );
+
     const userWorkspaces = await this.userWorkspaceRepository.find({
       where: {
         workspaceId: workspace.id,
@@ -1022,10 +1039,6 @@ export class WorkspaceService {
         isWorkspaceJob: true,
       },
     );
-
-    const emailingDomains = await this.coreDataSource
-      .getRepository(EmailingDomainEntity)
-      .find({ where: { workspaceId: workspace.id } });
 
     await this.deleteCascadeMessageQueueService.add<EmailingDomainWorkspaceCleanupJobData>(
       EmailingDomainWorkspaceCleanupJob.name,

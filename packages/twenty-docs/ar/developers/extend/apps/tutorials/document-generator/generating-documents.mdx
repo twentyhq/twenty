@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 الآن النواة الأساسية: [دالة المنطقية](/ar/developers/extend/apps/logic/logic-functions)
 التي تحمّل قالب وسجل، تملأ العناصر النائبة، وتحفظ وثيقة
@@ -17,7 +17,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
 عدة مشغلات. هذا الفصل يربط اثنين منهم - أداة **AI** و
 **عمل سير العمل**.
 
-## مساعد التقديم
+## مساعد التقديم {#the-rendering-helper}
 
 حافظ على المنطق الخالص في ملفه الخاص بحيث أنه من السهل إجراء اختبار الوحدة. هذا يربط سجل
 في `{{dot.path}}` رموز ويبدلها.
@@ -41,7 +41,7 @@ export const renderTemplate = (body: string, values: Record<string, string>) => 
 ('اختبار yarn:unit\`). انظر [Testing](/ar/developers/extend/apps/operations/testing).
 </Tip>
 
-## المعالج
+## المعالج {#the-handler}
 
 يستخدم المعالج [`CoreApiClient`](/ar/developers/extend/apps/logic/logic-functions)
 لقراءة وكتابة بيانات CRM. يحمّل القالب، ويحمّل السجل المستهدف، ويملأ
@@ -91,7 +91,7 @@ export const generateDocumentHandler = async (
 النتيجة - انظر
 [\`load-record-values.ts'](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/logic-functions/utils/load-record-values.ts).
 
-## الكشف عنه كأداة وإجراءات سير العمل
+## الكشف عنه كأداة وإجراءات سير العمل {#expose-it-as-a-tool-and-a-workflow-action}
 
 يمكن لـ `defineLogicFunction' أن يحمل عدة مشغلات. هنا، "إعدادات الأدوات"
 تجعلها قابلة للاستدعاء من قبل عملاء AI ، و `workflowtionTriggertings\` تحولها إلى خطوة
@@ -127,7 +127,7 @@ export default defineLogicFunction({
 مخطط المدخلات هو مخطط JSON بسيط يصف `templateId` و`recordId` -
 أنظر [`generate-document-input.schema.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/logic-functions/schemas/generate-document-input.schema.ts).
 
-## امنح حق الوصول
+## امنح حق الوصول {#grant-it-access}
 
 الوظائف المنطقية تعمل كدور للتطبيق. تحتاج إلى قراءة القوالب والسجلات
 وإنشاء المستندات، لذلك اسمح بذلك في `src/roles/default-role.ts`:
@@ -146,7 +146,7 @@ export default defineApplicationRole({
 يتيح "UPLOAD_FILE" للوظيفة تحميل PDF التي تم إنشاؤها في القسم التالي.
 انظر [Roles](/ar/developers/extend/apps/config/rolesللحصول على أذونات مأخوذة من الحبوب الأكثر.
 
-## إرفاق ملف PDF حقيقي
+## إرفاق ملف PDF حقيقي {#attach-a-real-pdf-file}
 
 حقل نص محرر مفيد، لكن المستخدمين يريدون وثيقة حقيقية. دعونا ننشئ
 **PDF** ونخزنه في السجل كملف قابل للتنزيل.

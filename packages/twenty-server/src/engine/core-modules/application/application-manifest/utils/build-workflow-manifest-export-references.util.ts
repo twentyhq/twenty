@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type BaseOutputSchemaV2 } from 'twenty-shared/workflow';
 
 import {
+  type WorkflowManifestEventReference,
   type WorkflowManifestFieldReference,
   type WorkflowManifestObjectReference,
   type WorkflowManifestReferences,
@@ -17,6 +18,7 @@ export const buildWorkflowManifestExportReferences = ({
   exportedObjectUniversalIdentifiers,
   resolvableFieldUniversalIdentifiers,
   exportedAgentUniversalIdentifiers,
+  exportedEventUniversalIdentifiers,
   canReferenceOtherApplicationsWorkflowActions,
 }: {
   applicationAllFlatEntityMaps: Pick<
@@ -25,6 +27,7 @@ export const buildWorkflowManifestExportReferences = ({
     | 'flatFieldMetadataMaps'
     | 'flatLogicFunctionMaps'
     | 'flatAgentMaps'
+    | 'flatEventMetadataMaps'
   >;
   allFlatEntityMaps: Pick<
     AllFlatEntityMaps,
@@ -33,6 +36,7 @@ export const buildWorkflowManifestExportReferences = ({
   exportedObjectUniversalIdentifiers: ReadonlySet<string>;
   resolvableFieldUniversalIdentifiers: ReadonlySet<string>;
   exportedAgentUniversalIdentifiers: ReadonlySet<string>;
+  exportedEventUniversalIdentifiers: ReadonlySet<string>;
   canReferenceOtherApplicationsWorkflowActions: boolean;
 }): WorkflowManifestReferences => {
   const objectByUniversalIdentifier = new Map<
@@ -145,6 +149,27 @@ export const buildWorkflowManifestExportReferences = ({
     );
   }
 
+  const eventByUniversalIdentifier = new Map<
+    string,
+    WorkflowManifestEventReference
+  >();
+
+  // Like agents, a trigger on an event the export leaves out could not sync back
+  for (const flatEventMetadata of Object.values(
+    applicationAllFlatEntityMaps.flatEventMetadataMaps.byUniversalIdentifier,
+  )
+    .filter(isDefined)
+    .filter((flatEventMetadata) =>
+      exportedEventUniversalIdentifiers.has(
+        flatEventMetadata.universalIdentifier,
+      ),
+    )) {
+    eventByUniversalIdentifier.set(
+      flatEventMetadata.universalIdentifier,
+      flatEventMetadata,
+    );
+  }
+
   return {
     objectByUniversalIdentifier,
     fieldByUniversalIdentifier,
@@ -152,5 +177,6 @@ export const buildWorkflowManifestExportReferences = ({
     logicFunctionOutputSchemaByUniversalIdentifier,
     agentIdByUniversalIdentifier,
     agentOutputSchemaByUniversalIdentifier,
+    eventByUniversalIdentifier,
   };
 };

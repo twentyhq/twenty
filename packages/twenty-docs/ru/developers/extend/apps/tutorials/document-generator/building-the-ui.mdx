@@ -7,14 +7,14 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Обзор
+## Обзор {#overview}
 
 Сейчас объекты доступны только через Настройки. Давайте придадим приложению
 реальное присутствие в интерфейсе: представления списков, элементы боковой панели, однокнопочную
 команду **Generate document**, фронтенд-компонент на странице записи для **предварительного просмотра**
 документа и встроенную вкладку **Editor** с редактором форматированного текста для шаблонов.
 
-## Виды и навигация
+## Виды и навигация {#views-and-navigation}
 
 [view](/ru/developers/extend/apps/layout/views) — это сохраненный список объектов.
 [пункт меню навигации](/ru/developers/extend/apps/layout/navigation-menu-items)
@@ -65,7 +65,7 @@ export default defineNavigationMenuItem({
   <img src="/images/docs/developers/extends/apps/document-generator/04-documents-view.png" alt="Просмотр документов с созданным документом" />
 </Frame>
 
-## Передний компонент
+## Передний компонент {#a-front-component}
 
 [передний компонент](/ru/developers/extend/apps/layout/front-components) — компонент React
 внутри Twenty. Наш компонент считывает выбранную запись, загружает
@@ -128,7 +128,7 @@ export default defineFrontComponent({
   компонент.
 </Warning>
 
-## Команда открытия
+## Команда открытия {#a-command-to-open-it}
 
 [пункт меню команды](/ru/developers/extend/apps/layout/command-menu-items) с
 `availabilityType: 'RECORD_SELECTION'` отображается при выборе персоны, и
@@ -148,7 +148,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## Попробуйте весь поток
+## Попробуйте весь поток {#try-the-whole-flow}
 
 Откройте **People**, выберите человека и нажмите <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>.
 Появляется "Генерировать документ" с тегом в вашем приложении:
@@ -170,7 +170,7 @@ export default defineCommandMenuItem({
   <img src="/images/docs/developers/extends/apps/document-generator/05-document-record.png" alt="Созданная запись документа" />
 </Frame>
 
-## Предпросмотр документа на странице записи
+## Предпросмотр документа на странице записи {#preview-a-document-on-its-record-page}
 
 Передний компонент не только для командных меню — вы можете смонтировать его как \*\*вкладку на странице записи
 \*\*. Давайте добавим вкладку *Предварительный просмотр* к документу, который отображает
@@ -270,7 +270,7 @@ export default definePageLayout({
   <img src="/images/docs/developers/extends/apps/document-generator/09-document-viewer.png" alt="Фронтальный компонент просмотра документа в вкладке записи" />
 </Frame>
 
-## Редактировать шаблон с редактором rich-text
+## Редактировать шаблон с редактором rich-text {#edit-a-template-with-the-rich-text-editor}
 
 Шаблонам вообще не нужен пользовательский компонент. Поскольку `body` — это поле
 `RICH_TEXT`, Twenty уже предоставляет для него полнофункциональный редактор форматированного текста —

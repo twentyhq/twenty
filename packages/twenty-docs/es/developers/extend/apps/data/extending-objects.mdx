@@ -5,7 +5,7 @@ description: Añade campos a los objetos estándar de Twenty (Person, Company, �
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Usa `defineField()` para añadir un campo a un objeto que no te pertenece — un objeto estándar de Twenty como Person o Company, u otro objeto proporcionado por otra aplicación instalada. A diferencia de los campos en línea declarados dentro de [`defineObject`](/es/developers/extend/apps/data/objects), los campos independientes requieren un `objectUniversalIdentifier` para especificar qué objeto extienden.
 
@@ -27,7 +27,7 @@ export default defineField({
 });
 ```
 
-## Puntos clave
+## Puntos clave {#key-points}
 
 * `objectUniversalIdentifier` identifica el objeto de destino. Para los objetos estándar de Twenty, importa la constante desde `twenty-sdk`:
 
@@ -54,7 +54,7 @@ export default defineField({
 
 * Para agregar una pestaña a un diseño de página estándar (por ejemplo, la página de detalles de la Tarea o de la Empresa), usa [`definePageLayoutTab`](/es/developers/extend/apps/layout/page-layouts#definepagelayouttab) con `STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS` de `twenty-sdk/define`.
 
-## Añadir una relación a un objeto existente
+## Añadir una relación a un objeto existente {#adding-a-relation-to-an-existing-object}
 
 Para añadir un campo de relación (por ejemplo, vinculando tu objeto personalizado a un `Person` estándar), usa `defineField()` con `FieldType.RELATION`. El patrón es el mismo que para las relaciones en línea, pero con `objectUniversalIdentifier` establecido explícitamente. Consulta [Relaciones](/es/developers/extend/apps/data/relations) para conocer el patrón bidireccional.
 

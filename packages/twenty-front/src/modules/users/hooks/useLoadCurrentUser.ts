@@ -1,4 +1,6 @@
 import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState';
+import { countAvailableWorkspaces } from '@/auth/utils/availableWorkspacesUtils';
+import { buildInboxAttentionPreferences } from '@/settings/experience/utils/buildInboxAttentionPreferences';
 import { currentUserState } from '@/auth/states/currentUserState';
 import {
   type CurrentUserWorkspace,
@@ -87,10 +89,15 @@ export const useLoadCurrentUser = () => {
             .objectRecordsPermissions as CurrentUserWorkspace['objectRecordsPermissions']) ??
           [],
         isImpersonating: user.currentUserWorkspace.isImpersonating ?? false,
-        inboxNotificationLevel:
-          user.currentUserWorkspace.inboxNotificationLevel,
         isInboxNotificationPreviewEnabled:
           user.currentUserWorkspace.isInboxNotificationPreviewEnabled,
+        inboxAttentionPreferences: isDefined(
+          user.currentUserWorkspace.inboxAttentionPreferences,
+        )
+          ? buildInboxAttentionPreferences(
+              user.currentUserWorkspace.inboxAttentionPreferences,
+            )
+          : undefined,
       });
     }
 
@@ -137,6 +144,9 @@ export const useLoadCurrentUser = () => {
       setLastAuthenticateWorkspaceDomain({
         workspaceId: workspace.id,
         workspaceUrl: getWorkspaceUrl(workspace.workspaceUrls),
+        hasMultipleWorkspaces:
+          isDefined(user.availableWorkspaces) &&
+          countAvailableWorkspaces(user.availableWorkspaces) > 1,
       });
     }
 

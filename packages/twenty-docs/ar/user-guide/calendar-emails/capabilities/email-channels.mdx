@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 تربط قناة البريد الإلكتروني عنوانًا مشتركًا، مثل `support@yourcompany.com`، بمساحة عملك. ترتبط كل رسالة تتلقاها بالأشخاص والشركات المناسبين، بحيث يرى فريقك بأكمله المحادثة كاملة.
 
-## كيف تعمل قنوات البريد الإلكتروني
+## كيف تعمل قنوات البريد الإلكتروني {#how-email-channels-work}
 
 تُعِد قناة عبر ما يصل إلى ثلاث مراحل. تمنحك المرحلة 1 صندوق وارد مشتركًا. المرحلتان 2 و3 اختياريتان ولا تلزمان إلا إذا أردت الإرسال من نطاق القناة.
 
@@ -19,7 +19,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 تعتمد المرحلة 3 على المرحلة 2. المرحلة 1 مستقلة: يمكنك إرسال الحملات من نطاق من دون إعادة توجيه صندوق الوارد الخاص به إلى Twenty.
 
-## قبل أن تبدأ
+## قبل أن تبدأ {#before-you-begin}
 
 تأكد من توفر ما يلي:
 
@@ -27,7 +27,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 * الوصول إلى إعدادات إعادة التوجيه لدى موفر البريد لديك، مثل Microsoft 365 أو Google Workspace، للمرحلة 1.
 * الوصول إلى موفر DNS لديك، مثل Cloudflare أو GoDaddy، للمرحلتين 2 و3.
 
-## المرحلة 1: تلقي البريد الإلكتروني
+## المرحلة 1: تلقي البريد الإلكتروني {#stage-1-receive-email}
 
 يعيد موفر البريد لديك توجيه نسخة من كل رسالة واردة إلى عنوان خاص ينشئه Twenty للقناة.
 
@@ -56,7 +56,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 صندوق الوارد المشترك جاهز. إذا كنت تحتاج فقط إلى قراءة المحادثات وتتبعها، فيمكنك التوقف هنا.
 
-## المرحلة 2: الرد من العنوان المشترك
+## المرحلة 2: الرد من العنوان المشترك {#stage-2-reply-from-the-shared-address}
 
 لا يسلّم Gmail وOutlook وغيرهما من الموفرين البريد المرسل نيابةً عن نطاقك إلا بعد إثبات ملكيتك له. تقوم بذلك عبر إضافة سجلات DNS.
 
@@ -87,7 +87,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   بحالة **قيد الانتظار**، ولا يؤثر ذلك في الردود.
 </Note>
 
-## المرحلة 3: إرسال الحملات
+## المرحلة 3: إرسال الحملات {#stage-3-send-campaigns}
 
 تتضمن كل حملة رابطًا لإلغاء الاشتراك. يستضيف Twenty صفحة إلغاء الاشتراك على نطاقك الخاص، مثل `links.yourcompany.com`، بحيث يرى المستلمون علامتك التجارية بدلًا من علامتنا التجارية.
 
@@ -106,7 +106,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 لا يرسل Twenty حملة إلا عندما تعرض كل من **مصادقة النطاق** و**رابط إلغاء الاشتراك** حالة **تم التحقق**.
 
-## الأسئلة الشائعة
+## الأسئلة الشائعة {#frequently-asked-questions}
 
 <AccordionGroup>
   <Accordion title="هل أحتاج إلى تغيير DNS لاستخدام صندوق وارد مشترك؟">
@@ -129,7 +129,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   </Accordion>
 </AccordionGroup>
 
-## المقالات ذات الصلة
+## المقالات ذات الصلة {#related-articles}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card title="إعادة توجيه صندوق وارد مشترك" href="/ar/user-guide/calendar-emails/how-tos/forward-a-shared-inbox-from-any-mail-provider" img="/images/documentation/topic-icons-v1/email-channels.svg">

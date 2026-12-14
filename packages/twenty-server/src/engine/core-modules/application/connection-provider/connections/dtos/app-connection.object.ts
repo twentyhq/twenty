@@ -28,6 +28,9 @@ export class AppConnectionObjectDto implements Omit<
   @Field(() => String, { nullable: true })
   externalAccountId: string | null;
 
+  @Field(() => String, { nullable: true })
+  logoUrl: string | null;
+
   @Field(() => ConnectedAccountScopeEnum)
   scope: ConnectedAccountScope;
 

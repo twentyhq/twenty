@@ -1,10 +1,11 @@
 import { useTranslate } from 'twenty-sdk/front-component';
 import { isDefined } from 'twenty-sdk/utils';
+import { MetricRow } from 'twenty-ui/components';
+import { Card } from 'twenty-ui/primitives/surfaces';
+import { Text } from 'twenty-ui/primitives/typography';
 
 import { type TeamsTranscriptHistoryView } from 'src/features/transcripts/front-components/types/teams-transcript-history-view.type';
 import { formatTeamsTranscriptHistoryDate } from 'src/features/transcripts/front-components/utils/format-teams-transcript-history-date';
-import { StyledSettingsFigureList } from 'src/front-components/components/StyledSettingsFigureList';
-import { StyledSettingsText } from 'src/front-components/components/StyledSettingsText';
 
 type TranscriptImportHistoryProgressProps = {
   view: Extract<TeamsTranscriptHistoryView, { kind: 'importing' | 'imported' }>;
@@ -15,47 +16,48 @@ export const TranscriptImportHistoryProgress = ({
 }: TranscriptImportHistoryProgressProps) => {
   const { t, locale } = useTranslate();
 
-  const getImportedText = () => {
-    if (isDefined(view.toImportCount)) {
-      return t('Imported {importedCount} of {toImportCount}', {
-        importedCount: view.importedCount,
-        toImportCount: view.toImportCount,
-      });
-    }
-
-    if (isDefined(view.checkedThrough)) {
-      return t('Imported {importedCount}, checked back to {date}', {
-        importedCount: view.importedCount,
-        date: formatTeamsTranscriptHistoryDate({
-          date: view.checkedThrough,
-          locale,
-        }),
-      });
-    }
-
-    return t('Imported {importedCount}', { importedCount: view.importedCount });
-  };
+  const title =
+    view.kind === 'importing'
+      ? t('Importing transcripts...')
+      : t('Import finished.');
 
   return (
-    <>
-      <StyledSettingsText>
-        {view.kind === 'importing'
-          ? t('Importing transcripts...')
-          : t('Import finished.')}
-      </StyledSettingsText>
-      <StyledSettingsFigureList>
-        <li>{getImportedText()}</li>
-        <li>
-          {t('Already in Twenty or deleted: {skippedCount}', {
-            skippedCount: view.skippedCount,
-          })}
-        </li>
-        <li>
-          {t('Not available from Microsoft: {unavailableCount}', {
-            unavailableCount: view.unavailableCount,
-          })}
-        </li>
-      </StyledSettingsFigureList>
-    </>
+    <Card.Root aria-label={title}>
+      <Card.Header>
+        <Text size="sm" weight="medium" color="primary">
+          {title}
+        </Text>
+      </Card.Header>
+      <Card.Content>
+        <MetricRow
+          value={
+            isDefined(view.toImportCount)
+              ? t('{importedCount} of {toImportCount}', {
+                  importedCount: view.importedCount,
+                  toImportCount: view.toImportCount,
+                })
+              : view.importedCount
+          }
+        >
+          {t('Imported')}
+        </MetricRow>
+        <MetricRow value={view.skippedCount}>
+          {t('Already in Twenty or deleted')}
+        </MetricRow>
+        <MetricRow value={view.unavailableCount}>
+          {t('Not available from Microsoft')}
+        </MetricRow>
+        {!isDefined(view.toImportCount) && isDefined(view.checkedThrough) && (
+          <Text size="xs" color="tertiary">
+            {t('Checked back to {date}', {
+              date: formatTeamsTranscriptHistoryDate({
+                date: view.checkedThrough,
+                locale,
+              }),
+            })}
+          </Text>
+        )}
+      </Card.Content>
+    </Card.Root>
   );
 };

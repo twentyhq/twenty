@@ -6,7 +6,7 @@ description: Controlli fondamentali per creare interfacce con Twenty UI.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Gli elementi primitivi sono i controlli fondamentali in Twenty UI. Includono input, elementi di visualizzazione, navigazione e controlli composti come Select, Popover e AlertDialog. Ogni elemento primitivo riceve dati e callback dalla tua applicazione.
 
@@ -14,7 +14,7 @@ Importa gli elementi primitivi da un punto di ingresso della famiglia, ad esempi
 
 I [componenti](/it/ui/components/overview) combinano queste primitive in preimpostazioni di progettazione condivise e blocchi di base riutilizzabili per le app.
 
-## Proprietà dello stato
+## Proprietà dello stato {#state-ownership}
 
 Usa lo stato non controllato quando un componente può gestire le proprie interazioni. Una prop predefinita fornisce lo stato iniziale. Usa lo stato controllato quando l'applicazione deve coordinare tale stato con altri controlli, la navigazione o i dati dell'applicazione.
 
@@ -32,13 +32,13 @@ Alcuni componenti hanno più di uno stato indipendente. Ad esempio, [Select](/it
 
 Lo stato appartiene alla parte che gestisce l'interazione. Configura la selezione dei pulsanti di opzione in [RadioGroup](/it/ui/primitives/input/radio-group), non in ogni Radio. I componenti di visualizzazione come Text non hanno una modalità controllata o non controllata. [Toast](/it/ui/components/feedback/toast) delega la propria visibilità e rimozione all'applicazione.
 
-## Composizione
+## Composizione {#composition}
 
 Le primitive composte espongono parti come `Select.Root`, `Select.Trigger` e `Select.Popup`. Mantieni le parti correlate sotto la stessa radice nell'albero dei componenti affinché condividano lo stato e le relazioni di accessibilità. La sezione anatomia di ciascun componente identifica le parti obbligatorie e i contenuti facoltativi.
 
 Gli slot come `InputGroup.startElement` e `ListItem.actions` accettano nodi React come prop. Aggiungono contenuto all'interno del layout di un componente. Parti e slot sono API diverse; usa i nomi elencati nella guida del componente.
 
-### Composizione dei popup
+### Composizione dei popup {#popup-composition}
 
 Select, Popover e Autocomplete espongono parti `Portal`, `Positioner` e `Popup` separate:
 
@@ -55,7 +55,7 @@ Ogni parte sottoposta a rendering mantiene i propri attributi nativi, la destina
 
 [Dialog](/it/ui/primitives/surfaces/dialog) e [AlertDialog](/it/ui/primitives/surfaces/alert-dialog) espongono parti `Portal`, `Backdrop`, `Viewport` e `Popup` separate. Configura il montaggio e la destinazione in Portal, l'aspetto della sovrapposizione in Backdrop e Viewport e le dimensioni e lo stato attivo del contenuto in Popup. Ogni parte conserva i propri attributi nativi, la destinazione ref e la composizione del rendering. Queste API per le finestre di dialogo sono destinate all'interfaccia utente autonoma e all'host Twenty. I componenti Front usano l'[API del dialogo host SDK](/it/developers/extend/apps/layout/front-components#host-communication-api).
 
-### Componenti personalizzati
+### Componenti personalizzati {#custom-components}
 
 Per le parti che supportano `render`, passa un elemento o componente compatibile per sostituire l'elemento predefinito. Ad esempio, `Popover.Trigger` può usare un `Button` di Twenty mantenendo il proprio comportamento di trigger.
 
@@ -94,7 +94,7 @@ Passa il pulsante tramite `render` e mantieni ogni azione come un singolo contro
 
 Usa un pulsante nativo per le parti simili a pulsanti. Nelle parti che espongono `nativeButton`, imposta `nativeButton={false}` solo quando l'elemento renderizzato non è un pulsante nativo. Un componente personalizzato che alla fine renderizza un pulsante, come `HelpButton`, mantiene il comportamento predefinito del pulsante.
 
-## Esplora le primitive
+## Esplora le primitive {#browse-primitives}
 
 Ogni pagina include esempi di utilizzo, linee guida per l'interazione e un riferimento API generato.
 

@@ -8,7 +8,7 @@ describe('parseChatReferences', () => {
   });
 
   it('keeps the assistant identity when its source label changes', () => {
-    const references = ['Ada', 'Nova'].map((displayName) =>
+    const references = ['Marcel', 'Nova'].map((displayName) =>
       parseChatReferences(
         formatRecordReference({
           objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
@@ -19,7 +19,7 @@ describe('parseChatReferences', () => {
     );
 
     expect(references).toEqual(
-      ['Ada', 'Nova'].map((displayName) => [
+      ['Marcel', 'Nova'].map((displayName) => [
         expect.objectContaining({
           kind: 'record',
           objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
@@ -59,17 +59,19 @@ describe('parseChatReferences', () => {
     '[[record:agentChatAssistant:agentChatAssistant:Ad\na]]',
     '[[record:agentChatAssistant:agentChatAssistant:Ad[a]]',
     '[[record:agentChatAssistant:agentChatAssistant]]',
-    '[[agentChatAssistant:agentChatAssistant:Ada]]',
-    '[[record:workspaceMember:agentChatAssistant:Ada]]',
-    '[[record:agentChatAssistant:other:Ada]]',
-    '[[view:agentChatAssistant:Ada]]',
+    '[[agentChatAssistant:agentChatAssistant:Marcel]]',
+    '[[record:workspaceMember:agentChatAssistant:Marcel]]',
+    '[[record:agentChatAssistant:other:Marcel]]',
+    '[[view:agentChatAssistant:Marcel]]',
   ])('rejects the malformed assistant identity or label %s', (text) => {
     expect(parseChatReferences(text)).toEqual([]);
   });
 
   it('leaves legacy assistant names and authored prose without identities', () => {
     expect(
-      parseChatReferences('Ask @Ada or @Nova: [support] to review 50% today.'),
+      parseChatReferences(
+        'Ask @Marcel or @Nova: [support] to review 50% today.',
+      ),
     ).toEqual([]);
   });
 

@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CollapsibleReference from '/snippets/ui/generated/layout/collapsible.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Collapsible` espone i contratti Root, Trigger e Panel di Base UI. Root gestisce lo stato di espansione, Trigger fornisce l'attivazione da tastiera e la relazione con il pannello, e Panel gestisce l'animazione e il ciclo di vita del contenuto.
 
 <StoryEmbed storyId="ui-layout-collapsible--display" title="Esempio di elemento riducibile" height={160} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -45,7 +45,7 @@ Usa `defaultOpen` per l'espansione non controllata. Usa `open` e `onOpenChange` 
 
 I trigger ereditano lo stato `disabled` di Root e possono sovrascriverlo con la propria prop `disabled`. Il trigger nativo supporta Invio e Spazio e fornisce automaticamente `aria-expanded` e `aria-controls`. Assegna a ogni trigger un nome accessibile significativo.
 
-## Anatomia
+## Anatomia {#anatomy}
 
 ```text
 Collapsible.Root
@@ -54,13 +54,13 @@ Collapsible.Root
     └── Content
 ```
 
-## Personalizzazione nativa
+## Personalizzazione nativa {#native-customization}
 
 Root e Panel eseguono il rendering di un `div`; Trigger esegue il rendering di un `button`. Ogni parte accetta attributi nativi, gestori, `className`, `style`, ref e la composizione `render` di Base UI. I callback di classe e stile ricevono lo stato della parte. Inoltra tutte le prop fornite e il ref dai componenti di rendering personalizzati. Imposta `nativeButton={false}` quando Trigger esegue il rendering di un elemento non button.
 
 I tipi pubblici includono `CollapsibleRootProps`, `CollapsibleTriggerProps`, `CollapsiblePanelProps`, i tre tipi di stato delle parti e `CollapsibleRootChangeEventDetails` e `CollapsibleRootChangeEventReason`.
 
-## Animazione e ciclo di vita del contenuto
+## Animazione e ciclo di vita del contenuto {#animation-and-content-lifetime}
 
 Panel usa per impostazione predefinita `dimension="height"`. Usa `dimension="width"` per l'espansione orizzontale e limita la larghezza del contenuto quando necessario. `containAnimation` è impostato su `true` per impostazione predefinita, ritaglia l'overflow e dispone il contenuto in una colonna. Impostalo su `false` quando il contenuto deve fuoriuscire durante la transizione.
 

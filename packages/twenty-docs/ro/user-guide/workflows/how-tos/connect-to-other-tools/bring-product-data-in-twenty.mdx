@@ -5,7 +5,7 @@ description: Sincronizați datele catalogului de produse dintr-un depozit de dat
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Structura fluxului de lucru
+## Structura fluxului de lucru {#workflow-structure}
 
 1. **Declanșator**: Conform unui program
 2. **Code**: Interogați depozitul de date
@@ -15,7 +15,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 <img src="/images/user-guide/workflows/create_users_workflow.png" style={{width:'100%'}} />
 
-## Pasul 1: Programați declanșatorul
+## Pasul 1: Programați declanșatorul {#step-1-schedule-the-trigger}
 
 Configurați fluxul de lucru să ruleze la o frecvență care corespunde nevoilor dvs. privind actualitatea datelor:
 
@@ -23,7 +23,7 @@ Configurați fluxul de lucru să ruleze la o frecvență care corespunde nevoilo
 * La fiecare oră pentru date mai puțin critice
 * Zilnic pentru actualizări în lot
 
-## Pasul 2: Interogați depozitul dvs. de date
+## Pasul 2: Interogați depozitul dvs. de date {#step-2-query-your-data-warehouse}
 
 Adăugați o acțiune **Code** pentru a prelua datele recente:
 
@@ -57,11 +57,11 @@ export const main = async () => {
 Filtrați după `updated_at >= last X minutes` pentru a prelua doar înregistrările modificate recent. Acest lucru menține sincronizarea eficientă.
 </Tip>
 
-## Pasul 3: Formatați datele (opțional)
+## Pasul 3: Formatați datele (opțional) {#step-3-format-data-optional}
 
 Dacă depozitul dvs. de date returnează date într-un format care necesită transformare, adăugați o altă acțiune **Code**. Transformările uzuale includ conversii de tip, redenumirea câmpurilor și curățarea datelor.
 
-### Exemplu: Date despre utilizatori cu câmpuri booleene și de stare
+### Exemplu: Date despre utilizatori cu câmpuri booleene și de stare {#example-user-data-with-boolean-and-status-fields}
 
 ```javascript
 export const main = async (params: {
@@ -86,7 +86,7 @@ export const main = async (params: {
 };
 ```
 
-### Exemplu: Date de produs cu conversii de tip
+### Exemplu: Date de produs cu conversii de tip {#example-product-data-with-type-conversions}
 
 ```javascript
 export const main = async (params: { products: any }) => {
@@ -107,7 +107,7 @@ export const main = async (params: { products: any }) => {
 };
 ```
 
-### Exemplu: Formatarea datelor calendaristice și a valorilor monetare
+### Exemplu: Formatarea datelor calendaristice și a valorilor monetare {#example-date-and-currency-formatting}
 
 ```javascript
 export const main = async (params: { deals: any }) => {
@@ -131,7 +131,7 @@ export const main = async (params: { deals: any }) => {
 };
 ```
 
-### Transformări uzuale
+### Transformări uzuale {#common-transformations}
 
 | Format sursă         | Format țintă     | Cod                                      |
 | -------------------- | ---------------- | ---------------------------------------- |
@@ -142,7 +142,7 @@ export const main = async (params: { deals: any }) => {
 | `"$1,234.56"`        | `1234.56`        | `parseFloat(v.replace(/[^0-9.-]/g, ""))` |
 | `null` / `undefined` | `""`             | `value \|\| ""`                          |
 
-## Pasul 4: Parcurgeți produsele
+## Pasul 4: Parcurgeți produsele {#step-4-iterate-through-products}
 
 Adăugați o acțiune **Iterator**:
 
@@ -150,7 +150,7 @@ Adăugați o acțiune **Iterator**:
 
 Aceasta parcurge fiecare produs din array.
 
-## Pasul 5: Creează sau actualizează fiecare înregistrare
+## Pasul 5: Creează sau actualizează fiecare înregistrare {#step-5-create-or-update-each-record}
 
 În interiorul iteratorului, adăugați o acțiune **Creare sau Actualizare Înregistrare**:
 
@@ -166,7 +166,7 @@ Aceasta parcurge fiecare produs din array.
 Utilizați **Creați sau actualizați înregistrarea** în loc să construiți ramuri separate pentru creare vs. actualizare. Se construiește mai rapid și este mai ușor de depanat.
 </Tip>
 
-## Exemple de cazuri de utilizare
+## Exemple de cazuri de utilizare {#example-use-cases}
 
 | Sursa                       | Date                                        |
 | --------------------------- | ------------------------------------------- |
@@ -175,7 +175,7 @@ Utilizați **Creați sau actualizați înregistrarea** în loc să construiți r
 | **Depozit de date**         | Metrici agregate, date îmbogățite           |
 | **Sistem de inventar**      | Niveluri de stoc, alerte de reaprovizionare |
 
-## Conexe
+## Conexe {#related}
 
 * [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)

@@ -5,13 +5,13 @@ description: Limita lo que tu espacio de trabajo, miembros, claves de API y apli
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Establece límites para la IA, los flujos de trabajo, las funciones lógicas y el correo electrónico en **Configuración → Facturación → Límites**. Los [créditos](/es/user-guide/billing/capabilities/credits) definen cuánto puede gastar tu espacio de trabajo en total; un límite define cuánto de eso puede gastar un ámbito determinado y con qué frecuencia se restablece.
 
 Para ver y cambiar los límites, se requiere el permiso de configuración de **Espacio de trabajo**.
 
-## Lo que puedes limitar
+## Lo que puedes limitar {#what-you-can-limit}
 
 | "Uso"                   | Operaciones                                       | Medido en                       | Ámbitos                                               |
 | ----------------------- | ------------------------------------------------- | ------------------------------- | ----------------------------------------------------- |
@@ -27,7 +27,7 @@ Para ver y cambiar los límites, se requiere el permiso de configuración de **E
 
 **Todo el uso** establece un único límite para todo lo que consume una aplicación: sus funciones lógicas, workflows, agentes, llamadas a IA y los créditos que cobra directamente. Es la forma de limitar el coste total de una aplicación. No se ofrece para todo el espacio de trabajo, cuyo total ya está limitado por sus créditos.
 
-## Medidores y períodos
+## Medidores y períodos {#meters-and-periods}
 
 Un límite cuenta **créditos**, la misma unidad que su saldo, u **operaciones**, un recuento bruto de mensajes, búsquedas, ejecuciones o correos electrónicos. Establezca un límite de créditos para controlar el costo y de operaciones para controlar el volumen.
 
@@ -38,7 +38,7 @@ Un límite cuenta **créditos**, la misma unidad que su saldo, u **operaciones**
 
 El **período de facturación** solo está disponible cuando el espacio de trabajo tiene una suscripción que seguir.
 
-## Requisitos del plan
+## Requisitos del plan {#plan-requirements}
 
 | Qué limita                                                                        | Plan                               |
 | --------------------------------------------------------------------------------- | ---------------------------------- |
@@ -47,7 +47,7 @@ El **período de facturación** solo está disponible cuando el espacio de traba
 
 Sin el [plan Organización](/es/user-guide/billing/capabilities/pricing-plans), esos ámbitos no se pueden seleccionar, y un límite ya guardado para uno de ellos aparece como **Desactivado** y no se aplica. Se aplica de nuevo en cuanto el espacio de trabajo está en un plan que lo cubre, sin tener que volver a crear nada.
 
-## Crear un límite
+## Crear un límite {#create-a-limit}
 
 1. Ir a **Ajustes → Facturación → Límites**
 2. Haga clic en **Nuevo límite**
@@ -57,11 +57,11 @@ Sin el [plan Organización](/es/user-guide/billing/capabilities/pricing-plans), 
 
 El límite se aplica de inmediato y cuenta el uso ya registrado en el período actual.
 
-### Editar o eliminar un límite
+### Editar o eliminar un límite {#edit-or-delete-a-limit}
 
 Haga clic en una fila de límite para cambiar su cantidad, período o ámbito. **Eliminar límite** se encuentra en la zona de peligro de la página de edición. Eliminar un límite nunca aumenta su gasto: su asignación de créditos y los demás límites siguen aplicándose.
 
-## Cuando se alcanza un límite
+## Cuando se alcanza un límite {#when-a-limit-is-reached}
 
 El trabajo se rechaza en lugar de ponerse en cola, y solo en ese ámbito. El resto del espacio de trabajo sigue funcionando.
 
@@ -71,11 +71,11 @@ El gasto se reanuda automáticamente cuando se restablece el período. Para desb
 Un límite se comprueba antes de que comience una operación y se descuenta cuando se completa, por lo que una operación ya en curso puede hacer que un contador supere ligeramente su límite. El trabajo por lotes, como el envío de una campaña, puede superar el límite por un lote.
 </Note>
 
-## Supervisión
+## Supervisión {#monitoring}
 
 La tabla **Límites** muestra lo que ha utilizado cada límite en el período actual. El consumo total, incluido el desglose por flujo de trabajo y acción de IA, permanece en **Ajustes → Facturación**.
 
-## Relacionado
+## Relacionado {#related}
 
 * [Créditos](/es/user-guide/billing/capabilities/credits)
 * [Planes de precios](/es/user-guide/billing/capabilities/pricing-plans)

@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 O Iterador permite percorrer um array de registos e executar ações em cada um. É essencial para fluxos de trabalho que precisam de processar vários registos devolvidos por Pesquisar Registos ou recebidos via Webhooks.
 
-## Quando usar o Iterador
+## Quando usar o Iterador {#when-to-use-iterator}
 
 | Cenário                              | Exemplo                                          |
 | ------------------------------------ | ------------------------------------------------ |
@@ -16,7 +16,7 @@ O Iterador permite percorrer um array de registos e executar ações em cada um.
 | **Atualizações em massa**            | Atualizar vários registos com valores calculados |
 | **Notificações**                     | Alertar várias pessoas sobre um evento           |
 
-## Compreender o Iterador
+## Compreender o Iterador {#understanding-iterator}
 
 O Iterador espera um **array** como entrada. Em seguida:
 
@@ -25,38 +25,38 @@ O Iterador espera um **array** como entrada. Em seguida:
 3. Passa para o item seguinte
 4. Repete até que todos os itens sejam processados
 
-### Selecionar o array para iterar
+### Selecionar o array para iterar {#selecting-the-array-to-loop-over}
 
 A maioria das origens de arrays (Search Records, um campo de array de webhook, um gatilho manual em massa) pode ser selecionada diretamente no seletor de variáveis.
 
 Quando uma etapa de **Code** ou **Logic Function** retorna um *array de nível superior*, sua saída aparece no seletor de variáveis como entradas indexadas (`0`, `1`, `2`, …). Para iterar sobre o array como um todo, selecione a opção **Whole list** para essa etapa — o Iterator então deduz automaticamente o formato de cada item a partir da lista.
 
-## Configuração básica
+## Configuração básica {#basic-setup}
 
-### Exemplo: Enviar e-mail a todos nos resultados da pesquisa
+### Exemplo: Enviar e-mail a todos nos resultados da pesquisa {#example-email-everyone-in-search-results}
 
 **Objetivo**: Encontrar todos os contactos numa empresa específica e enviar a cada um um e-mail personalizado.
 
-### Etapa 1: Pesquisar registos
+### Etapa 1: Pesquisar registos {#step-1-search-for-records}
 
 1. Adicione a ação **Pesquisar Registos**
 2. Objeto: **Pessoas**
 3. Filtro: Empresa igual a "Acme Inc"
 4. Isto devolve um array de pessoas
 
-### Etapa 2: Verificar se existem resultados
+### Etapa 2: Verificar se existem resultados {#step-2-check-results-exist}
 
 1. Adicione a ação **Filtro**
 2. Condição: `{{searchRecords.length}}` é maior do que 0
 3. Isto evita erros do Iterador em resultados vazios
 
-### Etapa 3: Adicionar um Iterador
+### Etapa 3: Adicionar um Iterador {#step-3-add-iterator}
 
 1. Adicione a ação **Iterador**
 2. Entrada do array: selecione `{{searchRecords}}`
 3. Isto cria um ciclo
 
-### Etapa 4: Adicionar ações dentro do Iterador
+### Etapa 4: Adicionar ações dentro do Iterador {#step-4-add-actions-inside-iterator}
 
 As ações colocadas após o Iterador são executadas para cada item:
 
@@ -65,7 +65,7 @@ As ações colocadas após o Iterador são executadas para cada item:
 3. Assunto: Olá `{{iterator.currentItem.firstName}}`!
 4. Corpo: Mensagem personalizada utilizando os campos do item atual
 
-### Resultado
+### Resultado {#result}
 
 Se Pesquisar Registos devolver 5 pessoas, o Iterador:
 
@@ -73,7 +73,7 @@ Se Pesquisar Registos devolver 5 pessoas, o Iterador:
 * Envia e-mail para a pessoa 2
 * ... continua para todas as 5
 
-## Aceder aos dados do item atual
+## Aceder aos dados do item atual {#accessing-current-item-data}
 
 Dentro do Iterador, use `{{iterator.currentItem}}` para aceder ao registo atual:
 
@@ -87,9 +87,9 @@ Dentro do Iterador, use `{{iterator.currentItem}}` para aceder ao registo atual:
 
 No seletor de variáveis, você pode detalhar um campo específico do item atual ou escolher **Use the whole item** para fazer referência ao item atual inteiro (`{{iterator.currentItem}}`). Selecionar o item inteiro é útil quando você quer passar um registro completo diretamente para uma etapa subsequente, em vez de reconstruí-lo campo por campo.
 
-## Padrões comuns
+## Padrões comuns {#common-patterns}
 
-### Atualizar vários registos
+### Atualizar vários registos {#update-multiple-records}
 
 **Objetivo**: Marcar todas as tarefas em atraso como "Late"
 
@@ -103,7 +103,7 @@ No seletor de variáveis, você pode detalhar um campo específico do item atual
        - Status: Late
 ```
 
-### Criar registos a partir de um array
+### Criar registos a partir de um array {#create-records-from-array}
 
 **Objetivo**: O Webhook recebe um pedido com vários itens, criar um registo para cada um
 
@@ -118,7 +118,7 @@ No seletor de variáveis, você pode detalhar um campo específico do item atual
        - Related Order: {{trigger.body.orderId}}
 ```
 
-### Processamento condicional dentro do ciclo
+### Processamento condicional dentro do ciclo {#conditional-processing-inside-loop}
 
 **Objetivo**: Enviar e-mail apenas para contactos com e-mails válidos
 
@@ -130,7 +130,7 @@ No seletor de variáveis, você pode detalhar um campo específico do item atual
            - To: {{iterator.currentItem.email}}
 ```
 
-## Resolução de Problemas
+## Resolução de Problemas {#troubleshooting}
 
 ### "O Iterador espera um array"
 
@@ -153,7 +153,7 @@ No seletor de variáveis, você pode detalhar um campo específico do item atual
 Filter: {{searchRecords.length}} > 0
 ```
 
-### Ações executadas vezes demais
+### Ações executadas vezes demais {#actions-run-too-many-times}
 
 **Causa**: Pesquisar Registos devolveu mais registos do que o esperado.
 
@@ -163,14 +163,14 @@ Filter: {{searchRecords.length}} > 0
 * Defina um limite em Pesquisar Registos (máx. 200)
 * Adicione um Filtro dentro do Iterador para condições adicionais
 
-## Considerações de desempenho
+## Considerações de desempenho {#performance-considerations}
 
 * **Utilização de créditos**: Cada iteração consome créditos pelas suas ações
 * **Tempo**: Arrays grandes demoram mais a processar
 * **Limites**: Considere agrupar em lotes operações muito grandes
 * **Limites de taxa**: Chamadas a APIs externas podem atingir limites de taxa com muitas iterações
 
-## Melhores Práticas
+## Melhores Práticas {#best-practices}
 
 1. **Verifique sempre o tamanho do array** antes do Iterador para evitar erros
 2. **Adicione filtros dentro dos ciclos** quando nem todos os itens precisam de processamento
@@ -178,7 +178,7 @@ Filter: {{searchRecords.length}} > 0
 4. **Teste com arrays pequenos** antes de processar conjuntos de dados grandes
 5. **Monitorize as execuções dos fluxos de trabalho** para garantir que as iterações se concluam conforme o esperado
 
-## Relacionados
+## Relacionados {#related}
 
 * [Ações de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-actions)
 * [Como usar ramificações](/pt/user-guide/workflows/capabilities/use-branches-in-workflows)

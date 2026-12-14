@@ -5,11 +5,11 @@ description: Ghid complet, pas cu pas, pentru a formata datele pentru import în
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Acest ghid vă ghidează în pregătirea fișierului CSV pentru un import reușit. Urmați acești pași pentru a evita erorile.
 
-## Pasul 1: Verificați cerințele fișierului
+## Pasul 1: Verificați cerințele fișierului {#step-1-check-file-requirements}
 
 Înainte de a începe, asigurați-vă că fișierul îndeplinește aceste cerințe:
 
@@ -22,7 +22,7 @@ Acest ghid vă ghidează în pregătirea fișierului CSV pentru un import reuși
 
 <Note>Pentru seturi de date mai mari de 10.000 de înregistrări, împărțiți-le în mai multe fișiere sau folosiți [importul prin API](/ro/user-guide/data-migration/how-tos/import-data-via-api).</Note>
 
-## Pasul 2: Descărcați fișierul de mostră
+## Pasul 2: Descărcați fișierul de mostră {#step-2-download-the-sample-file}
 
 **Acesta este cel mai important pas.** Fișierul de mostră vă arată exact denumirile de coloane și formatul pe care îl așteaptă Twenty.
 
@@ -33,7 +33,7 @@ Acest ghid vă ghidează în pregătirea fișierului CSV pentru un import reuși
 
 <Note>**Sfat util:** Exportați în schimb câteva înregistrări existente. Acest lucru vă oferă exemple reale despre cum ar trebui să fie formatate datele, iar denumirile coloanelor se vor asocia automat în timpul importului.</Note>
 
-## Pasul 3: Eliminați valorile duplicate
+## Pasul 3: Eliminați valorile duplicate {#step-3-remove-duplicate-values}
 
 Twenty impune unicitatea pentru anumite câmpuri. Valorile duplicate vor provoca erori la import.
 
@@ -51,16 +51,16 @@ Twenty impune unicitatea pentru anumite câmpuri. Valorile duplicate vor provoca
 
 <Warning>**Înregistrările șterse temporar sunt luate în calcul pentru unicitate.** Dacă un rând are aceeași valoare unică precum o înregistrare din Meniu de comenzi → Vedeți [Obiect] șterse, importul restaurează acea înregistrare ștearsă cu datele noi. Ștergeți-o permanent mai întâi dacă nu doriți să revină.</Warning>
 
-## Pasul 4: Formatați corect fiecare tip de câmp
+## Pasul 4: Formatați corect fiecare tip de câmp {#step-4-format-each-field-type-correctly}
 
 Tipurile de câmpuri diferite necesită formate specifice. Iată referința completă:
 
-### Câmpuri text
+### Câmpuri text {#text-fields}
 
 * Nu este necesară o formatare specială
 * Spațiile de la început/sfârșit sunt eliminate automat
 
-### Câmpuri e-mail
+### Câmpuri e-mail {#email-fields}
 
 * Trebuie să fie într-un format de e-mail valid: `name@domain.com`
 * Trebuie să fie unic (fără duplicate în fișier sau în Twenty)
@@ -70,13 +70,13 @@ Tipurile de câmpuri diferite necesită formate specifice. Iată referința comp
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Câmpuri domeniu
+### Câmpuri domeniu {#domain-fields}
 
 * Câmpul **Nume domeniu** pentru Companii stochează doar domeniul: `https://www.domain.com/about` este importat ca `domain.com`
 * Mapați domeniul la **Nume domeniu / URL link**. **Nume domeniu / Etichetă link** este opțional
 * Trebuie să fie unic în fișierul dvs. și în Twenty
 
-### Câmpuri telefon
+### Câmpuri telefon {#phone-fields}
 
 Telefonul este un **câmp îmbricat** care necesită mai multe coloane:
 
@@ -86,7 +86,7 @@ Telefonul este un **câmp îmbricat** care necesită mai multe coloane:
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Câmpuri adresă
+### Câmpuri adresă {#address-fields}
 
 Adresa este un **câmp îmbricat** cu mai multe coloane (unele pot fi lăsate necompletate):
 
@@ -97,20 +97,20 @@ Adresa este un **câmp îmbricat** cu mai multe coloane (unele pot fi lăsate ne
 * **Adresă / Țară**: Numele țării
 * **Adresă / Cod poștal**: Cod poștal/ZIP
 
-### Câmpuri de dată
+### Câmpuri de dată {#date-fields}
 
 Folosiți un format consecvent în tot fișierul:
 
 * `YYYY-MM-DD` (recomandat): `2024-03-15`
 * ISO 8601: `2024-03-15T10:30:00Z`
 
-### Câmpuri numerice
+### Câmpuri numerice {#number-fields}
 
 * Doar numere (fără text)
 * Folosiți punctul pentru zecimale: `1234.56`
 * Fără separatori pentru mii (nu `1,234.56`)
 
-### Câmpuri de monedă
+### Câmpuri de monedă {#currency-fields}
 
 Moneda este un **câmp îmbricat** care necesită două coloane ce **trebuie ambele completate**:
 
@@ -119,11 +119,11 @@ Moneda este un **câmp îmbricat** care necesită două coloane ce **trebuie amb
 | **Sumă / Sumă**   | `1234.56` |
 | **Sumă / Monedă** | `USD`     |
 
-### Câmpuri booleene
+### Câmpuri booleene {#boolean-fields}
 
 Folosiți `true` sau `false` (funcționează și `yes` și `no`). Majusculele și minusculele nu contează. Orice altă valoare este importată ca `false`.
 
-### Câmpuri de selectare
+### Câmpuri de selectare {#select-fields}
 
 Folosiți **numele API** al opțiunii sau eticheta sa exactă de afișare. Valorile care nu corespund niciunei opțiuni pot fi asociate manual în pasul de mapare a coloanelor.
 
@@ -136,7 +136,7 @@ Folosiți **numele API** al opțiunii sau eticheta sa exactă de afișare. Valor
 
 <Note>Opțiunile noi de selectare nu sunt create automat. Adăugați-le în **Setări → Model de date** înainte de import.</Note>
 
-### Câmpuri cu selecție multiplă
+### Câmpuri cu selecție multiplă {#multi-select-fields}
 
 Folosiți numele API în format de array:
 
@@ -144,7 +144,7 @@ Folosiți numele API în format de array:
 ["VALUE1","VALUE2"]
 ```
 
-### Câmpuri de tip array
+### Câmpuri de tip array {#array-fields}
 
 Folosiți formatul JSON de tip array:
 
@@ -152,11 +152,11 @@ Folosiți formatul JSON de tip array:
 ["value1","value2"]
 ```
 
-### Câmpuri de rating
+### Câmpuri de rating {#rating-fields}
 
 Folosiți formatul: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4` sau `RATING_5`
 
-### Câmpuri pentru linkuri/URL
+### Câmpuri pentru linkuri/URL {#links/url-fields}
 
 Completați ambele coloane:
 
@@ -169,7 +169,7 @@ Pentru linkurile secundare, folosiți coloana **Linkuri / Linkuri secundare**:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Câmpuri JSON
+### Câmpuri JSON {#json-fields}
 
 Folosiți un format JSON valid:
 
@@ -177,13 +177,13 @@ Folosiți un format JSON valid:
 {"key":"value","key2":"value2"}
 ```
 
-### Câmpuri ID
+### Câmpuri ID {#id-fields}
 
 * **Opțional**: Twenty generează automat ID-uri dacă nu sunt furnizate
 * **Format**: UUID (de ex., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`)
 * **Caz de utilizare**: Includeți ID-ul pentru a actualiza înregistrările existente în loc să creați altele noi
 
-## Pasul 5: Adăugați coloane de relație (dacă legați înregistrări)
+## Pasul 5: Adăugați coloane de relație (dacă legați înregistrări) {#step-5-add-relation-columns-if-linking-records}
 
 Pentru a lega înregistrări de alte obiecte (de ex., Persoane la Companii), adăugați o coloană cu identificatorul unic al înregistrării asociate.
 
@@ -217,7 +217,7 @@ Importați partea "unu" înaintea părții "mulți":
 
 Consultați [Cum să importați relații](/ro/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) pentru instrucțiuni detaliate.
 
-## Pasul 6: Asigurați-vă că câmpurile există în Twenty
+## Pasul 6: Asigurați-vă că câmpurile există în Twenty {#step-6-ensure-fields-exist-in-twenty}
 
 Importul creează **înregistrări**, nu **câmpuri**. Toate câmpurile pe care doriți să le importați trebuie să existe deja în modelul de date.
 
@@ -228,7 +228,7 @@ Importul creează **înregistrări**, nu **câmpuri**. Toate câmpurile pe care 
 3. Creați câmpurile personalizate de care aveți nevoie
 4. Rețineți numele câmpurilor (coloanele cu anteturi corespunzătoare sunt mapate automat)
 
-## Pasul 7: Lista finală de verificare
+## Pasul 7: Lista finală de verificare {#step-7-final-checklist}
 
 Înainte de a încărca fișierul, verificați:
 
@@ -243,7 +243,7 @@ Importul creează **înregistrări**, nu **câmpuri**. Toate câmpurile pe care 
 <Check>Înregistrările părinte sunt importate înaintea înregistrărilor copil</Check>
 <Check>Coloanele de relație fac referire la înregistrări existente</Check>
 
-## Greșeli comune de evitat
+## Greșeli comune de evitat {#common-mistakes-to-avoid}
 
 | Greșeală                                          | Soluție                                           |
 | ------------------------------------------------- | ------------------------------------------------- |
@@ -251,7 +251,7 @@ Importul creează **înregistrări**, nu **câmpuri**. Toate câmpurile pe care 
 | Lipsește codul monedei pentru câmpurile de monedă | Completați ambele coloane, Sumă și Monedă         |
 | Maparea mai multor câmpuri unice pentru relații   | Mapați doar UNUL (domeniu SAU id, nu ambele)      |
 
-## Pașii următori
+## Pașii următori {#next-steps}
 
 Fișierul este gata! Acum:
 

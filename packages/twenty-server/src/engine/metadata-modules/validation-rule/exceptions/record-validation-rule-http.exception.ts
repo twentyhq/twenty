@@ -3,10 +3,7 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 
 import { type HttpExceptionWithRestResponse } from 'src/engine/core-modules/exception-handler/types/http-exception-with-rest-response.type';
-import {
-  type RecordValidationRuleException,
-  RecordValidationRuleExceptionCode,
-} from 'src/engine/metadata-modules/validation-rule/exceptions/record-validation-rule.exception';
+import { type RecordValidationRuleException } from 'src/engine/metadata-modules/validation-rule/exceptions/record-validation-rule.exception';
 import { type RecordValidationRuleViolation } from 'src/engine/metadata-modules/validation-rule/types/record-validation-rule-violation.type';
 
 type RecordValidationRuleRestResponseBody = {
@@ -24,18 +21,14 @@ export class RecordValidationRuleHttpException
   private readonly responseBody: RecordValidationRuleRestResponseBody;
 
   constructor(exception: RecordValidationRuleException) {
-    const isEvaluationFailure =
-      exception.code ===
-      RecordValidationRuleExceptionCode.VALIDATION_RULE_EVALUATION_FAILED;
-    const statusCode = isEvaluationFailure
-      ? HttpStatus.INTERNAL_SERVER_ERROR
-      : HttpStatus.BAD_REQUEST;
+    const statusCode = exception.statusCode ?? HttpStatus.INTERNAL_SERVER_ERROR;
 
     const responseBody: RecordValidationRuleRestResponseBody = {
       statusCode,
-      error: isEvaluationFailure
-        ? 'InternalServerErrorException'
-        : 'BadRequestException',
+      error:
+        statusCode === HttpStatus.BAD_REQUEST
+          ? 'BadRequestException'
+          : 'InternalServerErrorException',
       messages: [exception.message],
       code: exception.code,
       validationRuleViolations: exception.violations,

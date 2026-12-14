@@ -5,7 +5,7 @@ description: Definir eventos de auditoría automática y eventos de aplicación 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Un tipo de actividad de línea de tiempo define el vocabulario estable para un evento que se muestra en la línea de tiempo de un registro. Los objetos estándar y los objetos de aplicación utilizan el mismo contrato: un tipo tiene una etiqueta y un icono, puede opcionalmente declarar cuando se emita, y puede renderizar opcionalmente a través de uno de los [componentes frontales] de tu aplicación (/developers/extend/apps/layout/front-components).
 
@@ -32,7 +32,7 @@ export default defineTimelineActivityType({
 });
 ```
 
-## Eventos explícitos y automáticos
+## Eventos explícitos y automáticos {#automatic-and-explicit-events}
 
 Añade `emit` cuando Veenty debería crear este tipo automáticamente. `emit.on` soporta `created`, `updated`, `deleted`, `restored`, `linked`, y `unlinked`, mientras que `emit.objectUniversalIdentifier` identifica el objeto fuente. Sólo un tipo efectivo puede manejar la misma clave de emisión—`on`, objeto y opcional a través de la relación—en un espacio de trabajo.
 
@@ -87,7 +87,7 @@ export default defineTimelineActivityType({
 
 Crea eventos explícitos con [`createTimelineActivity()`](/es/developers/extend/apps/logic/logic-functions#create-a-timeline-activity). El código de la aplicación utiliza identificadores universales estables; Veinte resuelve los identificadores de metadatos específicos de la instalación.
 
-## Procesamiento personalizado
+## Procesamiento personalizado {#custom-rendering}
 
 Sin un componente frontal, Veinte renderiza una fila genérica nativa de los metadatos de tipo etiqueta, icono y objeto enlazado. Esto funciona para objetos estándar y personalizados sin un renderizador específico de objetos.
 
@@ -126,7 +126,7 @@ export default defineTimelineActivityType({
 
 Una sobreescritura debe incluir `emit`, porque reemplaza una ranura de emisión automática existente en lugar de un tipo explícito. El tipo referenciado debe pertenecer a la aplicación del objeto objetivo y describir la misma acción y ruta. Eliminar la aplicación de sobre-escritura restaura el tipo base; eliminar el tipo base desactiva la anulación.
 
-## Superposición y silenciamiento del espacio de trabajo
+## Superposición y silenciamiento del espacio de trabajo {#workspace-overrides-and-muting}
 
 Los administradores del espacio de trabajo pueden cambiar la presentación de un tipo o silenciar sus eventos automáticos y explícitos sin bifurcar la aplicación. Usa la mutación de la API de metadatos `updateTimelineActivityType` con el ID de tipo específico de la instalación:
 
@@ -163,7 +163,7 @@ mutation ResetTimelineActivityType($id: UUID!) {
 }
 ```
 
-## Campos de configuración
+## Campos de configuración {#configuration-fields}
 
 | Campo                                             | Obligatorio | Descripción                                                                                                                               |
 | ------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |

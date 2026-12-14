@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import InlineBannerReference from '/snippets/ui/generated/components/feedback/inline-banner.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يجمع `InlineBanner` بين [اللافتة](/ar/ui/primitives/feedback/banner) وتخطيط مضمن بحواف مستديرة وأيقونة معلومات زخرفية. يتشارك عقود `status` و`variant` و`color` و`icon` و`action` المستقلة الخاصة بـ Banner. مظهره الافتراضي هو `soft` وحالته الافتراضية هي `info`.
 
 <StoryEmbed storyId="ui-feedback-inlinebanner--display" title="لافتة مضمنة بإجراء" height={130} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { InlineBanner } from 'twenty-ui/components/feedback';
@@ -66,11 +66,11 @@ export const ConnectionBanner = () => (
 
 يتحكم المستدعي في ما إذا كان الشعار يُعرض وما إذا كان ينبغي الإعلان عن التغييرات. وفّر `role="status"` و`aria-live="polite"`، أو غلاف منطقة مباشرة مناسبًا، عند الحاجة. لا يعيّن Status دلالات المنطقة المباشرة. سمِّ عناصر تحكم الإجراءات، وعلّم الرموز المخصصة الزخرفية باستخدام `aria-hidden`.
 
-## الترحيل
+## الترحيل {#migration}
 
 استبدل `message` بـ `children`، و`LeftIcon={Icon}` بـ `icon={<Icon />}`، وإعدادات `button` بعقدة `action`. استخدم `InlineBanner.Action` للحفاظ على محاذاة تنسيق الإجراء مع الشعار. استبدل `variant="compact"` بـ `layout="compact"`؛ إذ أصبح التخطيط القياسي هو التخطيط الافتراضي الآن. استخدم `status="error"` لمعنى الخطأ أو `color="red"` لتجاوز لوحة الألوان.
 
-## الخصائص
+## الخصائص {#props}
 
 <InlineBannerReference />
 

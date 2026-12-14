@@ -57,12 +57,21 @@ const convertProperty = (jsonSchema: InputJsonSchema): InputSchemaProperty => {
     property.multiline = true;
   }
 
+  if (isNonEmptyString(jsonSchema.format)) {
+    property.format = jsonSchema.format;
+  }
+
   if (isNonEmptyString(jsonSchema.label)) {
     property.label = jsonSchema.label;
   }
 
   if (isNonEmptyString(jsonSchema.objectUniversalIdentifier)) {
     property.objectUniversalIdentifier = jsonSchema.objectUniversalIdentifier;
+  }
+
+  if (isNonEmptyString(jsonSchema.optionsLogicFunctionUniversalIdentifier)) {
+    property.optionsLogicFunctionUniversalIdentifier =
+      jsonSchema.optionsLogicFunctionUniversalIdentifier;
   }
 
   return property;

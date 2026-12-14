@@ -3,13 +3,13 @@ title: Importer des entreprises via CSV
 description: Guide complet étape par étape pour importer des entreprises dans Twenty.
 ---
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Ce guide vous accompagne pour importer vos entreprises dans Twenty. **Les entreprises doivent être importées en premier** car les Personnes et les Opportunités sont liées aux Entreprises.
 
-## Avant de démarrer
+## Avant de démarrer {#before-you-start}
 
-### Liste de vérification des prérequis
+### Liste de vérification des prérequis {#prerequisites-checklist}
 
 <Check>
 Votre fichier est au format CSV, XLSX ou XLS
@@ -31,9 +31,9 @@ Tous les champs personnalisés existent dans **Paramètres → Modèle de donné
 Besoin d'importer plus de 10 000 entreprises ? Divisez en plusieurs fichiers ou utilisez l’[importation via l’API](/fr/user-guide/data-migration/how-tos/import-data-via-api).
 </Note>
 
-## Étape 1 : Préparer vos données d'entreprises
+## Étape 1 : Préparer vos données d'entreprises {#step-1-prepare-your-company-data}
 
-### Champs obligatoires et recommandés
+### Champs obligatoires et recommandés {#required-and-recommended-fields}
 
 | Champ                    | Obligatoire ? | Format               | Notes                                  |
 | ------------------------ | ------------- | -------------------- | -------------------------------------- |
@@ -43,7 +43,7 @@ Besoin d'importer plus de 10 000 entreprises ? Divisez en plusieurs fichiers ou 
 | **Employés**             | Facultatif    | Nombre               | Nombre d'employés                      |
 | **Champs personnalisés** | Facultatif    | Variable             | Doit exister dans le Modèle de données |
 
-### Format du domaine
+### Format du domaine {#domain-format}
 
 <Warning>
 **Utilisez le format `https://domain.com` pour les domaines.**
@@ -56,7 +56,7 @@ Cela correspond au format utilisé lorsque des entreprises sont créées automat
 * **Domaine / Libellé du domaine** : `acme.com`
 * **Domaine / URL du domaine** : `https://acme.com`
 
-### Format de l'adresse
+### Format de l'adresse {#address-format}
 
 L'adresse est un champ imbriqué avec plusieurs colonnes :
 
@@ -65,7 +65,7 @@ Address / Address 1,Address / City,Address / State,Address / Country,Address / P
 123 Main Street,San Francisco,CA,USA,94105
 ```
 
-### Exemple de structure CSV
+### Exemple de structure CSV {#sample-csv-structure}
 
 ```csv
 name,Domain / Domain URL,Domain / Domain Label,Address / City,Address / Country,employees
@@ -77,7 +77,7 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 **Astuce :** Cliquez sur **Télécharger le fichier d'exemple** lors de l'import pour voir les noms de colonnes exacts attendus par Twenty.
 </Note>
 
-## Étape 2 : Accéder à la fonction d'importation
+## Étape 2 : Accéder à la fonction d'importation {#step-2-access-the-import-feature}
 
 **Option 1 : Depuis la vue Entreprises**
 
@@ -92,13 +92,13 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 3. Sélectionnez **Importer des enregistrements**
 4. Choisissez **Entreprises**
 
-## Étape 3 : Téléverser votre fichier
+## Étape 3 : Téléverser votre fichier {#step-3-upload-your-file}
 
 1. Cliquez sur **Sélectionner un fichier**
 2. Choisissez votre fichier CSV, XLSX ou XLS
 3. Attendez que Twenty analyse votre fichier
 
-## Étape 4 : Associer vos colonnes
+## Étape 4 : Associer vos colonnes {#step-4-map-your-columns}
 
 Twenty tente automatiquement d'associer vos colonnes aux champs. Vérifiez et ajustez :
 
@@ -106,7 +106,7 @@ Twenty tente automatiquement d'associer vos colonnes aux champs. Vérifiez et aj
 2. **Corrigez les correspondances incorrectes** — cliquez sur la liste déroulante pour sélectionner le bon champ
 3. **Ignorer des colonnes** — sélectionnez **Do not map** pour les colonnes que vous ne souhaitez pas importer
 
-### Règles de mappage importantes
+### Règles de mappage importantes {#important-mapping-rules}
 
 * **Domaine** : Associez à **Domaine / URL du domaine** (et non au Libellé du domaine)
 * **Adresse** : Associez chaque partie à sa colonne spécifique (Ville, État, etc.)
@@ -114,7 +114,7 @@ Twenty tente automatiquement d'associer vos colonnes aux champs. Vérifiez et aj
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-## Étape 5 : Faire correspondre les valeurs des champs de sélection
+## Étape 5 : Faire correspondre les valeurs des champs de sélection {#step-5-map-select-field-values}
 
 Si vous avez des champs Sélection ou Multi-sélection :
 
@@ -126,7 +126,7 @@ Si vous avez des champs Sélection ou Multi-sélection :
 Les options de sélection utilisent les **noms d'API**, pas les libellés d'affichage. Accédez à **Paramètres → Modèle de données** → activez le **Mode avancé** pour voir les noms d'API.
 </Note>
 
-## Étape 6 : Examiner et corriger les erreurs
+## Étape 6 : Examiner et corriger les erreurs {#step-6-review-and-fix-errors}
 
 Avant de terminer l'import, Twenty valide vos données :
 
@@ -135,7 +135,7 @@ Avant de terminer l'import, Twenty valide vos données :
 3. **Corrigez les erreurs directement** — cliquez sur une cellule et modifiez la valeur
 4. **Supprimez les lignes problématiques** — cliquez sur le X pour ignorer cette ligne
 
-### Erreurs courantes lors de l'import d'entreprises
+### Erreurs courantes lors de l'import d'entreprises {#common-company-import-errors}
 
 | Erreur                         | Cause                              | Solution                                                           |
 | ------------------------------ | ---------------------------------- | ------------------------------------------------------------------ |
@@ -143,14 +143,14 @@ Avant de terminer l'import, Twenty valide vos données :
 | **Format de domaine invalide** | Mauvais format                     | Utilisez `https://domain.com`                                      |
 | **Champ obligatoire manquant** | Le champ obligatoire est vide      | Renseignez la valeur ou supprimez la ligne                         |
 
-## Étape 7 : Finaliser l'import
+## Étape 7 : Finaliser l'import {#step-7-complete-the-import}
 
 1. Vérifiez le récapitulatif de l'import
 2. Cliquez sur **Confirmer** pour importer
 3. Attendez la fin de l'import
 4. Vérifiez en examinant quelques enregistrements
 
-## Après l'import des entreprises
+## Après l'import des entreprises {#after-importing-companies}
 
 Vous pouvez maintenant importer des enregistrements liés aux entreprises :
 
@@ -158,7 +158,7 @@ Vous pouvez maintenant importer des enregistrements liés aux entreprises :
 2. **Importez des opportunités** — liez-les aux entreprises
 3. **Vérifiez l'import** — faites un contrôle ponctuel de quelques enregistrements pour vous assurer que les données sont correctes
 
-## Mise à jour des entreprises existantes
+## Mise à jour des entreprises existantes {#updating-existing-companies}
 
 Pour mettre à jour des entreprises au lieu d'en créer de nouvelles :
 
@@ -192,7 +192,7 @@ Voir [Comment mettre à jour des enregistrements existants](/fr/user-guide/data-
   </Accordion>
 </AccordionGroup>
 
-## Résolution des problèmes
+## Résolution des problèmes {#troubleshooting}
 
 Vous rencontrez des problèmes ? Consultez :
 

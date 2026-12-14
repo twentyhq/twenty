@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AutocompleteReference from '/snippets/ui/generated/input/autocomplete.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Usa `Autocomplete` para sugerencias asociadas a un campo de entrada de texto. El campo de entrada mantiene el cursor y el foco del teclado mientras las teclas de flecha resaltan sugerencias. Usa [Select](/es/ui/primitives/input/select) cuando el usuario debe elegir un valor de una lista fija. [Dropdown](/es/ui/components/navigation/dropdown) sigue siendo el componente de nivel superior para menús y selectores.
 
 <StoryEmbed storyId="ui-input-autocomplete--display" title="Ejemplo de autocompletado" height={360} />
 
-## "Uso"
+## "Uso" {#usage}
 
 Pase `items` a `Root` y represéntelos mediante `List` para que el filtrado actualice las sugerencias visibles. `autoHighlight="always"` resalta el primer resultado cada vez que se abre la lista.
 
@@ -50,7 +50,7 @@ export const FruitInput = () => (
 
 `mode="list"` filtra sin cambiar el texto de entrada al resaltar. `mode="both"` también proporciona completado en línea. `mode="inline"` conserva todos los elementos y proporciona completado en línea; `mode="none"` conserva todos los elementos sin completado en línea. `readOnly` evita que el completado en línea cambie la entrada.
 
-## Anatomía
+## Anatomía {#anatomy}
 
 Mantén las partes relacionadas dentro de un `Autocomplete.Root` montado. Compón por separado el destino del portal, el contenedor de posicionamiento y el contenido. `InputGroup` agrupa opcionalmente el campo de entrada con controles adyacentes y ancla la ventana emergente a ese grupo.
 
@@ -108,7 +108,7 @@ Las partes renderizadas conservan los atributos nativos, controladores, referenc
 
 `Autocomplete.useFilter()` proporciona coincidencias de `contains`, `startsWith` y `endsWith` adaptadas a la configuración regional. `Autocomplete.useFilteredItems\<TItem>()` lee la colección filtrada internamente en Root. Trata ese resultado como de solo lectura.
 
-## Objetos y elementos agrupados
+## Objetos y elementos agrupados {#object-and-grouped-items}
 
 Los elementos pueden ser cadenas u objetos arbitrarios. Usa `itemToStringValue` para proporcionar el texto usado para el filtrado, el completado y el envío de formularios. Los objetos con la forma `{ value, label }` usan su etiqueta automáticamente. Renderiza el mismo valor de elemento proporcionado a través de Root; no se requiere ninguna forma de elemento específica de Twenty ni prop de igualdad de selección. Autocomplete gestiona la entrada de texto en lugar de un valor de objeto seleccionado independiente.
 
@@ -180,7 +180,7 @@ export const GroupedCityInput = () => (
 
 `Item.startIcon`, `Item.endIcon` y `Item.description` proporcionan contenido complementario. Compón `Trigger` y `Clear` con [Button](/es/ui/primitives/input/button) de Twenty UI mediante `render`. `Icon` puede contener un icono de `twenty-ui/icon`. Mantén `Status` y `Empty` montados mientras actualizas sus elementos secundarios para que los lectores de pantalla puedan anunciar los cambios.
 
-## Filtrado externo y sugerencias del servidor
+## Filtrado externo y sugerencias del servidor {#external-filtering-and-server-suggestions}
 
 Usa `filteredItems` cuando tu aplicación gestione el filtrado. Debe conservar la estructura plana o agrupada de `items`. `filter` acepta una función de coincidencia personalizada; `filter={null}` desactiva el filtrado interno para los resultados ya filtrados por un servidor.
 
@@ -227,7 +227,7 @@ Mantén Root montado cuando los resultados lleguen de forma asíncrona. Controla
 
 `onValueChange` y `onOpenChange` reciben los detalles del evento ascendente, incluidos `reason`, `event` nativo, `trigger`, `cancel()` y `allowPropagation()`. Los llamadores controlados deciden qué actualizaciones solicitadas confirmar. Por ejemplo, ignora el cambio de valor `escape-key` para conservar una consulta del servidor, o ignora la apertura `input-change` hasta que lleguen los resultados. `onItemHighlighted` recibe el elemento original tipado y el motivo de su resaltado. La cancelación conserva la semántica de Base UI instalada; no reemplaza la política de estado controlado de la aplicación.
 
-## Composición de entrada y formularios nativos
+## Composición de entrada y formularios nativos {#input-composition-and-native-forms}
 
 `Input` acepta `size="sm"` o `size="md"` y usa los mismos estilos que [Input](/es/ui/primitives/input/input). Compónlo con una entrada existente mediante `render`. El control compuesto controla entonces su apariencia: `Input` no añade estilos de Input e ignora `size`, pero sigue pasando tu `className`, atributos nativos, controladores, ref y atributos de estado. Reenvíalos al elemento input real. Renderiza `Input` de Twenty UI para mantener la apariencia estándar.
 
@@ -239,7 +239,7 @@ Input conserva la gestión nativa de IME de Base UI, incluidos los eventos de co
 
 La versión instalada de Base UI conserva una consulta no controlada al restablecer un formulario nativo. Para una consulta controlada, gestiona el `onReset` del formulario y restaura el valor inicial de la aplicación.
 
-## Ubicación, destino del portal y descarte
+## Ubicación, destino del portal y descarte {#placement-portal-destination-and-dismissal}
 
 `Positioner` usa de forma predeterminada `side="bottom"`, `align="start"` y `sideOffset={8}`. Conserva el contrato de anclaje y posicionamiento de Base UI instalado, incluidos anclajes de elemento/referencia/función/virtuales, desplazamientos funcionales, `positionMethod`, `collisionBoundary`, `collisionPadding`, `collisionAvoidance`, `arrowPadding`, `sticky` y `disableAnchorTracking`. Configúralos en Positioner. DirectionProvider controla la ubicación lógica y la dirección del DOM.
 
@@ -253,7 +253,7 @@ Las teclas de flecha cambian el elemento resaltado mientras el campo de entrada 
 
 `Root.inline` con `open` renderiza sugerencias sin el conjunto de la ventana emergente. Los elementos en línea conservan sus callbacks de selección `onClick`, pero el componente ascendente instalado rellena la entrada automáticamente solo cuando su Popup está presente. Gestiona `Item.onClick` cuando la selección en línea deba actualizar el texto controlado. `Root.grid` y `Row` admiten la navegación por cuadrícula. Estos modos conservan las API de colección y renderizado ascendentes.
 
-## Migración
+## Migración {#migration}
 
 Envuelve Popup con `Autocomplete.Positioner` y `Autocomplete.Portal`. Positioner requiere el contexto de Portal; las sugerencias en línea omiten todo el conjunto de la ventana emergente. Mueve las props de ubicación, ancla y colisión de Popup a Positioner. Mueve la configuración de `container` y de montaje a Portal. Mantén el ancho, los estilos de contenido, las props nativas, los controladores y las referencias en Popup. Usa un elemento secundario `Arrow` explícito para una flecha.
 

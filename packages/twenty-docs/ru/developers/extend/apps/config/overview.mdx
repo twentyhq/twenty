@@ -6,7 +6,7 @@ description: Настройте само приложение — его иде�
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Что покрывает конфигурационный слой
+## Что покрывает конфигурационный слой {#what-the-config-layer-covers}
 
 **Конфигурационный слой** приложения Twenty описывает приложение *для платформы* — его идентичность, разрешения, которыми оно обладает, и код, который выполняется при установке или обновлении. Эти декларации не добавляют новых структур данных или поведения во время выполнения; они сообщают Twenty, *что это за приложение* и *как его настроить*.
 
@@ -35,7 +35,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
        └──────────────────────────────────┘
 ```
 
-## В этом разделе
+## В этом разделе {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ru/developers/extend/apps/config/application" img="/images/user-guide/halftone/card-page-application-config.svg">
@@ -52,7 +52,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
   </Card>
 </CardGroup>
 
-## Связь между частями
+## Связь между частями {#how-the-pieces-relate}
 
 * **Приложение** — это точка входа. У каждого приложения есть ровно один вызов `defineApplication()`, и он указывает на одну **роль** по умолчанию.
 * **Роль** управляет тем, что логические функции и фронтенд‑компоненты приложения могут читать и записывать. Следуйте принципу наименьших привилегий: выдавайте только те разрешения, которые вашему коду действительно нужны.

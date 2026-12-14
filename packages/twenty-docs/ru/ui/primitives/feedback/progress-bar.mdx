@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ProgressBarReference from '/snippets/ui/generated/feedback/progress-bar.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `ProgressBar` обеспечивает горизонтальное представление для [прогресса](/ru/ui/primitives/feedback/progress). Он сохраняет полный контракт корневого элемента, включая нативные атрибуты, refs, композицию рендеринга, форматирование, пользовательские диапазоны и неопределенный прогресс. Укажите для него `aria-label`, идентифицирующий операцию.
 
 <StoryEmbed storyId="ui-feedback-progressbar-progressbar--display" title="Пример ProgressBar" height={100} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { ProgressBar } from 'twenty-ui/primitives/feedback';
@@ -34,7 +34,7 @@ export const ImportProgress = ({ importedRecords }: ImportProgressProps) => (
 );
 ```
 
-## Управление состоянием и диапазоны
+## Управление состоянием и диапазоны {#state-ownership-and-ranges}
 
 `value` является обязательным и управляется приложением. Режим `defaultValue` отсутствует. Компонент не запускает запрос и не увеличивает прогресс самостоятельно. Передайте `null`, если ход выполнения неизвестен. Неконечные значения также остаются неопределёнными.
 
@@ -46,7 +46,7 @@ export const ImportProgress = ({ importedRecords }: ImportProgressProps) => (
 
 Используйте [Toast](/ru/ui/components/feedback/toast) для уведомлений с обратным отсчетом до закрытия и приостановкой при наведении.
 
-## Внешний вид и композиция
+## Внешний вид и композиция {#appearance-and-composition}
 
 `size` выбирает полосу шириной 6px или 8px. `barColor` и `backgroundColor` принимают цвета CSS, включая переменные темы. `withBorderRadius` скругляет дорожку и индикатор. `withMinimumFillWidth` сохраняет небольшое декоративное заполнение только между минимумом и завершением. Этот минимум составляет не более 12px и половины ширины полосы, поэтому узкая полоса всё равно отличает незавершённый прогресс от завершения. Он не заполняет пустую полосу и не изменяет семантические значения.
 
@@ -54,11 +54,11 @@ export const ImportProgress = ({ importedRecords }: ImportProgressProps) => (
 
 Комбинируйте [части Progress](/ru/ui/primitives/feedback/progress) для пользовательских макетов или анимации функций. Сроки функций, анимация появления, блики, пружинная анимация и обратные вызовы завершения относятся к композиции приложения.
 
-## Миграция
+## Миграция {#migration}
 
 Замените `ariaLabel` на нативный `aria-label`. Свойства `withGrowIn`, `withGlint`, `withSpringFill` и `onGrowInComplete` удалены. Реализуйте их внешний вид, сроки и обратные вызовы завершения в композиции приложения, используя [части Progress](/ru/ui/primitives/feedback/progress). Нативный `onAnimationEnd` остаётся доступным в корневом элементе.
 
-## Свойства
+## Свойства {#props}
 
 <ProgressBarReference />
 

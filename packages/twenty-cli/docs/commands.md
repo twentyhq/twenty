@@ -757,6 +757,18 @@ File bytes go straight to the upload URLs the server returns, without the CLI's
 credentials. Each file is checked against the build's size and SHA-256 before
 anything is uploaded.
 
+Before requesting upload URLs, the CLI asks the server for the files it already
+stores and their SHA-256, and leaves out the ones whose checksum matches the
+build. The summary reports them as unchanged. An older server that does not have
+this lookup gets every file, and so does an application whose list of stored
+files is larger than a response can be (16 MiB, about 100,000 files); any other
+failure of the lookup stops the apply before anything is uploaded.
+
+The stored checksum is never the client's: the server reads it from storage once
+the upload is promoted to its final path. S3 computes it on that copy, and local
+storage hashes the file. A storage backend that does not hash its copies stores
+none, and its files upload on every apply.
+
 ### Record the pull baseline
 
 After an acknowledged sync, the CLI fetches the workspace ID and fresh

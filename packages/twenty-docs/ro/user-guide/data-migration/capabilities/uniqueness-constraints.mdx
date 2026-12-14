@@ -6,11 +6,11 @@ description: Cum impune Twenty unicitatea datelor în timpul importului.
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Twenty impune unicitatea pentru anumite câmpuri pentru a preveni înregistrările duplicate și a asigura integritatea datelor. Înțelegerea acestor constrângeri este esențială pentru importuri reușite.
 
-## Câmpuri unice implicite
+## Câmpuri unice implicite {#default-unique-fields}
 
 | Obiect                    | Câmpuri unice                    |
 | ------------------------- | -------------------------------- |
@@ -20,7 +20,7 @@ Twenty impune unicitatea pentru anumite câmpuri pentru a preveni înregistrări
 
 <Note>Câmpul `id` este identificatorul intern al Twenty, generat automat pentru fiecare înregistrare. Acesta folosește formatul UUID (de ex., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
-## Câmpuri unice personalizate
+## Câmpuri unice personalizate {#custom-unique-fields}
 
 Puteți defini câmpuri unice suplimentare în **Setări → Model de date**:
 
@@ -29,7 +29,7 @@ Puteți defini câmpuri unice suplimentare în **Setări → Model de date**:
 3. Faceți clic pe un câmp
 4. Activați **Unique** în setările câmpului
 
-### Cazuri de utilizare pentru câmpuri unice personalizate
+### Cazuri de utilizare pentru câmpuri unice personalizate {#use-cases-for-custom-unique-fields}
 
 * **ID-uri externe**: Stocați ID-uri din alte sisteme (Salesforce ID, HubSpot ID)
 * **Identificatori de afaceri**: Numere de angajat, coduri de client
@@ -37,18 +37,18 @@ Puteți defini câmpuri unice suplimentare în **Setări → Model de date**:
 
 <Note>Numele câmpului `id` este rezervat pentru ID-ul intern al Twenty. Folosiți un nume diferit, precum `externalId` sau `legacyId`, pentru identificatori externi.</Note>
 
-## Comportamentul importului
+## Comportamentul importului {#import-behavior}
 
-### Crearea de înregistrări noi
+### Crearea de înregistrări noi {#creating-new-records}
 
 Dacă valoarea unui câmp unic nu există, se creează o înregistrare nouă.
 
-### Actualizarea înregistrărilor existente
+### Actualizarea înregistrărilor existente {#updating-existing-records}
 
 Dacă valoarea unui câmp unic se potrivește cu o înregistrare existentă, acea înregistrare este **actualizată** cu noile date.
 <Warning>Pentru a **actualiza înregistrările existente**, se recomandă să **potriviți un singur câmp unic**.</Warning>
 
-### Înregistrări șterse logic
+### Înregistrări șterse logic {#soft-deleted-records}
 
 <Warning>
 **Înregistrările șterse logic se iau în calcul pentru unicitate.**
@@ -56,7 +56,7 @@ Dacă valoarea unui câmp unic se potrivește cu o înregistrare existentă, ace
 Înregistrările soft-șterse (vizibile în Command Menu → Vezi șterse [Object]) sunt incluse în verificările unicității. Dacă importați o înregistrare cu aceeași valoare unică ca o înregistrare ștearsă, înregistrarea ștearsă va fi **restaurată** cu noile date.
 </Warning>
 
-## Detectarea duplicatelor în timpul importului
+## Detectarea duplicatelor în timpul importului {#duplicate-detection-during-import}
 
 În timpul etapei de validare:
 
@@ -65,7 +65,7 @@ Dacă valoarea unui câmp unic se potrivește cu o înregistrare existentă, ace
 
 <VimeoEmbed videoId="1145246326" title="Demonstrație video" />
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
 1. **Eliminați duplicatele** din fișier înainte de import
 2. **Verificați dacă există înregistrări** în Twenty înainte de import

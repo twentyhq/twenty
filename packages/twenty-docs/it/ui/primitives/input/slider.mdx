@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SliderReference from '/snippets/ui/generated/input/slider.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Slider` supporta un singolo numero o un array di numeri per un intervallo. Componi l'etichetta, la traccia, l'indicatore e i cursori all'interno di `Root`.
 
 <StoryEmbed storyId="ui-input-slider--display" title="Esempio di cursore" height={120} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
-### Stato non controllato
+### Stato non controllato {#uncontrolled-state}
 
 Usa `defaultValue` per impostare il volume iniziale. Lo slider gestisce le modifiche successive.
 
@@ -43,13 +43,13 @@ export const VolumeSlider = () => (
 );
 ```
 
-## Scelte visive
+## Scelte visive {#visual-choices}
 
 Confronta almeno i colori di accento e di successo ai valori minimo, centrale, massimo e disabilitato. Gli slider abilitati rimangono interattivi.
 
 <StoryEmbed storyId="ui-input-slider--catalog" title="Scelte visive per lo slider" height={340} />
 
-## Anatomia
+## Anatomia {#anatomy}
 
 Inserisci la barra e le maniglie all'interno di `Slider.Control`, che gestisce l'interazione del puntatore. Questa struttura mostra uno slider con una sola maniglia.
 
@@ -75,7 +75,7 @@ Slider.Root
 
 Per un intervallo, aggiungi una maniglia per ogni valore con il relativo `index` e un nome accessibile distinto. Le etichette e l'output numerico rimangono all'esterno di `Control`, quindi non diventano parte dell'area trascinabile.
 
-## Stato controllato
+## Stato controllato {#controlled-state}
 
 Passa `value` e aggiornalo con `onValueChange` per gestire lo stesso volume nello stato di React. Il callback riceve il valore successivo e i dettagli dell'evento.
 
@@ -112,7 +112,7 @@ Usa `onValueChange` per mantenere aggiornato il valore controllato durante un'in
 
 I dettagli della modifica includono l'`event` di origine, il `reason` dell'interazione, l'`activeThumbIndex` e `cancel()`. I dettagli di commit utilizzano il contratto generico degli eventi di Base UI e non includono l'annullamento delle modifiche. Una modifica annullata non viene confermata.
 
-## Intervallo
+## Intervallo {#range}
 
 ```tsx
 import { Slider } from 'twenty-ui/primitives/input';
@@ -141,7 +141,7 @@ Assegna ai cursori dell'intervallo nomi accessibili distinti e un `index` corris
 
 Per controllare un intervallo, memorizza l'array nello stato di React e passalo tramite `value` e `onValueChange`, proprio come per un singolo valore.
 
-## Tastiera e aspetto
+## Tastiera e aspetto {#keyboard-and-appearance}
 
 I tasti freccia regolano un cursore attivo di un passaggio. Home e Fine lo spostano verso i limiti rispettando i vincoli dell'intervallo. `orientation="vertical"` modifica il layout e la direzione della tastiera. Usa `disabled` su `Root` per impedire modifiche.
 
@@ -159,7 +159,7 @@ Il valore predefinito di `thumbAlignment` è `edge`. Passa `center` o `edge-clie
   ([mui/base-ui#6000](https://github.com/mui/base-ui/pull/6000)).
 </Note>
 
-## Integrazione nativa e tipi
+## Integrazione nativa e tipi {#native-integration-and-types}
 
 `Slider.Root` deduce un numero o un array numerico di sola lettura da `value` o `defaultValue`, mantenendo tale tipo in entrambe le callback. `SliderRootProps` accetta entrambi per impostazione predefinita; utilizza `SliderRootProps\<number>` per gli helper a valore singolo o `SliderRootProps\<readonly number[]>` per gli helper di intervallo.
 

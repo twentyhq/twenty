@@ -7,13 +7,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Debido a que `generate-document` está expuesto como una **herramienta**, un agente de IA puede llamarlo.
 Añadamos un agente y una habilidad para que los usuarios puedan decir *"generar una propuesta para
 Grifo de Jeffery"*.
 
-## La habilidad
+## La habilidad {#the-skill}
 
 Una [skill](/es/developers/extend/apps/logic/skills-and-agents) es reutilizable
 instrucciones: conocimiento que adjuntas a los agentes. La nuestra enseña al modelo cómo usar
@@ -38,7 +38,7 @@ export default defineSkill({
 });
 ```
 
-## El agente
+## El agente {#the-agent}
 
 Un [agent](/es/developers/extend/apps/logic/skills-and-agents) empareja un símbolo de espera de órdenes con un modelo
 . Establece `responseFormat` explícitamente para evitar una advertencia de compilación.
@@ -68,7 +68,7 @@ El agente sólo puede llamar a la herramienta si su papel lo permite. Ya estable
 [Capítulo 2](/es/developers/extend/apps/tutorials/document-generator/generating-documents#grant-it-access).
 </Note>
 
-## Pruébalo
+## Pruébalo {#try-it}
 
 Abre un chat con **Asistente de documentos** y pídele que elabore un documento para una personaformat@@0
 en tu CRM. Encuentra el registro, llama a `generate-document` y devuelve

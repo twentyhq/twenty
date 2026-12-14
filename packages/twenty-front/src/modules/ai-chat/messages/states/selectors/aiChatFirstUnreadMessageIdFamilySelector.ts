@@ -6,7 +6,7 @@ import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/displ
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { isAiChatMessageOwn } from '@/ai-chat/messages/utils/isAiChatMessageOwn';
-import { isSilentAiChatMessage } from '@/ai-chat/messages/utils/isSilentAiChatMessage';
+import { isHiddenAiChatMessage } from '@/ai-chat/messages/utils/isHiddenAiChatMessage';
 import { isToolsOnlyAiChatMessage } from '@/ai-chat/messages/utils/isToolsOnlyAiChatMessage';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
@@ -37,7 +37,7 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
 
         const messages = get(aiChatThreadDisplayedMessagesFamilyState, {
           threadId,
-        }).filter((message) => !isSilentAiChatMessage(message));
+        }).filter((message) => !isHiddenAiChatMessage(message));
 
         const isNewMessage = (message: ExtendedUIMessage) => {
           const createdAt = message.metadata?.createdAt;

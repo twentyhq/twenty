@@ -18,10 +18,10 @@ import { AiException } from 'src/engine/metadata-modules/ai/ai.exception';
 const ATTACH_CONVERSATION_TO_RECORDS_MAX_RECORDS = 100;
 
 const recordToAttachSchema = z.object({
-  objectNameSingular: z
+  objectName: z
     .string()
     .describe(
-      'Singular name of the record\'s object, e.g. "company", "person" or "opportunity".',
+      'Singular name of the record\'s object: "person", "company", "opportunity" or a custom object.',
     ),
   recordId: z
     .string()
@@ -53,7 +53,7 @@ const FAILURE_MESSAGE = 'Failed to attach this conversation to records';
 const deduplicateRecords = (records: RecordToAttach[]): RecordToAttach[] => [
   ...new Map(
     records.map((record) => [
-      `${record.objectNameSingular}:${record.recordId}`,
+      `${record.objectName}:${record.recordId}`,
       record,
     ]),
   ).values(),
@@ -89,8 +89,10 @@ const buildOutputMessage = ({
     "Attach this conversation to records, so it is listed on each record's Conversations tab " +
     'for anyone who can already see the conversation. Attach the records the conversation is ' +
     'materially about: the one the user is working on, and those you create or change for ' +
-    'them. Do not attach records you only read, search or list along the way. Pass every ' +
-    'record to attach in a single call. Attaching a record twice is harmless.',
+    'them. Do not attach records you only read, search or list along the way. Only people, ' +
+    'companies, opportunities and custom-object records can hold conversations: for a note or ' +
+    'task, attach the records it is about instead. Pass every record to attach in a single ' +
+    'call. Attaching a record twice is harmless.',
 })
 export class AttachConversationToRecordsTool extends BaseTool<
   typeof attachConversationToRecordsInputSchema
@@ -133,7 +135,8 @@ export class AttachConversationToRecordsTool extends BaseTool<
         await this.agentChatThreadTargetService.attachThreadToRecord({
           workspaceId,
           threadId,
-          ...record,
+          objectNameSingular: record.objectName,
+          recordId: record.recordId,
           authContext,
         });
         result.attached.push(record);
@@ -147,8 +150,8 @@ export class AttachConversationToRecordsTool extends BaseTool<
     }
 
     const failureReasons = result.failed.map(
-      ({ objectNameSingular, recordId, error }) =>
-        `${objectNameSingular} ${recordId}: ${error}`,
+      ({ objectName, recordId, error }) =>
+        `${objectName} ${recordId}: ${error}`,
     );
 
     if (result.attached.length === 0) {

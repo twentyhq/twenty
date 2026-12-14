@@ -128,6 +128,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AgentRunSuspensionService,
     AgentRunnerService,
     AgentTurnService,
+    AiGenerateService,
   ],
 })
 export class AiAgentExecutionModule {}

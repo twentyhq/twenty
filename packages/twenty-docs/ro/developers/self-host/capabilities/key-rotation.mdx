@@ -5,7 +5,7 @@ description: Rotește cheile de semnare JWT și cheia de criptare în rest.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Twenty are două familii de chei independente:
 
@@ -14,21 +14,21 @@ Twenty are două familii de chei independente:
 
 `APP_SECRET` este un secret vechi păstrat pentru compatibilitate retroactivă: când `ENCRYPTION_KEY` nu este setată, acționează ca mecanism de rezervă pentru criptarea datelor în repaus / cookie-urile de sesiune și încă verifică token-urile de acces HS256 existente anterior. Va fi marcat ca învechit.
 
-## Chei de semnare JWT
+## Chei de semnare JWT {#jwt-signing-keys}
 
 Fiecare cheie are un `publicKey` (păstrat pe termen nelimitat pentru a putea verifica token-urile emise anterior), un `privateKey` criptat (folosit doar cât timp cheia este curentă), un indicator `isCurrent` (exact un rând la un moment dat) și un câmp opțional `revokedAt`.
 
-### Rotește cheia curentă
+### Rotește cheia curentă {#rotate-the-current-key}
 
 Setați `SIGNING_KEY_ROTATION_DAYS` pentru a activa rotația automată: un job cron zilnic va emite o nouă cheie curentă odată ce cea existentă este mai veche decât acest prag. Cheile anterioare *nu* sunt revocate, astfel încât token-urile semnate cu ele continuă să fie verificate. Lăsați variabila nesetată pentru a dezactiva rotația automată.
 
 <Note>Rotația automată este disponibilă începând cu versiunea v2.6+.</Note>
 
-### Revocă o cheie (numai în caz de scurgere / urgență)
+### Revocă o cheie (numai în caz de scurgere / urgență) {#revoke-a-key-leak-/-emergency-only}
 
 **Setări → Panou Administrator → Sănătate → Chei de semnare → Revocă** pe rândul tastei. Șterge materialul privat criptat, setează `revokedAt` și respinge fiecare token existent semnat sub acel `kid`. Dacă revocați cheia curentă, o cheie nouă este generată automat la următoarea solicitare, iar utilizatorii ar putea fi nevoiți să se conecteze din nou.
 
-## Rotește `ENCRYPTION_KEY`
+## Rotește `ENCRYPTION_KEY` {#rotate-encryption_key}
 
 <Note>Comanda `secret-encryption:rotate` descrisă mai jos este disponibilă în v2.6+.</Note>
 
@@ -59,7 +59,7 @@ Fiecare valoare criptată este încapsulată ca `enc:v2:\<keyId>:\<payload>`, un
 
 4. **Elimină mecanismul de rezervă** odată ce `--dry-run` arată zero rânduri rămase: elimină `FALLBACK_ENCRYPTION_KEY` și repornește.
 
-## Compatibilitate veche pentru `APP_SECRET`
+## Compatibilitate veche pentru `APP_SECRET` {#legacy-app_secret-support}
 
 Instanțele mai vechi care nu au setat niciodată `ENCRYPTION_KEY` folosesc `APP_SECRET` ca cheie de criptare pentru date în repaus (și ca secret pentru cookie-urile de sesiune, derivat din aceasta). Acest mecanism este păstrat pentru compatibilitate retroactivă, dar este **învechit** — setează o `ENCRYPTION_KEY` dedicată și urmează procedura de rotire de mai sus pentru a migra de la el. `APP_SECRET` în sine rămâne în uz pentru a verifica token-urile de acces HS256 vechi.
 

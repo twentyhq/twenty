@@ -9,7 +9,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 本日が期限のタスクについて、各チームメンバーに毎日メールでリマインダーを送信します。
 
-## 概要
+## 概要 {#overview}
 
 このワークフローはスケジュールで実行され、以下を実行します:
 
@@ -18,29 +18,29 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 3. 各メンバーの本日が期限のタスクを検索
 4. 整形し、パーソナライズされたメールを送信
 
-## ステップバイステップの設定
+## ステップバイステップの設定 {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="デモ動画" />
 
-### ステップ 1: トリガーを設定
+### ステップ 1: トリガーを設定 {#step-1-configure-the-trigger}
 
 1. 「**Settings → Workflows**」に移動し、新しいワークフローを作成します
 2. トリガーとして「**On a Schedule**」を選択します
 3. 毎日 8:00 の cron 式を使用します: `0 8 * * *`
 
-### ステップ 2: すべてのワークスペースメンバーを検索
+### ステップ 2: すべてのワークスペースメンバーを検索 {#step-2-search-for-all-workspace-members}
 
 1. 「**Search Records**」アクションを追加します
 2. 「**Workspace Members**」（advanced objects 内）を選択します
 3. フィルターは不要です—すべてのメンバーが取得されます
 
-### ステップ 3: Iterator を追加
+### ステップ 3: Iterator を追加 {#step-3-add-an-iterator}
 
 1. 「**Iterator**」アクションを追加します
 2. 入力配列を前のステップのワークスペースメンバーに設定します
 3. Iterator 内のすべてのアクションはメンバーごとに1回実行されます
 
-### ステップ 4: 本日が期限のタスクを検索（Iterator 内）
+### ステップ 4: 本日が期限のタスクを検索（Iterator 内） {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. Iterator 内で「**Search Records**」アクションを追加します
 2. オブジェクトとして「**Tasks**」を選択します
@@ -48,7 +48,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
    * **Assignee** = 現在のワークスペースメンバー（Iterator から）
    * **Due Date** = 今日
 
-### ステップ 5: タスクをメール本文に整形（Iterator 内）
+### ステップ 5: タスクをメール本文に整形（Iterator 内） {#step-5-format-tasks-into-email-body-inside-iterator}
 
 タスクをリンク付きの読みやすいリストに整形するために「**Code**」アクションを追加します:
 
@@ -82,7 +82,7 @@ export const main = async (params: {
 `yourSubDomain` を実際の Twenty ワークスペースのサブドメインに置き換えてください。
 </Note>
 
-### ステップ 6: メールを送信（Iterator 内）
+### ステップ 6: メールを送信（Iterator 内） {#step-6-send-email-inside-iterator}
 
 1. 「**Send Email**」アクションを追加します（引き続き Iterator 内）
 2. 設定:
@@ -93,13 +93,13 @@ export const main = async (params: {
 | **件名** | 本日が期限のタスク                                                 |
 | **本文** | `{{code.formattedTasks}}`                                 |
 
-### ステップ 7: テストして有効化
+### ステップ 7: テストして有効化 {#step-7-test-and-activate}
 
 1. ワークフローを手動で実行するには「**Test**」をクリックします
 2. 受信トレイでメールを確認します
 3. ワークフローを有効化します
 
-## 関連
+## 関連 {#related}
 
 * [ワークフローのアクション](/ja/user-guide/workflows/capabilities/workflow-actions)
 * [ワークフローからメールを送信](/ja/user-guide/workflows/capabilities/send-emails-from-workflows)

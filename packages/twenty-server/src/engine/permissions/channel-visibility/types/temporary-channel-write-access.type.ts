@@ -6,5 +6,5 @@ export type TemporaryChannelWriteAccess = {
   adminRoleId: string;
   adminWriteAccess: ChannelWriteAccess;
   isRestoredForAdminMembers: boolean;
-  apiKeysIndividualRoleId?: string;
+  apiKeysBaseAccessRoleId?: string;
 };

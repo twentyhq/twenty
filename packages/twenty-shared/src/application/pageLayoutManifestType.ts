@@ -3,6 +3,7 @@ import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/
 import {
   type PageLayoutTabLayoutMode,
   type PageLayoutType,
+  type PageLayoutWidth,
   type PageLayoutWidgetConditionalDisplay,
   type PageLayoutWidgetPosition,
   type PageLayoutWidgetUniversalConfiguration,
@@ -42,5 +43,6 @@ export type PageLayoutManifest = SyncableEntityOptions & {
   objectUniversalIdentifier?: string;
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier?: string;
   isFirstTabPinned?: boolean;
+  width?: PageLayoutWidth;
   tabs?: PageLayoutTabManifest[];
 };

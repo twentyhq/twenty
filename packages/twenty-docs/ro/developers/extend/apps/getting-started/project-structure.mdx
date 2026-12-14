@@ -5,7 +5,7 @@ description: Ce conține o aplicație Twenty generată — fișiere, foldere și
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 O aplicație nouă generată de `twenty app init` arată astfel:
 
@@ -46,7 +46,7 @@ my-twenty-app/
   README.md, AGENTS.md, CLAUDE.md, CHANGELOG.md, SETUP.md
 ```
 
-## Fișiere cheie
+## Fișiere cheie {#key-files}
 
 | Fișier / Folder                                                            | Scop                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@ my-twenty-app/
   indiferent unde se află fișierul.
 </Note>
 
-## Dependențe
+## Dependențe {#dependencies}
 
 `twenty app init` adaugă `twenty-sdk`, `twenty-client-sdk` și `twenty-ui` în `devDependencies`, fixate la versiunea SDK selectată de acea versiune CLI. Păstrați versiunile generate pentru o aplicație nouă și mențineți toate cele trei pachete sincronizate la actualizare. CLI-ul poate primi versiuni patch în mod independent, astfel încât versiunea sa nu trebuie să corespundă cu cea a acestor pachete.
 

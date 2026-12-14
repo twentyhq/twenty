@@ -6,11 +6,11 @@ description: Cómo funciona la asignación de campos durante la importación de 
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Cómo funciona la asignación de campos
+## Cómo funciona la asignación de campos {#how-field-mapping-works}
 
 Cuando cargas un archivo, Twenty analiza las columnas e intenta hacerlas coincidir con los campos existentes.
 
-### Asignación automática
+### Asignación automática {#automatic-mapping}
 
 Twenty intenta hacer coincidir las columnas en función de:
 
@@ -20,7 +20,7 @@ Twenty intenta hacer coincidir las columnas en función de:
 
 <Note>**Consejo rápido:** Exporta algunas filas del objeto que quieres importar. El archivo exportado tendrá los nombres de columna exactos que Twenty espera, lo que hará que la asignación automática sea fluida durante la importación.</Note>
 
-### Opciones de asignación manual
+### Opciones de asignación manual {#manual-mapping-options}
 
 Para cada columna, puedes:
 
@@ -29,7 +29,7 @@ Para cada columna, puedes:
 
 <Note>**Los campos deben existir antes de la importación.** La importación crea registros, no campos. Crea campos personalizados en **Settings → Data Model** antes de importar.</Note>
 
-## Compatibilidad de tipos de campo
+## Compatibilidad de tipos de campo {#field-type-compatibility}
 
 Todos los tipos de campo disponibles en el Data Model son compatibles con la importación.
 
@@ -37,11 +37,11 @@ También puedes importar valores de `id` para asignar un ID específico a los nu
 
 <img src="/images/user-guide/fields/all-field-types.png" style={{width:'100%'}} />
 
-## Requisitos de formato de datos
+## Requisitos de formato de datos {#data-format-requirements}
 
 <Note>**Algunos campos tienen una sintaxis especial.** Recomendamos descargar el archivo de muestra antes de preparar la importación para ver la sintaxis esperada para cada tipo de campo.</Note>
 
-### Campos de dirección
+### Campos de dirección {#address-fields}
 
 Dirección es un campo anidado con múltiples columnas. Algunos se pueden dejar vacíos.
 
@@ -52,7 +52,7 @@ Dirección es un campo anidado con múltiples columnas. Algunos se pueden dejar 
 * **Address / Country**: Nombre del país
 * **Address / Post Code**: Código postal/ZIP
 
-### Campos de array
+### Campos de array {#array-fields}
 
 Usa el siguiente formato:
 
@@ -60,18 +60,18 @@ Usa el siguiente formato:
 ["value1","value2"]
 ```
 
-### Campos booleanos
+### Campos booleanos {#boolean-fields}
 
 Usa `TRUE` o `FALSE` (mayúsculas), no `true` o `false`
 
-### Campos de moneda
+### Campos de moneda {#currency-fields}
 
 Moneda es un campo anidado con dos columnas que **ambas deben completarse**:
 
 * **Amount / Amount**: El valor numérico (p. ej., `1234.56`)
 * **Amount / Currency**: El código de la moneda (p. ej., `USD`, `EUR`)
 
-### Campos de fecha
+### Campos de fecha {#date-fields}
 
 Formatos admitidos:
 
@@ -80,14 +80,14 @@ Formatos admitidos:
 * `DD/MM/YYYY`
 * Formato ISO 8601
 
-### Campos de dominio
+### Campos de dominio {#domain-fields}
 
 * Se recomienda usar el formato `https://domain.com` para evitar crear duplicados, ya que este es el formato utilizado para las Companies creadas por las sincronizaciones del buzón y del calendario
 * Se pueden completar `Domain Label` y `Domain URL`: la mejor práctica es poner `domain.com` en la etiqueta y `https://domain.com` en la URL
 * Los dominios deben ser únicos dentro del objeto Companies
 * **Los dominios deben ser únicos dentro del archivo a importar**
 
-### Campos de correo electrónico
+### Campos de correo electrónico {#email-fields}
 
 * Debe tener un formato de correo electrónico válido
 * Los correos electrónicos deben ser únicos dentro del objeto People
@@ -98,7 +98,7 @@ Formatos admitidos:
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Campos ID
+### Campos ID {#id-fields}
 
 Es opcional especificar un `id` durante la importación. Twenty lo genera automáticamente si no se proporciona.
 
@@ -109,7 +109,7 @@ Casos de uso para asignar una columna `id`:
 
 <Note>Si proporcionas un `id`, debe estar en formato UUID (p. ej., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
-### Campos JSON
+### Campos JSON {#json-fields}
 
 Usa un formato JSON válido:
 
@@ -117,7 +117,7 @@ Usa un formato JSON válido:
 {"key":"value","key2":"value2"}
 ```
 
-### Campos de enlaces
+### Campos de enlaces {#links-fields}
 
 Similar a los campos de dominio:
 
@@ -129,7 +129,7 @@ Similar a los campos de dominio:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Campos de selección múltiple
+### Campos de selección múltiple {#multi-select-fields}
 
 Usa los **nombres de la API** (no las etiquetas visibles) con el siguiente formato:
 
@@ -147,13 +147,13 @@ Consulta [aquí](#finding-api-names-for-select-fields) dónde encontrar los nomb
 Si un registro ya tiene seleccionados `VALUE2` y `VALUE3`, y importas ["VALUE1"], el registro solo tendrá `VALUE1` después de la importación. Las selecciones anteriores se reemplazan, no se fusionan.
 </Warning>
 
-### Campos numéricos
+### Campos numéricos {#number-fields}
 
 * Solo números
 * Los decimales usan punto: `1234.56`
 * Sin separadores de miles
 
-### Campos de teléfono
+### Campos de teléfono {#phone-fields}
 
 Teléfono es un campo anidado con múltiples columnas que **deben completarse**
 
@@ -161,15 +161,15 @@ Teléfono es un campo anidado con múltiples columnas que **deben completarse**
 * **Phones / Primary Phone Country Code**: Código de país (p. ej., `US`)
 * **Phones / Primary Phone Calling Code**: Código de marcación (p. ej., `+1`)
 
-### Campos de calificación
+### Campos de calificación {#rating-fields}
 
 Usa el formato de nombre de API: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4`, `RATING_5`
 
-### Campos de Relación
+### Campos de Relación {#relation-fields}
 
 Consulta nuestro artículo dedicado: [Importar relaciones entre objetos](/es/user-guide/data-migration/capabilities/import-relations)
 
-### Campos de Selección
+### Campos de Selección {#select-fields}
 
 Usa el nombre de la API de la opción (no la etiqueta visible):
 
@@ -180,16 +180,16 @@ VALUE1
 Consulta [aquí](#finding-api-names-for-select-fields) dónde encontrar los nombres de la API.
 <Note>Las nuevas opciones de Select no se crearán automáticamente mediante la importación. Deben agregarse en **Configuración → Modelo de datos** antes de importar.</Note>
 
-### Campos de texto
+### Campos de texto {#text-fields}
 
 * No se requiere formato especial
 * Los espacios iniciales y finales se eliminan
 
-## Encontrar nombres de la API
+## Encontrar nombres de la API {#finding-api-names}
 
 Para los campos Select, Multi-Select y Array con opciones predefinidas, debes usar los **nombres de la API**, no las etiquetas visibles.
 
-### Cómo encontrar los nombres de la API
+### Cómo encontrar los nombres de la API {#how-to-find-api-names}
 
 1. Ve a **Configuración → Modelo de datos**
 2. Selecciona el objeto y el campo

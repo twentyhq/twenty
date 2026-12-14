@@ -33,7 +33,7 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 
 const StyledContainer = styled.div<{ containerWidth: number }>`
@@ -256,6 +256,7 @@ const meta: Meta<typeof PageLayoutTabListPlayground> = {
       {
         ...draft,
         applicationId: '',
+        width: PageLayoutWidth.WIDE,
         universalIdentifier: 'instance-id',
         isSystemSideEffect: false,
         createdAt: '2026-08-01T00:00:00.000Z',

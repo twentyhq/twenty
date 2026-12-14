@@ -5,7 +5,7 @@ description: Configurați Single Sign-On pentru autentificare securizată la niv
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Despre SSO
+## Despre SSO {#about-sso}
 
 Single Sign-On (SSO) le permite membrilor echipei dvs. să se autentifice în Twenty folosind furnizorul de identitate al organizației dvs. Acest lucru oferă:
 
@@ -13,7 +13,7 @@ Single Sign-On (SSO) le permite membrilor echipei dvs. să se autentifice în Tw
 * **Securitate îmbunătățită**: Valorificați politicile de securitate existente
 * **Experiență mai bună pentru utilizatori**: Un singur set de credențiale pentru toate instrumentele
 
-## Furnizori acceptați
+## Furnizori acceptați {#supported-providers}
 
 Douăzeci de persoane sprijină SSO cu orice furnizor de identitate care vorbeşte:
 
@@ -22,60 +22,60 @@ Douăzeci de persoane sprijină SSO cu orice furnizor de identitate care vorbeş
 
 Autentificarea cu conturi Google sau Microsoft este configurată separat, sub **Autentificare** în **Setări → General → Securitate**.
 
-## Configurarea SSO
+## Configurarea SSO {#setting-up-sso}
 
-### Cerințe
+### Cerințe {#prerequisites}
 
 * Plan de organizație (spații de lucru în cloud și auto-găzduite)
 * Acces de administrator la furnizorul dvs. de identitate
 * Permisiunea **Securitate** în spațiul tău de lucru de douăzeci
 
-### Pași de configurare
+### Pași de configurare {#configuration-steps}
 
-#### 1. Accesați setările SSO
+#### 1. Accesați setările SSO {#1-access-sso-settings}
 
 1. Mergeți la **Setări → General** și deschideți fila **Securitate**
 2. Găsește secțiunea **SSO**
 3. Faceți clic pe **Adăugați furnizorul de identitate SSO**
 
-#### 2. Numește Conexiunea și alege un tip
+#### 2. Numește Conexiunea și alege un tip {#2-name-the-connection-and-choose-a-type}
 
 Introduceți un **nume** pentru conexiune, apoi alegeți **OIDC** sau **SAML** sub **Tipul**.
 
-#### 3. Configurați furnizorul dvs. de identitate
+#### 3. Configurați furnizorul dvs. de identitate {#3-configure-your-identity-provider}
 
 Copiați valorile pe care le afișează douăzeci în furnizorul dvs. de identitate:
 
 * **SAML**: **URL-ACS** și **ID-ul entității** sub **Detaliile furnizorului de servicii**, sau faceți clic pe **Descărcați fișierul** pentru a obține metadatele furnizorului de servicii
 * **OIDC**: **URI autorizat** și **URI de redirecționare** sub **Setările clientului**
 
-#### 4. Introduceți detaliile furnizorului în Twenty
+#### 4. Introduceți detaliile furnizorului în Twenty {#4-enter-provider-details-in-twenty}
 
 * **SAML**: sub **Identity Provider Metadata XML**, dă click pe **Upload file** și selectează metadatele XML exportate de la furnizorul tău
 * **OIDC**: introduceți **ID-ul clientului**, **Secretul Clientului** și **Emitentul URI** de la furnizorul dvs
 
-#### 5. Salvează și activează
+#### 5. Salvează și activează {#5-save-and-activate}
 
 1. Faceți clic pe **Salvează**
 2. Conexiunea apare în lista **SSO**. Folosiți meniul pentru a **dezactiva**, **Activeaza** sau **Șterge**
 
-## Provisionare utilizatori
+## Provisionare utilizatori {#user-provisioning}
 
-### Provisionare Just-in-Time (JIT)
+### Provisionare Just-in-Time (JIT) {#just-in-time-jit-provisioning}
 
 * Utilizatorii sunt creați automat la prima autentificare, dacă au fost invitați sau domeniul lor de e-mail este un [domeniu de acces aprobat](/ro/user-guide/settings/capabilities/domains-settings#approved-domains)
 * Utilizatorii au rolul implicit în mod automat, cu excepția cazului în care invitația lor a setat un alt rol
 * Nu este necesară crearea manuală de utilizator pentru domeniile aprobate
 
-### Provisionare manuală
+### Provisionare manuală {#manual-provisioning}
 
 * Invitați utilizatorii înainte de a se putea autentifica
 * Atribuiți în prealabil roluri specifice
 * Mai mult control asupra cine poate accesa spațiul de lucru
 
-## Gestionarea utilizatorilor SSO
+## Gestionarea utilizatorilor SSO {#managing-sso-users}
 
-### Atribuirea rolurilor
+### Atribuirea rolurilor {#role-assignment}
 
 Utilizatorilor SSO li se pot atribui roluri la fel ca utilizatorilor obișnuiți:
 
@@ -83,35 +83,35 @@ Utilizatorilor SSO li se pot atribui roluri la fel ca utilizatorilor obișnuiți
 2. Găsiți utilizatorul
 3. Schimbați rolul lor după nevoie
 
-### Revocarea accesului
+### Revocarea accesului {#access-revocation}
 
 Pentru a elimina accesul pentru utilizatorii SSO:
 
 * Eliminați-i din furnizorul dvs. de identitate sau
 * Eliminați-i din spațiul de lucru Twenty
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
-### Securitate
+### Securitate {#security}
 
 * **Impuneți SSO**: Dezactivați autentificarea cu parolă pentru utilizatorii SSO
 * **Audituri periodice**: Revizuiți accesul periodic
 * **Politici IdP stricte**: Impuneți MFA la furnizorul de identitate
 
-### Gestionarea utilizatorilor
+### Gestionarea utilizatorilor {#user-management}
 
 * **Denumire clară**: Utilizați denumiri consecvente din directorul dvs.
 * **Proces de offboarding**: Includeți Twenty în fluxul dvs. de deprovisionare
 
-## Depanare
+## Depanare {#troubleshooting}
 
-### Probleme comune
+### Probleme comune {#common-issues}
 
 * **Erori certificate**: Asigurați-vă că certificatul nu a expirat
 * **Nepotrivire URL**: Verificați dacă URL-ul ACS se potrivește exact
 * **Utilizatorul nu a fost găsit**: Verificați dacă utilizatorul a fost invitat sau dacă domeniul său de e-mail este aprobat
 
-### Obținerea de ajutor
+### Obținerea de ajutor {#getting-help}
 
 Dacă întâmpinați probleme, contactați asistența și furnizați:
 

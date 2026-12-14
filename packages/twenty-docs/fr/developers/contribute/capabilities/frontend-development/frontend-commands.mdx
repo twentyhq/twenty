@@ -2,15 +2,15 @@
 title: Commandes Frontend
 ---
 
-## Commandes utiles
+## Commandes utiles {#useful-commands}
 
-### Lancement de l'application
+### Lancement de l'application {#starting-the-app}
 
 ```bash
 npx nx start twenty-front
 ```
 
-### Régénérer le schéma GraphQL basé sur le schéma API GraphQL
+### Régénérer le schéma GraphQL basé sur le schéma API GraphQL {#regenerate-graphql-schema-based-on-api-graphql-schema}
 
 ```bash
 npx nx run twenty-front:graphql:generate --configuration=metadata
@@ -22,13 +22,13 @@ OU
 npx nx run twenty-front:graphql:generate
 ```
 
-### Analyse
+### Analyse {#lint}
 
 ```bash
 npx nx run twenty-front:lint # pass --fix to fix lint errors
 ```
 
-## Traductions
+## Traductions {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract
@@ -44,7 +44,7 @@ npx nx run twenty-front:storybook:test # run tests # (needs yarn storybook:serve
 npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to be running)
 ```
 
-## Écosystème Tech
+## Écosystème Tech {#tech-stack}
 
 Le projet a une stack simple et propre, avec un code boilerplate minimal.
 
@@ -69,19 +69,19 @@ Le projet a une stack simple et propre, avec un code boilerplate minimal.
 
 ## Architecture
 
-### Routage
+### Routage {#routing}
 
 [React Router](https://reactrouter.com/) gère le routage.
 
 Pour éviter les [re-renders](/fr/developers/contribute/capabilities/frontend-development/best-practices-front#managing-re-renders) inutiles toute la logique de routage est dans un `useEffect` dans `PageChangeEffect`.
 
-### Gestion de l'État
+### Gestion de l'État {#state-management}
 
 [Jotai](https://jotai.org/) gère la gestion de l'état.
 
 Voir [les meilleures pratiques](/fr/developers/contribute/capabilities/frontend-development/best-practices-front#state-management) pour plus d'informations sur la gestion de l'état.
 
-## Tests
+## Tests {#testing}
 
 [Jest](https://jestjs.io/) sert de guide pour les tests unitaires tandis que [Storybook](https://storybook.js.org/) est utilisé pour les tests de composants.
 

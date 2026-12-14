@@ -23,15 +23,27 @@ const StyledPreview = styled.div`
   gap: ${themeCssVariables.spacing[2]};
   overflow: hidden;
   padding: ${themeCssVariables.spacing[2]};
+
+  &[data-unframed] {
+    border: 0;
+    border-radius: 0;
+    margin: calc(-1 * ${themeCssVariables.spacing[2]});
+    padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
+  }
 `;
 
 const StyledContent = styled.div`
-  height: calc(3 * ${themeCssVariables.spacing[30]});
+  display: flex;
+  flex-direction: column;
+  max-height: calc(3 * ${themeCssVariables.spacing[30]});
+  min-height: ${themeCssVariables.spacing[30]};
+  overflow: auto;
   width: 100%;
 `;
 
 type AiChatFrontComponentPreviewContentProps = {
   draftId: string;
+  isFramed?: boolean;
 } & Pick<
   ReturnType<typeof useAiChatFrontComponentPreview>,
   | 'preview'
@@ -44,6 +56,7 @@ type AiChatFrontComponentPreviewContentProps = {
 
 export const AiChatFrontComponentPreviewContent = ({
   draftId,
+  isFramed = true,
   preview,
   error,
   isRendered,
@@ -89,21 +102,23 @@ export const AiChatFrontComponentPreviewContent = ({
   LazyFrontComponentSourceRenderer.preload();
 
   return (
-    <StyledPreview ref={previewRef}>
+    <StyledPreview ref={previewRef} data-unframed={isFramed ? undefined : ''}>
       <AiChatFrontComponentPreviewEffect
         key={retryCount}
         loadPreview={loadPreview}
       />
-      <div>
-        <Badge>{t`Sample data`}</Badge>
-        {isDefined(preview) && (
-          <Badge>
-            {preview.pageLayoutType === PageLayoutType.DASHBOARD
-              ? t`Dashboard widget`
-              : t`Record page widget`}
-          </Badge>
-        )}
-      </div>
+      {isFramed && (
+        <div>
+          <Badge>{t`Sample data`}</Badge>
+          {isDefined(preview) && (
+            <Badge>
+              {preview.pageLayoutType === PageLayoutType.DASHBOARD
+                ? t`Dashboard widget`
+                : t`Record page widget`}
+            </Badge>
+          )}
+        </div>
+      )}
       {isDefined(preview) && (
         <>
           {!preview.isCurrent && (

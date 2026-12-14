@@ -82,12 +82,12 @@ export const handleFlatFieldMetadataUpdateSideEffect = ({
       metadataName: 'fieldMetadata',
       flatEntity: fromFlatFieldMetadata,
       property: 'isActive',
-    }) === true &&
-    resolveEffectiveFlatEntityProperty({
+    }) &&
+    !resolveEffectiveFlatEntityProperty({
       metadataName: 'fieldMetadata',
       flatEntity: toFlatFieldMetadata,
       property: 'isActive',
-    }) === false;
+    });
 
   if (isDeactivation) {
     const {

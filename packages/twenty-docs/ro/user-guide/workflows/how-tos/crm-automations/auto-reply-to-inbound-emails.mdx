@@ -5,23 +5,23 @@ description: Creează un flux de lucru care folosește IA pentru a tria e-mailur
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Răspunde la e-mailurile primite în câteva secunde — nu în ore. Acest flux de lucru folosește un AI Agent pentru a filtra zgomotul (buletine de știri, spam, răspunsuri automate) și pentru a crea un răspuns personalizat la mesajele reale. Apoi, AI îl trimite ca un răspuns filetat în conversația originală.
 
-## Cum funcționează firele de e-mail
+## Cum funcționează firele de e-mail {#how-email-threading-works}
 
 Fiecare e-mail are un antet ascuns `Message-ID` — o amprentă unică atribuită de serverul de e-mail al expeditorului. Când răspundeți la un e-mail, clientul dvs. de e-mail setează un antet `In-Reply-To` care face referire la acea amprentă. Astfel, Gmail, Outlook și orice alt client grupează mesajele în fire de discuție.
 
 În Twenty, acea amprentă este stocată ca `headerMessageId` pe obiectul Message. Fluxul dvs. de lucru o preia și o transmite în câmpul In-Reply-To al acțiunii Send Email.
 
-## Construirea fluxului de lucru
+## Construirea fluxului de lucru {#building-the-workflow}
 
-### Pasul 1: Creați un flux de lucru nou
+### Pasul 1: Creați un flux de lucru nou {#step-1-create-a-new-workflow}
 
 Mergeți la **fluxuri de lucru** în bara laterală și faceți clic pe **New Workflow**.
 
-### Pasul 2: Declanșare la mesajele primite
+### Pasul 2: Declanșare la mesajele primite {#step-2-trigger-on-incoming-messages}
 
 Alegeți **Înregistrarea a fost creată** și alegeți **Mesaje**.
 
@@ -29,7 +29,7 @@ De fiecare dată când un e-mail ajunge în Twenty, aceasta se declanșează.
 
 <img src="/images/user-guide/workflows/auto-reply/workflow-overview.png" style={{width:'100%'}} />
 
-### Pasul 3: Căutați cine l-a trimis
+### Pasul 3: Căutați cine l-a trimis {#step-3-look-up-who-sent-it}
 
 Adăugați o acțiune **Search Records**.
 
@@ -46,7 +46,7 @@ Aceasta vă oferă e-mailul expeditorului în `handle` și numele acestuia în `
 
 <img src="/images/user-guide/workflows/auto-reply/find-sender.png" style={{width:'100%'}} />
 
-### Pasul 4: Trimiteti si redactati un raspuns cu AI
+### Pasul 4: Trimiteti si redactati un raspuns cu AI {#step-4-triage-and-draft-a-reply-with-ai}
 
 Adăugați o acțiune **AI Agent**. Acest singur pas face două lucruri: decide dacă e-mailul merită un răspuns și, dacă da, redactează unul.
 
@@ -75,7 +75,7 @@ AI Agent produce răspunsul în câmpul `response`, la care pot face referire pa
 
 <img src="/images/user-guide/workflows/auto-reply/ai-triage.png" style={{width:'100%'}} />
 
-### Pasul 5: Ramificați în funcție de decizia AI
+### Pasul 5: Ramificați în funcție de decizia AI {#step-5-branch-on-the-ai-decision}
 
 Adăugați o acțiune **If/Else** pentru a verifica dacă AI a decis să răspundă sau să o omită.
 
@@ -89,7 +89,7 @@ Spam-ul, buletinele informative și mesajele generate automat sunt ignorate. Tot
 
 <img src="/images/user-guide/workflows/auto-reply/should-reply.png" style={{width:'100%'}} />
 
-### Pasul 6: Trimiteți un răspuns în același fir
+### Pasul 6: Trimiteți un răspuns în același fir {#step-6-send-a-threaded-reply}
 
 Adăugați o acțiune **Send Email** pe ramura "if true". Faceți clic pe **Advanced options**, apoi pe **Add In-Reply-To**.
 
@@ -112,11 +112,11 @@ Câmpul In-Reply-To este cel care face ca acesta să fie un răspuns, nu o conve
 Gmail folosește subiectul pentru a grupa mesajele în fire de discuție. Subiectul **trebuie** să înceapă cu `Re:` (inclusiv două puncte și spațiu) pentru ca Gmail să afișeze răspunsul în cadrul firului original. Fără acesta, răspunsul va apărea ca o conversație separată — chiar dacă antetul In-Reply-To este setat corect.
 </Warning>
 
-### Pasul 7: Testați și activați
+### Pasul 7: Testați și activați {#step-7-test-and-activate}
 
 Activați fluxul de lucru, apoi trimiteți un e-mail de test la căsuța poștală conectată și verificați clientul de e-mail. Răspunsul ar trebui să apară sub mesajul original. (Butonul **Test** nu este disponibil pentru declanşarea înregistrărilor.)
 
-## Idei pe care să le dezvoltați
+## Idei pe care să le dezvoltați {#ideas-to-build-on}
 
 * **Răspundeți doar VIP-urilor** — adăugați o ramură care verifică domeniul expeditorului sau dacă acesta există ca Contact în Twenty
 * **Dirijați în funcție de intenție** — folosiți prompturi AI Agent separate pentru a trata diferit solicitările de vânzări față de cererile de asistență

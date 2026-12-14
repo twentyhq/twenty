@@ -5,7 +5,7 @@ description: Distribuie aplicația ta Twenty în marketplace sau implementeaz-o 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 După ce aplicația ta este [construită și testată local](/ro/developers/extend/apps/getting-started/concepts), ai două căi pentru distribuire:
 
@@ -14,7 +14,7 @@ După ce aplicația ta este [construită și testată local](/ro/developers/exte
 
 Ambele căi pornesc din aceeași etapă de **build**.
 
-## Proprietatea înregistrării
+## Proprietatea înregistrării {#registration-ownership}
 
 Publicarea unei aplicații creează o **înregistrare a aplicației**: identitatea aplicației în instanță, partajată de fiecare spațiu de lucru care o instalează. Aceasta conține intrarea aplicației în marketplace, clientul său OAuth și starea sa de pe server — `serverVariables` pe care le configurează un operator și intrările cu domeniul de aplicare `server` din [magazinul de chei-valori](/ro/developers/extend/apps/logic/key-value-store).
 
@@ -32,7 +32,7 @@ Două situații conduc la acest refuz:
 * **Identificatorul aparține altui spațiu de lucru.** Modificați `universalIdentifier` în configurația aplicației dvs., ceea ce este soluția obișnuită atunci când ați creat un fork al aplicației altcuiva. Dacă trebuie să păstrați identificatorul, spațiul de lucru proprietar trebuie să transfere înregistrarea către al dvs.
 * **Identificatorul nu aparține niciunui spațiu de lucru.** Aplicațiile importate prin sincronizarea catalogului marketplace încep fără proprietar. [Revendică-l pe al tău cu GitHub](#claiming-your-app) înainte de a-l dezvolta. Publicarea cu proveniență oferă dovada paternității; nu atribuie automat un spațiu de lucru proprietar în Twenty.
 
-## Construirea aplicației
+## Construirea aplicației {#building-your-app}
 
 Rulează comanda de compilare pentru a verifica tipurile și a împacheta aplicația:
 
@@ -44,19 +44,19 @@ Aceasta verifică tipurile și împachetează aplicația într-un snapshot CLI t
 
 Buildurile păstrează fișierele de intrare pentru frontend și funcțiile logice, fișierele ajutătoare locale și tipurile importate de acestea, configurația TypeScript locală, precum și CSS-ul și resursele imbricate. Căile și octeții originali sunt păstrați într-un inventar al surselor. Dependențele din `node_modules`, fișierele fără legătură și importurile din afara directorului aplicației (inclusiv țintele legăturilor simbolice) sunt excluse din inventar. Aceste excluderi nu împiedică buildurile aplicațiilor existente. Dacă utilizați `package.json#files`, includeți aceste surse păstrate, altfel publicarea raportează fișierele lipsă. Pachetele instalate mai vechi trebuie reconstruite și publicate pentru a obține acest inventar. `twenty app pull` restabilește componentele frontend, funcțiile logice și dependențele locale inventariate ale acestora pe serverele care acceptă acele exporturi. Funcțiile logice necesită un inventar actualizat pentru fiecare funcție; reconstruiți și aplicați sau publicați aplicațiile mai vechi înainte de a extrage sursele acestora.
 
-### Compatibilitatea inventarului sursă
+### Compatibilitatea inventarului sursă {#source-inventory-compatibility}
 
 Încărcarea inventarului sursă complet necesită serverul Twenty **2.59.0 sau o versiune ulterioară**. Actualizați serverul înainte de a utiliza `twenty app apply` sau `twenty app dev` cu CSS, JavaScript, imagini sau fonturi importate. Serverele mai vechi acceptă doar `.ts`, `.tsx` și `.json` în folderul sursă și resping tipurile de fișiere suplimentare. Compilările locale funcționează în continuare fără un server; acest CLI nu omite automat sursele pentru serverele mai vechi.
 
-### Conflicte între căile surselor și ale pachetelor
+### Conflicte între căile surselor și ale pachetelor {#source-and-bundle-path-conflicts}
 
 Dacă o compilare raportează `Application source \<path> collides with a built application file`, un fișier original ar suprascrie rezultatul generat. De exemplu, `src/run.ts` produce `src/run.mjs`, astfel încât o altă intrare nu poate importa un fișier sursă existent la `src/run.mjs`. Redenumiți fișierul importat (de exemplu, în `src/run-helper.mjs`) și actualizați importurile acestuia, apoi compilați din nou. CLI-ul se oprește înainte de a copia fișierul aflat în conflict.
 
-## Implementare pe un server (tarball)
+## Implementare pe un server (tarball) {#deploying-to-a-server-tarball}
 
 Pentru aplicațiile pe care nu le dorești disponibile public — instrumente proprietare, integrări doar pentru enterprise sau build-uri experimentale — poți implementa un tarball direct pe un server Twenty.
 
-### Cerințe
+### Cerințe {#prerequisites}
 
 Înainte de implementare, ai nevoie de un remote configurat care să indice serverul țintă. Remote-urile stochează local URL-ul serverului și credențialele de autentificare în `~/.twenty/config.json`.
 
@@ -66,7 +66,7 @@ Adaugă un remote:
 twenty auth login --url https://your-twenty-server.com --name production
 ```
 
-### Implementare
+### Implementare {#deploying}
 
 Construiește și încarcă aplicația ta pe server într-un singur pas:
 
@@ -76,7 +76,7 @@ twenty app publish --private --remote production
 
 `--remote production` explicit selectează conexiunea salvată mai sus, chiar dacă o altă conexiune la distanță este implicită. Salvarea unei conexiuni la distanță cu nume nu schimbă o conexiune implicită existentă.
 
-### Partajarea unei aplicații implementate
+### Partajarea unei aplicații implementate {#sharing-a-deployed-app}
 
 Aplicațiile tarball nu sunt listate în marketplace-ul public, astfel încât alte spații de lucru de pe același server nu le vor descoperi prin navigare. Pentru a partaja o aplicație implementată:
 
@@ -86,7 +86,7 @@ Aplicațiile tarball nu sunt listate în marketplace-ul public, astfel încât a
 
 Linkul de partajare folosește URL-ul de bază al serverului (fără niciun subdomeniu de spațiu de lucru), astfel încât funcționează pentru orice spațiu de lucru de pe server.
 
-### Gestionarea versiunilor
+### Gestionarea versiunilor {#version-management}
 
 Când actualizezi o aplicație tarball deja implementată, serverul solicită ca `version` din `package.json` să fie **strict mai mare** (conform ordonării [semver](https://semver.org)) decât versiunea implementată în prezent. Redeploierea aceleiași versiuni sau încărcarea uneia inferioare este respinsă atunci când serverul înregistrează arhiva tarball încărcată, care este apoi eliminată din nou. Veți vedea o eroare `VERSION_ALREADY_EXISTS` din CLI.
 
@@ -105,7 +105,7 @@ Pentru a lansa o actualizare:
 
 {/* TODO: add screenshot of the Upgrade button */}
 
-### Compatibilitatea versiunii serverului
+### Compatibilitatea versiunii serverului {#server-version-compatibility}
 
 Dacă aplicația ta folosește o funcționalitate introdusă într-o anumită versiune de server Twenty (de exemplu, furnizori OAuth adăugați în v2.3.0), ar trebui să declari versiunea minimă de server necesară aplicației folosind câmpul `engines.twenty` din `package.json`:
 
@@ -141,7 +141,7 @@ Valoarea este un [interval semver](https://github.com/npm/node-semver#ranges) st
   instalezi din marketplace, serverul impune în continuare compatibilitatea.
 </Note>
 
-## CI/CD automatizat (fluxuri de lucru preconfigurate)
+## CI/CD automatizat (fluxuri de lucru preconfigurate) {#automated-ci/cd-scaffolded-workflows}
 
 Aplicațiile generate cu `twenty app init` vin, gata de utilizare, cu trei fluxuri de lucru GitHub Actions, în `.github/workflows/`. CI rulează fără nicio configurare, CD necesită un singur secret, iar publicarea pe npm necesită o configurare unică pentru npm trusted publisher.
 
@@ -193,7 +193,7 @@ Implementează aplicația pe un server Twenty configurat la fiecare push pe `mai
 
 Adaugă eticheta `deploy` la un pull request. Condiția `if:` din `cd.yml` va rula jobul pentru acel PR folosind commitul head al PR-ului, permițându-ți să validezi o modificare pe serverul țintă înainte de a face merge.
 
-### Publicare — `publish.yml`
+### Publicare — `publish.yml` {#publish-—-publish-yml}
 
 Publică aplicația pe npm, cu proveniență, când împingi un tag de versiune (de ex. `v1.0.0`) sau când rulezi manual fluxul de lucru din fila Actions.
 
@@ -221,21 +221,21 @@ Fără proveniență GitHub, pachetul nu poate fi revendicat prin **Revendică c
 
 </Note>
 
-### Fixarea versiunii CLI-ului
+### Fixarea versiunii CLI-ului {#pinning-the-cli-version}
 
 Toate cele trei fluxuri de lucru generate fixează CLI-ul independent la versiunea de `twenty` care a rulat `twenty app init`. Pașii **Install Twenty CLI** din `ci.yml` și `publish.yml` folosesc `npm install -g twenty@\<version>`. În `cd.yml`, atât acțiunile de implementare, cât și cele de instalare primesc aceeași versiune prin intrarea lor `cli-version`.
 
 Pentru actualizare, actualizează împreună cele două comenzi de instalare și ambele intrări `cli-version`. Aceste fixări sunt separate de versiunea de server `TWENTY_VERSION` utilizată în CI și de referințele la acțiuni reutilizabile de mai jos.
 
-### Fixarea acțiunilor reutilizabile
+### Fixarea acțiunilor reutilizabile {#pinning-the-reusable-actions}
 
 Fluxurile de lucru `ci.yml` și `cd.yml` fac referire la acțiuni reutilizabile la `@main`, astfel încât actualizările acțiunilor din repo-ul `twentyhq/twenty` sunt preluate automat. Dacă dorești builduri deterministe, înlocuiește `@main` cu un SHA de commit sau cu un tag de release pe fiecare linie `uses:`.
 
-## Publicarea pe npm
+## Publicarea pe npm {#publishing-to-npm}
 
 Publicarea pe npm face ca aplicația ta să fie eligibilă pentru marketplace-ul Twenty. După sincronizarea catalogului și orice [setare necesară a rutelor de server](#setting-up-server-routes), spațiile de lucru o pot răsfoi, instala și actualiza din interfață după ce trece de [evaluarea Marketplace](/ro/developers/extend/apps/operations/marketplace-review).
 
-### Cerințe
+### Cerințe {#requirements}
 
 * Un cont [npm](https://www.npmjs.com)
 * Cuvântul cheie `twenty-app` din array-ul `keywords` al fișierului `package.json` (adaugă-l manual — nu este inclus în mod implicit în șablonul `twenty app init`)
@@ -250,7 +250,7 @@ Publicarea pe npm face ca aplicația ta să fie eligibilă pentru marketplace-ul
 
 Rolurile dvs. trebuie să respecte și [regulile pentru rolurile din afara aplicației personalizate din spațiul de lucru](/ro/developers/extend/apps/config/roles#roles-outside-the-workspace-custom-application): numai agenții le pot deține și nu declară permisiuni la nivel de câmp sau rând. În caz contrar, `twenty app publish` eșuează cu `INVALID_INPUT` și listează rolurile problematice.
 
-### Metadate pentru marketplace
+### Metadate pentru marketplace {#marketplace-metadata}
 
 Configurația `defineApplication()` acceptă câmpuri opționale care controlează modul în care aplicația ta apare în marketplace. Folosește `logo` și `galleryImages` pentru a face referire la imaginile din folderul `public/`:
 
@@ -266,7 +266,7 @@ export default defineApplication({
 
 Vezi [Application Config](/ro/developers/extend/apps/config/application#marketplace-metadata) pentru lista completă a câmpurilor de marketplace (`autor`, `category`, `websiteUrl`, `termsUrl`, etc.).
 
-#### Dimensiuni recomandate pentru imaginile din galerie
+#### Dimensiuni recomandate pentru imaginile din galerie {#recommended-gallery-image-dimensions}
 
 Marketplace-ul redă `galleryImages` într-un container fix cu raport `8:5` (de exemplu, `1600×1000 px`).
 
@@ -276,11 +276,11 @@ Marketplace-ul redă `galleryImages` într-un container fix cu raport `8:5` (de 
   benzi goale pe laterale.
 </Note>
 
-#### Limită de dimensiune pentru imagini
+#### Limită de dimensiune pentru imagini {#image-size-limit}
 
 Fișierul `logo` și fiecare fișier din `galleryImages` nu trebuie să depășească **10 MB**. Fișierele mai mari sunt omise atunci când marketplace-ul re-găzduiește resursele tale publicate, astfel că nu vor fi afișate.
 
-### Publicare
+### Publicare {#publish}
 
 ```bash filename="Terminal"
 twenty app publish
@@ -292,7 +292,7 @@ Pentru a publica sub un dist-tag specific (de ex., `beta` sau `next`):
 twenty app publish --tag beta
 ```
 
-### Cum funcționează descoperirea în marketplace
+### Cum funcționează descoperirea în marketplace {#how-marketplace-discovery-works}
 
 Serverul Twenty sincronizează catalogul marketplace-ului din registrul npm **la fiecare oră**.
 
@@ -307,7 +307,7 @@ Fila Despre afișează numai text Markdown. Imaginile nu se afișează, indifere
 
 </Note>
 
-### Publicare CI
+### Publicare CI {#ci-publishing}
 
 Fluxul de lucru generat `publish.yml` descris mai sus publică automat pe npm la etichetele de versiune, cu provenance. Deoarece `twenty app publish` adaugă `--provenance` și `--access public` pentru tine când rulează în CI, fluxul de lucru nu are nevoie de flaguri npm — doar de configurarea unică a editorului de încredere.
 
@@ -323,20 +323,20 @@ Pentru alte sisteme CI (GitLab CI, CircleCI etc.), rulează `yarn install`, apoi
 
 După ce pachetul a fost sincronizat în catalog, continuă cu [Revendicarea aplicației tale](#claiming-your-app). Fluxul de revendicare necesită proveniență care indică spre un depozit **GitHub**.
 
-## Revendicarea aplicației tale
+## Revendicarea aplicației tale {#claiming-your-app}
 
 Revendicarea atribuie înregistrarea aplicației tale spațiului de lucru Twenty care o va gestiona. Revendicarea aplicațiilor este disponibilă pentru toate spațiile de lucru. Rolul dvs. are nevoie de permisiunile **Aplicații spațiu de lucru** și **Dezvoltatori** pentru a revendica prin fila **Aplicații** din **Setări > Dezvoltatori**.
 
 Proprietatea este per instanță Twenty: revendicarea pe Twenty Cloud nu revendică aplicația pe un server separat auto-găzduit. Alte spații de lucru din aceeași instanță instalează aplicația ta fără să o revendice ele însele.
 
-### Înainte de revendicare
+### Înainte de revendicare {#before-you-claim}
 
 * Publică-ți pachetul dintr-un **depozit GitHub public** folosind GitHub Actions și [publicarea de încredere npm cu proveniență](#ci-publishing). Versiunea importată în catalogul Twenty trebuie să conțină atestarea de proveniență.
 * Include cuvântul-cheie `twenty-app` în `package.json` și așteaptă [sincronizarea catalogului](#how-marketplace-discovery-works).
 * Alege spațiul de lucru care va deține aplicația. Pentru aplicațiile cu rute de server, acest spațiu de lucru rulează și plătește, de asemenea, pentru rezolvatorul partajat.
 * Conectează-te la GitHub ca **contul personal care deține depozitul sursă** sau ca **proprietar al organizației** care îl deține. Accesul de colaborator la depozit sau accesul de responsabil de întreținere al pachetului npm, luate separat, nu sunt suficiente.
 
-### Revendicați cu GitHub
+### Revendicați cu GitHub {#claim-with-github}
 
 1. În spațiul de lucru al proprietarului dorit, accesează **Settings > Developers > Apps** (`/settings/developers#apps`).
 2. În **Revendică o aplicație**, introdu numele exact al pachetului npm, inclusiv domeniul său (de exemplu, `@your-org/twenty-app`), sau `universalIdentifier` al aplicației.
@@ -346,7 +346,7 @@ Proprietatea este per instanță Twenty: revendicarea pe Twenty Cloud nu revendi
 
 Revendicarea nu instalează aplicația. Dacă expune rute de server, finalizează configurarea de mai jos înainte ca alte spații de lucru să depindă de webhookurile sale.
 
-### Configurarea rutelor de server
+### Configurarea rutelor de server {#setting-up-server-routes}
 
 O [rută de server](/ro/developers/extend/apps/logic/logic-functions#server-route-trigger) primește evenimente pentru mai multe spații de lucru la o singură adresă URL. Rezolvatorul său rulează în **spațiul de lucru proprietar** al înregistrării, apoi distribuie activitatea către spațiul de lucru instalat corespunzător.
 
@@ -361,17 +361,17 @@ O [rută de server](/ro/developers/extend/apps/logic/logic-functions#server-rout
   în spațiul de lucru al proprietarului și configurate cu toate variabilele de server necesare.
 </Warning>
 
-### Costurile și disponibilitatea spațiului de lucru proprietar
+### Costurile și disponibilitatea spațiului de lucru proprietar {#owner-workspace-costs-and-availability}
 
 Consultă [modul în care sunt contorizate rulările funcțiilor logice](/ro/user-guide/billing/capabilities/credits#how-logic-function-runs-are-metered) pentru consumul de credite, prețuri și spațiul de lucru facturat.
 
 Dezinstalarea aplicației din spațiul de lucru proprietar sau ștergerea acelui spațiu de lucru elimină rezolvatorul partajat și întrerupe webhookurile de server pentru fiecare instalare din acea instanță.
 
-### Proprietatea după mutarea unui depozit
+### Proprietatea după mutarea unui depozit {#ownership-after-a-repository-move}
 
 Mutarea depozitului GitHub în alt cont personal sau organizație nu transferă și nu elimină o revendicare Twenty existentă. Înregistrarea rămâne atașată spațiului său de lucru proprietar. Păstrează același pachet npm și același `universalIdentifier` al aplicației; schimbarea spațiului de lucru proprietar Twenty necesită un transfer separat de proprietate.
 
-### Depanarea unei revendicări
+### Depanarea unei revendicări {#troubleshooting-a-claim}
 
 Dacă întâmpini probleme la revendicarea aplicației tale, contactează-ne pe [Discord](https://discord.gg/cx5n4Jzs57) sau [deschide o problemă GitHub](https://github.com/twentyhq/twenty/issues/new/choose).
 
@@ -384,7 +384,7 @@ Dacă întâmpini probleme la revendicarea aplicației tale, contactează-ne pe 
   Această configurare este deja gestionată pentru tine pe Twenty Cloud.
 </Accordion>
 
-## Vizibilitate și evaluare în Marketplace
+## Vizibilitate și evaluare în Marketplace {#marketplace-visibility-and-review}
 
 Fiecare aplicație listată în Marketplace a trecut de evaluarea Twenty privind securitatea și calitatea. O aplicație publicată recent rămâne nelistată până trece de [evaluarea Marketplace](/ro/developers/extend/apps/operations/marketplace-review); revendicarea stabilește proprietatea, dar nu o listează.
 
@@ -392,7 +392,7 @@ O aplicație nelistată poate fi totuși instalată. În **Setări > Aplicații 
 
 Dacă aplicația dvs. este listată, dar încă lipsește din Marketplace, confirmați că sincronizarea catalogului s-a finalizat, că toate variabilele de server necesare sunt completate și că orice setare a rutelor de server este finalizată.
 
-## Instalarea aplicațiilor
+## Instalarea aplicațiilor {#installing-apps}
 
 După ce o aplicație este publicată (npm) sau implementată (tarball), spațiile de lucru o pot instala prin interfața utilizatorului (UI).
 

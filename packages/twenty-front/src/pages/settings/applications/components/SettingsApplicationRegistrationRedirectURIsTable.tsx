@@ -1,4 +1,4 @@
-import { LinkifiedText } from '@/ui/field/display/components/LinkifiedText/LinkifiedText';
+import { AutoLinkText } from 'twenty-ui/components/data-display';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableBody } from '@/ui/layout/table/components/TableBody';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
@@ -51,7 +51,7 @@ export const SettingsApplicationRegistrationRedirectURIsTable = ({
                   >
                     <TableCell color={themeCssVariables.font.color.primary}>
                       <OverflowingTextWithTooltip
-                        text={<LinkifiedText text={redirectUri} />}
+                        text={<AutoLinkText>{redirectUri}</AutoLinkText>}
                         tooltipContent={redirectUri}
                       />
                     </TableCell>

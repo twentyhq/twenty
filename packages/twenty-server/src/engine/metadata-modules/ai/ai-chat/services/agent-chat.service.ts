@@ -299,6 +299,30 @@ export class AgentChatService {
     });
   }
 
+  async isBuiltInAssistantMessageInThread({
+    messageId,
+    threadId,
+    workspaceId,
+  }: {
+    messageId: string;
+    threadId: string;
+    workspaceId: string;
+  }): Promise<boolean> {
+    const message = await this.messageRepository.findOne(workspaceId, {
+      where: { id: messageId, threadId, role: AgentMessageRole.ASSISTANT },
+    });
+
+    if (!isDefined(message?.turnId)) {
+      return false;
+    }
+
+    const turn = await this.turnRepository.findOne(workspaceId, {
+      where: { id: message.turnId, threadId },
+    });
+
+    return isBuiltInAssistantMessage({ message, turn });
+  }
+
   async deleteAssistantMessagesForTurn({
     threadId,
     turnId,

@@ -32,8 +32,6 @@ import { listMostRecentUnipileChats } from 'src/unipile/utils/list-most-recent-u
 import { listUnipileInboxIds } from 'src/unipile/utils/list-unipile-inbox-ids.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
-const LINKEDIN_PLAN_HISTORY_IMPORT_RETRY_LIMIT = 3;
-
 type LinkedinPlanHistoryImportResult = {
   status: 'CANCELLED' | 'PAUSED' | 'PLANNED';
   conversationCount?: number;
@@ -52,19 +50,19 @@ const pausePlanning = async ({
   };
   const planJobId = getLinkedinPlanHistoryImportJobId(nextPayload);
 
+  // Queued first: a planning naming a job that does not exist yet reads as a stalled run
+  await enqueueJobs({
+    logicFunctionUniversalIdentifier:
+      LINKEDIN_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER,
+    jobs: [{ jobId: planJobId, payload: nextPayload }],
+    delayMs,
+  });
   await saveLinkedinHistoryImportPlanning({
     ...payload,
     planning: {
       planJobId,
       resumeAt: new Date(Date.now() + delayMs).toISOString(),
     },
-  });
-  await enqueueJobs({
-    logicFunctionUniversalIdentifier:
-      LINKEDIN_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER,
-    jobs: [{ jobId: planJobId, payload: nextPayload }],
-    retryLimit: LINKEDIN_PLAN_HISTORY_IMPORT_RETRY_LIMIT,
-    delayMs,
   });
 
   return { status: 'PAUSED' };
@@ -95,6 +93,11 @@ const listChatsToImport = async ({
     inboxIds,
     limit: LINKEDIN_CHAT_OPTIONS_MAX_COUNT,
   });
+  const recentChatIds = new Set(recentChats.map(({ id }) => id));
+
+  console.log(
+    `[linkedin] ${selectedChats.filter(({ id }) => recentChatIds.has(id)).length} of ${selectedChats.length} selected conversations are among the ${recentChats.length} most recent ones`,
+  );
 
   return orderSelectedLinkedinChatsByRecency({ selectedChats, recentChats });
 };
@@ -151,6 +154,10 @@ const planHistoryImport = async ({
   }
 
   if (!isDefined(await getActiveLinkedinHistoryImportState(payload))) {
+    console.log(
+      `[linkedin] history run ${runId}: no longer active once its ${chats.length} conversations were listed`,
+    );
+
     return { status: 'CANCELLED' };
   }
 
@@ -191,6 +198,10 @@ export const linkedinPlanHistoryImportHandler = async (
   const state = await getActiveLinkedinHistoryImportState(payload);
 
   if (!isDefined(state)) {
+    console.log(
+      `[linkedin] history run ${payload.runId}: planning skipped, the run is no longer active`,
+    );
+
     return { status: 'CANCELLED' };
   }
 
@@ -200,6 +211,7 @@ export const linkedinPlanHistoryImportHandler = async (
     return failLinkedinHistoryImportJob({
       error,
       context,
+      logPrefix: `[linkedin] history run ${payload.runId}: planning`,
       onFinalFailure: async (importError) => {
         if (!isDefined(await getActiveLinkedinHistoryImportState(payload))) {
           return;
@@ -223,5 +235,6 @@ export default defineLogicFunction({
   description:
     'Lists the past LinkedIn conversations of a connection, most recent first, and starts importing their contacts one conversation after another.',
   timeoutSeconds: LINKEDIN_HISTORY_IMPORT_TIMEOUT_SECONDS,
+  retryLimit: 3,
   handler: linkedinPlanHistoryImportHandler,
 });

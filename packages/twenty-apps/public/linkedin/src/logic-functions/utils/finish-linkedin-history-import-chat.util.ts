@@ -35,5 +35,9 @@ export const finishLinkedinHistoryImportChat = async ({
     progress: { status, error },
   });
 
+  console.log(
+    `[linkedin] history run ${runId} conversation ${chatId}: ${status}${isDefined(error) ? ` (${error.code}: ${error.message})` : ''}`,
+  );
+
   return true;
 };

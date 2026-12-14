@@ -1,4 +1,5 @@
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
+import { WorkspaceRoutesLayout } from '@/app/routing/components/WorkspaceRoutesLayout';
 import { getWorkspaceRouteObjectsForSurface } from '@/app/routing/utils/getWorkspaceRouteObjectsForSurface';
 import { isWorkspaceLocationAvailableOnSurface } from '@/app/routing/utils/isWorkspaceLocationAvailableOnSurface';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -17,8 +18,15 @@ export const WorkspaceRoutes = ({
   const workspaceSurface = useWorkspaceSurface();
 
   const surfaceRouteObjects = useMemo(
-    () =>
-      getWorkspaceRouteObjectsForSurface(routeObjects, workspaceSurface.type),
+    () => [
+      {
+        element: <WorkspaceRoutesLayout />,
+        children: getWorkspaceRouteObjectsForSurface({
+          routeObjects,
+          surface: workspaceSurface.type,
+        }),
+      },
+    ],
     [routeObjects, workspaceSurface.type],
   );
 

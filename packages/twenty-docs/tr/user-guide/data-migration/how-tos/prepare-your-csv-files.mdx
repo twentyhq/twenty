@@ -5,11 +5,11 @@ description: Verilerinizi Twenty'ye içe aktarmak için biçimlendirmeye yöneli
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 Bu kılavuz, başarılı bir içe aktarma için CSV dosyanızı hazırlamanızda size rehberlik eder. Hataları önlemek için bu adımları izleyin.
 
-## Adım 1: Dosya Gereksinimlerini Kontrol Edin
+## Adım 1: Dosya Gereksinimlerini Kontrol Edin {#step-1-check-file-requirements}
 
 Başlamadan önce dosyanızın şu gereksinimleri karşıladığından emin olun:
 
@@ -22,7 +22,7 @@ Başlamadan önce dosyanızın şu gereksinimleri karşıladığından emin olun
 
 <Note>10.000 kayıttan büyük veri kümeleri için, birden çok dosyaya bölün veya [API ile içe aktarma](/tr/user-guide/data-migration/how-tos/import-data-via-api) kullanın.</Note>
 
-## Adım 2: Örnek Dosyayı İndirin
+## Adım 2: Örnek Dosyayı İndirin {#step-2-download-the-sample-file}
 
 **Bu en önemli adımdır.** Örnek dosya, Twenty'nin beklediği tam sütun adlarını ve biçimi gösterir.
 
@@ -33,7 +33,7 @@ Başlamadan önce dosyanızın şu gereksinimleri karşıladığından emin olun
 
 <Note>**İpucu:** Bunun yerine birkaç mevcut kaydı dışa aktarın. Bu, verilerin nasıl biçimlendirilmesi gerektiğine dair gerçek örnekler sağlar ve içe aktarma sırasında sütun adları otomatik olarak eşleştirilir.</Note>
 
-## Adım 3: Yinelenen Değerleri Kaldırın
+## Adım 3: Yinelenen Değerleri Kaldırın {#step-3-remove-duplicate-values}
 
 Twenty bazı alanlarda benzersizliği zorunlu kılar. Yinelenenler içe aktarma hatalarına neden olur.
 
@@ -51,16 +51,16 @@ Twenty bazı alanlarda benzersizliği zorunlu kılar. Yinelenenler içe aktarma 
 
 <Warning>**Geçici olarak silinmiş kayıtlar benzersizliğe dahildir.** Komut Menüsü → Silinen kayıtları gör bölümündeki kayıtlar yinelenen hatalarına neden olur. Onları kalıcı olarak silin ya da geri yükleyip güncelleyin.</Warning>
 
-## Adım 4: Her Alan Türünü Doğru Biçimlendirin
+## Adım 4: Her Alan Türünü Doğru Biçimlendirin {#step-4-format-each-field-type-correctly}
 
 Farklı alan türleri belirli biçimler gerektirir. İşte eksiksiz başvuru:
 
-### Metin Alanları
+### Metin Alanları {#text-fields}
 
 * Özel bir biçimlendirme gerekmez
 * Baştaki/sondaki boşluklar otomatik olarak kırpılır
 
-### E-posta Alanları
+### E-posta Alanları {#email-fields}
 
 * Geçerli e-posta biçiminde olmalıdır: `name@domain.com`
 * Benzersiz olmalıdır (dosyada veya Twenty'de yinelenen olmamalıdır)
@@ -70,7 +70,7 @@ Farklı alan türleri belirli biçimler gerektirir. İşte eksiksiz başvuru:
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Alan Adı Alanları
+### Alan Adı Alanları {#domain-fields}
 
 * **Önerilen biçim**: `https://domain.com`
 * Bu, posta kutusu/takvim eşitlemesinde kullanılan biçimle aynıdır (yinelenenleri önler)
@@ -79,7 +79,7 @@ Farklı alan türleri belirli biçimler gerektirir. İşte eksiksiz başvuru:
   * **Alan Adı / Alan Adı URL'si**: `https://domain.com`
 * Dosyanız içinde ve Twenty'de benzersiz olmalıdır
 
-### Telefon Alanları
+### Telefon Alanları {#phone-fields}
 
 Telefon, birden çok sütun gerektiren **iç içe bir alan**dır:
 
@@ -89,7 +89,7 @@ Telefon, birden çok sütun gerektiren **iç içe bir alan**dır:
 | **Telefonlar / Birincil Telefon Ülke Kodu**  | `US`         |
 | **Telefonlar / Birincil Telefon Arama Kodu** | `+1`         |
 
-### Adres Alanları
+### Adres Alanları {#address-fields}
 
 Adres, birden çok sütundan oluşan **iç içe bir alandır** (bazıları boş bırakılabilir):
 
@@ -100,20 +100,20 @@ Adres, birden çok sütundan oluşan **iç içe bir alandır** (bazıları boş 
 * **Address / Country**: Ülke adı
 * **Address / Post Code**: Posta/ZIP kodu
 
-### Tarih Alanları
+### Tarih Alanları {#date-fields}
 
 Dosyanızın tamamında tutarlı bir biçim kullanın:
 
 * `YYYY-MM-DD` (önerilir): `2024-03-15`
 * ISO 8601: `2024-03-15T10:30:00Z`
 
-### Sayı Alanları
+### Sayı Alanları {#number-fields}
 
 * Yalnızca sayılar (metin yok)
 * Ondalıklar için nokta kullanın: `1234.56`
 * Binlik ayırıcı kullanmayın (şu değil: `1,234.56`)
 
-### Para Birimi Alanları
+### Para Birimi Alanları {#currency-fields}
 
 Para birimi, **her ikisi de doldurulması gereken** iki sütun gerektiren **iç içe bir alandır**:
 
@@ -122,13 +122,13 @@ Para birimi, **her ikisi de doldurulması gereken** iki sütun gerektiren **iç 
 | **Amount / Amount**   | `1234.56` |
 | **Amount / Currency** | `USD`     |
 
-### Boole Alanları
+### Boole Alanları {#boolean-fields}
 
 Büyük harf kullanın: `TRUE` veya `FALSE`
 
 <Warning>Küçük harf `true` veya `false` çalışmaz.</Warning>
 
-### Seçim Alanları
+### Seçim Alanları {#select-fields}
 
 **Görünen etiketi** değil, seçeneğin **API adını** kullanın.
 
@@ -141,7 +141,7 @@ Büyük harf kullanın: `TRUE` veya `FALSE`
 
 <Note>Yeni seçim seçenekleri otomatik olarak oluşturulmaz. İçe aktarmadan önce **Ayarlar → Veri Modeli** içinde ekleyin.</Note>
 
-### Çoklu Seçim Alanları
+### Çoklu Seçim Alanları {#multi-select-fields}
 
 Dizi biçiminde API adlarını kullanın:
 
@@ -149,7 +149,7 @@ Dizi biçiminde API adlarını kullanın:
 ["VALUE1","VALUE2"]
 ```
 
-### Dizi Alanları
+### Dizi Alanları {#array-fields}
 
 JSON dizi biçimini kullanın:
 
@@ -157,11 +157,11 @@ JSON dizi biçimini kullanın:
 ["value1","value2"]
 ```
 
-### Puanlama Alanları
+### Puanlama Alanları {#rating-fields}
 
 Şu biçimi kullanın: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4` veya `RATING_5`
 
-### Bağlantı/URL Alanları
+### Bağlantı/URL Alanları {#links/url-fields}
 
 Her iki sütunu da doldurun:
 
@@ -174,7 +174,7 @@ Her iki sütunu da doldurun:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### JSON Alanları
+### JSON Alanları {#json-fields}
 
 Geçerli JSON biçimini kullanın:
 
@@ -182,13 +182,13 @@ Geçerli JSON biçimini kullanın:
 {"key":"value","key2":"value2"}
 ```
 
-### ID Alanları
+### ID Alanları {#id-fields}
 
 * **İsteğe bağlı**: Sağlanmazsa Twenty kimlikleri otomatik olarak oluşturur
 * **Biçim**: UUID (ör., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`)
 * **Kullanım durumu**: Yeni kayıtlar oluşturmak yerine mevcut kayıtları güncellemek için ID ekleyin
 
-## Adım 5: İlişki Sütunları Ekleyin (Kayıtları Birbirine Bağlıyorsanız)
+## Adım 5: İlişki Sütunları Ekleyin (Kayıtları Birbirine Bağlıyorsanız) {#step-5-add-relation-columns-if-linking-records}
 
 Kayıtları diğer nesnelere (ör., Kişileri Şirketlere) bağlamak için, ilgili kaydın benzersiz tanımlayıcısını içeren bir sütun ekleyin.
 
@@ -222,7 +222,7 @@ Ona referans verebilmeden önce ana kayıt mevcut olmalıdır.
 
 Ayrıntılı talimatlar için [İlişkileri Nasıl İçe Aktarırız](/tr/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) bölümüne bakın.
 
-## Adım 6: Alanların Twenty'de mevcut olduğundan emin olun
+## Adım 6: Alanların Twenty'de mevcut olduğundan emin olun {#step-6-ensure-fields-exist-in-twenty}
 
 İçe aktarma **kayıtlar** oluşturur, **alanlar** değil. İçe aktarmak istediğiniz tüm alanlar veri modelinizde zaten mevcut olmalıdır.
 
@@ -233,7 +233,7 @@ Ayrıntılı talimatlar için [İlişkileri Nasıl İçe Aktarırız](/tr/user-g
 3. Gereksinim duyduğunuz özel alanları oluşturun
 4. Alan adlarını aynen not edin (sütun başlıklarınızla birebir eşleşmelidir)
 
-## Adım 7: Son Kontrol Listesi
+## Adım 7: Son Kontrol Listesi {#step-7-final-checklist}
 
 Dosyanızı yüklemeden önce şunları doğrulayın:
 
@@ -249,7 +249,7 @@ Dosyanızı yüklemeden önce şunları doğrulayın:
 <Check>Ana kayıtlar, alt kayıtlardan önce içe aktarıldı</Check>
 <Check>İlişki sütunları mevcut kayıtlara referans veriyor</Check>
 
-## Kaçınılması Gereken Yaygın Hatalar
+## Kaçınılması Gereken Yaygın Hatalar {#common-mistakes-to-avoid}
 
 | Hata                                                       | Çözüm                                                              |
 | ---------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -260,7 +260,7 @@ Dosyanızı yüklemeden önce şunları doğrulayın:
 | Yanlış alan adı biçimi                                     | `https://domain.com` biçimini tutarlı şekilde kullanın             |
 | İlişkiler için birden fazla benzersiz alanı eşlemek        | Yalnızca TEK birini eşleyin (alan adı VEYA id, ikisi birden değil) |
 
-## Sonraki Adımlar
+## Sonraki Adımlar {#next-steps}
 
 Dosyanız hazır! Şimdi:
 

@@ -3,9 +3,10 @@ import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
+import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
 import { NavigationDrawerInboxTriageItem } from '@/inbox/components/NavigationDrawerInboxTriageItem';
 import { INBOX_TRIAGE_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxTriageNavigationSectionId';
-import { useInboxOpenThreadsSummary } from '@/inbox/hooks/useInboxOpenThreadsSummary';
+import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
 import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
@@ -29,7 +30,7 @@ export const NavigationDrawerInboxTriageSection = ({
   headerAction,
 }: NavigationDrawerInboxTriageSectionProps) => {
   const { t } = useLingui();
-  const { openThreadCount, hasUnreadOpenThread } = useInboxOpenThreadsSummary();
+  const { triage } = useInboxAttention();
   const {
     visibleItems: visiblePresetFilters,
     hiddenItems: hiddenPresetFilters,
@@ -49,8 +50,7 @@ export const NavigationDrawerInboxTriageSection = ({
       <NavigationDrawerInboxTriageItem
         key={presetFilter}
         presetFilter={presetFilter}
-        count={isOpenPresetFilter ? openThreadCount : undefined}
-        isUnread={isOpenPresetFilter ? hasUnreadOpenThread : undefined}
+        attention={isOpenPresetFilter ? triage : undefined}
       />
     );
   };
@@ -59,6 +59,11 @@ export const NavigationDrawerInboxTriageSection = ({
     <CollapsibleNavigationDrawerSection
       sectionId={INBOX_TRIAGE_NAVIGATION_SECTION_ID}
       label={label ?? t`Triage`}
+      collapsedLabelAccessory={
+        <NavigationDrawerInboxSectionAttentionDot
+          attentionLevel={triage.level}
+        />
+      }
       rightIcon={headerAction}
       alwaysShowRightIcon={isDefined(headerAction)}
     >

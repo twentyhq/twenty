@@ -9,7 +9,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Envie lembretes diários por e-mail para cada membro da equipe sobre suas tarefas com vencimento hoje.
 
-## Visão Geral
+## Visão Geral {#overview}
 
 Este fluxo de trabalho é executado conforme um cronograma e:
 
@@ -18,29 +18,29 @@ Este fluxo de trabalho é executado conforme um cronograma e:
 3. Localiza suas tarefas com vencimento hoje
 4. Formata e envia um e-mail personalizado
 
-## Configuração passo a passo
+## Configuração passo a passo {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="Demonstração em vídeo" />
 
-### Etapa 1: Configurar o gatilho
+### Etapa 1: Configurar o gatilho {#step-1-configure-the-trigger}
 
 1. Vá até **Configurações → Fluxos de Trabalho** e crie um novo fluxo de trabalho
 2. Selecione **Agendado** como o gatilho
 3. Use uma expressão cron para executar diariamente às 8:00: `0 8 * * *`
 
-### Etapa 2: Pesquisar todos os membros do espaço de trabalho
+### Etapa 2: Pesquisar todos os membros do espaço de trabalho {#step-2-search-for-all-workspace-members}
 
 1. Adicione a ação **Pesquisar Registros**
 2. Selecione **Membros do Espaço de Trabalho** (em objetos avançados)
 3. Não são necessários filtros — isso retorna todos os membros
 
-### Etapa 3: Adicionar um Iterador
+### Etapa 3: Adicionar um Iterador {#step-3-add-an-iterator}
 
 1. Adicione a ação **Iterador**
 2. Defina o array de entrada como os membros do espaço de trabalho da etapa anterior
 3. Todas as ações dentro do iterador serão executadas uma vez por membro
 
-### Etapa 4: Pesquisar tarefas com vencimento hoje (dentro do iterador)
+### Etapa 4: Pesquisar tarefas com vencimento hoje (dentro do iterador) {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. Dentro do iterador, adicione a ação **Pesquisar Registros**
 2. Selecione **Tarefas** como o objeto
@@ -48,7 +48,7 @@ Este fluxo de trabalho é executado conforme um cronograma e:
    * **Responsável** = membro atual do espaço de trabalho (do iterador)
    * **Data de vencimento** = hoje
 
-### Etapa 5: Formatar as tarefas no corpo do e-mail (dentro do iterador)
+### Etapa 5: Formatar as tarefas no corpo do e-mail (dentro do iterador) {#step-5-format-tasks-into-email-body-inside-iterator}
 
 Adicione uma ação **Código** para formatar as tarefas em uma lista legível com links:
 
@@ -82,7 +82,7 @@ export const main = async (params: {
 Substitua `yourSubDomain` pelo subdomínio real do seu espaço de trabalho Twenty.
 </Note>
 
-### Etapa 6: Enviar E-mail (dentro do iterador)
+### Etapa 6: Enviar E-mail (dentro do iterador) {#step-6-send-email-inside-iterator}
 
 1. Adicione a ação **Enviar E-mail** (ainda dentro do iterador)
 2. Configurar:
@@ -93,13 +93,13 @@ Substitua `yourSubDomain` pelo subdomínio real do seu espaço de trabalho Twent
 | **Assunto** | Suas tarefas com vencimento hoje                                              |
 | **Corpo**   | `{{code.formattedTasks}}`                                                     |
 
-### Etapa 7: Testar e ativar
+### Etapa 7: Testar e ativar {#step-7-test-and-activate}
 
 1. Clique em **Testar** para executar o fluxo de trabalho manualmente
 2. Verifique as caixas de entrada para os e-mails
 3. Ative o fluxo de trabalho
 
-## Relacionados
+## Relacionados {#related}
 
 * [Ações de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-actions)
 * [Enviar e-mails a partir de Fluxos de Trabalho](/pt/user-guide/workflows/capabilities/send-emails-from-workflows)

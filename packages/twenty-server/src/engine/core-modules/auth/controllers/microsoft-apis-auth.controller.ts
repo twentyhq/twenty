@@ -9,7 +9,12 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { Response } from 'express';
-import { ApiPath, AppPath, SettingsPath } from 'twenty-shared/types';
+import {
+  ApiPath,
+  AppPath,
+  ConnectedAccountProvider,
+  SettingsPath,
+} from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
@@ -98,10 +103,11 @@ export class MicrosoftAPIsAuthController {
         id: workspaceId,
       });
 
-      await this.connectedAccountOAuthService.verifyUserCanConnectAccount({
-        userId,
-        workspaceId,
-      });
+      const userWorkspace =
+        await this.connectedAccountOAuthService.verifyUserCanConnectAccount({
+          userId,
+          workspaceId,
+        });
 
       if (emails.length === 0) {
         throw new AuthException(
@@ -111,6 +117,15 @@ export class MicrosoftAPIsAuthController {
       }
 
       const handle = emails[0].value.toLowerCase();
+
+      await this.connectedAccountOAuthService.verifyMailboxIsNotConnectedByAnotherMemberOrThrow(
+        {
+          handle,
+          provider: ConnectedAccountProvider.MICROSOFT,
+          userWorkspaceId: userWorkspace.id,
+          workspaceId,
+        },
+      );
 
       const connectedAccountId =
         await this.microsoftAPIsService.refreshMicrosoftRefreshToken({

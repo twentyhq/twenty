@@ -5,13 +5,13 @@ description: Resuelve los identificadores universales deterministas de los metad
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Cada objeto en Twenty incluye **metadatos de sistema** que tú nunca declaras directamente, como un conjunto de campos y una vista de lista principal con sus columnas. El servidor crea todo esto cuando se aprovisiona el objeto, y el conjunto crece a medida que Twenty lo hace.
 
 Como no lo declaras, no hay ninguna constante `universalIdentifier` que puedas importar. En su lugar, el servidor **deriva** cada identificador de forma determinista, y `twenty-sdk` expone la misma derivación para que tu manifiesto pueda resolver el valor exacto que usa el servidor.
 
-## Campos del sistema
+## Campos del sistema {#system-fields}
 
 Los campos escalares presentes en cada objeto, ninguno de los cuales declaras con [`defineField()`](/es/developers/extend/apps/data/extending-objects):
 
@@ -19,7 +19,7 @@ Los campos escalares presentes en cada objeto, ninguno de los cuales declaras co
 
 Entonces, ¿cómo haces referencia a `createdAt` como una columna en una [vista](/es/developers/extend/apps/layout/views)?
 
-### Problema
+### Problema {#the-problem}
 
 Desde Twenty 2.19, el identificador universal de un campo de sistema se **deriva de forma determinista** en el servidor a partir de tres entradas: el identificador universal de la aplicación, el identificador universal del objeto y el nombre del campo. Inventar un id y ponerlo de forma fija en el código no funcionará: no coincide con nada en el servidor y la sincronización rechaza la referencia colgante:
 
@@ -27,7 +27,7 @@ Desde Twenty 2.19, el identificador universal de un campo de sistema se **deriva
 Dev sync failed: viewField: INVALID_VIEW_DATA: Field metadata not found
 ```
 
-### La solución
+### La solución {#the-solution}
 
 <Note>
   `getFieldUniversalIdentifier` está disponible a partir de `twenty-sdk` 2.21.
@@ -49,7 +49,7 @@ const createdAtFieldId = getFieldUniversalIdentifier({
 * `objectUniversalIdentifier` es el identificador del objeto al que pertenece el campo.
 * `name` es el nombre del campo de sistema, uno de los valores enumerados arriba.
 
-### Ejemplo: una columna createdAt en una vista
+### Ejemplo: una columna createdAt en una vista {#example-a-createdat-column-in-a-view}
 
 El caso típico es añadir una columna `createdAt` a una vista de uno de tus objetos personalizados. Resuelve el id del campo y haz referencia a él como a cualquier otro `fieldMetadataUniversalIdentifier`:
 
@@ -95,7 +95,7 @@ El mismo id resuelto funciona en cualquier lugar donde se espere un `fieldMetada
   entradas cambian, y evita desviaciones si la derivación evoluciona en algún momento.
 </Note>
 
-### Campos de relación del sistema
+### Campos de relación del sistema {#system-relation-fields}
 
 <Note>
   `getSystemRelationFieldUniversalIdentifier` está disponible desde `twenty-sdk`
@@ -141,7 +141,7 @@ const attachmentTargetRocketFieldId =
 
 Como con los campos de sistema escalares, el id resuelto funciona en cualquier lugar donde se espere un `fieldMetadataUniversalIdentifier`.
 
-## Vistas de sistema
+## Vistas de sistema {#system-views}
 
 <Note>
   `getSystemViewUniversalIdentifier` y `getSystemViewFieldUniversalIdentifier`
@@ -196,7 +196,7 @@ Observa el primer argumento: una columna está en el espacio de nombres de la ap
   vista de sistema entra en conflicto con ella.
 </Warning>
 
-## Objetos estándar de Twenty
+## Objetos estándar de Twenty {#standard-twenty-objects}
 
 Para un objeto **estándar** de Twenty (Persona, Compañía, Oportunidad, …), no necesitas derivar nada: los identificadores están precalculados como constantes que puedes importar directamente, tanto para campos como para vistas.
 

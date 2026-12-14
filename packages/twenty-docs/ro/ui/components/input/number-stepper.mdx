@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import NumberStepperReference from '/snippets/ui/generated/components/input/number-stepper.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `NumberStepper` este presetarea convenabilă compactă creată din [NumberField](/ro/ui/primitives/input/number-field). Combină o intrare de text numeric cu butoane opționale de decrementare și incrementare. Importați-l din `twenty-ui/components/input`. Utilizați `NumberField` atunci când aveți nevoie de opțiuni de localizare sau formatare, pași modificatori diferiți, ajustare prin glisare sau compunerea independentă a părților.
 
 <StoryEmbed storyId="ui-input-numberstepper--display" title="Exemplu NumberStepper" height={130} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { NumberStepper } from 'twenty-ui/components/input';
@@ -33,13 +33,13 @@ export const QuantityInput = () => (
 );
 ```
 
-## Opțiuni vizuale
+## Opțiuni vizuale {#visual-options}
 
 Comparați stările implicite, cu limite, dezactivate, doar în citire și nevalide, cu sau fără butoane de incrementare.
 
 <StoryEmbed storyId="ui-input-numberstepper--catalog" title="Limitele și stările controlului de incrementare numerică" height={220} />
 
-## Valoare necontrolată
+## Valoare necontrolată {#uncontrolled-value}
 
 Utilizați `defaultValue` pentru a seta cantitatea inițială. Câmpul de intrare gestionează modificările ulterioare.
 
@@ -56,7 +56,7 @@ export const QuantityInput = () => (
 );
 ```
 
-## Valoare controlată
+## Valoare controlată {#controlled-value}
 
 Transmiteți un număr sau `null` prin `value` și actualizați-l în `onValueChange` pentru a gestiona aceeași cantitate în starea React. Callbackul primește următoarea valoare numerică și detaliile evenimentului.
 
@@ -89,13 +89,13 @@ Golirea câmpului raportează `null`. Textul incomplet, precum `-` sau `+`, răm
 
 `onValueCommitted(value, details)` raportează valoarea după confirmarea unei editări: la pierderea focalizării după tastare sau golire, la eliberarea indicatorului după o ajustare prin buton și imediat pentru ajustările de la tastatură. Detaliile sale conțin `event` nativ și `reason`. `onValueChange` păstrează detaliile modificării, inclusiv metodele de anulare și direcția opțională de ajustare cu pas.
 
-## Validarea aplicației
+## Validarea aplicației {#application-validation}
 
 Setați `allowOutOfRange` atunci când aplicația are nevoie de valoarea analizată înainte de a aplica propriile limite sau propria validare. `onValueChange` primește apoi numere tastate și lipite din afara intervalului. Câmpurile necontrolate sau câmpurile controlate care acceptă acele valori le păstrează la pierderea focalizării. Câmpurile controlate care le resping revin la valoarea lor acceptată la pierderea focalizării. De exemplu, înlocuirea lui `60` cu `45` raportează `4` și apoi `45`, chiar și atunci când `min={30}`. Aplicația poate ignora valoarea intermediară fără a salva accidental valoarea minimă.
 
 Butoanele și ajustările de la tastatură se opresc totuși la `min` și `max`. Validarea nativă a formularului împiedică trimiterea cât timp o valoare acceptată este în afara acelui interval. `allowOutOfRange` este implicit `false`.
 
-## Limite și interacțiune
+## Limite și interacțiune {#bounds-and-interaction}
 
 `min` și `max` sunt incluzive. Butoanele de incrementare și decrementare se opresc la limita corespunzătoare. Săgeată sus și Săgeată jos ajustează câmpul de intrare focalizat cu `step`, care este implicit `1`. Home și End selectează limita corespunzătoare atunci când este furnizată; apelați `event.preventBaseUIHandler()` în `onKeyDown` pentru a păstra în schimb comportamentul de editare a textului al unei taste. Același pas se aplică atunci când Shift sau Alt este apăsată. Valorile afișate acceptă până la 15 cifre fracționare; utilizați un pas pozitiv în cadrul acestei precizii pentru ajustări zecimale.
 
@@ -105,7 +105,7 @@ Valorile folosesc cifre latine și afișează separatori de grupare începând d
 
 Fiecare buton are un nume accesibil implicit. Utilizați `decrementLabel` și `incrementLabel` pentru a oferi nume contextuale sau traduse. Oferiți câmpului de intrare un `Field.Label` vizibil, `aria-label` sau `aria-labelledby`.
 
-## Formulare și focalizare
+## Formulare și focalizare {#forms-and-focus}
 
 Utilizați `name` pentru a include valoarea numerică într-un formular. `form` îl asociază cu un formular din altă parte a documentului. Butoanele de ajustare utilizează `type="button"`, astfel încât ajustarea unei valori nu trimite formularul. `required` participă la validarea nativă.
 
@@ -117,11 +117,11 @@ Atributele și gestionarii de evenimente ai câmpului de intrare nativ, `classNa
 
 Presetarea utilizează în mod deliberat stil compact, cifre latine, până la 15 cifre fracționare, grupare de la cinci cifre întregi și același `step` pentru ajustările obișnuite, cu Shift și cu Alt. Aceste opțiuni se aplică numai la `NumberStepper`. Primitiva completă `NumberField` păstrează opțiunile de formatare și ajustare cu pași ale Base UI.
 
-## Renderer de componente Front
+## Renderer de componente Front {#front-component-renderer}
 
 Sandboxurile rendererului React și Preact acceptă tastarea, ajustările de la tastatură, limitele, valorile formularului, ajustarea cu indicatorul și lipirea peste textul selectat. Galeria rendererului verifică aceste interacțiuni în ambele runtime-uri. Ca și în cazul `NumberField`, ajustările cu indicatorul raportează modificări, dar sandboxul nu livrează în prezent callbackul de confirmare corespunzător la eliberarea indicatorului. Gazdele React obișnuite păstrează comportamentul complet de confirmare.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <NumberStepperReference />
 
