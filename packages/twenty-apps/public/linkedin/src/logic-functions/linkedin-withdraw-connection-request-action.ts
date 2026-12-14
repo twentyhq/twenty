@@ -57,7 +57,7 @@ export default defineLogicFunction({
     'Withdraws the pending LinkedIn connection request a connected LinkedIn account sent to a profile.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Withdraw LinkedIn Connection Request',
+    label: 'Withdraw Connection Request',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {
