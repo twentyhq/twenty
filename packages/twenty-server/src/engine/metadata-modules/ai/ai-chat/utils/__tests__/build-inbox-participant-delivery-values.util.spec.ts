@@ -14,6 +14,16 @@ const PARTICIPANT: AgentChatThreadParticipantRow = {
   updatedAt: new Date('2026-12-09T10:00:00.000Z'),
 };
 
+const CURRENT_TIME = '2026-12-09T12:00:00.000Z';
+
+beforeEach(() => {
+  jest.useFakeTimers().setSystemTime(new Date(CURRENT_TIME));
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 describe('buildInboxParticipantDeliveryValues', () => {
   it('keeps a new mention later than the stored one', () => {
     expect(
