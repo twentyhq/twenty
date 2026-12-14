@@ -5,7 +5,7 @@ import { type ObjectRecordUpsertEvent } from 'twenty-shared/database-events';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { AutomatedTriggerType } from 'src/engine/core-modules/workflow/enums/automated-trigger-type.enum';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -39,11 +39,11 @@ const buildTrigger = ({
   settings: { eventName: 'company.upserted', outputSchema: {} },
 });
 
-const buildEvent = (recordId: string) =>
-  ({
-    recordId,
-    properties: { after: { id: recordId } },
-  }) as ObjectRecordUpsertEvent;
+const buildEvent = (recordId: string): ObjectRecordUpsertEvent => ({
+  eventId: `${recordId}-event-id`,
+  recordId,
+  properties: { after: { id: recordId } },
+});
 
 describe('WorkflowDatabaseEventTriggerListener', () => {
   let enqueueTriggersOrFailRuns: jest.Mock;
@@ -129,7 +129,10 @@ describe('WorkflowDatabaseEventTriggerListener', () => {
     await listener.handleObjectRecordUpsertEvent({
       name: 'company.upserted',
       workspaceId: WORKSPACE_ID,
-      objectMetadata: { nameSingular: 'company' } as FlatObjectMetadata,
+      objectMetadata: getFlatObjectMetadataMock({
+        universalIdentifier: 'company-universal-identifier',
+        nameSingular: 'company',
+      }),
       events: [buildEvent('record-1'), buildEvent('record-2')],
     });
 
