@@ -9,9 +9,7 @@ import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page
 
 const updatePageLayoutTabSchema = z
   .object({
-    id: z
-      .uuid()
-      .describe('Tab ID from list_record_page_layouts or get_dashboard.'),
+    id: z.uuid().describe('Tab ID from get_page_layout.'),
     title: z.string().trim().min(1).optional(),
     icon: z
       .string()

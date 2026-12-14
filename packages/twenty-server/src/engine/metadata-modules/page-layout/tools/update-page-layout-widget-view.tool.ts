@@ -12,9 +12,7 @@ import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/pa
 import { ViewWidgetUpsertService } from 'src/engine/metadata-modules/view/services/view-widget-upsert.service';
 
 const updatePageLayoutWidgetViewSchema = z.object({
-  id: z
-    .uuid()
-    .describe('Widget ID from list_record_page_layouts or get_dashboard.'),
+  id: z.uuid().describe('Widget ID from get_page_layout.'),
   type: z
     .enum(RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES)
     .optional()

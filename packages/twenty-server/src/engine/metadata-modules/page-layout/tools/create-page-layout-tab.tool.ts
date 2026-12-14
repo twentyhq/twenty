@@ -15,9 +15,7 @@ const createPageLayoutTabSchema = z.object({
   pageLayoutId: z
     .string()
     .uuid()
-    .describe(
-      'Page layout UUID from get_dashboard or list_record_page_layouts',
-    ),
+    .describe('Page layout UUID from get_page_layout'),
   title: z.string().describe('Title for the new tab'),
   layoutMode: z
     .enum([PageLayoutTabLayoutMode.GRID, PageLayoutTabLayoutMode.VERTICAL_LIST])
@@ -39,7 +37,7 @@ const createPageLayoutTabSchema = z.object({
   name: 'create_page_layout_tab',
   description: `Add a new tab to an existing page layout (dashboard or record page).
 
-Use get_dashboard or list_record_page_layouts first to get the pageLayoutId and see existing tabs. Record-page changes affect the shared layout for that object, not only the currently open record.
+Use get_page_layout first to get the pageLayoutId and see existing tabs. Record-page changes affect the shared layout for that object, not only the currently open record.
 After creating a tab, use create_page_layout_widget with the returned tab ID to add widgets.`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,

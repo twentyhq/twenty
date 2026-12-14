@@ -44,6 +44,19 @@ import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/servi
 import { type PageLayoutIdentifierMaps } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-identifier-maps.type';
 import { type PageLayoutToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-tool-dependencies.type';
 import { type WidgetConfigurationInput } from 'src/engine/metadata-modules/page-layout/tools/types/widget-configuration-input.type';
+import {
+  type PageLayoutToolOutput,
+  type PageLayoutWidgetToolOutput,
+} from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-tool-output.type';
+import { addFieldNamesToWidgetConfiguration } from 'src/engine/metadata-modules/page-layout/tools/utils/add-field-names-to-widget-configuration.util';
+import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
+import { type PageLayoutWidgetDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/page-layout-widget.dto';
+import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+
+type WidgetToolOutputMaps = Pick<
+  AllFlatEntityMaps,
+  'flatObjectMetadataMaps' | 'flatFieldMetadataMaps' | 'flatViewMaps'
+>;
 
 const buildInvalidDisplaySettingsException = (message: string) =>
   new PageLayoutWidgetException(
@@ -106,6 +119,94 @@ export class PageLayoutToolService {
     }
 
     return { widget, pageLayout, flatViewMaps };
+  }
+
+  async getWidgetToolOutputMaps(
+    workspaceId: string,
+  ): Promise<WidgetToolOutputMaps> {
+    return this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      {
+        workspaceId,
+        flatMapsKeys: [
+          'flatObjectMetadataMaps',
+          'flatFieldMetadataMaps',
+          'flatViewMaps',
+        ],
+      },
+    );
+  }
+
+  buildWidgetToolOutput({
+    widget,
+    maps,
+  }: {
+    widget: Pick<
+      PageLayoutWidgetDTO,
+      'id' | 'title' | 'type' | 'position' | 'objectMetadataId'
+    > & { configuration: AllPageLayoutWidgetConfiguration };
+    maps: WidgetToolOutputMaps;
+  }): PageLayoutWidgetToolOutput {
+    const { layout, view } = getPageLayoutWidgetLayoutAndView({
+      configuration: widget.configuration,
+      flatViewMaps: maps.flatViewMaps,
+    });
+    const configuration =
+      'viewId' in widget.configuration && !isDefined(view)
+        ? omit(widget.configuration, 'viewId')
+        : widget.configuration;
+
+    return {
+      id: widget.id,
+      title: widget.title,
+      type: widget.type,
+      position: widget.position ?? null,
+      objectName: isDefined(widget.objectMetadataId)
+        ? (findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId: widget.objectMetadataId,
+            flatEntityMaps: maps.flatObjectMetadataMaps,
+          })?.nameSingular ?? null)
+        : null,
+      layout,
+      configuration: addFieldNamesToWidgetConfiguration({
+        configuration,
+        flatFieldMetadataMaps: maps.flatFieldMetadataMaps,
+      }),
+    };
+  }
+
+  buildPageLayoutToolOutput({
+    pageLayout,
+    dashboardId,
+    maps,
+  }: {
+    pageLayout: PageLayoutDTO;
+    dashboardId?: string;
+    maps: WidgetToolOutputMaps;
+  }): PageLayoutToolOutput {
+    return {
+      id: pageLayout.id,
+      name: pageLayout.name,
+      type: pageLayout.type,
+      objectName: isDefined(pageLayout.objectMetadataId)
+        ? (findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId: pageLayout.objectMetadataId,
+            flatEntityMaps: maps.flatObjectMetadataMaps,
+          })?.nameSingular ?? null)
+        : null,
+      ...(isDefined(dashboardId) && { dashboardId }),
+      tabs: (pageLayout.tabs ?? [])
+        .filter((tab) => tab.isActive)
+        .sort((tabA, tabB) => tabA.position - tabB.position)
+        .map((tab) => ({
+          id: tab.id,
+          title: tab.title,
+          icon: tab.icon ?? null,
+          layoutMode: tab.layoutMode,
+          widgets: (tab.widgets ?? [])
+            .filter((widget) => widget.isActive)
+            .map((widget) => this.buildWidgetToolOutput({ widget, maps })),
+        })),
+    };
   }
 
   async getWidgetConfigurationForToolOutput({

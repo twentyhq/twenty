@@ -3,7 +3,6 @@ import { callMcpTool } from 'test/integration/graphql/suites/application-role-in
 import {
   createTestDashboardWithGraphQL,
   destroyDashboardWithGraphQL,
-  findDashboardWithGraphQL,
 } from 'test/integration/metadata/suites/dashboard/utils/dashboard-graphql.util';
 import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
@@ -22,7 +21,7 @@ type CreatedDashboard = {
 };
 
 type WidgetData = {
-  widget: { id: string; configurationType: string };
+  widget: { id: string; configuration: { configurationType: string } };
   data: Record<string, unknown>;
 };
 
@@ -218,20 +217,43 @@ describe('MCP dashboard tools (integration)', () => {
 
     it('should store each tab with its icon', async () => {
       const output = await executeToolThroughMcp<{
-        layout: { tabs: { title: string; icon: string | null }[] };
+        name: string;
+        dashboardId: string;
+        tabs: { title: string; icon: string | null }[];
       }>({
-        toolName: 'get_dashboard',
+        toolName: 'get_page_layout',
         toolArguments: { id: dashboard.dashboardId },
       });
 
       expect(output.success).toBe(true);
       jestExpectToBeDefined(output.result);
+      expect(output.result).toMatchObject({
+        name: 'MCP widget data',
+        dashboardId: dashboard.dashboardId,
+      });
       expect(
-        output.result.layout.tabs.map(({ title, icon }) => ({ title, icon })),
+        output.result.tabs.map(({ title, icon }) => ({ title, icon })),
       ).toEqual([
         { title: 'Overview', icon: 'IconChartBar' },
         { title: 'Notes', icon: null },
       ]);
+    });
+
+    it('should list the dashboard under its title', async () => {
+      const output = await executeToolThroughMcp<{
+        pageLayouts: { name: string; dashboardId?: string }[];
+      }>({
+        toolName: 'list_page_layouts',
+        toolArguments: { type: 'DASHBOARD' },
+      });
+
+      expect(output.success).toBe(true);
+      expect(output.result?.pageLayouts).toContainEqual(
+        expect.objectContaining({
+          name: 'MCP widget data',
+          dashboardId: dashboard.dashboardId,
+        }),
+      );
     });
 
     it('should read a KPI widget value as the app computes it', async () => {
@@ -244,8 +266,8 @@ describe('MCP dashboard tools (integration)', () => {
       jestExpectToBeDefined(companies.result);
 
       const output = await executeToolThroughMcp<WidgetData>({
-        toolName: 'get_page_layout_widget_data',
-        toolArguments: { id: findWidgetId('Companies') },
+        toolName: 'get_widget_data',
+        toolArguments: { widgetId: findWidgetId('Companies') },
       });
 
       expect(output.success).toBe(true);
@@ -256,8 +278,8 @@ describe('MCP dashboard tools (integration)', () => {
 
     it('should read the earliest date of a KPI widget as a date', async () => {
       const output = await executeToolThroughMcp<WidgetData>({
-        toolName: 'get_page_layout_widget_data',
-        toolArguments: { id: findWidgetId('First company') },
+        toolName: 'get_widget_data',
+        toolArguments: { widgetId: findWidgetId('First company') },
       });
 
       expect(output.success).toBe(true);
@@ -270,12 +292,14 @@ describe('MCP dashboard tools (integration)', () => {
 
     it('should read the slices of a pie chart widget', async () => {
       const output = await executeToolThroughMcp<WidgetData>({
-        toolName: 'get_page_layout_widget_data',
-        toolArguments: { id: findWidgetId('Opportunities by stage') },
+        toolName: 'get_widget_data',
+        toolArguments: { widgetId: findWidgetId('Opportunities by stage') },
       });
 
       expect(output.success).toBe(true);
-      expect(output.result?.widget.configurationType).toBe('PIE_CHART');
+      expect(output.result?.widget.configuration.configurationType).toBe(
+        'PIE_CHART',
+      );
       expect(Array.isArray(output.result?.data.data)).toBe(true);
 
       const opportunities = await callListedTool<{ count: number | string }>({
@@ -291,54 +315,49 @@ describe('MCP dashboard tools (integration)', () => {
 
     it('should read the markdown of a rich text widget', async () => {
       const output = await executeToolThroughMcp<WidgetData>({
-        toolName: 'get_page_layout_widget_data',
-        toolArguments: { id: findWidgetId('Summary') },
+        toolName: 'get_widget_data',
+        toolArguments: { widgetId: findWidgetId('Summary') },
       });
 
       expect(output.success).toBe(true);
       expect(output.result?.data).toEqual({ markdown: '## Weekly summary' });
     });
 
-    it('should report a dashboard to rename or delete that does not exist', async () => {
-      const missingDashboardId = '20202020-ffff-4d02-bf25-6aeccf7ea419';
+    it('should compute an unsaved chart without saving it', async () => {
+      const companies = await callListedTool<{ count: number | string }>({
+        toolName: 'find_records',
+        toolArguments: { objectName: 'company', select: ['id'], limit: 1 },
+      });
 
-      for (const { toolName, toolArguments } of [
-        {
-          toolName: 'update_dashboard',
-          toolArguments: { id: missingDashboardId, title: 'Missing' },
+      jestExpectToBeDefined(companies.result);
+
+      const output = await executeToolThroughMcp<WidgetData>({
+        toolName: 'get_widget_data',
+        toolArguments: {
+          widget: {
+            objectName: 'company',
+            configuration: {
+              configurationType: 'AGGREGATE_CHART',
+              aggregateFieldName: 'id',
+              aggregateOperation: 'COUNT',
+            },
+          },
         },
-        {
-          toolName: 'delete_dashboard',
-          toolArguments: { id: missingDashboardId },
-        },
-      ]) {
-        expect(
-          await executeToolThroughMcp({ toolName, toolArguments }),
-        ).toMatchObject({ success: false, error: 'DASHBOARD_NOT_FOUND' });
-      }
+      });
+
+      expect(output.error).toBeUndefined();
+      expect(output.result?.data).toEqual({
+        value: Number(companies.result.count),
+      });
     });
 
-    it('should rename and delete the dashboard', async () => {
-      const renamed = await executeToolThroughMcp({
-        toolName: 'update_dashboard',
-        toolArguments: {
-          id: dashboard.dashboardId,
-          title: ' MCP widget data (renamed) ',
-        },
-      });
-
-      expect(renamed.error).toBeUndefined();
+    it('should report a widget that does not exist', async () => {
       expect(
-        (await findDashboardWithGraphQL(dashboard.dashboardId))?.title,
-      ).toBe('MCP widget data (renamed)');
-
-      const deleted = await executeToolThroughMcp({
-        toolName: 'delete_dashboard',
-        toolArguments: { id: dashboard.dashboardId },
-      });
-
-      expect(deleted.error).toBeUndefined();
-      expect(await findDashboardWithGraphQL(dashboard.dashboardId)).toBeNull();
+        await executeToolThroughMcp({
+          toolName: 'get_widget_data',
+          toolArguments: { widgetId: '20202020-ffff-4d02-bf25-6aeccf7ea419' },
+        }),
+      ).toMatchObject({ success: false });
     });
   });
 });

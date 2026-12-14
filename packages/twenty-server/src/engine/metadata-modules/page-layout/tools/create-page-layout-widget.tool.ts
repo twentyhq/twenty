@@ -32,10 +32,7 @@ import {
 } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-field-names-to-metadata-ids.util';
 
 const createPageLayoutWidgetSchema = z.object({
-  pageLayoutTabId: z
-    .string()
-    .uuid()
-    .describe('Tab UUID from get_dashboard or list_record_page_layouts'),
+  pageLayoutTabId: z.string().uuid().describe('Tab UUID from get_page_layout'),
   title: z.string().describe('Widget title'),
   type: z
     .enum([...widgetTypeSchema.options, WidgetType.FIELD, WidgetType.FIELDS])
@@ -62,7 +59,7 @@ const createPageLayoutWidgetSchema = z.object({
   name: 'create_page_layout_widget',
   description: `Add a widget to an existing page-layout tab (dashboard or record page).
 
-Use get_dashboard or list_record_page_layouts first to get pageLayoutTabId, layoutMode and existing widget positions. Match the tab's layoutMode: GRID uses row/column/spans, VERTICAL_LIST uses index. Record-page changes affect the shared layout for that object, not only the currently open record.
+Use get_page_layout first to get pageLayoutTabId, layoutMode and existing widget positions. Match the tab's layoutMode: GRID uses row/column/spans, VERTICAL_LIST uses index. Record-page changes affect the shared layout for that object, not only the currently open record.
 You can reference the object and fields by NAME instead of UUID: pass objectName on the widget and the *FieldName variants in configuration (aggregateFieldName, primaryAxisGroupByFieldName, secondaryAxisGroupByFieldName, groupByFieldName). They are resolved server-side, so list_objects / list_fields are usually unnecessary. UUID variants still work and take precedence.
 
 Chart widgets (AGGREGATE_CHART, BAR_CHART, LINE_CHART, PIE_CHART) accept configuration.filter to restrict which records feed the chart, e.g. filter: { recordFilters: [{ fieldName: "createdAt", operand: "IS_RELATIVE", value: "PAST_7_DAY" }] }. Filter fields can be referenced by fieldName or fieldMetadataId and must belong to the widget object.

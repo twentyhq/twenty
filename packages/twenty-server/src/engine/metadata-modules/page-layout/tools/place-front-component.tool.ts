@@ -20,7 +20,7 @@ const placeFrontComponentSchema = z.object({
 
 @DefineTool({
   name: 'place_front_component',
-  description: `Place an existing saved frontend component in a page-layout tab (dashboard or record page) when the user requests it. Use list_front_components to find the component and get_dashboard or list_record_page_layouts to inspect the target tabs and positions. Match the tab's layoutMode: GRID uses row/column/spans, VERTICAL_LIST uses index. Record-page placement changes the shared layout for that object, not only the currently open record. This creates a widget; it does not change component code or publication.`,
+  description: `Place an existing saved frontend component in a page-layout tab (dashboard or record page) when the user requests it. Use list_front_components to find the component and get_page_layout to inspect the target tabs and positions. Match the tab's layoutMode: GRID uses row/column/spans, VERTICAL_LIST uses index. Record-page placement changes the shared layout for that object, not only the currently open record. This creates a widget; it does not change component code or publication.`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',

@@ -223,9 +223,7 @@ describe('createLearnToolsTool', () => {
 
   it('reports a tool the role is not permitted to use with the permission it needs', async () => {
     const toolRegistry = {
-      getToolInfo: jest
-        .fn()
-        .mockResolvedValue([{ name: 'list_record_page_layouts' }]),
+      getToolInfo: jest.fn().mockResolvedValue([{ name: 'list_page_layouts' }]),
       suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
       findPermissionDeniedTools: jest.fn().mockResolvedValue([
         {
@@ -238,11 +236,7 @@ describe('createLearnToolsTool', () => {
     const learnTools = createLearnToolsTool(toolRegistry, context);
 
     const result = await learnTools.execute({
-      toolNames: [
-        'create_complete_dashboard',
-        'list_record_page_layouts',
-        'send_sms',
-      ],
+      toolNames: ['create_complete_dashboard', 'list_page_layouts', 'send_sms'],
       aspects: ['description'],
     });
 
@@ -263,7 +257,7 @@ describe('createLearnToolsTool', () => {
       undefined,
     );
     expect(result.message).toBe(
-      'Learned 1 tool: list_record_page_layouts. Could not find: send_sms. Not permitted for the current role: create_complete_dashboard needs the "Layouts" permission. Do not look for another tool that does the same thing: tell the user which permission is missing and what you can still do. A workspace admin can grant it in Settings → Members → Roles.',
+      'Learned 1 tool: list_page_layouts. Could not find: send_sms. Not permitted for the current role: create_complete_dashboard needs the "Layouts" permission. Do not look for another tool that does the same thing: tell the user which permission is missing and what you can still do. A workspace admin can grant it in Settings → Members → Roles.',
     );
   });
 
