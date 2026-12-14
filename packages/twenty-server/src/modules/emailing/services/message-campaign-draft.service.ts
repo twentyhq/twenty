@@ -20,6 +20,7 @@ import {
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { CampaignImageService } from 'src/modules/emailing/services/campaign-image.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { MessageCampaignWorkspaceEntity } from 'src/modules/emailing/standard-objects/message-campaign.workspace-entity';
 import { collectCampaignVariableNamesOrThrow } from 'src/modules/emailing/utils/collect-campaign-variable-names-or-throw.util';
@@ -53,6 +54,7 @@ export class MessageCampaignDraftService {
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly campaignVariableService: CampaignVariableService,
+    private readonly campaignImageService: CampaignImageService,
     private readonly actorFromAuthContextService: ActorFromAuthContextService,
   ) {}
 
@@ -97,11 +99,18 @@ export class MessageCampaignDraftService {
       );
     }
 
+    const documentWithStoredImages = isDefined(stampedDocument)
+      ? await this.campaignImageService.storeImagesOrThrow({
+          document: stampedDocument,
+          workspaceId,
+        })
+      : undefined;
+
     const changedFields: Partial<MessageCampaignWorkspaceEntity> = {
       ...(isDefined(name) && { name }),
       ...(isDefined(subject) && { subject }),
-      ...(isDefined(stampedDocument) && {
-        bodyTemplate: JSON.stringify(stampedDocument),
+      ...(isDefined(documentWithStoredImages) && {
+        bodyTemplate: JSON.stringify(documentWithStoredImages),
       }),
       ...(isDefined(fromAddress) && {
         fromAddress: { primaryEmail: fromAddress, additionalEmails: null },
