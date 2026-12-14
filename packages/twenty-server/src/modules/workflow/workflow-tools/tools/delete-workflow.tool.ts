@@ -4,7 +4,7 @@ import { ToolCategory } from 'twenty-shared/ai';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WORKFLOW_WRITE_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-write-tool-access-policy.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
@@ -19,7 +19,7 @@ const deleteWorkflowSchema = z.object({
 @DefineTool({
   name: 'delete_workflow',
   category: ToolCategory.WORKFLOW,
-  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  accessPolicy: WORKFLOW_WRITE_TOOL_ACCESS_POLICY,
   icon: 'IconSettingsAutomation',
   isDestructive: true,
   description:

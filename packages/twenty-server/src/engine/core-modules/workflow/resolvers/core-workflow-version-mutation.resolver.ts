@@ -44,7 +44,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
         workspaceAgnostic: false,
       },
       apiKey: false,
-      oauthClient: true,
+      oauthClient: { withUser: true, withoutUser: false },
       application: false,
     },
     requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],

@@ -15,7 +15,7 @@ const callMcpTool = async (
 ): Promise<McpToolCallResult> => {
   const res = await request(baseUrl)
     .post('/mcp')
-    .set('Authorization', `Bearer ${API_KEY_ACCESS_TOKEN}`)
+    .set('Authorization', `Bearer ${APPLE_JANE_ADMIN_ACCESS_TOKEN}`)
     .set('Content-Type', 'application/json')
     .set('Accept', 'application/json')
     .send(

@@ -17,7 +17,7 @@ const WORKSPACE_SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 const callTool = async <TResult = Record<string, unknown>>({
   toolName,
   args,
-  token = API_KEY_ACCESS_TOKEN,
+  token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
 }: {
   toolName: string;
   args: Record<string, unknown>;
@@ -418,6 +418,7 @@ describe('MCP workflow lifecycle tools (integration)', () => {
         const submitted = await callTool({
           toolName: 'update_workflow_run',
           args: buildFormAnswer(),
+          token: API_KEY_ACCESS_TOKEN,
         });
 
         expect(submitted.success).toBe(false);
@@ -428,7 +429,6 @@ describe('MCP workflow lifecycle tools (integration)', () => {
         const submitted = await callTool({
           toolName: 'update_workflow_run',
           args: buildFormAnswer(),
-          token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
         });
 
         expect(submitted.success).toBe(false);

@@ -66,7 +66,7 @@ const CORE_WORKFLOW_WRITE_ACCESS_POLICY: AccessPolicy = {
       workspaceAgnostic: false,
     },
     apiKey: false,
-    oauthClient: true,
+    oauthClient: { withUser: true, withoutUser: false },
     application: false,
   },
   requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],

@@ -5,7 +5,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
-import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WORKFLOW_WRITE_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-write-tool-access-policy.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 
 const duplicateWorkflowSchema = z.strictObject({
@@ -22,7 +22,7 @@ const duplicateWorkflowSchema = z.strictObject({
 @DefineTool({
   name: 'duplicate_workflow',
   category: ToolCategory.WORKFLOW,
-  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  accessPolicy: WORKFLOW_WRITE_TOOL_ACCESS_POLICY,
   icon: 'IconSettingsAutomation',
   description:
     'Duplicate a workflow: creates a new workflow named "<name> (Duplicate)" whose draft version copies the trigger and steps of the given version. The copy is not activated and keeps the privacy of the original.',

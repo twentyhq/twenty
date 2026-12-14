@@ -89,6 +89,8 @@ const LOGIC_FUNCTION_WORKFLOWS_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
 };
 
+// Workspace custom application code runs with that application's role, so
+// callers that do not act for a member must not write it
 const LOGIC_FUNCTION_WRITE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
@@ -97,9 +99,24 @@ const LOGIC_FUNCTION_WRITE_ACCESS_POLICY: AccessPolicy = {
       playground: true,
       workspaceAgnostic: false,
     },
-    apiKey: true,
-    oauthClient: true,
+    apiKey: false,
+    oauthClient: { withUser: true, withoutUser: false },
     application: false,
+  },
+  requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
+};
+
+const LOGIC_FUNCTION_UPDATE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: true,
+      workspaceAgnostic: false,
+    },
+    apiKey: false,
+    oauthClient: { withUser: true, withoutUser: false },
+    application: true,
   },
   requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
 };
@@ -366,7 +383,7 @@ export class LogicFunctionResolver {
 
   @Mutation(() => Boolean)
   @UseGuards(
-    AccessPolicyGuard(LOGIC_FUNCTION_WORKFLOWS_ACCESS_POLICY),
+    AccessPolicyGuard(LOGIC_FUNCTION_UPDATE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async updateOneLogicFunction(

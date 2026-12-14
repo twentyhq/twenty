@@ -9,10 +9,10 @@ type McpToolCallResult = {
 
 const baseUrl = `http://localhost:${APP_PORT}`;
 
-const postMcp = (body: Record<string, unknown>) =>
+const postMcp = (body: Record<string, unknown>, token: string) =>
   request(baseUrl)
     .post('/mcp')
-    .set('Authorization', `Bearer ${API_KEY_ACCESS_TOKEN}`)
+    .set('Authorization', `Bearer ${token}`)
     .set('Content-Type', 'application/json')
     .set('Accept', 'application/json')
     .send(JSON.stringify(body));
@@ -20,16 +20,20 @@ const postMcp = (body: Record<string, unknown>) =>
 const callWorkflowTool = async <TResult>(
   toolName: string,
   args: Record<string, unknown>,
+  token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
 ): Promise<TResult> => {
-  const response = await postMcp({
-    jsonrpc: '2.0',
-    method: 'tools/call',
-    id: `call-${randomUUID()}`,
-    params: {
-      name: 'execute_tool',
-      arguments: { toolName, arguments: args },
+  const response = await postMcp(
+    {
+      jsonrpc: '2.0',
+      method: 'tools/call',
+      id: `call-${randomUUID()}`,
+      params: {
+        name: 'execute_tool',
+        arguments: { toolName, arguments: args },
+      },
     },
-  }).expect(200);
+    token,
+  ).expect(200);
 
   expect(response.body.error).toBeUndefined();
 
@@ -379,6 +383,42 @@ describe('workflow MCP tools on core identities (integration)', () => {
       );
 
       expect(remaining).toHaveLength(0);
+    });
+  });
+
+  describe('API keys', () => {
+    it('should refuse an API key on a tool that writes a workflow', async () => {
+      const name = `API key workflow ${randomUUID()}`;
+
+      const saved = await callWorkflowTool<{ success: boolean }>(
+        'save_workflow',
+        {
+          name,
+          trigger: buildManualTrigger(),
+          steps: [buildCodeFreeStep(randomUUID(), 'Only step')],
+          edges: [],
+        },
+        API_KEY_ACCESS_TOKEN,
+      );
+
+      expect(saved.success).toBe(false);
+
+      const created = await global.testDataSource.query(
+        `SELECT id FROM core."workflow" WHERE name = $1`,
+        [name],
+      );
+
+      expect(created).toHaveLength(0);
+    });
+
+    it('should still let an API key read workflows', async () => {
+      const listed = await callWorkflowTool<{ success: boolean }>(
+        'list_workflows',
+        {},
+        API_KEY_ACCESS_TOKEN,
+      );
+
+      expect(listed.success).toBe(true);
     });
   });
 });
