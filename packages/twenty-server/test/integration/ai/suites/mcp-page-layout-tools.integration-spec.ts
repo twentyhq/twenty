@@ -243,7 +243,15 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
-  it('places a widget by list index and moves another into the tab', async () => {
+  const readWidgetPosition = async (id: string) =>
+    (
+      await runPageLayoutTool<GetPageLayoutWidgetResult>({
+        toolName: 'get_page_layout_widget',
+        toolArguments: { id },
+      })
+    ).widget.position;
+
+  it('moves widgets into and within a record-page list through MCP', async () => {
     const tab = await runPageLayoutTool<{
       pageLayoutTabId: string;
       layoutMode: PageLayoutTabLayoutMode;
@@ -300,6 +308,16 @@ describe('MCP page layout tools (integration)', () => {
           toolArguments: { id: movedWidgetId, ...destination },
         }),
       ).toMatchObject(destination);
+
+      await runPageLayoutTool({
+        toolName: 'update_page_layout_widget',
+        toolArguments: { id: movedWidgetId, position },
+      });
+      expect(await readWidgetPosition(movedWidgetId)).toMatchObject(position);
+      expect(await readWidgetPosition(widgetId)).toMatchObject({
+        ...position,
+        index: 1,
+      });
     } finally {
       for (const createdWidgetId of [widgetId, movedWidgetId]) {
         if (isDefined(createdWidgetId)) {
@@ -313,6 +331,59 @@ describe('MCP page layout tools (integration)', () => {
         expectToFail: false,
         input: { id: tab.pageLayoutTabId },
       });
+    }
+  });
+
+  it('pushes overlapping grid widgets down when a widget moves through MCP', async () => {
+    const widgetIds: string[] = [];
+    const buildGridPosition = (row: number) => ({
+      layoutMode: PageLayoutTabLayoutMode.GRID,
+      row,
+      column: 0,
+      rowSpan: 1,
+      columnSpan: 1,
+    });
+
+    try {
+      const topWidgetId = await createFieldWidget({
+        title: 'Top',
+        row: 50,
+        fieldMetadataId: await findFieldMetadataIdByName({
+          objectMetadataId: companyObjectMetadataId,
+          fieldName: 'name',
+        }),
+        fieldDisplayMode: FieldDisplayMode.FIELD,
+      });
+      widgetIds.push(topWidgetId);
+      const bottomWidgetId = await createFieldWidget({
+        title: 'Bottom',
+        row: 51,
+        fieldMetadataId: await findFieldMetadataIdByName({
+          objectMetadataId: companyObjectMetadataId,
+          fieldName: 'employees',
+        }),
+        fieldDisplayMode: FieldDisplayMode.FIELD,
+      });
+      widgetIds.push(bottomWidgetId);
+
+      await runPageLayoutTool({
+        toolName: 'update_page_layout_widget',
+        toolArguments: { id: bottomWidgetId, position: buildGridPosition(50) },
+      });
+
+      expect(await readWidgetPosition(bottomWidgetId)).toMatchObject(
+        buildGridPosition(50),
+      );
+      expect(await readWidgetPosition(topWidgetId)).toMatchObject(
+        buildGridPosition(51),
+      );
+    } finally {
+      for (const widgetId of widgetIds) {
+        await destroyOnePageLayoutWidget({
+          expectToFail: false,
+          input: { id: widgetId },
+        });
+      }
     }
   });
 

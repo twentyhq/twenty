@@ -28,22 +28,26 @@ const buildWidget = ({
 
 describe('getVerticalListWidgetInsertionPositions', () => {
   it.each([
-    { index: 0, expected: ['new', 'a', 'b'] },
-    { index: 1, expected: ['a', 'new', 'b'] },
-    { index: 2, expected: ['a', 'b', 'new'] },
+    { id: 'new', index: 0, expected: { new: 0, a: 1, b: 2 } },
+    { id: 'new', index: 1, expected: { new: 1, b: 2 } },
+    { id: 'new', index: 2, expected: { new: 2 } },
+    { id: 'b', index: 0, expected: { b: 0, a: 1 } },
+    { id: 'a', index: 1, expected: { b: 0, a: 1 } },
+    { id: 'a', index: 0, expected: { a: 0 } },
   ])(
-    'inserts at $index and keeps unique contiguous positions',
-    ({ index, expected }) => {
+    'places $id at $index and returns only the widget and shifted siblings',
+    ({ id, index, expected }) => {
       const widgets = [
         buildWidget({ id: 'a', index: 0 }),
         buildWidget({ id: 'b', index: 1 }),
       ];
       const result = getVerticalListWidgetInsertionPositions({
         widgets,
-        widgetToCreate: buildWidget({ id: 'new', index }),
+        widgetToInsert: buildWidget({ id, index }),
       });
-      expect(result.map(({ id }) => id)).toEqual(expected);
-      expect(result.map(({ position }) => position.index)).toEqual([0, 1, 2]);
+      expect(result.map(({ id, position }) => [id, position.index])).toEqual(
+        Object.entries(expected),
+      );
       expect(widgets.map(({ position }) => position.index)).toEqual([0, 1]);
     },
   );
@@ -60,7 +64,7 @@ describe('getVerticalListWidgetInsertionPositions', () => {
               PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
           }),
         ],
-        widgetToCreate: buildWidget({ id: 'new', index: 1 }),
+        widgetToInsert: buildWidget({ id: 'new', index: 1 }),
       });
       expect(result).toEqual([
         {
@@ -87,7 +91,7 @@ describe('getVerticalListWidgetInsertionPositions', () => {
       widgets: [
         buildWidget({ id: 'full', index: 0, type: WidgetType.TIMELINE }),
       ],
-      widgetToCreate: buildWidget({ id: 'new', index: 1 }),
+      widgetToInsert: buildWidget({ id: 'new', index: 1 }),
     });
     expect(result.map(({ id }) => id)).toEqual(['new', 'full']);
   });
@@ -97,7 +101,7 @@ describe('getVerticalListWidgetInsertionPositions', () => {
         buildWidget({ id: 'b', index: 4 }),
         buildWidget({ id: 'a', index: 2 }),
       ],
-      widgetToCreate: buildWidget({ id: 'new', index: 20 }),
+      widgetToInsert: buildWidget({ id: 'new', index: 20 }),
     });
     expect(result.map(({ id }) => id)).toEqual(['a', 'b', 'new']);
     expect(result.map(({ position }) => position.index)).toEqual([0, 1, 2]);
