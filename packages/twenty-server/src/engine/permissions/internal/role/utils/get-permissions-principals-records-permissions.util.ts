@@ -11,16 +11,22 @@ import { computePrincipalsRecordsPermissions } from 'src/engine/permissions/inte
 import { restrictRecordsPermissionsToRuntimeLimitingRole } from 'src/engine/permissions/internal/role/utils/restrict-records-permissions-to-runtime-limiting-role.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
+type RecordsPermissionsByPrincipalsKey = Map<string, RoleRecordsPermissions>;
+
+type RecordsPermissionsByFlatFieldMetadataMaps = WeakMap<
+  FlatEntityMaps<OrmFlatFieldMetadata>,
+  RecordsPermissionsByPrincipalsKey
+>;
+
+type RecordsPermissionsByFlatObjectMetadataMaps = WeakMap<
+  FlatEntityMaps<FlatObjectMetadata>,
+  RecordsPermissionsByFlatFieldMetadataMaps
+>;
+
 // The workspace cache replaces these maps on recompute and never mutates them, so their identities version the memo
 const recordsPermissionsCache = new WeakMap<
   Record<string, RoleRecordsPermissions>,
-  WeakMap<
-    FlatEntityMaps<FlatObjectMetadata>,
-    WeakMap<
-      FlatEntityMaps<OrmFlatFieldMetadata>,
-      Map<string, RoleRecordsPermissions>
-    >
-  >
+  RecordsPermissionsByFlatObjectMetadataMaps
 >();
 
 const findRecordsPermissionsByPrincipalsKey = ({
@@ -30,25 +36,13 @@ const findRecordsPermissionsByPrincipalsKey = ({
 }: Pick<
   PermissionsMetadataMaps,
   'rolesPermissions' | 'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
->): Map<string, RoleRecordsPermissions> => {
-  const byFlatObjectMetadataMaps =
-    recordsPermissionsCache.get(rolesPermissions) ??
-    new WeakMap<
-      FlatEntityMaps<FlatObjectMetadata>,
-      WeakMap<
-        FlatEntityMaps<OrmFlatFieldMetadata>,
-        Map<string, RoleRecordsPermissions>
-      >
-    >();
-  const byFlatFieldMetadataMaps =
-    byFlatObjectMetadataMaps.get(flatObjectMetadataMaps) ??
-    new WeakMap<
-      FlatEntityMaps<OrmFlatFieldMetadata>,
-      Map<string, RoleRecordsPermissions>
-    >();
-  const byPrincipalsKey =
-    byFlatFieldMetadataMaps.get(flatFieldMetadataMaps) ??
-    new Map<string, RoleRecordsPermissions>();
+>): RecordsPermissionsByPrincipalsKey => {
+  const byFlatObjectMetadataMaps: RecordsPermissionsByFlatObjectMetadataMaps =
+    recordsPermissionsCache.get(rolesPermissions) ?? new WeakMap();
+  const byFlatFieldMetadataMaps: RecordsPermissionsByFlatFieldMetadataMaps =
+    byFlatObjectMetadataMaps.get(flatObjectMetadataMaps) ?? new WeakMap();
+  const byPrincipalsKey: RecordsPermissionsByPrincipalsKey =
+    byFlatFieldMetadataMaps.get(flatFieldMetadataMaps) ?? new Map();
 
   recordsPermissionsCache.set(rolesPermissions, byFlatObjectMetadataMaps);
   byFlatObjectMetadataMaps.set(flatObjectMetadataMaps, byFlatFieldMetadataMaps);
@@ -86,16 +80,19 @@ export const getPermissionsPrincipalsRecordsPermissions = ({
     // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
     metadataMaps.temporaryChannelWriteAccess,
   ]);
-  let recordsPermissions = recordsPermissionsByPrincipalsKey.get(principalsKey);
-
-  if (!isDefined(recordsPermissions)) {
-    recordsPermissions = computePrincipalsRecordsPermissions({
+  const cachedRecordsPermissions =
+    recordsPermissionsByPrincipalsKey.get(principalsKey);
+  const recordsPermissions =
+    cachedRecordsPermissions ??
+    computePrincipalsRecordsPermissions({
       principals: { mainPrincipal, limitingPrincipal, applicationPrincipal },
       rolesPermissions: metadataMaps.rolesPermissions,
       flatObjectMetadataMaps: metadataMaps.flatObjectMetadataMaps,
       flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
       temporaryChannelWriteAccess: metadataMaps.temporaryChannelWriteAccess,
     });
+
+  if (!isDefined(cachedRecordsPermissions)) {
     recordsPermissionsByPrincipalsKey.set(principalsKey, recordsPermissions);
   }
 
