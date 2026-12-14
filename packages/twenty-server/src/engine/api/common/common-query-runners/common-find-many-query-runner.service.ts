@@ -213,16 +213,19 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       columnsToSelect,
     });
 
+    const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
+    const shouldFetchPage =
+      args.includePage !== false || aggregateNames.length === 0;
+
     // Raw rows carry the ordered join columns, so cursors get relation values whatever the client selected
     const { entities: fetchedObjectRecords, raw: fetchedRawRows } =
-      (await measureQueryPhase({
-        phase: 'page',
-        run: () => queryBuilder.getRawAndEntities(),
-        kind: formulaMetricKind,
-      })) as {
-        entities: ObjectRecord[];
-        raw: Record<string, unknown>[];
-      };
+      shouldFetchPage
+        ? await measureQueryPhase({
+            phase: 'page',
+            run: () => queryBuilder.getRawAndEntities<ObjectRecord>(),
+            kind: formulaMetricKind,
+          })
+        : { entities: [], raw: [] };
     const orderByValuesByRecordId = buildOrderByValuesByRecordId({
       orderByLeaves,
       records: fetchedObjectRecords,
@@ -246,7 +249,6 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       flatFieldMetadataMaps,
       orderByValuesByRecordId,
     });
-    const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
     const aggregatedValues =
       aggregateNames.length > 0
         ? await measureQueryPhase({

@@ -17,7 +17,18 @@ import { buildFieldMapsFromFlatObjectMetadata } from 'src/engine/metadata-module
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
-const CONNECTION_STRUCTURE_FIELD_NAMES = ['edges', 'pageInfo', '__typename'];
+const CONNECTION_PAGE_FIELD_NAMES = ['edges', 'pageInfo'];
+const CONNECTION_STRUCTURE_FIELD_NAMES = [
+  ...CONNECTION_PAGE_FIELD_NAMES,
+  '__typename',
+];
+
+export const isConnectionPageSelected = (
+  fieldSelections: GraphqlFieldSelection[],
+) =>
+  fieldSelections.some(({ fieldName }) =>
+    CONNECTION_PAGE_FIELD_NAMES.includes(fieldName),
+  );
 
 type BuildCommonSelectedFieldsArgs = {
   selectionKind: 'record' | 'connection';
