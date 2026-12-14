@@ -66,7 +66,7 @@ export default defineLogicFunction({
     'Unfollows a LinkedIn profile from a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Unfollow LinkedIn Person',
+    label: 'Unfollow Person',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

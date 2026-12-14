@@ -71,7 +71,7 @@ export default defineLogicFunction({
     'Visits a LinkedIn profile from a connected LinkedIn account, so the visit shows in its "Who viewed your profile".',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Visit LinkedIn Profile',
+    label: 'Visit Profile',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

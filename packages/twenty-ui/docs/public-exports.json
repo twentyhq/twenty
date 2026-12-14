@@ -149,7 +149,8 @@
       "ReactionButton": "components/input/ReactionButton/ReactionButton",
       "SearchInput": "components/input/SearchInput/SearchInput",
       "SegmentedControl": "components/input/SegmentedControl/SegmentedControl",
-      "SelectInput": "components/input/SelectInput/SelectInput"
+      "SelectInput": "components/input/SelectInput/SelectInput",
+      "TextInput": "components/input/TextInput/TextInput"
     },
     "types": {
       "CountryChoice": "components/input/CountrySelect/types/CountryChoice",
@@ -187,7 +188,8 @@
       "SegmentedControlSize": "components/input/SegmentedControl/types/SegmentedControlSize",
       "SegmentedControlVariant": "components/input/SegmentedControl/types/SegmentedControlVariant",
       "SelectInputOption": "components/input/SelectInput/types/SelectInputOption",
-      "SelectInputProps": "components/input/SelectInput/types/SelectInputProps"
+      "SelectInputProps": "components/input/SelectInput/types/SelectInputProps",
+      "TextInputProps": "components/input/TextInput/types/TextInputProps"
     }
   },
   "components/layout": {

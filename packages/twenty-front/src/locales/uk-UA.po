@@ -2901,7 +2901,7 @@ msgstr "Додати розділ"
 #. js-lingui-id: 5mylAo
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Add shared inbox"
-msgstr ""
+msgstr "Додати спільну скриньку вхідних"
 
 #. js-lingui-id: TdZwYb
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
@@ -8092,7 +8092,7 @@ msgstr "Підтвердити пониження"
 #. js-lingui-id: 5/Lbx1
 #: src/modules/settings/profile/components/EmailField.tsx
 msgid "Confirm it is you before changing your email address."
-msgstr ""
+msgstr "Підтвердьте, що це ви, перш ніж змінювати свою електронну адресу."
 
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -9085,6 +9085,11 @@ msgstr "Створіть новий контакт і прив'яжіть йог
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Create a new record in this view. Details: "
 msgstr "Створити новий запис у цьому поданні. Подробиці: "
+
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
 
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
@@ -11859,7 +11864,7 @@ msgstr "наприклад, підсумок, статус, кількість"
 #. js-lingui-id: jBwjgM
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Each {sourceObjectLabelSingular}"
-msgstr ""
+msgstr "Кожен {sourceObjectLabelSingular}"
 
 #. js-lingui-id: npNQJR
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -15275,6 +15280,7 @@ msgstr "Форми призначені для ручних тригерів"
 #. js-lingui-id: lpxWKi
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "Формула"
@@ -15282,6 +15288,7 @@ msgstr "Формула"
 #. js-lingui-id: 2eN5Wv
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 msgid "Formula currency"
 msgstr "Валюта формули"
 
@@ -16430,7 +16437,7 @@ msgstr "Години між запуском"
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection.tsx
 msgid "How {0} connect to another object"
-msgstr ""
+msgstr "Як {0} пов’язуються з іншим об’єктом"
 
 #. js-lingui-id: xUNmcx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
@@ -18398,6 +18405,7 @@ msgstr "Сьогодні пізніше"
 
 #. js-lingui-id: wL3cK8
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Latest"
 msgstr "Останні"
 
@@ -20747,10 +20755,11 @@ msgstr "Назва та опис"
 #. js-lingui-id: wa8ACs
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Name and type"
-msgstr ""
+msgstr "Назва та тип"
 
 #. js-lingui-id: VVSh3E
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Name cannot be empty."
 msgstr "Ім'я не може бути порожнім."
 
@@ -20790,17 +20799,17 @@ msgstr "Назва вашого робочого простору"
 #. js-lingui-id: uvmJQI
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on {destinationObjectLabelPlural}"
-msgstr ""
+msgstr "Назва в {destinationObjectLabelPlural}"
 
 #. js-lingui-id: MxB1Ks
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on {sourceObjectLabelPlural}"
-msgstr ""
+msgstr "Назва в {sourceObjectLabelPlural}"
 
 #. js-lingui-id: fyYEe5
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on destination objects"
-msgstr ""
+msgstr "Назва в цільових об’єктах"
 
 #. js-lingui-id: lxgzPN
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
@@ -22948,7 +22957,7 @@ msgstr "з"
 #. js-lingui-id: F/NzHy
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Of"
-msgstr ""
+msgstr "Із"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -24445,7 +24454,7 @@ msgstr "Особисте використання ШІ"
 #. js-lingui-id: uTWh6Z
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Personal inbox"
-msgstr ""
+msgstr "Особиста вхідна скринька"
 
 #. js-lingui-id: /SoAQl
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
@@ -29014,7 +29023,7 @@ msgstr "Надсилається..."
 #. js-lingui-id: 4l4XLe
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Sends up to {emailsPerDay} emails a day, {emailsPerMinute} a minute. Bounces are not tracked."
-msgstr ""
+msgstr "Надсилає до {emailsPerDay} електронних листів на день, {emailsPerMinute} на хвилину. Відмови не відстежуються."
 
 #. js-lingui-id: h69WC6
 #: src/modules/chat/components/ChatMessageReceipt.tsx
@@ -32319,7 +32328,7 @@ msgstr "Це надає доступ до цього застосунку всі
 #. js-lingui-id: uWGsHv
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "This inbox is not connected to your account."
-msgstr ""
+msgstr "Ця вхідна скринька не підключена до вашого акаунта."
 
 #. js-lingui-id: 6IcJ94
 #: src/modules/settings/admin-panel/ai/hooks/useCustomAiProviderAccess.ts
@@ -35850,12 +35859,12 @@ msgstr "Що може виконувати цей API: Виберіть роль
 #. js-lingui-id: OutoqL
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field holds"
-msgstr ""
+msgstr "Що містить це поле"
 
 #. js-lingui-id: 3p/Lz9
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field is called and what it holds"
-msgstr ""
+msgstr "Як називається це поле та що воно містить"
 
 #. js-lingui-id: w7CKq8
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx

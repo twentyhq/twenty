@@ -59,7 +59,7 @@ export default defineLogicFunction({
     'Sends a LinkedIn InMail to a profile outside the network of a connected LinkedIn account, using its InMail credits.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Send LinkedIn InMail',
+    label: 'Send InMail',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

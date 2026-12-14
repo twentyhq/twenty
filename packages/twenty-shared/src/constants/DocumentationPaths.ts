@@ -199,6 +199,7 @@ export const DOCUMENTATION_PATHS = {
   UI_COMPONENTS_INPUT_SEGMENTED_CONTROL:
     '/ui/components/input/segmented-control',
   UI_COMPONENTS_INPUT_SELECT_INPUT: '/ui/components/input/select-input',
+  UI_COMPONENTS_INPUT_TEXT_INPUT: '/ui/components/input/text-input',
   UI_COMPONENTS_LAYOUT_ANIMATED_ICON_CROSSFADE:
     '/ui/components/layout/animated-icon-crossfade',
   UI_COMPONENTS_LAYOUT_OVERFLOWING_LIST:
