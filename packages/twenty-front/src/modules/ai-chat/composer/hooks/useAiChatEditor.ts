@@ -63,9 +63,8 @@ export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
   const { removeFocusItemFromFocusStackById } =
     useRemoveFocusItemFromFocusStackById();
 
-  const { hasApprovalComposer: hasPendingApproval } =
-    useAiChatApprovalComposer();
-  const placeholder = useAiChatComposerPlaceholder({ hasPendingApproval });
+  const { hasApprovalComposer } = useAiChatApprovalComposer();
+  const placeholder = useAiChatComposerPlaceholder({ hasApprovalComposer });
   // oxlint-disable-next-line twenty/no-state-useref -- Read by the editor's placeholder plugin, not by render.
   const placeholderRef = useRef(placeholder);
   const getPlaceholder = useCallback(() => placeholderRef.current, []);
