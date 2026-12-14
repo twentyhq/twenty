@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
+import { isString } from '@sniptt/guards';
 import { type SettingsFormAiForm } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { isDefined } from 'twenty-shared/utils';
 
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -13,13 +13,17 @@ import { SettingsFormAiFormType } from '~/generated-metadata/graphql';
 const toValidationRuleFormValuesUpdate = (
   update: SettingsFormAiForm['values'],
 ): Partial<ValidationRuleFormValues> => ({
-  ...(isDefined(update.name) && { name: update.name }),
-  ...('description' in update && { description: update.description ?? null }),
-  ...(isDefined(update.icon) && { icon: update.icon }),
-  ...(isDefined(update.expression) && { expression: update.expression }),
-  ...(isDefined(update.message) && { message: update.message }),
+  ...(isString(update.name) && { name: update.name }),
+  ...('description' in update && {
+    description: isString(update.description) ? update.description : null,
+  }),
+  ...(isString(update.icon) && { icon: update.icon }),
+  ...(isString(update.expression) && { expression: update.expression }),
+  ...(isString(update.message) && { message: update.message }),
   ...('errorFieldMetadataId' in update && {
-    errorFieldMetadataId: update.errorFieldMetadataId ?? null,
+    errorFieldMetadataId: isString(update.errorFieldMetadataId)
+      ? update.errorFieldMetadataId
+      : null,
   }),
 });
 

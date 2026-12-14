@@ -7,12 +7,16 @@ export default defineEvent({
   name: 'messageReceived',
   label: 'LinkedIn Message Received',
   description:
-    'A connected LinkedIn account received a message, live or while its history is imported.',
+    'A connected LinkedIn account received a new message. Messages imported from its history emit none.',
   icon: 'IconBrandLinkedin',
   schema: {
     type: 'object',
     properties: {
-      connectedAccountId: { type: 'string', label: 'Account ID' },
+      connectedAccountId: {
+        type: 'string',
+        format: 'connection',
+        label: 'Account',
+      },
       accountProfileUrl: { type: 'string', label: 'Account profile URL' },
       accountProfileHandle: {
         type: 'string',
