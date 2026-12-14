@@ -23,6 +23,11 @@ msgstr ""
 msgid "-33% off"
 msgstr "-33% 할인"
 
+#. js-lingui-id: H4uZsO
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "— The Ops Letter"
+msgstr ""
+
 #. js-lingui-id: AGZHx4
 #: src/sections/product-hero/ProductHero.tsx
 msgid "...with AI that actually helps you *work faster*"
@@ -488,11 +493,6 @@ msgstr "연 $42,000"
 msgid "$49/user/mo"
 msgstr "$49/사용자/월"
 
-#. js-lingui-id: +GoalU
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "$50"
-msgstr "$50"
-
 #. js-lingui-id: ft5bJk
 #: src/sections/compare/compare-data.ts
 msgid "$500/user/mo"
@@ -588,11 +588,11 @@ msgstr "권한 그룹 11개"
 
 #. js-lingui-id: J00CPN
 #: src/sections/partner-hero/integrator-hero-stats.data.ts
-#: src/sections/partner-hero/creator-hero-stats.data.ts
 msgid "12 months"
 msgstr "12개월"
 
 #. js-lingui-id: HeDrOu
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "12k newsletter subscribers"
 msgstr "뉴스레터 구독자 12k명"
@@ -659,7 +659,6 @@ msgstr "20 × Sales Hub Enterprise($150)"
 #. js-lingui-id: ewzpPG
 #: src/sections/partner-programs/partner-levels.data.ts
 #: src/sections/partner-hero/integrator-hero-stats.data.ts
-#: src/sections/partner-hero/creator-hero-stats.data.ts
 msgid "20%"
 msgstr "20%"
 
@@ -709,11 +708,6 @@ msgstr "3개 제품 라인"
 #: src/sections/partner-hero/integrator-hero-stats.data.ts
 msgid "3 steps"
 msgstr "3단계"
-
-#. js-lingui-id: P9cEa2
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "30 days"
-msgstr "30일"
 
 #. js-lingui-id: /wTvaM
 #: src/sections/faq/affiliate-program-faq.data.ts
@@ -1519,9 +1513,13 @@ msgstr "앱을 찾을 수 없음 — Twenty"
 msgid "Application received"
 msgstr "신청서가 접수되었습니다"
 
+#. js-lingui-id: ABGcoD
+#: src/sections/partner-programs/creator-step-visuals/CreatorWalkthrough.tsx
+msgid "Application sent"
+msgstr ""
+
 #. js-lingui-id: DB8zMK
 #: src/sections/partner-programs/integrator-steps.data.ts
-#: src/sections/partner-programs/creator-steps.data.ts
 msgid "Apply"
 msgstr "신청하기"
 
@@ -1535,8 +1533,7 @@ msgstr ""
 "*Twenty 크리에이터로*"
 
 #. js-lingui-id: IBo99W
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-#: src/app/[locale]/(site)/partners/creators/page.tsx
+#: src/sections/partner-programs/CreatorApplyButton.tsx
 msgid "Apply as a creator"
 msgstr "크리에이터로 신청하기"
 
@@ -1545,6 +1542,11 @@ msgstr "크리에이터로 신청하기"
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
 msgid "Apply as an integrator"
 msgstr "통합업체로 신청하기"
+
+#. js-lingui-id: bPQcMB
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "Apply to *the program*"
+msgstr ""
 
 #. js-lingui-id: k8I7/G
 #: src/partner-application/partner-application-copy.ts
@@ -1655,6 +1657,11 @@ msgstr "첨부 파일이 인라인 미리보기와 함께 자체 페이지에서
 #: src/sections/product-feature/data/feature-tiles.ts
 msgid "Attachments without the chaos."
 msgstr "혼란 없는 첨부 파일 관리."
+
+#. js-lingui-id: Bwcl3l
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
+msgid "Audience size"
+msgstr ""
 
 #. js-lingui-id: qAjvYv
 #: src/affiliate-application/affiliate-application-copy.ts
@@ -1873,7 +1880,6 @@ msgstr "가장 좋은 증빙 자료 우선: 실제 운영 중인 Twenty 인스�
 
 #. js-lingui-id: YBt9YP
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
-#: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "Beta"
 msgstr "베타"
 
@@ -2442,18 +2448,13 @@ msgstr "상업용 라이선스(AGPL 의무 없음)"
 msgid "Commercials"
 msgstr "커머셜"
 
-#. js-lingui-id: uM200J
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "Commission on Cloud Organization and Enterprise plans"
-msgstr "Cloud Organization 및 Enterprise 플랜 수수료"
-
 #. js-lingui-id: XeFlm0
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
 msgid "Commission on Organization and Enterprise plans"
 msgstr "Organization 및 Enterprise 플랜 수수료"
 
 #. js-lingui-id: /XN91V
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Communities"
 msgstr "커뮤니티"
 
@@ -2576,7 +2577,7 @@ msgid "Consultant or agency"
 msgstr "컨설턴트 또는 에이전시"
 
 #. js-lingui-id: m6jsHY
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Consultants and agencies"
 msgstr "컨설턴트 및 에이전시"
 
@@ -2596,7 +2597,7 @@ msgid "Content creator"
 msgstr "콘텐츠 크리에이터"
 
 #. js-lingui-id: iTgJXO
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Content creators"
 msgstr "콘텐츠 크리에이터"
 
@@ -2765,10 +2766,10 @@ msgstr "Twenty에서 앱 만들기"
 msgid "Create calendar events directly from a record’s timeline, with the current contact prefilled as a guest."
 msgstr "레코드의 타임라인에서 직접 캘린더 이벤트를 만들고, 현재 연락처를 게스트로 미리 입력하세요."
 
-#. js-lingui-id: qYvjpx
+#. js-lingui-id: SZonCW
 #: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "Create content or run a community. Earn 20% on every team you bring to Twenty, every month for a year."
-msgstr "콘텐츠를 만들거나 커뮤니티를 운영하세요. Twenty로 유치하는 모든 팀마다 한 해 동안 매달 20%를 받으세요."
+msgid "Create content or run a community. Earn 20% on every team you bring to Twenty, every month for a year."
+msgstr ""
 
 #. js-lingui-id: 20ZdFp
 #: src/platform/releases/ReleaseNotes.tsx
@@ -2831,6 +2832,7 @@ msgid "Creation date"
 msgstr "생성 일자"
 
 #. js-lingui-id: ztTeY6
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 #: src/affiliate-application/AffiliateApplicationModal.tsx
 msgid "Creator application"
 msgstr "크리에이터 신청"
@@ -3571,10 +3573,10 @@ msgstr "각 멤버에게 매주 월요일 갱신되는 자체 AI 할당량이 �
 msgid "Each workspace now gets a dedicated sub-domain for a more secure experience. And soon you will be able to set your own domain."
 msgstr "각 워크스페이스는 이제 더 안전한 사용 환경을 위해 전용 하위 도메인을 부여받습니다. 곧 자체 도메인도 설정할 수 있게 됩니다."
 
-#. js-lingui-id: OD5uww
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Earn 20% for 12 months"
-msgstr "12개월 동안 20% 적립"
+#. js-lingui-id: W0TVH6
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "Earn 20% *for 12 months*"
+msgstr ""
 
 #. js-lingui-id: LZphlk
 #: src/sections/partner-programs/integrator-steps.data.ts
@@ -3591,6 +3593,11 @@ msgstr "Twenty Cloud로 유치하는 모든 팀에 대해 12개월간 좌석 매
 msgid "Earn 20% on every client you bring, every month for a year."
 msgstr "유치하는 모든 고객마다 한 해 동안 매달 20%를 받으세요."
 
+#. js-lingui-id: f0vbeU
+#: src/app/[locale]/(site)/partners/creators/page.tsx
+msgid "Earn 20% on every team you bring to Twenty, every month for a year."
+msgstr ""
+
 #. js-lingui-id: c4NUZh
 #: src/sections/menu/data/menu.ts
 msgid "Earn 20% on every team you bring, every month for a year."
@@ -3600,6 +3607,11 @@ msgstr "유치하는 모든 팀마다 한 해 동안 매달 20%를 받으세요.
 #: src/sections/menu/data/menu.ts
 msgid "Earn by sharing Twenty"
 msgstr "Twenty를 공유하고 수익 창출하기"
+
+#. js-lingui-id: oss9j7
+#: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
+msgid "Earned"
+msgstr ""
 
 #. js-lingui-id: eBNtzO
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3950,6 +3962,11 @@ msgstr "최신 변경 로그, 데모, 팀이 가장 중요하게 여기는 하�
 msgid "Every partner is certified by Twenty and reviewed on delivered projects, technical depth, and customer feedback before joining the directory."
 msgstr "모든 파트너는 디렉터리에 등록되기 전에 Twenty의 인증을 받고, 완료한 프로젝트, 기술적 전문성 및 고객 피드백을 기준으로 검토됩니다."
 
+#. js-lingui-id: 1Oeikb
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "Every signup within 30 days of a click on it is yours."
+msgstr ""
+
 #. js-lingui-id: rkZTD7
 #: src/sections/product-feature/data/feature-tiles.ts
 msgid "Every thread, on the right record."
@@ -4271,6 +4288,11 @@ msgstr "핀란드어"
 msgid "First name *"
 msgstr "이름 *"
 
+#. js-lingui-id: O6GVRU
+#: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
+msgid "First payment"
+msgstr ""
+
 #. js-lingui-id: PHM5wp
 #: src/case-studies/case-study-stories.ts
 msgid "Flexibility"
@@ -4415,11 +4437,6 @@ msgstr "부터"
 msgid "From {minimum}"
 msgstr ""
 
-#. js-lingui-id: 04Bp5R
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "From $50, after a 30-day hold."
-msgstr "30일 보류 후 $50부터."
-
 #. js-lingui-id: ZmSqhT
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
 msgid "From application *to clients*"
@@ -4444,11 +4461,6 @@ msgstr "문서에서 *오픈 API*로"
 #: src/case-studies/case-study-stories.ts
 msgid "From documents to open APIs"
 msgstr "문서에서 오픈 API로"
-
-#. js-lingui-id: rGsM2c
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "From link *to payout*"
-msgstr "링크 *공유부터 지급까지*"
 
 #. js-lingui-id: 2CtZ6T
 #: src/case-studies/case-study-stories.ts
@@ -4581,11 +4593,6 @@ msgstr "클라우드에서 Twenty를 실행하든 직접 호스팅하든, Slack�
 #: src/app/[locale]/(site)/partners/profile/[slug]/page.tsx
 msgid "Get matched"
 msgstr "매칭 받기"
-
-#. js-lingui-id: k3465f
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Get paid monthly"
-msgstr "매월 지급받기"
 
 #. js-lingui-id: WClQV1
 #: src/sections/menu/data/menu.ts
@@ -4751,6 +4758,11 @@ msgstr "하프톤 생성기"
 msgid "Halftone Generator | Twenty"
 msgstr "하프톤 생성기 | Twenty"
 
+#. js-lingui-id: VlIXzl
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
+msgid "Hands-on CRM guides"
+msgstr ""
+
 #. js-lingui-id: nYmi60
 #: src/sections/product-feature/EmailsVisual/data/threads.ts
 msgid "Hello, I wanted to share some positive feedback from our recent customer satisfaction survey."
@@ -4781,6 +4793,11 @@ msgstr "커뮤니티의 도움"
 #: src/sections/product-feature/EmailsVisual/data/threads.ts
 msgid "Hey team, I've been in touch with Notion and Figma about potential integrations."
 msgstr "팀 여러분, 잠재적인 통합과 관련해 Notion과 Figma 측과 연락을 주고받고 있습니다."
+
+#. js-lingui-id: OQiuJs
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "Hi readers,"
+msgstr ""
 
 #. js-lingui-id: EB4Pk9
 #: src/sections/product-feature/EmailsVisual/data/threads.ts
@@ -4914,7 +4931,6 @@ msgstr "Elevate Consulting이 문서와 스프레드시트에서 벗어나, 스�
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
 #: src/app/[locale]/(site)/partners/integrators/page.tsx
 #: src/app/[locale]/(site)/partners/creators/page.tsx
-#: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "How it works"
 msgstr "작동 방식"
 
@@ -5033,6 +5049,11 @@ msgstr "아이덴티티"
 #: src/sections/faq/affiliate-program-faq.data.ts
 msgid "If it's their first Twenty workspace and no partner code is set on it yet, they can enter yours on the /settings/partner page of their workspace during their free trial. Within 30 days of the first payment, they can also ask us to add it. Once a code is saved on a workspace, it can't be changed."
 msgstr "첫 번째 Twenty 워크스페이스이고 아직 파트너 코드가 설정되지 않은 경우, 무료 체험 기간 동안 해당 워크스페이스의 /settings/partner 페이지에서 귀하의 코드를 입력할 수 있습니다. 첫 결제 후 30일 이내에는 추가해 달라고 요청할 수도 있습니다. 워크스페이스에 코드가 저장되면 변경할 수 없습니다."
+
+#. js-lingui-id: JxIy8e
+#: src/sections/partner-programs/CreatorAudiences.tsx
+msgid "If teams ask you which software to use, your recommendation can pay."
+msgstr ""
 
 #. js-lingui-id: 6M+L8e
 #: src/sections/compare/compare-data.ts
@@ -5844,6 +5865,7 @@ msgid "Madagascar 🇲🇬"
 msgstr "Madagascar 🇲🇬"
 
 #. js-lingui-id: +bVhvT
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "Main channel (URL)"
 msgstr "주요 채널(URL)"
@@ -6032,11 +6054,6 @@ msgstr "최소화"
 #: src/sections/compare/compare-data.ts
 msgid "Minimum 10 users"
 msgstr "최소 10명 사용자"
-
-#. js-lingui-id: 8jQGWT
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "Minimum payout"
-msgstr "최소 지급액"
 
 #. js-lingui-id: 5IvRfo
 #: src/partner-application/partner-application-copy.ts
@@ -6517,11 +6534,6 @@ msgstr "대시보드 개수"
 msgid "Objects, folders, links and pages now have colored icons in the sidebar, headers and pickers."
 msgstr "이제 객체, 폴더, 링크 및 페이지에 사이드바, 헤더 및 선택기에서 색상 아이콘이 표시됩니다."
 
-#. js-lingui-id: 7+RZba
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "Of credit per click"
-msgstr "클릭당 크레딧"
-
 #. js-lingui-id: EucUI+
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "of seat revenue"
@@ -6529,14 +6541,8 @@ msgstr "좌석 매출의"
 
 #. js-lingui-id: snThJv
 #: src/sections/partner-hero/integrator-hero-stats.data.ts
-#: src/sections/partner-hero/creator-hero-stats.data.ts
 msgid "Of seat revenue"
 msgstr "좌석 매출의"
-
-#. js-lingui-id: T4tAHU
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Of seat revenue on Cloud Organization and Enterprise plans, per customer, counted from their first payment."
-msgstr "각 고객의 첫 결제일부터 계산한 Cloud Organization 및 Enterprise 플랜의 좌석 매출 중."
 
 #. js-lingui-id: pkrZnO
 #: src/case-studies/case-study-stories.ts
@@ -6592,6 +6598,11 @@ msgstr "Salesforce에서"
 #: src/sections/compare/compare-data.ts
 msgid "On SAP"
 msgstr "SAP에서"
+
+#. js-lingui-id: a0Veup
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "On seat revenue from Cloud Organization and Enterprise plans, per customer."
+msgstr ""
 
 #. js-lingui-id: XhXmzW
 #: src/sections/case-study-detail/CaseStudyArticleNav.tsx
@@ -6665,7 +6676,7 @@ msgid "Open menu"
 msgstr "메뉴 열기"
 
 #. js-lingui-id: BvalIr
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Open source, Engineering and GTM communities."
 msgstr "오픈 소스, 엔지니어링 및 GTM 커뮤니티."
 
@@ -6896,7 +6907,7 @@ msgid "People"
 msgstr "사람들"
 
 #. js-lingui-id: EvCCGa
-#: src/sections/affiliate-program/AffiliateAudiences.tsx
+#: src/sections/partner-programs/CreatorAudiences.tsx
 msgid "People that teams trust *to pick their tools*"
 msgstr "팀이 *도구를 선택할 때* 신뢰하는 사람들"
 
@@ -6904,11 +6915,6 @@ msgstr "팀이 *도구를 선택할 때* 신뢰하는 사람들"
 #: src/sections/partner-hero/integrator-hero-stats.data.ts
 msgid "Per client you bring"
 msgstr "소개하는 고객당"
-
-#. js-lingui-id: 58ybKx
-#: src/sections/partner-hero/creator-hero-stats.data.ts
-msgid "Per customer"
-msgstr "고객당"
 
 #. js-lingui-id: nU1kSZ
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -7244,6 +7250,11 @@ msgstr "프로젝트 기반"
 msgid "Projects from {minimum}"
 msgstr ""
 
+#. js-lingui-id: b3hsQf
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
+msgid "Promotion plan"
+msgstr ""
+
 #. js-lingui-id: wwBgHX
 #: src/partner-application/partner-application-copy.ts
 msgid "Proof URL *"
@@ -7347,16 +7358,21 @@ msgstr "문서 읽기"
 msgid "Read/Edit/Delete permissions"
 msgstr "읽기/편집/삭제 권한"
 
+#. js-lingui-id: A0/mpR
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "Reader pitches in Twenty"
+msgstr ""
+
 #. js-lingui-id: PvsAB9
 #: src/sections/pricing-plans/plans-data.ts
 #: src/sections/pricing-plans/plans-data.ts
 msgid "Ready for your security review"
 msgstr "보안 검토 준비 완료"
 
-#. js-lingui-id: a9GTrA
+#. js-lingui-id: AMRZJT
 #: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "Ready to *apply?*"
-msgstr "*신청할까요?*"
+msgid "Ready to become *a Twenty creator?*"
+msgstr ""
 
 #. js-lingui-id: LNWY6D
 #: src/sections/customers-catalog-signoff/CustomersCatalogSignoff.tsx
@@ -7405,7 +7421,7 @@ msgid "Real-time is a state of mind, not a feature."
 msgstr "실시간은 기능이 아니라 마음가짐입니다."
 
 #. js-lingui-id: /ajiMH
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Recommend Twenty to your clients, even on projects you don't implement."
 msgstr "직접 구현하지 않는 프로젝트에서도 고객에게 Twenty를 추천하세요."
 
@@ -7453,6 +7469,11 @@ msgstr "반복되는 Google 캘린더 이벤트"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Reference records and skills in AI chat"
 msgstr "AI 채팅에서 레코드 및 스킬 참조"
+
+#. js-lingui-id: omA0xo
+#: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
+msgid "Referral earnings"
+msgstr ""
 
 #. js-lingui-id: q45OlW
 #: src/sections/partners-directory/PartnersDirectory.tsx
@@ -8008,11 +8029,6 @@ msgstr "관계 전반에서 관련 레코드 보기"
 msgid "See the devices on your account"
 msgstr "계정의 기기 보기"
 
-#. js-lingui-id: 8F9rVy
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "See the integrator program"
-msgstr "통합업체 프로그램 보기"
-
 #. js-lingui-id: 8Zhz04
 #: src/sections/compare/ComparePage.tsx
 msgid "See Twenty pricing"
@@ -8183,6 +8199,11 @@ msgstr "업데이트된 연간 견적을 보내세요."
 msgid "Senegal 🇸🇳"
 msgstr "Senegal 🇸🇳"
 
+#. js-lingui-id: h69WC6
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "Sent"
+msgstr ""
+
 #. js-lingui-id: u2ouFU
 #: src/sections/compare/compare-data.ts
 msgid "Separate Power Apps licensing"
@@ -8220,6 +8241,11 @@ msgstr "비즈니스에 맞게 레코드 구조화"
 msgid "Shaped around how you sell"
 msgstr "판매 방식에 맞춰 설계"
 
+#. js-lingui-id: hg+l8l
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "Share *your link*"
+msgstr ""
+
 #. js-lingui-id: 3PvOYS
 #: src/sections/faq/partner-faq.data.ts
 msgid "Share a short brief on your project, timeline, and budget. We hand-pick certified partners who fit and introduce you within 48 hours."
@@ -8234,16 +8260,6 @@ msgstr "통화 인사이트 공유"
 #: src/client-brief/client-brief-copy.ts
 msgid "Share your CRM project brief and our team will match you with a certified Twenty partner."
 msgstr "CRM 프로젝트 개요를 공유해 주시면, 저희 팀이 공인 Twenty 파트너와 매칭해 드립니다."
-
-#. js-lingui-id: 36Zpp9
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Share your link"
-msgstr "링크 공유하기"
-
-#. js-lingui-id: WzpFll
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "Share your link, we credit the signups it brings, and you get paid every month the customer stays, for up to 12 months."
-msgstr "링크를 공유하면 해당 링크를 통한 가입이 적립되며, 고객이 유지되는 동안 최대 12개월간 매월 지급받습니다."
 
 #. js-lingui-id: /beeoq
 #: src/sections/partners-directory/PartnersDirectory.tsx
@@ -8295,10 +8311,10 @@ msgstr "Sierra Leone 🇸🇱"
 msgid "Sign up for Cloud in under a minute and start your 30-day trial. For larger rollouts, our team can support you along the way. Reach out to discuss what you need."
 msgstr "1분 이내에 Cloud에 가입하고 30일 평가판을 시작하세요. 대규모 도입의 경우, 저희 팀이 전 과정에서 지원해 드립니다. 필요한 사항을 논의하려면 문의하세요."
 
-#. js-lingui-id: qZwLzB
-#: src/sections/partner-programs/creator-steps.data.ts
-msgid "Signups within 30 days of a click on your link are yours."
-msgstr "링크 클릭 후 30일 이내의 가입은 귀하에게 귀속됩니다."
+#. js-lingui-id: t8SqKm
+#: src/sections/partner-programs/creator-step-visuals/CreatorPayoutStepVisual.tsx
+msgid "Signed up"
+msgstr ""
 
 #. js-lingui-id: qTFDyz
 #: src/sections/pricing-plans/PricingIntro.tsx
@@ -8396,7 +8412,7 @@ msgid "Soft delete feature added: Deleted records are now hidden from view but r
 msgstr "소프트 삭제 기능이 추가되었습니다. 이제 삭제된 레코드는 화면에서 숨겨지지만, 어떤 오브젝트의 옵션 메뉴에서도 \"Deleted record\" 옵션을 통해 복구할 수 있습니다. 더 이상 골치 아플 일은 없습니다!"
 
 #. js-lingui-id: mOUTs1
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Software companies whose customers need a CRM."
 msgstr "고객에게 CRM이 필요한 소프트웨어 회사."
 
@@ -8620,6 +8636,7 @@ msgid "Submit a project brief and get matched with a certified Twenty partner fo
 msgstr "프로젝트 요청서를 제출하면, 마이그레이션, 커스터마이징, CRM 구현을 도와줄 공인 Twenty 파트너와 매칭해 드립니다."
 
 #. js-lingui-id: H5/rZQ
+#: src/sections/partner-programs/creator-step-visuals/CreatorApplyStepVisual.tsx
 #: src/partner-application/partner-application-copy.ts
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "Submit application"
@@ -8752,6 +8769,7 @@ msgstr "영업 팀에 문의"
 #: src/sections/case-study-detail/CustomersCaseStudySignoff.tsx
 #: src/contact-cal/ContactCalModal.tsx
 #: src/app/[locale]/(site)/partners/page.tsx
+#: src/app/[locale]/(site)/partners/creators/page.tsx
 msgid "Talk to us"
 msgstr "문의하기"
 
@@ -8796,7 +8814,7 @@ msgid "Tech partner"
 msgstr "기술 파트너"
 
 #. js-lingui-id: 8UHeD8
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "Tech partners"
 msgstr "기술 파트너"
 
@@ -9272,6 +9290,11 @@ msgstr "가입하려면"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "To maintain the simplicity of Twenty, we are introducing \"Advanced Settings.\" This option consolidates all settings intended for advanced use cases, often preferred by developers, such as API and function settings or security settings."
 msgstr "Twenty의 단순함을 유지하기 위해 \"Advanced Settings\"를 도입합니다. 이 옵션은 API 및 함수 설정, 보안 설정처럼 주로 개발자들이 선호하는 고급 사용 사례용 설정을 한곳에 모읍니다."
+
+#. js-lingui-id: 1i1VFl
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "To: Newsletter subscribers"
+msgstr ""
 
 #. js-lingui-id: aeKe9G
 #: src/sections/product-feature/TasksVisual/TasksVisual.tsx
@@ -9942,17 +9965,25 @@ msgstr "페이지마다 500ms 이상을 줄여 앱 성능을 개선했습니다.
 msgid "We have significantly enhanced our search performance, making it feel instantaneous when searching for records such as people, companies, or tasks."
 msgstr "검색 성능을 크게 향상해, 사람·회사·작업 같은 레코드를 검색할 때 거의 즉각적으로 느껴지도록 만들었습니다."
 
+#. js-lingui-id: PIsLhv
+#: src/sections/partner-programs/creator-step-visuals/CreatorLinkStepVisual.tsx
+msgid "We keep reader pitches in Twenty. When it’s time to plan an issue, our shortlist is already there."
+msgstr ""
+
 #. js-lingui-id: VAOWAS
 #: src/sections/partner-programs/integrator-steps.data.ts
 msgid "We review every application by hand, then send you your partner code."
 msgstr "모든 신청서를 직접 검토한 후 파트너 코드를 보내드립니다."
 
 #. js-lingui-id: 7YB68b
-#: src/sections/partner-programs/creator-steps.data.ts
-#: src/app/[locale]/(site)/partners/creators/page.tsx
 #: src/affiliate-application/affiliate-application-copy.ts
 msgid "We review every application within 5 business days and send your link once you're approved."
 msgstr "모든 신청서를 영업일 기준 5일 이내에 검토하며, 승인되면 링크를 보내드립니다."
+
+#. js-lingui-id: YR1iN5
+#: src/sections/partner-programs/creator-stepper-steps.data.ts
+msgid "We review every application within 5 business days, then send your link."
+msgstr ""
 
 #. js-lingui-id: l7iJRt
 #: src/platform/releases/ReleaseNotes.tsx
@@ -10223,7 +10254,7 @@ msgid "Who it was for, what you built, which of the four areas you used…"
 msgstr "누구를 위해 어떤 것을 만들었는지, 네 가지 영역 중 어떤 것을 사용했는지 등을 적어 주세요."
 
 #. js-lingui-id: G3PhW3
-#: src/sections/affiliate-program/AffiliateAudiences.tsx
+#: src/sections/partner-programs/CreatorAudiences.tsx
 msgid "Who it's for"
 msgstr "대상"
 
@@ -10590,11 +10621,6 @@ msgstr "이제 레코드를 월별 캘린더 보기로 시각화할 수 있습�
 msgid "You don't buy your deployment pipeline off the shelf. You don't rent your data warehouse from a vendor who decides the schema. You build it, you own it, you iterate on it every week. CRM is going the same way. The teams that treat it as infrastructure they own will compound an advantage every quarter."
 msgstr "배포 파이프라인을 기성품으로 사지 않듯이, 스키마를 벤더가 결정하는 데이터 웨어하우스를 임대하지도 않습니다. 직접 구축하고, 소유하며, 매주 반복 개선합니다. CRM도 같은 방향으로 가고 있습니다. CRM을 자신이 소유한 인프라로 다루는 팀은 매 분기마다 그 이점을 복리로 쌓게 될 것입니다."
 
-#. js-lingui-id: ioTagD
-#: src/app/[locale]/(site)/partners/creators/page.tsx
-msgid "You implement Twenty *for your clients?*"
-msgstr "고객을 *위해?* Twenty를 구현하시나요"
-
 #. js-lingui-id: lcwHh9
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "You implement Twenty for clients you bring yourself."
@@ -10651,7 +10677,7 @@ msgid "Your workspace is backed by a git repo, so you can branch, review in pull
 msgstr "워크스페이스는 git 리포지토리로 백업되므로, 코드 배포를 하듯 브랜치를 만들고, Pull Request로 검토하고, 변경 사항을 롤백할 수 있습니다."
 
 #. js-lingui-id: MWF4pS
-#: src/sections/affiliate-program/affiliate-audiences.data.ts
+#: src/sections/partner-programs/creator-audiences.data.ts
 msgid "YouTube, newsletters, LinkedIn, TikTok: anyone covering GTM tools."
 msgstr "YouTube, 뉴스레터, LinkedIn, TikTok: GTM 도구를 다루는 모든 분."
 
