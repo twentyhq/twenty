@@ -4,12 +4,19 @@ import { useSearchParams } from 'react-router-dom';
 import { useHasFiltersInQueryParams } from '@/views/hooks/internal/useHasFiltersInQueryParams';
 import { useSortsFromQueryParams } from '@/views/hooks/internal/useSortsFromQueryParams';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { hasInitializedCurrentRecordSortsComponentFamilyState } from '@/views/states/hasInitializedCurrentRecordSortsComponentFamilyState';
+import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 
 export const QueryParamsCleanupEffect = () => {
   const { hasFiltersQueryParams } = useHasFiltersInQueryParams();
   const { hasSortsQueryParams, objectMetadataItem } = useSortsFromQueryParams();
 
   const { currentView } = useGetCurrentViewOnly();
+
+  const hasInitializedCurrentRecordSorts = useAtomComponentFamilyStateValue(
+    hasInitializedCurrentRecordSortsComponentFamilyState,
+    { viewId: currentView?.id },
+  );
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -21,6 +28,7 @@ export const QueryParamsCleanupEffect = () => {
   useEffect(() => {
     if (
       currentViewObjectMetadataItemIsDifferentFromUrlObjectMetadataItem ||
+      !hasInitializedCurrentRecordSorts ||
       hasCleanedQueryParams
     ) {
       return;
@@ -50,6 +58,7 @@ export const QueryParamsCleanupEffect = () => {
     hasFiltersQueryParams,
     hasSortsQueryParams,
     hasCleanedQueryParams,
+    hasInitializedCurrentRecordSorts,
     searchParams,
     setSearchParams,
   ]);
