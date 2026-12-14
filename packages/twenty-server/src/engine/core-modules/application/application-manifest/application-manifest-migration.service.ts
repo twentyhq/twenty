@@ -29,6 +29,7 @@ import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/ser
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
+import { addCollidingViewGroupDeletionsToOperationRecord } from 'src/engine/core-modules/application/application-manifest/utils/add-colliding-view-group-deletions-to-operation-record.util';
 import { addFieldMetadataOptionDeletionsToOperationRecord } from 'src/engine/core-modules/application/application-manifest/utils/add-field-metadata-option-deletions-to-operation-record.util';
 import { findForeignFieldMetadataOptionsCollidingWithApplicationOptionsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/find-foreign-field-metadata-options-colliding-with-application-options-or-throw.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -313,7 +314,13 @@ export class ApplicationManifestMigrationService {
     const allFlatEntityOperationRecordByMetadataName =
       addFieldMetadataOptionDeletionsToOperationRecord({
         allFlatEntityOperationRecordByMetadataName:
-          fromToFlatEntityOperationRecordByMetadataName,
+          addCollidingViewGroupDeletionsToOperationRecord({
+            allFlatEntityOperationRecordByMetadataName:
+              fromToFlatEntityOperationRecordByMetadataName,
+            existingFlatViewGroupMaps:
+              existingAllFlatEntityMaps.flatViewGroupMaps,
+            toFlatViewGroupMaps: toAllUniversalFlatEntityMaps.flatViewGroupMaps,
+          }),
         flatFieldMetadataOptionsToDelete:
           findForeignFieldMetadataOptionsCollidingWithApplicationOptionsOrThrow(
             {
