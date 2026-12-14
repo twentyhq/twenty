@@ -1,1 +1,0 @@
-export { PartnerLeadHero } from './PartnerLeadHero';
