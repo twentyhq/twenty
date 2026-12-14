@@ -1,0 +1,89 @@
+'use client';
+
+import { styled } from '@linaria/react';
+
+import {
+  HalftoneImageBackdrop,
+  type HalftoneImageBackdropProps,
+} from '@/platform/visuals/rigs/HalftoneImageBackdrop';
+import {
+  DURATION,
+  EASING,
+  HERO_COMPOSITION,
+  paletteColorNumber,
+  REDUCED_MOTION,
+} from '@/tokens';
+
+import { CREATOR_HERO_BACKDROP } from './creator-hero-backdrop';
+
+const SCENE_IMAGE = {
+  url: '/images/partners/hero/creator-scene.webp',
+  aspectRatio: '2210 / 1000',
+  heightShare: 1.08,
+  overhang: 0.14,
+} as const;
+
+const SCENE_SETTINGS: HalftoneImageBackdropProps['settings'] = {
+  ...CREATOR_HERO_BACKDROP.settings,
+  imageFit: 'contain',
+  contrast: 1.6,
+  halftone: {
+    ...CREATOR_HERO_BACKDROP.settings.halftone,
+    scale:
+      CREATOR_HERO_BACKDROP.settings.halftone.scale / SCENE_IMAGE.heightShare,
+    dashColor: paletteColorNumber('blue'),
+  },
+  wave: { ...CREATOR_HERO_BACKDROP.settings.wave, enabled: false },
+};
+
+const Backdrop = styled.div`
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+`;
+
+const Scene = styled.div`
+  animation: sceneIn ${DURATION.lg} ${EASING.gentle} ${DURATION.md} both;
+  aspect-ratio: 2400 / 820;
+  bottom: 0;
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  width: calc(${HERO_COMPOSITION.visualBannerHeight} * 3.3);
+
+  @keyframes sceneIn {
+    from {
+      opacity: 0;
+    }
+  }
+
+  ${REDUCED_MOTION} {
+    animation: none;
+  }
+`;
+
+const Picture = styled.div`
+  aspect-ratio: ${SCENE_IMAGE.aspectRatio};
+  bottom: -${SCENE_IMAGE.overhang * 100}%;
+  height: ${SCENE_IMAGE.heightShare * 100}%;
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+`;
+
+export function CreatorReferralScene() {
+  return (
+    <Backdrop aria-hidden>
+      <Scene>
+        <Picture>
+          <HalftoneImageBackdrop
+            imageUrl={SCENE_IMAGE.url}
+            priority
+            settings={SCENE_SETTINGS}
+          />
+        </Picture>
+      </Scene>
+    </Backdrop>
+  );
+}

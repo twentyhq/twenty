@@ -39,6 +39,9 @@ export function SmoothAnchorScrollEffect() {
         block: 'start',
       });
       if (target instanceof HTMLElement) {
+        if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
+          target.setAttribute('tabindex', '-1');
+        }
         target.focus({ preventScroll: true });
       }
       if (window.location.hash !== `#${hash}`) {
