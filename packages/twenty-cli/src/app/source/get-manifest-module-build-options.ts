@@ -68,6 +68,8 @@ export const getManifestModuleBuildOptions = async (
     jsx: 'automatic',
     tsconfig: hasTsconfig ? tsconfigPath : undefined,
     loader: { '.css': 'empty' },
+    // Loaded once from the app at evaluation instead of copied into every definition
+    external: ['twenty-sdk', 'twenty-sdk/*'],
     alias: {
       ...(reactPath && { react: reactPath }),
       ...(reactDomPath && { 'react-dom': reactDomPath }),

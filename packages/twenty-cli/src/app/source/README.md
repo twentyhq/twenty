@@ -61,6 +61,8 @@ expressions are transformed for extraction.
 
 A manifest build bundles all definitions in one esbuild call, one entry each,
 and falls back to one build per file if that call fails.
+`twenty-sdk` stays out of the bundles: it is required from the app once and
+shared by every definition.
 
 ## Failures and identity
 
