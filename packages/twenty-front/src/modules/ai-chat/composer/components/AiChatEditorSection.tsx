@@ -3,7 +3,6 @@ import { useCurrentAiChatThreadAccess } from '@/ai-chat/threads/hooks/useCurrent
 import { StyledAiChatContentContainer } from '@/ai-chat/components/StyledAiChatContentContainer';
 import { useState } from 'react';
 
-import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { styled } from '@linaria/react';
 import { EditorContent } from '@tiptap/react';
@@ -33,6 +32,8 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { AiChatComposerLeftActions } from '@/ai-chat/composer/components/AiChatComposerLeftActions';
 import { AiChatDictationEffect } from '@/ai-chat/dictation/components/AiChatDictationEffect';
 import { AiChatDictationHint } from '@/ai-chat/dictation/components/AiChatDictationHint';
+import { isDictationRecordingComponentState } from '@/ai-chat/dictation/states/isDictationRecordingComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { AiChatComposerActionsRow } from '@/ai-chat/components/AiChatComposerActionsRow';
 import { AiChatContextUsageButton } from '@/ai-chat/usage/components/AiChatContextUsageButton';
 import { AiChatComposerActionsRowContext } from '@/ai-chat/contexts/AiChatComposerActionsRowContext';
@@ -234,6 +235,9 @@ const EditableAiChatEditorSection = () => {
 
   const insertDictatedText = useInsertDictatedText(editor);
   const [dictationInterimText, setDictationInterimText] = useState('');
+  const isDictationRecording = useAtomComponentStateValue(
+    isDictationRecordingComponentState,
+  );
   const aiChatComposerAttachments = useAtomFamilyStateValue(
     aiChatComposerAttachmentsFamilyState,
     { threadId },
@@ -250,7 +254,7 @@ const EditableAiChatEditorSection = () => {
     aiChatComposerAttachments.length === 0 &&
     aiChatComposerLocalFiles.length === 0 &&
     !isDefined(aiChatComposerQuotedMessageId) &&
-    !isNonEmptyString(dictationInterimText);
+    !isDictationRecording;
 
   const composer = (
     <StyledInputBox isMobile={isMobile}>
