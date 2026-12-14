@@ -97,16 +97,26 @@ const buildDateFilter = () => ({
   type: PageLayoutFilterType.DATE,
 });
 
+const buildSelectFilter = (fieldMetadataId: string) => ({
+  id: v4(),
+  label: 'Stage',
+  position: 0,
+  type: PageLayoutFilterType.SELECT,
+  fieldMetadataId,
+});
+
 const buildDateTarget = ({
   objectMetadata,
   dateFieldName,
   textFieldName,
+  selectFieldName,
 }: {
   objectMetadata:
     | { id: string; fieldsList?: Pick<FieldMetadataDTO, 'id' | 'name'>[] }
     | undefined;
   dateFieldName: string;
   textFieldName: string;
+  selectFieldName: string;
 }) => {
   jestExpectToBeDefined(objectMetadata);
 
@@ -126,6 +136,7 @@ const buildDateTarget = ({
     createdAtFieldMetadataId: findFieldId('createdAt'),
     dateFieldMetadataId: findFieldId(dateFieldName),
     textFieldMetadataId: findFieldId(textFieldName),
+    selectFieldMetadataId: findFieldId(selectFieldName),
   };
 };
 
@@ -172,11 +183,13 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
       ),
       dateFieldName: 'closeDate',
       textFieldName: 'name',
+      selectFieldName: 'stage',
     });
     task = buildDateTarget({
       objectMetadata: objects.find((object) => object.nameSingular === 'task'),
       dateFieldName: 'dueAt',
       textFieldName: 'title',
+      selectFieldName: 'status',
     });
   });
 
@@ -200,6 +213,7 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
     },
     buildCountWidget,
     buildDateFilter,
+    buildSelectFilter,
     buildLayoutInput,
     createTestDashboardLayout,
     getLayoutInput,

@@ -2,30 +2,22 @@ name: Blocked Contributors Check
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
-  issue_comment:
-    types: [created, edited]
-  pull_request_review:
-    types: [submitted, edited]
-  pull_request_review_comment:
-    types: [created, edited]
+  merge_group:
 
 permissions:
   contents: read
-  issues: read
   pull-requests: read
+
+concurrency:
+  group: ci-blocked-contributors-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check-blocked-contributors:
+    # The queue lands the PR's commits, which were already checked on the PR.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Review bots comment in bursts; the next human event rescans everything they posted.
-    if: >-
-      (github.event_name != 'issue_comment' || github.event.issue.pull_request) &&
-      (github.event_name == 'pull_request' || github.event.sender.type != 'Bot')
-    concurrency:
-      group: blocked-contributors-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
-      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
@@ -40,9 +32,19 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Check PR commits, description, comments and reviews for blocked contributors
+      - name: Check commit authors for blocked contributors
         run: node packages/twenty-server/scripts/check-blocked-contributors.ts
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+
+  ci-blocked-contributors-status-check:
+    if: always() && !cancelled()
+    timeout-minutes: 5
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
+    needs: [check-blocked-contributors]
+    steps:
+      - name: Fail job if any needs failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

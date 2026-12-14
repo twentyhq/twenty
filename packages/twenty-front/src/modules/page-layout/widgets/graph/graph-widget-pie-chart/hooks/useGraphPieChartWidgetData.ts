@@ -1,4 +1,4 @@
-import { useDashboardChartTimezone } from '@/page-layout/dashboard-filters/hooks/useDashboardChartTimezone';
+import { useDashboardChartConfiguration } from '@/page-layout/dashboard-filters/hooks/useDashboardChartConfiguration';
 import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -11,7 +11,6 @@ import { extractPieChartDataConfiguration } from '@/page-layout/widgets/graph/ut
 import { parseGraphColor } from '@/page-layout/widgets/graph/utils/parseGraphColor';
 import { useQuery } from '@apollo/client/react';
 import { isString } from '@sniptt/guards';
-import { useMemo } from 'react';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -51,11 +50,14 @@ export const useGraphPieChartWidgetData = ({
 
   const dashboardChartFilterInput = useDashboardChartFilterInput(widgetId);
 
-  const timezone = useDashboardChartTimezone(configuration.timezone);
+  const dashboardChartConfiguration = useDashboardChartConfiguration({
+    widgetId,
+    fieldMetadataItems: objectMetadataItem.fields,
+    configuration,
+  });
 
-  const dataConfiguration = useMemo(
-    () => ({ ...extractPieChartDataConfiguration(configuration), timezone }),
-    [configuration, timezone],
+  const dataConfiguration = extractPieChartDataConfiguration(
+    dashboardChartConfiguration,
   );
 
   const {

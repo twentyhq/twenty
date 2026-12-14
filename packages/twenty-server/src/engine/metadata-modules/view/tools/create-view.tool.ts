@@ -40,7 +40,7 @@ const createViewInputSchema = z.object({
     .optional()
     .default(ViewType.TABLE)
     .describe(
-      'View type. Use the *_WIDGET variants (TABLE_WIDGET, KANBAN_WIDGET, LIST_WIDGET, CALENDAR_WIDGET) for views backing a dashboard widget so they stay out of record index view pickers.',
+      'View type. Use FIELDS_WIDGET for a Fields group on a record page. Use the other *_WIDGET types for embedded record views.',
     ),
   isPrivate: z
     .boolean()
@@ -91,7 +91,7 @@ const createViewInputSchema = z.object({
     .array(z.string())
     .optional()
     .describe(
-      'Field names to display in the view as columns (for TABLE) or cards (for KANBAN/CALENDAR). Fields are displayed in the order provided. Use get_field_metadata to find available field names.',
+      'Field names to display in the view as columns (for TABLE) or cards (for KANBAN/CALENDAR). Fields are displayed in the order provided. Use list_fields to find available field names.',
     ),
 });
 

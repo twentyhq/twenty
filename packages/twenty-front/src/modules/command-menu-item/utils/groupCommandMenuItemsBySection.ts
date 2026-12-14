@@ -6,7 +6,8 @@ export const groupCommandMenuItemsBySection = <
   TCommandMenuItem extends Pick<
     CommandMenuItemDefinition,
     'engineComponentKey' | 'availabilityType' | 'creationTargetObjectMetadataId'
-  >,
+  > &
+    Partial<Pick<CommandMenuItemDefinition, 'payload'>>,
 >(
   commandMenuItems: TCommandMenuItem[],
 ): Record<CommandMenuItemSection, TCommandMenuItem[]> => {
@@ -19,6 +20,7 @@ export const groupCommandMenuItemsBySection = <
     THIS_OBJECT: [],
     WORKSPACE: [],
     GO_TO: [],
+    SETTINGS: [],
     CREATE_RECORD: [],
     DEVELOPER: [],
     ASK_AI: [],

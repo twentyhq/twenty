@@ -897,8 +897,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
       msg({ message: `Share`, context: 'commandMenuItem.shortLabel' }),
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
-    conditionalAvailabilityExpression:
-      'numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE") and not featureFlags.IS_AGENT_CHAT_RULE_ACCESS_ENABLED',
+    conditionalAvailabilityExpression: 'false',
     availabilityObjectMetadataUniversalIdentifier:
       STANDARD_OBJECTS.agentChatThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
@@ -1572,7 +1571,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.NAVIGATION,
     hotKeys: null,
-    payload: { path: '/settings/domains' },
+    payload: { path: '/settings/general/subdomain' },
   },
   goToSettingsBilling: {
     universalIdentifier: 'f46a0fb9-14e9-4d48-801d-c33bdd543f74',

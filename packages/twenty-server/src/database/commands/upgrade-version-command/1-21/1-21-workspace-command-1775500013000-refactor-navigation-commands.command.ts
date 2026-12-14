@@ -233,6 +233,8 @@ export class RefactorNavigationCommandsCommand extends ProvisionedWorkspaceComma
         conditionalAvailabilityExpression:
           commandMenuItem.conditionalAvailabilityExpression ?? null,
         conditionalPinnedExpression: null,
+        conditionalAvailability: null,
+        conditionalPinned: null,
         frontComponentId: null,
         frontComponentUniversalIdentifier: null,
         engineComponentKey: EngineComponentKey.NAVIGATION,

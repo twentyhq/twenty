@@ -337,7 +337,7 @@ export class PageLayoutToolService {
     }
   }
 
-  private async findActivePageLayoutForTabOrThrow({
+  async findActivePageLayoutForTabOrThrow({
     pageLayoutTabId,
     position,
     workspaceId,

@@ -1,9 +1,7 @@
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { IconDeviceDesktop, IconHelp } from 'twenty-ui/icon';
+import { IconDeviceDesktop } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { themeCssVariables } from 'twenty-ui/theme';
 
 import { SettingsOptionCardContentButton } from '@/settings/components/SettingsOptions/SettingsOptionCardContentButton';
 import { BrowserNotificationSetupDialog } from '@/settings/experience/components/BrowserNotificationSetupDialog';
@@ -17,11 +15,6 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { BrowserNotificationPermissionEffect } from '@/web-push/components/BrowserNotificationPermissionEffect';
 import { browserNotificationPermissionState } from '@/web-push/states/browserNotificationPermissionState';
-
-const StyledButtons = styled.div`
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-`;
 
 export const BrowserNotificationPermissionCardContent = () => {
   const { t } = useLingui();
@@ -61,17 +54,6 @@ export const BrowserNotificationPermissionCardContent = () => {
     }
   };
 
-  const helpButton = (
-    <Button
-      size="sm"
-      variant="ghost"
-      startIcon={<IconHelp />}
-      onClick={openInboxNotificationsHelp}
-    >
-      {t`Help`}
-    </Button>
-  );
-
   const buttonByPermission = {
     default: (
       <Button
@@ -84,18 +66,19 @@ export const BrowserNotificationPermissionCardContent = () => {
       </Button>
     ),
     granted: (
-      <StyledButtons>
-        {helpButton}
-        <Button
-          size="sm"
-          onClick={() => void sendTestNotificationAndAskIfSeen()}
-          loading={isSendingTestNotification}
-        >
-          {t`Send test`}
-        </Button>
-      </StyledButtons>
+      <Button
+        size="sm"
+        onClick={() => void sendTestNotificationAndAskIfSeen()}
+        loading={isSendingTestNotification}
+      >
+        {t`Send test`}
+      </Button>
     ),
-    denied: helpButton,
+    denied: (
+      <Button size="sm" onClick={openInboxNotificationsHelp}>
+        {t`Read the guide`}
+      </Button>
+    ),
     unsupported: undefined,
   };
 

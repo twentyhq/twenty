@@ -16,7 +16,7 @@ import {
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { mockedUserData } from '~/testing/mock-data/users';
 
-const FIRST_SAVE_DELAY_MS = 300;
+const FIRST_SAVE_DELAY_MS = 1000;
 const REFUSED_SAVE_MESSAGE = 'Preferences could not be saved';
 
 const saveRequest = fn();
@@ -94,20 +94,34 @@ const getPushSwitch = ({
 }) =>
   within(canvasElement).getByRole('switch', { name: `Push for ${rowLabel}` });
 
-const getBadgeOption = ({
+const getBadgeSelect = ({
   canvasElement,
   rowLabel,
-  level,
 }: {
   canvasElement: HTMLElement;
   rowLabel: string;
-  level: string;
 }) =>
-  within(
-    within(canvasElement).getByRole('radiogroup', {
-      name: `Badge for ${rowLabel}`,
+  within(canvasElement).getByRole('button', {
+    name: (accessibleName) =>
+      accessibleName.startsWith(`In app for ${rowLabel}`),
+  });
+
+const selectBadge = async ({
+  canvasElement,
+  rowLabel,
+  badgeLabel,
+}: {
+  canvasElement: HTMLElement;
+  rowLabel: string;
+  badgeLabel: string;
+}) => {
+  await userEvent.click(getBadgeSelect({ canvasElement, rowLabel }));
+  await userEvent.click(
+    await within(canvasElement.ownerDocument.body).findByRole('option', {
+      name: badgeLabel,
     }),
-  ).getByRole('radio', { name: level });
+  );
+};
 
 const meta: Meta<typeof InboxNotificationPreferences> = {
   title: 'Modules/Settings/Experience/InboxNotificationPreferences',
@@ -136,27 +150,15 @@ export default meta;
 
 export const Default: StoryObj<typeof meta> = {
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
     await expect(
-      getBadgeOption({ canvasElement, rowLabel: 'Mentions', level: 'Red' }),
-    ).toBeChecked();
+      getBadgeSelect({ canvasElement, rowLabel: 'Mentions' }),
+    ).toHaveTextContent('Red');
     await expect(
-      getBadgeOption({
-        canvasElement,
-        rowLabel: 'Other chats you follow',
-        level: 'Gray',
-      }),
-    ).toBeChecked();
-    await expect(canvas.getAllByRole('switch', { checked: true })).toHaveLength(
-      5,
-    );
+      getBadgeSelect({ canvasElement, rowLabel: 'Other chats you follow' }),
+    ).toHaveTextContent('Gray');
     await expect(
-      canvas.queryByRole('img', { name: 'Changed' }),
-    ).not.toBeInTheDocument();
-    await expect(
-      canvas.queryByRole('button', { name: 'Reset to defaults' }),
-    ).not.toBeInTheDocument();
+      within(canvasElement).getAllByRole('switch', { checked: true }),
+    ).toHaveLength(5);
   },
 };
 
@@ -165,11 +167,12 @@ export const Customized: StoryObj<typeof meta> = {
     seedMemberScope({ MENTION: { badge: 'GRAY' }, FOLLOWED: { push: false } });
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(canvas.getAllByRole('img', { name: 'Changed' })).toHaveLength(
-      2,
-    );
+    await expect(
+      getBadgeSelect({ canvasElement, rowLabel: 'Mentions' }),
+    ).toHaveTextContent('Gray');
+    await expect(
+      getPushSwitch({ canvasElement, rowLabel: 'Other chats you follow' }),
+    ).not.toBeChecked();
 
     await userEvent.click(
       getPushSwitch({ canvasElement, rowLabel: 'Direct messages' }),
@@ -184,24 +187,22 @@ export const Customized: StoryObj<typeof meta> = {
       }),
     );
 
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Reset to defaults' }),
-    );
+    await selectBadge({
+      canvasElement,
+      rowLabel: 'Mentions',
+      badgeLabel: 'Red',
+    });
     await waitFor(() =>
-      expect(saveRequest).toHaveBeenLastCalledWith({ preferences: [] }),
+      expect(saveRequest).toHaveBeenLastCalledWith({
+        preferences: [
+          { key: 'DIRECT_MESSAGE', badge: null, push: false },
+          { key: 'FOLLOWED', badge: null, push: false },
+        ],
+      }),
     );
     await expect(
-      getBadgeOption({ canvasElement, rowLabel: 'Mentions', level: 'Red' }),
-    ).toBeChecked();
-    await expect(
-      getPushSwitch({ canvasElement, rowLabel: 'Other chats you follow' }),
-    ).toBeChecked();
-    await expect(
-      canvas.queryByRole('img', { name: 'Changed' }),
-    ).not.toBeInTheDocument();
-    await expect(
-      canvas.queryByRole('button', { name: 'Reset to defaults' }),
-    ).not.toBeInTheDocument();
+      getBadgeSelect({ canvasElement, rowLabel: 'Mentions' }),
+    ).toHaveTextContent('Red');
   },
 };
 
@@ -218,8 +219,8 @@ export const RowSetBackToDefault: StoryObj<typeof meta> = {
       expect(saveRequest).toHaveBeenLastCalledWith({ preferences: [] }),
     );
     await expect(
-      within(canvasElement).queryByRole('img', { name: 'Changed' }),
-    ).not.toBeInTheDocument();
+      getPushSwitch({ canvasElement, rowLabel: 'Mentions' }),
+    ).toBeChecked();
   },
 };
 
@@ -251,13 +252,11 @@ export const RefusedSaveWithChangeDuringSave: StoryObj<typeof meta> = {
     await userEvent.click(
       getPushSwitch({ canvasElement, rowLabel: 'Direct messages' }),
     );
-    await userEvent.click(
-      getBadgeOption({
-        canvasElement,
-        rowLabel: 'Other chats you follow',
-        level: 'Red',
-      }),
-    );
+    await selectBadge({
+      canvasElement,
+      rowLabel: 'Other chats you follow',
+      badgeLabel: 'Red',
+    });
 
     await screen.findByText(REFUSED_SAVE_MESSAGE);
     await expect(saveRequest).toHaveBeenCalledTimes(1);
@@ -265,11 +264,7 @@ export const RefusedSaveWithChangeDuringSave: StoryObj<typeof meta> = {
       getPushSwitch({ canvasElement, rowLabel: 'Direct messages' }),
     ).toBeChecked();
     await expect(
-      getBadgeOption({
-        canvasElement,
-        rowLabel: 'Other chats you follow',
-        level: 'Gray',
-      }),
-    ).toBeChecked();
+      getBadgeSelect({ canvasElement, rowLabel: 'Other chats you follow' }),
+    ).toHaveTextContent('Gray');
   },
 };

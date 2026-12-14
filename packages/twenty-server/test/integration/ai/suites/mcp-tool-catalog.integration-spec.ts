@@ -91,6 +91,7 @@ const listMcpTools = async (
   {
     name: string;
     title?: string;
+    description?: string;
     inputSchema: { type?: string };
     annotations?: {
       title?: string;
@@ -109,12 +110,47 @@ const listMcpTools = async (
   return response.body.result.tools;
 };
 
+const MENTIONED_TOOL_NAME_PATTERN =
+  /\b(?:find|get|list|search|create|update|delete|upsert|merge|restore|destroy|duplicate|load|learn|execute|run|send|draft|place|preview|publish|inspect|validate|compute|activate|deactivate|share|assign|complete|save|sync|propose)_[a-z0-9_]*[a-z0-9]\b/g;
+
+// Per-object record tools are reachable by name in every mode, even when not listed
+const PER_OBJECT_RECORD_TOOL_NAME_PATTERN =
+  /^(find_many|find_one|group_by|create_one|create_many|update_one|update_many|upsert_many|delete_one|delete_many|merge_many|restore_many|destroy_many)_/;
+
+// Named on purpose although unlisted: the meta-tools (to steer away from them) and the chat-only approval tool
+const UNLISTED_TOOL_NAMES_ALLOWED_IN_TEXT = [
+  'learn_tools',
+  'execute_tool',
+  'get_tool_catalog',
+  'propose_tool_call',
+];
+
+const findUnlistedToolNames = ({
+  texts,
+  listedToolNames,
+}: {
+  texts: string[];
+  listedToolNames: string[];
+}): string[] => {
+  const mentionedToolNames = new Set(
+    texts.flatMap((text) => text.match(MENTIONED_TOOL_NAME_PATTERN) ?? []),
+  );
+
+  return [...mentionedToolNames]
+    .filter(
+      (toolName) =>
+        !listedToolNames.includes(toolName) &&
+        !PER_OBJECT_RECORD_TOOL_NAME_PATTERN.test(toolName) &&
+        !UNLISTED_TOOL_NAMES_ALLOWED_IN_TEXT.includes(toolName),
+    )
+    .sort();
+};
+
 const META_MODE_TOOL_NAMES = [
   'execute_tool',
   'get_tool_catalog',
   'get_workspace_schema',
   'learn_tools',
-  'list_object_metadata_names',
   'list_skills',
   'load_skills',
   'search_help_center',
@@ -325,11 +361,10 @@ describe('MCP tool catalog (integration)', () => {
           'delete_records',
           'merge_records',
           'search_records',
-          'get_field_metadata',
+          'list_fields',
           'get_workspace_schema',
-          'list_object_metadata_names',
           'list_workflows',
-          'create_complete_workflow',
+          'save_workflow',
           'create_complete_dashboard',
           'list_views',
           'list_webhooks',
@@ -362,15 +397,15 @@ describe('MCP tool catalog (integration)', () => {
         upsert_records: true,
         delete_records: true,
         merge_records: true,
-        create_object_metadata: false,
-        update_object_metadata: true,
-        delete_object_metadata: true,
-        create_complete_workflow: false,
+        create_objects: false,
+        update_objects: true,
+        delete_object: true,
+        save_workflow: true,
         delete_workflow: true,
-        create_draft_from_workflow_version: true,
+        update_workflow_run: true,
         save_campaign: true,
         send_email: true,
-        send_campaign_test: true,
+        send_campaign: true,
         list_views: false,
       });
     });
@@ -387,7 +422,7 @@ describe('MCP tool catalog (integration)', () => {
         find_records: false,
         create_records: false,
         delete_records: false,
-        create_object_metadata: false,
+        create_objects: false,
       });
     });
 
@@ -401,15 +436,16 @@ describe('MCP tool catalog (integration)', () => {
       expect(readOnlyHintByToolName).toMatchObject({
         find_records: true,
         create_records: false,
-        get_object_metadata: true,
-        get_field_metadata: true,
+        list_objects: true,
+        list_fields: true,
         list_views: true,
         list_workflows: true,
         search_help_center: true,
         search_records: true,
-        create_object_metadata: false,
-        update_object_metadata: false,
-        run_workflow_version: false,
+        create_objects: false,
+        update_objects: false,
+        get_workflow: true,
+        run_workflow: false,
       });
     });
 
@@ -424,7 +460,7 @@ describe('MCP tool catalog (integration)', () => {
         Object.fromEntries(tools.map((tool) => [tool.name, tool.title])),
       ).toMatchObject({
         find_records: 'Find Records',
-        get_object_metadata: 'Get Object Metadata',
+        list_objects: 'List Objects',
         search_help_center: 'Search Help Center',
       });
     });
@@ -546,6 +582,20 @@ describe('MCP tool catalog (integration)', () => {
       });
     });
 
+    it('should keep running a renamed tool under its old name', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_views',
+        { objectName: 'company', limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        success: true,
+      });
+    });
+
     it('should keep execute_tool callable for clients that listed it earlier', async () => {
       const result = await callMcpTool(
         adminApiKeyToken,
@@ -596,6 +646,36 @@ describe('MCP tool catalog (integration)', () => {
       expect(response.body.result.instructions).not.toContain(
         'Available objects:',
       );
+    });
+
+    it('should only name tools that are listed, in the instructions and in tool descriptions', async () => {
+      const tools = await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH);
+
+      const initializeResponse = await postMcp(
+        {
+          jsonrpc: '2.0',
+          method: 'initialize',
+          id: '1',
+          params: {
+            protocolVersion: '2025-06-18',
+            capabilities: {},
+            clientInfo: { name: 'integration-test', version: '1.0.0' },
+          },
+        },
+        adminApiKeyToken,
+        GENERIC_MODE_PATH,
+      ).expect(200);
+
+      expect(
+        findUnlistedToolNames({
+          texts: [
+            initializeResponse.body.result.instructions,
+            ...tools.map((tool) => tool.description ?? ''),
+            ...tools.map((tool) => JSON.stringify(tool.inputSchema)),
+          ],
+          listedToolNames: tools.map((tool) => tool.name),
+        }),
+      ).toEqual([]);
     });
   });
 

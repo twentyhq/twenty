@@ -12,6 +12,11 @@ jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
   useFindManyRecords: jest.fn(),
 }));
 
+jest.mock(
+  '@/object-record/graphql/record-gql-fields/hooks/useIdentifierGqlFields',
+  () => ({ useIdentifierGqlFields: () => ({ id: true }) }),
+);
+
 jest.mock('@/object-metadata/hooks/useObjectMetadataItem', () => ({
   useObjectMetadataItem: jest.fn(),
 }));

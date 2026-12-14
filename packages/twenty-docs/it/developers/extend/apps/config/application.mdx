@@ -104,7 +104,7 @@ Consulta [Siti web incorporati con accesso ai contenuti multimediali](/it/develo
 
 ## Host in uscita {#outbound-hosts}
 
-Imposta `allowedOutboundHosts` per definire l'elenco degli host chiamati dalle tue funzioni di logica. Una volta impostato, una funzione può solo aprire connessioni, eseguire query DNS e inviare dati agli host nell'elenco, oltre a Twenty stesso, che l'SDK raggiunge. Qualsiasi altra operazione non riesce con `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP e le connessioni che includono una propria `lookup` DNS vengono completamente rifiutati.
+Imposta `allowedOutboundHosts` per definire l'elenco degli host chiamati dalle tue funzioni di logica. Una volta impostato, una funzione può solo aprire connessioni, eseguire query DNS e inviare dati agli host nell'elenco, oltre a Twenty stesso, che l'SDK raggiunge. Qualsiasi altra operazione non riesce con `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP è completamente rifiutato e una connessione che effettua una propria `lookup` DNS può raggiungere solo gli indirizzi nell'elenco.
 
 ```ts
 import { defineApplication } from 'twenty-sdk/define';
