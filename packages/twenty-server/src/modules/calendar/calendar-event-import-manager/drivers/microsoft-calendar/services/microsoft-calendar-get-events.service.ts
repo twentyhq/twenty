@@ -12,7 +12,6 @@ import { MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS } from 'src/modules/calendar
 import { MICROSOFT_CALENDAR_INSTANCES_PAGE_SIZE } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/constants/microsoft-calendar-instances-page-size.constant';
 import { MicrosoftCalendarEventListFetchErrorHandler } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/services/microsoft-calendar-event-list-fetch-error-handler.service';
 import { type MicrosoftCalendarEventListItem } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/types/microsoft-calendar-event-list-item.type';
-import { getMicrosoftCalendarEventStartTime } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/utils/get-microsoft-calendar-event-start-time.util';
 import { type GetCalendarEventsResponse } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-get-events.service';
 import { type CalendarRecurringEventInstances } from 'src/modules/calendar/calendar-event-import-manager/types/calendar-recurring-event-instances.type';
 import { MicrosoftOAuth2ClientProvider } from 'src/modules/connected-account/oauth2-client-manager/drivers/microsoft/microsoft-oauth2-client.provider';
@@ -68,7 +67,7 @@ export class MicrosoftCalendarGetEventsService {
         microsoftClient,
         recurringEventExternalId: event.id,
         recurringEventHorizon,
-        startTime: getMicrosoftCalendarEventStartTime(event),
+        startTime: Date.parse(`${event.start.dateTime}Z`),
       });
 
       calendarEventIds.push(...instanceExternalIdsWithinHorizon);
@@ -151,7 +150,7 @@ export class MicrosoftCalendarGetEventsService {
       );
 
       for (const instance of instances) {
-        const instanceStartTime = getMicrosoftCalendarEventStartTime(instance);
+        const instanceStartTime = Date.parse(`${instance.start.dateTime}Z`);
 
         if (instanceStartTime >= horizonTime) {
           return {

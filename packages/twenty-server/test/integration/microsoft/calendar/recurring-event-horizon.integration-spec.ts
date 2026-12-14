@@ -28,7 +28,6 @@ import { RESUME_PENDING_WAKE_UP_JOB_NAME } from 'src/engine/core-modules/pending
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { CALENDAR_RECURRING_EVENT_HORIZON_MS } from 'src/modules/calendar/calendar-event-import-manager/constants/calendar-recurring-event-horizon-ms.constant';
 import { CALENDAR_RECURRING_EVENT_WAKE_UP_OWNER_TYPE } from 'src/modules/calendar/calendar-event-import-manager/constants/calendar-recurring-event-wake-up-owner-type.constant';
-import { getMicrosoftCalendarEventStartTime } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/utils/get-microsoft-calendar-event-start-time.util';
 import { CalendarEventListFetchJob } from 'src/modules/calendar/calendar-event-import-manager/jobs/calendar-event-list-fetch.job';
 
 const HANDLE = 'microsoft-calendar-recurring-events@apple.dev';
@@ -91,7 +90,7 @@ const getSortedEventTitles = (events: Event[]) =>
 
 const getExpectedWakeUpTime = (earliestOccurrenceBeyondHorizon: Event) => {
   return new Date(
-    getMicrosoftCalendarEventStartTime(earliestOccurrenceBeyondHorizon) -
+    Date.parse(`${earliestOccurrenceBeyondHorizon.start?.dateTime}Z`) -
       CALENDAR_RECURRING_EVENT_HORIZON_MS,
   );
 };

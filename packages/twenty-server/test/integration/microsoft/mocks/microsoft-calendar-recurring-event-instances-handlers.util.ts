@@ -3,8 +3,6 @@ import { http, HttpResponse } from 'msw';
 
 import { type MswHandler } from 'test/integration/utils/http-mock.util';
 
-import { getMicrosoftCalendarEventStartTime } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/utils/get-microsoft-calendar-event-start-time.util';
-
 export const microsoftCalendarRecurringEventInstancesHandlers = ({
   seriesMasterId,
   instances,
@@ -20,7 +18,7 @@ export const microsoftCalendarRecurringEventInstancesHandlers = ({
     const instancesInWindow = instances
       .map((instance) => ({
         instance,
-        startTime: getMicrosoftCalendarEventStartTime(instance),
+        startTime: Date.parse(`${instance.start?.dateTime}Z`),
       }))
       .filter(
         ({ startTime }) =>
