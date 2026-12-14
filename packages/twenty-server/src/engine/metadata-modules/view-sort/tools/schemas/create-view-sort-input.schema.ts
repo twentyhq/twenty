@@ -7,7 +7,7 @@ export const createViewSortInputSchema = z.object({
   viewId: z.string().uuid().describe('ID of the view to add the sort to'),
   ...fieldReferenceSchema({
     description:
-      'Field to sort by (e.g. "createdAt"). get_field_metadata lists the fields of the view\'s object.',
+      'Field to sort by (e.g. "createdAt"). list_fields lists the fields of the view\'s object.',
   }),
   direction: z
     .enum(ViewSortDirection)

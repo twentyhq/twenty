@@ -18,6 +18,7 @@ import { type PermissionTestRecordName } from 'test/integration/permissions/util
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
+import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import {
   FieldMetadataType,
   RowLevelPermissionPredicateGroupLogicalOperator,
@@ -189,6 +190,9 @@ describePermissionTestWorkspace({
     };
 
     beforeAll(async () => {
+      await waitForAllJobsToFinish();
+      await waitForDeferredWorkspaceOperationsOrThrow();
+
       const workspace = findWorkspace();
       const token = workspace.adminAccessToken;
 

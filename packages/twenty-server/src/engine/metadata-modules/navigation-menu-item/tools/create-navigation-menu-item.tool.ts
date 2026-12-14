@@ -227,7 +227,7 @@ Type chooses the variant:
 - PAGE_LAYOUT: pins a standalone page layout (name required — no auto-derivation). The referenced page layout must be of type STANDALONE_PAGE; dashboards and record/index page layouts are not reachable this way.
 - NATIVE_PAGE: pins a built-in page, Workflows or Agents (label auto-derived; only pass 'name' for a custom label).
 
-Note: creating a new custom object via create_object_metadata already auto-creates an OBJECT navigation menu item — do not double-create.`,
+Note: creating a new custom object via create_objects already auto-creates an OBJECT navigation menu item — do not double-create.`,
 })
 export class CreateNavigationMenuItemTool extends BaseTool<
   typeof createNavigationMenuItemInputSchema

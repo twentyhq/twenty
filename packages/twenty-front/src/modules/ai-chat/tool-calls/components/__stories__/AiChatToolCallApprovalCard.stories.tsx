@@ -101,7 +101,9 @@ export const MetricWidget: Story = {
     await expect(
       await canvas.findByText('Open deals', {}, { timeout: 30000 }),
     ).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Publish' })).toBeEnabled();
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Publish' })).toBeEnabled(),
+    );
   },
 };
 
