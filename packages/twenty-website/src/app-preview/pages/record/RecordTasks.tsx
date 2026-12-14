@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { IconCalendar, IconCheck, IconPlus } from '@tabler/icons-react';
+import { IconCalendar, IconCheck, IconPlus } from '@/icons';
 
 import { FaviconLogo } from '../../primitives/FaviconLogo';
 import { PersonAvatar } from '../../primitives/PersonAvatar';

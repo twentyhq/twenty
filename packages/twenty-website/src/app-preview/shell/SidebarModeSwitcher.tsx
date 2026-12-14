@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { IconHome, IconMessageCircle, IconSettings } from '@tabler/icons-react';
+import { IconHome, IconMessageCircle, IconSettings } from '@/icons';
 
 import { mediaUp } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';
