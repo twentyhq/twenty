@@ -5,6 +5,7 @@ import { FileFolder } from 'twenty-shared/types';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { DEFAULT_EXTRACT_JSON_PATHS_MAX_DEPTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-extract-json-paths-max-depth.constant';
 import { DEFAULT_EXTRACT_JSON_PATHS_MAX_ITEMS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-extract-json-paths-max-items.constant';
+import { EXTRACT_JSON_PATHS_MAX_FILE_BYTES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-file-bytes.constant';
 import { ExtractJsonPathsInputZodSchema } from 'src/engine/core-modules/tool/tools/output-navigation-tool/extract-json-paths-tool.schema';
 import { buildUnresolvedJsonPathsError } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/build-unresolved-json-paths-error.util';
 import {
@@ -72,6 +73,15 @@ export class ExtractJsonPathsTool implements Tool {
         success: false,
         message: 'Output file not found',
         error: `File "${fileId}" not found or no longer available.`,
+      };
+    }
+
+    if (fileContent.buffer.length > EXTRACT_JSON_PATHS_MAX_FILE_BYTES) {
+      return {
+        success: false,
+        message: 'Output file is too large',
+        error:
+          'The referenced file is too large to parse. Use search_output or code_interpreter instead.',
       };
     }
 
