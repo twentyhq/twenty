@@ -89,3 +89,23 @@ export const AutoResize: Story = {
     await waitFor(() => expect(field.clientHeight).toBe(initialHeight));
   },
 };
+
+export const FormSubmission: Story = {
+  render: () => (
+    <form aria-label="Service">
+      <TextArea label="Description" name="description" />
+      <TextArea label="Notes" name="notes" defaultValue="Private" disabled />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Description' });
+
+    await userEvent.type(field, 'Import contacts{Enter}Review duplicates');
+
+    const form = canvas.getByRole<HTMLFormElement>('form', { name: 'Service' });
+    await expect(Object.fromEntries(new FormData(form))).toEqual({
+      description: 'Import contacts\nReview duplicates',
+    });
+  },
+};

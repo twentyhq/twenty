@@ -90,6 +90,7 @@
     "StackIcon",
     "TabButton",
     "TextArea",
+    "TextInput",
     "TextLink",
     "TintedIconTile",
     "Toast",

@@ -12,7 +12,7 @@
  */}
 
 <ParamField body="autoResize" type="boolean">
-  Grows and shrinks the textarea to fit its content. Defaults to false.
+  Measures committed controlled values or uncontrolled edits, form resets, row, size and variant changes, and width changes. Overrides blockSize while enabled.
 </ParamField>
 
 <ParamField body="className" type="string | ((state: InputState) =&gt; string | undefined)">
@@ -37,6 +37,10 @@
 
 <ParamField body="label" type="ReactNode">
   Label shown above the textarea and linked to it.
+</ParamField>
+
+<ParamField body="maxRows" type="number">
+  Caps automatic height growth. Content beyond this row limit scrolls.
 </ParamField>
 
 <ParamField body="onChange" type="ChangeEventHandler&lt;HTMLTextAreaElement, HTMLTextAreaElement&gt;">

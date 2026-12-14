@@ -64,7 +64,7 @@ export default defineLogicFunction({
     'Sends a LinkedIn message, with optional attachments, to an existing conversation with a profile from a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Send LinkedIn Message',
+    label: 'Send Message',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

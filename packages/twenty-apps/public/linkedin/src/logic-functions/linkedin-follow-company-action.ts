@@ -48,7 +48,7 @@ export default defineLogicFunction({
     'Follows a LinkedIn company page from a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Follow LinkedIn Company',
+    label: 'Follow Company',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

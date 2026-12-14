@@ -10,7 +10,7 @@ import TextAreaReference from '/snippets/ui/generated/components/input/text-area
 
 ## Overview
 
-Use `TextArea` for a description, a note or a message in a form. It combines [Field](/ui/primitives/input/field) and [Textarea](/ui/primitives/input/textarea). Use the `Textarea` primitive directly for a borderless editor or to limit the number of visible rows.
+Use `TextArea` for a description, a note or a message in a form. It combines [Field](/ui/primitives/input/field) and [Textarea](/ui/primitives/input/textarea). Use the `Textarea` primitive directly for a borderless editor.
 
 <StoryEmbed
   storyId="ui-input-text-area--display"
@@ -20,7 +20,7 @@ Use `TextArea` for a description, a note or a message in a form. It combines [Fi
 
 ## Usage
 
-Set `rows` to the initial number of lines. With `autoResize`, the field grows as you type and shrinks back to its initial height when you clear it. Without it, longer text scrolls inside the field.
+Set `rows` to the initial number of lines. With `autoResize`, the field grows as you type and shrinks back to its initial height when you clear it. Add `maxRows` to stop the growth at that number of lines; longer text then scrolls. Without `autoResize`, longer text scrolls inside the field.
 
 ```tsx
 import { useState } from 'react';
