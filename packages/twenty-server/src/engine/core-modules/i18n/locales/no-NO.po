@@ -16060,7 +16060,7 @@ msgstr "Disse to relasjonsfeltene peker ikke på samme objekt"
 #. js-lingui-id: OZ1rCS
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "This account is already connected by another member of this workspace."
-msgstr ""
+msgstr "Denne kontoen er allerede koblet til av et annet medlem av dette arbeidsområdet."
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
