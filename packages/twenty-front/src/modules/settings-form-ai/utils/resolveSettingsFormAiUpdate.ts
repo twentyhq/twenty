@@ -6,6 +6,7 @@ import {
 } from 'twenty-shared/ai';
 
 import { type SettingsFormAiFieldUpdateOutcome } from '@/settings-form-ai/types/SettingsFormAiFieldUpdateOutcome';
+import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 type SettingsFormAiValues = SettingsFormAiForm['values'];
 
@@ -46,8 +47,11 @@ export const resolveSettingsFormAiUpdate = ({
     field: SettingsFormAiEditableField | undefined;
   }): SettingsFormAiFieldUpdateOutcome['status'] => {
     if (
-      (currentValues[fieldName] ?? null) !==
-      (valuesKnownToAssistant[fieldName] ?? null)
+      !isDeeplyEqual(
+        currentValues[fieldName] ?? null,
+        valuesKnownToAssistant[fieldName] ?? null,
+        { strict: true },
+      )
     ) {
       return 'REJECTED_EDITED_BY_USER';
     }
