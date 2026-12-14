@@ -77,7 +77,7 @@ export class AiGenerateTextController {
   // deprecated: use the `generate` GraphQL mutation, or ai.generate in a logic function
   @Post('generate-text')
   @Header('Deprecation', AI_GENERATE_TEXT_DEPRECATION_HEADER_VALUE)
-  @UsePipes(new ValidationPipe())
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
   async handleGenerateText(
     @Body() body: GenerateTextInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
