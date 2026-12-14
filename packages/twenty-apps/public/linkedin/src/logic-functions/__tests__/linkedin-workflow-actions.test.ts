@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as LogicFunctionRuntime from 'twenty-sdk/logic-function';
 
-import {
-  LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER,
-  LINKEDIN_LIST_RECIPIENT_OPTIONS_UNIVERSAL_IDENTIFIER,
-} from 'src/constants/universal-identifiers';
+import { LINKEDIN_LIST_RECIPIENT_OPTIONS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
 const mocks = vi.hoisted(() => ({
   kvGet: vi.fn(),
@@ -326,16 +323,15 @@ describe.each([
   ['message', messageAction],
   ['connection request', connectionRequestAction],
 ])('LinkedIn %s dropdown configuration', (_name, definition) => {
-  it('keeps the account option source through SDK validation', () => {
+  it('keeps the connection input through SDK validation', () => {
     expect(definition.success).toBe(true);
     expect(
       definition.config.workflowActionTriggerSettings?.inputSchema?.[0]
         .properties?.connectedAccountId,
     ).toEqual({
       type: 'string',
+      format: 'connection',
       label: 'Send from',
-      optionsLogicFunctionUniversalIdentifier:
-        LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER,
     });
   });
 });

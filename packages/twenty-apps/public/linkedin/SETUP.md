@@ -76,7 +76,7 @@ The steps read `{{trigger.properties.<name>}}`:
 | `senderHandle` | LinkedIn handle of the sender, such as `john-ternus` |
 | `receivedAt` | When LinkedIn received the message |
 
-The workflow runs for the messages of every account connected in the workspace. To keep one account, add a condition on **Account profile URL** under the trigger's **Conditions**; messages that do not match start no run. Conditions need Twenty 2.72.0 or later.
+The trigger has an **Account** picker listing your own LinkedIn accounts and the workspace's shared ones; **Add account** opens the app's preferences. The workflow only runs for the messages of the account picked there. A workflow set up before the picker existed has no account and starts no run until one is picked.
 
 - **History imports start it too.** Each received message of an imported conversation starts a run, however old. Add a condition on `receivedAt` in a workflow that must only react to new messages.
 - **A message starts a workflow once.** A message imported again within a day does not start it again; importing the history again later does.
@@ -84,9 +84,9 @@ The workflow runs for the messages of every account connected in the workspace. 
 
 ## Workflow actions
 
-**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. **Follow LinkedIn Person** follows a profile, or sends a follow request to a private one (`status` is `followed`, `requested`, or `alreadyFollowing` when the account already follows them). **Follow LinkedIn Company** follows a company page from its URL or identifier, and succeeds with `status` `alreadyFollowing` when the account already follows it. **Visit LinkedIn Profile** views a profile, so the visit shows in that person's "Who viewed your profile". All have a **Send from** dropdown listing the personal LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier (a company URL or identifier for **Follow LinkedIn Company**). This uses Twenty's dynamic workflow input options; older versions render a text input accepting the Twenty connection ID returned by `listConnections({ providerName: 'linkedin' })`.
+**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. **Follow LinkedIn Person** follows a profile, or sends a follow request to a private one (`status` is `followed`, `requested`, or `alreadyFollowing` when the account already follows them). **Follow LinkedIn Company** follows a company page from its URL or identifier, and succeeds with `status` `alreadyFollowing` when the account already follows it. **Visit LinkedIn Profile** views a profile, so the visit shows in that person's "Who viewed your profile". All have a **Send from** picker listing the LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier (a company URL or identifier for **Follow LinkedIn Company**).
 
-The input remains a regular string, with `optionsLogicFunctionUniversalIdentifier` pointing to `linkedin-list-account-options`. The dropdown displays account names and saves the chosen Twenty connection ID in `connectedAccountId`. An unknown or inaccessible ID fails at execution; the action never falls back to another account. Opening an existing step preserves its selection. A member with a single LinkedIn account gets it preselected when the field is empty; with several accounts, the choice stays theirs.
+`connectedAccountId` is a connection input (`{ type: 'string', format: 'connection' }`): Twenty renders the picker, with an **Add account** row, and saves the chosen Twenty connection ID. An unknown or inaccessible ID fails at execution; the action never falls back to another account. Opening an existing step preserves its selection.
 
 Personal accounts can only be used by a workflow running as their owner, and only a workflow launched manually runs as a member. The actions therefore fail in a workflow started by a record, schedule or webhook trigger. A run without a member can only use a workspace-shared account; the app currently declares personal connections. Entering an account ID does not grant permission to use it.
 
@@ -96,7 +96,7 @@ Message sending requires an existing LinkedIn conversation. Start the conversati
 
 ### Prospecting actions
 
-These actions use the same **Send from** dropdown and rules as the ones above. A person is a LinkedIn profile URL or identifier, and a company a company page URL or identifier.
+These actions use the same **Send from** picker and rules as the ones above. A person is a LinkedIn profile URL or identifier, and a company a company page URL or identifier.
 
 | Action | What it does | Output |
 | --- | --- | --- |
