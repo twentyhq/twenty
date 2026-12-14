@@ -8,6 +8,7 @@ import {
   useToolCallApproval,
   useTranslate,
 } from 'twenty-sdk/front-component';
+import { isDefined } from 'twenty-sdk/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconCalendar } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
@@ -186,7 +187,7 @@ export const CallRecordingMeetingCard = () => {
           </>
         }
       >
-        {!isUndefined(meetingCardInput) && (
+        {isDefined(meetingCardInput) && (
           <StyledMeetingCard>
             <CallRecordingMeetingDetails
               meetingCardInput={meetingCardInput}

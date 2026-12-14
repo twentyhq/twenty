@@ -17,7 +17,7 @@ const hasToolManifests = (
 export const assertToolFrontComponentsUseApprovalCardOrThrow = ({
   build,
 }: {
-  build: ToolingBuild;
+  build: Pick<ToolingBuild, 'manifest' | 'application'>;
 }): void => {
   const violations = hasToolManifests(build.manifest)
     ? getToolFrontComponentsWithoutApprovalCard({ manifest: build.manifest })
