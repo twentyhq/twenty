@@ -365,7 +365,7 @@ describe('MCP tool catalog (integration)', () => {
           'get_workspace_schema',
           'list_workflows',
           'save_workflow',
-          'create_complete_dashboard',
+          'save_page_layout',
           'list_views',
           'list_webhooks',
         ]),

@@ -600,6 +600,10 @@ const recordTableConfigSchema = z.object({
     .min(1)
     .optional()
     .describe('Maximum number of records displayed in the table widget.'),
+  isUIEditable: z
+    .boolean()
+    .optional()
+    .describe('Whether records can be edited inline in the widget.'),
 });
 
 const iframeConfigSchema = z.object({
@@ -670,39 +674,6 @@ export const widgetConfigurationSchema = z
   .optional()
   .describe('Widget configuration - structure depends on widget type');
 
-export const createWidgetConfigurationSchema = z.discriminatedUnion(
-  'configurationType',
-  [
-    ...widgetConfigurationSchema.unwrap().options,
-    z
-      .object({
-        configurationType: z.literal(WidgetConfigurationType.FIELD),
-        fieldName: z.string().optional(),
-        fieldMetadataId: z.uuid().optional(),
-        fieldDisplayMode: z.enum(FieldDisplayMode).exclude(['VIEW']),
-        nestedRelationFieldMetadataId: z.uuid().optional(),
-      })
-      .refine(
-        ({ fieldDisplayMode, nestedRelationFieldMetadataId }) =>
-          fieldDisplayMode !== FieldDisplayMode.TABLE ||
-          isDefined(nestedRelationFieldMetadataId),
-        {
-          path: ['fieldDisplayMode'],
-          error: () =>
-            t`Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE.`,
-        },
-      ),
-    z.object({
-      configurationType: z.literal(WidgetConfigurationType.FIELDS),
-      viewId: z
-        .uuid()
-        .describe(
-          'ID of a shared FIELDS_WIDGET view created for this widget on the record page object.',
-        ),
-    }),
-  ],
-);
-
 export const widgetConfigurationSchemaWithoutDefaults = z
   .discriminatedUnion('configurationType', [
     aggregateChartConfigSchemaWithoutDefaults,
@@ -717,5 +688,95 @@ export const widgetConfigurationSchemaWithoutDefaults = z
   ])
   .optional()
   .describe('Widget configuration - structure depends on widget type');
+
+const SAVE_WIDGET_CONFIGURATION_TYPES = [
+  WidgetConfigurationType.AGGREGATE_CHART,
+  WidgetConfigurationType.BAR_CHART,
+  WidgetConfigurationType.LINE_CHART,
+  WidgetConfigurationType.PIE_CHART,
+  WidgetConfigurationType.IFRAME,
+  WidgetConfigurationType.STANDALONE_RICH_TEXT,
+  WidgetConfigurationType.RECORD_TABLE,
+  WidgetConfigurationType.FRONT_COMPONENT,
+  WidgetConfigurationType.TASKS,
+  WidgetConfigurationType.FIELD,
+  WidgetConfigurationType.FIELDS,
+] as const;
+
+export const isSaveWidgetConfigurationType = (
+  configurationType: string,
+): configurationType is (typeof SAVE_WIDGET_CONFIGURATION_TYPES)[number] =>
+  (SAVE_WIDGET_CONFIGURATION_TYPES as readonly string[]).includes(
+    configurationType,
+  );
+
+const otherWidgetConfigurationTypes = Object.values(
+  WidgetConfigurationType,
+).filter(
+  (configurationType) => !isSaveWidgetConfigurationType(configurationType),
+) as [WidgetConfigurationType, ...WidgetConfigurationType[]];
+
+const fieldWidgetConfigSchema = z.object({
+  configurationType: z.literal(WidgetConfigurationType.FIELD),
+  fieldName: z.string().optional(),
+  fieldMetadataId: z.uuid().optional(),
+  fieldDisplayMode: z
+    .enum(FieldDisplayMode)
+    .describe(
+      'TABLE shows related records in a table; on a record page, a view scoped to the current record is created when the widget has none.',
+    ),
+  nestedRelationFieldMetadataId: z.uuid().nullable().optional(),
+  viewId: z.uuid().optional(),
+  isUIEditable: z.boolean().optional(),
+});
+
+const fieldsWidgetConfigSchema = z.object({
+  configurationType: z.literal(WidgetConfigurationType.FIELDS),
+  viewId: z
+    .uuid()
+    .describe(
+      'A FIELDS_WIDGET view on the record page object, created with create_view.',
+    ),
+  newFieldDefaultVisibility: z.boolean().optional(),
+  shouldAllowUserToSeeHiddenFields: z.boolean().optional(),
+});
+
+const toPartialConfigSchema = <
+  TShape extends { configurationType: z.ZodLiteral<WidgetConfigurationType> },
+>(
+  schema: z.ZodObject<TShape>,
+) => schema.partial().required({ configurationType: true } as never);
+
+// Validates a configuration once the keys left out of an update are filled from the stored one
+export const completeSaveWidgetConfigurationSchema = z.discriminatedUnion(
+  'configurationType',
+  [
+    ...widgetConfigurationSchemaWithoutDefaults.unwrap().options,
+    fieldWidgetConfigSchema,
+    fieldsWidgetConfigSchema,
+  ],
+);
+
+// Built-in record page widgets (notes, emails, timeline…) are moved, renamed or removed, never configured
+export const saveWidgetConfigurationSchema = z.union([
+  z.discriminatedUnion('configurationType', [
+    toPartialConfigSchema(aggregateChartConfigSchemaBase),
+    toPartialConfigSchema(barChartConfigSchemaCore),
+    toPartialConfigSchema(lineChartConfigSchemaCore),
+    toPartialConfigSchema(pieChartConfigSchemaCore),
+    toPartialConfigSchema(iframeConfigSchema),
+    toPartialConfigSchema(richTextConfigSchema),
+    toPartialConfigSchema(recordTableConfigSchema),
+    toPartialConfigSchema(frontComponentConfigSchema),
+    tasksConfigSchema,
+    toPartialConfigSchema(fieldWidgetConfigSchema),
+    toPartialConfigSchema(fieldsWidgetConfigSchema),
+  ]),
+  z.looseObject({ configurationType: z.enum(otherWidgetConfigurationTypes) }),
+]);
+
+export type SaveWidgetConfigurationInput = z.infer<
+  typeof saveWidgetConfigurationSchema
+>;
 
 export { AggregateOperations, WidgetConfigurationType };

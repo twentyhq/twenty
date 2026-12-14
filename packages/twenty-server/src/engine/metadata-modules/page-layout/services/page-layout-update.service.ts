@@ -48,6 +48,11 @@ import { DashboardSyncService } from 'src/modules/dashboard-sync/services/dashbo
 import { dispatchIsActiveUpdateToAuthoredOverride } from 'src/engine/metadata-modules/overrides/utils/dispatch-is-active-update-to-authored-override.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 
+export type PageLayoutWithTabsUpdatePlan = Record<
+  'tabs' | 'widgets',
+  Record<'created' | 'updated' | 'removed', string[]>
+>;
+
 type UpdatePageLayoutWithTabsParams = {
   id: string;
   workspaceId: string;
@@ -73,6 +78,75 @@ export class PageLayoutUpdateService {
     workspaceId,
     input,
   }: UpdatePageLayoutWithTabsParams): Promise<PageLayoutDTO> {
+    const { orphanedViewIds } = await this.validateAndRunPageLayoutMigration({
+      id,
+      workspaceId,
+      input,
+      dryRun: false,
+    });
+
+    const {
+      flatPageLayoutMaps: recomputedFlatPageLayoutMaps,
+      flatPageLayoutTabMaps: recomputedFlatPageLayoutTabMaps,
+      flatPageLayoutWidgetMaps: recomputedFlatPageLayoutWidgetMaps,
+    } = await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      {
+        workspaceId,
+        flatMapsKeys: [
+          'flatPageLayoutMaps',
+          'flatPageLayoutTabMaps',
+          'flatPageLayoutWidgetMaps',
+        ],
+      },
+    );
+
+    const flatLayout = findFlatEntityByIdInFlatEntityMapsOrThrow({
+      flatEntityId: id,
+      flatEntityMaps: recomputedFlatPageLayoutMaps,
+    });
+
+    await this.dashboardSyncService.updateLinkedDashboardsUpdatedAtByPageLayoutId(
+      {
+        pageLayoutId: id,
+        workspaceId,
+        updatedAt: new Date(flatLayout.updatedAt),
+      },
+    );
+
+    await this.destroyOrphanedFieldsWidgetViews({
+      viewIds: orphanedViewIds,
+      workspaceId,
+    });
+
+    return fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
+      reconstructFlatPageLayoutWithTabsAndWidgets({
+        layout: flatLayout,
+        flatPageLayoutTabMaps: recomputedFlatPageLayoutTabMaps,
+        flatPageLayoutWidgetMaps: recomputedFlatPageLayoutWidgetMaps,
+      }),
+    );
+  }
+
+  async planPageLayoutWithTabsUpdate(
+    params: UpdatePageLayoutWithTabsParams,
+  ): Promise<PageLayoutWithTabsUpdatePlan> {
+    const { plan } = await this.validateAndRunPageLayoutMigration({
+      ...params,
+      dryRun: true,
+    });
+
+    return plan;
+  }
+
+  private async validateAndRunPageLayoutMigration({
+    id,
+    workspaceId,
+    input,
+    dryRun,
+  }: UpdatePageLayoutWithTabsParams & { dryRun: boolean }): Promise<{
+    plan: PageLayoutWithTabsUpdatePlan;
+    orphanedViewIds: string[];
+  }> {
     const {
       flatPageLayoutMaps,
       flatPageLayoutTabMaps,
@@ -246,6 +320,7 @@ export class PageLayoutUpdateService {
           isSystemBuild: false,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
+          dryRun,
         },
       );
 
@@ -256,46 +331,49 @@ export class PageLayoutUpdateService {
       );
     }
 
-    const {
-      flatPageLayoutMaps: recomputedFlatPageLayoutMaps,
-      flatPageLayoutTabMaps: recomputedFlatPageLayoutTabMaps,
-      flatPageLayoutWidgetMaps: recomputedFlatPageLayoutWidgetMaps,
-    } = await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-      {
-        workspaceId,
-        flatMapsKeys: [
-          'flatPageLayoutMaps',
-          'flatPageLayoutTabMaps',
-          'flatPageLayoutWidgetMaps',
-        ],
+    const removedTabIds = new Set(
+      [...tabsToUpdate.filter((tab) => !tab.isActive), ...tabsToDelete].map(
+        (tab) => tab.id,
+      ),
+    );
+    const removedWidgetIds = new Set(
+      [
+        ...widgetsToUpdate.filter((widget) => !widget.isActive),
+        ...widgetsToDelete,
+      ].map((widget) => widget.id),
+    );
+    const toTitles = (
+      entities: { id: string; title: string }[],
+      removedIds: Set<string>,
+      isRemoved: boolean,
+    ) =>
+      entities
+        .filter((entity) => removedIds.has(entity.id) === isRemoved)
+        .map((entity) => entity.title);
+
+    return {
+      plan: {
+        tabs: {
+          created: tabsToCreate.map((tab) => tab.title),
+          updated: toTitles(tabsToUpdate, removedTabIds, false),
+          removed: toTitles(
+            [...tabsToUpdate, ...tabsToDelete],
+            removedTabIds,
+            true,
+          ),
+        },
+        widgets: {
+          created: widgetsToCreate.map((widget) => widget.title),
+          updated: toTitles(widgetsToUpdate, removedWidgetIds, false),
+          removed: toTitles(
+            [...widgetsToUpdate, ...widgetsToDelete],
+            removedWidgetIds,
+            true,
+          ),
+        },
       },
-    );
-
-    const flatLayout = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityId: id,
-      flatEntityMaps: recomputedFlatPageLayoutMaps,
-    });
-
-    await this.dashboardSyncService.updateLinkedDashboardsUpdatedAtByPageLayoutId(
-      {
-        pageLayoutId: id,
-        workspaceId,
-        updatedAt: new Date(flatLayout.updatedAt),
-      },
-    );
-
-    await this.destroyOrphanedFieldsWidgetViews({
-      viewIds: orphanedViewIds,
-      workspaceId,
-    });
-
-    return fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
-      reconstructFlatPageLayoutWithTabsAndWidgets({
-        layout: flatLayout,
-        flatPageLayoutTabMaps: recomputedFlatPageLayoutTabMaps,
-        flatPageLayoutWidgetMaps: recomputedFlatPageLayoutWidgetMaps,
-      }),
-    );
+      orphanedViewIds,
+    };
   }
 
   private computeTabOperations({
@@ -367,7 +445,7 @@ export class PageLayoutUpdateService {
             workspaceCustomApplicationUniversalIdentifier,
           widgetIds: [],
           widgetUniversalIdentifiers: [],
-          icon: null,
+          icon: tabInput.icon ?? null,
           layoutMode: tabInput.layoutMode ?? PageLayoutTabLayoutMode.GRID,
           conditionalAvailability: tabInput.conditionalAvailability ?? null,
           overrides: null,

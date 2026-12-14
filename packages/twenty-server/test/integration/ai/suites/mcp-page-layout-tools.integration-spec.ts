@@ -1,5 +1,4 @@
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
-import { destroyOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/destroy-one-page-layout-tab.util';
 import { createOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/create-one-page-layout-widget.util';
 import { destroyOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/destroy-one-page-layout-widget.util';
 import { updateOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/update-one-page-layout-widget.util';
@@ -28,9 +27,7 @@ import { type FieldMetadataEntity } from 'src/engine/metadata-modules/field-meta
 import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layout-tab/entities/page-layout-tab.entity';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { type CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
 import { type GetPageLayoutTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout.tool';
-import { type UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type GetWidgetDataTool } from 'src/modules/dashboard/tools/get-widget-data.tool';
 
@@ -41,14 +38,13 @@ type GetWidgetDataResult = {
   view: { id: string; mainGroupByFieldMetadataId: string | null } | null;
 };
 
-type UpdateWidgetViewSettings = Omit<
-  Parameters<UpdatePageLayoutWidgetViewTool['execute']>[0]['input'],
-  'id'
->;
-
 type GetPageLayoutResult = NonNullable<
   Awaited<ReturnType<GetPageLayoutTool['execute']>>['result']
 >;
+
+type PageLayoutTab = GetPageLayoutResult['tabs'][number];
+
+type SaveTabInput = Record<string, unknown> & { id?: string };
 
 const runPageLayoutTool = async <TResult>({
   toolName,
@@ -79,24 +75,98 @@ describe('MCP page layout tools (integration)', () => {
   let cardWidgetId: string;
   let inactiveWidgetId: string;
 
-  const widgetArguments = (
-    settings: Pick<
-      Parameters<CreatePageLayoutWidgetTool['execute']>[0]['input'],
-      'type' | 'configuration' | 'objectName'
-    >,
-    row = 3,
-  ) => ({
-    ...settings,
-    title: `${NAME_PREFIX} ${settings.type}`,
-    pageLayoutTabId,
-    position: {
-      layoutMode: PageLayoutTabLayoutMode.GRID,
-      row,
-      column: 0,
-      rowSpan: 1,
-      columnSpan: 1,
-    },
+  const gridPosition = (row: number) => ({
+    layoutMode: PageLayoutTabLayoutMode.GRID as const,
+    row,
+    column: 0,
+    rowSpan: 1,
+    columnSpan: 1,
   });
+
+  const readTabs = async (id = pageLayoutId) =>
+    (
+      await runPageLayoutTool<GetPageLayoutResult>({
+        toolName: 'get_page_layout',
+        toolArguments: { id },
+      })
+    ).tabs;
+
+  const savePageLayout = (toolArguments: Record<string, unknown>) =>
+    executeToolThroughMcp<GetPageLayoutResult>({
+      toolName: 'save_page_layout',
+      toolArguments: { id: pageLayoutId, ...toolArguments },
+    });
+
+  // Sends every current tab by id, so only the given tab changes
+  const saveTabs = async ({
+    id = pageLayoutId,
+    changeTabs,
+  }: {
+    id?: string;
+    changeTabs: (tabs: PageLayoutTab[]) => SaveTabInput[];
+  }) =>
+    executeToolThroughMcp<GetPageLayoutResult>({
+      toolName: 'save_page_layout',
+      toolArguments: { id, tabs: changeTabs(await readTabs(id)) },
+    });
+
+  const keepTabs = (tabs: PageLayoutTab[]) => tabs.map(({ id }) => ({ id }));
+
+  const saveWidget = async (
+    widgetId: string,
+    change: Record<string, unknown>,
+  ) =>
+    saveTabs({
+      changeTabs: (tabs) =>
+        tabs.map((tab) =>
+          tab.widgets.some(({ id }) => id === widgetId)
+            ? {
+                id: tab.id,
+                widgets: tab.widgets.map(({ id }) =>
+                  id === widgetId ? { id, ...change } : { id },
+                ),
+              }
+            : { id: tab.id },
+        ),
+    });
+
+  const addWidgetToGridTab = (widget: Record<string, unknown>) =>
+    saveTabs({
+      changeTabs: (tabs) =>
+        tabs.map((tab) =>
+          tab.id === pageLayoutTabId
+            ? {
+                id: tab.id,
+                widgets: [
+                  ...tab.widgets.map(({ id }) => ({ id })),
+                  { position: gridPosition(3), ...widget },
+                ],
+              }
+            : { id: tab.id },
+        ),
+    });
+
+  const findWidgetIdByTitle = (
+    pageLayout: GetPageLayoutResult | undefined,
+    title: string,
+  ) => {
+    const widget = pageLayout?.tabs
+      .flatMap(({ widgets }) => widgets)
+      .find((candidate) => candidate.title === title);
+
+    jestExpectToBeDefined(widget);
+
+    return widget.id;
+  };
+
+  const destroyWidget = async (widgetId: string | undefined) => {
+    if (isDefined(widgetId)) {
+      await destroyOnePageLayoutWidget({
+        expectToFail: false,
+        input: { id: widgetId },
+      });
+    }
+  };
 
   const createFieldWidget = async ({
     title,
@@ -120,13 +190,7 @@ describe('MCP page layout tools (integration)', () => {
         type: WidgetType.FIELD,
         pageLayoutTabId,
         objectMetadataId: companyObjectMetadataId,
-        position: {
-          layoutMode: PageLayoutTabLayoutMode.GRID,
-          row,
-          column: 0,
-          rowSpan: 1,
-          columnSpan: 1,
-        },
+        position: gridPosition(row),
         configuration: {
           configurationType: WidgetConfigurationType.FIELD,
           fieldMetadataId,
@@ -164,15 +228,31 @@ describe('MCP page layout tools (integration)', () => {
 
     pageLayoutId = layoutData.createPageLayout.id;
 
-    const gridTab = await runPageLayoutTool<{ pageLayoutTabId: string }>({
-      toolName: 'create_page_layout_tab',
-      toolArguments: {
-        title: `${NAME_PREFIX} tab`,
-        pageLayoutId,
-        layoutMode: PageLayoutTabLayoutMode.GRID,
-      },
+    const saved = await savePageLayout({
+      tabs: [
+        {
+          title: `${NAME_PREFIX} tab`,
+          layoutMode: PageLayoutTabLayoutMode.GRID,
+          widgets: [
+            {
+              title: `${NAME_PREFIX} opportunity cards`,
+              type: WidgetType.FIELD,
+              position: gridPosition(1),
+              configuration: {
+                configurationType: WidgetConfigurationType.FIELD,
+                fieldName: 'opportunities',
+                fieldDisplayMode: FieldDisplayMode.CARD,
+              },
+            },
+          ],
+        },
+      ],
     });
-    pageLayoutTabId = gridTab.pageLayoutTabId;
+
+    expect(saved.error).toBeUndefined();
+    jestExpectToBeDefined(saved.result);
+    pageLayoutTabId = saved.result.tabs[0].id;
+    cardWidgetId = saved.result.tabs[0].widgets[0].id;
 
     const { data: viewData } = await createOneView({
       expectToFail: false,
@@ -194,21 +274,6 @@ describe('MCP page layout tools (integration)', () => {
       fieldDisplayMode: FieldDisplayMode.TABLE,
       widgetViewId: viewId,
     });
-    const card = await runPageLayoutTool<{ widgetId: string }>({
-      toolName: 'create_page_layout_widget',
-      toolArguments: widgetArguments(
-        {
-          type: WidgetType.FIELD,
-          configuration: {
-            configurationType: WidgetConfigurationType.FIELD,
-            fieldName: 'opportunities',
-            fieldDisplayMode: FieldDisplayMode.CARD,
-          },
-        },
-        1,
-      ),
-    });
-    cardWidgetId = card.widgetId;
     inactiveWidgetId = await createFieldWidget({
       title: `${NAME_PREFIX} inactive cards`,
       row: 2,
@@ -223,107 +288,109 @@ describe('MCP page layout tools (integration)', () => {
   });
 
   afterAll(async () => {
-    for (const widgetId of [
-      relatedRecordsWidgetId,
-      cardWidgetId,
-      inactiveWidgetId,
-    ]) {
-      await destroyOnePageLayoutWidget({
-        expectToFail: false,
-        input: { id: widgetId },
-      });
-    }
-    await destroyOneView({ expectToFail: false, viewId });
-    await destroyOnePageLayoutTab({
-      expectToFail: false,
-      input: { id: pageLayoutTabId },
-    });
     await destroyOnePageLayout({
       expectToFail: false,
       input: { id: pageLayoutId },
     });
+    await destroyOneView({ expectToFail: false, viewId });
   });
 
-  it('places a widget by list index and moves another into the tab', async () => {
-    const tab = await runPageLayoutTool<{
-      pageLayoutTabId: string;
-      layoutMode: PageLayoutTabLayoutMode;
-    }>({
-      toolName: 'create_page_layout_tab',
-      toolArguments: { pageLayoutId, title: `${NAME_PREFIX} details` },
-    });
-    let widgetId: string | undefined;
-    let movedWidgetId: string | undefined;
-    try {
-      expect(tab.layoutMode).toBe(PageLayoutTabLayoutMode.VERTICAL_LIST);
-      const position = { layoutMode: tab.layoutMode, index: 0 };
-      const widget = await runPageLayoutTool<{ widgetId: string }>({
-        toolName: 'create_page_layout_widget',
-        toolArguments: {
-          pageLayoutTabId: tab.pageLayoutTabId,
-          title: 'Company name',
-          type: WidgetType.FIELD,
-          configuration: {
-            configurationType: WidgetConfigurationType.FIELD,
-            fieldName: 'name',
-            fieldDisplayMode: FieldDisplayMode.FIELD,
-          },
-          position,
+  it('adds a tab, places a widget by list index and moves another into it', async () => {
+    const saved = await saveTabs({
+      changeTabs: (tabs) => [
+        ...keepTabs(tabs),
+        {
+          title: `${NAME_PREFIX} details`,
+          widgets: [
+            {
+              title: 'Company name',
+              type: WidgetType.FIELD,
+              position: {
+                layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+                index: 0,
+              },
+              configuration: {
+                configurationType: WidgetConfigurationType.FIELD,
+                fieldName: 'name',
+                fieldDisplayMode: FieldDisplayMode.FIELD,
+              },
+            },
+          ],
         },
+      ],
+    });
+
+    expect(saved.error).toBeUndefined();
+
+    const detailsTab = saved.result?.tabs.find(
+      ({ title }) => title === `${NAME_PREFIX} details`,
+    );
+
+    jestExpectToBeDefined(detailsTab);
+    expect(detailsTab.layoutMode).toBe(PageLayoutTabLayoutMode.VERTICAL_LIST);
+
+    const movedWidgetId = await createFieldWidget({
+      title: 'Moved',
+      row: 20,
+      fieldMetadataId: await findFieldMetadataIdByName({
+        objectMetadataId: companyObjectMetadataId,
+        fieldName: 'name',
+      }),
+      fieldDisplayMode: FieldDisplayMode.FIELD,
+    });
+    const destination = {
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      index: 1,
+    };
+
+    try {
+      const moved = await saveTabs({
+        changeTabs: (tabs) =>
+          tabs.map((tab) => {
+            if (tab.id === pageLayoutTabId) {
+              return {
+                id: tab.id,
+                widgets: tab.widgets
+                  .filter(({ id }) => id !== movedWidgetId)
+                  .map(({ id }) => ({ id })),
+              };
+            }
+
+            return tab.id === detailsTab.id
+              ? {
+                  id: tab.id,
+                  widgets: [
+                    ...tab.widgets.map(({ id }) => ({ id })),
+                    { id: movedWidgetId, position: destination },
+                  ],
+                }
+              : { id: tab.id };
+          }),
       });
-      widgetId = widget.widgetId;
+
+      expect(moved.error).toBeUndefined();
       expect(
         await runPageLayoutTool<GetWidgetDataResult>({
           toolName: 'get_widget_data',
-          toolArguments: { widgetId: widgetId },
+          toolArguments: { widgetId: movedWidgetId },
         }),
       ).toMatchObject({
-        widget: { pageLayoutTabId: tab.pageLayoutTabId, position },
+        widget: { pageLayoutTabId: detailsTab.id, position: destination },
       });
-
-      movedWidgetId = await createFieldWidget({
-        title: 'Moved',
-        row: 20,
-        fieldMetadataId: await findFieldMetadataIdByName({
-          objectMetadataId: companyObjectMetadataId,
-          fieldName: 'name',
-        }),
-        fieldDisplayMode: FieldDisplayMode.FIELD,
-      });
-      const destination = {
-        pageLayoutTabId: tab.pageLayoutTabId,
-        position: { ...position, index: 1 },
-      };
-
-      expect(
-        await runPageLayoutTool({
-          toolName: 'update_page_layout_widget',
-          toolArguments: { id: movedWidgetId, ...destination },
-        }),
-      ).toMatchObject(destination);
     } finally {
-      for (const createdWidgetId of [widgetId, movedWidgetId]) {
-        if (isDefined(createdWidgetId)) {
-          await destroyOnePageLayoutWidget({
-            expectToFail: false,
-            input: { id: createdWidgetId },
-          });
-        }
-      }
-      await destroyOnePageLayoutTab({
-        expectToFail: false,
-        input: { id: tab.pageLayoutTabId },
-      });
+      expect(
+        (
+          await saveTabs({
+            changeTabs: (tabs) =>
+              keepTabs(tabs).filter(({ id }) => id !== detailsTab.id),
+          })
+        ).error,
+      ).toBeUndefined();
     }
   });
 
   it('should list each widget with its layout and field', async () => {
-    const { tabs } = await runPageLayoutTool<GetPageLayoutResult>({
-      toolName: 'get_page_layout',
-      toolArguments: { id: pageLayoutId },
-    });
-
-    const listedWidgets = tabs.flatMap(({ widgets }) => widgets);
+    const listedWidgets = (await readTabs()).flatMap(({ widgets }) => widgets);
 
     expect(listedWidgets).toEqual(
       expect.arrayContaining([
@@ -346,74 +413,67 @@ describe('MCP page layout tools (integration)', () => {
     expect(listedWidgets.map(({ id }) => id)).not.toContain(inactiveWidgetId);
   });
 
-  const readLayoutTabs = async () => {
-    const { tabs } = await runPageLayoutTool<GetPageLayoutResult>({
-      toolName: 'get_page_layout',
-      toolArguments: { id: pageLayoutId },
-    });
-    return tabs;
-  };
-
-  it('renames a populated tab and changes only its icon through MCP', async () => {
+  it('renames a populated tab and changes only its icon', async () => {
     const readTab = async () => {
-      const tab = (await readLayoutTabs()).find(
-        ({ id }) => id === pageLayoutTabId,
-      );
+      const tab = (await readTabs()).find(({ id }) => id === pageLayoutTabId);
+
       jestExpectToBeDefined(tab);
+
       return tab;
     };
+    const changeTab = (change: Record<string, unknown>) =>
+      saveTabs({
+        changeTabs: (tabs) =>
+          tabs.map(({ id }) =>
+            id === pageLayoutTabId ? { id, ...change } : { id },
+          ),
+      });
 
     const before = await readTab();
-    expect(before.widgets.map(({ id }) => id)).toContain(cardWidgetId);
     const title = 'Company overview';
     const icon = 'IconBuilding';
-    await runPageLayoutTool({
-      toolName: 'update_page_layout_tab',
-      toolArguments: { id: pageLayoutTabId, title },
-    });
-    await runPageLayoutTool({
-      toolName: 'update_page_layout_tab',
-      toolArguments: { id: pageLayoutTabId, icon },
-    });
 
+    expect(before.widgets.map(({ id }) => id)).toContain(cardWidgetId);
+    expect((await changeTab({ title })).error).toBeUndefined();
+    expect((await changeTab({ icon })).error).toBeUndefined();
     expect(await readTab()).toEqual({ ...before, title, icon });
   });
 
-  it('moves a tab between two others through MCP', async () => {
-    const createdIds: string[] = [];
-    const createTab = async (position: number) => {
-      const { pageLayoutTabId: id } = await runPageLayoutTool<{
-        pageLayoutTabId: string;
-      }>({
-        toolName: 'create_page_layout_tab',
-        toolArguments: { pageLayoutId, title: `Tab ${position}`, position },
-      });
-      createdIds.push(id);
-      return id;
-    };
+  it('reorders tabs by their order in the list', async () => {
+    const added = await saveTabs({
+      changeTabs: (tabs) => [
+        ...keepTabs(tabs),
+        { title: 'Second' },
+        { title: 'Third' },
+      ],
+    });
+
+    expect(added.error).toBeUndefined();
+    jestExpectToBeDefined(added.result);
+
+    const [first, second, third] = added.result.tabs;
 
     try {
-      const first = await createTab(10);
-      const last = await createTab(30);
-      const before = await readLayoutTabs();
-      expect(before.map(({ id }) => id)).toEqual([
-        pageLayoutTabId,
-        first,
-        last,
-      ]);
-
       expect(
-        await runPageLayoutTool({
-          toolName: 'update_page_layout_tab',
-          toolArguments: { id: last, position: 5.5 },
-        }),
-      ).toMatchObject({ id: last, position: 5.5 });
+        (await savePageLayout({ dryRun: true, tabs: [{ id: first.id }] }))
+          .result,
+      ).toMatchObject({
+        dryRun: true,
+        changes: { tabs: { removed: ['Second', 'Third'] } },
+      });
 
-      expect(await readLayoutTabs()).toEqual([before[0], before[2], before[1]]);
+      const reordered = await savePageLayout({
+        tabs: [{ id: first.id }, { id: third.id }, { id: second.id }],
+      });
+
+      expect(reordered.error).toBeUndefined();
+      expect((await readTabs()).map(({ id }) => id)).toEqual([
+        first.id,
+        third.id,
+        second.id,
+      ]);
     } finally {
-      for (const id of createdIds) {
-        await destroyOnePageLayoutTab({ expectToFail: false, input: { id } });
-      }
+      await savePageLayout({ tabs: [{ id: first.id }] });
     }
   });
 
@@ -442,10 +502,11 @@ describe('MCP page layout tools (integration)', () => {
       toolName: 'list_view_fields',
       toolArguments: { viewId: view.id },
     });
+
     expect(fields).toMatchObject({ viewFields: expect.any(Array) });
   });
 
-  it('attaches a Fields widget to a dedicated view created through MCP', async () => {
+  it('attaches a Fields widget to a dedicated view', async () => {
     const { id } = await runPageLayoutTool<{ id: string }>({
       toolName: 'create_view',
       toolArguments: {
@@ -455,52 +516,36 @@ describe('MCP page layout tools (integration)', () => {
         icon: 'IconListDetails',
       },
     });
+    const fieldsWidget = {
+      title: `${NAME_PREFIX} fields`,
+      type: WidgetType.FIELDS,
+      configuration: {
+        configurationType: WidgetConfigurationType.FIELDS,
+        viewId: id,
+        newFieldDefaultVisibility: true,
+      },
+    };
     let widgetId: string | undefined;
+
     try {
-      const fieldsWidget = widgetArguments({
-        type: WidgetType.FIELDS,
-        configuration: {
-          configurationType: WidgetConfigurationType.FIELDS,
-          viewId: id,
-        },
-      });
-      const added = await runPageLayoutTool<{ widgetId: string }>({
-        toolName: 'create_page_layout_widget',
-        toolArguments: fieldsWidget,
-      });
-      widgetId = added.widgetId;
-      const { data: opportunityViews } = await findViews({
-        objectMetadataId: await findObjectMetadataIdByName('opportunity'),
-        gqlFields: 'id type',
-        expectToFail: false,
-      });
-      const opportunityFields = opportunityViews.getViews.find(
-        (view) => view.type === ViewType.FIELDS_WIDGET,
-      );
-      jestExpectToBeDefined(opportunityFields);
-      const { errors } = await updateOnePageLayoutWidget({
-        expectToFail: true,
-        input: {
-          id: widgetId,
-          configuration: {
-            configurationType: WidgetConfigurationType.FIELDS,
-            viewId: opportunityFields.id,
-            newFieldDefaultVisibility: true,
-          },
-        },
-      });
-      expect(errors).toEqual([
-        expect.objectContaining({
-          extensions: expect.objectContaining({
-            userFriendlyMessage:
-              'Choose a shared Fields widget view on the record page object.',
-          }),
+      expect(
+        await addWidgetToGridTab({
+          ...fieldsWidget,
+          objectName: 'opportunity',
         }),
-      ]);
+      ).toMatchObject({
+        success: false,
+        error: expect.stringContaining("record page's own object"),
+      });
+
+      const added = await addWidgetToGridTab(fieldsWidget);
+
+      expect(added.error).toBeUndefined();
+      widgetId = findWidgetIdByTitle(added.result, fieldsWidget.title);
       expect(
         await runPageLayoutTool<GetWidgetDataResult>({
           toolName: 'get_widget_data',
-          toolArguments: { widgetId: widgetId },
+          toolArguments: { widgetId },
         }),
       ).toMatchObject({
         widget: { configuration: { newFieldDefaultVisibility: true } },
@@ -510,37 +555,21 @@ describe('MCP page layout tools (integration)', () => {
           objectMetadataId: companyObjectMetadataId,
         },
       });
-      expect(
-        await executeToolThroughMcp({
-          toolName: 'create_page_layout_widget',
-          toolArguments: { ...fieldsWidget, objectName: 'opportunity' },
-        }),
-      ).toMatchObject({
-        success: false,
-        error: expect.stringContaining('record page for the selected object'),
-      });
     } finally {
-      if (isDefined(widgetId)) {
-        await destroyOnePageLayoutWidget({
-          expectToFail: false,
-          input: { id: widgetId },
-        });
-      }
+      await destroyWidget(widgetId);
       await destroyOneView({ expectToFail: false, viewId: id });
     }
   });
 
   it('rejects binding the opportunities Kanban view to a company Fields widget', async () => {
     expect(
-      await executeToolThroughMcp({
-        toolName: 'create_page_layout_widget',
-        toolArguments: widgetArguments({
-          type: WidgetType.FIELDS,
-          configuration: {
-            configurationType: WidgetConfigurationType.FIELDS,
-            viewId,
-          },
-        }),
+      await addWidgetToGridTab({
+        title: `${NAME_PREFIX} wrong fields`,
+        type: WidgetType.FIELDS,
+        configuration: {
+          configurationType: WidgetConfigurationType.FIELDS,
+          viewId,
+        },
       }),
     ).toMatchObject({
       success: false,
@@ -548,159 +577,13 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
-  it('updates a related-records layout and grouping with the same view, columns and current-record filter', async () => {
-    const currentRecord = {
-      isCurrentRecordSelected: true,
-      selectedRecordIds: [],
-    };
-    const { id: pipelineViewId } = await runPageLayoutTool<{ id: string }>({
-      toolName: 'upsert_complete_view',
-      toolArguments: {
-        name: NAME_PREFIX + ' pipeline',
-        objectName: 'opportunity',
-        type: ViewType.KANBAN_WIDGET,
-        mainGroupByFieldName: 'stage',
-        fields: [
-          { fieldName: 'name', size: 240 },
-          { fieldName: 'amount', size: 180 },
-        ],
-        filters: [
-          {
-            fieldName: 'company',
-            operand: ViewFilterOperand.IS,
-            value: currentRecord,
-          },
-        ],
-      },
-    });
-    let widgetId: string | undefined;
-    try {
-      widgetId = await createFieldWidget({
-        title: NAME_PREFIX + ' pipeline',
-        row: 3,
-        fieldMetadataId: await findFieldMetadataIdByName({
-          objectMetadataId: companyObjectMetadataId,
-          fieldName: 'opportunities',
-        }),
-        fieldDisplayMode: FieldDisplayMode.TABLE,
-        widgetViewId: pipelineViewId,
-      });
-      const readWidget = () =>
-        runPageLayoutTool<GetWidgetDataResult>({
-          toolName: 'get_widget_data',
-          toolArguments: { widgetId: widgetId },
-        });
-      const readFields = () =>
-        runPageLayoutTool({
-          toolName: 'list_view_fields',
-          toolArguments: { viewId: pipelineViewId },
-        });
-      const readFilters = () =>
-        runPageLayoutTool({
-          toolName: 'list_view_filters',
-          toolArguments: { viewId: pipelineViewId },
-        });
-
-      expect(await readWidget()).toMatchObject({
-        widget: { layout: 'KANBAN' },
-        view: { id: pipelineViewId, type: ViewType.KANBAN_WIDGET },
-      });
-      const fields = await readFields();
-      const filters = await readFilters();
-      expect(fields).toMatchObject({
-        viewFields: [
-          { fieldName: 'name', position: 0, size: 240 },
-          { fieldName: 'amount', position: 1, size: 180 },
-        ],
-      });
-      expect(filters).toMatchObject({
-        viewFilters: [{ operand: ViewFilterOperand.IS, value: currentRecord }],
-      });
-
-      const updateView = (settings: UpdateWidgetViewSettings) =>
-        runPageLayoutTool({
-          toolName: 'update_page_layout_widget_view',
-          toolArguments: { id: widgetId, ...settings },
-        });
-
-      await updateView({ type: ViewType.LIST_WIDGET });
-
-      expect(await readWidget()).toMatchObject({
-        widget: { layout: 'LIST' },
-        view: { id: pipelineViewId, type: ViewType.LIST_WIDGET },
-      });
-      await updateView({ mainGroupByFieldMetadataId: null });
-      expect((await readWidget()).view?.mainGroupByFieldMetadataId).toBeNull();
-
-      await updateView({
-        mainGroupByFieldMetadataId: stageFieldMetadataId,
-        shouldHideEmptyGroups: true,
-      });
-      const groupedList = {
-        id: pipelineViewId,
-        type: ViewType.LIST_WIDGET,
-        mainGroupByFieldMetadataId: stageFieldMetadataId,
-      };
-      expect((await readWidget()).view).toMatchObject({
-        ...groupedList,
-        shouldHideEmptyGroups: true,
-      });
-
-      await updateView({ shouldHideEmptyGroups: false });
-      expect((await readWidget()).view).toMatchObject({
-        ...groupedList,
-        shouldHideEmptyGroups: false,
-      });
-      expect(await readFields()).toEqual(fields);
-      expect(await readFilters()).toEqual(filters);
-    } finally {
-      if (isDefined(widgetId)) {
-        await destroyOnePageLayoutWidget({
-          expectToFail: false,
-          input: { id: widgetId },
-        });
-      }
-      await destroyOneView({ expectToFail: false, viewId: pipelineViewId });
-    }
-  });
-
-  it.each([
-    ['task', 'status', 'Group by field must belong to the view object'],
-    ['opportunity', 'company', 'Widget group by field must be a select field'],
-  ])(
-    'rejects grouping an Opportunities widget by %s.%s',
-    async (objectName, fieldName, message) => {
-      const groupByFieldMetadataId = await findFieldMetadataIdByName({
-        objectMetadataId: await findObjectMetadataIdByName(objectName),
-        fieldName,
-      });
-
-      expect(
-        await executeToolThroughMcp({
-          toolName: 'update_page_layout_widget_view',
-          toolArguments: {
-            id: relatedRecordsWidgetId,
-            mainGroupByFieldMetadataId: groupByFieldMetadataId,
-          },
-        }),
-      ).toMatchObject({
-        success: false,
-        error: expect.stringContaining(message),
-      });
-
-      const { view } = await runPageLayoutTool<GetWidgetDataResult>({
-        toolName: 'get_widget_data',
-        toolArguments: { widgetId: relatedRecordsWidgetId },
-      });
-      expect(view?.mainGroupByFieldMetadataId).toBe(stageFieldMetadataId);
-    },
-  );
-
   it('restores a related-records view only when it is scoped to the current record', async () => {
-    const updateDisplay = (displaySettings: Record<string, unknown>) =>
-      executeToolThroughMcp({
-        toolName: 'update_page_layout_widget',
-        toolArguments: { id: relatedRecordsWidgetId, ...displaySettings },
+    const updateDisplay = (configuration: Record<string, unknown>) =>
+      saveWidget(relatedRecordsWidgetId, {
+        configuration: {
+          configurationType: WidgetConfigurationType.FIELD,
+          ...configuration,
+        },
       });
     const readWidget = () =>
       runPageLayoutTool<GetWidgetDataResult>({
@@ -711,16 +594,14 @@ describe('MCP page layout tools (integration)', () => {
     expect(await readWidget()).toMatchObject({
       widget: { isUIEditable: true },
     });
-    const card = await updateDisplay({
-      fieldDisplayMode: FieldDisplayMode.CARD,
-    });
-    expect(card).toMatchObject({ success: true });
-    expect(card.result).not.toHaveProperty('configuration.viewId');
-    const renamed = await updateDisplay({
-      title: NAME_PREFIX + ' opportunity cards',
-    });
-    expect(renamed).toMatchObject({ success: true });
-    expect(renamed.result).not.toHaveProperty('configuration.viewId');
+    expect(
+      await updateDisplay({ fieldDisplayMode: FieldDisplayMode.CARD }),
+    ).toMatchObject({ success: true });
+    expect(
+      await saveWidget(relatedRecordsWidgetId, {
+        title: `${NAME_PREFIX} opportunity board as cards`,
+      }),
+    ).toMatchObject({ success: true });
     expect(await readWidget()).toMatchObject({
       widget: { layout: 'CARD', isUIEditable: null },
       view: null,
@@ -728,23 +609,26 @@ describe('MCP page layout tools (integration)', () => {
 
     const tableSettings = {
       fieldDisplayMode: FieldDisplayMode.TABLE,
+      viewId,
       isUIEditable: false,
     };
+
     expect(await updateDisplay(tableSettings)).toMatchObject({
       success: false,
       error: expect.stringContaining('scoped to the current record'),
     });
+
     const opportunityObjectMetadataId =
       await findObjectMetadataIdByName('opportunity');
-    const companyFieldMetadataId = await findFieldMetadataIdByName({
-      objectMetadataId: opportunityObjectMetadataId,
-      fieldName: 'company',
-    });
+
     await createOneViewFilter({
       expectToFail: false,
       input: {
         viewId,
-        fieldMetadataId: companyFieldMetadataId,
+        fieldMetadataId: await findFieldMetadataIdByName({
+          objectMetadataId: opportunityObjectMetadataId,
+          fieldName: 'company',
+        }),
         operand: ViewFilterOperand.IS,
         value: JSON.stringify({
           isCurrentRecordSelected: true,
@@ -765,20 +649,15 @@ describe('MCP page layout tools (integration)', () => {
       'supports these display modes',
     ],
     [{ isUIEditable: true }, 'Allow editing applies'],
-    [
-      {
-        fieldDisplayMode: FieldDisplayMode.FIELD,
-        type: WidgetType.RECORD_TABLE,
-      },
-      'configuration type',
-    ],
   ] as const)(
     'rejects unsupported settings %j on a relation card',
     async (settings, message) => {
       expect(
-        await executeToolThroughMcp({
-          toolName: 'update_page_layout_widget',
-          toolArguments: { id: cardWidgetId, ...settings },
+        await saveWidget(cardWidgetId, {
+          configuration: {
+            configurationType: WidgetConfigurationType.FIELD,
+            ...settings,
+          },
         }),
       ).toMatchObject({
         success: false,
@@ -787,85 +666,82 @@ describe('MCP page layout tools (integration)', () => {
     },
   );
 
-  it('applies Allow editing and record-table configuration in a single update', async () => {
-    const { data } = await createOnePageLayoutWidget({
-      expectToFail: false,
-      input: {
-        title: NAME_PREFIX + ' record table',
+  it('rejects a widget whose type does not match its configuration, creating no view', async () => {
+    const opportunityObjectMetadataId =
+      await findObjectMetadataIdByName('opportunity');
+    const listViewIds = async () =>
+      (
+        await findViews({
+          objectMetadataId: opportunityObjectMetadataId,
+          gqlFields: 'id',
+          expectToFail: false,
+        })
+      ).data.getViews.map(({ id }) => id);
+    const viewIdsBefore = await listViewIds();
+
+    expect(
+      await saveWidget(cardWidgetId, {
         type: WidgetType.RECORD_TABLE,
-        pageLayoutTabId,
-        position: {
-          layoutMode: PageLayoutTabLayoutMode.GRID,
-          row: 3,
-          column: 0,
-          rowSpan: 1,
-          columnSpan: 1,
-        },
         configuration: {
-          configurationType: WidgetConfigurationType.RECORD_TABLE,
-          viewId,
-          recordLimit: 12,
+          configurationType: WidgetConfigurationType.FIELD,
+          fieldDisplayMode: FieldDisplayMode.TABLE,
         },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining('configuration type'),
+    });
+    expect(await listViewIds()).toEqual(viewIdsBefore);
+  });
+
+  it('applies Allow editing and record-table configuration in a single update', async () => {
+    const added = await addWidgetToGridTab({
+      title: `${NAME_PREFIX} record table`,
+      type: WidgetType.RECORD_TABLE,
+      objectName: 'opportunity',
+      configuration: {
+        configurationType: WidgetConfigurationType.RECORD_TABLE,
+        viewId,
+        recordLimit: 12,
       },
     });
-    const widgetId = data.createPageLayoutWidget.id;
+
+    expect(added.error).toBeUndefined();
+
+    const widgetId = findWidgetIdByTitle(
+      added.result,
+      `${NAME_PREFIX} record table`,
+    );
+
     try {
-      const updated = await runPageLayoutTool({
-        toolName: 'update_page_layout_widget',
-        toolArguments: {
-          id: widgetId,
-          isUIEditable: false,
+      expect(
+        await saveWidget(widgetId, {
           configuration: {
             configurationType: WidgetConfigurationType.RECORD_TABLE,
-            viewId,
             recordLimit: 15,
-          },
-        },
-      });
-      expect(updated).toMatchObject({
-        configuration: { viewId, recordLimit: 15, isUIEditable: false },
-      });
-      expect(
-        await runPageLayoutTool({
-          toolName: 'update_page_layout_widget',
-          toolArguments: {
-            id: widgetId,
-            title: NAME_PREFIX + ' renamed table',
+            isUIEditable: false,
           },
         }),
-      ).toMatchObject({
-        configuration: { viewId, recordLimit: 15, isUIEditable: false },
-      });
+      ).toMatchObject({ success: true });
+      expect(
+        await saveWidget(widgetId, { title: `${NAME_PREFIX} renamed table` }),
+      ).toMatchObject({ success: true });
       expect(
         await runPageLayoutTool({
           toolName: 'get_widget_data',
-          toolArguments: { widgetId: widgetId },
+          toolArguments: { widgetId },
         }),
       ).toMatchObject({
-        widget: { isUIEditable: false, configuration: { recordLimit: 15 } },
+        widget: {
+          title: `${NAME_PREFIX} renamed table`,
+          isUIEditable: false,
+          configuration: { viewId, recordLimit: 15 },
+        },
         view: { id: viewId },
       });
     } finally {
-      await destroyOnePageLayoutWidget({
-        expectToFail: false,
-        input: { id: widgetId },
-      });
+      await destroyWidget(widgetId);
     }
-  });
-
-  it('cannot switch the view layout of a card widget without an embedded view', async () => {
-    expect(
-      await executeToolThroughMcp({
-        toolName: 'update_page_layout_widget_view',
-        toolArguments: { id: cardWidgetId, type: ViewType.LIST_WIDGET },
-      }),
-    ).toMatchObject({ success: false });
-    expect(
-      await runPageLayoutTool({
-        toolName: 'get_widget_data',
-        toolArguments: { widgetId: cardWidgetId },
-      }),
-    ).toMatchObject({ widget: { layout: 'CARD' }, view: null });
   });
 
   it.each([
@@ -904,21 +780,30 @@ describe('MCP page layout tools (integration)', () => {
           ? FieldDisplayMode.TABLE
           : FieldDisplayMode.CARD,
       });
-      const switchToTable = () =>
-        runPageLayoutTool<{ configuration: { viewId: string } }>({
-          toolName: 'update_page_layout_widget',
-          toolArguments: {
-            id: widgetId,
+      const switchToTable = async () => {
+        const saved = await saveWidget(widgetId, {
+          configuration: {
+            configurationType: WidgetConfigurationType.FIELD,
             fieldDisplayMode: FieldDisplayMode.TABLE,
           },
         });
+
+        expect(saved.error).toBeUndefined();
+
+        const { view } = await runPageLayoutTool<GetWidgetDataResult>({
+          toolName: 'get_widget_data',
+          toolArguments: { widgetId },
+        });
+
+        jestExpectToBeDefined(view);
+
+        return view.id;
+      };
       let createdViewId: string | undefined;
 
       try {
-        createdViewId = (await switchToTable()).configuration.viewId;
-        expect((await switchToTable()).configuration.viewId).toBe(
-          createdViewId,
-        );
+        createdViewId = await switchToTable();
+        expect(await switchToTable()).toBe(createdViewId);
 
         const { viewFields } = await runPageLayoutTool<{
           viewFields: { fieldMetadataId: string; position: number }[];
@@ -926,6 +811,7 @@ describe('MCP page layout tools (integration)', () => {
           toolName: 'list_view_fields',
           toolArguments: { viewId: createdViewId },
         });
+
         expect(viewFields).toContainEqual(
           expect.objectContaining({
             fieldMetadataId: await findFieldMetadataIdByName({
@@ -942,6 +828,7 @@ describe('MCP page layout tools (integration)', () => {
           gqlFields:
             'fieldMetadataId operand value relationTargetFieldMetadataId',
         });
+
         expect(data.getViewFilters).toEqual([
           {
             fieldMetadataId: await findFieldMetadataIdByName({
@@ -964,48 +851,8 @@ describe('MCP page layout tools (integration)', () => {
             isExclusiveSelectionRequired: true,
           }),
         ).toBe(true);
-
-        const [scopeFilter] = data.getViewFilters;
-        const replaceFilters = async (filters: Record<string, unknown>[]) => {
-          await runPageLayoutTool({
-            toolName: 'upsert_complete_view',
-            toolArguments: { id: createdViewId, filters },
-          });
-
-          return (
-            await findViewFilters({
-              viewId: createdViewId,
-              expectToFail: false,
-              gqlFields: 'fieldMetadataId operand',
-            })
-          ).data.getViewFilters;
-        };
-
-        expect(
-          await replaceFilters([
-            {
-              fieldMetadataId: scopeFilter.fieldMetadataId,
-              operand: ViewFilterOperand.IS,
-              value: scopeFilter.value,
-            },
-            {
-              fieldName: 'name',
-              operand: ViewFilterOperand.CONTAINS,
-              value: 'Renewal',
-            },
-          ]),
-        ).toHaveLength(2);
-        expect(await replaceFilters([])).toEqual([
-          {
-            fieldMetadataId: scopeFilter.fieldMetadataId,
-            operand: ViewFilterOperand.IS,
-          },
-        ]);
       } finally {
-        await destroyOnePageLayoutWidget({
-          expectToFail: false,
-          input: { id: widgetId },
-        });
+        await destroyWidget(widgetId);
         if (isDefined(createdViewId)) {
           await destroyOneView({ expectToFail: false, viewId: createdViewId });
         }
@@ -1013,63 +860,51 @@ describe('MCP page layout tools (integration)', () => {
     },
   );
 
-  it('creates a Related Records widget with columns and a current-record filter through the attachment morph relation', async () => {
-    const attachmentWidget = (
-      fieldDisplayMode: FieldDisplayMode.CARD | FieldDisplayMode.TABLE,
-    ) =>
-      widgetArguments({
-        type: WidgetType.FIELD,
-        configuration: {
-          configurationType: WidgetConfigurationType.FIELD,
-          fieldName: 'attachments',
-          fieldDisplayMode,
-        },
-      });
-    expect(
-      await executeToolThroughMcp({
-        toolName: 'create_page_layout_widget',
-        toolArguments: attachmentWidget(FieldDisplayMode.TABLE),
-      }),
-    ).toMatchObject({
-      success: false,
-      error: expect.stringContaining('Add the relation field in CARD mode'),
+  it('adds a Related Records table with columns and a current-record filter through the attachment morph relation', async () => {
+    const title = `${NAME_PREFIX} attachments`;
+    const added = await addWidgetToGridTab({
+      title,
+      type: WidgetType.FIELD,
+      configuration: {
+        configurationType: WidgetConfigurationType.FIELD,
+        fieldName: 'attachments',
+        fieldDisplayMode: FieldDisplayMode.TABLE,
+      },
     });
-    const { widgetId } = await runPageLayoutTool<{ widgetId: string }>({
-      toolName: 'create_page_layout_widget',
-      toolArguments: attachmentWidget(FieldDisplayMode.CARD),
-    });
+
+    expect(added.error).toBeUndefined();
+
+    const widgetId = findWidgetIdByTitle(added.result, title);
     let createdViewId: string | undefined;
 
     try {
-      await runPageLayoutTool({
-        toolName: 'update_page_layout_widget',
-        toolArguments: {
-          id: widgetId,
-          fieldDisplayMode: FieldDisplayMode.TABLE,
-        },
-      });
       const { view } = await runPageLayoutTool<GetWidgetDataResult>({
         toolName: 'get_widget_data',
-        toolArguments: { widgetId: widgetId },
+        toolArguments: { widgetId },
       });
+
       jestExpectToBeDefined(view);
       createdViewId = view.id;
       expect(view).toMatchObject({
         type: ViewType.TABLE_WIDGET,
         objectMetadataId: await findObjectMetadataIdByName('attachment'),
       });
+
       const { viewFields } = await runPageLayoutTool<{
         viewFields: { isVisible: boolean }[];
       }>({
         toolName: 'list_view_fields',
         toolArguments: { viewId: view.id },
       });
+
       expect(viewFields.some(({ isVisible }) => isVisible)).toBe(true);
+
       const { data } = await findViewFilters({
         viewId: createdViewId,
         expectToFail: false,
         gqlFields: 'fieldMetadataId value operand',
       });
+
       expect(data.getViewFilters).toHaveLength(1);
       expect(data.getViewFilters[0].operand).toBe(ViewFilterOperand.IS);
       expect(
@@ -1078,6 +913,7 @@ describe('MCP page layout tools (integration)', () => {
           isExclusiveSelectionRequired: true,
         }),
       ).toBe(true);
+
       const filterField = await getAppProviderByClassName<DataSource>(
         'DataSource',
       )
@@ -1086,43 +922,11 @@ describe('MCP page layout tools (integration)', () => {
 
       expect(filterField.morphId).toBe(filterField.universalIdentifier);
     } finally {
-      await destroyOnePageLayoutWidget({
-        expectToFail: false,
-        input: { id: widgetId },
-      });
+      await destroyWidget(widgetId);
       if (isDefined(createdViewId)) {
         await destroyOneView({ expectToFail: false, viewId: createdViewId });
       }
     }
-  });
-
-  it('creates no view when the widget update is rejected', async () => {
-    const opportunityObjectMetadataId =
-      await findObjectMetadataIdByName('opportunity');
-    const listViewIds = async () =>
-      (
-        await findViews({
-          objectMetadataId: opportunityObjectMetadataId,
-          gqlFields: 'id',
-          expectToFail: false,
-        })
-      ).data.getViews.map(({ id }) => id);
-    const viewIdsBefore = await listViewIds();
-
-    expect(
-      await executeToolThroughMcp({
-        toolName: 'update_page_layout_widget',
-        toolArguments: {
-          id: cardWidgetId,
-          fieldDisplayMode: FieldDisplayMode.TABLE,
-          type: WidgetType.RECORD_TABLE,
-        },
-      }),
-    ).toMatchObject({
-      success: false,
-      error: expect.stringContaining('configuration type'),
-    });
-    expect(await listViewIds()).toEqual(viewIdsBefore);
   });
 
   it('hides an active widget when its tab is deactivated by an override', async () => {
@@ -1157,16 +961,12 @@ describe('MCP page layout tools (integration)', () => {
         error: 'PAGE_LAYOUT_WIDGET_NOT_FOUND',
       });
       expect(
-        await executeToolThroughMcp({
-          toolName: 'update_page_layout_widget',
-          toolArguments: {
-            id: cardWidgetId,
-            fieldDisplayMode: FieldDisplayMode.FIELD,
-          },
+        await savePageLayout({
+          tabs: [{ id: pageLayoutTabId }],
         }),
       ).toMatchObject({
         success: false,
-        error: 'Page layout widget not found.',
+        error: expect.stringContaining('not an active tab'),
       });
     } finally {
       await tabs.update(tab.id, { overrides: tab.overrides });
@@ -1174,34 +974,28 @@ describe('MCP page layout tools (integration)', () => {
     }
   });
 
-  it('creates a tab with an icon, deletes it for good and cannot reset a custom layout', async () => {
-    const tab = await runPageLayoutTool<{
-      pageLayoutTabId: string;
-      icon: string;
-    }>({
-      toolName: 'create_page_layout_tab',
-      toolArguments: {
-        pageLayoutId,
-        title: `${NAME_PREFIX} starred`,
-        icon: 'IconStar',
-      },
+  it('deletes a custom tab for good and cannot reset a custom layout', async () => {
+    const title = `${NAME_PREFIX} starred`;
+    const added = await saveTabs({
+      changeTabs: (tabs) => [...keepTabs(tabs), { title, icon: 'IconStar' }],
     });
-    expect(tab.icon).toBe('IconStar');
+    const starredTab = added.result?.tabs.find((tab) => tab.title === title);
+
+    jestExpectToBeDefined(starredTab);
+    expect(starredTab.icon).toBe('IconStar');
 
     expect(
-      await runPageLayoutTool({
-        toolName: 'delete_page_layout_tab',
-        toolArguments: { id: tab.pageLayoutTabId },
+      await saveTabs({
+        changeTabs: (tabs) =>
+          keepTabs(tabs).filter(({ id }) => id !== starredTab.id),
       }),
-    ).toMatchObject({ id: tab.pageLayoutTabId, isDeactivated: false });
-    const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
-      toolName: 'list_record_page_layouts',
-      toolArguments: { objectName: 'company' },
-    });
-    expect(
-      layouts.find(({ id }) => id === pageLayoutId)?.tabs.map(({ id }) => id),
-    ).not.toContain(tab.pageLayoutTabId);
+    ).toMatchObject({ success: true });
 
+    const tabRows = getAppProviderByClassName<DataSource>(
+      'DataSource',
+    ).getRepository<PageLayoutTabEntity>('PageLayoutTabEntity');
+
+    expect(await tabRows.findOneBy({ id: starredTab.id })).toBeNull();
     expect(
       await executeToolThroughMcp({
         toolName: 'reset_page_layout',
@@ -1211,22 +1005,32 @@ describe('MCP page layout tools (integration)', () => {
       success: false,
       error: expect.stringContaining('cannot be reset to default'),
     });
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'delete_page_layout',
+        toolArguments: { id: '20202020-0000-4000-8000-000000000000' },
+      }),
+    ).toMatchObject({ success: false });
   });
 
   it('hides a standard widget and tab, and reset_page_layout brings them back', async () => {
-    const readStandardTabs = async () => {
-      const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
-        toolName: 'list_record_page_layouts',
-        toolArguments: { objectName: 'company' },
-      });
-      const standardLayout = layouts.find(({ id }) => id !== pageLayoutId);
-      jestExpectToBeDefined(standardLayout);
+    const { pageLayouts } = await runPageLayoutTool<{
+      pageLayouts: { id: string }[];
+    }>({
+      toolName: 'list_page_layouts',
+      toolArguments: { type: 'RECORD_PAGE', objectName: 'company' },
+    });
+    const standardLayoutId = pageLayouts.find(
+      ({ id }) => id !== pageLayoutId,
+    )?.id;
 
-      return standardLayout.tabs;
-    };
-    const tabsBefore = await readStandardTabs();
+    jestExpectToBeDefined(standardLayoutId);
+
+    const tabsBefore = await readTabs(standardLayoutId);
     const tab = tabsBefore.slice(1).find(({ widgets }) => widgets.length > 0);
+
     jestExpectToBeDefined(tab);
+
     const [widget] = tab.widgets;
     const resetTab = () =>
       runPageLayoutTool({
@@ -1236,35 +1040,56 @@ describe('MCP page layout tools (integration)', () => {
 
     try {
       expect(
-        await runPageLayoutTool({
-          toolName: 'delete_page_layout_widget',
-          toolArguments: { id: widget.id },
+        await executeToolThroughMcp({
+          toolName: 'delete_page_layout',
+          toolArguments: { id: standardLayoutId },
         }),
-      ).toMatchObject({ isDeactivated: true });
+      ).toMatchObject({
+        success: false,
+        error: expect.stringContaining('ships with an app'),
+      });
+
       expect(
-        (await readStandardTabs())
+        await saveTabs({
+          id: standardLayoutId,
+          changeTabs: (tabs) =>
+            tabs.map(({ id, widgets }) =>
+              id === tab.id
+                ? {
+                    id,
+                    widgets: widgets
+                      .filter(({ id: widgetId }) => widgetId !== widget.id)
+                      .map(({ id: widgetId }) => ({ id: widgetId })),
+                  }
+                : { id },
+            ),
+        }),
+      ).toMatchObject({ success: true });
+      expect(
+        (await readTabs(standardLayoutId))
           .find(({ id }) => id === tab.id)
           ?.widgets.map(({ id }) => id),
       ).not.toContain(widget.id);
 
       await resetTab();
-      expect(await readStandardTabs()).toEqual(tabsBefore);
+      expect(await readTabs(standardLayoutId)).toEqual(tabsBefore);
 
       expect(
-        await runPageLayoutTool({
-          toolName: 'delete_page_layout_tab',
-          toolArguments: { id: tab.id },
+        await saveTabs({
+          id: standardLayoutId,
+          changeTabs: (tabs) =>
+            keepTabs(tabs).filter(({ id }) => id !== tab.id),
         }),
-      ).toMatchObject({ id: tab.id, isDeactivated: true });
-      expect((await readStandardTabs()).map(({ id }) => id)).not.toContain(
-        tab.id,
-      );
+      ).toMatchObject({ success: true });
+      expect(
+        (await readTabs(standardLayoutId)).map(({ id }) => id),
+      ).not.toContain(tab.id);
 
       expect(await resetTab()).toMatchObject({
         target: 'PAGE_LAYOUT_TAB',
         id: tab.id,
       });
-      expect(await readStandardTabs()).toEqual(tabsBefore);
+      expect(await readTabs(standardLayoutId)).toEqual(tabsBefore);
     } finally {
       await executeToolThroughMcp({
         toolName: 'reset_page_layout',

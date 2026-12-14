@@ -82,7 +82,7 @@ export const buildMcpServerInstructions = ({
     ``,
     `Dashboards:`,
     `  To create/build/modify a dashboard, load the dashboard-building skill first, then resolve metadata and build.`,
-    `  Once metadata is resolved, emit create_complete_dashboard in the same turn — never stop on a "now let me…" preamble.`,
+    `  Once metadata is resolved, emit save_page_layout in the same turn — never stop on a "now let me…" preamble.`,
     `  If a referenced field is missing (e.g. lead source, won/lost stage), pick a sensible default and state the assumption instead of stalling.`,
     `  Informational dashboard questions ("what is a dashboard?") are NOT build requests — answer directly, do not load skill.`,
     ``,

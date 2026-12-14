@@ -18,7 +18,7 @@ const listFrontComponentsInputSchema = z.object({});
   icon: 'IconLayoutGridAdd',
   isReadOnly: true,
   description:
-    'List saved frontend components and the widget surfaces each supports, to place one with place_front_component. Saving a component and placing it are separate actions.',
+    'List saved frontend components and the widget surfaces each supports, to place one as a FRONT_COMPONENT widget with save_page_layout. Saving a component and placing it are separate actions.',
 })
 export class ListFrontComponentsTool extends BaseTool<
   typeof listFrontComponentsInputSchema

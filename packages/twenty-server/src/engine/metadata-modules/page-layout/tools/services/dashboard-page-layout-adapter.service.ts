@@ -3,8 +3,10 @@ import { Injectable } from '@nestjs/common';
 import { PageLayoutType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
+import { v4 as uuidv4 } from 'uuid';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
 import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
 import {
   PageLayoutException,
@@ -25,7 +27,70 @@ export class DashboardPageLayoutAdapterService {
   constructor(
     private readonly pageLayoutService: PageLayoutService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
+    private readonly recordPositionService: RecordPositionService,
   ) {}
+
+  async createDashboard({
+    title,
+    pageLayoutId,
+    workspaceId,
+    authContext,
+  }: {
+    title: string;
+    pageLayoutId: string;
+    workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<string> {
+    return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+      const position = await this.recordPositionService.buildRecordPosition({
+        value: 'first',
+        objectMetadata: { isCustom: false, nameSingular: 'dashboard' },
+        workspaceId,
+      });
+      const dashboard = { id: uuidv4(), title, pageLayoutId, position };
+
+      await this.workspaceOrmManager
+        .getRepository<DashboardWorkspaceEntity>('dashboard')
+        .insert(dashboard);
+
+      return dashboard.id;
+    }, authContext);
+  }
+
+  async renameDashboard({
+    id,
+    title,
+    authContext,
+  }: {
+    id: string;
+    title: string;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<void> {
+    await this.workspaceOrmManager.executeInWorkspaceContext(
+      async () =>
+        this.workspaceOrmManager
+          .getRepository<DashboardWorkspaceEntity>('dashboard')
+          .update({ id }, { title }),
+      authContext,
+    );
+  }
+
+  // Leaves the page layout in place, as the app does, so the dashboard can be restored
+  async softDeleteDashboard({
+    id,
+    authContext,
+  }: {
+    id: string;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<void> {
+    await this.workspaceOrmManager.executeInWorkspaceContext(
+      async () =>
+        this.workspaceOrmManager
+          .getRepository<DashboardWorkspaceEntity>('dashboard')
+          .softDelete({ id }),
+      authContext,
+    );
+  }
 
   async findDashboards({
     authContext,

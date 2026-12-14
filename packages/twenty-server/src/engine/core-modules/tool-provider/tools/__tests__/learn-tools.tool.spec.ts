@@ -227,7 +227,7 @@ describe('createLearnToolsTool', () => {
       suggestSimilarToolNames: jest.fn().mockResolvedValue({}),
       findPermissionDeniedTools: jest.fn().mockResolvedValue([
         {
-          name: 'create_complete_dashboard',
+          name: 'save_page_layout',
           missingPermissionFlags: [PermissionFlagType.LAYOUTS],
         },
       ]),
@@ -236,17 +236,17 @@ describe('createLearnToolsTool', () => {
     const learnTools = createLearnToolsTool(toolRegistry, context);
 
     const result = await learnTools.execute({
-      toolNames: ['create_complete_dashboard', 'list_page_layouts', 'send_sms'],
+      toolNames: ['save_page_layout', 'list_page_layouts', 'send_sms'],
       aspects: ['description'],
     });
 
     expect(toolRegistry.findPermissionDeniedTools).toHaveBeenCalledWith({
       context,
-      toolNames: ['create_complete_dashboard', 'send_sms'],
+      toolNames: ['save_page_layout', 'send_sms'],
     });
     expect(result.permissionDenied).toEqual([
       {
-        name: 'create_complete_dashboard',
+        name: 'save_page_layout',
         missingPermission: 'the "Layouts" permission',
       },
     ]);
@@ -257,7 +257,7 @@ describe('createLearnToolsTool', () => {
       undefined,
     );
     expect(result.message).toBe(
-      'Learned 1 tool: list_page_layouts. Could not find: send_sms. Not permitted for the current role: create_complete_dashboard needs the "Layouts" permission. Do not look for another tool that does the same thing: tell the user which permission is missing and what you can still do. A workspace admin can grant it in Settings → Members → Roles.',
+      'Learned 1 tool: list_page_layouts. Could not find: send_sms. Not permitted for the current role: save_page_layout needs the "Layouts" permission. Do not look for another tool that does the same thing: tell the user which permission is missing and what you can still do. A workspace admin can grant it in Settings → Members → Roles.',
     );
   });
 
@@ -273,12 +273,12 @@ describe('createLearnToolsTool', () => {
     });
 
     const result = await learnTools.execute({
-      toolNames: ['create_complete_dashboard'],
+      toolNames: ['save_page_layout'],
       aspects: ['description'],
     });
 
     expect(toolRegistry.findPermissionDeniedTools).not.toHaveBeenCalled();
     expect(result.permissionDenied).toBeUndefined();
-    expect(result.notFound).toEqual(['create_complete_dashboard']);
+    expect(result.notFound).toEqual(['save_page_layout']);
   });
 });

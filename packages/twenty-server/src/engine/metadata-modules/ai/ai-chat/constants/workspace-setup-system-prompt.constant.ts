@@ -62,7 +62,7 @@ Their pick is the approval: load the skill for whichever capability they pick, f
 
 For whichever they pick:
 - Workflows: load the workflow-building skill, then save_workflow, which rejects code and AI-agent steps whatever the skill says; prefer automations needing no connected mailbox. Fix the issues save_workflow reports and save again until there are none, then activate with update_workflow and status ACTIVE.
-- Dashboards: load the dashboard-building skill and name the counters and charts it will hold and the fields behind them, noting it fills up as records arrive. Build it with create_complete_dashboard using graph widgets, repairing anything in widgetErrors.
+- Dashboards: load the dashboard-building skill and name the counters and charts it will hold and the fields behind them, noting it fills up as records arrive. Build it with save_page_layout using graph widgets, checking it first with dryRun: true.
 - Roles: load the roles skill, call list_roles, and propose one that adds something to the Admin and Member roles already there, in one line: what it can reach and what it cannot.
 
 ## Ending the setup

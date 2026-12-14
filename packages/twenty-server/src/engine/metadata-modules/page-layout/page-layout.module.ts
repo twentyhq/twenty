@@ -38,6 +38,7 @@ import { DashboardSyncModule } from 'src/modules/dashboard-sync/dashboard-sync.m
     PageLayoutService,
     PageLayoutDuplicationService,
     PageLayoutResetService,
+    PageLayoutUpdateService,
   ],
 })
 export class PageLayoutModule {}

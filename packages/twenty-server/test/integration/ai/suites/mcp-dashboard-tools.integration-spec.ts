@@ -3,6 +3,8 @@ import { callMcpTool } from 'test/integration/graphql/suites/application-role-in
 import {
   createTestDashboardWithGraphQL,
   destroyDashboardWithGraphQL,
+  findDeletedDashboardWithGraphQL,
+  restoreDashboardWithGraphQL,
 } from 'test/integration/metadata/suites/dashboard/utils/dashboard-graphql.util';
 import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
@@ -10,14 +12,25 @@ import { PageLayoutType } from 'twenty-shared/types';
 
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
-type CreatedDashboard = {
+type SavedPageLayout = {
+  id: string;
+  name: string;
   dashboardId: string;
-  pageLayoutId: string;
   tabs: {
     id: string;
     title: string;
-    widgets: { id: string; title: string }[];
+    icon: string | null;
+    widgets: {
+      id: string;
+      title: string;
+      configuration: Record<string, unknown>;
+    }[];
   }[];
+};
+
+type SavePlan = {
+  dryRun: true;
+  changes: Record<'tabs' | 'widgets', Record<string, string[]>>;
 };
 
 type WidgetData = {
@@ -25,11 +38,19 @@ type WidgetData = {
   data: Record<string, unknown>;
 };
 
-type DuplicatedDashboard = {
+type DuplicatedPageLayout = {
   id: string;
-  title: string | null;
-  pageLayoutId: string | null;
+  dashboardId: string;
+  name: string;
 };
+
+const gridPosition = (row: number, column: number) => ({
+  layoutMode: 'GRID',
+  row,
+  column,
+  rowSpan: 2,
+  columnSpan: 4,
+});
 
 // Generic record tools are listed directly in MCP, not reached through execute_tool
 const callListedTool = async <TResult = object>({
@@ -70,8 +91,8 @@ describe('MCP dashboard tools (integration)', () => {
 
     dashboardIds.push(source.id);
 
-    const output = await executeToolThroughMcp<DuplicatedDashboard>({
-      toolName: 'duplicate_dashboard',
+    const output = await executeToolThroughMcp<DuplicatedPageLayout>({
+      toolName: 'duplicate_page_layout',
       toolArguments: { id: source.id },
     });
 
@@ -80,17 +101,16 @@ describe('MCP dashboard tools (integration)', () => {
     const copy = output.result;
 
     jestExpectToBeDefined(copy);
-    dashboardIds.push(copy.id);
+    dashboardIds.push(copy.dashboardId);
 
-    expect(copy.id).not.toBe(source.id);
-    expect(copy.title).toBe('Pipeline review (Copy)');
-    jestExpectToBeDefined(copy.pageLayoutId);
-    expect(copy.pageLayoutId).not.toBe(sourcePageLayoutId);
+    expect(copy.dashboardId).not.toBe(source.id);
+    expect(copy.name).toBe('Pipeline review (Copy)');
+    expect(copy.id).not.toBe(sourcePageLayoutId);
   });
 
   it('should report a dashboard that does not exist', async () => {
     const output = await executeToolThroughMcp({
-      toolName: 'duplicate_dashboard',
+      toolName: 'duplicate_page_layout',
       toolArguments: { id: '20202020-0000-4000-8000-000000000000' },
     });
 
@@ -98,7 +118,7 @@ describe('MCP dashboard tools (integration)', () => {
   });
 
   describe('created with several tabs', () => {
-    let dashboard: CreatedDashboard;
+    let dashboard: SavedPageLayout;
 
     const findWidgetId = (title: string) => {
       const widget = dashboard.tabs
@@ -111,10 +131,10 @@ describe('MCP dashboard tools (integration)', () => {
     };
 
     beforeAll(async () => {
-      const output = await executeToolThroughMcp<CreatedDashboard>({
-        toolName: 'create_complete_dashboard',
+      const output = await executeToolThroughMcp<SavedPageLayout>({
+        toolName: 'save_page_layout',
         toolArguments: {
-          title: 'MCP widget data',
+          name: 'MCP widget data',
           tabs: [
             {
               title: 'Overview',
@@ -358,6 +378,194 @@ describe('MCP dashboard tools (integration)', () => {
           toolArguments: { widgetId: '20202020-ffff-4d02-bf25-6aeccf7ea419' },
         }),
       ).toMatchObject({ success: false });
+    });
+  });
+
+  describe('edited with save_page_layout', () => {
+    let dashboard: SavedPageLayout;
+
+    const savePageLayout = async (toolArguments: Record<string, unknown>) =>
+      executeToolThroughMcp<SavedPageLayout>({
+        toolName: 'save_page_layout',
+        toolArguments: { id: dashboard.id, ...toolArguments },
+      });
+
+    beforeAll(async () => {
+      const output = await executeToolThroughMcp<SavedPageLayout>({
+        toolName: 'save_page_layout',
+        toolArguments: {
+          name: 'MCP save page layout',
+          tabs: [
+            {
+              title: 'Overview',
+              widgets: [
+                {
+                  title: 'Deals by stage',
+                  type: 'GRAPH',
+                  objectName: 'opportunity',
+                  position: gridPosition(0, 0),
+                  configuration: {
+                    configurationType: 'BAR_CHART',
+                    aggregateFieldName: 'id',
+                    aggregateOperation: 'COUNT',
+                    primaryAxisGroupByFieldName: 'stage',
+                    layout: 'VERTICAL',
+                  },
+                },
+                {
+                  title: 'Notes',
+                  type: 'STANDALONE_RICH_TEXT',
+                  position: gridPosition(0, 4),
+                  configuration: {
+                    configurationType: 'STANDALONE_RICH_TEXT',
+                    body: { markdown: 'Draft' },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      });
+
+      expect(output.error).toBeUndefined();
+      jestExpectToBeDefined(output.result);
+      dashboard = output.result;
+      dashboardIds.push(dashboard.dashboardId);
+    });
+
+    it('should change one configuration key and keep the others', async () => {
+      const [chart] = dashboard.tabs[0].widgets;
+      const output = await savePageLayout({
+        tabs: [
+          {
+            id: dashboard.tabs[0].id,
+            widgets: [
+              {
+                id: chart.id,
+                configuration: {
+                  configurationType: 'BAR_CHART',
+                  layout: 'HORIZONTAL',
+                },
+              },
+              { id: dashboard.tabs[0].widgets[1].id },
+            ],
+          },
+        ],
+      });
+
+      expect(output.error).toBeUndefined();
+      expect(
+        output.result?.tabs[0].widgets.find(({ id }) => id === chart.id)
+          ?.configuration,
+      ).toMatchObject({
+        layout: 'HORIZONTAL',
+        aggregateOperation: 'COUNT',
+        primaryAxisGroupByFieldName: 'stage',
+      });
+    });
+
+    it('should report a configuration left incomplete', async () => {
+      const output = await savePageLayout({
+        tabs: [
+          {
+            id: dashboard.tabs[0].id,
+            widgets: [
+              {
+                title: 'Incomplete',
+                type: 'GRAPH',
+                objectName: 'opportunity',
+                position: gridPosition(4, 0),
+                configuration: { configurationType: 'PIE_CHART' },
+              },
+            ],
+          },
+        ],
+      });
+
+      expect(output.success).toBe(false);
+      expect(output.error).toContain('aggregateOperation');
+    });
+
+    it('should plan a change without saving it on a dry run', async () => {
+      const output = await executeToolThroughMcp<SavePlan>({
+        toolName: 'save_page_layout',
+        toolArguments: {
+          id: dashboard.dashboardId,
+          dryRun: true,
+          tabs: [
+            { id: dashboard.tabs[0].id, widgets: [] },
+            { title: 'Details' },
+          ],
+        },
+      });
+
+      expect(output.error).toBeUndefined();
+      expect(output.result?.changes.tabs.created).toEqual(['Details']);
+      expect(output.result?.changes.widgets.removed).toEqual(
+        expect.arrayContaining(['Deals by stage', 'Notes']),
+      );
+
+      const pageLayout = await executeToolThroughMcp<SavedPageLayout>({
+        toolName: 'get_page_layout',
+        toolArguments: { id: dashboard.id },
+      });
+
+      expect(pageLayout.result?.tabs).toHaveLength(1);
+      expect(pageLayout.result?.tabs[0].widgets).toHaveLength(2);
+    });
+
+    it('should rename the dashboard, add a tab and remove a widget', async () => {
+      const output = await savePageLayout({
+        name: 'MCP save page layout renamed',
+        tabs: [
+          {
+            id: dashboard.tabs[0].id,
+            widgets: [{ id: dashboard.tabs[0].widgets[0].id }],
+          },
+          { title: 'Details', icon: 'IconList' },
+        ],
+      });
+
+      expect(output.error).toBeUndefined();
+      expect(output.result).toMatchObject({
+        name: 'MCP save page layout renamed',
+        dashboardId: dashboard.dashboardId,
+      });
+      expect(
+        output.result?.tabs.map(({ title, icon, widgets }) => ({
+          title,
+          icon,
+          widgetCount: widgets.length,
+        })),
+      ).toEqual([
+        { title: 'Overview', icon: null, widgetCount: 1 },
+        { title: 'Details', icon: 'IconList', widgetCount: 0 },
+      ]);
+    });
+
+    it('should move a dashboard to the trash with delete_page_layout', async () => {
+      const output = await executeToolThroughMcp({
+        toolName: 'delete_page_layout',
+        toolArguments: { id: dashboard.id },
+      });
+
+      expect(output.error).toBeUndefined();
+
+      const listed = await executeToolThroughMcp<{
+        pageLayouts: { dashboardId?: string }[];
+      }>({
+        toolName: 'list_page_layouts',
+        toolArguments: { type: 'DASHBOARD' },
+      });
+
+      expect(listed.result?.pageLayouts).not.toContainEqual(
+        expect.objectContaining({ dashboardId: dashboard.dashboardId }),
+      );
+
+      expect(
+        await findDeletedDashboardWithGraphQL(dashboard.dashboardId),
+      ).toMatchObject({ id: dashboard.dashboardId });
+      await restoreDashboardWithGraphQL(dashboard.dashboardId);
     });
   });
 });

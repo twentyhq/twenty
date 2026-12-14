@@ -307,6 +307,57 @@ describe('Manifest sync - front component widgetAvailability', () => {
       getAppProviderByClassName<ToolRegistryService>(
         'ToolRegistryService',
       ).resolveAndExecute(name, toolArguments, await getContext());
+    // Keeps every tab of the layout and appends the widget to one of them
+    const addWidget = async ({
+      tabId = pageLayoutTabId,
+      widget,
+    }: {
+      tabId?: string;
+      widget: Record<string, unknown>;
+    }) => {
+      const pageLayout = await executeTool({
+        name: 'get_page_layout',
+        arguments: { id: pageLayoutId },
+      });
+      const { tabs } = pageLayout.result as {
+        tabs: { id: string; widgets: { id: string }[] }[];
+      };
+
+      return executeTool({
+        name: 'save_page_layout',
+        arguments: {
+          id: pageLayoutId,
+          tabs: tabs.map(({ id, widgets }) =>
+            id === tabId
+              ? {
+                  id,
+                  widgets: [
+                    ...widgets.map(({ id: widgetId }) => ({ id: widgetId })),
+                    widget,
+                  ],
+                }
+              : { id },
+          ),
+        },
+      });
+    };
+    const frontComponentWidget = ({
+      frontComponentId,
+      title,
+      position = {
+        layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+        index: 0,
+      },
+    }: {
+      frontComponentId: string | undefined;
+      title: string;
+      position?: Record<string, unknown>;
+    }) => ({
+      title,
+      type: 'FRONT_COMPONENT',
+      position,
+      configuration: { configurationType: 'FRONT_COMPONENT', frontComponentId },
+    });
 
     beforeEach(async () => {
       companyObjectMetadataId = await findCompanyObjectMetadataId();
@@ -339,19 +390,14 @@ describe('Manifest sync - front component widgetAvailability', () => {
         categories: [ToolCategory.PAGE_LAYOUT],
       });
       expect(catalog.map(({ name }) => name).sort()).toEqual([
-        'create_complete_dashboard',
-        'create_page_layout_tab',
-        'create_page_layout_widget',
-        'delete_page_layout_widget',
-        'duplicate_dashboard',
+        'delete_page_layout',
+        'duplicate_page_layout',
         'get_page_layout',
         'get_widget_data',
         'list_front_components',
         'list_page_layouts',
-        'place_front_component',
-        'update_page_layout_tab',
-        'update_page_layout_widget',
-        'update_page_layout_widget_view',
+        'reset_page_layout',
+        'save_page_layout',
       ]);
     });
 
@@ -382,22 +428,15 @@ describe('Manifest sync - front component widgetAvailability', () => {
           },
         });
         expect(
-          await executeTool({
-            name: 'place_front_component',
-            arguments: {
+          await addWidget({
+            widget: frontComponentWidget({
               frontComponentId: uuidv4(),
-              pageLayoutTabId,
               title: 'Forbidden',
-              position: {
-                layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-                index: 0,
-              },
-            },
+            }),
           }),
         ).toMatchObject({
           success: false,
-          message:
-            'Tool "place_front_component" needs the "Layouts" permission',
+          message: 'Tool "save_page_layout" needs the "Layouts" permission',
         });
         const { data } = await findPageLayoutWidgets({
           input: { pageLayoutTabId },
@@ -447,10 +486,8 @@ describe('Manifest sync - front component widgetAvailability', () => {
 
     it('rejects a missing widget configuration without creating a widget', async () => {
       expect(
-        await executeTool({
-          name: 'create_page_layout_widget',
-          arguments: {
-            pageLayoutTabId,
+        await addWidget({
+          widget: {
             title: 'Missing configuration',
             type: 'FRONT_COMPONENT',
             position: {
@@ -461,7 +498,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
         }),
       ).toMatchObject({
         success: false,
-        error: expect.stringContaining('at configuration'),
+        error: expect.stringContaining('needs a configuration'),
       });
       const { data } = await findPageLayoutWidgets({
         input: { pageLayoutTabId },
@@ -491,32 +528,21 @@ describe('Manifest sync - front component widgetAvailability', () => {
       });
       const otherTabId = otherTabData.createPageLayoutTab.id;
       expect(
-        await executeTool({
-          name: 'place_front_component',
-          arguments: {
+        await addWidget({
+          tabId: otherTabId,
+          widget: frontComponentWidget({
             frontComponentId: frontComponent?.id,
-            pageLayoutTabId: otherTabId,
             title: 'Other tab widget',
-            position: {
-              layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-              index: 0,
-            },
-          },
+          }),
         }),
       ).toMatchObject({ success: true });
       for (const title of ['First', 'Inserted']) {
         expect(
-          await executeTool({
-            name: 'place_front_component',
-            arguments: {
+          await addWidget({
+            widget: frontComponentWidget({
               frontComponentId: frontComponent?.id,
-              pageLayoutTabId,
               title,
-              position: {
-                layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-                index: 0,
-              },
-            },
+            }),
           }),
         ).toMatchObject({ success: true });
       }
@@ -578,17 +604,11 @@ describe('Manifest sync - front component widgetAvailability', () => {
         });
         const frontComponent = await findFrontComponent();
         expect(
-          await executeTool({
-            name: 'place_front_component',
-            arguments: {
+          await addWidget({
+            widget: frontComponentWidget({
               frontComponentId: frontComponent?.id,
-              pageLayoutTabId,
               title: 'Rejected',
-              position: {
-                layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-                index: 0,
-              },
-            },
+            }),
           }),
         ).toMatchObject({
           success: false,
@@ -610,11 +630,9 @@ describe('Manifest sync - front component widgetAvailability', () => {
       });
       const frontComponent = await findFrontComponent();
       expect(
-        await executeTool({
-          name: 'place_front_component',
-          arguments: {
+        await addWidget({
+          widget: frontComponentWidget({
             frontComponentId: frontComponent?.id,
-            pageLayoutTabId,
             title: 'Rejected',
             position: {
               layoutMode: PageLayoutTabLayoutMode.GRID,
@@ -623,12 +641,12 @@ describe('Manifest sync - front component widgetAvailability', () => {
               rowSpan: 4,
               columnSpan: 6,
             },
-          },
+          }),
         }),
       ).toMatchObject({
         success: false,
         error: expect.stringContaining(
-          'Choose an active tab and a widget position matching its layout mode',
+          'needs a position whose layoutMode matches its tab',
         ),
       });
       const { data } = await findPageLayoutWidgets({

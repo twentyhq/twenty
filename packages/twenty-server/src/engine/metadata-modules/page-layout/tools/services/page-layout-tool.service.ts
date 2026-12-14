@@ -53,6 +53,8 @@ import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos
 import { type PageLayoutWidgetDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/page-layout-widget.dto';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 
+type PageLayoutTarget = Pick<PageLayoutDTO, 'type' | 'objectMetadataId'>;
+
 type WidgetToolOutputMaps = Pick<
   AllFlatEntityMaps,
   'flatObjectMetadataMaps' | 'flatFieldMetadataMaps' | 'flatViewMaps'
@@ -345,40 +347,54 @@ export class PageLayoutToolService {
 
   async assertWidgetAvailableOnPageLayoutOrThrow({
     configuration,
-    pageLayoutTabId,
-    position,
+    pageLayout,
     context,
   }: {
-    configuration: WidgetConfigurationInput | undefined;
-    pageLayoutTabId: string;
-    position?: PageLayoutWidgetPosition;
+    configuration: AllPageLayoutWidgetConfiguration;
+    pageLayout: PageLayoutTarget;
     context: Pick<
       PageLayoutToolContext,
       'workspaceId' | 'callingApplication' | 'workspaceCustomApplicationId'
     >;
   }): Promise<void> {
-    if (!isDefined(configuration)) {
-      return;
-    }
-
     switch (configuration.configurationType) {
       case WidgetConfigurationType.FRONT_COMPONENT:
         return this.assertFrontComponentWidgetAvailableOnPageLayoutOrThrow({
-          configuration,
-          pageLayoutTabId,
-          position,
+          frontComponentId: configuration.frontComponentId,
+          pageLayout,
           context,
         });
       case WidgetConfigurationType.TASKS:
         return this.assertRecordPageHasWidgetRelationFieldOrThrow({
           widgetType: WidgetType.TASKS,
-          pageLayoutTabId,
-          position,
+          pageLayout,
           workspaceId: context.workspaceId,
         });
+      case WidgetConfigurationType.FIELD:
+      case WidgetConfigurationType.FIELDS:
+        if (
+          pageLayout.type !== PageLayoutType.RECORD_PAGE ||
+          !isDefined(pageLayout.objectMetadataId)
+        ) {
+          throw new PageLayoutWidgetException(
+            'Field widgets only go on record pages',
+            PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+          );
+        }
+
+        return;
       default:
         return;
     }
+  }
+
+  async assertCanCreateRelatedRecordsViewOrThrow(
+    authContext: WorkspaceAuthContext | undefined,
+  ): Promise<void> {
+    await this.viewAccessService.canUserCreateView({
+      isPrivate: false,
+      authContext,
+    });
   }
 
   private async assertRelatedRecordsTableViewOrThrow({
@@ -438,56 +454,15 @@ export class PageLayoutToolService {
     }
   }
 
-  async findActivePageLayoutForTabOrThrow({
-    pageLayoutTabId,
-    position,
-    workspaceId,
-  }: {
-    pageLayoutTabId: string;
-    position?: PageLayoutWidgetPosition;
-    workspaceId: string;
-  }) {
-    const tab = await this.pageLayoutTabService.findByIdOrThrow({
-      id: pageLayoutTabId,
-      workspaceId,
-    });
-
-    if (
-      !tab.isActive ||
-      (isDefined(position) && position.layoutMode !== tab.layoutMode)
-    ) {
-      throw new PageLayoutWidgetException(
-        'Choose an active tab and a widget position matching its layout mode',
-        PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
-        {
-          userFriendlyMessage: msg`Choose an active tab and a widget position matching its layout mode.`,
-        },
-      );
-    }
-
-    return this.pageLayoutService.findByIdOrThrow({
-      id: tab.pageLayoutId,
-      workspaceId,
-    });
-  }
-
   private async assertRecordPageHasWidgetRelationFieldOrThrow({
     widgetType,
-    pageLayoutTabId,
-    position,
+    pageLayout,
     workspaceId,
   }: {
     widgetType: WidgetType;
-    pageLayoutTabId: string;
-    position?: PageLayoutWidgetPosition;
+    pageLayout: PageLayoutTarget;
     workspaceId: string;
   }): Promise<void> {
-    const pageLayout = await this.findActivePageLayoutForTabOrThrow({
-      pageLayoutTabId,
-      position,
-      workspaceId,
-    });
-
     const relationFieldName = WIDGET_TYPE_TO_RELATION_FIELD_NAME[widgetType];
 
     const { fieldIdByObjectIdAndName } =
@@ -516,28 +491,17 @@ export class PageLayoutToolService {
   }
 
   private async assertFrontComponentWidgetAvailableOnPageLayoutOrThrow({
-    configuration,
-    pageLayoutTabId,
-    position,
+    frontComponentId,
+    pageLayout,
     context,
   }: {
-    configuration: Extract<
-      WidgetConfigurationInput,
-      { configurationType: WidgetConfigurationType.FRONT_COMPONENT }
-    >;
-    pageLayoutTabId: string;
-    position?: PageLayoutWidgetPosition;
+    frontComponentId: string;
+    pageLayout: PageLayoutTarget;
     context: Pick<
       PageLayoutToolContext,
       'workspaceId' | 'callingApplication' | 'workspaceCustomApplicationId'
     >;
   }): Promise<void> {
-    const pageLayout = await this.findActivePageLayoutForTabOrThrow({
-      pageLayoutTabId,
-      position,
-      workspaceId: context.workspaceId,
-    });
-
     const { flatFrontComponentMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -546,7 +510,7 @@ export class PageLayoutToolService {
         },
       );
     const frontComponent = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: configuration.frontComponentId,
+      flatEntityId: frontComponentId,
       flatEntityMaps: flatFrontComponentMaps,
     });
 
@@ -560,7 +524,7 @@ export class PageLayoutToolService {
       })
     ) {
       throw new PageLayoutWidgetException(
-        `Frontend component "${configuration.frontComponentId}" does not exist`,
+        `Frontend component "${frontComponentId}" does not exist`,
         PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
         { userFriendlyMessage: msg`Frontend component not found.` },
       );

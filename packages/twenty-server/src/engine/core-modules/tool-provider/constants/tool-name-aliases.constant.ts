@@ -17,8 +17,14 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   get_view_filters: 'list_view_filters',
   get_view_sorts: 'list_view_sorts',
   get_validation_rules: 'list_validation_rules',
-  add_page_layout_tab: 'create_page_layout_tab',
-  add_page_layout_widget: 'create_page_layout_widget',
+  create_complete_dashboard: {
+    toolName: 'save_page_layout',
+    toToolArguments: (toolArguments) =>
+      addToolArguments({ type: 'DASHBOARD' })(
+        renameToolArgument({ fromKey: 'title', toKey: 'name' })(toolArguments),
+      ),
+  },
+  duplicate_dashboard: 'duplicate_page_layout',
   list_dashboards: {
     toolName: 'list_page_layouts',
     toToolArguments: addToolArguments({ type: 'DASHBOARD' }),

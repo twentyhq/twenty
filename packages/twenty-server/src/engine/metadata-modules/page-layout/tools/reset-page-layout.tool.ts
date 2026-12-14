@@ -15,11 +15,7 @@ const resetPageLayoutSchema = z.strictObject({
     .describe(
       'What id names: a whole page layout, one tab, or one Fields widget.',
     ),
-  id: z
-    .uuid()
-    .describe(
-      'Page layout, tab or widget ID from list_record_page_layouts or get_dashboard.',
-    ),
+  id: z.uuid().describe('Page layout, tab or widget ID from get_page_layout.'),
 });
 
 @DefineTool({

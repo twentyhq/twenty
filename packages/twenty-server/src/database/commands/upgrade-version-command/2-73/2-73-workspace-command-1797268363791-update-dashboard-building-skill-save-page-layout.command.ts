@@ -6,11 +6,11 @@ import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-app
 
 @RegisteredWorkspaceCommand('2.73.0', 1797268363791)
 @Command({
-  name: 'upgrade:2-73:update-dashboard-building-skill-tab-delete-and-reset',
+  name: 'upgrade:2-73:update-dashboard-building-skill-save-page-layout',
   description:
-    'Update the dashboard-building skill for delete_page_layout_tab and reset_page_layout',
+    'Update the dashboard-building skill for save_page_layout',
 })
-export class UpdateDashboardBuildingSkillTabDeleteAndResetCommand extends StandardSkillContentUpdateCommandRunner {
+export class UpdateDashboardBuildingSkillSavePageLayoutCommand extends StandardSkillContentUpdateCommandRunner {
   protected readonly updatedSkillUniversalIdentifiers = [
     STANDARD_SKILL['dashboard-building'].universalIdentifier,
   ];
