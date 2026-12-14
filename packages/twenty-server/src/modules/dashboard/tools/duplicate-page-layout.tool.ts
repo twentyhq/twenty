@@ -7,6 +7,10 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { getToolExecutionErrorMessage } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import {
+  PageLayoutException,
+  PageLayoutExceptionCode,
+} from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
 import { DashboardPageLayoutAdapterService } from 'src/engine/metadata-modules/page-layout/tools/services/dashboard-page-layout-adapter.service';
 import { DASHBOARD_DUPLICATE_ACCESS_POLICY } from 'src/modules/dashboard/constants/dashboard-duplicate-access-policy.constant';
 import { DashboardDuplicationService } from 'src/modules/dashboard/services/dashboard-duplication.service';
@@ -54,7 +58,10 @@ export class DuplicatePageLayoutTool extends BaseTool<
         );
 
       if (!isDefined(dashboard)) {
-        throw new Error('Only dashboards can be duplicated');
+        throw new PageLayoutException(
+          'Only dashboards can be duplicated',
+          PageLayoutExceptionCode.INVALID_PAGE_LAYOUT_DATA,
+        );
       }
 
       const copy = await this.dashboardDuplicationService.duplicateDashboard(

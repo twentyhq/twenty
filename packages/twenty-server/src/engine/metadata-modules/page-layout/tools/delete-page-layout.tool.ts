@@ -7,6 +7,10 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { getToolExecutionErrorMessage } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import {
+  PageLayoutException,
+  PageLayoutExceptionCode,
+} from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { DashboardPageLayoutAdapterService } from 'src/engine/metadata-modules/page-layout/tools/services/dashboard-page-layout-adapter.service';
@@ -66,8 +70,9 @@ export class DeletePageLayoutTool extends BaseTool<
         isDefined(workspaceCustomApplicationId) &&
         pageLayout.applicationId !== workspaceCustomApplicationId
       ) {
-        throw new Error(
+        throw new PageLayoutException(
           `"${pageLayout.name}" ships with an app and cannot be deleted; use reset_page_layout to restore its default`,
+          PageLayoutExceptionCode.INVALID_PAGE_LAYOUT_DATA,
         );
       }
 

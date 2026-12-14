@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+
 import { ToolCategory } from 'twenty-shared/ai';
 import {
   PageLayoutTabLayoutMode,
@@ -22,6 +24,10 @@ import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
 import { type UpdatePageLayoutWithTabsInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/update-page-layout-with-tabs.input';
 import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
+import {
+  PageLayoutException,
+  PageLayoutExceptionCode,
+} from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
 import { PageLayoutUpdateService } from 'src/engine/metadata-modules/page-layout/services/page-layout-update.service';
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
@@ -169,7 +175,11 @@ type MergedTree = {
   widgetIdsNeedingRelatedRecordsView: string[];
 };
 
-const buildInvalidInputError = (message: string) => new Error(message);
+const buildInvalidInputError = (message: string) =>
+  new PageLayoutException(
+    message,
+    PageLayoutExceptionCode.INVALID_PAGE_LAYOUT_DATA,
+  );
 
 @DefineTool({
   name: 'save_page_layout',
@@ -179,6 +189,8 @@ const buildInvalidInputError = (message: string) => new Error(message);
   icon: 'IconAppWindow',
 })
 export class SavePageLayoutTool extends BaseTool<typeof savePageLayoutSchema> {
+  private readonly logger = new Logger(SavePageLayoutTool.name);
+
   readonly inputSchema = savePageLayoutSchema;
 
   constructor(
@@ -276,7 +288,12 @@ export class SavePageLayoutTool extends BaseTool<typeof savePageLayoutSchema> {
           workspaceId: context.workspaceId,
           isLinkedDashboardAlreadyDestroyed: true,
         })
-        .catch(() => undefined);
+        .catch((cleanupError) =>
+          this.logger.error(
+            `Could not remove page layout ${pageLayout.id} after a failed save`,
+            cleanupError,
+          ),
+        );
 
       throw error;
     }
