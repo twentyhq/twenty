@@ -94,13 +94,13 @@ export class UserService {
   async refreshWorkspaceIfPendingOrOngoingCreation<
     TWorkspace extends Pick<WorkspaceEntity, 'id' | 'activationStatus'>,
   >(workspace: TWorkspace): Promise<TWorkspace | WorkspaceEntity> {
-    const isPendingOrOngoingCreation =
+    const isWorkspaceActivationPending =
       workspace.activationStatus ===
         WorkspaceActivationStatus.PENDING_CREATION ||
       workspace.activationStatus === WorkspaceActivationStatus.CLAIMED ||
       workspace.activationStatus === WorkspaceActivationStatus.ONGOING_CREATION;
 
-    if (!isPendingOrOngoingCreation) {
+    if (!isWorkspaceActivationPending) {
       return workspace;
     }
 
