@@ -12,7 +12,6 @@ WhatsApp accounts are connected through [Unipile](https://www.unipile.com) (API 
 ## 1. Configure Unipile
 
 1. In your Unipile application, create an **Account key** (API keys → Account key). A service key also works but grants more than the app needs.
-   Optionally, also create a **Service key** (API keys → Service key). With it, each workspace links its accounts in its own Unipile Scope, so the same WhatsApp account can be connected in several workspaces. Without it, Unipile refuses an account already connected in another workspace, and the member is told to disconnect it there first.
 2. Add a webhook endpoint:
    - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/c667f8d9-3b73-4319-b655-ccc0293631ec`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
    - **Events**: `message.new`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
@@ -25,7 +24,6 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 1. Install the app on its owner workspace; the webhook URL only answers once it is installed there.
 2. Open WhatsApp under **Settings → Developers → Apps → My apps** and, in the **Config** tab, set these **Server Variables**:
    - `UNIPILE_API_KEY`: the Unipile account key
-   - `UNIPILE_SERVICE_API_KEY` (optional): the Unipile service key
    - `UNIPILE_WEBHOOK_SECRET`: the webhook endpoint's signing secret
 3. Members connect from **Settings → Apps preferences → WhatsApp**.
 
@@ -51,7 +49,7 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 - **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
 - **People are matched on their phone number.** A message links to the Person whose **Phones** field holds the sender's number, calling code included. Add the number to a Person and their messages link to it.
 - **Hidden numbers are left out.** WhatsApp does not always share a participant's phone number, mostly in groups. Those participants are skipped, and a chat where nobody's number is known is not imported.
-- **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. A workflow can start a new conversation with **Send WhatsApp Message**.
+- **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. A workflow can start a new conversation with **Send Message**.
 - **Nothing is imported until you choose.** WhatsApp mixes personal and work conversations, so a connection starts on **Selected chats** with no conversation selected. Pick conversations in **Import**, or choose **Contacts only** or **All chats**. Connections made before 1.2.0 keep the default they had: **All chats** before 0.2.0, **Contacts only** after.
 - **Recent history is imported on its own.** Linking your account imports the 100 most recent conversations for **Contacts only** or **All chats**, or your selected conversations (up to 200) for **Selected chats**, most recent first, and so does reconnecting it or changing what gets imported (import, contact auto-creation). Right after linking, WhatsApp is still handing over your history: the import waits for it, for 30 minutes at most, and runs again if the history only arrives later.
 - **You can pick the conversations to import.** In **Import**, choose **Selected chats** and tick the conversations Twenty should bring in: only those are imported, new messages and history alike, whoever is in them. The list shows your 200 most recent conversations at most, and up to 200 can be selected.
@@ -109,7 +107,7 @@ As with **WhatsApp Message Received**, a workflow cannot be activated without an
 
 ## Workflow actions
 
-**Send WhatsApp Message** sends text, and optionally files from its **Attachments** input (25 MB in total, like replies sent from Twenty), to a phone number, in the existing conversation with it or in a new one. **Create WhatsApp Group** creates a group named as given with the listed phone numbers (comma-separated, or a list), and posts the optional first message. Both take numbers in international form (`+33 6 12 34 56 78`), have a **Send from** account picker listing the WhatsApp accounts of the member configuring the step, with an **Add account** row that opens the app's preferences, and return `chatId` and `messageId`.
+**Send Message** sends text, and optionally files from its **Attachments** input (25 MB in total, like replies sent from Twenty), to a phone number, in the existing conversation with it or in a new one. **Create Group** creates a group named as given with the listed phone numbers (comma-separated, or a list), and posts the optional first message. Both take numbers in international form (`+33 6 12 34 56 78`), have a **Send from** account picker listing the WhatsApp accounts of the member configuring the step, with an **Add account** row that opens the app's preferences, and return `chatId` and `messageId`.
 
 - **They only run as the account's owner.** A workflow launched manually runs as the member who launched it; one started by a record, schedule, webhook or app trigger runs as the member who created it. The actions fail in a workflow created by someone else, in one whose creator was removed, and in a workflow shipped by an app.
 - **WhatsApp watches outreach.** A recent account can be restricted after a few new conversations, and so can one sending many messages nobody answers. Space out sends and favour people who already talk with the account.

@@ -7,6 +7,7 @@ import {
 import { type WritableFamilySelector } from '@/ui/utilities/state/jotai/types/WritableFamilySelector';
 import { buildGetHelper } from '@/ui/utilities/state/jotai/utils/buildGetHelper';
 import { buildSetHelper } from '@/ui/utilities/state/jotai/utils/buildSetHelper';
+import { serializeFamilyKey } from '@/ui/utilities/state/jotai/utils/serializeFamilyKey';
 
 export const createAtomWritableFamilySelector = <ValueType, FamilyKey>({
   key,
@@ -35,8 +36,7 @@ export const createAtomWritableFamilySelector = <ValueType, FamilyKey>({
     [ValueType | ((prev: ValueType) => ValueType)],
     void
   > => {
-    const cacheKey =
-      typeof familyKey === 'string' ? familyKey : JSON.stringify(familyKey);
+    const cacheKey = serializeFamilyKey(familyKey);
 
     const existing = atomCache.get(cacheKey);
 

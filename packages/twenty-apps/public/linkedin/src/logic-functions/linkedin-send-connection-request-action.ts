@@ -55,7 +55,7 @@ export default defineLogicFunction({
     'Sends a LinkedIn connection request, with an optional note, to a profile from a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Send LinkedIn Connection Request',
+    label: 'Send Connection Request',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {
