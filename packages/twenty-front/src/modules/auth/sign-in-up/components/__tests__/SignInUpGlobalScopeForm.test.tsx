@@ -136,6 +136,7 @@ describe('SignInUpGlobalScopeForm', () => {
 
   it('renders forgot-password link on password step and triggers reset callback', () => {
     jotaiStore.set(signInUpStepState.atom, SignInUpStep.Password);
+    jotaiStore.set(signInUpModeState.atom, SignInUpMode.SignIn);
     jotaiStore.set(authProvidersState.atom, {
       google: false,
       magicLink: false,
