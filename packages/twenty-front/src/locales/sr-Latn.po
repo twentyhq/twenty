@@ -27880,7 +27880,7 @@ msgstr "Pretraga po imejl adresi"
 #. js-lingui-id: ZVWXox
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "Search by name, email or role..."
-msgstr ""
+msgstr "Pretražite po imenu, e-pošti ili ulozi..."
 
 #. js-lingui-id: iRegw9
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx

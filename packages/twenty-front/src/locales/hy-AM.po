@@ -27880,7 +27880,7 @@ msgstr "Որոնել էլփոստի հասցեով"
 #. js-lingui-id: ZVWXox
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "Search by name, email or role..."
-msgstr ""
+msgstr "Փնտրեք ըստ անունի, էլ. փոստի կամ դերի..."
 
 #. js-lingui-id: iRegw9
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx

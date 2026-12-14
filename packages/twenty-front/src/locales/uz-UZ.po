@@ -27880,7 +27880,7 @@ msgstr "Elektron pochta manzili bo‘yicha qidirish"
 #. js-lingui-id: ZVWXox
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "Search by name, email or role..."
-msgstr ""
+msgstr "Ism, elektron pochta yoki rol bo‘yicha qidirish..."
 
 #. js-lingui-id: iRegw9
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx

@@ -27880,7 +27880,7 @@ msgstr "Nach E-Mail-Adresse suchen"
 #. js-lingui-id: ZVWXox
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "Search by name, email or role..."
-msgstr ""
+msgstr "Nach Namen, E-Mail-Adresse oder Rolle suchen..."
 
 #. js-lingui-id: iRegw9
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx

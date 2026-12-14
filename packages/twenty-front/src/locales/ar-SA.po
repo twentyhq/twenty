@@ -27880,7 +27880,7 @@ msgstr "البحث بواسطة عنوان البريد الإلكتروني"
 #. js-lingui-id: ZVWXox
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "Search by name, email or role..."
-msgstr ""
+msgstr "ابحث بالاسم أو البريد الإلكتروني أو الدور..."
 
 #. js-lingui-id: iRegw9
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
