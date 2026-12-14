@@ -37,6 +37,18 @@ const SELECT_FIELD_TYPES: FieldMetadataType[] = [
   FieldMetadataType.MULTI_SELECT,
 ];
 
+const getCurrentOptionValuesDescription = (
+  activeOptions: FieldMetadataItemOption[],
+) => {
+  if (!isNonEmptyArray(activeOptions)) {
+    return undefined;
+  }
+
+  return `Current option values: ${activeOptions
+    .map(({ label, value }) => `'${value}' for ${label}`)
+    .join(', ')}.`;
+};
+
 const getFormulaReturnDescription = ({
   fieldType,
   activeOptions,
@@ -48,15 +60,11 @@ const getFormulaReturnDescription = ({
     case FieldMetadataType.SELECT:
       return [
         'Must return the value of one of the options, in single quotes.',
-        ...(isNonEmptyArray(activeOptions)
-          ? [
-              `Current option values: ${activeOptions
-                .map(({ label, value }) => `'${value}' for ${label}`)
-                .join(', ')}.`,
-            ]
-          : []),
+        getCurrentOptionValuesDescription(activeOptions),
         "A new option's value comes from its label: transliterated without accents, in upper case, with every run of other characters as one underscore, and OPT before a leading digit, e.g. 'IN_PROGRESS' for In progress and 'OPT2ND_ROUND' for 2nd round.",
-      ].join(' ');
+      ]
+        .filter(isDefined)
+        .join(' ');
     case FieldMetadataType.RATING:
       return 'Must return a number from 1 to 5.';
     case FieldMetadataType.CURRENCY:
@@ -72,8 +80,8 @@ const getFormulaEditableFields = ({
 }: {
   fieldType: FieldMetadataType;
   activeOptions: FieldMetadataItemOption[];
-}): SettingsFormAiEditableField[] => [
-  {
+}): SettingsFormAiEditableField[] => {
+  const formulaField: SettingsFormAiEditableField = {
     name: 'formula',
     label: t`Formula`,
     description: doNotTranslate(
@@ -86,21 +94,25 @@ const getFormulaEditableFields = ({
     ),
     type: 'TEXT',
     isNullable: true,
-  },
-  ...(fieldType === FieldMetadataType.CURRENCY
-    ? [
-        {
-          name: 'formulaCurrencyCode',
-          label: t`Formula currency`,
-          description: doNotTranslate(
-            "Currency of the computed amount, required when the formula is set: a code in single quotes such as 'USD', or another field's currency code such as amount.currencyCode.",
-          ),
-          type: 'TEXT' as const,
-          isNullable: true,
-        },
-      ]
-    : []),
-];
+  };
+
+  if (fieldType !== FieldMetadataType.CURRENCY) {
+    return [formulaField];
+  }
+
+  return [
+    formulaField,
+    {
+      name: 'formulaCurrencyCode',
+      label: t`Formula currency`,
+      description: doNotTranslate(
+        "Currency of the computed amount, required when the formula is set: a code in single quotes such as 'USD', or another field's currency code such as amount.currencyCode.",
+      ),
+      type: 'TEXT',
+      isNullable: true,
+    },
+  ];
+};
 
 const toFormulaExpression = (value: SettingsFormAiValue | undefined) =>
   isString(value) ? value : '';
