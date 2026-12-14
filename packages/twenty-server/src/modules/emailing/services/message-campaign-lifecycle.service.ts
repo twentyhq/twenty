@@ -187,26 +187,29 @@ export class MessageCampaignLifecycleService {
     return { campaignId, canceledMessageCount };
   }
 
-  // A send job that failed for good leaves its rows QUEUED, and QUEUED counts
-  // as unfinished, so the campaign would sit in SENDING with nothing left to
-  // move it. Failing them lets it terminalise and names why.
+  // A campaign whose send jobs were lost keeps rows QUEUED forever, and QUEUED
+  // counts as unfinished, so the campaign would sit in SENDING with nothing
+  // left to move it. Failing them lets it terminalise and names why.
+  //
+  // untouchedSince separates an abandoned row from a live one: anything still
+  // being worked is claimed, deferred or settled, and each of those writes it.
   async failOrphanedQueuedDeliveries({
     workspaceId,
     campaignId,
-    deliveryIds,
+    untouchedSince,
   }: {
     workspaceId: string;
     campaignId: string;
-    deliveryIds: string[];
+    untouchedSince: Date;
   }): Promise<number> {
     return this.settleDeliveries({
       workspaceId,
       criteria: {
-        id: In(deliveryIds),
         campaignId,
         state: CAMPAIGN_DELIVERY_STATE.QUEUED,
         sentAt: IsNull(),
         providerMessageId: IsNull(),
+        updatedAt: LessThan(untouchedSince),
       },
       update: {
         state: CAMPAIGN_DELIVERY_STATE.FAILED,
@@ -220,16 +223,13 @@ export class MessageCampaignLifecycleService {
   async failDeliveriesWithExpiredClaims({
     workspaceId,
     campaignId,
-    deliveryIds,
   }: {
     workspaceId: string;
     campaignId: string;
-    deliveryIds: string[];
   }): Promise<number> {
     return this.settleDeliveries({
       workspaceId,
       criteria: {
-        id: In(deliveryIds),
         campaignId,
         state: CAMPAIGN_DELIVERY_STATE.SENDING,
         claimExpiresAt: LessThan(new Date()),
