@@ -17,6 +17,7 @@ import {
 import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
 import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
+import { type AlloWebhookState } from 'src/logic-functions/types/allo-webhook-state.type';
 import { AlloWebhookRegistrationError } from 'src/logic-functions/types/allo-webhook-registration-error';
 import { getAlloConnectionClaimKey } from 'src/logic-functions/utils/get-allo-connection-claim-key.util';
 import { getAlloWebhookRouteUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-route-url.util';
@@ -88,12 +89,93 @@ export class AlloWebhookRegistrationService {
         throw toRetryableError({ operation: 'claiming the connection', error });
       });
 
+    // A disconnect during this run found nothing to remove, so what it would have removed is removed here
+    await this.readApiKeyOrThrow().catch(async (error: unknown) => {
+      await this.disconnectOrThrow();
+
+      throw error;
+    });
+
     // Calls already arrive, so a stale webhook left in Allo is not worth failing the job
     await this.deleteWebhooksOrThrow(staleWebhookIds).catch(
       (error: unknown) => {
         console.warn(
           `[allo] Could not delete the stale webhooks of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
         );
+      },
+    );
+  }
+
+  async disconnectOrThrow(): Promise<void> {
+    // Twenty runs this hook once, so each way of refusing deliveries is tried even when the other fails
+    const removals = await Promise.allSettled([
+      this.removeRegisteredWebhookOrThrow(),
+      kv.delete(getAlloConnectionClaimKey(this.connectedAccountId), {
+        scope: 'SERVER',
+      }),
+    ]);
+
+    for (const removal of removals) {
+      if (removal.status === 'rejected') {
+        throw removal.reason;
+      }
+    }
+  }
+
+  async findWebhookStateOrThrow(): Promise<AlloWebhookState> {
+    const [registration, claim] = await Promise.all([
+      this.findRegistrationOrThrow(),
+      kv.get(getAlloConnectionClaimKey(this.connectedAccountId), {
+        scope: 'SERVER',
+      }),
+    ]);
+
+    if (!isDefined(registration) || !isDefined(claim)) {
+      return 'SETUP_INCOMPLETE';
+    }
+
+    const webhookUrl = this.getWebhookUrlOrThrow();
+    const connectionWebhooks = await this.listConnectionWebhooksOrThrow().catch(
+      async (error: unknown) => {
+        if (!isAlloKeyRejectedError(error)) {
+          throw error;
+        }
+
+        await this.reportRejectedKeyOrThrow(error);
+
+        return null;
+      },
+    );
+
+    if (!isDefined(connectionWebhooks)) {
+      return 'KEY_REJECTED';
+    }
+
+    return connectionWebhooks.some(
+      (webhook) =>
+        webhook.id === registration.webhookId &&
+        this.isReusableWebhook({ webhook, webhookUrl }),
+    )
+      ? 'DELIVERING'
+      : 'NOT_DELIVERING';
+  }
+
+  private async removeRegisteredWebhookOrThrow(): Promise<void> {
+    const registration = await this.findRegistrationOrThrow();
+
+    if (!isDefined(registration)) {
+      return;
+    }
+
+    await kv.delete(this.registrationKey);
+    await this.deleteWebhooksOrThrow([registration.webhookId]).catch(
+      (error: unknown) => {
+        // Nothing retries the hook, so this line is the only record of the webhook left in Allo
+        console.error(
+          `[allo] Left webhook ${registration.webhookId} of Allo connection ${this.connectedAccountId} in Allo: ${toErrorMessage(error)}`,
+        );
+
+        throw error;
       },
     );
   }
@@ -193,12 +275,7 @@ export class AlloWebhookRegistrationService {
     knownRegistration?: AlloWebhookRegistration;
   }): Promise<AlloWebhookRegistration | null> {
     const reusableWebhooksOldestFirst = connectionWebhooks
-      .filter(
-        (webhook) =>
-          webhook.isEnabled &&
-          webhook.url === webhookUrl &&
-          webhook.topics.includes(ALLO_CALL_COMPLETED_TOPIC),
-      )
+      .filter((webhook) => this.isReusableWebhook({ webhook, webhookUrl }))
       .sort(
         (first, second) =>
           getCreatedTime(first) - getCreatedTime(second) ||
@@ -218,6 +295,20 @@ export class AlloWebhookRegistrationService {
     }
 
     return null;
+  }
+
+  private isReusableWebhook({
+    webhook,
+    webhookUrl,
+  }: {
+    webhook: Pick<AlloWebhook, 'isEnabled' | 'url' | 'topics'>;
+    webhookUrl: string;
+  }): boolean {
+    return (
+      webhook.isEnabled &&
+      webhook.url === webhookUrl &&
+      webhook.topics.includes(ALLO_CALL_COMPLETED_TOPIC)
+    );
   }
 
   private async createRegistrationOrThrow(

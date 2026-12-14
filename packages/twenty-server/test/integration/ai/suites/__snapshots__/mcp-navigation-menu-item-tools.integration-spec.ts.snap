@@ -60,7 +60,7 @@ Type chooses the variant:
 - PAGE_LAYOUT: pins a standalone page layout (name required — no auto-derivation). The referenced page layout must be of type STANDALONE_PAGE; dashboards and record/index page layouts are not reachable this way.
 - NATIVE_PAGE: pins a built-in page, Workflows or Agents (label auto-derived; only pass 'name' for a custom label).
 
-Note: creating a new custom object via create_object_metadata already auto-creates an OBJECT navigation menu item — do not double-create.",
+Note: creating a new custom object via create_objects already auto-creates an OBJECT navigation menu item — do not double-create.",
     "inputSchema": {
       "anyOf": [
         {
@@ -290,8 +290,12 @@ Note: creating a new custom object via create_object_metadata already auto-creat
               "type": "string",
             },
             "targetObjectMetadataId": {
-              "description": "Id of the object to pin",
+              "description": "Id of the object, instead of targetObjectName",
               "format": "uuid",
+              "type": "string",
+            },
+            "targetObjectName": {
+              "description": "Object to pin, singular or plural (e.g. "company")",
               "type": "string",
             },
             "type": {
@@ -302,7 +306,6 @@ Note: creating a new custom object via create_object_metadata already auto-creat
           "required": [
             "type",
             "scope",
-            "targetObjectMetadataId",
           ],
           "type": "object",
         },
@@ -388,8 +391,12 @@ Note: creating a new custom object via create_object_metadata already auto-creat
               "type": "string",
             },
             "targetObjectMetadataId": {
-              "description": "Id of the record's object metadata",
+              "description": "Id of the object, instead of targetObjectName",
               "format": "uuid",
+              "type": "string",
+            },
+            "targetObjectName": {
+              "description": "The record's object, singular or plural (e.g. "company")",
               "type": "string",
             },
             "targetRecordId": {
@@ -406,7 +413,6 @@ Note: creating a new custom object via create_object_metadata already auto-creat
             "type",
             "scope",
             "targetRecordId",
-            "targetObjectMetadataId",
           ],
           "type": "object",
         },
@@ -516,7 +522,7 @@ Note: creating a new custom object via create_object_metadata already auto-creat
     "name": "create_navigation_menu_item",
   },
   {
-    "description": "Update a navigation menu item (rename, recolor, move between folders, sections and tabs, reorder). Type and target ids are immutable — delete and recreate to convert one variant into another.",
+    "description": "Update a navigation menu item (rename, recolor, move between folders, sections and tabs, reorder, hide or show again). Type and target ids are immutable — delete and recreate to convert one variant into another.",
     "inputSchema": {
       "properties": {
         "color": {
@@ -531,6 +537,10 @@ Note: creating a new custom object via create_object_metadata already auto-creat
           "description": "Id of the navigation menu item to update",
           "format": "uuid",
           "type": "string",
+        },
+        "isActive": {
+          "description": "false hides an item that comes with Twenty or an app, true shows it again (list_navigation_menu_items returns hidden items with isActive: false). Delete your own items instead of hiding them.",
+          "type": "boolean",
         },
         "link": {
           "description": "New URL (only meaningful for LINK items)",
@@ -556,6 +566,13 @@ Note: creating a new custom object via create_object_metadata already auto-creat
         "position": {
           "description": "New position among siblings",
           "type": "number",
+        },
+        "visibleItemLimit": {
+          "description": "SECTION items only: how many items the section shows before "See all". Pass null for the default.",
+          "type": [
+            "integer",
+            "null",
+          ],
         },
       },
       "required": [

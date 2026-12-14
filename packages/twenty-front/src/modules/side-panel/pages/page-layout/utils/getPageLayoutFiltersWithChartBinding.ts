@@ -44,19 +44,19 @@ export const getPageLayoutFiltersWithChartBinding = ({
   filterId,
   widgetId,
   fieldMetadataId,
-  label,
+  newFilter,
 }: {
   filters: PageLayoutFilter[];
   savedFilterIds: string[];
   filterId: string;
   widgetId: string;
   fieldMetadataId: string | null;
-  label?: string;
+  newFilter?: Pick<PageLayoutFilter, 'label' | 'type'>;
 }): PageLayoutFilter[] => {
   const filter = filters.find(({ id }) => id === filterId);
 
   if (!isDefined(filter)) {
-    if (!isDefined(label) || !isDefined(fieldMetadataId)) {
+    if (!isDefined(newFilter) || !isDefined(fieldMetadataId)) {
       return filters;
     }
 
@@ -64,8 +64,12 @@ export const getPageLayoutFiltersWithChartBinding = ({
       ...filters,
       {
         id: filterId,
-        type: PageLayoutFilterType.DATE,
-        label,
+        type: newFilter.type,
+        label: newFilter.label,
+        fieldMetadataId:
+          newFilter.type === PageLayoutFilterType.SELECT
+            ? fieldMetadataId
+            : null,
         position: Math.max(-1, ...filters.map(({ position }) => position)) + 1,
         bindings: [{ id: v4(), pageLayoutWidgetId: widgetId, fieldMetadataId }],
       },

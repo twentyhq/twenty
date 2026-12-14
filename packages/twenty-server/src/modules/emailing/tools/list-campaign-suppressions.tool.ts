@@ -10,7 +10,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { MESSAGE_CAMPAIGN_READ_ACCESS_POLICY } from 'src/modules/emailing/constants/message-campaign-read-access-policy.constant';
 import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
 
-const listCampaignSuppressionsInputSchema = z.object({
+const listCampaignSuppressionsInputSchema = z.strictObject({
   searchTerm: z
     .string()
     .optional()
@@ -36,7 +36,7 @@ const listCampaignSuppressionsInputSchema = z.object({
   accessPolicy: MESSAGE_CAMPAIGN_READ_ACCESS_POLICY,
   description:
     'List the email addresses that campaigns skip: bounces, spam complaints, unsubscribes (global or per topic) and tracking opt-outs, newest first. ' +
-    'Use it to explain why someone is not receiving campaigns. Read only: suppressions can only be removed from the settings page.',
+    'Use it to explain why someone is not receiving campaigns. create_campaign_suppression and delete_campaign_suppression add and remove them.',
 })
 export class ListCampaignSuppressionsTool extends BaseTool<
   typeof listCampaignSuppressionsInputSchema

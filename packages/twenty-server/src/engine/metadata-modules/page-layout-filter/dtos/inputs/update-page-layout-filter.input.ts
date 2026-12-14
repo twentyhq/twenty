@@ -14,11 +14,11 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { type PageLayoutFilterType as StoredPageLayoutFilterType } from 'twenty-shared/types';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { PageLayoutFilterDefaultValueInput } from 'src/engine/metadata-modules/page-layout-filter/dtos/inputs/page-layout-filter-default-value.input';
 import { UpdatePageLayoutFilterBindingInput } from 'src/engine/metadata-modules/page-layout-filter/dtos/inputs/update-page-layout-filter-binding.input';
-import { type PageLayoutFilterType as StoredPageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
 import { PageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/enums/page-layout-filter-type.enum';
 
 @InputType()

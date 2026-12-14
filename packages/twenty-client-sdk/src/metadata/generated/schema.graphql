@@ -1144,6 +1144,21 @@ type BillingApplicationConnectedAccountOwner {
   userWorkspaceId: UUID!
 }
 
+type BillingCreditOneTimeTopUp {
+  """
+  Stripe page where the customer completes a payment that needs their action
+  """
+  hostedInvoiceUrl: String
+  status: BillingCreditOneTimeTopUpStatus!
+}
+
+"""Where a one-time credit top-up stands"""
+enum BillingCreditOneTimeTopUpStatus {
+  PAID
+  PROCESSING
+  REQUIRES_ACTION
+}
+
 type BillingCustomer {
   hasPaymentMethod: Boolean
   id: UUID!
@@ -1375,6 +1390,7 @@ enum CalendarChannelSyncStatus {
 
 enum CalendarChannelVisibility {
   METADATA
+  NONE
   SHARE_EVERYTHING
 }
 
@@ -2648,8 +2664,6 @@ type FeatureFlag {
 
 enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED
-  IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED
-  IS_AGENT_CHAT_RULE_ACCESS_ENABLED
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
   IS_APPLICATION_GRANT_APPROVAL_ENABLED
@@ -2668,7 +2682,6 @@ enum FeatureFlagKey {
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_SETTINGS_FORM_AI_ENABLED
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
 }
 
 type Field {
@@ -3608,6 +3621,7 @@ enum MessageChannelType {
 
 enum MessageChannelVisibility {
   METADATA
+  NONE
   SHARE_EVERYTHING
   SUBJECT
 }
@@ -3938,6 +3952,7 @@ type Mutation {
   moveAgentChatThreadToChannel(channelId: UUID, threadId: UUID!): Boolean!
   openDirectMessage(workspaceMemberId: UUID!): UUID!
   prepareGettingStartedWorkflow(stepActionKey: GettingStartedStepActionKey!): GettingStartedWorkflow!
+  purchaseCreditOneTimeTopUp(creditAmount: Int!, idempotencyKey: UUID!): BillingCreditOneTimeTopUp!
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
@@ -4382,7 +4397,6 @@ type PageLayout {
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
-  isFullWidth: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -4390,6 +4404,7 @@ type PageLayout {
   type: PageLayoutType!
   universalIdentifier: UUID!
   updatedAt: DateTime!
+  width: PageLayoutWidth!
 }
 
 type PageLayoutFilter {
@@ -4504,6 +4519,12 @@ type PageLayoutWidgetVerticalListPosition {
   heightBehavior: PageLayoutWidgetVerticalListHeightBehavior
   index: Int!
   layoutMode: PageLayoutTabLayoutMode!
+}
+
+enum PageLayoutWidth {
+  FULL
+  NARROW
+  WIDE
 }
 
 type PathCommandMenuItemPayload {
@@ -5407,6 +5428,7 @@ input SetInboxAttentionPreferencesInput {
 }
 
 enum SettingsFormAiFormType {
+  FIELD
   VALIDATION_RULE
 }
 
@@ -6068,8 +6090,6 @@ input UpdatePageLayoutTabWithWidgetsInput {
 
 input UpdatePageLayoutWidgetInput {
   conditionalAvailability: JSON
-  conditionalAvailabilityExpression: String
-  conditionalDisplay: JSON
   configuration: JSON
   isActive: Boolean
   objectMetadataId: UUID
@@ -6081,8 +6101,6 @@ input UpdatePageLayoutWidgetInput {
 
 input UpdatePageLayoutWidgetWithIdInput {
   conditionalAvailability: JSON
-  conditionalAvailabilityExpression: String
-  conditionalDisplay: JSON
   configuration: JSON
   id: UUID!
   objectMetadataId: UUID
@@ -6582,6 +6600,7 @@ enum UsageOperationType {
   CODE_EXECUTION
   EMAIL_SEND
   MESSAGE_CAMPAIGN_SEND
+  MESSAGE_CAMPAIGN_TEST_SEND
   RECORD_WRITE
   STORAGE_FILE
   SUBSCRIPTION
@@ -7258,6 +7277,7 @@ enum WorkspaceActivationStatus {
   INACTIVE
   ONGOING_CREATION
   PENDING_CREATION
+  PRE_CREATED
   SUSPENDED
 }
 

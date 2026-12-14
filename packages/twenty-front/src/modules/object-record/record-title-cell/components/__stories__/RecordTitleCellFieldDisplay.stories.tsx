@@ -5,7 +5,6 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { RecordTitleCellFieldDisplay } from '@/object-record/record-title-cell/components/RecordTitleCellFieldDisplay';
-import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
@@ -43,9 +42,7 @@ const renderTitle = ({
         },
       }}
     >
-      <RecordTitleCellFieldDisplay
-        containerType={RecordTitleCellContainerType.PageHeader}
-      />
+      <RecordTitleCellFieldDisplay />
     </FieldContext.Provider>
   );
 };

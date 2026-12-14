@@ -21,6 +21,7 @@ import {
   PageLayoutType,
   PageLayoutWidgetVerticalListHeightBehavior,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 
 type WidgetCardShellStoryProps = {
@@ -51,7 +52,7 @@ const WidgetCardShellStory = ({
   const pageLayout: PageLayout = {
     ...makeDraft([makeTab('tab-1', [widget])]),
     applicationId: '',
-    isFullWidth: true,
+    width: PageLayoutWidth.WIDE,
     createdAt: '2026-08-22T00:00:00.000Z',
     deletedAt: null,
     isSystemSideEffect: false,

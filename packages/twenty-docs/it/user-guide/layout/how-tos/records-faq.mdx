@@ -1,0 +1,135 @@
+---
+title: Domande frequenti sui record
+description: Domande frequenti su come lavorare con i record in Twenty.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+La maggior parte delle azioni sui record si trova nel **menu dei comandi**. Aprilo con `Cmd + K` (Mac) o `Ctrl + K` (Windows), oppure fai clic sull'icona **⋮** in alto a destra della pagina. Elenca solo le azioni che puoi eseguire su ciò che è selezionato, in base alle autorizzazioni del tuo ruolo.
+
+## Crea e modifica {#create-and-edit}
+
+<AccordionGroup>
+<Accordion title="Come creo un record?">
+1. Apri l'oggetto dalla barra laterale, ad esempio **Aziende**
+2. Fai clic su **Crea** in alto a destra nella pagina
+
+Puoi anche aprire il menu dei comandi e scegliere **Crea**, seguito dal nome dell'oggetto. In una vista Kanban, passa il cursore sull'intestazione di una colonna e fai clic su **+**, oppure fai clic su **+ Nuovo** in fondo alla colonna, per creare un record in quella fase.
+</Accordion>
+
+<Accordion title="Come modifico un record?">
+Fai clic su una cella della tabella per modificare quel campo direttamente. Fai clic sul nome del record per aprirlo, per impostazione predefinita nel pannello laterale. Per passare alla pagina completa del record e modificare ogni campo, fai clic sull'icona di espansione nella parte superiore del pannello laterale oppure premi `Cmd + Enter` (Mac) o `Ctrl + Enter` (Windows).
+</Accordion>
+
+<Accordion title="Come collego un record a un altro record, ad esempio una persona a un'azienda?">
+Fai clic sul campo di relazione, ad esempio **Azienda** per una persona, e scegli il record da collegare. Se il campo non è visualizzato nella tua vista, apri il record e modificalo dalla pagina del record.
+</Accordion>
+
+<Accordion title="Come aggiungo il logo di un'azienda?">
+Per impostazione predefinita, Twenty mostra automaticamente il logo di un'azienda dal relativo campo **Nome dominio**. Inserisci il dominio del sito web dell'azienda e il logo verrà visualizzato.
+
+Per utilizzare un'immagine diversa, un amministratore può scegliere un altro campo come **Immagine del record** nelle impostazioni dell'oggetto, in **Impostazioni → Modello dati**. In un'istanza self-hosted in cui `ALLOW_REQUESTS_TO_TWENTY_ICONS` è impostato su `false`, non viene visualizzato alcun logo dal dominio.
+</Accordion>
+</AccordionGroup>
+
+## Selezionare più record {#select-several-records}
+
+<AccordionGroup>
+<Accordion title="Come seleziono più record?">
+In una vista tabella, seleziona la casella di controllo all'inizio di ogni riga. Per selezionare tutti i record nella vista, seleziona la casella di controllo nell'intestazione della tabella.
+
+Una volta selezionati i record, fai clic con il pulsante destro del mouse su uno di essi oppure apri il menu dei comandi per vedere le azioni che puoi eseguire sulla selezione.
+</Accordion>
+
+<Accordion title="Come aggiorno più record contemporaneamente?">
+1. Seleziona due o più record tramite le rispettive caselle di controllo
+2. Fai clic con il pulsante destro del mouse sulla selezione, oppure apri il menu dei comandi, e scegli **Aggiorna**, seguito dal nome dell'oggetto
+3. Imposta i campi che desideri modificare in ogni record selezionato
+</Accordion>
+
+<Accordion title="Come unisco record duplicati?">
+1. Seleziona da 2 a 9 record duplicati uno alla volta tramite le rispettive caselle di controllo delle righe. La casella di controllo nell'intestazione della tabella seleziona l'intera vista, nascondendo **Unisci**
+2. Apri il menu dei comandi e scegli **Unisci**, seguito dal nome dell'oggetto
+
+Dalla pagina di un record, puoi anche scegliere **Unisci con un altro**, seguito dal nome dell'oggetto. Per unire i record sono necessarie le autorizzazioni per aggiornare e distruggere i record di quell'oggetto.
+</Accordion>
+</AccordionGroup>
+
+## Eliminazione e ripristino {#delete-and-restore}
+
+<AccordionGroup>
+<Accordion title="Come elimino un record?">
+1. Seleziona la casella di controllo all'inizio della riga del record
+2. Fai clic con il pulsante destro del mouse sulla riga, oppure apri il menu dei comandi
+3. Scegli **Elimina**, seguito dal nome dell'oggetto
+
+Dalla pagina di un record, apri il menu dei comandi e scegli **Elimina**, seguito dal nome dell'oggetto. Ti serve l'autorizzazione per eliminare i record di quell'oggetto.
+</Accordion>
+
+<Accordion title="Come elimino più record contemporaneamente?">
+1. Seleziona la casella di controllo di ogni record, oppure quella nell'intestazione della tabella per selezionare tutti i record nella vista
+2. Fai clic con il pulsante destro del mouse sulla selezione, oppure apri il menu dei comandi
+3. Scegli **Elimina**, seguito dal nome dell'oggetto
+
+Per eliminare un insieme specifico di record, filtra prima la vista, quindi seleziona tutto.
+</Accordion>
+
+<Accordion title="Come trovo e ripristino i record eliminati?">
+Per impostazione predefinita, i record eliminati vengono conservati per 14 giorni prima di essere rimossi definitivamente. Un amministratore con l'autorizzazione **Sicurezza** può modificare questo periodo in **Impostazioni → Generali → Sicurezza**, nella sezione **Eliminazione dei record eliminati temporaneamente**.
+
+1. Apri l'oggetto, ad esempio **Aziende**
+2. Apri il menu dei comandi e scegli **Visualizza eliminati**, seguito dal nome dell'oggetto
+3. Seleziona i record da ripristinare
+4. Scegli **Ripristina** e conferma
+
+Scegli **Nascondi eliminati**, seguito dal nome dell'oggetto, per tornare alla vista normale.
+</Accordion>
+
+<Accordion title="Come elimino definitivamente i record?">
+Solo i record eliminati possono essere eliminati definitivamente.
+
+1. Apri i record eliminati con **Visualizza eliminati** nel menu dei comandi
+2. Seleziona i record
+3. Scegli **Distruggi definitivamente**, seguito dal nome dell'oggetto, e conferma
+
+Questa azione non può essere annullata. È necessaria l'autorizzazione per distruggere i record di quell'oggetto.
+</Accordion>
+</AccordionGroup>
+
+## Note, attività ed email {#notes-tasks-and-emails}
+
+<AccordionGroup>
+<Accordion title="Come aggiungo una nota o un'attività a un record?">
+1. Apri il record, ad esempio un'azienda o un'opportunità
+2. Vai alla relativa scheda **Note** o **Attività**
+3. Passa il cursore sul widget e fai clic su **+** nella relativa intestazione, oppure fai clic su **Nuova nota** o **Nuova attività** quando il record non ne ha ancora
+
+La nota o l'attività è collegata a quel record.
+</Accordion>
+
+<Accordion title="Come invio un'email a una persona da Twenty?">
+Seleziona la persona e scegli **Invia email**, oppure apri il menu dei comandi e scegli **Componi email**. Ti serve una casella di posta connessa che possa inviare messaggi e l'autorizzazione **Invia email** per il tuo ruolo. Vedi [Posso inviare email da Twenty?](/it/user-guide/calendar-emails/how-tos/can-i-send-emails-from-twenty).
+</Accordion>
+</AccordionGroup>
+
+## Ricerca, esportazione e preferiti {#search-export-and-favorites}
+
+<AccordionGroup>
+<Accordion title="Come cerco un record?">
+Premi `/` ovunque per cercare in tutti gli oggetti. Puoi anche fare clic sulla casella di ricerca nella parte superiore della barra laterale, che apre il menu dei comandi, e digitare il nome del record.
+</Accordion>
+
+<Accordion title="Come esporto i record?">
+Apri il menu dei comandi nella pagina di un oggetto e scegli **Esporta vista** per scaricare i record della vista corrente come file CSV. Per esportare solo alcuni record, selezionali prima e scegli **Esporta**. L'esportazione richiede l'autorizzazione **Esporta CSV** per il tuo ruolo.
+</Accordion>
+
+<Accordion title="Come aggiungo un record ai preferiti?">
+Seleziona il record, oppure aprilo, quindi scegli **Aggiungi ai preferiti** dal menu dei comandi. I preferiti vengono visualizzati nella barra laterale e sono personali.
+</Accordion>
+
+<Accordion title="Come trovo una chat IA precedente?">
+Apri il menu dei comandi e scegli **Apri chat**, quindi seleziona la conversazione dall'elenco. È necessaria l'autorizzazione **Chiedi all'IA** per il tuo ruolo.
+</Accordion>
+</AccordionGroup>
+
+<PageBanner illustration="card-page-billing-faq" />

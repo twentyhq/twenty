@@ -1,7 +1,7 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { IconPlus } from '@tabler/icons-react';
+import { IconPlus } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
 import { previewFontSize } from '@/app-preview/preview-font-size';

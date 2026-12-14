@@ -162,6 +162,24 @@ describe('alloRegisterConnectionHandler', () => {
     );
   });
 
+  it('should remove what it registered when the connection is disconnected during the run', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    onCreatingWebhook(() =>
+      fakeLogicFunctionSdk.breakConnection({
+        id: CONNECTION_ID,
+        error: new Error(CONNECTION_READ_ERROR_MESSAGE),
+      }),
+    );
+
+    await expect(runRegisterHandlerOrThrow()).rejects.toThrow(
+      CONNECTION_READ_ERROR_MESSAGE,
+    );
+
+    expect(listWebhookIds()).toEqual([]);
+    expect(fakeLogicFunctionSdk.values.has(REGISTRATION_KEY)).toBe(false);
+    expect(fakeLogicFunctionSdk.serverClaims.has(CLAIM_KEY)).toBe(false);
+  });
+
   it('should fail before calling Allo when Twenty gives the app no webhook address', async () => {
     vi.stubEnv(SERVER_ROUTES_URL_VARIABLE, '');
 

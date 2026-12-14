@@ -16,7 +16,7 @@ import { RecordCrudModule } from 'src/engine/core-modules/record-crud/record-cru
 import { AiFrontComponentController } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller';
 import { AiFrontComponentService } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service';
 import { GetFrontComponentUiDocsTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/get-front-component-ui-docs.tool';
-import { InspectFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/inspect-front-component.tool';
+import { GetFrontComponentDraftTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/get-front-component-draft.tool';
 import { PreviewFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/preview-front-component.tool';
 import { PublishFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/publish-front-component.tool';
 
@@ -37,7 +37,7 @@ import { PublishFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-fro
     provideWorkspaceScopedRepository(FrontComponentEntity),
     AiFrontComponentService,
     GetFrontComponentUiDocsTool,
-    InspectFrontComponentTool,
+    GetFrontComponentDraftTool,
     PreviewFrontComponentTool,
     PublishFrontComponentTool,
     FrontComponentCompilerService,
