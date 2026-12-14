@@ -51,11 +51,7 @@
 
   &[data-badge-color='red'] {
     background: var(--t-color-red4);
-    color: color-mix(
-      in display-p3,
-      var(--t-color-red11) 80%,
-      var(--t-color-red12)
-    );
+    color: var(--t-color-red11);
   }
 
   &[data-badge-color='accent'] {
