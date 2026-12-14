@@ -1,14 +1,43 @@
 import { SettingsMorphRelationMultiSelect } from '@/settings/components/SettingsMorphRelationMultiSelect';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { type ComponentProps, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
+
+type SettingsMorphRelationMultiSelectStoryProps = ComponentProps<
+  typeof SettingsMorphRelationMultiSelect
+>;
+
+const SettingsMorphRelationMultiSelectStory = (
+  args: SettingsMorphRelationMultiSelectStoryProps,
+) => {
+  const [selectedObjectMetadataIds, setSelectedObjectMetadataIds] = useState(
+    args.selectedObjectMetadataIds,
+  );
+
+  return (
+    <SettingsMorphRelationMultiSelect
+      // oxlint-disable-next-line react/jsx-props-no-spreading
+      {...args}
+      selectedObjectMetadataIds={selectedObjectMetadataIds}
+      onChange={(nextSelectedObjectMetadataIds) => {
+        setSelectedObjectMetadataIds(nextSelectedObjectMetadataIds);
+        args.onChange?.(nextSelectedObjectMetadataIds);
+      }}
+    />
+  );
+};
 
 const meta: Meta<typeof SettingsMorphRelationMultiSelect> = {
   title: 'Modules/Settings/SettingsMorphRelationMultiSelect',
   component: SettingsMorphRelationMultiSelect,
   decorators: [ComponentDecorator, ObjectMetadataItemsDecorator],
+  render: (args: SettingsMorphRelationMultiSelectStoryProps) => (
+    // oxlint-disable-next-line react/jsx-props-no-spreading
+    <SettingsMorphRelationMultiSelectStory {...args} />
+  ),
 };
 export default meta;
 type Story = StoryObj<typeof SettingsMorphRelationMultiSelect>;

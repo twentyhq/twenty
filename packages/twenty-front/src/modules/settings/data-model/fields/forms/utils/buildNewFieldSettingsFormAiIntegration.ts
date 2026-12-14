@@ -1,3 +1,4 @@
+import { i18n } from '@lingui/core';
 import { t } from '@lingui/core/macro';
 import { isNonEmptyString, isNull, isString } from '@sniptt/guards';
 import {
@@ -17,12 +18,16 @@ import {
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOptionValueFromLabel';
+import { isObjectMetadataEligibleAsRelationTarget } from '@/object-metadata/utils/isObjectMetadataEligibleAsRelationTarget';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
+import { RELATION_TYPES } from '@/settings/data-model/constants/RelationTypes';
 import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
+import { type SettingsDataModelFieldMorphRelationFormValues } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm';
 import { convertSettingsFormAiListToSelectOptions } from '@/settings/data-model/fields/forms/select/utils/convertSettingsFormAiListToSelectOptions';
 import {
   FieldMetadataType,
+  RelationType,
   SettingsFormAiFormType,
 } from '~/generated-metadata/graphql';
 
@@ -40,9 +45,25 @@ type NewFieldFormulaSettingsFormAiValues = Pick<
   'formula' | 'formulaCurrencyCode'
 >;
 
+type NewFieldRelationSettingsFormAiValues = Partial<
+  Pick<
+    SettingsDataModelFieldMorphRelationFormValues,
+    | 'relationType'
+    | 'morphRelationObjectMetadataIds'
+    | 'targetFieldLabel'
+    | 'iconOnDestination'
+  >
+>;
+
 export type NewFieldSettingsFormAiValues = NewFieldBaseSettingsFormAiValues &
   NewFieldSelectSettingsFormAiValues &
-  NewFieldFormulaSettingsFormAiValues;
+  NewFieldFormulaSettingsFormAiValues &
+  NewFieldRelationSettingsFormAiValues;
+
+type RelationTargetObjectMetadataItem = Pick<
+  EnrichedObjectMetadataItem,
+  'id' | 'labelSingular' | 'isRemote'
+>;
 
 const SELECT_FIELD_TYPES: FieldMetadataType[] = [
   FieldMetadataType.SELECT,
@@ -147,6 +168,48 @@ const getFormulaEditableFields = ({
   ];
 };
 
+const getRelationEditableFields = (
+  relationTargetObjectMetadataItems: RelationTargetObjectMetadataItem[],
+): SettingsFormAiEditableField[] => [
+  {
+    name: 'relationType',
+    label: t`Relation type`,
+    type: 'SELECT',
+    isNullable: false,
+    options: Object.entries(RELATION_TYPES).map(([value, { label }]) => ({
+      value,
+      label: i18n._(label),
+    })),
+  },
+  {
+    name: 'targetObject',
+    label: t`Destination object`,
+    description: doNotTranslate('The object this field links to.'),
+    type: 'SELECT',
+    isNullable: false,
+    options: relationTargetObjectMetadataItems.map(({ id, labelSingular }) => ({
+      value: id,
+      label: labelSingular,
+    })),
+  },
+  {
+    name: 'targetFieldLabel',
+    label: t`Name on destination`,
+    description: doNotTranslate(
+      `Label of the opposite field on the target object. At most ${FIELD_NAME_MAXIMUM_LENGTH} characters.`,
+    ),
+    type: 'TEXT',
+    isNullable: false,
+  },
+  {
+    name: 'iconOnDestination',
+    label: t`Icon on destination`,
+    description: doNotTranslate('Icon of the opposite field.'),
+    type: 'ICON',
+    isNullable: false,
+  },
+];
+
 const toFormulaExpression = (value: SettingsFormAiValue | undefined) => {
   if (isNull(value)) {
     return '';
@@ -157,6 +220,7 @@ const toFormulaExpression = (value: SettingsFormAiValue | undefined) => {
 
 export const buildNewFieldSettingsFormAiIntegration = ({
   objectMetadataItem,
+  objectMetadataItems,
   fieldType,
   values,
   validationErrors,
@@ -166,6 +230,7 @@ export const buildNewFieldSettingsFormAiIntegration = ({
     EnrichedObjectMetadataItem,
     'nameSingular' | 'labelSingular' | 'fields'
   >;
+  objectMetadataItems: RelationTargetObjectMetadataItem[];
   fieldType: FieldMetadataType;
   values: NewFieldSettingsFormAiValues;
   validationErrors: SettingsFormAiForm['validationErrors'];
@@ -180,6 +245,11 @@ export const buildNewFieldSettingsFormAiIntegration = ({
   const hasFormula = isFormulaFieldMetadataType(fieldType);
   const hasFormulaCurrencyCode =
     hasFormula && fieldType === FieldMetadataType.CURRENCY;
+  const hasRelation = fieldType === FieldMetadataType.MORPH_RELATION;
+  const relationTargetObjectMetadataItems = hasRelation
+    ? objectMetadataItems.filter(isObjectMetadataEligibleAsRelationTarget)
+    : [];
+  const targetObjectMetadataIds = values.morphRelationObjectMetadataIds ?? [];
 
   return {
     formType: SettingsFormAiFormType.FIELD,
@@ -212,6 +282,9 @@ export const buildNewFieldSettingsFormAiIntegration = ({
       ...(hasFormula
         ? getFormulaEditableFields({ fieldType, activeOptions })
         : []),
+      ...(hasRelation
+        ? getRelationEditableFields(relationTargetObjectMetadataItems)
+        : []),
     ],
     values: {
       label: values.label,
@@ -226,6 +299,15 @@ export const buildNewFieldSettingsFormAiIntegration = ({
         formulaCurrencyCode: isNonEmptyString(values.formulaCurrencyCode)
           ? values.formulaCurrencyCode
           : null,
+      }),
+      ...(hasRelation && {
+        relationType: values.relationType ?? null,
+        targetObject:
+          targetObjectMetadataIds.length === 1
+            ? targetObjectMetadataIds[0]
+            : null,
+        targetFieldLabel: values.targetFieldLabel ?? null,
+        iconOnDestination: values.iconOnDestination ?? null,
       }),
     },
     validationErrors,
@@ -248,6 +330,12 @@ export const buildNewFieldSettingsFormAiIntegration = ({
       const formulaCurrencyCode = toFormulaExpression(
         update.formulaCurrencyCode,
       );
+      const relationType = Object.values(RelationType).find(
+        (type) => type === update.relationType,
+      );
+      const targetObjectMetadataItem = relationTargetObjectMetadataItems.find(
+        ({ id }) => id === update.targetObject,
+      );
 
       onUpdate({
         ...(isString(update.label) && { label: update.label }),
@@ -262,6 +350,21 @@ export const buildNewFieldSettingsFormAiIntegration = ({
         ...(hasFormula && isDefined(formula) && { formula }),
         ...(hasFormulaCurrencyCode &&
           isDefined(formulaCurrencyCode) && { formulaCurrencyCode }),
+        ...(hasRelation && isDefined(relationType) && { relationType }),
+        ...(isDefined(targetObjectMetadataItem) && {
+          morphRelationObjectMetadataIds: [targetObjectMetadataItem.id],
+        }),
+        ...(hasRelation &&
+          isString(update.targetFieldLabel) && {
+            targetFieldLabel: update.targetFieldLabel.slice(
+              0,
+              FIELD_NAME_MAXIMUM_LENGTH,
+            ),
+          }),
+        ...(hasRelation &&
+          isString(update.iconOnDestination) && {
+            iconOnDestination: update.iconOnDestination,
+          }),
       });
     },
   };
