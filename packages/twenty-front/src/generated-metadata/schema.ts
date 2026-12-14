@@ -5771,6 +5771,7 @@ export type MutationUpdateUserCreditsFallbackArgs = {
 
 export type MutationUpdateUserEmailArgs = {
   newEmail: Scalars['String']['input'];
+  otp?: InputMaybe<Scalars['String']['input']>;
   verifyEmailRedirectPath?: InputMaybe<Scalars['String']['input']>;
 };
 

@@ -354,6 +354,7 @@ export class AgentChatSharingService {
     // filed under done for its owner, until activity brings it back to their inbox
     isArchived?: boolean;
     isSubscribed?: boolean;
+    isAssignedToOwner?: boolean;
     // checked by the caller, as the member must be able to reach it
     channelId?: string;
     validateThread?: (args: {
@@ -398,6 +399,7 @@ export class AgentChatSharingService {
           threadIds: [threadId],
           isArchived: args.isArchived,
           isSubscribed: args.isSubscribed,
+          isAssignedToOwner: args.isAssignedToOwner,
         });
 
         const createdThread =
@@ -553,6 +555,7 @@ export class AgentChatSharingService {
     threadIds,
     isArchived = false,
     isSubscribed = true,
+    isAssignedToOwner = true,
   }: {
     transactionScope: WorkspaceTransactionScope;
     workspaceId: string;
@@ -560,6 +563,7 @@ export class AgentChatSharingService {
     threadIds: string[];
     isArchived?: boolean;
     isSubscribed?: boolean;
+    isAssignedToOwner?: boolean;
   }): Promise<string[]> {
     const threadRepository =
       transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
@@ -581,6 +585,13 @@ export class AgentChatSharingService {
 
     if (!isNonEmptyArray(setUpThreadIds)) {
       return [];
+    }
+
+    if (isAssignedToOwner && isSubscribed) {
+      await threadRepository.update(
+        { id: Any(setUpThreadIds), workspaceMemberId, assigneeId: IsNull() },
+        { assigneeId: workspaceMemberId },
+      );
     }
 
     await participantRepository.insert(

@@ -52,6 +52,14 @@ export const DOCUMENTATION_PATHS = {
     '/developers/extend/apps/getting-started/scaffolding',
   DEVELOPERS_EXTEND_APPS_GETTING_STARTED_TROUBLESHOOTING:
     '/developers/extend/apps/getting-started/troubleshooting',
+  DEVELOPERS_EXTEND_APPS_GUIDES_CHECKLIST:
+    '/developers/extend/apps/guides/checklist',
+  DEVELOPERS_EXTEND_APPS_GUIDES_DESIGNING_YOUR_APP:
+    '/developers/extend/apps/guides/designing-your-app',
+  DEVELOPERS_EXTEND_APPS_GUIDES_LOGIC_AND_PERFORMANCE:
+    '/developers/extend/apps/guides/logic-and-performance',
+  DEVELOPERS_EXTEND_APPS_GUIDES_USER_INTERFACE:
+    '/developers/extend/apps/guides/user-interface',
   DEVELOPERS_EXTEND_APPS_LAYOUT_COMMAND_MENU_ITEMS:
     '/developers/extend/apps/layout/command-menu-items',
   DEVELOPERS_EXTEND_APPS_LAYOUT_FRONT_COMPONENTS:

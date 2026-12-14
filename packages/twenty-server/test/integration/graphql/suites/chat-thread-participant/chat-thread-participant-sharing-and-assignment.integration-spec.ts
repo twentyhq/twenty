@@ -287,6 +287,9 @@ describe('Chat thread participant sharing, subscription and assignment through t
 
   it('keeps an unsubscribed chat done through new activity', async () => {
     const threadId = await createTestThread();
+
+    await assign(threadId, null);
+
     const unsubscribed = await runInboxAction('UNSUBSCRIBE', threadId);
 
     expect(unsubscribed.body.errors).toBeUndefined();
@@ -324,6 +327,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
 
   it('follows the chat again for a member who reopens, snoozes or writes in it', async () => {
     const threadId = await createTestThread();
+
+    await assign(threadId, null);
 
     await runInboxAction('UNSUBSCRIBE', threadId);
     await runInboxAction('MOVE_TO_INBOX', threadId);
@@ -482,6 +487,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
     );
 
     expect(response.body.errors[0].extensions.code).toBe('NOT_FOUND');
-    expect(await readAssigneeId(threadId)).toBeNull();
+    expect(await readAssigneeId(threadId)).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    );
   });
 });
