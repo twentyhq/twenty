@@ -72,6 +72,7 @@ export class AgentInboxService {
   async sendMessage({
     workspaceId,
     sender,
+    assignerWorkspaceMemberId,
     input,
     buildAwaitingToolCall,
     fileThreadInChannel,
@@ -80,6 +81,7 @@ export class AgentInboxService {
   }: {
     workspaceId: string;
     sender: AgentInboxSender;
+    assignerWorkspaceMemberId?: string;
     input: Omit<SendInboxMessageInput, 'toolCall' | 'toolCalls'> & {
       toolCall?: unknown;
       toolCalls?: unknown;
@@ -161,6 +163,20 @@ export class AgentInboxService {
       };
     }
 
+    // Only the send that opens the conversation assigns it, so a later send cannot undo a reassignment
+    const assigneeWorkspaceMemberId =
+      isDefined(input.assigneeWorkspaceMemberId) &&
+      !(await this.messageExists({ workspaceId, id: openingMessageId }))
+        ? input.assigneeWorkspaceMemberId
+        : undefined;
+
+    if (isDefined(assigneeWorkspaceMemberId)) {
+      await this.threadService.assertCanBeAssignedOrThrow({
+        workspaceId,
+        workspaceMemberId: assigneeWorkspaceMemberId,
+      });
+    }
+
     const awaitingToolCall = await buildAwaitingToolCall?.({
       threadId,
       toolCallId,
@@ -183,7 +199,15 @@ export class AgentInboxService {
             }),
         });
 
-    const { thread } = await openThread();
+    const { thread: openedThread } = await openThread();
+    const thread = isDefined(assigneeWorkspaceMemberId)
+      ? await this.threadService.setAssignee({
+          workspaceId,
+          thread: openedThread,
+          assigneeWorkspaceMemberId,
+          assignerWorkspaceMemberId,
+        })
+      : openedThread;
 
     await this.ensureOpener({
       workspaceId,

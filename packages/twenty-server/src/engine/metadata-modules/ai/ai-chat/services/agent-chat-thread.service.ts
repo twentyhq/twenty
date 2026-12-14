@@ -37,6 +37,7 @@ import { throwAgentChatChannelBusy } from 'src/engine/metadata-modules/ai/ai-cha
 import { lockAgentChatChannelForThreadWriteOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/lock-agent-chat-channel-for-thread-write-or-throw.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { classifyWorkspaceAuthContext } from 'src/engine/guards/utils/classify-workspace-auth-context.util';
+import { throwAgentChatThreadAssigneeCannotReply } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-assignee-cannot-reply.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -546,9 +547,6 @@ export class AgentChatThreadService {
     };
   }
 
-  // An assignee who could not reply is given edit access, as Front lets an
-  // assignment reach a conversation the assignee could not see. A former
-  // assignee keeps following the chat.
   async assign({
     assigneeWorkspaceMemberId,
     ...args
@@ -557,21 +555,59 @@ export class AgentChatThreadService {
   }): Promise<void> {
     const thread = await this.getWritableThread(args);
 
+    await this.setAssignee({
+      workspaceId: args.workspaceId,
+      thread,
+      assigneeWorkspaceMemberId,
+      assignerWorkspaceMemberId: args.workspaceMemberId,
+    });
+  }
+
+  async assertCanBeAssignedOrThrow({
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<void> {
+    const memberIdsWithAiAccess =
+      await this.sharingService.findParticipantIdsWithAiAccess({
+        workspaceId,
+        memberIds: [workspaceMemberId],
+      });
+
+    if (!memberIdsWithAiAccess.has(workspaceMemberId)) {
+      throwAgentChatThreadAssigneeCannotReply();
+    }
+  }
+
+  // An assignee who could not reply is given edit access, as Front lets an
+  // assignment reach a conversation the assignee could not see. A former
+  // assignee keeps following the chat.
+  async setAssignee({
+    workspaceId,
+    thread,
+    assigneeWorkspaceMemberId,
+    assignerWorkspaceMemberId,
+  }: {
+    workspaceId: string;
+    thread: AgentChatThreadWorkspaceEntity;
+    assigneeWorkspaceMemberId: string | null;
+    assignerWorkspaceMemberId?: string;
+  }): Promise<AgentChatThreadWorkspaceEntity> {
     if (
       isDefined(assigneeWorkspaceMemberId) &&
-      assigneeWorkspaceMemberId !== args.workspaceMemberId
+      assigneeWorkspaceMemberId !== assignerWorkspaceMemberId
     ) {
       const [assigneeWhoCanReply] =
-        await this.sharingService.shareThreadWithMembers({
-          ...args,
+        await this.sharingService.findMembersWhoCanReply({
+          workspaceId,
+          threadId: thread.id,
           memberIds: [assigneeWorkspaceMemberId],
         });
 
       if (!isDefined(assigneeWhoCanReply)) {
-        throw new AiException(
-          'The assignee cannot reply in the chat',
-          AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_REPLY,
-        );
+        throwAgentChatThreadAssigneeCannotReply();
       }
     }
 
@@ -598,7 +634,7 @@ export class AgentChatThreadService {
            RETURNING id
          )
          SELECT id FROM assigned_thread`,
-        [args.threadId, assigneeWorkspaceMemberId],
+        [thread.id, assigneeWorkspaceMemberId],
       );
 
       if (assignedThreadIds.length !== 1) {
@@ -608,21 +644,29 @@ export class AgentChatThreadService {
 
     if (isDefined(assigneeWorkspaceMemberId)) {
       await this.participantService.markAsAssigned({
-        workspaceId: args.workspaceId,
-        threadId: args.threadId,
+        workspaceId,
+        threadId: thread.id,
         workspaceMemberId: assigneeWorkspaceMemberId,
-        isSelfAssigned: assigneeWorkspaceMemberId === args.workspaceMemberId,
+        isSelfAssigned: assigneeWorkspaceMemberId === assignerWorkspaceMemberId,
         writeAssignment,
       });
     } else {
-      await this.threadRepository.query(args.workspaceId, writeAssignment);
+      await this.threadRepository.query(workspaceId, writeAssignment);
     }
 
+    const threadAfter =
+      (await this.threadRepository.findOne(workspaceId, {
+        where: { id: thread.id },
+      })) ?? throwAgentChatThreadNotFound();
+
     await this.threadRecordEventService.emitThreadUpdated({
-      workspaceId: args.workspaceId,
+      workspaceId,
       threadBefore: thread,
-      workspaceMemberId: args.workspaceMemberId,
+      threadAfter,
+      workspaceMemberId: assignerWorkspaceMemberId,
     });
+
+    return threadAfter;
   }
 
   async moveToChannel({
