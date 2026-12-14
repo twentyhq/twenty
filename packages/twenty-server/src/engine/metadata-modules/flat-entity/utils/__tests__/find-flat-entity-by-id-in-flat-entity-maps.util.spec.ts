@@ -51,7 +51,7 @@ describe('findFlatEntityByIdInFlatEntityMaps', () => {
 
     expect(
       findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: fieldIdByName.companyId as string,
+        flatEntityId: fieldIdByName.companyId,
         flatEntityMaps,
       }),
     ).toBeUndefined();

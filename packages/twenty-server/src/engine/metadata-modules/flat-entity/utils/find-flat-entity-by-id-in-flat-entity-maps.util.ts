@@ -3,13 +3,18 @@ import { isDefined } from 'twenty-shared/utils';
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
 import { type FindFlatEntityByIdInFlatEntityMapsOrThrowArgs } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 
+export type FindFlatEntityByIdInFlatEntityMapsArgs<
+  T extends SyncableFlatEntity,
+> = Omit<FindFlatEntityByIdInFlatEntityMapsOrThrowArgs<T>, 'flatEntityId'> & {
+  flatEntityId: string | undefined;
+};
+
 export const findFlatEntityByIdInFlatEntityMaps = <
   T extends SyncableFlatEntity,
 >({
   flatEntityMaps,
   flatEntityId,
-}: FindFlatEntityByIdInFlatEntityMapsOrThrowArgs<T>): T | undefined => {
-  // Callers pass ids read from lookup records, which can be undefined at runtime.
+}: FindFlatEntityByIdInFlatEntityMapsArgs<T>): T | undefined => {
   if (!isDefined(flatEntityId)) {
     return undefined;
   }
