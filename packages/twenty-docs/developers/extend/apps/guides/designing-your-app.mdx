@@ -1,0 +1,87 @@
+---
+title: Designing your app
+description: Choose what belongs in Twenty records, what needs code and where users should see the result.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Start with one task a workspace member can finish. For example, a sales rep
+wants to **find companies that need enrichment, fill in missing details and
+review failures**. They already work in the Companies list. Keep the task there.
+
+## Choose where the data lives
+
+| What you need | Start with | Example |
+| --- | --- | --- |
+| A value Twenty already tracks | Use the standard field | Read the company's domain from Company. |
+| One more property of a record | [Extend the object](/developers/extend/apps/data/extending-objects) | Store the last successful enrichment date on Company. |
+| Several entries per record that users need to inspect or report on | A [new object](/developers/extend/apps/data/objects) with a [relation](/developers/extend/apps/data/relations) | Link each enrichment attempt to its company if users need a history. |
+| Progress only the app needs | The workspace [key-value store](/developers/extend/apps/logic/key-value-store) | Save a sync cursor per connected account. |
+| A default an admin can change | An [application variable](/developers/extend/apps/config/application#variable-types) | Let the admin choose how long a result stays fresh. |
+| Credentials | A [connection](/developers/extend/apps/logic/connections) for account sign-in or a secret variable for an API key | Call the provider from a logic function. Keep credentials out of records, logs and the key-value store. |
+
+For the sales rep, a date field unlocks filtering and sorting in existing views.
+A second copy of Company would force users to maintain two records for one business.
+
+```ts src/fields/last-enriched-at.ts
+import {
+  defineField,
+  FieldType,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+export default defineField({
+  universalIdentifier: 'd78a9c24-b056-4069-8be3-edb829b92b88',
+  objectUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.universalIdentifier,
+  name: 'lastEnrichedAt',
+  label: 'Last enriched at',
+  type: FieldType.DATE_TIME,
+  icon: 'IconClock',
+  isNullable: true,
+  isUIEditable: false,
+});
+```
+
+Generate your own identifiers with [`twenty app add`](/developers/extend/apps/getting-started/scaffolding).
+Keep them stable across releases, even when you change a label. Set the date
+only after saving the result. A queued request can still fail.
+
+## Choose what runs
+
+- **A user chooses companies.** Ship a filtered [view](/developers/extend/apps/layout/views)
+  and an **Enrich companies** [command](/developers/extend/apps/layout/command-menu-items).
+  Add a form only if the user has a decision to make.
+- **A team wants a visible sequence of steps.** Use a [workflow](/developers/extend/apps/logic/workflows)
+  for the trigger, branches and record updates. Expose a logic function as a workflow action
+  for the step that calls the provider.
+- **The app should react automatically to domain changes.** Use a
+  [record event](/developers/extend/apps/logic/logic-functions#batching-database-events)
+  scoped to the relevant field. Watching every update can cause the app to trigger
+  itself when it writes the result. Avoid registering both a workflow and an
+  event handler for the same work.
+
+For a bulk import, read [Logic and performance](/developers/extend/apps/guides/logic-and-performance)
+before choosing a batch size or retry policy. For commands and forms, see
+[User interface](/developers/extend/apps/guides/user-interface).
+
+## Decide whose access to use
+
+Give the [app role](/developers/extend/apps/config/roles) only the operations the
+feature needs. Enriching existing companies needs read and update access to
+Company. It does not need permission to delete records.
+
+Use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses)
+for user actions. It respects both the member's and the app's permissions.
+Scheduled work runs with the app's access. Reserve `runAs: 'application'` for
+a specific app-owned operation, such as reading private configuration. Switching
+identity after a permission error can expose records a member cannot access.
+
+## Check the design
+
+Try the task as a member with limited access. Confirm that only selected,
+permitted records change, existing values survive a failed lookup and the user
+can find the result back in Companies. Then work through the
+[app quality checklist](/developers/extend/apps/guides/checklist).
+
+<PageBanner illustration="card-page-objects" />
