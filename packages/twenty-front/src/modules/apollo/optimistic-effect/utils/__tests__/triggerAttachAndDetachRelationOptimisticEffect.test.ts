@@ -248,7 +248,7 @@ describe('relation attach and detach optimistic effects', () => {
     detachOpportunityFromPerson(cache);
 
     expect(
-      cache.readQuery<{ people: { edges: unknown[] } }>({
+      cache.readQuery<{ people: { edges: { node: { id: string } }[] } }>({
         query: PEOPLE_QUERY,
         variables,
       })?.people.edges,
