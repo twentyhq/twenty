@@ -1,5 +1,4 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import {
@@ -9,7 +8,6 @@ import {
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
@@ -30,15 +28,6 @@ const syncRules = (
   getAppProviderByClassName<
     Pick<AgentChatThreadRuleSyncService, 'syncWorkspace'>
   >(syncServiceName).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
-
-const setRuleAccess = async (value: boolean) => {
-  await updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
-    value,
-    expectToFail: false,
-  });
-  await syncRules('AgentChatThreadRuleSyncService');
-};
 
 const findJonyRules = async ({
   universalIdentifier,
@@ -78,7 +67,7 @@ describe('chat rule sync (integration)', () => {
   let channelId: string;
 
   beforeAll(async () => {
-    await setRuleAccess(true);
+    await syncRules('AgentChatThreadRuleSyncService');
   });
 
   afterAll(async () => {
@@ -86,7 +75,6 @@ describe('chat rule sync (integration)', () => {
       query: DELETE_CHANNEL,
       variables: { channelId },
     });
-    await setRuleAccess(false);
   });
 
   it('should let a member read the chats of a channel opened to their role', async () => {
@@ -121,10 +109,6 @@ describe('chat rule sync (integration)', () => {
     await syncRules('ChannelVisibilityRuleSyncService');
 
     expect(await findJonyRules(agentChatThread)).not.toEqual([]);
-
-    await setRuleAccess(false);
-
-    expect(await findJonyRules(agentChatThread)).toEqual([]);
     expect(await findJonyRules(message)).not.toEqual([]);
     expect(await findJonyRules(calendarEvent)).not.toEqual([]);
   });

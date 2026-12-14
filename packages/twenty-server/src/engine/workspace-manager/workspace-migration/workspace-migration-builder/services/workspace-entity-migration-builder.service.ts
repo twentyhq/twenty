@@ -111,11 +111,15 @@ export abstract class WorkspaceEntityMigrationBuilderService<
       createdFlatEntityMaps,
       deletedFlatEntityMaps,
       updatedFlatEntityMaps,
+      notVisibleToCallerFlatEntityMaps,
     } = flatEntityDeletedCreatedUpdatedMatrixDispatcher<T>({
       from: fromFlatEntities,
       to: toFlatEntities,
       metadataName: this.metadataName,
       buildOptions,
+      allUniversalFlatEntityMaps:
+        optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+      metadataShareCacheDataMaps: additionalCacheDataMaps,
     });
 
     this.logger.perfTimeEnd(
@@ -180,6 +184,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           universalFlatEntities: [universalFlatEntityToDelete],
           buildOptions,
           optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+          additionalCacheDataMaps,
         });
 
       if (isDefined(privatableEntityVisibilityFailure)) {
@@ -296,6 +301,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           universalFlatEntities: [universalFlatEntityToCreate],
           buildOptions,
           optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+          additionalCacheDataMaps,
         });
 
       if (isDefined(privatableEntityVisibilityFailure)) {
@@ -360,6 +366,17 @@ export abstract class WorkspaceEntityMigrationBuilderService<
 
     const updateValidationStart = performance.now();
 
+    for (const universalIdentifier of Object.keys(
+      notVisibleToCallerFlatEntityMaps.byUniversalIdentifier,
+    )) {
+      allValidationResult.push(
+        this.buildPrivatableEntityNotFoundFailure({
+          type: 'update',
+          universalIdentifier,
+        }),
+      );
+    }
+
     for (const flatEntityToUpdateUniversalIdentifier in updatedFlatEntityMaps.byUniversalIdentifier) {
       const flatEntityUpdate =
         updatedFlatEntityMaps.byUniversalIdentifier[
@@ -377,25 +394,6 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         fromFlatEntityMaps.byUniversalIdentifier[
           flatEntityToUpdateUniversalIdentifier
         ];
-
-      const privatableEntityVisibilityFailure =
-        this.getPrivatableEntityVisibilityFailure({
-          type: 'update',
-          universalIdentifier: flatEntityToUpdateUniversalIdentifier,
-          universalFlatEntities: [
-            fromFlatEntity,
-            toFlatEntityMaps.byUniversalIdentifier[
-              flatEntityToUpdateUniversalIdentifier
-            ],
-          ].filter(isDefined),
-          buildOptions,
-          optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
-        });
-
-      if (isDefined(privatableEntityVisibilityFailure)) {
-        allValidationResult.push(privatableEntityVisibilityFailure);
-        continue;
-      }
 
       const validationResult = await this.validateFlatEntityUpdate({
         finalFlatEntityMaps,
@@ -578,12 +576,14 @@ export abstract class WorkspaceEntityMigrationBuilderService<
     universalFlatEntities,
     buildOptions,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+    additionalCacheDataMaps,
   }: {
     type: WorkspaceMigrationActionType;
     universalIdentifier: string;
     universalFlatEntities: MetadataUniversalFlatEntity<T>[];
     buildOptions: WorkspaceMigrationValidationBuildOptions;
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: AllUniversalFlatEntityMaps;
+    additionalCacheDataMaps: WorkspaceMigrationBuilderAdditionalCacheDataMaps;
   }): FailedFlatEntityValidateAndBuild<T>['errors'][number] | undefined {
     // Engine cascades reach rows on views the caller cannot see, such as sorts on a deleted field
     const isCascadeDeletion =
@@ -604,12 +604,26 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           allUniversalFlatEntityMaps:
             optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
           authContext: buildOptions.authContext,
+          metadataShareCacheDataMaps: additionalCacheDataMaps,
         }),
       )
     ) {
       return undefined;
     }
 
+    return this.buildPrivatableEntityNotFoundFailure({
+      type,
+      universalIdentifier,
+    });
+  }
+
+  private buildPrivatableEntityNotFoundFailure({
+    type,
+    universalIdentifier,
+  }: {
+    type: WorkspaceMigrationActionType;
+    universalIdentifier: string;
+  }): FailedFlatEntityValidateAndBuild<T>['errors'][number] {
     return {
       type,
       metadataName: this.metadataName,

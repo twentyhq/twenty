@@ -11,7 +11,13 @@ export const useLastAuthenticatedWorkspaceDomain = () => {
     lastAuthenticatedWorkspaceDomainState,
   );
   const setLastAuthenticateWorkspaceDomainWithCookieAttributes = useCallback(
-    (params: { workspaceId: string; workspaceUrl: string } | null) => {
+    (
+      params: {
+        workspaceId: string;
+        workspaceUrl: string;
+        hasMultipleWorkspaces: boolean;
+      } | null,
+    ) => {
       setLastAuthenticatedWorkspaceDomain({
         ...(isDefined(params) ? params : {}),
         cookieAttributes: {

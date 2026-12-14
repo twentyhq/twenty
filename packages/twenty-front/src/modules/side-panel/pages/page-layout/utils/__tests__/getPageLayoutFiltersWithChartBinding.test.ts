@@ -81,16 +81,41 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
       filterId: 'closing-window',
       widgetId: 'pipeline-chart',
       fieldMetadataId: 'close-date',
-      label: 'Closing window',
+      newFilter: { label: 'Closing window', type: PageLayoutFilterType.DATE },
     });
 
     expect(result[2]).toMatchObject({
       id: 'closing-window',
       type: PageLayoutFilterType.DATE,
       label: 'Closing window',
+      fieldMetadataId: null,
       position: 4,
       bindings: [
         { pageLayoutWidgetId: 'pipeline-chart', fieldMetadataId: 'close-date' },
+      ],
+    });
+  });
+
+  it('creates a select filter whose options come from the connected field', () => {
+    const result = getPageLayoutFiltersWithChartBinding({
+      filters,
+      savedFilterIds: ['quarter', 'period'],
+      filterId: 'stage',
+      widgetId: 'pipeline-chart',
+      fieldMetadataId: 'stage-field',
+      newFilter: { label: 'Stage', type: PageLayoutFilterType.SELECT },
+    });
+
+    expect(result[2]).toMatchObject({
+      id: 'stage',
+      type: PageLayoutFilterType.SELECT,
+      label: 'Stage',
+      fieldMetadataId: 'stage-field',
+      bindings: [
+        {
+          pageLayoutWidgetId: 'pipeline-chart',
+          fieldMetadataId: 'stage-field',
+        },
       ],
     });
   });
@@ -124,7 +149,7 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
     ]);
   });
 
-  it('ignores an unknown filter without a label', () => {
+  it('ignores an unknown filter without a new filter', () => {
     expect(
       getPageLayoutFiltersWithChartBinding({
         filters,

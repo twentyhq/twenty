@@ -9,14 +9,14 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 ## The Challenge
 
 <Note>
-**Tagging teammates directly in notes is not yet supported.** This feature is planned for Q1 2027. In the meantime, this workflow provides a practical workaround.
+**Mentions in notes don't notify anyone.** You can type `@` in a note to mention a record, but the mention only creates a link. This workflow sends the notification instead.
 </Note>
 
-You want to tag a colleague in a note so they receive a notification to review it. Today, Twenty doesn't support @mentions in notes or tasks.
+You want to tag a colleague in a note so they receive a notification to review it.
 
 ## The Workaround
 
-Instead of tagging in the note text, you can:
+Instead of relying on a mention in the note text, you can:
 1. Create a **Reviewer** relation field on the Notes object
 2. Assign the reviewer when creating or editing the note
 3. Have a workflow automatically send an email to the reviewer with a link to the note
@@ -31,7 +31,7 @@ Instead of tagging in the note text, you can:
 ### Step 1: Create the Reviewer Field
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}}/>
 
-1. Go to **Settings → Data model → Notes**
+1. Go to **Settings → Data Model → Notes**
 2. Click **Add Field**
 3. Configure:
 
@@ -52,7 +52,7 @@ Instead of tagging in the note text, you can:
 #### Create the Workflow Trigger
 
 1. Go to the main view and create a new workflow
-2. Select **Record Updated** as the trigger
+2. Select **Record is updated** as the trigger
 3. Choose **Note** as the object and specify the Reviewer field.
 4. This will trigger whenever the reviewer of a note is updated.
 

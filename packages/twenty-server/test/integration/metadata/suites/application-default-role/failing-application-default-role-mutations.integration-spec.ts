@@ -263,7 +263,7 @@ describe('A workspace Admin member cannot change the custom application role', (
         toolArguments: () => ({ id: roleId() }),
       },
       {
-        toolName: 'upsert_object_permissions',
+        toolName: 'set_object_permissions',
         toolArguments: () => ({
           roleId: roleId(),
           objectPermissions: [

@@ -43,6 +43,7 @@ import { decodeSearchCursorOrThrow } from 'src/engine/core-modules/search/utils/
 import { formatSearchTerms } from 'src/engine/core-modules/search/utils/format-search-terms';
 import { getSearchObjectRank } from 'src/engine/core-modules/search/utils/get-search-object-rank';
 import { hasCjkCharacters } from 'src/engine/core-modules/search/utils/has-cjk-characters';
+import { hasSearchVectorField } from 'src/engine/core-modules/search/utils/has-search-vector-field';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
@@ -157,7 +158,9 @@ export class SearchService {
       flatObjectMetadatas,
       includedObjectNameSingulars: includedObjectNameSingulars ?? [],
       excludedObjectNameSingulars: excludedObjectNameSingulars ?? [],
-    });
+    }).filter((flatObjectMetadata) =>
+      hasSearchVectorField({ flatObjectMetadata, flatFieldMetadataMaps }),
+    );
 
     const allRecordsWithObjectMetadataItems: RecordsWithObjectMetadataItem[] =
       [];

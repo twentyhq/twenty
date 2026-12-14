@@ -11,7 +11,6 @@ import { getTelegramInboundAttachment } from 'src/logic-functions/utils/get-tele
 
 const PRIVATE_CHAT_TYPE = 'private';
 const BLOCKED_MEMBER_STATUS = 'kicked';
-const START_WITH_TOKEN_PATTERN = /^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{1,64})$/;
 const FEEDBACK_PATTERN = new RegExp(
   `^${TELEGRAM_FEEDBACK_CALLBACK_PREFIX}:(${Object.values(TELEGRAM_ASSISTANT_FEEDBACK).join('|')}):([\\w-]{1,40})$`,
 );
@@ -70,11 +69,6 @@ export const parseTelegramUpdate = (
   const attachment = getTelegramInboundAttachment(message);
   const caption = isDefined(attachment) ? message.caption : undefined;
   const text = (message.text ?? caption)?.trim() ?? '';
-  const token = START_WITH_TOKEN_PATTERN.exec(text)?.[1];
-
-  if (isDefined(token)) {
-    return { kind: 'LINK_START', ...sender, token };
-  }
 
   if (COMMAND_PATTERN.exec(text)?.[1] === TELEGRAM_DISCONNECT_COMMAND) {
     return { kind: 'DISCONNECT', ...sender };

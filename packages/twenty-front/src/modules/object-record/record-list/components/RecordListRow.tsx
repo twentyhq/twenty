@@ -8,6 +8,7 @@ import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-rec
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
 import { RecordListRowAvatar } from '@/object-record/record-list/components/RecordListRowAvatar';
 import { RecordListRowField } from '@/object-record/record-list/components/RecordListRowField';
+import { RecordListRowInboxThreadAvatar } from '@/object-record/record-list/components/RecordListRowInboxThreadAvatar';
 import { RecordListRowPinnedCommands } from '@/object-record/record-list/components/RecordListRowPinnedCommands';
 import { RecordListRowSecondLineFields } from '@/object-record/record-list/components/RecordListRowSecondLineFields';
 import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
@@ -16,6 +17,7 @@ import { RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH } from '@/object-record/record
 import { useTargetHoveredRecordListRowInContextStore } from '@/object-record/record-list/hooks/useTargetHoveredRecordListRowInContextStore';
 import { recordListRowWidthComponentState } from '@/object-record/record-list/states/recordListRowWidthComponentState';
 import { recordListRowHasPinnedCommandsFamilySelector } from '@/object-record/record-list/states/selectors/recordListRowHasPinnedCommandsFamilySelector';
+import { recordListRowIsShownAsReadFamilySelector } from '@/object-record/record-list/states/selectors/recordListRowIsShownAsReadFamilySelector';
 import { computeRecordListDisplayedFields } from '@/object-record/record-list/utils/computeRecordListDisplayedFields';
 import { getRecordListRowPinnedFieldDefinition } from '@/object-record/record-list/utils/getRecordListRowPinnedFieldDefinition';
 import { isRecordListRowFieldValueEmpty } from '@/object-record/record-list/utils/isRecordListRowFieldValueEmpty';
@@ -40,6 +42,7 @@ import {
   useContext,
   useState,
 } from 'react';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Chip } from 'twenty-ui/primitives/data-display';
 import { Checkbox } from 'twenty-ui/primitives/input';
@@ -74,8 +77,8 @@ const StyledLeadingSlot = styled.div`
   flex-shrink: 0;
   height: calc(${themeCssVariables.icon.size.sm} * 1px);
   justify-content: center;
+  min-width: calc(${themeCssVariables.icon.size.sm} * 1px);
   position: relative;
-  width: calc(${themeCssVariables.icon.size.sm} * 1px);
 
   ${StyledRowContainer}:hover &,
   ${StyledRowContainer}[data-selected='true'] &,
@@ -231,6 +234,12 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     recordListRowHasPinnedCommandsFamilySelector,
     { objectMetadataItemId: objectMetadataItem.id },
   );
+  const recordListRowIsShownAsRead = useAtomFamilySelectorValue(
+    recordListRowIsShownAsReadFamilySelector,
+    { objectNameSingular, recordId },
+  );
+  const isInboxThreadRow =
+    objectNameSingular === StandardObjectNameSingular.AgentChatThread;
   const [isRowHovered, setIsRowHovered] = useState(false);
   const [isRowFocusedWithKeyboard, setIsRowFocusedWithKeyboard] =
     useState(false);
@@ -365,7 +374,11 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
   const recordIdentifier = (
     <StyledRecordIdentifierContainer>
       <StyledLeadingSlot>
-        <RecordListRowAvatar record={recordStore} />
+        {isInboxThreadRow ? (
+          <RecordListRowInboxThreadAvatar recordId={recordId} />
+        ) : (
+          <RecordListRowAvatar record={recordStore} />
+        )}
         <StyledSelectionCheckboxContainer
           onClick={(event) => event.stopPropagation()}
         >
@@ -388,7 +401,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
           record={recordStore}
           to={linkToRecord}
           variant="ghost"
-          isBold
+          isBold={!recordListRowIsShownAsRead}
           isIconHidden
           onClick={openRecord}
           triggerEvent={'CLICK'}

@@ -1,10 +1,14 @@
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { isHiddenSystemField } from '@/object-metadata/utils/isHiddenSystemField';
 import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObjectMetadataReadOnly';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SettingsObjectRelationsTable } from '@/settings/data-model/object-details/components/SettingsObjectRelationsTable';
+import { SETTINGS_OBJECT_DETAIL_PAGE_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs';
+import { SETTINGS_OBJECT_DETAIL_SECTION_IDS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailSectionIds';
+import { SETTINGS_OBJECT_DETAIL_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailTabs';
+import { getSettingsObjectDetailVisibility } from '@/settings/data-model/object-details/utils/getSettingsObjectDetailVisibility';
 import { styled } from '@linaria/react';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
@@ -27,6 +31,9 @@ const StyledContentContainer = styled.div`
   gap: ${themeCssVariables.spacing[8]};
 `;
 
+const FIELDS_TAB =
+  SETTINGS_OBJECT_DETAIL_PAGE_TABS[SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.FIELDS];
+
 type ObjectFieldsProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
 };
@@ -42,39 +49,45 @@ export const ObjectFields = ({ objectMetadataItem }: ObjectFieldsProps) => {
 
   const objectLabelSingular = objectMetadataItem.labelSingular;
 
-  const hasRelations = objectMetadataItem.fields.some(
-    (field) =>
-      !isHiddenSystemField(field) &&
-      (field.type === FieldMetadataType.RELATION ||
-        field.type === FieldMetadataType.MORPH_RELATION),
-  );
+  const { isRelationsSectionShown } = getSettingsObjectDetailVisibility({
+    objectMetadataItem,
+    isReadOnly: readonly,
+  });
 
   return (
     <StyledContentContainer>
-      {hasRelations && (
-        <Section.Root>
-          <Section.Header
-            title={t`Relations`}
-            description={t`Relation between this object and other objects`}
-          />
-          <SettingsObjectRelationsTable
-            objectMetadataItem={objectMetadataItem}
-          />
-          <StyledButtonContainer>
-            {!readonly && (
-              <NavigationButton
-                to={getSettingsPath(
-                  SettingsPath.ObjectNewFieldConfigure,
-                  { objectNamePlural: objectMetadataItem.namePlural },
-                  { fieldType: FieldMetadataType.MORPH_RELATION },
-                )}
-                startIcon={<IconPlus />}
-                size="sm"
-                variant="outline"
-              >{t`Add relation`}</NavigationButton>
-            )}
-          </StyledButtonContainer>
-        </Section.Root>
+      {isRelationsSectionShown && (
+        <SettingsSectionAnchor
+          sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATIONS}
+        >
+          <Section.Root>
+            <Section.Header
+              title={t(
+                FIELDS_TAB.sections[
+                  SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATIONS
+                ].label,
+              )}
+              description={t`Relation between this object and other objects`}
+            />
+            <SettingsObjectRelationsTable
+              objectMetadataItem={objectMetadataItem}
+            />
+            <StyledButtonContainer>
+              {!readonly && (
+                <NavigationButton
+                  to={getSettingsPath(
+                    SettingsPath.ObjectNewFieldConfigure,
+                    { objectNamePlural: objectMetadataItem.namePlural },
+                    { fieldType: FieldMetadataType.MORPH_RELATION },
+                  )}
+                  startIcon={<IconPlus />}
+                  size="sm"
+                  variant="outline"
+                >{t`Add relation`}</NavigationButton>
+              )}
+            </StyledButtonContainer>
+          </Section.Root>
+        </SettingsSectionAnchor>
       )}
       <Section.Root>
         <Section.Header

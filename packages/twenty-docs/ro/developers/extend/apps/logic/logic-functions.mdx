@@ -1028,6 +1028,16 @@ handler: async () => {
 
 Rândul închide panoul lateral și deschide `target`, o cale din Twenty care începe cu `/`; orice altă țintă este ignorată. `APPLICATION_ID` este setat la fiecare rulare, astfel încât funcția să poată indica pagina propriei aplicații din **Setări → Preferințe aplicații**. `icon` acceptă un nume de pictogramă, precum propriul `icon` al acțiunii, și este implicit `IconPlus`. Rândul este afișat și cu o listă `options` goală, astfel un membru care încă nu are nimic de selectat găsește unde să se conecteze. Acest lucru necesită Twenty 2.72 sau o versiune ulterioară: un server mai vechi citește doar o matrice, așa că declarați `"twenty": ">=2.72.0"` în `engines` ale unei aplicații care returnează obiectul.
 
+##### Preluarea unei conexiuni ca intrare
+
+O intrare de tip șir cu `format: 'connection'` afișează un selector al conexiunilor aplicației tale, cu un rând **Adăugați cont** care deschide preferințele aplicației tale. Pasul primește id-ul conexiunii selectate. Aceasta necesită twenty-sdk și un server cu versiunea 2.72.0 sau o versiune ulterioară.
+
+```ts
+properties: {
+  connectedAccountId: { type: 'string', label: 'Send from', format: 'connection' },
+},
+```
+
 ##### Utilizarea fișierelor ca intrare
 
 O intrare de tip `files` redă același câmp **Încărcați fișierul** ca acțiunea **Trimiteți e-mail**: utilizatorii încarcă fișiere în pas sau mapează fișiere dintr-un pas anterior, cum ar fi câmpul de fișiere al unei înregistrări.

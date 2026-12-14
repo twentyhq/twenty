@@ -1027,6 +1027,16 @@ handler: async () => {
 
 La riga chiude il pannello laterale e apre `target`, un percorso all'interno di Twenty che inizia con `/`; qualsiasi altro target viene ignorato. `APPLICATION_ID` viene impostato a ogni esecuzione, quindi la funzione può rimandare alla pagina della propria app in **Impostazioni → Preferenze app**. `icon` accetta un nome di icona come il proprio `icon` dell'azione e per impostazione predefinita è `IconPlus`. La riga viene visualizzata anche con un elenco `options` vuoto, ed è così che un membro che non ha ancora nulla da scegliere trova dove connettersi. Questo richiede Twenty 2.72 o una versione successiva: un server precedente legge solo un array, quindi dichiara `"twenty": ">=2.72.0"` negli `engines` di un'app che restituisce l'oggetto.
 
+##### Accettare una connessione come input
+
+Un input stringa con `format: 'connection'` visualizza un selettore delle connessioni della tua app, con una riga **Aggiungi account** che apre le preferenze della tua app. Il passaggio riceve l'id della connessione selezionata. Sono necessari twenty-sdk e un server con versione 2.72.0 o successiva.
+
+```ts
+properties: {
+  connectedAccountId: { type: 'string', label: 'Send from', format: 'connection' },
+},
+```
+
 ##### Uso dei file come input
 
 Un input di tipo `files` mostra lo stesso campo **Carica file** dell'azione **Invia email**: le persone caricano file nel passaggio o mappano file da un passaggio precedente, ad esempio il campo file di un record.

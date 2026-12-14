@@ -29,6 +29,7 @@ export type CronTriggerSettings = {
 
 export type AppEventTriggerSettings = {
   eventUniversalIdentifier: string;
+  connectedAccountId?: string;
   filter?: TriggerFilterSettings;
 };
 

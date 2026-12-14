@@ -21,10 +21,6 @@ const INBOX_ATTENTION = parse(
   `query InboxAttention { inboxAttention { total { count level } triage { count level } channels { channelId count level } directMessages { threadId level } triageCounts { openCount needsInputCount mentionedCount assignedToMeCount assignedCount unassignedCount } } }`,
 );
 
-const OPEN_THREADS_SUMMARY_COUNTS = parse(
-  `query OpenThreadsSummaryCounts { agentChatOpenThreadsSummary { openThreadCount needsInputThreadCount mentionThreadCount assignedToMeThreadCount assignedThreadCount unassignedThreadCount } }`,
-);
-
 const OPEN_DIRECT_MESSAGE = parse(
   `mutation OpenDirectMessage($workspaceMemberId: UUID!) { openDirectMessage(workspaceMemberId: $workspaceMemberId) }`,
 );
@@ -48,8 +44,13 @@ type InboxAttention = {
   triageCounts: TriageCounts;
 };
 
-export const findInboxAttention = async (): Promise<InboxAttention> => {
-  const response = await makeMetadataApiRequest({ query: INBOX_ATTENTION });
+export const findInboxAttention = async (
+  token?: string,
+): Promise<InboxAttention> => {
+  const response = await makeMetadataApiRequest(
+    { query: INBOX_ATTENTION },
+    token,
+  );
 
   assertGraphQLSuccessfulResponse(response);
 
@@ -87,25 +88,6 @@ export const computeTriageCountsChange = (
       after.triageCounts[name] - before.triageCounts[name],
     ]),
   );
-
-export const findOpenThreadsSummaryCounts = async (): Promise<TriageCounts> => {
-  const response = await makeMetadataApiRequest({
-    query: OPEN_THREADS_SUMMARY_COUNTS,
-  });
-
-  assertGraphQLSuccessfulResponse(response);
-
-  const summary = response.body.data.agentChatOpenThreadsSummary;
-
-  return {
-    openCount: summary.openThreadCount,
-    needsInputCount: summary.needsInputThreadCount,
-    mentionedCount: summary.mentionThreadCount,
-    assignedToMeCount: summary.assignedToMeThreadCount,
-    assignedCount: summary.assignedThreadCount,
-    unassignedCount: summary.unassignedThreadCount,
-  };
-};
 
 export const storeJanePreferences = (
   inboxAttentionPreferences: InboxAttentionPreferences,

@@ -7,6 +7,7 @@ import { ObjectFilterDropdownComponentInstanceContext } from '@/object-record/ob
 import { filterValueFieldMetadataItemUsedInDropdownComponentSelector } from '@/object-record/object-filter-dropdown/states/filterValueFieldMetadataItemUsedInDropdownComponentSelector';
 import { objectFilterDropdownCurrentRecordFilterComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownCurrentRecordFilterComponentState';
 import { objectFilterDropdownSearchInputComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownSearchInputComponentState';
+import { filterSelectableFieldOptions } from '@/object-record/record-field/ui/utils/filterSelectableFieldOptions';
 import { SelectOptionDescriptionTooltip } from '@/ui/input/components/SelectOptionDescriptionTooltip';
 import { SelectOptionDescriptionTooltipProvider } from '@/ui/input/components/SelectOptionDescriptionTooltipProvider';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
@@ -93,9 +94,20 @@ export const ObjectFilterDropdownOptionSelect = ({
   const { selectOptions: sourceFieldSelectOptions } =
     useOptionsForSelect(fieldMetaDataId);
 
-  const selectOptions = isDefined(relationTargetFieldMetadataItem)
+  const fieldSelectOptions = isDefined(relationTargetFieldMetadataItem)
     ? relationTargetFieldMetadataItem.options
     : sourceFieldSelectOptions;
+
+  const selectOptions = useMemo(
+    () =>
+      isDefined(fieldSelectOptions)
+        ? filterSelectableFieldOptions({
+            options: fieldSelectOptions,
+            selectedValues: selectedOptions,
+          })
+        : undefined,
+    [fieldSelectOptions, selectedOptions],
+  );
 
   const [selectableOptions, setSelectableOptions] = useState<
     SelectOptionForFilter[]

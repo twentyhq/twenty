@@ -1,3 +1,5 @@
+import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
+import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { getFieldWidgetEffectiveDisplayMode } from '@/page-layout/widgets/field/utils/getFieldWidgetEffectiveDisplayMode';
@@ -39,9 +41,11 @@ type UsePageLayoutHeaderInfoParams = {
   sidePanelPage: SidePanelPages;
   draftPageLayout: {
     tabs: PageLayoutTab[];
+    filters?: DraftPageLayout['filters'];
   };
   pageLayoutEditingWidgetId: string | null | undefined;
   openTabId: string | null | undefined;
+  dashboardFilterEditingId: string | null | undefined;
   editedTitle: string | null | undefined;
 };
 
@@ -80,6 +84,7 @@ export const usePageLayoutHeaderInfo = ({
   draftPageLayout,
   pageLayoutEditingWidgetId,
   openTabId,
+  dashboardFilterEditingId,
   editedTitle,
 }: UsePageLayoutHeaderInfoParams): PageLayoutHeaderInfo | null => {
   const { t } = useLingui();
@@ -125,6 +130,30 @@ export const usePageLayoutHeaderInfo = ({
         widgetInEditMode: undefined,
         isIconEditable: true,
         selectedIconKey: tab.icon ?? null,
+      };
+    }
+
+    case SidePanelPages.DashboardFilterSettings: {
+      const filter = draftPageLayout.filters?.find(
+        ({ id }) => id === dashboardFilterEditingId,
+      );
+
+      if (!isDefined(filter)) {
+        return null;
+      }
+
+      return {
+        headerIcon: isDefined(filter.icon)
+          ? getIcon(filter.icon)
+          : DASHBOARD_FILTER_TYPE_ICONS[filter.type],
+        headerIconColor: iconColor,
+        headerType: t`Dashboard filter`,
+        title: isDefined(editedTitle) ? editedTitle : filter.label,
+        isReadonly: false,
+        tab: undefined,
+        widgetInEditMode: undefined,
+        isIconEditable: false,
+        selectedIconKey: null,
       };
     }
 

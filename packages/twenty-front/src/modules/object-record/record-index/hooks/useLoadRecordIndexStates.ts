@@ -426,7 +426,6 @@ export const useLoadRecordIndexStates = () => {
       );
 
       setRecordGroupsFromViewGroups({
-        viewId: view.id,
         mainGroupByFieldMetadataId: view.mainGroupByFieldMetadataId ?? '',
         viewGroups: view.viewGroups,
         objectMetadataItem,

@@ -14,11 +14,7 @@ import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { styled } from '@linaria/react';
-import {
-  AppPath,
-  StandardObjectNameSingular,
-  SettingsPath,
-} from 'twenty-shared/types';
+import { AppPath, SettingsPath } from 'twenty-shared/types';
 
 import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObjectMetadataReadOnly';
@@ -28,15 +24,10 @@ import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useLingui } from '@lingui/react/macro';
 import { getAppPath, getSettingsPath, isDefined } from 'twenty-shared/utils';
-import {
-  IconArrowUpRight,
-  IconAppWindow,
-  IconListDetails,
-  IconPlus,
-  IconSettings,
-} from 'twenty-ui/icon';
+import { IconArrowUpRight, IconPlus } from 'twenty-ui/icon';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
-import { SETTINGS_OBJECT_DETAIL_TABS } from '~/pages/settings/data-model/constants/SettingsObjectDetailTabs';
+import { SETTINGS_OBJECT_DETAIL_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailTabs';
+import { getVisibleSettingsObjectDetailTabs } from '@/settings/data-model/object-details/utils/getVisibleSettingsObjectDetailTabs';
 import { updatedObjectNamePluralState } from '@/settings/data-model/object-details/states/updatedObjectNamePluralState';
 
 const StyledContentContainer = styled.div`
@@ -107,29 +98,12 @@ export const SettingsObjectDetailPage = () => {
     ) : null;
   }
 
-  const tabs = [
-    {
-      id: SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.FIELDS,
-      title: t`Fields`,
-      Icon: IconListDetails,
-      hide: false,
-    },
-    {
-      id: SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.SETTINGS,
-      title: t`Settings`,
-      Icon: IconSettings,
-      hide: false,
-    },
-    {
-      id: SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.LAYOUT,
-      title: t`Layout`,
-      Icon: IconAppWindow,
-      hide:
-        objectMetadataItem.isRemote ||
-        objectMetadataItem.nameSingular ===
-          StandardObjectNameSingular.Dashboard,
-    },
-  ];
+  const tabs = Object.entries(
+    getVisibleSettingsObjectDetailTabs({
+      objectMetadataItem,
+      isReadOnly: readonly,
+    }),
+  ).map(([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon }));
 
   const renderActiveTabContent = () => {
     switch (activeTabId) {
