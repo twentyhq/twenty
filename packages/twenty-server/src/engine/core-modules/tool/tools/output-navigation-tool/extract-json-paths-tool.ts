@@ -2,6 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { FileFolder } from 'twenty-shared/types';
 
+import {
+  FileException,
+  FileExceptionCode,
+} from 'src/engine/core-modules/file/file.exception';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { DEFAULT_EXTRACT_JSON_PATHS_MAX_DEPTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-extract-json-paths-max-depth.constant';
 import { DEFAULT_EXTRACT_JSON_PATHS_MAX_ITEMS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-extract-json-paths-max-items.constant';
@@ -57,8 +61,21 @@ export class ExtractJsonPathsTool implements Tool {
         fileId,
         workspaceId,
         fileFolder: FileFolder.AgentChat,
+        maxSizeInBytes: EXTRACT_JSON_PATHS_MAX_FILE_BYTES,
       });
     } catch (error) {
+      if (
+        error instanceof FileException &&
+        error.code === FileExceptionCode.FILE_TOO_LARGE
+      ) {
+        return {
+          success: false,
+          message: 'Output file is too large',
+          error:
+            'The referenced file is too large to parse. Use search_output or code_interpreter instead.',
+        };
+      }
+
       this.logger.warn(`Failed to read file ${fileId}`, error);
 
       return {
@@ -73,15 +90,6 @@ export class ExtractJsonPathsTool implements Tool {
         success: false,
         message: 'Output file not found',
         error: `File "${fileId}" not found or no longer available.`,
-      };
-    }
-
-    if (fileContent.buffer.length > EXTRACT_JSON_PATHS_MAX_FILE_BYTES) {
-      return {
-        success: false,
-        message: 'Output file is too large',
-        error:
-          'The referenced file is too large to parse. Use search_output or code_interpreter instead.',
       };
     }
 
