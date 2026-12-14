@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import {
+  type Client,
   type PageCollection,
   PageIterator,
   type PageIteratorCallback,
@@ -51,36 +52,10 @@ export class MicrosoftGetAllFoldersService implements MessageFolderDriver {
       const microsoftClient =
         await this.microsoftOAuth2ClientProvider.getClient(connectedAccount.id);
 
-      const firstPage: PageCollection = await microsoftClient
-        .api('/me/mailFolders')
-        .version('beta')
-        .top(MESSAGING_MICROSOFT_MAIL_FOLDERS_LIST_MAX_RESULT)
-        .get()
-        .catch((error) => {
-          this.logger.error(
-            `Connected account ${connectedAccount.id}: Error fetching folders: ${error.message}`,
-          );
-
-          return this.microsoftMessageListFetchErrorHandler.handleError(error);
-        });
-
-      const folders: MicrosoftGraphFolder[] = [];
-
-      const callback: PageIteratorCallback = (folder: MicrosoftGraphFolder) => {
-        folders.push(folder);
-
-        return true;
-      };
-
-      const pageIterator = new PageIterator(
+      const folders = await this.listAllFolders(
         microsoftClient,
-        firstPage,
-        callback,
+        connectedAccount.id,
       );
-
-      await pageIterator.iterate().catch((error: unknown) => {
-        this.microsoftMessageListFetchErrorHandler.handleError(error);
-      });
 
       const rootFolderId = this.getRootFolderId(folders);
       const folderInfos: DiscoveredMessageFolder[] = [];
@@ -90,9 +65,7 @@ export class MicrosoftGetAllFoldersService implements MessageFolderDriver {
           continue;
         }
 
-        const standardFolder = folder.wellKnownName
-          ? getStandardFolderByRegex(folder.wellKnownName)
-          : null;
+        const standardFolder = this.getStandardFolder(folder);
 
         if (!shouldCreateFolderByDefault(standardFolder)) {
           continue;
@@ -128,6 +101,91 @@ export class MicrosoftGetAllFoldersService implements MessageFolderDriver {
 
       throw error;
     }
+  }
+
+  // /me/mailFolders only returns top-level folders, so nested ones are
+  // fetched level by level through each parent's childFolders.
+  private async listAllFolders(
+    microsoftClient: Client,
+    connectedAccountId: string,
+  ): Promise<MicrosoftGraphFolder[]> {
+    const folders: MicrosoftGraphFolder[] = [];
+
+    let currentLevelFolders = await this.listFolders(
+      microsoftClient,
+      '/me/mailFolders',
+      connectedAccountId,
+    );
+
+    while (currentLevelFolders.length > 0) {
+      folders.push(...currentLevelFolders);
+
+      const nextLevelFolders: MicrosoftGraphFolder[] = [];
+
+      for (const folder of currentLevelFolders) {
+        if (
+          !folder.childFolderCount ||
+          !shouldCreateFolderByDefault(this.getStandardFolder(folder))
+        ) {
+          continue;
+        }
+
+        nextLevelFolders.push(
+          ...(await this.listFolders(
+            microsoftClient,
+            `/me/mailFolders/${folder.id}/childFolders`,
+            connectedAccountId,
+          )),
+        );
+      }
+
+      currentLevelFolders = nextLevelFolders;
+    }
+
+    return folders;
+  }
+
+  private async listFolders(
+    microsoftClient: Client,
+    path: string,
+    connectedAccountId: string,
+  ): Promise<MicrosoftGraphFolder[]> {
+    const firstPage: PageCollection = await microsoftClient
+      .api(path)
+      .version('beta')
+      .top(MESSAGING_MICROSOFT_MAIL_FOLDERS_LIST_MAX_RESULT)
+      .get()
+      .catch((error) => {
+        this.logger.error(
+          `Connected account ${connectedAccountId}: Error fetching folders: ${error.message}`,
+        );
+
+        return this.microsoftMessageListFetchErrorHandler.handleError(error);
+      });
+
+    const folders: MicrosoftGraphFolder[] = [];
+
+    const callback: PageIteratorCallback = (folder: MicrosoftGraphFolder) => {
+      folders.push(folder);
+
+      return true;
+    };
+
+    const pageIterator = new PageIterator(microsoftClient, firstPage, callback);
+
+    await pageIterator.iterate().catch((error: unknown) => {
+      this.microsoftMessageListFetchErrorHandler.handleError(error);
+    });
+
+    return folders;
+  }
+
+  private getStandardFolder(
+    folder: MicrosoftGraphFolder,
+  ): StandardFolder | null {
+    return isDefined(folder.wellKnownName)
+      ? getStandardFolderByRegex(folder.wellKnownName)
+      : null;
   }
 
   private isSentFolder(standardFolder: StandardFolder | null): boolean {

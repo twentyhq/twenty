@@ -1,4 +1,4 @@
-import { type Event, type MailFolder } from '@microsoft/microsoft-graph-types';
+import { type Event } from '@microsoft/microsoft-graph-types';
 import { isNonEmptyString } from '@sniptt/guards';
 import { http, HttpResponse } from 'msw';
 import { isDefined } from 'twenty-shared/utils';
@@ -9,7 +9,10 @@ import {
   microsoftAuthHandlers,
 } from 'test/integration/microsoft/mocks/microsoft-auth-handlers.util';
 import { microsoftCalendarEventsHandlers } from 'test/integration/microsoft/mocks/microsoft-calendar-events-handlers.util';
-import { microsoftMailboxHandlers } from 'test/integration/microsoft/mocks/microsoft-mailbox-handlers.util';
+import {
+  microsoftMailboxHandlers,
+  type MockMailFolder,
+} from 'test/integration/microsoft/mocks/microsoft-mailbox-handlers.util';
 import {
   createMicrosoftSubscriptionStore,
   microsoftWebhookSubscriptionHandlers,
@@ -20,13 +23,13 @@ import {
   type MockEntityStore,
 } from 'test/integration/utils/mock-entity-store.util';
 
-const DEFAULT_FOLDERS: MailFolder[] = [
+const DEFAULT_FOLDERS: MockMailFolder[] = [
   { id: 'inbox', displayName: 'Inbox' },
   { id: 'sentitems', displayName: 'Sent Items' },
 ];
 
 export type MicrosoftMock = {
-  folders: MockEntityStore<MailFolder>;
+  folders: MockEntityStore<MockMailFolder>;
   subscriptions: MicrosoftSubscriptionStore;
   createdMessages: Array<Record<string, unknown>>;
   patchedMessages: Array<Record<string, unknown>>;
@@ -69,7 +72,7 @@ export const setupMicrosoftMock = ({
 }: {
   handle: string;
   aliases?: string[];
-  folders?: MailFolder[];
+  folders?: MockMailFolder[];
   messages?: Array<Record<string, unknown>>;
   mailFolderPageSize?: number;
 }): MicrosoftMock => {
