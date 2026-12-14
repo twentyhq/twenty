@@ -3,6 +3,7 @@ import { createManyOperationFactory } from 'test/integration/graphql/utils/creat
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { getWorkspaceCustomFlatApplication } from 'test/integration/logic-function-lambda/utils/get-workspace-custom-flat-application.util';
+import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
@@ -224,21 +225,25 @@ describe('Record API chat creation initializes personal inbox state', () => {
   });
 
   it('leaves unassigned a chat a workflow or an app creates for its member through the record API', async () => {
-    const threadId = await insertUnownedThread();
-    const authContext = await context.sharingService.getAuthContextOrThrow({
-      workspaceId: context.workspaceId,
-      workspaceMemberId: context.workspaceMemberId,
-    });
+    const { id: applicationId } = await getWorkspaceCustomFlatApplication(
+      context.workspaceId,
+    );
+    const {
+      applicationAccessToken: { token },
+    } = await generateAppleAdminApplicationTokenPair({ applicationId });
+    const response = await makeGraphqlApiRequest(
+      createOneOperationFactory({
+        objectMetadataSingularName: 'inboxThread',
+        gqlFields: 'id',
+        data: { title: 'Created by an app for its member' },
+      }),
+      token,
+    );
 
-    await context.threadService.assignCreatedThreadsToCreator({
-      authContext: {
-        ...authContext,
-        application: await getWorkspaceCustomFlatApplication(
-          context.workspaceId,
-        ),
-      },
-      threadIds: [threadId],
-    });
+    expect(response.body.errors).toBeUndefined();
+    const threadId = context.registerThread(
+      response.body.data.createInboxThread.id,
+    );
 
     expect(await context.readThread(threadId)).toMatchObject({
       workspaceMemberId: context.workspaceMemberId,
