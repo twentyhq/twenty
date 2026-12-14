@@ -48,7 +48,7 @@ export const startUnipileChat = async ({
                     userId,
                   ]),
                 ...(isNonEmptyString(name)
-                  ? [['name', name] as [string, string]]
+                  ? [['name', name] satisfies [string, string]]
                   : []),
               ],
               attachments,
