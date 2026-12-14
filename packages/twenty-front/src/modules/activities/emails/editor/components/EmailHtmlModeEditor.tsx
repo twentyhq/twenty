@@ -81,10 +81,10 @@ const StyledInlineSplit = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 100%;
+`;
 
-  > :last-child {
-    border-left: 1px solid ${themeCssVariables.border.color.light};
-  }
+const StyledInlinePreviewPane = styled.div`
+  border-left: 1px solid ${themeCssVariables.border.color.light};
 `;
 
 type EmailHtmlModeEditorProps = {
@@ -338,7 +338,9 @@ export const EmailHtmlModeEditor = ({
       return (
         <StyledInlineSplit>
           <div>{renderCodeEditor(inlineCodeEditorHeight)}</div>
-          <div>{renderPreview(inlineDevice)}</div>
+          <StyledInlinePreviewPane>
+            {renderPreview(inlineDevice)}
+          </StyledInlinePreviewPane>
         </StyledInlineSplit>
       );
     }

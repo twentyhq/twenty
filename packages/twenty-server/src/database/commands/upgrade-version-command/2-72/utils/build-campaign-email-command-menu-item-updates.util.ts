@@ -9,7 +9,10 @@ const EMAIL_PAGE_STYLE_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER =
   'c1c2d63f-7ec3-46aa-8a79-414cefb42705';
 
 const getCommandMenuItemChanges = (
-  commandMenuItem: FlatCommandMenuItem,
+  commandMenuItem: Pick<
+    FlatCommandMenuItem,
+    'universalIdentifier' | 'label' | 'shortLabel' | 'isPinned'
+  >,
 ): Partial<FlatCommandMenuItem> => {
   switch (commandMenuItem.universalIdentifier) {
     case EMAIL_BLOCK_SETTINGS_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER:
