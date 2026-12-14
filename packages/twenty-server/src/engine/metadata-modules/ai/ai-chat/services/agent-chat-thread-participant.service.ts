@@ -229,21 +229,20 @@ export class AgentChatThreadParticipantService {
       }
     };
 
-    return this.write(
-      {
-        ...memberArgs,
-        threadIds: uniqueThreadIds,
-        isEveryRowRequired: !isArchiveIfFollowing,
-      },
-      isArchiveIfFollowing
+    return this.write({
+      ...memberArgs,
+      threadIds: uniqueThreadIds,
+      isEveryRowRequired: !isArchiveIfFollowing,
+      buildQuery: isArchiveIfFollowing
         ? buildArchiveIfFollowingQuery
         : INBOX_ACTION_QUERIES[action],
-      () =>
+      buildExtraParameters: () =>
         buildInboxActionStampParameters({ action, snoozedUntil: snoozeEnd }),
-      action === AgentChatInboxAction.UNSUBSCRIBE
-        ? assertIsNotAssignee
-        : writeThread,
-    );
+      writeThread:
+        action === AgentChatInboxAction.UNSUBSCRIBE
+          ? assertIsNotAssignee
+          : writeThread,
+    });
   }
 
   async resolveMention({
@@ -252,12 +251,12 @@ export class AgentChatThreadParticipantService {
   }: AgentChatThreadAccessArgs & {
     writeResponse: AgentChatThreadWriteStep;
   }): Promise<void> {
-    await this.write(
-      { ...args, threadIds: [args.threadId] },
-      buildMentionResolutionQuery,
-      () => [],
-      writeResponse,
-    );
+    await this.write({
+      ...args,
+      threadIds: [args.threadId],
+      buildQuery: buildMentionResolutionQuery,
+      writeThread: writeResponse,
+    });
   }
 
   async resolveMentionInTransaction({
@@ -296,9 +295,10 @@ export class AgentChatThreadParticipantService {
     isSelfAssigned: boolean;
     writeAssignment: AgentChatThreadWriteStep;
   }): Promise<void> {
-    await this.write(
-      { ...args, threadIds: [threadId] },
-      ({ participantTable, threadTable }) =>
+    await this.write({
+      ...args,
+      threadIds: [threadId],
+      buildQuery: ({ participantTable, threadTable }) =>
         `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "lastReadAt")
          SELECT thread.id, $2, CASE WHEN $3::boolean THEN thread."lastActivityAt" END
          FROM ${threadTable} thread WHERE thread.id = $1
@@ -309,9 +309,9 @@ export class AgentChatThreadParticipantService {
            "isSubscribed" = true,
            "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
          RETURNING *`,
-      () => [isSelfAssigned],
-      writeAssignment,
-    );
+      buildExtraParameters: () => [isSelfAssigned],
+      writeThread: writeAssignment,
+    });
   }
 
   // A snooze ends by moving the chat back to the inbox. The snooze stays
@@ -346,20 +346,18 @@ export class AgentChatThreadParticipantService {
     }
 
     // A snooze the member replaced or cleared since has nothing to end
-    await this.write(
-      {
-        workspaceId: args.workspaceId,
-        workspaceMemberId: args.workspaceMemberId,
-        threadIds: [args.threadId],
-      },
-      ({ participantTable }) =>
+    await this.write({
+      workspaceId: args.workspaceId,
+      workspaceMemberId: args.workspaceMemberId,
+      threadIds: [args.threadId],
+      buildQuery: ({ participantTable }) =>
         `UPDATE ${participantTable} AS participant
          SET "archivedAt" = NULL, "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
          WHERE "threadId" = $1 AND "workspaceMemberId" = $2
            AND "snoozedUntil" = $3 AND "archivedAt" IS NOT NULL
          RETURNING *`,
-      () => [snoozedUntil],
-    );
+      buildExtraParameters: () => [snoozedUntil],
+    });
   }
 
   async isFollowing(args: AgentChatThreadAccessArgs): Promise<boolean> {
@@ -606,20 +604,21 @@ export class AgentChatThreadParticipantService {
 
   // Each row is locked while it is read and written, so the change sent is
   // the one this write made; one transaction writes all of them or none
-  private async write(
-    {
-      workspaceId,
-      workspaceMemberId,
-      threadIds,
-      isEveryRowRequired = false,
-    }: Omit<AgentChatThreadAccessArgs, 'threadId'> & {
-      threadIds: string[];
-      isEveryRowRequired?: boolean;
-    },
-    buildQuery: BuildParticipantWriteQuery,
-    buildExtraParameters: () => unknown[] = () => [],
-    writeThread?: AgentChatThreadWriteStep,
-  ): Promise<AgentChatThreadParticipantRow[]> {
+  private async write({
+    workspaceId,
+    workspaceMemberId,
+    threadIds,
+    isEveryRowRequired = false,
+    buildQuery,
+    buildExtraParameters = () => [],
+    writeThread,
+  }: Omit<AgentChatThreadAccessArgs, 'threadId'> & {
+    threadIds: string[];
+    isEveryRowRequired?: boolean;
+    buildQuery: BuildParticipantWriteQuery;
+    buildExtraParameters?: () => unknown[];
+    writeThread?: AgentChatThreadWriteStep;
+  }): Promise<AgentChatThreadParticipantRow[]> {
     const writes = await this.threadRepository.query(
       workspaceId,
       async ({ manager, table }) => {
