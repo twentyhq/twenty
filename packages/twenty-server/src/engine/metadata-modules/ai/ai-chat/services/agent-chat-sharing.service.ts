@@ -499,10 +499,12 @@ export class AgentChatSharingService {
           await hasUserMessageFromAnotherSender();
 
         if (hasUserMessageDuringClaim) {
-          throw new AiException(
-            'Another member wrote in the thread while it was being claimed',
-            AiExceptionCode.THREAD_NOT_FOUND,
+          await threadRepository.update(
+            { id: threadId, workspaceMemberId },
+            { workspaceMemberId: null },
           );
+
+          return false;
         }
 
         const claimedAt = new Date().toISOString();
