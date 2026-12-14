@@ -4,9 +4,9 @@ import { StandardSkillContentUpdateCommandRunner } from 'src/database/commands/u
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-skill.constant';
 
-@RegisteredWorkspaceCommand('2.72.0', 1797196141121)
+@RegisteredWorkspaceCommand('2.73.0', 1797267877538)
 @Command({
-  name: 'upgrade:2-72:update-dashboard-building-skill-widget-data-and-tabs',
+  name: 'upgrade:2-73:update-dashboard-building-skill-widget-data-and-tabs',
   description:
     'Update the dashboard-building skill for get_page_layout_widget_data, update_dashboard, delete_dashboard, multi-tab create_complete_dashboard and relation group-by labels',
 })
