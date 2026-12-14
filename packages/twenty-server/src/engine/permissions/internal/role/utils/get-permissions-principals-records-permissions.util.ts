@@ -29,7 +29,7 @@ const recordsPermissionsCache = new WeakMap<
   RecordsPermissionsByFlatObjectMetadataMaps
 >();
 
-const findRecordsPermissionsByPrincipalsKey = ({
+const getOrCreateRecordsPermissionsByPrincipalsKey = ({
   rolesPermissions,
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
@@ -71,7 +71,7 @@ export const getPermissionsPrincipalsRecordsPermissions = ({
     runtimeLimitingRole,
   } = principals;
   const recordsPermissionsByPrincipalsKey =
-    findRecordsPermissionsByPrincipalsKey(metadataMaps);
+    getOrCreateRecordsPermissionsByPrincipalsKey(metadataMaps);
   // Whole principals rather than their role ids, so no input of the computation can be left out of the key
   const principalsKey = JSON.stringify([
     mainPrincipal,
