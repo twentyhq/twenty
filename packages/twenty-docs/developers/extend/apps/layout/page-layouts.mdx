@@ -72,8 +72,20 @@ export default definePageLayout({
 
 ### Standalone pages
 
-- For a standalone page, add a [navigation menu item](/developers/extend/apps/layout/navigation-menu-items) that points to the layout. Twenty uses the item's name and icon in the page header.
-- On a `STANDALONE_PAGE`, `width` sets how wide the tabs and content run. Omitted, it is `'WIDE'`: the content fills the page with side padding. `'NARROW'` centers the tabs and content in a 760px column, the width of settings pages, which suits forms and reading pages. `'FULL'` runs the content edge to edge with no padding, for canvases, maps and boards. `width` applies to every tab of the page and is a validation error on other layout types.
+1. Check which parts of the task built-in widgets can handle.
+2. For any remaining interactions, define a [front component](/developers/extend/apps/layout/front-components#placing-a-front-component-on-a-page).
+3. Call `definePageLayout()` with `type: 'STANDALONE_PAGE'` and include the tabs and widgets you need.
+4. Add a [`PAGE_LAYOUT` navigation menu item](/developers/extend/apps/layout/navigation-menu-items#key-points). Set `pageLayoutUniversalIdentifier` to the layout's `universalIdentifier`. Twenty uses the item's name and icon in the page header.
+
+The optional `width` applies to every tab. Only `STANDALONE_PAGE` layouts accept it.
+
+| Width | Effect |
+| --- | --- |
+| `WIDE` (default) | Content fills the page with side padding. |
+| `NARROW` | Tabs and content sit in a centered 760px column. |
+| `FULL` | Content runs edge to edge without padding. |
+
+See [Page structure](/developers/extend/apps/guides/design-patterns#page-structure) for help choosing a width.
 
 ### Tab and widget visibility
 
@@ -174,6 +186,12 @@ To embed a view that is not scoped to the current record, use a [record table wi
 ### Record table widgets
 
 A `RECORD_TABLE` widget embeds a saved view on a dashboard, record page, or standalone page. The saved view determines the records, fields, filters, sorts, and layout shown in the widget.
+
+<Note>
+  If a widget and a sidebar item share a saved view, changing its filters or
+  columns affects both. Use a separate view if only the widget needs different
+  settings.
+</Note>
 
 ```ts
 {

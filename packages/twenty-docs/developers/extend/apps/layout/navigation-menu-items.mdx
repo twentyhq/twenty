@@ -1,6 +1,6 @@
 ---
 title: Navigation Menu Items
-description: Add custom entries to the workspace sidebar — links to saved views or external URLs.
+description: Link to saved views, standalone pages and external URLs from the workspace sidebar.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
@@ -36,10 +36,11 @@ export default defineNavigationMenuItem({
   | `NavigationMenuItemType.VIEW`        | Opens a saved view                   | `viewUniversalIdentifier`                                                     |
   | `NavigationMenuItemType.LINK`        | Opens an external URL                | `link`                                                                        |
   | `NavigationMenuItemType.FOLDER`      | Groups nested items under a label    | `name` (and child items reference the folder via `parentUniversalIdentifier`) |
-  | `NavigationMenuItemType.OBJECT`      | Opens an object's default index page | `targetObjectUniversalIdentifier`                                             |
+  | `NavigationMenuItemType.OBJECT`      | Opens the object's record list       | `targetObjectUniversalIdentifier`                                             |
   | `NavigationMenuItemType.PAGE_LAYOUT` | Opens a standalone page layout       | `pageLayoutUniversalIdentifier`                                               |
   | `NavigationMenuItemType.NATIVE_PAGE` | Opens a built-in page                | `nativePageKey`: `'workflows'` or `'agents'`                                  |
 
+- Use `VIEW` when the shortcut must always open a specific view, such as **Companies to enrich**. An `OBJECT` item can reopen the last view the user visited for that object.
 - `position` controls ordering in the sidebar.
 - A `NATIVE_PAGE` item is hidden from members who lack the page's permission (Workflows for `'workflows'`, AI for `'agents'`).
 - The enum also contains `NavigationMenuItemType.RECORD`, used internally for user-created record favorites, `NavigationMenuItemType.AGENT_CHAT_CHANNEL`, used for chat channels pinned to favorites, and `NavigationMenuItemType.WORKFLOW` and `NavigationMenuItemType.AGENT`, used for workflows and agents pinned to the sidebar. None of them is usable from an app manifest (there is no field to reference a record, a channel, a workflow or an agent).

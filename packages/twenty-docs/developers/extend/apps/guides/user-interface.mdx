@@ -14,12 +14,18 @@ React table would mean recreating filtering, sorting, selection and navigation.
 
 | User task | Recommended surface |
 | --- | --- |
-| Find or compare records | A [view](/developers/extend/apps/layout/views). Add a [sidebar item](/developers/extend/apps/layout/navigation-menu-items) if users need a shortcut. |
+| Find or compare records | A [view](/developers/extend/apps/layout/views). Use a [`VIEW` sidebar item](/developers/extend/apps/layout/navigation-menu-items#key-points) to open a specific saved view. |
+| Show a list alongside other information | Embed a saved view in a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets) on a record page, dashboard or standalone page. |
 | See information while reading a record | A field or a built-in [record page widget](/developers/extend/apps/layout/page-layouts). Add a front component widget for a custom interaction. |
 | Run a one-click action on a selection | A [headless command](/developers/extend/apps/layout/command-menu-items#headless-commands). Use `CommandModal` when the action needs confirmation. |
 | Choose options before running an action | A [command that opens a side panel](/developers/extend/apps/layout/front-components#basic-example). Keep the user on the current record or list. |
 | Change a setting | An [application variable](/developers/extend/apps/config/application#workspace-and-user-variables). Use a [settings menu item](/developers/extend/apps/layout/front-components#settings-menu-items) for a multi-step setup or connection manager. |
-| Explore metrics | A dashboard with built-in widgets. Reserve a [standalone page](/developers/extend/apps/layout/page-layouts#key-points) for a task that needs its own space, such as a route planner. |
+| Explore metrics | A dashboard with built-in widgets. |
+| Plan a route across several stops | A [standalone page](/developers/extend/apps/layout/page-layouts#standalone-pages) when the task needs its own entry point and a command, view or record page cannot cover it. |
+
+For example, use a saved view to review recent imports and a command to
+retry a failed import. If users need to map columns and check the result
+before importing, a dedicated page can keep the mapping and preview together.
 
 A background sync can ship without a page. Remove the starter's Welcome
 component, page layout and navigation item if they serve no purpose.
@@ -27,19 +33,24 @@ component, page layout and navigation item if they serve no purpose.
 ## Choose a control
 
 Use `twenty-ui` for standard interactions. Use HTML for layout and custom
-content. Before building a control, check the [components](/ui/components/overview)
-and [primitives](/ui/primitives/overview) for an equivalent.
+content. Check whether a [component](/ui/components/overview) in your
+version of Twenty UI already does the job before combining
+[primitives](/ui/primitives/overview).
 
 | Interaction | Control | Import from |
 | --- | --- | --- |
 | Start the main action | [MainButton](/ui/components/input/main-button) with a precise label such as **Enrich companies** | `twenty-ui/components/input` |
 | Offer a secondary action | [LightButton](/ui/components/input/light-button) or a labelled [LightIconButton](/ui/components/input/light-icon-button) | `twenty-ui/components/input` |
 | Enter a value | [Field](/ui/primitives/input/field) with `Field.Label`, `Input` and validation feedback | `twenty-ui/primitives/input` |
-| Choose one of a few values | [Select](/ui/primitives/input/select) with `alignItemWithTrigger={false}` on `Select.Positioner` so it reopens in the sandbox | `twenty-ui/primitives/input` |
+| Choose one of a few values, such as **Daily** or **Weekly** | [Select](/ui/primitives/input/select) with `alignItemWithTrigger={false}` on `Select.Positioner` so it reopens in the sandbox | `twenty-ui/primitives/input` |
+| Find a country by name | [CountrySelect](/ui/components/input/country-select) | `twenty-ui/components/input` |
 | Search options or offer a menu of actions | [Dropdown](/ui/components/navigation/dropdown) with `type="picker"` or `type="menu"` respectively | `twenty-ui/components/navigation` |
 | Display a state or category | [Status](/ui/primitives/data-display/status) for a state, [Tag](/ui/primitives/data-display/tag) for a category | `twenty-ui/primitives/data-display` |
 | Explain a problem that needs attention | [Callout](/ui/components/feedback/callout) with a next action | `twenty-ui/components/feedback` |
-| Confirm a destructive change or acknowledge a save | [Host confirmation or snackbar](/developers/extend/apps/layout/front-components#host-communication-api) via `openCommandConfirmationModal` or `enqueueSnackbar` | `twenty-sdk/front-component` |
+| Confirm a destructive change or acknowledge an explicit save | [Host confirmation or snackbar](/developers/extend/apps/layout/front-components#host-communication-api) via `openCommandConfirmationModal` or `enqueueSnackbar` | `twenty-sdk/front-component` |
+
+For forms that save as users type, show [save feedback](/developers/extend/apps/guides/design-patterns#saving-and-feedback)
+next to the fields.
 
 Twenty supplies the theme and styles. Read [`useTheme()`](/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
 inside the component. Use its spacing and color tokens, `Text` and `Heading`

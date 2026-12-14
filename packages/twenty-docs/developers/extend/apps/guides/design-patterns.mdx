@@ -1,0 +1,64 @@
+---
+title: Design patterns
+description: Arrange a page, guide users through a form and show which changes have been saved.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Once you’ve [chosen where the task belongs](/developers/extend/apps/guides/user-interface#choose-a-surface),
+keep the action and its result visible together. For example, show a preview
+next to the column mapping controls so users can check each change before importing records.
+
+## Page structure
+
+- **Width.** For a short form, choose `NARROW` to keep labels and values close together. Use `WIDE` for a table next to a preview, or `FULL` for a map that needs the entire canvas. A [standalone page's width](/developers/extend/apps/layout/page-layouts#standalone-pages) applies to every tab.
+- **Spacing.** A `VERTICAL_LIST` tab stacks widgets in one column. `WIDE` and `NARROW` already provide side padding. If the first section touches the header or tab bar, add top padding to the form container with a [spacing token](/ui/theming).
+- **Title.** If the page header already says **Notifications**, start the form with a section such as **Email alerts**.
+
+## Navigation and tabs
+
+Use [page tabs](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility)
+for sections users visit independently, such as **New import** and **History**.
+
+Use [Tabs](/ui/primitives/navigation/tabs) inside a widget when the rest of
+the page stays in place. For example, switch between **Pending** and
+**Completed**. If a count helps users choose, pass it to the `badge` prop on `Tabs.Tab`.
+
+## Forms and inputs
+
+[Choose a control](/developers/extend/apps/guides/user-interface#choose-a-control)
+for the task. Use a spacing token for the gap between fields and the input's
+`size` option for its height.
+
+- **Country selection.** Use the built-in label on [CountrySelect](/ui/components/input/country-select). Set each country's `value` to the identifier your app stores. If you store two-letter ISO country codes, use `FR` for France. Handle `null` when users clear the selection.
+- **Related fields.** If **Website** and **Documentation URL** accept the same addresses, reuse a [Field](/ui/primitives/input/field) with an [Input](/ui/primitives/input/input) of type `url` and shared validation. Give each field its own label and example.
+- **Image upload.** The [ImageInput](/ui/components/input/image-input) preview and upload button both open the file picker. Keep the wrapper non-interactive to avoid opening it twice. Validate the file in your app, set `isUploading` during upload and check that [keyboard focus stays visible](/ui/accessibility#preserve-native-behavior).
+
+## Loading and empty states
+
+While a request is pending, use a [Skeleton](/ui/primitives/feedback/skeleton)
+if you know the shape of the content. Wait for a successful response before
+showing an empty state. If filters hide all results, offer **Clear filters**.
+
+## Saving and feedback
+
+On a form that saves automatically, reserve space for a status message near
+the fields so they stay in place. Leave it empty until the first edit.
+
+1. Show **Saving…** if the save takes time.
+2. Show **Saved** briefly once the values on screen have been stored.
+3. Clear **Saved** as soon as the user edits a field again.
+
+For example, a user changes **Website** again while the first save is pending.
+The first response only confirms the earlier URL. Show **Saved** once the
+new URL is stored. Reloading the page should show that same URL.
+
+## Errors and recovery
+
+- **Invalid value.** Keep the value the user typed and show one [Field.Error](/ui/primitives/input/field) under the field, such as “Enter a valid website address.” Wait for a valid value before saving it.
+- **Failed request.** Keep the edits and offer a way to retry. For example, show a [Callout](/ui/components/feedback/callout) near the form with a **Retry** action.
+
+Use the [app quality checklist](/developers/extend/apps/guides/checklist#user-interface)
+to test these interactions inside Twenty.
+
+<PageBanner illustration="section-apps-layout" />

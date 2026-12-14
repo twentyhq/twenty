@@ -38,10 +38,11 @@ Fix failures and verify outstanding checks before submitting.
 Apply these checks to each [custom interface](/developers/extend/apps/guides/user-interface).
 A background-only app can mark this section N/A.
 
-- [ ] **Controls.** Standard actions, inputs and feedback use [Twenty UI and supported host APIs](/developers/extend/apps/guides/user-interface#choose-a-control). Custom controls cover a need the library cannot meet.
-- [ ] **Layout.** Open the component inside Twenty in light and dark mode. Narrow the panel or widget and try long values. Content stays readable and actions remain reachable.
+- [ ] **Controls.** Standard actions, inputs and feedback use [Twenty UI and supported host APIs](/developers/extend/apps/guides/user-interface#choose-a-control). If you combine primitives or build a custom control, identify what the existing components cannot do.
+- [ ] **Layout.** Open the component inside Twenty in light and dark mode. Narrow the panel or widget. Try long values with and without optional images. Check that the page title appears once, fields stay aligned and actions remain reachable.
 - [ ] **Keyboard.** Complete the task without a mouse. Controls have accessible names, focus stays visible and pickers reopen after a selection.
-- [ ] **States.** Try an empty result, slow response and failed save. The user can distinguish each state, keep their input and recover. Repeated clicks while saving cause no duplicate action.
+- [ ] **States.** Try an empty result, slow response and failed save. Users can distinguish each state and [retry a failed save](/developers/extend/apps/guides/design-patterns#errors-and-recovery) without retyping. Repeated clicks while saving cause no duplicate action.
+- [ ] **Autosave.** On forms that save automatically, [edit a field again during a slow save](/developers/extend/apps/guides/design-patterns#saving-and-feedback). The first response never confirms the second edit. Reload after confirmation and check that the latest value persists.
 - [ ] **Bulk selection.** If the command supports it, test individual rows and [Select all](/developers/extend/apps/layout/front-components#select-all) with a filter and an unchecked row. Only matching, checked records change.
 
 ## Logic and performance
