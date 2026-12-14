@@ -457,10 +457,12 @@ export class FileService {
     fileId,
     workspaceId,
     fileFolder,
+    maxSizeInBytes,
   }: {
     fileId: string;
     workspaceId: string;
     fileFolder: FileFolder;
+    maxSizeInBytes?: number;
   }): Promise<{ buffer: Buffer; mimeType: string } | null> {
     if (!isDefined(fileId)) {
       return null;
@@ -476,6 +478,13 @@ export class FileService {
 
     if (file === null) {
       return null;
+    }
+
+    if (isDefined(maxSizeInBytes) && file.size > maxSizeInBytes) {
+      throw new FileException(
+        `File ${file.id} is larger than ${maxSizeInBytes} bytes`,
+        FileExceptionCode.FILE_TOO_LARGE,
+      );
     }
 
     const application = await this.applicationRepository.findOne(workspaceId, {

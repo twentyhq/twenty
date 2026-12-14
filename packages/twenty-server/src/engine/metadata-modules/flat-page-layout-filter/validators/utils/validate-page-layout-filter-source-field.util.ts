@@ -23,8 +23,8 @@ export const validatePageLayoutFilterSourceField = ({
     return [
       {
         code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-        message: t`A date filter cannot have a source field`,
-        userFriendlyMessage: msg`Choose the date field on each widget binding`,
+        message: t`Only a select filter can have a source field`,
+        userFriendlyMessage: msg`Choose the field on each widget binding`,
       },
     ];
   }

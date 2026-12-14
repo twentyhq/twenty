@@ -4,7 +4,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatApprovalChangedValue } from '@/ai-chat/tool-calls/components/AiChatApprovalChangedValue';
+import { AiChatApprovalRecordReviewCellValue } from '@/ai-chat/tool-calls/components/AiChatApprovalRecordReviewCellValue';
 import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApprovalOutcome';
 import { type AiChatApprovalReviewCell } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCell';
 import { type AiChatApprovalReviewColumn } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewColumn';
@@ -52,9 +52,7 @@ const StyledRecordRow = styled.tr`
   }
 `;
 
-const StyledCell = styled.td<{ isChanged?: boolean }>`
-  background: ${({ isChanged }) =>
-    isChanged ? themeCssVariables.accent.transparent : 'transparent'};
+const StyledCell = styled.td`
   padding: 0;
 
   &:not(:last-child) {
@@ -90,6 +88,7 @@ const StyledSelectionControl = styled.span`
 
 const StyledValue = styled.div`
   align-items: center;
+  align-self: stretch;
   display: flex;
   flex: 1;
   gap: ${themeCssVariables.spacing[1]};
@@ -218,11 +217,8 @@ export const AiChatApprovalRecordReview = ({
                   columnId: column.id,
                   isReadOnly,
                 });
-                const hasPreviousValue =
-                  cell.isChanged && isDefined(cell.previousValue);
-
                 return (
-                  <StyledCell key={column.id} isChanged={cell.isChanged}>
+                  <StyledCell key={column.id}>
                     <StyledCellContent alignment={column.align}>
                       {columnIndex === 0 && (
                         <StyledSelectionControl>
@@ -240,12 +236,7 @@ export const AiChatApprovalRecordReview = ({
                         </StyledSelectionControl>
                       )}
                       <StyledValue>
-                        <AiChatApprovalChangedValue
-                          previousValue={
-                            hasPreviousValue ? cell.previousValue : undefined
-                          }
-                          value={cell.value}
-                        />
+                        <AiChatApprovalRecordReviewCellValue cell={cell} />
                       </StyledValue>
                     </StyledCellContent>
                   </StyledCell>

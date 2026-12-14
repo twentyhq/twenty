@@ -76,7 +76,7 @@ export const emitLinkedinMessageReceivedEvents = async ({
         emitEvent({
           eventUniversalIdentifier:
             LINKEDIN_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER,
-          // Webhook retries and repeated imports ingest a message again: a stable id runs each workflow once
+          // LinkedIn can deliver a webhook again: a stable id runs each workflow once
           id: `linkedin-message-received.${connectedAccountId}.${ingestedMessage.messageId}`,
           properties: {
             connectedAccountId,

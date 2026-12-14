@@ -390,6 +390,16 @@ describe('Agent run conversation should be recorded for the caller', () => {
     );
   });
 
+  it('should give a new thread to the member who runs the agent without a thread key', async () => {
+    const { threadId } = await runAgent({
+      token: globalTestContext.janeApplicationToken,
+    });
+
+    expect(await findThreadOwner(threadId)).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    );
+  });
+
   it('should give the thread to the member the application runs it as', async () => {
     const { threadId } = await runAgent({
       token: globalTestContext.applicationToken,

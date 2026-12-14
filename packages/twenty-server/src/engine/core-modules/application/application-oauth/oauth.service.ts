@@ -321,6 +321,17 @@ export class OAuthService {
       return secretError;
     }
 
+    if (
+      await this.applicationRegistrationService.isWorkspaceCustomApplicationRegistration(
+        applicationRegistration.id,
+      )
+    ) {
+      return this.errorResponse(
+        'unauthorized_client',
+        'Client credentials grant is not available for a workspace custom application',
+      );
+    }
+
     const applications = await this.unscopedApplicationRepository.find({
       where: { applicationRegistrationId: applicationRegistration.id },
     });
