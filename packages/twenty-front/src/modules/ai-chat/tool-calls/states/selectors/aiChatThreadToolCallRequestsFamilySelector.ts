@@ -6,7 +6,10 @@ import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/creat
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const aiChatThreadToolCallRequestsFamilySelector =
-  createAtomFamilySelector<AiChatToolCallRequest[], { threadId: string }>({
+  createAtomFamilySelector<
+    (AiChatToolCallRequest & { messageId: string })[],
+    { threadId: string }
+  >({
     key: 'aiChatThreadToolCallRequestsFamilySelector',
     get:
       ({ threadId }) =>
@@ -15,6 +18,11 @@ export const aiChatThreadToolCallRequestsFamilySelector =
           ? []
           : get(aiChatThreadDisplayedMessagesFamilyState, {
               threadId,
-            }).flatMap((message) => getAiChatToolCallRequests(message.parts)),
+            }).flatMap((message) =>
+              getAiChatToolCallRequests(message.parts).map((request) => ({
+                ...request,
+                messageId: message.id,
+              })),
+            ),
     areEqual: isDeeplyEqual,
   });

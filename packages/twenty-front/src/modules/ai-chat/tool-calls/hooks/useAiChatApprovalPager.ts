@@ -6,7 +6,6 @@ import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChat
 export const useAiChatApprovalPager = () => {
   const composerPager = useContext(AiChatApprovalPagerContext);
   const pagerProps = {
-    isCompact: isDefined(composerPager),
     isFocusableAtBoundary: isDefined(composerPager),
     orientation: composerPager?.isCompact === false ? 'vertical' : 'horizontal',
   } as const;

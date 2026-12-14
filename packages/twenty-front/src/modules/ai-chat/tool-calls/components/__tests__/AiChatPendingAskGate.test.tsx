@@ -3,8 +3,9 @@ import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getDefaultStore } from 'jotai';
-import { useContext } from 'react';
+import { type ReactElement } from 'react';
 import {
+  ASK_QUESTION_TOOL_NAME,
   type AskQuestionItem,
   type ExtendedUIMessage,
   type ProposedToolCall,
@@ -14,16 +15,9 @@ import {
 import { aiChatComposerDraftsState } from '@/ai-chat/states/composer/aiChatComposerDraftsState';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
-import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
-
-const MockRequestStackSlots = () => {
-  const { pager } = useContext(AiChatToolCallRequestStackContext);
-
-  return <>{pager}</>;
-};
 
 const useAiChatToolCallRequests = jest.fn();
 let displayedThreadId = 'thread-1';
@@ -63,12 +57,14 @@ jest.mock(
 jest.mock('@/ai-chat/tool-calls/components/AiChatQuestionCard', () => ({
   AiChatQuestionCard: ({
     pendingQuestion,
+    pager,
   }: {
     pendingQuestion: AiChatPendingQuestion;
+    pager?: ReactElement;
   }) => (
     <div role="group" aria-label="Questions">
       {pendingQuestion.question.question}
-      <MockRequestStackSlots />
+      {pager}
     </div>
   ),
 }));
@@ -76,7 +72,6 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatFormCard', () => ({
   AiChatFormCard: ({ fields }: { fields: RequestFormField[] }) => (
     <div role="group" aria-label="Form">
       {fields[0].label}
-      <MockRequestStackSlots />
     </div>
   ),
 }));
@@ -122,7 +117,6 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => {
         <div role="group" aria-label="Tool call approval">
           {proposal.summary}
           <textarea aria-label="Email body" />
-          <MockRequestStackSlots />
         </div>
       ),
   };
@@ -193,12 +187,14 @@ const toPendingRequest = <TPendingToolCall extends { toolCallId: string }>(
   pendingToolCall: TPendingToolCall,
 ) => ({
   status: 'pending',
+  messageId: 'message-1',
   toolCallId: pendingToolCall.toolCallId,
   pendingToolCall,
 });
 
 const toAnsweredRequest = (toolCallId: string) => ({
   status: 'answered',
+  messageId: 'message-1',
   toolCallId,
   toolPart: buildQueuedApprovalPart(toolCallId),
 });
@@ -349,13 +345,139 @@ describe('AiChatPendingAskGate', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
 
     expect(screen.getByText('2/2')).toBeVisible();
-    expect(screen.getByRole('group', { name: 'Questions' })).toContainElement(
-      screen.getByRole('group', { name: 'Requests' }),
-    );
+    expect(
+      screen.getByRole('group', { name: 'Questions' }),
+    ).not.toContainElement(screen.getByRole('group', { name: 'Requests' }));
     expect(
       screen.queryByRole('group', { name: 'Tool call approval' }),
     ).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Message' })).toBeNull();
+  });
+
+  it('keeps question navigation independent of the approval stack', async () => {
+    mockPendingToolCalls([
+      EMAIL_APPROVAL,
+      { toolCallId: 'question-1', kind: 'question', question: QUESTION },
+      {
+        toolCallId: 'question-2',
+        kind: 'question',
+        question: { ...QUESTION, question: 'Which day?' },
+      },
+    ]);
+
+    renderGate();
+
+    const requests = screen.getByRole('group', { name: 'Requests' });
+    expect(requests).toHaveTextContent('1/2');
+    await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
+    expect(
+      screen.getByRole('button', { name: 'Previous question' }),
+    ).toBeDisabled();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Next question' }),
+    );
+    expect(screen.getByRole('group', { name: 'Questions' })).toHaveTextContent(
+      'Which day?',
+    );
+    expect(requests).toHaveTextContent('2/2');
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Previous request' }),
+    );
+    expect(
+      screen.getByRole('group', { name: 'Tool call approval' }),
+    ).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
+    expect(screen.getByRole('group', { name: 'Questions' })).toHaveTextContent(
+      'Which day?',
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Previous question' }),
+    );
+    expect(screen.getByRole('group', { name: 'Questions' })).toHaveTextContent(
+      'Which plan?',
+    );
+    expect(requests).toHaveTextContent('2/2');
+  });
+
+  it('shows only question controls when the batch contains just questions', () => {
+    mockPendingToolCalls([
+      { toolCallId: 'question-1', kind: 'question', question: QUESTION },
+      { toolCallId: 'question-2', kind: 'question', question: QUESTION },
+    ]);
+
+    renderGate();
+
+    expect(screen.queryByRole('group', { name: 'Requests' })).toBeNull();
+    expect(
+      screen.getByRole('group', { name: 'Question navigation' }),
+    ).toHaveTextContent('1/2');
+  });
+
+  it('can revisit an answered question without leaving the widget', async () => {
+    useAiChatToolCallRequests.mockReturnValue([
+      {
+        status: 'answered',
+        messageId: 'message-1',
+        toolCallId: 'question-1',
+        toolPart: {
+          type: `tool-${ASK_QUESTION_TOOL_NAME}`,
+          toolCallId: 'question-1',
+        },
+      },
+      toPendingRequest({
+        toolCallId: 'question-2',
+        kind: 'question',
+        question: QUESTION,
+      }),
+      toPendingRequest(EMAIL_APPROVAL),
+    ]);
+
+    renderGate();
+
+    const requests = screen.getByRole('group', { name: 'Requests' });
+    expect(requests).toHaveTextContent('1/2');
+    expect(
+      screen.getByRole('group', { name: 'Question navigation' }),
+    ).toHaveTextContent('2/2');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Previous question' }),
+    );
+    expect(
+      screen.getByRole('group', { name: 'Answered request' }),
+    ).toHaveTextContent('question-1');
+    expect(requests).toHaveTextContent('1/2');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Next question' }),
+    );
+    expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
+  });
+
+  it('keeps questions from separate messages in separate widgets', () => {
+    useAiChatToolCallRequests.mockReturnValue([
+      toPendingRequest({
+        toolCallId: 'question-1',
+        kind: 'question',
+        question: QUESTION,
+      }),
+      {
+        ...toPendingRequest({
+          toolCallId: 'question-2',
+          kind: 'question',
+          question: QUESTION,
+        }),
+        messageId: 'message-2',
+      },
+    ]);
+
+    renderGate();
+
+    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
+      '1/2',
+    );
+    expect(
+      screen.queryByRole('group', { name: 'Question navigation' }),
+    ).toBeNull();
   });
 
   it('shows a single request drawn by an app without a pager card', () => {

@@ -1,7 +1,7 @@
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { memo, type ReactElement, useMemo } from 'react';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
@@ -16,10 +16,11 @@ import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatP
 import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
-import { getCurrentAiChatToolCallRequestIndex } from '@/ai-chat/tool-calls/utils/getCurrentAiChatToolCallRequestIndex';
+import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
+import { useAiChatRequestSelection } from '@/ai-chat/tool-calls/hooks/useAiChatRequestSelection';
+import { getAiChatRequestCards } from '@/ai-chat/tool-calls/utils/getAiChatRequestCards';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
 import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
-import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -30,21 +31,73 @@ const StyledRequests = styled.div`
   width: 100%;
 `;
 
-type RequestSelection = {
-  toolCallId: string | null;
-  isAnsweredWhenPicked: boolean;
+type RequestCardProps = {
+  request: AiChatToolCallRequest;
+  questionPager?: ReactElement;
+  isFrontComponentActive: boolean;
 };
+
+const RequestCard = memo(
+  ({ request, questionPager, isFrontComponentActive }: RequestCardProps) =>
+    request.status === 'pending' ? (
+      <AiChatAskCard
+        pendingToolCall={request.pendingToolCall}
+        questionPager={questionPager}
+        isActive={isFrontComponentActive}
+      />
+    ) : (
+      <ApprovalCard contentVariant="plain" actions={questionPager}>
+        <AiChatPausingToolStatusRenderer
+          toolPart={request.toolPart}
+          isStreaming={false}
+        />
+      </ApprovalCard>
+    ),
+);
+
+type QuestionGroupProps = {
+  questions: AiChatToolCallRequest[];
+};
+
+const QuestionGroup = memo(({ questions }: QuestionGroupProps) => {
+  const { t } = useLingui();
+  const { currentIndex, selectRequest } = useAiChatRequestSelection(questions);
+
+  const pager = (
+    <CountPager
+      aria-label={t`Question navigation`}
+      index={currentIndex}
+      count={questions.length}
+      onIndexChange={selectRequest}
+      positionText={`${currentIndex + 1}/${questions.length}`}
+      previousLabel={t`Previous question`}
+      nextLabel={t`Next question`}
+    />
+  );
+
+  return (
+    <>
+      {questions.map((question, index) => (
+        <div key={question.toolCallId} hidden={index !== currentIndex}>
+          <RequestCard
+            request={question}
+            questionPager={index === currentIndex ? pager : undefined}
+            isFrontComponentActive={false}
+          />
+        </div>
+      ))}
+    </>
+  );
+});
 
 export const AiChatPendingToolCallRequests = () => {
   const { t } = useLingui();
-  const { pagerProps } = useAiChatApprovalPager();
   const { threadId } = useAiChatInstanceOrThrow();
-  const toolCallRequests = useAiChatToolCallRequests();
+  const requests = useAiChatToolCallRequests();
+  const cards = useMemo(() => getAiChatRequestCards(requests), [requests]);
   const pendingToolCalls = useAiChatPendingToolCalls();
-  const [selection, setSelection] = useState<RequestSelection>({
-    toolCallId: null,
-    isAnsweredWhenPicked: false,
-  });
+  const { currentIndex, selectRequest } = useAiChatRequestSelection(cards);
+  const { pagerProps } = useAiChatApprovalPager();
 
   const aiChatRecordApprovalAnsweringToolCallIds = useAtomFamilyStateValue(
     aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
@@ -69,37 +122,22 @@ export const AiChatPendingToolCallRequests = () => {
     );
   }
 
-  const currentIndex = getCurrentAiChatToolCallRequestIndex({
-    toolCallRequests,
-    selectedToolCallId: selection.toolCallId,
-    isSelectedRequestAnsweredWhenPicked: selection.isAnsweredWhenPicked,
-  });
-  const requestCount = toolCallRequests.length;
+  const requestCount = cards.length;
   const requestNumber = currentIndex + 1;
-
-  const selectRequest = (index: number) =>
-    setSelection({
-      toolCallId: toolCallRequests[index].toolCallId,
-      isAnsweredWhenPicked: toolCallRequests[index].status === 'answered',
-    });
 
   const hasSeveralRequests = requestCount > 1;
   const isLastRequestOfQueuedBatch =
     hasQueuedToolCall &&
     pendingToolCalls.length === 1 &&
-    toolCallRequests[currentIndex].status === 'pending';
+    cards[currentIndex].status === 'pending';
 
   const batchHint = isLastRequestOfQueuedBatch
     ? t`Approved requests run once this one is answered`
     : t`Nothing runs until every request is answered`;
-  const currentRequest = toolCallRequests[currentIndex];
-  const isQuestion =
-    currentRequest?.status === 'pending' &&
-    currentRequest.pendingToolCall.kind !== 'toolCallApproval';
   const pager = hasSeveralRequests ? (
     <Tooltip content={batchHint} delay={TooltipDelay.shortDelay} side="top">
       <CountPager
-        isCompact={pagerProps.isCompact}
+        isCompact
         isFocusableAtBoundary={pagerProps.isFocusableAtBoundary}
         orientation={pagerProps.orientation}
         aria-label={t`Requests`}
@@ -116,37 +154,23 @@ export const AiChatPendingToolCallRequests = () => {
   return (
     <StyledRequests>
       <AiChatApprovalStack
-        activeCardId={toolCallRequests[currentIndex]?.toolCallId}
+        activeCardId={cards[currentIndex]?.toolCallId}
         cardCount={requestCount}
       >
-        {toolCallRequests.map((toolCallRequest, index) => {
-          const isCurrent = index === currentIndex;
-          const currentPager = isCurrent && isQuestion ? pager : null;
-
-          return (
-            <div key={toolCallRequest.toolCallId} hidden={!isCurrent}>
-              <AiChatToolCallRequestStackContext.Provider
-                value={{ pager: currentPager }}
-              >
-                {toolCallRequest.status === 'pending' ? (
-                  <AiChatAskCard
-                    pendingToolCall={toolCallRequest.pendingToolCall}
-                    isActive={isCurrent}
-                  />
-                ) : (
-                  <ApprovalCard contentVariant="plain">
-                    <AiChatPausingToolStatusRenderer
-                      toolPart={toolCallRequest.toolPart}
-                      isStreaming={false}
-                    />
-                  </ApprovalCard>
-                )}
-              </AiChatToolCallRequestStackContext.Provider>
-            </div>
-          );
-        })}
+        {cards.map((card, index) => (
+          <div key={card.toolCallId} hidden={index !== currentIndex}>
+            {card.requests.length > 1 ? (
+              <QuestionGroup questions={card.requests} />
+            ) : (
+              <RequestCard
+                request={card.requests[0]}
+                isFrontComponentActive={index === currentIndex}
+              />
+            )}
+          </div>
+        ))}
       </AiChatApprovalStack>
-      {!isQuestion && <AiChatApprovalPager>{pager}</AiChatApprovalPager>}
+      <AiChatApprovalPager>{pager}</AiChatApprovalPager>
     </StyledRequests>
   );
 };

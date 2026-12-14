@@ -6,10 +6,18 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatApprovalPagerContext';
 
-const StyledPagerRow = styled.div`
+const StyledPagerChip = styled.div`
+  align-items: center;
+  background: ${themeCssVariables.background.secondary};
+  border: 1px solid ${themeCssVariables.border.color.medium};
+  border-radius: ${themeCssVariables.spacing[5]};
+  box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
+    ${themeCssVariables.boxShadow.color};
+  corner-shape: round;
   display: flex;
-  justify-content: center;
-  margin-top: ${themeCssVariables.spacing[2]};
+  margin: ${themeCssVariables.spacing[3]} auto 0;
+  padding: calc(${themeCssVariables.spacing[2]} - 1px);
+  width: fit-content;
 `;
 
 type AiChatApprovalPagerProps = {
@@ -26,6 +34,6 @@ export const AiChatApprovalPager = ({ children }: AiChatApprovalPagerProps) => {
   return isDefined(composerPager) ? (
     createPortal(children, composerPager.container)
   ) : (
-    <StyledPagerRow>{children}</StyledPagerRow>
+    <StyledPagerChip>{children}</StyledPagerChip>
   );
 };
