@@ -210,38 +210,41 @@ describe('validateWorkflowStepParams', () => {
       ],
     });
 
+    const conditionStep = (
+      type: 'IF_ELSE' | 'FILTER',
+      stepOutputKey: string,
+    ) => ({
+      id: CONDITION_STEP_ID,
+      name: 'Is Google',
+      type,
+      valid: true,
+      settings: {
+        input: {
+          ...stepFilterInput(stepOutputKey),
+          ...(type === 'IF_ELSE'
+            ? {
+                branches: [
+                  { id: 'if', nextStepIds: [], filterGroupId: 'group-1' },
+                  { id: 'else', nextStepIds: [] },
+                ],
+              }
+            : {}),
+        },
+        outputSchema: {},
+        errorHandlingOptions: {
+          retryOnFailure: { value: 0 },
+          continueOnFailure: { value: false },
+        },
+      },
+    });
+
     const filterStepIssues = (
       type: 'IF_ELSE' | 'FILTER',
       stepOutputKey: string,
     ) =>
       validateWorkflowStepParams({
         trigger: undefined,
-        steps: [
-          {
-            id: CONDITION_STEP_ID,
-            name: 'Is Google',
-            type,
-            valid: true,
-            settings: {
-              input: {
-                ...stepFilterInput(stepOutputKey),
-                ...(type === 'IF_ELSE'
-                  ? {
-                      branches: [
-                        { id: 'if', nextStepIds: [], filterGroupId: 'group-1' },
-                        { id: 'else', nextStepIds: [] },
-                      ],
-                    }
-                  : {}),
-              },
-              outputSchema: {},
-              errorHandlingOptions: {
-                retryOnFailure: { value: 0 },
-                continueOnFailure: { value: false },
-              },
-            },
-          },
-        ],
+        steps: [conditionStep(type, stepOutputKey)],
       });
 
     it.each(['IF_ELSE', 'FILTER'] as const)(
@@ -266,16 +269,18 @@ describe('validateWorkflowStepParams', () => {
     );
 
     it('should flag a trigger filter whose stepOutputKey is not a variable', () => {
+      const databaseEventTrigger = (stepOutputKey: string) => ({
+        type: 'DATABASE_EVENT',
+        settings: {
+          eventName: 'person.created',
+          outputSchema: {},
+          filter: stepFilterInput(stepOutputKey),
+        },
+      });
+
       const triggerIssues = (stepOutputKey: string) =>
         validateWorkflowStepParams({
-          trigger: {
-            type: 'DATABASE_EVENT',
-            settings: {
-              eventName: 'person.created',
-              outputSchema: {},
-              filter: stepFilterInput(stepOutputKey),
-            },
-          },
+          trigger: databaseEventTrigger(stepOutputKey),
           steps: [],
         });
 
