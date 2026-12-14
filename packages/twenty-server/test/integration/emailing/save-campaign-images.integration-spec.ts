@@ -1,6 +1,8 @@
 import request from 'supertest';
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
 import { uploadFileWithDirectUpload } from 'test/integration/graphql/utils/upload-file-with-direct-upload.util';
+import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -111,6 +113,40 @@ describe('Saving a campaign draft with images', () => {
 
     expect(image.attrs.src).toMatch(PERMANENT_IMAGE_URL_PATTERN);
     expect(html.attrs.html).toBe(`<img src="${image.attrs.src}">`);
+  });
+
+  it('should accept a file of a record by its signed address but not by its id', async () => {
+    const recordFile = await uploadFileWithDirectUpload({
+      filename: 'record.png',
+      content: PNG_CONTENT,
+      fileFolder: 'FilesField',
+      fieldMetadataId: await findFieldMetadataIdByName({
+        objectMetadataId: await findObjectMetadataIdByName('attachment'),
+        fieldName: 'file',
+      }),
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+
+    const outputById = await saveCampaign([
+      { type: 'image', attrs: { fileId: recordFile.id, src: '' } },
+    ]);
+
+    expect(outputById.success).toBe(false);
+    expect(outputById.error).toContain(
+      `These files belong to records: ${recordFile.id}`,
+    );
+
+    const outputBySignedUrl = await saveCampaign([
+      { type: 'image', attrs: { src: recordFile.url } },
+    ]);
+
+    expect(outputBySignedUrl.error).toBeUndefined();
+
+    const [image] = await readSavedContent(
+      outputBySignedUrl.result?.campaignId,
+    );
+
+    expect(image.attrs.src).toMatch(PERMANENT_IMAGE_URL_PATTERN);
   });
 
   it('should keep the stored image when the saved body is sent back', async () => {

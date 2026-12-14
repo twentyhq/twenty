@@ -52,8 +52,9 @@ export class CampaignImageService {
     workspaceId: string;
   }): Promise<EmailDocument> {
     const nodes = document.content ?? [];
+    const images = this.collectImages(nodes);
     const fileIdByImageReference = await this.findFileIdByImageReferenceOrThrow(
-      { images: this.collectImages(nodes), workspaceId },
+      { images, workspaceId },
     );
 
     if (fileIdByImageReference.size === 0) {
@@ -62,6 +63,9 @@ export class CampaignImageService {
 
     const storedImageByFileId = await this.storeFilesOrThrow({
       fileIds: [...new Set(fileIdByImageReference.values())],
+      fileIdsWithoutSignedUrl: images
+        .map(({ fileId }) => fileId)
+        .filter(isDefined),
       workspaceId,
     });
 
@@ -165,9 +169,11 @@ export class CampaignImageService {
 
   private async storeFilesOrThrow({
     fileIds,
+    fileIdsWithoutSignedUrl,
     workspaceId,
   }: {
     fileIds: string[];
+    fileIdsWithoutSignedUrl: string[];
     workspaceId: string;
   }): Promise<Map<string, CampaignImage>> {
     const files = await this.fileService.getFilesByIds({
@@ -175,6 +181,21 @@ export class CampaignImageService {
       workspaceId,
       allowedFileFolders: [...CAMPAIGN_IMAGE_SOURCE_FOLDERS],
     });
+    const recordFileIdsWithoutSignedUrl = files
+      .filter(
+        ({ id, path }) =>
+          path.startsWith(`${FileFolder.FilesField}/`) &&
+          fileIdsWithoutSignedUrl.includes(id),
+      )
+      .map(({ id }) => id);
+
+    if (recordFileIdsWithoutSignedUrl.length > 0) {
+      throw new EmailingDomainException(
+        `These files belong to records: ${recordFileIdsWithoutSignedUrl.join(', ')}. Read the record, then set src to the url of the file and leave fileId out.`,
+        EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
+      );
+    }
+
     const imageFiles = files.filter(
       ({ status, mimeType }) =>
         status === FILE_STATUS.UPLOADED &&
