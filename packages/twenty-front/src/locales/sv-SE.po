@@ -9086,6 +9086,11 @@ msgstr "Skapa en ny kontakt och länka den till ett företag. Detaljer: "
 msgid "Create a new record in this view. Details: "
 msgstr "Skapa en ny post i den här vyn. Information: "
 
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr ""
+
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
@@ -15275,6 +15280,7 @@ msgstr "Formulär är avsedda för manuella utlösare"
 #. js-lingui-id: lpxWKi
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "Formel"
@@ -15282,6 +15288,7 @@ msgstr "Formel"
 #. js-lingui-id: 2eN5Wv
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 msgid "Formula currency"
 msgstr "Formelvaluta"
 

@@ -107,25 +107,11 @@ const MARKDOWN_COMPONENTS = {
   a: MarkdownAnchor,
   code: MarkdownCode,
   pre: MarkdownPre,
-  img: ({
-    src,
-    alt,
-    title,
-  }: {
-    src?: string;
-    alt?: string;
-    title?: string;
-  }) => <img className="markdown-image" src={src} alt={alt} title={title} />,
-};
-
-const MARKDOWN_COMPONENTS_WITHOUT_IMAGES = {
-  ...MARKDOWN_COMPONENTS,
   img: () => null,
 };
 
 type MarkdownRendererProps = {
   children: string;
-  noImage?: boolean;
 };
 
 export const MarkdownRenderer = lazyWithPreload<MarkdownRendererProps>(
@@ -138,12 +124,10 @@ export const MarkdownRenderer = lazyWithPreload<MarkdownRendererProps>(
     const remarkPlugins = [remarkGfm];
 
     return {
-      default: ({ children, noImage }: MarkdownRendererProps) => (
+      default: ({ children }: MarkdownRendererProps) => (
         <Markdown
           remarkPlugins={remarkPlugins}
-          components={
-            noImage ? MARKDOWN_COMPONENTS_WITHOUT_IMAGES : MARKDOWN_COMPONENTS
-          }
+          components={MARKDOWN_COMPONENTS}
         >
           {children}
         </Markdown>

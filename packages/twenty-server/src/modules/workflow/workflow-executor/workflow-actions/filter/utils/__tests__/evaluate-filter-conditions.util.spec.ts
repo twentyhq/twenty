@@ -2396,6 +2396,57 @@ describe('evaluateFilterConditions', () => {
           evaluateFilterConditions({ filterGroups, filters }),
         ).toThrow('Filter group with id nonexistent not found');
       });
+
+      it('should throw error when filter group ids are duplicated', () => {
+        const filterGroups: StepFilterGroup[] = [
+          {
+            id: 'group1',
+            logicalOperator: StepLogicalOperator.AND,
+          },
+          {
+            id: 'group1',
+            logicalOperator: StepLogicalOperator.OR,
+          },
+        ];
+
+        expect(() =>
+          evaluateFilterConditions({ filterGroups, filters: [] }),
+        ).toThrow('Filter group ids must be unique');
+      });
+
+      it('should reject deeply nested duplicated groups without evaluating them', () => {
+        const depth = 10;
+        const duplicatesPerLevel = 10;
+
+        const filterGroups: StepFilterGroup[] = Array.from(
+          { length: depth },
+          (_, level) =>
+            Array.from({ length: duplicatesPerLevel }, () => ({
+              id: `group${level}`,
+              logicalOperator: StepLogicalOperator.AND,
+              parentStepFilterGroupId:
+                level === 0 ? undefined : `group${level - 1}`,
+            })),
+        ).flat();
+
+        const filters: ResolvedFilter[] = [
+          {
+            id: 'filter1',
+            type: 'RELATION',
+            rightOperand: 'John',
+            operand: ViewFilterOperand.IS,
+            stepFilterGroupId: `group${depth - 1}`,
+            leftOperand: 'John',
+          },
+        ];
+
+        const startTime = Date.now();
+
+        expect(() =>
+          evaluateFilterConditions({ filterGroups, filters }),
+        ).toThrow('Filter group ids must be unique');
+        expect(Date.now() - startTime).toBeLessThan(1000);
+      });
     });
   });
 });

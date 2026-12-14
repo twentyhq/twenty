@@ -88,7 +88,7 @@ export default defineLogicFunction({
     'Creates a WhatsApp group from a connected WhatsApp account with the given phone numbers, and optionally posts a first message.',
   timeoutSeconds: WHATSAPP_SEND_MESSAGE_TIMEOUT_SECONDS,
   workflowActionTriggerSettings: {
-    label: 'Create WhatsApp Group',
+    label: 'Create Group',
     icon: 'IconBrandWhatsapp',
     inputSchema: [
       {
