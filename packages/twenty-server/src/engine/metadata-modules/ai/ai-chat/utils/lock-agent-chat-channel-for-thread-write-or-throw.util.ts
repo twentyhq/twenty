@@ -24,15 +24,15 @@ export const lockAgentChatChannelForThreadWriteOrThrow = async ({
     [buildAgentChatChannelDeletionLockKey({ workspaceId, channelId })],
   );
 
-  if (!isLocked) {
-    throwAgentChatChannelBusy();
-  }
-
   const doesChannelExist = await channelRepository.existsBy(workspaceId, {
     id: channelId,
   });
 
   if (!doesChannelExist) {
     throwAgentChatChannelNotFound();
+  }
+
+  if (!isLocked) {
+    throwAgentChatChannelBusy();
   }
 };

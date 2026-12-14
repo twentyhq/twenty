@@ -41,7 +41,7 @@ export class WorkspaceMigrationViewActionsBuilderService extends WorkspaceEntity
       action: {
         type: 'create',
         metadataName: 'view',
-        flatEntity: flatViewToValidate,
+        flatEntities: [flatViewToValidate],
       },
     };
   }

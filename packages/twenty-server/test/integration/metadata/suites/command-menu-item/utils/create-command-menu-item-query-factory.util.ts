@@ -19,7 +19,7 @@ const DEFAULT_COMMAND_MENU_ITEM_GQL_FIELDS = `
   isPinned
   availabilityType
   availabilityObjectMetadataId
-  availabilityCoreObjectName
+  availabilityNativePageKey
   navigationTargetObjectMetadataId
   payload {
     ... on PathCommandMenuItemPayload {

@@ -5,7 +5,7 @@ description: Receba dados de serviços externos para acionar fluxos de trabalho.
 
 Gatilhos de Webhook permitem que serviços externos iniciem seus fluxos de trabalho enviando dados para uma URL exclusiva. Use-os para conectar formulários, aplicativos de terceiros e integrações personalizadas.
 
-## Quando usar Webhooks
+## Quando usar Webhooks {#when-to-use-webhooks}
 
 | Caso de uso                    | Exemplo                                         |
 | ------------------------------ | ----------------------------------------------- |
@@ -14,15 +14,15 @@ Gatilhos de Webhook permitem que serviços externos iniciem seus fluxos de traba
 | **Integrações personalizadas** | Seu aplicativo → automação no Twenty            |
 | **Ferramentas no-code**        | Conexões com Zapier, Make, n8n                  |
 
-## Configuração passo a passo
+## Configuração passo a passo {#step-by-step-setup}
 
-### Etapa 1: Criar o fluxo de trabalho
+### Etapa 1: Criar o fluxo de trabalho {#step-1-create-the-workflow}
 
 1. Vá para **Configurações → Fluxos de trabalho**
 2. Clique em **+ Novo fluxo de trabalho**
 3. Dê um nome (por exemplo, "Envio de formulário do site")
 
-### Etapa 2: Configurar o gatilho de Webhook
+### Etapa 2: Configurar o gatilho de Webhook {#step-2-configure-the-webhook-trigger}
 
 1. Clique no bloco de gatilho
 2. Selecione **Webhook**
@@ -32,7 +32,7 @@ Gatilhos de Webhook permitem que serviços externos iniciem seus fluxos de traba
    ```
 4. Copie esta URL—você vai precisar dela no seu serviço externo
 
-### Etapa 3: Definir a estrutura de dados esperada
+### Etapa 3: Definir a estrutura de dados esperada {#step-3-define-expected-data-structure}
 
 Para solicitações **POST**, defina a estrutura esperada do corpo:
 
@@ -51,7 +51,7 @@ Para solicitações **POST**, defina a estrutura esperada do corpo:
 
 3. Clique em **Salvar**—isso cria variáveis que você pode usar nas etapas subsequentes
 
-### Etapa 4: Adicionar ações
+### Etapa 4: Adicionar ações {#step-4-add-actions}
 
 Agora adicione ações que usem os dados do webhook:
 
@@ -68,7 +68,7 @@ Agora adicione ações que usem os dados do webhook:
 | E-mail    | `{{trigger.body.email}}`                                  |
 | Empresa   | Pesquisar ou criar com base em `{{trigger.body.company}}` |
 
-### Etapa 5: Testar o Webhook
+### Etapa 5: Testar o Webhook {#step-5-test-the-webhook}
 
 Antes de ativar, teste o seu webhook:
 
@@ -87,13 +87,13 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 3. Adicione o corpo JSON de teste
 4. Envie e verifique as execuções do fluxo de trabalho
 
-### Etapa 6: Ativar
+### Etapa 6: Ativar {#step-6-activate}
 
 Depois de testar, clique em **Ativar** para ativar o fluxo de trabalho.
 
-## Como lidar com diferentes estruturas de dados
+## Como lidar com diferentes estruturas de dados {#handling-different-data-structures}
 
-### Dados aninhados
+### Dados aninhados {#nested-data}
 
 Se o seu webhook enviar dados aninhados:
 
@@ -164,7 +164,7 @@ Agora você pode selecionar `product.name` e `product.qty` individualmente nas e
 Para mais detalhes sobre como lidar com arrays, consulte [Tratar arrays em ações de código](/pt/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions).
 </Tip>
 
-## Relacionados
+## Relacionados {#related}
 
 * [Gatilhos de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-triggers)
 * [Ações de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-actions)

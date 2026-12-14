@@ -1,3 +1,4 @@
+import { EXTRACT_JSON_PATHS_MAX_LISTED_KEYS_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-listed-keys-length.constant';
 import {
   boundValue,
   extractJsonPath,
@@ -166,6 +167,30 @@ describe('extractJsonPath', () => {
     expect(() =>
       extractJsonPath({ data, path: '$.nope', maxItems: 20, maxDepth: 5 }),
     ).toThrow(JsonPathError);
+  });
+
+  it('names the available keys when a key is not found', () => {
+    expect(() =>
+      extractJsonPath({
+        data: { success: true, result: { records: [] } },
+        path: '$.records',
+        maxItems: 20,
+        maxDepth: 5,
+      }),
+    ).toThrow('Key "records" not found. Available keys: success, result.');
+  });
+
+  it('stops naming available keys once the list would grow past the maximum length', () => {
+    const keyLength = EXTRACT_JSON_PATHS_MAX_LISTED_KEYS_LENGTH / 2;
+    const data = {
+      [`a${'x'.repeat(keyLength)}`]: 1,
+      [`b${'x'.repeat(keyLength)}`]: 2,
+      [`c${'x'.repeat(keyLength)}`]: 3,
+    };
+
+    expect(() =>
+      extractJsonPath({ data, path: '$.missing', maxItems: 20, maxDepth: 5 }),
+    ).toThrow(`Available keys: a${'x'.repeat(keyLength)}, ... (2 more).`);
   });
 
   it('throws on out-of-range index', () => {

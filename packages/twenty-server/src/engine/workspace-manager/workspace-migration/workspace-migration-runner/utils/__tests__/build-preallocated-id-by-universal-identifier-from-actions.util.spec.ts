@@ -18,10 +18,12 @@ const buildCreatePageLayoutAction = ({
 }): UniversalCreatePageLayoutAction => ({
   type: 'create',
   metadataName: 'pageLayout',
-  flatEntity: buildUniversalFlatPageLayout({
-    universalIdentifier: pageLayoutUniversalIdentifier,
-    defaultTabUniversalIdentifier,
-  }),
+  flatEntities: [
+    buildUniversalFlatPageLayout({
+      universalIdentifier: pageLayoutUniversalIdentifier,
+      defaultTabUniversalIdentifier,
+    }),
+  ],
 });
 
 const buildCreatePageLayoutTabAction = ({
@@ -33,10 +35,12 @@ const buildCreatePageLayoutTabAction = ({
 }): UniversalCreatePageLayoutTabAction => ({
   type: 'create',
   metadataName: 'pageLayoutTab',
-  flatEntity: buildUniversalFlatPageLayoutTab({
-    universalIdentifier: tabUniversalIdentifier,
-    pageLayoutUniversalIdentifier,
-  }),
+  flatEntities: [
+    buildUniversalFlatPageLayoutTab({
+      universalIdentifier: tabUniversalIdentifier,
+      pageLayoutUniversalIdentifier,
+    }),
+  ],
 });
 
 const buildWorkspaceMigration = (
@@ -80,10 +84,14 @@ describe('buildPreallocatedIdByUniversalIdentifierFromActions', () => {
 
     expect(
       preallocatedIdByUniversalIdentifierByMetadataName.pageLayout?.layout,
-    ).toBe(enrichedPageLayoutAction.id);
+    ).toBe(
+      enrichedPageLayoutAction.createdEntityIdByUniversalIdentifier?.layout,
+    );
     expect(
       preallocatedIdByUniversalIdentifierByMetadataName.pageLayoutTab?.tab,
-    ).toBe(enrichedPageLayoutTabAction.id);
+    ).toBe(
+      enrichedPageLayoutTabAction.createdEntityIdByUniversalIdentifier?.tab,
+    );
   });
 
   it('should let a pageLayout create resolve its default tab to the id of a tab created in the same migration', () => {
@@ -118,7 +126,7 @@ describe('buildPreallocatedIdByUniversalIdentifierFromActions', () => {
         metadataName: 'pageLayout',
         universalForeignKeyValues: {
           defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
-            enrichedPageLayoutAction.flatEntity
+            enrichedPageLayoutAction.flatEntities[0]
               .defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
         },
         preallocatedIdByUniversalIdentifierByMetadataName:
@@ -128,7 +136,7 @@ describe('buildPreallocatedIdByUniversalIdentifierFromActions', () => {
       });
 
     expect(defaultTabToFocusOnMobileAndSidePanelId).toBe(
-      enrichedPageLayoutTabAction.id,
+      enrichedPageLayoutTabAction.createdEntityIdByUniversalIdentifier?.tab,
     );
   });
 });

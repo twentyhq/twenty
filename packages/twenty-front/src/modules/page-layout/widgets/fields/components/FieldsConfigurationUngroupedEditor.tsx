@@ -8,6 +8,7 @@ import { ListItemButton } from 'twenty-ui/components/navigation';
 import { useTheme } from 'twenty-ui/theme';
 import { IconNewSection } from 'twenty-ui/icon';
 
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { FieldsConfigurationFieldEditor } from '@/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor';
 import { FIELDS_CONFIGURATION_FIELD_DND_TYPE } from '@/page-layout/widgets/fields/constants/FieldsConfigurationFieldDndType';
 import { type FieldsConfigurationDndData } from '@/page-layout/widgets/fields/types/FieldsConfigurationDndData';
@@ -37,14 +38,14 @@ const StyledFieldsDroppable = styled.div`
 type FieldsConfigurationUngroupedEditorProps = {
   ungroupedFields: FieldsWidgetGroupField[];
   onMoveField: (sourceIndex: number, destinationIndex: number) => void;
-  onToggleFieldVisibility: (fieldMetadataId: string) => void;
+  onOpenFieldVisibility: (fieldMetadataItem: FieldMetadataItem) => void;
   onAddGroup: () => void;
 };
 
 export const FieldsConfigurationUngroupedEditor = ({
   ungroupedFields,
   onMoveField,
-  onToggleFieldVisibility,
+  onOpenFieldVisibility,
   onAddGroup,
 }: FieldsConfigurationUngroupedEditorProps) => {
   const { t } = useLingui();
@@ -150,14 +151,13 @@ export const FieldsConfigurationUngroupedEditor = ({
                   orientation="horizontal"
                 >
                   <FieldsConfigurationFieldEditor
-                    field={{
-                      fieldMetadataId: field.fieldMetadataItem.id,
-                      position: field.position,
-                      isVisible: field.isVisible,
-                    }}
                     fieldMetadata={field.fieldMetadataItem}
-                    onToggleVisibility={() => {
-                      onToggleFieldVisibility(field.fieldMetadataItem.id);
+                    isVisible={field.isVisible}
+                    hasConditionalAvailability={isDefined(
+                      field.conditionalAvailability,
+                    )}
+                    onOpenVisibility={() => {
+                      onOpenFieldVisibility(field.fieldMetadataItem);
                     }}
                   />
                 </DragDropItemSortableCell>

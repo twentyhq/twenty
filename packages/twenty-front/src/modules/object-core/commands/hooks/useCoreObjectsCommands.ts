@@ -43,11 +43,11 @@ export const useCoreObjectsCommands = () => {
 
   const isOnCoreWorkflowsIndex =
     commandMenuContextApi.pageType === ContextStorePageType.Index &&
-    commandMenuContextApi.coreObjectName === 'workflow';
+    commandMenuContextApi.nativePageKey === 'workflows';
 
   const isOnCoreWorkflowShowPage =
     commandMenuContextApi.pageType === ContextStorePageType.Record &&
-    commandMenuContextApi.coreObjectName === 'workflow';
+    commandMenuContextApi.nativePageKey === 'workflows';
 
   const openCoreWorkflowIds = commandMenuContextApi.selectedRecords
     .map(({ id }) => id)

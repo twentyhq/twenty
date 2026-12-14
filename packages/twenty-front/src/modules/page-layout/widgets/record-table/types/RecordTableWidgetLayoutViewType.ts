@@ -1,7 +1,6 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES } from 'twenty-shared/constants';
-import { getRecordTableWidgetLayout } from 'twenty-shared/utils';
 import {
   IconCalendar,
   type IconComponent,
@@ -50,12 +49,3 @@ export const getRecordTableWidgetLayoutViewType = (
   RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES.find(
     (layoutViewType) => layoutViewType === viewType,
   ) ?? ViewType.TABLE_WIDGET;
-
-export const isRecordTableWidgetContentEditingSupported = (
-  viewType: ViewType | null | undefined,
-) => {
-  const layout = getRecordTableWidgetLayout(viewType);
-
-  // List is read-only by nature. TODO: let calendar share this setting once it has layout-specific editing rules.
-  return layout === ViewType.TABLE || layout === ViewType.KANBAN;
-};

@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import MetricRowReference from '/snippets/ui/generated/components/data-display/metric-row.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `MetricRow` allinea un'etichetta, un'icona facoltativa e un valore preformattato. Un elemento facoltativo [ProgressRing](/it/ui/primitives/feedback/progress-ring) utilizza l'etichetta visibile come nome accessibile.
 
 <StoryEmbed storyId="ui-data-display-metricrow--display" title="Esempio di riga della metrica" height={100} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { MetricRow } from 'twenty-ui/components/data-display';
@@ -35,7 +35,7 @@ Passa un'etichetta di testo non vuota come elementi figlio obbligatori e il valo
 
 L'applicazione gestisce i calcoli, le unità, la formattazione dei numeri e il significato della metrica. `progressColor` accetta un colore CSS per l'arco riempito.
 
-## Valori senza avanzamento
+## Valori senza avanzamento {#values-without-progress}
 
 Ometti `progress` per mostrare un valore semplice. Lo zero numerico viene visualizzato come `0`; il contenuto non viene mai sostituito con un segnaposto. Fornisci un segnaposto personalizzato quando i dati non sono disponibili.
 
@@ -47,7 +47,7 @@ export const CompletedMetric = () => (
 );
 ```
 
-## Composizione e accessibilità
+## Composizione e accessibilità {#composition-and-accessibility}
 
 Il contenuto dell'etichetta accetta nodi. Il relativo testo accessibile assegna un nome all'anello di avanzamento tramite `aria-labelledby`, incluso il testo annidato. Fornisci un'etichetta visibile significativa. Un valore stringa non vuoto viene inoltre esposto come testo del valore accessibile. Per il contenuto del valore formattato, fornisci `progressValueText` quando una percentuale non descrive completamente la metrica. Questo testo sostituisce il valore di fallback della stringa. Senza di esso, gli altri contenuti mantengono il testo del valore percentuale dell'anello. Un `progressValueText` vuoto utilizza anch'esso la percentuale, anche quando `value` è una stringa. Il nodo `startIcon` facoltativo è decorativo. Il chiamante ne controlla le dimensioni e il tratto.
 

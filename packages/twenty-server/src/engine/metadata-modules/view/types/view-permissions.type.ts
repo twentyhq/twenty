@@ -1,5 +1,3 @@
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-
 export type ViewChildEntityKind =
   | 'viewField'
   | 'viewFieldGroup'
@@ -7,9 +5,3 @@ export type ViewChildEntityKind =
   | 'viewFilterGroup'
   | 'viewGroup'
   | 'viewSort';
-
-export type ViewAccessContext = {
-  workspaceId: string;
-  userWorkspaceId?: string;
-  authContext?: WorkspaceAuthContext;
-};

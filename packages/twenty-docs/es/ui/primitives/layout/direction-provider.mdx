@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import DirectionProviderReference from '/snippets/ui/generated/layout/direction-provider.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `DirectionProvider` proporciona dirección `ltr` o `rtl` a los controles de UI de Twenty. No renderiza un elemento DOM ni establece un atributo HTML `dir`. Establezca tanto la dirección del proveedor como la dirección coincidente del documento.
 
 <StoryEmbed storyId="ui-layout-directionprovider--display" title="Ejemplo de DirectionProvider" height={160} />
 
-## Uso
+## Uso {#usage}
 
 ```tsx
 import { SegmentedControl } from 'twenty-ui/components/input';
@@ -42,11 +42,11 @@ export const DirectionalChoices = ({ direction }: DirectionalChoicesProps) => (
 
 La aplicación anfitriona proporciona etiquetas traducidas y elige la dirección. El contexto de dirección afecta a las interacciones direccionales; el atributo HTML controla el texto y el diseño. Por ejemplo, [SegmentedControl](/es/ui/components/input/segmented-control) invierte la navegación horizontal con las flechas y [ResizeHandle](/es/ui/primitives/layout/resize-handle) invierte el cambio de tamaño horizontal.
 
-## Ámbito y estado
+## Ámbito y estado {#scope-and-state}
 
 Coloque un proveedor alrededor de los controles que comparten una dirección. Los proveedores anidados pueden anular la dirección de un subárbol; empareje cada anulación con un atributo `dir` coincidente. `direction` pertenece a la aplicación y tiene como valor predeterminado `ltr`, igual que Base UI. Los elementos secundarios son opcionales. Importe `DirectionProviderProps` desde el mismo punto de entrada. El proveedor no tiene destino DOM, propiedades nativas ni ref. El proveedor no traduce contenido ni elige automáticamente la dirección según la configuración regional.
 
-## Portales y diseño
+## Portales y diseño {#portals-and-layout}
 
 Los portales Dropdown, Popover, Tooltip, Select, Dialog y Toast conservan la dirección del proveedor incluso cuando su contenedor está fuera del elemento con `dir`. Sin un proveedor, heredan la dirección de su contenedor. Mantenga coherentes la dirección del proveedor y la dirección HTML del desencadenador. Un `ThemeProvider` con ámbito definido sigue siendo el propietario del contenedor de portal predeterminado.
 

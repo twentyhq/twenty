@@ -5,6 +5,7 @@ export const CREATABLE_VIEW_TYPES = [
   ViewType.LIST,
   ViewType.KANBAN,
   ViewType.CALENDAR,
+  ViewType.FIELDS_WIDGET,
   ViewType.TABLE_WIDGET,
   ViewType.KANBAN_WIDGET,
   ViewType.LIST_WIDGET,

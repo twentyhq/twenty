@@ -9,7 +9,7 @@ import {
 } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/build-order-by-column-expression.util';
 import { convertOrderByToFindOptionsOrder } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/convert-order-by-to-find-options-order';
 import { computeOrderByLeafColumn } from 'src/engine/api/utils/compute-order-by-leaf-column.util';
-import { resolveOrderByLeaves } from 'src/engine/api/utils/resolve-order-by-leaves.utils';
+import { resolveOrderByLeaves } from 'src/engine/api/utils/resolve-order-by-leaves.util';
 import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';

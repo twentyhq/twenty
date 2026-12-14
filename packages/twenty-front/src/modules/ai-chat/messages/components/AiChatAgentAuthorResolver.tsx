@@ -42,12 +42,15 @@ export const AiChatAgentAuthorResolver = ({
         message={t`Failed to load agent details.`}
         dedupeKey={AGENT_DETAILS_ERROR_TOAST_DEDUPE_KEY}
       />
-      {children(
-        getAiChatAgentAuthor({
+      {children({
+        ...getAiChatAgentAuthor({
           agentId,
           agentName: data?.findOneAgent.label,
         }),
-      )}
+        avatarShape: data?.findOneAgent.avatarShape,
+        avatarFace: data?.findOneAgent.avatarFace,
+        avatarColor: data?.findOneAgent.avatarColor,
+      })}
     </>
   );
 };

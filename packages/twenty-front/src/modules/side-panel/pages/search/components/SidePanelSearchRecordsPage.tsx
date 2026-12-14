@@ -1,3 +1,4 @@
+import { CustomResolverFetchMoreLoader } from '@/activities/components/CustomResolverFetchMoreLoader';
 import { ToastOnQueryErrorEffect } from '@/apollo/components/ToastOnQueryErrorEffect';
 import { useReadableObjectMetadataItems } from '@/object-metadata/hooks/useReadableObjectMetadataItems';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
@@ -30,6 +31,9 @@ export const SidePanelSearchRecordsPage = () => {
     isWaitingForDebouncedSearch,
     noResults,
     error,
+    hasNextPage,
+    isFetchingMoreRecords,
+    fetchMoreSearchRecords,
   } = useSidePanelSearchRecords();
   const { readableObjectMetadataItems } = useReadableObjectMetadataItems();
   const isMobile = useIsMobile();
@@ -68,13 +72,15 @@ export const SidePanelSearchRecordsPage = () => {
 
   const shouldDisplayPreview = !isMobile && isDefined(previewedItem);
 
+  const isSearching = loading || isWaitingForDebouncedSearch;
+
   return (
     <>
       <ToastOnQueryErrorEffect error={error} />
 
       <SidePanelList
         selectableItemIds={selectableItemIds}
-        loading={loading || isWaitingForDebouncedSearch}
+        loading={isSearching}
         noResults={noResults}
       >
         {searchResultItemGroups.map((searchResultItemGroup) => (
@@ -85,6 +91,12 @@ export const SidePanelSearchRecordsPage = () => {
             previewAnchorRef={previewAnchorRef}
           />
         ))}
+        {hasNextPage && !isSearching && (
+          <CustomResolverFetchMoreLoader
+            loading={isFetchingMoreRecords}
+            onLastRowVisible={fetchMoreSearchRecords}
+          />
+        )}
       </SidePanelList>
 
       {shouldDisplayPreview && (

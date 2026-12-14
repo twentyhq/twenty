@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { ChartIcon } from '/snippets/chart-icon.mdx';
 
-## Доступ к настройкам диаграмм
+## Доступ к настройкам диаграмм {#accessing-chart-settings}
 
 1. Нажмите кнопку **Редактировать** в правом верхнем углу дашборда
 
@@ -30,9 +30,9 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## Настройки данных
+## Настройки данных {#data-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Источник </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Источник </span> {#source}
 
 Выберите объект, из которого получать данные.
 
@@ -43,7 +43,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-source.png" alt="Источник" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />Фильтр </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />Фильтр </span> {#filter}
 
 Ограничьте, какие записи включать в диаграмму.
 
@@ -69,11 +69,11 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## Настройки оси X
+## Настройки оси X {#x-axis-settings}
 
 Эти настройки управляют горизонтальной осью столбчатых и линейных диаграмм — обычно тем, как ваши данные группируются по категориям.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Отображаемые данные </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Отображаемые данные </span> {#data-on-display}
 
 Выберите поле, по которому группировать данные. Это определяет категории, отображаемые на оси X.
 
@@ -81,7 +81,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-x-data-on-display.png" alt="Отображаемые данные" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Детализация по дате </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Детализация по дате </span> {#date-granularity}
 
 При группировке по полю даты выберите период группировки.
 
@@ -98,7 +98,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 Варианты «день недели/месяц года/квартал года» агрегируют данные за весь период. Используйте **День недели**, чтобы увидеть, в какие дни обычно больше всего сделок. Используйте **Месяц**, чтобы видеть динамику по месяцам.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Сортировка по </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Сортировка по </span> {#sort-by}
 
 Управляйте порядком категорий на оси X.
 
@@ -119,7 +119,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 При сортировке **Вручную** перетаскивайте категории, чтобы создать пользовательский порядок — идеально для выделения отдельных сегментов или для наглядного рассказа о ваших данных.
 </Tip>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Исключить нулевые значения </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Исключить нулевые значения </span> {#omit-zero-values}
 
 Скрывайте категории с нулевыми значениями или без данных.
 
@@ -130,11 +130,11 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## Настройки оси Y
+## Настройки оси Y {#y-axis-settings}
 
 Эти настройки определяют, что вы измеряете и как это отображается.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Отображаемые данные </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Отображаемые данные </span> {#data-on-display-2}
 
 Выберите поле и операцию для расчёта метрики.
 
@@ -152,7 +152,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 Доступные параметры зависят от типа поля и вида диаграммы. Если вы не видите ожидаемую операцию, проверьте тип поля.
 </Note>
 
-### Соотношение
+### Соотношение {#ratio}
 
 Для полей Select, Multi-select или Boolean вы можете вычислить процент конкретного значения.
 
@@ -162,7 +162,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 **Пример**: покажите сделки со статусом "Won" в процентах от всех сделок. Если из 50 всего 10 со статусом "Won", диаграмма покажет 20%.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Группировать по </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Группировать по </span> {#group-by}
 
 Добавьте второе измерение, чтобы создать несколько рядов (несколько столбцов или линий).
 
@@ -176,17 +176,17 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 Когда задана группировка, на диаграмме появятся несколько цветов и отобразится легенда.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Детализация по дате </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Детализация по дате </span> {#date-granularity-2}
 
 Когда группировка выполняется по полю даты, выберите период (те же варианты, что и для оси X).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Сортировка по </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Сортировка по </span> {#sort-by-2}
 
 Когда **Группировать по** задано, управляйте порядком сгруппированных рядов (например, какой столбец владельца отображается первым в каждой категории).
 
 Те же варианты, что и для сортировки по оси X — Позиция, Алфавитный и Вручную — за исключением того, что **сортировка по значениям недоступна** для вторичной группировки.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Накопительный итог </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Накопительный итог </span> {#cumulative}
 
 Показывать нарастающий итог вместо отдельных значений.
 
@@ -202,7 +202,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-y-cumulative.png" alt="Накопительный" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Мин. диапазон / <ChartIcon icon="math-max" />Макс. диапазон </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Мин. диапазон / <ChartIcon icon="math-max" />Макс. диапазон </span> {#min-range-/-max-range}
 
 Установите фиксированные минимальные и максимальные значения для оси Y.
 
@@ -217,9 +217,9 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## Настройки стиля
+## Настройки стиля {#style-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Цвета </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Цвета </span> {#colors}
 
 Задайте цветовую схему для диаграммы. Выберите из множества цветовых палитр.
 
@@ -227,11 +227,11 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 При группировке по полю Select диаграмма автоматически использует цвета, заданные для каждой опции в настройках поля.
 </Note>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Подписи осей </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Подписи осей </span> {#axis-name}
 
 Выберите, какие подписи осей показывать: **Нет**, **Ось X**, **Ось Y** или **Обе** (только для столбчатых и линейных диаграмм).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Накопительные столбцы / Накопительные линии </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Накопительные столбцы / Накопительные линии </span> {#stacked-bars-/-stacked-lines}
 
 Когда задана группировка, выберите, как отображать несколько рядов.
 
@@ -243,14 +243,14 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 * Группированные: точные значения каждого владельца рядом
 * Накопительные: общее число сделок на этапе с вкладом каждого владельца
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Подписи данных </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Подписи данных </span> {#data-labels}
 
 Показывайте значения прямо на элементах диаграммы (столбцах, точках, секторах).
 
 * **Вкл.**: значения отображаются на диаграмме
 * **Выкл.**: значения не отображаются (чище внешний вид)
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Легенда </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Легенда </span> {#legend}
 
 Показывать или скрывать легенду (отображается только при заданной группировке).
 
@@ -263,15 +263,15 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## Особенности отдельных диаграмм
+## Особенности отдельных диаграмм {#chart-specific-notes}
 
-### Круговые диаграммы
+### Круговые диаграммы {#pie-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="chart-pie" size={16} /></span> **Каждый сектор представляет** – Определите, как группируются секторы
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="eye-off" size={16} /></span> **Скрыть пустую категорию** – Удалить секторы с нулевым значением
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="number-123" size={16} /></span> **Показывать значение в центре** – Отображать агрегированное значение (сумма, среднее, количество и т. д.)
 
-### Сводные диаграммы
+### Сводные диаграммы {#aggregate-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-left" size={16} /></span> **Префикс** – Добавить текст перед числом (например, `$`)
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-right" size={16} /></span> **Суффикс** – Добавить текст после числа (например, `%`)

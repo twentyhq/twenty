@@ -5,7 +5,7 @@ description: 일정에 따라 데이터 웨어하우스의 제품 카탈로그 �
 
 이 패턴을 사용하여 데이터 웨어하우스(예: Snowflake, BigQuery, PostgreSQL)의 제품 데이터와 Twenty를 동기화 상태로 유지하세요.
 
-## 워크플로우 구조
+## 워크플로우 구조 {#workflow-structure}
 
 1. **트리거**: 일정에 따라
 2. **코드**: 데이터 웨어하우스에 질의
@@ -15,7 +15,7 @@ description: 일정에 따라 데이터 웨어하우스의 제품 카탈로그 �
 
 <img src="/images/user-guide/workflows/create_users_workflow.png" style={{width:'100%'}} />
 
-## 단계 1: 트리거 일정 설정
+## 단계 1: 트리거 일정 설정 {#step-1-schedule-the-trigger}
 
 데이터 최신성 요구에 맞는 빈도로 워크플로우가 실행되도록 설정하세요:
 
@@ -23,7 +23,7 @@ description: 일정에 따라 데이터 웨어하우스의 제품 카탈로그 �
 * 중요도가 낮은 데이터의 경우 매시간
 * 배치 업데이트의 경우 매일
 
-## 단계 2: 데이터 웨어하우스 질의
+## 단계 2: 데이터 웨어하우스 질의 {#step-2-query-your-data-warehouse}
 
 최근 데이터를 가져오기 위해 **코드** 액션을 추가합니다:
 
@@ -57,11 +57,11 @@ export const main = async () => {
 `updated_at >= last X minutes`로 필터링하여 최근에 변경된 레코드만 가져옵니다. 동기화를 효율적으로 유지할 수 있습니다.
 </Tip>
 
-## 단계 3: 데이터 형식 지정(선택)
+## 단계 3: 데이터 형식 지정(선택) {#step-3-format-data-optional}
 
 웨어하우스가 변환이 필요한 형식으로 데이터를 반환하는 경우, **코드** 액션을 하나 더 추가하세요. 일반적인 변환에는 타입 변환, 필드 이름 변경, 데이터 정리가 포함됩니다.
 
-### 예시: 불리언 및 상태 필드를 포함한 사용자 데이터
+### 예시: 불리언 및 상태 필드를 포함한 사용자 데이터 {#example-user-data-with-boolean-and-status-fields}
 
 ```javascript
 export const main = async (params: {
@@ -86,7 +86,7 @@ export const main = async (params: {
 };
 ```
 
-### 예시: 타입 변환이 포함된 제품 데이터
+### 예시: 타입 변환이 포함된 제품 데이터 {#example-product-data-with-type-conversions}
 
 ```javascript
 export const main = async (params: { products: any }) => {
@@ -107,7 +107,7 @@ export const main = async (params: { products: any }) => {
 };
 ```
 
-### 예시: 날짜 및 통화 형식 지정
+### 예시: 날짜 및 통화 형식 지정 {#example-date-and-currency-formatting}
 
 ```javascript
 export const main = async (params: { deals: any }) => {
@@ -131,7 +131,7 @@ export const main = async (params: { deals: any }) => {
 };
 ```
 
-### 일반적인 변환
+### 일반적인 변환 {#common-transformations}
 
 | 소스 형식                | 대상 형식            | 코드                                       |
 | -------------------- | ---------------- | ---------------------------------------- |
@@ -142,7 +142,7 @@ export const main = async (params: { deals: any }) => {
 | `"$1,234.56"`        | `1234.56`        | `parseFloat(v.replace(/[^0-9.-]/g, ""))` |
 | `null` / `undefined` | `""`             | `value \|\| ""`                          |
 
-## 단계 4: 제품 순회
+## 단계 4: 제품 순회 {#step-4-iterate-through-products}
 
 **Iterator** 액션을 추가합니다:
 
@@ -150,7 +150,7 @@ export const main = async (params: { deals: any }) => {
 
 배열의 각 제품을 순회합니다.
 
-## 5단계: 각 레코드를 업서트하기
+## 5단계: 각 레코드를 업서트하기 {#step-5-create-or-update-each-record}
 
 이터레이터 내부에 **레코드 업서트** 액션을 추가합니다:
 
@@ -166,7 +166,7 @@ export const main = async (params: { deals: any }) => {
 생성과 업데이트를 위한 분기 흐름을 따로 만들기보다 **Upsert**(업데이트 또는 생성)를 사용하세요. 구현이 더 빠르고 디버깅이 더 쉽습니다.
 </Tip>
 
-## 사용 예시
+## 사용 예시 {#example-use-cases}
 
 | 소스            | 데이터             |
 | ------------- | --------------- |
@@ -175,7 +175,7 @@ export const main = async (params: { deals: any }) => {
 | **데이터 웨어하우스** | 집계 지표, 보강된 데이터  |
 | **재고 시스템**    | 재고 수준, 재주문 알림   |
 
-## 관련 항목
+## 관련 항목 {#related}
 
 * [워크플로우 트리거](/ko/user-guide/workflows/capabilities/workflow-triggers)
 * [워크플로우 액션](/ko/user-guide/workflows/capabilities/workflow-actions)

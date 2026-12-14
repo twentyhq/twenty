@@ -15,8 +15,9 @@ import { AddPeopleToMessageListJobService } from 'src/modules/emailing/services/
 import { MessageListDuplicationService } from 'src/modules/emailing/services/message-list-duplication.service';
 import { MessageListGraphqlApiExceptionFilter } from 'src/modules/emailing/utils/message-list-graphql-api-exception.filter';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { ADD_PEOPLE_TO_MESSAGE_LIST_ACCESS_POLICY } from 'src/modules/emailing/constants/add-people-to-message-list-access-policy.constant';
+import { MESSAGE_LIST_DUPLICATE_ACCESS_POLICY } from 'src/modules/emailing/constants/message-list-duplicate-access-policy.constant';
 
-// The service checks object permissions, so no settings permission is required
 @MetadataResolver()
 @UseFilters(
   MessageListGraphqlApiExceptionFilter,
@@ -31,22 +32,7 @@ export class MessageListResolver {
   ) {}
 
   @Mutation(() => DuplicatedMessageListDTO)
-  @UseGuards(
-    AccessPolicyGuard({
-      authPrincipals: {
-        userSession: {
-          standard: true,
-          impersonated: true,
-          playground: true,
-          workspaceAgnostic: false,
-        },
-        apiKey: true,
-        oauthClient: true,
-        application: true,
-      },
-      requiredPermissionFlags: [],
-    }),
-  )
+  @UseGuards(AccessPolicyGuard(MESSAGE_LIST_DUPLICATE_ACCESS_POLICY))
   async duplicateMessageList(
     @Args('id', { type: () => UUIDScalarType }) id: string,
     @AuthUserWorkspaceId() userWorkspaceId: string,
@@ -61,22 +47,7 @@ export class MessageListResolver {
   }
 
   @Mutation(() => TriggerAddPeopleToMessageListJobResultDTO)
-  @UseGuards(
-    AccessPolicyGuard({
-      authPrincipals: {
-        userSession: {
-          standard: true,
-          impersonated: true,
-          playground: true,
-          workspaceAgnostic: false,
-        },
-        apiKey: false,
-        oauthClient: { withUser: true, withoutUser: false },
-        application: false,
-      },
-      requiredPermissionFlags: [],
-    }),
-  )
+  @UseGuards(AccessPolicyGuard(ADD_PEOPLE_TO_MESSAGE_LIST_ACCESS_POLICY))
   async triggerAddPeopleToMessageListJob(
     @Args('input') input: TriggerAddPeopleToMessageListJobInput,
   ): Promise<TriggerAddPeopleToMessageListJobResultDTO> {

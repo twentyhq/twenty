@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import BadgeReference from '/snippets/ui/generated/data-display/badge.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 تعرض `Badge` معلومات مضمنة موجزة، بما في ذلك التسميات القصيرة والأعداد. استخدم [Tag](/ar/ui/primitives/data-display/tag) للفئات، و[Chip](/ar/ui/primitives/data-display/chip) لعناصر التحكم الموجزة، أو [Status](/ar/ui/primitives/data-display/status) لحالة مسماة مع مؤشر.
 
 <StoryEmbed storyId="ui-data-display-badge--display" title="مثال على الشارة" height={90} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -25,7 +25,7 @@ export const PreviewLabel = () => <Badge>Preview</Badge>;
 
 مرر نصًا أو أرقامًا أو عقدًا كعناصر فرعية. تعرض الشارة المحتوى الذي توفره ولا تضيف أي تنسيق للعدد أو قواعد للظهور. العنصر الافتراضي هو `span` غير تفاعلي.
 
-## مع أيقونة
+## مع أيقونة {#with-an-icon}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -41,7 +41,7 @@ export const AttachmentLabel = () => (
 
 الأيقونات هي عقد فرعية عادية. امنح الأيقونات الزخرفية `aria-hidden` واحتفظ بتسمية مرئية لشرح المحتوى.
 
-## المظهر
+## المظهر {#appearance}
 
 <StoryEmbed storyId="ui-data-display-badge--catalog" title="أحجام وأشكال الشارات" height={200} />
 
@@ -74,7 +74,7 @@ export const BadgeAppearances = () => (
 
 <StoryEmbed storyId="ui-data-display-badge--accent" title="شارات ذات لون مميز ناعمة في السمتين الفاتحة والداكنة" height={140} />
 
-## الأعداد والظهور
+## الأعداد والظهور {#counts-and-visibility}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -98,7 +98,7 @@ export const InboxButton = ({ count }: InboxButtonProps) => (
 
 يتولى تطبيقك مسؤولية تنسيق الأرقام والاختصارات والتقييد وظهور الصفر والتسميات المترجمة. ضمّن المعنى الكامل في الاسم المتاح لعنصر التحكم المحيط عندما يكون عدده المضغوط زخرفيًا. يمكن للشارة المستقلة استخدام سمات الإتاحة الأصلية، بما في ذلك `aria-label` أو `aria-labelledby`.
 
-## التركيب الأصلي
+## التركيب الأصلي {#native-composition}
 
 ```tsx
 import { useRef } from 'react';
@@ -130,7 +130,7 @@ export const ReleaseLink = () => (
 
 يتولى Button المعروض سلوك التنقل ودلالات الرابط. تحتفظ الشارة بوضعها الافتراضي التقديمي ولا تستنتج التفاعل من محتواها.
 
-## الإزاحة
+## الإزاحة {#props}
 
 تُنشأ الأنواع والقيم الافتراضية من النوع العام `BadgeProps`. تُقبل أيضًا السمات الأصلية ومعالجات الأحداث.
 

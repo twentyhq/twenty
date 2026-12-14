@@ -46,7 +46,7 @@ export class WorkspaceMigrationPageLayoutTabActionsBuilderService extends Worksp
       action: {
         type: 'create',
         metadataName: 'pageLayoutTab',
-        flatEntity: flatPageLayoutTabToValidate,
+        flatEntities: [flatPageLayoutTabToValidate],
       },
     };
   }

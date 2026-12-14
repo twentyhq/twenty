@@ -11,7 +11,7 @@ const DEFAULT_PARTICIPATION = {
 
 describe('resolveAgentChatAssistantParticipation', () => {
   it.each(Object.values(AiChatAssistantMode))(
-    'includes Ada in her own direct chat when workspace mode is %s',
+    'includes Marcel in its own direct chat when workspace mode is %s',
     (mode) => {
       expect(
         resolveAgentChatAssistantParticipation({
@@ -36,7 +36,7 @@ describe('resolveAgentChatAssistantParticipation', () => {
     ).toBe(false);
   });
 
-  it('includes Ada in automatic DMs despite individual opt-outs', () => {
+  it('includes Marcel in automatic DMs despite individual opt-outs', () => {
     expect(
       resolveAgentChatAssistantParticipation({
         ...DEFAULT_PARTICIPATION,
@@ -58,7 +58,7 @@ describe('resolveAgentChatAssistantParticipation', () => {
     ).toBe(false);
   });
 
-  it('starts a mention-only DM without Ada despite the stored field default', () => {
+  it('starts a mention-only DM without Marcel despite the stored field default', () => {
     expect(
       resolveAgentChatAssistantParticipation({
         ...DEFAULT_PARTICIPATION,
@@ -70,7 +70,7 @@ describe('resolveAgentChatAssistantParticipation', () => {
     ).toBe(false);
   });
 
-  it('keeps Ada participating in a mention-only DM after the first mention', () => {
+  it('keeps Marcel participating in a mention-only DM after the first mention', () => {
     expect(
       resolveAgentChatAssistantParticipation({
         ...DEFAULT_PARTICIPATION,
@@ -80,7 +80,7 @@ describe('resolveAgentChatAssistantParticipation', () => {
     ).toBe(true);
   });
 
-  it('preserves ordinary chat recipient exclusion when workspace mode allows Ada', () => {
+  it('preserves ordinary chat recipient exclusion when workspace mode allows Marcel', () => {
     expect(
       resolveAgentChatAssistantParticipation({
         ...DEFAULT_PARTICIPATION,
@@ -92,7 +92,7 @@ describe('resolveAgentChatAssistantParticipation', () => {
     ).toBe(false);
   });
 
-  it('joins Ada on an allowed explicit mention despite ordinary chat recipient exclusion', () => {
+  it('joins Marcel on an allowed explicit mention despite ordinary chat recipient exclusion', () => {
     expect(
       resolveAgentChatAssistantParticipation({
         ...DEFAULT_PARTICIPATION,

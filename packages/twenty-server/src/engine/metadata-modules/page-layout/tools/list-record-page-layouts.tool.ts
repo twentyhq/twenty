@@ -28,7 +28,7 @@ import {
 
 type RecordPageLayoutResult = Pick<PageLayoutDTO, 'id' | 'name'> & {
   objectMetadataId: string;
-  tabs: (Pick<PageLayoutTabDTO, 'id' | 'title' | 'layoutMode'> & {
+  tabs: (Pick<PageLayoutTabDTO, 'id' | 'title' | 'icon' | 'layoutMode'> & {
     widgets: (Pick<
       PageLayoutWidgetDTO,
       'id' | 'title' | 'type' | 'position'
@@ -137,9 +137,10 @@ export class ListRecordPageLayoutsTool extends BaseTool<
             tabs:
               tabs
                 ?.filter((tab) => tab.isActive)
-                .map(({ id, title, layoutMode, widgets }) => ({
+                .map(({ id, title, icon, layoutMode, widgets }) => ({
                   id,
                   title,
+                  icon,
                   layoutMode,
                   widgets:
                     widgets

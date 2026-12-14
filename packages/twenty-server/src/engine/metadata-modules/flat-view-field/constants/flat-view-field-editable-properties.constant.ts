@@ -9,4 +9,5 @@ export const FLAT_VIEW_FIELD_EDITABLE_PROPERTIES = [
   'relationTargetFieldMetadataId',
   'relationScope',
   'label',
+  'conditionalAvailability',
 ] as const satisfies MetadataEntityPropertyName<'viewField'>[];

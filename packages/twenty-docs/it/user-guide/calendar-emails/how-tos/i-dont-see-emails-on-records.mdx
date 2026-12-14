@@ -5,9 +5,9 @@ description: Risoluzione dei problemi delle email mancanti nei record.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Cause comuni
+## Cause comuni {#common-reasons}
 
-### 1. Sincronizzazione iniziale ancora in corso
+### 1. Sincronizzazione iniziale ancora in corso {#1-initial-sync-still-in-progress}
 
 La sincronizzazione delle email richiede tempo, soprattutto per le caselle di posta di grandi dimensioni. Twenty importa email a circa **400 messaggi al minuto** (limitato dal rate limiting dell'API di Gmail).
 
@@ -25,31 +25,31 @@ Le email compaiono solo nei record Persona esistenti. Se il contatto non è stat
 
 **Soluzione**: Vai a **Impostazioni → Preferenze app**, apri la scheda **Account** e seleziona la tua casella di posta e abilita la creazione automatica del contatto.
 
-### 3. Le email interne sono escluse
+### 3. Le email interne sono escluse {#3-internal-emails-are-excluded}
 
 Le email tra colleghi (stesso dominio di posta elettronica) non sono sincronizzate per impostazione predefinita per mantenere la privacy.
 
 **Soluzione**: Questo è il comportamento previsto. Per includerli, attiva **Sincronizza le email interne** sotto **Impostazioni → Comunicazione**. Questo vale per l'intero workspace.
 
-### 4. L'email proviene da un gruppo o da una lista di distribuzione
+### 4. L'email proviene da un gruppo o da una lista di distribuzione {#4-email-is-from-a-group-or-distribution-list}
 
 Le email di gruppo e le liste di distribuzione sono escluse dalla sincronizzazione per impostazione predefinita.
 
 **Soluzione**: Questo è il comportamento previsto. Per importarli, disattiva **Escludi email di gruppo** nelle impostazioni della tua casella di posta.
 
-### 5. Cartella non selezionata per la sincronizzazione
+### 5. Cartella non selezionata per la sincronizzazione {#5-folder-not-selected-for-sync}
 
 Se stai usando la funzionalità Cartella messaggi, alcune cartelle potrebbero essere escluse.
 
 **Soluzione**: Vai a **Impostazioni → Preferenze app**, apri la scheda **Account** e seleziona la tua casella di posta e controlla le impostazioni di sincronizzazione cartella.
 
-### 6. Indirizzo email errato nel record
+### 6. Indirizzo email errato nel record {#6-wrong-email-address-on-record}
 
 Il record Persona potrebbe avere un indirizzo email diverso da quello usato nell'email.
 
 **Soluzione**: Aggiungi l'indirizzo email corretto al record Persona.
 
-## Non funziona ancora?
+## Non funziona ancora? {#still-not-working}
 
 1. Prova a disconnettere e riconnettere la tua casella di posta
 2. Contatta il supporto se i problemi persistono

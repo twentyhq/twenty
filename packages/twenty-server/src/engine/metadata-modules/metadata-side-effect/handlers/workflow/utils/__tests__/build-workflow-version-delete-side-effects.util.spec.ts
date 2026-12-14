@@ -37,6 +37,8 @@ const buildDeleteSideEffects = (
         isSystemBuild: false,
         applicationUniversalIdentifier: APPLICATION_ID,
       },
+      workspaceCustomApplicationUniversalIdentifier:
+        'workspace-custom-application',
     },
   });
 };

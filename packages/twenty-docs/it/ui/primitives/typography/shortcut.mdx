@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ShortcutReference from '/snippets/ui/generated/typography/shortcut.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Importa `Shortcut` e `formatShortcut` da `twenty-ui/primitives/typography`. Entrambi condividono lo stesso modello, gli stessi simboli e separatori. Registra le scorciatoie nella tua applicazione. `Shortcut` formatta solo il suggerimento; non registra azioni della tastiera. Attributi nativi, gestori di eventi, stili, nomi di classi e ref sono destinati al relativo span esterno. `ShortcutProps` e `ShortcutFormatOptions` sono tipi pubblici.
 
 <StoryEmbed storyId="ui-typography-shortcut--display" title="Presentazioni delle scorciatoie" height={90} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Shortcut } from 'twenty-ui/primitives/typography';
@@ -22,7 +22,7 @@ import { Shortcut } from 'twenty-ui/primitives/typography';
 export const SearchShortcut = () => <Shortcut shortcut={['Mod', 'K']} />;
 ```
 
-## Combinazioni e sequenze
+## Combinazioni e sequenze {#combinations-and-sequences}
 
 ```tsx
 import { Shortcut, formatShortcut } from 'twenty-ui/primitives/typography';
@@ -55,13 +55,13 @@ Usa `sequenceJoinLabel` per il testo di unione localizzato. `combinationSeparato
 
 I simboli dei tasti hanno nomi accessibili leggibili. Usa `accessibleKeyLabels` per localizzare i nomi dei singoli tasti nell'output dello screen reader. Fornisci `aria-label` o `aria-labelledby` per un nome localizzato dell'intera scorciatoia, oppure `aria-hidden` per un suggerimento decorativo. I pulsanti mantengono i nomi delle azioni e nascondono i suggerimenti decorativi sui dispositivi mobili. Le righe dei menu e degli elenchi mantengono visibili i suggerimenti.
 
-## Aspetto
+## Aspetto {#appearance}
 
 Usa `keys` per i singoli tasti, `text` per un suggerimento in linea oppure `button` per il suggerimento compatto all'interno di un'azione. Queste varianti modificano solo la presentazione.
 
 <StoryEmbed storyId="ui-typography-shortcut--catalog" title="Varianti di aspetto delle scorciatoie" height={160} />
 
-## Migrazione
+## Migrazione {#migration}
 
 | Prop precedente                              | Sostituzione                                                |
 | -------------------------------------------- | ----------------------------------------------------------- |

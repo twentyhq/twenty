@@ -70,7 +70,12 @@ beforeEach(() => {
     isRegistrationCreated: false,
     acknowledgedUniversalIdentifier: 'app-id',
     appliedActions: [],
-    upload: { byteCount: 0, fileCount: 0, hasCreatedTargets: false },
+    upload: {
+      byteCount: 0,
+      fileCount: 0,
+      unchangedFileCount: 0,
+      hasCreatedTargets: false,
+    },
   });
 });
 afterEach(() => {

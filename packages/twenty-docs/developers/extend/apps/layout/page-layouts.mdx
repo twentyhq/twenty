@@ -63,6 +63,7 @@ export default definePageLayout({
 - `GRID` widgets continue to use `position: { layoutMode: PageLayoutTabLayoutMode.GRID, row, column, rowSpan, columnSpan }`. Top-level `heightBehavior` is only valid for `VERTICAL_LIST` tabs; using it with `GRID` or `CANVAS` is a validation error.
 - Existing Canvas tabs and explicit widget positions remain supported. The SDK shows deprecation warnings with the recommended replacements.
 - Set `layoutMode` explicitly. Omitting it gives you `VERTICAL_LIST` on a `STANDALONE_PAGE` and `GRID` everywhere else, which is rarely what you want on a record page.
+- On a `STANDALONE_PAGE`, `width` sets how wide the tabs and content run. Omitted, it is `'WIDE'`: the content fills the page with side padding. `'NARROW'` centers the tabs and content in a 760px column, the width of settings pages, which suits forms and reading pages. `'FULL'` runs the content edge to edge with no padding, for canvases, maps and boards. `width` applies to every tab of the page and is a validation error on other layout types.
 - Each `widget` inside a tab can render a [front component](/developers/extend/apps/layout/front-components), a relation list, or other built-in widget types.
 - A `FRONT_COMPONENT` widget can set `headerCommandMenuItemUniversalIdentifiers` to an ordered array of command menu item universal identifiers from the same app. These actions appear as icon buttons in the widget card header and keep their command-level availability and permission checks. Identifiers must be unique and must resolve when the app is installed.
 - An `IFRAME` widget can use the microphone or camera for websites approved through its owning app's [`requestedIframeMediaPermissions`](/developers/extend/apps/config/application#embedded-website-media-access). Members select **Enable** and approve a native browser confirmation showing the app, website origin, and requested microphone or camera access before access starts. Workspace security approvals and other apps' grants do not apply to app-defined widgets.
@@ -117,7 +118,25 @@ export default definePageLayoutTab({
 
 `FIELD` nodes use the field's universal identifier, so the rule survives a field rename. When your app adds or changes a rule, sync checks its field references against the workspace, including fields the app creates in the same sync.
 
-Tab visibility requires the workspace feature flag `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. If a widget declares both `conditionalAvailability` and legacy JSON Logic in `conditionalDisplay`, it uses the native rule with the flag enabled and the legacy rule with it disabled. When the native rule matches the one derived from `conditionalDisplay`, `twenty app pull` writes only `conditionalDisplay`. Editing that rule and applying the app regenerates the native rule.
+A rule can also depend on what the current member's role can do with an object. `currentRole.readableObjectUniversalIdentifiers` and `currentRole.updatableObjectUniversalIdentifiers` list the objects whose records the role can read and update. This rule matches members who can update companies:
+
+```ts
+const canUpdateCompanies: ConditionalEvaluationNode = {
+  type: 'FUNCTION_CALL',
+  functionName: 'includes',
+  arguments: [
+    {
+      type: 'VARIABLE',
+      path: 'currentRole.updatableObjectUniversalIdentifiers',
+    },
+    { type: 'LITERAL', value: STANDARD_OBJECT.company.universalIdentifier },
+  ],
+};
+```
+
+Visibility rules only hide tabs and widgets. Use [roles](/developers/extend/apps/config/roles) to control access to the records themselves.
+
+If a widget declares both `conditionalAvailability` and legacy JSON Logic in `conditionalDisplay`, it uses the native rule. When the native rule matches the one derived from `conditionalDisplay`, `twenty app pull` writes only `conditionalDisplay`. Editing that rule and applying the app regenerates the native rule.
 
 ### Field widgets
 
@@ -140,7 +159,8 @@ To embed a view that is not scoped to the current record, use a [record table wi
 ```
 
 - `fieldMetadataId` takes the universal identifier of a field on the layout's object.
-- `fieldDisplayMode` is one of `'FIELD'`, `'CARD'`, `'EDITOR'`, `'VIEW'` or `'TABLE'`. `TABLE` embeds a view listing the records of a one-to-many relation field.
+- For a single field, set `fieldDisplayMode` to `FIELD` for any field type. `TEXT` and `RICH_TEXT` also support `EDITOR`. `FILES`, `RELATION`, and `MORPH_RELATION` also support `CARD`. A one-to-many `RELATION` also supports `TABLE`, which embeds a view of the related records.
+- Widget and layout saves validate the display mode when you select a new field or mode. Existing single-field widgets can keep a previously saved mode, including legacy `VIEW`.
 - `isUIEditable` applies to relation fields in `TABLE` display mode. It defaults to `true`; set it to `false` to prevent editing records from the embedded table or kanban.
 - `nestedRelationFieldMetadataId` is optional and takes the universal identifier of a one-to-many relation field on the relation target object, to list records two relation hops away (e.g. a Company page listing the opportunities of the company's people, or a Person page listing the opportunities of the person's company). The first hop can be a one-to-many or a many-to-one relation field, the second must be one-to-many (junction relations are not supported), and it requires `fieldDisplayMode: 'TABLE'` — combining it with any other display mode is a validation error, since a nested widget always renders as an embedded view.
 

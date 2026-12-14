@@ -46,6 +46,7 @@ export const fromFlatAgentToAgentManifest = ({
     | 'icon'
     | 'avatarColor'
     | 'avatarShape'
+    | 'avatarFace'
     | 'description'
     | 'prompt'
     | 'modelId'
@@ -65,6 +66,9 @@ export const fromFlatAgentToAgentManifest = ({
     : {}),
   ...(isDefined(flatAgent.avatarShape)
     ? { avatarShape: flatAgent.avatarShape }
+    : {}),
+  ...(isDefined(flatAgent.avatarFace)
+    ? { avatarFace: flatAgent.avatarFace }
     : {}),
   ...(isDefined(flatAgent.description)
     ? { description: flatAgent.description }

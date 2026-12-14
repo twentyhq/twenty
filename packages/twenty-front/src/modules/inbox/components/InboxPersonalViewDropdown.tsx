@@ -9,7 +9,7 @@ import { InboxFilterDropdown } from '@/inbox/components/InboxFilterDropdown';
 import { INBOX_OPEN_THREAD_PRESET_FILTERS } from '@/inbox/constants/InboxOpenThreadPresetFilters';
 import { INBOX_THREAD_PRESET_FILTER_ICONS } from '@/inbox/constants/InboxThreadPresetFilterIcons';
 import { INBOX_THREAD_PRESET_FILTER_LABELS } from '@/inbox/constants/InboxThreadPresetFilterLabels';
-import { useInboxOpenThreadsSummary } from '@/inbox/hooks/useInboxOpenThreadsSummary';
+import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { useOpenInboxPresetFilter } from '@/inbox/hooks/useOpenInboxPresetFilter';
 import { inboxSelectedThreadListSourceState } from '@/inbox/states/inboxSelectedThreadListSourceState';
 import { isInboxOpenThreadPresetFilter } from '@/inbox/utils/isInboxOpenThreadPresetFilter';
@@ -24,24 +24,19 @@ export const InboxPersonalViewDropdown = () => {
     inboxSelectedThreadListSource.type === 'presetFilter'
       ? inboxSelectedThreadListSource.presetFilter
       : undefined;
-  const {
-    openThreadCount,
-    needsInputThreadCount,
-    mentionThreadCount,
-    assignedToMeThreadCount,
-    assignedThreadCount,
-    unassignedThreadCount,
-  } = useInboxOpenThreadsSummary();
+  const { triageCounts } = useInboxAttention();
   const { openInboxPresetFilter } = useOpenInboxPresetFilter();
   const countByPresetFilter: Partial<
     Record<AgentChatThreadPresetFilter, number>
   > = {
-    [AGENT_CHAT_THREAD_PRESET_FILTER.OPEN]: openThreadCount,
-    [AGENT_CHAT_THREAD_PRESET_FILTER.NEEDS_INPUT]: needsInputThreadCount,
-    [AGENT_CHAT_THREAD_PRESET_FILTER.MENTIONS]: mentionThreadCount,
-    [AGENT_CHAT_THREAD_PRESET_FILTER.ASSIGNED_TO_ME]: assignedToMeThreadCount,
-    [AGENT_CHAT_THREAD_PRESET_FILTER.ASSIGNED_TO_ANYONE]: assignedThreadCount,
-    [AGENT_CHAT_THREAD_PRESET_FILTER.UNASSIGNED]: unassignedThreadCount,
+    [AGENT_CHAT_THREAD_PRESET_FILTER.OPEN]: triageCounts.openCount,
+    [AGENT_CHAT_THREAD_PRESET_FILTER.NEEDS_INPUT]: triageCounts.needsInputCount,
+    [AGENT_CHAT_THREAD_PRESET_FILTER.MENTIONS]: triageCounts.mentionedCount,
+    [AGENT_CHAT_THREAD_PRESET_FILTER.ASSIGNED_TO_ME]:
+      triageCounts.assignedToMeCount,
+    [AGENT_CHAT_THREAD_PRESET_FILTER.ASSIGNED_TO_ANYONE]:
+      triageCounts.assignedCount,
+    [AGENT_CHAT_THREAD_PRESET_FILTER.UNASSIGNED]: triageCounts.unassignedCount,
   };
 
   return (

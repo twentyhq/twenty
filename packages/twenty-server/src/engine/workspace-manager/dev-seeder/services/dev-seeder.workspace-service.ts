@@ -1,12 +1,12 @@
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { seedAgentChatThreadInboxState } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-agent-chat-thread-inbox-state.util';
-import { backfillWorkspaceChatThreadOwnerGrants } from 'src/engine/metadata-modules/ai/ai-chat/utils/backfill-workspace-chat-thread-owner-grants.util';
 import { AgentHistoryWorkspaceStorageService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 
 import { DataSource, Repository } from 'typeorm';
+import { STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
 import { ViewKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
@@ -24,6 +24,7 @@ import { type UpgradeMigrationStatus } from 'src/engine/core-modules/upgrade/upg
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/agent-chat-channel/services/agent-chat-channel-metadata.service';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
+import { NavigationMenuItemEntity } from 'src/engine/metadata-modules/navigation-menu-item/entities/navigation-menu-item.entity';
 import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
 import { ViewEntity } from 'src/engine/metadata-modules/view/entities/view.entity';
 import { WorkspaceCacheStorageService } from 'src/engine/workspace-cache-storage/workspace-cache-storage.service';
@@ -199,7 +200,7 @@ export class DevSeederWorkspaceService {
       throw new Error('Company object metadata is required to seed AI chat');
     }
 
-    const [allCompaniesView, adminRole] = await Promise.all([
+    const [allCompaniesView, adminRole, workspaceSection] = await Promise.all([
       this.coreDataSource.getRepository(ViewEntity).findOneByOrFail({
         workspaceId,
         objectMetadataId: companyObjectMetadataItem.id,
@@ -209,6 +210,14 @@ export class DevSeederWorkspaceService {
         workspaceId,
         universalIdentifier: ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
       }),
+      this.coreDataSource
+        .getRepository(NavigationMenuItemEntity)
+        .findOneByOrFail({
+          workspaceId,
+          universalIdentifier:
+            STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS.workspaceSection
+              .universalIdentifier,
+        }),
     ]);
 
     await this.prefillFrontComponentService.ensureSeeded({
@@ -220,6 +229,7 @@ export class DevSeederWorkspaceService {
       workspaceId,
       flatApplication: twentyStandardFlatApplication,
       objectMetadataItems,
+      workspaceSection,
       workspaceMigrationValidateBuildAndRunService:
         this.workspaceMigrationValidateBuildAndRunService,
     });
@@ -270,14 +280,8 @@ export class DevSeederWorkspaceService {
           workspaceId,
           chatReferenceIds,
         });
-        await backfillWorkspaceChatThreadOwnerGrants({
-          manager,
-          workspaceId,
-          threadTableExpression: table('agentChatThread'),
-        });
         await seedAgentChatThreadInboxState({
           context: { manager, table },
-          workspaceId,
         });
       },
     );

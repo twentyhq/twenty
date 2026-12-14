@@ -11,6 +11,7 @@ import {
   isFieldMetadataSupportedInGroupBy,
 } from 'twenty-shared/utils';
 
+import { RECORD_FILTER_DESCRIPTION } from 'src/engine/core-modules/record-crud/constants/record-filter-description.constant';
 import { getAvailableAggregationsFromObjectFields } from 'src/engine/api/graphql/workspace-schema-builder/utils/get-available-aggregations-from-object-fields.util';
 import { GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-default-limit.constant';
 import { GROUP_BY_RECORDS_TOOL_MAX_DIMENSIONS } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-max-dimensions.constant';
@@ -191,7 +192,7 @@ export const generateGroupByToolInputSchema = ({
     return null;
   }
 
-  const { properties: filterProperties } = generateRecordFilterJsonSchema({
+  const { reference: filterReference } = generateRecordFilterJsonSchema({
     objectMetadata,
     unreadableFieldMetadataIds,
     definitions,
@@ -257,7 +258,10 @@ export const generateGroupByToolInputSchema = ({
         type: 'string',
         enum: ['ASC', 'DESC'],
       },
-      ...filterProperties,
+      filter: {
+        description: RECORD_FILTER_DESCRIPTION,
+        ...filterReference,
+      },
     },
     required: ['groupBy'],
     definitions,

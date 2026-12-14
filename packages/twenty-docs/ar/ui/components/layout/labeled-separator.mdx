@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import LabeledSeparatorReference from '/snippets/ui/generated/components/layout/labeled-separator.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يجمع `LabeledSeparator` بين [Separator](/ar/ui/primitives/layout/separator) و[Text](/ar/ui/primitives/typography/text) في فاصل أفقي مُسمّى. يوفر تطبيقك التسمية والتباعد المحيط بها.
 
 <StoryEmbed storyId="ui-layout-labeledseparator--display" title="فاصل مُسمّى بين خيارات الاستيراد" height={180} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { LabeledSeparator } from 'twenty-ui/components/layout';
@@ -39,7 +39,7 @@ export const ImportOptions = () => (
 );
 ```
 
-## موضع التسمية وطابعها
+## موضع التسمية وطابعها {#label-placement-and-tone}
 
 تكون القيمة الافتراضية لـ `labelPosition` هي `center`، مع خط على كل جانب من التسمية. استخدم `end` لوضع التسمية بعد الخط البادئ. تقبل التسمية سلسلة نصية يوفرها تطبيقك ويترجمها محليًا.
 
@@ -64,23 +64,23 @@ export const UnreadMarker = () => (
 );
 ```
 
-## التباعد وحالة التطبيق
+## التباعد وحالة التطبيق {#spacing-and-application-state}
 
 يملأ المكوّن حاويته ولا يضيف هامشًا خارجيًا. استخدم تباعد التخطيط الأب أو `style` و`className` الأصليين للهوامش والمحاذاة. احتفظ بالإزاحات للصور الرمزية المجاورة أو مواضع التقويم في تطبيقك.
 
 يعرض المكوّن التسمية المقدمة. يحدد تطبيقك موضع حد غير المقروء أو مؤشر التقويم ووقت ظهوره.
 
-## إمكانية الوصول والتركيب
+## إمكانية الوصول والتركيب {#accessibility-and-composition}
 
 يعرض الجذر فاصلًا أفقيًا واحدًا مُسمّى استنادًا إلى تسميته. تكون مقاطع الخط ومؤشر البداية الاختياري زخرفية، لذلك لا تعلن التقنية المساعدة عن فواصل إضافية. يمكن للسمات الأصلية المتاحة الوصول توفير اسم أو وصف مختلف عند الحاجة.
 
 تستهدف السمات الأصلية والأنماط وأسماء الفئات و`ref` عنصر `div` الخارجي. استخدم `render` لتركيب عنصر آخر غير تفاعلي مع تمرير الخصائص وref المقدمين. يتم تصدير `LabeledSeparatorProps` من `twenty-ui/components/layout`.
 
-## الترحيل
+## الترحيل {#migration}
 
 استبدل `LabeledDivider` في الواجهة الأمامية بـ `LabeledSeparator`. أعد تسمية `textPosition` إلى `labelPosition`، واستخدم `tone="danger"` للمظهر الأحمر لمؤشر غير المقروء. أزل `noMargin`، لأن الهوامش الخارجية تكون صفرًا افتراضيًا. حافظ على التباعد الافتراضي السابق باستخدام `style={{ marginBlock: 'var(--t-spacing-3)' }}` عند الحاجة.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <LabeledSeparatorReference />
 

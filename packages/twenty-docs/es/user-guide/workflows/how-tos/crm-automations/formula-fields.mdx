@@ -5,11 +5,11 @@ description: Crea campos de fórmula usando flujos de trabajo hasta que haya sop
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Veinte todavía no soporta campos de fórmula nativos (llegando en 2026), pero puede lograr el mismo resultado usando flujos de trabajo. Esta solución alternativa te permite calcular y rellenar automáticamente valores de campos—desde concatenaciones simples hasta lógica empresarial compleja.
 
-## Casos de Uso Comunes
+## Casos de Uso Comunes {#common-use-cases}
 
 | Caso de uso                   | Ejemplo de fórmula                 |
 | ----------------------------- | ---------------------------------- |
@@ -23,13 +23,13 @@ Veinte todavía no soporta campos de fórmula nativos (llegando en 2026), pero p
 Para ver un ejemplo completo de seguimiento del tiempo en etapas del pipeline, consulta [Cuánto tiempo permanecen las oportunidades en cada etapa](/es/user-guide/views-pipelines/how-tos/track-time-in-stage).
 </Tip>
 
-## Fórmula básica: concatenación
+## Fórmula básica: concatenación {#basic-formula-concatenation}
 
-### Ejemplo: rellenar automáticamente el nombre completo
+### Ejemplo: rellenar automáticamente el nombre completo {#example-auto-fill-full-name}
 
 **Objetivo**: Combinar automáticamente nombre y apellido en un campo de nombre completo.
 
-### Configuración
+### Configuración {#setup}
 
 1. **Desencadenante**: Se actualiza o se crea el registro (Personas)
 
@@ -51,15 +51,15 @@ export const main = async (params) => {
 
 4. **Actualizar registro**: Establecer Nombre completo en `{{code.fullName}}`
 
-## Fórmula numérica: importe esperado
+## Fórmula numérica: importe esperado {#numeric-formula-expected-amount}
 
-### Ejemplo: calcular ingresos esperados
+### Ejemplo: calcular ingresos esperados {#example-calculate-expected-revenue}
 
 **Objetivo**: Multiplicar el importe de la oportunidad por la probabilidad para obtener el importe esperado.
 
 Consulta [Cómo mostrar el importe esperado en el pipeline](/es/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline) para ver el flujo de trabajo completo.
 
-### Configuración
+### Configuración {#setup-2}
 
 1. **Desencadenante**: Se actualiza el registro (Oportunidades, campo Importe o Probabilidad)
 
@@ -77,13 +77,13 @@ export const main = async (params) => {
 
 3. **Actualizar registro**: Establecer Importe esperado en `{{code.expectedAmount}}`
 
-## Fórmula de fechas: cálculo de días
+## Fórmula de fechas: cálculo de días {#date-formula-days-calculation}
 
-### Ejemplo: días hasta el vencimiento de la tarea
+### Ejemplo: días hasta el vencimiento de la tarea {#example-days-until-task-due}
 
 **Objetivo**: Calcular cuántos días faltan hasta la fecha de vencimiento de una tarea.
 
-### Configuración
+### Configuración {#setup-3}
 
 1. **Desencadenante**: Se actualiza o se crea el registro (Tareas, campo Fecha de vencimiento)
 
@@ -112,13 +112,13 @@ export const main = async (params) => {
 Los valores negativos indican tareas vencidas. Puedes usar este campo para filtrar o ordenar tareas por urgencia.
 </Note>
 
-## Fórmula condicional: puntuación del lead
+## Fórmula condicional: puntuación del lead {#conditional-formula-lead-score}
 
-### Ejemplo: calcular la puntuación del lead según criterios
+### Ejemplo: calcular la puntuación del lead según criterios {#example-calculate-lead-score-based-on-criteria}
 
 **Objetivo**: Puntuar leads en función del tamaño de la empresa, el sector y la interacción.
 
-### Configuración
+### Configuración {#setup-4}
 
 1. **Desencadenante**: Se actualiza el registro (Personas o Empresas)
 
@@ -153,13 +153,13 @@ export const main = async (params) => {
 
 3. **Actualizar registro**: Establecer Puntuación del lead en `{{code.leadScore}}`
 
-## Fórmula de texto: extracción de dominio
+## Fórmula de texto: extracción de dominio {#text-formula-domain-extraction}
 
-### Ejemplo: extraer el dominio del correo electrónico
+### Ejemplo: extraer el dominio del correo electrónico {#example-extract-domain-from-email}
 
 **Objetivo**: Extraer y almacenar automáticamente el dominio del correo electrónico.
 
-### Configuración
+### Configuración {#setup-5}
 
 1. **Desencadenante**: Se actualiza el registro (Personas, campo Correo electrónico)
 
@@ -179,27 +179,27 @@ export const main = async (params) => {
 
 3. **Actualizar registro**: Establecer el campo Dominio en `{{code.domain}}`
 
-## Mejores prácticas
+## Mejores prácticas {#best-practices}
 
-### Rendimiento
+### Rendimiento {#performance}
 
 * Activa solo ante cambios en campos relevantes
 * Usa filtros para omitir registros que no necesiten cálculo
 * Evita cálculos complejos en flujos de trabajo de alto volumen
 
-### Manejo de errores
+### Manejo de errores {#error-handling}
 
 * Comprueba valores null/undefined antes de los cálculos
 * Usa valores predeterminados cuando falten datos
 * Devuelve mensajes de error claros cuando fallen los cálculos
 
-### Pruebas
+### Pruebas {#testing}
 
 * Prueba con casos límite (campos vacíos, valores cero)
 * Verifica los cálculos manualmente antes de activar
 * Supervisa las ejecuciones de flujos de trabajo para detectar resultados inesperados
 
-## Relacionado
+## Relacionado {#related}
 
 * [Cómo mostrar el importe esperado en el pipeline](/es/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline)
 * [Cómo realizar el seguimiento del tiempo en la etapa](/es/user-guide/views-pipelines/how-tos/track-time-in-stage)

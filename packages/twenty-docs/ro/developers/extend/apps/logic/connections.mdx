@@ -5,7 +5,7 @@ description: Permite aplicației tale să acționeze în numele unui utilizator 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Conexiunile sunt acreditări pe care un utilizator le deține pentru un serviciu extern (Linear, GitHub, Slack, ...). Aplicația ta declară **cum** sunt obținute acele acreditări — un **furnizor de conexiune** — și le folosește în timpul execuției pentru a efectua apeluri autentificate către API-ul terț.
 
@@ -542,6 +542,7 @@ Fiecare conexiune are:
 | `name`              | Numele afișat al conexiunii (derivat automat la callback-ul OAuth, poate fi redenumit de utilizator)                                                                                                                                                                             |
 | `identificator`     | Eticheta contului din amonte conectat, reîmprospătată la fiecare reconectare: `handle` returnat de funcția de identificare când există unul, altfel e-mailul din OIDC `id_token` returnat la schimbul de tokenuri, revenind la e-mailul utilizatorului Twenty care se conectează |
 | `externalAccountId` | Id stabil al contului din amonte returnat de funcția de identificare sau `null` atunci când furnizorul nu declară niciunul ori conexiunea este anterioară acesteia. Nu este unic: utilizați-l pentru a elimina dvs. duplicatele de conexiuni                                     |
+| `logoUrl`           | URL-ul absolut al `logo`-ului furnizorului de conexiune sau `null` când furnizorul nu declară niciunul                                                                                                                                                                           |
 | `authFailedAt`      | Setat atunci când cea mai recentă reîmprospătare a eșuat sau când aplicația a raportat acreditarea ca fiind expirată prin `reportConnectionAuthFailure`; utilizatorul trebuie să se reconecteze                                                                                  |
 | `authFailedReason`  | Explicație ușor de înțeles pentru `authFailedAt`, atunci când raportorul a furnizat una; afișată pe pagina cu detaliile conexiunii din setări                                                                                                                                    |
 
@@ -550,6 +551,7 @@ Puncte cheie:
 * Pasează `{ providerName }` pentru a filtra după furnizor; omite-l pentru a obține toate conexiunile pe care această aplicație le deține la toți furnizorii.
 * Serverul reîmprospătează transparent tokenul de acces înainte de a returna. Handlerul tău vede întotdeauna un token utilizabil (sau `authFailedAt` setat).
 * `getConnection(id)` este echivalentul pentru o singură înregistrare.
+* `logoUrl` este livrat cu Twenty 2.72.0. Începând cu acea versiune a SDK-ului, `listConnections` și `getConnection` îl solicită întotdeauna: declarați `"engines": { "twenty": ">=2.72.0" }` în `package.json` al aplicației dvs.
 
 </Accordion>
 

@@ -44,6 +44,7 @@ jest.mock(
 jest.mock('@/object-record/record-index/contexts/RecordIndexContext', () => ({
   useRecordIndexContextOrThrow: () => ({
     objectNameSingular: 'opportunity',
+    objectMetadataItem: { nameSingular: 'opportunity', fields: [] },
   }),
 }));
 

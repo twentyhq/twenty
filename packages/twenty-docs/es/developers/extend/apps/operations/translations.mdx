@@ -5,7 +5,7 @@ description: "Lanza tu aplicación en varios idiomas: traduce las etiquetas del 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Las aplicaciones de Twenty están creadas en **inglés**: las cadenas de tu código fuente y del manifiesto son el texto de origen en inglés, `en` es la configuración regional de origen desde la que traduces y cualquier configuración regional que quede sin traducir vuelve a ella.
 
@@ -18,7 +18,7 @@ Marcas las cadenas traducibles, las extraes en catálogos por configuración reg
 traduces esos catálogos y la compilación sirve el idioma adecuado para el
 usuario actual, sin configuración adicional.
 
-## Marcado de cadenas de front-component.
+## Marcado de cadenas de front-component. {#marking-front-component-strings}
 
 Importa los ayudantes de traducción desde `twenty-sdk/front-component`:
 
@@ -56,7 +56,7 @@ const Card = ({ count, name }: { count: number; name: string }) => {
 };
 ```
 
-### Cuándo usar cada uno
+### Cuándo usar cada uno {#when-to-use-which}
 
 * **`Trans`** — texto estático en JSX. Usa las props `message` y `values` para la interpolación, como en `Trans message="Hi {name}" values={{ name }}`; la interpolación directamente en los children no se puede extraer de forma estática.
 * **`useTranslate().t`** — cadenas dinámicas dentro de un componente. Se vuelve a renderizar cuando el
@@ -66,7 +66,7 @@ const Card = ({ count, name }: { count: number; name: string }) => {
 * **`msg(...)`** — un descriptor diferido para cadenas declaradas como datos (constantes,
   configuración). Resuélvelo más tarde con `t(descriptor)`.
 
-### Contexto
+### Contexto {#context}
 
 Pasa `context` para desambiguar cadenas fuente idénticas que se traducen
 de forma diferente:
@@ -82,7 +82,7 @@ contexto: `"\<context>": { "\<message>": "\<translation>" }`. Las etiquetas del 
 contextuales por construcción: cada una lleva el metadato del rol que desempeña (`objectMetadata.labelSingular`, `fieldMetadata.label`, `view.name`, …), por lo que
 la misma palabra puede traducirse de manera diferente como nombre de objeto y como nombre de vista.
 
-## Extracción y traducción
+## Extracción y traducción {#extracting-and-translating}
 
 Ejecuta el comando de extracción desde el directorio de tu aplicación:
 
@@ -113,7 +113,7 @@ Las cadenas sin contexto son entradas planas; las cadenas contextuales —inclui
 Los marcadores de posición como `{name}` se sustituyen en tiempo de ejecución; consérvalos en la
 traducción. Cualquier cadena que se deje vacía recurre al texto de origen.
 
-## Cómo se ejecuta
+## Cómo se ejecuta {#how-it-runs}
 
 `twenty app build` compila los catálogos y sirve el idioma adecuado para el usuario actual: las etiquetas del manifiesto se resuelven del lado del servidor y los catálogos de componentes de interfaz se incluyen en cada paquete de componentes. En tiempo de ejecución, un componente lee la
 configuración regional de su contexto de ejecución (el idioma actual del host) y resuelve
@@ -121,7 +121,7 @@ cada cadena con su catálogo, recurriendo al texto de origen cuando falta una tr
 
 Las etiquetas del manifiesto se compilan en cada sincronización — tanto con `twenty app build`, `twenty app apply` como con la supervisión continua de `twenty app dev`—, por lo que editar un archivo de configuración regional y sincronizarlo es suficiente para ver el texto nuevo. Los catálogos de componentes de interfaz se incluyen en cada paquete de componentes durante la compilación, por lo que modificar uno de ellos sigue requiriendo volver a ejecutar `twenty app build` (y volver a implementar).
 
-## Obtención de traducciones
+## Obtención de traducciones {#pulling-translations}
 
 `twenty app pull` escribe las traducciones publicadas de una aplicación de vuelta en
 `locales/`. Un catálogo publicado está indexado por ID de mensaje, por lo que la extracción recupera la

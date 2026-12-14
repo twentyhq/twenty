@@ -5,16 +5,16 @@ description: Trimiteți automat e-mailuri personalizate folosind acțiunile flux
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Cerințe
+## Cerințe {#prerequisites}
 
 Înainte de a putea trimite e-mailuri din fluxuri de lucru:
 
 1. Conectați un cont de e-mail sub **Setări → Preferințe aplicații**
 2. Asigurați-vă că contul are activate permisiunile de trimitere
 
-## Flux de lucru de bază pentru e-mail
+## Flux de lucru de bază pentru e-mail {#basic-email-workflow}
 
-### Exemplu: E-mail de bun venit pentru contacte noi
+### Exemplu: E-mail de bun venit pentru contacte noi {#example-welcome-email-for-new-contacts}
 
 **Obiectiv**: Trimiteți un e-mail de bun venit atunci când o persoană nouă este adăugată în CRM.
 
@@ -37,7 +37,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 4. **Activeaza si testeaza**: Activeaza fluxul de lucru, apoi creeaza o persoana de test pentru a verifica adresa de e-mail (butonul **Test** nu este disponibil pentru inregistrari triggers)
 
-## Utilizarea variabilelor în e-mailuri
+## Utilizarea variabilelor în e-mailuri {#using-variables-in-emails}
 
 Faceți referire la date din pașii anteriori folosind sintaxa `{{variable}}`:
 
@@ -50,7 +50,7 @@ Best regards,
 The Team
 ```
 
-### Variabile disponibile din declanșatoare
+### Variabile disponibile din declanșatoare {#available-variables-from-triggers}
 
 | Tipul Trigger-ului                           | Variabile comune                          |
 | -------------------------------------------- | ----------------------------------------- |
@@ -61,9 +61,9 @@ The Team
 
 Câmpurile de relație expun doar ID-ul înregistrării asociate, de exemplu `{{trigger.properties.after.companyId}}`. Pentru a utiliza alte câmpuri ale înregistrării asociate, adăugați mai întâi un pas **Căutare înregistrări**. Cea mai ușoară modalitate de a obține calea corectă este să inserați variabila din selector.
 
-## Avansat: e-mailuri condiționale
+## Avansat: e-mailuri condiționale {#advanced-conditional-emails}
 
-### Exemplu: E-mailuri diferite în funcție de sursa lead-ului
+### Exemplu: E-mailuri diferite în funcție de sursa lead-ului {#example-different-emails-based-on-lead-source}
 
 **Obiectiv**: Trimiteți e-mailuri de bun venit diferite în funcție de sursa lead-ului.
 
@@ -79,9 +79,9 @@ Câmpurile de relație expun doar ID-ul înregistrării asociate, de exemplu `{{
    * Creați ramificații paralele pentru surse diferite
    * Fiecare ramificație are propria acțiune Send Email
 
-## Trimiterea e-mailurilor către mai mulți destinatari
+## Trimiterea e-mailurilor către mai mulți destinatari {#sending-emails-to-multiple-recipients}
 
-### Exemplu: Notificați echipa când se finalizează tranzacția
+### Exemplu: Notificați echipa când se finalizează tranzacția {#example-notify-team-when-deal-closes}
 
 **Obiectiv**: Trimiteți un e-mail reprezentantului de vânzări și managerului său atunci când o oportunitate este câștigată.
 
@@ -103,9 +103,9 @@ Câmpurile de relație expun doar ID-ul înregistrării asociate, de exemplu `{{
    * Către: `{{searchRecords.manager.email}}`
    * Subiect: `Tranzacție câștigată: {{trigger.properties.after.name}}`
 
-## E-mailuri de urmărire programate
+## E-mailuri de urmărire programate {#scheduled-follow-up-emails}
 
-### Exemplu: Urmărire la 3 zile după întâlnire
+### Exemplu: Urmărire la 3 zile după întâlnire {#example-follow-up-3-days-after-meeting}
 
 **Obiectiv**: Trimiteți un e-mail de urmărire la 3 zile după ce o întâlnire este înregistrată.
 
@@ -120,17 +120,17 @@ Câmpurile de relație expun doar ID-ul înregistrării asociate, de exemplu `{{
    * Subiect: Revenire la discuția noastră
    * Conținut: Faceți referire la detaliile întâlnirii din declanșator
 
-## Atașamente pentru e-mailuri
+## Atașamente pentru e-mailuri {#email-attachments}
 
 Puteți atașa fișiere la e-mailurile trimise din fluxuri de lucru. Atașamentul este un fișier static pe care îl încărcați atunci când configurați fluxul de lucru.
 
-### Cum să adăugați un atașament
+### Cum să adăugați un atașament {#how-to-add-an-attachment}
 
 1. În acțiunea **Trimite e-mail**, faceți clic pe butonul **Atașamente**
 2. Faceți clic pentru a încărca un fișier de pe computerul dvs.
 3. Fișierul va fi atașat tuturor e-mailurilor trimise de această acțiune
 
-### Cazuri de Utilizare Comune
+### Cazuri de Utilizare Comune {#common-use-cases}
 
 | Caz de utilizare                      | Exemplu de fișier                       |
 | ------------------------------------- | --------------------------------------- |
@@ -143,30 +143,30 @@ Puteți atașa fișiere la e-mailurile trimise din fluxuri de lucru. Atașamentu
 Atașamentele sunt statice — același fișier este trimis tuturor destinatarilor. Pentru documente dinamice (cum ar fi ofertele personalizate), generați și atașați fișiere folosind o [Funcție logică](/ro/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty).
 </Note>
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
-### Conținutul emailului
+### Conținutul emailului {#email-content}
 
 * Păstrați liniile de subiect concise și relevante
 * Personalizați cu numele destinatarului
 * Includeți un apel clar la acțiune
 * Testați emailurile înainte de activare
 
-### Livrabilitate
+### Livrabilitate {#deliverability}
 
 * Nu trimiteți prea multe emailuri prea repede
 * Folosiți semnături de email profesionale
 * Evitați cuvintele care declanșează filtrele de spam
 * Asigurați opțiuni de dezabonare pentru emailurile de marketing
 
-### Depanare
+### Depanare {#troubleshooting}
 
 * Verificați că contul de email este conectat și activ
 * Verificați că adresa de email a destinatarului este validă
 * Revizuiți rulările fluxului de lucru pentru mesaje de eroare
 * Testați mai întâi cu propria dvs. adresă de email
 
-## Conexe
+## Conexe {#related}
 
 * [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)

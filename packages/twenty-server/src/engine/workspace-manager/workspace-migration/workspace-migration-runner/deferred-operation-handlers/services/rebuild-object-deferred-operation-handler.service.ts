@@ -34,7 +34,7 @@ export class RebuildObjectDeferredOperationHandlerService implements DeferredWor
     });
 
     if (!isDefined(flatObjectMetadata)) {
-      return 'payloadEntityNotFound';
+      return 'retryWithFreshMetadata';
     }
 
     const { schemaName, tableName } = getWorkspaceSchemaContextForMigration({

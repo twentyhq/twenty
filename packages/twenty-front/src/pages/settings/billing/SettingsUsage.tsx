@@ -2,6 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { SettingsUsageAnalyticsSection } from '@/settings/usage/components/SettingsUsageAnalyticsSection';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
+import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { SettingsPath } from 'twenty-shared/types';
 
@@ -17,7 +18,7 @@ export const SettingsUsage = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: <Trans>Billing</Trans>,
+          children: t(SETTINGS_BILLING_PAGE.label),
           href: getSettingsPath(SettingsPath.Billing),
         },
         { children: <Trans>Usage</Trans> },

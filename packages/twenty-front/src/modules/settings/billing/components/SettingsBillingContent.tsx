@@ -7,19 +7,30 @@ import { SettingsBillingSubscriptionInfo } from '@/settings/billing/components/S
 import { SettingsBillingTrialNoPaymentMethodBanner } from '@/settings/billing/components/SettingsBillingTrialNoPaymentMethodBanner';
 import { SettingsBillingUserCreditsSection } from '@/settings/billing/components/SettingsBillingUserCreditsSection';
 import { UpdatePaymentMethodModal } from '@/settings/billing/components/UpdatePaymentMethodModal';
+import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
+import { SETTINGS_BILLING_SECTION_IDS } from '@/settings/billing/constants/SettingsBillingSectionIds';
+import { SETTINGS_BILLING_TAB_ID } from '@/settings/billing/constants/SettingsBillingTabId';
+import { useBillingApplicationConnectedAccountOwners } from '@/settings/billing/hooks/useBillingApplicationConnectedAccountOwners';
 import { useCurrentBillingFlags } from '@/settings/billing/hooks/useCurrentBillingFlags';
 import { useGetResourceCreditUsage } from '@/settings/billing/hooks/useGetResourceCreditUsage';
 import { usePaymentMethodFlow } from '@/settings/billing/hooks/usePaymentMethodFlow';
 import { billingHasPaymentMethodSelector } from '@/settings/billing/states/billingHasPaymentMethodSelector';
 import { computeApplicationsSubscriptionCost } from '@/settings/billing/utils/computeApplicationsSubscriptionCost';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSubscriptionStatus } from '@/workspace/hooks/useSubscriptionStatus';
 import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { IconCircleX, IconCreditCard } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { SubscriptionStatus } from '~/generated-metadata/graphql';
+import {
+  ApplicationBillingPriceUnit,
+  SubscriptionStatus,
+} from '~/generated-metadata/graphql';
+
+const BILLING_SECTIONS =
+  SETTINGS_BILLING_PAGE.tabs[SETTINGS_BILLING_TAB_ID].sections;
 
 const SETTINGS_BILLING_UPDATE_PAYMENT_MODAL_ID =
   'settings-billing-update-payment-modal';
@@ -53,6 +64,14 @@ export const SettingsBillingContent = () => {
       currentBillingSubscription?.billingSubscriptionItems,
     );
   const { isYearlyPlan } = useCurrentBillingFlags();
+
+  const connectedAccountOwnersBySubscriptionItemId =
+    useBillingApplicationConnectedAccountOwners({
+      skip: !applicationSubscriptionItems.some(
+        ({ applicationPricePer }) =>
+          applicationPricePer === ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+      ),
+    });
 
   const displayTrialNoPaymentMethodCard =
     subscriptionStatus === SubscriptionStatus.Trialing &&
@@ -100,7 +119,15 @@ export const SettingsBillingContent = () => {
         )}
       {hasNotCanceledCurrentSubscription && (
         <SettingsBillingApplicationsSection
-          applicationSubscriptionItems={applicationSubscriptionItems}
+          applicationSubscriptionItems={applicationSubscriptionItems.map(
+            (applicationSubscriptionItem) => ({
+              ...applicationSubscriptionItem,
+              connectedAccountOwners:
+                connectedAccountOwnersBySubscriptionItemId.get(
+                  applicationSubscriptionItem.id,
+                ),
+            }),
+          )}
           applicationsCount={applicationsCount}
           isYearlyPlan={isYearlyPlan}
         />
@@ -108,18 +135,25 @@ export const SettingsBillingContent = () => {
       {hasNotCanceledCurrentSubscription && (
         <SettingsBillingUserCreditsSection />
       )}
-      <Section.Root>
-        <Section.Header
-          title={t`Manage billing information`}
-          description={t`Edit payment method, see your invoices and more`}
-        />
-        <Button
-          startIcon={<IconCreditCard />}
-          onClick={openBillingPortal}
-          disabled={isBillingPortalSessionDisabled}
-          variant="outline"
-        >{t`View billing details`}</Button>
-      </Section.Root>
+      <SettingsSectionAnchor
+        sectionId={SETTINGS_BILLING_SECTION_IDS.BILLING_INFORMATION}
+      >
+        <Section.Root>
+          <Section.Header
+            title={t(
+              BILLING_SECTIONS[SETTINGS_BILLING_SECTION_IDS.BILLING_INFORMATION]
+                .label,
+            )}
+            description={t`Edit payment method, see your invoices and more`}
+          />
+          <Button
+            startIcon={<IconCreditCard />}
+            onClick={openBillingPortal}
+            disabled={isBillingPortalSessionDisabled}
+            variant="outline"
+          >{t`View billing details`}</Button>
+        </Section.Root>
+      </SettingsSectionAnchor>
       {canCancelCurrentSubscription && (
         <Section.Root>
           <Section.Header

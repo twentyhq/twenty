@@ -13,6 +13,13 @@ const HIDDEN_SECTION: NavigationMenuItem = {
   updatedAt: '2026-11-19T00:00:00.000Z',
 };
 
+const ADMIN_ONLY_RULE = {
+  type: 'COMPARISON',
+  left: { type: 'VARIABLE', path: 'currentRole.universalIdentifier' },
+  operator: 'EQUAL',
+  right: { type: 'LITERAL', value: 'admin-role' },
+};
+
 describe('buildUpdateInputsFromDraft', () => {
   it('should send isActive when a hidden item is restored', () => {
     expect(
@@ -56,4 +63,40 @@ describe('buildUpdateInputsFromDraft', () => {
       ]);
     },
   );
+
+  it('should send the visibility rule when it changes', () => {
+    expect(
+      buildUpdateInputsFromDraft({
+        draft: [
+          { ...HIDDEN_SECTION, conditionalAvailability: ADMIN_ONLY_RULE },
+        ],
+        workspaceItemsById: new Map([[HIDDEN_SECTION.id, HIDDEN_SECTION]]),
+        idsToRecreateSet: new Set(),
+        resolveFolderId: (draftFolderId) => draftFolderId,
+      }),
+    ).toEqual([
+      {
+        id: 'hidden-section',
+        update: { conditionalAvailability: ADMIN_ONLY_RULE },
+      },
+    ]);
+  });
+
+  it('should send nothing when the visibility rule is an equal copy', () => {
+    const section = {
+      ...HIDDEN_SECTION,
+      conditionalAvailability: ADMIN_ONLY_RULE,
+    };
+
+    expect(
+      buildUpdateInputsFromDraft({
+        draft: [
+          { ...section, conditionalAvailability: { ...ADMIN_ONLY_RULE } },
+        ],
+        workspaceItemsById: new Map([[section.id, section]]),
+        idsToRecreateSet: new Set(),
+        resolveFolderId: (draftFolderId) => draftFolderId,
+      }),
+    ).toEqual([]);
+  });
 });

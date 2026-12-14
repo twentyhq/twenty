@@ -7,7 +7,7 @@ description: API REST e GraphQL generate dallo schema del tuo spazio di lavoro.
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## API con schema per tenant
+## API con schema per tenant {#schema-per-tenant-apis}
 
 Non esiste un riferimento API statico per Twenty. Ogni spazio di lavoro ha il proprio schema — quando aggiungi un oggetto personalizzato (ad esempio `Invoice`), ottiene immediatamente endpoint REST e GraphQL identici a quelli degli oggetti integrati come `Company` o `Person`. L'API è generata dallo schema, quindi gli endpoint usano direttamente i nomi dei tuoi oggetti e campi — niente ID opachi.
 
@@ -15,7 +15,7 @@ Il riferimento API specifico del tuo spazio di lavoro si trova nell'**API playgr
 
 L'accesso API è incluso in ogni piano, Cloud e self-hosted.
 
-## Due API
+## Due API {#two-apis}
 
 **API principale** — `/rest/` e `/graphql/`
 
@@ -27,14 +27,14 @@ Gestione dello schema: crea/modifica/elimina oggetti, campi e relazioni. In ques
 
 Entrambe sono disponibili in REST e GraphQL. I dati sottostanti sono gli stessi in entrambi i casi; GraphQL ti consente di attraversare le relazioni e selezionare campi nidificati in un'unica query.
 
-## URL di base
+## URL di base {#base-urls}
 
 | Ambiente      | URL di base               |
 | ------------- | ------------------------- |
 | Cloud         | `https://api.twenty.com/` |
 | Auto-ospitato | `https://{your-domain}/`  |
 
-## Prima di iniziare: chi può vedere le impostazioni Sviluppatori
+## Prima di iniziare: chi può vedere le impostazioni Sviluppatori {#before-you-start-who-can-see-the-developers-settings}
 
 **Impostazioni → Sviluppatori** è visibile solo ai membri il cui ruolo dispone dell'autorizzazione **Sviluppatori** ("Gestisci chiavi API, webhook e app"). Gli amministratori la hanno per impostazione predefinita; il ruolo predefinito **Membro** no.
 
@@ -43,7 +43,7 @@ Se non vedi **Sviluppatori** nella barra laterale delle impostazioni, si tratta 
 * creare la chiave API per te, oppure
 * assegnarti un ruolo con l'autorizzazione **Sviluppatori** in **Impostazioni → Membri → Ruoli** (vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions)).
 
-## Autenticazione
+## Autenticazione {#authentication}
 
 ```
 Authorization: Bearer YOUR_API_KEY
@@ -51,7 +51,7 @@ Authorization: Bearer YOUR_API_KEY
 
 Per l'accesso basato su OAuth (app esterne che agiscono per conto degli utenti), vedi [OAuth](/it/developers/extend/oauth).
 
-### Crea una chiave API
+### Crea una chiave API {#create-an-api-key}
 
 1. Vai a **Impostazioni → Sviluppatori**. La scheda **API** è aperta per impostazione predefinita.
 2. In **Chiavi API**, fai clic su **Crea chiave API**.
@@ -67,7 +67,7 @@ Per l'accesso basato su OAuth (app esterne che agiscono per conto degli utenti),
 Una chiave API concede l'accesso ai dati del tuo spazio di lavoro con le autorizzazioni del relativo ruolo. Tienila fuori dal controllo versione e dai file condivisi. Se una chiave viene divulgata, rigenerala o eliminala subito.
 </Warning>
 
-### Scegli il ruolo giusto per la chiave
+### Scegli il ruolo giusto per la chiave {#pick-the-right-role-for-the-key}
 
 Una chiave API può fare esattamente ciò che il suo ruolo consente, niente di più. In particolare:
 
@@ -76,7 +76,7 @@ Una chiave API può fare esattamente ciò che il suo ruolo consente, niente di p
 
 Il ruolo integrato **Amministratore** copre entrambi. Su Twenty Cloud, la creazione di ruoli personalizzati per le chiavi API richiede il piano Organization; vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions).
 
-### Gestisci chiavi API
+### Gestisci chiavi API {#manage-api-keys}
 
 Apri **Impostazioni → Sviluppatori → API** e fai clic su una chiave per:
 
@@ -86,7 +86,7 @@ Apri **Impostazioni → Sviluppatori → API** e fai clic su una chiave per:
 
 Puoi anche vedere quali chiavi utilizzano un ruolo da **Impostazioni → Membri → Ruoli → *ruolo* → Assegnazione**.
 
-## Playground API
+## Playground API {#api-playground}
 
 1. Vai a **Impostazioni → Sviluppatori → API**.
 2. In **Documentazione**, seleziona uno **Schema** (**Core** per i record, **Metadata** per oggetti e campi) e un'**API** (**REST** o **GraphQL**).
@@ -94,7 +94,7 @@ Puoi anche vedere quali chiavi utilizzano un ruolo da **Impostazioni → Membri 
 
 Non devi creare una chiave API per usare il playground: firma le richieste con un token di breve durata per la tua sessione corrente. Le chiamate che effettui lì vengono eseguite sui tuoi dati reali con le tue autorizzazioni.
 
-## Creare campi con l'API Metadata
+## Creare campi con l'API Metadata {#create-fields-with-the-metadata-api}
 
 Esempio: aggiungi un campo di testo all'oggetto `company` tramite REST.
 
@@ -141,7 +141,7 @@ Regole che possono ostacolare le migrazioni tramite script:
 
 Apri lo schema **Metadata** nel playground per vedere tutti i tipi di campo disponibili e le relative opzioni.
 
-## Operazioni batch
+## Operazioni batch {#batch-operations}
 
 |                 | REST                                            | GraphQL                                                      |
 | --------------- | ----------------------------------------------- | ------------------------------------------------------------ |
@@ -152,7 +152,7 @@ Apri lo schema **Metadata** nel playground per vedere tutti i tipi di campo disp
 
 La creazione batch e l'upsert accettano fino a **200 record per richiesta**. L'aggiornamento e l'eliminazione di molti si applicano a tutti i record che corrispondono al filtro.
 
-## Selezione dei campi (REST)
+## Selezione dei campi (REST) {#selecting-fields-rest}
 
 Gli endpoint dei record REST accettano un parametro di query `fields` per restituire solo i campi necessari:
 
@@ -167,11 +167,11 @@ GET /rest/people?fields=id,name,emails,company
 
 Quando `fields` viene omesso su un oggetto con più di 200 campi leggibili, ogni record restituisce un set predefinito di 200 campi: `id`, i campi dell'etichetta e dell'identificatore dell'immagine, `createdAt`, `updatedAt`, `deletedAt`, `position`, quindi i campi standard prima dei campi personalizzati, ordinati per nome. Passa esplicitamente `fields` per leggere qualsiasi campo oltre quel set predefinito.
 
-## Paginazione
+## Paginazione {#pagination}
 
 Gli endpoint di elenco restituiscono **60 record per pagina per impostazione predefinita**. Passa `limit` per modificarlo, fino a un massimo di **200**. Per recuperare la pagina successiva tramite REST, passa l'`endCursor` dal `pageInfo` della risposta come `starting_after` (oppure `startCursor` come `ending_before` per tornare indietro). GraphQL utilizza gli argomenti di connessione standard `first`/`after`.
 
-## Limiti di frequenza delle API
+## Limiti di frequenza delle API {#rate-limits}
 
 | Limite                            | Valore                                                           |
 | --------------------------------- | ---------------------------------------------------------------- |

@@ -16,7 +16,6 @@ import { isAiChatInstanceShowingThread } from '@/ai-chat/composer/utils/isAiChat
 import { restoreAiChatComposerAfterFailedSend } from '@/ai-chat/composer/utils/restoreAiChatComposerAfterFailedSend';
 import { useGetBrowsingContext } from '@/ai-chat/hooks/useGetBrowsingContext';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
-import { aiChatSentMessageHandOffState } from '@/ai-chat/states/aiChatSentMessageHandOffState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
 import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyIsSendingFamilyState';
@@ -27,6 +26,7 @@ import { useRefreshAiChatThreadPermissions } from '@/ai-chat/threads/hooks/useRe
 import { cancelPendingAiChatToolCallApprovals } from '@/ai-chat/tool-calls/utils/cancelPendingAiChatToolCallApprovals';
 import { getPendingAiChatToolCallApprovals } from '@/ai-chat/tool-calls/utils/getPendingAiChatToolCallApprovals';
 import { isAiChatCreditsExhaustedError } from '@/ai-chat/usage/utils/isAiChatCreditsExhaustedError';
+import { markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted } from '@/ai-chat/usage/utils/markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted';
 import { endAiChatReplyStatus } from '@/ai-chat/utils/endAiChatReplyStatus';
 import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForRequest';
 import { getAiChatReplyStatusUnlessStreaming } from '@/ai-chat/utils/getAiChatReplyStatusUnlessStreaming';
@@ -35,10 +35,7 @@ import { toAiChatError } from '@/ai-chat/utils/toAiChatError';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { aiModelsState } from '@/client-config/states/aiModelsState';
-import {
-  markWorkspaceCreditsAvailable,
-  markWorkspaceCreditsExhausted,
-} from '@/workspace/utils/updateWorkspaceResourceCreditCap';
+import { markWorkspaceCreditsExhausted } from '@/workspace/utils/updateWorkspaceResourceCreditCap';
 import { SendChatMessageDocument } from '~/generated-metadata/graphql';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 import { logError } from '~/utils/logError';
@@ -111,11 +108,6 @@ export const useSendAiChatMessageToThread = () => {
         );
       };
 
-      store.set(aiChatSentMessageHandOffState.atom, (sentMessageHandOff) =>
-        isDefined(sentMessageHandOff)
-          ? { ...sentMessageHandOff, messageId }
-          : null,
-      );
       store.set(messagesAtom, (messages) => [
         ...messages,
         createOptimisticAiChatUserMessage({
@@ -175,6 +167,7 @@ export const useSendAiChatMessageToThread = () => {
                   ({ workspaceMemberId }) => workspaceMemberId,
                 )
               : undefined,
+            quotedMessageId,
           },
         });
 
@@ -192,12 +185,10 @@ export const useSendAiChatMessageToThread = () => {
         }
 
         if (isAssistantReplying) {
-          if (!isAiChatCreditsExhaustedError(store.get(errorAtom))) {
-            store.set(
-              currentWorkspaceState.atom,
-              markWorkspaceCreditsAvailable,
-            );
-          }
+          markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted({
+            store,
+            threadId,
+          });
         } else {
           store.set(
             replyStatusAtom,

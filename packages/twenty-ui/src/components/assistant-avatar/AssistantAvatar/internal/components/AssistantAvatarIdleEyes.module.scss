@@ -1,0 +1,44 @@
+.eyes {
+  height: 100%;
+  width: 100%;
+  display: block;
+  overflow: visible;
+  transform: var(--eye-plane, none);
+
+  stop {
+    stop-color: var(--assistant-avatar-face-color);
+  }
+
+  .highlight {
+    stop-color: color-mix(
+      in srgb,
+      var(--assistant-avatar-face-color),
+      white 6%
+    );
+  }
+
+  .shade {
+    stop-color: color-mix(
+      in srgb,
+      var(--assistant-avatar-face-color),
+      black 28%
+    );
+  }
+
+  path {
+    transform-box: fill-box;
+    transform-origin: center;
+    --eye-slope: 0.32;
+    transform: scaleX(calc(1 + var(--eye-slope) * tan(var(--pose-yaw, 0deg))));
+  }
+
+  path:last-child {
+    --eye-slope: -0.32;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    path {
+      transition: d 180ms cubic-bezier(0.35, 0, 0.2, 1);
+    }
+  }
+}

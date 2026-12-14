@@ -5,15 +5,15 @@ description: مزامنة 20 مع الآلاف من التطبيقات من خل
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## حول Zapier
+## حول Zapier {#about-zapier}
 
 Zapier هي أداة تتيح لك أتمتة سير العمل من خلال ربط التطبيقات التي يستخدمها فريقك يوميًا. المفهوم الأساسي ل Zapier هو سير العمل الآلي، المسمى Zaps، والذي يتضمن محفزات وإجراءات.
 
 يمكنك معرفة المزيد حول كيفية عمل Zapier [هنا](https://zapier.com/how-it-works).
 
-## إعداد
+## إعداد {#setup}
 
-### الخطوة 1: تثبيت حزم Zapier
+### الخطوة 1: تثبيت حزم Zapier {#step-1-install-zapier-packages}
 
 ```bash
 cd packages/twenty-zapier
@@ -21,7 +21,7 @@ cd packages/twenty-zapier
 yarn
 ```
 
-### الخطوة 2: تسجيل الدخول باستخدام CLI
+### الخطوة 2: تسجيل الدخول باستخدام CLI {#step-2-login-with-the-cli}
 
 استخدم بيانات اعتماد Zapier الخاصة بك لتسجيل الدخول باستخدام CLI:
 
@@ -29,7 +29,7 @@ yarn
 zapier login
 ```
 
-### الخطوة 3: تعيين متغيرات البيئة
+### الخطوة 3: تعيين متغيرات البيئة {#step-3-set-environment-variables}
 
 من مجلد `packages/twenty-zapier`، قم بتشغيل:
 
@@ -41,7 +41,7 @@ cp .env.example .env
 
 استبدل قيمة **YOUR_API_KEY** في ملف `.env` بمفتاح API الذي قمت بتوليده للتو.
 
-## التطوير
+## التطوير {#development}
 
 <Warning>
 
@@ -49,7 +49,7 @@ cp .env.example .env
 
 </Warning>
 
-### تجربة
+### تجربة {#test}
 
 ```bash
 yarn test
@@ -61,25 +61,25 @@ yarn test
 yarn format
 ```
 
-### راقب وقم بالتحويل عند تحرير الكود
+### راقب وقم بالتحويل عند تحرير الكود {#watch-and-compile-as-you-edit-code}
 
 ```bash
 yarn watch
 ```
 
-### تحقق من صحة تطبيق Zapier الخاص بك
+### تحقق من صحة تطبيق Zapier الخاص بك {#validate-your-zapier-app}
 
 ```bash
 yarn validate
 ```
 
-### قم بنشر تطبيق Zapier الخاص بك
+### قم بنشر تطبيق Zapier الخاص بك {#deploy-your-zapier-app}
 
 ```bash
 yarn deploy
 ```
 
-### اعرض جميع أوامر Zapier CLI
+### اعرض جميع أوامر Zapier CLI {#list-all-zapier-cli-commands}
 
 ```bash
 zapier

@@ -1,3 +1,4 @@
+import { STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { validateNavigationMenuItemHierarchy } from 'src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util';
@@ -154,6 +155,18 @@ describe('validateNavigationMenuItemHierarchy', () => {
         type: NavigationMenuItemType.SECTION,
         parentType: undefined,
         childTypes: [NavigationMenuItemType.SECTION],
+      }),
+    ).toHaveLength(1);
+  });
+
+  it('should refuse anything inside the Home tab', () => {
+    expect(
+      validateNavigationMenuItemHierarchy({
+        type: NavigationMenuItemType.SECTION,
+        parentType: NavigationMenuItemType.TAB,
+        parentUniversalIdentifier:
+          STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS.homeTab
+            .universalIdentifier,
       }),
     ).toHaveLength(1);
   });

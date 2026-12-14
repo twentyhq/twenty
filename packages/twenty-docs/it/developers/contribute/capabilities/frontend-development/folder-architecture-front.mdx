@@ -6,7 +6,7 @@ info: Uno sguardo dettagliato all'architettura delle nostre cartelle
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Seguendo questa convenzione di architettura delle cartelle, è più facile trovare i file relativi a funzionalità specifiche e garantire che l'applicazione sia scalabile e manutenibile.
 
@@ -25,11 +25,11 @@ front
 └───...
 ```
 
-## Pagine
+## Pagine {#pages}
 
 Include i componenti di alto livello definiti dalle rotte dell'applicazione. Importano componenti di livello inferiore dalla cartella modules (vedi dettagli sotto).
 
-## Moduli
+## Moduli {#modules}
 
 Ogni modulo rappresenta una funzionalità o un gruppo di funzionalità, comprendente i suoi componenti specifici, stati e logica operativa.
 Dovrebbero tutti seguire la struttura sottostante. Puoi nidificare moduli all'interno di moduli (indicati come sottomoduli) e le stesse regole si applicano.
@@ -53,7 +53,7 @@ module1
   └───utils
 ```
 
-### Contesti
+### Contesti {#contexts}
 
 Un contesto è un modo per passare dati attraverso l'albero dei componenti senza dover trasmettere i props manualmente a ogni livello.
 
@@ -79,11 +79,11 @@ Vedi [GraphQL Queries](https://graphql.org/learn/queries/) per ulteriori dettagl
 
 Vedi [GraphQL Mutations](https://graphql.org/learn/queries/#mutations) per ulteriori dettagli.
 
-### Hook
+### Hook {#hooks}
 
 Vedi [Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks) per ulteriori dettagli.
 
-### Stati
+### Stati {#states}
 
 Contiene la logica di gestione degli stati. [Jotai](https://jotai.org) se ne occupa.
 
@@ -91,7 +91,7 @@ Contiene la logica di gestione degli stati. [Jotai](https://jotai.org) se ne occ
 
 La gestione degli stati integrata di React si occupa ancora dello stato all'interno di un componente.
 
-### Utilità
+### Utilità {#utils}
 
 Dovrebbe contenere solo funzioni pure riutilizzabili. In caso contrario, crea hook personalizzati nella cartella `hooks`.
 
@@ -103,11 +103,11 @@ Questa cartella può contenere sottocartelle, come `data`, `display`, `feedback`
 
 Separando i componenti UI dagli altri componenti nella cartella `modules`, è più facile mantenere un design coerente e apportare modifiche alla UI senza influenzare altre parti (logica di business) del codice.
 
-## Interfaccia e dipendenze
+## Interfaccia e dipendenze {#interface-and-dependencies}
 
 Puoi importare codice di altri moduli da qualsiasi modulo, tranne la cartella `ui`. Questo manterrà il suo codice facile da testare.
 
-### Interni
+### Interni {#internal}
 
 Ogni parte (hook, stati, ...) di un modulo può avere una cartella `internal`, che contiene le parti utilizzate solo all'interno del modulo.
 

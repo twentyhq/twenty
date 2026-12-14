@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
 import { definePausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/define-pausing-tool.util';
 import { readRecordFieldValues } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-record-field-values.util';
+import { recheckApplicationProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/recheck-application-proposal.util';
 
 export const proposeToolCallInputSchema = z.object({
   toolName: z
@@ -122,7 +123,10 @@ const buildApprovedArguments = (
   proposal: ProposedToolCall,
   editedArguments: Record<string, unknown> | undefined,
 ): Record<string, unknown> => {
-  if (isFrontComponentProposedToolCall(proposal)) {
+  if (
+    isFrontComponentProposedToolCall(proposal) ||
+    proposal.template === 'application'
+  ) {
     return proposal.arguments;
   }
 
@@ -144,6 +148,15 @@ const buildApprovedArguments = (
 
   return toolArguments;
 };
+
+const buildApprovedProposal = (
+  proposal: ProposedToolCall,
+  output: Extract<ToolCallApprovalResponse, { decision: 'approve' }>,
+): ProposedToolCall => ({
+  ...proposal,
+  toolName: output.toolName ?? proposal.toolName,
+  arguments: buildApprovedArguments(proposal, output.arguments),
+});
 
 const buildApprovalAnswerText = (
   proposal: ProposedToolCall,
@@ -239,11 +252,7 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       });
     }
 
-    const approvedProposal: ProposedToolCall = {
-      ...proposal,
-      toolName: approvedToolName,
-      arguments: buildApprovedArguments(proposal, output.arguments),
-    };
+    const approvedProposal = buildApprovedProposal(proposal, output);
 
     // approved calls skip the tool's input validation, and an edit can drop the body
     const parsedEmailArguments =
@@ -305,6 +314,32 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
             },
           });
         }
+      }
+
+      const applicationRecheck = await recheckApplicationProposal({
+        proposal: approvedProposal,
+        executeTool: context.executeTool,
+      });
+
+      if (applicationRecheck.status === 'unreadable') {
+        return buildApprovalCompletion({
+          success: false,
+          message: `The user approved the call, but the application could not be read again, so nothing was run: ${applicationRecheck.error}`,
+          result: {
+            status: 'failed',
+            proposal: approvedProposal,
+            error: applicationRecheck.error,
+          },
+        });
+      }
+
+      if (applicationRecheck.status === 'changed') {
+        return buildApprovalCompletion({
+          success: false,
+          message:
+            'The user approved the call, but the application changed since it was proposed, so nothing was run. Propose it again so the user can review what changed.',
+          result: { status: 'conflict', proposal: approvedProposal },
+        });
       }
 
       const toolOutput = await context.executeTool({
@@ -395,7 +430,7 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
             'The user approved the call. It runs once every call of this step is answered.',
           result: {
             status: 'queued',
-            proposal,
+            proposal: buildApprovedProposal(proposal, output),
           } satisfies ProposeToolCallToolResult,
         },
         answerText: buildApprovalAnswerText(

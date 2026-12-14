@@ -4,11 +4,11 @@ title: 모범 사례
 
 이 문서는 프론트엔드 작업 시 따라야 할 모범 사례를 설명합니다.
 
-## 상태 관리
+## 상태 관리 {#state-management}
 
 React와 Jotai는 코드베이스에서 상태 관리를 처리합니다.
 
-### Jotai 아톰으로 상태 저장하기
+### Jotai 아톰으로 상태 저장하기 {#use-jotai-atoms-to-store-state}
 
 상태를 저장하는 데 필요한 만큼의 atom을 만드는 것이 좋은 습관입니다.
 
@@ -41,7 +41,7 @@ export const MyComponent = () => {
 }
 ```
 
-### 상태 저장에 `useRef`를 사용하지 마십시오
+### 상태 저장에 `useRef`를 사용하지 마십시오 {#do-not-use-useref-to-store-state}
 
 상태 저장에 `useRef`를 사용하지 않도록 주의하십시오.
 
@@ -49,7 +49,7 @@ export const MyComponent = () => {
 
 일부 리렌더링을 방지하기 위해 `useRef`가 필요하다고 느낄 경우 [리렌더링 관리 방법](#managing-re-renders)을 참조하십시오.
 
-## 리렌더링 관리
+## 리렌더링 관리 {#managing-re-renders}
 
 리액트에서 리렌더링은 관리하기 어려울 수 있습니다.
 
@@ -57,7 +57,7 @@ export const MyComponent = () => {
 
 리렌더링의 원인을 이해하면 항상 리렌더링을 피할 수 있다는 점을 명심하십시오.
 
-### 루트 레벨에서 작업하기
+### 루트 레벨에서 작업하기 {#work-at-the-root-level}
 
 새 기능에서 리렌더링을 피하는 것은 이제 루트 수준에서 문제를 제거함으로써 쉬워졌습니다.
 
@@ -65,7 +65,7 @@ export const MyComponent = () => {
 
 그렇게 하면 리렌더링을 트리거할 수 있는 곳이 오직 한 곳뿐이라는 것을 알 수 있습니다.
 
-### 코드베이스에 `useEffect`를 추가하기 전에 항상 신중히 고려하세요.
+### 코드베이스에 `useEffect`를 추가하기 전에 항상 신중히 고려하세요. {#always-think-twice-before-adding-useeffect-in-your-codebase}
 
 리렌더링은 종종 불필요한 `useEffect` 때문에 발생합니다.
 
@@ -75,7 +75,7 @@ export const MyComponent = () => {
 
 Apollo와 같은 라이브러리에서 `onCompleted`, `onError` 등을 찾을 수 있습니다.
 
-### 형제 컴포넌트를 사용해 `useEffect` 또는 데이터 페칭 로직 추출하기
+### 형제 컴포넌트를 사용해 `useEffect` 또는 데이터 페칭 로직 추출하기 {#use-a-sibling-component-to-extract-useeffect-or-data-fetching-logic}
 
 루트 컴포넌트에 `useEffect`를 추가해야 한다고 느껴진다면, 사이드카 컴포넌트로 추출하는 것을 고려해야 합니다.
 
@@ -132,7 +132,7 @@ export const App = () => (
 );
 ```
 
-### 아톰 가족 상태 및 선택자 사용하기
+### 아톰 가족 상태 및 선택자 사용하기 {#use-atom-family-states-and-selectors}
 
 아톰 가족 상태와 선택자는 리렌더링을 피하기 위한 훌륭한 방법입니다.
 
@@ -142,7 +142,7 @@ export const App = () => (
 
 `React.memo()`를 사용하지 마십시오. 이것은 리렌더링의 원인을 해결하지 않으며, 대신 리렌더 체인을 끊어 의도치 않은 동작을 유발하고 코드 리팩토링을 매우 어렵게 만듭니다.
 
-### `useCallback` 또는 `useMemo` 사용 제한
+### `useCallback` 또는 `useMemo` 사용 제한 {#limit-usecallback-or-usememo-usage}
 
 이들은 종종 필요하지 않으며, 성능 향상을 위해 코드 읽기와 유지보수를 어렵게 만듭니다.
 
@@ -160,13 +160,13 @@ export const App = () => (
 
 생산 환경에 코드를 올리기 전에 모든 `console.logs`를 제거해야 합니다.
 
-## 이름 지정
+## 이름 지정 {#naming}
 
-### 변수 이름 지정
+### 변수 이름 지정 {#variable-naming}
 
 변수 이름은 변수의 목적이나 기능을 정확히 설명해야 합니다.
 
-#### 일반적인 이름의 문제
+#### 일반적인 이름의 문제 {#the-issue-with-generic-names}
 
 프로그래밍에서 일반적인 이름은 특수성이 부족하여 모호성을 유발하고 코드 가독성을 감소시킵니다. 이름이 변수나 함수의 목적을 전달하지 않으면 개발자가 코드의 의도를 깊이 조사해야 합니다. 이로 인해 디버깅 시간이 증가하고 오류에 더 많이 노출되며 유지보수와 협업에 어려움이 생길 수 있습니다. 반면에 설명적인 이름을 사용하면 코드가 자가 설명적이 되고 탐색하기 쉬워져 코드 품질과 개발자 생산성을 향상시킵니다.
 
@@ -181,11 +181,11 @@ const [value, setValue] = useState('');
 const [email, setEmail] = useState('');
 ```
 
-#### 변수 이름에서 피해야 할 단어들
+#### 변수 이름에서 피해야 할 단어들 {#some-words-to-avoid-in-variable-names}
 
 * 더미
 
-### 이벤트 핸들러
+### 이벤트 핸들러 {#event-handlers}
 
 이벤트 핸들러 이름은 `handle`로 시작해야 하고, `on`은 컴포넌트 속성의 이벤트 이름 지정에 사용됩니다.
 
@@ -203,7 +203,7 @@ const handleEmailChange = (val: string) => {
 };
 ```
 
-## 선택적 Props
+## 선택적 Props {#optional-props}
 
 선택적 프로퍼티에 대한 기본값 전달을 피하십시오.
 
@@ -234,7 +234,7 @@ const Form = () => <EmailField value="username@email.com" disabled={false} />;
 const Form = () => <EmailField value="username@email.com" />;
 ```
 
-## 프로퍼티로써 컴포넌트
+## 프로퍼티로써 컴포넌트 {#component-as-props}
 
 가능한 한, 인스턴스화되지 않은 컴포넌트를 prop으로 전달하여 자식이 필요한 prop을 스스로 결정할 수 있도록 하세요.
 
@@ -257,7 +257,7 @@ const MyComponent = ({ MyIcon }: { MyIcon: IconComponent }) => {
 
 React가 컴포넌트를 컴포넌트로 인식하려면, PascalCase를 사용하여 나중에 `<MyIcon>`으로 인스턴스화해야 합니다.
 
-## Prop 드릴링: 최소화하기
+## Prop 드릴링: 최소화하기 {#prop-drilling-keep-it-minimal}
 
 React에서 prop 드릴링은 상태 변수 및 그 설정자를 중간 컴포넌트가 사용하지 않더라도 여러 컴포넌트 계층에 걸쳐 전달하는 관행을 의미합니다. 가끔 필요할 수 있지만, 과도한 prop 드릴링은 다음과 같은 문제를 초래할 수 있습니다:
 
@@ -269,7 +269,7 @@ React에서 prop 드릴링은 상태 변수 및 그 설정자를 중간 컴포�
 
 과도한 prop 드릴링을 사용하고 있다고 느껴진다면, [상태 관리 최적 관행](#state-management)을 참조하세요.
 
-## 가져오기
+## 가져오기 {#imports}
 
 가져올 때는, 지정된 별칭을 사용하고 전체나 상대 경로를 지정하지 않도록 하세요.
 
@@ -303,7 +303,7 @@ import { CatalogDecorator } from '~/testing/decorators/CatalogDecorator';
 import { ComponentDecorator } from 'twenty-ui/testing';
 ```
 
-## 스키마 유효성 검사
+## 스키마 유효성 검사 {#schema-validation}
 
 [Zod](https://github.com/colinhacks/zod)는 타이핑되지 않은 객체를 위한 스키마 유효성 검사기입니다:
 
@@ -323,6 +323,6 @@ const validationSchema = z
 type Form = z.infer<typeof validationSchema>;
 ```
 
-## 파괴적 변경
+## 파괴적 변경 {#breaking-changes}
 
 테스트가 아직 광범위하게 통합되지 않았으므로, 변경 사항이 다른 부분에 문제를 일으키지 않았는지 철저한 수동 테스트를 통해 보장하세요.

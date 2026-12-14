@@ -61,11 +61,6 @@ const StyledSearchInputContainer = styled.div`
   width: 100%;
 `;
 
-const StyledFieldTypeIconContainer = styled.span`
-  display: flex;
-  opacity: 0.64;
-`;
-
 export const SettingsObjectNewFieldSelector = ({
   excludedFieldTypes = [],
   objectNamePlural,
@@ -172,12 +167,10 @@ export const SettingsObjectNewFieldSelector = ({
                           }}
                           key={key}
                           Icon={
-                            <StyledFieldTypeIconContainer>
-                              <config.Icon
-                                size={theme.icon.size.xl}
-                                stroke={theme.icon.stroke.sm}
-                              />
-                            </StyledFieldTypeIconContainer>
+                            <config.Icon
+                              size={theme.icon.size.xl}
+                              stroke={theme.icon.stroke.sm}
+                            />
                           }
                           title={i18n._(config.label)}
                         />

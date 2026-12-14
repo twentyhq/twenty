@@ -11,10 +11,12 @@ export const upsertViewWidget = async ({
   input,
   gqlFields,
   expectToFail,
+  token,
 }: {
   input: UpsertViewWidgetInput;
   gqlFields?: string;
   expectToFail?: boolean | null;
+  token?: string;
 }): CommonResponseBody<{
   upsertViewWidget: ViewDTO;
 }> => {
@@ -23,7 +25,7 @@ export const upsertViewWidget = async ({
     gqlFields,
   });
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({

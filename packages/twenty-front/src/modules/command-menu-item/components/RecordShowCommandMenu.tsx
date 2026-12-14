@@ -1,32 +1,35 @@
 import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
 import { WidgetCommandMenuItemButtons } from '@/command-menu-item/components/WidgetCommandMenuItemButtons';
 import { CommandMenuContextProvider } from '@/command-menu-item/contexts/CommandMenuContextProvider';
-import { recordShowPageWidgetHeaderCommandMenuItemsState } from '@/command-menu-item/states/recordShowPageWidgetHeaderCommandMenuItemsState';
+import { recordShowPageWidgetHeaderCommandMenuItemsFamilyState } from '@/command-menu-item/states/recordShowPageWidgetHeaderCommandMenuItemsFamilyState';
 import { PinnedCommandMenuItemButtons } from '@/command-menu-item/display/components/PinnedCommandMenuItemButtons';
 import { CommandMenuItemEditButton } from '@/command-menu-item/edit/components/CommandMenuItemEditButton';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
+import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isDefined } from 'twenty-shared/utils';
 
 export const RecordShowCommandMenu = () => {
+  const contextStoreInstanceId = useContextStoreInstanceId();
+
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
     contextStoreCurrentObjectMetadataItemIdComponentState,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+    contextStoreInstanceId,
   );
 
-  const contextStoreCurrentCoreObjectName = useAtomComponentStateValue(
-    contextStoreCurrentCoreObjectNameComponentState,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  const contextStoreCurrentNativePageKey = useAtomComponentStateValue(
+    contextStoreCurrentNativePageKeyComponentState,
+    contextStoreInstanceId,
   );
 
   const contextStoreTargetedRecordsRule = useAtomComponentStateValue(
     contextStoreTargetedRecordsRuleComponentState,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+    contextStoreInstanceId,
   );
 
   const hasSelectedRecord =
@@ -37,8 +40,9 @@ export const RecordShowCommandMenu = () => {
     isLayoutCustomizationModeEnabledState,
   );
 
-  const recordShowPageWidgetHeaderCommandMenuItems = useAtomStateValue(
-    recordShowPageWidgetHeaderCommandMenuItemsState,
+  const recordShowPageWidgetHeaderCommandMenuItems = useAtomFamilyStateValue(
+    recordShowPageWidgetHeaderCommandMenuItemsFamilyState,
+    contextStoreInstanceId,
   );
 
   const widgetCommandMenuItems = isLayoutCustomizationModeEnabled
@@ -53,7 +57,7 @@ export const RecordShowCommandMenu = () => {
     <>
       {hasSelectedRecord &&
         (isDefined(contextStoreCurrentObjectMetadataItemId) ||
-          isDefined(contextStoreCurrentCoreObjectName)) && (
+          isDefined(contextStoreCurrentNativePageKey)) && (
           <>
             <CommandMenuContextProvider
               displayType="button"

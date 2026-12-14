@@ -34,11 +34,11 @@ export class UpdateViewTool extends BaseTool<typeof updateViewInputSchema> {
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof updateViewInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableViewOrThrow({
       viewId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const view = await this.viewService.updateOne({

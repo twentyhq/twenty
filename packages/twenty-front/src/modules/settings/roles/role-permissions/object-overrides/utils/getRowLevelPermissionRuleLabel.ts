@@ -2,6 +2,7 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { doesFieldMetadataItemMatchFieldMetadataId } from '@/object-metadata/utils/doesFieldMetadataItemMatchFieldMetadataId';
 import { getRelativeDateDisplayValue } from '@/object-record/object-filter-dropdown/utils/getRelativeDateDisplayValue';
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
+import { getRLSDynamicValueLabel } from '@/settings/roles/role-permissions/rule-conditions/utils/getRLSDynamicValueLabel';
 import { t } from '@lingui/core/macro';
 import { isArray, isNonEmptyString, isNumber, isString } from '@sniptt/guards';
 import { FieldMetadataType, RecordFilterOperand } from 'twenty-shared/types';
@@ -11,6 +12,11 @@ import {
   resolveRelativeDateFilterStringified,
 } from 'twenty-shared/utils';
 import { type RowLevelPermissionPredicate } from '~/generated-metadata/graphql';
+
+type RuleLabelFieldMetadataItem = Pick<
+  FieldMetadataItem,
+  'id' | 'name' | 'label' | 'type' | 'options'
+>;
 
 const getRelationValueLabel = ({
   value,
@@ -36,7 +42,7 @@ const getRelationValueLabel = ({
 const getPredicateValueLabel = ({
   predicate,
   field,
-  workspaceMemberObjectMetadataItem,
+  fieldMetadataItemByIdMap,
   recordLabelById,
   dateValueLabel,
 }: {
@@ -44,37 +50,28 @@ const getPredicateValueLabel = ({
     RowLevelPermissionPredicate,
     | 'workspaceMemberFieldMetadataId'
     | 'workspaceMemberSubFieldName'
+    | 'workspaceMemberRelationFieldMetadataId'
+    | 'workspaceMemberRelationFilterFieldMetadataId'
+    | 'workspaceMemberRelationFilterValues'
     | 'value'
     | 'operand'
   >;
   field?: Pick<FieldMetadataItem, 'type'>;
-  workspaceMemberObjectMetadataItem?: {
-    fields: Pick<FieldMetadataItem, 'id' | 'name' | 'label'>[];
-  };
+  fieldMetadataItemByIdMap: Map<string, RuleLabelFieldMetadataItem>;
   recordLabelById?: Map<string, string>;
   dateValueLabel?: string;
 }) => {
   if (isDefined(predicate.workspaceMemberFieldMetadataId)) {
-    const workspaceMemberField = workspaceMemberObjectMetadataItem?.fields.find(
-      (field) => field.id === predicate.workspaceMemberFieldMetadataId,
-    );
+    const dynamicValueLabel = getRLSDynamicValueLabel({
+      dynamicValue: {
+        ...predicate,
+        workspaceMemberFieldMetadataId:
+          predicate.workspaceMemberFieldMetadataId,
+      },
+      fieldMetadataItemByIdMap,
+    });
 
-    if (!isDefined(workspaceMemberField)) {
-      return t`my unknown field`;
-    }
-
-    if (workspaceMemberField.name === 'id') {
-      return t`me`;
-    }
-
-    const workspaceMemberFieldLabel = [
-      workspaceMemberField.label,
-      predicate.workspaceMemberSubFieldName,
-    ]
-      .filter(isNonEmptyString)
-      .join(' ');
-
-    return t`my ${workspaceMemberFieldLabel}`;
+    return isDefined(dynamicValueLabel) ? t`my ${dynamicValueLabel}` : t`me`;
   }
 
   if (field?.type === FieldMetadataType.RELATION) {
@@ -105,7 +102,7 @@ const getPredicateValueLabel = ({
 export const getRowLevelPermissionRuleLabel = ({
   predicates,
   objectMetadataItem,
-  workspaceMemberObjectMetadataItem,
+  fieldMetadataItemByIdMap = new Map(),
   recordLabelById,
   getDateValueLabel,
 }: {
@@ -116,9 +113,7 @@ export const getRowLevelPermissionRuleLabel = ({
       'id' | 'label' | 'type' | 'relation' | 'morphRelations'
     >[];
   };
-  workspaceMemberObjectMetadataItem?: {
-    fields: Pick<FieldMetadataItem, 'id' | 'name' | 'label'>[];
-  };
+  fieldMetadataItemByIdMap?: Map<string, RuleLabelFieldMetadataItem>;
   recordLabelById?: Map<string, string>;
   getDateValueLabel?: (predicate: RowLevelPermissionPredicate) => string;
 }) => {
@@ -151,7 +146,7 @@ export const getRowLevelPermissionRuleLabel = ({
     getPredicateValueLabel({
       predicate: firstPredicate,
       field,
-      workspaceMemberObjectMetadataItem,
+      fieldMetadataItemByIdMap,
       recordLabelById,
       dateValueLabel: isDateValue
         ? getDateValueLabel?.(firstPredicate)

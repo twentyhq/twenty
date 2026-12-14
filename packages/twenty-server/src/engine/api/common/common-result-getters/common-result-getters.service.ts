@@ -20,7 +20,7 @@ import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.s
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
-import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
+import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
 type ResultGettersArgs = {
@@ -193,7 +193,7 @@ export class CommonResultGettersService {
 
       if (
         !isDefined(relationField) ||
-        !isFlatFieldMetadataOfType(relationField, FieldMetadataType.RELATION)
+        !isMorphOrRelationFlatFieldMetadata(relationField)
       ) {
         continue;
       }

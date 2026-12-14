@@ -5,7 +5,7 @@ description: Fügen Sie Marktplatz-Metadaten hinzu und veröffentlichen Sie Ihre
 
 Ihre App funktioniert. Der letzte Schritt ist, es für den Marktplatz zu beschreiben und zu veröffentlichen.
 
-## Marktplatz-Metadaten hinzufügen
+## Marktplatz-Metadaten hinzufügen {#add-marketplace-metadata}
 
 Die [Anwendung config](/de/developers/extend/apps/config/application) trägt die
 Identität, die im Marktplatz erscheint: Autor, Kategorie, Logo und Unterstützung von
@@ -40,7 +40,7 @@ Füge auch das Schlüsselwort "twenty-app" zu "package.json" hinzu, damit die Ap
 { "keywords": ["twenty-app"] }
 ```
 
-## Galerie Screenshots hinzufügen
+## Galerie Screenshots hinzufügen {#add-gallery-screenshots}
 
 Ein Marktplatz-Listing verkauft sich mit Screenshots. Lege ein paar PNGs in
 `public/gallery/` und verweise sie mit `galleryImages` — sie rendern als
@@ -68,7 +68,7 @@ Gib `README.md` die gleiche Behandlung — es ist die Titelseite auf npm und Git
 Öffnen Sie mit dem Wertvorschlag und einem Screenshot, führen Sie die Überschrift auf,
 und halten Sie dann die Baudetails unter dem Ordner.
 
-## Vor dem Versand prüfen
+## Vor dem Versand prüfen {#check-before-you-ship}
 
 Führe die gleichen Tore CI aus:
 
@@ -84,7 +84,7 @@ eine gute abschließende Plausibilitätsprüfung. Siehe
 [Testing](/de/developers/extend/apps/operations/testing) und
 [Synchronisieren & Wiederherstellen](/de/developers/extend/apps/operations/sync-and-recovery).
 
-## Veröffentlichen
+## Veröffentlichen {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -105,7 +105,7 @@ yarn twenty dev:catalog-sync -r <remote>
 Vollständige Details und die Freigabe-Checkliste:
 [Publishing](/de/developers/extend/apps/operations/publishing).
 
-## Du hast eine App :party_popper erstellt:
+## Du hast eine App :party_popper erstellt: {#you-built-an-app-}
 
 In sechs Kapiteln hast du den Großteil der SDK-Oberfläche verwendet:
 
@@ -118,7 +118,7 @@ In sechs Kapiteln hast du den Großteil der SDK-Oberfläche verwendet:
 Die fertige App ist bei
 [`packages/twenty-apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator).
 
-## Wohin Sie weiter gehen
+## Wohin Sie weiter gehen {#where-to-go-next}
 
 <CardGroup cols={2}>
   <Card title="Datenreferenz" icon="database" href="/de/developers/extend/apps/data/overview">

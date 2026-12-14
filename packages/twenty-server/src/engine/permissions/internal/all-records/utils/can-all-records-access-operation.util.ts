@@ -3,18 +3,14 @@
 import { canAccessThroughAllRecordsPermission } from 'twenty-shared/utils';
 
 import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
-import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 
 export const canAllRecordsAccessOperation = ({
-  principals,
-  metadataMaps,
+  computedRecordPermissions,
   flatObjectMetadata,
   operationType,
 }: PermissionsObjectAccessRequest): boolean =>
   canAccessThroughAllRecordsPermission({
-    objectRecordsPermissions: getPermissionsPrincipalsRecordsPermissions({
-      principals,
-      metadataMaps,
-    }).objects[flatObjectMetadata.id],
+    objectRecordsPermissions:
+      computedRecordPermissions.objects[flatObjectMetadata.id],
     operationType,
   });

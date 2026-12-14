@@ -4,15 +4,15 @@ title: Application Zapier
 
 Synchronisez facilement Twenty avec plus de 3000 applications à l'aide de [Zapier](https://zapier.com/). Automatisez les tâches, boostez la productivité et dynamisez vos relations client !
 
-## À propos de Zapier
+## À propos de Zapier {#about-zapier}
 
 Zapier est un outil qui vous permet d'automatiser des flux de travail en connectant les applications que votre équipe utilise quotidiennement. Le concept fondamental de Zapier est l'automatisation des flux de travail, appelés Zaps, et inclut des déclencheurs et des actions.
 
 Vous pouvez en savoir plus sur le fonctionnement de Zapier [ici](https://zapier.com/how-it-works).
 
-## Installation
+## Installation {#setup}
 
-### Étape 1 : Installez les packages Zapier
+### Étape 1 : Installez les packages Zapier {#step-1-install-zapier-packages}
 
 ```bash
 cd packages/twenty-zapier
@@ -20,7 +20,7 @@ cd packages/twenty-zapier
 yarn
 ```
 
-### Étape 2 : Connectez-vous avec le CLI
+### Étape 2 : Connectez-vous avec le CLI {#step-2-login-with-the-cli}
 
 Utilisez vos identifiants Zapier pour vous connecter en utilisant le CLI :
 
@@ -28,7 +28,7 @@ Utilisez vos identifiants Zapier pour vous connecter en utilisant le CLI :
 zapier login
 ```
 
-### Étape 3 : Configurer les variables d'environnement
+### Étape 3 : Configurer les variables d'environnement {#step-3-set-environment-variables}
 
 Depuis le dossier `packages/twenty-zapier`, exécutez :
 
@@ -40,7 +40,7 @@ Exécutez l'application localement, rendez-vous sur [http://localhost:3000/setti
 
 Remplacez la valeur **YOUR_API_KEY** dans le fichier `.env` par la clé API que vous venez de générer.
 
-## Développement
+## Développement {#development}
 
 <Warning>
 
@@ -54,31 +54,31 @@ Assurez-vous d'exécuter `yarn build` avant toute commande `zapier`.
 yarn test
 ```
 
-### Analyse
+### Analyse {#lint}
 
 ```bash
 yarn format
 ```
 
-### Surveillez et compilez pendant que vous éditez le code
+### Surveillez et compilez pendant que vous éditez le code {#watch-and-compile-as-you-edit-code}
 
 ```bash
 yarn watch
 ```
 
-### Validez votre application Zapier
+### Validez votre application Zapier {#validate-your-zapier-app}
 
 ```bash
 yarn validate
 ```
 
-### Déployez votre application Zapier
+### Déployez votre application Zapier {#deploy-your-zapier-app}
 
 ```bash
 yarn deploy
 ```
 
-### Liste de toutes les commandes CLI de Zapier
+### Liste de toutes les commandes CLI de Zapier {#list-all-zapier-cli-commands}
 
 ```bash
 zapier

@@ -14,10 +14,11 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
+import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
 import {
   FeatureFlagKey,
-  GetAgentChatOpenThreadsSummaryDocument,
-  type GetAgentChatOpenThreadsSummaryQuery,
+  GetInboxAttentionDocument,
+  InboxAttentionLevel,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { messages } from '~/locales/generated/en';
@@ -29,27 +30,15 @@ import {
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
-type OpenThreadsSummary =
-  GetAgentChatOpenThreadsSummaryQuery['agentChatOpenThreadsSummary'];
-
-const READ_SUMMARY: OpenThreadsSummary = {
-  __typename: 'AgentChatOpenThreadsSummary',
-  openThreadCount: 2,
-  unreadOpenThreadCount: 0,
-  needsInputThreadCount: 0,
-  mentionThreadCount: 0,
-  assignedToMeThreadCount: 0,
-  assignedThreadCount: 0,
-  unassignedThreadCount: 2,
-  hasUnreadOpenThread: false,
-  hasUnreadMentionThread: false,
-  hasUnreadAssignedThread: false,
+const NO_ATTENTION: InboxAttentionCount = {
+  count: 0,
+  level: InboxAttentionLevel.NONE,
 };
 
 const renderTriage = ({
-  summary = READ_SUMMARY,
+  triage = NO_ATTENTION,
 }: {
-  summary?: OpenThreadsSummary;
+  triage?: InboxAttentionCount;
 } = {}) =>
   render(
     <JotaiProvider store={jotaiStore}>
@@ -57,9 +46,28 @@ const renderTriage = ({
         <MockedProvider
           mocks={[
             {
-              request: { query: GetAgentChatOpenThreadsSummaryDocument },
+              request: { query: GetInboxAttentionDocument },
               delay: 0,
-              result: { data: { agentChatOpenThreadsSummary: summary } },
+              result: {
+                data: {
+                  inboxAttention: {
+                    __typename: 'InboxAttention',
+                    total: { __typename: 'InboxAttentionCount', ...triage },
+                    triage: { __typename: 'InboxAttentionCount', ...triage },
+                    channels: [],
+                    directMessages: [],
+                    triageCounts: {
+                      __typename: 'InboxTriageCounts',
+                      openCount: 0,
+                      needsInputCount: 0,
+                      mentionedCount: 0,
+                      assignedToMeCount: 0,
+                      assignedCount: 0,
+                      unassignedCount: 0,
+                    },
+                  },
+                },
+              },
             },
           ]}
         >
@@ -89,22 +97,31 @@ describe('NavigationDrawerInboxTriageSection', () => {
     });
   });
 
-  it('counts every open chat and flags Open when one is unread', async () => {
-    renderTriage({ summary: { ...READ_SUMMARY, hasUnreadOpenThread: true } });
+  it.each([
+    [InboxAttentionLevel.RED, 'red'],
+    [InboxAttentionLevel.GRAY, 'tertiary'],
+  ] as const)(
+    'counts the chats with %s attention and flags Open',
+    async (level, expectedBadgeColor) => {
+      renderTriage({ triage: { count: 2, level } });
 
-    expect(await screen.findByText('2')).toBeVisible();
-    expect(
-      screen.getByRole('button', { name: /^Open\s*, unread/ }),
-    ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Snoozed' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeVisible();
-  });
+      expect(await screen.findByText('2')).toHaveAttribute(
+        'data-badge-color',
+        expectedBadgeColor,
+      );
+      expect(
+        screen.getByRole('button', { name: /^Open\s*, unread/ }),
+      ).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Snoozed' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Done' })).toBeVisible();
+    },
+  );
 
-  it('shows Open as read when every open chat is read', async () => {
+  it('shows Open as read without a count when nothing needs attention', async () => {
     renderTriage();
 
-    expect(await screen.findByText('2')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Open' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Open' })).toBeVisible();
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
   });
 
   it('keeps Open, Snoozed and Done in navigation', () => {

@@ -25,6 +25,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type RedisClientService } from 'src/engine/core-modules/redis-client/redis-client.service';
+import { type AgentChatInboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-participant-writer.service';
 import { type AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
 import { type AgentChatQueueService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-queue.service';
 import { getCancelChannel } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-cancel-channel.util';
@@ -351,21 +352,23 @@ describe('Shared conversation API boundaries', () => {
     ).toHaveLength(1);
   });
 
-  it('keeps a saved message sent when granting its mentions fails', async () => {
+  it('keeps a saved message sent when delivering its mentions fails', async () => {
     const threadId = await context.createThread(false);
     const messageId = randomUUID();
 
     await context.saveMessage({ threadId });
-    const response = await runWithRejectedChatWrite({
-      workspaceId: context.workspaceId,
+    jest
+      .spyOn(
+        getAppProviderByClassName<AgentChatInboxParticipantWriterService>(
+          'AgentChatInboxParticipantWriterService',
+        ),
+        'writeParticipantInboxState',
+      )
+      .mockRejectedValueOnce(new Error('Rejected participant write'));
+    const response = await sendChatParticipationMessage({
       threadId,
-      operation: 'share',
-      work: async () =>
-        sendChatParticipationMessage({
-          threadId,
-          messageId,
-          mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-        }),
+      messageId,
+      mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
     });
 
     expect(response.body.errors).toBeUndefined();
@@ -473,7 +476,7 @@ describe('Shared conversation API boundaries', () => {
     const [{ backendProcessId }]: { backendProcessId: number }[] =
       await runner.query('SELECT pg_backend_pid() AS "backendProcessId"');
     await runner.query(
-      `INSERT INTO "${context.schema}"."inboxThread" (id, "workspaceMemberId", "_isPrivate") VALUES ($1, $2, true)`,
+      `INSERT INTO "${context.schema}"."inboxThread" (id, "workspaceMemberId") VALUES ($1, $2)`,
       [threadId, context.workspaceMemberId],
     );
     const sending = sendChatParticipationMessage({

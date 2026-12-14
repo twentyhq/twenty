@@ -20,7 +20,7 @@ type GlobalTestContext = {
 
 const globalTestContext: GlobalTestContext = {
   existingSkillLabel: 'Existing Test Skill',
-  existingSkillName: 'existingTestSkill',
+  existingSkillName: 'existing-test-skill',
 };
 
 type CreateSkillTestingContext = EachTestingContext<TestContext>[];
@@ -55,7 +55,7 @@ describe('Skill creation should fail', () => {
       title: 'when label is missing',
       context: {
         input: {
-          name: 'skillMissingLabel',
+          name: 'skill-missing-label',
           content: 'Test content',
         } as CreateSkillInput,
       },
@@ -64,7 +64,7 @@ describe('Skill creation should fail', () => {
       title: 'when content is missing',
       context: {
         input: {
-          name: 'skillMissingContent',
+          name: 'skill-missing-content',
           label: 'Skill Missing Content',
         } as CreateSkillInput,
       },
@@ -82,7 +82,7 @@ describe('Skill creation should fail', () => {
       title: 'when label is empty string',
       context: {
         input: {
-          name: 'emptyLabelSkill',
+          name: 'empty-label-skill',
           label: '',
           content: 'Test content',
         },
@@ -92,9 +92,19 @@ describe('Skill creation should fail', () => {
       title: 'when content is empty string',
       context: {
         input: {
-          name: 'emptyContentSkill',
+          name: 'empty-content-skill',
           label: 'Empty Content Skill',
           content: '',
+        },
+      },
+    },
+    {
+      title: 'when name is not lowercase and hyphenated',
+      context: {
+        input: {
+          name: 'camelCaseSkill',
+          label: 'Camel Case Skill',
+          content: 'Test content',
         },
       },
     },

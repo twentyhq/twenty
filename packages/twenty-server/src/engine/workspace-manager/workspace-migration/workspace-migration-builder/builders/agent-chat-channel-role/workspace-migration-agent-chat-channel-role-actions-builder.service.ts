@@ -45,7 +45,7 @@ export class WorkspaceMigrationAgentChatChannelRoleActionsBuilderService extends
       action: {
         type: 'create',
         metadataName: 'agentChatChannelRole',
-        flatEntity: args.flatEntityToValidate,
+        flatEntities: [args.flatEntityToValidate],
       },
     };
   }

@@ -5,7 +5,7 @@ description: Cree un flujo de trabajo para generar y adjuntar un PDF (como una c
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Genere u obtenga automáticamente un PDF y adjúntelo a un registro en Twenty. Esto se usa comúnmente para crear cotizaciones, facturas o informes vinculados a Empresas, Oportunidades u otros objetos.
 
@@ -15,16 +15,16 @@ Este flujo de trabajo utiliza un **Activador manual** para que los usuarios pued
 2. Subir el archivo a Twenty
 3. Crear un archivo adjunto vinculado al registro
 
-## Prerrequisitos
+## Prerrequisitos {#prerequisites}
 
 Antes de configurar el flujo de trabajo:
 
 1. **Cree una clave de API**: Vaya a **Settings → Developers → API** y cree una nueva clave de API. Necesitarás este token para la función lógica.
 2. **Configure un servicio de generación de PDF** (opcional): Si desea generar PDFs dinámicamente (p. ej., cotizaciones), use un servicio como Carbone, PDFMonkey o DocuSeal para crear el PDF y obtener una URL de descarga.
 
-## Configuración paso a paso
+## Configuración paso a paso {#step-by-step-setup}
 
-### Paso 1: Configurar el disparador
+### Paso 1: Configurar el disparador {#step-1-configure-the-trigger}
 
 1. Vaya a **Flujos de trabajo** y cree un nuevo flujo de trabajo
 2. Seleccione **Activador manual**
@@ -34,13 +34,13 @@ Antes de configurar el flujo de trabajo:
 Con un disparador manual, los usuarios pueden ejecutar este flujo de trabajo usando un botón que aparece en la parte superior derecha una vez seleccionado un registro, esto ejecuta el flujo de trabajo para generar y adjuntar un PDF.
 </Tip>
 
-### Paso 2: Añadir una Función de lógica
+### Paso 2: Añadir una Función de lógica {#step-2-add-a-logic-function}
 
 1. Agrega una acción de **código** (función lógica)
 2. Cree una nueva función con el siguiente código
 3. Configure los parámetros de entrada
 
-#### Parámetros de entrada
+#### Parámetros de entrada {#input-parameters}
 
 | Parámetro   | Valor                    |
 | ----------- | ------------------------ |
@@ -50,7 +50,7 @@ Con un disparador manual, los usuarios pueden ejecutar este flujo de trabajo usa
 Si va a adjuntar a un objeto diferente (Persona, Oportunidad, etc.), cambie el nombre del parámetro en consecuencia (p. ej., `personId`, `opportunityId`) y actualice la función de lógica.
 </Note>
 
-#### Código de la Función de lógica
+#### Código de la Función de lógica {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -246,9 +246,9 @@ export const main = async (
 };
 ```
 
-### Paso 3: Personalice para su caso de uso
+### Paso 3: Personalice para su caso de uso {#step-3-customize-for-your-use-case}
 
-#### Para adjuntar a un objeto diferente
+#### Para adjuntar a un objeto diferente {#to-attach-to-a-different-object}
 
 Reemplace `targetCompanyId` por el campo correspondiente:
 
@@ -261,7 +261,7 @@ Reemplace `targetCompanyId` por el campo correspondiente:
 
 Actualice tanto el parámetro de la función como el objeto `variables.data` en la mutación de adjunto.
 
-#### Para usar una URL de PDF dinámica
+#### Para usar una URL de PDF dinámica {#to-use-a-dynamic-pdf-url}
 
 Si usa un servicio de generación de PDF, puede:
 
@@ -277,7 +277,7 @@ export const main = async (
 };
 ```
 
-### Paso 4: Probar y activar
+### Paso 4: Probar y activar {#step-4-test-and-activate}
 
 1. Guarde el flujo de trabajo
 2. Vaya a un registro de Empresa
@@ -285,11 +285,11 @@ export const main = async (
 4. Revise la sección **Adjuntos** del registro para verificar que el PDF se haya adjuntado
 5. Activa el flujo de trabajo
 
-## Combinación con servicios de generación de PDF
+## Combinación con servicios de generación de PDF {#combining-with-pdf-generation-services}
 
 Para crear cotizaciones o facturas dinámicas:
 
-### Ejemplo: Generar cotización → Adjuntar PDF
+### Ejemplo: Generar cotización → Adjuntar PDF {#example-generate-quote-→-attach-pdf}
 
 | Paso | Acción                     | Propósito                                                       |
 | ---- | -------------------------- | --------------------------------------------------------------- |
@@ -298,7 +298,7 @@ Para crear cotizaciones o facturas dinámicas:
 | 3    | Solicitud HTTP             | Llamar a la API de generación de PDF con los datos del registro |
 | 4    | Función de lógica          | Descargar y adjuntar el PDF generado                            |
 
-### Servicios populares de generación de PDF
+### Servicios populares de generación de PDF {#popular-pdf-generation-services}
 
 * **Carbone** - Generación de documentos basada en plantillas
 * **PDFMonkey** - Creación dinámica de PDF a partir de plantillas
@@ -307,7 +307,7 @@ Para crear cotizaciones o facturas dinámicas:
 
 Cada servicio proporciona una API que devuelve una URL PDF, la cual puede pasar a la función lógica.
 
-## Solución de Problemas
+## Solución de Problemas {#troubleshooting}
 
 | Problema                    | Solución                                                                                |
 | --------------------------- | --------------------------------------------------------------------------------------- |
@@ -315,7 +315,7 @@ Cada servicio proporciona una API que devuelve una URL PDF, la cual puede pasar 
 | "Error al subir"            | Verifique que su clave de API sea válida y tenga permisos de escritura                  |
 | "Error al crear el adjunto" | Asegúrese de que el nombre del campo de ID del objeto coincida con su objeto de destino |
 
-## Relacionado
+## Relacionado {#related}
 
 * [Disparadores de flujos de trabajo](/es/user-guide/workflows/capabilities/workflow-triggers)
 * [Funciones de lógica](/es/user-guide/workflows/capabilities/workflow-actions#code)

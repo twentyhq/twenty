@@ -90,6 +90,38 @@ export class RecordAccessGroupWriteService {
     });
   }
 
+  async recomputeRecords({
+    workspaceId,
+    objectMetadataId,
+    recordIds,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    recordIds: string[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<void> {
+    if (recordIds.length === 0) {
+      return;
+    }
+
+    await this.executePlanWithinTransaction({
+      workspaceId,
+      steps:
+        await this.recordAccessGroupPlanBuilderService.buildPlanAfterRecordUpdated(
+          {
+            workspaceId,
+            objectMetadataId,
+            writtenRecordIds: recordIds,
+            isRecomputingWrittenRecords: true,
+            recordsBefore: [],
+            transactionScope,
+          },
+        ),
+      transactionScope,
+    });
+  }
+
   async recomputeAfterAccessGroupChanged({
     workspaceId,
     objectMetadataId,
@@ -101,20 +133,46 @@ export class RecordAccessGroupWriteService {
     recordIds: string[];
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<void> {
+    await this.executePlanWithinTransaction({
+      workspaceId,
+      steps:
+        await this.recordAccessGroupPlanBuilderService.buildStepsAfterAccessGroupChanged(
+          {
+            workspaceId,
+            objectMetadataId,
+            changedRecordIds: recordIds,
+            fromRelatedObjectMetadataIds: [],
+            transactionScope,
+          },
+        ),
+      transactionScope,
+    });
+  }
+
+  async persistPlan({
+    workspaceId,
+    steps,
+  }: {
+    workspaceId: string;
+    steps: RecordAccessGroupInMemoryPlanStep[];
+  }): Promise<void> {
+    await this.recordAccessGroupPlanService.persistPlan({ workspaceId, steps });
+  }
+
+  private async executePlanWithinTransaction({
+    workspaceId,
+    steps,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    steps: RecordAccessGroupInMemoryPlanStep[];
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<void> {
     const { afterCommit } = transactionScope;
     const deferredSteps =
       await this.recordAccessGroupInMemoryPlanExecutorService.executePlan({
         workspaceId,
-        steps:
-          await this.recordAccessGroupPlanBuilderService.buildStepsAfterAccessGroupChanged(
-            {
-              workspaceId,
-              objectMetadataId,
-              changedRecordIds: recordIds,
-              fromRelatedObjectMetadataIds: [],
-              transactionScope,
-            },
-          ),
+        steps,
         transactionScope,
         maxRecordsPerStep: afterCommit
           ? MAX_RECORDS_RECOMPUTED_IN_WRITE
@@ -130,15 +188,5 @@ export class RecordAccessGroupWriteService {
     }
 
     await this.persistPlan({ workspaceId, steps: deferredSteps });
-  }
-
-  async persistPlan({
-    workspaceId,
-    steps,
-  }: {
-    workspaceId: string;
-    steps: RecordAccessGroupInMemoryPlanStep[];
-  }): Promise<void> {
-    await this.recordAccessGroupPlanService.persistPlan({ workspaceId, steps });
   }
 }

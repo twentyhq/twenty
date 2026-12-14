@@ -15,8 +15,10 @@ import {
 import {
   AI_CHAT_ASSISTANT_AVATAR_COLORS,
   AI_CHAT_ASSISTANT_AVATAR_SHAPES,
+  AI_CHAT_ASSISTANT_AVATAR_FACES,
   type AiChatAssistantAvatarColor,
   type AiChatAssistantAvatarShape,
+  type AiChatAssistantAvatarFace,
 } from 'twenty-shared/ai';
 import { type AgentTrigger } from 'twenty-shared/application';
 import GraphQLJSON from 'graphql-type-json';
@@ -54,6 +56,11 @@ export class CreateAgentInput {
   @IsOptional()
   @Field(() => String, { nullable: true })
   avatarShape?: AiChatAssistantAvatarShape | null;
+
+  @IsIn(AI_CHAT_ASSISTANT_AVATAR_FACES)
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  avatarFace?: AiChatAssistantAvatarFace | null;
 
   @IsString()
   @IsOptional()

@@ -3,13 +3,13 @@ title: Importar Empresas via CSV
 description: Guia completo passo a passo para importar empresas para o Twenty.
 ---
 
-## Visão Geral
+## Visão Geral {#overview}
 
 Este guia explica como importar as suas empresas para o Twenty. **As empresas devem ser importadas primeiro** porque Pessoas e Oportunidades se ligam a Empresas.
 
-## Antes de Começar
+## Antes de Começar {#before-you-start}
 
-### Lista de Verificação de Pré-requisitos
+### Lista de Verificação de Pré-requisitos {#prerequisites-checklist}
 
 <Check>
 O seu ficheiro está no formato CSV, XLSX ou XLS
@@ -31,9 +31,9 @@ Todos os campos personalizados existem em **Settings → Data Model**
 Precisa de importar mais de 10 000 empresas? Divida em vários ficheiros ou use a [importação via API](/pt/user-guide/data-migration/how-tos/import-data-via-api).
 </Note>
 
-## Passo 1: Prepare os seus dados de empresas
+## Passo 1: Prepare os seus dados de empresas {#step-1-prepare-your-company-data}
 
-### Campos Obrigatórios e Recomendados
+### Campos Obrigatórios e Recomendados {#required-and-recommended-fields}
 
 | Campo                     | Obrigatório? | Formato              | Notas                           |
 | ------------------------- | ------------ | -------------------- | ------------------------------- |
@@ -43,7 +43,7 @@ Precisa de importar mais de 10 000 empresas? Divida em vários ficheiros ou use 
 | **Empregados**            | Opcional     | Número               | Número de empregados            |
 | **Campos personalizados** | Opcional     | Varia                | Deve existir no Data Model      |
 
-### Formato de Domínio
+### Formato de Domínio {#domain-format}
 
 <Warning>
 **Use o formato `https://domain.com` para domínios.**
@@ -56,7 +56,7 @@ Isto corresponde ao formato utilizado quando as Empresas são criadas automatica
 * **Domain / Domain Label**: `acme.com`
 * **Domain / Domain URL**: `https://acme.com`
 
-### Formato de Endereço
+### Formato de Endereço {#address-format}
 
 Endereço é um campo aninhado com várias colunas:
 
@@ -65,7 +65,7 @@ Address / Address 1,Address / City,Address / State,Address / Country,Address / P
 123 Main Street,San Francisco,CA,USA,94105
 ```
 
-### Exemplo de estrutura de CSV
+### Exemplo de estrutura de CSV {#sample-csv-structure}
 
 ```csv
 name,Domain / Domain URL,Domain / Domain Label,Address / City,Address / Country,employees
@@ -77,7 +77,7 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 **Dica profissional:** Clique em **Download sample file** durante a importação para ver os nomes de colunas exatos que o Twenty espera.
 </Note>
 
-## Passo 2: Aceda à funcionalidade de importação
+## Passo 2: Aceda à funcionalidade de importação {#step-2-access-the-import-feature}
 
 **Opção 1: A partir da vista Empresas**
 
@@ -92,13 +92,13 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 3. Selecione **Import records**
 4. Escolha **Empresas**
 
-## Passo 3: Carregue o seu ficheiro
+## Passo 3: Carregue o seu ficheiro {#step-3-upload-your-file}
 
 1. Clique em **Select file**
 2. Escolha o seu ficheiro CSV, XLSX ou XLS
 3. Aguarde que o Twenty analise o seu ficheiro
 
-## Passo 4: Mapeie as suas colunas
+## Passo 4: Mapeie as suas colunas {#step-4-map-your-columns}
 
 O Twenty tenta automaticamente corresponder as suas colunas aos campos. Revise e ajuste:
 
@@ -106,7 +106,7 @@ O Twenty tenta automaticamente corresponder as suas colunas aos campos. Revise e
 2. **Corrija mapeamentos incorretos** — clique no menu suspenso para selecionar o campo correto
 3. **Ignorar colunas** — selecione **Do not map** para as colunas que não quer importar
 
-### Regras Importantes de Mapeamento
+### Regras Importantes de Mapeamento {#important-mapping-rules}
 
 * **Domínio**: Faça o mapeamento para **Domain / Domain URL** (não para Domain Label)
 * **Endereço**: Mapeie cada parte para a respetiva coluna (Cidade, Estado, etc.)
@@ -114,7 +114,7 @@ O Twenty tenta automaticamente corresponder as suas colunas aos campos. Revise e
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-## Passo 5: Mapear valores de campos Select
+## Passo 5: Mapear valores de campos Select {#step-5-map-select-field-values}
 
 Se tiver campos Select ou Multi-Select:
 
@@ -126,7 +126,7 @@ Se tiver campos Select ou Multi-Select:
 As opções de Select usam **nomes de API**, não os rótulos de apresentação. Em **Settings → Data Model** → Ative o **Modo avançado** para ver os nomes de API.
 </Note>
 
-## Passo 6: Rever e corrigir erros
+## Passo 6: Rever e corrigir erros {#step-6-review-and-fix-errors}
 
 Antes de concluir a importação, o Twenty valida os seus dados:
 
@@ -135,7 +135,7 @@ Antes de concluir a importação, o Twenty valida os seus dados:
 3. **Corrija os erros diretamente** — clique numa célula e edite o valor
 4. **Remova as linhas problemáticas** — clique no X para ignorar essa linha
 
-### Erros comuns na importação de empresas
+### Erros comuns na importação de empresas {#common-company-import-errors}
 
 | Erro                            | Causa                          | Solução                                            |
 | ------------------------------- | ------------------------------ | -------------------------------------------------- |
@@ -143,14 +143,14 @@ Antes de concluir a importação, o Twenty valida os seus dados:
 | **Formato de domínio inválido** | Formato incorreto              | Use `https://domain.com`                           |
 | **Campo obrigatório ausente**   | O campo obrigatório está vazio | Preencha o valor ou remova a linha                 |
 
-## Passo 7: Concluir a importação
+## Passo 7: Concluir a importação {#step-7-complete-the-import}
 
 1. Revise o resumo da importação
 2. Clique em **Confirm** para importar
 3. Aguarde a conclusão da importação
 4. Verifique consultando alguns registos
 
-## Após importar empresas
+## Após importar empresas {#after-importing-companies}
 
 Agora pode importar registos que se ligam a Empresas:
 
@@ -158,7 +158,7 @@ Agora pode importar registos que se ligam a Empresas:
 2. **Importar Oportunidades** — ligue-as a Empresas
 3. **Verifique a importação** — faça uma verificação pontual de alguns registos para garantir que os dados estão corretos
 
-## Atualizar Empresas existentes
+## Atualizar Empresas existentes {#updating-existing-companies}
 
 Para atualizar empresas em vez de criar novas:
 
@@ -168,7 +168,7 @@ Para atualizar empresas em vez de criar novas:
 
 Veja [Como Atualizar Registos Existentes](/pt/user-guide/data-migration/how-tos/update-existing-records-via-import) para obter detalhes.
 
-## Perguntas Frequentes
+## Perguntas Frequentes {#faq}
 
 <AccordionGroup>
   <Accordion title="Porque é que duas Empresas não podem ter o mesmo domínio?">
@@ -192,7 +192,7 @@ Veja [Como Atualizar Registos Existentes](/pt/user-guide/data-migration/how-tos/
   </Accordion>
 </AccordionGroup>
 
-## Resolução de Problemas
+## Resolução de Problemas {#troubleshooting}
 
 Está a ter problemas? Consulte:
 

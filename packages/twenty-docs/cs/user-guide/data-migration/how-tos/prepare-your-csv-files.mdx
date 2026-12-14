@@ -5,11 +5,11 @@ description: Kompletní návod krok za krokem, jak naformátovat data pro import
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Přehled
+## Přehled {#overview}
 
 Tento průvodce vás provede přípravou vašeho souboru CSV pro úspěšný import. Postupujte podle těchto kroků, abyste předešli chybám.
 
-## Krok 1: Zkontrolujte požadavky na soubor
+## Krok 1: Zkontrolujte požadavky na soubor {#step-1-check-file-requirements}
 
 Než začnete, ujistěte se, že váš soubor splňuje tyto požadavky:
 
@@ -22,7 +22,7 @@ Než začnete, ujistěte se, že váš soubor splňuje tyto požadavky:
 
 <Note>U datasetů větších než 10 000 záznamů je rozdělte do více souborů nebo použijte [import přes API](/cs/user-guide/data-migration/how-tos/import-data-via-api).</Note>
 
-## Krok 2: Stáhněte si ukázkový soubor
+## Krok 2: Stáhněte si ukázkový soubor {#step-2-download-the-sample-file}
 
 **Toto je nejdůležitější krok.** Ukázkový soubor ukazuje přesné názvy sloupců a formát, který Twenty očekává.
 
@@ -33,7 +33,7 @@ Než začnete, ujistěte se, že váš soubor splňuje tyto požadavky:
 
 <Note>**Profesionální tip:** Místo toho exportujte několik existujících záznamů. Tím získáte reálné příklady, jak mají být data naformátována, a názvy sloupců se během importu namapují automaticky.</Note>
 
-## Krok 3: Odstraňte duplicitní hodnoty
+## Krok 3: Odstraňte duplicitní hodnoty {#step-3-remove-duplicate-values}
 
 Twenty vynucuje jedinečnost u některých polí. Duplicity způsobí chyby při importu.
 
@@ -51,16 +51,16 @@ Twenty vynucuje jedinečnost u některých polí. Duplicity způsobí chyby při
 
 <Warning>**Dočasně smazané záznamy se započítávají do jedinečnosti.** Záznamy v Command Menu → See deleted records způsobí chyby kvůli duplicitám. Trvale je smažte, nebo je obnovte a aktualizujte.</Warning>
 
-## Krok 4: Správně naformátujte každý typ pole
+## Krok 4: Správně naformátujte každý typ pole {#step-4-format-each-field-type-correctly}
 
 Různé typy polí vyžadují specifické formáty. Zde je úplný přehled:
 
-### Textová pole
+### Textová pole {#text-fields}
 
 * Není vyžadováno žádné speciální formátování
 * Počáteční a koncové mezery jsou automaticky oříznuty
 
-### E‑mailová pole
+### E‑mailová pole {#email-fields}
 
 * Musí být ve validním formátu e‑mailu: `name@domain.com`
 * Musí být jedinečné (žádné duplicity v souboru ani v Twenty)
@@ -70,7 +70,7 @@ Různé typy polí vyžadují specifické formáty. Zde je úplný přehled:
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Doménová pole
+### Doménová pole {#domain-fields}
 
 * **Doporučený formát**: `https://domain.com`
 * Odpovídá formátu používanému synchronizací schránky/kalendáře (předchází duplicitám)
@@ -79,7 +79,7 @@ Různé typy polí vyžadují specifické formáty. Zde je úplný přehled:
   * **Doména / URL domény**: `https://domain.com`
 * Musí být jedinečné v rámci vašeho souboru i v Twenty
 
-### Telefonní pole
+### Telefonní pole {#phone-fields}
 
 Telefon je **vnořené pole**, které vyžaduje více sloupců:
 
@@ -89,7 +89,7 @@ Telefon je **vnořené pole**, které vyžaduje více sloupců:
 | **Telefony / Kód země hlavního telefonu**              | `US`         |
 | **Telefony / Mezinárodní předvolba hlavního telefonu** | `+1`         |
 
-### Adresní pole
+### Adresní pole {#address-fields}
 
 Adresa je **vnořené pole** s více sloupci (některé mohou zůstat prázdné):
 
@@ -100,20 +100,20 @@ Adresa je **vnořené pole** s více sloupci (některé mohou zůstat prázdné)
 * **Adresa / Země**: Název země
 * **Adresa / PSČ**: Poštovní/ZIP kód
 
-### Datumová pole
+### Datumová pole {#date-fields}
 
 Používejte jednotný formát v celém souboru:
 
 * `YYYY-MM-DD` (doporučeno): `2024-03-15`
 * ISO 8601: `2024-03-15T10:30:00Z`
 
-### Číselná pole
+### Číselná pole {#number-fields}
 
 * Pouze čísla (bez textu)
 * Pro desetinná místa použijte tečku: `1234.56`
 * Bez oddělovačů tisíců (ne `1,234.56`)
 
-### Měnová pole
+### Měnová pole {#currency-fields}
 
 Měna je **vnořené pole** vyžadující dva sloupce, které musí být oba vyplněny:
 
@@ -122,13 +122,13 @@ Měna je **vnořené pole** vyžadující dva sloupce, které musí být oba vyp
 | **Částka / Částka** | `1234.56` |
 | **Částka / Měna**   | `USD`     |
 
-### Booleovská pole
+### Booleovská pole {#boolean-fields}
 
 Používejte velká písmena: `TRUE` nebo `FALSE`
 
 <Warning>Malá písmena `true` nebo `false` nebudou fungovat.</Warning>
 
-### Výběrová Pole
+### Výběrová Pole {#select-fields}
 
 Použijte název API možnosti, nikoli zobrazovaný štítek.
 
@@ -141,7 +141,7 @@ Použijte název API možnosti, nikoli zobrazovaný štítek.
 
 <Note>Nové možnosti výběru se nevytvářejí automaticky. Přidejte je v **Nastavení → Datový model** před importem.</Note>
 
-### Pole s vícenásobným výběrem
+### Pole s vícenásobným výběrem {#multi-select-fields}
 
 Použijte názvy API ve formátu pole:
 
@@ -149,7 +149,7 @@ Použijte názvy API ve formátu pole:
 ["VALUE1","VALUE2"]
 ```
 
-### Pole typu array
+### Pole typu array {#array-fields}
 
 Použijte formát JSON pole:
 
@@ -157,11 +157,11 @@ Použijte formát JSON pole:
 ["value1","value2"]
 ```
 
-### Hodnoticí pole
+### Hodnoticí pole {#rating-fields}
 
 Použijte formát: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4` nebo `RATING_5`
 
-### Pole odkazů/URL
+### Pole odkazů/URL {#links/url-fields}
 
 Vyplňte oba sloupce:
 
@@ -174,7 +174,7 @@ Pro sekundární odkazy použijte sloupec **Odkazy / Sekundární odkazy**:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### JSON pole
+### JSON pole {#json-fields}
 
 Použijte platný formát JSON:
 
@@ -182,13 +182,13 @@ Použijte platný formát JSON:
 {"key":"value","key2":"value2"}
 ```
 
-### ID pole
+### ID pole {#id-fields}
 
 * **Volitelné**: Twenty automaticky generuje ID, pokud nejsou zadána
 * **Formát**: UUID (např. `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`)
 * **Využití**: Zahrňte ID pro aktualizaci existujících záznamů místo vytváření nových
 
-## Krok 5: Přidejte relační sloupce (pokud propojujete záznamy)
+## Krok 5: Přidejte relační sloupce (pokud propojujete záznamy) {#step-5-add-relation-columns-if-linking-records}
 
 Chcete-li propojit záznamy s jinými objekty (např. lidi se společnostmi), přidejte sloupec s jedinečným identifikátorem souvisejícího záznamu.
 
@@ -222,7 +222,7 @@ Nadřazený záznam musí existovat dříve, než na něj můžete odkazovat.
 
 Podrobné pokyny najdete v [Jak importovat relace](/cs/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv).
 
-## Krok 6: Ujistěte se, že pole v Twenty existují
+## Krok 6: Ujistěte se, že pole v Twenty existují {#step-6-ensure-fields-exist-in-twenty}
 
 Import vytváří záznamy, nikoli pole. Všechna pole, která chcete importovat, musí již existovat ve vašem datovém modelu.
 
@@ -233,7 +233,7 @@ Import vytváří záznamy, nikoli pole. Všechna pole, která chcete importovat
 3. Vytvořte všechna vlastní pole, která potřebujete
 4. Poznamenejte si přesné názvy polí (musí odpovídat názvům sloupců)
 
-## Krok 7: Závěrečný kontrolní seznam
+## Krok 7: Závěrečný kontrolní seznam {#step-7-final-checklist}
 
 Před nahráním souboru ověřte:
 
@@ -249,7 +249,7 @@ Před nahráním souboru ověřte:
 <Check>Nadřazené záznamy byly importovány před podřízenými</Check>
 <Check>Relační sloupce odkazují na existující záznamy</Check>
 
-## Časté chyby, kterým se vyhnout
+## Časté chyby, kterým se vyhnout {#common-mistakes-to-avoid}
 
 | Chyba                                          | Řešení                                         |
 | ---------------------------------------------- | ---------------------------------------------- |
@@ -260,7 +260,7 @@ Před nahráním souboru ověřte:
 | Nesprávný formát domény                        | Používejte konzistentně `https://domain.com`   |
 | Mapování více jedinečných polí pro relace      | Mapujte pouze JEDNO (doména NEBO id, ne obojí) |
 
-## Další kroky
+## Další kroky {#next-steps}
 
 Váš soubor je připraven! Nyní:
 

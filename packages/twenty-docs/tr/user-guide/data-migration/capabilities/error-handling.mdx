@@ -5,11 +5,11 @@ description: Onaylamadan önce içe aktarma hatalarını doğrudan kullanıcı a
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## İçe Aktarma Öncesi Doğrulama
+## İçe Aktarma Öncesi Doğrulama {#pre-import-validation}
 
 Dosyanızı yükleyip alanları eşledikten sonra, Twenty verilerinizi içe aktarmadan **önce** doğrular. Bu, mevcut verilerinizi etkilemeden hataları yakalayıp düzeltmenizi sağlar.
 
-## Nasıl Çalışır
+## Nasıl Çalışır {#how-it-works}
 
 1. CSV dosyanızı **yükleyin**
 2. Sütunlarınızı Twenty alanlarıyla **eşleyin**
@@ -19,7 +19,7 @@ Dosyanızı yükleyip alanları eşledikten sonra, Twenty verilerinizi içe akta
 
 <VimeoEmbed videoId="1145273857" title="Video gösterimi" />
 
-## Hata Görüntüleme
+## Hata Görüntüleme {#error-display}
 
 Sorun içeren satırlar **sarı** renkle vurgulanır. Şunları yapabilirsiniz:
 
@@ -28,9 +28,9 @@ Sorun içeren satırlar **sarı** renkle vurgulanır. Şunları yapabilirsiniz:
 
 Bu satır içi düzenleme zaman kazandırır — e-tablonuza geri dönüp hataları düzeltmenize ve yeniden yüklemenize gerek yoktur.
 
-## Yaygın Hata Türleri
+## Yaygın Hata Türleri {#common-error-types}
 
-### Yinelenen Değerler
+### Yinelenen Değerler {#duplicate-values}
 
 **Neden**: Benzersiz bir alan (e-posta, alan adı) Twenty'de zaten mevcut veya dosyanızda iki kez görünüyor.
 
@@ -41,7 +41,7 @@ Bu satır içi düzenleme zaman kazandırır — e-tablonuza geri dönüp hatala
 
 Benzersizliğin nasıl sağlandığı hakkında daha fazla bilgi için [Benzersizlik Kısıtları](/tr/user-guide/data-migration/capabilities/uniqueness-constraints) bölümüne bakın.
 
-### Geçersiz Biçim
+### Geçersiz Biçim {#invalid-format}
 
 **Neden**: Veriler beklenen biçimle eşleşmiyor (ör. geçersiz e-posta, yanlış tarih biçimi).
 
@@ -49,13 +49,13 @@ Benzersizliğin nasıl sağlandığı hakkında daha fazla bilgi için [Benzersi
 
 Her alan türü için beklenen biçimi görmek üzere [Alan Eşleme](/tr/user-guide/data-migration/capabilities/field-mapping) bölümüne bakın.
 
-### Zorunlu Alanlar Eksik
+### Zorunlu Alanlar Eksik {#missing-required-fields}
 
 **Neden**: Zorunlu bir alan boş.
 
 **Düzeltme**: Zorunlu alana bir değer girin veya satırı kaldırın.
 
-### İlişki Bulunamadı
+### İlişki Bulunamadı {#relation-not-found}
 
 **Neden**: Atıf yapılan kayıt mevcut değil (ör. içe aktarılmamış bir Şirket alan adı).
 
@@ -66,7 +66,7 @@ Her alan türü için beklenen biçimi görmek üzere [Alan Eşleme](/tr/user-gu
 
 Doğru içe aktarma sırası ve kayıtların nasıl ilişkilendirileceği hakkında bilgi için [İlişkileri İçe Aktarma](/tr/user-guide/data-migration/capabilities/import-relations) bölümüne bakın.
 
-## Daha Az Hata İçin İpuçları
+## Daha Az Hata İçin İpuçları {#tips-for-fewer-errors}
 
 1. Dosyanızı içe aktarmadan önce beklenen biçimi görmek için **şablonu indirin**
 2. Önce e-tabloda verilerinizi **temizleyin**

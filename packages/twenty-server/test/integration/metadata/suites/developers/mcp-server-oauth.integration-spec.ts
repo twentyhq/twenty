@@ -168,7 +168,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
   });
 
   afterAll(async () => {
-    await deleteMcpServer(mcpServer.id);
+    await deleteMcpServer({ id: mcpServer.id });
     await fakeMcpServer.close();
     await updateConfigVariable({
       input: { key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS', value: [] },
@@ -192,7 +192,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
   });
 
   it('asks to sign in when the server rejects an unauthenticated sync', async () => {
-    const response = await syncMcpServerTools(mcpServer.id);
+    const response = await syncMcpServerTools({ id: mcpServer.id });
 
     expect(response.body.data.syncMcpServerTools).toMatchObject({
       tools: [],
@@ -262,7 +262,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
     expect(connectedAccounts[0].accessToken).toMatch(/^enc:v2:/);
     expect(connectedAccounts[0].refreshToken).toMatch(/^enc:v2:/);
 
-    const syncResponse = await syncMcpServerTools(mcpServer.id);
+    const syncResponse = await syncMcpServerTools({ id: mcpServer.id });
 
     expect(syncResponse.body.data.syncMcpServerTools.toolsSyncError).toBeNull();
     expect(
@@ -291,7 +291,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
     await expireAccessToken();
     const tokenRequestCount = fakeMcpServer.oauth.tokenRequests.length;
 
-    const syncResponse = await syncMcpServerTools(mcpServer.id);
+    const syncResponse = await syncMcpServerTools({ id: mcpServer.id });
 
     expect(syncResponse.body.data.syncMcpServerTools.toolsSyncError).toBeNull();
 
@@ -308,14 +308,14 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
       await readConnectedAccounts(getConnectionProviderId());
 
     await expireAccessToken();
-    await syncMcpServerTools(mcpServer.id);
+    await syncMcpServerTools({ id: mcpServer.id });
     await globalThis.testDataSource.query(
       `UPDATE core."connectedAccount" SET "refreshToken" = $2 WHERE "connectionProviderId" = $1`,
       [getConnectionProviderId(), consumedRefreshToken],
     );
     await expireAccessToken();
 
-    const syncResponse = await syncMcpServerTools(mcpServer.id);
+    const syncResponse = await syncMcpServerTools({ id: mcpServer.id });
     const [connectedAccount] = await readConnectedAccounts(
       getConnectionProviderId(),
     );
@@ -338,7 +338,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
 
     fakeMcpServer.oauth.issuedAccessTokens.clear();
 
-    const syncResponse = await syncMcpServerTools(mcpServer.id);
+    const syncResponse = await syncMcpServerTools({ id: mcpServer.id });
     const [refreshedConnectedAccount] = await readConnectedAccounts(
       getConnectionProviderId(),
     );
@@ -359,7 +359,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
     fakeMcpServer.oauth.issuedAccessTokens.clear();
     fakeMcpServer.oauth.issuedRefreshTokens.clear();
 
-    const syncResponse = await syncMcpServerTools(mcpServer.id);
+    const syncResponse = await syncMcpServerTools({ id: mcpServer.id });
     const [revokedConnectedAccount] = await readConnectedAccounts(
       getConnectionProviderId(),
     );
@@ -380,8 +380,8 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
     await expireAccessToken();
 
     const syncResponses = await Promise.all([
-      syncMcpServerTools(mcpServer.id),
-      syncMcpServerTools(mcpServer.id),
+      syncMcpServerTools({ id: mcpServer.id }),
+      syncMcpServerTools({ id: mcpServer.id }),
     ]);
     const [refreshedConnectedAccount] = await readConnectedAccounts(
       getConnectionProviderId(),
@@ -524,7 +524,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
       expect.objectContaining({ provider: 'app', scope: 'WORKSPACE' }),
     ]);
 
-    const syncResponse = await syncMcpServerTools(mcpServer.id);
+    const syncResponse = await syncMcpServerTools({ id: mcpServer.id });
 
     expect(syncResponse.body.data.syncMcpServerTools.toolsSyncError).toBeNull();
   });
@@ -540,7 +540,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
 
     assertIsDefinedOrThrow(otherMcpServer.connectionProviderId);
 
-    await deleteMcpServer(otherMcpServer.id);
+    await deleteMcpServer({ id: otherMcpServer.id });
 
     expect(
       await readConnectionProvider(otherMcpServer.connectionProviderId),
@@ -571,7 +571,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
       ).toEqual([oauthClient.clientId, oauthClient.clientId]);
     } finally {
       mcpServer = previousMcpServer;
-      await deleteMcpServer(otherMcpServer.id);
+      await deleteMcpServer({ id: otherMcpServer.id });
     }
   });
 
@@ -590,9 +590,9 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
 
       laterSignInMcpServer.startRequiringSignIn();
 
-      const syncResponse = await syncMcpServerTools(
-        laterSignInMcpServerRecord.id,
-      );
+      const syncResponse = await syncMcpServerTools({
+        id: laterSignInMcpServerRecord.id,
+      });
 
       expect(syncResponse.body.data.syncMcpServerTools).toMatchObject({
         connectionProviderId: expect.any(String),
@@ -601,7 +601,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
           'This MCP server requires signing in. Connect an account to use it.',
       });
     } finally {
-      await deleteMcpServer(laterSignInMcpServerRecord.id);
+      await deleteMcpServer({ id: laterSignInMcpServerRecord.id });
       await laterSignInMcpServer.close();
     }
   });
@@ -619,7 +619,7 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
     try {
       expect(openMcpServerRecord.connectionProviderId).toBeNull();
     } finally {
-      await deleteMcpServer(openMcpServerRecord.id);
+      await deleteMcpServer({ id: openMcpServerRecord.id });
       await openMcpServer.close();
     }
   });

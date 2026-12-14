@@ -2,6 +2,13 @@ import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
 
 import { buildWorkflowActorMetadata } from 'src/modules/workflow/workflow-executor/utils/build-workflow-actor-metadata.util';
 
+const WORKFLOW_INITIATOR: ActorMetadata = {
+  source: FieldActorSource.WORKFLOW,
+  workspaceMemberId: null,
+  name: 'Churn win-back',
+  context: { workflowId: 'workflow-id' },
+};
+
 const MEMBER_INITIATOR: ActorMetadata = {
   source: FieldActorSource.MANUAL,
   workspaceMemberId: 'member-id',
@@ -14,10 +21,10 @@ type WorkflowActorInput = Parameters<typeof buildWorkflowActorMetadata>[0];
 const buildExecutionContext = (
   overrides: Partial<WorkflowActorInput> = {},
 ): WorkflowActorInput => ({
-  isActingOnBehalfOfUser: false,
-  initiator: MEMBER_INITIATOR,
+  initiator: WORKFLOW_INITIATOR,
   workflowId: 'workflow-id',
   workflowName: 'Churn win-back',
+  application: { id: 'application-id' },
   ...overrides,
 });
 
@@ -27,7 +34,7 @@ describe('buildWorkflowActorMetadata', () => {
       source: FieldActorSource.WORKFLOW,
       name: 'Churn win-back',
       workspaceMemberId: null,
-      context: { workflowId: 'workflow-id' },
+      context: { workflowId: 'workflow-id', applicationId: 'application-id' },
     });
   });
 
@@ -41,7 +48,7 @@ describe('buildWorkflowActorMetadata', () => {
   it('keeps the member as the actor of a run they launched, and records the workflow', () => {
     expect(
       buildWorkflowActorMetadata(
-        buildExecutionContext({ isActingOnBehalfOfUser: true }),
+        buildExecutionContext({ initiator: MEMBER_INITIATOR }),
       ),
     ).toEqual({
       ...MEMBER_INITIATOR,

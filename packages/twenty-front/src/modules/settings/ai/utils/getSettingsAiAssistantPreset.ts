@@ -1,5 +1,4 @@
 import { type AiChatAssistantProfile } from 'twenty-shared/ai';
-import { fastDeepEqual } from 'twenty-shared/utils';
 
 export const getSettingsAiAssistantPreset = ({
   value,
@@ -7,4 +6,11 @@ export const getSettingsAiAssistantPreset = ({
 }: {
   value: AiChatAssistantProfile;
   presets: readonly AiChatAssistantProfile[];
-}) => presets.find((preset) => fastDeepEqual(preset, value));
+}) =>
+  presets.find(
+    (preset) =>
+      preset.displayName === value.displayName &&
+      preset.avatarShape === value.avatarShape &&
+      preset.avatarColor === value.avatarColor &&
+      preset.avatarFace === value.avatarFace,
+  );

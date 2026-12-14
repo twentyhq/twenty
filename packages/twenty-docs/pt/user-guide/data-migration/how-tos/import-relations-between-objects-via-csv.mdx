@@ -3,13 +3,13 @@ title: Importar Relações Entre Objetos via CSV
 description: Guia completo, passo a passo, para associar registos durante a importação de CSV.
 ---
 
-## Visão Geral
+## Visão Geral {#overview}
 
 Este guia orienta-o na importação de relações entre objetos — por exemplo, ligar Pessoas a Empresas ou Oportunidades a Pessoas.
 
 <Note>**O que pode ser importado:** Apenas relações um-para-muitos que apontem para um único tipo de objeto. Relações que apontam para vários tipos de objeto (como Notas ligadas a Pessoas E Empresas) ainda não são suportadas para importação.</Note>
 
-## Compreender as Relações
+## Compreender as Relações {#understanding-relations}
 
 ### O que é uma relação "Um-para-Muitos"?
 
@@ -21,7 +21,7 @@ Numa relação um-para-muitos:
 
 O lado "um" é o **pai**. O lado "muitos" é o **filho**.
 
-### Relações Comuns no Twenty
+### Relações Comuns no Twenty {#common-relations-in-twenty}
 
 | Relação                  | Lado "Um" (Pai) | Lado "Muitos" (Filho) |
 | ------------------------ | --------------- | --------------------- |
@@ -39,7 +39,7 @@ Antes de importar, determine qual objeto é o pai e qual é o filho.
 * Uma Empresa → Muitas Pessoas ✓ (A Empresa é o pai)
 * Uma Pessoa → Muitas Empresas ✗ (Isto está errado — uma pessoa pertence a uma empresa)
 
-## Passo 2: Importe primeiro os registos pai
+## Passo 2: Importe primeiro os registos pai {#step-2-import-the-parent-records-first}
 
 O pai (lado "um") deve existir no Twenty antes de poder referenciá-lo.
 
@@ -69,7 +69,7 @@ Precisa de referenciar o registo pai usando um **identificador único**. Opçõe
 
 <Note>**Recomendado:** Use `domain` para Empresas e `email` para Pessoas. São legíveis por humanos e fáceis de verificar na sua folha de cálculo.</Note>
 
-### Encontrar o identificador
+### Encontrar o identificador {#finding-the-identifier}
 
 Se precisar do `id`:
 
@@ -77,7 +77,7 @@ Se precisar do `id`:
 2. A exportação inclui a coluna `id`
 3. Use estes IDs no seu ficheiro de registos filho
 
-## Passo 4: Verifique se o campo de relação existe
+## Passo 4: Verifique se o campo de relação existe {#step-4-verify-the-relation-field-exists}
 
 Antes de importar, garanta que o campo de relação existe entre os seus objetos.
 
@@ -91,11 +91,11 @@ Antes de importar, garanta que o campo de relação existe entre os seus objetos
    * Selecione o tipo **Relação**
    * Escolha o objeto pai
 
-## Passo 5: Prepare o seu ficheiro CSV
+## Passo 5: Prepare o seu ficheiro CSV {#step-5-prepare-your-csv-file}
 
 Adicione uma coluna ao seu CSV de registos filho que faça referência ao pai utilizando o seu identificador único.
 
-### Exemplo: Pessoas ligadas a Empresas
+### Exemplo: Pessoas ligadas a Empresas {#example-people-linking-to-companies}
 
 **O seu CSV de Pessoas:**
 
@@ -108,7 +108,7 @@ Bob,Johnson,bob@techstart.io,Developer,https://techstart.io
 
 A coluna `companyDomain` faz referência ao domínio da Empresa.
 
-### Requisitos de Formato
+### Requisitos de Formato {#format-requirements}
 
 | Identificador | Formato        | Exemplo                                |
 | ------------- | -------------- | -------------------------------------- |
@@ -122,13 +122,13 @@ A coluna `companyDomain` faz referência ao domínio da Empresa.
 Use `https://domain.com` (não apenas `domain.com`). Isto corresponde à forma como a Twenty armazena domínios de Empresas e evita erros de correspondência.
 </Warning>
 
-### Regras Importantes
+### Regras Importantes {#important-rules}
 
 1. **Correspondência exata obrigatória** — o valor deve corresponder exatamente ao registo pai
 2. **Mapeie apenas UM identificador único** — não inclua `companyId` E `companyDomain`
 3. **Sensível a maiúsculas/minúsculas** — `Acme.com` ≠ `acme.com`
 
-## Passo 6: Carregue e mapeie a relação
+## Passo 6: Carregue e mapeie a relação {#step-6-upload-and-map-the-relation}
 
 1. Navegue até ao objeto filho (por exemplo, Pessoas)
 2. Clique em **⋮** → **Importar registos**
@@ -141,7 +141,7 @@ Use `https://domain.com` (não apenas `domain.com`). Isto corresponde à forma c
 
 A Twenty ligará automaticamente cada registo filho ao pai correspondente.
 
-## Passo 7: Verifique a importação
+## Passo 7: Verifique a importação {#step-7-verify-the-import}
 
 Após a importação:
 
@@ -149,7 +149,7 @@ Após a importação:
 2. Verifique se o campo de relação mostra o pai correto (por exemplo, Empresa)
 3. Abra um registo pai e verifique a secção de registos relacionados
 
-## Erros Comuns a Evitar
+## Erros Comuns a Evitar {#common-mistakes-to-avoid}
 
 | Erro                                           | Problema                                         | Solução                                                                |
 | ---------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------- |
@@ -160,7 +160,7 @@ Após a importação:
 | **Registos inexistentes**                      | O registo pai não existe no Twenty               | Importe primeiro os registos pai ou verifique se há erros ortográficos |
 | **Incompatibilidade de maiúsculas/minúsculas** | `Acme.com` no ficheiro mas `acme.com` no Twenty  | Garanta correspondência exata de maiúsculas/minúsculas                 |
 
-## Ligar a Membros do Espaço de Trabalho
+## Ligar a Membros do Espaço de Trabalho {#linking-to-workspace-members}
 
 Ao ligar a Membros do Espaço de Trabalho (a sua equipa):
 
@@ -173,7 +173,7 @@ Follow up with client,john@yourcompany.com
 Review proposal,jane@yourcompany.com
 ```
 
-## Perguntas Frequentes
+## Perguntas Frequentes {#faq}
 
 <AccordionGroup>
   <Accordion title="E se o meu registo pai não tiver um domínio ou email?">
@@ -216,7 +216,7 @@ Review proposal,jane@yourcompany.com
 Se estiver a receber erros de "not found", mas o registo parece existir, verifique Menu de Comandos → Ver registos eliminados. O pai pode ter sido eliminado logicamente.
 </Warning>
 
-## Resolução de Problemas
+## Resolução de Problemas {#troubleshooting}
 
 Está a ter problemas? Consulte:
 

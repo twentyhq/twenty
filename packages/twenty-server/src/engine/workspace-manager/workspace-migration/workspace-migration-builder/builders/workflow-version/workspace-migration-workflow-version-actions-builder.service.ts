@@ -46,7 +46,7 @@ export class WorkspaceMigrationWorkflowVersionActionsBuilderService extends Work
       action: {
         type: 'create',
         metadataName: 'workflowVersion',
-        flatEntity: flatWorkflowVersionToValidate,
+        flatEntities: [flatWorkflowVersionToValidate],
       },
     };
   }

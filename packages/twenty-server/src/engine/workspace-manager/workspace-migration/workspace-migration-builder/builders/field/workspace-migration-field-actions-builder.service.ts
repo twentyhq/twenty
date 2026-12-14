@@ -45,7 +45,7 @@ export class WorkspaceMigrationFieldActionsBuilderService extends WorkspaceEntit
       action: {
         type: 'create',
         metadataName: 'fieldMetadata',
-        flatEntity: flatFieldMetadataToValidate,
+        flatEntities: [flatFieldMetadataToValidate],
       },
     };
   }

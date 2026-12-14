@@ -19,14 +19,24 @@ describe('extractOrderByFieldNames', () => {
     });
   });
 
-  it('should extract nested composite sub-field names', () => {
+  it('should collect composite sub-fields within and across sort entries', () => {
     const orderBy: RecordGqlOperationOrderBy = [
-      { name: { firstName: 'AscNullsFirst', lastName: 'DescNullsLast' } },
+      {
+        address: {
+          addressCity: 'AscNullsFirst',
+          addressCountry: 'DescNullsLast',
+        },
+      },
+      { address: { addressPostcode: 'AscNullsLast' } },
     ];
 
     expect(extractOrderByFieldNames(orderBy)).toEqual({
       id: true,
-      name: { firstName: true, lastName: true },
+      address: {
+        addressCity: true,
+        addressCountry: true,
+        addressPostcode: true,
+      },
     });
   });
 
@@ -34,6 +44,7 @@ describe('extractOrderByFieldNames', () => {
     const orderBy: RecordGqlOperationOrderBy = [
       {
         name: { firstName: 'AscNullsFirst', meta: { source: 'AscNullsFirst' } },
+        owner: { name: { firstName: 'AscNullsFirst' } },
       },
     ];
 

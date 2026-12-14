@@ -69,7 +69,7 @@ describe('resolveAgentChatReplyDecision', () => {
     ).toBe(AgentChatReplyDecision.SKIP);
   });
 
-  it('skips an unmentioned automatic message while Ada is absent', () => {
+  it('skips an unmentioned automatic message while Marcel is absent', () => {
     expect(
       resolveAgentChatReplyDecision({
         ...DEFAULT_REPLY_CONTEXT,

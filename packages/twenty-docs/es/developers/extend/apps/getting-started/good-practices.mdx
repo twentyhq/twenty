@@ -5,7 +5,7 @@ description: Cómo desarrollar una aplicación que funcione y escale bien en muc
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 La API de Twenty acepta **500 solicitudes por minuto por registro de aplicación** para las solicitudes que una aplicación realiza en su propio nombre: ejecuciones sin ninguna persona detrás (cron, webhooks, hooks de instalación) y clientes creados con `runAs: 'application'`. El presupuesto se comparte entre todos los espacios de trabajo que instalaron la aplicación, y las solicitudes que lo superan se rechazan con un `429`. Las solicitudes realizadas como la persona que activó una ejecución cuentan para los límites de esa persona en su lugar. Las prácticas siguientes mantienen una aplicación dentro de ese presupuesto a medida que aumenta su número de instalaciones, y dentro de los límites de los servicios a los que llama.
 

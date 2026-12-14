@@ -3,31 +3,31 @@ title: Používání větví v pracovních postupech
 description: Pochopte, jak větve fungují a jak řídit, která cesta se provede.
 ---
 
-## Jak větve fungují
+## Jak větve fungují {#how-branches-work}
 
 V editoru pracovních postupů můžete vytvářet více cest (větví) vycházejících z jediného uzlu. To vám umožní vytvářet složité automatizace s různými výsledky.
 
 **Důležité**: Když se pracovní postup spustí, **všechny větve se ve výchozím nastavení spouštějí paralelně**. Neexistuje žádná vestavěná "if/else" logika pro výběr jedné větve před jinou—každá cesta poběží současně.
 
-## Řízení, která větev se spustí
+## Řízení, která větev se spustí {#controlling-which-branch-runs}
 
 Chcete-li provést pouze jednu větev na základě konkrétních podmínek, **přidejte na začátek každé větve uzel Filter**.
 
-### Ukázkové nastavení
+### Ukázkové nastavení {#example-setup}
 
 1. Vytvořte pracovní postup s více větvemi z jednoho uzlu
 2. Přidejte uzel **Filter** jako první krok v každé větvi
 3. Na každém uzlu Filter nastavte podmínky, které určují, kdy má daná větev pokračovat
 4. Pokračovat bude pouze větev (případně větve), u níž jsou splněny podmínky uzlu Filter
 
-### Jak fungují filtry
+### Jak fungují filtry {#how-filters-work}
 
 * Pokud je podmínka Filter **splněna**: Větev pokračuje v provádění
 * Pokud podmínka Filter **není splněna**: Větev se zastaví na uzlu Filter
 
 Tím efektivně vytvoříte podmíněnou logiku, v níž se na základě vašich dat spustí pouze příslušná větev.
 
-## Příklad: Směrování podle výše obchodu
+## Příklad: Směrování podle výše obchodu {#example-route-by-deal-size}
 
 **Scénář**: Když je obchod uzavřen, odešlete různé oznámení podle výše obchodu.
 
@@ -37,7 +37,7 @@ Tím efektivně vytvoříte podmíněnou logiku, v níž se na základě vašich
 
 Obě větve se spustí, ale za svým uzlem Filter bude pokračovat pouze ta, která odpovídá částce obchodu.
 
-## Vytváření větví
+## Vytváření větví {#creating-branches}
 
 <Note>
 Chcete-li vytvořit novou větev z existujícího kroku, klikněte na tlačítko **+** u kroku a přidejte svou akci. Více větví můžete přidat opakovaným kliknutím na **+**.
@@ -49,7 +49,7 @@ Chcete-li vytvořit novou větev z existujícího kroku, klikněte na tlačítko
 4. Pro vytvoření dalších větví klikněte znovu na **+** u stejného kroku
 5. Každá větev může mít vlastní posloupnost akcí
 
-## Sloučení větví zpět do jedné
+## Sloučení větví zpět do jedné {#merging-branches-back-together}
 
 Po dokončení práce paralelních větví je můžete sloučit zpět do jedné cesty:
 
@@ -58,7 +58,7 @@ Po dokončení práce paralelních větví je můžete sloučit zpět do jedné 
 3. Přetáhněte spojení z posledního kroku každé větve do tohoto nového kroku
 4. Sloučený krok před spuštěním počká na dokončení všech připojených větví
 
-### Příklad: Zpracovat a poté upozornit
+### Příklad: Zpracovat a poté upozornit {#example-process-then-notify}
 
 ```
 Trigger
@@ -74,7 +74,7 @@ Trigger
 
 Potvrzovací e-mail je odeslán až po dokončení aktualizace zákazníka a vytvoření tiketu.
 
-## Osvědčené postupy
+## Osvědčené postupy {#best-practices}
 
 * Na začátku větví vždy používejte **uzly Filter**, když chcete podmíněné spouštění
 * Podmínky větví udržujte **vzájemně se vylučující**, abyste předešli duplicitním akcím
@@ -82,7 +82,7 @@ Potvrzovací e-mail je odeslán až po dokončení aktualizace zákazníka a vyt
 * **Přejmenujte kroky ve větvích** popisně, aby bylo jasné, co která cesta dělá
 * **Sloučte větve**, když po paralelním zpracování potřebujete závěrečnou akci
 
-## Související
+## Související {#related}
 
 * [Často kladené dotazy k pracovním postupům](/cs/user-guide/workflows/how-tos/need-more-help/workflows-faq) — odpovědi týkající se paralelního provádění
 * [Akce pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-actions) — dostupné akce pro větve

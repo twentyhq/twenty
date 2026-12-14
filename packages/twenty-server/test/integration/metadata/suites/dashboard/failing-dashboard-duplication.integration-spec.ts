@@ -8,7 +8,7 @@ import {
 import { duplicateOneDashboardQueryFactory } from 'test/integration/metadata/suites/dashboard/utils/duplicate-one-dashboard-query-factory.util';
 import { duplicateOneDashboard } from 'test/integration/metadata/suites/dashboard/utils/duplicate-one-dashboard.util';
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
-import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
+import { setObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/set-object-records-permissions.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequestWithMemberRole } from 'test/integration/metadata/suites/utils/make-metadata-api-request-with-member-role.util';
@@ -103,19 +103,14 @@ describe('Dashboard duplication should follow the caller role', () => {
     canReadObjectRecords: boolean;
     canUpdateObjectRecords: boolean;
   }) =>
-    upsertObjectPermissions({
-      expectToFail: false,
-      input: {
-        roleId: memberRoleId,
-        objectPermissions: [
-          {
-            objectMetadataId: dashboardObjectMetadataId,
-            canReadObjectRecords,
-            canUpdateObjectRecords,
-            canSoftDeleteObjectRecords: canUpdateObjectRecords,
-            canDestroyObjectRecords: canUpdateObjectRecords,
-          },
-        ],
+    setObjectRecordsPermissions({
+      roleId: memberRoleId,
+      objectPermission: {
+        objectMetadataId: dashboardObjectMetadataId,
+        canReadObjectRecords,
+        canUpdateObjectRecords,
+        canSoftDeleteObjectRecords: canUpdateObjectRecords,
+        canDestroyObjectRecords: canUpdateObjectRecords,
       },
     });
 

@@ -49,6 +49,7 @@ const StyledSummary = styled.div`
   color: ${themeCssVariables.font.color.secondary};
   font-weight: ${themeCssVariables.font.weight.regular};
   line-height: ${themeCssVariables.text.lineHeight.md};
+  white-space: normal;
 `;
 
 type AiChatToolCallApprovalDecidedDetailsProps = {
@@ -63,12 +64,13 @@ export const AiChatToolCallApprovalDecidedDetails = ({
   const { t } = useLingui();
   const theme = useTheme();
   const { proposal, status, feedback, error } = result;
-  const outcomeError =
-    error ??
-    (status === 'conflict'
-      ? t`The record changed since it was proposed, so nothing was run.`
-      : undefined);
   const { template } = proposal;
+  const conflictError =
+    template === 'application'
+      ? t`The app changed since it was proposed, so nothing was run.`
+      : t`The record changed since it was proposed, so nothing was run.`;
+  const outcomeError =
+    error ?? (status === 'conflict' ? conflictError : undefined);
   const { objectNameSingular, recordId } =
     getProposedToolCallRecordTarget(proposal);
 
@@ -83,11 +85,11 @@ export const AiChatToolCallApprovalDecidedDetails = ({
       return t`Rejected`;
     }
 
-    if (status === 'approved' || status === 'failed' || status === 'conflict') {
-      return t`Approved`;
+    if (status === 'skipped') {
+      return t`Cancelled`;
     }
 
-    return undefined;
+    return status === 'pending' ? undefined : t`Approved`;
   };
 
   const decisionLabel = getDecisionLabel();
@@ -147,6 +149,9 @@ export const AiChatToolCallApprovalDecidedDetails = ({
           toolCallId={toolCallId}
           objectNameSingular={objectNameSingular}
           values={proposal.arguments}
+          currentValues={
+            'currentValues' in proposal ? proposal.currentValues : undefined
+          }
           readonly
         />
       )}

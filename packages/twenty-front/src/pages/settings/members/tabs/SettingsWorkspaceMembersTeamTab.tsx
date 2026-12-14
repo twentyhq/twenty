@@ -3,6 +3,10 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DROPDOWN_OFFSET_Y } from '@/ui/layout/dropdown/constants/DropdownOffsetY';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
+import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
+import { SETTINGS_MEMBERS_SECTION_IDS } from '@/settings/members/constants/SettingsMembersSectionIds';
+import { SETTINGS_MEMBERS_TABS } from '@/settings/members/constants/SettingsMembersTabs';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -79,6 +83,11 @@ const StyledChevronWrapper = styled.div`
   justify-content: flex-end;
   width: 100%;
 `;
+
+const MANAGE_MEMBERS_SECTION =
+  SETTINGS_MEMBERS_PAGE.tabs[SETTINGS_MEMBERS_TABS.TABS_IDS.TEAM].sections[
+    SETTINGS_MEMBERS_SECTION_IDS.MANAGE_MEMBERS
+  ];
 
 export const SettingsWorkspaceMembersTeamTab = () => {
   const theme = useTheme();
@@ -163,141 +172,148 @@ export const SettingsWorkspaceMembersTeamTab = () => {
   }, [workspaceMembers, searchFilter]);
 
   return (
-    <Section.Root>
-      <Section.Header
-        title={t`Manage Members`}
-        description={t`Manage the members of your workspace here`}
-      />
-      <StyledSearchContainer>
-        <SearchInput
-          value={searchFilter}
-          onValueChange={handleSearchChange}
-          placeholder={t`Search a team member...`}
+    <SettingsSectionAnchor
+      sectionId={SETTINGS_MEMBERS_SECTION_IDS.MANAGE_MEMBERS}
+    >
+      <Section.Root>
+        <Section.Header
+          title={t(MANAGE_MEMBERS_SECTION.label)}
+          description={t`Manage the members of your workspace here`}
         />
-        <DropdownRoot type="menu" dropdownId="workspace-members-open-dropdown">
-          <Dropdown.Trigger
-            render={
-              <Button
-                startIcon={<IconArrowUpRight />}
-                size="md"
-                variant="outline"
-              >{t`Open`}</Button>
-            }
+        <StyledSearchContainer>
+          <SearchInput
+            value={searchFilter}
+            onValueChange={handleSearchChange}
+            placeholder={t`Search a team member...`}
           />
-          <DropdownContent align="end" sideOffset={DROPDOWN_OFFSET_Y}>
-            <Dropdown.Section>
-              <Dropdown.ActionItem
-                startIcon={<IconListDetails />}
-                onClick={() => {
-                  navigateApp(AppPath.RecordIndexPage, {
-                    objectNamePlural: 'workspaceMembers',
-                  });
-                }}
-              >{t`See records`}</Dropdown.ActionItem>
-              <Dropdown.ActionItem
-                startIcon={<IconHierarchy />}
-                onClick={() => {
-                  navigateSettings(SettingsPath.ObjectDetail, {
-                    objectNamePlural: 'workspaceMembers',
-                  });
-                }}
-              >{t`See data model settings`}</Dropdown.ActionItem>
-            </Dropdown.Section>
-          </DropdownContent>
-        </DropdownRoot>
-      </StyledSearchContainer>
-      <StyledTableContainer hasMoreRows={hasNextPage}>
-        <Table>
-          <TableRow
-            gridAutoColumns="150px 1fr 40px"
-            mobileGridAutoColumns="100px 1fr 32px"
+          <DropdownRoot
+            type="menu"
+            dropdownId="workspace-members-open-dropdown"
           >
-            <TableHeader>
-              <Trans>Name</Trans>
-            </TableHeader>
-            <TableHeader>
-              <Trans>Email</Trans>
-            </TableHeader>
-            <TableHeader align="right"></TableHeader>
-          </TableRow>
-          <StyledTableRows>
-            {optimizedWorkspaceMembers.length > 0 ? (
-              optimizedWorkspaceMembers.map((workspaceMember) => (
-                <TableRow
-                  gridAutoColumns="150px 1fr 40px"
-                  mobileGridAutoColumns="100px 1fr 32px"
-                  key={workspaceMember.id}
-                  cursor="pointer"
+            <Dropdown.Trigger
+              render={
+                <Button
+                  startIcon={<IconArrowUpRight />}
+                  size="md"
+                  variant="outline"
+                >{t`Open`}</Button>
+              }
+            />
+            <DropdownContent align="end" sideOffset={DROPDOWN_OFFSET_Y}>
+              <Dropdown.Section>
+                <Dropdown.ActionItem
+                  startIcon={<IconListDetails />}
                   onClick={() => {
-                    if (currentWorkspaceMember?.id === workspaceMember.id) {
-                      return;
-                    }
-                    navigateSettings(SettingsPath.WorkspaceMemberPage, {
-                      workspaceMemberId: workspaceMember.id,
+                    navigateApp(AppPath.RecordIndexPage, {
+                      objectNamePlural: 'workspaceMembers',
                     });
                   }}
-                >
-                  <TableCell color={themeCssVariables.font.color.primary}>
-                    <StyledIconWrapper>
-                      <Avatar
-                        src={getAbsoluteImageUrl(workspaceMember.avatarUrl)}
-                        colorSeed={workspaceMember.id}
-                        name={workspaceMember.name.firstName ?? ''}
-                        shape="circle"
-                        size="sm"
-                      />
-                    </StyledIconWrapper>
-                    <Tooltip
-                      content={`${workspaceMember.name.firstName} ${workspaceMember.name.lastName}`}
-                      side="top"
-                      positionMethod="fixed"
-                      delay={TooltipDelay.shortDelay}
-                    >
-                      <StyledTextContainerWithEllipsis
-                        id={`hover-text-${workspaceMember.id}`}
-                      >
-                        {workspaceMember.name.firstName +
-                          ' ' +
-                          workspaceMember.name.lastName}
-                      </StyledTextContainerWithEllipsis>
-                    </Tooltip>
-                  </TableCell>
-                  <TableCell>
-                    <StyledTextContainerWithEllipsis>
-                      {workspaceMember.userEmail}
-                    </StyledTextContainerWithEllipsis>
-                  </TableCell>
-                  <TableCell align="right">
-                    <StyledChevronWrapper>
-                      {currentWorkspaceMember?.id !== workspaceMember.id && (
-                        <IconChevronRight size={theme.icon.size.sm} />
-                      )}
-                    </StyledChevronWrapper>
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableCell color={themeCssVariables.font.color.tertiary}>
-                {!searchFilter
-                  ? t`No members`
-                  : t`No members match your search`}
-              </TableCell>
-            )}
-          </StyledTableRows>
-          {hasNextPage && (
+                >{t`See records`}</Dropdown.ActionItem>
+                <Dropdown.ActionItem
+                  startIcon={<IconHierarchy />}
+                  onClick={() => {
+                    navigateSettings(SettingsPath.ObjectDetail, {
+                      objectNamePlural: 'workspaceMembers',
+                    });
+                  }}
+                >{t`See data model settings`}</Dropdown.ActionItem>
+              </Dropdown.Section>
+            </DropdownContent>
+          </DropdownRoot>
+        </StyledSearchContainer>
+        <StyledTableContainer hasMoreRows={hasNextPage}>
+          <Table>
             <TableRow
-              gridAutoColumns="250px 1fr 1fr"
-              mobileGridAutoColumns="100px 1fr 1fr"
+              gridAutoColumns="150px 1fr 40px"
+              mobileGridAutoColumns="100px 1fr 32px"
             >
-              <TableCell>
-                <div ref={fetchMoreRef} style={{ height: '1px' }} />
-              </TableCell>
-              <TableCell></TableCell>
-              <TableCell></TableCell>
+              <TableHeader>
+                <Trans>Name</Trans>
+              </TableHeader>
+              <TableHeader>
+                <Trans>Email</Trans>
+              </TableHeader>
+              <TableHeader align="right"></TableHeader>
             </TableRow>
-          )}
-        </Table>
-      </StyledTableContainer>
-    </Section.Root>
+            <StyledTableRows>
+              {optimizedWorkspaceMembers.length > 0 ? (
+                optimizedWorkspaceMembers.map((workspaceMember) => (
+                  <TableRow
+                    gridAutoColumns="150px 1fr 40px"
+                    mobileGridAutoColumns="100px 1fr 32px"
+                    key={workspaceMember.id}
+                    cursor="pointer"
+                    onClick={() => {
+                      if (currentWorkspaceMember?.id === workspaceMember.id) {
+                        return;
+                      }
+                      navigateSettings(SettingsPath.WorkspaceMemberPage, {
+                        workspaceMemberId: workspaceMember.id,
+                      });
+                    }}
+                  >
+                    <TableCell color={themeCssVariables.font.color.primary}>
+                      <StyledIconWrapper>
+                        <Avatar
+                          src={getAbsoluteImageUrl(workspaceMember.avatarUrl)}
+                          colorSeed={workspaceMember.id}
+                          name={workspaceMember.name.firstName ?? ''}
+                          shape="circle"
+                          size="sm"
+                        />
+                      </StyledIconWrapper>
+                      <Tooltip
+                        content={`${workspaceMember.name.firstName} ${workspaceMember.name.lastName}`}
+                        side="top"
+                        positionMethod="fixed"
+                        delay={TooltipDelay.shortDelay}
+                      >
+                        <StyledTextContainerWithEllipsis
+                          id={`hover-text-${workspaceMember.id}`}
+                        >
+                          {workspaceMember.name.firstName +
+                            ' ' +
+                            workspaceMember.name.lastName}
+                        </StyledTextContainerWithEllipsis>
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell>
+                      <StyledTextContainerWithEllipsis>
+                        {workspaceMember.userEmail}
+                      </StyledTextContainerWithEllipsis>
+                    </TableCell>
+                    <TableCell align="right">
+                      <StyledChevronWrapper>
+                        {currentWorkspaceMember?.id !== workspaceMember.id && (
+                          <IconChevronRight size={theme.icon.size.sm} />
+                        )}
+                      </StyledChevronWrapper>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableCell color={themeCssVariables.font.color.tertiary}>
+                  {!searchFilter
+                    ? t`No members`
+                    : t`No members match your search`}
+                </TableCell>
+              )}
+            </StyledTableRows>
+            {hasNextPage && (
+              <TableRow
+                gridAutoColumns="250px 1fr 1fr"
+                mobileGridAutoColumns="100px 1fr 1fr"
+              >
+                <TableCell>
+                  <div ref={fetchMoreRef} style={{ height: '1px' }} />
+                </TableCell>
+                <TableCell></TableCell>
+                <TableCell></TableCell>
+              </TableRow>
+            )}
+          </Table>
+        </StyledTableContainer>
+      </Section.Root>
+    </SettingsSectionAnchor>
   );
 };

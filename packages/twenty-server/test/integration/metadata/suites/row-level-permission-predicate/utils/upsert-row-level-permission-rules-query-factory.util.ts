@@ -3,7 +3,7 @@ import {
   ROW_LEVEL_PERMISSION_PREDICATE_GQL_FIELDS,
   ROW_LEVEL_PERMISSION_PREDICATE_GROUP_GQL_FIELDS,
   ROW_LEVEL_PERMISSION_RULE_GQL_FIELDS,
-} from 'test/integration/constants/row-level-permission-predicate-gql-fields.constants';
+} from 'test/integration/constants/row-level-permission-predicate-gql-fields.constant';
 import { type PerformMetadataQueryParams } from 'test/integration/metadata/types/perform-metadata-query.type';
 
 import { type UpsertRowLevelPermissionRulesInput } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/inputs/upsert-row-level-permission-rules.input';

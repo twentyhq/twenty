@@ -183,7 +183,7 @@ const toAcceptedAuthPrincipals = (
   };
 };
 
-// Tools are checked by AccessPolicyService.isToolAccessPolicySatisfied, not the endpoint guards
+// Tools are checked by AccessPolicyService.evaluateToolAccessPolicy, not the endpoint guards
 const toToolPermissionDeclarations = ({
   authPrincipals,
   requiredPermissionFlags,

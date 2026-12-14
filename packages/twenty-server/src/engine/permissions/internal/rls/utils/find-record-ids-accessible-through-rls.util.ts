@@ -12,6 +12,7 @@ export const findRecordIdsAccessibleThroughRls = async (
     PermissionsRowAccessEvaluationRequest,
     | 'principals'
     | 'metadataMaps'
+    | 'computedRecordPermissions'
     | 'flatObjectMetadata'
     | 'operationType'
     | 'records'

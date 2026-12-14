@@ -370,6 +370,29 @@ describe('Answering a chat tool call', () => {
     );
   });
 
+  it('resumes the chat in a turn without a message, recorded as the member who answered', async () => {
+    await pauseOnQuestions('call-without-message');
+    enqueueStream.mockClear();
+
+    const response = await answerQuestions('call-without-message');
+
+    expect(response.body.errors).toBeUndefined();
+
+    const { messageId, existingTurnId } = enqueueStream.mock.calls[0][1];
+    const turnMessages = await global.testDataSource.query(
+      `SELECT id FROM "${schema}"."inboxMessage" WHERE "turnId" = $1`,
+      [existingTurnId],
+    );
+    const [turn] = await global.testDataSource.query(
+      `SELECT "createdByWorkspaceMemberId" FROM "${schema}"."agentTurn" WHERE id = $1`,
+      [existingTurnId],
+    );
+
+    expect(messageId).toBeUndefined();
+    expect(turnMessages).toEqual([]);
+    expect(turn.createdByWorkspaceMemberId).toBe(workspaceMemberId);
+  });
+
   it('resolves only the answering member while another request remains pending', async () => {
     await pauseOnQuestions('mention-first-answer', 'mention-pending-answer');
     await getInboxDeliveryService().deliverThreadToMemberInboxes({

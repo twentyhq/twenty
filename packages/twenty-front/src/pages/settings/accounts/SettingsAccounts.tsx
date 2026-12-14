@@ -1,6 +1,7 @@
 import { SettingsAccountsMessageChannelsSSEEffect } from '@/settings/accounts/components/SettingsAccountsMessageChannelsSSEEffect';
 import { SettingsAppPreferencesAccountsTab } from '@/settings/app-preferences/components/SettingsAppPreferencesAccountsTab';
 import { SettingsAppPreferencesAppsSection } from '@/settings/app-preferences/components/SettingsAppPreferencesAppsSection';
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { SETTINGS_APP_PREFERENCES_TAB_IDS } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabIds';
 import { SETTINGS_APP_PREFERENCES_TAB_LIST_COMPONENT_ID } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabListComponentId';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
@@ -10,25 +11,15 @@ import { useSettingsActiveTabId } from '@/settings/components/layout/useSettings
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
-import { IconApps, IconAt } from 'twenty-ui/icon';
 
 export const SettingsAccounts = () => {
   const { t } = useLingui();
 
-  const pageTitle = t`Apps preferences`;
+  const pageTitle = t(SETTINGS_APP_PREFERENCES_PAGE.label);
 
-  const tabs = [
-    {
-      id: SETTINGS_APP_PREFERENCES_TAB_IDS.APPS,
-      title: t`Apps`,
-      Icon: IconApps,
-    },
-    {
-      id: SETTINGS_APP_PREFERENCES_TAB_IDS.ACCOUNTS,
-      title: t`Accounts`,
-      Icon: IconAt,
-    },
-  ];
+  const tabs = Object.entries(SETTINGS_APP_PREFERENCES_PAGE.tabs).map(
+    ([id, tab]) => ({ id, title: t(tab.label), Icon: tab.Icon }),
+  );
 
   const activeTabId = useSettingsActiveTabId(
     SETTINGS_APP_PREFERENCES_TAB_LIST_COMPONENT_ID,

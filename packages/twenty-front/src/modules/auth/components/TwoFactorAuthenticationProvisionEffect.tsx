@@ -1,5 +1,5 @@
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -8,11 +8,11 @@ import { getTwoFactorAuthenticationErrorToastOptions } from '@/auth/utils/getTwo
 import { useOrigin } from '@/domain-manager/hooks/useOrigin';
 import { useCurrentUserWorkspaceTwoFactorAuthentication } from '@/settings/two-factor-authentication/hooks/useCurrentUserWorkspaceTwoFactorAuthentication';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
 import { AppPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
@@ -25,17 +25,14 @@ export const TwoFactorAuthenticationSetupEffect = () => {
   const navigate = useNavigateApp();
   const { origin } = useOrigin();
   const loginToken = useAtomStateValue(loginTokenState);
-  const qrCode = useAtomStateValue(qrCodeState);
-  const setQrCode = useSetAtomState(qrCodeState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
+  const setTwoFactorAuthenticationProvisioningUri = useSetAtomComponentState(
+    twoFactorAuthenticationProvisioningUriComponentState,
+  );
 
   const { t } = useLingui();
 
   useEffect(() => {
-    if (isDefined(qrCode)) {
-      return;
-    }
-
     const handleTwoFactorAuthenticationProvisioningInitiation = async () => {
       try {
         if (!loginToken) {
@@ -59,8 +56,8 @@ export const TwoFactorAuthenticationSetupEffect = () => {
           return;
         }
 
-        setQrCode(
-          initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri,
+        setTwoFactorAuthenticationProvisioningUri(
+          initiateOTPProvisioningResult.data.initiateOTPProvisioning.uri,
         );
       } catch (error) {
         if (isGraphqlErrorOfType(error, 'RECOVERY_ENROLLMENT_RESTRICTED')) {

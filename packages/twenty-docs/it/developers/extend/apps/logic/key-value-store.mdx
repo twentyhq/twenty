@@ -5,7 +5,7 @@ description: Rendi persistenti i risultati intermedi, memorizza nella cache i da
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Le funzioni di logica vengono eseguite in sandbox in processi Node.js di breve durata — una volta terminata un'esecuzione, nulla di ciò che era in memoria sopravvive. Quando devi **ricordare qualcosa tra un'esecuzione e l'altra** (memorizzare nella cache una costosa risposta di un'API, archiviare un cursore per sincronizzazioni incrementali, applicare un debounce al lavoro o passare lo stato da una funzione all'altra), conservalo nell'archivio chiave-valore integrato.
 
@@ -37,7 +37,7 @@ await kv.set('sync-cursor:linear', newCursor);
 await kv.delete('sync-cursor:linear');
 ```
 
-## Ambiti
+## Ambiti {#scopes}
 
 Ogni voce ha un ambito, passato come opzione a ogni chiamata. L'impostazione predefinita è `WORKSPACE`.
 
@@ -58,7 +58,7 @@ const workspaceId = await kv.get<string>(`slack:team:${teamId}`, {
 
 Poiché una chiave server può essere richiesta solo per il workspace del chiamante e non può mai essere sovrascritta da un altro, un workspace non può dirottare una mappatura che appartiene a qualcun altro. `kv.set` genera un'eccezione quando la chiave è già stata richiesta da un altro workspace.
 
-## Usalo: metti in cache una chiamata costosa
+## Usalo: metti in cache una chiamata costosa {#use-it-cache-an-expensive-call}
 
 Un uso tipico consiste nel mettere in cache una risposta lenta o soggetta a limitazione di frequenza da parte di terzi, così che le esecuzioni ripetute la riutilizzino invece di sostenerne il costo ogni volta.
 
@@ -103,7 +103,7 @@ export default defineLogicFunction({
 * **Cosa archiviare.** Qualsiasi valore serializzabile in JSON — numeri, stringhe, array, oggetti. Mantieni ridotte le dimensioni delle voci; questo meccanismo serve per coordinamento e caching, non per grandi blob o file. Per i file, usa un campo `FILES` e [`uploadFile`](/it/developers/extend/apps/logic/logic-functions#uploading-files).
 * **Visibilità.** Le voci risiedono nel database Postgres dell'istanza, non come record di workspace: non vengono mai visualizzate nell'interfaccia utente del workspace, non fanno parte del modello dati della tua app e non richiedono ruoli o autorizzazioni sugli oggetti.
 
-## Alternativa: un oggetto store interrogabile
+## Alternativa: un oggetto store interrogabile {#alternative-a-queryable-store-object}
 
 L'archivio integrato è volutamente opaco: le voci non sono record, quindi non puoi sfogliarle nell'interfaccia utente, collegarle ad altri oggetti o filtrarle con query sui record. Quando ti serve una di queste funzionalità — ad esempio un log di sincronizzazione visibile o uno stato per record — definisci invece un piccolo **oggetto tecnico** con un campo `key` univoco e un campo `value` `RAW_JSON`, e interrogalo tramite il [client API tipizzato](/it/developers/extend/apps/logic/logic-functions#typed-api-clients-twenty-client-sdk). Vedi [Objects](/it/developers/extend/apps/data/objects) per la reference di `defineObject` e [Data → Unique indexes](/it/developers/extend/apps/data/overview#unique-indexes) per applicare l'univocità delle chiavi.
 

@@ -526,9 +526,7 @@ export const LogConsole = () => {
       return (
         <StyledUpgradeCardContainer>
           <SettingsEnterpriseFeatureGateCard
-            title={t`Upgrade to access audit logs`}
-            description={t`Record changes and app logs are available on your current plan. Other log types require an Organization subscription.`}
-            buttonTitle={t`Upgrade`}
+            description={t`Upgrade to Organization to see these logs.`}
           />
         </StyledUpgradeCardContainer>
       );

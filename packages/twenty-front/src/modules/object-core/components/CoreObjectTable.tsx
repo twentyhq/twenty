@@ -18,6 +18,7 @@ import { TableHeaderText } from '@/ui/layout/table/components/TableHeaderText';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { type TableFieldMetadata } from '@/ui/layout/table/types/TableFieldMetadata';
 import { type TableMetadata } from '@/ui/layout/table/types/TableMetadata';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 
 type CoreObjectTableProps<TItem> = {
   tableId: string;
@@ -96,7 +97,9 @@ export const CoreObjectTable = <TItem,>({
           ) : (
             <TableHeader key={column.fieldName} align={column.align}>
               {isDefined(column.FieldIcon) && <column.FieldIcon size={14} />}
-              <TableHeaderText>{t(column.fieldLabel)}</TableHeaderText>
+              <TableHeaderText>
+                <OverflowingTextWithTooltip text={t(column.fieldLabel)} />
+              </TableHeaderText>
             </TableHeader>
           ),
         )}

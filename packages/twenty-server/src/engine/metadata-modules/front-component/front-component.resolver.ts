@@ -19,8 +19,6 @@ import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { ApplicationTokenPairDTO } from 'src/engine/core-modules/application/application-oauth/dtos/application-token-pair.dto';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { UserApplicationVariableValueService } from 'src/engine/core-modules/application/application-variable/user-application-variable-value.service';
-import { ApplicationVariableEntityService } from 'src/engine/core-modules/application/application-variable/application-variable.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
@@ -39,29 +37,16 @@ import { CreateFrontComponentInput } from 'src/engine/metadata-modules/front-com
 import { FrontComponentDTO } from 'src/engine/metadata-modules/front-component/dtos/front-component.dto';
 import { UpdateFrontComponentInput } from 'src/engine/metadata-modules/front-component/dtos/update-front-component.input';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
+import { FrontComponentApplicationVariablesService } from 'src/engine/metadata-modules/front-component/services/front-component-application-variables.service';
 import { FrontComponentGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/front-component/interceptors/front-component-graphql-api-exception.interceptor';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
 import { FRONT_COMPONENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/front-component/constants/front-component-read-access-policy.constant';
+import { FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY } from 'src/engine/metadata-modules/front-component/constants/front-component-user-session-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { getGraphqlFieldSelections } from 'src/engine/api/graphql/workspace-resolver-builder/utils/get-graphql-field-selections.util';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
-
-const FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: false,
-      workspaceAgnostic: false,
-    },
-    apiKey: false,
-    oauthClient: false,
-    application: false,
-  },
-  requiredPermissionFlags: [],
-};
 
 const FRONT_COMPONENT_WRITE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -90,8 +75,7 @@ export class FrontComponentResolver {
     private readonly frontComponentService: FrontComponentService,
     @Inject(ApplicationTokenService)
     private readonly applicationTokenService: ApplicationTokenService,
-    private readonly applicationVariableService: ApplicationVariableEntityService,
-    private readonly userApplicationVariableValueService: UserApplicationVariableValueService,
+    private readonly frontComponentApplicationVariablesService: FrontComponentApplicationVariablesService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
@@ -243,11 +227,13 @@ export class FrontComponentResolver {
           })
         : undefined,
       selectedFieldNames.includes('applicationVariables')
-        ? this.getPublicApplicationVariables({
-            workspaceId: workspace.id,
-            applicationId: dto.applicationId,
-            userWorkspaceId,
-          })
+        ? this.frontComponentApplicationVariablesService.getPublicApplicationVariables(
+            {
+              workspaceId: workspace.id,
+              applicationId: dto.applicationId,
+              userWorkspaceId,
+            },
+          )
         : undefined,
     ]);
 
@@ -317,29 +303,5 @@ export class FrontComponentResolver {
     });
 
     return fromFlatFrontComponentToFrontComponentDto(flatFrontComponent);
-  }
-
-  private async getPublicApplicationVariables({
-    workspaceId,
-    applicationId,
-    userWorkspaceId,
-  }: {
-    workspaceId: string;
-    applicationId: string;
-    userWorkspaceId: string;
-  }): Promise<Record<string, string>> {
-    const [workspaceVariables, userVariables] = await Promise.all([
-      this.applicationVariableService.getPublicEnvVariables({
-        workspaceId,
-        applicationId,
-      }),
-      this.userApplicationVariableValueService.getPublicEnvVariables({
-        workspaceId,
-        applicationId,
-        userWorkspaceId,
-      }),
-    ]);
-
-    return { ...workspaceVariables, ...userVariables };
   }
 }

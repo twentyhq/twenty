@@ -34,6 +34,8 @@ export const fromFlatNavigationMenuItemToNavigationMenuItemDto = (
       effectiveFlatNavigationMenuItem.builtInSectionKey ?? undefined,
     visibleItemLimit:
       effectiveFlatNavigationMenuItem.visibleItemLimit ?? undefined,
+    conditionalAvailability:
+      effectiveFlatNavigationMenuItem.conditionalAvailability,
     workflowId: effectiveFlatNavigationMenuItem.workflowId ?? undefined,
     agentId: effectiveFlatNavigationMenuItem.agentId ?? undefined,
     position: effectiveFlatNavigationMenuItem.position,

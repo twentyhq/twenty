@@ -30,12 +30,14 @@ type ChartSettingItemProps = {
   item: ChartSettingsItem;
   objectMetadataId: string;
   configuration: ChartConfiguration;
+  connectedDashboardFilterCount?: number;
 };
 
 export const ChartSettingItem = ({
   item,
   objectMetadataId,
   configuration,
+  connectedDashboardFilterCount,
 }: ChartSettingItemProps) => {
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
@@ -48,6 +50,7 @@ export const ChartSettingItem = ({
   const { getChartSettingsValues } = useChartSettingsValues({
     objectMetadataId,
     configuration,
+    connectedDashboardFilterCount,
   });
 
   const { updateChartSettingToggle } = useUpdateChartSettingToggle({

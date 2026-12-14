@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Any, Repository } from 'typeorm';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
@@ -61,15 +61,16 @@ export class CalendarEventsImportService {
     );
 
     const authContext = buildSystemAuthContext(workspaceId);
+    const calendarEventIdsToImportCacheKey = `calendar-events-to-import:${workspaceId}:${calendarChannel.id}`;
 
     await this.workspaceOrmManager.executeInWorkspaceContext(
       async () => {
-        try {
-          const eventIdsToFetch: string[] = await this.cacheStorage.setPop(
-            `calendar-events-to-import:${workspaceId}:${calendarChannel.id}`,
-            CALENDAR_EVENT_IMPORT_BATCH_SIZE,
-          );
+        const eventIdsToFetch: string[] = await this.cacheStorage.setPop(
+          calendarEventIdsToImportCacheKey,
+          CALENDAR_EVENT_IMPORT_BATCH_SIZE,
+        );
 
+        try {
           if (!eventIdsToFetch || eventIdsToFetch.length === 0) {
             await this.calendarChannelSyncStatusService.markAsCalendarEventSyncCompleted(
               [calendarChannel.id],
@@ -203,6 +204,13 @@ export class CalendarEventsImportService {
             );
           }
         } catch (error) {
+          if (isNonEmptyArray(eventIdsToFetch)) {
+            await this.cacheStorage.setAdd(
+              calendarEventIdsToImportCacheKey,
+              eventIdsToFetch,
+            );
+          }
+
           await this.calendarEventImportErrorHandlerService.handleDriverException(
             error,
             CalendarEventImportSyncStep.CALENDAR_EVENTS_IMPORT,

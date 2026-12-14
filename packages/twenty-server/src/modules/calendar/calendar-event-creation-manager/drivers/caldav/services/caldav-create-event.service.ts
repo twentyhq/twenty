@@ -7,6 +7,7 @@ import { v4 as uuid } from 'uuid';
 
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { CalDavInvitationService } from 'src/modules/calendar/calendar-event-creation-manager/drivers/caldav/services/caldav-invitation.service';
+import { pickCalDavEventCreationCalendar } from 'src/modules/calendar/calendar-event-creation-manager/drivers/utils/pick-caldav-event-creation-calendar.util';
 import { toICalTimeZone } from 'src/modules/calendar/calendar-event-creation-manager/drivers/utils/to-ical-time-zone.util';
 import {
   CalendarEventCreationException,
@@ -44,8 +45,9 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         connectedAccount.id,
       );
 
-      const [targetCalendar] =
-        await this.calDavFetchEventsService.listEventCalendars(client);
+      const targetCalendar = pickCalDavEventCreationCalendar(
+        await this.calDavFetchEventsService.listEventCalendars(client),
+      );
 
       if (!targetCalendar) {
         throw new CalendarEventCreationException(
@@ -119,6 +121,13 @@ export class CalDavCreateEventService implements CalendarEventCreationDriver {
         filename,
         iCalString: calendar.toString(),
       });
+
+      if (!createResponse.ok) {
+        throw new CalendarEventCreationException(
+          `CalDAV server rejected event creation in ${targetCalendar.url}: ${createResponse.status} ${createResponse.statusText}`,
+          CalendarEventCreationExceptionCode.PROVIDER_REQUEST_FAILED,
+        );
+      }
 
       // Source the resource href from the server through the same path the
       // import keys on, so a later sync reconciles this event instead of

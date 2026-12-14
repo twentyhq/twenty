@@ -5,23 +5,23 @@ description: Crea un flusso di lavoro che utilizza l'IA per smistare le email in
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Rispondi alle email in arrivo in pochi secondi — non ore. Questo flusso di lavoro utilizza un agente IA per filtrare il rumore (newsletter, spam, auto-replies) e redigere una risposta personalizzata ai messaggi reali. Poi, AI lo invia come risposta filettata all'interno della conversazione originale.
 
-## Come funziona il threading delle email
+## Come funziona il threading delle email {#how-email-threading-works}
 
 Ogni email include un'intestazione nascosta `Message-ID` — un'impronta univoca assegnata dal server di posta del mittente. Quando rispondi a un'email, il tuo client di posta imposta un'intestazione `In-Reply-To` che fa riferimento a quell'impronta. È così che Gmail, Outlook e tutti gli altri client raggruppano i messaggi nei thread.
 
 In Twenty, quell'impronta è memorizzata come `headerMessageId` sull'oggetto Message. Il tuo flusso di lavoro la recupera e la passa al campo In-Reply-To dell'azione Send Email.
 
-## Creazione del flusso di lavoro
+## Creazione del flusso di lavoro {#building-the-workflow}
 
-### Passaggio 1: Crea un nuovo flusso di lavoro
+### Passaggio 1: Crea un nuovo flusso di lavoro {#step-1-create-a-new-workflow}
 
 Vai a **Flussi di lavoro** nella barra laterale e fai clic su **New Workflow**.
 
-### Passaggio 2: Imposta il trigger sui messaggi in arrivo
+### Passaggio 2: Imposta il trigger sui messaggi in arrivo {#step-2-trigger-on-incoming-messages}
 
 Scegli **Record is created** e seleziona **Messages**.
 
@@ -29,7 +29,7 @@ Ogni volta che un'email arriva in Twenty, questo si attiva.
 
 <img src="/images/user-guide/workflows/auto-reply/workflow-overview.png" style={{width:'100%'}} />
 
-### Passaggio 3: Cerca chi l'ha inviato
+### Passaggio 3: Cerca chi l'ha inviato {#step-3-look-up-who-sent-it}
 
 Aggiungi un'azione **Search Records**.
 
@@ -46,7 +46,7 @@ Questo ti fornisce l'email del mittente in `handle` e il suo nome in `displayNam
 
 <img src="/images/user-guide/workflows/auto-reply/find-sender.png" style={{width:'100%'}} />
 
-### Passo 4: Triage e bozza una risposta con AI
+### Passo 4: Triage e bozza una risposta con AI {#step-4-triage-and-draft-a-reply-with-ai}
 
 Aggiungi un'azione **AI Agent**. Questo singolo passaggio fa due cose: decide se l'email merita una risposta e, in tal caso, ne scrive una.
 
@@ -75,7 +75,7 @@ AI Agent produce la sua risposta in un campo `response` a cui i passaggi success
 
 <img src="/images/user-guide/workflows/auto-reply/ai-triage.png" style={{width:'100%'}} />
 
-### Passaggio 5: Ramifica in base alla decisione dell'AI
+### Passaggio 5: Ramifica in base alla decisione dell'AI {#step-5-branch-on-the-ai-decision}
 
 Aggiungi un'azione **If/Else** per verificare se l'AI ha deciso di rispondere o saltare.
 
@@ -89,7 +89,7 @@ Spam, newsletter e messaggi generati automaticamente vengono scartati. Tutto il 
 
 <img src="/images/user-guide/workflows/auto-reply/should-reply.png" style={{width:'100%'}} />
 
-### Passaggio 6: Invia una risposta nello stesso thread
+### Passaggio 6: Invia una risposta nello stesso thread {#step-6-send-a-threaded-reply}
 
 Aggiungi un'azione **Send Email** nel ramo "if true". Fai clic su **Advanced options**, quindi su **Add In-Reply-To**.
 
@@ -112,11 +112,11 @@ Il campo In-Reply-To è ciò che rende questo un messaggio di risposta invece di
 Gmail usa l'oggetto per raggruppare i messaggi nei thread. L'oggetto **deve** iniziare con `Re:` (inclusi i due punti e lo spazio) affinché Gmail visualizzi la risposta all'interno del thread originale. Senza di esso, la risposta apparirà come una conversazione separata — anche se l'intestazione In-Reply-To è impostata correttamente.
 </Warning>
 
-### Passaggio 7: Testa e attiva
+### Passaggio 7: Testa e attiva {#step-7-test-and-activate}
 
 Attiva il flusso di lavoro, quindi invia un'email di prova alla casella di posta collegata e controlla il tuo client di posta elettronica. La risposta dovrebbe comparire annidata sotto il messaggio originale. (Il pulsante **Test** non è disponibile per i trigger dei record.)
 
-## Idee per sviluppare ulteriormente
+## Idee per sviluppare ulteriormente {#ideas-to-build-on}
 
 * **Rispondi solo ai VIP** — aggiungi un ramo che controlli il dominio del mittente o se esiste come Contatto in Twenty
 * **Instrada in base all'intento** — usa prompt distinti di AI Agent per gestire le richieste commerciali in modo diverso rispetto a quelle di supporto

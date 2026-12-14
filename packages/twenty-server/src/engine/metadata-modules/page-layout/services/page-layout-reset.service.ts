@@ -707,6 +707,7 @@ export class PageLayoutResetService {
         await this.viewService.destroyOne({
           destroyViewInput: { id: viewId },
           workspaceId,
+          authContext: undefined,
         });
       } catch (error) {
         this.logger.warn(

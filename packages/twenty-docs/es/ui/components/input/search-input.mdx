@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SearchInputReference from '/snippets/ui/generated/components/input/search-input.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `SearchInput` proporciona un icono de búsqueda y un campo de entrada de texto. `onValueChange` recibe la nueva cadena; `onChange` recibe el evento nativo de cambio de React. El filtrado, la obtención y la eliminación de rebotes pertenecen a tu aplicación.
 
 <StoryEmbed storyId="ui-input-searchinput--display" title="Ejemplo de SearchInput" height={110} />
 
-## Uso
+## Uso {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -37,7 +37,7 @@ Usa `aria-label` o `aria-labelledby` para un nombre accesible.
 
 Las propiedades nativas de entrada, `className`, `style` y `ref` se aplican al propio campo de entrada. El `InputGroup` compartido se encarga del elemento decorativo de búsqueda y del tratamiento del foco. El contenedor que distribuye el campo y sus acciones no acepta props; coloca `SearchInput` en tu propio contenedor para cambiar su tamaño o posición. Usa `size="sm"` para un campo de búsqueda compacto.
 
-## Acciones
+## Acciones {#actions}
 
 `actions` muestra controles después del campo de búsqueda. Compón una ventana emergente de filtro con un [Dropdown](/es/ui/components/navigation/dropdown) cuyo activador sea un `IconButton` y asigna a ese botón un nombre accesible.
 

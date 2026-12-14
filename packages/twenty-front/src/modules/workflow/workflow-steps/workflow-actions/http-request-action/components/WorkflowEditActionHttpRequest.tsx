@@ -77,19 +77,19 @@ export const WorkflowEditActionHttpRequest = ({
   const { formData, handleFieldChange, saveAction } = useHttpRequestForm({
     action,
     onActionUpdate: actionOptions.onActionUpdate,
-    readonly: actionOptions.readonly === true,
+    readonly: actionOptions.readonly ?? false,
   });
   const { outputSchema, handleOutputSchemaChange, error } =
     useHttpRequestOutputSchema({
       action,
       onActionUpdate: actionOptions.onActionUpdate,
-      readonly: actionOptions.readonly === true,
+      readonly: actionOptions.readonly ?? false,
     });
   const { testHttpRequest, isTesting, httpRequestTestData } =
     useTestHttpRequest(action.id);
 
   const handleTestRequest = async () => {
-    if (actionOptions.readonly === true) {
+    if (actionOptions.readonly) {
       return;
     }
     await testHttpRequest(formData, httpRequestTestData.variableValues);

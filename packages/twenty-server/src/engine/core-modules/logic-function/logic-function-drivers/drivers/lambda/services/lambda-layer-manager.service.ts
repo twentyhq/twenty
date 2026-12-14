@@ -251,6 +251,7 @@ export class LambdaLayerManagerService {
       await this.workspaceCacheService.getOrRecompute(
         flatApplication.workspaceId,
         ['flatApplicationMaps'],
+        { checkFreshness: true },
       );
 
     return flatApplicationMaps.byId[flatApplication.id] ?? flatApplication;

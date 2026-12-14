@@ -11,15 +11,6 @@ const parseText = (text: string | undefined) =>
   });
 
 describe('parseTelegramUpdate', () => {
-  it('reads the token of a connection link', () => {
-    expect(parseText('/start AbC_123-xyz')).toEqual({
-      kind: 'LINK_START',
-      chatId: 42,
-      user: USER,
-      token: 'AbC_123-xyz',
-    });
-  });
-
   it.each(['/disconnect', '/disconnect@TwentyBot', ' /disconnect now'])(
     'reads %j as a disconnect request',
     (text) => {
@@ -31,18 +22,21 @@ describe('parseTelegramUpdate', () => {
     },
   );
 
-  it.each(['/start', 'hello', '/start two words', '/disconnected', undefined])(
-    'reads %j as a plain message',
-    (text) => {
-      expect(parseText(text)).toEqual({
-        kind: 'MESSAGE',
-        chatId: 42,
-        user: USER,
-        messageId: 1,
-        text: text ?? '',
-      });
-    },
-  );
+  it.each([
+    '/start',
+    'hello',
+    '/start AbC_123-xyz',
+    '/disconnected',
+    undefined,
+  ])('reads %j as a plain message', (text) => {
+    expect(parseText(text)).toEqual({
+      kind: 'MESSAGE',
+      chatId: 42,
+      user: USER,
+      messageId: 1,
+      text: text ?? '',
+    });
+  });
 
   it('reads a thumbs up or down tapped under an answer', () => {
     expect(
@@ -153,6 +147,21 @@ describe('parseTelegramUpdate', () => {
     ).toEqual({ kind: 'BLOCKED', user: USER });
   });
 
+  it('ignores the notices Telegram sends after a login', () => {
+    const notice = { message_id: 1, chat: PRIVATE_CHAT, from: USER };
+
+    expect(
+      parseTelegramUpdate({
+        message: { ...notice, connected_website: 'twenty.example' },
+      }),
+    ).toBeUndefined();
+    expect(
+      parseTelegramUpdate({
+        message: { ...notice, write_access_allowed: {} },
+      }),
+    ).toBeUndefined();
+  });
+
   it('ignores messages outside a direct chat', () => {
     expect(
       parseTelegramUpdate({
@@ -160,7 +169,7 @@ describe('parseTelegramUpdate', () => {
           message_id: 1,
           chat: { id: -100, type: 'supergroup' },
           from: USER,
-          text: '/start token',
+          text: 'hello',
         },
       }),
     ).toBeUndefined();

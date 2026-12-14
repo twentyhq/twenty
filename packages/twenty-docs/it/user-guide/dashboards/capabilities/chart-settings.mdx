@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { ChartIcon } from '/snippets/chart-icon.mdx';
 
-## Accesso alle impostazioni del grafico
+## Accesso alle impostazioni del grafico {#accessing-chart-settings}
 
 1. Fare clic sul pulsante **Modifica** nell'angolo in alto a destra del cruscotto (è necessario il permesso per modificare i record Dashboard)
 
@@ -30,9 +30,9 @@ Alcune impostazioni compaiono solo quando ne sono configurate altre. Ad esempio,
 
 ---
 
-## Impostazioni dati
+## Impostazioni dati {#data-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Origine </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Origine </span> {#source}
 
 Scegli da quale oggetto recuperare i dati.
 
@@ -43,7 +43,7 @@ Tutti i tuoi oggetti standard e personalizzati sono disponibili. Modificare l'or
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-source.png" alt="Fonte" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />Filtro </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />Filtro </span> {#filter}
 
 Limita quali record sono inclusi nel grafico.
 
@@ -69,11 +69,11 @@ Sono supportati filtri avanzati: aggiungi più regole di filtro e combinane la l
 
 ---
 
-## Impostazioni asse X
+## Impostazioni asse X {#x-axis-settings}
 
 Queste impostazioni controllano l'asse orizzontale dei grafici a barre e a linee: in genere come i dati vengono raggruppati in categorie.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Dati visualizzati </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Dati visualizzati </span> {#data-on-display}
 
 Seleziona il campo in base al quale raggruppare i dati. Questo determina le categorie mostrate sull'asse X.
 
@@ -81,7 +81,7 @@ Seleziona il campo in base al quale raggruppare i dati. Questo determina le cate
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-x-data-on-display.png" alt="Dati visualizzati" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularità della data </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularità della data </span> {#date-granularity}
 
 Quando raggruppi per un campo data, scegli il periodo temporale per il raggruppamento.
 
@@ -98,7 +98,7 @@ Quando raggruppi per un campo data, scegli il periodo temporale per il raggruppa
 
 Le opzioni "della settimana/dell'anno" aggregano su tutto il periodo. Usa **Giorno della settimana** per vedere quale giorno della settimana in genere ottiene più trattative. Usa **Mese** per vedere le tendenze mese per mese.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Ordina per </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Ordina per </span> {#sort-by}
 
 Controlla l'ordine delle categorie sull'asse X.
 
@@ -119,7 +119,7 @@ Le opzioni mostrate dipendono dal tipo di campo. I campi Selezione hanno tutte l
 Con l'ordinamento **Manuale**, trascina le categorie per creare un ordine personalizzato: perfetto per evidenziare segmenti specifici o raccontare una storia con i tuoi dati.
 </Tip>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Ometti i valori zero </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Ometti i valori zero </span> {#omit-zero-values}
 
 Nascondi le categorie che hanno zero dati o nessun dato.
 
@@ -130,11 +130,11 @@ Usalo per ripulire grafici con dati scarsi.
 
 ---
 
-## Impostazioni asse Y
+## Impostazioni asse Y {#y-axis-settings}
 
 Queste impostazioni controllano cosa stai misurando e come viene visualizzato.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Dati visualizzati </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Dati visualizzati </span> {#data-on-display-2}
 
 Seleziona il campo e l'operazione per calcolare la tua metrica.
 
@@ -152,7 +152,7 @@ I campi booleani aggiungono Conta vero/falso. I grafici aggregati con campi data
 Le opzioni mostrate dipendono dal tipo di campo e di grafico. Se non vedi un'operazione prevista, verifica il tipo di campo.
 </Note>
 
-### Rapporto
+### Rapporto {#ratio}
 
 Per i campi Selezione, Selezione multipla o Booleano, puoi calcolare la percentuale di un valore specifico.
 
@@ -162,7 +162,7 @@ Per i campi Selezione, Selezione multipla o Booleano, puoi calcolare la percentu
 
 **Esempio**: mostra le trattative "Vinte" come percentuale di tutte le opportunità. Se hai 10 Vinte su 50 totali, il grafico mostra il 20%.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Raggruppa per </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Raggruppa per </span> {#group-by}
 
 Aggiungi una seconda dimensione per creare più serie (più barre o linee).
 
@@ -176,17 +176,17 @@ Aggiungi una seconda dimensione per creare più serie (più barre o linee).
 
 Quando Raggruppa per è impostato, vedrai più colori nel grafico e comparirà una legenda.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularità della data </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularità della data </span> {#date-granularity-2}
 
 Quando Raggruppa per è un campo data, scegli il periodo temporale (stesse opzioni dell'asse X).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Ordina per </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Ordina per </span> {#sort-by-2}
 
 Quando **Raggruppa per** è impostato, controlla l'ordine delle serie raggruppate (ad es., quale barra del proprietario appare per prima in ogni categoria).
 
 Stesse opzioni dell'ordinamento dell'asse X — Posizione, Alfabetico e Manuale — tranne che **l'ordinamento basato sul valore non è disponibile** per il raggruppamento secondario.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Cumulativo </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Cumulativo </span> {#cumulative}
 
 Mostra totali progressivi invece dei valori individuali.
 
@@ -202,7 +202,7 @@ Usa il cumulativo per monitorare i progressi verso un obiettivo nel tempo.
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-y-cumulative.png" alt="Cumulativo" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Intervallo minimo / <ChartIcon icon="math-max" />Intervallo massimo </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Intervallo minimo / <ChartIcon icon="math-max" />Intervallo massimo </span> {#min-range-/-max-range}
 
 Imposta valori minimi e massimi fissi per l'asse Y.
 
@@ -217,9 +217,9 @@ Imposta valori minimi e massimi fissi per l'asse Y.
 
 ---
 
-## Impostazioni stile
+## Impostazioni stile {#style-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Colori </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Colori </span> {#colors}
 
 Imposta la combinazione di colori per il grafico. Scegli tra una varietà di palette di colori.
 
@@ -227,11 +227,11 @@ Imposta la combinazione di colori per il grafico. Scegli tra una varietà di pal
 Quando raggruppi per un campo Selezione, il grafico usa automaticamente i colori definiti per ogni opzione nelle impostazioni del campo.
 </Note>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Nome asse </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Nome asse </span> {#axis-name}
 
 Scegli quali etichette degli assi mostrare: **Nessuno**, **Asse X**, **Asse Y** o **Entrambi** (solo grafici a barre e a linee).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Barre impilate / Linee impilate </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Barre impilate / Linee impilate </span> {#stacked-bars-/-stacked-lines}
 
 Quando Raggruppa per è impostato, scegli come visualizzare le serie multiple.
 
@@ -243,14 +243,14 @@ Quando Raggruppa per è impostato, scegli come visualizzare le serie multiple.
 * Raggruppate: vedi i numeri esatti di ciascun proprietario affiancati
 * Impilate: vedi il totale delle trattative per fase, con il contributo di ciascun proprietario impilato
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Etichette dati </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Etichette dati </span> {#data-labels}
 
 Mostra i valori direttamente sugli elementi del grafico (barre, punti, sezioni).
 
 * **Attivo**: i valori compaiono nel grafico
 * **Disattivo**: nessun valore mostrato (aspetto più pulito)
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Legenda </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Legenda </span> {#legend}
 
 Mostra o nascondi la legenda (compare solo quando Raggruppa per è impostato).
 
@@ -263,15 +263,15 @@ Mostra o nascondi la legenda (compare solo quando Raggruppa per è impostato).
 
 ---
 
-## Note specifiche del grafico
+## Note specifiche del grafico {#chart-specific-notes}
 
-### Grafici a torta
+### Grafici a torta {#pie-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="chart-pie" size={16} /></span> **Ogni fetta rappresenta** – Definisci come vengono raggruppate le fette
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="eye-off" size={16} /></span> **Nascondi categoria vuota** – Rimuovi le fette a valore zero
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="number-123" size={16} /></span> **Mostra il valore al centro** – Visualizza il valore aggregato (somma, media, conteggio, ecc.)
 
-### Grafici aggregati
+### Grafici aggregati {#aggregate-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-left" size={16} /></span> **Prefisso** – Aggiungi testo prima del numero (ad es., `$`)
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-right" size={16} /></span> **Suffisso** – Aggiungi testo dopo il numero (ad es., `%`)

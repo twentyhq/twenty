@@ -105,7 +105,7 @@ export const RejectsRelatedRecordsOutsideAnAggregate: Story = {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByRole('alert')).toHaveTextContent(
-      '"noteTargets" has many records: read it inside count(), sum(), avg(), min() or max()',
+      '"noteTargets" has many records: read it inside an aggregate, such as count() or sum()',
     );
   },
 };

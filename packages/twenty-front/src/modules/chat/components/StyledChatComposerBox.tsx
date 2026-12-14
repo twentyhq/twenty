@@ -4,7 +4,7 @@ import { CHAT_COMPOSER_BOX_GAP } from '@/chat/constants/ChatComposerBoxGap';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 export const StyledChatComposerBox = styled.div`
-  background-color: ${themeCssVariables.background.transparent.lighter};
+  background-color: ${themeCssVariables.background.primary};
   border: 1px solid ${themeCssVariables.border.color.medium};
   border-radius: calc(
     ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]}

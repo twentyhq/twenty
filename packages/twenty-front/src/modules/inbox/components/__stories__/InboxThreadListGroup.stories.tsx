@@ -40,7 +40,7 @@ export const Snoozed: Story = {
         </ListItem>
       </InboxThreadListGroup>
       <InboxThreadListGroup title="Until something happens" count={1}>
-        <ListItem description="When Ada finishes" descriptionPlacement="end">
+        <ListItem description="When Marcel finishes" descriptionPlacement="end">
           Q4 forecast
         </ListItem>
       </InboxThreadListGroup>

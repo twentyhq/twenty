@@ -46,7 +46,7 @@ export class WorkspaceMigrationEventMetadataActionsBuilderService extends Worksp
       action: {
         type: 'create',
         metadataName: 'eventMetadata',
-        flatEntity: flatEventMetadataToValidate,
+        flatEntities: [flatEventMetadataToValidate],
       },
     };
   }
