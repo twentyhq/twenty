@@ -79,13 +79,12 @@ const StyledInput = styled.input<
     | 'LeftIcon'
     | 'RightIcon'
     | 'error'
-    | 'sizeVariant'
     | 'width'
     | 'inheritFontStyles'
     | 'autoGrow'
     | 'rightAdornment'
     | 'leftAdornment'
-  >
+  > & { sizeVariant: TextInputSize }
 >`
   background-color: ${themeCssVariables.background.transparent.lighter};
   border: 1px solid
