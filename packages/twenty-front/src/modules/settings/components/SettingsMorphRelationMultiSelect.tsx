@@ -31,7 +31,7 @@ type SettingsMorphRelationMultiSelectProps = {
   fullWidth?: boolean;
   label?: string;
   description?: string;
-  onChange?: (value: string[]) => void;
+  onChange: (value: string[]) => void;
   onBlur?: () => void;
   selectedObjectMetadataIds: string[];
   withSearchInput?: boolean;
@@ -217,7 +217,7 @@ export const SettingsMorphRelationMultiSelect = ({
                 multiple
                 value={selectedObjectMetadataIds}
                 onValueChange={(nextSelectedObjectMetadataIds) => {
-                  onChange?.(nextSelectedObjectMetadataIds);
+                  onChange(nextSelectedObjectMetadataIds);
                   onBlur?.();
                 }}
               >

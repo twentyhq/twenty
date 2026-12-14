@@ -60,7 +60,7 @@ export type NewFieldSettingsFormAiValues = NewFieldBaseSettingsFormAiValues &
   NewFieldFormulaSettingsFormAiValues &
   NewFieldRelationSettingsFormAiValues;
 
-type RelationTargetObjectMetadataItem = Pick<
+type WorkspaceObjectMetadataItem = Pick<
   EnrichedObjectMetadataItem,
   'id' | 'labelSingular' | 'isRemote'
 >;
@@ -168,9 +168,13 @@ const getFormulaEditableFields = ({
   ];
 };
 
-const getRelationEditableFields = (
-  relationTargetObjectMetadataItems: RelationTargetObjectMetadataItem[],
-): SettingsFormAiEditableField[] => [
+const getRelationEditableFields = ({
+  relationTargetObjectMetadataItems,
+  isTargetObjectEditable,
+}: {
+  relationTargetObjectMetadataItems: WorkspaceObjectMetadataItem[];
+  isTargetObjectEditable: boolean;
+}): SettingsFormAiEditableField[] => [
   {
     name: 'relationType',
     label: t`Relation type`,
@@ -181,17 +185,20 @@ const getRelationEditableFields = (
       label: i18n._(label),
     })),
   },
-  {
-    name: 'targetObject',
-    label: t`Destination object`,
-    description: doNotTranslate('The object this field links to.'),
-    type: 'SELECT',
-    isNullable: false,
-    options: relationTargetObjectMetadataItems.map(({ id, labelSingular }) => ({
-      value: id,
-      label: labelSingular,
-    })),
-  },
+  ...(isTargetObjectEditable
+    ? [
+        {
+          name: 'targetObject',
+          label: t`Destination object`,
+          description: doNotTranslate('The object this field links to.'),
+          type: 'SELECT' as const,
+          isNullable: false,
+          options: relationTargetObjectMetadataItems.map(
+            ({ id, labelSingular }) => ({ value: id, label: labelSingular }),
+          ),
+        },
+      ]
+    : []),
   {
     name: 'targetFieldLabel',
     label: t`Name on destination`,
@@ -230,7 +237,7 @@ export const buildNewFieldSettingsFormAiIntegration = ({
     EnrichedObjectMetadataItem,
     'nameSingular' | 'labelSingular' | 'fields'
   >;
-  objectMetadataItems: RelationTargetObjectMetadataItem[];
+  objectMetadataItems: WorkspaceObjectMetadataItem[];
   fieldType: FieldMetadataType;
   values: NewFieldSettingsFormAiValues;
   validationErrors: SettingsFormAiForm['validationErrors'];
@@ -250,6 +257,8 @@ export const buildNewFieldSettingsFormAiIntegration = ({
     ? objectMetadataItems.filter(isObjectMetadataEligibleAsRelationTarget)
     : [];
   const targetObjectMetadataIds = values.morphRelationObjectMetadataIds ?? [];
+  const isTargetObjectEditable =
+    hasRelation && targetObjectMetadataIds.length <= 1;
 
   return {
     formType: SettingsFormAiFormType.FIELD,
@@ -283,7 +292,10 @@ export const buildNewFieldSettingsFormAiIntegration = ({
         ? getFormulaEditableFields({ fieldType, activeOptions })
         : []),
       ...(hasRelation
-        ? getRelationEditableFields(relationTargetObjectMetadataItems)
+        ? getRelationEditableFields({
+            relationTargetObjectMetadataItems,
+            isTargetObjectEditable,
+          })
         : []),
     ],
     values: {
@@ -302,12 +314,11 @@ export const buildNewFieldSettingsFormAiIntegration = ({
       }),
       ...(hasRelation && {
         relationType: values.relationType ?? null,
-        targetObject:
-          targetObjectMetadataIds.length === 1
-            ? targetObjectMetadataIds[0]
-            : null,
         targetFieldLabel: values.targetFieldLabel ?? null,
         iconOnDestination: values.iconOnDestination ?? null,
+      }),
+      ...(isTargetObjectEditable && {
+        targetObject: targetObjectMetadataIds[0] ?? null,
       }),
     },
     validationErrors,
@@ -351,9 +362,10 @@ export const buildNewFieldSettingsFormAiIntegration = ({
         ...(hasFormulaCurrencyCode &&
           isDefined(formulaCurrencyCode) && { formulaCurrencyCode }),
         ...(hasRelation && isDefined(relationType) && { relationType }),
-        ...(isDefined(targetObjectMetadataItem) && {
-          morphRelationObjectMetadataIds: [targetObjectMetadataItem.id],
-        }),
+        ...(isTargetObjectEditable &&
+          isDefined(targetObjectMetadataItem) && {
+            morphRelationObjectMetadataIds: [targetObjectMetadataItem.id],
+          }),
         ...(hasRelation &&
           isString(update.targetFieldLabel) && {
             targetFieldLabel: update.targetFieldLabel.slice(

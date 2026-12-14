@@ -5,17 +5,27 @@ import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectM
 const company = getMockObjectMetadataItemOrThrow('company');
 const person = getMockObjectMetadataItemOrThrow('person');
 const opportunity = getMockObjectMetadataItemOrThrow('opportunity');
+const remoteObjectMetadataItem = {
+  ...getMockObjectMetadataItemOrThrow('pet'),
+  isRemote: true,
+};
 
-const buildRelationIntegration = (onUpdate = jest.fn()) =>
+const buildRelationIntegration = ({
+  onUpdate = jest.fn(),
+  morphRelationObjectMetadataIds = [person.id],
+}: {
+  onUpdate?: jest.Mock;
+  morphRelationObjectMetadataIds?: string[];
+} = {}) =>
   buildNewFieldSettingsFormAiIntegration({
     objectMetadataItem: company,
-    objectMetadataItems: [person, opportunity, { ...company, isRemote: true }],
+    objectMetadataItems: [person, opportunity, remoteObjectMetadataItem],
     fieldType: FieldMetadataType.MORPH_RELATION,
     values: {
       label: 'People',
       icon: 'IconUsers',
       relationType: RelationType.ONE_TO_MANY,
-      morphRelationObjectMetadataIds: [person.id],
+      morphRelationObjectMetadataIds,
       targetFieldLabel: 'Company',
       iconOnDestination: 'IconBuildingSkyscraper',
     },
@@ -252,7 +262,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
   it('should turn a relation update into the relation form values', () => {
     const onUpdate = jest.fn();
 
-    buildRelationIntegration(onUpdate).onUpdate({
+    buildRelationIntegration({ onUpdate }).onUpdate({
       relationType: RelationType.MANY_TO_ONE,
       targetObject: opportunity.id,
       targetFieldLabel: 'Companies',
@@ -270,8 +280,30 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
   it('should ignore a destination object that cannot be a relation target', () => {
     const onUpdate = jest.fn();
 
-    buildRelationIntegration(onUpdate).onUpdate({ targetObject: company.id });
+    buildRelationIntegration({ onUpdate }).onUpdate({
+      targetObject: remoteObjectMetadataItem.id,
+    });
 
+    expect(onUpdate).toHaveBeenCalledWith({});
+  });
+
+  it('should keep a destination picked among several out of the AI reach', () => {
+    const onUpdate = jest.fn();
+    const {
+      editableFields,
+      values,
+      onUpdate: applyUpdate,
+    } = buildRelationIntegration({
+      onUpdate,
+      morphRelationObjectMetadataIds: [person.id, opportunity.id],
+    });
+
+    applyUpdate({ targetObject: person.id });
+
+    expect(editableFields.map(({ name }) => name)).not.toContain(
+      'targetObject',
+    );
+    expect(values).not.toHaveProperty('targetObject');
     expect(onUpdate).toHaveBeenCalledWith({});
   });
 });
