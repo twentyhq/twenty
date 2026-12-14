@@ -153,6 +153,14 @@ export class ChartPageFilterService {
           validatePageLayoutFilterValue({
             type: filter.type,
             filterValue: valueByFilterId.get(pageLayoutFilterId),
+            targetFlatObjectMetadata: isDefined(
+              filter.targetObjectMetadataUniversalIdentifier,
+            )
+              ? {
+                  universalIdentifier:
+                    filter.targetObjectMetadataUniversalIdentifier,
+                }
+              : undefined,
           }),
         )
       );
