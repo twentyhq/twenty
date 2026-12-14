@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AppTokenEntity } from 'src/engine/core-modules/app-token/app-token.entity';
@@ -32,7 +32,7 @@ import { TwoFactorAuthenticationMethodEntity } from './entities/two-factor-authe
       TwoFactorAuthenticationMethodEntity,
       AppTokenEntity,
     ]),
-    UserModule,
+    forwardRef(() => UserModule),
   ],
   providers: [
     TwoFactorAuthenticationService,

@@ -4071,7 +4071,7 @@ type Mutation {
   updateUnsubscribeTopic(input: UpdateUnsubscribeTopicInput!): UnsubscribeTopic!
   updateUsageLimit(input: UpdateUsageLimitInput!): UsageLimit!
   updateUserCreditsFallback(userCreditsFallback: UserCreditsFallback!): BillingCustomer!
-  updateUserEmail(newEmail: String!, verifyEmailRedirectPath: String): Boolean!
+  updateUserEmail(newEmail: String!, otp: String, verifyEmailRedirectPath: String): Boolean!
   updateValidationRule(input: UpdateValidationRuleInput!): ValidationRule!
   updateView(id: String!, input: UpdateViewInput!): View!
   updateViewField(input: UpdateViewFieldInput!): ViewField!
