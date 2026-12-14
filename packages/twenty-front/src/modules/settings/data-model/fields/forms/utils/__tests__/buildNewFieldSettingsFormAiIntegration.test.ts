@@ -1,12 +1,42 @@
 import { buildNewFieldSettingsFormAiIntegration } from '@/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration';
-import { FieldMetadataType } from '~/generated-metadata/graphql';
+import { FieldMetadataType, RelationType } from '~/generated-metadata/graphql';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const company = getMockObjectMetadataItemOrThrow('company');
+const person = getMockObjectMetadataItemOrThrow('person');
+const opportunity = getMockObjectMetadataItemOrThrow('opportunity');
+const remoteObjectMetadataItem = {
+  ...getMockObjectMetadataItemOrThrow('pet'),
+  isRemote: true,
+};
+
+const buildRelationIntegration = ({
+  onUpdate = jest.fn(),
+  morphRelationObjectMetadataIds = [person.id],
+}: {
+  onUpdate?: jest.Mock;
+  morphRelationObjectMetadataIds?: string[];
+} = {}) =>
+  buildNewFieldSettingsFormAiIntegration({
+    objectMetadataItem: company,
+    objectMetadataItems: [person, opportunity, remoteObjectMetadataItem],
+    fieldType: FieldMetadataType.MORPH_RELATION,
+    values: {
+      label: 'People',
+      icon: 'IconUsers',
+      relationType: RelationType.ONE_TO_MANY,
+      morphRelationObjectMetadataIds,
+      targetFieldLabel: 'Company',
+      iconOnDestination: 'IconBuildingSkyscraper',
+    },
+    validationErrors: [],
+    onUpdate,
+  });
 
 const buildIntegration = (onUpdate = jest.fn()) =>
   buildNewFieldSettingsFormAiIntegration({
     objectMetadataItem: company,
+    objectMetadataItems: [],
     fieldType: FieldMetadataType.DATE,
     values: { label: 'Renewal', icon: 'IconCalendarEvent' },
     validationErrors: [],
@@ -39,6 +69,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
   it('should expose the active options of a select field as a list', () => {
     const { editableFields, values } = buildNewFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
+      objectMetadataItems: [],
       fieldType: FieldMetadataType.SELECT,
       values: {
         label: 'Stage',
@@ -77,6 +108,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
   it('should give a select formula the values of the active options', () => {
     const { editableFields } = buildNewFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
+      objectMetadataItems: [],
       fieldType: FieldMetadataType.SELECT,
       values: {
         label: 'Stage',
@@ -116,6 +148,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
 
     buildNewFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
+      objectMetadataItems: [],
       fieldType: FieldMetadataType.MULTI_SELECT,
       values: { label: 'Tags', icon: 'IconTag', options: [] },
       validationErrors: [],
@@ -143,6 +176,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
   it('should not expose a formula for a type that cannot have one', () => {
     const { editableFields, values } = buildNewFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
+      objectMetadataItems: [],
       fieldType: FieldMetadataType.EMAILS,
       values: { label: 'Emails', icon: 'IconMail', formula: 'name' },
       validationErrors: [],
@@ -156,6 +190,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
   it('should expose the currency formula of a currency field', () => {
     const { editableFields, values } = buildNewFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
+      objectMetadataItems: [],
       fieldType: FieldMetadataType.CURRENCY,
       values: {
         label: 'Revenue',
@@ -197,5 +232,78 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
     buildIntegration(onUpdate).onUpdate({ formula: null });
 
     expect(onUpdate).toHaveBeenCalledWith({ formula: '' });
+  });
+
+  it('should expose the relation settings with the eligible destination objects', () => {
+    const { editableFields, values } = buildRelationIntegration();
+
+    expect(editableFields.map(({ name }) => name)).toEqual([
+      'label',
+      'icon',
+      'relationType',
+      'targetObject',
+      'targetFieldLabel',
+      'iconOnDestination',
+    ]);
+    expect(
+      editableFields.find(({ name }) => name === 'targetObject')?.options,
+    ).toEqual([
+      { value: person.id, label: person.labelSingular },
+      { value: opportunity.id, label: opportunity.labelSingular },
+    ]);
+    expect(values).toMatchObject({
+      relationType: RelationType.ONE_TO_MANY,
+      targetObject: person.id,
+      targetFieldLabel: 'Company',
+      iconOnDestination: 'IconBuildingSkyscraper',
+    });
+  });
+
+  it('should turn a relation update into the relation form values', () => {
+    const onUpdate = jest.fn();
+
+    buildRelationIntegration({ onUpdate }).onUpdate({
+      relationType: RelationType.MANY_TO_ONE,
+      targetObject: opportunity.id,
+      targetFieldLabel: 'Companies',
+      iconOnDestination: 'IconBuildingSkyscraper',
+    });
+
+    expect(onUpdate).toHaveBeenCalledWith({
+      relationType: RelationType.MANY_TO_ONE,
+      morphRelationObjectMetadataIds: [opportunity.id],
+      targetFieldLabel: 'Companies',
+      iconOnDestination: 'IconBuildingSkyscraper',
+    });
+  });
+
+  it('should ignore a destination object that cannot be a relation target', () => {
+    const onUpdate = jest.fn();
+
+    buildRelationIntegration({ onUpdate }).onUpdate({
+      targetObject: remoteObjectMetadataItem.id,
+    });
+
+    expect(onUpdate).toHaveBeenCalledWith({});
+  });
+
+  it('should keep a destination picked among several out of the AI reach', () => {
+    const onUpdate = jest.fn();
+    const {
+      editableFields,
+      values,
+      onUpdate: applyUpdate,
+    } = buildRelationIntegration({
+      onUpdate,
+      morphRelationObjectMetadataIds: [person.id, opportunity.id],
+    });
+
+    applyUpdate({ targetObject: person.id });
+
+    expect(editableFields.map(({ name }) => name)).not.toContain(
+      'targetObject',
+    );
+    expect(values).not.toHaveProperty('targetObject');
+    expect(onUpdate).toHaveBeenCalledWith({});
   });
 });

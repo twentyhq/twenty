@@ -17,6 +17,8 @@ The label is what people see in the app. Keep it short, in the workspace languag
 
 Pick an icon that matches what the field holds.
 
+When the form has relation fields, the field links records of this object to records of a target object, and the relation adds an opposite field on the target object. Name each side after what it points to: with ONE_TO_MANY, this field lists target records, so its label is usually the target's plural label, and the opposite field points to one record of this object, so its label is usually this object's singular label. MANY_TO_ONE is the reverse. Read the target object's fields with list_fields: the opposite field's API name, its label in camelCase, must differ from every one of them.
+
 When the form has a formula field, the field can compute its value from other fields instead of being entered by hand. Write a formula only when the request asks for a computed value, and leave it empty otherwise.
 
 ${FORMULA_EXPRESSION_DESCRIPTION}
