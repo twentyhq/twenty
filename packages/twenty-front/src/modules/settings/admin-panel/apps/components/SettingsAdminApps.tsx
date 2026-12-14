@@ -56,8 +56,8 @@ const StyledShowMoreContainer = styled.div`
   margin-top: ${themeCssVariables.spacing[2]};
 `;
 
-const TABLE_GRID = '1fr 120px 100px 120px 100px 40px';
-const TABLE_GRID_MOBILE = '3fr 2fr 2fr 2fr 2fr 40px';
+const TABLE_GRID = '1fr 120px 100px 80px 100px 100px 40px';
+const TABLE_GRID_MOBILE = '3fr 2fr 2fr 2fr 2fr 2fr 40px';
 const PAGE_SIZE = 25;
 
 const SOURCE_TYPE_FILTER_OPTIONS: {
@@ -289,6 +289,7 @@ export const SettingsAdminApps = () => {
               >
                 <TableHeader>{t`Name`}</TableHeader>
                 <TableHeader>{t`Author`}</TableHeader>
+                <TableHeader>{t`Latest version`}</TableHeader>
                 <TableHeader align="right">{t`Listed`}</TableHeader>
                 <TableHeader align="right">{t`Installs`}</TableHeader>
                 <TableHeader align="right">{t`Configured`}</TableHeader>
@@ -350,6 +351,9 @@ const SettingsAdminAppsTableRow = ({
         />
       </StyledNameTableCell>
       <TableCell overflow="hidden">{registration.author ?? '—'}</TableCell>
+      <TableCell overflow="hidden">
+        {registration.latestAvailableVersion ?? '—'}
+      </TableCell>
       <TableCell align="right">
         {registration.isListed ? t`Yes` : t`No`}
       </TableCell>
