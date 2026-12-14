@@ -1,5 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { getLogContext } from 'src/engine/core-modules/logger/storage/log-context.storage';
+
 type UpgradeLogScalar = string | number | boolean;
 
 type UpgradeLogFields = Record<string, UpgradeLogScalar | null | undefined>;
@@ -38,6 +40,11 @@ export const formatUpgradeLog = ({
   logFields = {},
 }: FormatUpgradeLogParams): string => {
   const tailParts: string[] = [`event=${escapeLogValue(event)}`];
+  const workerId = getLogContext()?.workerId;
+
+  if (isDefined(workerId)) {
+    tailParts.push(`workerId=${workerId}`);
+  }
 
   for (const [key, value] of Object.entries(logFields)) {
     tailParts.push(

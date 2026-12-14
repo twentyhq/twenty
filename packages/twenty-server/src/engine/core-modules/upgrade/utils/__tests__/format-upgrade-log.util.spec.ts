@@ -1,3 +1,4 @@
+import { withLogContext } from 'src/engine/core-modules/logger/storage/log-context.storage';
 import { formatUpgradeLog } from 'src/engine/core-modules/upgrade/utils/format-upgrade-log.util';
 
 describe('formatUpgradeLog', () => {
@@ -132,6 +133,21 @@ describe('formatUpgradeLog', () => {
     ).toMatchInlineSnapshot(`
 "Workspace abc failed
 [upgrade] event=workspace.failed reason="line one\\nline two\\rline three\\ttab""
+`);
+  });
+
+  it('adds the workerId of the surrounding log context right after the event', () => {
+    expect(
+      withLogContext({ workerId: 3 }, () =>
+        formatUpgradeLog({
+          humanMessage: 'Upgrading workspace abc-123 1/10',
+          event: 'workspace.start',
+          logFields: { workspaceId: 'abc-123' },
+        }),
+      ),
+    ).toMatchInlineSnapshot(`
+"Upgrading workspace abc-123 1/10
+[upgrade] event=workspace.start workerId=3 workspaceId=abc-123"
 `);
   });
 

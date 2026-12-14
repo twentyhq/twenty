@@ -12,6 +12,8 @@ import { DataSource, MoreThanOrEqual, Raw, Repository } from 'typeorm';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
 import { activationStatusIn } from 'src/database/commands/command-runners/utils/activation-status-in.util';
+import { runWorkerPool } from 'src/database/commands/command-runners/utils/run-worker-pool.util';
+import { withLogContext } from 'src/engine/core-modules/logger/storage/log-context.storage';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -31,6 +33,7 @@ export type WorkspaceIteratorArgs = {
   workspaceCountLimit?: number;
   shard?: WorkspaceIteratorShard;
   dryRun?: boolean;
+  maxWorkers?: number;
   callback: (context: WorkspaceIteratorContext) => Promise<void>;
 };
 
@@ -94,78 +97,36 @@ export class WorkspaceIteratorService {
       this.logger.log(chalk.yellow('Dry run mode: No changes will be applied'));
     }
 
-    for (const [index, workspaceId] of workspaceIdsToProcess.entries()) {
-      if (this.commandShutdownService.isShutdownRequested()) {
-        this.logger.warn(
-          `Shutdown requested, stopping before workspace ${workspaceId}. ` +
-            `${workspaceIdsToProcess.length - index} workspace(s) left untouched.`,
-        );
+    const maxWorkers = options.maxWorkers ?? 1;
+    const total = workspaceIdsToProcess.length;
 
-        report.interrupted = true;
+    const { interrupted, untouchedCount } = await runWorkerPool({
+      items: workspaceIdsToProcess,
+      maxWorkers,
+      shouldStop: () => this.commandShutdownService.isShutdownRequested(),
+      work: ({ item: workspaceId, index, workerId }) => {
+        const processWorkspace = () =>
+          this.processWorkspace({
+            report,
+            workspaceId,
+            index,
+            total,
+            callback,
+          });
 
-        break;
-      }
+        return maxWorkers > 1
+          ? withLogContext({ workerId }, processWorkspace)
+          : processWorkspace();
+      },
+    });
 
-      this.logger.log(
-        `Running on workspace ${workspaceId} ${index + 1}/${workspaceIdsToProcess.length}`,
+    if (interrupted) {
+      this.logger.warn(
+        `Shutdown requested, stopped after in-flight workspaces. ` +
+          `${untouchedCount} workspace(s) left untouched.`,
       );
 
-      try {
-        const workspace = await this.workspaceRepository.findOne({
-          // TypeORM discards a row when every explicitly selected value is null.
-          select: ['id', 'databaseSchema'],
-          where: { id: workspaceId },
-        });
-
-        if (!isDefined(workspace)) {
-          this.recordDeletedWorkspace({ report, workspaceId });
-
-          continue;
-        }
-
-        const authContext = buildSystemAuthContext(workspaceId);
-
-        await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-          const dataSource = isNonEmptyString(workspace.databaseSchema)
-            ? this.coreDataSource
-            : undefined;
-
-          if (!isDefined(dataSource)) {
-            this.logger.warn(
-              `Could not retrieve a workspace data source for workspace ${workspaceId} ` +
-                `(index ${index + 1}/${workspaceIdsToProcess.length}): ` +
-                `databaseSchema=${JSON.stringify(workspace.databaseSchema ?? null)}`,
-            );
-          }
-
-          await callback({
-            workspaceId,
-            databaseSchema: workspace.databaseSchema ?? undefined,
-            dataSource,
-            index,
-            total: workspaceIdsToProcess.length,
-          });
-        }, authContext);
-
-        report.success.push({ workspaceId });
-      } catch (error: unknown) {
-        // Deletion can also race a command or its migration-history write.
-        const workspaceStillExists = await this.workspaceRepository.exists({
-          where: { id: workspaceId },
-        });
-
-        if (!workspaceStillExists) {
-          this.recordDeletedWorkspace({ report, workspaceId });
-
-          continue;
-        }
-
-        report.fail.push({ error: error as Error, workspaceId });
-      } finally {
-        await this.workspaceCacheService.evictWorkspaceFromLocalCache(
-          workspaceId,
-        );
-      }
+      report.interrupted = true;
     }
 
     report.fail.forEach(({ error, workspaceId }) => {
@@ -201,6 +162,81 @@ export class WorkspaceIteratorService {
     });
 
     return report;
+  }
+
+  private async processWorkspace({
+    report,
+    workspaceId,
+    index,
+    total,
+    callback,
+  }: {
+    report: WorkspaceIteratorReport;
+    workspaceId: string;
+    index: number;
+    total: number;
+    callback: WorkspaceIteratorArgs['callback'];
+  }): Promise<void> {
+    this.logger.log(
+      `Running on workspace ${workspaceId} ${index + 1}/${total}`,
+    );
+
+    try {
+      const workspace = await this.workspaceRepository.findOne({
+        // TypeORM discards a row when every explicitly selected value is null.
+        select: ['id', 'databaseSchema'],
+        where: { id: workspaceId },
+      });
+
+      if (!isDefined(workspace)) {
+        this.recordDeletedWorkspace({ report, workspaceId });
+
+        return;
+      }
+
+      const authContext = buildSystemAuthContext(workspaceId);
+
+      await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+        const dataSource = isNonEmptyString(workspace.databaseSchema)
+          ? this.coreDataSource
+          : undefined;
+
+        if (!isDefined(dataSource)) {
+          this.logger.warn(
+            `Could not retrieve a workspace data source for workspace ${workspaceId} ` +
+              `(index ${index + 1}/${total}): ` +
+              `databaseSchema=${JSON.stringify(workspace.databaseSchema ?? null)}`,
+          );
+        }
+
+        await callback({
+          workspaceId,
+          databaseSchema: workspace.databaseSchema ?? undefined,
+          dataSource,
+          index,
+          total,
+        });
+      }, authContext);
+
+      report.success.push({ workspaceId });
+    } catch (error: unknown) {
+      // Deletion can also race a command or its migration-history write.
+      const workspaceStillExists = await this.workspaceRepository.exists({
+        where: { id: workspaceId },
+      });
+
+      if (!workspaceStillExists) {
+        this.recordDeletedWorkspace({ report, workspaceId });
+
+        return;
+      }
+
+      report.fail.push({ error: error as Error, workspaceId });
+    } finally {
+      await this.workspaceCacheService.evictWorkspaceFromLocalCache(
+        workspaceId,
+      );
+    }
   }
 
   private recordDeletedWorkspace({
