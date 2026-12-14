@@ -32,22 +32,27 @@ export const validateRoleUniversalIdentifierIsNotReserved = ({
     return [];
   }
 
+  const applicationId =
+    flatApplicationMaps.idByUniversalIdentifier[
+      flatRole.applicationUniversalIdentifier
+    ];
+
   const reservedUniversalIdentifiers = [
     getPrincipalBaseAccessRoleUniversalIdentifier({
       principal: { type: 'apiKeys' },
     }),
-    ...Object.values(flatApplicationMaps.byId)
-      .filter(isDefined)
-      .flatMap((flatApplication) => [
-        getPrincipalBaseAccessRoleUniversalIdentifier({
-          principal: { type: 'application', applicationId: flatApplication.id },
-        }),
-        getApplicationGrantRoleUniversalIdentifier({
-          grantedApplicationUniversalIdentifier:
-            flatApplication.universalIdentifier,
-          workspaceCustomApplicationUniversalIdentifier,
-        }),
-      ]),
+    getApplicationGrantRoleUniversalIdentifier({
+      grantedApplicationUniversalIdentifier:
+        flatRole.applicationUniversalIdentifier,
+      workspaceCustomApplicationUniversalIdentifier,
+    }),
+    ...(isDefined(applicationId)
+      ? [
+          getPrincipalBaseAccessRoleUniversalIdentifier({
+            principal: { type: 'application', applicationId },
+          }),
+        ]
+      : []),
   ];
 
   if (!reservedUniversalIdentifiers.includes(flatRole.universalIdentifier)) {

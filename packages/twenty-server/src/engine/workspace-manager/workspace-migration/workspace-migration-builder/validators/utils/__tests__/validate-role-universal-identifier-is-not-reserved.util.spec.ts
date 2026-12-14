@@ -37,23 +37,29 @@ const buildOptions: Pick<
   },
 };
 
-const getApplicationBaseAccessRoleUniversalIdentifier = (
+const getBaseAccessRoleUniversalIdentifierOf = (
   flatApplication: FlatApplication,
 ) =>
   getPrincipalBaseAccessRoleUniversalIdentifier({
     principal: { type: 'application', applicationId: flatApplication.id },
   });
 
+const getGrantRoleUniversalIdentifierOf = (flatApplication: FlatApplication) =>
+  getApplicationGrantRoleUniversalIdentifier({
+    grantedApplicationUniversalIdentifier: flatApplication.universalIdentifier,
+    workspaceCustomApplicationUniversalIdentifier:
+      WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+  });
+
 const RESERVED_UNIVERSAL_IDENTIFIERS = [
   {
     title: 'its own base access role',
     universalIdentifier:
-      getApplicationBaseAccessRoleUniversalIdentifier(callerApplication),
+      getBaseAccessRoleUniversalIdentifierOf(callerApplication),
   },
   {
-    title: 'another application base access role',
-    universalIdentifier:
-      getApplicationBaseAccessRoleUniversalIdentifier(otherApplication),
+    title: 'its own grant role',
+    universalIdentifier: getGrantRoleUniversalIdentifierOf(callerApplication),
   },
   {
     title: 'the API keys base access role',
@@ -61,14 +67,21 @@ const RESERVED_UNIVERSAL_IDENTIFIERS = [
       principal: { type: 'apiKeys' },
     }),
   },
+];
+
+const UNRESERVED_UNIVERSAL_IDENTIFIERS = [
+  {
+    title: 'another application base access role',
+    universalIdentifier:
+      getBaseAccessRoleUniversalIdentifierOf(otherApplication),
+  },
   {
     title: 'another application grant role',
-    universalIdentifier: getApplicationGrantRoleUniversalIdentifier({
-      grantedApplicationUniversalIdentifier:
-        otherApplication.universalIdentifier,
-      workspaceCustomApplicationUniversalIdentifier:
-        WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
-    }),
+    universalIdentifier: getGrantRoleUniversalIdentifierOf(otherApplication),
+  },
+  {
+    title: 'an unrelated',
+    universalIdentifier: '9e1a4c36-5d7f-4b8c-8d9e-1f2a3b4c5d6e',
   },
 ];
 
@@ -109,15 +122,19 @@ describe('validateRoleUniversalIdentifierIsNotReserved', () => {
     },
   );
 
-  it('should accept an application role at any other identifier', () => {
-    expect(
-      validateRoleUniversalIdentifierIsNotReserved({
-        flatRole: {
-          universalIdentifier: '9e1a4c36-5d7f-4b8c-8d9e-1f2a3b4c5d6e',
-          applicationUniversalIdentifier: callerApplication.universalIdentifier,
-        },
-        buildOptions,
-      }),
-    ).toEqual([]);
-  });
+  it.each(UNRESERVED_UNIVERSAL_IDENTIFIERS)(
+    'should accept an application role at $title identifier',
+    ({ universalIdentifier }) => {
+      expect(
+        validateRoleUniversalIdentifierIsNotReserved({
+          flatRole: {
+            universalIdentifier,
+            applicationUniversalIdentifier:
+              callerApplication.universalIdentifier,
+          },
+          buildOptions,
+        }),
+      ).toEqual([]);
+    },
+  );
 });
