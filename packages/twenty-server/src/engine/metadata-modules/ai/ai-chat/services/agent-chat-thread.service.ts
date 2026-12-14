@@ -410,7 +410,6 @@ export class AgentChatThreadService {
             workspaceId,
             workspaceMemberId,
             threadIds: assignedThreadIds,
-            // workflows and apps acting for a member run as that member, with their application attached
             isAssignedToOwner:
               classifyWorkspaceAuthContext(authContext)?.kind === 'userSession',
           }),
