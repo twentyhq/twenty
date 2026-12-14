@@ -12,7 +12,7 @@ describe('isPageLayoutSidePanelPage', () => {
     SidePanelPages.RecordPageFieldsSettings,
     SidePanelPages.RecordPageFieldSettings,
     SidePanelPages.PageLayoutRecordPageWidgetTypeSelect,
-    SidePanelPages.DashboardDateFilterSettings,
+    SidePanelPages.DashboardFilterSettings,
   ];
 
   it.each(pageLayoutPages)(

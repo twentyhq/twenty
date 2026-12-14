@@ -5,8 +5,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
-import { getRecordIndexFocusId } from '@/object-record/record-index/utils/getRecordIndexFocusId';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
+import { PageFocusId } from '@/types/PageFocusId';
 import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useResetFocusStackToFocusItem';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 
@@ -20,7 +21,8 @@ export const useResetFocusStackToRecordIndex = () => {
   const resetFocusStackToRecordIndex = ({
     shouldKeepItemsAbovePage = false,
   }: { shouldKeepItemsAbovePage?: boolean } = {}) => {
-    const recordIndexFocusId = getRecordIndexFocusId({
+    const recordIndexFocusId = getPanePageScopedId({
+      id: PageFocusId.RecordIndex,
       panePageId: store.get(
         contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
           isDefined(pane)

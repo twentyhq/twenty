@@ -126,6 +126,11 @@ msgstr "Các trường {fieldType} không thể có giá trị mặc định."
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
 
+#. js-lingui-id: O/Z2Ci
+#: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
+msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
+msgstr "{handle} đã được kết nối bởi {ownerName}. Hãy yêu cầu họ kết nối lại từ Cài đặt > Tài khoản."
+
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
 msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
@@ -3167,11 +3172,6 @@ msgstr "Đã hủy"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Không thể kích hoạt phiên bản không phải nháp hoặc không phải đã xuất bản lần cuối cùng"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Không thể thêm quyền trường trên các đối tượng hệ thống."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3634,10 +3634,20 @@ msgstr "Chọn một tiện ích đang hoạt động trên bố cục này."
 msgid "Choose an existing timeline activity type to override"
 msgstr "Chọn một loại hoạt động dòng thời gian hiện có để ghi đè."
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Chọn từ {minimum} đến {maximum} tín dụng."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Chọn một người hoặc một vai trò để chia sẻ cùng."
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Chọn tài khoản có các sự kiện khởi chạy workflow"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3678,6 +3688,11 @@ msgstr "Chọn mối quan hệ được sử dụng bởi loại hoạt động 
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Chọn trường chọn mà các tùy chọn của bộ lọc lấy từ đó"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Việc chọn vai trò cho lời mời cần có quyền Vai trò."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -4665,6 +4680,11 @@ msgstr "Khoản cấp tín dụng phải hết hạn sau khi có hiệu lực."
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Không tìm thấy khoản cấp tín dụng."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Chỉ có thể mua tín dụng cho gói đăng ký USD đang hoạt động được tính phí qua phương thức thanh toán đã lưu."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -6864,11 +6884,6 @@ msgstr "Chỉ có thể thêm bộ lọc vào bảng điều khiển và các tr
 msgid "Find"
 msgstr "Tìm"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Tìm tài khoản được kết nối"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8666,6 +8681,11 @@ msgstr "Phiên bản quy trình làm việc không hợp lệ."
 msgid "Invitation not found"
 msgstr "Không tìm thấy lời mời"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Chỉ thành viên không gian làm việc mới có thể gửi lời mời."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9165,6 +9185,11 @@ msgstr "Danh sách"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Danh sách"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Liệt kê các Tài khoản Kết nối"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -9954,6 +9979,12 @@ msgstr "Tin nhắn"
 msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "Tin nhắn"
+
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr "Các tin nhắn được gửi đến thành viên kể từ lần cuối họ đọc chuỗi thảo luận"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -11158,6 +11189,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Mở bản ghi trong"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "Toán hạng \"{operand}\" không được hỗ trợ trên bộ lọc bố cục trang {type}. Các toán hạng được hỗ trợ: {supportedOperandList}."
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11168,11 +11204,6 @@ msgstr "Toán hạng \"{operand}\" không được hỗ trợ trên trường qu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "Toán hạng \"{operand}\" không được hỗ trợ trên loại trường \"{filterType}\". Các toán hạng được hỗ trợ: {0}."
-
-#. js-lingui-id: Sq5/Pl
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr "Toán hạng \"{operand}\" không được hỗ trợ trên bộ lọc bố cục trang chọn. Các toán hạng được hỗ trợ: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -12917,16 +12948,6 @@ msgstr "Mối quan hệ"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Mối quan hệ"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Ngày tương đối không được hỗ trợ trong bộ lọc bảng điều khiển"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Ngày tương đối không được hỗ trợ trong bộ lọc bố cục trang."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -16547,6 +16568,11 @@ msgstr "Bộ lọc nhật ký này không hợp lệ."
 msgid "This log table is not valid."
 msgstr "Bảng nhật ký này không hợp lệ."
 
+#. js-lingui-id: HG8thj
+#: src/engine/core-modules/auth/auth.exception.ts
+msgid "This mailbox is already connected by another workspace member."
+msgstr "Hộp thư này đã được kết nối bởi một thành viên khác của không gian làm việc."
+
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -17704,6 +17730,12 @@ msgstr "đã hủy liên kết một ghi chú liên quan"
 msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "đã hủy liên kết một tác vụ liên quan"
+
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr "Số lượng tin nhắn chưa đọc"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19759,6 +19791,11 @@ msgstr "Bạn có thể cho phép tối đa {MAX_ALLOWED_IFRAME_ORIGINS} nguồn
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Bạn có thể có tối đa {MAX_CUSTOM_INDEXES_PER_OBJECT} chỉ mục tùy chỉnh cho mỗi đối tượng. Hãy xóa một chỉ mục trước khi tạo chỉ mục mới."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Bạn có thể rời khỏi không gian làm việc từ phần cài đặt của riêng mình, không phải thông qua công cụ."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19826,11 +19863,6 @@ msgstr "Bạn không thể chọn bản ghi này trong biểu mẫu này."
 msgid "You cannot send from this address."
 msgstr "Bạn không thể gửi từ địa chỉ này."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Bạn không thể thiết lập quyền hạn trường trên đối tượng hệ thống vì chúng được quản lý bởi nền tảng."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19857,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "Bạn không có quyền truy cập vào thư mục tin nhắn này."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Bạn không có quyền truy cập vào tính năng này. Vui lòng liên hệ quản trị viên không gian làm việc của bạn để được truy cập."
@@ -19883,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Bạn không có quyền tạo các mục menu điều hướng ở cấp không gian làm việc. Vui lòng liên hệ quản trị viên không gian làm việc của bạn để được cấp quyền truy cập."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Bạn không có quyền xóa người dùng này khỏi không gian làm việc. Vui lòng liên hệ quản trị viên không gian làm việc của bạn để được truy cập."
 

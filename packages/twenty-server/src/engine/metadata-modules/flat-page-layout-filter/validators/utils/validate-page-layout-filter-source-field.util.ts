@@ -1,10 +1,9 @@
 import { msg, t } from '@lingui/core/macro';
-import { FieldMetadataType } from 'twenty-shared/types';
+import { PAGE_LAYOUT_FILTER_FIELD_TYPES } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
+import { type PageLayoutFilterType } from 'twenty-shared/types';
 
-import { isFlatFieldMetadataOfTypes } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-types.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
-import { type PageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
@@ -54,10 +53,9 @@ export const validatePageLayoutFilterSourceField = ({
   }
 
   if (
-    !isFlatFieldMetadataOfTypes(sourceFlatFieldMetadata, [
-      FieldMetadataType.SELECT,
-      FieldMetadataType.MULTI_SELECT,
-    ])
+    !PAGE_LAYOUT_FILTER_FIELD_TYPES.SELECT.includes(
+      sourceFlatFieldMetadata.type,
+    )
   ) {
     return [
       {

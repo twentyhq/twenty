@@ -126,6 +126,11 @@ msgstr "Pola {fieldType} nie mogą mieć wartości domyślnej."
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
 
+#. js-lingui-id: O/Z2Ci
+#: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
+msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
+msgstr "{handle} jest już połączone przez {ownerName}. Poproś tę osobę, aby połączyła je ponownie w Ustawienia > Konta."
+
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
 msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
@@ -3167,11 +3172,6 @@ msgstr "Anulowana"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Nie można aktywować wersji innej niż robocza lub ostatnia opublikowana"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Nie można dodać uprawnień do pól na obiektach systemowych."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3634,10 +3634,20 @@ msgstr "Wybierz aktywny widżet w tym układzie."
 msgid "Choose an existing timeline activity type to override"
 msgstr "Wybierz istniejący typ aktywności na osi czasu do nadpisania."
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Wybierz liczbę kredytów od {minimum} do {maximum}."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Wybierz jedną osobę lub jedną rolę, której chcesz udostępnić."
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Wybierz konto, którego zdarzenia uruchamiają workflow"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3678,6 +3688,11 @@ msgstr "Wybierz relację używaną przez ten typ aktywności na osi czasu."
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Wybierz pole wyboru pojedynczego, z którego pochodzą opcje filtra"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Wybór roli w zaproszeniu wymaga uprawnienia Role."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -4665,6 +4680,11 @@ msgstr "Przydział kredytu musi wygasnąć po wejściu w życie."
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Nie znaleziono przydziału kredytu."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Kredyty można kupić tylko w ramach aktywnej subskrypcji w USD obciążanej zapisaną metodą płatności."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -6864,11 +6884,6 @@ msgstr "Filtry można dodawać tylko do pulpitów nawigacyjnych i samodzielnych 
 msgid "Find"
 msgstr "Znajdź"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Znajdź powiązane konta"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8666,6 +8681,11 @@ msgstr "Nieprawidłowa wersja przepływu pracy."
 msgid "Invitation not found"
 msgstr "Nie znaleziono zaproszenia"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Zaproszenia mogą być wysyłane tylko przez członka obszaru roboczego."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9165,6 +9185,11 @@ msgstr "Lista"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Lista"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Wyświetl powiązane konta"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -9954,6 +9979,12 @@ msgstr "Wiadomości"
 msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "Wiadomości"
+
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr "Wiadomości dostarczone do członka od czasu, gdy ostatnio przeczytał wątek"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -11158,6 +11189,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Otwórz rekordy w"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "Operand \"{operand}\" nie jest obsługiwany w filtrach układu strony {type}. Obsługiwane operandy: {supportedOperandList}."
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11168,11 +11204,6 @@ msgstr "Operand \"{operand}\" nie jest obsługiwany w polu relacji, użyj IS lub
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "Operand \"{operand}\" nie jest obsługiwany dla typu pola \"{filterType}\". Obsługiwane operandy: {0}."
-
-#. js-lingui-id: Sq5/Pl
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr "Operand \"{operand}\" nie jest obsługiwany w filtrach układu strony typu wyboru. Obsługiwane operandy: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -12917,16 +12948,6 @@ msgstr "Relacje"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Relacje"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Daty względne nie są obsługiwane w filtrach pulpitu nawigacyjnego"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Daty względne nie są obsługiwane w filtrach układu strony."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -16547,6 +16568,11 @@ msgstr "Ten filtr dziennika jest nieprawidłowy."
 msgid "This log table is not valid."
 msgstr "Ta tabela dziennika jest nieprawidłowa."
 
+#. js-lingui-id: HG8thj
+#: src/engine/core-modules/auth/auth.exception.ts
+msgid "This mailbox is already connected by another workspace member."
+msgstr "Ta skrzynka pocztowa jest już połączona przez innego członka przestrzeni roboczej."
+
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -17704,6 +17730,12 @@ msgstr "odłączył(-a) powiązaną notatkę"
 msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "odłączył(-a) powiązane zadanie"
+
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr "Liczba nieprzeczytanych wiadomości"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19759,6 +19791,11 @@ msgstr "Możesz zezwolić na maksymalnie {MAX_ALLOWED_IFRAME_ORIGINS} źródeł.
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Możesz mieć maksymalnie {MAX_CUSTOM_INDEXES_PER_OBJECT} niestandardowych indeksów na obiekt. Usuń jeden przed utworzeniem nowego."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Możesz opuścić obszar roboczy w swoich ustawieniach, a nie za pomocą narzędzia."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19826,11 +19863,6 @@ msgstr "Nie możesz wybrać tego rekordu w tym formularzu."
 msgid "You cannot send from this address."
 msgstr "Nie możesz wysyłać z tego adresu."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Nie możesz ustawić uprawnień do pól na obiektach systemowych, ponieważ są zarządzane przez platformę."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19857,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "Nie masz dostępu do tego folderu wiadomości."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Nie masz uprawnień do dostępu do tej funkcji. Skontaktuj się z administratorem obszaru roboczego, aby uzyskać dostęp."
@@ -19883,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Nie masz uprawnień do tworzenia pozycji menu nawigacji na poziomie obszaru roboczego. Skontaktuj się z administratorem obszaru roboczego, aby uzyskać dostęp."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Nie masz uprawnień do usunięcia tego użytkownika z obszaru roboczego. Skontaktuj się z administratorem środowiska pracy, aby uzyskać dostęp."
 

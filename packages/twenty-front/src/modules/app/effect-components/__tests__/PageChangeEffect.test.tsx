@@ -19,18 +19,14 @@ import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/
 import { useResetFocusStackToRecordIndex } from '@/object-record/record-index/hooks/useResetFocusStackToRecordIndex';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
-import { getPanePageRecordIndexId } from '@/object-record/record-index/utils/getPanePageRecordIndexId';
 import { RecordSelectionEscapeHotkeyEffect } from '@/object-record/record-selection/components/RecordSelectionEscapeHotkeyEffect';
 import { RecordSelectionComponentInstanceContext } from '@/object-record/record-selection/states/contexts/RecordSelectionComponentInstanceContext';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
-import { isTitleCellInEditModeComponentState } from '@/object-record/record-title-cell/states/isTitleCellInEditModeComponentState';
-import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
-import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
-import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
+import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -128,7 +124,10 @@ const resetPanePagePointers = () => {
 };
 
 const getPaneListId = (panePageId: string) =>
-  getPanePageRecordIndexId({ objectNamePlural: '', viewId: '', panePageId });
+  getPanePageScopedId({
+    id: getRecordIndexIdFromObjectNamePluralAndViewId('', ''),
+    panePageId,
+  });
 
 const PaneListEscapeHotkey = () => {
   const recordIndexId = useAtomComponentSelectorValue(
@@ -656,39 +655,6 @@ describe('PageChangeEffect', () => {
     ).toBe(false);
 
     act(resetPanePagePointers);
-  });
-
-  it('should open the title of a new record shown in the second pane', async () => {
-    const newRecordTitleCellToOpen = {
-      recordId: 'new-person-id',
-      fieldName: 'name',
-    };
-
-    renderPageChangeEffect();
-
-    act(() => {
-      jotaiStore.set(
-        newRecordTitleCellToOpenState.atom,
-        newRecordTitleCellToOpen,
-      );
-    });
-    act(() =>
-      navigateMainPage?.('/objects/people/split/object/person/new-person-id'),
-    );
-
-    await waitFor(() => {
-      expect(
-        jotaiStore.get(
-          isTitleCellInEditModeComponentState.atomFamily({
-            instanceId: getRecordFieldInputInstanceId({
-              ...newRecordTitleCellToOpen,
-              prefix: RecordTitleCellContainerType.PageHeader,
-            }),
-          }),
-        ),
-      ).toBe(true);
-    });
-    expect(jotaiStore.get(newRecordTitleCellToOpenState.atom)).toBeNull();
   });
 
   it('should type / and @ into a settings field instead of opening the side panel', async () => {

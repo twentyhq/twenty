@@ -1566,6 +1566,11 @@ export const STANDARD_OBJECTS = {
             universalIdentifier: 'dddf8ac0-a06b-42c6-a046-ea4c6c5b3fea',
           },
         },
+        viewSorts: {
+          lastActivityAtDescending: {
+            universalIdentifier: '0a9fe4a9-4660-4898-adde-918c998a5393',
+          },
+        },
       },
       needsInput: {
         universalIdentifier: '0b97f7e4-423a-4e2f-93b9-7a5bcde62c03',
@@ -1594,6 +1599,11 @@ export const STANDARD_OBJECTS = {
             universalIdentifier: '05baa741-58a6-4641-abe2-267a1268e53b',
           },
         },
+        viewSorts: {
+          lastActivityAtDescending: {
+            universalIdentifier: '9be5f9a2-1c40-4789-9591-1d170627b745',
+          },
+        },
       },
       mentions: {
         universalIdentifier: '0a5d7727-2263-46b1-a795-9227559faf6f',
@@ -1615,6 +1625,11 @@ export const STANDARD_OBJECTS = {
           },
           createdAt: {
             universalIdentifier: '9260f1b6-d144-4c3e-86ef-a94a9b7a3886',
+          },
+        },
+        viewSorts: {
+          lastActivityAtDescending: {
+            universalIdentifier: '267ab0cb-7080-4f58-a71b-339d102ebae5',
           },
         },
       },
@@ -1645,6 +1660,11 @@ export const STANDARD_OBJECTS = {
             universalIdentifier: 'defbcad5-d91f-4e9a-90c6-9bac578ef374',
           },
         },
+        viewSorts: {
+          lastActivityAtDescending: {
+            universalIdentifier: '34dfbe10-ae07-4125-a8b2-313d088a2db0',
+          },
+        },
       },
       snoozed: {
         universalIdentifier: '31e8f41f-53ed-4dfd-aaa7-6d0d5dd2d56d',
@@ -1668,6 +1688,11 @@ export const STANDARD_OBJECTS = {
             universalIdentifier: 'fecf62fb-bbe8-4047-94b8-98dc5b81025f',
           },
         },
+        viewSorts: {
+          lastActivityAtDescending: {
+            universalIdentifier: '11688023-51ac-4ebf-bf17-c8f802f773c2',
+          },
+        },
       },
       done: {
         universalIdentifier: '81ee1b41-8035-46d1-85ae-18a75616954a',
@@ -1689,6 +1714,11 @@ export const STANDARD_OBJECTS = {
           },
           createdAt: {
             universalIdentifier: '5b0fa198-535c-47df-91fd-4f57c2cf5daa',
+          },
+        },
+        viewSorts: {
+          lastActivityAtDescending: {
+            universalIdentifier: '92433286-0730-482a-9a65-488e25767773',
           },
         },
       },

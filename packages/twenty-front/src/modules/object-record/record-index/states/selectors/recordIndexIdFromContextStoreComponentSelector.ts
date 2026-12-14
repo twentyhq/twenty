@@ -3,7 +3,8 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
-import { getPanePageRecordIndexId } from '@/object-record/record-index/utils/getPanePageRecordIndexId';
+import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 import { createAtomComponentSelector } from '@/ui/utilities/state/jotai/utils/createAtomComponentSelector';
 
 export const recordIndexIdFromContextStoreComponentSelector =
@@ -23,10 +24,11 @@ export const recordIndexIdFromContextStoreComponentSelector =
             objectMetadataItemToFind.id === currentObjectMetadataItemId,
         );
 
-        return getPanePageRecordIndexId({
-          objectNamePlural: objectMetadataItem?.namePlural ?? '',
-          viewId:
+        return getPanePageScopedId({
+          id: getRecordIndexIdFromObjectNamePluralAndViewId(
+            objectMetadataItem?.namePlural ?? '',
             get(contextStoreCurrentViewIdComponentState, { instanceId }) ?? '',
+          ),
           panePageId: get(
             contextStoreEntryIdByInstanceIdFamilyState,
             instanceId,

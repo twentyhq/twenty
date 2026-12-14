@@ -28,6 +28,7 @@ import { buildStandardFlatViewFieldMetadataMaps } from 'src/engine/workspace-man
 import { buildStandardFlatViewFieldGroupMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/build-standard-flat-view-field-group-metadata-maps.util';
 import { buildStandardFlatViewFilterMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-filter/build-standard-flat-view-filter-metadata-maps.util';
 import { buildStandardFlatViewGroupMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-group/build-standard-flat-view-group-metadata-maps.util';
+import { buildStandardFlatViewSortMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-sort/build-standard-flat-view-sort-metadata-maps.util';
 import { buildStandardFlatViewMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/view/build-standard-flat-view-metadata-maps.util';
 import { type IdByUniversalIdentifierByMetadataName } from 'src/engine/workspace-manager/workspace-migration/services/utils/enrich-create-workspace-migration-action-with-ids.util';
 
@@ -140,6 +141,17 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
       flatFieldMetadataOptionMaps,
       flatViewMaps,
       flatViewFilterGroupMaps,
+    },
+    now,
+    standardObjectMetadataRelatedEntityIds,
+    twentyStandardApplicationId,
+    workspaceId,
+  });
+
+  const flatViewSortMaps = buildStandardFlatViewSortMetadataMaps({
+    dependencyFlatEntityMaps: {
+      flatFieldMetadataMaps,
+      flatViewMaps,
     },
     now,
     standardObjectMetadataRelatedEntityIds,
@@ -284,6 +296,7 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
     flatViewFieldMaps,
     flatViewFieldGroupMaps,
     flatViewFilterMaps,
+    flatViewSortMaps,
     flatViewGroupMaps,
     flatViewMaps,
     flatIndexMaps,

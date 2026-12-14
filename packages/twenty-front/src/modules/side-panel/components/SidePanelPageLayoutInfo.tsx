@@ -1,5 +1,5 @@
-import { useUpdateDraftDashboardDateFilter } from '@/page-layout/dashboard-filters/hooks/useUpdateDraftDashboardDateFilter';
-import { dashboardDateFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardDateFilterEditingIdComponentState';
+import { useUpdateDraftDashboardFilter } from '@/page-layout/dashboard-filters/hooks/useUpdateDraftDashboardFilter';
+import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
 import { useUpdatePageLayoutTab } from '@/page-layout/hooks/useUpdatePageLayoutTab';
 import { useUpdatePageLayoutWidget } from '@/page-layout/hooks/useUpdatePageLayoutWidget';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
@@ -72,16 +72,16 @@ export const SidePanelPageLayoutInfo = ({
     pageLayoutId,
   );
 
-  const dashboardDateFilterEditingId = useAtomComponentStateValue(
-    dashboardDateFilterEditingIdComponentState,
+  const dashboardFilterEditingId = useAtomComponentStateValue(
+    dashboardFilterEditingIdComponentState,
     pageLayoutId,
   );
 
   const { updateSidePanelPageInfo } = useUpdateSidePanelPageInfo();
   const { updatePageLayoutWidget } = useUpdatePageLayoutWidget(pageLayoutId);
   const { updatePageLayoutTab } = useUpdatePageLayoutTab(pageLayoutId);
-  const { updateDraftDashboardDateFilter } =
-    useUpdateDraftDashboardDateFilter(pageLayoutId);
+  const { updateDraftDashboardFilter } =
+    useUpdateDraftDashboardFilter(pageLayoutId);
 
   const [editedTitle, setEditedTitle] = useState<string | null>(null);
 
@@ -90,7 +90,7 @@ export const SidePanelPageLayoutInfo = ({
     draftPageLayout: pageLayoutDraft,
     pageLayoutEditingWidgetId,
     openTabId: pageLayoutTabSettingsOpenTabId,
-    dashboardDateFilterEditingId,
+    dashboardFilterEditingId,
     editedTitle,
   });
 
@@ -134,11 +134,11 @@ export const SidePanelPageLayoutInfo = ({
     ) {
       updatePageLayoutTab(tab.id, { title: finalTitle });
     } else if (
-      sidePanelPage === SidePanelPages.DashboardDateFilterSettings &&
-      isDefined(dashboardDateFilterEditingId)
+      sidePanelPage === SidePanelPages.DashboardFilterSettings &&
+      isDefined(dashboardFilterEditingId)
     ) {
-      updateDraftDashboardDateFilter({
-        filterId: dashboardDateFilterEditingId,
+      updateDraftDashboardFilter({
+        filterId: dashboardFilterEditingId,
         edit: { label: finalTitle },
       });
     } else if (isDefined(widgetInEditMode)) {

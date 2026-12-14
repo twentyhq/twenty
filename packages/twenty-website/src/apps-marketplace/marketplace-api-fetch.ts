@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 const REVALIDATE_SECONDS = 300;
 
 const DEFAULT_MARKETPLACE_API_URL = 'https://api.twenty.com';
@@ -5,6 +7,7 @@ const DEFAULT_MARKETPLACE_API_URL = 'https://api.twenty.com';
 export async function marketplaceGraphqlRequest<TData>(
   query: string,
   variables?: Record<string, unknown>,
+  timeoutMs?: number,
 ): Promise<TData> {
   const baseUrl =
     process.env.TWENTY_MARKETPLACE_API_URL ?? DEFAULT_MARKETPLACE_API_URL;
@@ -17,6 +20,7 @@ export async function marketplaceGraphqlRequest<TData>(
     },
     body: JSON.stringify({ query, variables }),
     next: { revalidate: REVALIDATE_SECONDS },
+    signal: isDefined(timeoutMs) ? AbortSignal.timeout(timeoutMs) : undefined,
   });
 
   if (!response.ok) {

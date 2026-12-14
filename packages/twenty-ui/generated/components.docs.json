@@ -15474,7 +15474,7 @@
         "type": "((valueAsString: string) => void)",
         "required": false,
         "defaultValue": null,
-        "description": "Called with the clicked value as displayed: leaf values as strings, and the empty label for empty strings, arrays, and objects."
+        "description": "Called with the clicked value as displayed: leaf values as strings, and the empty label for empty strings, arrays, and objects. Clicking an object or array count passes the whole value as pretty-printed JSON."
       },
       {
         "name": "shouldExpandNodeInitially",
@@ -15607,14 +15607,14 @@
         "type": "\"boxed\" | \"list\" | \"plain\"",
         "required": false,
         "defaultValue": "boxed",
-        "description": "How the content is framed: 'boxed' is a bordered box on the primary background with inner spacing, 'list' the same box without inner spacing for lists that draw their own rows, 'plain' no box. Defaults to 'boxed'."
+        "description": "How much inner spacing the content gets on the card's primary background: 'boxed' the regular spacing, 'list' a tight spacing for lists that draw their own rows, 'plain' a small spacing for content that brings its own layout. Defaults to 'boxed'."
       },
       {
         "name": "hint",
         "type": "ReactNode",
         "required": false,
         "defaultValue": null,
-        "description": "Optional node at the start of the footer, such as supporting text, the outcome of a decision or a pager."
+        "description": "Optional node at the start of the footer, such as supporting text or the outcome of a decision."
       },
       {
         "name": "icon",
@@ -15649,7 +15649,7 @@
         "type": "ReactNode",
         "required": false,
         "defaultValue": null,
-        "description": "What the card asks about. It wraps when it is long and can hold other nodes, such as a record chip. Leave it and icon empty for a card without a header."
+        "description": "What the card asks about. It stays on one line and is cut with an ellipsis when it is long, and can hold other nodes, such as a record chip. Leave it and icon empty for a card without a header."
       }
     ]
   },
