@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { isNonEmptyString, isString } from '@sniptt/guards';
+import { isNonEmptyString, isNull, isString } from '@sniptt/guards';
 import {
   type SettingsFormAiEditableField,
   type SettingsFormAiForm,
@@ -122,8 +122,13 @@ const getFormulaEditableFields = ({
   ];
 };
 
-const toFormulaExpression = (value: SettingsFormAiValue | undefined) =>
-  isString(value) ? value : '';
+const toFormulaExpression = (value: SettingsFormAiValue | undefined) => {
+  if (isNull(value)) {
+    return '';
+  }
+
+  return isString(value) ? value : undefined;
+};
 
 export const buildNewFieldSettingsFormAiIntegration = ({
   objectMetadataItem,
@@ -213,7 +218,12 @@ export const buildNewFieldSettingsFormAiIntegration = ({
         }),
       ),
     },
-    onUpdate: (update) =>
+    onUpdate: (update) => {
+      const formula = toFormulaExpression(update.formula);
+      const formulaCurrencyCode = toFormulaExpression(
+        update.formulaCurrencyCode,
+      );
+
       onUpdate({
         ...(isString(update.label) && { label: update.label }),
         ...(isString(update.icon) && { icon: update.icon }),
@@ -224,16 +234,10 @@ export const buildNewFieldSettingsFormAiIntegration = ({
               currentOptions,
             }),
           }),
-        ...(hasFormula &&
-          'formula' in update && {
-            formula: toFormulaExpression(update.formula),
-          }),
+        ...(hasFormula && isDefined(formula) && { formula }),
         ...(hasFormulaCurrencyCode &&
-          'formulaCurrencyCode' in update && {
-            formulaCurrencyCode: toFormulaExpression(
-              update.formulaCurrencyCode,
-            ),
-          }),
-      }),
+          isDefined(formulaCurrencyCode) && { formulaCurrencyCode }),
+      });
+    },
   };
 };
