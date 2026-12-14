@@ -18393,6 +18393,7 @@ msgstr "Later today"
 
 #. js-lingui-id: wL3cK8
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Latest"
 msgstr "Latest"
 
@@ -20746,6 +20747,7 @@ msgstr "Name and type"
 
 #. js-lingui-id: VVSh3E
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Name cannot be empty."
 msgstr "Name cannot be empty."
 

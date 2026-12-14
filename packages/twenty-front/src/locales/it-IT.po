@@ -2901,7 +2901,7 @@ msgstr "Aggiungi sezione"
 #. js-lingui-id: 5mylAo
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Add shared inbox"
-msgstr ""
+msgstr "Aggiungi casella di posta condivisa"
 
 #. js-lingui-id: TdZwYb
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
@@ -8092,7 +8092,7 @@ msgstr "Conferma il downgrade"
 #. js-lingui-id: 5/Lbx1
 #: src/modules/settings/profile/components/EmailField.tsx
 msgid "Confirm it is you before changing your email address."
-msgstr ""
+msgstr "Conferma che sei tu prima di modificare il tuo indirizzo email."
 
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -11859,7 +11859,7 @@ msgstr "es., riepilogo, stato, conteggio"
 #. js-lingui-id: jBwjgM
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Each {sourceObjectLabelSingular}"
-msgstr ""
+msgstr "Ogni {sourceObjectLabelSingular}"
 
 #. js-lingui-id: npNQJR
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -16430,7 +16430,7 @@ msgstr "Ore tra i trigger"
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection.tsx
 msgid "How {0} connect to another object"
-msgstr ""
+msgstr "Come {0} si collega a un altro oggetto"
 
 #. js-lingui-id: xUNmcx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
@@ -18398,6 +18398,7 @@ msgstr "Più tardi oggi"
 
 #. js-lingui-id: wL3cK8
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Latest"
 msgstr "Ultimo"
 
@@ -20747,10 +20748,11 @@ msgstr "Nome e descrizione"
 #. js-lingui-id: wa8ACs
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Name and type"
-msgstr ""
+msgstr "Nome e tipo"
 
 #. js-lingui-id: VVSh3E
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Name cannot be empty."
 msgstr "Il nome non può essere vuoto."
 
@@ -20790,17 +20792,17 @@ msgstr "Nome del tuo spazio di lavoro"
 #. js-lingui-id: uvmJQI
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on {destinationObjectLabelPlural}"
-msgstr ""
+msgstr "Nome su {destinationObjectLabelPlural}"
 
 #. js-lingui-id: MxB1Ks
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on {sourceObjectLabelPlural}"
-msgstr ""
+msgstr "Nome su {sourceObjectLabelPlural}"
 
 #. js-lingui-id: fyYEe5
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on destination objects"
-msgstr ""
+msgstr "Nome sugli oggetti di destinazione"
 
 #. js-lingui-id: lxgzPN
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
@@ -22948,7 +22950,7 @@ msgstr "di"
 #. js-lingui-id: F/NzHy
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Of"
-msgstr ""
+msgstr "Di"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -24445,7 +24447,7 @@ msgstr "Utilizzo personale dell'IA"
 #. js-lingui-id: uTWh6Z
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Personal inbox"
-msgstr ""
+msgstr "Posta in arrivo personale"
 
 #. js-lingui-id: /SoAQl
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
@@ -29014,7 +29016,7 @@ msgstr "Invio in corso..."
 #. js-lingui-id: 4l4XLe
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Sends up to {emailsPerDay} emails a day, {emailsPerMinute} a minute. Bounces are not tracked."
-msgstr ""
+msgstr "Invia fino a {emailsPerDay} email al giorno, {emailsPerMinute} al minuto. I rimbalzi non vengono monitorati."
 
 #. js-lingui-id: h69WC6
 #: src/modules/chat/components/ChatMessageReceipt.tsx
@@ -32319,7 +32321,7 @@ msgstr "Questo concede l'accesso a questa app a tutti nel tuo spazio di lavoro."
 #. js-lingui-id: uWGsHv
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "This inbox is not connected to your account."
-msgstr ""
+msgstr "Questa casella di posta non è collegata al tuo account."
 
 #. js-lingui-id: 6IcJ94
 #: src/modules/settings/admin-panel/ai/hooks/useCustomAiProviderAccess.ts
@@ -35850,12 +35852,12 @@ msgstr "Cosa può fare questa API: Seleziona un ruolo utente per definire le sue
 #. js-lingui-id: OutoqL
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field holds"
-msgstr ""
+msgstr "Cosa contiene questo campo"
 
 #. js-lingui-id: 3p/Lz9
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field is called and what it holds"
-msgstr ""
+msgstr "Come si chiama questo campo e cosa contiene"
 
 #. js-lingui-id: w7CKq8
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
