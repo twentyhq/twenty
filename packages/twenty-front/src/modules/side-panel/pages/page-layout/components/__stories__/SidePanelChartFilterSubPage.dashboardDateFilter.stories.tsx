@@ -1,11 +1,13 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { RecordFieldsComponentInstanceContext } from '@/object-record/record-field/states/context/RecordFieldsComponentInstanceContext';
+import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
 import { initializeChartDateRule } from '@/side-panel/pages/page-layout/components/__stories__/initializeChartDateRule';
 import { initializeDashboardDateFilterStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeDashboardDateFilterStory';
+import { getChartFiltersSettingsInstanceId } from '@/side-panel/pages/page-layout/utils/getChartFiltersSettingsInstanceId';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -72,6 +74,7 @@ export const ConnectedDashboardFilter: Story = {
 export const Disconnect: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
       await canvas.findByRole('button', {
@@ -81,6 +84,23 @@ export const Disconnect: Story = {
 
     await canvas.findByText('Is relative');
     expect(canvas.queryByText('Reporting period')).toBeNull();
+
+    await userEvent.click(canvas.getByText('Day'));
+    await userEvent.click(await page.findByText('Week'));
+
+    await waitFor(() =>
+      expect(
+        jotaiStore.get(
+          currentRecordFiltersComponentState.atomFamily({
+            instanceId: getChartFiltersSettingsInstanceId({
+              widgetId,
+              objectMetadataItemId:
+                getMockObjectMetadataItemOrThrow('opportunity').id,
+            }).instanceId,
+          }),
+        )[0]?.value,
+      ).toContain('WEEK'),
+    );
   },
 };
 

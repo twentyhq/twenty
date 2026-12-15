@@ -2,8 +2,10 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/advanced-filter/hooks/useChildRecordFiltersAndRecordFilterGroups';
 import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/advanced-filter/states/rootLevelRecordFilterGroupComponentSelector';
 import { getDefaultAdvancedFilterOperand } from '@/object-record/advanced-filter/utils/getDefaultAdvancedFilterOperand';
+import { useSetRecordFilterUsedInAdvancedFilterDropdownRow } from '@/object-record/advanced-filter/hooks/useSetRecordFilterUsedInAdvancedFilterDropdownRow';
 import { useUpsertRecordFilterGroup } from '@/object-record/record-filter-group/hooks/useUpsertRecordFilterGroup';
 import { useUpsertRecordFilter } from '@/object-record/record-filter/hooks/useUpsertRecordFilter';
+import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { getDefaultSubFieldNameForCompositeFilterableFieldType } from '@/object-record/record-filter/utils/getDefaultSubFieldNameForCompositeFilterableFieldType';
 import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
@@ -20,6 +22,8 @@ export const useDisconnectChartDashboardFilter = () => {
   });
   const { upsertRecordFilterGroup } = useUpsertRecordFilterGroup();
   const { upsertRecordFilter } = useUpsertRecordFilter();
+  const { setRecordFilterUsedInAdvancedFilterDropdownRow } =
+    useSetRecordFilterUsedInAdvancedFilterDropdownRow();
   const { setChartDashboardFilterBinding } =
     useSetChartDashboardFilterBinding();
 
@@ -52,7 +56,7 @@ export const useDisconnectChartDashboardFilter = () => {
     const subFieldName =
       getDefaultSubFieldNameForCompositeFilterableFieldType(filterType);
 
-    upsertRecordFilter({
+    const newRecordFilter: RecordFilter = {
       id: v4(),
       fieldMetadataId: fieldMetadataItem.id,
       type: filterType,
@@ -63,7 +67,10 @@ export const useDisconnectChartDashboardFilter = () => {
       positionInRecordFilterGroup: lastChildPosition + 1,
       label: fieldMetadataItem.label,
       subFieldName,
-    });
+    };
+
+    upsertRecordFilter(newRecordFilter);
+    setRecordFilterUsedInAdvancedFilterDropdownRow(newRecordFilter);
   };
 
   return { disconnectChartDashboardFilter };
