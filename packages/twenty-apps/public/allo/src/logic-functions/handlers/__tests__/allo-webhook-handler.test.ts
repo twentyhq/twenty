@@ -134,19 +134,24 @@ const buildSummaryUpdatedBody = ({
     },
   });
 
-const ANSWER_KEY =
-  'allo-call-answer:INBOUND:33612345678:33112345678:2026-12-09T09:00:00.000Z';
+const ANSWER_KEY = 'allo-call-answer:INBOUND:33612345678:33112345678';
 
-const CALL_ANSWERED_BODY = JSON.stringify({
-  topic: 'call.answered',
-  data: {
-    from_number: '+33612345678',
-    to_number: '+33112345678',
-    direction: 'INBOUND',
-    started_at: '2026-12-09T09:00:00.000Z',
-    answered_at: '2026-12-09T09:00:08.000Z',
-  },
-});
+const buildCallAnsweredBody = ({
+  startedAt = '2026-12-09T09:00:00.000Z',
+  answeredAt = '2026-12-09T09:00:08.000Z',
+}: { startedAt?: string; answeredAt?: string } = {}) =>
+  JSON.stringify({
+    topic: 'call.answered',
+    data: {
+      from_number: '+33612345678',
+      to_number: '+33112345678',
+      direction: 'INBOUND',
+      started_at: startedAt,
+      answered_at: answeredAt,
+    },
+  });
+
+const CALL_ANSWERED_BODY = buildCallAnsweredBody();
 
 const REGISTRATION: AlloWebhookRegistration = {
   webhookId: 'ep_1',
@@ -538,6 +543,41 @@ describe('alloWebhookHandler', () => {
         expect.objectContaining({ answeredAt: '2026-12-09T09:00:08.000Z' }),
       ]);
       expect(storedValues.has(ANSWER_KEY)).toBe(false);
+    });
+
+    it('should set the answer time when call.answered starts about a second before call.completed', async () => {
+      await alloWebhookHandler(
+        buildDelivery({
+          rawBody: buildCallAnsweredBody({
+            startedAt: '2026-12-09T08:59:58.910Z',
+            answeredAt: '2026-12-09T09:00:06.000Z',
+          }),
+        }),
+      );
+      await alloWebhookHandler(buildDelivery());
+
+      expect(twenty.fake.list('calls')).toEqual([
+        expect.objectContaining({ answeredAt: '2026-12-09T09:00:06.000Z' }),
+      ]);
+      expect(storedValues.has(ANSWER_KEY)).toBe(false);
+    });
+
+    it('should keep the answer of a later call between the same numbers for that call', async () => {
+      const laterAnswer = {
+        startedAt: '2026-12-09T09:03:00.000Z',
+        answeredAt: '2026-12-09T09:03:04.000Z',
+      };
+
+      await alloWebhookHandler(buildDelivery({ rawBody: CALL_ANSWERED_BODY }));
+      await alloWebhookHandler(
+        buildDelivery({ rawBody: buildCallAnsweredBody(laterAnswer) }),
+      );
+      await alloWebhookHandler(buildDelivery());
+
+      expect(twenty.fake.list('calls')).toEqual([
+        expect.objectContaining({ answeredAt: '2026-12-09T09:00:08.000Z' }),
+      ]);
+      expect(storedValues.get(ANSWER_KEY)).toEqual([laterAnswer]);
     });
 
     it('should keep the answer time when Allo delivers the call again', async () => {

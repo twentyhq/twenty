@@ -1,4 +1,4 @@
-import { isNonEmptyString, isNumber } from '@sniptt/guards';
+import { isArray, isNonEmptyString, isNumber } from '@sniptt/guards';
 import {
   enqueueJobs,
   kv,
@@ -6,6 +6,7 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_CALL_ANSWER_RETENTION_MILLISECONDS } from 'src/constants/allo-call-answer-retention-milliseconds.constant';
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
 import { ALLO_RECORDING_IMPORT_JOB_RETRY_LIMIT } from 'src/constants/allo-recording-import-job-retry-limit.constant';
 import { ALLO_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -19,11 +20,13 @@ import {
   type AlloCallRecordingSyncResult,
 } from 'src/logic-functions/services/allo-call-recording-sync.service';
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
+import { type AlloCallAnswer } from 'src/logic-functions/types/allo-call-answer.type';
 import { type AlloCallAnsweredEvent } from 'src/logic-functions/types/allo-call-answered-event.type';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { type AlloSummaryUpdatedEvent } from 'src/logic-functions/types/allo-summary-updated-event.type';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { type AlloWebhookDelivery } from 'src/logic-functions/types/allo-webhook-delivery.type';
+import { findAlloCallAnswer } from 'src/logic-functions/utils/find-allo-call-answer.util';
 import { getAlloCallAnswerKey } from 'src/logic-functions/utils/get-allo-call-answer-key.util';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import {
@@ -81,24 +84,47 @@ const toIsoDateOrNull = (value: string | null): string | null => {
   return Number.isNaN(time) ? null : new Date(time).toISOString();
 };
 
-const findCallAnswerKey = (
-  call: Pick<
-    AlloCallCompletedEvent,
-    'type' | 'fromNumber' | 'toNumber' | 'startDate'
-  >,
-): string | null => {
-  const startedAt = toIsoDateOrNull(call.startDate);
+const isAlloCallAnswer = (value: unknown): value is AlloCallAnswer =>
+  isJsonRecord(value) &&
+  isNonEmptyString(value.startedAt) &&
+  isNonEmptyString(value.answeredAt);
 
-  if (!isDefined(startedAt)) {
-    return null;
+const findAlloCallAnswersOrThrow = async (
+  answerKey: string,
+): Promise<AlloCallAnswer[]> => {
+  const stored: unknown = await kv.get(answerKey);
+
+  if (!isDefined(stored)) {
+    return [];
   }
 
-  return getAlloCallAnswerKey({
-    direction: call.type,
-    fromNumber: call.fromNumber,
-    toNumber: call.toNumber,
-    startedAt,
-  });
+  if (!isArray(stored) || !stored.every(isAlloCallAnswer)) {
+    throw new AlloSyncError({
+      message: `the stored answers under ${answerKey} are not a list of { startedAt, answeredAt } records`,
+    });
+  }
+
+  return stored;
+};
+
+const removeAlloCallAnswerOrThrow = async ({
+  answerKey,
+  startedAt,
+}: {
+  answerKey: string;
+  startedAt: string;
+}): Promise<void> => {
+  const remainingAnswers = (await findAlloCallAnswersOrThrow(answerKey)).filter(
+    (answer) => answer.startedAt !== startedAt,
+  );
+
+  if (remainingAnswers.length === 0) {
+    await kv.delete(answerKey);
+
+    return;
+  }
+
+  await kv.set(answerKey, remainingAnswers);
 };
 
 const syncRecordingOrThrow = async ({
@@ -173,17 +199,25 @@ const syncCompletedCallOrThrow = async ({
     'connectedAccountId'
   >;
 }): Promise<AlloWebhookResult> => {
-  const answerKey = findCallAnswerKey(call);
-  const answeredAt = isDefined(answerKey)
-    ? await kv.get<string>(answerKey)
-    : null;
+  const answerKey = getAlloCallAnswerKey({
+    direction: call.type,
+    fromNumber: call.fromNumber,
+    toNumber: call.toNumber,
+  });
+  const answer = findAlloCallAnswer({
+    answers: await findAlloCallAnswersOrThrow(answerKey),
+    call,
+  });
   const callSyncResult = await new AlloCallSyncService().syncCallOrThrow({
     call,
-    answeredAt: answeredAt ?? undefined,
+    answeredAt: answer?.answeredAt,
   });
 
-  if (isDefined(answerKey) && isNonEmptyString(answeredAt)) {
-    await kv.delete(answerKey);
+  if (isDefined(answer)) {
+    await removeAlloCallAnswerOrThrow({
+      answerKey,
+      startedAt: answer.startedAt,
+    });
   }
 
   const recordingSyncResult = await syncRecordingOrThrow({
@@ -246,15 +280,20 @@ const syncAnswerOrThrow = async (
     return null;
   }
 
-  await kv.set(
-    getAlloCallAnswerKey({
-      direction: answer.direction,
-      fromNumber: answer.fromNumber,
-      toNumber: answer.toNumber,
-      startedAt,
-    }),
-    answeredAt,
+  const answerKey = getAlloCallAnswerKey({
+    direction: answer.direction,
+    fromNumber: answer.fromNumber,
+    toNumber: answer.toNumber,
+  });
+  const oldestKeptStart =
+    Date.parse(startedAt) - ALLO_CALL_ANSWER_RETENTION_MILLISECONDS;
+  const otherAnswers = (await findAlloCallAnswersOrThrow(answerKey)).filter(
+    (storedAnswer) =>
+      storedAnswer.startedAt !== startedAt &&
+      Date.parse(storedAnswer.startedAt) > oldestKeptStart,
   );
+
+  await kv.set(answerKey, [...otherAnswers, { startedAt, answeredAt }]);
 
   return { success: true, answerOutcome: 'STORED' };
 };
