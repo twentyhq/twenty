@@ -39,6 +39,7 @@ describe('getDashboardFilterKindForField', () => {
     [FieldMetadataType.PHONES, PageLayoutFilterType.TEXT],
     [FieldMetadataType.LINKS, PageLayoutFilterType.TEXT],
     [FieldMetadataType.FULL_NAME, PageLayoutFilterType.TEXT],
+    [FieldMetadataType.BOOLEAN, PageLayoutFilterType.BOOLEAN],
   ])('should map a %s field to a %s filter', (fieldType, filterType) => {
     expect(getDashboardFilterKindForField({ type: fieldType })).toEqual({
       type: filterType,
