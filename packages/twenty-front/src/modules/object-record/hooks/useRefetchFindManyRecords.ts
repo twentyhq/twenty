@@ -4,7 +4,7 @@ import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
 import { hasFetchedMoreRecordsFamilyState } from '@/object-record/states/hasFetchedMoreRecordsFamilyState';
 import { fetchRecordConnectionInChunks } from '@/object-record/utils/fetchRecordConnectionInChunks';
-import { getLoadedRecordCountWhenPastFirstPage } from '@/object-record/utils/getLoadedRecordCountWhenPastFirstPage';
+import { getFindManyRecordsRefetchStrategy } from '@/object-record/utils/getFindManyRecordsRefetchStrategy';
 import { getQueryIdentifier } from '@/object-record/utils/getQueryIdentifier';
 import { capitalize, isDefined } from 'twenty-shared/utils';
 
@@ -73,33 +73,35 @@ export const useRefetchFindManyRecords = ({
     await apolloCoreClient.refetchQueries({
       include: [findManyRecordsQueryName],
       onQueryUpdated: (observableQuery: FindManyRecordsObservableQuery) => {
-        if (observableQuery.options.fetchPolicy === 'standby') {
-          return false;
-        }
-
         const { variables } = observableQuery;
+        const queryIdentifier = getQueryIdentifier({
+          objectNameSingular: objectMetadataNameSingular,
+          filter: variables.filter,
+          orderBy: variables.orderBy,
+          limit: variables.limit,
+        });
 
-        const loadedRecordCount = getLoadedRecordCountWhenPastFirstPage({
-          recordConnection:
-            observableQuery.getCurrentResult().data?.[objectMetadataNamePlural],
+        const strategy = getFindManyRecordsRefetchStrategy({
+          fetchPolicy: observableQuery.options.fetchPolicy,
+          loadedRecordCount: getCachedRecordCount(observableQuery),
           firstPageRecordCount: variables.limit,
           hasFetchedMoreRecords: store.get(
-            hasFetchedMoreRecordsFamilyState.atomFamily(
-              getQueryIdentifier({
-                objectNameSingular: objectMetadataNameSingular,
-                filter: variables.filter,
-                orderBy: variables.orderBy,
-                limit: variables.limit,
-              }),
-            ),
+            hasFetchedMoreRecordsFamilyState.atomFamily(queryIdentifier),
           ),
         });
 
-        if (!isDefined(loadedRecordCount)) {
+        if (strategy.type === 'skip') {
+          return false;
+        }
+
+        if (strategy.type === 'first-page') {
           return true;
         }
 
-        return refetchLoadedRecords({ observableQuery, loadedRecordCount });
+        return refetchLoadedRecords({
+          observableQuery,
+          loadedRecordCount: strategy.recordCount,
+        });
       },
     });
   };
