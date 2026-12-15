@@ -423,6 +423,18 @@ export const STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS = {
           timeline: 'Timeline',
         },
       },
+      summary: {
+        title: 'Summary',
+        widgets: {
+          summary: 'Summary',
+        },
+      },
+      recording: {
+        title: 'Recording',
+        widgets: {
+          transcript: 'Transcript',
+        },
+      },
     },
   }),
   callParticipantRecordPage: buildStandardObjectRecordPageLayout({

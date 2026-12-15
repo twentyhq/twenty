@@ -7,6 +7,7 @@ export enum StandardObjectNameSingular {
   CalendarEvent = 'calendarEvent',
   CalendarEventParticipant = 'calendarEventParticipant',
   CalendarEventTarget = 'calendarEventTarget',
+  Call = 'call',
   CallRecording = 'callRecording',
   Company = 'company',
   Dashboard = 'dashboard',

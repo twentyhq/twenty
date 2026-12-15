@@ -534,6 +534,40 @@ describe('linkedinHandleWebhookEventHandler', () => {
     expect(mocks.ingestMessages).not.toHaveBeenCalled();
   });
 
+  describe('account status', () => {
+    const buildAccountStatusEvent = (
+      type: 'account.status.disconnected' | 'account.status.errored',
+    ): UnipileWebhookEvent => ({
+      id: 'evt_status',
+      created_at: '2026-10-29T07:44:08.382Z',
+      account_id: 'acc_1',
+      account_provider: 'linkedin',
+      type,
+      payload: {},
+    });
+
+    it('asks the member to reconnect when the account is signed out', async () => {
+      await expect(
+        linkedinHandleWebhookEventHandler(
+          buildAccountStatusEvent('account.status.disconnected'),
+        ),
+      ).resolves.toEqual({ handled: true });
+      expect(mocks.reportConnectionAuthFailure).toHaveBeenCalledWith({
+        connectionId: 'connection-id',
+        reason: 'account.status.disconnected',
+      });
+    });
+
+    it('keeps the connection usable through a transient account error', async () => {
+      await expect(
+        linkedinHandleWebhookEventHandler(
+          buildAccountStatusEvent('account.status.errored'),
+        ),
+      ).resolves.toEqual({ handled: false, reason: 'Transient account error' });
+      expect(mocks.reportConnectionAuthFailure).not.toHaveBeenCalled();
+    });
+  });
+
   describe('new connection', () => {
     it('emits a new connection event for the Person the profile links to', async () => {
       mocks.query.mockResolvedValue(DAPHNE_PERSON);
