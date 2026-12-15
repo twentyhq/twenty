@@ -41,7 +41,7 @@ export const workflowManifestSchema = z
         type: trigger.type,
         nextStepIds: trigger.nextStepIds,
         settings: {
-          // only the action suffix is read, to tell before from after
+          // the validator reads only the action suffix, so the object part need not be its name
           eventName:
             trigger.type === 'DATABASE_EVENT'
               ? `${trigger.settings.objectUniversalIdentifier}.${trigger.settings.action}`

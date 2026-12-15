@@ -102,7 +102,7 @@ const buildLiteralStepOutputKeyIssue = ({
   stepOutputKey,
   variablePrefix,
 }: {
-  step: ValidatableWorkflowStep;
+  step: Pick<ValidatableWorkflowStep, 'id' | 'name'>;
   stepOutputKey: string;
   variablePrefix: string;
 }): WorkflowValidationIssue => ({
