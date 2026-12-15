@@ -8,6 +8,7 @@ import { FIND_ONE_TOOL_INPUT_SCHEMA } from 'src/engine/core-modules/record-crud/
 import { generateFindToolInputSchema } from 'src/engine/core-modules/record-crud/json-schemas/find-tool.json-schema';
 import { generateGroupByToolInputSchema } from 'src/engine/core-modules/record-crud/json-schemas/group-by-tool.json-schema';
 import { MERGE_MANY_TOOL_INPUT_SCHEMA } from 'src/engine/core-modules/record-crud/json-schemas/merge-many-tool.json-schema';
+import { generateUpsertManyRecordInputSchema } from 'src/engine/core-modules/record-crud/utils/generate-upsert-many-record-input-schema.util';
 import { generateCreateManyRecordInputSchema } from 'src/engine/core-modules/record-crud/utils/generate-create-many-record-input-schema.util';
 import { generateCreateRecordInputSchema } from 'src/engine/core-modules/record-crud/utils/generate-create-record-input-schema.util';
 import { generateUpdateManyRecordInputSchema } from 'src/engine/core-modules/record-crud/utils/generate-update-many-record-input-schema.util';
@@ -137,9 +138,9 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
       canBeManagedByAutomation,
     }) => canCreateRecords && canUpdateRecords && canBeManagedByAutomation,
     buildDescription: ({ labelPlural, snakePlural }) =>
-      `Insert or update multiple ${labelPlural} records in a single call, where each record has its own individual data. Use this instead of update_many_${snakePlural} when records need different field values. Existing records are matched by unique fields and updated; records with no match are created. Maximum 20 records per call. Returns the upserted records.`,
+      `Insert or update multiple ${labelPlural} records in a single call, where each record has its own individual data. Use this instead of update_many_${snakePlural} when records need different field values. Existing records are matched by unique fields and updated; records with no match are created. Pass updateExisting: false to leave existing records untouched and get the rows that would have changed them back as skipped. Maximum 20 records per call. Returns the upserted records.`,
     buildInputSchema: ({ objectMetadata, nonUpdatableFieldMetadataIds }) =>
-      generateCreateManyRecordInputSchema({
+      generateUpsertManyRecordInputSchema({
         objectMetadata,
         nonUpdatableFieldMetadataIds,
       }),

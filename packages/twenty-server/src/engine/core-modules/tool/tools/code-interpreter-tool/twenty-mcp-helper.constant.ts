@@ -28,6 +28,7 @@ class TwentyMCP:
 
     For bulk imports, prefer the higher-level helpers over hand-rolled loops:
      - bulk_upsert(plural, records): batched, idempotent write path (max 200/batch).
+       Existing records are not overwritten unless update_existing=True.
      - lookup_by(plural, field, values): bounded { value: id } map for relations.
     """
 
@@ -90,43 +91,75 @@ class TwentyMCP:
                 return wrapped['result']
         return wrapped
 
-    def bulk_upsert(self, plural: str, records: list, batch_size: int = 200):
+    def bulk_upsert(self, plural: str, records: list, batch_size: int = 200,
+                    update_existing: bool = False):
         """
         Upsert many records in batches, paginating to completion.
 
-        This is the recommended write path for imports: upsert dedupes on the
-        object's unique fields (e.g. email) server-side, so re-running a partial
-        or timed-out import is idempotent. Batches are capped at 200 (the platform
-        maximum); the loop runs entirely server-side so the agent never pays the
-        per-batch context cost.
+        This is the recommended write path for imports: rows are matched to
+        existing records on the object's unique fields (e.g. email) server-side,
+        so re-running a partial or timed-out import is idempotent. Batches are
+        capped at 200 (the platform maximum); the loop runs entirely server-side
+        so the agent never pays the per-batch context cost.
+
+        Existing records are protected by default. A row that matches an existing
+        record through a unique field and would change its values is NOT written:
+        it is counted in 'skipped_existing'. Tell the user and get their answer
+        before calling again with update_existing=True. Rows that carry the
+        record's 'id' are always updated, which is how you correct records this
+        import created.
 
         Args:
             plural: Plural object name, e.g. 'companies', 'people'.
             records: List of record dicts to upsert.
             batch_size: Records per call (max 200).
+            update_existing: Also overwrite existing records matched through a
+                unique field. Only after the user agreed.
 
         Returns:
-            { 'created': int, 'updated': int, 'upserted': int, 'failed': int,
-              'errors': [ {offset, error}, ... up to 10 ] }
+            { 'created': int, 'updated': int, 'upserted': int, 'unchanged': int,
+              'skipped_existing': int,
+              'skipped_existing_samples': [ {id, displayName}, ... up to 10 ],
+              'failed': int, 'errors': [ {offset, error}, ... up to 10 ] }
+            plus a 'note' saying what to do when rows were skipped.
 
         Example:
             summary = twenty.bulk_upsert('people', people_rows)
         """
         size = min(max(int(batch_size), 1), 200)
-        created, updated, failed, errors = 0, 0, 0, []
+        created, updated, unchanged, skipped, failed = 0, 0, 0, 0, 0
+        skipped_samples, errors = [], []
         for offset in range(0, len(records), size):
             chunk = records[offset:offset + size]
             try:
-                result = self.call_tool('upsert_many_' + plural, {'records': chunk})
+                result = self.call_tool('upsert_many_' + plural, {
+                    'records': chunk,
+                    'updateExisting': bool(update_existing),
+                })
                 if isinstance(result, dict):
                     created += int(result.get('created', 0))
                     updated += int(result.get('updated', 0))
+                    unchanged += int(result.get('unchanged', 0))
+                    skipped += int(result.get('skippedExisting', 0))
+                    for skipped_record in result.get('skippedExistingRecords', []):
+                        if len(skipped_samples) < 10:
+                            skipped_samples.append(skipped_record)
             except Exception as exc:
                 failed += len(chunk)
                 if len(errors) < 10:
                     errors.append({'offset': offset, 'error': str(exc)})
-        return {'created': created, 'updated': updated,
-                'upserted': created + updated, 'failed': failed, 'errors': errors}
+        summary = {'created': created, 'updated': updated,
+                   'upserted': created + updated, 'unchanged': unchanged,
+                   'skipped_existing': skipped,
+                   'skipped_existing_samples': skipped_samples,
+                   'failed': failed, 'errors': errors}
+        if skipped > 0:
+            summary['note'] = (
+                f"{skipped} rows were NOT written: they match existing records and "
+                "would change their values. Do not update them in this run. Tell the "
+                "user how many and ask whether to update them; only after a yes, "
+                "send those rows again with update_existing=True.")
+        return summary
 
     def lookup_by(self, plural: str, field: str, values: list, select: list = None):
         """

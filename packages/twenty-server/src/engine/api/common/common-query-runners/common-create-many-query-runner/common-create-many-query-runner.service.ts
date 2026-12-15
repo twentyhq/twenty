@@ -34,6 +34,7 @@ import { buildColumnsToReturn } from 'src/engine/api/common/utils/build-columns-
 import { buildColumnsToSelect } from 'src/engine/api/common/utils/build-columns-to-select';
 import { assertIsValidUuid } from 'src/engine/api/graphql/workspace-query-runner/utils/assert-is-valid-uuid.util';
 import { getAllSelectableColumnNames } from 'src/engine/api/utils/get-all-selectable-column-names.util';
+import { preserveExistingRecordsMatchedWithoutId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/preserve-existing-records-matched-without-id.util';
 import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -322,10 +323,24 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       conflictingFieldGroups,
     });
 
-    const { recordsToUpdate, recordsToInsert } = categorizeRecords(
-      args.data,
-      conflictingFieldGroups,
-      existingRecords,
+    const {
+      recordsToUpdate: matchedRecords,
+      recordsToInsert,
+      existingRecordIdsMatchedWithoutId,
+    } = categorizeRecords(args.data, conflictingFieldGroups, existingRecords);
+
+    const { recordsToUpdate, preservedExistingRecords } =
+      preserveExistingRecordsMatchedWithoutId({
+        shouldPreserve: isDefined(
+          queryRunnerContext.existingRecordsPreservedOnUpsert,
+        ),
+        matchedRecords,
+        existingRecords,
+        existingRecordIdsMatchedWithoutId,
+      });
+
+    queryRunnerContext.existingRecordsPreservedOnUpsert?.push(
+      ...preservedExistingRecords,
     );
 
     const recordsToInsertWithPosition = await this.backfillPositionForInserts({

@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { type ExistingRecordPreservedOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/existing-record-preserved-on-upsert.type';
 import { CommonCreateManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/common-create-many-query-runner.service';
 import {
   RecordCrudException,
@@ -54,6 +55,10 @@ export class UpsertManyRecordsService {
         ...(isDefined(params.createdBy) && { createdBy: params.createdBy }),
       }));
 
+      const existingRecordsPreservedOnUpsert:
+        | ExistingRecordPreservedOnUpsert[]
+        | undefined = params.shouldPreserveExistingRecords ? [] : undefined;
+
       const { results: upsertedRecords } =
         await this.commonCreateManyRunner.execute(
           {
@@ -61,7 +66,7 @@ export class UpsertManyRecordsService {
             selectedFields,
             upsert: true,
           },
-          queryRunnerContext,
+          { ...queryRunnerContext, existingRecordsPreservedOnUpsert },
         );
 
       const createdCount = upsertedRecords.filter(
@@ -69,13 +74,37 @@ export class UpsertManyRecordsService {
       ).length;
       const updatedCount = upsertedRecords.length - createdCount;
 
-      this.logger.log(
+      const skippedExistingRecords = (existingRecordsPreservedOnUpsert ?? [])
+        .filter(({ wouldHaveChanged }) => wouldHaveChanged)
+        .map(({ existingRecord }) => ({
+          id: existingRecord.id,
+          displayName: getRecordDisplayName(
+            existingRecord,
+            flatObjectMetadata,
+            flatFieldMetadataMaps,
+          ),
+        }));
+      const unchangedCount =
+        (existingRecordsPreservedOnUpsert?.length ?? 0) -
+        skippedExistingRecords.length;
+
+      const message = [
         `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`,
-      );
+        ...(unchangedCount > 0
+          ? [`${unchangedCount} rows already matched existing records exactly`]
+          : []),
+        ...(skippedExistingRecords.length > 0
+          ? [
+              `${skippedExistingRecords.length} rows were NOT written because they would change values of existing records; ask the user before sending them again with updateExisting: true`,
+            ]
+          : []),
+      ].join('. ');
+
+      this.logger.log(message);
 
       return {
         success: true,
-        message: `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`,
+        message,
         result: {
           records: params.slimResponse
             ? upsertedRecords.map((record) => ({
@@ -90,6 +119,11 @@ export class UpsertManyRecordsService {
           created: createdCount,
           updated: updatedCount,
           total: upsertedRecords.length,
+          ...(isDefined(existingRecordsPreservedOnUpsert) && {
+            unchanged: unchangedCount,
+            skippedExisting: skippedExistingRecords.length,
+            skippedExistingRecords,
+          }),
         },
       };
     } catch (error) {

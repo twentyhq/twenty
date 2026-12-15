@@ -1,3 +1,4 @@
+import { type ExistingRecordPreservedOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/existing-record-preserved-on-upsert.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
@@ -15,4 +16,5 @@ export type CommonBaseQueryRunnerContext = {
   transactionScope?: WorkspaceTransactionScope;
   nestedOperationDepth?: number;
   nestedCreateRecordsCounter?: { count: number };
+  existingRecordsPreservedOnUpsert?: ExistingRecordPreservedOnUpsert[];
 };

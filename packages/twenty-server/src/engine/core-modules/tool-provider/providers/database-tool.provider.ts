@@ -232,6 +232,7 @@ export class DatabaseToolProvider implements ToolProvider {
           authContext,
           createdBy: context.actorMetadata,
           slimResponse: true,
+          shouldPreserveExistingRecords: args.updateExisting === false,
         });
 
         return this.appendFileResolutionNotes(output, notes);

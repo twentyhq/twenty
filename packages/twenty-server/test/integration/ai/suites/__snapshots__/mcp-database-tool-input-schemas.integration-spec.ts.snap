@@ -997,6 +997,10 @@ exports[`MCP database tool input schemas should list the input schemas of the no
       "minItems": 1,
       "type": "array",
     },
+    "updateExisting": {
+      "description": "Defaults to true. Set to false to protect existing records: a row that matches an existing record through a unique field, without naming its id, is not written when it would change that record, and is returned in skippedExistingRecords instead. Rows that name an id are always updated.",
+      "type": "boolean",
+    },
   },
   "required": [
     "records",
@@ -5309,6 +5313,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "minItems": 1,
       "type": "array",
     },
+    "updateExisting": {
+      "description": "Defaults to true. Set to false to protect existing records: a row that matches an existing record through a unique field, without naming its id, is not written when it would change that record, and is returned in skippedExistingRecords instead. Rows that name an id are always updated.",
+      "type": "boolean",
+    },
   },
   "required": [
     "records",
@@ -7054,6 +7062,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "maxItems": 20,
       "minItems": 1,
       "type": "array",
+    },
+    "updateExisting": {
+      "description": "Defaults to true. Set to false to protect existing records: a row that matches an existing record through a unique field, without naming its id, is not written when it would change that record, and is returned in skippedExistingRecords instead. Rows that name an id are always updated.",
+      "type": "boolean",
     },
   },
   "required": [
