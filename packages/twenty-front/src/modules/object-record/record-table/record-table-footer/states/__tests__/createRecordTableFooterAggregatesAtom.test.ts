@@ -8,7 +8,7 @@ import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectM
 
 const company = getMockObjectMetadataItemOrThrow('company');
 
-const column = (id: string, fieldName: string) => ({
+const column = ({ id, fieldName }: { id: string; fieldName: string }) => ({
   id,
   fieldMetadataItemId: getMockFieldMetadataItemOrThrow({
     objectMetadataItem: company,
@@ -24,10 +24,10 @@ describe('record table footer aggregates', () => {
     const store = createStore();
     const footer = createRecordTableFooterAggregatesAtom({
       visibleRecordFields: [
-        column('total', 'employees'),
-        column('latest', 'createdAt'),
-        column('firstCount', 'name'),
-        column('secondCount', 'domainName'),
+        column({ id: 'total', fieldName: 'employees' }),
+        column({ id: 'latest', fieldName: 'createdAt' }),
+        column({ id: 'firstCount', fieldName: 'name' }),
+        column({ id: 'secondCount', fieldName: 'domainName' }),
       ],
       readableFields: company.fields,
       columnKindByRecordFieldId: {},
@@ -61,10 +61,10 @@ describe('record table footer aggregates', () => {
     const store = createStore();
     const footer = createRecordTableFooterAggregatesAtom({
       visibleRecordFields: [
-        column('lookup', 'name'),
-        column('summary', 'employees'),
-        column('restricted', 'domainName'),
-        column('unconfigured', 'createdAt'),
+        column({ id: 'lookup', fieldName: 'name' }),
+        column({ id: 'summary', fieldName: 'employees' }),
+        column({ id: 'restricted', fieldName: 'domainName' }),
+        column({ id: 'unconfigured', fieldName: 'createdAt' }),
       ],
       readableFields: company.fields.filter(
         (field) => field.name !== 'domainName',

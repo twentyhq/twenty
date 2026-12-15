@@ -89,6 +89,7 @@ export const useAggregateRecordsForRecordTableFooter = () => {
   const { data, loading, refetch } = useAggregateRecords({
     objectNameSingular: objectMetadataItem.nameSingular,
     recordGqlFieldsAggregate,
+    shouldReturnPartialData: true,
     filter: combineFilters([
       requestFilters,
       recordGroupFilter,
@@ -118,10 +119,11 @@ export const useAggregateRecordsForRecordTableFooter = () => {
     const { aggregateFieldMetadataItem, aggregateOperation, fieldName } =
       aggregate;
 
+    const aggregateRawValue = data[fieldName]?.[aggregateOperation];
     const aggregateValue = transformAggregateRawValueIntoAggregateDisplayValue({
       aggregateFieldMetadataItem,
       aggregateOperation,
-      aggregateRawValue: data[fieldName]?.[aggregateOperation],
+      aggregateRawValue,
       dateFormat,
       localeCatalog: dateLocale.localeCatalog,
       timeFormat,
@@ -134,7 +136,11 @@ export const useAggregateRecordsForRecordTableFooter = () => {
       aggregateOperation,
     });
 
-    return { aggregateValue, aggregateLabel, isLoading: loading };
+    return {
+      aggregateValue,
+      aggregateLabel,
+      isLoading: loading && aggregateRawValue === undefined,
+    };
   };
 
   return { getColumnAggregate };
