@@ -1,7 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
-import { LEGACY_AGENT_CHAT_THREAD_OBJECT_NAME_SINGULAR } from '@/object-core/constants/LegacyAgentChatThreadObjectNameSingular';
+import { LEGACY_INBOX_THREAD_OBJECT_NAME_SINGULAR } from '@/object-core/constants/LegacyInboxThreadObjectNameSingular';
 import { type CoreObjectShowPageProps } from '@/object-core/types/CoreObjectShowPageProps';
 
 type CoreObjectShowPageComponent = LazyExoticComponent<
@@ -23,7 +23,7 @@ export const CORE_OBJECT_SHOW_PAGES: ReadonlyMap<
     ),
   ],
   [
-    StandardObjectNameSingular.AgentChatThread,
+    StandardObjectNameSingular.InboxThread,
     lazy(() =>
       import('@/inbox/components/AiChatThreadRecordView').then((module) => ({
         default: module.AiChatThreadRecordView,
@@ -31,7 +31,7 @@ export const CORE_OBJECT_SHOW_PAGES: ReadonlyMap<
     ),
   ],
   [
-    LEGACY_AGENT_CHAT_THREAD_OBJECT_NAME_SINGULAR,
+    LEGACY_INBOX_THREAD_OBJECT_NAME_SINGULAR,
     lazy(() =>
       import('@/inbox/components/AiChatThreadRecordView').then((module) => ({
         default: module.AiChatThreadRecordView,

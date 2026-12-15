@@ -1,3 +1,4 @@
+import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { MetadataReadability, MetadataWritability } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -25,7 +26,7 @@ const hasValidLegacyProtection = ({
   !isDefined(legacyObjectAccess) ||
   (legacyObjectAccess.readability === MetadataReadability.SYSTEM &&
     legacyObjectAccess.writability === MetadataWritability.SYSTEM) ||
-  (identifier === STANDARD_OBJECTS.agentChatThread.universalIdentifier &&
+  (identifier === STANDARD_OBJECTS.inboxThread.universalIdentifier &&
     // INHERITED once threads can belong to a workflow run; a thread without one reads through its own grants
     (legacyObjectAccess.readability === MetadataReadability.PRIVATE ||
       legacyObjectAccess.readability === MetadataReadability.INHERITED) &&
@@ -44,7 +45,9 @@ export const getAgentHistorySchemaAdditions = ({
 }) => {
   const objectIdentifiers = new Set<string>(
     ACTIVE_AGENT_HISTORY_TABLES.map(
-      ({ name }) => STANDARD_OBJECTS[name].universalIdentifier,
+      ({ name }) =>
+        STANDARD_OBJECTS[INBOX_OBJECT_NAMES_BY_LEGACY_NAME[name]]
+          .universalIdentifier,
     ),
   );
   for (const identifier of objectIdentifiers) {

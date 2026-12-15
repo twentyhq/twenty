@@ -1,5 +1,5 @@
 import { createStore } from 'jotai';
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
@@ -10,19 +10,17 @@ import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
 import { type InboxThreadListSource } from '@/inbox/types/InboxThreadListSource';
 import { getInboxThreadListSourceKey } from '@/inbox/utils/getInboxThreadListSourceKey';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
+import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
 
 const LAST_ACTIVITY_AT = '2026-10-01T10:00:00.000Z';
 
 const CHANNEL_VIEW = {
   channelId: 'channel',
-  channelStatus: AgentChatChannelThreadStatus.OPEN,
-  assignment: AgentChatChannelAssignmentFilter.ANY,
-  filter: AgentChatChannelThreadFilter.ANY,
+  channelStatus: InboxChannelThreadStatus.OPEN,
+  assignment: InboxChannelAssignmentFilter.ANY,
+  filter: InboxChannelThreadFilter.ANY,
 };
 
 const CHANNEL_SOURCE: InboxThreadListSource = {
@@ -41,7 +39,7 @@ const buildThread = ({
   deletedAt?: string | null;
   lastActivityAt?: string;
 }): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title: id,
   deletedAt,
@@ -108,8 +106,8 @@ describe('inboxThreadListThreadsFamilySelector', () => {
   });
 
   it.each([
-    [AGENT_CHAT_THREAD_PRESET_FILTER.OPEN, ['open']],
-    [AGENT_CHAT_THREAD_PRESET_FILTER.DONE, ['archived']],
+    [INBOX_THREAD_PRESET_FILTER.OPEN, ['open']],
+    [INBOX_THREAD_PRESET_FILTER.DONE, ['archived']],
   ])(
     'lists the %s chats, leaving out deleted ones',
     (presetFilter, expectedThreadIds) => {

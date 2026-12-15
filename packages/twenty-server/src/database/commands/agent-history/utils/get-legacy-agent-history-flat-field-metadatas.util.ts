@@ -1,4 +1,5 @@
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { v4 } from 'uuid';
@@ -62,7 +63,8 @@ export const getLegacyAgentHistoryFlatFieldMetadatas = ({
     const object = findFlatEntityByUniversalIdentifierOrThrow({
       flatEntityMaps: standard.flatObjectMetadataMaps,
       universalIdentifier:
-        STANDARD_OBJECTS[field.objectName].universalIdentifier,
+        STANDARD_OBJECTS[INBOX_OBJECT_NAMES_BY_LEGACY_NAME[field.objectName]]
+          .universalIdentifier,
     });
 
     return {

@@ -2,7 +2,7 @@ import { useApolloClient } from '@apollo/client/react';
 import { updateLoadedAiChatThreadParticipantRows } from '@/ai-chat/threads/utils/updateLoadedAiChatThreadParticipantRows';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { applyAgentChatInboxAction } from 'twenty-shared/ai';
+import { applyInboxAction } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
@@ -15,17 +15,15 @@ import {
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { closeAiChatThreadWebPushNotifications } from '@/ai-chat/threads/utils/closeAiChatThreadWebPushNotifications';
-import {
-  AgentChatInboxAction,
-  UpdateAgentChatThreadInboxStateDocument,
-} from '~/generated-metadata/graphql';
+import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
+import { UpdateAgentChatThreadInboxStateDocument } from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
 
 const OPTIMISTIC_VISIT_BY_ACTION: Partial<
-  Record<AgentChatInboxAction, Partial<AiChatThreadVisit>>
+  Record<InboxAction, Partial<AiChatThreadVisit>>
 > = {
-  [AgentChatInboxAction.READ]: { isKeptUnread: false },
-  [AgentChatInboxAction.UNREAD]: {
+  [InboxAction.READ]: { isKeptUnread: false },
+  [InboxAction.UNREAD]: {
     isKeptUnread: true,
     isUnread: true,
     lastReadAt: null,
@@ -44,7 +42,7 @@ export const useUpdateAiChatThreadInboxState = () => {
       snoozedUntil,
     }: {
       threadIds: string[];
-      action: AgentChatInboxAction;
+      action: InboxAction;
       snoozedUntil?: Date;
     }) => {
       const now = new Date();
@@ -73,14 +71,11 @@ export const useUpdateAiChatThreadInboxState = () => {
         store.get(aiChatThreadRecordFamilySelector.selectorFamily(threadId))
           ?.lastActivityAt ?? null;
 
-      if (
-        action === AgentChatInboxAction.READ ||
-        action === AgentChatInboxAction.ARCHIVE
-      ) {
+      if (action === InboxAction.READ || action === InboxAction.ARCHIVE) {
         closeAiChatThreadWebPushNotifications(threadIds).catch(logError);
       }
 
-      if (action === AgentChatInboxAction.MOVE_TO_INBOX) {
+      if (action === InboxAction.MOVE_TO_INBOX) {
         store.set(
           aiChatReopenedThreadActivityState.atom,
           (reopenedThreadActivity) => ({
@@ -103,7 +98,7 @@ export const useUpdateAiChatThreadInboxState = () => {
           for (const threadId of threadIds) {
             updatedParticipants[threadId] = {
               ...participants[threadId],
-              ...applyAgentChatInboxAction({
+              ...applyInboxAction({
                 participant: participants[threadId],
                 action,
                 now,

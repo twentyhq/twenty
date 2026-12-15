@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type InboxChannelView } from '@/inbox/types/InboxChannelView';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { isInboxThreadInChannelThreadFilter } from '@/inbox/utils/isInboxThreadInChannelThreadFilter';
-import { AgentChatChannelAssignmentFilter } from '~/generated-metadata/graphql';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
 
 export const isInboxThreadInChannelView = ({
   thread,
@@ -40,13 +40,13 @@ export const isInboxThreadInChannelView = ({
   }
 
   switch (channelView.assignment) {
-    case AgentChatChannelAssignmentFilter.ANY:
+    case InboxChannelAssignmentFilter.ANY:
       return true;
-    case AgentChatChannelAssignmentFilter.ASSIGNED:
+    case InboxChannelAssignmentFilter.ASSIGNED:
       return isDefined(thread.assigneeId);
-    case AgentChatChannelAssignmentFilter.UNASSIGNED:
+    case InboxChannelAssignmentFilter.UNASSIGNED:
       return !isDefined(thread.assigneeId);
-    case AgentChatChannelAssignmentFilter.ASSIGNED_TO_ME:
+    case InboxChannelAssignmentFilter.ASSIGNED_TO_ME:
       return (
         isDefined(currentWorkspaceMemberId) &&
         thread.assigneeId === currentWorkspaceMemberId

@@ -1,4 +1,4 @@
-import { type AgentChatSubscriptionEvent } from 'twenty-shared/ai';
+import { type InboxSubscriptionEvent } from 'twenty-shared/ai';
 import {
   afterEach,
   beforeEach,
@@ -15,19 +15,19 @@ const CONVERSATION = {
   agentUniversalIdentifier: 'agent-uid',
   threadKey: 'deal-42',
 };
-const KEEPALIVE: AgentChatSubscriptionEvent = { type: 'keepalive' };
-const CHUNK: AgentChatSubscriptionEvent = {
+const KEEPALIVE: InboxSubscriptionEvent = { type: 'keepalive' };
+const CHUNK: InboxSubscriptionEvent = {
   type: 'stream-chunk',
   chunk: { type: 'text-delta', id: 'text-1', delta: 'Acme renews' },
   seq: 3,
 };
 
 const toNextEvent = (result: {
-  data?: { onAgentChatEvent: { event: AgentChatSubscriptionEvent } };
+  data?: { onAgentChatEvent: { event: InboxSubscriptionEvent } };
   errors?: { message: string }[];
 }) => `event: next\ndata: ${JSON.stringify(result)}\n\n`;
 
-const toEventData = (event: AgentChatSubscriptionEvent) => ({
+const toEventData = (event: InboxSubscriptionEvent) => ({
   data: { onAgentChatEvent: { event } },
 });
 
@@ -44,8 +44,8 @@ const mockServerSentEvents = (chunks: string[]) =>
     { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
   );
 
-const collect = async (events: AsyncIterable<AgentChatSubscriptionEvent>) => {
-  const collected: AgentChatSubscriptionEvent[] = [];
+const collect = async (events: AsyncIterable<InboxSubscriptionEvent>) => {
+  const collected: InboxSubscriptionEvent[] = [];
 
   for await (const event of events) {
     collected.push(event);

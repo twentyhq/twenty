@@ -1,7 +1,7 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { computeAgentChatThreadPresetFilterGqlFilter } from 'twenty-shared/ai';
+import { computeInboxThreadPresetFilterGqlFilter } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray, isValidUuid } from 'twenty-shared/utils';
 
 import { INBOX_CHANNEL_THREAD_LIST_PAGE_SIZE } from '@/inbox/constants/InboxChannelThreadListPageSize';
@@ -22,15 +22,13 @@ import { mergeLoadedAiChatThread } from '@/ai-chat/threads/utils/mergeLoadedAiCh
 import { mergeInboxThreadListIds } from '@/inbox/utils/mergeInboxThreadListIds';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
-import {
-  type AgentChatThreadParticipantFieldsFragment,
-  GetAgentChatChannelThreadIdsDocument,
-} from '~/generated-metadata/graphql';
+import { type InboxThreadParticipantFieldsFragment } from '@/ai-chat/threads/types/InboxThreadParticipantFieldsFragment';
+import { GetAgentChatChannelThreadIdsDocument } from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
 
 type AiChatThreadRecordsPage = {
   threads: AiChatThreadRecord[];
-  participants: AgentChatThreadParticipantFieldsFragment[];
+  participants: InboxThreadParticipantFieldsFragment[];
 };
 
 type InboxThreadListPage = AiChatThreadRecordsPage & {
@@ -54,7 +52,7 @@ export const useLoadInboxThreadList = () => {
       threadIds: string[],
     ): Promise<AiChatThreadRecordsPage | undefined> => {
       const threads: AiChatThreadRecord[] = [];
-      const participants: AgentChatThreadParticipantFieldsFragment[] = [];
+      const participants: InboxThreadParticipantFieldsFragment[] = [];
 
       if (!isNonEmptyArray(threadIds)) {
         return { threads, participants };
@@ -151,7 +149,7 @@ export const useLoadInboxThreadList = () => {
             ? {
                 and: [
                   { deletedAt: { is: 'NULL' } },
-                  computeAgentChatThreadPresetFilterGqlFilter({
+                  computeInboxThreadPresetFilterGqlFilter({
                     presetFilter: source.presetFilter,
                     workspaceMemberId,
                   }),

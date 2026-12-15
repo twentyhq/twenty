@@ -1,6 +1,6 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { AGENT_CHAT_ASSISTANT_NAME } from 'twenty-shared/ai';
+import { INBOX_ASSISTANT_NAME } from 'twenty-shared/ai';
 import { assertUnreachable } from 'twenty-shared/utils';
 
 import { CustomException } from 'src/utils/custom-exception';
@@ -145,7 +145,7 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
     case AiExceptionCode.THREAD_AWAITING_ANSWER:
       return msg`This conversation is waiting on an earlier request. Send your message once it is answered or done.`;
     case AiExceptionCode.CHAT_RECIPIENTS_CANNOT_REPLY:
-      return msg`None of the people you picked can reply in this chat. Add ${AGENT_CHAT_ASSISTANT_NAME} or someone who can reply.`;
+      return msg`None of the people you picked can reply in this chat. Add ${INBOX_ASSISTANT_NAME} or someone who can reply.`;
     case AiExceptionCode.MODEL_NOT_ALLOWED_BY_DATA_POLICY:
       return msg`No AI model meets this workspace's privacy settings.`;
     default:

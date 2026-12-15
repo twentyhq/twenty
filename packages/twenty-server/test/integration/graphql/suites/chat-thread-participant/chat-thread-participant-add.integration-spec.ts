@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-participants-add-max-count.constant';
+import { INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-thread-participants-add-max-count.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
   setUpChatThreadParticipantTests,
@@ -56,9 +56,8 @@ describe('Adding chat thread participants through the authenticated API', () => 
       threadId,
       workspaceMemberIds: [
         WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-        ...Array.from(
-          { length: AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT },
-          () => randomUUID(),
+        ...Array.from({ length: INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT }, () =>
+          randomUUID(),
         ),
       ],
     });

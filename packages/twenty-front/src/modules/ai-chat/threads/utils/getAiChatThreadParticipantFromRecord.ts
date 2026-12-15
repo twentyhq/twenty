@@ -1,9 +1,9 @@
 import { type ObjectRecord } from 'twenty-shared/types';
-import { type AgentChatThreadParticipantFieldsFragment } from '~/generated-metadata/graphql';
+import { type InboxThreadParticipantFieldsFragment } from '@/ai-chat/threads/types/InboxThreadParticipantFieldsFragment';
 
 export const getAiChatThreadParticipantFromRecord = (
   record: ObjectRecord,
-): AgentChatThreadParticipantFieldsFragment => ({
+): InboxThreadParticipantFieldsFragment => ({
   __typename: 'AgentChatThreadParticipant',
   id: record.id,
   threadId: record.threadId,

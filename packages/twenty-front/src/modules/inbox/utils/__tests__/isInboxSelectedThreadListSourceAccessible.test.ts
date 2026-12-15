@@ -1,20 +1,18 @@
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { type InboxSelectedThreadListSource } from '@/inbox/types/InboxSelectedThreadListSource';
 import { isInboxSelectedThreadListSourceAccessible } from '@/inbox/utils/isInboxSelectedThreadListSourceAccessible';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
+import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
 
 const SALES_CHANNEL_SOURCE: InboxSelectedThreadListSource = {
   type: 'channel',
   channelView: {
     channelId: 'sales',
-    channelStatus: AgentChatChannelThreadStatus.OPEN,
-    assignment: AgentChatChannelAssignmentFilter.ANY,
-    filter: AgentChatChannelThreadFilter.ANY,
+    channelStatus: InboxChannelThreadStatus.OPEN,
+    assignment: InboxChannelAssignmentFilter.ANY,
+    filter: InboxChannelThreadFilter.ANY,
   },
 };
 
@@ -24,7 +22,7 @@ describe('isInboxSelectedThreadListSourceAccessible', () => {
       isInboxSelectedThreadListSourceAccessible({
         source: {
           type: 'presetFilter',
-          presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.DONE,
+          presetFilter: INBOX_THREAD_PRESET_FILTER.DONE,
         },
         channels: [],
       }),

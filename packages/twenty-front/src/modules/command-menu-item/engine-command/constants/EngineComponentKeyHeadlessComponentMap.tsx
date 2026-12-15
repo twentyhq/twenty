@@ -64,10 +64,8 @@ import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObject
 import { msg } from '@lingui/core/macro';
 import { AppPath, SettingsPath, SidePanelPages } from 'twenty-shared/types';
 import { IconMessage, IconSearch } from 'twenty-ui/icon';
-import {
-  AgentChatInboxAction,
-  EngineComponentKey,
-} from '~/generated-metadata/graphql';
+import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
+import { EngineComponentKey } from '~/generated-metadata/graphql';
 
 export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
   EngineComponentKey,
@@ -268,25 +266,25 @@ export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
   [EngineComponentKey.NEW_AI_CHAT]: <NewAiChatCommand />,
   [EngineComponentKey.SHARE_RECORD]: <ShareRecordCommand />,
   [EngineComponentKey.MARK_AI_CHAT_AS_READ]: (
-    <InboxThreadInboxCommand action={AgentChatInboxAction.READ} />
+    <InboxThreadInboxCommand action={InboxAction.READ} />
   ),
   [EngineComponentKey.MARK_AI_CHAT_AS_UNREAD]: (
-    <InboxThreadInboxCommand action={AgentChatInboxAction.UNREAD} />
+    <InboxThreadInboxCommand action={InboxAction.UNREAD} />
   ),
   [EngineComponentKey.MARK_AI_CHAT_AS_DONE]: (
-    <InboxThreadInboxCommand action={AgentChatInboxAction.ARCHIVE} />
+    <InboxThreadInboxCommand action={InboxAction.ARCHIVE} />
   ),
   [EngineComponentKey.REOPEN_AI_CHAT]: (
-    <InboxThreadInboxCommand action={AgentChatInboxAction.MOVE_TO_INBOX} />
+    <InboxThreadInboxCommand action={InboxAction.MOVE_TO_INBOX} />
   ),
   [EngineComponentKey.SNOOZE_AI_CHAT]: (
-    <InboxThreadInboxCommand action={AgentChatInboxAction.SNOOZE} />
+    <InboxThreadInboxCommand action={InboxAction.SNOOZE} />
   ),
   [EngineComponentKey.SUBSCRIBE_TO_AI_CHAT]: (
-    <InboxThreadInboxCommand action={AgentChatInboxAction.SUBSCRIBE} />
+    <InboxThreadInboxCommand action={InboxAction.SUBSCRIBE} />
   ),
   [EngineComponentKey.UNSUBSCRIBE_FROM_AI_CHAT]: (
-    <InboxThreadInboxCommand action={AgentChatInboxAction.UNSUBSCRIBE} />
+    <InboxThreadInboxCommand action={InboxAction.UNSUBSCRIBE} />
   ),
   [EngineComponentKey.ASSIGN_AI_CHAT]: (
     <InboxThreadInboxCommand action="assign" />

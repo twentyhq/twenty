@@ -16,10 +16,10 @@ import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMembe
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
+import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
 import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
   FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
@@ -100,12 +100,12 @@ const renderThread = async ({
   hasAiPermission?: boolean;
   isInboxEnabled?: boolean;
   isDeleted?: boolean;
-  channelStatus?: AgentChatChannelThreadStatus;
+  channelStatus?: InboxChannelThreadStatus;
   pathname?: string;
   onDetach?: () => void;
 } = {}) => {
   const thread: AiChatThreadRecord = {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: THREAD_ID,
     title: THREAD_TITLE,
     createdAt: THREAD_ACTIVITY_AT,
@@ -117,13 +117,11 @@ const renderThread = async ({
     channelId: isDefined(channelStatus) ? SALES_CHANNEL.id : null,
     channelArchivedAt:
       isDefined(channelStatus) &&
-      channelStatus !== AgentChatChannelThreadStatus.OPEN
+      channelStatus !== InboxChannelThreadStatus.OPEN
         ? INBOX_EVENT_AT
         : null,
     channelSnoozedUntil:
-      channelStatus === AgentChatChannelThreadStatus.SNOOZED
-        ? SNOOZED_UNTIL
-        : null,
+      channelStatus === InboxChannelThreadStatus.SNOOZED ? SNOOZED_UNTIL : null,
   };
   const Wrapper = getJestMetadataAndApolloMocksWrapper({
     objectMetadataItems: [
@@ -157,8 +155,8 @@ const renderThread = async ({
           ? {
               channelId: SALES_CHANNEL.id,
               channelStatus,
-              assignment: AgentChatChannelAssignmentFilter.ANY,
-              filter: AgentChatChannelThreadFilter.ANY,
+              assignment: InboxChannelAssignmentFilter.ANY,
+              filter: InboxChannelThreadFilter.ANY,
             }
           : null,
       );
@@ -301,7 +299,7 @@ describe('InboxThreadListItem action availability', () => {
   it('shows open channel actions when the personal copy is snoozed', async () => {
     await renderThread({
       scope: 'SNOOZED',
-      channelStatus: AgentChatChannelThreadStatus.OPEN,
+      channelStatus: InboxChannelThreadStatus.OPEN,
     });
 
     expect(screen.getByRole('button', { name: 'Snooze' })).toBeInTheDocument();
@@ -317,7 +315,7 @@ describe('InboxThreadListItem action availability', () => {
   it('shows done channel actions when the personal copy is open', async () => {
     await renderThread({
       scope: 'INBOX',
-      channelStatus: AgentChatChannelThreadStatus.DONE,
+      channelStatus: InboxChannelThreadStatus.DONE,
     });
 
     expect(screen.getByRole('button', { name: 'Reopen' })).toBeInTheDocument();
@@ -332,7 +330,7 @@ describe('InboxThreadListItem action availability', () => {
   it('uses the personal copy outside the inbox despite a selected done channel', async () => {
     await renderThread({
       scope: 'SNOOZED',
-      channelStatus: AgentChatChannelThreadStatus.DONE,
+      channelStatus: InboxChannelThreadStatus.DONE,
       pathname: '/companies',
     });
 

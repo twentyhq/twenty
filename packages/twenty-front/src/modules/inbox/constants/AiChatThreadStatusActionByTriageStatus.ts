@@ -1,11 +1,11 @@
 import { type AiChatThreadTriageStatus } from '@/inbox/types/AiChatThreadTriageStatus';
-import { AgentChatInboxAction } from '~/generated-metadata/graphql';
+import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
 
 export const AI_CHAT_THREAD_STATUS_ACTION_BY_TRIAGE_STATUS: Record<
   AiChatThreadTriageStatus,
-  AgentChatInboxAction
+  InboxAction
 > = {
-  open: AgentChatInboxAction.MOVE_TO_INBOX,
-  snoozed: AgentChatInboxAction.SNOOZE,
-  done: AgentChatInboxAction.ARCHIVE,
+  open: InboxAction.MOVE_TO_INBOX,
+  snoozed: InboxAction.SNOOZE,
+  done: InboxAction.ARCHIVE,
 };

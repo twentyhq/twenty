@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
+import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { DataSource } from 'typeorm';
 
@@ -53,7 +54,9 @@ export class AgentHistorySchemaService {
         },
       );
     const historyObjectUniversalIdentifiers = ACTIVE_AGENT_HISTORY_TABLES.map(
-      ({ name }) => STANDARD_OBJECTS[name].universalIdentifier,
+      ({ name }) =>
+        STANDARD_OBJECTS[INBOX_OBJECT_NAMES_BY_LEGACY_NAME[name]]
+          .universalIdentifier,
     );
     if (!dryRun) {
       await this.protectUnprotectedHistoryObjects({

@@ -47,7 +47,7 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
     "id": "00000000-0000-0000-0000-000000000841",
     "views": {},
   },
-  "agentChatThread": {
+  "inboxThread": {
     "fields": {
       "activeStreamId": {
         "id": "00000000-0000-0000-0000-000000001093",
@@ -306,7 +306,7 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
       },
     },
   },
-  "agentChatThreadParticipant": {
+  "inboxThreadParticipant": {
     "fields": {
       "archivedAt": {
         "id": "00000000-0000-0000-0000-000000001158",
@@ -351,7 +351,7 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
     "id": "00000000-0000-0000-0000-000000001164",
     "views": undefined,
   },
-  "agentChatThreadTarget": {
+  "inboxThreadTarget": {
     "fields": {
       "createdAt": {
         "id": "00000000-0000-0000-0000-000000001167",
@@ -384,7 +384,7 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
     "id": "00000000-0000-0000-0000-000000001174",
     "views": {},
   },
-  "agentMessage": {
+  "inboxMessage": {
     "fields": {
       "agentId": {
         "id": "00000000-0000-0000-0000-000000001199",
@@ -432,7 +432,7 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
     "id": "00000000-0000-0000-0000-000000001209",
     "views": undefined,
   },
-  "agentMessagePart": {
+  "inboxMessagePart": {
     "fields": {
       "createdAt": {
         "id": "00000000-0000-0000-0000-000000001220",
@@ -519,7 +519,7 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
     "id": "00000000-0000-0000-0000-000000001246",
     "views": undefined,
   },
-  "agentMessageReaction": {
+  "inboxMessageReaction": {
     "fields": {
       "agentId": {
         "id": "00000000-0000-0000-0000-000000001216",
@@ -647,7 +647,7 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
       "target": {
         "id": "00000000-0000-0000-0000-000000000001",
       },
-      "targetAgentChatThread": {
+      "targetInboxThread": {
         "id": "00000000-0000-0000-0000-000000000020",
       },
       "targetCompany": {
@@ -1758,7 +1758,7 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
       "address": {
         "id": "00000000-0000-0000-0000-000000000333",
       },
-      "agentChatThreadTargets": {
+      "inboxThreadTargets": {
         "id": "00000000-0000-0000-0000-000000000340",
       },
       "annualRevenue": {
@@ -3057,7 +3057,7 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
   },
   "opportunity": {
     "fields": {
-      "agentChatThreadTargets": {
+      "inboxThreadTargets": {
         "id": "00000000-0000-0000-0000-000000000718",
       },
       "amount": {
@@ -3258,7 +3258,7 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
   },
   "person": {
     "fields": {
-      "agentChatThreadTargets": {
+      "inboxThreadTargets": {
         "id": "00000000-0000-0000-0000-000000000781",
       },
       "attachments": {
@@ -4074,19 +4074,19 @@ exports[`getStandardObjectMetadataRelatedEntityIds should return standard object
       "accountOwnerForMessageChannelMessageAssociations": {
         "id": "00000000-0000-0000-0000-000000001045",
       },
-      "agentChatThreadParticipants": {
+      "inboxThreadParticipants": {
         "id": "00000000-0000-0000-0000-000000001049",
       },
-      "agentChatThreads": {
+      "inboxThreads": {
         "id": "00000000-0000-0000-0000-000000001048",
       },
-      "agentMessageReactions": {
+      "inboxMessageReactions": {
         "id": "00000000-0000-0000-0000-000000001050",
       },
-      "agentMessages": {
+      "inboxMessages": {
         "id": "00000000-0000-0000-0000-000000001047",
       },
-      "assignedAgentChatThreads": {
+      "assignedInboxThreads": {
         "id": "00000000-0000-0000-0000-000000001051",
       },
       "assignedTasks": {

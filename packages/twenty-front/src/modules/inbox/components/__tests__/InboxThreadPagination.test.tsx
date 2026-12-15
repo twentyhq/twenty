@@ -1,4 +1,4 @@
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -14,11 +14,9 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
+import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
 import { messages } from '~/locales/generated/en';
 
 i18n.load({ [SOURCE_LOCALE]: messages });
@@ -32,7 +30,7 @@ jest.mock('@/inbox/hooks/useLoadInboxThreadList', () => ({
 
 const ACTIVE_PRESET_FILTER_SOURCE: InboxThreadListSource = {
   type: 'presetFilter',
-  presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
+  presetFilter: INBOX_THREAD_PRESET_FILTER.OPEN,
 };
 
 const THREADS = [{ id: 'thread-1' }, { id: 'thread-2' }, { id: 'thread-3' }];
@@ -152,9 +150,9 @@ describe('InboxThreadPagination', () => {
   it('loads more chats of the channel on screen', () => {
     const channelView = {
       channelId: 'channel-id',
-      channelStatus: AgentChatChannelThreadStatus.OPEN,
-      assignment: AgentChatChannelAssignmentFilter.ANY,
-      filter: AgentChatChannelThreadFilter.ANY,
+      channelStatus: InboxChannelThreadStatus.OPEN,
+      assignment: InboxChannelAssignmentFilter.ANY,
+      filter: InboxChannelThreadFilter.ANY,
     };
 
     setInboxSelectedChannelView(jotaiStore, channelView);

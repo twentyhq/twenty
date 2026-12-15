@@ -2,7 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useContext, useEffect, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
-import { getAgentChatThreadInboxStatus } from 'twenty-shared/ai';
+import { getInboxThreadStatus } from 'twenty-shared/ai';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
@@ -28,7 +28,7 @@ import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMembe
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { AgentChatInboxAction } from '~/generated-metadata/graphql';
+import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
 
 const isDocumentVisible = () => document.visibilityState === 'visible';
 
@@ -122,7 +122,7 @@ export const AiChatInstanceEffect = () => {
       ) {
         void updateAiChatThreadInboxState({
           threadIds: [persistedThreadId],
-          action: AgentChatInboxAction.ARCHIVE,
+          action: InboxAction.ARCHIVE,
         });
       }
     };
@@ -148,7 +148,7 @@ export const AiChatInstanceEffect = () => {
 
     const participant =
       aiChatThreadParticipants.rowsByThreadId[persistedThreadId];
-    const { isUnread } = getAgentChatThreadInboxStatus({
+    const { isUnread } = getInboxThreadStatus({
       lastActivityAt,
       participant,
     });
@@ -190,7 +190,7 @@ export const AiChatInstanceEffect = () => {
     });
     void updateAiChatThreadInboxState({
       threadIds: [persistedThreadId],
-      action: AgentChatInboxAction.READ,
+      action: InboxAction.READ,
     });
   }, [
     isVisible,

@@ -4,7 +4,7 @@ import { print, type ExecutionResult } from 'graphql';
 import { type Client } from 'graphql-sse';
 import { type createStore } from 'jotai';
 import {
-  type AgentChatSubscriptionEvent,
+  type InboxSubscriptionEvent,
   type ExtendedUIMessage,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -225,7 +225,7 @@ export const openAiChatThreadStream = ({
     store.set(replyStatusAtom, endAiChatReplyStatus('awaiting-first-chunk'));
   };
 
-  const handleEvent = (event: AgentChatSubscriptionEvent) => {
+  const handleEvent = (event: InboxSubscriptionEvent) => {
     if (isInactive()) {
       return;
     }
@@ -362,7 +362,7 @@ export const openAiChatThreadStream = ({
         }
         hasReceivedInitialKeepalive = true;
 
-        const event: AgentChatSubscriptionEvent | undefined =
+        const event: InboxSubscriptionEvent | undefined =
           value.data?.onAgentChatEvent?.event;
 
         if (!isDefined(event)) {

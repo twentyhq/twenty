@@ -7,7 +7,7 @@ import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpda
 import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
 import { useOpenAssignAiChatInSidePanel } from '@/side-panel/hooks/useOpenAssignAiChatInSidePanel';
 import { useOpenSnoozeAiChatInSidePanel } from '@/side-panel/hooks/useOpenSnoozeAiChatInSidePanel';
-import { AgentChatInboxAction } from '~/generated-metadata/graphql';
+import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
 import { arrayToChunks } from '~/utils/array/arrayToChunks';
 
 export const useExecuteAiChatThreadStatusAction = () => {
@@ -25,16 +25,16 @@ export const useExecuteAiChatThreadStatusAction = () => {
     isInChannel,
   }: {
     threadIds: string[];
-    action: AgentChatInboxAction;
+    action: InboxAction;
     isInChannel: boolean;
   }) => {
-    if (isInChannel && action === AgentChatInboxAction.ARCHIVE) {
+    if (isInChannel && action === InboxAction.ARCHIVE) {
       await Promise.all(threadIds.map(markAiChatThreadAsDoneInChannel));
 
       return;
     }
 
-    if (isInChannel && action === AgentChatInboxAction.MOVE_TO_INBOX) {
+    if (isInChannel && action === InboxAction.MOVE_TO_INBOX) {
       await Promise.all(threadIds.map(reopenAiChatThreadInChannel));
 
       return;
@@ -49,14 +49,14 @@ export const useExecuteAiChatThreadStatusAction = () => {
     isInChannel,
   }: {
     threadIds: string[];
-    action: AgentChatInboxAction | 'assign';
+    action: InboxAction | 'assign';
     isInChannel: boolean;
   }) => {
     if (!isNonEmptyArray(threadIds) || isPending) {
       return;
     }
 
-    if (action === AgentChatInboxAction.SNOOZE) {
+    if (action === InboxAction.SNOOZE) {
       openSnoozeAiChatInSidePanel({ threadIds, isInChannel });
       return;
     }

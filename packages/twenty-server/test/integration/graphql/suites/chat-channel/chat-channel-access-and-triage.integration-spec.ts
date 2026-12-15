@@ -2,13 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
-import { type AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
@@ -279,10 +279,10 @@ describe('Chat channel access and triage through the authenticated API', () => {
       ).toContain(threadId);
 
       createdThreadIds.splice(createdThreadIds.indexOf(threadId), 1);
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
 
-      await getAppProviderByClassName<AgentChatThreadService>(
-        'AgentChatThreadService',
+      await getAppProviderByClassName<InboxThreadService>(
+        'InboxThreadService',
       ).createThreadIfMissing({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         workspaceMemberId: JANE,
@@ -525,10 +525,9 @@ describe('Chat channel access and triage through the authenticated API', () => {
       [threadId, snoozedUntil],
     );
 
-    const triageService =
-      getAppProviderByClassName<AgentChatThreadTriageService>(
-        'AgentChatThreadTriageService',
-      );
+    const triageService = getAppProviderByClassName<InboxThreadTriageService>(
+      'InboxThreadTriageService',
+    );
 
     const replacedSnoozedUntil = new Date(Date.now() - 5000).toISOString();
 

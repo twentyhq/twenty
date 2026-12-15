@@ -22,20 +22,18 @@ import { selectedRecordIdsComponentSelector } from '@/object-record/record-selec
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
+import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
 import { MemoryRouterAppNavigatorProvider } from '~/testing/components/MemoryRouterAppNavigatorProvider';
 
 const SELECTED_THREAD_ID = 'selected-chat';
 const OPEN_CHAT_PATH = '/inbox/6f1c2b0e-7a4d-4e8b-9c3f-2d5a1b8e7c60';
 const OPEN_VIEW: InboxChannelView = {
   channelId: 'sales',
-  channelStatus: AgentChatChannelThreadStatus.OPEN,
-  assignment: AgentChatChannelAssignmentFilter.ANY,
-  filter: AgentChatChannelThreadFilter.ANY,
+  channelStatus: InboxChannelThreadStatus.OPEN,
+  assignment: InboxChannelAssignmentFilter.ANY,
+  filter: InboxChannelThreadFilter.ANY,
 };
 const OPEN_OPTION_PATTERN = /^Open\b/;
 const NEEDS_INPUT_OPTION_PATTERN = /^Needs input\b/;
@@ -207,7 +205,7 @@ export const Open: Story = {
     await expect(jotaiStore.get(inboxSelectedChannelViewSelector.atom)).toEqual(
       {
         ...OPEN_VIEW,
-        filter: AgentChatChannelThreadFilter.NEEDS_INPUT,
+        filter: InboxChannelThreadFilter.NEEDS_INPUT,
       },
     );
 
@@ -227,7 +225,7 @@ export const Open: Story = {
     await expect(jotaiStore.get(inboxSelectedChannelViewSelector.atom)).toEqual(
       {
         ...OPEN_VIEW,
-        assignment: AgentChatChannelAssignmentFilter.ASSIGNED_TO_ME,
+        assignment: InboxChannelAssignmentFilter.ASSIGNED_TO_ME,
       },
     );
 
@@ -241,7 +239,7 @@ export const Open: Story = {
     await expect(jotaiStore.get(inboxSelectedChannelViewSelector.atom)).toEqual(
       {
         ...OPEN_VIEW,
-        assignment: AgentChatChannelAssignmentFilter.ASSIGNED,
+        assignment: InboxChannelAssignmentFilter.ASSIGNED,
       },
     );
 
@@ -255,7 +253,7 @@ export const Open: Story = {
     await expect(jotaiStore.get(inboxSelectedChannelViewSelector.atom)).toEqual(
       {
         ...OPEN_VIEW,
-        assignment: AgentChatChannelAssignmentFilter.UNASSIGNED,
+        assignment: InboxChannelAssignmentFilter.UNASSIGNED,
       },
     );
 
@@ -272,7 +270,7 @@ export const Snoozed: Story = {
   args: {
     channelView: {
       ...OPEN_VIEW,
-      channelStatus: AgentChatChannelThreadStatus.SNOOZED,
+      channelStatus: InboxChannelThreadStatus.SNOOZED,
     },
   },
   play: async ({ canvasElement }) => {
@@ -291,7 +289,7 @@ export const Snoozed: Story = {
     await expect(jotaiStore.get(inboxSelectedChannelViewSelector.atom)).toEqual(
       {
         ...OPEN_VIEW,
-        filter: AgentChatChannelThreadFilter.NEEDS_INPUT,
+        filter: InboxChannelThreadFilter.NEEDS_INPUT,
       },
     );
   },

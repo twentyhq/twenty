@@ -1,12 +1,10 @@
-import {
-  type AgentChatChannelAssignmentFilter,
-  type AgentChatChannelThreadFilter,
-  type AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
+import { type InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { type InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
+import { type InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
 
 export type InboxChannelView = {
   channelId: string;
-  channelStatus: AgentChatChannelThreadStatus;
-  assignment: AgentChatChannelAssignmentFilter;
-  filter: AgentChatChannelThreadFilter;
+  channelStatus: InboxChannelThreadStatus;
+  assignment: InboxChannelAssignmentFilter;
+  filter: InboxChannelThreadFilter;
 };

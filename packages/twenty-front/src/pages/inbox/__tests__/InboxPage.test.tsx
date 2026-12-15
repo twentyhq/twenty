@@ -1,6 +1,6 @@
 import {
-  AGENT_CHAT_THREAD_PRESET_FILTER,
-  AgentChatThreadConversationType,
+  INBOX_THREAD_PRESET_FILTER,
+  InboxThreadConversationType,
 } from 'twenty-shared/ai';
 
 import { MemoryRouterAppNavigatorProvider } from '~/testing/components/MemoryRouterAppNavigatorProvider';
@@ -39,11 +39,9 @@ import {
   resetJotaiStore,
   jotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
+import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
 import { messages } from '~/locales/generated/en';
 import { InboxPage } from '~/pages/inbox/InboxPage';
 
@@ -51,7 +49,7 @@ i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
 const buildThread = (id: string, title: string): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title,
   deletedAt: null,
@@ -248,7 +246,7 @@ const [firstThread, secondThread, thirdThread] = THREADS;
 
 const DIRECT_MESSAGE: AiChatThreadRecord = {
   ...buildThread('8c3d5e7f-1a2b-4c6d-9e8f-0a1b2c3d4e5f', 'Marie Stoppa'),
-  conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+  conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
 };
 
 const renderInbox = (path = `/inbox/${firstThread.id}`) =>
@@ -371,7 +369,7 @@ describe('InboxPage', () => {
   it('stays on a done chat the member writes in, though it leaves the done list', () => {
     jotaiStore.set(inboxSelectedThreadListSourceState.atom, {
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.DONE,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.DONE,
     });
     jotaiStore.set(aiChatThreadParticipantsState.atom, {
       isLoaded: true,
@@ -599,9 +597,9 @@ describe('InboxPage', () => {
       );
       setInboxSelectedChannelView(jotaiStore, {
         channelId: '3d8a1f5c-6b2e-4c9d-8e7f-0a1b2c3d4e5f',
-        channelStatus: AgentChatChannelThreadStatus.OPEN,
-        assignment: AgentChatChannelAssignmentFilter.ANY,
-        filter: AgentChatChannelThreadFilter.ANY,
+        channelStatus: InboxChannelThreadStatus.OPEN,
+        assignment: InboxChannelAssignmentFilter.ANY,
+        filter: InboxChannelThreadFilter.ANY,
       });
     });
 

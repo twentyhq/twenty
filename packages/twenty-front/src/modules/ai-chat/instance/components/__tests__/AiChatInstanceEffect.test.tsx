@@ -13,7 +13,7 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import { AgentChatInboxAction } from '~/generated-metadata/graphql';
+import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
 
 const updateAiChatThreadInboxState = jest.fn();
 
@@ -67,7 +67,7 @@ describe('AiChatInstanceEffect', () => {
       id: MEMBER_ID,
     } as never);
     jotaiStore.set(recordStoreFamilyState.atomFamily(THREAD_ID), {
-      __typename: 'AgentChatThread',
+      __typename: 'InboxThread',
       id: THREAD_ID,
       deletedAt: null,
       lastActivityAt: LAST_ACTIVITY_AT,
@@ -100,7 +100,7 @@ describe('AiChatInstanceEffect', () => {
 
     expect(updateAiChatThreadInboxState).toHaveBeenCalledWith({
       threadIds: [THREAD_ID],
-      action: AgentChatInboxAction.ARCHIVE,
+      action: InboxAction.ARCHIVE,
     });
   });
 

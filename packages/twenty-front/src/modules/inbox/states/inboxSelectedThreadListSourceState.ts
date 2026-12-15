@@ -1,16 +1,14 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { INBOX_DEFAULT_SELECTED_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxDefaultSelectedThreadListSource';
 import { type InboxSelectedThreadListSource } from '@/inbox/types/InboxSelectedThreadListSource';
 import { findInboxChannelOpenViewItem } from '@/inbox/utils/findInboxChannelOpenViewItem';
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
+import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
 
 export const inboxSelectedThreadListSourceState =
   createAtomState<InboxSelectedThreadListSource>({
@@ -20,7 +18,7 @@ export const inboxSelectedThreadListSourceState =
     localStorageOptions: { getOnInit: true },
     validateInitFn: (source) => {
       if (source.type === 'presetFilter') {
-        return Object.values(AGENT_CHAT_THREAD_PRESET_FILTER).includes(
+        return Object.values(INBOX_THREAD_PRESET_FILTER).includes(
           source.presetFilter,
         );
       }
@@ -31,11 +29,11 @@ export const inboxSelectedThreadListSourceState =
         isDefined(channelView) &&
         isNonEmptyString(channelView.channelId) &&
         (isDefined(findInboxChannelOpenViewItem(channelView)) ||
-          (Object.values(AgentChatChannelThreadStatus).includes(
+          (Object.values(InboxChannelThreadStatus).includes(
             channelView.channelStatus,
           ) &&
-            channelView.assignment === AgentChatChannelAssignmentFilter.ANY &&
-            channelView.filter === AgentChatChannelThreadFilter.ANY))
+            channelView.assignment === InboxChannelAssignmentFilter.ANY &&
+            channelView.filter === InboxChannelThreadFilter.ANY))
       );
     },
   });

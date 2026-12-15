@@ -1,23 +1,21 @@
 import { type InboxChannelView } from '@/inbox/types/InboxChannelView';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { isInboxThreadInChannelView } from '@/inbox/utils/isInboxThreadInChannelView';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
+import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
 
 const OPEN_CHANNEL_VIEW: InboxChannelView = {
   channelId: 'channel-1',
-  channelStatus: AgentChatChannelThreadStatus.OPEN,
-  assignment: AgentChatChannelAssignmentFilter.ANY,
-  filter: AgentChatChannelThreadFilter.ANY,
+  channelStatus: InboxChannelThreadStatus.OPEN,
+  assignment: InboxChannelAssignmentFilter.ANY,
+  filter: InboxChannelThreadFilter.ANY,
 };
 
 const buildThread = (
   thread: Partial<AiChatThreadRecord> = {},
 ): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id: 'thread-1',
   title: null,
   deletedAt: null,
@@ -80,7 +78,7 @@ describe('isInboxThreadInChannelView', () => {
         thread: doneThread,
         channelView: {
           ...OPEN_CHANNEL_VIEW,
-          channelStatus: AgentChatChannelThreadStatus.DONE,
+          channelStatus: InboxChannelThreadStatus.DONE,
         },
         currentWorkspaceMemberId: 'member-1',
         isMentioned: false,
@@ -96,7 +94,7 @@ describe('isInboxThreadInChannelView', () => {
         thread: assignedThread,
         channelView: {
           ...OPEN_CHANNEL_VIEW,
-          assignment: AgentChatChannelAssignmentFilter.UNASSIGNED,
+          assignment: InboxChannelAssignmentFilter.UNASSIGNED,
         },
         currentWorkspaceMemberId: 'member-1',
         isMentioned: false,
@@ -107,7 +105,7 @@ describe('isInboxThreadInChannelView', () => {
         thread: assignedThread,
         channelView: {
           ...OPEN_CHANNEL_VIEW,
-          assignment: AgentChatChannelAssignmentFilter.ASSIGNED_TO_ME,
+          assignment: InboxChannelAssignmentFilter.ASSIGNED_TO_ME,
         },
         currentWorkspaceMemberId: 'member-1',
         isMentioned: false,
@@ -118,7 +116,7 @@ describe('isInboxThreadInChannelView', () => {
         thread: assignedThread,
         channelView: {
           ...OPEN_CHANNEL_VIEW,
-          assignment: AgentChatChannelAssignmentFilter.ASSIGNED_TO_ME,
+          assignment: InboxChannelAssignmentFilter.ASSIGNED_TO_ME,
         },
         currentWorkspaceMemberId: 'member-2',
         isMentioned: false,
@@ -129,7 +127,7 @@ describe('isInboxThreadInChannelView', () => {
   it('narrows to chats assigned to anyone', () => {
     const channelView = {
       ...OPEN_CHANNEL_VIEW,
-      assignment: AgentChatChannelAssignmentFilter.ASSIGNED,
+      assignment: InboxChannelAssignmentFilter.ASSIGNED,
     };
 
     expect(
@@ -153,7 +151,7 @@ describe('isInboxThreadInChannelView', () => {
   it('narrows to chats waiting on an answer', () => {
     const channelView = {
       ...OPEN_CHANNEL_VIEW,
-      filter: AgentChatChannelThreadFilter.NEEDS_INPUT,
+      filter: InboxChannelThreadFilter.NEEDS_INPUT,
     };
 
     expect(
@@ -177,7 +175,7 @@ describe('isInboxThreadInChannelView', () => {
   it('narrows to chats the member was mentioned in', () => {
     const channelView = {
       ...OPEN_CHANNEL_VIEW,
-      filter: AgentChatChannelThreadFilter.MENTIONED,
+      filter: InboxChannelThreadFilter.MENTIONED,
     };
 
     expect(

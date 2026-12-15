@@ -2,7 +2,7 @@ import { isString } from '@sniptt/guards';
 import {
   type AgentResponseFormat,
   type AiRunScope,
-  isAgentChatTurnEndEvent,
+  isInboxTurnEndEvent,
 } from 'twenty-shared/ai';
 import {
   type GenerateResult,
@@ -11,7 +11,7 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { postGraphqlRequest } from '@/sdk/logic-function/utils/post-graphql-request.util';
-import { streamAgentChatEvents } from '@/sdk/logic-function/utils/stream-agent-chat-events.util';
+import { streamInboxEvents } from '@/sdk/logic-function/utils/stream-inbox-events.util';
 import { toRunAgentMessages } from '@/sdk/logic-function/utils/to-run-agent-messages.util';
 
 const GENERATE_MUTATION = `
@@ -140,7 +140,7 @@ const generateWithChunks = async ({
   void callerAborted.catch(() => undefined);
 
   try {
-    const events = streamAgentChatEvents({
+    const events = streamInboxEvents({
       query: ON_AGENT_RUN_EVENT_SUBSCRIPTION,
       variables: { runId },
       caller: 'ai.generate',
@@ -174,7 +174,7 @@ const generateWithChunks = async ({
             !isDefined(next) ||
             next.done ||
             runSignal.aborted ||
-            isAgentChatTurnEndEvent(next.value)
+            isInboxTurnEndEvent(next.value)
           ) {
             return;
           }

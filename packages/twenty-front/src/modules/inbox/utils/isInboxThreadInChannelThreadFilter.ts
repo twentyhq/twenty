@@ -1,7 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
-import { AgentChatChannelThreadFilter } from '~/generated-metadata/graphql';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
 
 export const isInboxThreadInChannelThreadFilter = ({
   thread,
@@ -9,15 +9,15 @@ export const isInboxThreadInChannelThreadFilter = ({
   isMentioned,
 }: {
   thread: Pick<AiChatThreadRecord, 'pendingQuestionMessageId'>;
-  filter: AgentChatChannelThreadFilter;
+  filter: InboxChannelThreadFilter;
   isMentioned: boolean;
 }): boolean => {
   switch (filter) {
-    case AgentChatChannelThreadFilter.ANY:
+    case InboxChannelThreadFilter.ANY:
       return true;
-    case AgentChatChannelThreadFilter.NEEDS_INPUT:
+    case InboxChannelThreadFilter.NEEDS_INPUT:
       return isDefined(thread.pendingQuestionMessageId);
-    case AgentChatChannelThreadFilter.MENTIONED:
+    case InboxChannelThreadFilter.MENTIONED:
       return isMentioned;
   }
 };

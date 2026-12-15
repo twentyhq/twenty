@@ -2,7 +2,7 @@
 
 exports[`getStandardPageLayoutMetadataRelatedEntityIds should return standard page layout metadata related entity ids 1`] = `
 {
-  "agentChatThreadRecordPage": {
+  "inboxThreadRecordPage": {
     "id": "00000000-0000-0000-0000-000000000011",
     "tabs": {
       "chat": {

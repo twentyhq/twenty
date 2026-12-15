@@ -1,8 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
-import { getAgentChatThreadInboxStatus } from 'twenty-shared/ai';
+import { getInboxThreadStatus } from 'twenty-shared/ai';
 
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
-import { type AgentChatThreadParticipantFieldsFragment } from '~/generated-metadata/graphql';
+import { type InboxThreadParticipantFieldsFragment } from '@/ai-chat/threads/types/InboxThreadParticipantFieldsFragment';
 
 export const isAiChatThreadSettledForMember = ({
   thread,
@@ -18,10 +18,10 @@ export const isAiChatThreadSettledForMember = ({
     | 'assigneeId'
     | 'pendingQuestionMessageId'
   >;
-  participant: AgentChatThreadParticipantFieldsFragment | undefined;
+  participant: InboxThreadParticipantFieldsFragment | undefined;
   workspaceMemberId: string;
 }) => {
-  const { scope, isUnread } = getAgentChatThreadInboxStatus({
+  const { scope, isUnread } = getInboxThreadStatus({
     lastActivityAt: thread.lastActivityAt,
     participant,
   });

@@ -1,44 +1,42 @@
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-} from '~/generated-metadata/graphql';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
 
 export const INBOX_CHANNEL_OPEN_VIEW_ITEMS = [
   {
-    presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
-    assignment: AgentChatChannelAssignmentFilter.ANY,
-    filter: AgentChatChannelThreadFilter.ANY,
+    presetFilter: INBOX_THREAD_PRESET_FILTER.OPEN,
+    assignment: InboxChannelAssignmentFilter.ANY,
+    filter: InboxChannelThreadFilter.ANY,
     countKey: 'openCount',
   },
   {
-    presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.NEEDS_INPUT,
-    assignment: AgentChatChannelAssignmentFilter.ANY,
-    filter: AgentChatChannelThreadFilter.NEEDS_INPUT,
+    presetFilter: INBOX_THREAD_PRESET_FILTER.NEEDS_INPUT,
+    assignment: InboxChannelAssignmentFilter.ANY,
+    filter: InboxChannelThreadFilter.NEEDS_INPUT,
     countKey: 'needsInputCount',
   },
   {
-    presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.MENTIONS,
-    assignment: AgentChatChannelAssignmentFilter.ANY,
-    filter: AgentChatChannelThreadFilter.MENTIONED,
+    presetFilter: INBOX_THREAD_PRESET_FILTER.MENTIONS,
+    assignment: InboxChannelAssignmentFilter.ANY,
+    filter: InboxChannelThreadFilter.MENTIONED,
     countKey: 'mentionedCount',
   },
   {
-    presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.ASSIGNED_TO_ME,
-    assignment: AgentChatChannelAssignmentFilter.ASSIGNED_TO_ME,
-    filter: AgentChatChannelThreadFilter.ANY,
+    presetFilter: INBOX_THREAD_PRESET_FILTER.ASSIGNED_TO_ME,
+    assignment: InboxChannelAssignmentFilter.ASSIGNED_TO_ME,
+    filter: InboxChannelThreadFilter.ANY,
     countKey: 'assignedToMeCount',
   },
   {
-    presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.ASSIGNED_TO_ANYONE,
-    assignment: AgentChatChannelAssignmentFilter.ASSIGNED,
-    filter: AgentChatChannelThreadFilter.ANY,
+    presetFilter: INBOX_THREAD_PRESET_FILTER.ASSIGNED_TO_ANYONE,
+    assignment: InboxChannelAssignmentFilter.ASSIGNED,
+    filter: InboxChannelThreadFilter.ANY,
     countKey: 'assignedCount',
   },
   {
-    presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.UNASSIGNED,
-    assignment: AgentChatChannelAssignmentFilter.UNASSIGNED,
-    filter: AgentChatChannelThreadFilter.ANY,
+    presetFilter: INBOX_THREAD_PRESET_FILTER.UNASSIGNED,
+    assignment: InboxChannelAssignmentFilter.UNASSIGNED,
+    filter: InboxChannelThreadFilter.ANY,
     countKey: 'unassignedCount',
   },
 ] as const;

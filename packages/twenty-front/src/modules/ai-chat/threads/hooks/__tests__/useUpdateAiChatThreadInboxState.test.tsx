@@ -7,7 +7,7 @@ import { aiChatReopenedThreadActivityState } from '@/ai-chat/threads/states/aiCh
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { AgentChatInboxAction } from '~/generated-metadata/graphql';
+import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
 
 const THREAD_ID = '20202020-0000-4000-8000-0000000000aa';
 const OTHER_THREAD_ID = '20202020-0000-4000-8000-0000000000bb';
@@ -42,7 +42,7 @@ const renderUpdateInboxState = () => {
   const store = createStore();
 
   store.set(recordStoreFamilyState.atomFamily(THREAD_ID), {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: THREAD_ID,
     lastActivityAt: LAST_ACTIVITY_AT,
   } as never);
@@ -72,7 +72,7 @@ describe('useUpdateAiChatThreadInboxState', () => {
     act(() => {
       void result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID],
-        action: AgentChatInboxAction.READ,
+        action: InboxAction.READ,
       });
     });
 
@@ -96,7 +96,7 @@ describe('useUpdateAiChatThreadInboxState', () => {
     await act(async () => {
       await result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID, OTHER_THREAD_ID],
-        action: AgentChatInboxAction.ARCHIVE,
+        action: InboxAction.ARCHIVE,
       });
     });
 
@@ -121,7 +121,7 @@ describe('useUpdateAiChatThreadInboxState', () => {
     await act(async () => {
       await result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID, OTHER_THREAD_ID],
-        action: AgentChatInboxAction.MOVE_TO_INBOX,
+        action: InboxAction.MOVE_TO_INBOX,
       });
     });
 
@@ -145,7 +145,7 @@ describe('useUpdateAiChatThreadInboxState', () => {
     await act(async () => {
       await result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID],
-        action: AgentChatInboxAction.SNOOZE,
+        action: InboxAction.SNOOZE,
         snoozedUntil: new Date('2026-10-02T09:00:00.000Z'),
       });
     });
@@ -184,7 +184,7 @@ describe('useUpdateAiChatThreadInboxState', () => {
     await act(async () => {
       await result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID],
-        action: AgentChatInboxAction.UNREAD,
+        action: InboxAction.UNREAD,
       });
     });
 
@@ -200,7 +200,7 @@ describe('useUpdateAiChatThreadInboxState', () => {
     await act(async () => {
       await result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID],
-        action: AgentChatInboxAction.ARCHIVE,
+        action: InboxAction.ARCHIVE,
       });
     });
 
@@ -226,7 +226,7 @@ describe('useUpdateAiChatThreadInboxState', () => {
     act(() => {
       void result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID],
-        action: AgentChatInboxAction.UNREAD,
+        action: InboxAction.UNREAD,
       });
     });
 
@@ -260,7 +260,7 @@ describe('useUpdateAiChatThreadInboxState', () => {
     await act(async () => {
       await result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID],
-        action: AgentChatInboxAction.UNREAD,
+        action: InboxAction.UNREAD,
       });
     });
 
@@ -302,7 +302,7 @@ describe('useUpdateAiChatThreadInboxState', () => {
     await act(async () => {
       await result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID, OTHER_THREAD_ID],
-        action: AgentChatInboxAction.UNREAD,
+        action: InboxAction.UNREAD,
       });
     });
 

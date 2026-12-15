@@ -6,7 +6,7 @@ import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
+import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { findAgentChatRecordIdsByPrivacy } from 'src/database/commands/upgrade-version-command/2-72/utils/find-agent-chat-record-ids-by-privacy.util';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
@@ -46,7 +46,7 @@ export class AgentChatShareToParticipantService {
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly threadAccessService: AgentChatThreadAccessService,
+    private readonly threadAccessService: InboxThreadAccessService,
     private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
     private readonly privateRecordSystemWriteService: PrivateRecordSystemWriteService,
   ) {}
@@ -85,13 +85,13 @@ export class AgentChatShareToParticipantService {
     const { id: threadObjectMetadataId } =
       findFlatEntityByUniversalIdentifierOrThrow({
         universalIdentifier:
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+          STANDARD_OBJECTS.inboxThread.universalIdentifier,
         flatEntityMaps: flatObjectMetadataMaps,
       });
     const { id: participantObjectMetadataId } =
       findFlatEntityByUniversalIdentifierOrThrow({
         universalIdentifier:
-          STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
+          STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier,
         flatEntityMaps: flatObjectMetadataMaps,
       });
     const tables = buildTables(workspaceId);
@@ -147,7 +147,7 @@ export class AgentChatShareToParticipantService {
     for (const objectName of SHARED_CHAT_OBJECT_NAMES) {
       const objectMetadata =
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS[objectName].universalIdentifier
+          STANDARD_OBJECTS[INBOX_OBJECT_NAMES_BY_LEGACY_NAME[objectName]].universalIdentifier
         ];
 
       if (!isDefined(objectMetadata)) {

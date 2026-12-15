@@ -13,14 +13,14 @@ import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objec
 import { useListenToEventsForQuery } from '@/sse-db-event/hooks/useListenToEventsForQuery';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { type AgentChatThreadParticipantFieldsFragment } from '~/generated-metadata/graphql';
+import { type InboxThreadParticipantFieldsFragment } from '@/ai-chat/threads/types/InboxThreadParticipantFieldsFragment';
 
 export const AiChatThreadParticipantsSyncEffect = () => {
   const store = useStore();
   const participantObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
     {
-      objectName: StandardObjectNameSingular.AgentChatThreadParticipant,
+      objectName: StandardObjectNameSingular.InboxThreadParticipant,
       objectNameType: 'singular',
     },
   );
@@ -33,7 +33,7 @@ export const AiChatThreadParticipantsSyncEffect = () => {
 
   const ownParticipantOperationSignature = useMemo(
     () => ({
-      objectNameSingular: StandardObjectNameSingular.AgentChatThreadParticipant,
+      objectNameSingular: StandardObjectNameSingular.InboxThreadParticipant,
       variables: {
         filter: { workspaceMemberId: { eq: currentWorkspaceMemberId } },
       },
@@ -42,7 +42,7 @@ export const AiChatThreadParticipantsSyncEffect = () => {
   );
 
   useListenToEventsForQuery({
-    queryId: 'agent-chat-thread-participant-operations',
+    queryId: 'inbox-thread-participant-operations',
     operationSignature: ownParticipantOperationSignature,
     skip: !isParticipantSyncEnabled,
   });
@@ -50,7 +50,7 @@ export const AiChatThreadParticipantsSyncEffect = () => {
   const handleParticipantOperation = useCallback(
     ({ operation }: ObjectRecordOperationBrowserEventDetail) => {
       const applyParticipants = (
-        participants: AgentChatThreadParticipantFieldsFragment[],
+        participants: InboxThreadParticipantFieldsFragment[],
       ) => {
         store.set(
           aiChatThreadParticipantsState.atom,

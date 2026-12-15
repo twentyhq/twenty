@@ -1,21 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import { parse } from 'graphql';
-import { type AgentChatInboxAction } from 'twenty-shared/ai';
+import { type InboxAction } from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { type QueryRunner } from 'typeorm';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateOneRole } from 'test/integration/metadata/suites/role/utils/update-one-role.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
-import { removeAgentChatSnoozeEndJobs } from 'test/integration/utils/remove-agent-chat-snooze-end-jobs.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
+import { removeInboxSnoozeEndJobs } from 'test/integration/utils/remove-inbox-snooze-end-jobs.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { type AgentChatChannelMetadataService } from 'src/engine/metadata-modules/agent-chat-channel/services/agent-chat-channel-metadata.service';
-import { type AgentChatChannelSummaryDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-channel-summary.dto';
-import { type UpdateAgentChatChannelInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/update-agent-chat-channel.input';
-import { type AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
-import { buildAgentChatChannelDeletionLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-channel-deletion-lock-key.util';
+import { type InboxChannelMetadataService } from 'src/engine/metadata-modules/inbox-channel/services/inbox-channel-metadata.service';
+import { type InboxChannelSummaryDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-channel-summary.dto';
+import { type UpdateInboxChannelInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/update-inbox-channel.input';
+import { type InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-access.service';
+import { buildInboxChannelDeletionLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-channel-deletion-lock-key.util';
 import { type MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
@@ -106,7 +106,7 @@ export const runThreadMutation = (
   );
 
 export const runInboxAction = (
-  action: AgentChatInboxAction,
+  action: InboxAction,
   threadId: string,
   token: string = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   snoozedUntil: string | null = null,
@@ -144,7 +144,7 @@ export const findChannelThreadIds = async (
 
 export const getChannelSummaries = async (
   token: string = APPLE_JANE_ADMIN_ACCESS_TOKEN,
-): Promise<AgentChatChannelSummaryDTO[]> => {
+): Promise<InboxChannelSummaryDTO[]> => {
   const response = await makeMetadataApiRequest(
     { query: CHANNEL_SUMMARIES },
     token,
@@ -294,8 +294,8 @@ export const watchThreadEvents = () => {
 };
 
 export const getChannelMetadataService = () =>
-  getAppProviderByClassName<AgentChatChannelMetadataService>(
-    'AgentChatChannelMetadataService',
+  getAppProviderByClassName<InboxChannelMetadataService>(
+    'InboxChannelMetadataService',
   );
 
 export const deleteChannelBehindStaleCache = async (channelId: string) => {
@@ -313,8 +313,8 @@ export const deleteChannelBehindStaleCache = async (channelId: string) => {
   await waitForChatAccessRuleSync();
 
   const channelAccessService =
-    getAppProviderByClassName<AgentChatChannelAccessService>(
-      'AgentChatChannelAccessService',
+    getAppProviderByClassName<InboxChannelAccessService>(
+      'InboxChannelAccessService',
     );
 
   jest
@@ -360,7 +360,7 @@ export const setUpChatChannelTests = () => {
 
   const updateChannel = (
     channelId: string,
-    input: UpdateAgentChatChannelInput,
+    input: UpdateInboxChannelInput,
     token: string = APPLE_JANE_ADMIN_ACCESS_TOKEN,
   ) =>
     makeMetadataApiRequest(
@@ -412,7 +412,7 @@ export const setUpChatChannelTests = () => {
     await queryRunner.query(
       'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
       [
-        buildAgentChatChannelDeletionLockKey({
+        buildInboxChannelDeletionLockKey({
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           channelId,
         }),
@@ -434,7 +434,7 @@ export const setUpChatChannelTests = () => {
     await queryRunner.query(
       'SELECT pg_advisory_xact_lock_shared(hashtextextended($1, 0))',
       [
-        buildAgentChatChannelDeletionLockKey({
+        buildInboxChannelDeletionLockKey({
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           channelId,
         }),
@@ -461,7 +461,7 @@ export const setUpChatChannelTests = () => {
 
   afterEach(async () => {
     jest.restoreAllMocks();
-    await removeAgentChatSnoozeEndJobs({ threadIds: createdThreadIds });
+    await removeInboxSnoozeEndJobs({ threadIds: createdThreadIds });
 
     const orphanedThreadCount =
       await countThreadsInDeletedChannels(createdChannelIds);
@@ -496,7 +496,7 @@ export const setUpChatChannelTests = () => {
     }
 
     for (const threadId of createdThreadIds.splice(0)) {
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
     for (const channelId of createdChannelIds.splice(0)) {
       await makeMetadataApiRequest({

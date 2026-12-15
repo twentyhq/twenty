@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { type AgentChatSubscriptionEvent } from 'twenty-shared/ai';
+import { type InboxSubscriptionEvent } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 const CONNECT_TIMEOUT_MS = 10_000;
@@ -23,7 +23,7 @@ export const followAgentRunEventsOrThrow = async ({
   token: string;
 }) => {
   const abortController = new AbortController();
-  const events: AgentChatSubscriptionEvent[] = [];
+  const events: InboxSubscriptionEvent[] = [];
   const errors: string[] = [];
 
   const connectTimeout = setTimeout(

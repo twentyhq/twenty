@@ -15,11 +15,9 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
+import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
+import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
+import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
 import { messages } from '~/locales/generated/en';
 
 i18n.load({ [SOURCE_LOCALE]: messages });
@@ -43,7 +41,7 @@ jest.mock('@/ai-chat/threads/hooks/useAiChatThreadRename', () => ({
 const buildThread = (
   thread: Partial<AiChatThreadRecord>,
 ): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id: '6f1c2b0e-7a4d-4e8b-9c3f-2d5a1b8e7c60',
   title: 'Q3 renewal outreach',
   deletedAt: null,
@@ -154,9 +152,9 @@ describe('InboxThreadListItem', () => {
     jotaiStore.set(aiChatChannelsState.atom, [SALES_CHANNEL]);
     setInboxSelectedChannelView(jotaiStore, {
       channelId: SALES_CHANNEL.id,
-      channelStatus: AgentChatChannelThreadStatus.OPEN,
-      assignment: AgentChatChannelAssignmentFilter.ANY,
-      filter: AgentChatChannelThreadFilter.ANY,
+      channelStatus: InboxChannelThreadStatus.OPEN,
+      assignment: InboxChannelAssignmentFilter.ANY,
+      filter: InboxChannelThreadFilter.ANY,
     });
 
     renderListItem({ thread: buildThread({ channelId: SALES_CHANNEL.id }) });
