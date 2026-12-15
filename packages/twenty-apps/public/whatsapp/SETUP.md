@@ -40,6 +40,7 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 | Upgrade | `whatsapp-post-install` | Keeps connections that never saved an import policy on the default they had: **All chats** before 0.2.0, **Contacts only** before 1.2.0 |
 | Disconnect, uninstall | `whatsapp-on-disconnect`, `whatsapp-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
 | Failed removal | `whatsapp-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day |
+| History import | `whatsapp-refresh-history-import` | Checks a running import every 10 minutes while nobody has the settings open: queues lost conversations again and records the run as finished |
 
 Participants are identified by their phone number, read from the `public_identifier` Unipile exposes or from a `…@s.whatsapp.net` id. Participants WhatsApp only identifies by a `…@lid` id have no known number and are left out.
 

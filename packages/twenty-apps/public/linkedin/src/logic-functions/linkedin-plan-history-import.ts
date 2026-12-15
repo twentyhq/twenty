@@ -15,6 +15,7 @@ import { LINKEDIN_HISTORY_IMPORT_TIMEOUT_SECONDS } from 'src/constants/linkedin-
 import { LINKEDIN_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type LinkedinPlanHistoryImportJobPayload } from 'src/logic-functions/types/linkedin-plan-history-import-job-payload.type';
 import { failLinkedinHistoryImportJob } from 'src/logic-functions/utils/fail-linkedin-history-import-job.util';
+import { scheduleLinkedinHistoryImportRefresh } from 'src/logic-functions/utils/schedule-linkedin-history-import-refresh.util';
 import { restoreOverwrittenLinkedinHistoryImportRun } from 'src/logic-functions/utils/restore-overwritten-linkedin-history-import-run.util';
 import { getActiveLinkedinHistoryImportState } from 'src/logic-functions/utils/get-active-linkedin-history-import-state.util';
 import { getLinkedinPlanHistoryImportJobId } from 'src/logic-functions/utils/get-linkedin-history-import-job-id.util';
@@ -206,6 +207,11 @@ export const linkedinPlanHistoryImportHandler = async (
     );
 
     return { status: 'CANCELLED' };
+  }
+
+  // Only reading the import moves it on, so this reads it while nobody has the settings open
+  if (!isDefined(payload.continuationIndex)) {
+    await scheduleLinkedinHistoryImportRefresh(payload);
   }
 
   try {
