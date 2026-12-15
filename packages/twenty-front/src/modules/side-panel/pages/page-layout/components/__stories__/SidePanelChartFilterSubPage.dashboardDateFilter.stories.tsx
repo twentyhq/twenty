@@ -79,9 +79,25 @@ export const Disconnect: Story = {
       }),
     );
 
+    await canvas.findByText('Is relative');
+    expect(canvas.queryByText('Reporting period')).toBeNull();
+  },
+};
+
+export const RemoveConnectedRule: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Record filter rule options' }),
+    );
+    await userEvent.click(await page.findByText('Remove rule'));
+
     await waitFor(() =>
       expect(canvas.queryByText('Reporting period')).toBeNull(),
     );
+    expect(canvas.queryByText('Is relative')).toBeNull();
   },
 };
 
