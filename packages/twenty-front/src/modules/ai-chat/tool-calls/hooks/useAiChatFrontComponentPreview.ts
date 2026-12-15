@@ -13,9 +13,6 @@ import { getFingerprintedRestUrl } from '@/front-components/utils/getFingerprint
 const SESSION_COOKIE_HEADERS = { [SESSION_COOKIE_OPT_IN_HEADER_NAME]: '1' };
 
 type FrontComponentPreview = {
-  name: string;
-  mcpReviewChecksum?: string;
-  source?: string;
   pageLayoutType: PageLayoutType.DASHBOARD | PageLayoutType.RECORD_PAGE;
   isCurrent: boolean;
   publishedComponentId?: string;

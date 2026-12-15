@@ -2,7 +2,6 @@ import {
   PREVIEW_FRONT_COMPONENT_TOOL_NAME,
   ToolCategory,
 } from 'twenty-shared/ai';
-
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
@@ -22,7 +21,7 @@ import { FrontComponentBuilderBaseTool } from 'src/engine/metadata-modules/ai/ai
   accessPolicy: FRONT_COMPONENT_BUILDER_TOOL_ACCESS_POLICY,
   icon: 'IconLayoutGridAdd',
   description:
-    'Create or revise a frontend component preview with sample data. Inspect object metadata first. Choose one surface, DASHBOARD or RECORD_PAGE. Pass previousDraftId to revise a draft. Returns draftId and checksum after compilation, without saving the component or confirming browser rendering. Use get_front_component_draft to read reported browser errors. If reviewUrl is returned, give it to the user to preview and approve saving in Twenty. Check publishedComponentId with get_front_component_draft before offering placement.' +
+    'Create or revise a frontend component preview with sample data. Inspect object metadata first. Choose one surface, DASHBOARD or RECORD_PAGE. Pass previousDraftId to revise a draft. Returns draftId and checksum after compilation, without saving the component or confirming browser rendering. Use get_front_component_draft to read reported browser errors. If previewUrl is returned, offer it as an optional preview. Use publish_front_component with the returned draftId and checksum to save.' +
     FRONT_COMPONENT_UI_INSTRUCTIONS,
 })
 export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<
@@ -47,9 +46,9 @@ export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<
     });
 
     if (context.isMcpClientCall && isDefined(context.authContext)) {
-      const reviewUrl = this.workspaceDomainsService.buildWorkspaceURL({
+      const previewUrl = this.workspaceDomainsService.buildWorkspaceURL({
         workspace: context.authContext.workspace,
-        pathname: getAppPath(AppPath.FrontComponentReview, {
+        pathname: getAppPath(AppPath.FrontComponentPreview, {
           draftId: result.draftId,
         }),
       });
@@ -57,8 +56,8 @@ export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<
       return {
         success: true,
         message:
-          'Open the review link in Twenty to preview and approve saving this revision. The link expires in 24 hours.',
-        result: { ...result, reviewUrl: reviewUrl.toString() },
+          'Component compiled. The optional preview link expires in 24 hours.',
+        result: { ...result, previewUrl: previewUrl.toString() },
       };
     }
 

@@ -60,10 +60,10 @@ const StandalonePageLayoutPage = lazy(() =>
   })),
 );
 
-const FrontComponentReviewPage = lazy(() =>
-  import('~/pages/front-components/FrontComponentReviewPage').then(
+const FrontComponentPreviewPage = lazy(() =>
+  import('~/pages/front-components/FrontComponentPreviewPage').then(
     (module) => ({
-      default: module.FrontComponentReviewPage,
+      default: module.FrontComponentPreviewPage,
     }),
   ),
 );
@@ -200,10 +200,10 @@ export const createWorkspaceRouteObjects = ({
       ),
     },
     {
-      path: AppPath.FrontComponentReview,
+      path: AppPath.FrontComponentPreview,
       element: (
         <LazyRoute>
-          <FrontComponentReviewPage />
+          <FrontComponentPreviewPage />
         </LazyRoute>
       ),
     },

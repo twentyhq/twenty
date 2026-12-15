@@ -31,8 +31,6 @@ import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-c
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FrontComponentQuery } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-query.type';
 import { buildFrontComponentPreviewContext } from 'src/engine/metadata-modules/ai/ai-front-component/utils/build-front-component-preview-context.util';
-import { type FrontComponentApproval } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-approval.type';
-import { validateFrontComponentApprovalOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/validate-front-component-approval-or-throw.util';
 import { type FrontComponentDraftOrigin } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-draft-origin.type';
 import { getFrontComponentDraftOriginOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util';
 
@@ -337,10 +335,6 @@ export class AiFrontComponentService {
 
     return {
       draftId: draft.id,
-      ...(draft.mcpApplicationId !== undefined && {
-        mcpReviewChecksum: draft.checksum,
-        source: draft.source,
-      }),
       name: draft.name,
       pageLayoutType: draft.pageLayoutType,
       isCurrent: !draft.isSuperseded,
@@ -393,24 +387,26 @@ export class AiFrontComponentService {
     draftId,
     checksum,
     context,
-    approval,
   }: {
     draftId: string;
     checksum: string;
     context: Pick<
       ToolContext,
-      'workspaceId' | 'userWorkspaceId' | 'authContext'
+      | 'workspaceId'
+      | 'userWorkspaceId'
+      | 'authContext'
+      | 'isMcpClientCall'
+      | 'threadId'
     >;
-    approval: FrontComponentApproval;
   }) {
     const { workspaceId, userWorkspaceId, authContext } = context;
 
     if (!isDefined(userWorkspaceId) || !isDefined(authContext)) {
       throw new ApplicationException(
-        doNotTranslate('Saving a component requires human approval.'),
+        doNotTranslate('Saving a component requires a workspace member.'),
         ApplicationExceptionCode.FORBIDDEN,
         {
-          userFriendlyMessage: msg`Saving a component requires human approval.`,
+          userFriendlyMessage: msg`Saving a component requires a workspace member.`,
         },
       );
     }
@@ -423,9 +419,20 @@ export class AiFrontComponentService {
           workspaceId,
           userWorkspaceId,
           draftId,
+          origin: getFrontComponentDraftOriginOrThrow(context),
         });
 
-        validateFrontComponentApprovalOrThrow({ draft, approval, checksum });
+        if (draft.isSuperseded || draft.checksum !== checksum) {
+          throw new ApplicationException(
+            doNotTranslate(
+              'This preview changed. Approve the latest revision.',
+            ),
+            ApplicationExceptionCode.INVALID_INPUT,
+            {
+              userFriendlyMessage: msg`This preview changed. Approve the latest revision.`,
+            },
+          );
+        }
 
         const { workspaceCustomFlatApplication: application } =
           await this.applications.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
