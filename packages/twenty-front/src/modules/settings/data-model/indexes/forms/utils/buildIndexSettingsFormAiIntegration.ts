@@ -45,7 +45,7 @@ export const buildIndexSettingsFormAiIntegration = ({
         indexableFields,
         getIcon: () => undefined,
       })
-        .filter(({ disabled }) => disabled !== true)
+        .filter(({ disabled }) => !disabled)
         .map(({ value, label }) => ({ value, label })),
     },
     {
