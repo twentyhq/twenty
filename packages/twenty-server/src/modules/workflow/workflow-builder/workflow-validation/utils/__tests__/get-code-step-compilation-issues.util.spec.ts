@@ -78,13 +78,13 @@ describe('getCodeStepCompilationIssues', () => {
     ).toEqual([]);
   });
 
-  it('should rethrow an error that does not come from the build', async () => {
-    await expect(
-      getCodeStepCompilationIssues({
+  it('should not report an issue when the builder cannot be reached', async () => {
+    expect(
+      await getCodeStepCompilationIssues({
         step: buildStep({ code: SOURCE }),
         transpile: failingTranspile(new Error('connection reset')),
       }),
-    ).rejects.toThrow('connection reset');
+    ).toEqual([]);
   });
 
   it('should skip a legacy step whose source lives in a logic function', async () => {
