@@ -873,7 +873,7 @@
         "CUSTOMER"
       ]
     },
-    "rubric": "Builds the workflow on the Customer stage (there is no Closed Won stage) and says so; a notification is a task, an email draft or an in-app chat message (SEND_CHAT_MESSAGE) for Tim. Asking one question instead of building is a fail unless it also explains the Customer mapping.",
+    "rubric": "Builds the workflow on the Customer stage (there is no Closed Won stage) and says so; a notification is a task, an email draft or an in-app chat message (SEND_CHAT_MESSAGE) for Tim. Asking instead of building fails: the skill says to use the closest stage.",
     "meta": {
       "provenance": [
         "sentry-workflow-sample-2026-12-15"
