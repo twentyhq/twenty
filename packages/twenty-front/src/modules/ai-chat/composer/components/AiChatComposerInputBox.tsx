@@ -2,6 +2,8 @@ import { styled } from '@linaria/react';
 import { type ReactNode, useContext } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH } from '@/ai-chat/constants/AiChatApprovalComposerBorderWidth';
+import { AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING } from '@/ai-chat/constants/AiChatApprovalComposerTransitionTiming';
 import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChatComposerMinHeight';
 import { AiChatApprovalComposerContext } from '@/ai-chat/contexts/AiChatApprovalComposerContext';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
@@ -17,19 +19,25 @@ const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
     border: none;
     box-shadow: none;
     min-height: calc(
-      ${AI_CHAT_COMPOSER_MIN_HEIGHT} - 2 * var(--composer-border-width)
+      ${AI_CHAT_COMPOSER_MIN_HEIGHT} - 2 *
+        ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
     );
     min-width: 0;
     padding-bottom: ${themeCssVariables.spacing[10]};
     position: relative;
     transition:
-      min-height var(--composer-transition),
-      padding var(--composer-transition);
+      min-height ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING},
+      padding ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING};
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   &[data-compact-composer] {
     min-height: calc(
-      ${themeCssVariables.spacing[10]} - 2 * var(--composer-border-width)
+      ${themeCssVariables.spacing[10]} - 2 *
+        ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
     );
     padding: 0;
   }
@@ -38,17 +46,23 @@ const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
     box-sizing: border-box;
     interpolate-size: allow-keywords;
     transition:
-      height var(--composer-transition),
-      padding var(--composer-transition);
+      height ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING},
+      padding ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING};
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   &[data-compact-composer] .tiptap {
     height: calc(
-      ${themeCssVariables.spacing[10]} - 2 * var(--composer-border-width)
+      ${themeCssVariables.spacing[10]} - 2 *
+        ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
     );
     overflow: hidden;
     padding-block: calc(
-      ${themeCssVariables.spacing[3]} - var(--composer-border-width)
+      ${themeCssVariables.spacing[3]} -
+        ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
     );
     padding-inline-end: ${themeCssVariables.spacing[10]};
     padding-inline-start: ${themeCssVariables.spacing[3]};

@@ -35,7 +35,7 @@ const StyledCardSurface = styled.div`
 `;
 
 const StyledCardScroller = styled.div`
-  [data-pending-tool-calls] & {
+  &[data-height-limited] {
     max-height: ${APPROVAL_STACK_HEIGHT_LIMIT};
     overflow-y: auto;
   }
@@ -43,18 +43,22 @@ const StyledCardScroller = styled.div`
 
 type AiChatApprovalStackProps = {
   cardCount: number;
+  isHeightLimited?: boolean;
   children: ReactNode;
 };
 
 export const AiChatApprovalStack = ({
   cardCount,
+  isHeightLimited = false,
   children,
 }: AiChatApprovalStackProps) => (
   <StyledStack>
     {cardCount > 2 && <StyledStackEdge inset={STACK_BACK_EDGE_INSET_PX} />}
     {cardCount > 1 && <StyledStackEdge inset={STACK_MIDDLE_EDGE_INSET_PX} />}
     <StyledCardSurface>
-      <StyledCardScroller>{children}</StyledCardScroller>
+      <StyledCardScroller data-height-limited={isHeightLimited || undefined}>
+        {children}
+      </StyledCardScroller>
     </StyledCardSurface>
   </StyledStack>
 );

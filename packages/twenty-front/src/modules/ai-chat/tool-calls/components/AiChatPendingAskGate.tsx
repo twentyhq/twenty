@@ -13,6 +13,8 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { aiChatInputIsEmptyFamilySelector } from '@/ai-chat/states/selectors/aiChatInputIsEmptyFamilySelector';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { AiChatApprovalComposerContext } from '@/ai-chat/contexts/AiChatApprovalComposerContext';
+import { AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH } from '@/ai-chat/constants/AiChatApprovalComposerBorderWidth';
+import { AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING } from '@/ai-chat/constants/AiChatApprovalComposerTransitionTiming';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { AiChatApprovalPagerChip } from '@/ai-chat/tool-calls/components/AiChatApprovalPagerChip';
 import { AiChatPendingRequestsPager } from '@/ai-chat/tool-calls/components/AiChatPendingRequestsPager';
@@ -39,18 +41,8 @@ const StyledComposer = styled.div`
   position: relative;
 
   &[data-approval-composer] {
-    --composer-border-width: 1px;
-    --composer-transition: calc(
-        ${themeCssVariables.animation.duration.fast} * 1s
-      )
-      ease-in-out;
-
-    @media (prefers-reduced-motion: reduce) {
-      --composer-transition: 0s;
-    }
-
     background: ${themeCssVariables.background.primary};
-    border: var(--composer-border-width) solid
+    border: ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH} solid
       ${themeCssVariables.border.color.medium};
     border-radius: calc(
       ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]}
@@ -58,8 +50,12 @@ const StyledComposer = styled.div`
     box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
       ${themeCssVariables.boxShadow.color};
     transition:
-      border-radius var(--composer-transition),
-      corner-shape var(--composer-transition);
+      border-radius ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING},
+      corner-shape ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING};
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   &[data-compact-composer] {
@@ -72,7 +68,7 @@ const StyledPagerSlot = styled.div`
   align-items: center;
   background-color: ${themeCssVariables.background.secondary};
   border-end-start-radius: inherit;
-  border-inline-end: var(--composer-border-width) solid
+  border-inline-end: ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH} solid
     ${themeCssVariables.border.color.light};
   border-start-start-radius: inherit;
   box-sizing: border-box;
@@ -81,10 +77,10 @@ const StyledPagerSlot = styled.div`
   flex-shrink: 0;
   justify-content: center;
   min-inline-size: calc(
-    ${themeCssVariables.spacing[10]} - var(--composer-border-width)
+    ${themeCssVariables.spacing[10]} - ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
   );
   padding-inline: calc(
-    ${themeCssVariables.spacing[2]} - var(--composer-border-width)
+    ${themeCssVariables.spacing[2]} - ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
   );
 `;
 
@@ -155,10 +151,7 @@ export const AiChatPendingAskGate = ({
   return (
     <StyledInputStack data-with-composer={hasApprovalComposer || undefined}>
       {hasPendingToolCalls && (
-        <div
-          data-pending-tool-calls
-          style={ApprovalCard.getScrollStyle(APPROVAL_STACK_HEIGHT_LIMIT)}
-        >
+        <div style={ApprovalCard.getScrollStyle(APPROVAL_STACK_HEIGHT_LIMIT)}>
           <AiChatPendingToolCallRequests navigation={navigation} />
           {hasPager && !isComposerShown && (
             <AiChatApprovalPagerChip>

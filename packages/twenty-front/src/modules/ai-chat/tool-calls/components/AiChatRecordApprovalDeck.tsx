@@ -246,6 +246,7 @@ export const AiChatRecordApprovalDeck = ({
     <AiChatApprovalReviewDeck
       cards={cards}
       activeIndex={activeIndex}
+      isHeightLimited
       onRequestApproval={(groupIdsToAnswer) =>
         void answerRecordApprovals({ groupIdsToAnswer, isDenied: false })
       }

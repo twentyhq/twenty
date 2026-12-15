@@ -19,6 +19,7 @@ import { AiChatMentionOnlyRepliesCallout } from '@/ai-chat/composer/components/A
 import { AiChatParticipantMentionBar } from '@/ai-chat/composer/components/AiChatParticipantMentionBar';
 import { AiChatQueuedMessages } from '@/ai-chat/composer/components/AiChatQueuedMessages';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
+import { useAiChatApprovalComposer } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalComposer';
 import { AiChatWorkspaceCreditsExhaustedBanner } from '@/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner';
 import { AiChatUsageLimitReachedBanner } from '@/ai-chat/usage/components/AiChatUsageLimitReachedBanner';
 import { AiChatUserCreditsExhaustedBanner } from '@/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner';
@@ -80,11 +81,11 @@ const StyledInputArea = styled(StyledAiChatContentContainer)<{
     );
   }
 
-  &:has([data-approval-composer]) {
+  &[data-has-approval-composer] {
     padding-bottom: ${themeCssVariables.spacing[3]};
   }
 
-  &:has([data-pending-tool-calls]) {
+  &[data-has-pending-tool-calls] {
     --overlap-fade-start: 0px;
   }
 `;
@@ -165,6 +166,8 @@ const EditableAiChatEditorSection = () => {
   );
   const isAssistantParticipant = useIsAiChatAssistantParticipant();
   const isAssistantInConversation = !isDirectMessage && isAssistantParticipant;
+  const { hasPendingToolCalls, hasApprovalComposer } =
+    useAiChatApprovalComposer();
 
   const { sendAiChatComposerMessage } = useSendAiChatComposerMessage();
   const { editor } = useAiChatEditor({
@@ -242,6 +245,8 @@ const EditableAiChatEditorSection = () => {
 
       <StyledInputArea
         data-floating
+        data-has-pending-tool-calls={hasPendingToolCalls || undefined}
+        data-has-approval-composer={hasApprovalComposer || undefined}
         isMobile={isMobile}
         hasPageContentInset={hasPageContentInset}
       >

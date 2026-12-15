@@ -107,7 +107,7 @@ export const AiChatPendingToolCallRequests = ({
 
   return (
     <StyledRequests>
-      <AiChatApprovalStack cardCount={requestCards.length}>
+      <AiChatApprovalStack cardCount={requestCards.length} isHeightLimited>
         {requestCards.map((card, index) => (
           <div key={card.toolCallId} hidden={index !== currentIndex}>
             {card.requests.length > 1 ? (

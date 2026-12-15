@@ -3,6 +3,8 @@ import { type ReactNode, useContext, useState } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiModelTierDropdown } from '@/ai-chat/components/AiModelTierDropdown';
+import { AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH } from '@/ai-chat/constants/AiChatApprovalComposerBorderWidth';
+import { AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING } from '@/ai-chat/constants/AiChatApprovalComposerTransitionTiming';
 import { AiChatApprovalComposerContext } from '@/ai-chat/contexts/AiChatApprovalComposerContext';
 import { AiChatComposerActionsRowContext } from '@/ai-chat/contexts/AiChatComposerActionsRowContext';
 import { aiModelsState } from '@/client-config/states/aiModelsState';
@@ -19,43 +21,57 @@ const StyledActionsRow = styled.div`
     inset-inline: ${themeCssVariables.spacing[2]};
     position: absolute;
     transition:
-      bottom var(--composer-transition),
-      inset-inline var(--composer-transition);
+      bottom ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING},
+      inset-inline ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING};
     width: auto;
 
-    > :not(:last-child) {
-      transition:
-        opacity var(--composer-transition),
-        visibility var(--composer-transition);
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
   }
 
   &[data-compact-composer] {
     bottom: calc(
-      ${themeCssVariables.spacing[2]} - var(--composer-border-width)
+      ${themeCssVariables.spacing[2]} -
+        ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
     );
     inset-inline: calc(
-      ${themeCssVariables.spacing[2]} - var(--composer-border-width)
+      ${themeCssVariables.spacing[2]} -
+        ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
     );
     pointer-events: none;
-
-    > :last-child {
-      pointer-events: auto;
-    }
-
-    > :not(:last-child) {
-      opacity: 0;
-      visibility: hidden;
-    }
   }
 `;
 
-const StyledLeftActions = styled.div`
+const StyledCollapsibleActions = styled.div`
   align-items: center;
   display: flex;
+
+  &[data-approval-composer] {
+    transition:
+      opacity ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING},
+      visibility ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING};
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &[data-compact-composer] {
+    opacity: 0;
+    visibility: hidden;
+  }
+`;
+
+const StyledLeftActions = styled(StyledCollapsibleActions)`
   flex: 1;
   gap: ${themeCssVariables.spacing['0.5']};
   min-width: 0;
+`;
+
+const StyledSendSlot = styled.div`
+  display: flex;
+  pointer-events: auto;
 `;
 
 type AiChatComposerActionsRowProps = {
@@ -84,18 +100,26 @@ export const AiChatComposerActionsRow = ({
       data-approval-composer={hasApprovalComposer || undefined}
       data-compact-composer={isCompact || undefined}
     >
-      <StyledLeftActions>
+      <StyledLeftActions
+        data-approval-composer={hasApprovalComposer || undefined}
+        data-compact-composer={isCompact || undefined}
+      >
         <AiChatComposerActionsRowContext.Provider value={actionsRowElement}>
           {leftActions}
         </AiChatComposerActionsRowContext.Provider>
       </StyledLeftActions>
       {!isModelPickerHidden && (
-        <AiModelTierDropdown
-          dropdownId={modelTierDropdownId}
-          disabled={aiModels.length === 0}
-        />
+        <StyledCollapsibleActions
+          data-approval-composer={hasApprovalComposer || undefined}
+          data-compact-composer={isCompact || undefined}
+        >
+          <AiModelTierDropdown
+            dropdownId={modelTierDropdownId}
+            disabled={aiModels.length === 0}
+          />
+        </StyledCollapsibleActions>
       )}
-      {sendButton}
+      <StyledSendSlot>{sendButton}</StyledSendSlot>
     </StyledActionsRow>
   );
 };

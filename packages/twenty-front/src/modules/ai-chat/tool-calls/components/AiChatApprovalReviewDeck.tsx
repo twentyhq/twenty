@@ -60,6 +60,7 @@ type AiChatApprovalReviewDeckProps = {
   previousLabel?: string;
   nextLabel?: string;
   disabled?: boolean;
+  isHeightLimited?: boolean;
 };
 
 export const AiChatApprovalReviewDeck = ({
@@ -72,6 +73,7 @@ export const AiChatApprovalReviewDeck = ({
   previousLabel,
   nextLabel,
   disabled = false,
+  isHeightLimited = false,
 }: AiChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
   const activeCard = cards[activeIndex];
@@ -112,7 +114,10 @@ export const AiChatApprovalReviewDeck = ({
 
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
-      <AiChatApprovalStack cardCount={cards.length}>
+      <AiChatApprovalStack
+        cardCount={cards.length}
+        isHeightLimited={isHeightLimited}
+      >
         <ApprovalCard
           role="group"
           aria-label={activeCard.ariaLabel ?? activeCard.title}
