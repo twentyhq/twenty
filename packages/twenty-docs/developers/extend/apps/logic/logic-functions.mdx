@@ -1077,7 +1077,7 @@ handler: async () => {
 },
 ```
 
-The row closes the side panel and opens `target`, a path inside Twenty starting with `/`; any other target is ignored. `APPLICATION_ID` is set on every run, so the function can point to its own app's page under **Settings → Apps preferences**. `icon` takes an icon name like the action's own `icon` and defaults to `IconPlus`. The row shows with an empty `options` list too, which is how a member with nothing to pick yet finds where to connect. This needs Twenty 2.72 or later: an earlier server only reads an array, so declare `"twenty": ">=2.73.0"` in the `engines` of an app that returns the object.
+The row closes the side panel and opens `target`, a path inside Twenty starting with `/`; any other target is ignored. `APPLICATION_ID` is set on every run, so the function can point to its own app's page under **Settings → Apps preferences**. `icon` takes an icon name like the action's own `icon` and defaults to `IconPlus`. The row shows with an empty `options` list too, which is how a member with nothing to pick yet finds where to connect. This needs Twenty 2.72 or later: an earlier server only reads an array, so declare `"twenty": ">=2.72.0"` in the `engines` of an app that returns the object.
 
 ##### Taking a connection as input
 
@@ -1127,7 +1127,7 @@ const handler = async ({
 };
 ```
 
-This needs Twenty 2.72 or later: an earlier server passes the raw file references without `downloadUrl`, so declare `"twenty": ">=2.73.0"` in the `engines` of an app that uses a `files` input.
+This needs Twenty 2.72 or later: an earlier server passes the raw file references without `downloadUrl`, so declare `"twenty": ">=2.72.0"` in the `engines` of an app that uses a `files` input.
 
 <Note>
   **Write a good `description`.** AI agents rely on the function's `description`
