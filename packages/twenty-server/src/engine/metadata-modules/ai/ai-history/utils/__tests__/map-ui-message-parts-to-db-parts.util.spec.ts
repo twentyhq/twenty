@@ -59,4 +59,24 @@ describe('mapUIMessagePartsToDBParts', () => {
       expect.objectContaining({ type: 'text', textContent: 'Looking it up' }),
     ]);
   });
+
+  it('drops provider custom parts such as the Anthropic message start', () => {
+    expect(
+      mapUIMessagePartsToDBParts(
+        [
+          { type: 'step-start' },
+          {
+            type: 'custom',
+            kind: 'anthropic.message_start',
+            providerMetadata: { anthropic: { id: 'msg_1' } },
+          },
+          { type: 'text', text: 'Hallo' },
+        ],
+        'message-id',
+      ),
+    ).toEqual([
+      expect.objectContaining({ type: 'step-start' }),
+      expect.objectContaining({ type: 'text', textContent: 'Hallo' }),
+    ]);
+  });
 });

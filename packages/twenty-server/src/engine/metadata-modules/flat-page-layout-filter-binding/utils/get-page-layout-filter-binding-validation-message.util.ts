@@ -16,6 +16,7 @@ const INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE: Record<
   DATE: msg`Choose a date or date-time field.`,
   SELECT: msg`Choose a select or multi-select field.`,
   RELATION: msg`Choose a many-to-one relation field.`,
+  NUMBER: msg`Choose a number, currency or rating field.`,
 };
 
 export const getPageLayoutFilterBindingValidationMessage = ({

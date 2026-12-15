@@ -238,4 +238,52 @@ describe('validatePageLayoutFilterValue', () => {
       ).toEqual([]);
     });
   });
+
+  describe('number values', () => {
+    it.each([
+      ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+      ViewFilterOperand.LESS_THAN_OR_EQUAL,
+      ViewFilterOperand.IS,
+    ])('accepts a number for %s', (operand) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'NUMBER',
+          filterValue: { operand, value: '10000' },
+        }),
+      ).toEqual([]);
+    });
+
+    it.each([
+      ViewFilterOperand.IS_NOT,
+      ViewFilterOperand.IS_EMPTY,
+      ViewFilterOperand.IS_NOT_EMPTY,
+    ])('rejects %s', (operand) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'NUMBER',
+          filterValue: { operand, value: '' },
+        }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
+    });
+
+    it('rejects a value that is not a number', () => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'NUMBER',
+          filterValue: {
+            operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+            value: '10K',
+          },
+        }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
+    });
+  });
 });
