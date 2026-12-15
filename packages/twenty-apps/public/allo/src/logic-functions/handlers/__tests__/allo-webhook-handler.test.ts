@@ -661,6 +661,34 @@ describe('alloWebhookHandler', () => {
       );
     });
 
+    it('should name the call and its recording after the linked person', async () => {
+      twenty.fake.seed({
+        collection: 'people',
+        records: [
+          {
+            id: 'person-marie',
+            name: { firstName: 'Marie', lastName: 'Curie' },
+            phones: {
+              primaryPhoneCallingCode: '+33',
+              primaryPhoneNumber: '612345678',
+              additionalPhones: [],
+            },
+          },
+        ],
+      });
+
+      await deliverAndImportRecording(
+        buildDelivery({ rawBody: RECORDED_CALL_BODY }),
+      );
+
+      expect(twenty.fake.list('calls')).toEqual([
+        expect.objectContaining({ title: 'Call with Marie Curie' }),
+      ]);
+      expect(twenty.fake.list('callRecordings')).toEqual([
+        expect.objectContaining({ title: 'Call with Marie Curie' }),
+      ]);
+    });
+
     it('should ask Allo for a fresh link when the event carries none', async () => {
       const rawBody = buildCallCompletedBody({
         recording_url:
