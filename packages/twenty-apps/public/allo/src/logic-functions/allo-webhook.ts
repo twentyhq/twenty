@@ -8,7 +8,6 @@ export default defineLogicFunction({
   name: 'allo-webhook',
   description:
     'Checks the signature of an Allo delivery and saves the call, its answer time, its recording and its summary edits in Twenty.',
-  // Room to download the recording from Allo and upload it to Twenty
   timeoutSeconds: 120,
   handler: alloWebhookHandler,
 });

@@ -1,5 +1,4 @@
 import { createServer, type Server } from 'node:http';
-import { type AddressInfo } from 'node:net';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -25,15 +24,18 @@ const startUploadServer = async (status: number) => {
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, resolve));
 
-  return {
-    received,
-    uploadUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/upload`,
-  };
+  const address = server.address();
+
+  if (address === null || typeof address === 'string') {
+    throw new Error('The upload server has no port');
+  }
+
+  return { received, uploadUrl: `http://127.0.0.1:${address.port}/upload` };
 };
 
 const upload = (uploadUrl: string) =>
   putStreamToUploadUrlOrThrow({
-    body: new Response('recording-bytes').body as ReadableStream<Uint8Array>,
+    body: new Blob(['recording-bytes']).stream(),
     sizeBytes: 15,
     uploadUrl,
     contentType: 'audio/mpeg',
