@@ -31,15 +31,16 @@ export const googleChatLateAnswerHandler = async (
     return { outcome: 'STILL_RUNNING' };
   }
 
+  // Read before the claim, so a refused token leaves the request for another run to pick up
+  const accessToken = await getGoogleChatAccessTokenOrThrow(
+    getGoogleChatCredentialsOrThrow(),
+  );
   const client = new CoreApiClient({ runAs: 'application' });
 
   if (!(await claimLateGoogleChatAssistantRequest({ client, id: requestId }))) {
     return { outcome: 'SKIPPED' };
   }
 
-  const accessToken = await getGoogleChatAccessTokenOrThrow(
-    getGoogleChatCredentialsOrThrow(),
-  );
   // Sent as a new message, which notifies the member, where an edit of the placeholder would not
   const request = {
     client,

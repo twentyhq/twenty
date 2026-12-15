@@ -1,5 +1,5 @@
-import { kv } from 'twenty-sdk/logic-function';
 import { defineUninstallLogicFunction } from 'twenty-sdk/define';
+import { kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_UNINSTALL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
