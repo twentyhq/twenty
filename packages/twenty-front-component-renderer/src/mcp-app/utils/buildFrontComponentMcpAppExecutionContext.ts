@@ -1,9 +1,6 @@
 import { type McpUiHostContext } from '@modelcontextprotocol/ext-apps';
 import { type FrontComponentExecutionContext } from 'twenty-sdk/front-component';
-import {
-  type FrontComponentMcpAppBootConfig,
-  type FrontComponentMcpAppSession,
-} from 'twenty-shared/application';
+import { type FrontComponentMcpAppSession } from 'twenty-shared/application';
 import { isDefined, normalizeLocale } from 'twenty-shared/utils';
 
 import { type FrontComponentMcpAppToolCallProgress } from '@/mcp-app/types/FrontComponentMcpAppToolCallProgress';
@@ -15,7 +12,7 @@ export const buildFrontComponentMcpAppExecutionContext = ({
   hostContext,
   toolCallProgress,
 }: {
-  bootConfig: Pick<FrontComponentMcpAppBootConfig, 'frontComponentId'>;
+  bootConfig: { frontComponentId: string };
   session: Pick<FrontComponentMcpAppSession, 'userId'>;
   hostContext: McpUiHostContext | undefined;
   toolCallProgress: FrontComponentMcpAppToolCallProgress;

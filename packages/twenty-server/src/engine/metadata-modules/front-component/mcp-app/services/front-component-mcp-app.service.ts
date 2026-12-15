@@ -61,6 +61,25 @@ export class FrontComponentMcpAppService {
     private readonly frontComponentApplicationVariablesService: FrontComponentApplicationVariablesService,
   ) {}
 
+  buildPreviewDocument(workspace: FlatWorkspace) {
+    const runtimeUrl = this.domainServerConfigService.buildBaseUrl({
+      pathname: FRONT_COMPONENT_MCP_APP_RUNTIME_PATH,
+    });
+    const workspaceUrl = this.workspaceDomainsService.buildWorkspaceURL({
+      workspace,
+    });
+
+    return {
+      html: buildFrontComponentMcpAppHtml({
+        title: 'Review component',
+        bootConfig: { preview: true, workspaceUrl: workspaceUrl.toString() },
+        runtimeUrl: runtimeUrl.toString(),
+      }),
+      resourceDomains: [runtimeUrl.origin],
+      frameDomains: [workspaceUrl.origin],
+    };
+  }
+
   // Hosts cache the document, so it must hold nothing that expires or depends on the reader
   async buildDocument({
     workspace,

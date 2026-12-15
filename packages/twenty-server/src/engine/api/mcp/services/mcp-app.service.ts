@@ -10,6 +10,7 @@ import {
   type ReadResourceResult,
   ResourceNotFoundError,
 } from '@modelcontextprotocol/server';
+import { PREVIEW_FRONT_COMPONENT_TOOL_NAME } from 'twenty-shared/ai';
 import { FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -32,6 +33,9 @@ import { FRONT_COMPONENT_MCP_APP_RESOURCE_URI_PREFIX } from 'src/engine/metadata
 import { FrontComponentMcpAppService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app.service';
 import { buildFrontComponentMcpAppResourceUri } from 'src/engine/metadata-modules/front-component/mcp-app/utils/build-front-component-mcp-app-resource-uri.util';
 import { parseFrontComponentMcpAppResourceUri } from 'src/engine/metadata-modules/front-component/mcp-app/utils/parse-front-component-mcp-app-resource-uri.util';
+
+const getPreviewResourceUri = (workspaceId: string) =>
+  `ui://component-review/${workspaceId}`;
 
 type FrontComponentCaller = {
   workspaceId: string;
@@ -76,6 +80,31 @@ export class McpAppService {
   }): Promise<ReadResourceResult> {
     if (!(await this.isEnabled(context.workspace.id))) {
       throw new ResourceNotFoundError(uri);
+    }
+
+    if (
+      uri === getPreviewResourceUri(context.workspace.id) &&
+      context.workspace.allowedEmbeddingOrigins?.length
+    ) {
+      const { html, frameDomains, resourceDomains } =
+        this.frontComponentMcpAppService.buildPreviewDocument(
+          context.workspace,
+        );
+
+      return {
+        contents: [
+          {
+            uri,
+            mimeType: RESOURCE_MIME_TYPE,
+            text: html,
+            _meta: {
+              ui: {
+                csp: { frameDomains, resourceDomains },
+              } satisfies McpUiResourceMeta,
+            },
+          },
+        ],
+      };
     }
 
     const parsedUri = parseFrontComponentMcpAppResourceUri(uri);
@@ -134,12 +163,24 @@ export class McpAppService {
   }
 
   async buildToolMeta({
+    toolName,
     frontComponentId,
     toolContext,
   }: {
+    toolName?: string;
     frontComponentId: string | undefined;
     toolContext: ToolContext;
   }): Promise<McpAppToolMeta | undefined> {
+    if (
+      toolName === PREVIEW_FRONT_COMPONENT_TOOL_NAME &&
+      toolContext.authContext?.workspace.allowedEmbeddingOrigins?.length &&
+      (await this.canDisplayViews(toolContext))
+    ) {
+      const resourceUri = getPreviewResourceUri(toolContext.workspaceId);
+
+      return { ui: { resourceUri }, [RESOURCE_URI_META_KEY]: resourceUri };
+    }
+
     if (
       !isDefined(frontComponentId) ||
       !(await this.canDisplayViews(toolContext))

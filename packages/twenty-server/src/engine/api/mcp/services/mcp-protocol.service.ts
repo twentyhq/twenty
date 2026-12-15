@@ -654,6 +654,7 @@ export class McpProtocolService {
     }
 
     const toolMeta = await this.mcpAppService.buildToolMeta({
+      toolName,
       frontComponentId: catalogEntry?.frontComponentId,
       toolContext,
     });
@@ -707,6 +708,7 @@ export class McpProtocolService {
               title: descriptor.label,
               annotations: getMcpToolAnnotations(descriptor),
               _meta: await this.mcpAppService.buildToolMeta({
+                toolName: descriptor.name,
                 frontComponentId: descriptor.frontComponentId,
                 toolContext,
               }),

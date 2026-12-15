@@ -30,6 +30,12 @@ const StyledReview = styled.div`
   }
 `;
 
+const notifyPreviewReady = (element: HTMLDivElement | null) => {
+  if (isDefined(element)) {
+    window.parent.postMessage('twenty-component-preview-ready', '*');
+  }
+};
+
 export const FrontComponentReviewPage = () => {
   const { draftId } = useParams<{ draftId: string }>();
   const { t } = useLingui();
@@ -92,20 +98,32 @@ const FrontComponentReview = ({ draftId }: FrontComponentReviewProps) => {
     }
   };
 
+  const content = (
+    <AiChatFrontComponentPreviewContent
+      draftId={draftId}
+      preview={preview}
+      isRendered={isRendered}
+      error={error}
+      loadPreview={previewState.loadPreview}
+      reportPreviewError={previewState.reportPreviewError}
+      reportPreviewRendered={previewState.reportPreviewRendered}
+    />
+  );
+
+  if (window.self !== window.top) {
+    return (
+      <StyledReview ref={isDefined(checksum) ? notifyPreviewReady : undefined}>
+        {content}
+      </StyledReview>
+    );
+  }
+
   return (
     <PageCardLayout
       header={<PageCardHeader title={preview?.name ?? t`Review component`} />}
     >
       <StyledReview>
-        <AiChatFrontComponentPreviewContent
-          draftId={draftId}
-          preview={preview}
-          isRendered={isRendered}
-          error={error}
-          loadPreview={previewState.loadPreview}
-          reportPreviewError={previewState.reportPreviewError}
-          reportPreviewRendered={previewState.reportPreviewRendered}
-        />
+        {content}
         {isDefined(preview?.source) && (
           <details>
             <summary>{t`View source code`}</summary>

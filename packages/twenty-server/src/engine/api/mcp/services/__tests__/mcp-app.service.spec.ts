@@ -74,6 +74,36 @@ describe('McpAppService', () => {
   });
 
   describe('buildToolMeta', () => {
+    it('only offers draft previews when the workspace allows embedding', async () => {
+      const tool = {
+        toolName: 'preview_front_component',
+        frontComponentId: undefined,
+      };
+      await expect(
+        mcpAppService.buildToolMeta({
+          ...tool,
+          toolContext: buildToolContext(memberAuthContext),
+        }),
+      ).resolves.toBeUndefined();
+
+      const toolContext = buildToolContext({
+        ...memberAuthContext,
+        workspace: {
+          ...memberAuthContext.workspace,
+          allowedEmbeddingOrigins: ['https://host.example.com'],
+        },
+      });
+      await expect(
+        mcpAppService.buildToolMeta({
+          ...tool,
+          toolContext,
+        }),
+      ).resolves.toMatchObject({
+        ui: { resourceUri: 'ui://component-review/workspace-id' },
+      });
+      expect(createSession).not.toHaveBeenCalled();
+    });
+
     it('should bind a tool to its front component resource', async () => {
       await expect(
         mcpAppService.buildToolMeta({

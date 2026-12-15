@@ -14,6 +14,7 @@ import { buildFrontComponentMcpAppExecutionContext } from '@/mcp-app/utils/build
 import { buildFrontComponentMcpAppHostCommunicationApi } from '@/mcp-app/utils/buildFrontComponentMcpAppHostCommunicationApi';
 import { getFrontComponentMcpAppColorScheme } from '@/mcp-app/utils/getFrontComponentMcpAppColorScheme';
 import { requestFrontComponentMcpAppSessionOrThrow } from '@/mcp-app/utils/requestFrontComponentMcpAppSessionOrThrow';
+import { renderFrontComponentDraftReview } from '@/mcp-app/utils/renderFrontComponentDraftReview';
 import { appendFrontComponentContainer } from '@/remote/document/utils/appendFrontComponentContainer';
 import { applyFrontComponentDocumentColorScheme } from '@/remote/document/utils/applyFrontComponentDocumentColorScheme';
 import { frontComponentHostCommunicationApi } from '@/remote/environment/states/frontComponentHostCommunicationApi';
@@ -31,6 +32,23 @@ export const bootFrontComponentMcpApp = async (
     {},
     { autoResize: true, strict: true },
   );
+
+  if ('preview' in bootConfig) {
+    let dispose: (() => void) | undefined;
+
+    app.ontoolresult = (result) => {
+      dispose?.();
+      dispose = renderFrontComponentDraftReview({
+        app,
+        workspaceUrl: bootConfig.workspaceUrl,
+        result,
+      });
+    };
+
+    await app.connect();
+
+    return;
+  }
 
   let session: FrontComponentMcpAppSession | undefined;
   let toolCallProgress: FrontComponentMcpAppToolCallProgress = {
