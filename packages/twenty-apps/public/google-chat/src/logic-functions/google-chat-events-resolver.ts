@@ -8,6 +8,7 @@ import {
   GOOGLE_CHAT_EVENTS_RESOLVER_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 import { GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT } from 'src/logic-functions/constants/google-chat-connect-code-invalid-text';
+import { GOOGLE_CHAT_EVENTS_RESOLVER_TIMEOUT_SECONDS } from 'src/logic-functions/constants/google-chat-events-resolver-timeout-seconds';
 import { GOOGLE_CHAT_NOT_CONNECTED_TEXT } from 'src/logic-functions/constants/google-chat-not-connected-text';
 import { GOOGLE_CHAT_WORK_ACCOUNT_REQUIRED_TEXT } from 'src/logic-functions/constants/google-chat-work-account-required-text';
 import { type GoogleChatEvent } from 'src/logic-functions/types/google-chat-event.type';
@@ -47,6 +48,8 @@ export const googleChatEventsResolverHandler = async (
     if (!(error instanceof GoogleChatRequestTokenInvalidError)) {
       throw error;
     }
+
+    console.warn('[google-chat] rejected an event', error.message);
 
     return new Response({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -130,7 +133,7 @@ export default defineLogicFunction({
   name: 'google-chat-events-resolver',
   description:
     'Receives Google Chat app events, verifies the Google-signed token, and routes messages to the workspace that connected the Google Workspace organization of their sender. A direct message holding a connect code is routed to the workspace that created the code. Senders of an organization no workspace connected get a fixed reply and nothing is stored.',
-  timeoutSeconds: 25,
+  timeoutSeconds: GOOGLE_CHAT_EVENTS_RESOLVER_TIMEOUT_SECONDS,
   handler: googleChatEventsResolverHandler,
   serverRouteTriggerSettings: {
     httpMethods: ['POST'],
