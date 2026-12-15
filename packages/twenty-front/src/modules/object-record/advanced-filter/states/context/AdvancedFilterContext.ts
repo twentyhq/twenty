@@ -9,6 +9,7 @@ type AdvancedFilterContextType = {
   VariablePicker?: VariablePickerComponent;
   objectMetadataItem: EnrichedObjectMetadataItem;
   shouldHideRelationFields?: boolean;
+  shouldOfferRecordEntryForEveryRelation?: boolean;
 };
 
 export const AdvancedFilterContext = createContext<AdvancedFilterContextType>(
