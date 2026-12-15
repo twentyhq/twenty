@@ -48,7 +48,8 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
   cursorFilter,
   limit = QUERY_DEFAULT_LIMIT_RECORDS,
   withSoftDeleted = false,
-}: UseFindManyRecordsParams<T>) => {
+  shouldPreserveLoadedPages = false,
+}: UseFindManyRecordsParams<T> & { shouldPreserveLoadedPages?: boolean }) => {
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
@@ -84,7 +85,6 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
 
   const { handleFindManyRecordsCompleted } = useHandleFindManyRecordsCompleted({
     objectMetadataItem,
-    limit,
     queryIdentifier,
     onCompleted,
   });
@@ -109,6 +109,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
         ...relationsWithArgumentsVariables,
       },
       fetchPolicy: fetchPolicy,
+      context: { shouldPreserveLoadedPages },
       client: apolloCoreClient,
     });
 

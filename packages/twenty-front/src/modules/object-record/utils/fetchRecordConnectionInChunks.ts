@@ -1,66 +1,62 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import uniqBy from 'lodash.uniqby';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type RecordGqlConnectionEdgesRequired } from '@/object-record/graphql/types/RecordGqlConnectionEdgesRequired';
+import { type RecordGqlEdge } from '@/object-record/graphql/types/RecordGqlEdge';
 
-type FetchRecordConnectionInChunksArgs = {
-  fetchRecordConnectionChunk: (chunk: {
+export const fetchRecordConnectionInChunks = async ({
+  recordCount,
+  lastCursor,
+  fetchChunk,
+}: {
+  recordCount: number;
+  lastCursor?: string;
+  fetchChunk: (params: {
     limit: number;
     lastCursor?: string;
   }) => Promise<RecordGqlConnectionEdgesRequired | undefined>;
-  recordCount: number;
-  lastCursor?: string;
-};
+}) => {
+  const edges: RecordGqlEdge[] = [];
+  let cursor = lastCursor;
+  let firstPageInfo: RecordGqlConnectionEdgesRequired['pageInfo'];
 
-export const fetchRecordConnectionInChunks = async ({
-  fetchRecordConnectionChunk,
-  recordCount,
-  lastCursor,
-}: FetchRecordConnectionInChunksArgs): Promise<
-  RecordGqlConnectionEdgesRequired | undefined
-> => {
-  const recordConnection = await fetchRecordConnectionChunk({
-    limit: Math.min(recordCount, QUERY_MAX_RECORDS),
-    lastCursor,
-  });
+  while (edges.length < recordCount) {
+    const chunk = await fetchChunk({
+      limit: Math.min(recordCount - edges.length, QUERY_MAX_RECORDS),
+      lastCursor: cursor,
+    });
 
-  if (!isDefined(recordConnection)) {
-    return undefined;
+    if (!isDefined(chunk)) {
+      return undefined;
+    }
+
+    firstPageInfo ??= chunk.pageInfo;
+    edges.push(...chunk.edges);
+
+    if (!chunk.pageInfo?.hasNextPage || edges.length >= recordCount) {
+      return {
+        ...chunk,
+        edges: uniqBy(edges, ({ node }) => node.id),
+        pageInfo: {
+          ...chunk.pageInfo,
+          startCursor: firstPageInfo?.startCursor,
+          hasPreviousPage: firstPageInfo?.hasPreviousPage,
+        },
+      };
+    }
+
+    const { endCursor } = chunk.pageInfo;
+
+    if (
+      !isNonEmptyString(endCursor) ||
+      endCursor === cursor ||
+      !isNonEmptyArray(chunk.edges)
+    ) {
+      return undefined;
+    }
+
+    cursor = endCursor;
   }
-
-  const remainingRecordCount = recordCount - recordConnection.edges.length;
-  const endCursor = recordConnection.pageInfo?.endCursor;
-
-  if (
-    remainingRecordCount <= 0 ||
-    !recordConnection.pageInfo?.hasNextPage ||
-    !isNonEmptyString(endCursor)
-  ) {
-    return recordConnection;
-  }
-
-  const followingRecordConnection = await fetchRecordConnectionInChunks({
-    fetchRecordConnectionChunk,
-    recordCount: remainingRecordCount,
-    lastCursor: endCursor,
-  });
-
-  if (!isDefined(followingRecordConnection)) {
-    return undefined;
-  }
-
-  return {
-    ...followingRecordConnection,
-    edges: uniqBy(
-      [...recordConnection.edges, ...followingRecordConnection.edges],
-      ({ node }) => node.id,
-    ),
-    pageInfo: {
-      ...followingRecordConnection.pageInfo,
-      startCursor: recordConnection.pageInfo?.startCursor,
-      hasPreviousPage: recordConnection.pageInfo?.hasPreviousPage,
-    },
-  };
 };

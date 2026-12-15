@@ -50,6 +50,7 @@ export const useRecordIndexTableQuery = ({
   } = useFindManyRecords({
     ...params,
     recordGqlFields,
+    shouldPreserveLoadedPages: true,
   });
 
   return {

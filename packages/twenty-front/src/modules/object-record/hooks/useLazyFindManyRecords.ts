@@ -10,9 +10,10 @@ import { useFindManyRecordsQuery } from '@/object-record/hooks/useFindManyRecord
 import { useHandleFindManyRecordsError } from '@/object-record/hooks/useHandleFindManyRecordsError';
 import { useLazyFetchMoreRecordsWithPagination } from '@/object-record/hooks/useLazyFetchMoreRecordsWithPagination';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
+import { cursorFamilyState } from '@/object-record/states/cursorFamilyState';
+import { hasNextPageFamilyState } from '@/object-record/states/hasNextPageFamilyState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getQueryIdentifier } from '@/object-record/utils/getQueryIdentifier';
-import { syncFindManyRecordsPagination } from '@/object-record/utils/syncFindManyRecordsPagination';
 import { QUERY_DEFAULT_LIMIT_RECORDS } from 'twenty-shared/constants';
 import {
   canAccessThroughAllRecordsOrRlsPermission,
@@ -99,12 +100,8 @@ export const useLazyFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
 
   const findManyRecordsLazy = useCallback(async () => {
     if (!hasReadPermission) {
-      syncFindManyRecordsPagination({
-        store,
-        queryIdentifier,
-        recordConnection: undefined,
-        limit,
-      });
+      store.set(hasNextPageFamilyState.atomFamily(queryIdentifier), false);
+      store.set(cursorFamilyState.atomFamily(queryIdentifier), '');
 
       return {
         data: null,
@@ -127,19 +124,20 @@ export const useLazyFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
       handleFindManyRecordsError(result.error);
     }
 
-    const recordConnection = result.data?.[objectMetadataItem.namePlural];
+    const hasNextPage =
+      result?.data?.[objectMetadataItem.namePlural]?.pageInfo.hasNextPage ??
+      false;
 
-    syncFindManyRecordsPagination({
-      store,
-      queryIdentifier,
-      recordConnection,
-      limit,
-    });
+    const lastCursor =
+      result?.data?.[objectMetadataItem.namePlural]?.pageInfo.endCursor ?? '';
+
+    store.set(hasNextPageFamilyState.atomFamily(queryIdentifier), hasNextPage);
+    store.set(cursorFamilyState.atomFamily(queryIdentifier), lastCursor);
 
     const records = getRecordsFromRecordConnection({
       recordConnection: {
-        edges: recordConnection?.edges ?? [],
-        pageInfo: recordConnection?.pageInfo ?? {
+        edges: result?.data?.[objectMetadataItem.namePlural]?.edges ?? [],
+        pageInfo: result?.data?.[objectMetadataItem.namePlural]?.pageInfo ?? {
           hasNextPage: false,
           hasPreviousPage: false,
           startCursor: '',
@@ -148,16 +146,18 @@ export const useLazyFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
       },
     });
 
+    const totalCount =
+      result?.data?.[objectMetadataItem.namePlural]?.totalCount ?? 0;
+
     return {
-      data: result.data,
+      data: result?.data,
       records,
-      totalCount: recordConnection?.totalCount ?? 0,
-      hasNextPage: recordConnection?.pageInfo?.hasNextPage ?? false,
+      totalCount,
+      hasNextPage,
       error: result?.error,
     };
   }, [
     hasReadPermission,
-    limit,
     findManyRecords,
     defaultVariables,
     objectMetadataItem.namePlural,

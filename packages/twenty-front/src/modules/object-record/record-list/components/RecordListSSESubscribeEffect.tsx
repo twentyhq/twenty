@@ -19,7 +19,6 @@ export const RecordListSSESubscribeEffect = () => {
     });
 
   const { refetchFindManyRecords } = useRefetchFindManyRecords({
-    objectMetadataNameSingular: objectMetadataItem.nameSingular,
     objectMetadataNamePlural: objectMetadataItem.namePlural,
   });
 

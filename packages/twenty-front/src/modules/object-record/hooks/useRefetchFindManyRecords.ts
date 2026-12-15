@@ -1,43 +1,31 @@
 import { type ObservableQuery } from '@apollo/client';
-import { useStore } from 'jotai';
-import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
-import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
-import { hasFetchedMoreRecordsFamilyState } from '@/object-record/states/hasFetchedMoreRecordsFamilyState';
-import { fetchRecordConnectionInChunks } from '@/object-record/utils/fetchRecordConnectionInChunks';
-import { getFindManyRecordsRefetchStrategy } from '@/object-record/utils/getFindManyRecordsRefetchStrategy';
-import { getQueryIdentifier } from '@/object-record/utils/getQueryIdentifier';
 import { capitalize, isDefined } from 'twenty-shared/utils';
 
-type FindManyRecordsObservableQuery =
-  ObservableQuery<RecordGqlOperationFindManyResult>;
+import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
+import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
+import { fetchRecordConnectionInChunks } from '@/object-record/utils/fetchRecordConnectionInChunks';
+
+type FindManyRecordsQuery = ObservableQuery<RecordGqlOperationFindManyResult>;
 
 export const useRefetchFindManyRecords = ({
-  objectMetadataNameSingular,
   objectMetadataNamePlural,
 }: {
-  objectMetadataNameSingular: string;
   objectMetadataNamePlural: string;
 }) => {
   const apolloCoreClient = useApolloCoreClient();
-  const store = useStore();
 
-  const getCachedRecordCount = (
-    observableQuery: FindManyRecordsObservableQuery,
-  ) =>
-    observableQuery.getCurrentResult().data?.[objectMetadataNamePlural]?.edges
-      ?.length;
-
-  const refetchLoadedRecords = async ({
+  const refetchLoadedPages = async ({
     observableQuery,
-    loadedRecordCount,
+    recordCount,
   }: {
-    observableQuery: FindManyRecordsObservableQuery;
-    loadedRecordCount: number;
+    observableQuery: FindManyRecordsQuery;
+    recordCount: number;
   }) => {
     const { query, variables } = observableQuery;
-
-    const recordConnection = await fetchRecordConnectionInChunks({
-      fetchRecordConnectionChunk: async ({ limit, lastCursor }) => {
+    const connection = await fetchRecordConnectionInChunks({
+      recordCount,
+      lastCursor: variables.lastCursor,
+      fetchChunk: async ({ limit, lastCursor }) => {
         const { data } =
           await apolloCoreClient.query<RecordGqlOperationFindManyResult>({
             query,
@@ -47,22 +35,17 @@ export const useRefetchFindManyRecords = ({
 
         return data?.[objectMetadataNamePlural];
       },
-      recordCount: loadedRecordCount,
-      lastCursor: variables.lastCursor,
     });
 
-    if (
-      !isDefined(recordConnection) ||
-      getCachedRecordCount(observableQuery) !== loadedRecordCount
-    ) {
-      return;
+    if (isDefined(connection)) {
+      apolloCoreClient.cache.updateQuery<RecordGqlOperationFindManyResult>(
+        { query, variables },
+        (current) =>
+          current?.[objectMetadataNamePlural]?.edges.length === recordCount
+            ? { [objectMetadataNamePlural]: connection }
+            : undefined,
+      );
     }
-
-    apolloCoreClient.writeQuery({
-      query,
-      variables,
-      data: { [objectMetadataNamePlural]: recordConnection },
-    });
   };
 
   const refetchFindManyRecords = async () => {
@@ -72,36 +55,26 @@ export const useRefetchFindManyRecords = ({
 
     await apolloCoreClient.refetchQueries({
       include: [findManyRecordsQueryName],
-      onQueryUpdated: (observableQuery: FindManyRecordsObservableQuery) => {
-        const { variables } = observableQuery;
-        const queryIdentifier = getQueryIdentifier({
-          objectNameSingular: objectMetadataNameSingular,
-          filter: variables.filter,
-          orderBy: variables.orderBy,
-          limit: variables.limit,
-        });
+      onQueryUpdated: (observableQuery: FindManyRecordsQuery) => {
+        const { options, variables } = observableQuery;
 
-        const strategy = getFindManyRecordsRefetchStrategy({
-          fetchPolicy: observableQuery.options.fetchPolicy,
-          loadedRecordCount: getCachedRecordCount(observableQuery),
-          firstPageRecordCount: variables.limit,
-          hasFetchedMoreRecords: store.get(
-            hasFetchedMoreRecordsFamilyState.atomFamily(queryIdentifier),
-          ),
-        });
-
-        if (strategy.type === 'skip') {
+        if (options.fetchPolicy === 'standby') {
           return false;
         }
 
-        if (strategy.type === 'first-page') {
+        if (!options.context?.shouldPreserveLoadedPages) {
           return true;
         }
 
-        return refetchLoadedRecords({
-          observableQuery,
-          loadedRecordCount: strategy.recordCount,
-        });
+        const recordCount =
+          observableQuery.getCurrentResult().data?.[objectMetadataNamePlural]
+            ?.edges?.length ?? 0;
+
+        if (!isDefined(variables.limit) || recordCount <= variables.limit) {
+          return true;
+        }
+
+        return refetchLoadedPages({ observableQuery, recordCount });
       },
     });
   };

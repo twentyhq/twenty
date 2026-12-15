@@ -25,7 +25,6 @@ import {
 } from 'twenty-shared/types';
 
 import { cursorFamilyState } from '@/object-record/states/cursorFamilyState';
-import { hasFetchedMoreRecordsFamilyState } from '@/object-record/states/hasFetchedMoreRecordsFamilyState';
 import { hasNextPageFamilyState } from '@/object-record/states/hasNextPageFamilyState';
 import { isFetchingMoreRecordsFamilyState } from '@/object-record/states/isFetchingMoreRecordsFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -151,10 +150,6 @@ export const useFetchMoreRecordsWithPagination = <
               store.set(
                 cursorFamilyState.atomFamily(queryIdentifier),
                 pageInfo.endCursor ?? '',
-              );
-              store.set(
-                hasFetchedMoreRecordsFamilyState.atomFamily(queryIdentifier),
-                true,
               );
               store.set(
                 hasNextPageFamilyState.atomFamily(queryIdentifier),
