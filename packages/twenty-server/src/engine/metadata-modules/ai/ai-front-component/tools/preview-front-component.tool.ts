@@ -55,8 +55,7 @@ export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<
 
       return {
         success: true,
-        message:
-          'Component compiled. The optional preview link expires in 24 hours.',
+        message: `Component compiled. The optional preview link expires at ${result.expiresAt}.`,
         result: { ...result, previewUrl: previewUrl.toString() },
       };
     }

@@ -16,7 +16,7 @@ import { FrontComponentBuilderBaseTool } from 'src/engine/metadata-modules/ai/ai
   icon: 'IconLayoutGridAdd',
   isReadOnly: true,
   description:
-    'Read a draft source, sample data, checksum, revision status and reported browser error to revise a preview. Drafts expire after 24 hours. No reported error does not prove rendering succeeded.',
+    'Read a draft source, sample data, checksum, revision status and reported browser error to revise a preview. No reported error does not prove rendering succeeded.',
 })
 export class GetFrontComponentDraftTool extends FrontComponentBuilderBaseTool<
   typeof frontComponentDraftIdSchema
@@ -37,7 +37,10 @@ export class GetFrontComponentDraftTool extends FrontComponentBuilderBaseTool<
       workspaceId: context.workspaceId,
       userWorkspaceId: this.getUserWorkspaceIdOrThrow(context),
       draftId,
-      origin: getFrontComponentDraftOriginOrThrow(context),
+      access: {
+        action: 'read',
+        origin: getFrontComponentDraftOriginOrThrow(context),
+      },
     });
 
     return {
@@ -45,6 +48,7 @@ export class GetFrontComponentDraftTool extends FrontComponentBuilderBaseTool<
       message: 'Component draft retrieved.',
       result: {
         draftId: draft.id,
+        expiresAt: new Date(draft.expiresAt).toISOString(),
         checksum: draft.checksum,
         name: draft.name,
         source: draft.source,
