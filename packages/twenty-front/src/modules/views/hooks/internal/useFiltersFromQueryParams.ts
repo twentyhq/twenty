@@ -29,9 +29,7 @@ export const useFiltersFromQueryParams = () => {
     qs.parse(searchParams.toString()),
   );
 
-  const getFiltersFromQueryParams = useCallback(async (): Promise<
-    ViewFilter[]
-  > => {
+  const getFiltersFromQueryParams = useCallback((): ViewFilter[] => {
     if (!queryParamsValidation.success) {
       return [];
     }
@@ -47,7 +45,7 @@ export const useFiltersFromQueryParams = () => {
       return [];
     }
 
-    const promises: Promise<ViewFilter | null>[] = [];
+    const filters: (ViewFilter | null)[] = [];
 
     for (const [fieldName, filterFromURL] of Object.entries(
       filterQueryParams,
@@ -55,7 +53,7 @@ export const useFiltersFromQueryParams = () => {
       for (const [filterOperandFromURL, filterValueFromURL] of Object.entries(
         filterFromURL,
       )) {
-        const promise = (async (): Promise<ViewFilter | null> => {
+        const filter = ((): ViewFilter | null => {
           const { baseFieldName, subFieldName } =
             splitFieldNameIntoBaseAndSubField(fieldName);
 
@@ -117,21 +115,21 @@ export const useFiltersFromQueryParams = () => {
           };
         })();
 
-        promises.push(promise);
+        filters.push(filter);
       }
     }
 
-    return (await Promise.all(promises)).filter(isDefined);
+    return filters.filter(isDefined);
   }, [queryParamsValidation, objectMetadataItem.fields]);
 
   const filterGroupQueryParams = queryParamsValidation.success
     ? queryParamsValidation.data.filterGroup
     : undefined;
 
-  const getFilterGroupsFromQueryParams = useCallback(async (): Promise<{
+  const getFilterGroupsFromQueryParams = useCallback((): {
     recordFilters: RecordFilter[];
     recordFilterGroups: RecordFilterGroup[];
-  }> => {
+  } => {
     if (!isDefined(filterGroupQueryParams)) {
       return { recordFilters: [], recordFilterGroups: [] };
     }

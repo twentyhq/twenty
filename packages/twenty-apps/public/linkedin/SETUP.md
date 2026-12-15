@@ -5,7 +5,7 @@ LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API 
 ## Prerequisites
 
 - Node.js (version in `.nvmrc`) and Yarn 4
-- A Twenty server on 2.64 or later
+- A Twenty server on 2.72 or later
 - A Unipile application on [dashboardv2.unipile.com](https://dashboardv2.unipile.com)
 - A public HTTPS URL reaching the Twenty server, so Unipile can deliver webhooks (a tunnel such as `cloudflared tunnel --url http://localhost:3000` in development)
 
@@ -34,11 +34,13 @@ The WhatsApp app can share the same Unipile application: give each app its own w
 | Connect | `linkedin-authorize`, `linkedin-callback` | Sends the member to Unipile's hosted sign-in, then confirms the account it returns |
 | On connect | `linkedin-on-connect` | Creates a private message channel matched on the Person **LinkedIn** field and bound to the `linkedin-messaging` provider, and routes the Unipile account's webhooks to this workspace |
 | Webhook | `linkedin-webhook-resolver` | Checks the `unipile-signature` header and dispatches the event to the workspace that connected the account |
-| New message, read receipt, new connection | `linkedin-handle-webhook-event` | Ingests the message into the member's channel, emits the **LinkedIn Message Read** and **LinkedIn New Connection** triggers, and flags the connection when LinkedIn signs the account out |
+| New message, read receipt, new connection | `linkedin-handle-webhook-event` | Ingests the message into the member's channel, emits the **On message read** and **On new connection** triggers, and flags the connection when LinkedIn signs the account out (a transient Unipile error only shows the interrupted banner) |
 | Connection check | `linkedin-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `linkedin-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
 | Install, upgrade | `linkedin-post-install` | Binds channels connected before replies existed to the `linkedin-messaging` provider, and keeps connections made before 1.2.0 on **All chats**, their import policy until **Selected chats** became the default |
 | Disconnect, uninstall | `linkedin-on-disconnect`, `linkedin-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
+| Failed removal | `linkedin-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day |
+| History import | `linkedin-refresh-history-import` | Checks a running import every 10 minutes while nobody has the settings open: queues lost conversations again and records the run as finished |
 
 Unipile only exposes internal `ACo…` profile ids on messages, so the app looks up each participant's public profile URL once and caches it. LinkedIn limits profile lookups to roughly 100 a day per account.
 
@@ -60,9 +62,9 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 
 Pick them under **Apps** when choosing a workflow trigger.
 
-### LinkedIn Message Received
+### On message received
 
-**LinkedIn Message Received** starts a workflow each time the LinkedIn account picked in the trigger's **Account** input receives a message. Pick it under **Apps** when choosing the trigger. Messages the member sent do not start it.
+**On message received** starts a workflow each time the LinkedIn account picked in the trigger's **Account** input receives a message. Pick it under **Apps** when choosing the trigger. Messages the member sent do not start it. Only messages imported into Twenty count: under **Selected chats**, the default, a conversation the member has not selected starts no run, and neither does a new conversation until it is selected; under **Contacts only**, a message from someone who matches no Person starts no run.
 
 The steps read `{{trigger.properties.<name>}}`:
 
@@ -84,28 +86,28 @@ A workflow cannot be activated without an account. A workflow activated before 1
 - **A message starts a workflow once.** When LinkedIn delivers the same new message again, it does not start the workflow a second time.
 - **Runs act as the workflow's creator.** A LinkedIn workflow action in it can only send from the creator's own personal account.
 
-### LinkedIn New Connection
+### On new connection
 
-**LinkedIn New Connection** starts a workflow each time the LinkedIn account picked in the trigger's **Account** input gets a new LinkedIn connection, whether it accepted an invitation or had its own accepted. LinkedIn sends no live notification for this: Unipile checks the account's connections periodically, so a run can start up to about 6 hours after the connection was made.
+**On new connection** starts a workflow each time the LinkedIn account picked in the trigger's **Account** input gets a new LinkedIn connection, whether it accepted an invitation or had its own accepted. LinkedIn sends no live notification for this: Unipile checks the account's connections periodically, so a run can start up to about 6 hours after the connection was made.
 
 | Property | Value |
 |---|---|
-| `connectedAccountId`, `accountProfileUrl`, `accountProfileHandle` | The account, as in **LinkedIn Message Received** |
+| `connectedAccountId`, `accountProfileUrl`, `accountProfileHandle` | The account, as in **On message received** |
 | `personId` | ID of the Person linked to the new connection, left out when nobody matches. Nobody is created |
 | `profileUrl` | LinkedIn profile URL of the new connection |
 | `handle` | LinkedIn handle of the new connection, such as `john-ternus` |
 | `name`, `firstName`, `lastName` | Name of the new connection |
 | `connectedAt` | When the connection was made, or when Unipile reported it if LinkedIn gives no date |
 
-As with **LinkedIn Message Received**, a workflow cannot be activated without an account, conditions narrow it further, and runs act as the workflow's creator. A new connection starts a workflow once.
+As with **On message received**, a workflow cannot be activated without an account, conditions narrow it further, and runs act as the workflow's creator. A new connection starts a workflow once.
 
-### LinkedIn Message Read
+### On message read
 
-**LinkedIn Message Read** starts a workflow each time someone reads a message sent by the LinkedIn account picked in the trigger's **Account** input. Only messages imported into Twenty count: a conversation that is not imported starts no run. LinkedIn sends read receipts for Classic and Sales Navigator accounts, not Recruiter.
+**On message read** starts a workflow each time someone reads a message sent by the LinkedIn account picked in the trigger's **Account** input. Only messages imported into Twenty count: a conversation that is not imported starts no run. LinkedIn sends read receipts for Classic and Sales Navigator accounts, not Recruiter.
 
 | Property | Value |
 |---|---|
-| `connectedAccountId`, `accountProfileUrl`, `accountProfileHandle` | The account that sent the message, as in **LinkedIn Message Received** |
+| `connectedAccountId`, `accountProfileUrl`, `accountProfileHandle` | The account that sent the message, as in **On message received** |
 | `messageId` | The Message record that was read |
 | `messageThreadId` | The conversation the message belongs to |
 | `readerPersonId` | ID of the Person linked to the reader, left out when nobody matches |
@@ -113,7 +115,7 @@ As with **LinkedIn Message Received**, a workflow cannot be activated without an
 | `readerHandle` | LinkedIn handle of the reader, such as `john-ternus` |
 | `readAt` | When the message was read |
 
-As with **LinkedIn Message Received**, a workflow cannot be activated without an account, conditions narrow it further, and runs act as the workflow's creator. In a group conversation, each member who reads the message starts a run; each reader starts it once per message.
+As with **On message received**, a workflow cannot be activated without an account, conditions narrow it further, and runs act as the workflow's creator. In a group conversation, each member who reads the message starts a run; each reader starts it once per message.
 
 ## Workflow actions
 

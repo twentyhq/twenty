@@ -23,6 +23,7 @@ import {
   GraphqlDirectExecutionExceptionCode,
 } from 'src/engine/api/graphql/direct-execution/errors/graphql-direct-execution.exception';
 import { buildCommonSelectedFields } from 'src/engine/api/graphql/direct-execution/utils/build-common-selected-fields.util';
+import { isConnectionPageSelected } from 'src/engine/api/graphql/direct-execution/utils/is-connection-page-selected.util';
 import { assertCreateManyArgs } from 'src/engine/api/graphql/direct-execution/utils/assert-create-many-args.util';
 import { assertCreateOneArgs } from 'src/engine/api/graphql/direct-execution/utils/assert-create-one-args.util';
 import { assertDeleteManyArgs } from 'src/engine/api/graphql/direct-execution/utils/assert-delete-many-args.util';
@@ -144,7 +145,11 @@ export class WorkspaceResolverRunnerService {
           relationAggregatedValues,
           args: processedArgs,
         } = await this.commonFindManyQueryRunnerService.execute(
-          { ...args, selectedFields },
+          {
+            ...args,
+            selectedFields,
+            shouldIncludePage: isConnectionPageSelected(fieldSelections),
+          },
           queryRunnerContext,
         );
 

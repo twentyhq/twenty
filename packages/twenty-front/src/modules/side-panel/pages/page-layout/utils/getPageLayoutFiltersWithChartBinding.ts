@@ -51,7 +51,10 @@ export const getPageLayoutFiltersWithChartBinding = ({
   filterId: string;
   widgetId: string;
   fieldMetadataId: string | null;
-  newFilter?: Pick<PageLayoutFilter, 'label' | 'type'>;
+  newFilter?: Pick<
+    PageLayoutFilter,
+    'label' | 'type' | 'targetObjectMetadataId'
+  >;
 }): PageLayoutFilter[] => {
   const filter = filters.find(({ id }) => id === filterId);
 
@@ -70,6 +73,7 @@ export const getPageLayoutFiltersWithChartBinding = ({
           newFilter.type === PageLayoutFilterType.SELECT
             ? fieldMetadataId
             : null,
+        targetObjectMetadataId: newFilter.targetObjectMetadataId ?? null,
         position: Math.max(-1, ...filters.map(({ position }) => position)) + 1,
         bindings: [{ id: v4(), pageLayoutWidgetId: widgetId, fieldMetadataId }],
       },
