@@ -18,6 +18,7 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { getMcpServerConnectionProviderBindingErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util';
+import { getMcpServerConnectionProviderBindingUpdateErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util';
 
 @Injectable()
 export class FlatMcpServerValidatorService {
@@ -27,7 +28,6 @@ export class FlatMcpServerValidatorService {
       flatMcpServerMaps: optimisticFlatMcpServerMaps,
       flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
     },
-    buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.mcpServer
   >): FailedFlatEntityValidation<'mcpServer', 'create'> {
@@ -56,10 +56,8 @@ export class FlatMcpServerValidatorService {
         flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
       }),
       ...getMcpServerConnectionProviderBindingErrors({
-        existingBinding: undefined,
-        nextBinding: flatMcpServer,
+        binding: flatMcpServer,
         flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
-        buildOptions,
       }),
     );
 
@@ -154,7 +152,7 @@ export class FlatMcpServerValidatorService {
             flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
           })
         : []),
-      ...getMcpServerConnectionProviderBindingErrors({
+      ...getMcpServerConnectionProviderBindingUpdateErrors({
         existingBinding: existingMcpServer,
         nextBinding: {
           url: url ?? existingMcpServer.url,
