@@ -36,6 +36,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **`defineWorkflow` rejects a filter condition that isn't a variable.** A `stepOutputKey` in an if/else or filter step, or in a database or app event trigger filter, must be a lone `{{ }}` reference such as `{{stepId.isGoogle}}` or `{{trigger.properties.after.city}}`: plain text was compared as that text, so the condition never ran as written. Trigger filter variables must also exist in the trigger's output. The build fails with a message naming the variable to use.
+
 - **A tool's front component must answer approvals with `ApprovalCard` and `useToolCallApproval()`.** The agent can ask for approval of any tool, and the chat then shows the tool's front component in place of its own card. A tool's front component whose code does not use both `ApprovalCard` and `useToolCallApproval()` gets a build warning; importing them is not enough. `twenty app publish` then fails, and Twenty refuses to install the package. Packages built with an earlier CLI are not checked.
 
 - **`INBOX_ASSISTANT_MENTION` now writes a canonical assistant reference instead of plain `@Ada` text.** The inbox keeps the saved label and assistant identity when rendering the message. Existing plain text is unchanged. This does not change assistant participation or reply selection for application messages.

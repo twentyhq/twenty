@@ -12449,6 +12449,15 @@ export default {
                     ]
                 }
             ],
+            "callRecordingIdForCall": [
+                612,
+                {
+                    "callId": [
+                        612,
+                        "UUID!"
+                    ]
+                }
+            ],
             "chatMessages": [
                 23,
                 {
