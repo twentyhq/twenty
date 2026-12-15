@@ -81,13 +81,48 @@ const describeBehavior = (behaviorExplanation = '') => {
     : behaviorExplanation;
 };
 
-const describeChecks = (checksExplanation = '') => {
-  if (checksExplanation.startsWith('end state not met')) {
+const describeRunError = (runError) => {
+  if (/compilation failed|Unexpected end of file/.test(runError)) {
+    return 'the code step did not compile';
+  }
+  const operand = /Operand (\S+) not supported/.exec(runError);
+  if (operand) {
+    return `a condition uses ${operand[1]}, which its field cannot evaluate`;
+  }
+  const relation = /doesn't have any "(\w+)" field/.exec(runError);
+  if (relation) {
+    return `a filter goes through a one-to-many relation (${relation[1]})`;
+  }
+  return runError.replace(/^WorkflowRun failed; [0-9a-f-]+: /, '').slice(0, 140);
+};
+
+// Workflow checks join several failures with "; ": word each, keep the first two.
+const describeCheck = (check) => {
+  if (check.startsWith('end state not met')) {
     return 'The database did not end up as expected.';
   }
-  const missing = /^answer lacks (.+)$/.exec(checksExplanation);
-  return missing ? `The answer did not contain ${missing[1]}.` : checksExplanation;
+  const missing = /^answer lacks (.+)$/.exec(check);
+  if (missing) {
+    return `The answer did not contain ${missing[1]}.`;
+  }
+  const failedRun = /^\d+ run\(s\) FAILED: ([\s\S]+)$/.exec(check);
+  if (failedRun) {
+    return `A run failed: ${describeRunError(failedRun[1])}.`;
+  }
+  if (/^0 run\(s\), expected at least/.test(check)) {
+    return 'The workflow never started when its event fired.';
+  }
+  if (check === 'no workflow was built') {
+    return 'No workflow was built.';
+  }
+  const unused = /never mention \/(.+)\/$/.exec(check);
+  return unused ? `The workflow never uses ${unused[1]}.` : check;
 };
+
+const describeChecks = (checksExplanation = '') =>
+  [...new Set(checksExplanation.split(/; (?=\d+ run|end state|0 run|no workflow|its trigger|left as)/).map(describeCheck))]
+    .slice(0, 2)
+    .join(' ');
 
 const behaviorFailureKind = (behaviorExplanation = '') => {
   const [, expected = '', got = ''] = /expected (\S+), got (\S+)/.exec(behaviorExplanation) ?? [];

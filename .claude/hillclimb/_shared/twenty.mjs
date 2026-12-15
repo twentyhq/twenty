@@ -42,7 +42,10 @@ export function roleIdByLabel(label) {
 
 let app = null;
 let coreBaseline = null;
-let token = null;
+// the seed gives every user the password tim@apple.dev; the chat runs as Tim, record events fire as the admin
+export const CHAT_USER = 'tim@apple.dev';
+export const ADMIN_USER = 'jane.austen@apple.dev';
+let tokens = {};
 
 const isHealthy = async () => { try { return (await fetch(`${SERVER}/healthz`)).ok; } catch { return false; } };
 
@@ -57,7 +60,7 @@ async function startApp() {
     if (Date.now() > until) { throw harnessError(`the app did not become healthy; see ${APP_LOG}`); }
     await sleep(2000);
   }
-  token = null;
+  tokens = {};
 }
 
 export async function stopApp() {
@@ -85,22 +88,24 @@ function coreFingerprint() {
 }
 
 // jobs the worker has yet to finish (BullMQ keys); delayed jobs count when due within 30 s
-function pendingJobCount() {
+function pendingJobs() {
   const redis = (...args) => execFileSync('redis-cli', args).toString().trim();
   const dueBefore = String((Date.now() + 30_000) * 0x1000);
-  let pending = 0;
+  const pending = [];
   for (const key of redis('--scan', '--pattern', 'bull:*').split('\n')) {
-    if (/:(wait|active|paused)$/.test(key)) { pending += Number(redis('llen', key)); }
-    else if (/:(prioritized|waiting-children)$/.test(key)) { pending += Number(redis('zcard', key)); }
-    else if (/:delayed$/.test(key)) { pending += Number(redis('zcount', key, '0', dueBefore)); }
+    const [, queue, state] = key.match(/^bull:([^:]+):(wait|active|paused|prioritized|waiting-children|delayed)$/) ?? [];
+    if (!queue) { continue; }
+    const ids = /^(wait|active|paused)$/.test(state) ? redis('lrange', key, '0', '-1')
+      : state === 'delayed' ? redis('zrangebyscore', key, '0', dueBefore) : redis('zrange', key, '0', '-1');
+    for (const id of ids.split('\n').filter(Boolean)) { pending.push(`${queue}/${state}/${redis('hget', `bull:${queue}:${id}`, 'name') || id}`); }
   }
   return pending;
 }
 
 export async function waitForIdleQueues() {
   const until = Date.now() + QUEUE_IDLE_TIMEOUT_MS;
-  while (pendingJobCount() > 0) {
-    if (Date.now() > until) { throw harnessError('worker queues did not drain'); }
+  for (let pending = pendingJobs(); pending.length; pending = pendingJobs()) {
+    if (Date.now() > until) { throw harnessError(`worker queues did not drain: ${pending.slice(0, 5).join(', ')}`); }
     await sleep(500);
   }
 }
@@ -161,20 +166,20 @@ async function postGraphql({ query, variables, endpoint = '/metadata', accessTok
 }
 
 // endpoint is /metadata (agents, chat) or /graphql (workspace data, workflows)
-export async function gql(query, variables, endpoint = '/metadata') {
+export async function gql(query, variables, endpoint = '/metadata', { as = CHAT_USER } = {}) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    if (!token) { token = await login(); }
-    const body = await postGraphql({ query, variables, endpoint, accessToken: token });
-    if (body.errors?.some(e => e.extensions?.code === 'UNAUTHENTICATED')) { token = null; continue; }
+    tokens[as] ??= await login(as);
+    const body = await postGraphql({ query, variables, endpoint, accessToken: tokens[as] });
+    if (body.errors?.some(e => e.extensions?.code === 'UNAUTHENTICATED')) { delete tokens[as]; continue; }
     if (body.errors) { throw harnessError(JSON.stringify(body.errors).slice(0, 500), { graphqlErrors: body.errors }); }
     return body.data;
   }
   throw harnessError('could not authenticate');
 }
 
-async function login() {
+async function login(email) {
   const loginTokenResponse = await postGraphql({ query: 'mutation($e:String!,$p:String!,$o:String!){getLoginTokenFromCredentials(email:$e,password:$p,origin:$o){loginToken{token}}}',
-    variables: { e: 'tim@apple.dev', p: 'tim@apple.dev', o: ORIGIN } });
+    variables: { e: email, p: CHAT_USER, o: ORIGIN } });
   const authTokensResponse = await postGraphql({ query: 'mutation($t:String!,$o:String!){getAuthTokensFromLoginToken(loginToken:$t,origin:$o){tokens{accessOrWorkspaceAgnosticToken{token}}}}',
     variables: { t: loginTokenResponse.data.getLoginTokenFromCredentials.loginToken.token, o: ORIGIN } });
   return authTokensResponse.data.getAuthTokensFromLoginToken.tokens.accessOrWorkspaceAgnosticToken.token;

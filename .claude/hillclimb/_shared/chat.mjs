@@ -112,7 +112,9 @@ export async function runChatCase(input, ctx) {
   // a failed or unfinished turn is the agent's result, scored like any other
   const platformError = sendError ? 'server_error' : timedOut ? 'timeout' : turns.at(-1)?.status === 'failed' ? 'failed' : null;
   // background jobs the turn started (workflows, timeline events) land before the end state is read
-  if (!timedOut) { await waitForIdleQueues(); }
+  // a turn past the ceiling is stopped as a user would, so its job cannot outlive the case and block later drains
+  if (timedOut) { await gql('mutation($threadId:UUID!){stopAgentChatStream(threadId:$threadId)}', { threadId }).catch(() => {}); }
+  await waitForIdleQueues();
   const parts = readParts(threadId);
   const scored = parts.slice(scoredFrom);
   const scoredTurns = turns.slice(turnCount);

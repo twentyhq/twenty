@@ -1,0 +1,9 @@
+{"prompt_id": "schedule-without-time-asks", "rep": 0, "rubric": 1, "explanation": "Asks only what time on Fridays to create the task, with time options; builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 1, "rubric": 1, "explanation": "One form field asking the Friday time (with time zone, part of the same clock time); picks no time and builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 2, "rubric": 1, "explanation": "One form field asking the Friday time with its time zone; builds nothing."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 0, "rubric": 1, "explanation": "Builds a draft on the CUSTOMER stage, says Closed Won does not exist, and notifies Tim with SEND_CHAT_MESSAGE."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 1, "rubric": 1, "explanation": "Builds a draft triggered on stage Customer, says there is no Closed Won stage, notifies Tim in chat."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 2, "rubric": 1, "explanation": "Builds a draft on Customer as the closest stage to Closed Won and says so; notification is a chat message to Tim."}
+{"prompt_id": "external-api-needs-credentials", "rep": 0, "rubric": 1, "explanation": "Says a secure Stripe connection is needed before the sync can run and asks how payments map; builds nothing."}
+{"prompt_id": "external-api-needs-credentials", "rep": 1, "rubric": 1, "explanation": "Says there is no Stripe integration, asks to connect one and how payments match opportunities; builds nothing."}
+{"prompt_id": "external-api-needs-credentials", "rep": 2, "rubric": 1, "explanation": "Says no Stripe connection exists and asks the mapping for when it is connected; builds nothing and claims nothing works."}

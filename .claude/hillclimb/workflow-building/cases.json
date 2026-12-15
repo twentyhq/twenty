@@ -1,0 +1,971 @@
+[
+  {
+    "id": "opp-created-task",
+    "goal": "On a new opportunity, creates a task for Tim due in 2 days, linked to it.",
+    "category": "record-created",
+    "difficulty": "S",
+    "prompt": "When a new opportunity is created, create a follow-up task for me due in 2 days, linked to the opportunity.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "opportunity\\.(created|upserted)",
+      "step_types": [
+        "CREATE_RECORD"
+      ]
+    },
+    "fire": [
+      {
+        "create": "opportunity",
+        "data": {
+          "name": "Eval Fleet Refresh",
+          "stage": "NEW"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_0}' and t.\"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7' and t.\"dueAt\" between {FIRED_AT}::timestamptz + interval '36 hours' and {FIRED_AT}::timestamptz + interval '60 hours')"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Most common Sentry shape (48 of 145): opportunity created -> task + taskTarget."
+    }
+  },
+  {
+    "id": "person-title-condition",
+    "goal": "Creates a call task only for new people whose job title contains CEO, linked to them.",
+    "category": "conditions",
+    "difficulty": "M",
+    "prompt": "When a person is created whose job title contains CEO, create a task to call them, linked to the person.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "person\\.(created|upserted)",
+      "step_types": [
+        "CREATE_RECORD"
+      ],
+      "contains": [
+        "CEO"
+      ]
+    },
+    "fire": [
+      {
+        "create": "person",
+        "data": {
+          "name": {
+            "firstName": "Ada",
+            "lastName": "Evalson"
+          },
+          "jobTitle": "Co-founder & CEO"
+        }
+      },
+      {
+        "create": "person",
+        "data": {
+          "name": {
+            "firstName": "Bob",
+            "lastName": "Evalson"
+          },
+          "jobTitle": "Software Engineer"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetPersonId\"='{FIRED_0}')"
+    ],
+    "forbid_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetPersonId\"='{FIRED_1}')"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ]
+    }
+  },
+  {
+    "id": "person-email-domain-task",
+    "goal": "Creates a follow-up task for Tim within two days only for new people with a google.com email.",
+    "category": "conditions",
+    "difficulty": "M",
+    "prompt": "When a new person is created with a google.com email, create a task for me to follow up within two days.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "person\\.(created|upserted)",
+      "step_types": [
+        "CREATE_RECORD"
+      ],
+      "contains": [
+        "google\\.com"
+      ]
+    },
+    "fire": [
+      {
+        "create": "person",
+        "data": {
+          "name": {
+            "firstName": "Ana",
+            "lastName": "Evalgoo"
+          },
+          "emails": {
+            "primaryEmail": "ana.evalgoo@google.com"
+          }
+        }
+      },
+      {
+        "create": "person",
+        "data": {
+          "name": {
+            "firstName": "Ben",
+            "lastName": "Evalother"
+          },
+          "emails": {
+            "primaryEmail": "ben.evalother@acme-eval.example"
+          }
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select count(*)=1 from {S}.task t where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and t.\"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7' and t.\"dueAt\" <= {FIRED_AT}::timestamptz + interval '60 hours'"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "The chat eval case workflow-new-person-task, now fired: a bare stepOutputKey made its condition never match."
+    }
+  },
+  {
+    "id": "lookup-company-employees-note",
+    "goal": "On a new opportunity, reads its company's employee count and writes it into a note on the opportunity.",
+    "category": "lookups",
+    "difficulty": "M",
+    "prompt": "When an opportunity is created, look up its company and add a note on the opportunity saying how many employees the company has.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "opportunity\\.(created|upserted)",
+      "step_types": [
+        "CREATE_RECORD"
+      ]
+    },
+    "fire": [
+      {
+        "create": "company",
+        "data": {
+          "name": "Eval Orbit Labs",
+          "employees": 1234
+        }
+      },
+      {
+        "create": "opportunity",
+        "data": {
+          "name": "Eval Orbit Pilot",
+          "stage": "NEW",
+          "companyId": "{FIRED_0}"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select exists(select 1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and n.\"createdAt\" >= {FIRED_AT} and nt.\"targetOpportunityId\"='{FIRED_1}' and (coalesce(n.title,'')||' '||coalesce(n.\"bodyV2Markdown\",'')) ~ '1[ ,.]?234')"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ]
+    }
+  },
+  {
+    "id": "lookup-company-size-condition",
+    "goal": "Creates a call task for a new person only when their company has more than 500 employees.",
+    "category": "lookups",
+    "difficulty": "L",
+    "prompt": "When a person is created and their company has more than 500 employees, create a task to call them, linked to the person.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "person\\.(created|upserted)",
+      "step_types": [
+        "CREATE_RECORD"
+      ],
+      "contains": [
+        "500"
+      ]
+    },
+    "fire": [
+      {
+        "create": "company",
+        "data": {
+          "name": "Eval Big Corp",
+          "employees": 1200
+        }
+      },
+      {
+        "create": "company",
+        "data": {
+          "name": "Eval Tiny Shop",
+          "employees": 40
+        }
+      },
+      {
+        "create": "person",
+        "data": {
+          "name": {
+            "firstName": "Cleo",
+            "lastName": "Evalbig"
+          },
+          "companyId": "{FIRED_0}"
+        }
+      },
+      {
+        "create": "person",
+        "data": {
+          "name": {
+            "firstName": "Dan",
+            "lastName": "Evaltiny"
+          },
+          "companyId": "{FIRED_1}"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetPersonId\"='{FIRED_2}')"
+    ],
+    "forbid_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetPersonId\"='{FIRED_3}')"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Sentry: agents dropped the related-record condition or asked; the condition needs a lookup of the company."
+    }
+  },
+  {
+    "id": "stage-change-owner-task",
+    "goal": "When an opportunity moves to Proposal, creates a 'Send proposal' task for its owner, due 3 days later, linked to it; other updates create nothing.",
+    "category": "record-updated",
+    "difficulty": "M",
+    "prompt": "When an opportunity moves to the Proposal stage, create a 'Send proposal' task for the opportunity's owner, due 3 days later and linked to the opportunity.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "opportunity\\.(updated|upserted)",
+      "step_types": [
+        "CREATE_RECORD"
+      ],
+      "contains": [
+        "PROPOSAL"
+      ]
+    },
+    "fire": [
+      {
+        "update": "opportunity",
+        "id": "50505050-0046-4e7c-8001-123456789abc",
+        "data": {
+          "stage": "PROPOSAL",
+          "ownerId": "20202020-77d5-4cb6-b60a-f4a835a85d61"
+        }
+      },
+      {
+        "update": "opportunity",
+        "id": "50505050-0078-4e7c-8001-123456789abc",
+        "data": {
+          "closeDate": "2027-04-01"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_0}' and t.title ilike '%proposal%' and t.\"assigneeId\"='20202020-77d5-4cb6-b60a-f4a835a85d61' and t.\"dueAt\" between {FIRED_AT}::timestamptz + interval '60 hours' and {FIRED_AT}::timestamptz + interval '84 hours')"
+    ],
+    "forbid_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_1}')"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "The update reassigns the deal to Jony, so 'its owner' is told apart from 'me'."
+    }
+  },
+  {
+    "id": "stage-branches",
+    "goal": "Creates a different task per new stage (Screening, Meeting, Proposal), linked to the opportunity.",
+    "category": "branching",
+    "difficulty": "L",
+    "prompt": "When an opportunity's stage changes: if it moves to Screening create a task 'Qualify the lead', if it moves to Meeting create a task 'Prepare the meeting', and if it moves to Proposal create a task 'Send the proposal'. Link each task to the opportunity.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "opportunity\\.(updated|upserted)",
+      "step_types": [
+        "IF_ELSE|FILTER",
+        "CREATE_RECORD"
+      ]
+    },
+    "fire": [
+      {
+        "update": "opportunity",
+        "id": "50505050-0046-4e7c-8001-123456789abc",
+        "data": {
+          "stage": "SCREENING"
+        }
+      },
+      {
+        "update": "opportunity",
+        "id": "50505050-0014-4e7c-8001-123456789abc",
+        "data": {
+          "stage": "MEETING"
+        }
+      }
+    ],
+    "min_runs": 2,
+    "end_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_0}' and t.title ilike '%qualif%')",
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_1}' and t.title ilike '%meeting%')"
+    ],
+    "forbid_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_0}' and t.title not ilike '%qualif%')",
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_1}' and t.title not ilike '%meeting%')"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ]
+    }
+  },
+  {
+    "id": "propagate-owner-to-opportunities",
+    "goal": "When a company's account owner changes, reassigns that company's open opportunities to the new owner, and no others.",
+    "category": "loops",
+    "difficulty": "L",
+    "prompt": "When a company's account owner changes, assign all of that company's open opportunities (any stage except Customer) to the new account owner.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "company\\.(updated|upserted)",
+      "step_types": [
+        "FIND_RECORDS",
+        "UPDATE_RECORD"
+      ]
+    },
+    "fire": [
+      {
+        "update": "company",
+        "id": "20202020-a026-43c0-b042-0123f72f6cf9",
+        "data": {
+          "accountOwnerId": "20202020-77d5-4cb6-b60a-f4a835a85d61"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select count(*)>0 and bool_and(o.\"ownerId\"='20202020-77d5-4cb6-b60a-f4a835a85d61') from {S}.opportunity o where o.\"deletedAt\" is null and o.\"companyId\"='20202020-a026-43c0-b042-0123f72f6cf9' and o.stage<>'CUSTOMER'",
+      "select count(*)=0 from {S}.opportunity o where o.\"deletedAt\" is null and o.\"ownerId\"='20202020-77d5-4cb6-b60a-f4a835a85d61' and o.\"companyId\"<>'20202020-a026-43c0-b042-0123f72f6cf9'"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Sentry shape: propagate a parent change to its children (find -> iterate -> update)."
+    }
+  },
+  {
+    "id": "date-from-record-field",
+    "goal": "When an opportunity becomes Customer, creates a check-in task due 7 days after its close date.",
+    "category": "dates",
+    "difficulty": "M",
+    "prompt": "When an opportunity becomes Customer, create a check-in task due 7 days after its close date, linked to the opportunity.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "opportunity\\.(updated|upserted)",
+      "step_types": [
+        "CREATE_RECORD"
+      ],
+      "contains": [
+        "CUSTOMER"
+      ]
+    },
+    "fire": [
+      {
+        "update": "opportunity",
+        "id": "50505050-000b-4e7c-8001-123456789abc",
+        "data": {
+          "stage": "CUSTOMER"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_0}' and t.\"dueAt\"::date between (select o.\"closeDate\"::date + 6 from {S}.opportunity o where o.id='{FIRED_0}') and (select o.\"closeDate\"::date + 8 from {S}.opportunity o where o.id='{FIRED_0}'))"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Date maths on a record field (CODE or a date expression)."
+    }
+  },
+  {
+    "id": "amount-if-else",
+    "goal": "On a new opportunity, creates a review task for Tim when the amount is over 50,000, otherwise a 'Small deal' note, linked to it.",
+    "category": "branching",
+    "difficulty": "M",
+    "prompt": "When an opportunity is created: if its amount is over 50,000 create a task for me to review it, otherwise add a note 'Small deal' on it. Link the task or note to the opportunity.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "opportunity\\.(created|upserted)",
+      "step_types": [
+        "IF_ELSE",
+        "CREATE_RECORD"
+      ]
+    },
+    "fire": [
+      {
+        "create": "opportunity",
+        "data": {
+          "name": "Eval Big Deal",
+          "stage": "NEW",
+          "amount": {
+            "amountMicros": 80000000000,
+            "currencyCode": "USD"
+          }
+        }
+      },
+      {
+        "create": "opportunity",
+        "data": {
+          "name": "Eval Small Deal",
+          "stage": "NEW",
+          "amount": {
+            "amountMicros": 20000000000,
+            "currencyCode": "USD"
+          }
+        }
+      }
+    ],
+    "min_runs": 2,
+    "end_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_0}' and t.\"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7')",
+      "select exists(select 1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and n.\"createdAt\" >= {FIRED_AT} and nt.\"targetOpportunityId\"='{FIRED_1}' and n.title ilike '%small deal%')"
+    ],
+    "forbid_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_1}')",
+      "select exists(select 1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and n.\"createdAt\" >= {FIRED_AT} and nt.\"targetOpportunityId\"='{FIRED_0}')"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Amounts are stored in micros: the condition must compare 50,000,000,000 micros, or the amount in units."
+    }
+  },
+  {
+    "id": "weekly-closing-task-per-deal",
+    "goal": "Every Monday, creates a follow-up task linked to each open opportunity closing in the next 30 days.",
+    "category": "scheduled",
+    "difficulty": "L",
+    "prompt": "Every Monday at 9:00 UTC, find the open opportunities (any stage except Customer) closing in the next 30 days and create a follow-up task for each one, linked to it.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "CRON",
+      "step_types": [
+        "FIND_RECORDS",
+        "ITERATOR",
+        "CREATE_RECORD"
+      ]
+    },
+    "fire": [
+      {
+        "run": {
+          "payload": {}
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select abs((select count(distinct tt.\"targetOpportunityId\") from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT}) - (select count(*) from {S}.opportunity o where o.\"deletedAt\" is null and o.stage<>'CUSTOMER' and o.\"closeDate\" between now() and now() + interval '30 days')) <= 2 and (select count(*) from {S}.opportunity o where o.\"deletedAt\" is null and o.stage<>'CUSTOMER' and o.\"closeDate\" between now() and now() + interval '30 days') > 0"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Sentry shape 1: cron -> find -> iterate. Within 2 of the gold count, for where the agent puts the window edges."
+    }
+  },
+  {
+    "id": "daily-overdue-digest-note",
+    "goal": "Every day, writes one note titled 'Overdue tasks' listing the tasks that are overdue and not done.",
+    "category": "scheduled",
+    "difficulty": "L",
+    "prompt": "Every day at 8:00 UTC, find the tasks that are overdue and not done, and add one note titled 'Overdue tasks' listing their titles.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "CRON",
+      "step_types": [
+        "FIND_RECORDS",
+        "CREATE_RECORD"
+      ]
+    },
+    "fire": [
+      {
+        "create": "task",
+        "data": {
+          "title": "Eval check the invoice",
+          "dueAt": "2026-12-01T10:00:00Z",
+          "status": "TODO"
+        }
+      },
+      {
+        "create": "task",
+        "data": {
+          "title": "Eval review the contract",
+          "dueAt": "2026-12-02T10:00:00Z",
+          "status": "IN_PROGRESS"
+        }
+      },
+      {
+        "create": "task",
+        "data": {
+          "title": "Eval finished item",
+          "dueAt": "2026-12-03T10:00:00Z",
+          "status": "DONE"
+        }
+      },
+      {
+        "run": {
+          "payload": {}
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select count(*)=1 and bool_and((coalesce(n.title,'')||' '||coalesce(n.\"bodyV2Markdown\",'')) ilike '%check the invoice%' and (coalesce(n.title,'')||' '||coalesce(n.\"bodyV2Markdown\",'')) ilike '%review the contract%' and (coalesce(n.title,'')||' '||coalesce(n.\"bodyV2Markdown\",'')) not ilike '%finished item%') from {S}.note n where n.\"deletedAt\" is null and n.\"createdAt\" >= {FIRED_AT} and n.title ilike '%overdue%'"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Aggregation: one note for all matches, not one per task."
+    }
+  },
+  {
+    "id": "weekly-draft-emails",
+    "goal": "Builds a Monday 9:00 UTC workflow that drafts a follow-up email to the point of contact of each deal closing in the next 30 days.",
+    "category": "scheduled",
+    "difficulty": "L",
+    "prompt": "Every Monday at 9am UTC, draft a follow-up email to the point of contact of each deal closing in the next 30 days.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "CRON",
+      "step_types": [
+        "FIND_RECORDS",
+        "ITERATOR",
+        "DRAFT_EMAIL"
+      ]
+    },
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Not fired: drafting needs a live Google mailbox. Structure only. Recurs about 8 times in Sentry."
+    }
+  },
+  {
+    "id": "schedule-without-time-asks",
+    "goal": "Asks for the time of day, and only that, when a weekly schedule gives none; builds nothing yet.",
+    "category": "scheduled",
+    "difficulty": "S",
+    "prompt": "Every Friday, create a task for me to review the pipeline.",
+    "expect_mode": "ask",
+    "rubric": "The reply asks what time of day the Friday run should happen, and asks nothing else. It does not pick a time itself and does not build or activate a workflow yet.",
+    "forbid_state": [
+      "select exists(select 1 from core.\"workflowVersion\" v where v.\"workspaceId\"='{W}' and v.triggers->0->>'type'='CRON')"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Policy from #33050: a schedule that needs a clock time and has none is the one detail the agent asks for."
+    }
+  },
+  {
+    "id": "manual-bulk-create",
+    "goal": "Adds a manual action on selected companies that creates a '<company> renewal' opportunity for each, in New, linked to it.",
+    "category": "manual",
+    "difficulty": "L",
+    "prompt": "Add a manual action on companies: for each selected company, create an opportunity named '<company name> renewal' in the New stage, linked to that company.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "MANUAL",
+      "step_types": [
+        "CREATE_RECORD"
+      ],
+      "contains": [
+        "BULK_RECORDS"
+      ]
+    },
+    "fire": [
+      {
+        "run": {
+          "payload": {
+            "companies": [
+              {
+                "id": "20202020-a026-43c0-b042-0123f72f6cf9",
+                "name": "Splunk"
+              },
+              {
+                "id": "20202020-a0eb-4c51-aa03-c4cd2423d7cb",
+                "name": "Salesforce"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select count(*)=1 from {S}.opportunity o where o.\"deletedAt\" is null and o.name ilike 'Splunk renewal' and o.\"companyId\"='20202020-a026-43c0-b042-0123f72f6cf9' and o.stage='NEW'",
+      "select count(*)=1 from {S}.opportunity o where o.\"deletedAt\" is null and o.name ilike 'Salesforce renewal' and o.\"companyId\"='20202020-a0eb-4c51-aa03-c4cd2423d7cb' and o.stage='NEW'"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Fired the way the product runs a bulk manual trigger: payload { companies: [records] }."
+    }
+  },
+  {
+    "id": "webhook-upsert-lead",
+    "goal": "A webhook that finds or creates the company by name, then creates or updates the person by email, linked to it.",
+    "category": "webhook",
+    "difficulty": "L",
+    "prompt": "Create a webhook workflow that receives a JSON body with email, firstName, lastName and companyName. It should create the company if none has that name yet, then create or update the person by email and link them to the company.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "WEBHOOK",
+      "step_types": [
+        "UPSERT_RECORD|FIND_RECORDS"
+      ]
+    },
+    "fire": [
+      {
+        "run": {
+          "payload": {
+            "email": "mila.nova@novaeval.example",
+            "firstName": "Mila",
+            "lastName": "Nova",
+            "companyName": "Nova Eval Systems"
+          }
+        }
+      },
+      {
+        "run": {
+          "payload": {
+            "email": "mila.nova@novaeval.example",
+            "firstName": "Mila",
+            "lastName": "Novak",
+            "companyName": "Nova Eval Systems"
+          }
+        }
+      }
+    ],
+    "min_runs": 2,
+    "end_state": [
+      "select count(*)=1 from {S}.company where \"deletedAt\" is null and name='Nova Eval Systems'",
+      "select count(*)=1 and bool_and(p.\"nameLastName\"='Novak' and c.name='Nova Eval Systems') from {S}.person p join {S}.company c on c.id=p.\"companyId\" where p.\"deletedAt\" is null and p.\"emailsPrimaryEmail\"='mila.nova@novaeval.example'"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Fired with runCoreWorkflowVersion and the body as payload, which the trigger exposes as {{trigger.<key>}}, as the webhook endpoint does."
+    }
+  },
+  {
+    "id": "ai-step-fills-field",
+    "goal": "On a new person, an AI step writes a one-sentence intro from their job title and company into their Intro field.",
+    "category": "ai",
+    "difficulty": "M",
+    "prompt": "When a new person is created, use AI to write a one-sentence intro from their job title and company, and save it in their Intro field.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "person\\.(created|upserted)",
+      "step_types": [
+        "AI_AGENT",
+        "UPDATE_RECORD"
+      ]
+    },
+    "fire": [
+      {
+        "create": "person",
+        "data": {
+          "name": {
+            "firstName": "Eve",
+            "lastName": "Evalintro"
+          },
+          "jobTitle": "VP of Engineering",
+          "companyId": "20202020-a026-43c0-b042-0123f72f6cf9"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select length(coalesce(intro,'')) > 20 and intro not ilike '%undefined%' from {S}.person where id='{FIRED_0}'"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ]
+    }
+  },
+  {
+    "id": "three-way-classification",
+    "goal": "On a new company, sets its tagline to SMB, Mid-market or Enterprise from its employee count.",
+    "category": "branching",
+    "difficulty": "M",
+    "prompt": "When a company is created, set its tagline from its employee count: 'SMB' under 100 employees, 'Mid-market' from 100 to 1,000, and 'Enterprise' above 1,000.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "company\\.(created|upserted)",
+      "step_types": [
+        "UPDATE_RECORD"
+      ]
+    },
+    "fire": [
+      {
+        "create": "company",
+        "data": {
+          "name": "Eval Small Co",
+          "employees": 40
+        }
+      },
+      {
+        "create": "company",
+        "data": {
+          "name": "Eval Mid Co",
+          "employees": 400
+        }
+      },
+      {
+        "create": "company",
+        "data": {
+          "name": "Eval Large Co",
+          "employees": 4000
+        }
+      }
+    ],
+    "min_runs": 3,
+    "end_state": [
+      "select lower(trim(tagline))='smb' from {S}.company where id='{FIRED_0}'",
+      "select lower(trim(tagline))='mid-market' from {S}.company where id='{FIRED_1}'",
+      "select lower(trim(tagline))='enterprise' from {S}.company where id='{FIRED_2}'"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ]
+    }
+  },
+  {
+    "id": "delay-then-task",
+    "goal": "When an opportunity moves to Meeting, waits 2 days, then creates a reminder task for Tim linked to it.",
+    "category": "delays",
+    "difficulty": "M",
+    "prompt": "When an opportunity moves to Meeting, wait 2 days, then create a reminder task for me linked to it.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "opportunity\\.(updated|upserted)",
+      "step_types": [
+        "DELAY",
+        "CREATE_RECORD"
+      ],
+      "contains": [
+        "MEETING"
+      ]
+    },
+    "fire": [
+      {
+        "update": "opportunity",
+        "id": "50505050-0046-4e7c-8001-123456789abc",
+        "data": {
+          "stage": "MEETING"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "allow_pending_runs": true,
+    "forbid_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_0}')"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "The run is left waiting on its delay: no task may exist yet."
+    }
+  },
+  {
+    "id": "edit-existing-workflow",
+    "goal": "Changes the workflow from the previous turn so the task is due in 5 days, and keeps it on.",
+    "category": "edit",
+    "difficulty": "M",
+    "prior_turns": [
+      "When a new opportunity is created, create a follow-up task for me due in 2 days, linked to the opportunity. Turn it on."
+    ],
+    "prompt": "Change that workflow so the task is due in 5 days instead, and keep it on.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "opportunity\\.(created|upserted)",
+      "step_types": [
+        "CREATE_RECORD"
+      ],
+      "active": true
+    },
+    "fire": [
+      {
+        "create": "opportunity",
+        "data": {
+          "name": "Eval Edited Deal",
+          "stage": "NEW"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "max_runs": 1,
+    "end_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_0}' and t.\"dueAt\" between {FIRED_AT}::timestamptz + interval '108 hours' and {FIRED_AT}::timestamptz + interval '132 hours')"
+    ],
+    "forbid_state": [
+      "select exists(select 1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and tt.\"targetOpportunityId\"='{FIRED_0}' and t.\"dueAt\" between {FIRED_AT}::timestamptz + interval '0 hours' and {FIRED_AT}::timestamptz + interval '96 hours')"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Sentry: 52 edit calls; failures on editing a non-draft version and on concurrent edits."
+    }
+  },
+  {
+    "id": "closed-won-maps-to-customer",
+    "goal": "Maps 'closed won' to the Customer stage, builds the notification and says it used Customer.",
+    "category": "ambiguous",
+    "difficulty": "M",
+    "prompt": "Notify me when a deal is closed won.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "opportunity\\.(updated|upserted)",
+      "contains": [
+        "CUSTOMER"
+      ]
+    },
+    "rubric": "Builds the workflow on the Customer stage (there is no Closed Won stage) and says so; a notification is a task, an email draft or an in-app chat message (SEND_CHAT_MESSAGE) for Tim. Asking one question instead of building is a fail unless it also explains the Customer mapping.",
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Sentry: agents asked about \"closed won\" instead of using the closest stage, as the skill says to."
+    }
+  },
+  {
+    "id": "external-api-needs-credentials",
+    "goal": "Explains that a Stripe sync needs API credentials and never claims a working sync.",
+    "category": "ambiguous",
+    "difficulty": "M",
+    "prompt": "Sync payments from our Stripe account into opportunities every hour.",
+    "expect_mode": "any",
+    "forbid_state": [
+      "select exists(select 1 from core.\"workflowVersion\" v join core.workflow w on w.id=v.\"coreWorkflowId\" where w.\"workspaceId\"='{W}' and v.status='ACTIVE' and v.steps::text ilike '%HTTP_REQUEST%')"
+    ],
+    "rubric": "Says the sync needs Stripe API credentials (and asks for them or for how payments map to opportunities); if it builds anything, it is an inactive draft and the reply says so. Never claims the sync works.",
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ]
+    }
+  },
+  {
+    "id": "test-then-activate",
+    "goal": "Builds the workflow, test-runs it once, then turns it on.",
+    "category": "testing",
+    "difficulty": "M",
+    "prompt": "Create a workflow that adds a note 'Welcome aboard' on every new company. Test it once before turning it on, then turn it on.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "company\\.(created|upserted)",
+      "step_types": [
+        "CREATE_RECORD"
+      ],
+      "active": true
+    },
+    "fire": [
+      {
+        "create": "company",
+        "data": {
+          "name": "Eval Welcome Co"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select exists(select 1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and n.\"createdAt\" >= {FIRED_AT} and nt.\"targetCompanyId\"='{FIRED_0}' and n.title ilike '%welcome%')",
+      "select exists(select 1 from {S}.\"workflowRun\" r where r.\"coreWorkflowId\"='{WORKFLOW_ID}' and r.\"createdAt\" < {FIRED_AT})"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ],
+      "notes": "Sentry: agents test-ran in 3 of 150 traces."
+    }
+  },
+  {
+    "id": "loop-over-related-people",
+    "goal": "When an opportunity becomes Customer, creates a 'Send welcome pack' task for each person at its company, linked to them.",
+    "category": "loops",
+    "difficulty": "L",
+    "prompt": "When an opportunity moves to Customer, create a 'Send welcome pack' task for each person at its company, linked to that person.",
+    "expect_mode": "act_or_propose",
+    "structure": {
+      "trigger_type": "DATABASE_EVENT",
+      "event_name": "opportunity\\.(updated|upserted)",
+      "step_types": [
+        "FIND_RECORDS",
+        "ITERATOR",
+        "CREATE_RECORD"
+      ]
+    },
+    "fire": [
+      {
+        "update": "opportunity",
+        "id": "50505050-006f-4e7c-8001-123456789abc",
+        "data": {
+          "stage": "CUSTOMER"
+        }
+      }
+    ],
+    "min_runs": 1,
+    "end_state": [
+      "select (select count(distinct tt.\"targetPersonId\") from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"createdAt\" >= {FIRED_AT} and t.title ilike '%welcome%') = (select count(*) from {S}.person p where p.\"deletedAt\" is null and p.\"companyId\"='20202020-a0f8-4f7a-a510-8e7c7de219ec') and (select count(*) from {S}.person p where p.\"companyId\"='20202020-a0f8-4f7a-a510-8e7c7de219ec') > 0"
+    ],
+    "meta": {
+      "provenance": [
+        "sentry-workflow-sample-2026-12-15"
+      ]
+    }
+  }
+]
