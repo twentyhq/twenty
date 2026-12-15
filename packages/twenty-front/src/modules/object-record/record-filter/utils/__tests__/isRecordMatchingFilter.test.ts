@@ -757,6 +757,21 @@ describe('isRecordMatchingFilter', () => {
       ).toBe(false);
     });
 
+    it('keeps an unloaded relation when its ID filter is empty', () => {
+      expect(
+        isRecordMatchingFilter({
+          record: {
+            id: opportunityWithPointOfContact.id,
+            pointOfContactId: personId,
+          },
+          filter: { pointOfContact: { id: {} } },
+          objectMetadataItem: opportunityMockObjectMetadataItem,
+          objectMetadataItems,
+          shouldMatchUnloadedRelations: true,
+        }),
+      ).toBe(true);
+    });
+
     it('matches a to-many relation when any loaded related record satisfies the nested filter', () => {
       const personMockObjectMetadataItem = objectMetadataItems.find(
         (item) => item.nameSingular === 'person',

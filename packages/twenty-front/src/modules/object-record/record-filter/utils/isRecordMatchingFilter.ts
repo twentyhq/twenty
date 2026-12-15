@@ -134,6 +134,14 @@ const getJoinColumnValue = ({
     : relationRecord;
 };
 
+const hasRelatedRecordIdFilter = (
+  filter: RecordGqlOperationFilter,
+): filter is { id: UUIDFilter } =>
+  isLeafFilter(filter) &&
+  isDefined(filter.id) &&
+  !isNestedRelationFilter(filter.id) &&
+  Object.values(filter.id).some(isDefined);
+
 const isRecordMatchingNestedRelationFilter = ({
   relationRecord,
   joinColumnValue,
@@ -158,28 +166,24 @@ const isRecordMatchingNestedRelationFilter = ({
     return false;
   }
 
+  if (!isObject(relationRecord)) {
+    const isRuledOut = isUnloadedRelationRuledOutByJoinColumn({
+      joinColumnValue,
+      relatedRecordIdFilter: hasRelatedRecordIdFilter(nestedFilter)
+        ? nestedFilter.id
+        : undefined,
+    });
+
+    return (
+      !isRuledOut && shouldMatchUnloadedRelations !== isWithinNegatedFilter
+    );
+  }
+
   const relationTargetObjectMetadataItem = objectMetadataItems.find(
     (objectMetadataItem) =>
       objectMetadataItem.id ===
       relationFieldMetadataItem.relation?.targetObjectMetadata.id,
   );
-
-  if (!isObject(relationRecord)) {
-    if (
-      isUnloadedRelationRuledOutByJoinColumn({
-        joinColumnValue,
-        relatedRecordIdFilter: isLeafFilter(nestedFilter)
-          ? nestedFilter.id
-          : undefined,
-        relationTargetObjectMetadataItem,
-        objectMetadataItems,
-      })
-    ) {
-      return false;
-    }
-
-    return shouldMatchUnloadedRelations !== isWithinNegatedFilter;
-  }
 
   if (!isDefined(relationTargetObjectMetadataItem)) {
     return isWithinNegatedFilter;
