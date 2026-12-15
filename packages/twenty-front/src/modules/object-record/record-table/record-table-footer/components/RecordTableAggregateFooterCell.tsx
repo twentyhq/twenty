@@ -3,6 +3,7 @@ import { useContext } from 'react';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 
 import { useRecordFieldColumnKind } from '@/object-record/record-column-scope/hooks/useRecordFieldColumnKind';
+import { canAggregateRecordFieldColumn } from '@/object-record/record-column-scope/utils/canAggregateRecordFieldColumn';
 import { RECORD_TABLE_FIRST_COLUMN_LEFT_CSS_VAR } from '@/object-record/record-table/components/RecordTableStyleWrapper';
 import { RECORD_TABLE_CELL_CONTENT_CLASS_NAME } from '@/object-record/record-table/constants/RecordTableCellContentClassName';
 import { getRecordTableColumnFieldWidthCSSVariableName } from '@/object-record/record-table/utils/getRecordTableColumnFieldWidthCSSVariableName';
@@ -101,13 +102,10 @@ export const RecordTableAggregateFooterCell = ({
 
   const { kind: columnKind } = useRecordFieldColumnKind(viewFieldId);
 
-  // A total over a lookup or a summary would count related records, not add up what the cells show
-  const isComputedColumn = columnKind === 'lookup' || columnKind === 'summary';
-
   const isFooterReadOnly =
     (useIsRecordTableWidgetAggregateNonInteractive() ??
       !isRecordTableColumnResizable) ||
-    isComputedColumn;
+    !canAggregateRecordFieldColumn(columnKind);
 
   const isFirstCell = columnIndex === 0;
 

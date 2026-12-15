@@ -1,17 +1,16 @@
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { useAggregateRecords } from '@/object-record/hooks/useAggregateRecords';
-import { transformAggregateRawValueIntoAggregateDisplayValue } from '@/object-record/record-aggregate/utils/transformAggregateRawValueIntoAggregateDisplayValue';
 import { RecordFieldColumnKindsContext } from '@/object-record/record-column-scope/contexts/RecordFieldColumnKindsContext';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { useFilterValueDependencies } from '@/object-record/record-filter/hooks/useFilterValueDependencies';
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useRecordGroupFilter } from '@/object-record/record-group/hooks/useRecordGroupFilter';
-import { getRecordAggregateDisplayLabel } from '@/object-record/record-index/utils/getRecordndexAggregateDisplayLabel';
 import { useListenToJunctionRecordOperation } from '@/object-record/record-table-widget/hooks/useListenToJunctionRecordOperation';
 import { useRecordTableContextOrThrow } from '@/object-record/record-table/contexts/RecordTableContext';
 import { createRecordTableFooterAggregatesAtom } from '@/object-record/record-table/record-table-footer/states/createRecordTableFooterAggregatesAtom';
+import { getRecordTableFooterAggregateDisplay } from '@/object-record/record-table/record-table-footer/utils/getRecordTableFooterAggregateDisplay';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { UserContext } from '@/users/contexts/UserContext';
@@ -119,28 +118,17 @@ export const useAggregateRecordsForRecordTableFooter = () => {
     const { aggregateFieldMetadataItem, aggregateOperation, fieldName } =
       aggregate;
 
-    const aggregateRawValue = data[fieldName]?.[aggregateOperation];
-    const aggregateValue = transformAggregateRawValueIntoAggregateDisplayValue({
+    return getRecordTableFooterAggregateDisplay({
       aggregateFieldMetadataItem,
       aggregateOperation,
-      aggregateRawValue,
+      aggregateRawValue: data[fieldName]?.[aggregateOperation],
+      isQueryLoading: loading,
       dateFormat,
       localeCatalog: dateLocale.localeCatalog,
       timeFormat,
       timeZone,
       numberFormat,
     });
-
-    const { aggregateLabel } = getRecordAggregateDisplayLabel({
-      aggregateFieldMetadataItem,
-      aggregateOperation,
-    });
-
-    return {
-      aggregateValue,
-      aggregateLabel,
-      isLoading: loading && aggregateRawValue === undefined,
-    };
   };
 
   return { getColumnAggregate };

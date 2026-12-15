@@ -1,5 +1,6 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type RecordFieldColumnKind } from '@/object-record/record-column-scope/types/RecordFieldColumnKind';
+import { canAggregateRecordFieldColumn } from '@/object-record/record-column-scope/utils/canAggregateRecordFieldColumn';
 import { type RecordField } from '@/object-record/record-field/types/RecordField';
 import { viewFieldAggregateOperationState } from '@/object-record/record-table/record-table-footer/states/viewFieldAggregateOperationState';
 import { type ExtendedAggregateOperations } from '@/object-record/record-table/types/ExtendedAggregateOperations';
@@ -40,7 +41,7 @@ export const createRecordTableFooterAggregatesAtom = ({
     } of visibleRecordFields) {
       const kind = columnKindByRecordFieldId[viewFieldId]?.kind;
 
-      if (kind === 'lookup' || kind === 'summary') {
+      if (!canAggregateRecordFieldColumn(kind)) {
         continue;
       }
 
