@@ -7,7 +7,7 @@ import { NavigationDrawerCollapseButton } from '@/ui/navigation/navigation-drawe
 import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { useNavigationDrawerExpanded } from '@/ui/navigation/navigation-drawer/hooks/useNavigationDrawerExpanded';
 import { PAGE_ACTION_CONTAINER_CLICK_OUTSIDE_ID } from '@/ui/layout/page/constants/PageActionContainerClickOutsideId';
-import { APP_HEADER_HEIGHT } from '@/ui/layout/constants/AppHeaderHeight';
+import { StyledPageHeader } from '@/ui/layout/page/components/StyledPageHeader';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { AnimatePresence } from 'framer-motion';
 import { isDefined } from 'twenty-shared/utils';
@@ -17,19 +17,13 @@ import { type IconComponent, IconX } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
-const StyledTopBarContainer = styled.div`
-  align-items: center;
-  background-color: ${themeCssVariables.background.secondary};
-  border-bottom: 1px solid ${themeCssVariables.border.color.medium};
-  box-sizing: border-box;
+const StyledTopBarContainer = styled(StyledPageHeader)`
   color: ${themeCssVariables.font.color.primary};
   display: flex;
   flex-direction: row;
   font-size: ${themeCssVariables.font.size.lg};
   gap: ${themeCssVariables.spacing[2]};
   justify-content: space-between;
-  min-height: ${APP_HEADER_HEIGHT}px;
-  padding: 0 ${themeCssVariables.spacing[3]};
 `;
 
 const StyledLeftContainer = styled.div`

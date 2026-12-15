@@ -1,3 +1,4 @@
+import { StyledFullScreenContent } from '@/ui/layout/fullscreen/components/StyledFullScreenContent';
 import { RootStackingContextZIndices } from '@/ui/layout/constants/RootStackingContextZIndices';
 import { PageHeader } from '@/ui/layout/page/components/PageHeader';
 import { Breadcrumb } from '@/ui/navigation/bread-crumb/components/Breadcrumb';
@@ -20,13 +21,10 @@ const StyledFullScreenOverlay = styled.div`
   z-index: ${RootStackingContextZIndices.RootModal};
 `;
 
-const StyledFullScreenContent = styled.div`
+const StyledModalContent = styled(StyledFullScreenContent)`
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[3]};
-  min-height: 0;
-  padding: ${themeCssVariables.spacing[3]};
 
   > * {
     display: flex;
@@ -57,7 +55,7 @@ export const FullScreenModal = forwardRef<HTMLDivElement, FullScreenModalProps>(
           hasClosePageButton={hasClosePageButton}
           onClosePage={onClose}
         />
-        <StyledFullScreenContent>{children}</StyledFullScreenContent>
+        <StyledModalContent>{children}</StyledModalContent>
       </StyledFullScreenOverlay>
     );
   },

@@ -1,3 +1,4 @@
+import { StyledFullScreenContent } from '@/ui/layout/fullscreen/components/StyledFullScreenContent';
 import { type JSX } from 'react';
 import { PageHeader } from '@/ui/layout/page/components/PageHeader';
 import { Breadcrumb } from '@/ui/navigation/bread-crumb/components/Breadcrumb';
@@ -19,12 +20,6 @@ const StyledFullScreen = styled.div`
   width: 100%;
 `;
 
-const StyledMainContainer = styled.div`
-  flex: 1;
-  min-height: 0;
-  padding: ${themeCssVariables.spacing[3]};
-`;
-
 export const FullScreenContainer = ({
   children,
   links,
@@ -39,7 +34,7 @@ export const FullScreenContainer = ({
         hasClosePageButton={!isMobile}
         onClosePage={exitFullScreen}
       />
-      <StyledMainContainer>{children}</StyledMainContainer>
+      <StyledFullScreenContent>{children}</StyledFullScreenContent>
     </StyledFullScreen>
   );
 };
