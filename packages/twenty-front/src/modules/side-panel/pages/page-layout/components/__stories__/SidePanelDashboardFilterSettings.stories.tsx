@@ -72,6 +72,24 @@ export const ConnectedToOneChart: Story = {
     await canvas.findByRole('button', {
       name: CHART_SETTINGS_STORY_DATA.widgetId,
     });
+
+    jotaiStore.set(
+      pageLayoutEditingWidgetIdComponentState.atomFamily({
+        instanceId: CHART_SETTINGS_STORY_DATA.pageLayoutId,
+      }),
+      null,
+    );
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() =>
+      expect(
+        jotaiStore.get(
+          pageLayoutEditingWidgetIdComponentState.atomFamily({
+            instanceId: CHART_SETTINGS_STORY_DATA.pageLayoutId,
+          }),
+        ),
+      ).toBe(CHART_SETTINGS_STORY_DATA.widgetId),
+    );
   },
 };
 
