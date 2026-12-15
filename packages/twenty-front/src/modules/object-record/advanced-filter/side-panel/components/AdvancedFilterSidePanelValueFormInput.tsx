@@ -14,7 +14,7 @@ import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-
 import { FormDateRangePicker } from '@/object-record/record-field/ui/form-types/components/FormDateRangePicker';
 import { FormRelativeDatePicker } from '@/object-record/record-field/ui/form-types/components/FormRelativeDatePicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
-import { FormWorkspaceMemberFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput';
+import { FormRelationFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput';
 import {
   type FieldMetadata,
   type FieldMultiSelectMetadata,
@@ -30,11 +30,7 @@ import { stringifyRelativeDateFilter } from '@/views/view-filter-value/utils/str
 import { WORKFLOW_TIMEZONE } from '@/workflow/constants/WorkflowTimeZone';
 import { isObject, isString } from '@sniptt/guards';
 import { useContext } from 'react';
-import {
-  RecordFilterOperand,
-  StandardObjectNameSingular,
-  FieldMetadataType,
-} from 'twenty-shared/types';
+import { RecordFilterOperand, FieldMetadataType } from 'twenty-shared/types';
 import {
   arrayOfStringsOrVariablesSchema,
   isDefined,
@@ -244,16 +240,14 @@ export const AdvancedFilterSidePanelValueFormInput = ({
     metadata: fieldDefinition?.metadata as FieldMetadata,
   };
 
-  const isDirectWorkspaceMemberRelationFilter =
+  if (
     !isDefined(recordFilter.relationTargetFieldMetadataId) &&
-    isFieldRelationManyToOne(field) &&
-    field.metadata.relationObjectMetadataNameSingular ===
-      StandardObjectNameSingular.WorkspaceMember;
-
-  if (isDirectWorkspaceMemberRelationFilter) {
+    isFieldRelationManyToOne(field)
+  ) {
     return (
-      <FormWorkspaceMemberFilterValueInput
+      <FormRelationFilterValueInput
         label=""
+        objectNameSingular={field.metadata.relationObjectMetadataNameSingular}
         defaultValue={recordFilter.value}
         onChange={handleChange}
         onClear={handleClear}

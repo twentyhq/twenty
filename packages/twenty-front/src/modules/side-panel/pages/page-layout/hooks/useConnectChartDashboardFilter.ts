@@ -1,5 +1,5 @@
 import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRemoveRecordFilter';
-import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
+import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/DashboardFilterKind';
 import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { isDefined } from 'twenty-shared/utils';

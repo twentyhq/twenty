@@ -24,7 +24,8 @@ export const DashboardSelectFilterChip = ({
       fieldMetadataItemId: selectFilter.fieldMetadataId ?? '',
     });
 
-  const recordFilter = isDefined(sourceFieldMetadataItem)
+  const isSourceFieldInMetadata = isDefined(sourceFieldMetadataItem);
+  const recordFilter = isSourceFieldInMetadata
     ? convertDashboardSelectFilterToRecordFilterOrThrow(selectFilter)
     : undefined;
 

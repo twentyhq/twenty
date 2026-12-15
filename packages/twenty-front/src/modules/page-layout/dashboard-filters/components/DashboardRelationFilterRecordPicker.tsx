@@ -1,10 +1,10 @@
 import { allowRequestsToTwentyIconsState } from '@/client-config/states/allowRequestsToTwentyIcons';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
-import {
-  buildRelationFilterJsonValue,
-  parseRelationFilterValue,
-} from '@/object-record/record-field/ui/form-types/utils/parseRelationFilterValue';
+import { buildRelationFilterJsonValue } from '@/object-record/record-filter/utils/buildRelationFilterJsonValue';
+import { getRelationFilterSelectedItemIds } from '@/object-record/record-filter/utils/getRelationFilterSelectedItemIds';
+import { getRelationFilterValueFromSelectedItemIds } from '@/object-record/record-filter/utils/getRelationFilterValueFromSelectedItemIds';
+import { parseRelationFilterValue } from '@/object-record/record-filter/utils/parseRelationFilterValue';
 import { useRecordsForSelect } from '@/object-record/select/hooks/useRecordsForSelect';
 import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
@@ -46,23 +46,16 @@ export const DashboardRelationFilterRecordPicker = ({
   );
   const [searchFilter, setSearchFilter] = useState('');
 
-  const { isCurrentWorkspaceMemberSelected, selectedRecordIds } =
-    parseRelationFilterValue(filterValue.value);
+  const relationFilterValue = parseRelationFilterValue(filterValue.value);
 
-  const { loading, selectedRecords, filteredSelectedRecords, recordsToSelect } =
+  const { loading, filteredSelectedRecords, recordsToSelect } =
     useRecordsForSelect({
       searchFilterText: searchFilter,
-      selectedIds: selectedRecordIds,
+      selectedIds: relationFilterValue.selectedRecordIds,
       objectNameSingular: targetObjectMetadataItem.nameSingular,
       limit: RECORDS_TO_SELECT_LIMIT,
       allowRequestsToTwentyIcons,
     });
-
-  const existingSelectedRecordIds = loading
-    ? selectedRecordIds
-    : selectedRecordIds.filter((selectedRecordId) =>
-        selectedRecords.some(({ id }) => id === selectedRecordId),
-      );
 
   const isMeVisible =
     targetObjectMetadataItem.nameSingular ===
@@ -71,21 +64,14 @@ export const DashboardRelationFilterRecordPicker = ({
   const records = [...filteredSelectedRecords, ...recordsToSelect];
   const hasNoResults = !loading && !isMeVisible && !isNonEmptyArray(records);
 
-  const handleSelectedValuesChange = (selectedValues: string[]) => {
+  const handleSelectedItemIdsChange = (selectedItemIds: string[]) => {
     setDashboardFilterValue({
       filterId: relationFilter.id,
       value: {
         operand: filterValue.operand,
-        value: buildRelationFilterJsonValue({
-          isCurrentWorkspaceMemberSelected: selectedValues.includes(
-            CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID,
-          ),
-          selectedRecordIds: selectedValues
-            .filter(
-              (value) => value !== CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID,
-            )
-            .sort(),
-        }),
+        value: buildRelationFilterJsonValue(
+          getRelationFilterValueFromSelectedItemIds(selectedItemIds),
+        ),
       },
     });
   };
@@ -107,13 +93,8 @@ export const DashboardRelationFilterRecordPicker = ({
         <Dropdown.SelectionGroup
           multiple
           aria-label={relationFilter.label}
-          value={[
-            ...(isCurrentWorkspaceMemberSelected
-              ? [CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID]
-              : []),
-            ...existingSelectedRecordIds,
-          ]}
-          onValueChange={handleSelectedValuesChange}
+          value={getRelationFilterSelectedItemIds(relationFilterValue)}
+          onValueChange={handleSelectedItemIdsChange}
         >
           {isMeVisible && (
             <Dropdown.OptionItem

@@ -1,4 +1,4 @@
-import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
+import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/DashboardFilterKind';
 import { ChartDashboardFilterCreateFormFocusEffect } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterCreateFormFocusEffect';
 import { useConnectChartDashboardFilter } from '@/side-panel/pages/page-layout/hooks/useConnectChartDashboardFilter';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';

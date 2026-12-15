@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { getFieldMetadataItemByIdOrThrow } from '@/object-metadata/utils/getFieldMetadataItemByIdOrThrow';
-import { getTargetObjectMetadataIdsFromField } from '@/object-record/record-field/ui/utils/junction/getTargetObjectMetadataIdsFromField';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { useComputeRelationFilterDisplayValue } from '@/views/hooks/useComputeRelationFilterDisplayValue';
+import { getRelationFilterTargetObjectMetadataItems } from '@/views/utils/getRelationFilterTargetObjectMetadataItems';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
@@ -32,14 +32,14 @@ export const useComputeRecordRelationFilterDisplayValue = ({
     objectMetadataItems,
   });
 
-  const targetObjectMetadataItems = useMemo(() => {
-    const targetObjectMetadataIds =
-      getTargetObjectMetadataIdsFromField(fieldMetadataItem);
-
-    return objectMetadataItems.filter((objectMetadataItem) =>
-      targetObjectMetadataIds.includes(objectMetadataItem.id),
-    );
-  }, [fieldMetadataItem, objectMetadataItems]);
+  const targetObjectMetadataItems = useMemo(
+    () =>
+      getRelationFilterTargetObjectMetadataItems({
+        fieldMetadataItem,
+        objectMetadataItems,
+      }),
+    [fieldMetadataItem, objectMetadataItems],
+  );
 
   return useComputeRelationFilterDisplayValue({
     targetObjectMetadataItems,

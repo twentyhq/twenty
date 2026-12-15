@@ -1,8 +1,6 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import {
-  type DashboardFilterKind,
-  getDashboardFilterKindForField,
-} from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
+import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/DashboardFilterKind';
+import { getDashboardFilterKindForField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
 
 export const isFieldCompatibleWithDashboardFilter = ({
   field,

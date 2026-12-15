@@ -61,7 +61,7 @@ export const DashboardRelationFilterChip = ({
       return operandLabel;
     }
 
-    return `${operandLabel} ${isNonEmptyString(displayValue) ? displayValue : t`Deleted record`}`;
+    return `${operandLabel} ${isNonEmptyString(displayValue) ? displayValue : t`Unknown record`}`;
   };
 
   return (

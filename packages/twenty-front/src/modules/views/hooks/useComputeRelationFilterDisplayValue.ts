@@ -1,18 +1,25 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { buildIdentifierGqlFields } from '@/object-record/graphql/record-gql-fields/utils/buildIdentifierGqlFields';
 import { useCombinedFindManyRecords } from '@/object-record/multiple-objects/hooks/useCombinedFindManyRecords';
-import { parseRelationFilterValue } from '@/object-record/record-field/ui/form-types/utils/parseRelationFilterValue';
+import { parseRelationFilterValue } from '@/object-record/record-filter/utils/parseRelationFilterValue';
 import { computeRelationFilterDisplayValue } from '@/views/utils/computeRelationFilterDisplayValue';
+import { getRelationFilterRecordsOperationSignatures } from '@/views/utils/getRelationFilterRecordsOperationSignatures';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
-import { type RecordGqlOperationSignature } from 'twenty-shared/types';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 export const useComputeRelationFilterDisplayValue = ({
   targetObjectMetadataItems,
   value,
 }: {
-  targetObjectMetadataItems: EnrichedObjectMetadataItem[];
+  targetObjectMetadataItems: Pick<
+    EnrichedObjectMetadataItem,
+    | 'nameSingular'
+    | 'namePlural'
+    | 'labelPlural'
+    | 'fields'
+    | 'labelIdentifierFieldMetadataId'
+    | 'imageIdentifierFieldMetadataId'
+  >[];
   value: string;
 }) => {
   const { t } = useLingui();
@@ -25,15 +32,10 @@ export const useComputeRelationFilterDisplayValue = ({
 
   const operationSignatures = useMemo(
     () =>
-      isNonEmptyArray(selectedRecordIds)
-        ? targetObjectMetadataItems.map(
-            (targetObjectMetadataItem): RecordGqlOperationSignature => ({
-              objectNameSingular: targetObjectMetadataItem.nameSingular,
-              variables: { filter: { id: { in: selectedRecordIds } } },
-              fields: buildIdentifierGqlFields(targetObjectMetadataItem),
-            }),
-          )
-        : [],
+      getRelationFilterRecordsOperationSignatures({
+        targetObjectMetadataItems,
+        selectedRecordIds,
+      }),
     [selectedRecordIds, targetObjectMetadataItems],
   );
 

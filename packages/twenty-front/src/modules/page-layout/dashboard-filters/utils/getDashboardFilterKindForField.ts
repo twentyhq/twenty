@@ -1,21 +1,18 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/DashboardFilterKind';
 import { PAGE_LAYOUT_FILTER_FIELD_TYPES } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
-  type PageLayoutFilter,
   PageLayoutFilterType,
   RelationType,
 } from '~/generated-metadata/graphql';
 
-export type DashboardFilterKind = Pick<
-  PageLayoutFilter,
-  'type' | 'targetObjectMetadataId'
->;
+const PAGE_LAYOUT_FILTER_TYPES = Object.values(PageLayoutFilterType);
 
 export const getDashboardFilterKindForField = (
   field: Pick<FieldMetadataItem, 'type' | 'relation'>,
 ): DashboardFilterKind | undefined => {
-  const type = Object.values(PageLayoutFilterType).find((filterType) =>
+  const type = PAGE_LAYOUT_FILTER_TYPES.find((filterType) =>
     PAGE_LAYOUT_FILTER_FIELD_TYPES[filterType].includes(field.type),
   );
 

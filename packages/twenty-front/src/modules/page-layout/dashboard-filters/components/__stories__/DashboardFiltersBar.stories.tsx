@@ -374,7 +374,7 @@ export const ViewerPicksAWorkspaceMemberThenResets: Story = {
   },
 };
 
-export const RelationFilterOnDeletedRecordsSaysSo: Story = {
+export const RelationFilterKeepsRecordsItCannotFind: Story = {
   decorators: [ToastDecorator],
   beforeEach: () => {
     jotaiStore.set(
@@ -401,8 +401,21 @@ export const RelationFilterOnDeletedRecordsSaysSo: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
 
-    await canvas.findByText(': Deleted record');
+    await canvas.findByText(': Unknown record');
+    await userEvent.click(await canvas.findByText('Owner'));
+    const me = await body.findByRole('option', { name: 'Me' });
+
+    await userEvent.click(me);
+    await canvas.findByText(': Me');
+    expect(canvas.getByRole('button', { name: 'Reset' })).toBeVisible();
+
+    await userEvent.click(me);
+    await canvas.findByText(': Unknown record');
+    await waitFor(() =>
+      expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull(),
+    );
   },
 };
 
