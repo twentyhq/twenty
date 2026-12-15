@@ -1,3 +1,4 @@
+import { ViewFilterOperand, ViewSortDirection } from 'twenty-shared/types';
 import {
   type WorkflowValidationIssue,
   WorkflowActionType,
@@ -155,6 +156,14 @@ const buildTool = () => {
       .fn()
       .mockResolvedValue(undefined),
   };
+  const metadataReferenceResolverService = {
+    load: jest.fn().mockResolvedValue({
+      objectIdOrThrow: () => 'company-object-id',
+      fieldIdOrThrow: ({ id, name }: { id?: string; name?: string }) =>
+        id ?? `${name}-field-id`,
+      relationTargetObjectId: () => undefined,
+    }),
+  };
   const tool = buildWorkflowToolExecutor({
     tool: new SaveWorkflowTool(
       coreWorkflowMutationService as never,
@@ -167,6 +176,7 @@ const buildTool = () => {
       workflowVersionStepOperationsService as never,
       workflowSchemaService as never,
       workflowVersionValidationService as never,
+      metadataReferenceResolverService as never,
     ),
     context: {
       workspaceId: 'workspace-id',
@@ -206,6 +216,60 @@ const buildInput = (overrides: Partial<ToolInput> = {}): ToolInput => ({
 });
 
 describe('SaveWorkflowTool', () => {
+  it('saves Find Records filters and sorts given by field name with their field ids', async () => {
+    const { tool, coreWorkflowMutationService } = buildTool();
+
+    await tool.execute({
+      name: 'My workflow',
+      trigger,
+      steps: [
+        {
+          ...baseStep,
+          type: WorkflowActionType.FIND_RECORDS,
+          settings: {
+            ...baseSettings,
+            input: {
+              objectName: 'company',
+              filter: {
+                recordFilters: [
+                  {
+                    id: 'filter-id',
+                    fieldName: 'employees',
+                    operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+                    value: '100',
+                  },
+                ],
+              },
+              orderBy: {
+                recordSorts: [
+                  { fieldName: 'createdAt', direction: ViewSortDirection.DESC },
+                ],
+              },
+            },
+          },
+        },
+      ],
+    });
+
+    const [{ steps }] =
+      coreWorkflowMutationService.createWorkflowWithContent.mock.calls[0];
+
+    expect(steps[0].settings.input.filter.recordFilters).toEqual([
+      {
+        id: 'filter-id',
+        fieldMetadataId: 'employees-field-id',
+        operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+        value: '100',
+      },
+    ]);
+    expect(steps[0].settings.input.orderBy.recordSorts).toEqual([
+      {
+        fieldMetadataId: 'createdAt-field-id',
+        direction: ViewSortDirection.DESC,
+      },
+    ]);
+  });
+
   it('creates the workflow with its whole content in one server call', async () => {
     const { tool, coreWorkflowMutationService } = buildTool();
 

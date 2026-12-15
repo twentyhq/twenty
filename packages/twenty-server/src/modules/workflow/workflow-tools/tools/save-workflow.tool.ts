@@ -4,12 +4,12 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   isWorkflowAiAgentGenerateStep,
   TRIGGER_STEP_ID,
-  workflowActionSchema,
   WorkflowActionType,
   workflowTriggerSchema,
 } from 'twenty-shared/workflow';
 import { z } from 'zod';
 
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -35,9 +35,11 @@ import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-b
 import { WorkflowVersionStepOperationsWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { workflowStepToolInputSchema } from 'src/modules/workflow/workflow-tools/tools/schemas/workflow-step-tool-input.schema';
 import { workflowStepConnectionOptionsSchema } from 'src/modules/workflow/workflow-tools/tools/schemas/workflow-step-connection-options.schema';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { type WorkflowToolContext } from 'src/modules/workflow/workflow-tools/types/workflow-tool-context.type';
+import { resolveWorkflowStepFieldNames } from 'src/modules/workflow/workflow-tools/utils/resolve-workflow-step-field-names.util';
 import { assertIfElseStepsEndWithElseBranchOrThrow } from 'src/modules/workflow/workflow-tools/utils/assert-if-else-steps-end-with-else-branch-or-throw.util';
 import {
   collectWorkflowValidationIssues,
@@ -64,7 +66,7 @@ const saveWorkflowSchema = z
       ),
     trigger: workflowTriggerSchema,
     steps: z
-      .array(workflowActionSchema)
+      .array(workflowStepToolInputSchema)
       .describe(
         'Every step of the workflow. When updating, steps left out are removed.',
       ),
@@ -174,6 +176,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
     private readonly workflowVersionStepOperationsService: WorkflowVersionStepOperationsWorkspaceService,
     private readonly workflowSchemaService: WorkflowSchemaWorkspaceService,
     private readonly workflowVersionValidationService: WorkflowVersionValidationWorkspaceService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
@@ -193,8 +196,15 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
           })
         : undefined;
 
+      const steps = resolveWorkflowStepFieldNames({
+        steps: parameters.steps,
+        metadata: await this.metadataReferenceResolverService.load(
+          context.workspaceId,
+        ),
+      });
+
       const content = keepExistingPositions({
-        content: assembleContent(parameters),
+        content: assembleContent({ ...parameters, steps }),
         baseVersion,
       });
 
