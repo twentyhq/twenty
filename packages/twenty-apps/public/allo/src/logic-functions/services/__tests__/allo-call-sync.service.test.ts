@@ -1,3 +1,4 @@
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +10,7 @@ import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { type JsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import defaultFunctionRole from 'src/roles/default-function.role';
 
 const mocks = vi.hoisted(() => ({
   query: vi.fn(),
@@ -36,6 +38,10 @@ const CALL: AlloCallCompletedEvent = {
   toName: 'Marie Dupont',
   lengthInMinutes: 2,
   userEmail: 'John@Acme.com',
+  hasRecording: false,
+  recordingDownloadUrl: null,
+  summary: null,
+  transcriptions: [],
 };
 
 const UNNAMED_CALL: AlloCallCompletedEvent = { ...CALL, toName: null };
@@ -105,7 +111,7 @@ const resetFakeTwenty = ({
 };
 
 const syncCall = (call: AlloCallCompletedEvent = CALL) =>
-  new AlloCallSyncService().syncCallOrThrow(call);
+  new AlloCallSyncService().syncCallOrThrow({ call });
 
 const turnOffContactCreation = () =>
   vi.stubEnv(
@@ -137,7 +143,6 @@ describe('AlloCallSyncService', () => {
         direction: 'OUTBOUND',
         status: 'ANSWERED',
         startedAt: '2026-12-09T09:00:00.000Z',
-        answeredAt: null,
         endedAt: '2026-12-09T09:02:00.000Z',
         externalId: 'cll_1',
         applicationId: 'application-1',
@@ -812,6 +817,31 @@ describe('AlloCallSyncService', () => {
     });
 
     it('should file the call on the person, their company and their opportunities', async () => {
+      // Mirrors the server guard that relation targets are readable by the role
+      twenty.fake.runBeforeNextMutation({
+        mutationName: 'createCallTargets',
+        run: () => {
+          const readableObjectUniversalIdentifiers =
+            defaultFunctionRole.config.recordsPermissions?.objects
+              ?.filter((object) => object.canReadAllRecords)
+              .map((object) => object.objectUniversalIdentifier);
+
+          for (const { universalIdentifier } of [
+            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person,
+            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company,
+            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity,
+          ]) {
+            if (
+              !readableObjectUniversalIdentifiers?.includes(universalIdentifier)
+            ) {
+              throw new Error(
+                'Relation target record is not readable by your current role',
+              );
+            }
+          }
+        },
+      });
+
       await expect(syncCall()).resolves.toMatchObject({
         createdTargetCount: 3,
       });

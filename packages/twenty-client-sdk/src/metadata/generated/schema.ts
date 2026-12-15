@@ -669,6 +669,7 @@ export interface ApplicationMonitoring {
     periodStart: Scalars['DateTime']
     rateLimitEventCount: Scalars['Int']
     runCount: Scalars['Int']
+    subscriptions?: ApplicationMonitoringSubscriptions
     versions: ApplicationMonitoringVersion[]
     __typename: 'ApplicationMonitoring'
 }
@@ -716,6 +717,26 @@ export interface ApplicationMonitoringLifecycleBucket {
     uninstallCount: Scalars['Int']
     upgradeCount: Scalars['Int']
     __typename: 'ApplicationMonitoringLifecycleBucket'
+}
+
+export interface ApplicationMonitoringSubscriptionPrice {
+    activeSubscriptionCount: Scalars['Int']
+    amountCents: Scalars['Int']
+    billedQuantity: Scalars['Int']
+    label: Scalars['String']
+    monthlyRecurringRevenueCents: Scalars['Int']
+    per?: ApplicationBillingPriceUnit
+    priceUniversalIdentifier: Scalars['String']
+    trialingSubscriptionCount: Scalars['Int']
+    __typename: 'ApplicationMonitoringSubscriptionPrice'
+}
+
+export interface ApplicationMonitoringSubscriptions {
+    activeSubscriptionCount: Scalars['Int']
+    monthlyRecurringRevenueCents: Scalars['Int']
+    prices: ApplicationMonitoringSubscriptionPrice[]
+    trialingSubscriptionCount: Scalars['Int']
+    __typename: 'ApplicationMonitoringSubscriptions'
 }
 
 export interface ApplicationMonitoringVersion {
@@ -1764,7 +1785,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_FORM_AI_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_FORM_AI_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -3498,6 +3519,7 @@ export interface Query {
     billingPortalSession: BillingSession
     calendarChannels: PublicCalendarChannel[]
     callRecordingIdForCalendarEvent?: Scalars['UUID']
+    callRecordingIdForCall?: Scalars['UUID']
     chatMessages: AgentMessage[]
     chatStreamCatchupChunks: ChatStreamCatchupChunks
     chatThread: AgentChatThread
@@ -5601,6 +5623,7 @@ export interface ApplicationMonitoringGenqlSelection{
     periodStart?: boolean | number
     rateLimitEventCount?: boolean | number
     runCount?: boolean | number
+    subscriptions?: ApplicationMonitoringSubscriptionsGenqlSelection
     versions?: ApplicationMonitoringVersionGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -5652,6 +5675,28 @@ export interface ApplicationMonitoringLifecycleBucketGenqlSelection{
     installCount?: boolean | number
     uninstallCount?: boolean | number
     upgradeCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationMonitoringSubscriptionPriceGenqlSelection{
+    activeSubscriptionCount?: boolean | number
+    amountCents?: boolean | number
+    billedQuantity?: boolean | number
+    label?: boolean | number
+    monthlyRecurringRevenueCents?: boolean | number
+    per?: boolean | number
+    priceUniversalIdentifier?: boolean | number
+    trialingSubscriptionCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationMonitoringSubscriptionsGenqlSelection{
+    activeSubscriptionCount?: boolean | number
+    monthlyRecurringRevenueCents?: boolean | number
+    prices?: ApplicationMonitoringSubscriptionPriceGenqlSelection
+    trialingSubscriptionCount?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8768,6 +8813,7 @@ export interface QueryGenqlSelection{
     billingPortalSession?: (BillingSessionGenqlSelection & { __args?: {forPaymentMethodUpdate?: (Scalars['Boolean'] | null), returnUrlPath?: (Scalars['String'] | null)} })
     calendarChannels?: PublicCalendarChannelGenqlSelection
     callRecordingIdForCalendarEvent?: { __args: {calendarEventId: Scalars['UUID']} }
+    callRecordingIdForCall?: { __args: {callId: Scalars['UUID']} }
     chatMessages?: (AgentMessageGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatStreamCatchupChunks?: (ChatStreamCatchupChunksGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatThread?: (AgentChatThreadGenqlSelection & { __args: {id: Scalars['UUID']} })
@@ -9283,7 +9329,7 @@ export interface SendEmailViaDomainOutputGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface SendInboxMessageInput {idempotencyKey: Scalars['String'],inboxChannelUniversalIdentifier?: (Scalars['UUID'] | null),text: Scalars['String'],threadKey: Scalars['String'],title: Scalars['String'],toolCall?: (Scalars['JSON'] | null),toolCalls?: (Scalars['JSON'][] | null),workspaceMemberIds?: (Scalars['UUID'][] | null)}
+export interface SendInboxMessageInput {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null),idempotencyKey: Scalars['String'],inboxChannelUniversalIdentifier?: (Scalars['UUID'] | null),text: Scalars['String'],threadKey: Scalars['String'],title: Scalars['String'],toolCall?: (Scalars['JSON'] | null),toolCalls?: (Scalars['JSON'][] | null),workspaceMemberIds?: (Scalars['UUID'][] | null)}
 
 export interface SendInboxMessageResultGenqlSelection{
     threadId?: boolean | number
@@ -11039,6 +11085,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationMonitoringLifecycleBucket = (obj?: { __typename?: any } | null): obj is ApplicationMonitoringLifecycleBucket => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationMonitoringLifecycleBucket"')
       return ApplicationMonitoringLifecycleBucket_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationMonitoringSubscriptionPrice_possibleTypes: string[] = ['ApplicationMonitoringSubscriptionPrice']
+    export const isApplicationMonitoringSubscriptionPrice = (obj?: { __typename?: any } | null): obj is ApplicationMonitoringSubscriptionPrice => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationMonitoringSubscriptionPrice"')
+      return ApplicationMonitoringSubscriptionPrice_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationMonitoringSubscriptions_possibleTypes: string[] = ['ApplicationMonitoringSubscriptions']
+    export const isApplicationMonitoringSubscriptions = (obj?: { __typename?: any } | null): obj is ApplicationMonitoringSubscriptions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationMonitoringSubscriptions"')
+      return ApplicationMonitoringSubscriptions_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14238,7 +14300,6 @@ export const enumFeatureFlagKey = {
    IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED: 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' as const,
    IS_AI_CHAT_INBOX_ENABLED: 'IS_AI_CHAT_INBOX_ENABLED' as const,
    IS_AI_DATA_POLICY_ENABLED: 'IS_AI_DATA_POLICY_ENABLED' as const,
-   IS_APPLICATION_GRANT_APPROVAL_ENABLED: 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' as const,
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,

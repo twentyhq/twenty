@@ -1,4 +1,4 @@
-import { APP_HEADER_HEIGHT } from '@/ui/layout/constants/AppHeaderHeight';
+import { StyledPageHeader } from '@/ui/layout/page/components/StyledPageHeader';
 import { useNavigationDrawerExpanded } from '@/ui/navigation/navigation-drawer/hooks/useNavigationDrawerExpanded';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useWorkspaceSurfaceHeaderPortal } from '@/ui/layout/hooks/useWorkspaceSurfaceHeaderPortal';
@@ -24,19 +24,13 @@ type PageCardHeaderProps = {
   titleColor?: string;
 };
 
-const StyledHeader = styled.div<{ centerTitle?: boolean }>`
-  align-items: center;
-  background-color: ${themeCssVariables.background.secondary};
-  border-bottom: 1px solid ${themeCssVariables.border.color.medium};
-  box-sizing: border-box;
+const StyledHeader = styled(StyledPageHeader)<{ centerTitle?: boolean }>`
   column-gap: ${themeCssVariables.spacing[2]};
   display: grid;
   grid-template-columns: ${({ centerTitle }) =>
     centerTitle
       ? 'minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr)'
       : 'minmax(0, auto) minmax(min-content, 1fr)'};
-  min-height: ${APP_HEADER_HEIGHT}px;
-  padding: 0 ${themeCssVariables.spacing[3]};
   width: 100%;
 `;
 

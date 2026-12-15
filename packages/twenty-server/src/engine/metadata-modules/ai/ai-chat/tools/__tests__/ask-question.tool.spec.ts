@@ -30,6 +30,14 @@ describe('ask_question tool', () => {
     expect(tool.description).toContain('call it once per question');
   });
 
+  it('keeps the question short and plain, with context in the message', () => {
+    const questionDescription =
+      askQuestionInputSchema.shape.question.description;
+
+    expect(questionDescription).toContain('plain text');
+    expect(questionDescription).toContain('in your message before the call');
+  });
+
   it('execute echoes the question with a pending status', async () => {
     const tool = createAskQuestionTool();
 
