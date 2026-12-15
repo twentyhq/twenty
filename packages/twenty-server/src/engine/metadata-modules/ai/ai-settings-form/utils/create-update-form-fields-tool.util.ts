@@ -14,6 +14,7 @@ const TYPE_DESCRIPTIONS: Partial<
 > = {
   ICON: ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper.',
   LIST: ' The whole list, in order: include every item to keep.',
+  MULTI_SELECT: ' The whole selection, in order: include every option to keep.',
 };
 
 const FITTING_ICON_DESCRIPTION =
@@ -29,6 +30,13 @@ const buildValueSchema = ({
       const optionValues = options?.map(({ value }) => value) ?? [];
 
       return isNonEmptyArray(optionValues) ? z.enum(optionValues) : z.null();
+    }
+    case 'MULTI_SELECT': {
+      const optionValues = options?.map(({ value }) => value) ?? [];
+
+      return isNonEmptyArray(optionValues)
+        ? z.array(z.enum(optionValues)).max(2000)
+        : z.array(z.string()).max(0);
     }
     case 'LIST':
       return z

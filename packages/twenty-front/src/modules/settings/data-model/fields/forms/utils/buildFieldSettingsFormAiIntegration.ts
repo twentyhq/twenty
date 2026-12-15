@@ -411,7 +411,7 @@ export const buildFieldSettingsFormAiIntegration = ({
         ...(Array.isArray(update.options) &&
           isDefined(currentOptions) && {
             options: convertSettingsFormAiListToSelectOptions({
-              items: update.options,
+              items: update.options.filter((item) => !isString(item)),
               currentOptions,
               nonRemovableOptionIds: savedOptionIds,
               isDefaultOptionValue: (optionValue) =>
