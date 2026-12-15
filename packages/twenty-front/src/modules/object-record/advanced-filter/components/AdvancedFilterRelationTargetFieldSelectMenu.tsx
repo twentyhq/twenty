@@ -1,16 +1,20 @@
-import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { isManyToOneRelationField } from '@/object-metadata/utils/isManyToOneRelationField';
 import { useApplyAdvancedFilterRelationTargetField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterRelationTargetField';
+import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { useApplyAdvancedFilterSourceField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterSourceField';
 import { usePushFocusForLeafFieldValuePicker } from '@/object-record/advanced-filter/hooks/usePushFocusForLeafFieldValuePicker';
 import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
+import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/objectMetadataItemsByIdMapSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { isDefined } from 'twenty-shared/utils';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconUserCircle } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useLingui } from '@lingui/react/macro';
+import { useContext } from 'react';
 
 type AdvancedFilterRelationTargetFieldSelectMenuProps = {
   recordFilterId: string;
@@ -23,16 +27,18 @@ export const AdvancedFilterRelationTargetFieldSelectMenu = ({
 }: AdvancedFilterRelationTargetFieldSelectMenuProps) => {
   const { t } = useLingui();
   const { getIcon } = useIcons();
+  const { shouldOfferRecordEntryForEveryRelation } = useContext(
+    AdvancedFilterContext,
+  );
   const { applyAdvancedFilterRelationTargetField } =
     useApplyAdvancedFilterRelationTargetField();
   const { applyAdvancedFilterSourceField } =
     useApplyAdvancedFilterSourceField();
   const { pushFocusForLeafFieldValuePicker } =
     usePushFocusForLeafFieldValuePicker();
-  const { objectMetadataItem: workspaceMemberObjectMetadataItem } =
-    useObjectMetadataItem({
-      objectNameSingular: StandardObjectNameSingular.WorkspaceMember,
-    });
+  const objectMetadataItemsByIdMap = useAtomStateValue(
+    objectMetadataItemsByIdMapSelector,
+  );
   const targetObjectMetadataId = isManyToOneRelationField(
     sourceFieldMetadataItem,
   )
@@ -48,6 +54,13 @@ export const AdvancedFilterRelationTargetFieldSelectMenu = ({
   const isWorkspaceMemberTarget =
     sourceFieldMetadataItem.relation.targetObjectMetadata.nameSingular ===
     StandardObjectNameSingular.WorkspaceMember;
+
+  const recordEntryObjectMetadataItem =
+    isWorkspaceMemberTarget || shouldOfferRecordEntryForEveryRelation
+      ? objectMetadataItemsByIdMap.get(
+          sourceFieldMetadataItem.relation.targetObjectMetadata.id,
+        )
+      : undefined;
 
   const handleSelectTargetField = (
     relationTargetFieldMetadataItem: FieldMetadataItem,
@@ -75,13 +88,21 @@ export const AdvancedFilterRelationTargetFieldSelectMenu = ({
         {sourceFieldMetadataItem.label}
       </Dropdown.Back>
       <Dropdown.Section>
-        {isWorkspaceMemberTarget && (
+        {isDefined(recordEntryObjectMetadataItem) && (
           <>
             <Dropdown.ActionItem
               onClick={handleSelectRelationRecord}
-              startIcon={<IconUserCircle />}
+              startIcon={
+                isWorkspaceMemberTarget ? (
+                  <IconUserCircle />
+                ) : (
+                  <SelectOptionIcon
+                    Icon={getIcon(recordEntryObjectMetadataItem.icon)}
+                  />
+                )
+              }
             >
-              {workspaceMemberObjectMetadataItem.labelSingular}
+              {recordEntryObjectMetadataItem.labelSingular}
             </Dropdown.ActionItem>
             <Dropdown.Separator />
           </>
