@@ -1,4 +1,7 @@
 import { z } from 'zod';
+
+import { conditionalEvaluationNodeSchema } from '@/conditional-evaluation/validate/utils/conditionalEvaluationNodeSchema';
+
 import { baseTriggerSchema } from './base-trigger-schema';
 
 export const workflowManualTriggerSchema = baseTriggerSchema
@@ -30,6 +33,12 @@ export const workflowManualTriggerSchema = baseTriggerSchema
         ])
         .optional()
         .nullable(),
+      conditionalAvailability: conditionalEvaluationNodeSchema
+        .optional()
+        .nullable()
+        .describe(
+          'Rule deciding when the command is shown, only with SINGLE_RECORD availability. Leave empty to always show it.',
+        ),
     }),
   })
   .describe(

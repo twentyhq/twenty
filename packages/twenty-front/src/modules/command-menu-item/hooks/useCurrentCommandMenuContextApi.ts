@@ -5,6 +5,8 @@ import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
+import { useConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/hooks/useConditionalAvailabilityCurrentUserContext';
+import { getConditionalAvailabilityDevice } from '@/conditional-availability/conditional-availability-user-context/utils/getConditionalAvailabilityDevice';
 import { getCommandMenuContextApiObjectPermissions } from '@/command-menu-item/utils/getCommandMenuContextApiObjectPermissions';
 import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
@@ -43,6 +45,7 @@ import {
 } from 'twenty-shared/types';
 import { isDefined, resolveObjectMetadataLabel } from 'twenty-shared/utils';
 import { useLocation } from 'react-router-dom';
+import { useIsMobile } from 'twenty-ui/utilities';
 
 import { isInboxPath } from '~/utils/isInboxPath';
 
@@ -210,6 +213,9 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
 
   const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
 
+  const currentUserContext = useConditionalAvailabilityCurrentUserContext();
+  const isMobile = useIsMobile();
+
   const currentUser = useAtomStateValue(currentUserState);
   const canImpersonate = currentUser?.canImpersonate === true;
   const canAccessFullAdminPanel = currentUser?.canAccessFullAdminPanel === true;
@@ -235,6 +241,13 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     numberOfSelectedRecords: contextStoreNumberOfSelectedRecords,
     objectPermissions,
     selectedRecords,
+    currentRecord:
+      pageType === ContextStorePageType.Record
+        ? (selectedRecords[0] ?? null)
+        : null,
+    currentRole: currentUserContext.currentRole,
+    currentWorkspaceMember: currentUserContext.currentWorkspaceMember,
+    device: getConditionalAvailabilityDevice({ isMobile, isInSidePanel }),
     featureFlags,
     permissionFlags: permissionFlagMap,
     targetObjectReadPermissions,

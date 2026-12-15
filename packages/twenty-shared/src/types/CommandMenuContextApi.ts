@@ -1,3 +1,5 @@
+import { type ConditionalEvaluationDevice } from '@/conditional-evaluation/common/types/ConditionalEvaluationDevice';
+
 import { type ContextStorePageType } from './ContextStorePageType';
 import { type NativePageKey } from './NativePageKey';
 import { type ObjectPermissions } from './ObjectPermissions';
@@ -19,6 +21,14 @@ export type CommandMenuContextApi = {
   numberOfSelectedRecords: number;
   objectPermissions: ObjectPermissions & { objectMetadataId: string };
   selectedRecords: ObjectRecord[];
+  currentRecord: ObjectRecord | null;
+  currentRole: {
+    universalIdentifier: string | null;
+    readableObjectUniversalIdentifiers: string[];
+    updatableObjectUniversalIdentifiers: string[];
+  };
+  currentWorkspaceMember: { id: string | null };
+  device: ConditionalEvaluationDevice;
   featureFlags: Record<string, boolean>;
   permissionFlags: Record<string, boolean>;
   targetObjectReadPermissions: Record<string, boolean>;

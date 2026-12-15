@@ -4,7 +4,10 @@ import {
   evaluateConditionalEvaluationNode,
 } from 'twenty-shared/conditional-evaluation';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type CommandMenuContextApi } from 'twenty-shared/types';
+import {
+  type CommandMenuContextApi,
+  type ExpressionFieldDescriptor,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -13,10 +16,12 @@ export const evaluateCommandMenuItemRule = ({
   conditionalRule,
   conditionalExpression,
   commandMenuContextApi,
+  fields,
 }: {
   conditionalRule: ConditionalEvaluationNode | null | undefined;
   conditionalExpression: string | null | undefined;
   commandMenuContextApi: CommandMenuContextApi;
+  fields?: ExpressionFieldDescriptor[];
 }): boolean => {
   const isCommandMenuItemConditionalAvailabilityEnabled =
     commandMenuContextApi.featureFlags[
@@ -37,5 +42,6 @@ export const evaluateCommandMenuItemRule = ({
   return evaluateConditionalEvaluationNode({
     node: conditionalRule,
     context: commandMenuContextApi,
+    fields,
   });
 };

@@ -1811,6 +1811,7 @@ input CreateCommandMenuItemInput {
   availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType
+  conditionalAvailability: JSON
   conditionalAvailabilityExpression: String
   conditionalPinnedExpression: String
   coreWorkflowVersionId: UUID
@@ -5862,6 +5863,7 @@ input UpdateCommandMenuItemInput {
   availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType
+  conditionalAvailability: JSON
   engineComponentKey: EngineComponentKey
   hotKeys: [String!]
   icon: String

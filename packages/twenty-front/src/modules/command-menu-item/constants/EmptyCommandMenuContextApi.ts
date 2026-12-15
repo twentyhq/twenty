@@ -1,3 +1,4 @@
+import { EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT } from '@/conditional-availability/conditional-availability-user-context/constants/EmptyConditionalAvailabilityCurrentUserContext';
 import {
   ContextStorePageType,
   type CommandMenuContextApi,
@@ -25,8 +26,9 @@ export const EMPTY_COMMAND_MENU_CONTEXT_API: CommandMenuContextApi = {
     rowLevelPermissionPredicateGroups: [],
   },
   selectedRecords: [],
-  featureFlags: {},
-  permissionFlags: {},
+  currentRecord: null,
+  device: 'DESKTOP',
+  ...EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
   targetObjectReadPermissions: {},
   targetObjectWritePermissions: {},
   canImpersonate: false,

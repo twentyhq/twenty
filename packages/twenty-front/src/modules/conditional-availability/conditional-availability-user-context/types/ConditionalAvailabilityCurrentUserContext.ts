@@ -1,10 +1,6 @@
-export type ConditionalAvailabilityCurrentUserContext = {
-  featureFlags: Record<string, boolean>;
-  permissionFlags: Record<string, boolean>;
-  currentRole: {
-    universalIdentifier: string | null;
-    readableObjectUniversalIdentifiers: string[];
-    updatableObjectUniversalIdentifiers: string[];
-  };
-  currentWorkspaceMember: { id: string | null };
-};
+import { type CommandMenuContextApi } from 'twenty-shared/types';
+
+export type ConditionalAvailabilityCurrentUserContext = Pick<
+  CommandMenuContextApi,
+  'featureFlags' | 'permissionFlags' | 'currentRole' | 'currentWorkspaceMember'
+>;
