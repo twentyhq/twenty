@@ -9,31 +9,6 @@ import { putStreamToUploadUrlOrThrow } from 'src/logic-functions/utils/put-strea
 
 const servers: Server[] = [];
 
-const startUploadServer = async (status: number) => {
-  const received: { body: Buffer; contentType?: string } = {
-    body: Buffer.alloc(0),
-  };
-  const server = createServer((request, response) => {
-    const chunks: Buffer[] = [];
-
-    request.on('data', (chunk: Buffer) => chunks.push(chunk));
-    request.on('end', () => {
-      received.body = Buffer.concat(chunks);
-      received.contentType = request.headers['content-type'];
-      response.writeHead(status).end();
-    });
-  });
-
-  servers.push(server);
-  await new Promise<void>((resolve) => server.listen(0, resolve));
-
-  const address = server.address();
-
-  assert(isDefined(address) && !isString(address));
-
-  return { received, uploadUrl: `http://127.0.0.1:${address.port}/upload` };
-};
-
 const startServer = async (
   handleRequest: Parameters<typeof createServer>[1],
 ) => {
@@ -47,6 +22,24 @@ const startServer = async (
   assert(isDefined(address) && !isString(address));
 
   return `http://127.0.0.1:${address.port}/upload`;
+};
+
+const startUploadServer = async (status: number) => {
+  const received: { body: Buffer; contentType?: string } = {
+    body: Buffer.alloc(0),
+  };
+  const uploadUrl = await startServer((request, response) => {
+    const chunks: Buffer[] = [];
+
+    request.on('data', (chunk: Buffer) => chunks.push(chunk));
+    request.on('end', () => {
+      received.body = Buffer.concat(chunks);
+      received.contentType = request.headers['content-type'];
+      response.writeHead(status).end();
+    });
+  });
+
+  return { received, uploadUrl };
 };
 
 const buildStalledBody = (cancel: () => void) =>
