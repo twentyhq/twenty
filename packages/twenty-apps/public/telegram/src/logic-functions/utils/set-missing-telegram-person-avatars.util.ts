@@ -7,6 +7,7 @@ import {
   TELEGRAM_AVATAR_MAX_SIZE_BYTES,
   TELEGRAM_AVATAR_REQUEST_TIMEOUT_MILLISECONDS,
 } from 'src/constants/telegram-attachments';
+import { getUnipilePrivateDownloadRequest } from 'src/unipile/utils/get-unipile-private-download-request.util';
 import { readStreamWithinSizeLimitOrThrow } from 'src/utils/read-stream-within-size-limit.util';
 
 type PersonAvatarRecord = {
@@ -17,6 +18,7 @@ type PersonAvatarRecord = {
 type TelegramPersonAvatar = {
   personId: string;
   pictureUrl: string;
+  isUnipileDownload?: boolean;
 };
 
 const PERSON_WITHOUT_AVATAR_FILTER = {
@@ -62,12 +64,18 @@ const createDeadlineBoundFetch =
 
 const downloadTelegramPicture = async ({
   pictureUrl,
+  isUnipileDownload,
   deadlineAtMs,
 }: {
   pictureUrl: string;
+  isUnipileDownload?: boolean;
   deadlineAtMs: number;
 }): Promise<{ content: Buffer; mimeType: string }> => {
-  const response = await fetch(pictureUrl, {
+  const { url, headers } = isUnipileDownload
+    ? getUnipilePrivateDownloadRequest(pictureUrl)
+    : { url: pictureUrl, headers: {} };
+  const response = await fetch(url, {
+    headers,
     signal: getRemainingTimeSignal(deadlineAtMs),
   });
 
@@ -151,10 +159,12 @@ const uploadAvatarFile = async ({
 const setPersonAvatar = async ({
   personId,
   pictureUrl,
+  isUnipileDownload,
   deadlineAtMs,
 }: TelegramPersonAvatar & { deadlineAtMs: number }): Promise<void> => {
   const { content, mimeType } = await downloadTelegramPicture({
     pictureUrl,
+    isUnipileDownload,
     deadlineAtMs,
   });
   const filename = `telegram-avatar.${mimeType.replace('image/', '').replace('jpeg', 'jpg')}`;

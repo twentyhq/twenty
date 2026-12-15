@@ -17,8 +17,23 @@ export const setTelegramChatPersonAvatars = ({
     avatars: counterparts.flatMap(({ user, handle }) => {
       const personId = personIdByHandle.get(handle);
 
-      return isDefined(personId) && isNonEmptyString(user.public_picture_url)
-        ? [{ personId, pictureUrl: user.public_picture_url }]
+      if (!isDefined(personId)) {
+        return [];
+      }
+
+      if (isNonEmptyString(user.public_picture_url)) {
+        return [{ personId, pictureUrl: user.public_picture_url }];
+      }
+
+      // Telegram pictures are not public: Unipile serves them behind its API key
+      return isNonEmptyString(user.private_picture_download_url)
+        ? [
+            {
+              personId,
+              pictureUrl: user.private_picture_download_url,
+              isUnipileDownload: true,
+            },
+          ]
         : [];
     }),
     deadlineAtMs,

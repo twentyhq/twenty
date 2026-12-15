@@ -155,6 +155,51 @@ describe('setMissingTelegramPersonAvatars', () => {
     });
   });
 
+  it('downloads a private Unipile picture with the API key', async () => {
+    vi.stubEnv('UNIPILE_API_KEY', 'unipile-key');
+    mockPeople([{ id: 'priya-id', avatarFile: [] }]);
+    mockPictureResponse();
+
+    await setAvatars({
+      avatars: [
+        {
+          personId: 'priya-id',
+          pictureUrl: '/api/v2/acc_1/users/42/picture',
+          isUnipileDownload: true,
+        },
+      ],
+    });
+
+    expect(mocks.fetch).toHaveBeenCalledWith(
+      'https://api.unipile.com/api/v2/acc_1/users/42/picture',
+      expect.objectContaining({ headers: { 'X-API-KEY': 'unipile-key' } }),
+    );
+    expect(getUpdateArgs().data).toEqual({
+      avatarFile: [{ fileId: 'file-id', label: 'telegram-avatar.jpg' }],
+    });
+    vi.unstubAllEnvs();
+  });
+
+  it('never sends the Unipile API key to another host', async () => {
+    vi.stubEnv('UNIPILE_API_KEY', 'unipile-key');
+    mockPeople([{ id: 'priya-id', avatarFile: [] }]);
+    mockPictureResponse();
+
+    await setAvatars({
+      avatars: [
+        {
+          personId: 'priya-id',
+          pictureUrl: 'https://evil.example.com/picture',
+          isUnipileDownload: true,
+        },
+      ],
+    });
+
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(mocks.mutation).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+  });
+
   it('bounds the upload and update requests by the job deadline', async () => {
     mockPeople([{ id: 'priya-id', avatarFile: [] }]);
     mockPictureResponse();
