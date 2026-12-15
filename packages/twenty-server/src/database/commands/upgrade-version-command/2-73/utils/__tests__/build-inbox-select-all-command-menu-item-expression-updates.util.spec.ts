@@ -7,36 +7,34 @@ import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-comma
 
 const CREATED_AT = '2026-12-01T00:00:00.000Z';
 const NOW = '2026-12-09T00:00:00.000Z';
-const MARK_AS_DONE_UNIVERSAL_IDENTIFIER =
-  'be18e927-4873-496d-bc12-b767b995653f';
-const UNSNOOZE_UNIVERSAL_IDENTIFIER = '0fdab734-1e64-498d-8d3b-606e7f64d224';
-const FORMER_MARK_AS_DONE_EXPRESSION =
-  'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "INBOX")';
+const SNOOZE_UNIVERSAL_IDENTIFIER = '9fbb747d-2e09-4822-a1e5-6792d0a28fb7';
+const FORMER_SNOOZE_EXPRESSION =
+  'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyDefined(selectedRecords, "inboxStatus") and noneEquals(selectedRecords, "inboxStatus.scope", "SNOOZED")';
 
 const buildCommandMenuItem = (
   overrides: Partial<FlatCommandMenuItem>,
 ): FlatCommandMenuItem => ({
   id: 'command-menu-item-id',
-  universalIdentifier: MARK_AS_DONE_UNIVERSAL_IDENTIFIER,
+  universalIdentifier: SNOOZE_UNIVERSAL_IDENTIFIER,
   applicationId: 'application-id',
   applicationUniversalIdentifier:
     TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
   workspaceId: 'workspace-id',
-  label: 'Mark as done',
-  shortLabel: 'Done',
-  icon: 'IconCheck',
-  position: 75,
+  label: 'Snooze',
+  shortLabel: 'Snooze',
+  icon: 'IconZzz',
+  position: 77,
   isPinned: true,
   availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
   conditionalAvailability: null,
-  conditionalAvailabilityExpression: FORMER_MARK_AS_DONE_EXPRESSION,
+  conditionalAvailabilityExpression: FORMER_SNOOZE_EXPRESSION,
   conditionalPinned: null,
   conditionalPinnedExpression: null,
   frontComponentId: null,
   frontComponentUniversalIdentifier: null,
-  engineComponentKey: EngineComponentKey.MARK_AI_CHAT_AS_DONE,
+  engineComponentKey: EngineComponentKey.SNOOZE_AI_CHAT,
   payload: null,
-  hotKeys: ['E'],
+  hotKeys: ['H'],
   workflowVersionId: null,
   coreWorkflowVersionId: null,
   availabilityNativePageKey: null,
@@ -66,13 +64,13 @@ describe('buildInboxSelectAllCommandMenuItemExpressionUpdates', () => {
       buildCommandMenuItem({
         conditionalAvailability: expect.objectContaining({ type: 'GROUP' }),
         conditionalAvailabilityExpression:
-          'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and ((isSelectAll and currentView.presetFilter != "INBOX_DONE" and currentView.presetFilter != "INBOX_CHANNEL_DONE") or (noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "INBOX")))',
+          'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and (isSelectAll or (noneDefined(selectedRecords, "deletedAt") and everyDefined(selectedRecords, "inboxStatus") and noneEquals(selectedRecords, "inboxStatus.scope", "SNOOZED")))',
         updatedAt: NOW,
       }),
     ]);
   });
 
-  it('leaves rewritten, changed and Unsnooze items alone', () => {
+  it('leaves rewritten and customized items alone', () => {
     const [rewrittenCommandMenuItem] =
       buildInboxSelectAllCommandMenuItemExpressionUpdates({
         commandMenuItems: [buildCommandMenuItem({})],
@@ -86,12 +84,36 @@ describe('buildInboxSelectAllCommandMenuItemExpressionUpdates', () => {
           buildCommandMenuItem({
             conditionalAvailabilityExpression: 'numberOfSelectedRecords >= 1',
           }),
-          buildCommandMenuItem({
-            universalIdentifier: UNSNOOZE_UNIVERSAL_IDENTIFIER,
-            conditionalAvailabilityExpression:
-              'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "SNOOZED")',
-          }),
         ],
+        now: NOW,
+      }),
+    ).toEqual([]);
+  });
+
+  it('leaves done, reopen and unsnooze restricted to explicit selections', () => {
+    const commandMenuItems = [
+      {
+        universalIdentifier: 'be18e927-4873-496d-bc12-b767b995653f',
+        scope: 'INBOX',
+      },
+      {
+        universalIdentifier: 'c3166829-0e0e-4821-9851-de5cf18945f3',
+        scope: 'ARCHIVED',
+      },
+      {
+        universalIdentifier: '0fdab734-1e64-498d-8d3b-606e7f64d224',
+        scope: 'SNOOZED',
+      },
+    ].map(({ universalIdentifier, scope }) =>
+      buildCommandMenuItem({
+        universalIdentifier,
+        conditionalAvailabilityExpression: `numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "${scope}")`,
+      }),
+    );
+
+    expect(
+      buildInboxSelectAllCommandMenuItemExpressionUpdates({
+        commandMenuItems,
         now: NOW,
       }),
     ).toEqual([]);

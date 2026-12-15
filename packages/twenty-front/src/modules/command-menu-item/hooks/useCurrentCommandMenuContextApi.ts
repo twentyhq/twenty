@@ -255,7 +255,6 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
         ? {
             id: currentView.id,
             universalIdentifier: currentView.universalIdentifier ?? null,
-            presetFilter: currentView.presetFilter ?? null,
           }
         : null,
   };

@@ -61,17 +61,6 @@ const getAvailableInboxCommands = (...scopes: InboxScope[]) =>
     },
   });
 
-const getAvailableInboxCommandsOnSelectAll = (presetFilter: string) =>
-  getAvailableCommandMenuItemNames({
-    commandMenuItemNames: INBOX_COMMAND_MENU_ITEM_NAMES,
-    context: {
-      isSelectAll: true,
-      currentView: { id: 'view-id', universalIdentifier: null, presetFilter },
-      numberOfSelectedRecords: 40,
-      selectedRecords: [],
-    },
-  });
-
 const getAvailableSubscriptionCommands = (
   ...subscriptions: (boolean | 'assignedToMe')[]
 ) =>
@@ -151,14 +140,25 @@ describe('AI chat inbox command menu items', () => {
     ]);
   });
 
-  it('offers on select all what the view preset allows', () => {
-    expect(getAvailableInboxCommandsOnSelectAll('INBOX_OPEN')).toEqual([
-      'markAiChatAsDone',
+  it('keeps done, reopen and unsnooze off select all', () => {
+    const availableCommandMenuItemNames = getAvailableCommandMenuItemNames({
+      commandMenuItemNames: AI_CHAT_COMMAND_MENU_ITEM_NAMES,
+      context: {
+        isSelectAll: true,
+        currentView: { id: 'view-id', universalIdentifier: null },
+        numberOfSelectedRecords: 40,
+        selectedRecords: [],
+        objectPermissions: { canUpdateObjectRecords: true },
+      },
+    });
+
+    expect(availableCommandMenuItemNames).toEqual([
       'snoozeAiChat',
-    ]);
-    expect(getAvailableInboxCommandsOnSelectAll('INBOX_CHANNEL_DONE')).toEqual([
-      'reopenAiChat',
-      'snoozeAiChat',
+      'subscribeToAiChat',
+      'unsubscribeFromAiChat',
+      'markAiChatAsRead',
+      'markAiChatAsUnread',
+      'assignAiChat',
     ]);
   });
 

@@ -24,20 +24,6 @@ const INBOX_SELECTION_RULE_BY_UNIVERSAL_IDENTIFIER: Record<
     selectedRecordChecks:
       'noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isUnread", false)',
   },
-  'be18e927-4873-496d-bc12-b767b995653f': {
-    minimumNumberOfSelectedRecords: 1,
-    selectedRecordChecks:
-      'noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "INBOX")',
-    selectAllCondition:
-      '(isSelectAll and currentView.presetFilter != "INBOX_DONE" and currentView.presetFilter != "INBOX_CHANNEL_DONE")',
-  },
-  'c3166829-0e0e-4821-9851-de5cf18945f3': {
-    minimumNumberOfSelectedRecords: 1,
-    selectedRecordChecks:
-      'noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "ARCHIVED")',
-    selectAllCondition:
-      '(isSelectAll and currentView.presetFilter != "INBOX_OPEN" and currentView.presetFilter != "INBOX_MENTIONS" and currentView.presetFilter != "INBOX_CHANNEL_OPEN")',
-  },
   '9fbb747d-2e09-4822-a1e5-6792d0a28fb7': {
     minimumNumberOfSelectedRecords: 1,
     selectedRecordChecks:
