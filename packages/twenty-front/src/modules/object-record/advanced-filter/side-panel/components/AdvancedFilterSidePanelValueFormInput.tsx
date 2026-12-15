@@ -14,7 +14,7 @@ import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-
 import { FormDateRangePicker } from '@/object-record/record-field/ui/form-types/components/FormDateRangePicker';
 import { FormRelativeDatePicker } from '@/object-record/record-field/ui/form-types/components/FormRelativeDatePicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
-import { FormWorkspaceMemberFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput';
+import { FormRelationFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput';
 import {
   type FieldMetadata,
   type FieldMultiSelectMetadata,
@@ -252,8 +252,9 @@ export const AdvancedFilterSidePanelValueFormInput = ({
 
   if (isDirectWorkspaceMemberRelationFilter) {
     return (
-      <FormWorkspaceMemberFilterValueInput
+      <FormRelationFilterValueInput
         label=""
+        objectNameSingular={StandardObjectNameSingular.WorkspaceMember}
         defaultValue={recordFilter.value}
         onChange={handleChange}
         onClear={handleClear}

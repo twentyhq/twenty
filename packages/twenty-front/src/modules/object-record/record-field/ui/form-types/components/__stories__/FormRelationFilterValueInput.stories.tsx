@@ -1,4 +1,4 @@
-import { FormWorkspaceMemberFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput';
+import { FormRelationFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput';
 import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
@@ -19,8 +19,8 @@ const StyledContainer = styled.div`
 `;
 
 const meta = {
-  title: 'UI/Data/Field/Form/Input/FormWorkspaceMemberFilterValueInput',
-  component: FormWorkspaceMemberFilterValueInput,
+  title: 'UI/Data/Field/Form/Input/FormRelationFilterValueInput',
+  component: FormRelationFilterValueInput,
   decorators: [
     ObjectMetadataItemsDecorator,
     ComponentDecorator,
@@ -29,13 +29,18 @@ const meta = {
     MemoryRouterDecorator,
   ],
   parameters: { msw: graphqlMocks },
-  args: { label: 'Workspace members', onChange: fn(), defaultValue: '' },
+  args: {
+    label: 'Workspace members',
+    objectNameSingular: 'workspaceMember',
+    onChange: fn(),
+    defaultValue: '',
+  },
   render: function Render(args) {
     const [value, setValue] = useState(args.defaultValue);
 
     return (
       <StyledContainer>
-        <FormWorkspaceMemberFilterValueInput
+        <FormRelationFilterValueInput
           {...args}
           defaultValue={value}
           onChange={(nextValue) => {
@@ -46,7 +51,7 @@ const meta = {
       </StyledContainer>
     );
   },
-} satisfies Meta<typeof FormWorkspaceMemberFilterValueInput>;
+} satisfies Meta<typeof FormRelationFilterValueInput>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -151,6 +156,29 @@ export const LoadingPreventsSelection: Story = {
     expect(me).toBeDisabled();
     await userEvent.click(me);
     expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+  },
+};
+
+export const OtherTargetObject: Story = {
+  args: { label: 'Companies', objectNameSingular: 'company' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Select' }),
+    );
+    const dropdown = within(
+      await body.findByRole('dialog', { name: 'Select companies' }),
+    );
+    await waitFor(() =>
+      expect(
+        dropdown.getByRole('searchbox', { name: 'Search companies' }),
+      ).toBeVisible(),
+    );
+    expect(
+      dropdown.queryByRole('button', { name: 'Me' }),
+    ).not.toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
   },
 };
