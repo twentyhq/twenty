@@ -71,7 +71,13 @@ export const useProcessRecordGroupDrop = () => {
         recordIndexGroupFieldMetadataItem,
       );
       const draggedRecordIds = store.get(draggedRecordIdsCallbackState);
-      const moveRecord = (id: string, position: number | 'last') =>
+      const moveRecord = ({
+        id,
+        position,
+      }: {
+        id: string;
+        position: number | 'last';
+      }) =>
         updateOneRecord({
           objectNameSingular,
           idToUpdate: id,
@@ -87,7 +93,7 @@ export const useProcessRecordGroupDrop = () => {
       ) {
         // Inactive tabs have no loaded positions. Append in order so each move sees the previous one.
         for (const id of draggedRecordIds) {
-          await moveRecord(id, 'last');
+          await moveRecord({ id, position: 'last' });
         }
         return;
       }
@@ -102,8 +108,8 @@ export const useProcessRecordGroupDrop = () => {
         store,
       });
 
-      for (const { id, position } of updatedRecords) {
-        moveRecord(id, position);
+      for (const updatedRecord of updatedRecords) {
+        moveRecord(updatedRecord);
       }
     },
     [
