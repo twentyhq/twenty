@@ -32,9 +32,6 @@
     "@sniptt/guards": "^0.2.0",
     "jose": "^6.2.12"
   },
-  "dependencies": {
-    "@sniptt/guards": "^0.2.0"
-  },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
