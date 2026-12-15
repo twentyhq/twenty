@@ -1,6 +1,6 @@
 import { type DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
-import { type AllowRuleExpression } from '@/sdk/define/conditional-availability/allow-rule-expression.type';
+import { type WithTextConditionalAvailability } from '@/sdk/define/conditional-availability/with-text-conditional-availability.type';
 import { convertRuleExpressionsToText } from '@/sdk/define/conditional-availability/convert-rule-expressions-to-text';
 import { validateConditionalAvailability } from '@/sdk/define/conditional-availability/validate-conditional-availability';
 import {
@@ -9,7 +9,7 @@ import {
 } from 'twenty-shared/application';
 
 export const defineNavigationMenuItem: DefineEntity<
-  AllowRuleExpression<NavigationMenuItemManifest>
+  WithTextConditionalAvailability<NavigationMenuItemManifest>
 > = (config) => {
   const errors: string[] = [];
 

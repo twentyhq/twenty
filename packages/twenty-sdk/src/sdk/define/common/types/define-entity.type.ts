@@ -1,7 +1,7 @@
 import { type ApplicationConfig } from '@/sdk/define/application/application-config';
 import { type CommandMenuItemConfig } from '@/sdk/define/command-menu-items/command-menu-item-config';
 import { type LooseEnumValues } from '@/sdk/define/common/types/loose-enum-values.type';
-import { type AllowRuleExpression } from '@/sdk/define/conditional-availability/allow-rule-expression.type';
+import { type WithTextConditionalAvailability } from '@/sdk/define/conditional-availability/with-text-conditional-availability.type';
 import { type FrontComponentConfig } from '@/sdk/define/front-component/front-component-config';
 import { type IndexConfig } from '@/sdk/define/indexes/index-config';
 import { type LogicFunctionConfig } from '@/sdk/define/logic-functions/logic-function-config';
@@ -56,13 +56,13 @@ export type DefinableEntity =
   | RoleConfig
   | SkillManifest
   | ViewConfig
-  | AllowRuleExpression<StandaloneViewFieldManifest>
-  | AllowRuleExpression<NavigationMenuItemManifest>
+  | WithTextConditionalAvailability<StandaloneViewFieldManifest>
+  | WithTextConditionalAvailability<NavigationMenuItemManifest>
   | InboxChannelManifest
   | RelatedRecordPathManifest
   | PageLayoutConfig
   | PageLayoutTabConfig
-  | AllowRuleExpression<StandalonePageLayoutWidgetManifest>
+  | WithTextConditionalAvailability<StandalonePageLayoutWidgetManifest>
   | PermissionFlagConfig
   | CommandMenuItemConfig
   | SettingsMenuItemConfig

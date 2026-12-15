@@ -34,10 +34,7 @@ describe('definePageLayout', () => {
   it('reports an invalid visibility rule on both a tab and its widget', () => {
     const config = makePageLayoutConfig();
     const [tab] = config.tabs;
-    const conditionalAvailability = {
-      type: 'VARIABLE' as const,
-      path: 'unknownVariable',
-    };
+    const conditionalAvailability = 'unknownVariable == "value"';
 
     const result = definePageLayout({
       ...config,
@@ -61,7 +58,7 @@ describe('definePageLayout', () => {
   });
 
   it('writes ruleExpression visibility rules of a tab and its widget as text', () => {
-    const { and, eq, field } = ruleExpression;
+    const { and, eq, everyEquals, field } = ruleExpression;
     const config = makePageLayoutConfig();
     const [tab] = config.tabs;
 
@@ -76,7 +73,11 @@ describe('definePageLayout', () => {
           ),
           widgets: tab.widgets.map((widget) => ({
             ...widget,
-            conditionalAvailability: eq(field('device'), 'MOBILE'),
+            conditionalAvailability: everyEquals(
+              field('selectedRecords'),
+              'stage',
+              'PROPOSAL',
+            ),
           })),
         },
       ],
@@ -91,7 +92,8 @@ describe('definePageLayout', () => {
         widgets: [
           {
             ...tab.widgets[0],
-            conditionalAvailability: 'device == "MOBILE"',
+            conditionalAvailability:
+              'everyEquals(selectedRecords, "stage", "PROPOSAL")',
           },
         ],
       },

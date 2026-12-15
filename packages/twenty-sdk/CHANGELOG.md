@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- **Visibility rules written as text or with `ruleExpression` for tabs, widgets, navigation menu items and view fields.** Write `conditionalAvailability: 'currentRecord.stage == "PROPOSAL"'` or `eq(field('currentRecord.stage'), 'PROPOSAL')` instead of a `ConditionalEvaluationNode` tree. Trees are still accepted. View fields now accept `conditionalAvailability`, and `twenty app pull` writes these rules as text. Requires Twenty 2.73.
+- **Visibility rules written as text or with `ruleExpression` for tabs, widgets, navigation menu items and view fields.** Write `conditionalAvailability: 'currentRecord.stage == "PROPOSAL"'` or `eq(field('currentRecord.stage'), 'PROPOSAL')` instead of a `ConditionalEvaluationNode` tree, which these define functions no longer accept. `ruleExpression` now also has the array functions visibility rules use, such as `everyEquals` and `someDefined`. View fields now accept `conditionalAvailability`, and `twenty app pull` writes these rules as text. Requires Twenty 2.73.
 
 - **`logoUrl` on the connections returned by `listConnections` and `getConnection`.** The absolute URL of the connection provider's `logo`, or `null` when the provider declares none. Both calls now always request it, so from this SDK version `listConnections` and `getConnection` require Twenty 2.72.
 

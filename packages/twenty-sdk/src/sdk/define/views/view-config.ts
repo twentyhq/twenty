@@ -1,5 +1,5 @@
 import { type ViewManifest } from 'twenty-shared/application';
 
-import { type AllowRuleExpression } from '@/sdk/define/conditional-availability/allow-rule-expression.type';
+import { type WithTextConditionalAvailability } from '@/sdk/define/conditional-availability/with-text-conditional-availability.type';
 
-export type ViewConfig = AllowRuleExpression<ViewManifest>;
+export type ViewConfig = WithTextConditionalAvailability<ViewManifest>;

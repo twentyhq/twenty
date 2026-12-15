@@ -1,9 +1,6 @@
-import { isString } from '@sniptt/guards';
 import {
   type ConditionalEvaluationMetadataName,
-  type ConditionalEvaluationNode,
   parseConditionalEvaluationExpression,
-  validateConditionalEvaluationNode,
 } from 'twenty-shared/conditional-evaluation';
 
 import {
@@ -18,20 +15,14 @@ export const validateConditionalAvailability = ({
 }: {
   metadataName: ConditionalEvaluationMetadataName;
   title: string;
-  conditionalAvailability?: ConditionalEvaluationNode | RuleExpression | string;
+  conditionalAvailability?: RuleExpression | string;
 }): string[] => {
-  const rule = isRuleExpression(conditionalAvailability)
-    ? conditionalAvailability.source
-    : conditionalAvailability;
-  const result = isString(rule)
-    ? parseConditionalEvaluationExpression({
-        expression: rule,
-        metadataName,
-      })
-    : validateConditionalEvaluationNode({
-        metadataName,
-        node: rule,
-      });
+  const result = parseConditionalEvaluationExpression({
+    expression: isRuleExpression(conditionalAvailability)
+      ? conditionalAvailability.source
+      : conditionalAvailability,
+    metadataName,
+  });
 
   return result.isValid
     ? []

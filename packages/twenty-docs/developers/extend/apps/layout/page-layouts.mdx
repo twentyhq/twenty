@@ -118,8 +118,6 @@ conditionalAvailability: and(
 ),
 ```
 
-A rule can also be a `ConditionalEvaluationNode` tree, whose `FIELD` nodes hold the field's universal identifier instead of its name.
-
 A rule can also depend on what the current member's role can do with an object. `currentRole.readableObjectUniversalIdentifiers` and `currentRole.updatableObjectUniversalIdentifiers` list the objects whose records the role can read and update. This rule matches members who can update companies:
 
 ```ts
