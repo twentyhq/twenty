@@ -1467,6 +1467,54 @@ Punti chiave:
 * Il tipo MIME viene rilevato dal contenuto del file una volta caricato, quindi non c'è nulla da dichiarare.
 * L'`url` restituito è un URL firmato che puoi usare per accedere al file caricato.
 
+Per un file troppo grande da contenere in memoria, come la registrazione di una chiamata, esegui invece lo streaming. Richiedi all'API dei metadati una destinazione di caricamento con la mutazione `createFileUpload`, invia il corpo con `uploadOrThrow` da `twenty-sdk/logic-function`, quindi confermalo con la mutazione `completeFileUpload`:
+
+```ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { uploadOrThrow } from 'twenty-sdk/logic-function';
+
+const download = await fetch(recordingUrl);
+const sizeBytes = Number(download.headers.get('content-length') ?? Number.NaN);
+
+// The upload declares its size up front, so refuse a download of unknown length
+if (!download.ok || !download.body || !Number.isSafeInteger(sizeBytes)) {
+  throw new Error(`Cannot stream ${recordingUrl}: no body or no known length`);
+}
+
+const metadataApiClient = new MetadataApiClient({ runAs: 'application' });
+const { createFileUpload: uploadTarget } = await metadataApiClient.mutation({
+  createFileUpload: {
+    __args: {
+      filename: 'recording.mp3',
+      size: sizeBytes,
+      fileFolder: 'FilesField',
+      fieldMetadataUniversalIdentifier: 'your-file-field-universal-identifier',
+    },
+    fileId: true,
+    uploadUrl: true,
+    contentType: true,
+  },
+});
+
+if (!uploadTarget) {
+  throw new Error('createFileUpload returned no upload target');
+}
+
+await uploadOrThrow({
+  body: download.body,
+  sizeBytes,
+  uploadUrl: uploadTarget.uploadUrl,
+  contentType: uploadTarget.contentType,
+  signal: AbortSignal.timeout(100_000),
+});
+
+await metadataApiClient.mutation({
+  completeFileUpload: { __args: { fileId: uploadTarget.fileId }, id: true },
+});
+```
+
+Invia il corpo tramite `node:http` senza memorizzarlo nel buffer e genera `UploadFailedError` (con `statusCode`) quando il caricamento restituisce uno stato non 2xx. Passa `onProgress: (uploadedBytes) => ...` per monitorare il caricamento; viene chiamato dopo ogni blocco con i byte inviati finora.
+
 </Accordion>
 </AccordionGroup>
 

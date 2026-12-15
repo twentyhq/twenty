@@ -1471,6 +1471,54 @@ Puncte cheie:
 * Tipul MIME este detectat din conținutul fișierului după încărcare, deci nu există nimic de declarat.
 * `url` returnat este un URL semnat pe care îl puteți folosi pentru a accesa fișierul încărcat.
 
+Pentru un fișier prea mare pentru a fi păstrat în memorie, cum ar fi o înregistrare a unui apel, transmiteți-l ca flux în schimb. Solicitați API-ului de metadate o țintă de încărcare cu mutația `createFileUpload`, trimiteți corpul cu `uploadOrThrow` din `twenty-sdk/logic-function`, apoi confirmați-l cu mutația `completeFileUpload`:
+
+```ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { uploadOrThrow } from 'twenty-sdk/logic-function';
+
+const download = await fetch(recordingUrl);
+const sizeBytes = Number(download.headers.get('content-length') ?? Number.NaN);
+
+// The upload declares its size up front, so refuse a download of unknown length
+if (!download.ok || !download.body || !Number.isSafeInteger(sizeBytes)) {
+  throw new Error(`Cannot stream ${recordingUrl}: no body or no known length`);
+}
+
+const metadataApiClient = new MetadataApiClient({ runAs: 'application' });
+const { createFileUpload: uploadTarget } = await metadataApiClient.mutation({
+  createFileUpload: {
+    __args: {
+      filename: 'recording.mp3',
+      size: sizeBytes,
+      fileFolder: 'FilesField',
+      fieldMetadataUniversalIdentifier: 'your-file-field-universal-identifier',
+    },
+    fileId: true,
+    uploadUrl: true,
+    contentType: true,
+  },
+});
+
+if (!uploadTarget) {
+  throw new Error('createFileUpload returned no upload target');
+}
+
+await uploadOrThrow({
+  body: download.body,
+  sizeBytes,
+  uploadUrl: uploadTarget.uploadUrl,
+  contentType: uploadTarget.contentType,
+  signal: AbortSignal.timeout(100_000),
+});
+
+await metadataApiClient.mutation({
+  completeFileUpload: { __args: { fileId: uploadTarget.fileId }, id: true },
+});
+```
+
+Acesta trimite corpul prin `node:http` fără a-l stoca în tampon și lansează `UploadFailedError` (cu `statusCode`) atunci când încărcarea răspunde cu un status care nu este 2xx. Transmiteți `onProgress: (uploadedBytes) => ...` pentru a urmări încărcarea; acesta este apelat după fiecare fragment cu octeții trimiși până în acel moment.
+
 </Accordion>
 </AccordionGroup>
 
