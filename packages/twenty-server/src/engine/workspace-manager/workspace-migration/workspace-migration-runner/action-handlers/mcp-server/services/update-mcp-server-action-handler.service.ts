@@ -54,7 +54,6 @@ export class UpdateMcpServerActionHandlerService extends WorkspaceMigrationRunne
     const mcpServerRepository =
       queryRunner.manager.getRepository<McpServerEntity>(McpServerEntity);
 
-    // The cached tools describe the server at the previous url, so clearing them makes the next tool catalog fetch them again.
     await mcpServerRepository.update(
       { id: entityId, workspaceId },
       {
