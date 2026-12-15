@@ -21,7 +21,7 @@ import { FrontComponentBuilderBaseTool } from 'src/engine/metadata-modules/ai/ai
   accessPolicy: FRONT_COMPONENT_BUILDER_TOOL_ACCESS_POLICY,
   icon: 'IconLayoutGridAdd',
   description:
-    'Create or revise a frontend component preview with sample data. Inspect object metadata first. Choose one surface, DASHBOARD or RECORD_PAGE. Pass previousDraftId to revise a draft. Returns draftId and checksum after compilation, without saving the component or confirming browser rendering. Use get_front_component_draft to read reported browser errors. If previewUrl is returned, offer it as an optional preview. Use publish_front_component with the returned draftId and checksum to save.' +
+    'Create or revise a frontend component preview with sample data. Inspect object metadata first. Choose one surface, DASHBOARD or RECORD_PAGE. Pass previousDraftId to revise a draft. Returns draftId and checksum after compilation, without saving the component or confirming browser rendering. Use get_front_component_draft to read reported browser errors. If previewUrl is non-null, offer it as an optional preview. Use publish_front_component with the returned draftId and checksum to save.' +
     FRONT_COMPONENT_UI_INSTRUCTIONS,
 })
 export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<
@@ -45,25 +45,24 @@ export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<
       context,
     });
 
-    if (context.isMcpClientCall && isDefined(context.authContext)) {
-      const previewUrl = this.workspaceDomainsService.buildWorkspaceURL({
-        workspace: context.authContext.workspace,
-        pathname: getAppPath(AppPath.FrontComponentPreview, {
-          draftId: result.draftId,
-        }),
-      });
-
-      return {
-        success: true,
-        message: `Component compiled. The optional preview link expires at ${result.expiresAt}.`,
-        result: { ...result, previewUrl: previewUrl.toString() },
-      };
-    }
+    const previewUrl =
+      context.isMcpClientCall && isDefined(context.authContext)
+        ? this.workspaceDomainsService
+            .buildWorkspaceURL({
+              workspace: context.authContext.workspace,
+              pathname: getAppPath(AppPath.FrontComponentPreview, {
+                draftId: result.draftId,
+              }),
+            })
+            .toString()
+        : null;
 
     return {
       success: true,
-      message: 'Component preview built with sample data.',
-      result,
+      message: isDefined(previewUrl)
+        ? `Component compiled. The optional preview link expires at ${result.expiresAt}.`
+        : 'Component preview built with sample data.',
+      result: { ...result, previewUrl },
     };
   }
 }
