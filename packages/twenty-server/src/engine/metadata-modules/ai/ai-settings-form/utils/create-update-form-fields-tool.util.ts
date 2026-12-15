@@ -36,6 +36,12 @@ const buildValueSchema = ({
           z
             .object({
               label: z.string().trim().min(1),
+              value: z
+                .string()
+                .optional()
+                .describe(
+                  'The value of an item that already has one, to keep even when you rename it. Leave it out for a new item.',
+                ),
               ...(isNonEmptyArray(itemColors) && {
                 color: z.enum(itemColors).optional(),
               }),

@@ -14,6 +14,7 @@ describe('convertSettingsFormAiListToSelectOptions', () => {
     const options = convertSettingsFormAiListToSelectOptions({
       items: [{ label: 'Lost' }, { label: 'won' }],
       currentOptions: [WON_OPTION],
+      isDefaultOptionValue: () => false,
     });
 
     expect(
@@ -29,6 +30,7 @@ describe('convertSettingsFormAiListToSelectOptions', () => {
     const [option] = convertSettingsFormAiListToSelectOptions({
       items: [{ label: 'Won', color: 'red' }],
       currentOptions: [WON_OPTION],
+      isDefaultOptionValue: () => false,
     });
 
     expect(option.color).toBe('red');
@@ -38,8 +40,19 @@ describe('convertSettingsFormAiListToSelectOptions', () => {
     const [option] = convertSettingsFormAiListToSelectOptions({
       items: [{ label: 'Won', color: 'chartreuse' }],
       currentOptions: [WON_OPTION],
+      isDefaultOptionValue: () => false,
     });
 
     expect(option.color).toBe('green');
+  });
+
+  it('should rename the option the value points to', () => {
+    const options = convertSettingsFormAiListToSelectOptions({
+      items: [{ label: 'Signed', value: 'WON' }],
+      currentOptions: [WON_OPTION],
+      isDefaultOptionValue: () => false,
+    });
+
+    expect(options).toEqual([{ ...WON_OPTION, label: 'Signed' }]);
   });
 });
