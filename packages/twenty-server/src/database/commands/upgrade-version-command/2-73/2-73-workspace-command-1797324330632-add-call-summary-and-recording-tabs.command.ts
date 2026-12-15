@@ -14,6 +14,7 @@ import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-la
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
+import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const CALL_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER =
@@ -166,12 +167,9 @@ export class AddCallSummaryAndRecordingTabsCommand extends ProvisionedWorkspaceC
       );
 
     if (validateAndBuildResult.status === 'fail') {
-      throw new Error(
-        `Failed to add the Call Summary and Recording tabs for workspace ${workspaceId}: ${JSON.stringify(
-          validateAndBuildResult,
-          null,
-          2,
-        )}`,
+      throw new WorkspaceMigrationBuilderException(
+        validateAndBuildResult,
+        `Failed to add the Call Summary and Recording tabs for workspace ${workspaceId}`,
       );
     }
 

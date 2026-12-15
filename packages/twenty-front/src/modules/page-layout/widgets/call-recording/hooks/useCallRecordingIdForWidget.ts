@@ -37,13 +37,19 @@ export const useCallRecordingIdForWidget = ({
     skip: shouldSkipLookup || targetKind !== 'call',
   });
 
-  const callRecordingId =
-    targetKind === 'callRecording'
-      ? targetRecordId
-      : targetKind === 'call'
-        ? (callLookup.data?.callRecordingIdForCall ?? undefined)
-        : (calendarEventLookup.data?.callRecordingIdForCalendarEvent ??
-          undefined);
+  const callRecordingIdByTargetKind = {
+    callRecording: targetRecordId,
+    call: callLookup.data?.callRecordingIdForCall ?? undefined,
+    calendarEvent:
+      calendarEventLookup.data?.callRecordingIdForCalendarEvent ?? undefined,
+  } satisfies Record<
+    CallRecordingWidgetTarget['targetKind'],
+    string | undefined
+  >;
+
+  const callRecordingId = isDefined(targetKind)
+    ? callRecordingIdByTargetKind[targetKind]
+    : undefined;
 
   const activeLookup = targetKind === 'call' ? callLookup : calendarEventLookup;
   const refetchActiveLookup = activeLookup.refetch;
