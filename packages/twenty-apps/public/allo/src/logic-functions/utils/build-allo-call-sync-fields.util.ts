@@ -81,7 +81,6 @@ export const buildAlloCallSyncFields = ({
     direction,
     status: getCallStatus(call),
     startedAt: startedAt?.toISOString() ?? null,
-    answeredAt: null,
     endedAt: endedAt?.toISOString() ?? null,
     externalId: call.id,
     applicationId,
