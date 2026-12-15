@@ -28,7 +28,6 @@ import { LightIconButton } from 'twenty-ui/components/input';
 import { IconMaximize } from 'twenty-ui/icon';
 import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { useIsMobile } from 'twenty-ui/utilities';
 
 const StyledAdvancedTextFieldContainerWrapper = styled.div<{
   hasFieldChrome: boolean;
@@ -86,13 +85,11 @@ const StyledEditorActionButtonContainer = styled.div<{
 `;
 
 const StyledFullScreenEditorContainer = styled.div`
-  background-color: ${themeCssVariables.background.secondary};
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.md};
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: ${themeCssVariables.spacing[2]};
+  padding-block: ${themeCssVariables.spacing[5]};
+  padding-inline: max(0px, (100% - 768px) / 2);
 `;
 
 type FormAdvancedTextFieldInputProps = {
@@ -149,7 +146,6 @@ export const FormAdvancedTextFieldInput = ({
   const isFullScreenEnabled = enableFullScreen ?? profile.enableFullScreen;
 
   const instanceId = useId();
-  const isMobile = useIsMobile();
   const [isFullScreen, setIsFullScreen] = useState(false);
 
   const { t } = useLingui();
@@ -237,7 +233,6 @@ export const FormAdvancedTextFieldInput = ({
   const { renderFullScreenModal } = useFullScreenModal({
     links: breadcrumbLinks,
     onClose: () => handleFullScreenChange(false),
-    hasClosePageButton: !isMobile,
   });
 
   const handleEditorReady = useCallback(
