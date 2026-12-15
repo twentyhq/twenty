@@ -49,6 +49,7 @@ import {
   getObjectMetadataId,
   resolveConfigurationFieldNamesToIds,
 } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-field-names-to-metadata-ids.util';
+import { buildPageLayoutToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-tool-output.util';
 
 const widgetSchema = z.strictObject({
   id: z
@@ -142,7 +143,6 @@ const spreadVerticalListIndexes = ({
     widget.position?.layoutMode === PageLayoutTabLayoutMode.VERTICAL_LIST
       ? widget.position.index
       : 0;
-  let previousIndex = -1;
 
   return [...widgets]
     .sort(
@@ -151,23 +151,29 @@ const spreadVerticalListIndexes = ({
         Number(placedWidgetIds.has(widgetB.id)) -
           Number(placedWidgetIds.has(widgetA.id)),
     )
-    .map((widget) => {
-      const index =
-        indexOf(widget) > previousIndex ? indexOf(widget) : previousIndex + 1;
+    .reduce<{ spreadWidgets: MergedWidget[]; previousIndex: number }>(
+      ({ spreadWidgets, previousIndex }, widget) => {
+        const index = Math.max(indexOf(widget), previousIndex + 1);
 
-      previousIndex = index;
-
-      return index === indexOf(widget)
-        ? widget
-        : {
-            ...widget,
-            position: {
-              ...widget.position,
-              layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-              index,
-            },
-          };
-    });
+        return {
+          spreadWidgets: [
+            ...spreadWidgets,
+            index === indexOf(widget)
+              ? widget
+              : {
+                  ...widget,
+                  position: {
+                    ...widget.position,
+                    layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+                    index,
+                  },
+                },
+          ],
+          previousIndex: index,
+        };
+      },
+      { spreadWidgets: [], previousIndex: -1 },
+    ).spreadWidgets;
 };
 
 type MergedTree = {
@@ -823,7 +829,7 @@ export class SavePageLayoutTool extends BaseTool<typeof savePageLayoutSchema> {
           authContext: context.authContext,
         },
       );
-    const output = this.pageLayoutToolService.buildPageLayoutToolOutput({
+    const output = buildPageLayoutToolOutput({
       pageLayout,
       dashboardId: dashboard?.id,
       maps: await this.pageLayoutToolService.getWidgetToolOutputMaps(

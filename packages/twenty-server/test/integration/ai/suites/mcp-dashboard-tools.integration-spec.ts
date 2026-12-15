@@ -44,7 +44,7 @@ type DuplicatedPageLayout = {
   name: string;
 };
 
-const gridPosition = (row: number, column: number) => ({
+const gridPosition = ({ row, column }: { row: number; column: number }) => ({
   layoutMode: 'GRID',
   row,
   column,
@@ -403,7 +403,7 @@ describe('MCP dashboard tools (integration)', () => {
                   title: 'Deals by stage',
                   type: 'GRAPH',
                   objectName: 'opportunity',
-                  position: gridPosition(0, 0),
+                  position: gridPosition({ row: 0, column: 0 }),
                   configuration: {
                     configurationType: 'BAR_CHART',
                     aggregateFieldName: 'id',
@@ -415,7 +415,7 @@ describe('MCP dashboard tools (integration)', () => {
                 {
                   title: 'Notes',
                   type: 'STANDALONE_RICH_TEXT',
-                  position: gridPosition(0, 4),
+                  position: gridPosition({ row: 0, column: 4 }),
                   configuration: {
                     configurationType: 'STANDALONE_RICH_TEXT',
                     body: { markdown: 'Draft' },
@@ -474,7 +474,7 @@ describe('MCP dashboard tools (integration)', () => {
                 title: 'Incomplete',
                 type: 'GRAPH',
                 objectName: 'opportunity',
-                position: gridPosition(4, 0),
+                position: gridPosition({ row: 4, column: 0 }),
                 configuration: { configurationType: 'PIE_CHART' },
               },
             ],

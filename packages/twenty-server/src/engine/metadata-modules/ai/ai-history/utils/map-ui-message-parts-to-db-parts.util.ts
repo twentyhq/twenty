@@ -71,6 +71,8 @@ export const mapUIMessagePartsToDBParts = (
         case 'data-thread-title':
           // Thread title is a transient notification for the client
           return null;
+        case 'custom':
+          return null;
         default: {
           if (isToolUIPart(part)) {
             return {

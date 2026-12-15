@@ -4,13 +4,13 @@ import { StandardSkillContentUpdateCommandRunner } from 'src/database/commands/u
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-skill.constant';
 
-@RegisteredWorkspaceCommand('2.73.0', 1797345931109)
+@RegisteredWorkspaceCommand('2.73.0', 1797353705764)
 @Command({
-  name: 'upgrade:2-73:update-dashboard-building-skill-widget-data-and-tabs',
+  name: 'upgrade:2-73:update-dashboard-building-skill-save-page-layout',
   description:
-    'Update the dashboard-building skill for list_page_layouts, get_page_layout, get_widget_data, multi-tab create_complete_dashboard and relation group-by labels',
+    'Update the dashboard-building skill for save_page_layout',
 })
-export class UpdateDashboardBuildingSkillWidgetDataAndTabsCommand extends StandardSkillContentUpdateCommandRunner {
+export class UpdateDashboardBuildingSkillSavePageLayoutCommand extends StandardSkillContentUpdateCommandRunner {
   protected readonly updatedSkillUniversalIdentifiers = [
     STANDARD_SKILL['dashboard-building'].universalIdentifier,
   ];

@@ -6327,6 +6327,7 @@ export type PageLayoutFilterDefaultValueInput = {
 
 export enum PageLayoutFilterType {
   DATE = 'DATE',
+  NUMBER = 'NUMBER',
   RELATION = 'RELATION',
   SELECT = 'SELECT'
 }
@@ -7946,6 +7947,7 @@ export type SetInboxAttentionPreferencesInput = {
 
 export enum SettingsFormAiFormType {
   FIELD = 'FIELD',
+  OBJECT = 'OBJECT',
   VALIDATION_RULE = 'VALIDATION_RULE'
 }
 

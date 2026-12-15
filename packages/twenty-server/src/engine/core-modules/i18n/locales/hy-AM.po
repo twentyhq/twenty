@@ -700,10 +700,11 @@ msgstr "Ընտրության ֆիլտրը պահանջում է ակտիվ աղ�
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Ընտրության ֆիլտրի աղբյուրի դաշտը պետք է լինի ընտրության կամ բազմակի ընտրության դաշտ"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "Պահանջվում է մուտք գործած զրույց։"
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr ""
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -1933,7 +1934,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "Կրկին կիրառեք կամ հրապարակեք հավելվածը՝ դրա հավելվածի աղբյուրները վերականգնելու համար։"
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "Հաստատեք այս սևագիրն իր սկզբնական զրույցում։"
 
@@ -3605,6 +3606,11 @@ msgstr "Ընտրեք ամսաթվի կամ ամսաթվի և ժամի դաշտ։
 msgid "Choose a many-to-one relation field."
 msgstr "Ընտրեք «many-to-one» կապի դաշտ։"
 
+#. js-lingui-id: iRjTN5
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a number, currency or rating field."
+msgstr ""
+
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a relation field pointing to the filter's object."
@@ -3961,7 +3967,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "Ֆրոնտենդ բաղադրիչի կառուցումը գերազանցում է {maximumOutputMegabytes} MB ելքային սահմանաչափը։"
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "Բաղադրիչի սևագիրը չի գտնվել կամ ժամկետը սպառվել է։"
 
@@ -6921,7 +6927,7 @@ msgid "Filter value is not valid for this operand"
 msgstr "Զտիչի արժեքը վավեր չէ այս օպերանդի համար"
 
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Այս հարաբերության միջոցով զտումը կամ դասավորումը չի աջակցվում։"
 
@@ -11163,6 +11169,11 @@ msgstr "Միայն տեղային աղբյուրից համաժամեցված հ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "Only count, sum, average, min and max can aggregate related records"
 msgstr "Միայն քանակը, գումարը, միջինը, նվազագույնը և առավելագույնը կարող են ագրեգացնել կապակցված գրանցումները"
+
+#. js-lingui-id: zs/Ozz
+#: src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service.ts
+msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
+msgstr ""
 
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
@@ -16502,7 +16513,7 @@ msgid "This draft is being updated. Try again."
 msgstr "Այս սևագիրը թարմացվում է։ Կրկին փորձեք։"
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "Այս սևագիրը փոխարինվել է նորով, պահպանվել է կամ պատկանում է մեկ այլ չաթի։ Սկսեք նոր սևագիր։"
 

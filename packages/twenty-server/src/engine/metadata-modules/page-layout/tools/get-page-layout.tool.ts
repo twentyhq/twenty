@@ -10,6 +10,7 @@ import { PAGE_LAYOUT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/page
 import { DashboardPageLayoutAdapterService } from 'src/engine/metadata-modules/page-layout/tools/services/dashboard-page-layout-adapter.service';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { type PageLayoutToolOutput } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-tool-output.type';
+import { buildPageLayoutToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-tool-output.util';
 
 const getPageLayoutSchema = z.strictObject({
   id: z
@@ -47,7 +48,7 @@ export class GetPageLayoutTool extends BaseTool<typeof getPageLayoutSchema> {
         await this.dashboardPageLayoutAdapterService.findPageLayoutWithDashboardOrThrow(
           { id, workspaceId, authContext },
         );
-      const output = this.pageLayoutToolService.buildPageLayoutToolOutput({
+      const output = buildPageLayoutToolOutput({
         pageLayout,
         dashboardId: dashboard?.id,
         maps: await this.pageLayoutToolService.getWidgetToolOutputMaps(

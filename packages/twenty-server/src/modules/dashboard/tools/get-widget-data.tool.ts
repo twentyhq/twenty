@@ -30,6 +30,7 @@ import { AggregateChartDataService } from 'src/modules/dashboard/chart-data/serv
 import { BarChartDataService } from 'src/modules/dashboard/chart-data/services/bar-chart-data.service';
 import { LineChartDataService } from 'src/modules/dashboard/chart-data/services/line-chart-data.service';
 import { PieChartDataService } from 'src/modules/dashboard/chart-data/services/pie-chart-data.service';
+import { buildPageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-tool-output.util';
 
 const CHART_DISPLAY_SETTINGS = [
   'formattedToRawLookup',
@@ -163,7 +164,7 @@ export class GetWidgetDataTool extends BaseTool<typeof getWidgetDataSchema> {
         flatViewMaps,
       });
       const widgetOutput = {
-        ...this.pageLayoutToolService.buildWidgetToolOutput({
+        ...buildPageLayoutWidgetToolOutput({
           widget,
           maps: await this.pageLayoutToolService.getWidgetToolOutputMaps(
             workspaceId,

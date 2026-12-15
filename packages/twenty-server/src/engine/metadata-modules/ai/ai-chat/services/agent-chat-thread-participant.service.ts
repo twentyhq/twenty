@@ -1,6 +1,7 @@
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { Injectable } from '@nestjs/common';
 
+import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
@@ -38,10 +39,6 @@ import {
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import {
-  AiException,
-  AiExceptionCode,
-} from 'src/engine/metadata-modules/ai/ai.exception';
 
 type BuildParticipantWriteQuery = (args: {
   participantTable: string;
@@ -51,6 +48,8 @@ type BuildParticipantWriteQuery = (args: {
 const NEXT_PARTICIPANT_UPDATED_AT = `GREATEST(clock_timestamp(), participant."updatedAt" + interval '1 millisecond')`;
 
 const ALL_MENTIONS_RESOLVED_AT = `GREATEST(participant."mentionsResolvedAt", participant."lastMentionedAt")`;
+
+const THREAD_SUPPORTS_SUBSCRIPTIONS = `thread."conversationType" IS DISTINCT FROM '${AgentChatThreadConversationType.DIRECT_MESSAGE}'`;
 
 const PARTICIPANT_LOCK_QUERY =
   'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))';
@@ -131,18 +130,22 @@ const INBOX_ACTION_QUERIES: Record<
        "isSubscribed" = true,
        "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
      RETURNING *`,
-  [AgentChatInboxAction.SUBSCRIBE]: ({ participantTable }) =>
+  [AgentChatInboxAction.SUBSCRIBE]: ({ participantTable, threadTable }) =>
     `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId")
-     VALUES ($1, $2)
+     SELECT thread.id, $2 FROM ${threadTable} thread
+     WHERE thread.id = $1 AND ${THREAD_SUPPORTS_SUBSCRIPTIONS}
      ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
        "isSubscribed" = true,
        "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
      RETURNING *`,
   // Files the chat under done and keeps it there whatever happens in it,
   // until the member is mentioned or writes in it again
-  [AgentChatInboxAction.UNSUBSCRIBE]: ({ participantTable }) =>
+  [AgentChatInboxAction.UNSUBSCRIBE]: ({ participantTable, threadTable }) =>
     `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "isSubscribed", "archivedAt")
-     VALUES ($1, $2, false, $3::timestamptz)
+     SELECT thread.id, $2::uuid, false, $3::timestamptz FROM ${threadTable} thread
+     WHERE thread.id = $1 AND ${THREAD_SUPPORTS_SUBSCRIPTIONS}
+       AND thread."assigneeId" IS DISTINCT FROM $2::uuid
+     FOR UPDATE
      ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
        "isSubscribed" = false,
        "archivedAt" = EXCLUDED."archivedAt",
@@ -213,39 +216,19 @@ export class AgentChatThreadParticipantService {
       }
     }
 
-    // The assignee is checked under the thread's lock, which an assignment
-    // takes too, so the member cannot be assigned while unsubscribing
-    const assertIsNotAssignee: AgentChatThreadWriteStep = async ({
-      manager,
-      table,
-      threadId,
-    }) => {
-      const [thread] = await manager.query<{ assigneeId: string | null }[]>(
-        `SELECT "assigneeId" FROM ${table('agentChatThread')} WHERE id = $1 FOR UPDATE`,
-        [threadId],
-      );
-
-      if (thread?.assigneeId === workspaceMemberId) {
-        throw new AiException(
-          'The assignee of a chat cannot unsubscribe from it',
-          AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE,
-        );
-      }
-    };
+    const isSubscriptionChange =
+      action === AgentChatInboxAction.SUBSCRIBE ||
+      action === AgentChatInboxAction.UNSUBSCRIBE;
 
     return this.write({
       ...memberArgs,
       threadIds: uniqueThreadIds,
-      isEveryRowRequired: !isArchiveIfFollowing,
+      isEveryRowRequired: !isArchiveIfFollowing && !isSubscriptionChange,
       buildQuery: isArchiveIfFollowing
         ? buildArchiveIfFollowingQuery
         : INBOX_ACTION_QUERIES[action],
       buildExtraParameters: () =>
         buildInboxActionStampParameters({ action, snoozedUntil: snoozeEnd }),
-      writeThread:
-        action === AgentChatInboxAction.UNSUBSCRIBE
-          ? assertIsNotAssignee
-          : undefined,
       writeChannelCopies,
     });
   }
