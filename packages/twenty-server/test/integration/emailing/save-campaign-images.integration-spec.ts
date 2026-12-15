@@ -148,6 +148,50 @@ describe('Saving a campaign draft with images', () => {
     expect(image.attrs.src).toMatch(PERMANENT_IMAGE_URL_PATTERN);
   });
 
+  it.each([
+    [
+      'another image is refused',
+      undefined,
+      [{ type: 'image', attrs: { src: '[[HEADER_IMAGE_URL]]' } }],
+    ],
+    ['the campaign does not exist', '3f0c2f7e-9a53-4a0e-8f1c-6f2b1f6f0a12', []],
+  ])(
+    'should delete the copied images when %s',
+    async (_description, campaignId, otherContent) => {
+      const chatFile = await uploadChatFile({
+        filename: 'banner.png',
+        content: PNG_CONTENT,
+      });
+      const countEmailImages = async () => {
+        const [{ count }] = await testDataSource.query(
+          `SELECT COUNT(*)::int AS count FROM core."file" WHERE "workspaceId" = $1 AND "path" LIKE 'email-image/%'`,
+          [SEED_APPLE_WORKSPACE_ID],
+        );
+
+        return count;
+      };
+      const emailImageCountBefore = await countEmailImages();
+
+      const output = await executeToolThroughMcp<{ campaignId: string }>({
+        toolName: 'save_campaign',
+        toolArguments: {
+          id: campaignId,
+          body: {
+            type: 'doc',
+            content: [
+              { type: 'image', attrs: { fileId: chatFile.id, src: '' } },
+              ...otherContent,
+            ],
+          },
+        },
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      });
+
+      expect(output.success).toBe(false);
+      expect(await countEmailImages()).toBe(emailImageCountBefore);
+    },
+  );
+
   it('should keep the stored image when the saved body is sent back', async () => {
     const chatFile = await uploadChatFile({
       filename: 'footer.png',

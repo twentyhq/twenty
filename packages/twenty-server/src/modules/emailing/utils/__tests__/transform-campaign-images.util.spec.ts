@@ -47,4 +47,22 @@ describe('transformCampaignImages', () => {
     );
     expect(transformImage).toHaveBeenCalledTimes(2);
   });
+
+  it('should find pictures after a quoted ">" and without quotes', async () => {
+    const [node] = await transformCampaignImages({
+      nodes: [
+        {
+          type: 'html',
+          attrs: {
+            html: '<img alt="Sales > costs" src="https://old.example.com/a.png"><img src=https://old.example.com/b.png?x=1&y=2 width=600>',
+          },
+        },
+      ],
+      transformImage: async ({ fileId }) => ({ fileId, src: STORED_URL }),
+    });
+
+    expect(node.attrs?.html).toBe(
+      `<img alt="Sales > costs" src="${STORED_URL}"><img src="${STORED_URL}" width=600>`,
+    );
+  });
 });

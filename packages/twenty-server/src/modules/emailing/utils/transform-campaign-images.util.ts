@@ -22,8 +22,8 @@ const transformHtmlImages = async ({
 }): Promise<string> => {
   const imageTags = await Promise.all(
     [...html.matchAll(HTML_IMAGE_SRC_PATTERN)].map(
-      async ([imageTag, prefix, quote, rawSrc]) => {
-        const src = decodeHtmlAttributeUrl(rawSrc);
+      async ([imageTag, prefix, quote = '"', quotedSrc, unquotedSrc]) => {
+        const src = decodeHtmlAttributeUrl(quotedSrc ?? unquotedSrc);
         const transformedImage = await transformImage({ fileId: null, src });
 
         return transformedImage.src === src

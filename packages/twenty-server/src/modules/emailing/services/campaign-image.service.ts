@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { EMAIL_IMAGE_MIME_TYPES } from 'twenty-shared/constants';
 import { FileFolder } from 'twenty-shared/types';
@@ -20,6 +20,8 @@ import { transformCampaignImages } from 'src/modules/emailing/utils/transform-ca
 
 @Injectable()
 export class CampaignImageService {
+  private readonly logger = new Logger(CampaignImageService.name);
+
   constructor(
     private readonly applicationService: ApplicationService,
     private readonly fileService: FileService,
@@ -34,24 +36,70 @@ export class CampaignImageService {
   }: {
     document: EmailDocument;
     workspaceId: string;
-  }): Promise<EmailDocument> {
+  }): Promise<{ document: EmailDocument; copiedFileIds: string[] }> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
       );
+    const copiedFileIds: string[] = [];
+    const errors: unknown[] = [];
 
-    return {
-      ...document,
-      content: await transformCampaignImages({
-        nodes: document.content ?? [],
-        transformImage: (image) =>
-          this.storeImageOrThrow({
+    const content = await transformCampaignImages({
+      nodes: document.content ?? [],
+      transformImage: async (image) => {
+        try {
+          const { storedImage, copiedFileId } = await this.storeImageOrThrow({
             image,
             applicationId: workspaceCustomFlatApplication.id,
             workspaceId,
-          }),
-      }),
-    };
+          });
+
+          if (isDefined(copiedFileId)) {
+            copiedFileIds.push(copiedFileId);
+          }
+
+          return storedImage;
+        } catch (error) {
+          errors.push(error);
+
+          return image;
+        }
+      },
+    });
+
+    if (errors.length > 0) {
+      await this.deleteCopiedImages({ fileIds: copiedFileIds, workspaceId });
+
+      throw errors[0];
+    }
+
+    return { document: { ...document, content }, copiedFileIds };
+  }
+
+  async deleteCopiedImages({
+    fileIds,
+    workspaceId,
+  }: {
+    fileIds: string[];
+    workspaceId: string;
+  }): Promise<void> {
+    const deletionResults = await Promise.allSettled(
+      fileIds.map((fileId) =>
+        this.fileStorageService.deleteByFileId({
+          fileId,
+          workspaceId,
+          fileFolder: FileFolder.EmailImage,
+        }),
+      ),
+    );
+
+    deletionResults.forEach((deletionResult, index) => {
+      if (deletionResult.status === 'rejected') {
+        this.logger.warn(
+          `Failed to delete campaign image copy ${fileIds[index]} in workspace ${workspaceId}: ${deletionResult.reason}`,
+        );
+      }
+    });
   }
 
   private async storeImageOrThrow({
@@ -62,7 +110,7 @@ export class CampaignImageService {
     image: CampaignImage;
     applicationId: string;
     workspaceId: string;
-  }): Promise<CampaignImage> {
+  }): Promise<{ storedImage: CampaignImage; copiedFileId: string | null }> {
     const { fileId, src } = image;
     const file = isDefined(fileId)
       ? await this.fileService.getFileById({
@@ -76,7 +124,8 @@ export class CampaignImageService {
         });
 
     if (isDefined(file) && this.isUploadedEmailImage(file)) {
-      const storedFile = file.path.startsWith(`${FileFolder.EmailImage}/`)
+      const isStored = file.path.startsWith(`${FileFolder.EmailImage}/`);
+      const storedFile = isStored
         ? file
         : await this.fileStorageService.copyFileToFolder({
             file,
@@ -86,17 +135,20 @@ export class CampaignImageService {
           });
 
       return {
-        fileId: storedFile.id,
-        src: await this.fileUrlService.signFileByIdUrl({
+        storedImage: {
           fileId: storedFile.id,
-          workspaceId,
-          fileFolder: FileFolder.EmailImage,
-        }),
+          src: await this.fileUrlService.signFileByIdUrl({
+            fileId: storedFile.id,
+            workspaceId,
+            fileFolder: FileFolder.EmailImage,
+          }),
+        },
+        copiedFileId: isStored ? null : storedFile.id,
       };
     }
 
     if (!isDefined(fileId) && this.isExternalUrl(src)) {
-      return image;
+      return { storedImage: image, copiedFileId: null };
     }
 
     throw new EmailingDomainException(
