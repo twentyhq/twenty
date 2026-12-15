@@ -59,5 +59,7 @@ export type { SegmentedControlVariant } from './SegmentedControl/types/Segmented
 export { SelectInput } from './SelectInput/SelectInput';
 export type { SelectInputOption } from './SelectInput/types/SelectInputOption';
 export type { SelectInputProps } from './SelectInput/types/SelectInputProps';
+export { TextArea } from './TextArea/TextArea';
+export type { TextAreaProps } from './TextArea/types/TextAreaProps';
 export { TextInput } from './TextInput/TextInput';
 export type { TextInputProps } from './TextInput/types/TextInputProps';
