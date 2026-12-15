@@ -770,7 +770,8 @@ export class WorkspaceService {
       const hasWorkspaceAnySubscription =
         await this.billingService.hasWorkspaceAnySubscription(workspace.id);
 
-      await this.workspaceRepository.update(workspace.id, {
+      await this.setActivationStatusAndInitializeUpgradeState({
+        workspaceId: workspace.id,
         activationStatus: hasWorkspaceAnySubscription
           ? WorkspaceActivationStatus.ACTIVE
           : WorkspaceActivationStatus.CREATED,
@@ -836,7 +837,8 @@ export class WorkspaceService {
 
     await this.buildWorkspace(workspace.id);
 
-    await this.workspaceRepository.update(workspace.id, {
+    await this.setActivationStatusAndInitializeUpgradeState({
+      workspaceId: workspace.id,
       activationStatus: WorkspaceActivationStatus.PRE_CREATED,
     });
   }
@@ -864,18 +866,17 @@ export class WorkspaceService {
       isDryRun: false,
     });
 
-    await this.setDefaultRoleAndInitializeUpgradeState({
-      workspaceId,
+    await this.workspaceRepository.update(workspaceId, {
       defaultRoleId: memberRoleId,
     });
   }
 
-  private async setDefaultRoleAndInitializeUpgradeState({
+  private async setActivationStatusAndInitializeUpgradeState({
     workspaceId,
-    defaultRoleId,
+    activationStatus,
   }: {
     workspaceId: string;
-    defaultRoleId: string;
+    activationStatus: WorkspaceActivationStatus;
   }): Promise<void> {
     const lastAttemptedInstanceCommand =
       await this.upgradeMigrationService.getLastAttemptedInstanceCommandOrThrow();
@@ -895,7 +896,7 @@ export class WorkspaceService {
 
     try {
       await queryRunner.manager.update(WorkspaceEntity, workspaceId, {
-        defaultRoleId,
+        activationStatus,
       });
 
       await this.upgradeMigrationService.markAsWorkspaceInitial({

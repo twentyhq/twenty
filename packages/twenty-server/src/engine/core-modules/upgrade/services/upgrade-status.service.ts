@@ -15,8 +15,9 @@ import {
   type UpgradeCursor,
 } from 'src/engine/core-modules/upgrade/utils/resolve-completed-version-from-cursor.util';
 
+import { activationStatusIn } from 'src/database/commands/command-runners/utils/activation-status-in.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { buildUpgradableWorkspacesWhere } from 'src/engine/workspace-manager/workspace-version/utils/build-upgradable-workspaces-where.util';
+import { UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES } from 'src/engine/workspace-manager/workspace-version/constants/upgradable-workspace-activation-statuses.constant';
 import { In, Repository } from 'typeorm';
 
 export type LatestUpgradeCommand = UpgradeCursor & {
@@ -387,9 +388,14 @@ export class UpgradeStatusService {
   ): Promise<Pick<WorkspaceEntity, 'id' | 'displayName'>[]> {
     return this.workspaceRepository.find({
       select: ['id', 'displayName'],
-      where: buildUpgradableWorkspacesWhere(
-        workspaceIds && workspaceIds.length > 0 ? In(workspaceIds) : undefined,
-      ),
+      where: {
+        ...(workspaceIds && workspaceIds.length > 0
+          ? { id: In(workspaceIds) }
+          : {}),
+        activationStatus: activationStatusIn(
+          UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES,
+        ),
+      },
       order: { id: 'ASC' },
     });
   }

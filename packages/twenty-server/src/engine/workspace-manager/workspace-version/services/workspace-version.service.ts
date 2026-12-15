@@ -3,8 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { MoreThanOrEqual, QueryRunner, Repository } from 'typeorm';
 
+import { activationStatusIn } from 'src/database/commands/command-runners/utils/activation-status-in.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { buildUpgradableWorkspacesWhere } from 'src/engine/workspace-manager/workspace-version/utils/build-upgradable-workspaces-where.util';
+import { UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES } from 'src/engine/workspace-manager/workspace-version/constants/upgradable-workspace-activation-statuses.constant';
 
 @Injectable()
 export class WorkspaceVersionService {
@@ -15,7 +16,11 @@ export class WorkspaceVersionService {
 
   async hasProvisionedWorkspaces(): Promise<boolean> {
     return this.workspaceRepository.exists({
-      where: buildUpgradableWorkspacesWhere(),
+      where: {
+        activationStatus: activationStatusIn(
+          UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES,
+        ),
+      },
     });
   }
 
@@ -34,11 +39,14 @@ export class WorkspaceVersionService {
 
     const workspaces = await repository.find({
       select: ['id'],
-      where: buildUpgradableWorkspacesWhere(
-        startFromWorkspaceId
-          ? MoreThanOrEqual(startFromWorkspaceId)
-          : undefined,
-      ),
+      where: {
+        activationStatus: activationStatusIn(
+          UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES,
+        ),
+        ...(startFromWorkspaceId
+          ? { id: MoreThanOrEqual(startFromWorkspaceId) }
+          : {}),
+      },
       order: { id: 'ASC' },
       take: workspaceCountLimit,
     });
