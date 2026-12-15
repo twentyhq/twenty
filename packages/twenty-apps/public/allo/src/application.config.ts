@@ -24,6 +24,7 @@ export default defineApplication({
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
   allowedOutboundHosts: [
     'api.withallo.com',
+    'storage.withallo.com',
     'xnqvjxlmomfcdnkluulj.supabase.co',
   ],
   applicationVariables: {
