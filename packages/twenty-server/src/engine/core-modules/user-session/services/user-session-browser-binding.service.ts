@@ -3,9 +3,9 @@ import { Injectable } from '@nestjs/common';
 import { type Request } from 'express';
 import { isDefined } from 'twenty-shared/utils';
 
+import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { UserSessionCookieService } from 'src/engine/core-modules/user-session/services/user-session-cookie.service';
 import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
-import { isSessionSignedInAsUser } from 'src/engine/core-modules/user-session/utils/is-session-signed-in-as-user.util';
 
 @Injectable()
 export class UserSessionBrowserBindingService {
@@ -23,13 +23,22 @@ export class UserSessionBrowserBindingService {
   }): Promise<boolean> {
     const sessionToken =
       this.userSessionCookieService.extractSessionTokenFromRequest(request);
-    const session = isDefined(sessionToken)
-      ? await this.userSessionService.resolveSession(sessionToken)
-      : null;
 
-    return isSessionSignedInAsUser({
-      sessionUserId: session?.payload.userId,
-      userId,
-    });
+    if (!isDefined(sessionToken)) {
+      return false;
+    }
+
+    try {
+      const { payload } =
+        await this.userSessionService.resolveSession(sessionToken);
+
+      return payload.userId === userId;
+    } catch (error) {
+      if (error instanceof AuthException) {
+        return false;
+      }
+
+      throw error;
+    }
   }
 }

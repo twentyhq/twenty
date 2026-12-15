@@ -26,7 +26,14 @@ export class GoogleAPIsOauthRequestCodeStrategy extends GoogleAPIsOauthCommonStr
       accessType: 'offline',
       prompt: 'consent',
       loginHint: req.params.loginHint,
-      state: req.params.state,
+      state: JSON.stringify({
+        transientToken: req.params.transientToken,
+        redirectLocation: req.params.redirectLocation,
+        calendarVisibility: req.params.calendarVisibility,
+        messageVisibility: req.params.messageVisibility,
+        skipMessageChannelConfiguration:
+          req.params.skipMessageChannelConfiguration,
+      }),
     };
 
     return super.authenticate(req, options);

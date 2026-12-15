@@ -13,7 +13,6 @@ type APIsOAuthRequestExtraParams = {
   userId?: string;
   workspaceId?: string;
   skipMessageChannelConfiguration?: string;
-  state?: string;
 };
 
 export const setRequestExtraParams = (
@@ -29,7 +28,6 @@ export const setRequestExtraParams = (
     userId,
     workspaceId,
     skipMessageChannelConfiguration,
-    state,
   } = params;
 
   if (!transientToken) {
@@ -68,9 +66,5 @@ export const setRequestExtraParams = (
   if (skipMessageChannelConfiguration) {
     request.params.skipMessageChannelConfiguration =
       skipMessageChannelConfiguration;
-  }
-
-  if (state) {
-    request.params.state = state;
   }
 };

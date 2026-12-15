@@ -1,19 +1,21 @@
 import { type ExecutionContext, Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { InjectRepository } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
-
+import { Repository } from 'typeorm';
 import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
-import { ConnectedAccountOAuthFlowService } from 'src/engine/core-modules/auth/services/connected-account-oauth-flow.service';
+import { ConnectedAccountOAuthService } from 'src/engine/core-modules/auth/services/connected-account-oauth.service';
 import { GoogleAPIsOauthExchangeCodeForTokenStrategy } from 'src/engine/core-modules/auth/strategies/google-apis-oauth-exchange-code-for-token.auth.strategy';
 import { TransientTokenService } from 'src/engine/core-modules/auth/token/services/transient-token.service';
+import { setRequestExtraParams } from 'src/engine/core-modules/auth/utils/google-apis-set-request-extra-params.util';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
-import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 @Injectable()
 export class GoogleAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
@@ -23,17 +25,18 @@ export class GoogleAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
     private readonly guardRedirectService: GuardRedirectService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly transientTokenService: TransientTokenService,
-    private readonly connectedAccountOAuthFlowService: ConnectedAccountOAuthFlowService,
+    private readonly connectedAccountOAuthService: ConnectedAccountOAuthService,
+    @InjectRepository(WorkspaceEntity)
+    private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
   ) {
     super();
   }
 
   async canActivate(context: ExecutionContext) {
-    let workspace: WorkspaceEntity | null = null;
-
     try {
       const request = context.switchToHttp().getRequest();
+      const state = JSON.parse(request.query.state);
 
       if (
         !this.twentyConfigService.get('MESSAGING_PROVIDER_GMAIL_ENABLED') &&
@@ -45,30 +48,42 @@ export class GoogleAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
         );
       }
 
-      const binding =
-        await this.connectedAccountOAuthFlowService.bindCallbackToBrowser(
-          request,
+      const { userId, workspaceId } =
+        await this.transientTokenService.verifyTransientToken(
+          state.transientToken,
         );
 
-      workspace = binding.workspace;
+      const workspaceHostUrl =
+        await this.connectedAccountOAuthService.verifyCallbackBrowserOrFindWorkspaceHostUrl(
+          { request, userId, workspaceId },
+        );
 
-      if (binding.type === 'redirect') {
-        context.switchToHttp().getResponse().redirect(binding.url);
+      if (isDefined(workspaceHostUrl)) {
+        context.switchToHttp().getResponse().redirect(workspaceHostUrl);
 
         return false;
       }
 
-      await this.transientTokenService.verifyTransientToken(
-        binding.state.transientToken,
-      );
-
       new GoogleAPIsOauthExchangeCodeForTokenStrategy(this.twentyConfigService);
 
-      request.apisOAuthState = binding.state;
+      setRequestExtraParams(request, {
+        transientToken: state.transientToken,
+        redirectLocation: state.redirectLocation,
+        calendarVisibility: state.calendarVisibility,
+        messageVisibility: state.messageVisibility,
+        skipMessageChannelConfiguration: state.skipMessageChannelConfiguration,
+      });
 
       return (await super.canActivate(context)) as boolean;
     } catch (err) {
-      if (err.status === 401 && isDefined(workspace)) {
+      if (err.status === 401) {
+        const request = context.switchToHttp().getRequest();
+        const state = JSON.parse(request.query.state);
+
+        const workspace = await this.getWorkspaceFromTransientToken(
+          state.transientToken,
+        );
+
         const redirectErrorUrl =
           this.workspaceDomainsService.computeWorkspaceRedirectErrorUrl({
             errorMessage:
@@ -89,16 +104,32 @@ export class GoogleAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
       this.guardRedirectService.dispatchErrorFromGuard(
         context,
         err,
-        isDefined(workspace)
-          ? this.workspaceDomainsService.getSubdomainAndCustomDomainFromWorkspaceFallbackOnDefaultSubdomain(
-              workspace,
-            )
-          : this.guardRedirectService.getSubdomainAndCustomDomainFromContext(
-              context,
-            ),
+        this.guardRedirectService.getSubdomainAndCustomDomainFromContext(
+          context,
+        ),
       );
 
       return false;
     }
+  }
+
+  private async getWorkspaceFromTransientToken(
+    transientToken: string,
+  ): Promise<WorkspaceEntity> {
+    const { workspaceId } =
+      await this.transientTokenService.verifyTransientToken(transientToken);
+
+    const workspace = await this.workspaceRepository.findOneBy({
+      id: workspaceId,
+    });
+
+    if (!workspace) {
+      throw new AuthException(
+        `Error extracting workspace from transientToken for Google APIs connect for ${workspaceId}`,
+        AuthExceptionCode.WORKSPACE_NOT_FOUND,
+      );
+    }
+
+    return workspace;
   }
 }

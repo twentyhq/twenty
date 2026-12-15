@@ -7,7 +7,6 @@ import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
-import { ConnectedAccountOAuthFlowService } from 'src/engine/core-modules/auth/services/connected-account-oauth-flow.service';
 import { ConnectedAccountOAuthService } from 'src/engine/core-modules/auth/services/connected-account-oauth.service';
 import { GoogleAPIsOauthRequestCodeStrategy } from 'src/engine/core-modules/auth/strategies/google-apis-oauth-request-code.auth.strategy';
 import { TransientTokenService } from 'src/engine/core-modules/auth/token/services/transient-token.service';
@@ -23,7 +22,6 @@ export class GoogleAPIsOauthRequestCodeGuard extends AuthGuard('google-apis') {
     private readonly twentyConfigService: TwentyConfigService,
     private readonly transientTokenService: TransientTokenService,
     private readonly connectedAccountOAuthService: ConnectedAccountOAuthService,
-    private readonly connectedAccountOAuthFlowService: ConnectedAccountOAuthFlowService,
     private readonly guardRedirectService: GuardRedirectService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
@@ -49,6 +47,18 @@ export class GoogleAPIsOauthRequestCodeGuard extends AuthGuard('google-apis') {
         id: workspaceId,
       });
 
+      setRequestExtraParams(request, {
+        transientToken: request.query.transientToken,
+        redirectLocation: request.query.redirectLocation,
+        calendarVisibility: request.query.calendarVisibility,
+        messageVisibility: request.query.messageVisibility,
+        skipMessageChannelConfiguration:
+          request.query.skipMessageChannelConfiguration,
+        loginHint: request.query.loginHint,
+        userId: userId,
+        workspaceId: workspaceId,
+      });
+
       if (
         !this.twentyConfigService.get('MESSAGING_PROVIDER_GMAIL_ENABLED') &&
         !this.twentyConfigService.get('CALENDAR_PROVIDER_GOOGLE_ENABLED')
@@ -64,25 +74,9 @@ export class GoogleAPIsOauthRequestCodeGuard extends AuthGuard('google-apis') {
         workspaceId,
       });
 
-      const state = await this.connectedAccountOAuthFlowService.startFlow({
+      await this.connectedAccountOAuthService.verifyBrowserIsSignedInAsUser({
         request,
-        response: context.switchToHttp().getResponse(),
         userId,
-        state: {
-          transientToken: request.query.transientToken,
-          workspaceId,
-          redirectLocation: request.query.redirectLocation,
-          calendarVisibility: request.query.calendarVisibility,
-          messageVisibility: request.query.messageVisibility,
-          skipMessageChannelConfiguration:
-            request.query.skipMessageChannelConfiguration,
-        },
-      });
-
-      setRequestExtraParams(request, {
-        transientToken: request.query.transientToken,
-        loginHint: request.query.loginHint,
-        state,
       });
 
       new GoogleAPIsOauthRequestCodeStrategy(this.twentyConfigService);

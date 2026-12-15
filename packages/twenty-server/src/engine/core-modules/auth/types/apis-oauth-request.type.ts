@@ -5,14 +5,12 @@ import {
   type MessageChannelVisibility,
 } from 'twenty-shared/types';
 
-import { type APIsOAuthState } from 'src/engine/core-modules/auth/types/apis-oauth-state.type';
 import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
 
 export type APIsOAuthRequest = Omit<
   Request,
   'user' | 'workspace' | 'workspaceMetadataVersion'
 > & {
-  apisOAuthState?: APIsOAuthState;
   user: {
     firstName?: string | null;
     lastName?: string | null;
