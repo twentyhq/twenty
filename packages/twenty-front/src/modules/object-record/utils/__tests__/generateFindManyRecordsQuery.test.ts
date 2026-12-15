@@ -141,6 +141,26 @@ describe('generateFindManyRecordsQuery with relations with arguments', () => {
     ).toMatch(/totalCount\s+edges/);
   });
 
+  it('omits edges only for the summary when also listing related records', () => {
+    const summary = {
+      ...peopleInParis,
+      aggregateGqlFieldNames: ['minCreatedAt'],
+      recordGqlFields: {},
+    };
+
+    const { query } = generateQuery({
+      shouldIncludeTotalCount: false,
+      extraRecordGqlFields: {
+        people: { id: true },
+        [computeRelationWithArgumentsResponseKey(summary)]: summary,
+      },
+    });
+
+    expect(query).toMatch(/people\s*\{\s*edges/);
+    expect(query).toMatch(/people\([^)]*\)\s*\{\s*minCreatedAt\s*\}/);
+    expect(query).not.toContain('totalCount');
+  });
+
   it('selects a composite field of the related records with its sub-fields', () => {
     const peopleInParisWithEmails: RecordGqlFieldsRelationWithArguments = {
       ...peopleInParis,
