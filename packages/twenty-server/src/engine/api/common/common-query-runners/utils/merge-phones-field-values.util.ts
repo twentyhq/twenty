@@ -23,6 +23,7 @@ export const mergePhonesFieldValues = (
   let primaryPhoneNumber = '';
   let primaryPhoneCountryCode: CountryCode | null = null;
   let primaryPhoneCallingCode = '';
+  let primaryPhoneCategory: string | null = null;
 
   const priorityRecord = recordsWithValues.find(
     (record) => record.recordId === priorityRecordId,
@@ -35,6 +36,7 @@ export const mergePhonesFieldValues = (
     primaryPhoneNumber = priorityRecord.value.primaryPhoneNumber;
     primaryPhoneCountryCode = priorityRecord.value.primaryPhoneCountryCode;
     primaryPhoneCallingCode = priorityRecord.value.primaryPhoneCallingCode;
+    primaryPhoneCategory = priorityRecord.value.primaryPhoneCategory ?? null;
   } else {
     const fallbackRecord = recordsWithValues.find((record) =>
       hasRecordFieldValue(record.value.primaryPhoneNumber),
@@ -44,6 +46,7 @@ export const mergePhonesFieldValues = (
       primaryPhoneNumber = fallbackRecord.value.primaryPhoneNumber;
       primaryPhoneCountryCode = fallbackRecord.value.primaryPhoneCountryCode;
       primaryPhoneCallingCode = fallbackRecord.value.primaryPhoneCallingCode;
+      primaryPhoneCategory = fallbackRecord.value.primaryPhoneCategory ?? null;
     }
   }
 
@@ -55,6 +58,7 @@ export const mergePhonesFieldValues = (
         number: record.value.primaryPhoneNumber,
         countryCode: record.value.primaryPhoneCountryCode,
         callingCode: record.value.primaryPhoneCallingCode,
+        category: record.value.primaryPhoneCategory ?? null,
       });
     }
 
@@ -75,6 +79,7 @@ export const mergePhonesFieldValues = (
     primaryPhoneNumber,
     primaryPhoneCountryCode: primaryPhoneCountryCode!,
     primaryPhoneCallingCode,
+    primaryPhoneCategory,
     additionalPhones: uniquePhones.length > 0 ? uniquePhones : null,
   };
 };

@@ -1,3 +1,5 @@
+import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
+import { MultiItemFieldCategoryDisplay } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryDisplay';
 import { MenuItemWithOptionDropdown } from '@/ui/navigation/menu-item/components/MenuItemWithOptionDropdown';
 import React, { useState } from 'react';
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -22,6 +24,7 @@ type MultiItemFieldMenuItemProps<TValue> = {
   showPrimaryIcon: boolean;
   showSetAsPrimaryButton: boolean;
   showCopyButton?: boolean;
+  category?: FieldMetadataItemOption;
 };
 
 export const MultiItemFieldMenuItem = <TValue,>({
@@ -36,6 +39,7 @@ export const MultiItemFieldMenuItem = <TValue,>({
   showSetAsPrimaryButton,
   showCopyButton,
   onCopy,
+  category,
 }: MultiItemFieldMenuItemProps<TValue>) => {
   const { t } = useLingui();
   const [isHovered, setIsHovered] = useState(false);
@@ -59,7 +63,11 @@ export const MultiItemFieldMenuItem = <TValue,>({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
-      text={<DisplayComponent value={value} />}
+      text={
+        <MultiItemFieldCategoryDisplay category={category}>
+          <DisplayComponent value={value} />
+        </MultiItemFieldCategoryDisplay>
+      }
       isIconDisplayedOnHoverOnly={!showPrimaryIcon}
       RightIcon={!isHovered && showPrimaryIcon ? IconBookmark : null}
       dropdownId={dropdownId}

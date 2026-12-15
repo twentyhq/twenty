@@ -6,6 +6,7 @@ import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common
 import { validateEmailsAdditionalEmailsSubfieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-emails-additional-emails-subfield-or-throw.util';
 import { validateEmailsPrimaryEmailSubfieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-emails-primary-email-subfield-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
+import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
   CommonQueryRunnerException,
   CommonQueryRunnerExceptionCode,
@@ -16,7 +17,9 @@ export const validateEmailsFieldOrThrow = (
   fieldName: string,
 ): {
   primaryEmail?: string | null;
+  primaryEmailCategory?: string | null;
   additionalEmails?: string[] | null;
+  additionalEmailCategories?: Record<string, string> | null;
 } | null => {
   const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
     FieldMetadataType.EMAILS,
@@ -45,6 +48,12 @@ export const validateEmailsFieldOrThrow = (
           `${fieldName}.${subField}`,
         );
         break;
+      case 'primaryEmailCategory':
+        validateTextFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
+        break;
+      case 'additionalEmailCategories':
+        validateRawJsonFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
+        break;
       default:
         throw new CommonQueryRunnerException(
           `Invalid subfield ${subField} for emails field "${fieldName}". ${expectedShapeMessage}`,
@@ -56,6 +65,8 @@ export const validateEmailsFieldOrThrow = (
 
   return value as {
     primaryEmail?: string | null;
+    primaryEmailCategory?: string | null;
     additionalEmails?: string[] | null;
+    additionalEmailCategories?: Record<string, string> | null;
   };
 };

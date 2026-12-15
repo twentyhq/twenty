@@ -148,6 +148,7 @@ export type {
   FieldNumberVariant,
   FieldCurrencyFormat,
   FieldLinksVariant,
+  FieldMetadataCategoriesSettings,
   FieldMetadataSettingsMapping,
   AllFieldMetadataSettings,
   FieldMetadataSettings,

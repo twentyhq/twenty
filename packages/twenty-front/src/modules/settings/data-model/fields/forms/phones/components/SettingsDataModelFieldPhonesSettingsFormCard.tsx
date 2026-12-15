@@ -1,6 +1,7 @@
 import { SettingsFormCard } from '@/settings/components/SettingsFormCard';
 
 import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparator';
+import { SettingsDataModelFieldCategoriesForm } from '@/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm';
 import { SettingsDataModelFieldIsUniqueForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm';
 import { SettingsDataModelFieldMaxValuesForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldMaxValuesForm';
 import { SettingsDataModelFieldOnClickActionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm';
@@ -41,6 +42,12 @@ export const SettingsDataModelFieldPhonesSettingsFormCard = ({
       existingFieldMetadataId={existingFieldMetadataId}
       objectNameSingular={objectNameSingular}
       disabled={disabled}
+    />
+    <SettingsCardSeparator />
+    <SettingsDataModelFieldCategoriesForm
+      disabled={disabled}
+      existingFieldMetadataId={existingFieldMetadataId}
+      fieldType={FieldMetadataType.PHONES}
     />
   </SettingsFormCard>
 );

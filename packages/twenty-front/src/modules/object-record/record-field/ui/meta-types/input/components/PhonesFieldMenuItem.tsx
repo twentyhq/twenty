@@ -1,4 +1,5 @@
 import { PhoneDisplay } from '@/ui/field/display/components/PhoneDisplay';
+import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { MultiItemFieldMenuItem } from './MultiItemFieldMenuItem';
 
 type PhonesFieldMenuItemProps = {
@@ -9,6 +10,7 @@ type PhonesFieldMenuItemProps = {
   phone: { number: string; callingCode: string };
   showPrimaryIcon: boolean;
   showSetAsPrimaryButton: boolean;
+  category?: FieldMetadataItemOption;
 };
 
 export const PhonesFieldMenuItem = ({
@@ -19,6 +21,7 @@ export const PhonesFieldMenuItem = ({
   phone,
   showPrimaryIcon,
   showSetAsPrimaryButton,
+  category,
 }: PhonesFieldMenuItemProps) => {
   return (
     <MultiItemFieldMenuItem
@@ -30,6 +33,7 @@ export const PhonesFieldMenuItem = ({
       DisplayComponent={PhoneDisplay}
       showPrimaryIcon={showPrimaryIcon}
       showSetAsPrimaryButton={showSetAsPrimaryButton}
+      category={category}
     />
   );
 };

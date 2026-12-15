@@ -1,4 +1,5 @@
 import { type FieldMetadataItemRelation } from '@/object-metadata/types/FieldMetadataItemRelation';
+import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { type ZodHelperLiteral } from '@/object-record/record-field/ui/types/ZodHelperLiteral';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type CurrencyCode } from 'twenty-shared/constants';
@@ -108,8 +109,12 @@ export type FieldEmailMetadata = BaseFieldMetadata & {
   settings?: null;
 };
 
+export type FieldCategoriesMetadataSettings = FieldMetadataMultiItemSettings & {
+  categories?: FieldMetadataItemOption[] | null;
+};
+
 export type FieldEmailsMetadata = BaseFieldMetadata & {
-  settings?: FieldMetadataMultiItemSettings | null;
+  settings?: FieldCategoriesMetadataSettings | null;
 };
 
 export type FieldPhoneMetadata = BaseFieldMetadata & {
@@ -198,7 +203,7 @@ export type FieldArrayMetadata = BaseFieldMetadata & {
 };
 
 export type FieldPhonesMetadata = BaseFieldMetadata & {
-  settings?: FieldMetadataMultiItemSettings | null;
+  settings?: FieldCategoriesMetadataSettings | null;
 };
 
 export type FieldTsVectorMetadata = BaseFieldMetadata & {
@@ -246,7 +251,9 @@ export type FieldBooleanValue = boolean;
 
 export type FieldEmailsValue = {
   primaryEmail: string;
+  primaryEmailCategory?: string | null;
   additionalEmails: string[] | null;
+  additionalEmailCategories?: Record<string, string> | null;
 };
 export type FieldLinksValue = {
   primaryLinkLabel: string | null;
@@ -355,18 +362,21 @@ export type PhoneRecord = {
   number: string;
   callingCode: string;
   countryCode: string;
+  category?: string | null;
 };
 
 export type PhoneRecordNullable = {
   number: string | null;
   callingCode: string | null;
   countryCode: string | null;
+  category?: string | null;
 };
 
 export type FieldPhonesValue = {
   primaryPhoneNumber: string | null;
   primaryPhoneCountryCode: string | null;
   primaryPhoneCallingCode?: string | null;
+  primaryPhoneCategory?: string | null;
   additionalPhones?: PhoneRecordNullable[] | null;
 };
 

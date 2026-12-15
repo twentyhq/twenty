@@ -1,6 +1,7 @@
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useEmailsField } from '@/object-record/record-field/ui/meta-types/hooks/useEmailsField';
 import { EmailsFieldMenuItem } from '@/object-record/record-field/ui/meta-types/input/components/EmailsFieldMenuItem';
+import { MultiItemFieldCategorySelect } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect';
 import { MultiItemFieldAddButton } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldAddButton';
 import { MultiItemFieldEditedItem } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldEditedItem';
 import { MultiItemFieldInputRow } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldInputRow';
@@ -11,6 +12,8 @@ import { MULTI_ITEM_FIELD_INPUT_DROPDOWN_ID_PREFIX } from '@/object-record/recor
 import { useMultiItemFieldDismiss } from '@/object-record/record-field/ui/meta-types/input/hooks/useMultiItemFieldDismiss';
 import { useMultiItemInput } from '@/object-record/record-field/ui/meta-types/input/hooks/useMultiItemInput';
 import { useMultiItemSearch } from '@/object-record/record-field/ui/meta-types/input/hooks/useMultiItemSearch';
+import { type EmailRecord } from '@/object-record/record-field/ui/meta-types/input/types/EmailRecord';
+import { createEmailsFromFieldValue } from '@/object-record/record-field/ui/meta-types/input/utils/createEmailsFromFieldValue';
 import { computeUpdatedMultiItemFieldItems } from '@/object-record/record-field/ui/meta-types/input/utils/computeUpdatedMultiItemFieldItems';
 import { type MultiItemFieldInputSpacing } from '@/object-record/record-field/ui/meta-types/input/types/MultiItemFieldInputSpacing';
 import { recordFieldInputIsFieldInErrorComponentState } from '@/object-record/record-field/ui/states/recordFieldInputIsFieldInErrorComponentState';
@@ -18,7 +21,7 @@ import { type FieldEmailsValue } from '@/object-record/record-field/ui/types/Fie
 import { emailsFieldValueSchema } from '@/object-record/record-field/ui/validation-schemas/emailsFieldValueSchema';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useLingui } from '@lingui/react/macro';
-import { useContext, useMemo, useRef } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import { MULTI_ITEM_FIELD_DEFAULT_MAX_VALUES } from 'twenty-shared/constants';
 import { emailSchema, isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
@@ -26,7 +29,7 @@ import { moveArrayItem } from '~/utils/array/moveArrayItem';
 import { toSpliced } from '~/utils/array/toSpliced';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
-const getEmailText = (email: string) => email;
+const getEmailText = ({ email }: EmailRecord) => email;
 
 const validateEmail = (input: string) => ({
   isValid: emailSchema.safeParse(input).success,
@@ -43,22 +46,35 @@ export const EmailsFieldInput = () => {
   );
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const itemInputRef = useRef<HTMLInputElement>(null);
 
-  const emails = useMemo<string[]>(
-    () =>
-      [
-        draftValue?.primaryEmail ? draftValue?.primaryEmail : null,
-        ...(draftValue?.additionalEmails ?? []),
-      ].filter(isDefined),
-    [draftValue?.primaryEmail, draftValue?.additionalEmails],
+  const emails = useMemo<EmailRecord[]>(
+    () => createEmailsFromFieldValue(draftValue),
+    [draftValue],
   );
 
-  const parseStringArrayToEmailsValue = (emails: string[]) => {
+  const categories = fieldDefinition.metadata.settings?.categories ?? [];
+  const hasCategories = isNonEmptyArray(categories);
+
+  const findCategory = (categoryValue?: string | null) =>
+    categories.find((category) => category.value === categoryValue);
+
+  const parseArrayToEmailsValue = (emails: EmailRecord[]) => {
     const [nextPrimaryEmail, ...nextAdditionalEmails] = emails;
+    const additionalEmailCategories = Object.fromEntries(
+      nextAdditionalEmails.flatMap(({ email, category }) =>
+        isDefined(category) ? [[email, category]] : [],
+      ),
+    );
 
     const nextValue: FieldEmailsValue = {
-      primaryEmail: nextPrimaryEmail ?? '',
-      additionalEmails: nextAdditionalEmails,
+      primaryEmail: nextPrimaryEmail?.email ?? '',
+      primaryEmailCategory: nextPrimaryEmail?.category ?? null,
+      additionalEmails: nextAdditionalEmails.map(({ email }) => email),
+      additionalEmailCategories:
+        Object.keys(additionalEmailCategories).length > 0
+          ? additionalEmailCategories
+          : null,
     };
 
     const parseResponse = emailsFieldValueSchema.safeParse(nextValue);
@@ -68,21 +84,21 @@ export const EmailsFieldInput = () => {
     }
   };
 
-  const handleChange = (updatedEmails: string[]) => {
-    const nextValue = parseStringArrayToEmailsValue(updatedEmails);
+  const handleChange = (updatedEmails: EmailRecord[]) => {
+    const nextValue = parseArrayToEmailsValue(updatedEmails);
 
     if (isDefined(nextValue)) {
       setDraftValue(nextValue);
     }
   };
 
-  const handleSubmit = (updatedEmails: string[]) => {
+  const handleSubmit = (updatedEmails: EmailRecord[]) => {
     if (isDeeplyEqual(emails, updatedEmails)) {
       return;
     }
 
     onSubmit?.({
-      newValue: parseStringArrayToEmailsValue(updatedEmails),
+      newValue: parseArrayToEmailsValue(updatedEmails),
       skipClose: true,
     });
   };
@@ -97,13 +113,17 @@ export const EmailsFieldInput = () => {
   const isSingleItemMode = maxNumberOfValues === 1;
   const isLimitReached = emails.length >= maxNumberOfValues;
 
+  const [categoryDraft, setCategoryDraft] = useState<string | null>(() =>
+    isSingleItemMode ? (emails[0]?.category ?? null) : null,
+  );
+
   const {
     isInputOpen,
     editedItemIndex,
     inputValue,
     hasError,
-    startAddingItem,
-    startEditingItem,
+    startAddingItem: startAddingItemInput,
+    startEditingItem: startEditingItemInput,
     closeInput,
     handleInputChange,
     validateInputValue,
@@ -126,6 +146,23 @@ export const EmailsFieldInput = () => {
 
   const isEditingItemInPlace = isDefined(editedItemIndex) && !isSingleItemMode;
 
+  const startAddingItem = () => {
+    setCategoryDraft(null);
+    startAddingItemInput();
+  };
+
+  const startEditingItem = ({ itemIndex }: { itemIndex: number }) => {
+    setCategoryDraft(emails[itemIndex]?.category ?? null);
+    startEditingItemInput({ itemIndex });
+  };
+
+  const getSavedCategory = (itemIndex?: number) =>
+    hasCategories
+      ? categoryDraft
+      : isDefined(itemIndex)
+        ? emails[itemIndex]?.category
+        : null;
+
   const saveInputValue = () => {
     const sanitizedInput = validateInputValue();
 
@@ -138,6 +175,11 @@ export const EmailsFieldInput = () => {
       items: emails,
       editingIndex: editedItemIndex,
       singleItemMode: isSingleItemMode,
+      formatInput: ({ input, itemIndex }): EmailRecord => {
+        const category = getSavedCategory(itemIndex);
+
+        return { email: input, ...(isDefined(category) && { category }) };
+      },
     });
 
     handleChange(updatedEmails);
@@ -153,7 +195,7 @@ export const EmailsFieldInput = () => {
     }
 
     if (isSingleItemMode) {
-      onEnter?.({ newValue: parseStringArrayToEmailsValue(updatedEmails) });
+      onEnter?.({ newValue: parseArrayToEmailsValue(updatedEmails) });
     } else {
       handleSubmit(updatedEmails);
     }
@@ -177,7 +219,7 @@ export const EmailsFieldInput = () => {
   };
 
   const handleEscape = () => {
-    onEscape?.({ newValue: parseStringArrayToEmailsValue(emails) });
+    onEscape?.({ newValue: parseArrayToEmailsValue(emails) });
   };
 
   useMultiItemFieldDismiss({
@@ -191,7 +233,7 @@ export const EmailsFieldInput = () => {
       }
 
       onClickOutside?.({
-        newValue: parseStringArrayToEmailsValue(updatedEmails),
+        newValue: parseArrayToEmailsValue(updatedEmails),
         event,
       });
     },
@@ -248,6 +290,7 @@ export const EmailsFieldInput = () => {
       }
     >
       <MultiItemFieldTextInput
+        ref={itemInputRef}
         autoFocus
         spacing={inputSpacing}
         placeholder={t`Email`}
@@ -258,6 +301,15 @@ export const EmailsFieldInput = () => {
         onEscape={handleEscape}
         shouldPreventTabNavigation
       />
+      {hasCategories && (
+        <MultiItemFieldCategorySelect
+          dropdownId={`${MULTI_ITEM_FIELD_INPUT_DROPDOWN_ID_PREFIX}-${fieldDefinition.metadata.fieldName}-category`}
+          categories={categories}
+          value={categoryDraft}
+          onChange={setCategoryDraft}
+          inputRef={itemInputRef}
+        />
+      )}
     </MultiItemFieldInputRow>
   );
 
@@ -278,7 +330,7 @@ export const EmailsFieldInput = () => {
         ) : undefined
       }
     >
-      {visibleItemEntries?.map(({ item: email, index }, position, entries) =>
+      {visibleItemEntries?.map(({ item, index }, position, entries) =>
         index === editedItemIndex && isEditingItemInPlace ? (
           <MultiItemFieldEditedItem
             key={index}
@@ -294,7 +346,8 @@ export const EmailsFieldInput = () => {
             showPrimaryIcon={index === 0 && emails.length > 1}
             showSetAsPrimaryButton={index > 0}
             showCopyButton={true}
-            email={email}
+            email={item.email}
+            category={findCategory(item.category)}
             onEdit={() => startEditingItem({ itemIndex: index })}
             onSetAsPrimary={() => handleSetAsPrimary(index)}
             onDelete={() => handleDelete(index)}

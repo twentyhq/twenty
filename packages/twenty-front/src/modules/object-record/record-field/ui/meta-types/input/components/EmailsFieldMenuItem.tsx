@@ -1,4 +1,5 @@
 import { EmailDisplay } from '@/ui/field/display/components/EmailDisplay';
+import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { MultiItemFieldMenuItem } from './MultiItemFieldMenuItem';
 
 type EmailsFieldMenuItemProps = {
@@ -11,6 +12,7 @@ type EmailsFieldMenuItemProps = {
   showPrimaryIcon: boolean;
   showSetAsPrimaryButton: boolean;
   showCopyButton: boolean;
+  category?: FieldMetadataItemOption;
 };
 
 export const EmailsFieldMenuItem = ({
@@ -23,6 +25,7 @@ export const EmailsFieldMenuItem = ({
   showSetAsPrimaryButton,
   showCopyButton,
   onCopy,
+  category,
 }: EmailsFieldMenuItemProps) => {
   return (
     <MultiItemFieldMenuItem
@@ -34,6 +37,7 @@ export const EmailsFieldMenuItem = ({
       DisplayComponent={EmailDisplay}
       showPrimaryIcon={showPrimaryIcon}
       showSetAsPrimaryButton={showSetAsPrimaryButton}
+      category={category}
       showCopyButton={showCopyButton}
       onCopy={onCopy}
     />

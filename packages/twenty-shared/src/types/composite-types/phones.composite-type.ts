@@ -27,6 +27,12 @@ export const phonesCompositeType: CompositeType = {
       isIncludedInUniqueConstraint: true,
     },
     {
+      name: 'primaryPhoneCategory',
+      type: FieldMetadataType.TEXT,
+      hidden: false,
+      isRequired: false,
+    },
+    {
       name: 'additionalPhones',
       type: FieldMetadataType.RAW_JSON,
       hidden: false,
@@ -39,6 +45,7 @@ export type AdditionalPhoneMetadata = {
   number: string;
   countryCode: CountryCode;
   callingCode: string;
+  category?: string | null;
 };
 
 type PrimaryPhoneMetadata<

@@ -39,6 +39,9 @@ export const validatePhonesFieldOrThrow = (
       case 'primaryPhoneCallingCode':
         validateTextFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
         break;
+      case 'primaryPhoneCategory':
+        validateTextFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
+        break;
       case 'additionalPhones':
         validateRawJsonFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
         break;

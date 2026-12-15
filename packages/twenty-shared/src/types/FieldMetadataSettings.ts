@@ -1,5 +1,6 @@
 import { type AllowedAddressSubField } from '@/types/AddressFieldsType';
 import { type FieldMetadataMultiItemSettings } from '@/types/FieldMetadataMultiItemSettings';
+import { type FieldMetadataComplexOption } from '@/types/FieldMetadataOptions';
 import { type FieldMetadataType } from '@/types/FieldMetadataType';
 import { type IsExactly } from '@/types/IsExactly';
 import { type RelationOnDeleteAction } from '@/types/RelationOnDeleteAction';
@@ -62,6 +63,11 @@ type FieldMetadataAddressSettings = {
   subFields?: AllowedAddressSubField[];
 };
 
+// Options a user picks from to categorize each phone or email of the field, e.g. Mobile or Work
+export type FieldMetadataCategoriesSettings = {
+  categories?: FieldMetadataComplexOption[] | null;
+};
+
 type FieldMetadataLinksSettings = FieldMetadataMultiItemSettings & {
   type?: FieldLinksVariant;
 };
@@ -80,8 +86,12 @@ export type FieldMetadataSettingsMapping = {
   [FieldMetadataType.ADDRESS]: FieldMetadataAddressSettings | null;
   [FieldMetadataType.MORPH_RELATION]: FieldMetadataRelationSettings;
   [FieldMetadataType.TS_VECTOR]: null;
-  [FieldMetadataType.PHONES]: FieldMetadataMultiItemSettings | null;
-  [FieldMetadataType.EMAILS]: FieldMetadataMultiItemSettings | null;
+  [FieldMetadataType.PHONES]:
+    | (FieldMetadataMultiItemSettings & FieldMetadataCategoriesSettings)
+    | null;
+  [FieldMetadataType.EMAILS]:
+    | (FieldMetadataMultiItemSettings & FieldMetadataCategoriesSettings)
+    | null;
   [FieldMetadataType.LINKS]: FieldMetadataLinksSettings | null;
   [FieldMetadataType.ARRAY]: FieldMetadataMultiItemSettings | null;
   [FieldMetadataType.FILES]: FieldMetadataFilesSettings;

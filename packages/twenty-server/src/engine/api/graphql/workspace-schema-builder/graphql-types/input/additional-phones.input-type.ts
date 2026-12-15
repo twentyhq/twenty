@@ -11,6 +11,7 @@ const AdditionalPhoneInputType = new GraphQLInputObjectType({
     number: { type: GraphQLString },
     callingCode: { type: GraphQLString },
     countryCode: { type: GraphQLString },
+    category: { type: GraphQLString },
   },
 });
 

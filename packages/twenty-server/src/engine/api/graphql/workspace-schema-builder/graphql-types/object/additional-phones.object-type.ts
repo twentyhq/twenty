@@ -11,6 +11,7 @@ const AdditionalPhoneObjectType = new GraphQLObjectType({
     number: { type: GraphQLString },
     callingCode: { type: GraphQLString },
     countryCode: { type: GraphQLString },
+    category: { type: GraphQLString },
   },
 });
 

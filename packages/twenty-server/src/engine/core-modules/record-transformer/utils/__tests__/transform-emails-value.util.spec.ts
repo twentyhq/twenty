@@ -169,4 +169,38 @@ describe('transformEmailsValue', () => {
       additionalEmails: undefined,
     });
   });
+
+  it('should keep categories and lowercase the keys of additionalEmailCategories', () => {
+    const result = transformEmailsValue({
+      primaryEmail: 'USER@EXAMPLE.COM',
+      primaryEmailCategory: 'WORK',
+      additionalEmails: ['Other@Example.com', 'third@example.com'],
+      additionalEmailCategories: {
+        'Other@Example.com': 'PERSONAL',
+        'third@example.com': '',
+      },
+    });
+
+    expect(result).toEqual({
+      primaryEmail: 'user@example.com',
+      primaryEmailCategory: 'WORK',
+      additionalEmails: '["other@example.com","third@example.com"]',
+      additionalEmailCategories: '{"other@example.com":"PERSONAL"}',
+    });
+  });
+
+  it('should clear categories when explicitly set to empty values', () => {
+    const result = transformEmailsValue({
+      primaryEmail: 'user@example.com',
+      primaryEmailCategory: '',
+      additionalEmailCategories: {},
+    });
+
+    expect(result).toEqual({
+      primaryEmail: 'user@example.com',
+      additionalEmails: undefined,
+      primaryEmailCategory: null,
+      additionalEmailCategories: null,
+    });
+  });
 });

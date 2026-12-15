@@ -13,7 +13,9 @@ export const COMPOSITE_FIELD_SUB_FIELD_LABELS: {
   },
   [FieldMetadataType.EMAILS]: {
     primaryEmail: 'Primary Email',
+    primaryEmailCategory: 'Primary Email Category',
     additionalEmails: 'Additional Emails',
+    additionalEmailCategories: 'Additional Email Categories',
   },
   [FieldMetadataType.LINKS]: {
     primaryLinkLabel: 'Link Label',
@@ -24,6 +26,7 @@ export const COMPOSITE_FIELD_SUB_FIELD_LABELS: {
     primaryPhoneNumber: 'Primary Phone Number',
     primaryPhoneCountryCode: 'Primary Phone Country Code',
     primaryPhoneCallingCode: 'Primary Phone Calling Code',
+    primaryPhoneCategory: 'Primary Phone Category',
     additionalPhones: 'Additional Phones',
   },
   [FieldMetadataType.FULL_NAME]: {

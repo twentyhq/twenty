@@ -7,7 +7,9 @@ export const COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES = {
   },
   [FieldMetadataType.EMAILS]: {
     primaryEmail: 'primaryEmail',
+    primaryEmailCategory: 'primaryEmailCategory',
     additionalEmails: 'additionalEmails',
+    additionalEmailCategories: 'additionalEmailCategories',
   },
   [FieldMetadataType.LINKS]: {
     primaryLinkUrl: 'primaryLinkUrl',
@@ -18,6 +20,7 @@ export const COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES = {
     primaryPhoneCallingCode: 'primaryPhoneCallingCode',
     primaryPhoneCountryCode: 'primaryPhoneCountryCode',
     primaryPhoneNumber: 'primaryPhoneNumber',
+    primaryPhoneCategory: 'primaryPhoneCategory',
     additionalPhones: 'additionalPhones',
   },
   [FieldMetadataType.FULL_NAME]: {

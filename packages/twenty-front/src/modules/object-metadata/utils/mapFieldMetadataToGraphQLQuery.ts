@@ -336,7 +336,9 @@ ${mapObjectMetadataToGraphQLQuery({
     return doNotTranslate(`${gqlField}
 {
   primaryEmail
+  primaryEmailCategory
   additionalEmails
+  additionalEmailCategories
 }`);
   }
 
@@ -346,10 +348,12 @@ ${mapObjectMetadataToGraphQLQuery({
       primaryPhoneNumber
       primaryPhoneCountryCode
       primaryPhoneCallingCode
+      primaryPhoneCategory
       additionalPhones {
         number
         callingCode
         countryCode
+        category
       }
     }`);
   }

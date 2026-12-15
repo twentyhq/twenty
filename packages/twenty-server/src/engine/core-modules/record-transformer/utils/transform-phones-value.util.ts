@@ -25,6 +25,7 @@ export type PhonesFieldGraphQLInput =
       primaryPhoneNumber?: string | null;
       primaryPhoneCountryCode?: string | null;
       primaryPhoneCallingCode?: string | null;
+      primaryPhoneCategory?: string | null;
       additionalPhones?: string | Partial<AdditionalPhoneMetadata>[] | null;
     }
   | null
@@ -231,7 +232,12 @@ export const transformPhonesValue = ({
 
   const validatedAdditionalPhones = parsedAdditionalPhones
     .filter((additionalPhone) => isNonEmptyString(additionalPhone.number))
-    .map(validateAndInferPhoneInput);
+    .map((additionalPhone) => ({
+      ...validateAndInferPhoneInput(additionalPhone),
+      ...(isNonEmptyString(additionalPhone.category)
+        ? { category: additionalPhone.category }
+        : {}),
+    }));
 
   return removeUndefinedFields({
     additionalPhones: isEmpty(validatedAdditionalPhones)
@@ -240,5 +246,6 @@ export const transformPhonesValue = ({
     primaryPhoneCallingCode,
     primaryPhoneCountryCode,
     primaryPhoneNumber,
+    primaryPhoneCategory: nullIfEmptyString(primary.primaryPhoneCategory),
   });
 };
