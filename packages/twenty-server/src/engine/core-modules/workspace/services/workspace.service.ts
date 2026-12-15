@@ -766,10 +766,6 @@ export class WorkspaceService {
         this.coreDataSource.manager,
         getWorkspaceSchemaName(workspace.id),
       );
-      await this.agentChatRoleWideAccessService.revokeOrThrow({
-        workspaceId: workspace.id,
-        isDryRun: false,
-      });
 
       const hasWorkspaceAnySubscription =
         await this.billingService.hasWorkspaceAnySubscription(workspace.id);
@@ -865,6 +861,10 @@ export class WorkspaceService {
     await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
       { workspaceId },
     );
+    await this.agentChatRoleWideAccessService.revokeOrThrow({
+      workspaceId,
+      isDryRun: false,
+    });
 
     await this.workspaceRepository.update(workspaceId, {
       defaultRoleId: memberRoleId,
