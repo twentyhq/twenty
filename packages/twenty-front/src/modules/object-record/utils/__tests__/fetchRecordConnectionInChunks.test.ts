@@ -43,13 +43,16 @@ describe('fetchRecordConnectionInChunks', () => {
     });
   });
 
-  it('discards partial results when a later page is missing', async () => {
-    const connection = await fetchRecordConnectionInChunks({
-      recordCount: QUERY_MAX_RECORDS + 1,
-      fetchChunk: async ({ lastCursor }) =>
-        lastCursor === 'next' ? undefined : firstPage,
-    });
+  it.each([undefined, { edges: [] }])(
+    'discards partial results when a later page is incomplete (%p)',
+    async (incompletePage) => {
+      const connection = await fetchRecordConnectionInChunks({
+        recordCount: QUERY_MAX_RECORDS + 1,
+        fetchChunk: async ({ lastCursor }) =>
+          lastCursor === 'next' ? incompletePage : firstPage,
+      });
 
-    expect(connection).toBeUndefined();
-  });
+      expect(connection).toBeUndefined();
+    },
+  );
 });

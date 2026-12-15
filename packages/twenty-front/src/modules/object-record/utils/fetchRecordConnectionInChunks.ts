@@ -3,6 +3,7 @@ import uniqBy from 'lodash.uniqby';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { type RecordGqlConnection } from '@/object-record/graphql/types/RecordGqlConnection';
 import { type RecordGqlConnectionEdgesRequired } from '@/object-record/graphql/types/RecordGqlConnectionEdgesRequired';
 import { type RecordGqlEdge } from '@/object-record/graphql/types/RecordGqlEdge';
 
@@ -20,7 +21,7 @@ export const fetchRecordConnectionInChunks = async ({
 }) => {
   const edges: RecordGqlEdge[] = [];
   let cursor = lastCursor;
-  let firstPageInfo: RecordGqlConnectionEdgesRequired['pageInfo'];
+  let firstPageInfo: RecordGqlConnection['pageInfo'];
 
   while (edges.length < recordCount) {
     const chunk = await fetchChunk({
@@ -28,26 +29,28 @@ export const fetchRecordConnectionInChunks = async ({
       lastCursor: cursor,
     });
 
-    if (!isDefined(chunk)) {
+    const pageInfo: RecordGqlConnection['pageInfo'] = chunk?.pageInfo;
+
+    if (!isDefined(chunk) || !isDefined(pageInfo)) {
       return undefined;
     }
 
-    firstPageInfo ??= chunk.pageInfo;
+    firstPageInfo ??= pageInfo;
     edges.push(...chunk.edges);
 
-    if (!chunk.pageInfo?.hasNextPage || edges.length >= recordCount) {
+    if (!pageInfo.hasNextPage || edges.length >= recordCount) {
       return {
         ...chunk,
         edges: uniqBy(edges, ({ node }) => node.id),
         pageInfo: {
-          ...chunk.pageInfo,
-          startCursor: firstPageInfo?.startCursor,
-          hasPreviousPage: firstPageInfo?.hasPreviousPage,
+          ...pageInfo,
+          startCursor: firstPageInfo.startCursor,
+          hasPreviousPage: firstPageInfo.hasPreviousPage,
         },
       };
     }
 
-    const { endCursor } = chunk.pageInfo;
+    const { endCursor } = pageInfo;
 
     if (
       !isNonEmptyString(endCursor) ||
