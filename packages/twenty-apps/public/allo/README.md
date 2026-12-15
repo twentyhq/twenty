@@ -4,7 +4,7 @@
 
 ## What you get
 
-- **Every finished call logged** as a Call, with its direction, status and timing
+- **Every finished call logged** as a Call, with its direction, status and timing, including when it was answered
 - **Both sides matched**: the other person by phone number, your teammate by email
 - **New contacts added**: a caller with no number in Twenty is matched by name to a person without a phone, or added as a new person when you called them, named if Allo knows their name, otherwise saved with just the number
 - **Filed on the record**: each call shows on the person's record, their company and the opportunities they're the point of contact for
@@ -14,6 +14,8 @@
 
 1. In Allo, open **Settings → API** and create an API key with the **WEBHOOKS_READ_WRITE** scope (needs an Admin or Manager role in Allo). Allo shows the key only once.
 2. In Twenty, open **Settings → Applications → Allo**, click **Add connection** and paste the key.
+
+Connected before answer times were added? Reconnect the key once so its webhook also sends answers.
 
 Self-hosted? Serve Twenty over HTTPS, then claim the Allo app and install it on its owner workspace: Allo sends every call to that workspace, which passes it on to yours.
 

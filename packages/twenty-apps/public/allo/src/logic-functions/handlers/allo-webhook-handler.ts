@@ -1,5 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import { kv, RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
@@ -8,15 +8,93 @@ import {
   type AlloCallSyncResult,
 } from 'src/logic-functions/services/allo-call-sync.service';
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
+import { type AlloCallAnsweredEvent } from 'src/logic-functions/types/allo-call-answered-event.type';
+import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
+import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { type AlloWebhookDelivery } from 'src/logic-functions/types/allo-webhook-delivery.type';
-import { parseAlloWebhookEvent } from 'src/logic-functions/utils/parse-allo-webhook-event.util';
+import { getAlloCallAnswerKey } from 'src/logic-functions/utils/get-allo-call-answer-key.util';
+import {
+  parseAlloWebhookEvent,
+  type ParsedAlloWebhookEvent,
+} from 'src/logic-functions/utils/parse-allo-webhook-event.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 import { verifyStandardWebhookSignature } from 'src/logic-functions/utils/verify-standard-webhook-signature.util';
 
 type AlloWebhookResult =
   | ({ success: true; callId: string } & AlloCallSyncResult)
+  | { success: true; answerOutcome: 'STORED' }
   | { success: true; skipped: true; topic: string }
   | { success: false; error: string };
+
+const toIsoDateOrNull = (value: string | null): string | null => {
+  const time = isNonEmptyString(value) ? Date.parse(value) : Number.NaN;
+
+  return Number.isNaN(time) ? null : new Date(time).toISOString();
+};
+
+const syncCompletedCallOrThrow = async (
+  call: AlloCallCompletedEvent,
+): Promise<AlloWebhookResult> => {
+  const startedAt = toIsoDateOrNull(call.startDate);
+  const answerKey = isDefined(startedAt)
+    ? getAlloCallAnswerKey({
+        direction: call.type,
+        fromNumber: call.fromNumber,
+        toNumber: call.toNumber,
+        startedAt,
+      })
+    : null;
+  const answeredAt = isDefined(answerKey)
+    ? await kv.get<string>(answerKey)
+    : null;
+  const callSyncResult = await new AlloCallSyncService().syncCallOrThrow({
+    call,
+    answeredAt: answeredAt ?? undefined,
+  });
+
+  if (isDefined(answerKey) && isNonEmptyString(answeredAt)) {
+    await kv.delete(answerKey);
+  }
+
+  return { success: true, callId: call.id, ...callSyncResult };
+};
+
+const syncAnswerOrThrow = async (
+  answer: AlloCallAnsweredEvent,
+): Promise<AlloWebhookResult | null> => {
+  const startedAt = toIsoDateOrNull(answer.startedAt);
+  const answeredAt = toIsoDateOrNull(answer.answeredAt);
+
+  if (!isDefined(startedAt) || !isDefined(answeredAt)) {
+    return null;
+  }
+
+  await kv.set(
+    getAlloCallAnswerKey({
+      direction: answer.direction,
+      fromNumber: answer.fromNumber,
+      toNumber: answer.toNumber,
+      startedAt,
+    }),
+    answeredAt,
+  );
+
+  return { success: true, answerOutcome: 'STORED' };
+};
+
+const syncEventOrThrow = async (
+  event: ParsedAlloWebhookEvent,
+): Promise<AlloWebhookResult | null> => {
+  if ('call' in event) {
+    return syncCompletedCallOrThrow(event.call);
+  }
+
+  if ('answer' in event) {
+    return syncAnswerOrThrow(event.answer);
+  }
+
+  return { success: true, skipped: true, topic: event.topic };
+};
 
 const refuseDelivery = ({
   delivery,
@@ -84,21 +162,16 @@ const handleAlloDeliveryOrThrow = async (
     return refuseDelivery({ delivery, error: 'Invalid Allo webhook event' });
   }
 
-  const { call, topic } = event;
-
-  if (!isDefined(call)) {
-    return { success: true, skipped: true, topic };
-  }
-
-  const syncResult = await new AlloCallSyncService()
-    .syncCallOrThrow(call)
-    .catch((error: unknown) => {
-      throw new Error(
-        `saving Allo call ${call.id} of Allo connection ${connectedAccountId} failed: ${toErrorMessage(error)}`,
-      );
+  const syncResult = await syncEventOrThrow(event).catch((error: unknown) => {
+    throw new AlloSyncError({
+      message: `handling Allo ${event.topic}${'call' in event ? ` for call ${event.call.id}` : ''} of Allo connection ${connectedAccountId} failed: ${toErrorMessage(error)}`,
     });
+  });
 
-  return { success: true, callId: call.id, ...syncResult };
+  return (
+    syncResult ??
+    refuseDelivery({ delivery, error: 'Invalid Allo webhook event' })
+  );
 };
 
 // Allo already got its answer from the resolver, so only a retry by Twenty can still save the call

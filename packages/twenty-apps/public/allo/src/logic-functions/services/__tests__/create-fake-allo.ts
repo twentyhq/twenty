@@ -1,7 +1,7 @@
 import { isArray, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
+import { ALLO_WEBHOOK_TOPICS } from 'src/constants/allo-webhook-topics.constant';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 
 type FakeAlloApiKey = {
@@ -69,7 +69,7 @@ export const createFakeAllo = () => {
   const storeWebhook = (webhook: FakeAlloWebhook) => {
     clock.tick += 1;
     webhooks.set(webhook.id, {
-      topics: [ALLO_CALL_COMPLETED_TOPIC],
+      topics: ALLO_WEBHOOK_TOPICS,
       created_at: new Date(CLOCK_START + clock.tick * 1_000).toISOString(),
       ...webhook,
     });
