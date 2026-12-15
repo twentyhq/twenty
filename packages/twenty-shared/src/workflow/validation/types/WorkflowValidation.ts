@@ -41,7 +41,8 @@ export type WorkflowValidationIssueCode =
   | 'AI_AGENT_MISSING_OUTPUT_VARIABLE'
   | 'CONVERSATION_MISSING_KEY'
   | 'CLASSIFY_MISSING_STATE'
-  | 'CLASSIFY_INCOMPLETE_QUESTION';
+  | 'CLASSIFY_INCOMPLETE_QUESTION'
+  | 'STEP_FILTER_NOT_A_VARIABLE';
 
 export type WorkflowValidationIssue = {
   severity: WorkflowValidationSeverity;
@@ -78,6 +79,8 @@ export type ValidatableWorkflowTrigger = {
   settings?: {
     input?: unknown;
     outputSchema?: unknown;
+    eventName?: unknown;
+    filter?: unknown;
   } | null;
   nextStepIds?: string[] | null;
 };

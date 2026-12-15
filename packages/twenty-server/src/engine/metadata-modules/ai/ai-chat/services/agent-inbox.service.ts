@@ -72,6 +72,7 @@ export class AgentInboxService {
   async sendMessage({
     workspaceId,
     sender,
+    assignerWorkspaceMemberId,
     input,
     buildAwaitingToolCall,
     fileThreadInChannel,
@@ -80,6 +81,7 @@ export class AgentInboxService {
   }: {
     workspaceId: string;
     sender: AgentInboxSender;
+    assignerWorkspaceMemberId?: string;
     input: Omit<SendInboxMessageInput, 'toolCall' | 'toolCalls'> & {
       toolCall?: unknown;
       toolCalls?: unknown;
@@ -161,6 +163,19 @@ export class AgentInboxService {
       };
     }
 
+    const assigneeWorkspaceMemberId =
+      isDefined(input.assigneeWorkspaceMemberId) &&
+      !isDefined(existingThread?.assigneeId)
+        ? input.assigneeWorkspaceMemberId
+        : undefined;
+
+    if (isDefined(assigneeWorkspaceMemberId)) {
+      await this.threadService.assertCanBeAssignedOrThrow({
+        workspaceId,
+        workspaceMemberId: assigneeWorkspaceMemberId,
+      });
+    }
+
     const awaitingToolCall = await buildAwaitingToolCall?.({
       threadId,
       toolCallId,
@@ -183,7 +198,15 @@ export class AgentInboxService {
             }),
         });
 
-    const { thread } = await openThread();
+    const { thread: openedThread } = await openThread();
+    const thread = isDefined(assigneeWorkspaceMemberId)
+      ? await this.threadService.setAssigneeOrThrow({
+          workspaceId,
+          thread: openedThread,
+          assigneeWorkspaceMemberId,
+          assignerWorkspaceMemberId,
+        })
+      : openedThread;
 
     await this.ensureOpener({
       workspaceId,
@@ -332,6 +355,7 @@ export class AgentInboxService {
             id: threadId,
             title,
             isArchived,
+            isAssignedToOwner: false,
           })
         : await this.createUnaddressedThread({ workspaceId, threadId, title });
 

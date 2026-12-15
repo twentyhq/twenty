@@ -15,16 +15,16 @@
   "dependencies": {
     "@sniptt/guards": "^0.2.0",
     "dotenv": "^16.4.5",
-    "zapier-platform-core": "19.3.0"
+    "zapier-platform-core": "19.4.0"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "jest": "29.7.0",
     "jest-environment-node": "^29.4.1",
-    "rimraf": "^3.0.2",
+    "rimraf": "^6.1.4",
     "ts-jest": "^29.1.1",
     "twenty-shared": "workspace:*",
     "vite": "^8.0.0",
-    "zapier-platform-cli": "^19.3.0"
+    "zapier-platform-cli": "^19.4.0"
   }
 }

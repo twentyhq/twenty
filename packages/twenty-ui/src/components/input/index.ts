@@ -56,3 +56,7 @@ export type { SegmentedControlOption } from './SegmentedControl/types/SegmentedC
 export type { SegmentedControlProps } from './SegmentedControl/types/SegmentedControlProps';
 export type { SegmentedControlSize } from './SegmentedControl/types/SegmentedControlSize';
 export type { SegmentedControlVariant } from './SegmentedControl/types/SegmentedControlVariant';
+export { TextArea } from './TextArea/TextArea';
+export type { TextAreaProps } from './TextArea/types/TextAreaProps';
+export { TextInput } from './TextInput/TextInput';
+export type { TextInputProps } from './TextInput/types/TextInputProps';

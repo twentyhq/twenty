@@ -1,7 +1,8 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
+import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
 import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
@@ -27,31 +28,34 @@ export const SettingsDataModelNewFieldFormAi = ({
   objectMetadataItem,
   fieldType,
 }: SettingsDataModelNewFieldFormAiProps) => {
-  const { control, setValue, formState } =
+  const { control, getValues, setValue, formState } =
     useFormContext<SettingsDataModelNewFieldFormAiFormValues>();
-  const [label, icon] = useWatch({ control, name: ['label', 'icon'] });
+  useWatch({ control });
+  const { activeObjectMetadataItems } = useFilteredObjectMetadataItems();
   const labelErrorMessage = getErrorMessageFromError(
     formState.errors.label?.message,
   );
 
-  const handleUpdate = (update: Partial<NewFieldSettingsFormAiValues>) => {
-    if (isDefined(update.label)) {
-      const label = update.label.slice(0, FIELD_NAME_MAXIMUM_LENGTH);
+  const handleUpdate = ({
+    label,
+    ...otherUpdates
+  }: Partial<NewFieldSettingsFormAiValues>) => {
+    if (isDefined(label)) {
+      const truncatedLabel = label.slice(0, FIELD_NAME_MAXIMUM_LENGTH);
 
-      setValue('name', computeMetadataNameFromLabel(label), {
+      setValue('name', computeMetadataNameFromLabel(truncatedLabel), {
         shouldDirty: true,
       });
-      setValue('label', label, {
+      setValue('label', truncatedLabel, {
         shouldDirty: true,
         shouldValidate: true,
       });
     }
 
-    if (isDefined(update.icon)) {
-      setValue('icon', update.icon, {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
+    for (const [name, value] of typedObjectEntries(otherUpdates)) {
+      if (isDefined(value)) {
+        setValue(name, value, { shouldDirty: true, shouldValidate: true });
+      }
     }
   };
 
@@ -59,8 +63,9 @@ export const SettingsDataModelNewFieldFormAi = ({
     <SettingsFormAi
       integration={buildNewFieldSettingsFormAiIntegration({
         objectMetadataItem,
+        objectMetadataItems: activeObjectMetadataItems,
         fieldType,
-        values: { label, icon },
+        values: getValues(),
         validationErrors: isNonEmptyString(labelErrorMessage)
           ? [{ field: 'label', message: labelErrorMessage }]
           : [],

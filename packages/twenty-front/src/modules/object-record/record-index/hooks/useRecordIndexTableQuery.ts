@@ -46,13 +46,13 @@ export const useRecordIndexTableQuery = ({
     queryIdentifier,
     loading,
     error,
-    totalCount,
     fetchMoreRecords,
     refetch,
   } = useFindManyRecords({
     ...params,
     recordGqlFields,
     recordIndexId,
+    shouldIncludeTotalCount: false,
     shouldPreserveLoadedPages: true,
   });
 
@@ -62,7 +62,6 @@ export const useRecordIndexTableQuery = ({
     error,
     hasNextPage,
     queryIdentifier,
-    totalCount,
     fetchMoreRecords,
     refetch,
   };

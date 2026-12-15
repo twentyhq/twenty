@@ -33,6 +33,7 @@ export type UseFindManyRecordsParams<T> = ObjectMetadataItemIdentifier &
     skip?: boolean;
     recordGqlFields?: RecordGqlFields;
     fetchPolicy?: WatchQueryFetchPolicy;
+    shouldIncludeTotalCount?: boolean;
     withSoftDeleted?: boolean;
   };
 
@@ -47,6 +48,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
   onCompleted,
   cursorFilter,
   limit = QUERY_DEFAULT_LIMIT_RECORDS,
+  shouldIncludeTotalCount,
   withSoftDeleted = false,
   recordIndexId,
   shouldPreserveLoadedPages = false,
@@ -63,6 +65,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
       objectNameSingular,
       recordGqlFields,
       cursorDirection: cursorFilter?.cursorDirection,
+      shouldIncludeTotalCount,
     });
 
   const { handleFindManyRecordsError } = useHandleFindManyRecordsError({

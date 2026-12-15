@@ -83,6 +83,7 @@ export const resolveSlackConnectionHealth = async ({
   slackClient: { auth: Pick<WebClient['auth'], 'test'> };
   connectionId: string;
 }): Promise<SlackConnectionHealthReport> => {
+  const currentWorkspaceIdPromise = fetchCurrentWorkspaceId();
   const authProbe = await probeSlackAuth(slackClient);
 
   if (!authProbe.isAuthenticated) {
@@ -109,7 +110,7 @@ export const resolveSlackConnectionHealth = async ({
 
   const [teamClaim, currentWorkspaceId] = await Promise.all([
     readSlackTeamClaim(installedSlackTeamId),
-    fetchCurrentWorkspaceId(),
+    currentWorkspaceIdPromise,
   ]);
 
   if (!teamClaim.isReadable) {
