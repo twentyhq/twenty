@@ -4455,6 +4455,7 @@ input PageLayoutFilterDefaultValueInput {
 
 enum PageLayoutFilterType {
   DATE
+  NUMBER
   RELATION
   SELECT
 }

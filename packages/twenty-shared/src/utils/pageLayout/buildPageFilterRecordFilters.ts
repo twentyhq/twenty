@@ -1,3 +1,4 @@
+import { RATING_VALUES } from '@/constants/RatingValues';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import { isRecordFilterValueValid } from '@/utils/filter/isRecordFilterValueValid';
@@ -5,6 +6,7 @@ import { type RecordFilter } from '@/utils/filter/turnRecordFilterGroupIntoGqlOp
 import { arrayOfStringsOrVariablesSchema } from '@/utils/filter/utils/validation-schemas/arrayOfStringsOrVariablesSchema';
 import {
   instantFilterValueSchema,
+  numericFilterValueSchema,
   plainDateFilterValueSchema,
 } from '@/utils/filter/utils/validation-schemas/filterValueScalarSchemas';
 import { isDefined } from '@/utils/validation/isDefined';
@@ -29,6 +31,43 @@ type PageFilterValue = {
   pageLayoutFilterId: string;
   operand: ViewFilterOperand;
   value: string;
+};
+
+const RATING_SCORES = RATING_VALUES.map((ratingValue) =>
+  Number(ratingValue.split('_')[1]),
+);
+
+const buildMatchNothingRecordFilters = (
+  field: Pick<
+    RecordFilter,
+    'fieldMetadataId' | 'relationTargetFieldMetadataId'
+  >,
+): Omit<RecordFilter, 'id'>[] => [
+  { ...field, operand: ViewFilterOperand.IS_EMPTY, value: '' },
+  { ...field, operand: ViewFilterOperand.IS_NOT_EMPTY, value: '' },
+];
+
+const RATING_SCORE_MATCHERS: Partial<
+  Record<ViewFilterOperand, (score: number, number: number) => boolean>
+> = {
+  [ViewFilterOperand.IS]: (score, number) => score === number,
+  [ViewFilterOperand.GREATER_THAN_OR_EQUAL]: (score, number) => score >= number,
+  [ViewFilterOperand.LESS_THAN_OR_EQUAL]: (score, number) => score <= number,
+};
+
+// A rating column is an enum, so a number outside its scores cannot be compared.
+const hasMatchingRatingScore = ({
+  operand,
+  value,
+}: Omit<PageFilterValue, 'pageLayoutFilterId'>) => {
+  const number = numericFilterValueSchema.safeParse(value).data;
+  const matchesScore = RATING_SCORE_MATCHERS[operand];
+
+  return (
+    !isDefined(matchesScore) ||
+    (isDefined(number) &&
+      RATING_SCORES.some((score) => matchesScore(score, number)))
+  );
 };
 
 const buildSelectPageFilterRecordFilters = ({
@@ -70,10 +109,7 @@ const buildSelectPageFilterRecordFilters = ({
   }
 
   // No record holds an option its field lacks: empty and not empty together match nothing.
-  return [
-    { ...field, operand: ViewFilterOperand.IS_EMPTY, value: '' },
-    { ...field, operand: ViewFilterOperand.IS_NOT_EMPTY, value: '' },
-  ];
+  return buildMatchNothingRecordFilters(field);
 };
 
 export const buildPageFilterRecordFilters = ({
@@ -118,6 +154,16 @@ export const buildPageFilterRecordFilters = ({
           optionValues,
           operand,
           value,
+        });
+      }
+
+      if (
+        fieldType === FieldMetadataType.RATING &&
+        !hasMatchingRatingScore({ operand, value })
+      ) {
+        return buildMatchNothingRecordFilters({
+          fieldMetadataId,
+          relationTargetFieldMetadataId,
         });
       }
 

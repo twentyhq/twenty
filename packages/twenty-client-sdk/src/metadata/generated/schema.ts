@@ -3251,7 +3251,7 @@ export interface PageLayoutFilterDefaultValue {
     __typename: 'PageLayoutFilterDefaultValue'
 }
 
-export type PageLayoutFilterType = 'DATE' | 'RELATION' | 'SELECT'
+export type PageLayoutFilterType = 'DATE' | 'NUMBER' | 'RELATION' | 'SELECT'
 
 export interface PageLayoutTab {
     applicationId: Scalars['UUID']
@@ -14591,6 +14591,7 @@ export const enumOpenRecordIn = {
 
 export const enumPageLayoutFilterType = {
    DATE: 'DATE' as const,
+   NUMBER: 'NUMBER' as const,
    RELATION: 'RELATION' as const,
    SELECT: 'SELECT' as const
 }
