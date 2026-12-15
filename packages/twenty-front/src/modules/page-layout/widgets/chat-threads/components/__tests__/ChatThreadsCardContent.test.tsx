@@ -29,7 +29,7 @@ jest.mock('@/inbox/components/InboxThreadActionsDropdown', () => ({
 }));
 
 const THREAD: AiChatThreadRecord = {
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id: '20202020-0000-4000-8000-0000000000aa',
   title: 'Pricing questions',
   deletedAt: null,

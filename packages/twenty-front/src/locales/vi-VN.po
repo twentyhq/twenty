@@ -8755,6 +8755,11 @@ msgstr "Không thể yêu cầu quyền sở hữu ứng dụng này"
 msgid "Could not complete the claim. Please try again."
 msgstr "Không thể hoàn tất việc yêu cầu quyền sở hữu. Vui lòng thử lại."
 
+#. js-lingui-id: FbccpN
+#: src/modules/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState.ts
+msgid "Could not confirm the inbox update."
+msgstr ""
+
 #. js-lingui-id: VVRHmR
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
 msgid "Could not delete approved access domain"

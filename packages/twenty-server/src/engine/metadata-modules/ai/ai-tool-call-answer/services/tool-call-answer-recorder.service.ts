@@ -4,13 +4,13 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { PAUSING_TOOLS } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/pausing-tools.constant';
 import { findAwaitingPausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/find-awaiting-pausing-tool.util';
-import { AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
-import { AgentChatThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-record-event.service';
+import { InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
+import { InboxThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-record-event.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
-import { AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
+import { InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
 import { buildEndWaitingAgentTurnQuery } from 'src/engine/metadata-modules/ai/ai-history/utils/build-end-waiting-agent-turn-query.util';
 import { readToolCallStatus } from 'src/engine/metadata-modules/ai/ai-history/utils/read-tool-call-status.util';
 import { buildToolCallNotPendingException } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/build-tool-call-not-pending-exception.util';
@@ -18,10 +18,10 @@ import { buildToolCallNotPendingException } from 'src/engine/metadata-modules/ai
 @Injectable()
 export class ToolCallAnswerRecorderService {
   constructor(
-    @InjectAgentHistoryRepository('agentMessagePart')
-    private readonly messagePartRepository: AgentHistoryRepository<AgentMessagePartWorkspaceEntity>,
-    private readonly threadRecordEventService: AgentChatThreadRecordEventService,
-    private readonly participantService: AgentChatThreadParticipantService,
+    @InjectAgentHistoryRepository('inboxMessagePart')
+    private readonly messagePartRepository: AgentHistoryRepository<InboxMessagePartWorkspaceEntity>,
+    private readonly threadRecordEventService: InboxThreadRecordEventService,
+    private readonly participantService: InboxThreadParticipantService,
   ) {}
 
   async findAwaitingToolParts({
@@ -31,7 +31,7 @@ export class ToolCallAnswerRecorderService {
     messageId: string;
     workspaceId: string;
   }): Promise<
-    Pick<AgentMessagePartWorkspaceEntity, 'id' | 'toolName' | 'toolOutput'>[]
+    Pick<InboxMessagePartWorkspaceEntity, 'id' | 'toolName' | 'toolOutput'>[]
   > {
     const parts = await this.messagePartRepository.find(workspaceId, {
       where: { messageId },
@@ -49,7 +49,7 @@ export class ToolCallAnswerRecorderService {
     workspaceId: string;
   }): Promise<
     Pick<
-      AgentMessagePartWorkspaceEntity,
+      InboxMessagePartWorkspaceEntity,
       'id' | 'toolCallId' | 'toolName' | 'toolInput' | 'toolOutput'
     >[]
   > {
@@ -146,7 +146,7 @@ export class ToolCallAnswerRecorderService {
       table,
     }: Pick<AgentHistoryStorageContext, 'manager' | 'table'>) => {
       await manager.query(
-        `UPDATE ${table('agentMessagePart')} SET "toolOutput" = $2::jsonb, "updatedAt" = now() WHERE id = $1`,
+        `UPDATE ${table('inboxMessagePart')} SET "toolOutput" = $2::jsonb, "updatedAt" = now() WHERE id = $1`,
         [partId, JSON.stringify(toolOutput)],
       );
 
@@ -218,7 +218,7 @@ export class ToolCallAnswerRecorderService {
     status: 'pending' | 'queued';
   }): Promise<boolean> {
     const claimedParts = await manager.query<{ id: string }[]>(
-      `WITH claimed_part AS (UPDATE ${table('agentMessagePart')} SET "toolOutput" = "toolOutput" || $2::jsonb, "updatedAt" = now()
+      `WITH claimed_part AS (UPDATE ${table('inboxMessagePart')} SET "toolOutput" = "toolOutput" || $2::jsonb, "updatedAt" = now()
        WHERE id = $1 AND "toolOutput"->'result'->>'status' = $3 RETURNING id) SELECT id FROM claimed_part`,
       [partId, JSON.stringify(toolOutput), status],
     );
@@ -237,7 +237,7 @@ export class ToolCallAnswerRecorderService {
   }): Promise<boolean> {
     const clearedThreads = await manager.query<{ id: string }[]>(
       `WITH cleared AS (
-         UPDATE ${table('agentChatThread')} SET "pendingQuestionMessageId" = NULL, "updatedAt" = now()
+         UPDATE ${table('inboxThread')} SET "pendingQuestionMessageId" = NULL, "updatedAt" = now()
          WHERE id = $1 AND "pendingQuestionMessageId" = $2
          RETURNING id
        ) SELECT id FROM cleared`,

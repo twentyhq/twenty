@@ -286,4 +286,32 @@ describe('validatePageLayoutFilterValue', () => {
       ]);
     });
   });
+
+  describe('text values', () => {
+    it('accepts text for contains', () => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'TEXT',
+          filterValue: { operand: ViewFilterOperand.CONTAINS, value: 'acme' },
+        }),
+      ).toEqual([]);
+    });
+
+    it.each([
+      ViewFilterOperand.DOES_NOT_CONTAIN,
+      ViewFilterOperand.IS,
+      ViewFilterOperand.IS_EMPTY,
+    ])('rejects %s', (operand) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'TEXT',
+          filterValue: { operand, value: '' },
+        }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
+    });
+  });
 });

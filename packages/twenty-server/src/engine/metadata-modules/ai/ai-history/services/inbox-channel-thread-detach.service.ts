@@ -4,8 +4,8 @@ import chunk from 'lodash.chunk';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { In, IsNull, Not } from 'typeorm';
 
-import { hasAgentChatThreadChannelField } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-agent-chat-thread-channel-field.util';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { hasInboxThreadChannelField } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-inbox-thread-channel-field.util';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -30,14 +30,14 @@ export class InboxChannelThreadDetachService {
         'flatFieldMetadataMaps',
       ]);
 
-    if (!hasAgentChatThreadChannelField({ flatFieldMetadataMaps })) {
+    if (!hasInboxThreadChannelField({ flatFieldMetadataMaps })) {
       return;
     }
 
     await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       async (transactionScope) => {
         const threadRepository =
-          transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+          transactionScope.getRepositoryWithoutPermissionChecks<InboxThreadWorkspaceEntity>(
             'inboxThread',
             { shouldSkipEventEmission: true },
           );

@@ -3,6 +3,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { v4 } from 'uuid';
 
+import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'src/database/commands/agent-history/inbox-object-names-by-legacy-name.constant';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -62,7 +63,8 @@ export const getLegacyAgentHistoryFlatFieldMetadatas = ({
     const object = findFlatEntityByUniversalIdentifierOrThrow({
       flatEntityMaps: standard.flatObjectMetadataMaps,
       universalIdentifier:
-        STANDARD_OBJECTS[field.objectName].universalIdentifier,
+        STANDARD_OBJECTS[INBOX_OBJECT_NAMES_BY_LEGACY_NAME[field.objectName]]
+          .universalIdentifier,
     });
 
     return {

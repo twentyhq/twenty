@@ -14,13 +14,13 @@ import {
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
-import { removeAgentChatSnoozeEndJobs } from 'test/integration/utils/remove-agent-chat-snooze-end-jobs.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
+import { removeInboxSnoozeEndJobs } from 'test/integration/utils/remove-inbox-snooze-end-jobs.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
-import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
-import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
+import { type InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
@@ -81,14 +81,14 @@ export const addParticipants = ({
   workspaceMemberIds: string[];
   workspaceMemberId?: string;
 }) =>
-  getAppProviderByClassName<AgentChatInboxDeliveryService>(
-    'AgentChatInboxDeliveryService',
+  getAppProviderByClassName<InboxDeliveryService>(
+    'InboxDeliveryService',
   ).deliverThreadToMemberInboxes({
     workspaceId: SEED_APPLE_WORKSPACE_ID,
     workspaceMemberId,
     threadId,
     workspaceMemberIds,
-    reason: AgentChatInboxDeliveryReason.MENTION,
+    reason: InboxDeliveryReason.MENTION,
   });
 
 export const ADD_PARTICIPANTS = parse(
@@ -198,8 +198,8 @@ export const readLastActivityAt = async (threadId: string): Promise<Date> =>
 const createThread = async (): Promise<string> => {
   const threadId = randomUUID();
 
-  await getAppProviderByClassName<AgentChatThreadService>(
-    'AgentChatThreadService',
+  await getAppProviderByClassName<InboxThreadService>(
+    'InboxThreadService',
   ).createThread({
     workspaceId: SEED_APPLE_WORKSPACE_ID,
     workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -296,7 +296,7 @@ export const setShareWithMember = async ({
     share: {
       objectMetadataId:
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ]!.id,
       recordId: threadId,
       principalId: workspaceMemberId,
@@ -340,7 +340,7 @@ export const setUpChatThreadParticipantTests = () => {
 
   afterEach(async () => {
     jest.restoreAllMocks();
-    await removeAgentChatSnoozeEndJobs({ threadIds: createdThreadIds });
+    await removeInboxSnoozeEndJobs({ threadIds: createdThreadIds });
 
     for (const manualShare of enabledManualShares.splice(0)) {
       await setShareWithMember({ ...manualShare, enabled: false });
@@ -348,7 +348,7 @@ export const setUpChatThreadParticipantTests = () => {
     // Mentions share chats with Jony from the code under test
     for (const threadId of createdThreadIds.splice(0)) {
       await setShareWithJony(threadId, false);
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
   });
 
