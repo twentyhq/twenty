@@ -88,14 +88,13 @@ export class DeleteLogicFunctionResourcesDeferredOperationHandlerService impleme
     return 'completed';
   }
 
-  // Matched by id: once uninstalled, its files went with it, and an application reinstalled
-  // under the same universal identifier owns new files at the same paths.
+  // By id, as a reinstall under the same universal identifier owns new files at the same paths.
   private async findInstalledOwningApplication({
     workspaceId,
     flatLogicFunction,
   }: {
     workspaceId: string;
-    flatLogicFunction: FlatLogicFunction;
+    flatLogicFunction: Pick<FlatLogicFunction, 'applicationId'>;
   }) {
     const { flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
