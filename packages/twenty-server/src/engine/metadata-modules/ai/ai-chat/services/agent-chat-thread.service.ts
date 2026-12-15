@@ -558,6 +558,22 @@ export class AgentChatThreadService {
   }): Promise<void> {
     const thread = await this.getWritableThread(args);
 
+    if (
+      isDefined(assigneeWorkspaceMemberId) &&
+      assigneeWorkspaceMemberId !== args.workspaceMemberId
+    ) {
+      const [assigneeWhoCanReply] =
+        await this.sharingService.findMembersWhoCanReply({
+          workspaceId: args.workspaceId,
+          threadId: thread.id,
+          memberIds: [assigneeWorkspaceMemberId],
+        });
+
+      assertAgentChatThreadAssigneeCanReplyOrThrow(
+        isDefined(assigneeWhoCanReply),
+      );
+    }
+
     await this.setAssigneeOrThrow({
       workspaceId: args.workspaceId,
       thread,
@@ -595,22 +611,6 @@ export class AgentChatThreadService {
     assigneeWorkspaceMemberId: string | null;
     assignerWorkspaceMemberId?: string;
   }): Promise<AgentChatThreadWorkspaceEntity> {
-    if (
-      isDefined(assigneeWorkspaceMemberId) &&
-      assigneeWorkspaceMemberId !== assignerWorkspaceMemberId
-    ) {
-      const [assigneeWhoCanReply] =
-        await this.sharingService.findMembersWhoCanReply({
-          workspaceId,
-          threadId: thread.id,
-          memberIds: [assigneeWorkspaceMemberId],
-        });
-
-      assertAgentChatThreadAssigneeCanReplyOrThrow(
-        isDefined(assigneeWhoCanReply),
-      );
-    }
-
     const writeAssignment = async ({
       manager,
       table,
