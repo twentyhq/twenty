@@ -1,6 +1,7 @@
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { DASHBOARD_NUMBER_FILTER_OPERANDS } from '@/page-layout/dashboard-filters/constants/DashboardNumberFilterOperands';
 import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
+import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { DropdownMenuInnerSelect } from '@/ui/layout/dropdown/components/DropdownMenuInnerSelect';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useLingui } from '@lingui/react/macro';
@@ -22,6 +23,7 @@ export const DashboardNumberFilterDropdownContent = ({
 }: DashboardNumberFilterDropdownContentProps) => {
   const { t } = useLingui();
   const { setDashboardFilterValue } = useSetDashboardFilterValue();
+  const { closeDropdown } = useCloseDropdown();
   const filterValue: PageLayoutFilterDefaultValue =
     numberFilter.defaultValue ?? {
       operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
@@ -80,6 +82,11 @@ export const DashboardNumberFilterDropdownContent = ({
           placeholder={numberFilter.label}
           value={filterValue.value}
           onValueChange={handleValueChange}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              closeDropdown(`dashboard-filter-${numberFilter.id}`);
+            }
+          }}
           autoFocus
         />
       </Dropdown.Section>

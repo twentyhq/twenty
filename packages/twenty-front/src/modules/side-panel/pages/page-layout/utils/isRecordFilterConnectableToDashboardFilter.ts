@@ -2,7 +2,7 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { getDashboardFilterKindForField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
 import { FieldMetadataType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isExpectedSubFieldName } from 'twenty-shared/utils';
 
 export const isRecordFilterConnectableToDashboardFilter = ({
   recordFilter,
@@ -25,11 +25,17 @@ export const isRecordFilterConnectableToDashboardFilter = ({
     return false;
   }
 
+  const isCurrencyAmountRule =
+    fieldMetadataItem.type === FieldMetadataType.CURRENCY &&
+    isExpectedSubFieldName(
+      FieldMetadataType.CURRENCY,
+      'amountMicros',
+      recordFilter.subFieldName,
+    );
+
   return (
     isDefined(getDashboardFilterKindForField(fieldMetadataItem)) &&
     !isDefined(recordFilter.relationTargetFieldMetadataId) &&
-    (!isDefined(recordFilter.subFieldName) ||
-      (fieldMetadataItem.type === FieldMetadataType.CURRENCY &&
-        recordFilter.subFieldName === 'amountMicros'))
+    (!isDefined(recordFilter.subFieldName) || isCurrencyAmountRule)
   );
 };
