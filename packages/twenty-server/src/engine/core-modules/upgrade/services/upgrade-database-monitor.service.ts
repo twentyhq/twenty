@@ -1,13 +1,23 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { DataSource } from 'typeorm';
+import { DataSource, QueryFailedError } from 'typeorm';
 import { isDefined } from 'twenty-shared/utils';
 
+import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
+import { type QueryFailedErrorWithCode } from 'src/engine/api/graphql/workspace-query-runner/utils/workspace-query-runner-graphql-api-exception-handler.util';
+import {
+  type DatabaseSample,
+  evaluateDatabasePressure,
+} from 'src/engine/core-modules/upgrade/utils/evaluate-database-pressure.util';
 import { formatUpgradeLog } from 'src/engine/core-modules/upgrade/utils/format-upgrade-log.util';
+import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constants';
 
 const SAMPLE_INTERVAL_MS = 10_000;
 const SAMPLE_STATEMENT_TIMEOUT_MS = 5_000;
+const PAUSE_AFTER_UNDER_WATER_SAMPLES = 2;
+const RESUME_AFTER_HEALTHY_SAMPLES = 3;
+const MAX_PAUSE_MS = 10 * 60_000;
 
 // Not filtered on current_database(): CPU, connections and WAL are shared by the whole server.
 const DATABASE_SAMPLE_QUERY = `
@@ -33,6 +43,13 @@ type DatabaseSampleRow = {
   maxReplicaLagSeconds: string | null;
 };
 
+type Pause = {
+  startedAtMs: number;
+  gate: Promise<void>;
+  release: () => void;
+  abort: (error: Error) => void;
+};
+
 @Injectable()
 export class UpgradeDatabaseMonitorService {
   private readonly logger = new Logger(UpgradeDatabaseMonitorService.name);
@@ -42,10 +59,15 @@ export class UpgradeDatabaseMonitorService {
   private previousWalPosition:
     | { walBytes: number; sampledAtMs: number }
     | undefined;
+  private consecutiveUnderWaterSamples = 0;
+  private consecutiveHealthySamples = 0;
+  private pause: Pause | undefined;
+  private pauseAbortError: Error | undefined;
 
   constructor(
     @InjectDataSource()
     private readonly coreDataSource: DataSource,
+    private readonly commandShutdownService: CommandShutdownService,
   ) {}
 
   async start(): Promise<void> {
@@ -55,6 +77,9 @@ export class UpgradeDatabaseMonitorService {
 
     this.isRunning = true;
     this.previousWalPosition = undefined;
+    this.consecutiveUnderWaterSamples = 0;
+    this.consecutiveHealthySamples = 0;
+    this.pauseAbortError = undefined;
 
     await this.runSample();
   }
@@ -64,10 +89,20 @@ export class UpgradeDatabaseMonitorService {
     clearTimeout(this.nextSampleTimeout);
 
     await this.inFlightSample;
+
+    this.resume('monitor-stopped');
+  }
+
+  async waitUntilWorkspaceCanStart(): Promise<void> {
+    if (isDefined(this.pauseAbortError)) {
+      throw this.pauseAbortError;
+    }
+
+    await this.pause?.gate;
   }
 
   private async runSample(): Promise<void> {
-    this.inFlightSample = this.sampleAndLog();
+    this.inFlightSample = this.sampleAndUpdatePause();
 
     await this.inFlightSample;
 
@@ -79,75 +114,203 @@ export class UpgradeDatabaseMonitorService {
     }
   }
 
-  private async sampleAndLog(): Promise<void> {
+  private async sampleAndUpdatePause(): Promise<void> {
+    const underWaterSignals = await this.sampleAndLog();
+
+    this.updatePause(underWaterSignals);
+  }
+
+  // Resolves to undefined when the sample failed for a reason that says
+  // nothing about load, such as a missing privilege.
+  private async sampleAndLog(): Promise<string[] | undefined> {
     try {
-      const { row, sampleDurationMs } = await this.querySample();
-      const sampledAtMs = Date.now();
-      const walBytes = Number(row.walBytes);
-      const walBytesPerSecond = isDefined(this.previousWalPosition)
-        ? Math.round(
-            ((walBytes - this.previousWalPosition.walBytes) * 1000) /
-              (sampledAtMs - this.previousWalPosition.sampledAtMs),
-          )
-        : null;
-
-      this.previousWalPosition = { walBytes, sampledAtMs };
-
-      const activeSessions = Number(row.activeSessions);
-      const lockWaiters = Number(row.lockWaiters);
-      const connections = Number(row.connections);
+      const sample = await this.querySample();
+      const underWaterSignals = evaluateDatabasePressure(sample);
 
       this.logger.log(
         formatUpgradeLog({
           humanMessage:
-            `Database: ${activeSessions} active session(s), ${lockWaiters} waiting on a lock, ` +
-            `${connections}/${row.maxConnections} connections`,
+            `Database: ${sample.activeSessions} active session(s), ${sample.lockWaiters} waiting on a lock, ` +
+            `${sample.connections}/${sample.maxConnections} connections`,
           event: 'database.sample',
           logFields: {
-            activeSessions,
-            lockWaiters,
-            connections,
-            maxConnections: row.maxConnections,
-            oldestTransactionSeconds: Math.round(
-              Number(row.oldestTransactionSeconds),
-            ),
-            walBytesPerSecond,
-            maxReplicaLagSeconds: isDefined(row.maxReplicaLagSeconds)
-              ? Number(Number(row.maxReplicaLagSeconds).toFixed(1))
-              : null,
-            sampleDurationMs,
+            ...sample,
+            underWater:
+              underWaterSignals.length > 0 ? underWaterSignals.join(',') : 'no',
+            paused: isDefined(this.pause),
           },
         }),
       );
+
+      return underWaterSignals;
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
+      const hasTimedOut =
+        error instanceof QueryFailedError &&
+        (error as QueryFailedErrorWithCode).code ===
+          POSTGRESQL_ERROR_CODES.QUERY_CANCELED;
 
       this.logger.warn(
         formatUpgradeLog({
           humanMessage: `Database sample failed: ${errorMessage}`,
           event: 'database.sample.failed',
-          logFields: { error: errorMessage },
+          logFields: { error: errorMessage, hasTimedOut },
         }),
       );
+
+      return hasTimedOut ? ['sampleTimedOut'] : undefined;
     }
   }
 
-  private async querySample(): Promise<{
-    row: DatabaseSampleRow;
-    sampleDurationMs: number;
-  }> {
-    return this.coreDataSource.transaction(async (entityManager) => {
-      await entityManager.query(
-        `SET LOCAL statement_timeout = ${SAMPLE_STATEMENT_TIMEOUT_MS}`,
-      );
+  private updatePause(underWaterSignals: string[] | undefined): void {
+    if (this.commandShutdownService.isShutdownRequested()) {
+      this.resume('shutdown-requested');
 
-      const startedAtMs = Date.now();
-      const [row]: DatabaseSampleRow[] = await entityManager.query(
-        DATABASE_SAMPLE_QUERY,
-      );
+      return;
+    }
 
-      return { row, sampleDurationMs: Date.now() - startedAtMs };
+    if (isDefined(underWaterSignals)) {
+      const isUnderWater = underWaterSignals.length > 0;
+
+      this.consecutiveUnderWaterSamples = isUnderWater
+        ? this.consecutiveUnderWaterSamples + 1
+        : 0;
+      this.consecutiveHealthySamples = isUnderWater
+        ? 0
+        : this.consecutiveHealthySamples + 1;
+    }
+
+    if (!isDefined(this.pause)) {
+      if (
+        isDefined(underWaterSignals) &&
+        this.consecutiveUnderWaterSamples >= PAUSE_AFTER_UNDER_WATER_SAMPLES
+      ) {
+        this.startPause(underWaterSignals);
+      }
+
+      return;
+    }
+
+    if (this.consecutiveHealthySamples >= RESUME_AFTER_HEALTHY_SAMPLES) {
+      this.resume('database-recovered');
+
+      return;
+    }
+
+    if (Date.now() - this.pause.startedAtMs >= MAX_PAUSE_MS) {
+      this.abortPause();
+    }
+  }
+
+  private startPause(underWaterSignals: string[]): void {
+    let release: () => void = () => {};
+    let abort: (error: Error) => void = () => {};
+    const gate = new Promise<void>((resolve, reject) => {
+      release = resolve;
+      abort = reject;
     });
+
+    // Rejecting with nobody waiting must not crash the process.
+    gate.catch(() => {});
+
+    this.pause = { startedAtMs: Date.now(), gate, release, abort };
+
+    this.logger.warn(
+      formatUpgradeLog({
+        humanMessage:
+          `Database under pressure (${underWaterSignals.join(', ')}): ` +
+          'pausing, workspaces in progress finish but no new one starts',
+        event: 'database.paused',
+        logFields: { underWater: underWaterSignals.join(',') },
+      }),
+    );
+  }
+
+  private resume(reason: string): void {
+    if (!isDefined(this.pause)) {
+      return;
+    }
+
+    const pausedSeconds = Math.round(
+      (Date.now() - this.pause.startedAtMs) / 1000,
+    );
+
+    this.pause.release();
+    this.pause = undefined;
+
+    this.logger.log(
+      formatUpgradeLog({
+        humanMessage: `Resuming after ${pausedSeconds}s paused (${reason})`,
+        event: 'database.resumed',
+        logFields: { reason, pausedSeconds },
+      }),
+    );
+  }
+
+  private abortPause(): void {
+    if (!isDefined(this.pause)) {
+      return;
+    }
+
+    const pauseAbortError = new Error(
+      `Database stayed under pressure for ${MAX_PAUSE_MS / 60_000} minutes. ` +
+        'Rerun the upgrade once it recovers.',
+    );
+
+    this.pauseAbortError = pauseAbortError;
+    this.pause.abort(pauseAbortError);
+    this.pause = undefined;
+
+    this.logger.error(
+      formatUpgradeLog({
+        humanMessage: pauseAbortError.message,
+        event: 'database.pause.aborted',
+        logFields: { maxPauseMinutes: MAX_PAUSE_MS / 60_000 },
+      }),
+    );
+  }
+
+  private async querySample(): Promise<DatabaseSample> {
+    const { row, sampleDurationMs } = await this.coreDataSource.transaction(
+      async (entityManager) => {
+        await entityManager.query(
+          `SET LOCAL statement_timeout = ${SAMPLE_STATEMENT_TIMEOUT_MS}`,
+        );
+
+        const startedAtMs = Date.now();
+        const [row]: DatabaseSampleRow[] = await entityManager.query(
+          DATABASE_SAMPLE_QUERY,
+        );
+
+        return { row, sampleDurationMs: Date.now() - startedAtMs };
+      },
+    );
+
+    const sampledAtMs = Date.now();
+    const walBytes = Number(row.walBytes);
+    const walBytesPerSecond = isDefined(this.previousWalPosition)
+      ? Math.round(
+          ((walBytes - this.previousWalPosition.walBytes) * 1000) /
+            (sampledAtMs - this.previousWalPosition.sampledAtMs),
+        )
+      : null;
+
+    this.previousWalPosition = { walBytes, sampledAtMs };
+
+    return {
+      activeSessions: Number(row.activeSessions),
+      lockWaiters: Number(row.lockWaiters),
+      connections: Number(row.connections),
+      maxConnections: row.maxConnections,
+      oldestTransactionSeconds: Math.round(
+        Number(row.oldestTransactionSeconds),
+      ),
+      walBytesPerSecond,
+      maxReplicaLagSeconds: isDefined(row.maxReplicaLagSeconds)
+        ? Number(Number(row.maxReplicaLagSeconds).toFixed(1))
+        : null,
+      sampleDurationMs,
+    };
   }
 }

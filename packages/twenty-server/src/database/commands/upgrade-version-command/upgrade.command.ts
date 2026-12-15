@@ -15,7 +15,6 @@ type RawUpgradeCommandOptions = {
   startFromWorkspaceId?: string;
   workspaceCountLimit?: number;
   maxWorkers?: number;
-  monitorDatabase?: boolean;
   dryRun?: boolean;
   verbose?: boolean;
 };
@@ -133,15 +132,6 @@ export class UpgradeCommand extends CommandRunner {
     return maxWorkers;
   }
 
-  @Option({
-    flags: '--monitor-database',
-    description: 'Log Postgres load every 10 seconds while the upgrade runs',
-    required: false,
-  })
-  parseMonitorDatabase(): boolean {
-    return true;
-  }
-
   override async run(
     _passedParams: string[],
     options: RawUpgradeCommandOptions,
@@ -196,9 +186,7 @@ export class UpgradeCommand extends CommandRunner {
         );
       }
 
-      if (options.monitorDatabase === true) {
-        await this.upgradeDatabaseMonitorService.start();
-      }
+      await this.upgradeDatabaseMonitorService.start();
 
       const { totalSuccesses, totalFailures } =
         await this.upgradeSequenceRunnerService.run({

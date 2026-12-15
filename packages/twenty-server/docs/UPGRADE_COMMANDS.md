@@ -158,7 +158,9 @@ A workspace command runs once per workspace (about 6k on cloud), one after anoth
 
 Two older commands break the second rule: `1-21 add-global-key-value-pair-unique-index` and `2-23 upgrade-people-data-labs-application` run instance-wide DDL behind a run-once flag. Upgrade an instance from before 2.23 with the default of 1 worker.
 
-To judge how many workers the database can take, add `--monitor-database`: every 10 seconds it logs an `event=database.sample` line with active sessions, lock waiters, connections, the oldest open transaction, the WAL write rate and replica lag. It only observes and never changes the worker count.
+## Pausing when the database is under pressure
+
+Every `upgrade` samples Postgres every 10 seconds and logs an `event=database.sample` line: active sessions, lock waiters, connections, the oldest open transaction, the WAL write rate and replica lag. When two samples in a row are over a limit (see `evaluate-database-pressure.util.ts`), it pauses: workspaces in progress finish, but no new one starts. Three healthy samples in a row resume it. A pause longer than 10 minutes fails the run, which resumes from where it stopped once rerun. Instance commands are never paused.
 
 ## Adding a sub-field to a composite type
 
@@ -203,7 +205,7 @@ yarn command:prod:background:logs               # re-attach from another shell
 yarn command:prod:background:stop               # graceful stop; --now immediate, --force SIGKILL
 ```
 
-`<command> [args]` is forwarded verbatim to `node dist/command/command`, so `yarn command:prod:background upgrade -w <id>` is the detached form of `yarn command:prod upgrade -w <id>`. For `upgrade` the accepted args are `-d/--dry-run`, `-v/--verbose`, `-w/--workspace-id <id>` (repeatable), `--start-from-workspace-id <id>`, `--workspace-count-limit <n>`, `--max-workers <n>` (1 to 4), `--monitor-database`. The two workspace selectors are mutually exclusive. `--include-slow` is not among them, it belongs to `run-instance-commands`.
+`<command> [args]` is forwarded verbatim to `node dist/command/command`, so `yarn command:prod:background upgrade -w <id>` is the detached form of `yarn command:prod upgrade -w <id>`. For `upgrade` the accepted args are `-d/--dry-run`, `-v/--verbose`, `-w/--workspace-id <id>` (repeatable), `--start-from-workspace-id <id>`, `--workspace-count-limit <n>`, `--max-workers <n>` (1 to 4). The two workspace selectors are mutually exclusive. `--include-slow` is not among them, it belongs to `run-instance-commands`.
 
 Ctrl+C detaches the stream only, and `logs` takes any number of concurrent readers. `logs` reports whether a run is alive before streaming, and on a finished one prints the verdict and the log tail rather than following a log that will never grow again: a segment can run for minutes without printing, so a silent log alone cannot tell a slow step from a dead process.
 

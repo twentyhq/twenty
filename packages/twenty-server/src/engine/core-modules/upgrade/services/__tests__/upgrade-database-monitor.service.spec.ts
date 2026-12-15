@@ -1,0 +1,157 @@
+import { Logger } from '@nestjs/common';
+
+import { type DataSource, QueryFailedError } from 'typeorm';
+
+import { type CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
+import { UpgradeDatabaseMonitorService } from 'src/engine/core-modules/upgrade/services/upgrade-database-monitor.service';
+
+const HEALTHY_ROW = {
+  activeSessions: '3',
+  lockWaiters: '0',
+  connections: '20',
+  maxConnections: 100,
+  oldestTransactionSeconds: '1',
+  walBytes: '0',
+  maxReplicaLagSeconds: null,
+};
+
+const UNDER_WATER_ROW = { ...HEALTHY_ROW, connections: '95' };
+
+const SAMPLE_INTERVAL_MS = 10_000;
+
+const trackSettlement = (promise: Promise<void>) => {
+  const settlement = { isSettled: false };
+
+  void promise.then(
+    () => (settlement.isSettled = true),
+    () => (settlement.isSettled = true),
+  );
+
+  return settlement;
+};
+
+describe('UpgradeDatabaseMonitorService', () => {
+  let nextSample: () => Promise<typeof HEALTHY_ROW>;
+  let isShutdownRequested: boolean;
+  let monitor: UpgradeDatabaseMonitorService;
+
+  beforeEach(() => {
+    jest.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
+    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+    jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+
+    nextSample = async () => HEALTHY_ROW;
+    isShutdownRequested = false;
+
+    const coreDataSource = {
+      transaction: async (
+        run: (entityManager: {
+          query: (sql: string) => Promise<unknown[]>;
+        }) => Promise<unknown>,
+      ) =>
+        run({
+          query: async (sql) =>
+            sql.startsWith('SET LOCAL') ? [] : [await nextSample()],
+        }),
+    } as unknown as DataSource;
+
+    const commandShutdownService = {
+      isShutdownRequested: () => isShutdownRequested,
+    } as unknown as CommandShutdownService;
+
+    monitor = new UpgradeDatabaseMonitorService(
+      coreDataSource,
+      commandShutdownService,
+    );
+  });
+
+  afterEach(async () => {
+    await monitor.stop();
+    jest.restoreAllMocks();
+  });
+
+  it('holds back new workspaces after two under-water samples and lets them start after three healthy ones', async () => {
+    nextSample = async () => UNDER_WATER_ROW;
+
+    await monitor.start();
+    await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
+
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    const waitingDuringPause = trackSettlement(
+      monitor.waitUntilWorkspaceCanStart(),
+    );
+
+    nextSample = async () => HEALTHY_ROW;
+    await jest.advanceTimersByTimeAsync(2 * SAMPLE_INTERVAL_MS);
+    expect(waitingDuringPause.isSettled).toBe(false);
+
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+    expect(waitingDuringPause.isSettled).toBe(true);
+  });
+
+  it('fails new workspaces once the pause outlasts ten minutes', async () => {
+    nextSample = async () => UNDER_WATER_ROW;
+
+    await monitor.start();
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    const waitingDuringPause = expect(
+      monitor.waitUntilWorkspaceCanStart(),
+    ).rejects.toThrow('Database stayed under pressure for 10 minutes');
+
+    await jest.advanceTimersByTimeAsync(10 * 60_000);
+
+    await waitingDuringPause;
+    await expect(monitor.waitUntilWorkspaceCanStart()).rejects.toThrow(
+      'Database stayed under pressure for 10 minutes',
+    );
+  });
+
+  it('lets paused workspaces go when a shutdown is requested', async () => {
+    nextSample = async () => UNDER_WATER_ROW;
+
+    await monitor.start();
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    const waitingDuringPause = trackSettlement(
+      monitor.waitUntilWorkspaceCanStart(),
+    );
+
+    isShutdownRequested = true;
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    expect(waitingDuringPause.isSettled).toBe(true);
+  });
+
+  it('counts sample timeouts as under water but ignores other sample failures', async () => {
+    nextSample = async () => {
+      throw new Error('permission denied for function pg_current_wal_lsn');
+    };
+
+    await monitor.start();
+    await jest.advanceTimersByTimeAsync(2 * SAMPLE_INTERVAL_MS);
+
+    await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
+
+    nextSample = async () => {
+      throw new QueryFailedError(
+        'SELECT',
+        [],
+        Object.assign(
+          new Error('canceling statement due to statement timeout'),
+          { code: '57014' },
+        ),
+      );
+    };
+
+    await jest.advanceTimersByTimeAsync(2 * SAMPLE_INTERVAL_MS);
+
+    const waitingAfterTimeouts = trackSettlement(
+      monitor.waitUntilWorkspaceCanStart(),
+    );
+
+    await jest.advanceTimersByTimeAsync(1);
+    expect(waitingAfterTimeouts.isSettled).toBe(false);
+  });
+});

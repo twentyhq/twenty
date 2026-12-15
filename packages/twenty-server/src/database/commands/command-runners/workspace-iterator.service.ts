@@ -33,6 +33,7 @@ export type WorkspaceIteratorArgs = {
   shard?: WorkspaceIteratorShard;
   dryRun?: boolean;
   maxWorkers?: number;
+  waitUntilWorkspaceCanStart?: () => Promise<void>;
   callback: (context: WorkspaceIteratorContext) => Promise<void>;
 };
 
@@ -110,6 +111,15 @@ export class WorkspaceIteratorService {
     const settledTasks = await Promise.allSettled(
       workspaceIdsToProcess.map((workspaceId, index) =>
         runWithConcurrencyLimit(async () => {
+          if (!hasUnexpectedError) {
+            try {
+              await options.waitUntilWorkspaceCanStart?.();
+            } catch (error) {
+              hasUnexpectedError = true;
+              throw error;
+            }
+          }
+
           if (
             hasUnexpectedError ||
             this.commandShutdownService.isShutdownRequested()
@@ -144,9 +154,13 @@ export class WorkspaceIteratorService {
       ),
     );
 
-    const unexpectedErrors = settledTasks.flatMap((settledTask) =>
-      settledTask.status === 'rejected' ? [settledTask.reason] : [],
-    );
+    const unexpectedErrors = [
+      ...new Set(
+        settledTasks.flatMap((settledTask) =>
+          settledTask.status === 'rejected' ? [settledTask.reason] : [],
+        ),
+      ),
+    ];
 
     if (unexpectedErrors.length === 0 && untouchedWorkspaceIds.length > 0) {
       this.logger.warn(
