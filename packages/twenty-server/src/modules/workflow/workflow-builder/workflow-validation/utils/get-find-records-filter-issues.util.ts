@@ -10,13 +10,17 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getEffectiveFilterFieldType } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-effective-filter-field-type.util';
+import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { getFindRecordsFilterFieldIssue } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-find-records-filter-field-issue.util';
 import { type WorkflowFindRecordsAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
-export const getFindRecordsFilterValueIssues = ({
+export const getFindRecordsFilterIssues = ({
   step,
+  flatObjectMetadata,
   flatFieldMetadataMaps,
 }: {
   step: Pick<WorkflowFindRecordsAction, 'id' | 'name' | 'settings'>;
+  flatObjectMetadata: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
 }): WorkflowValidationIssue[] =>
   (step.settings.input.filter?.recordFilters ?? []).flatMap(
@@ -29,6 +33,25 @@ export const getFindRecordsFilterValueIssues = ({
 
       const recordFilter = parsedRecordFilter.data;
       const { value } = recordFilter;
+
+      const fieldIssue = getFindRecordsFilterFieldIssue({
+        fieldMetadataId: recordFilter.fieldMetadataId,
+        relationTargetFieldMetadataId:
+          recordFilter.relationTargetFieldMetadataId,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+      });
+
+      if (isDefined(fieldIssue)) {
+        return [
+          {
+            severity: 'error',
+            code: 'INVALID_RECORD_FILTER_FIELD',
+            message: `Step "${step.name ?? step.id}" has a filter that cannot run: ${fieldIssue}`,
+            stepId: step.id,
+          },
+        ];
+      }
 
       // Variables are only resolved when the step runs
       if (
