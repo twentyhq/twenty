@@ -6,13 +6,13 @@ Use this reference for a Twenty app's front component UI. For a new app, start w
 
 ## Start with the task
 
-Read [Designing App Pages](https://docs.twenty.com/developers/extend/apps/layout/designing-pages) before choosing where to put a task. Identify the user, their entry point and what they can read or change. If a command, view or built-in widget covers the task, stop there.
+Read [Choose a surface](https://docs.twenty.com/developers/extend/apps/guides/user-interface#choose-a-surface) before choosing where to put a task. Identify the user, their entry point and what they can read or change. If a command, view or built-in widget covers the task, stop there.
 
-For placement, follow [Layout](../develop-app/layout.md) and [Standalone pages](../develop-app/standalone-pages.md). Check the installed SDK and workspace before setting `width`. If unsupported, omit it and report the layout limitation. Let Twenty handle page titles, tabs and width. Check the visible header before adding a heading. For a standalone form, check the [space above the first section](https://docs.twenty.com/developers/extend/apps/layout/design-patterns#page-structure) separately from the side padding.
+For placement, follow [Layout](../develop-app/layout.md) and [Standalone pages](../develop-app/standalone-pages.md). Check the installed SDK and workspace before setting `width`. If unsupported, omit it and report the layout limitation. Let Twenty handle page titles, tabs and width. Check the visible header before adding a heading. For a standalone form, check the [space above the first section](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#page-structure) separately from the side padding.
 
 ## Twenty UI Defaults
 
-Read the relevant sections of [Design Patterns](https://docs.twenty.com/developers/extend/apps/layout/design-patterns) for layout, controls, loading, saving and recovery. Follow the links to the component pages for props and examples.
+Use [Choose a control](https://docs.twenty.com/developers/extend/apps/guides/user-interface#choose-a-control) to find the right input and its component reference. Read the relevant sections of [Design patterns](https://docs.twenty.com/developers/extend/apps/guides/design-patterns) for layout, loading, saving and recovery.
 
 - Check the [public exports](https://docs.twenty.com/ui/getting-started) in the app's installed version. Look for a complete [component](https://docs.twenty.com/ui/components/overview) first. If you need to compose a control, [check the primitives](https://docs.twenty.com/ui/primitives/overview). Prefer Twenty UI primitives over custom equivalents. Reuse the same control for the same behavior.
 - Use `Button` for simple actions. Use `Tag`, `Status`, `Chip`, and `Avatar` for categories, states, selections and people.
@@ -31,13 +31,14 @@ Design the visible states for the task. Use `Callout` when a blocked or empty st
 
 ## Quick checks
 
-Before handoff, follow the runtime verification steps in [Front components](../develop-app/front-components.md).
+Before handoff, follow [Front components](../develop-app/front-components.md) for runtime verification and the [UI checks in the app quality checklist](https://docs.twenty.com/developers/extend/apps/guides/checklist#user-interface).
 
-- Compare related screens. Check each block's source. Identify direct Twenty UI controls, assemblies and custom code with their file paths.
-- Use representative data, including optional images or icons the app displays. Try long, empty and missing values. Check alignment and reachable actions in light and dark themes at wide and narrow widths. Test the keyboard and [visible focus](https://docs.twenty.com/ui/accessibility).
-- Exercise relevant loading, empty, disabled and error states. For [autosave](https://docs.twenty.com/developers/extend/apps/layout/design-patterns#saving-and-feedback), check the form before the first edit and after confirmation clears. Test invalid input, a failed save and retry. Edit during a pending save and verify that an earlier response cannot confirm newer edits.
-- Report what you actually tested and what is still unverified.
+- **Controls.** Inspect the source of every control. Report its file and whether it uses a Twenty UI component, combines primitives or implements a custom control. Explain why each composition or custom control is needed.
+- **Overrides.** Check every control and its wrappers for changes to styles, structure or behavior. Prefer supported props and variants. Remove unnecessary overrides and explain each remaining one. Group identical cases and list the affected files.
+- **Visual review.** Open the result in Twenty. Compare related screens in light and dark themes at narrow and wide widths. Try long and missing values, optional images, keyboard navigation and [visible focus](https://docs.twenty.com/ui/accessibility).
+- **Interactions.** Exercise relevant loading, empty, disabled and error states. For [autosave](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#saving-and-feedback), test overlapping edits, confirmation, retry and reload.
+- Report evidence for each check you ran. Mark missing checks as unverified and explain how to run them.
 
 ## Record gaps
 
-When a need recurs, requires a workaround or lacks a supported control, add one line per distinct need to `twenty-ui-gaps.md` at the app root. Use `Repeated`, `Workaround` or `Missing`. Include one file, the impact and the solution used. Skip routine compositions. Keep this local unless asked to share it.
+When a need recurs, requires a workaround or lacks a supported control, add one line per distinct need to `twenty-ui-gaps.md` at the app root. Use `Repeated`, `Workaround` or `Missing`. Include one file, the impact and the solution used. Omit routine compositions from this file only. Keep this local unless asked to share it.
