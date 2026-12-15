@@ -4188,6 +4188,7 @@ msgstr "یک شیء فاکتورها که به اشتراک‌ها و شرکت�
 
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi.tsx
 msgid "An object with this name already exists"
 msgstr "شیئی با این نام از قبل وجود دارد"
 
@@ -7576,6 +7577,7 @@ msgstr "جمع‌شونده"
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 msgid "Color"
 msgstr "رنگ"
 
@@ -11092,6 +11094,7 @@ msgstr "آنچه می خواهید هوش مصنوعی انجام دهد را ت
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
@@ -14556,6 +14559,7 @@ msgstr "بازمی‌گردد به"
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/hooks/useChartSettingsValues.ts
 #: src/modules/ui/field/display/components/BooleanDisplay.tsx
@@ -16632,6 +16636,7 @@ msgstr "شناسه یکتای iCal"
 #. js-lingui-id: wwu18a
 #: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -24803,6 +24808,7 @@ msgstr "آلویی"
 
 #. js-lingui-id: BPig2P
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 msgid "Plural"
 msgstr "جمع"
@@ -29814,6 +29820,7 @@ msgstr "مکان SingleSignOnService یک URL معتبر نیست"
 
 #. js-lingui-id: maCaRp
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 msgid "Singular"
 msgstr "مفرد"
@@ -29910,6 +29917,11 @@ msgstr "رد کردن"
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
 msgid "Skip anyway"
 msgstr "به‌هرحال رد کردن"
+
+#. js-lingui-id: 8TUMYo
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+msgid "Skip creating a Name field"
+msgstr ""
 
 #. js-lingui-id: TyudBs
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -33352,6 +33364,7 @@ msgstr "تابع را با یک درخواست HTTP راه‌اندازی می�
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/hooks/useChartSettingsValues.ts
 #: src/modules/ui/field/display/components/BooleanDisplay.tsx
@@ -35941,6 +35954,11 @@ msgstr "مدل باید چه تصمیمی بگیرد؟"
 #: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 msgid "What should this field hold?"
 msgstr "این فیلد باید چه چیزی را نگه دارد؟"
+
+#. js-lingui-id: pMq6de
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+msgid "What should this object track?"
+msgstr ""
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx

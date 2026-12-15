@@ -700,10 +700,11 @@ msgstr "Филтер за избор захтева активно изворн�
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Изворно поље филтера за избор мора бити поље за избор или вишеструки избор"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "Потребан је разговор са пријављеним корисником."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr ""
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -1933,7 +1934,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "Поново примените или објавите апликацију да бисте вратили њене изворе апликације."
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "Одобрите овај нацрт у његовом оригиналном ћаскању."
 
@@ -3966,7 +3967,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "Изградња компоненте премашује ограничење излаза од {maximumOutputMegabytes} MB."
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "Нацрт компоненте није пронађен или је истекао."
 
@@ -16512,7 +16513,7 @@ msgid "This draft is being updated. Try again."
 msgstr "Овај нацрт се ажурира. Покушајте поново."
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "Овај нацрт је замењен, сачуван или припада другом ћаскању. Започните нови нацрт."
 

@@ -700,10 +700,11 @@ msgstr "Un filtru de selectare necesită un câmp sursă activ"
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Câmpul sursă al unui filtru de selectare trebuie să fie un câmp de selectare sau de selectare multiplă"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "Este necesar un chat autentificat."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr ""
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -1933,7 +1934,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "Aplicați sau publicați din nou aplicația pentru a-i restaura sursele aplicației."
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "Aprobă această schiță în conversația sa originală."
 
@@ -3966,7 +3967,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "Compilarea componentei depășește limita de ieșire de {maximumOutputMegabytes} MB."
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "Schița componentei nu a fost găsită sau a expirat."
 
@@ -16512,7 +16513,7 @@ msgid "This draft is being updated. Try again."
 msgstr "Această schiță este în curs de actualizare. Încercați din nou."
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "Această schiță a fost înlocuită, salvată sau aparține altui chat. Începeți o schiță nouă."
 

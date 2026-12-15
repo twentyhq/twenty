@@ -700,10 +700,11 @@ msgstr "Ένα φίλτρο επιλογής απαιτεί ένα ενεργό 
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Ένα πεδίο προέλευσης φίλτρου επιλογής πρέπει να είναι πεδίο επιλογής ή πολλαπλής επιλογής"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "Απαιτείται συνδεδεμένη συνομιλία."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr ""
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -1933,7 +1934,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "Εφαρμόστε ή δημοσιεύστε ξανά την εφαρμογή για να επαναφέρετε τις πηγές της εφαρμογής της."
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "Εγκρίνετε αυτό το προσχέδιο στην αρχική του συνομιλία."
 
@@ -3966,7 +3967,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "Η δημιουργία του στοιχείου διεπαφής υπερβαίνει το όριο εξόδου των {maximumOutputMegabytes} MB."
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "Το προσχέδιο στοιχείου δεν βρέθηκε ή έχει λήξει."
 
@@ -16512,7 +16513,7 @@ msgid "This draft is being updated. Try again."
 msgstr "Αυτό το προσχέδιο ενημερώνεται. Δοκιμάστε ξανά."
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "Αυτό το πρόχειρο αντικαταστάθηκε, αποθηκεύτηκε ή ανήκει σε άλλη συνομιλία. Ξεκινήστε νέο πρόχειρο."
 

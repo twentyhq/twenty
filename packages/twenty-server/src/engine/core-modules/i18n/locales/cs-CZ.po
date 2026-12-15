@@ -700,10 +700,11 @@ msgstr "Filtr výběru vyžaduje aktivní zdrojové pole"
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Zdrojové pole filtru výběru musí být pole typu výběr nebo vícenásobný výběr"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "Je vyžadován přihlášený chat."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr ""
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -1933,7 +1934,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "Znovu aplikaci použijte nebo publikujte, abyste obnovili její zdroje aplikace."
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "Schválit tento návrh v původním chatu."
 
@@ -3966,7 +3967,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "Sestavení komponenty překračuje limit výstupu {maximumOutputMegabytes} MB."
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "Koncept komponenty nebyl nalezen nebo jeho platnost vypršela."
 
@@ -16512,7 +16513,7 @@ msgid "This draft is being updated. Try again."
 msgstr "Tento koncept se aktualizuje. Zkuste to znovu."
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "Tento koncept byl nahrazen, uložen nebo patří do jiného chatu. Začněte nový koncept."
 

@@ -700,10 +700,11 @@ msgstr "يتطلب عامل تصفية التحديد حقلاً مصدرياً 
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "يجب أن يكون الحقل المصدري لعامل تصفية التحديد من نوع تحديد أو تحديد متعدد"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "يلزم تسجيل الدخول إلى دردشة."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr ""
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -1933,7 +1934,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "أعد تطبيق التطبيق أو نشره لاستعادة مصادر التطبيق الخاصة به."
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "اعتمد هذه المسودة في محادثتها الأصلية."
 
@@ -3966,7 +3967,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "يتجاوز إنشاء المكوّن حد الإخراج البالغ {maximumOutputMegabytes} ميغابايت."
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "لم يتم العثور على مسودة المكون أو انتهت صلاحيتها."
 
@@ -16512,7 +16513,7 @@ msgid "This draft is being updated. Try again."
 msgstr "يجري تحديث هذه المسودة. حاول مرة أخرى."
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "تم استبدال هذه المسودة أو حفظها أو أنها تخص دردشة أخرى. ابدأ مسودة جديدة."
 
