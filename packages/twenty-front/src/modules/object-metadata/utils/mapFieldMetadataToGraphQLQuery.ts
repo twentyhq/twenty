@@ -253,7 +253,7 @@ ${mapObjectMetadataToGraphQLQuery({
       isEmptyObject(relationRecordGqlFields)
     ) {
       return doNotTranslate(
-        `${gqlField} { ${relationConnectionGqlFieldNames.join(' ')} }`,
+        `${gqlField} { __typename ${relationConnectionGqlFieldNames.join(' ')} }`,
       );
     }
 

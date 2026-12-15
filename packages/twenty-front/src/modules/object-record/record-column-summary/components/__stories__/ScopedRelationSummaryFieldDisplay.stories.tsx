@@ -37,7 +37,10 @@ const setCompanyAggregateValues = (aggregateValues: Record<string, unknown>) =>
       recordNode: {
         id: RECORD_ID,
         __typename: 'Company',
-        [RESPONSE_KEY]: aggregateValues,
+        [RESPONSE_KEY]: {
+          __typename: 'OpportunityConnection',
+          ...aggregateValues,
+        },
       },
     }),
   );

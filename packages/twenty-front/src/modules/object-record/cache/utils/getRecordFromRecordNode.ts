@@ -2,6 +2,7 @@ import { getRecordsFromRecordConnection } from '@/object-record/cache/utils/getR
 import { getRelationAggregateRecordKey } from '@/object-record/cache/utils/getRelationAggregateRecordKey';
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
+import { isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 export const getRecordFromRecordNode = <T extends ObjectRecord>({
@@ -22,7 +23,14 @@ export const getRecordFromRecordNode = <T extends ObjectRecord>({
           return [[fieldName, value]];
         }
 
-        if (!isDefined(value.edges)) {
+        const hasEdges = isDefined(value.edges);
+        const isScopedConnection =
+          !isDefined(value.id) &&
+          isString(value.__typename) &&
+          value.__typename.endsWith('Connection') &&
+          /_[0-9a-f]{16}$/.test(fieldName);
+
+        if (!hasEdges && !isScopedConnection) {
           return [
             [fieldName, getRecordFromRecordNode<T>({ recordNode: value })],
           ];
@@ -35,20 +43,26 @@ export const getRecordFromRecordNode = <T extends ObjectRecord>({
           ...aggregateValues
         } = value;
 
+        const aggregateEntries = Object.entries(aggregateValues).map(
+          ([aggregateGqlFieldName, aggregateValue]) => [
+            getRelationAggregateRecordKey({
+              relationRecordKey: fieldName,
+              aggregateGqlFieldName,
+            }),
+            aggregateValue,
+          ],
+        );
+
+        if (!hasEdges) {
+          return aggregateEntries;
+        }
+
         return [
           [
             fieldName,
             getRecordsFromRecordConnection({ recordConnection: value }),
           ],
-          ...Object.entries(aggregateValues).map(
-            ([aggregateGqlFieldName, aggregateValue]) => [
-              getRelationAggregateRecordKey({
-                relationRecordKey: fieldName,
-                aggregateGqlFieldName,
-              }),
-              aggregateValue,
-            ],
-          ),
+          ...aggregateEntries,
         ];
       }),
     ),

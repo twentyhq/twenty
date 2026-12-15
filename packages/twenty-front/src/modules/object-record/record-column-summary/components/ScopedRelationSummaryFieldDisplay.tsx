@@ -1,4 +1,5 @@
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
+import { getRelationAggregateRecordKey } from '@/object-record/cache/utils/getRelationAggregateRecordKey';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { transformAggregateRawValueIntoAggregateDisplayValue } from '@/object-record/record-aggregate/utils/transformAggregateRawValueIntoAggregateDisplayValue';
 import { type RecordFieldSummary } from '@/object-record/record-column-summary/types/RecordFieldSummary';
@@ -24,10 +25,14 @@ export const ScopedRelationSummaryFieldDisplay = ({
   const dateLocale = useAtomStateValue(dateLocaleState);
   const { numberFormat } = useNumberFormat();
 
-  const aggregateValues = useRecordFieldValue<
-    Record<string, string | number | null>
-  >(recordId, responseKey, fieldDefinition);
-  const aggregateRawValue = aggregateValues?.[summary.aggregateGqlFieldName];
+  const aggregateRawValue = useRecordFieldValue<string | number | null>(
+    recordId,
+    getRelationAggregateRecordKey({
+      relationRecordKey: responseKey,
+      aggregateGqlFieldName: summary.aggregateGqlFieldName,
+    }),
+    fieldDefinition,
+  );
 
   // A sum or an average over no related records has no value to show
   if (!isDefined(aggregateRawValue)) {
