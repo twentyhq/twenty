@@ -163,20 +163,15 @@ describe('validatePageLayoutFilterBindingTarget', () => {
     ).toBeUndefined();
   });
 
-  it('rejects a subfield on a direct date field', () => {
-    expect(validate({ subFieldName: 'unknown' })?.message).toBe(
-      'Choose a valid part of the field.',
-    );
-  });
-
-  it('checks the type of the chosen subfield on a related field', () => {
+  it('rejects a subfield, which chart queries cannot filter on', () => {
     expect(
       validate({
         fieldMetadataUniversalIdentifier: 'opportunity',
         relationTargetFieldMetadataUniversalIdentifier: 'amount',
         subFieldName: 'currencyCode',
+        pageLayoutFilter: { ...filter, type: 'TEXT' },
       })?.message,
-    ).toBe('Choose a date or date-time field.');
+    ).toBe('Choose the whole field, not one of its parts.');
   });
 
   describe('relation filters', () => {
@@ -221,16 +216,5 @@ describe('validatePageLayoutFilterBindingTarget', () => {
           ?.message,
       ).toBe('Choose a many-to-one relation field.');
     });
-  });
-
-  it('rejects a text subfield on a text filter', () => {
-    expect(
-      validate({
-        fieldMetadataUniversalIdentifier: 'opportunity',
-        relationTargetFieldMetadataUniversalIdentifier: 'amount',
-        subFieldName: 'currencyCode',
-        pageLayoutFilter: { ...filter, type: 'TEXT' },
-      })?.message,
-    ).toBe('Choose the whole field, not one of its parts.');
   });
 });
