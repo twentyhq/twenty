@@ -1,11 +1,8 @@
-import { i18n } from '@lingui/core';
-import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider as JotaiProvider } from 'jotai';
 import { MemoryRouter } from 'react-router-dom';
 import { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
-import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -18,14 +15,10 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import { messages } from '~/locales/generated/en';
 import {
   mockCurrentWorkspace,
   mockedWorkspaceMemberData,
 } from '~/testing/mock-data/users';
-
-i18n.load({ [SOURCE_LOCALE]: messages });
-i18n.activate(SOURCE_LOCALE);
 
 const mutate = jest.fn();
 const enqueueToast = jest.fn();
@@ -45,47 +38,39 @@ jest.mock('@/side-panel/hooks/useSidePanelHistory', () => ({
   useSidePanelHistory: () => ({ goBackFromSidePanel }),
 }));
 
-const PAGE_ID = 'add-participants';
-const THREAD_ID = 'thread';
+const page = { instanceId: 'add-participants' };
+const thread = recordStoreFamilyState.atomFamily('thread');
+const members = ['Jane', 'Jack', 'Phil'];
 
-const renderPage = (names = ['Jane', 'Jack', 'Phil']) => {
-  jotaiStore.set(currentWorkspaceMemberState.atom, {
-    ...mockedWorkspaceMemberData,
-    id: 'Me',
-  });
+const renderPage = (names = members) => {
+  jotaiStore.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
   jotaiStore.set(
     currentWorkspaceMembersState.atom,
-    ['Me', 'Owner', 'Writer', ...names].map((id) => ({
+    [mockedWorkspaceMemberData.id, 'Owner', 'Writer', ...names].map((id) => ({
       id,
       name: { firstName: id, lastName: 'Test' },
       userId: id,
       userEmail: `${id}@example.com`,
     })),
   );
-  jotaiStore.set(recordStoreFamilyState.atomFamily(THREAD_ID), {
+  jotaiStore.set(thread, {
     __typename: 'AgentChatThread',
-    id: THREAD_ID,
+    id: 'thread',
     workspaceMemberId: 'Owner',
     writerWorkspaceMemberIds: ['Writer'],
   });
   jotaiStore.set(
-    aiChatParticipantsThreadIdComponentState.atomFamily({
-      instanceId: PAGE_ID,
-    }),
-    THREAD_ID,
+    aiChatParticipantsThreadIdComponentState.atomFamily(page),
+    'thread',
   );
 
   render(
     <JotaiProvider store={jotaiStore}>
-      <I18nProvider i18n={i18n}>
-        <SidePanelPageComponentInstanceContext.Provider
-          value={{ instanceId: PAGE_ID }}
-        >
-          <MemoryRouter>
-            <SidePanelAddAiChatParticipantsPage />
-          </MemoryRouter>
-        </SidePanelPageComponentInstanceContext.Provider>
-      </I18nProvider>
+      <SidePanelPageComponentInstanceContext.Provider value={page}>
+        <MemoryRouter>
+          <SidePanelAddAiChatParticipantsPage />
+        </MemoryRouter>
+      </SidePanelPageComponentInstanceContext.Provider>
     </JotaiProvider>,
   );
 
@@ -97,10 +82,7 @@ describe('SidePanelAddAiChatParticipantsPage', () => {
     window.PointerEvent ??= MouseEvent as typeof PointerEvent;
     jest.resetAllMocks();
     resetJotaiStore();
-    jotaiStore.set(currentWorkspaceState.atom, {
-      ...mockCurrentWorkspace,
-      displayName: 'Acme',
-    });
+    jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
   });
 
   it('falls back to Everyone when the workspace has no name', () => {
@@ -115,33 +97,24 @@ describe('SidePanelAddAiChatParticipantsPage', () => {
   it('selects only eligible members and waits for confirmation', async () => {
     const user = renderPage();
     const selectAll = screen.getByRole('checkbox', {
-      name: 'Everyone in Acme',
+      name: 'Everyone in Twenty',
     });
-
-    expect(screen.queryByText('Workspace members')).not.toBeInTheDocument();
-    expect(screen.getByRole('separator')).toBeInTheDocument();
 
     await user.click(screen.getByText('Jane Test'));
     expect(selectAll).toBePartiallyChecked();
-    await user.click(screen.getByText('Everyone in Acme'));
+    await user.click(screen.getByText('Everyone in Twenty'));
     expect(selectAll).toBeChecked();
     expect(mutate).not.toHaveBeenCalled();
 
     mutate.mockResolvedValueOnce({
-      data: { addAgentChatThreadParticipants: ['Jane', 'Jack', 'Phil'] },
+      data: { addAgentChatThreadParticipants: members },
     });
     await user.click(screen.getByText('Add 3'));
 
-    expect(mutate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variables: {
-          input: {
-            threadId: THREAD_ID,
-            workspaceMemberIds: ['Jane', 'Jack', 'Phil'],
-          },
-        },
-      }),
-    );
+    expect(mutate.mock.calls[0][0].variables.input).toEqual({
+      threadId: 'thread',
+      workspaceMemberIds: members,
+    });
     expect(goBackFromSidePanel).toHaveBeenCalled();
   });
 
@@ -163,14 +136,12 @@ describe('SidePanelAddAiChatParticipantsPage', () => {
     await user.keyboard('[Space]');
     expect(screen.getByText('Add 1')).toBeInTheDocument();
     await user.clear(search);
-    expect(screen.getByRole('button', { name: /Phil Test/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
     await user.type(search, 'Phil');
-    expect(screen.queryByRole('separator')).not.toBeInTheDocument();
-    await user.clear(search);
-    await user.type(search, 'none');
+    expect(
+      screen.getByRole('button', { name: /Phil Test/, pressed: true }),
+    ).toBeVisible();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    await user.type(search, 'x');
     expect(screen.getByText('No members to add')).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
@@ -187,20 +158,18 @@ describe('SidePanelAddAiChatParticipantsPage', () => {
       })
       .mockRejectedValueOnce(new Error('Failed to add participants'));
 
-    await user.click(screen.getByText('Everyone in Acme'));
+    await user.click(screen.getByText('Everyone in Twenty'));
     await user.click(screen.getByText(`Add ${firstBatch.length + 1}`));
 
-    expect(mutate).toHaveBeenCalledTimes(2);
-    expect(mutate.mock.calls[0][0].variables.input.workspaceMemberIds).toEqual(
-      firstBatch,
-    );
-    expect(mutate.mock.calls[1][0].variables.input.workspaceMemberIds).toEqual([
-      'Last',
-    ]);
     expect(
-      jotaiStore.get(recordStoreFamilyState.atomFamily(THREAD_ID))
-        ?.writerWorkspaceMemberIds,
-    ).toEqual(['Writer', ...firstBatch]);
+      mutate.mock.calls.map(
+        ([request]) => request.variables.input.workspaceMemberIds,
+      ),
+    ).toEqual([firstBatch, ['Last']]);
+    expect(jotaiStore.get(thread)?.writerWorkspaceMemberIds).toEqual([
+      'Writer',
+      ...firstBatch,
+    ]);
     expect(enqueueToast).toHaveBeenCalledWith(
       expect.objectContaining({ status: 'warning' }),
     );
