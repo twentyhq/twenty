@@ -7914,6 +7914,7 @@ export type SetInboxAttentionPreferencesInput = {
 
 export enum SettingsFormAiFormType {
   FIELD = 'FIELD',
+  OBJECT = 'OBJECT',
   VALIDATION_RULE = 'VALIDATION_RULE'
 }
 
