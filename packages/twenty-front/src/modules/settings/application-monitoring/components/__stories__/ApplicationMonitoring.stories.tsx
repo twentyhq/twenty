@@ -343,14 +343,12 @@ export const PaidApp: Story = {
     const canvas = within(canvasElement);
 
     expect(
-      await canvas.findByRole('heading', { name: 'Billing' }),
+      await canvas.findByRole('heading', { name: 'Subscriptions' }),
     ).toBeVisible();
     expect(canvas.getByText('$4,872.00')).toBeVisible();
     expect(canvas.getByText('Recorder account')).toBeVisible();
     expect(canvas.getByText('$6.00 / member')).toBeVisible();
     expect(canvas.getByText('Code Execution (94)')).toBeVisible();
-    expect(
-      canvas.queryByRole('heading', { name: 'Credits used' }),
-    ).not.toBeInTheDocument();
+    expect(canvas.getByRole('heading', { name: 'Credits used' })).toBeVisible();
   },
 };
