@@ -596,12 +596,6 @@ msgstr "{0} widgets"
 msgid "{0} without an email address"
 msgstr "{0} without an email address"
 
-#. js-lingui-id: 2UKfhY
-#. placeholder {0}: selectedItemNames.length
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
-msgid "{0} workspace members"
-msgstr "{0} workspace members"
-
 #. js-lingui-id: vZ4SMq
 #. placeholder {0}: entry.label
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnShowSelect.tsx
@@ -653,6 +647,16 @@ msgstr "{aggregateLabel} of {fieldLabel}"
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "{allowedFieldCount} of {fieldCount}"
 msgstr "{allowedFieldCount} of {fieldCount}"
+
+#. js-lingui-id: 58Yel5
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+msgid "{amount} / account"
+msgstr "{amount} / account"
+
+#. js-lingui-id: wYcsdO
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+msgid "{amount} / member"
+msgstr "{amount} / member"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -833,12 +837,12 @@ msgid "{creditsReward, plural, one {{label}, earn {formattedCreditsReward} free 
 msgstr "{creditsReward, plural, one {{label}, earn {formattedCreditsReward} free credit} other {{label}, earn {formattedCreditsReward} free credits}}"
 
 #. js-lingui-id: hldPZo
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "{creditsUsedLabel} credits by operation type in this period"
 msgstr "{creditsUsedLabel} credits by operation type in this period"
 
 #. js-lingui-id: XKF61U
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "{creditsUsedLabel} credits by operation type, across every install in this period"
 msgstr "{creditsUsedLabel} credits by operation type, across every install in this period"
 
@@ -2296,10 +2300,20 @@ msgstr "Activating..."
 msgid "Active"
 msgstr "Active"
 
+#. js-lingui-id: P8Gux2
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Active and trialing subscriptions today, whatever the selected period"
+msgstr "Active and trialing subscriptions today, whatever the selected period"
+
 #. js-lingui-id: Mue4oc
 #: src/pages/settings/developers/SettingsDevelopers.tsx
 msgid "Active API keys created by you or your team."
 msgstr "Active API keys created by you or your team."
+
+#. js-lingui-id: O5viXu
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Active subscriptions"
+msgstr "Active subscriptions"
 
 #. js-lingui-id: QHjErc
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthAccountSyncCountersTable.tsx
@@ -4169,6 +4183,7 @@ msgstr "An Invoices object linked to Subscriptions and Companies."
 
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi.tsx
 msgid "An object with this name already exists"
 msgstr "An object with this name already exists"
 
@@ -4215,6 +4230,11 @@ msgstr "Answered"
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
 msgid "Answers"
 msgstr "Answers"
+
+#. js-lingui-id: lu2qW5
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+msgid "Any"
+msgstr "Any"
 
 #. js-lingui-id: 9BhGWn
 #. placeholder {0}: fieldMetadataItem.label
@@ -7324,9 +7344,12 @@ msgstr "Clipboard requires a secure connection (HTTPS). Please access this app o
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -7556,6 +7579,7 @@ msgstr "collapsible"
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 msgid "Color"
 msgstr "Color"
 
@@ -8323,6 +8347,7 @@ msgstr "container"
 
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
+#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 msgid "Contains"
 msgstr "Contains"
 
@@ -8732,6 +8757,11 @@ msgstr "Could not claim this application"
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "Could not complete the claim. Please try again."
 msgstr "Could not complete the claim. Please try again."
+
+#. js-lingui-id: FbccpN
+#: src/modules/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState.ts
+msgid "Could not confirm the inbox update."
+msgstr "Could not confirm the inbox update."
 
 #. js-lingui-id: VVRHmR
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
@@ -9531,13 +9561,12 @@ msgstr "credits used"
 
 #. js-lingui-id: yLljbQ
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Credits used"
 msgstr "Credits used"
 
 #. js-lingui-id: SF6cED
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Credits used could not be loaded. Refresh to try again."
 msgstr "Credits used could not be loaded. Refresh to try again."
 
@@ -10235,6 +10264,7 @@ msgid "Date field"
 msgstr "Date field"
 
 #. js-lingui-id: Lhd0oQ
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Date format"
@@ -10394,11 +10424,13 @@ msgstr "Default"
 
 #. js-lingui-id: mC21D6
 #: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 msgid "Default Country"
 msgstr "Default Country"
 
 #. js-lingui-id: 4zuPQL
 #: src/modules/settings/data-model/fields/forms/phones/components/SettingsDataModelFieldPhonesForm.tsx
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 msgid "Default Country Code"
 msgstr "Default Country Code"
 
@@ -10427,6 +10459,8 @@ msgstr "Default Role"
 #. js-lingui-id: aQ8swY
 #: src/modules/settings/data-model/fields/forms/boolean/components/SettingsDataModelFieldBooleanForm.tsx
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 msgid "Default Value"
 msgstr "Default Value"
 
@@ -11068,6 +11102,7 @@ msgstr "Describe what you want the AI to do..."
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
@@ -11388,6 +11423,7 @@ msgstr "Display as a plain number or a percentage"
 
 #. js-lingui-id: e/xgrw
 #: src/modules/settings/data-model/fields/forms/date/components/SettingsDataModelFieldDateForm.tsx
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 msgid "Display Format"
 msgstr "Display Format"
 
@@ -13492,10 +13528,16 @@ msgstr ""
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
+#: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Everyone"
 msgstr "Everyone"
+
+#. js-lingui-id: xifp8S
+#: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
+msgid "Everyone in {workspaceName}"
+msgstr "Everyone in {workspaceName}"
 
 #. js-lingui-id: 2/si3Y
 #: src/modules/object-record/record-sharing/utils/getRecordSharingGeneralAccess.ts
@@ -14525,6 +14567,7 @@ msgstr "Falls back"
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/hooks/useChartSettingsValues.ts
 #: src/modules/ui/field/display/components/BooleanDisplay.tsx
@@ -15233,6 +15276,7 @@ msgstr "Form updated"
 
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Format"
@@ -15431,6 +15475,7 @@ msgstr "Front components in iframes"
 
 #. js-lingui-id: g2Tj8R
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
 msgid "Full"
 msgstr "Full"
@@ -16599,6 +16644,7 @@ msgstr "iCal UID"
 #. js-lingui-id: wwu18a
 #: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -19153,7 +19199,7 @@ msgstr "Loading your progress"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminVersionDisplay.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentEntityPickerDropdown.tsx
@@ -19803,9 +19849,9 @@ msgstr "me"
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityRecordFilterFields.ts
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
@@ -20389,6 +20435,11 @@ msgstr "Monthly"
 msgid "Monthly on day {startDayOfMonth}"
 msgstr "Monthly on day {startDayOfMonth}"
 
+#. js-lingui-id: 2B6Rrd
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Monthly recurring revenue"
+msgstr "Monthly recurring revenue"
+
 #. js-lingui-id: 6jefe3
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityPluralLabel.ts
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityPluralLabel.ts
@@ -20589,6 +20640,11 @@ msgstr "Moved to trash"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
 msgid "Moves the end of a running trial to this date. Adding one again replaces the current extension."
 msgstr "Moves the end of a running trial to this date. Adding one again replaces the current extension."
+
+#. js-lingui-id: KL/6rB
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+msgid "MRR"
+msgstr "MRR"
 
 #. js-lingui-id: TpHstq
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -21345,6 +21401,8 @@ msgid "Ninth"
 msgstr "Ninth"
 
 #. js-lingui-id: 1UzENP
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -21634,7 +21692,7 @@ msgid "No credit consumption recorded for this user."
 msgstr "No credit consumption recorded for this user."
 
 #. js-lingui-id: aNs+VA
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "No credits used in this period"
 msgstr "No credits used in this period"
 
@@ -22126,7 +22184,7 @@ msgstr "No response from server"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
 #: src/modules/object-record/record-column-lookup/components/RecordTableLookupTargetFieldSelectMenu.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
 #: src/modules/object-record/select/components/MultipleSelectDropdown.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
@@ -22784,6 +22842,7 @@ msgstr "Number of days to retain logs ({minEventLogRetentionInDays}-{maxEventLog
 #. js-lingui-id: 0fRFSb
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 msgid "Number of decimals"
 msgstr "Number of decimals"
 
@@ -22804,6 +22863,7 @@ msgstr "Number of records to skip. Combine with Limit to page through results."
 
 #. js-lingui-id: qg5nhQ
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 msgid "Number type"
 msgstr "Number type"
 
@@ -23513,6 +23573,7 @@ msgstr "Opens and clicks only"
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -24757,6 +24818,7 @@ msgstr "Plum"
 
 #. js-lingui-id: BPig2P
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 msgid "Plural"
 msgstr "Plural"
@@ -24981,6 +25043,11 @@ msgstr "Previous step"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover.tsx
 msgid "Previous value:"
 msgstr "Previous value:"
+
+#. js-lingui-id: a7u1N9
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+msgid "Price"
+msgstr "Price"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -25294,6 +25361,11 @@ msgstr "Python Code Execution"
 #: src/modules/log-console/constants/LogConsoleUsageEventColumns.tsx
 msgid "Quantity"
 msgstr "Quantity"
+
+#. js-lingui-id: mL+KVF
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Quantity × unit price of active subscriptions, trials excluded, yearly prices spread over 12 months"
+msgstr "Quantity × unit price of active subscriptions, trials excluded, yearly prices spread over 12 months"
 
 #. js-lingui-id: 2vudsu
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
@@ -27330,10 +27402,10 @@ msgstr "Run a test to see what the tool returns and use its fields in the next s
 msgid "Run a workflow and return here to view its executions"
 msgstr "Run a workflow and return here to view its executions"
 
-#. js-lingui-id: OI5vF+
+#. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents"
-msgstr "Run AI agents"
+msgid "Run AI agents and start AI chats"
+msgstr "Run AI agents and start AI chats"
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -27700,7 +27772,7 @@ msgstr "SDK"
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata.ts
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerSearchInput.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
@@ -27745,6 +27817,7 @@ msgid "Search {lowerCaseTypeLabel}..."
 msgstr "Search {lowerCaseTypeLabel}..."
 
 #. js-lingui-id: ZBqc3v
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 msgid "Search {targetObjectLabelPlural}"
 msgstr "Search {targetObjectLabelPlural}"
@@ -28100,11 +28173,6 @@ msgstr "Search steps and fields"
 msgid "Search tools"
 msgstr "Search tools"
 
-#. js-lingui-id: rws5EE
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
-msgid "Search workspace members"
-msgstr "Search workspace members"
-
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation/components/MainNavigationDrawerSearchField.tsx
@@ -28432,8 +28500,8 @@ msgstr "Seek recording to {formattedStartTimestamp}"
 
 #. js-lingui-id: rG3WVm
 #: src/modules/object-record/record-field/ui/form-types/components/FormMultiRecordFieldChips.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputTrigger.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormSingleRecordFieldChip.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputTrigger.tsx
 #: src/modules/spreadsheet-import/components/internal/getSpreadsheetImportSingleSelectColumn.tsx
 #: src/modules/spreadsheet-import/steps/components/ValidationStep/components/columns.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/constants/FormFieldDefaultTexts.ts
@@ -28457,6 +28525,11 @@ msgstr "Select {0}"
 #: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
 msgid "Select {fieldLabel}"
 msgstr "Select {fieldLabel}"
+
+#. js-lingui-id: f4ujs0
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
+msgid "Select {targetObjectLabelPlural}"
+msgstr "Select {targetObjectLabelPlural}"
 
 #. js-lingui-id: XjisK1
 #: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
@@ -28625,6 +28698,11 @@ msgstr "Select all loaded rows"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
 msgid "Select all records"
 msgstr "Select all records"
+
+#. js-lingui-id: V5+/vK
+#: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
+msgid "Select all results"
+msgstr "Select all results"
 
 #. js-lingui-id: /fhMKz
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderCheckboxColumn.tsx
@@ -28827,11 +28905,6 @@ msgstr "Select Type"
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 msgid "Select value"
 msgstr "Select value"
-
-#. js-lingui-id: W5z7K7
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
-msgid "Select workspace members"
-msgstr "Select workspace members"
 
 #. js-lingui-id: 7c7atJ
 #: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
@@ -29424,6 +29497,7 @@ msgstr "Shift"
 #. js-lingui-id: RRXpo1
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/settings/data-model/fields/forms/number/constants/NumberDataModelSelectOptions.ts
+#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
 msgid "Short"
 msgstr "Short"
@@ -29756,6 +29830,7 @@ msgstr "SingleSignOnService Location is not a valid URL"
 
 #. js-lingui-id: maCaRp
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 msgid "Singular"
 msgstr "Singular"
@@ -29852,6 +29927,11 @@ msgstr "Skip"
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
 msgid "Skip anyway"
 msgstr "Skip anyway"
+
+#. js-lingui-id: 8TUMYo
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+msgid "Skip creating a Name field"
+msgstr "Skip creating a Name field"
 
 #. js-lingui-id: TyudBs
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -30793,6 +30873,8 @@ msgstr "Subscription will be switched to monthly billing the {0}."
 
 #. js-lingui-id: P6F38F
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Subscriptions"
 msgstr "Subscriptions"
 
@@ -33227,6 +33309,8 @@ msgstr "Trial plan"
 
 #. js-lingui-id: nDGpcY
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Trialing"
 msgstr "Trialing"
 
@@ -33292,6 +33376,7 @@ msgstr "Triggers the function with an HTTP request"
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/hooks/useChartSettingsValues.ts
 #: src/modules/ui/field/display/components/BooleanDisplay.tsx
@@ -33771,6 +33856,11 @@ msgstr "unit"
 #: src/modules/settings/billing/components/SettingsBillingLimitForm.tsx
 msgid "Unit"
 msgstr "Unit"
+
+#. js-lingui-id: phPGy4
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+msgid "Unit price"
+msgstr "Unit price"
 
 #. js-lingui-id: Eh7Dql
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -35877,6 +35967,11 @@ msgstr "What should the model decide?"
 msgid "What should this field hold?"
 msgstr "What should this field hold?"
 
+#. js-lingui-id: pMq6de
+#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+msgid "What should this object track?"
+msgstr "What should this object track?"
+
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
@@ -36434,7 +36529,6 @@ msgstr "Workspace Member ID"
 
 #. js-lingui-id: wtxjAY
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
-#: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/members/SettingsWorkspaceMembers.tsx
 msgid "Workspace members"
@@ -36461,6 +36555,16 @@ msgstr "Workspace views require manage views permission"
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationMonitoring.tsx
 msgid "Workspaces"
 msgstr "Workspaces"
+
+#. js-lingui-id: fCq9SZ
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Workspaces in trial, not billed yet"
+msgstr "Workspaces in trial, not billed yet"
+
+#. js-lingui-id: w5cxnN
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Workspaces paying for at least one price of this app today"
+msgstr "Workspaces paying for at least one price of this app today"
 
 #. js-lingui-id: 33fb3H
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminUpgradeStatusListCard.tsx
@@ -36636,6 +36740,8 @@ msgstr "yes"
 
 #. js-lingui-id: l75CjT
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx

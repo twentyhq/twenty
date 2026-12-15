@@ -417,7 +417,7 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
           'Upload files',
           'Install and manage workspace apps',
           'Manage own app preferences and accounts',
-          'Run AI agents',
+          'Run AI agents and start AI chats',
           'Manage billing',
           'Manage MCP, API keys, and webhooks',
         ]),

@@ -9,89 +9,102 @@ const INBOX_COMMAND_MENU_ITEM_NAMES = [
   'snoozeAiChat',
 ] as const;
 
-type InboxScope = 'INBOX' | 'SNOOZED' | 'ARCHIVED';
-
-const getAvailableInboxCommands = (...scopes: InboxScope[]) =>
-  INBOX_COMMAND_MENU_ITEM_NAMES.filter((name) =>
-    evaluateConditionalEvaluationExpression(
-      STANDARD_COMMAND_MENU_ITEMS[name].conditionalAvailabilityExpression,
-      {
-        numberOfSelectedRecords: scopes.length,
-        permissionFlags: { AI: true },
-        featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
-        selectedRecords: scopes.map((scope, index) => ({
-          id: `thread-${index}`,
-          deletedAt: null,
-          inboxStatus: { scope, isUnread: false, event: null },
-        })),
-      },
-    ),
-  );
-
 const SUBSCRIPTION_COMMAND_MENU_ITEM_NAMES = [
   'subscribeToAiChat',
   'unsubscribeFromAiChat',
 ] as const;
 
-const getAvailableSubscriptionCommands = (
-  ...subscriptions: (boolean | 'assignedToMe')[]
-) =>
-  SUBSCRIPTION_COMMAND_MENU_ITEM_NAMES.filter((name) =>
+const AI_CHAT_COMMAND_MENU_ITEM_NAMES = [
+  ...INBOX_COMMAND_MENU_ITEM_NAMES,
+  ...SUBSCRIPTION_COMMAND_MENU_ITEM_NAMES,
+  'markAiChatAsRead',
+  'markAiChatAsUnread',
+  'assignAiChat',
+] as const;
+
+type AiChatCommandMenuItemName =
+  (typeof AI_CHAT_COMMAND_MENU_ITEM_NAMES)[number];
+
+type InboxScope = 'INBOX' | 'SNOOZED' | 'ARCHIVED';
+
+const getAvailableCommandMenuItemNames = ({
+  commandMenuItemNames,
+  context,
+}: {
+  commandMenuItemNames: readonly AiChatCommandMenuItemName[];
+  context: Parameters<typeof evaluateConditionalEvaluationExpression>[1];
+}) =>
+  commandMenuItemNames.filter((name) =>
     evaluateConditionalEvaluationExpression(
       STANDARD_COMMAND_MENU_ITEMS[name].conditionalAvailabilityExpression,
       {
-        numberOfSelectedRecords: subscriptions.length,
+        isSelectAll: false,
+        hasAnySoftDeleteFilterOnView: false,
+        currentView: null,
         permissionFlags: { AI: true },
         featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
-        selectedRecords: subscriptions.map((subscription, index) => ({
-          id: `thread-${index}`,
-          deletedAt: null,
-          inboxStatus: {
-            scope: 'INBOX',
-            isUnread: false,
-            isSubscribed: subscription !== false,
-            isAssignedToMe: subscription === 'assignedToMe',
-            event: null,
-          },
-        })),
+        ...context,
       },
     ),
   );
 
+const getAvailableInboxCommands = (...scopes: InboxScope[]) =>
+  getAvailableCommandMenuItemNames({
+    commandMenuItemNames: INBOX_COMMAND_MENU_ITEM_NAMES,
+    context: {
+      numberOfSelectedRecords: scopes.length,
+      selectedRecords: scopes.map((scope, index) => ({
+        id: `thread-${index}`,
+        deletedAt: null,
+        inboxStatus: { scope, isUnread: false, event: null },
+      })),
+    },
+  });
+
+const getAvailableSubscriptionCommands = (
+  ...subscriptions: (boolean | 'assignedToMe')[]
+) =>
+  getAvailableCommandMenuItemNames({
+    commandMenuItemNames: SUBSCRIPTION_COMMAND_MENU_ITEM_NAMES,
+    context: {
+      numberOfSelectedRecords: subscriptions.length,
+      selectedRecords: subscriptions.map((subscription, index) => ({
+        id: `thread-${index}`,
+        deletedAt: null,
+        inboxStatus: {
+          scope: 'INBOX',
+          isUnread: false,
+          isSubscribed: subscription !== false,
+          isAssignedToMe: subscription === 'assignedToMe',
+          event: null,
+        },
+      })),
+    },
+  });
+
 describe('AI chat inbox command menu items', () => {
   it('offers nothing while the inbox feature flag is off', () => {
-    const availableCommandMenuItemNames = (
-      [
-        ...INBOX_COMMAND_MENU_ITEM_NAMES,
-        ...SUBSCRIPTION_COMMAND_MENU_ITEM_NAMES,
-        'markAiChatAsRead',
-        'markAiChatAsUnread',
-        'assignAiChat',
-      ] as const
-    ).filter((name) =>
-      evaluateConditionalEvaluationExpression(
-        STANDARD_COMMAND_MENU_ITEMS[name].conditionalAvailabilityExpression,
-        {
-          numberOfSelectedRecords: 1,
-          permissionFlags: { AI: true },
-          featureFlags: { IS_AI_CHAT_INBOX_ENABLED: false },
-          selectedRecords: [
-            {
-              id: 'thread-0',
-              deletedAt: null,
-              inboxStatus: {
-                scope: 'INBOX',
-                isUnread: true,
-                isSubscribed: true,
-                isAssignedToMe: false,
-                event: null,
-              },
-              recordPermissions: { canUpdate: true },
+    const availableCommandMenuItemNames = getAvailableCommandMenuItemNames({
+      commandMenuItemNames: AI_CHAT_COMMAND_MENU_ITEM_NAMES,
+      context: {
+        numberOfSelectedRecords: 1,
+        featureFlags: { IS_AI_CHAT_INBOX_ENABLED: false },
+        selectedRecords: [
+          {
+            id: 'thread-0',
+            deletedAt: null,
+            inboxStatus: {
+              scope: 'INBOX',
+              isUnread: true,
+              isSubscribed: true,
+              isAssignedToMe: false,
+              event: null,
             },
-          ],
-        },
-      ),
-    );
+            recordPermissions: { canUpdate: true },
+          },
+        ],
+      },
+    });
 
     expect(availableCommandMenuItemNames).toEqual([]);
   });
@@ -124,6 +137,28 @@ describe('AI chat inbox command menu items', () => {
   it('offers only what every selected chat allows', () => {
     expect(getAvailableInboxCommands('INBOX', 'ARCHIVED')).toEqual([
       'snoozeAiChat',
+    ]);
+  });
+
+  it('keeps done, reopen and unsnooze off select all', () => {
+    const availableCommandMenuItemNames = getAvailableCommandMenuItemNames({
+      commandMenuItemNames: AI_CHAT_COMMAND_MENU_ITEM_NAMES,
+      context: {
+        isSelectAll: true,
+        currentView: { id: 'view-id', universalIdentifier: null },
+        numberOfSelectedRecords: 40,
+        selectedRecords: [],
+        objectPermissions: { canUpdateObjectRecords: true },
+      },
+    });
+
+    expect(availableCommandMenuItemNames).toEqual([
+      'snoozeAiChat',
+      'subscribeToAiChat',
+      'unsubscribeFromAiChat',
+      'markAiChatAsRead',
+      'markAiChatAsUnread',
+      'assignAiChat',
     ]);
   });
 

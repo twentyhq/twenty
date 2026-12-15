@@ -8,8 +8,8 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-settings-access-policy.constant';
-import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
+import { INBOX_CHANNEL_SETTINGS_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-channel-settings-access-policy.constant';
+import { InboxChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel.service';
 
 const deleteInboxChannelInputSchema = z.object({
   id: z.uuid().describe('Id of the inbox channel to delete'),
@@ -26,7 +26,7 @@ const deleteInboxChannelInputSchema = z.object({
   name: 'delete_inbox_channel',
   isDestructive: true,
   category: ToolCategory.INBOX_CHANNEL,
-  accessPolicy: AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY,
+  accessPolicy: INBOX_CHANNEL_SETTINGS_ACCESS_POLICY,
   description: `Delete an inbox channel. Its conversations are kept and move to the destination channel, which is required while it has any. Standard channels cannot be deleted. Requires the AI settings permission.`,
 })
 export class DeleteInboxChannelTool extends BaseTool<
@@ -34,7 +34,7 @@ export class DeleteInboxChannelTool extends BaseTool<
 > {
   readonly inputSchema = deleteInboxChannelInputSchema;
 
-  constructor(private readonly channelService: AgentChatChannelService) {
+  constructor(private readonly channelService: InboxChannelService) {
     super();
   }
 

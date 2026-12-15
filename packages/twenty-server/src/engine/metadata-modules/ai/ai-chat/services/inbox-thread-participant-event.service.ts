@@ -1,0 +1,91 @@
+import { Injectable, Logger } from '@nestjs/common';
+
+import { isDefined } from 'twenty-shared/utils';
+
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
+import { type InboxThreadParticipantWrite } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-participant-write.type';
+import { findInboxFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-inbox-flat-object-metadata.util';
+import { formatTwentyOrmEventToDatabaseBatchEvent } from 'src/engine/twenty-orm/utils/format-twenty-orm-event-to-database-batch-event.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
+
+// Participant rows are written in SQL, outside the ORM that would send these
+@Injectable()
+export class InboxThreadParticipantEventService {
+  private readonly logger = new Logger(InboxThreadParticipantEventService.name);
+
+  constructor(
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly workspaceEventEmitter: WorkspaceEventEmitter,
+  ) {}
+
+  // Sent once the write has committed, so a failure here must not report the
+  // write itself as failed
+  async emitParticipantWritten(
+    args: InboxThreadParticipantWrite & { workspaceId: string },
+  ): Promise<void> {
+    try {
+      await this.emit(args);
+    } catch (error) {
+      this.logger.error(
+        `Could not send the chat participant change of workspace ${args.workspaceId}`,
+        error,
+      );
+    }
+  }
+
+  private async emit({
+    workspaceId,
+    before,
+    after,
+  }: InboxThreadParticipantWrite & { workspaceId: string }): Promise<void> {
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+        'flatFieldMetadataMaps',
+      ]);
+    const objectMetadata = findInboxFlatObjectMetadata(
+      flatObjectMetadataMaps,
+      'inboxThreadParticipant',
+    );
+
+    if (!isDefined(objectMetadata)) {
+      return;
+    }
+
+    const event = formatTwentyOrmEventToDatabaseBatchEvent({
+      action: isDefined(before)
+        ? DatabaseEventAction.UPDATED
+        : DatabaseEventAction.CREATED,
+      objectMetadataItem: objectMetadata,
+      flatFieldMetadataMaps,
+      workspaceId,
+      recordsBefore: isDefined(before) ? [before] : undefined,
+      recordsAfter: [after],
+    });
+
+    if (!isDefined(event)) {
+      return;
+    }
+
+    // Changes can be delivered out of order, and apps keep only the most
+    // recent version of a row, so each change carries its version
+    this.workspaceEventEmitter.emitDatabaseBatchEvent({
+      ...event,
+      events: event.events.map((recordEvent) =>
+        'updatedFields' in recordEvent.properties
+          ? {
+              ...recordEvent,
+              properties: {
+                ...recordEvent.properties,
+                updatedFields: [
+                  ...(recordEvent.properties.updatedFields ?? []),
+                  'updatedAt',
+                ],
+              },
+            }
+          : recordEvent,
+      ),
+    });
+  }
+}

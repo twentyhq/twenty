@@ -74,7 +74,7 @@ export const TELEGRAM_CONNECTION_CONFLICT_REASON =
   'This Telegram account is already connected to another workspace or member. Send /disconnect to the bot from that account, then connect again.';
 
 export const TELEGRAM_CONNECTION_DISCONNECTED_REASON =
-  'This Telegram account disconnected from the bot. Reconnect to use the bot again.';
+  'This Telegram account was disconnected. Reconnect to use the bot again.';
 
 export const TELEGRAM_CONNECTION_FAILED_REASON =
   'Twenty could not finish connecting this Telegram account. Reconnect to try again.';

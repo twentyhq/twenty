@@ -126,6 +126,28 @@ const ownerFilter: NonNullable<PageLayout['filters']>[number] = {
   ],
 };
 
+const amountFilter: NonNullable<PageLayout['filters']>[number] = {
+  __typename: 'PageLayoutFilter',
+  id: 'amount',
+  type: PageLayoutFilterType.NUMBER,
+  label: 'Amount',
+  icon: null,
+  position: 3,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+    value: '10000',
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `amount-${PIPELINE_CHART_ID}`,
+      pageLayoutWidgetId: PIPELINE_CHART_ID,
+      fieldMetadataId: 'amount-field',
+    },
+  ],
+};
+
 const pageLayout: PageLayout = {
   ...makeDraft([
     makeTab(OVERVIEW_TAB_ID, [
@@ -185,6 +207,50 @@ const setSavedValue = (defaultValue: SavedValue) => {
       })),
     },
   );
+};
+
+const nameFilter: NonNullable<PageLayout['filters']>[number] = {
+  __typename: 'PageLayoutFilter',
+  id: 'name',
+  type: PageLayoutFilterType.TEXT,
+  label: 'Name',
+  icon: null,
+  position: 4,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.CONTAINS,
+    value: 'acme',
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `name-${PIPELINE_CHART_ID}`,
+      pageLayoutWidgetId: PIPELINE_CHART_ID,
+      fieldMetadataId: 'name-field',
+    },
+  ],
+};
+
+const visaSponsorshipFilter: NonNullable<PageLayout['filters']>[number] = {
+  __typename: 'PageLayoutFilter',
+  id: 'visa-sponsorship',
+  type: PageLayoutFilterType.BOOLEAN,
+  label: 'Visa sponsorship',
+  icon: null,
+  position: 5,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.IS,
+    value: 'true',
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `visa-sponsorship-${PIPELINE_CHART_ID}`,
+      pageLayoutWidgetId: PIPELINE_CHART_ID,
+      fieldMetadataId: 'visa-sponsorship-field',
+    },
+  ],
 };
 
 const meta: Meta<typeof DashboardFiltersBar> = {
@@ -454,6 +520,98 @@ export const ViewerPicksIsEmptyOnARelationFilter: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
 
     await canvas.findByText(': Me');
+  },
+};
+
+export const ViewerTypesANumberThenResets: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [amountFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText('≥ 10000');
+    await userEvent.click(await canvas.findByText('Amount'));
+    await userEvent.click(await body.findByText('Greater than or equal'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Less than or equal' }),
+    );
+
+    const input = await body.findByRole('spinbutton', { name: 'Amount' });
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '500{Enter}');
+
+    await canvas.findByText('≤ 500');
+    expect(body.queryByRole('spinbutton', { name: 'Amount' })).toBeNull();
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText('≥ 10000');
+  },
+};
+
+export const ViewerTypesTextThenResets: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [nameFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText(': acme');
+    await userEvent.click(await canvas.findByText('Name'));
+
+    const input = await body.findByRole('textbox', { name: 'Name' });
+
+    await userEvent.clear(input);
+    await userEvent.type(input, 'globex{Enter}');
+
+    await canvas.findByText(': globex');
+    expect(body.queryByRole('textbox', { name: 'Name' })).toBeNull();
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': acme');
+  },
+};
+
+export const ViewerPicksNoThenAnyThenResets: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [visaSponsorshipFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText(': Yes');
+    await userEvent.click(await canvas.findByText('Visa sponsorship'));
+    await userEvent.click(await body.findByRole('option', { name: 'No' }));
+
+    await canvas.findByText(': No');
+    expect(body.queryByRole('option', { name: 'No' })).toBeNull();
+
+    await userEvent.click(await canvas.findByText('Visa sponsorship'));
+    await userEvent.click(await body.findByRole('option', { name: 'Any' }));
+
+    await waitFor(() => expect(canvas.queryByText(/^: /)).toBeNull());
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': Yes');
   },
 };
 

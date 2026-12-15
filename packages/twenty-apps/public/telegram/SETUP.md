@@ -135,5 +135,5 @@ twenty app dev --create
 - **Messages land on no Person**: fill the Person's **Telegram** field with the username, without `@`, or the numeric user id.
 - **The bot does not answer**: check both bot variables, then `curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookInfo"`; `last_error_message` reports delivery failures. A 401 means the secret Telegram holds differs from `TELEGRAM_WEBHOOK_SECRET`: connect an account to register it again.
 - **The bot stays silent after connecting**: Telegram may not let the bot write first. Open the bot's chat in Telegram and press **Start**.
-- **"Sync failed" on a connection**: the Telegram account is connected in another workspace or to another member, it sent `/disconnect` or blocked the bot, or its Telegram session ended. Fix the cause, then choose **Reconnect** in the connection's menu.
+- **"Sync failed" on a connection**: the Telegram account is connected in another workspace or to another member, it sent `/disconnect` or blocked the bot, it was disconnected from the app's **Settings** tab, connecting could not finish, or its Telegram session ended. Fix the cause, then choose **Reconnect** in the connection's menu.
 - **Every reconnection adds an account in Unipile**: remove the stale ones from the Unipile dashboard; each is billed.

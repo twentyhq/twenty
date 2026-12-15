@@ -3,7 +3,7 @@ import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
 import { INBOX_INSTANCE_ID } from '@/inbox/constants/InboxInstanceId';
@@ -113,7 +113,7 @@ const meta: Meta = {
     setInboxSelectedChannelView(jotaiStore, null);
     jotaiStore.set(inboxSelectedThreadListSourceState.atom, {
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.NEEDS_INPUT,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.NEEDS_INPUT,
     });
     jotaiStore.set(
       recordIndexRecordIdsByGroupComponentFamilyState.atomFamily({
@@ -147,7 +147,7 @@ export const OpenRestoresEveryOpenChat: Story = {
       jotaiStore.get(inboxSelectedThreadListSourceState.atom),
     ).toEqual({
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.OPEN,
     });
     await expect(isSelectedThreadSelected()).toBe(false);
     await expect(
@@ -165,7 +165,7 @@ export const SnoozedClearsSelection: Story = {
       jotaiStore.get(inboxSelectedThreadListSourceState.atom),
     ).toEqual({
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.SNOOZED,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.SNOOZED,
     });
     await expect(isSelectedThreadSelected()).toBe(false);
     await expect(

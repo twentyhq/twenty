@@ -59,7 +59,7 @@ export class AddWorkflowRunToChatThreadsCommand extends ProvisionedWorkspaceComm
 
     const threadObject =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ];
     const workflowRunObject =
       flatObjectMetadataMaps.byUniversalIdentifier[
