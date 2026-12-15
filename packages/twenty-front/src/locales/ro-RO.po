@@ -25903,7 +25903,7 @@ msgid "Record creation stopped. {formattedCreatedRecordsCount} records created."
 msgstr "Crearea de înregistrări oprită. {formattedCreatedRecordsCount} înregistrări create."
 
 #. js-lingui-id: S2Kvcv
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Record filter rule options"
 msgstr "Opțiuni pentru regulile de filtrare a înregistrărilor"
 
@@ -26557,7 +26557,7 @@ msgid "Remove redirect URI"
 msgstr "Elimină URI-ul de redirecționare"
 
 #. js-lingui-id: SjxzXf
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Remove rule"
 msgstr "Elimină regula"
 

@@ -25905,7 +25905,7 @@ msgid "Record creation stopped. {formattedCreatedRecordsCount} records created."
 msgstr "Skapandet av poster stoppades. {formattedCreatedRecordsCount} poster skapade."
 
 #. js-lingui-id: S2Kvcv
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Record filter rule options"
 msgstr "Alternativ för postfilterregel"
 
@@ -26559,7 +26559,7 @@ msgid "Remove redirect URI"
 msgstr "Ta bort omdirigerings-URI"
 
 #. js-lingui-id: SjxzXf
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Remove rule"
 msgstr "Ta bort regel"
 
