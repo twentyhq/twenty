@@ -8,7 +8,6 @@ import {
   GOOGLE_CHAT_EVENTS_RESOLVER_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 import { GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT } from 'src/logic-functions/constants/google-chat-connect-code-invalid-text';
-import { GOOGLE_CHAT_EVENTS_RESOLVER_TIMEOUT_SECONDS } from 'src/logic-functions/constants/google-chat-events-resolver-timeout-seconds';
 import { GOOGLE_CHAT_NOT_CONNECTED_TEXT } from 'src/logic-functions/constants/google-chat-not-connected-text';
 import { GOOGLE_CHAT_WORK_ACCOUNT_REQUIRED_TEXT } from 'src/logic-functions/constants/google-chat-work-account-required-text';
 import { type GoogleChatEvent } from 'src/logic-functions/types/google-chat-event.type';
@@ -24,9 +23,15 @@ import { verifyGoogleChatRequestTokenOrThrow } from 'src/logic-functions/utils/v
 
 const acknowledge = () => new Response({});
 
+// Google Chat gives up on an event after 30 seconds
+const TIMEOUT_SECONDS = 25;
+const ACKNOWLEDGE_MARGIN_SECONDS = 5;
+
 export const googleChatEventsResolverHandler = async (
   routePayload: Pick<RoutePayload<GoogleChatEvent>, 'headers' | 'body'>,
 ): Promise<GoogleChatEventsResolverResult> => {
+  const noticeDeadlineAtMs =
+    Date.now() + (TIMEOUT_SECONDS - ACKNOWLEDGE_MARGIN_SECONDS) * 1000;
   const credentialsResult = getGoogleChatCredentials();
 
   if (!credentialsResult.success) {
@@ -69,7 +74,12 @@ export const googleChatEventsResolverHandler = async (
 
   const acknowledgeWithNotice = async (text: string) => {
     if (event.kind === 'MESSAGE') {
-      await sendGoogleChatNotice({ credentials, replyTarget, text });
+      await sendGoogleChatNotice({
+        credentials,
+        replyTarget,
+        text,
+        deadlineAtMs: noticeDeadlineAtMs,
+      });
     }
 
     return acknowledge();
@@ -128,7 +138,7 @@ export default defineLogicFunction({
   name: 'google-chat-events-resolver',
   description:
     'Receives Google Chat app events, verifies the Google-signed token, and routes messages to the workspace that connected the Google Workspace organization of their sender. A direct message holding a connect code is routed to the workspace that created the code. Senders of an organization no workspace connected get a fixed reply and nothing is stored.',
-  timeoutSeconds: GOOGLE_CHAT_EVENTS_RESOLVER_TIMEOUT_SECONDS,
+  timeoutSeconds: TIMEOUT_SECONDS,
   handler: googleChatEventsResolverHandler,
   serverRouteTriggerSettings: {
     httpMethods: ['POST'],

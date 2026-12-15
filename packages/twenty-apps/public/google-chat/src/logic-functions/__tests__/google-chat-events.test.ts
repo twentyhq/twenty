@@ -101,6 +101,7 @@ describe('Google Chat events', () => {
   });
 
   beforeEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
     vi.stubEnv('GOOGLE_CHAT_PROJECT_NUMBER', PROJECT_NUMBER);
     vi.stubEnv('GOOGLE_CHAT_SERVICE_ACCOUNT_KEY', serviceAccountKeyJson);
@@ -147,6 +148,32 @@ describe('Google Chat events', () => {
 
       expect(result).toMatchObject({ body: {} });
       expect(sentTexts()).toEqual([GOOGLE_CHAT_NOT_CONNECTED_TEXT]);
+    });
+
+    it('acknowledges without retrying a rate-limited notice when the access token came late', async () => {
+      apiCalls = stubGoogleChatApi({
+        googleIdTokenKeys: requestTokenSigner.googleIdTokenKeys,
+        nextFailureStatuses: [429],
+      });
+
+      const stubbedFetch = globalThis.fetch;
+      let nowMs = Date.now();
+
+      vi.spyOn(Date, 'now').mockImplementation(() => nowMs);
+      vi.stubGlobal('fetch', (...fetchArguments: Parameters<typeof fetch>) => {
+        if (String(fetchArguments[0]).includes('oauth2.googleapis.com')) {
+          nowMs += 19_000;
+        }
+
+        return stubbedFetch(...fetchArguments);
+      });
+
+      const { result } = await deliver(
+        buildDirectMessageEvent({ text: 'hello' }),
+      );
+
+      expect(result).toMatchObject({ body: {} });
+      expect(apiCalls).toHaveLength(1);
     });
 
     it('asks a personal Google account for a work account', async () => {
