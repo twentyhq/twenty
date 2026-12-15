@@ -26,6 +26,7 @@ const fieldMetadataItems = [
   { id: 'stage', type: FieldMetadataType.SELECT, isActive: true },
   { id: 'tags', type: FieldMetadataType.MULTI_SELECT, isActive: true },
   { id: 'name', type: FieldMetadataType.TEXT, isActive: true },
+  { id: 'amount', type: FieldMetadataType.CURRENCY, isActive: true },
   {
     id: 'company',
     type: FieldMetadataType.RELATION,
@@ -116,6 +117,27 @@ describe('isRecordFilterConnectableToDashboardFilter', () => {
         recordFilter: {
           fieldMetadataId: 'close-date',
           subFieldName: 'amountMicros',
+        },
+        fieldMetadataItems,
+      }),
+    ).toBe(false);
+  });
+
+  it('should accept a currency amount rule but not its currency code', () => {
+    expect(
+      isRecordFilterConnectableToDashboardFilter({
+        recordFilter: {
+          fieldMetadataId: 'amount',
+          subFieldName: 'amountMicros',
+        },
+        fieldMetadataItems,
+      }),
+    ).toBe(true);
+    expect(
+      isRecordFilterConnectableToDashboardFilter({
+        recordFilter: {
+          fieldMetadataId: 'amount',
+          subFieldName: 'currencyCode',
         },
         fieldMetadataItems,
       }),

@@ -1,4 +1,5 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { RecordFieldsComponentInstanceContext } from '@/object-record/record-field/states/context/RecordFieldsComponentInstanceContext';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
@@ -15,6 +16,8 @@ import {
   PageLayoutFilterType,
   ViewFilterOperand,
 } from '~/generated-metadata/graphql';
+import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
+import { graphqlMocks } from '~/testing/graphqlMocks';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
@@ -275,4 +278,43 @@ export const HiddenWhenDashboardFiltersAreOff: Story = {
     jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
   },
   play: ({ canvasElement }) => expectNoDashboardFilterRule(canvasElement),
+};
+
+export const RecordEntryForEveryRelation: Story = {
+  decorators: [
+    (Story) => (
+      <RecordFieldsComponentInstanceContext.Provider
+        value={{ instanceId: 'chart-filter-story' }}
+      >
+        <Story />
+      </RecordFieldsComponentInstanceContext.Provider>
+    ),
+    ToastDecorator,
+  ],
+  parameters: { msw: graphqlMocks },
+  beforeEach: () =>
+    initializeChartDateRule({
+      operand: ViewFilterOperand.IS_BEFORE,
+      value: '2026-12-04',
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Close date' }),
+    );
+    const popup = await body.findByRole('dialog', { name: 'Select field' });
+    await userEvent.click(
+      within(popup).getByRole('button', { name: 'Company' }),
+    );
+    await within(popup).findByRole('button', { name: 'Employees' });
+    await userEvent.click(
+      within(popup).getByRole('button', { name: 'Company' }),
+    );
+
+    await waitFor(() => expect(popup).not.toBeInTheDocument());
+    await canvas.findByRole('button', { name: 'Company' });
+    await canvas.findByRole('button', { name: 'Connect dashboard filter' });
+  },
 };
