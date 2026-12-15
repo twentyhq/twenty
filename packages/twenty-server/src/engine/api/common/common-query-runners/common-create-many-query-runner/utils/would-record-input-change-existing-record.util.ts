@@ -4,7 +4,7 @@ import { fastDeepEqual, isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { type PartialObjectRecordWithId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/partial-object-record-with-id.type';
 
-const IGNORED_INPUT_KEYS = ['id', 'createdBy'];
+const IGNORED_INPUT_KEYS = ['id', 'createdBy', 'updatedBy'];
 
 const isEmptyValue = (value: unknown): boolean =>
   !isDefined(value) ||

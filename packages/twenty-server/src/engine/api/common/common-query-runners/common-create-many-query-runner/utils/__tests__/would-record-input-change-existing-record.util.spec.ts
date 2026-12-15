@@ -12,6 +12,7 @@ describe('wouldRecordInputChangeExistingRecord', () => {
     companyId: 'c1',
     closeDate: new Date('2026-01-15T00:00:00.000Z'),
     createdBy: { source: 'MANUAL', name: 'Someone' },
+    updatedBy: { source: 'MANUAL', name: 'Someone' },
     links: {
       primaryLinkUrl: 'example.com',
       secondaryLinks: [{ url: 'a.com', label: 'A' }],
@@ -38,6 +39,10 @@ describe('wouldRecordInputChangeExistingRecord', () => {
     [
       'another author and the id only',
       { id: 'r1', createdBy: { source: 'AGENT', name: 'Assistant' } },
+    ],
+    [
+      'another last editor only',
+      { updatedBy: { source: 'AGENT', name: 'Assistant' } },
     ],
   ])('should see no change for %s', (_label, recordInput) => {
     expect(
