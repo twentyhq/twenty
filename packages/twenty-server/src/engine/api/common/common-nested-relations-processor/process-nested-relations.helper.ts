@@ -515,6 +515,8 @@ export class ProcessNestedRelationsHelper {
       return { relationResults: result, valuesByParentRecordId };
     }
 
+    const shouldFetchPage =
+      relationSelection.shouldIncludePage !== false || !hasAggregates;
     const allowedRelationRecordIds =
       await this.findRelationRecordIdsLimitedPerParent({
         targetObjectRepository,
@@ -524,11 +526,10 @@ export class ProcessNestedRelationsHelper {
         perParentLimit,
         relationSelection,
         relationQueryParser,
-        shouldFetchPage:
-          relationSelection.shouldIncludePage !== false || !hasAggregates,
+        shouldFetchPage,
       });
 
-    if (!isDefined(allowedRelationRecordIds)) {
+    if (!shouldFetchPage) {
       return { relationResults: [], valuesByParentRecordId };
     }
 
@@ -582,7 +583,7 @@ export class ProcessNestedRelationsHelper {
     perParentLimit: number;
     relationSelection: Pick<CommonRelationSelection, 'filter' | 'orderBy'>;
     relationQueryParser: CommonQueryParser;
-  }): Promise<string[] | undefined> {
+  }): Promise<string[]> {
     const sanitizedIds = ids.filter(isValidUuid);
 
     if (sanitizedIds.length === 0) {
@@ -616,7 +617,7 @@ export class ProcessNestedRelationsHelper {
     await perParentRecordIdsQueryBuilder.applyRowLevelPermissions();
 
     if (!shouldFetchPage) {
-      return;
+      return [];
     }
 
     const perParentRecordIdsSql = `${perParentRecordIdsQueryBuilder.getQuery()} LIMIT ${Number(perParentLimit)}`;
