@@ -18,7 +18,7 @@ export const AiChatThreadPageContent = ({
 }: AiChatThreadPageContentProps) => (
   <RecordShowPageContent
     parameters={{
-      objectNameSingular: StandardObjectNameSingular.AgentChatThread,
+      objectNameSingular: StandardObjectNameSingular.InboxThread,
       objectRecordId: threadId,
     }}
     headerActions={headerActions}

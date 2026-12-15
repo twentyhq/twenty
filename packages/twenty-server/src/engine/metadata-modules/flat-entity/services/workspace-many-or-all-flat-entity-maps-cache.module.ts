@@ -28,8 +28,8 @@ import { WorkspaceFlatViewFilterMapCacheService } from 'src/engine/metadata-modu
 import { WorkspaceFlatViewGroupMapCacheService } from 'src/engine/metadata-modules/flat-view-group/services/workspace-flat-view-group-map-cache.service';
 import { WorkspaceFlatSearchFieldMetadataMapCacheService } from 'src/engine/metadata-modules/flat-search-field-metadata/services/workspace-flat-search-field-metadata-map-cache.service';
 import { WorkspaceFlatTimelineActivityTypeMapCacheService } from 'src/engine/metadata-modules/flat-timeline-activity-type/services/workspace-flat-timeline-activity-type-map-cache.service';
-import { WorkspaceFlatAgentChatChannelMapCacheService } from 'src/engine/metadata-modules/flat-agent-chat-channel/services/workspace-flat-agent-chat-channel-map-cache.service';
-import { WorkspaceFlatAgentChatChannelRoleMapCacheService } from 'src/engine/metadata-modules/flat-agent-chat-channel-role/services/workspace-flat-agent-chat-channel-role-map-cache.service';
+import { WorkspaceFlatInboxChannelMapCacheService } from 'src/engine/metadata-modules/flat-inbox-channel/services/workspace-flat-inbox-channel-map-cache.service';
+import { WorkspaceFlatInboxChannelRoleMapCacheService } from 'src/engine/metadata-modules/flat-inbox-channel-role/services/workspace-flat-inbox-channel-role-map-cache.service';
 import { WorkspaceFlatSettingsMenuItemMapCacheService } from 'src/engine/metadata-modules/flat-settings-menu-item/services/workspace-flat-settings-menu-item-map-cache.service';
 import { WorkspaceFlatFieldMetadataOptionMapCacheService } from 'src/engine/metadata-modules/flat-field-metadata-option/services/workspace-flat-field-metadata-option-map-cache.service';
 import { WorkspaceFlatRelatedRecordPathMapCacheService } from 'src/engine/metadata-modules/flat-related-record-path/services/workspace-flat-related-record-path-map-cache.service';
@@ -70,8 +70,8 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     WorkspaceFlatRowLevelPermissionRuleMapCacheService,
     WorkspaceFlatTimelineActivityTypeMapCacheService,
     WorkspaceFlatSettingsMenuItemMapCacheService,
-    WorkspaceFlatAgentChatChannelMapCacheService,
-    WorkspaceFlatAgentChatChannelRoleMapCacheService,
+    WorkspaceFlatInboxChannelMapCacheService,
+    WorkspaceFlatInboxChannelRoleMapCacheService,
     WorkspaceFlatFieldMetadataOptionMapCacheService,
     WorkspaceFlatRelatedRecordPathMapCacheService,
     WorkspaceFlatValidationRuleMapCacheService,

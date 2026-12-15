@@ -4,7 +4,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { grantRoleWideAccessToChannelObjects } from 'test/integration/utils/role-wide-access-to-channel-objects.util';
 
 import { type RevokeRoleWideAccessToChannelObjectsUpgradeCommand } from 'src/database/commands/upgrade-version-command/2-64/2-64-workspace-command-1795648952060-revoke-role-wide-access-to-channel-objects.command';
-import { AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-object-universal-identifiers.constant';
+import { INBOX_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/inbox-thread-access/constants/inbox-object-universal-identifiers.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const readMemberRoleChannelAccess = async () => {
@@ -31,7 +31,7 @@ const readMemberRoleChannelAccess = async () => {
        ), '{}') AS "ruleObjectUniversalIdentifiers"
      FROM core."role" "role"
      WHERE "role"."workspaceId" = $1 AND "role"."label" = 'Member'`,
-    [SEED_APPLE_WORKSPACE_ID, AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS],
+    [SEED_APPLE_WORKSPACE_ID, INBOX_OBJECT_UNIVERSAL_IDENTIFIERS],
   );
 
   return row;

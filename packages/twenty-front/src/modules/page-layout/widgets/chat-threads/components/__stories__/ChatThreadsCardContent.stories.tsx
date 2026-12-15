@@ -46,7 +46,7 @@ const createThread = ({
   lastMessageText: string;
   workspaceMemberId?: string;
 }): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title,
   deletedAt: null,

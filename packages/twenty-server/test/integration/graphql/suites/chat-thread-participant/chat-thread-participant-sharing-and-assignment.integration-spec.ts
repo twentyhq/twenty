@@ -7,13 +7,13 @@ import {
   openDirectMessageWithJony,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/inbox-attention-test.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
-import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
-import { type AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
+import { type InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
+import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { getAgentHistoryRepositoryToken } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -46,8 +46,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
     await runInboxAction('UNREAD', threadId);
 
     const { lastActivityAt } =
-      await getAppProviderByClassName<AgentChatThreadParticipantService>(
-        'AgentChatThreadParticipantService',
+      await getAppProviderByClassName<InboxThreadParticipantService>(
+        'InboxThreadParticipantService',
       ).recordMemberActivity({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -90,8 +90,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
       archived.body.data.updateAgentChatThreadInboxState[0].archivedAt,
     ).not.toBeNull();
 
-    await getAppProviderByClassName<AgentChatThreadService>(
-      'AgentChatThreadService',
+    await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
     ).recordThreadActivity({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       threadId,
@@ -196,8 +196,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
 
     const threadRepository = global.app.get<
       string,
-      AgentHistoryRepository<AgentChatThreadWorkspaceEntity>
-    >(getAgentHistoryRepositoryToken('agentChatThread'), { strict: false });
+      AgentHistoryRepository<InboxThreadWorkspaceEntity>
+    >(getAgentHistoryRepositoryToken('inboxThread'), { strict: false });
     const updateThread = threadRepository.update.bind(threadRepository);
     const updateEvents = new EventEmitter();
     const WRITER_UPDATES_READY = 'writer-updates-ready';
@@ -230,14 +230,14 @@ describe('Chat thread participant sharing, subscription and assignment through t
 
     await Promise.all(
       workspaceMemberIds.map((workspaceMemberId) =>
-        getAppProviderByClassName<AgentChatInboxDeliveryService>(
-          'AgentChatInboxDeliveryService',
+        getAppProviderByClassName<InboxDeliveryService>(
+          'InboxDeliveryService',
         ).deliverThreadToMemberInboxes({
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
           threadId,
           workspaceMemberIds: [workspaceMemberId],
-          reason: AgentChatInboxDeliveryReason.RECIPIENT,
+          reason: InboxDeliveryReason.RECIPIENT,
         }),
       ),
     );
@@ -305,8 +305,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
       unsubscribed.body.data.updateAgentChatThreadInboxState[0].archivedAt,
     ).not.toBeNull();
 
-    await getAppProviderByClassName<AgentChatThreadService>(
-      'AgentChatThreadService',
+    await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
     ).recordThreadActivity({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       threadId,
@@ -353,8 +353,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
     });
 
     await runInboxAction('UNSUBSCRIBE', threadId);
-    await getAppProviderByClassName<AgentChatThreadParticipantService>(
-      'AgentChatThreadParticipantService',
+    await getAppProviderByClassName<InboxThreadParticipantService>(
+      'InboxThreadParticipantService',
     ).recordMemberActivity({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,

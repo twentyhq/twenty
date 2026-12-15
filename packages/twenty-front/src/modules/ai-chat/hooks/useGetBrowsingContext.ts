@@ -70,8 +70,7 @@ export const useGetBrowsingContext = () => {
 
     if (
       !objectMetadataItem ||
-      objectMetadataItem.nameSingular ===
-        StandardObjectNameSingular.AgentChatThread
+      objectMetadataItem.nameSingular === StandardObjectNameSingular.InboxThread
     ) {
       return null;
     }

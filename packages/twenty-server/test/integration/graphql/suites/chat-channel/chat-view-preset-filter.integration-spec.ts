@@ -1,11 +1,11 @@
 import {
-  AGENT_CHAT_THREAD_PRESET_FILTER,
-  type AgentChatInboxAction,
-  type AgentChatInboxState,
-  type AgentChatThreadConversationType,
+  INBOX_THREAD_PRESET_FILTER,
+  type InboxAction,
+  type InboxState,
+  type InboxThreadConversationType,
   turnViewPresetFilterIntoRecordGqlOperationFilter,
-  getAgentChatThreadInboxStatus,
-  isAgentChatThreadInPresetFilter,
+  getInboxThreadStatus,
+  isInboxThreadInPresetFilter,
 } from 'twenty-shared/ai';
 import {
   type RecordGqlOperationFilter,
@@ -16,7 +16,7 @@ import { findManyOperationFactory } from 'test/integration/graphql/utils/find-ma
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
@@ -37,7 +37,7 @@ const { JANE, JONY } = WORKSPACE_MEMBER_DATA_SEED_IDS;
 type ThreadStateStep = (threadId: string) => Promise<unknown>;
 
 const runPersonalInboxAction =
-  (action: AgentChatInboxAction): ThreadStateStep =>
+  (action: InboxAction): ThreadStateStep =>
   async (threadId) =>
     assertGraphQLSuccessfulResponse(
       await runInboxAction(
@@ -72,8 +72,8 @@ const mentionJane: ThreadStateStep = (threadId) =>
   });
 
 const addNewActivity: ThreadStateStep = (threadId) =>
-  getAppProviderByClassName<AgentChatThreadService>(
-    'AgentChatThreadService',
+  getAppProviderByClassName<InboxThreadService>(
+    'InboxThreadService',
   ).recordThreadActivity({
     workspaceId: SEED_APPLE_WORKSPACE_ID,
     threadId,
@@ -101,10 +101,10 @@ const CHANNEL_THREAD_STATES: ThreadStateStep[][] = [
 
 type LoadedThread = {
   id: string;
-  conversationType: AgentChatThreadConversationType;
+  conversationType: InboxThreadConversationType;
   lastActivityAt: string | null;
   participants: {
-    edges: { node: AgentChatInboxState & { workspaceMemberId: string } }[];
+    edges: { node: InboxState & { workspaceMemberId: string } }[];
   };
 };
 
@@ -161,20 +161,17 @@ describe('Chat view preset filters through the record API', () => {
     expect(threads).toHaveLength(PERSONAL_THREAD_STATES.length);
 
     for (const [viewPresetFilter, tabPresetFilter] of [
-      [ViewPresetFilter.INBOX_OPEN, AGENT_CHAT_THREAD_PRESET_FILTER.OPEN],
-      [ViewPresetFilter.INBOX_SNOOZED, AGENT_CHAT_THREAD_PRESET_FILTER.SNOOZED],
-      [ViewPresetFilter.INBOX_DONE, AGENT_CHAT_THREAD_PRESET_FILTER.DONE],
-      [
-        ViewPresetFilter.INBOX_MENTIONS,
-        AGENT_CHAT_THREAD_PRESET_FILTER.MENTIONS,
-      ],
+      [ViewPresetFilter.INBOX_OPEN, INBOX_THREAD_PRESET_FILTER.OPEN],
+      [ViewPresetFilter.INBOX_SNOOZED, INBOX_THREAD_PRESET_FILTER.SNOOZED],
+      [ViewPresetFilter.INBOX_DONE, INBOX_THREAD_PRESET_FILTER.DONE],
+      [ViewPresetFilter.INBOX_MENTIONS, INBOX_THREAD_PRESET_FILTER.MENTIONS],
     ] as const) {
       const threadIdsInTab = threads
         .filter((thread) =>
-          isAgentChatThreadInPresetFilter({
+          isInboxThreadInPresetFilter({
             thread,
             inboxStatus: {
-              ...getAgentChatThreadInboxStatus({
+              ...getInboxThreadStatus({
                 lastActivityAt: thread.lastActivityAt,
                 participant: thread.participants.edges.find(
                   ({ node }) => node.workspaceMemberId === JANE,

@@ -54,7 +54,7 @@ export const findObjectsMissingAgentChatThreadTargetRelation = ({
         (flatFieldMetadata) =>
           flatFieldMetadata.type === FieldMetadataType.MORPH_RELATION &&
           flatFieldMetadata.morphId ===
-            STANDARD_OBJECTS.agentChatThreadTarget.morphIds.targetMorphId
+            STANDARD_OBJECTS.inboxThreadTarget.morphIds.targetMorphId
               .morphId,
       )
       .map(
