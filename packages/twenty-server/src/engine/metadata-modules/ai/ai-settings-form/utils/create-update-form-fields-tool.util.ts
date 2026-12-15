@@ -12,9 +12,12 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 const TYPE_DESCRIPTIONS: Partial<
   Record<SettingsFormAiEditableField['type'], string>
 > = {
-  ICON: ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper. Whenever you fill or rename the form, also set one that matches what it describes.',
+  ICON: ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper.',
   LIST: ' The whole list, in order: include every item to keep.',
 };
+
+const FITTING_ICON_DESCRIPTION =
+  ' Whenever you fill or rename the form, also set one that matches what it describes.';
 
 const buildValueSchema = ({
   type,
@@ -46,16 +49,15 @@ const buildValueSchema = ({
 };
 
 const buildFieldValueSchema = ({
-  label,
-  description,
-  type,
-  isNullable,
-  options,
-  itemColors,
-}: Pick<
-  SettingsFormAiEditableField,
-  'label' | 'description' | 'type' | 'isNullable' | 'options' | 'itemColors'
->) => {
+  field: { label, description, type, isNullable, options, itemColors },
+  isAutoSaved,
+}: {
+  field: Pick<
+    SettingsFormAiEditableField,
+    'label' | 'description' | 'type' | 'isNullable' | 'options' | 'itemColors'
+  >;
+  isAutoSaved: boolean;
+}) => {
   const valueSchema = buildValueSchema({ type, options, itemColors });
   const optionsDescription = isNonEmptyArray(options)
     ? ` Options: ${options.map(({ value, label: optionLabel }) => `${value} (${optionLabel})`).join(', ')}.`
@@ -64,28 +66,32 @@ const buildFieldValueSchema = ({
     ? ` Item colors: ${itemColors.join(', ')}.`
     : '';
 
+  const fittingIconDescription =
+    type === 'ICON' && !isAutoSaved ? FITTING_ICON_DESCRIPTION : '';
+
   return (isNullable ? valueSchema.nullable() : valueSchema)
     .optional()
     .describe(
-      `${label}${isNonEmptyString(description) ? `: ${description}` : ''}.${TYPE_DESCRIPTIONS[type] ?? ''}${optionsDescription}${itemColorsDescription}`,
+      `${label}${isNonEmptyString(description) ? `: ${description}` : ''}.${TYPE_DESCRIPTIONS[type] ?? ''}${fittingIconDescription}${optionsDescription}${itemColorsDescription}`,
     );
 };
 
 export const createUpdateFormFieldsTool = ({
   editableFields,
+  isAutoSaved,
   onUpdate,
 }: {
   editableFields: SettingsFormAiEditableField[];
+  isAutoSaved: boolean;
   onUpdate: (update: SettingsFormAiForm['values']) => void;
 }) => ({
-  description:
-    "Put values in the person's form when you finish. They stay unsaved until the person saves the form. Pass only the fields to change; each value replaces the whole field.",
+  description: `Put values in the person's form when you finish. ${isAutoSaved ? 'They are saved right away.' : 'They stay unsaved until the person saves the form.'} Pass only the fields to change; each value replaces the whole field.`,
   inputSchema: z
     .object(
       Object.fromEntries(
         editableFields.map((field) => [
           field.name,
-          buildFieldValueSchema(field),
+          buildFieldValueSchema({ field, isAutoSaved }),
         ]),
       ),
     )
@@ -118,7 +124,7 @@ export const createUpdateFormFieldsTool = ({
 
     return {
       success: true,
-      message: `Sent to the form: ${updatedFields.map(({ label }) => label).join(', ')}. The person saves it themselves.`,
+      message: `Sent to the form: ${updatedFields.map(({ label }) => label).join(', ')}. ${isAutoSaved ? 'The form saves it.' : 'The person saves it themselves.'}`,
     };
   },
 });

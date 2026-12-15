@@ -3,6 +3,7 @@ import { isUndefined } from '@sniptt/guards';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
+import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
@@ -15,11 +16,13 @@ import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-mod
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 type SettingsDataModelObjectFormAiProps = {
+  objectMetadataItem?: EnrichedObjectMetadataItem;
   conflictingObjectMetadataItem?: EnrichedObjectMetadataItem;
   onNewDirtyField: () => void;
 };
 
 export const SettingsDataModelObjectFormAi = ({
+  objectMetadataItem,
   conflictingObjectMetadataItem,
   onNewDirtyField,
 }: SettingsDataModelObjectFormAiProps) => {
@@ -28,6 +31,7 @@ export const SettingsDataModelObjectFormAi = ({
     useFormContext<SettingsDataModelObjectAboutFormValues>();
   useWatch({ control });
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
+  const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
   const { fillObjectNamesFromLabels } = useFillObjectNamesFromLabels();
 
   const handleUpdate = (update: Partial<ObjectSettingsFormAiValues>) => {
@@ -52,6 +56,12 @@ export const SettingsDataModelObjectFormAi = ({
     <SettingsFormAi
       integration={buildObjectSettingsFormAiIntegration({
         objectMetadataItems,
+        existingObject: isDefined(objectMetadataItem)
+          ? {
+              id: objectMetadataItem.id,
+              isCustom: getIsMetadataItemCustom(objectMetadataItem),
+            }
+          : undefined,
         values: getValues(),
         validationErrors: isDefined(conflictingObjectMetadataItem)
           ? [

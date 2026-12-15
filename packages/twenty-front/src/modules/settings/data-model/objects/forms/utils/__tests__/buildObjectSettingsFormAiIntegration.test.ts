@@ -2,6 +2,7 @@ import { buildObjectSettingsFormAiIntegration } from '@/settings/data-model/obje
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const company = getMockObjectMetadataItemOrThrow('company');
+const person = getMockObjectMetadataItemOrThrow('person');
 
 const buildIntegration = (onUpdate = jest.fn()) =>
   buildObjectSettingsFormAiIntegration({
@@ -35,6 +36,32 @@ describe('buildObjectSettingsFormAiIntegration', () => {
         },
       ],
     });
+  });
+
+  it('should leave out the color and Name field of an existing standard object', () => {
+    const { editableFields, values, context, isAutoSaved } =
+      buildObjectSettingsFormAiIntegration({
+        objectMetadataItems: [company, person],
+        existingObject: { id: company.id, isCustom: false },
+        values: { labelSingular: 'Company', labelPlural: 'Companies' },
+        validationErrors: [],
+        onUpdate: jest.fn(),
+      });
+    const editableFieldNames = [
+      'labelSingular',
+      'labelPlural',
+      'icon',
+      'description',
+    ];
+
+    expect(editableFields.map(({ name }) => name)).toEqual(editableFieldNames);
+    expect(Object.keys(values)).toEqual(editableFieldNames);
+    expect(context).toEqual({
+      existingObjects: [
+        expect.objectContaining({ nameSingular: person.nameSingular }),
+      ],
+    });
+    expect(isAutoSaved).toBe(true);
   });
 
   it('should turn an update into form values', () => {

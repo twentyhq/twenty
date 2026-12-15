@@ -51,25 +51,37 @@ const toObjectFormValuesUpdate = (
 
 export const buildObjectSettingsFormAiIntegration = ({
   objectMetadataItems,
+  existingObject,
   values,
   validationErrors,
   onUpdate,
 }: {
   objectMetadataItems: Pick<
     EnrichedObjectMetadataItem,
-    'nameSingular' | 'namePlural' | 'labelSingular' | 'labelPlural' | 'color'
+    | 'id'
+    | 'nameSingular'
+    | 'namePlural'
+    | 'labelSingular'
+    | 'labelPlural'
+    | 'color'
   >[];
+  existingObject?: { id: string; isCustom: boolean };
   values: Partial<ObjectSettingsFormAiValues>;
   validationErrors: SettingsFormAiForm['validationErrors'];
   onUpdate: (update: Partial<ObjectSettingsFormAiValues>) => void;
 }): SettingsFormAiIntegration => {
+  const isNewObject = !isDefined(existingObject);
+  const isColorEditable = isNewObject || existingObject.isCustom;
   const labelDescription = doNotTranslate(
     `At most ${OBJECT_NAME_MAXIMUM_LENGTH} characters.`,
   );
 
   return {
     formType: SettingsFormAiFormType.OBJECT,
-    examplePrompt: t`What should this object track?`,
+    examplePrompt: isNewObject
+      ? t`What should this object track?`
+      : t`What should change on this object?`,
+    isAutoSaved: !isNewObject,
     editableFields: [
       {
         name: 'labelSingular',
@@ -86,56 +98,74 @@ export const buildObjectSettingsFormAiIntegration = ({
         isNullable: false,
       },
       { name: 'icon', label: t`Icon`, type: 'ICON', isNullable: false },
-      {
-        name: 'color',
-        label: t`Color`,
-        description: doNotTranslate('Color of the icon.'),
-        type: 'SELECT',
-        isNullable: false,
-        options: MAIN_COLOR_NAMES.map((color) => ({
-          value: color,
-          label: color,
-        })),
-      },
+      ...(isColorEditable
+        ? [
+            {
+              name: 'color',
+              label: t`Color`,
+              description: doNotTranslate('Color of the icon.'),
+              type: 'SELECT' as const,
+              isNullable: false,
+              options: MAIN_COLOR_NAMES.map((color) => ({
+                value: color,
+                label: color,
+              })),
+            },
+          ]
+        : []),
       {
         name: 'description',
         label: t`Description`,
         type: 'TEXT',
         isNullable: true,
       },
-      {
-        name: 'skipNameField',
-        label: t`Skip creating a Name field`,
-        description: doNotTranslate(
-          'True only for an object whose records just link two others.',
-        ),
-        type: 'SELECT',
-        isNullable: false,
-        options: [
-          { value: 'true', label: t`True` },
-          { value: 'false', label: t`False` },
-        ],
-      },
+      ...(isNewObject
+        ? [
+            {
+              name: 'skipNameField',
+              label: t`Skip creating a Name field`,
+              description: doNotTranslate(
+                'True only for an object whose records just link two others.',
+              ),
+              type: 'SELECT' as const,
+              isNullable: false,
+              options: [
+                { value: 'true', label: t`True` },
+                { value: 'false', label: t`False` },
+              ],
+            },
+          ]
+        : []),
     ],
     values: {
       labelSingular: values.labelSingular ?? null,
       labelPlural: values.labelPlural ?? null,
       icon: values.icon ?? null,
-      color: values.color ?? null,
+      ...(isColorEditable && { color: values.color ?? null }),
       description: values.description ?? null,
-      skipNameField: String(values.skipNameField ?? false),
+      ...(isNewObject && {
+        skipNameField: String(values.skipNameField ?? false),
+      }),
     },
     validationErrors,
     context: {
-      existingObjects: objectMetadataItems.map(
-        ({ nameSingular, namePlural, labelSingular, labelPlural, color }) => ({
-          nameSingular,
-          namePlural,
-          labelSingular,
-          labelPlural,
-          color,
-        }),
-      ),
+      existingObjects: objectMetadataItems
+        .filter(({ id }) => id !== existingObject?.id)
+        .map(
+          ({
+            nameSingular,
+            namePlural,
+            labelSingular,
+            labelPlural,
+            color,
+          }) => ({
+            nameSingular,
+            namePlural,
+            labelSingular,
+            labelPlural,
+            color,
+          }),
+        ),
     },
     onUpdate: (update) => onUpdate(toObjectFormValuesUpdate(update)),
   };

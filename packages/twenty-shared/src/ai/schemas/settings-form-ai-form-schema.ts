@@ -30,4 +30,5 @@ export const settingsFormAiFormSchema = z.object({
     .array(z.object({ field: z.string().nullable(), message: z.string() }))
     .max(50),
   context: z.record(z.string(), z.unknown()),
+  isAutoSaved: z.boolean().optional(),
 });

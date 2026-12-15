@@ -52,6 +52,7 @@ type ObjectSettingsProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   isDeleting: boolean;
   setIsDeleting: (isDeleting: boolean) => void;
+  floatingContentElement: HTMLElement | null;
 };
 
 const StyledContentContainer = styled.div`
@@ -80,6 +81,7 @@ export const ObjectSettings = ({
   objectMetadataItem,
   isDeleting,
   setIsDeleting,
+  floatingContentElement,
 }: ObjectSettingsProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -186,6 +188,7 @@ export const ObjectSettings = ({
           objectMetadataItem={objectMetadataItem}
           formConfig={aboutFormConfig}
           saveForm={aboutFormSave}
+          floatingContentElement={floatingContentElement}
         />
       </Section.Root>
       <Section.Root>

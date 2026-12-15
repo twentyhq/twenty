@@ -76,8 +76,14 @@ export const useSettingsFormAi = () => {
       return;
     }
 
-    const { formType, editableFields, values, validationErrors, context } =
-      integration;
+    const {
+      formType,
+      editableFields,
+      values,
+      validationErrors,
+      context,
+      isAutoSaved,
+    } = integration;
     const userMessage = { role: RunAgentMessageRole.user, content };
     const run: SettingsFormAiRun = {
       runId: v4(),
@@ -95,7 +101,13 @@ export const useSettingsFormAi = () => {
             runId: run.runId,
             formType,
             messages: [...history.slice(-MAX_HISTORY_MESSAGES), userMessage],
-            form: { editableFields, values, validationErrors, context },
+            form: {
+              editableFields,
+              values,
+              validationErrors,
+              context,
+              isAutoSaved,
+            },
             modelId: getAiChatModelIdForRequest(store),
           },
         },
