@@ -3,7 +3,11 @@ import { getRelationAggregateRecordKey } from '@/object-record/cache/utils/getRe
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { isString } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
+import {
+  isDefined,
+  isRelationWithArgumentsResponseKey,
+} from 'twenty-shared/utils';
 
 export const getRecordFromRecordNode = <T extends ObjectRecord>({
   recordNode,
@@ -27,8 +31,8 @@ export const getRecordFromRecordNode = <T extends ObjectRecord>({
         const isScopedConnection =
           !isDefined(value.id) &&
           isString(value.__typename) &&
-          value.__typename.endsWith('Connection') &&
-          /_[0-9a-f]{16}$/.test(fieldName);
+          value.__typename.endsWith(doNotTranslate('Connection')) &&
+          isRelationWithArgumentsResponseKey(fieldName);
 
         if (!hasEdges && !isScopedConnection) {
           return [

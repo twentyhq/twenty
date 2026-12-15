@@ -316,7 +316,10 @@ export { printFieldMetadataFormula } from './formula/printFieldMetadataFormula';
 export { fromArrayToUniqueKeyRecord } from './from-array-to-unique-key-record.util';
 export { fromArrayToValuesByKeyRecord } from './fromArrayToValuesByKeyRecord.util';
 export { getUrlSafely } from './getUrlSafely';
-export { computeRelationWithArgumentsResponseKey } from './graphql/computeRelationWithArgumentsResponseKey';
+export {
+  computeRelationWithArgumentsResponseKey,
+  isRelationWithArgumentsResponseKey,
+} from './graphql/computeRelationWithArgumentsResponseKey';
 export {
   getNodeTypename,
   getConnectionTypename,
