@@ -7,13 +7,13 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { useSidePanelListItemFocus } from '@/side-panel/hooks/useSidePanelListItemFocus';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 
-const StyledCheckboxAndAvatar = styled.span`
+const StyledCheckboxAndIcon = styled.span`
   align-items: center;
   display: inline-flex;
   gap: ${themeCssVariables.spacing[2]};
 `;
 
-type SidePanelAddAiChatParticipantsSelectAllItemProps = {
+type SidePanelCheckboxListItemProps = {
   itemId: string;
   label: string;
   icon: ReactNode;
@@ -22,14 +22,14 @@ type SidePanelAddAiChatParticipantsSelectAllItemProps = {
   onToggle: () => void;
 };
 
-export const SidePanelAddAiChatParticipantsSelectAllItem = ({
+export const SidePanelCheckboxListItem = ({
   itemId,
   label,
   icon,
   checked,
   indeterminate,
   onToggle,
-}: SidePanelAddAiChatParticipantsSelectAllItemProps) => {
+}: SidePanelCheckboxListItemProps) => {
   const { nativeItemRef, isSelectedItemId, handleFocus } =
     useSidePanelListItemFocus(itemId);
 
@@ -39,7 +39,7 @@ export const SidePanelAddAiChatParticipantsSelectAllItem = ({
         render={<label />}
         focused={isSelectedItemId}
         startIcon={
-          <StyledCheckboxAndAvatar>
+          <StyledCheckboxAndIcon>
             <Checkbox
               ref={nativeItemRef}
               hoverable={false}
@@ -50,7 +50,7 @@ export const SidePanelAddAiChatParticipantsSelectAllItem = ({
               onFocus={handleFocus}
             />
             {icon}
-          </StyledCheckboxAndAvatar>
+          </StyledCheckboxAndIcon>
         }
       >
         {label}

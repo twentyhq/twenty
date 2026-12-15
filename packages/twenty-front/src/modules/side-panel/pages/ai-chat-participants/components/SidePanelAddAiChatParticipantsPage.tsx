@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { Avatar } from 'twenty-ui/primitives/data-display';
 import { Button } from 'twenty-ui/primitives/input';
 import { Separator } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -13,21 +14,23 @@ import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selec
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { useCommandMenuItemWorkspaceSectionContext } from '@/command-menu-item/display/hooks/useCommandMenuItemWorkspaceSectionContext';
+import { SidePanelCheckboxListItem } from '@/side-panel/components/SidePanelCheckboxListItem';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { SidePanelAddAiChatParticipantsMemberItem } from '@/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsMemberItem';
-import { SidePanelAddAiChatParticipantsSelectAllItem } from '@/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsSelectAllItem';
 import { SidePanelAiChatParticipantsPageLayout } from '@/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPageLayout';
 import { getAssignAiChatMemberOptions } from '@/side-panel/pages/assign-ai-chat/utils/getAssignAiChatMemberOptions';
 import { aiChatParticipantsThreadIdComponentState } from '@/side-panel/states/aiChatParticipantsThreadIdComponentState';
 import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
+import { DEFAULT_WORKSPACE_LOGO } from '@/ui/navigation/navigation-drawer/constants/DefaultWorkspaceLogo';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { getWorkspaceAvatarColorSeed } from '@/workspace/utils/getWorkspaceAvatarColorSeed';
+import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const SELECT_ALL_ITEM_ID = 'select-all';
 
@@ -73,10 +76,8 @@ export const SidePanelAddAiChatParticipantsPage = () => {
     useAddParticipantsToAiChatThread();
   const { goBackFromSidePanel } = useSidePanelHistory();
 
-  const { icon: workspaceIcon } = useCommandMenuItemWorkspaceSectionContext();
-  const workspaceName = useAtomStateValue(
-    currentWorkspaceState,
-  )?.displayName?.trim();
+  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const workspaceName = currentWorkspace?.displayName?.trim() ?? '';
   const everyoneLabel = isNonEmptyString(workspaceName)
     ? t`Everyone in ${workspaceName}`
     : t`Everyone`;
@@ -87,7 +88,7 @@ export const SidePanelAddAiChatParticipantsPage = () => {
   const candidateIds = candidates.map(
     ({ workspaceMember }) => workspaceMember.id,
   );
-  const showSelectAll = candidateIds.length > 1;
+  const shouldShowSelectAll = candidateIds.length > 1;
   const visibleIds = new Set(candidateIds);
   const checkedIds = new Set(checkedWorkspaceMemberIds);
   const hiddenCheckedIds = checkedWorkspaceMemberIds.filter(
@@ -95,7 +96,8 @@ export const SidePanelAddAiChatParticipantsPage = () => {
   );
   const checkedCount = checkedWorkspaceMemberIds.length;
   const visibleCheckedCount = checkedCount - hiddenCheckedIds.length;
-  const allChecked = visibleCheckedCount === candidateIds.length;
+  const areAllVisibleMembersChecked =
+    visibleCheckedCount === candidateIds.length;
   const canAdd = checkedCount > 0 && !isAdding;
 
   const handleAdd = async () => {
@@ -133,7 +135,9 @@ export const SidePanelAddAiChatParticipantsPage = () => {
 
   const toggleAll = () =>
     setCheckedWorkspaceMemberIds(
-      allChecked ? hiddenCheckedIds : [...hiddenCheckedIds, ...candidateIds],
+      areAllVisibleMembersChecked
+        ? hiddenCheckedIds
+        : [...hiddenCheckedIds, ...candidateIds],
     );
 
   return (
@@ -164,21 +168,34 @@ export const SidePanelAddAiChatParticipantsPage = () => {
     >
       <SidePanelList
         selectableItemIds={
-          showSelectAll ? [SELECT_ALL_ITEM_ID, ...candidateIds] : candidateIds
+          shouldShowSelectAll
+            ? [SELECT_ALL_ITEM_ID, ...candidateIds]
+            : candidateIds
         }
         defaultSelectedItemId={candidateIds[0]}
         noResults={candidates.length === 0}
         noResultsText={t`No members to add`}
       >
         <StyledMemberList>
-          {showSelectAll && (
+          {shouldShowSelectAll && (
             <>
-              <SidePanelAddAiChatParticipantsSelectAllItem
+              <SidePanelCheckboxListItem
                 itemId={SELECT_ALL_ITEM_ID}
                 label={selectAllLabel}
-                icon={workspaceIcon}
-                checked={allChecked}
-                indeterminate={visibleCheckedCount > 0 && !allChecked}
+                icon={
+                  <Avatar
+                    name={workspaceName}
+                    colorSeed={getWorkspaceAvatarColorSeed(workspaceName)}
+                    src={getAbsoluteImageUrl(
+                      currentWorkspace?.logo ?? DEFAULT_WORKSPACE_LOGO,
+                    )}
+                    shape="square"
+                  />
+                }
+                checked={areAllVisibleMembersChecked}
+                indeterminate={
+                  visibleCheckedCount > 0 && !areAllVisibleMembersChecked
+                }
                 onToggle={toggleAll}
               />
               <Separator />
