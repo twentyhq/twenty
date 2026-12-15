@@ -112,6 +112,9 @@ export const useSaveUpdateDataModelObjectAboutForm = ({
     }
 
     const updatedObject = updateResult.response;
+    const valuesChangedDuringSave = typedObjectEntries(
+      formConfig.getValues(),
+    ).filter(([fieldName, value]) => value !== formValues[fieldName]);
 
     if (formValues.isLabelSyncedWithName !== isLabelSyncedWithName) {
       formConfig.reset({
@@ -135,6 +138,10 @@ export const useSaveUpdateDataModelObjectAboutForm = ({
       });
     } else {
       formConfig.reset(formValues);
+    }
+
+    for (const [fieldName, value] of valuesChangedDuringSave) {
+      formConfig.setValue(fieldName, value, { shouldDirty: true });
     }
 
     navigate(SettingsPath.ObjectDetail, {
