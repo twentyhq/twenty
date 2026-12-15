@@ -1,4 +1,3 @@
-import { SYNC_INBOX_THREAD_RULES_JOB_NAME } from 'src/engine/permissions/inbox-thread-access/jobs/sync-inbox-thread-rules-job-name.constant';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -11,7 +10,7 @@ export class SyncInboxThreadRulesJob {
     private readonly inboxThreadRuleSyncService: InboxThreadRuleSyncService,
   ) {}
 
-  @Process(SYNC_INBOX_THREAD_RULES_JOB_NAME)
+  @Process(SyncInboxThreadRulesJob.name)
   async handle({ workspaceId }: SyncInboxThreadRulesJobData): Promise<void> {
     await this.inboxThreadRuleSyncService.syncWorkspace(workspaceId);
   }

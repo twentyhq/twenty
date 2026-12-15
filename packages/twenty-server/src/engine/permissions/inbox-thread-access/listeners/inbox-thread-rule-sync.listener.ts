@@ -4,7 +4,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import { SYNC_INBOX_THREAD_RULES_JOB_NAME } from 'src/engine/permissions/inbox-thread-access/jobs/sync-inbox-thread-rules-job-name.constant';
+import { SyncInboxThreadRulesJob } from 'src/engine/permissions/inbox-thread-access/jobs/sync-inbox-thread-rules.job';
 import { type SyncInboxThreadRulesJobData } from 'src/engine/permissions/inbox-thread-access/types/sync-inbox-thread-rules-job-data.type';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { OnDatabaseBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-database-batch-event.decorator';
@@ -38,7 +38,7 @@ export class InboxThreadRuleSyncListener {
     workspaceId,
   }: Pick<MetadataEventBatch, 'workspaceId'>): Promise<void> {
     await this.messageQueueService.add<SyncInboxThreadRulesJobData>(
-      SYNC_INBOX_THREAD_RULES_JOB_NAME,
+      SyncInboxThreadRulesJob.name,
       { workspaceId },
       { isWorkspaceJob: true, workspaceId, retryLimit: 3 },
     );
