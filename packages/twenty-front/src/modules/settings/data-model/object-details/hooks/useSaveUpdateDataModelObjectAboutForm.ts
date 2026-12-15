@@ -14,7 +14,7 @@ import { type UseFormReturn } from 'react-hook-form';
 import { TRANSLATABLE_PROPERTIES_BY_METADATA_NAME } from 'twenty-shared/i18n';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { SettingsPath } from 'twenty-shared/types';
-import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectColorWithFallback';
 import { useLocaleOptions } from '@/localization/hooks/useLocaleOptions';
 import { MetadataTranslationsDocument } from '~/generated-metadata/graphql';
@@ -63,20 +63,22 @@ export const useSaveUpdateDataModelObjectAboutForm = ({
   const { description, icon, isLabelSyncedWithName, namePlural, nameSingular } =
     objectMetadataItem;
 
-  const isFieldDirty = (
-    fieldName: keyof SettingsDataModelObjectAboutFormValues,
-  ) => formConfig.getFieldState(fieldName).isDirty;
-
   const pickDirtyTranslatableProperties = (): ObjectTranslatableProperty[] =>
-    OBJECT_TRANSLATABLE_PROPERTIES.filter(isFieldDirty);
+    OBJECT_TRANSLATABLE_PROPERTIES.filter((property) =>
+      isDefined(formConfig.formState.dirtyFields[property]),
+    );
 
   // Only dirty fields are sent: untouched values hold viewer-locale labels, and sending them back would turn a translation into a rename
   const pickDirtyValues = (
     formValues: SettingsDataModelObjectAboutFormValues,
   ): Partial<SettingsDataModelObjectAboutFormValues> => {
     const dirtyValues = Object.fromEntries(
-      typedObjectEntries(formValues).filter(([fieldName]) =>
-        isFieldDirty(fieldName),
+      Object.entries(formValues).filter(([key]) =>
+        isDefined(
+          formConfig.formState.dirtyFields[
+            key as keyof SettingsDataModelObjectAboutFormValues
+          ],
+        ),
       ),
     ) as Partial<SettingsDataModelObjectAboutFormValues>;
 
@@ -112,9 +114,6 @@ export const useSaveUpdateDataModelObjectAboutForm = ({
     }
 
     const updatedObject = updateResult.response;
-    const valuesChangedDuringSave = typedObjectEntries(
-      formConfig.getValues(),
-    ).filter(([fieldName, value]) => value !== formValues[fieldName]);
 
     if (formValues.isLabelSyncedWithName !== isLabelSyncedWithName) {
       formConfig.reset({
@@ -138,10 +137,6 @@ export const useSaveUpdateDataModelObjectAboutForm = ({
       });
     } else {
       formConfig.reset(formValues);
-    }
-
-    for (const [fieldName, value] of valuesChangedDuringSave) {
-      formConfig.setValue(fieldName, value, { shouldDirty: true });
     }
 
     navigate(SettingsPath.ObjectDetail, {
@@ -171,11 +166,7 @@ export const useSaveUpdateDataModelObjectAboutForm = ({
       return;
     }
 
-    const hasDirtyField = typedObjectEntries(formValues).some(([fieldName]) =>
-      isFieldDirty(fieldName),
-    );
-
-    if (!hasDirtyField) {
+    if (!(Object.keys(formConfig.formState.dirtyFields).length > 0)) {
       return;
     }
 
