@@ -161,10 +161,61 @@ describe('useUpdateOneRecord', () => {
         ]);
       });
 
-      expect(mockUpsertRecordsInStore).toHaveBeenCalledTimes(1);
       expect(mockUpsertRecordsInStore).toHaveBeenCalledWith({
         partialRecords: [expect.objectContaining({ name: newerInput.name })],
       });
+      expect(mockUpsertRecordsInStore).not.toHaveBeenCalledWith({
+        partialRecords: [expect.objectContaining({ name: updateInput.name })],
+      });
+      expect(
+        dispatchObjectRecordOperationBrowserEvent,
+      ).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          operation: expect.objectContaining({
+            result: expect.objectContaining({
+              updateInput: expect.objectContaining({
+                updatedFields: [{ name: updateInput.name }],
+              }),
+            }),
+          }),
+        }),
+      );
+    });
+
+    it('keeps the late reply of the older update when the newer one changes another field', async () => {
+      const otherFieldInput = { city: 'Paris' };
+      const otherFieldMock = {
+        request: { query, variables: { ...variables, input: otherFieldInput } },
+        result: {
+          data: { updatePerson: { ...updatePerson, ...otherFieldInput } },
+        },
+      };
+
+      const { result } = renderHook(() => useUpdateOneRecord(), {
+        wrapper: getJestMetadataAndApolloMocksWrapper({
+          apolloMocks: [{ ...mocks[0], delay: 50 }, otherFieldMock],
+        }),
+      });
+
+      await act(async () => {
+        await Promise.all([
+          result.current.updateOneRecord({
+            objectNameSingular: 'person',
+            idToUpdate,
+            updateOneRecordInput: updateInput,
+          }),
+          result.current.updateOneRecord({
+            objectNameSingular: 'person',
+            idToUpdate,
+            updateOneRecordInput: otherFieldInput,
+          }),
+        ]);
+      });
+
+      const [{ partialRecords }] = mockUpsertRecordsInStore.mock.lastCall;
+
+      expect(partialRecords[0].name).toEqual(updateInput.name);
+      expect(partialRecords[0]).not.toHaveProperty('city');
     });
 
     it('does not roll back the newer value when the older update fails', async () => {

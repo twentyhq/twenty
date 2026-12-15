@@ -9,12 +9,14 @@ import { getRecordFromCache } from '@/object-record/cache/utils/getRecordFromCac
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
 import { getRecordNodeFromRecord } from '@/object-record/cache/utils/getRecordNodeFromRecord';
 import { updateRecordFromCache } from '@/object-record/cache/utils/updateRecordFromCache';
+import { generateRecordCacheFragment } from '@/object-record/cache/utils/generateRecordCacheFragment';
 import { type RecordGqlFields } from 'twenty-shared/types';
 import { generateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromObject';
 import { generateDepthRecordGqlFieldsFromRecord } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromRecord';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { useRefetchAggregateQueries } from '@/object-record/hooks/useRefetchAggregateQueries';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
+import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { computeOptimisticRecordFromInput } from '@/object-record/utils/computeOptimisticRecordFromInput';
 import { getUpdatedFieldsFromRecordInput } from '@/object-record/utils/getUpdatedFieldsFromRecordInput';
@@ -23,6 +25,7 @@ import { sanitizeRecordInput } from '@/object-record/utils/sanitizeRecordInput';
 import { trackLatestRecordUpdate } from '@/object-record/utils/trackLatestRecordUpdate';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isNull } from '@sniptt/guards';
+import omit from 'lodash.omit';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { buildRecordFromKeysWithSameValue } from '~/utils/array/buildRecordFromKeysWithSameValue';
@@ -83,8 +86,6 @@ export const useUpdateOneRecord = () => {
         },
       });
 
-    const recordUpdate = trackLatestRecordUpdate(idToUpdate);
-
     const optimisticRecordInput =
       optimisticRecord ??
       computeOptimisticRecordFromInput({
@@ -95,6 +96,16 @@ export const useUpdateOneRecord = () => {
         objectMetadataItems,
         objectPermissionsByObjectMetadataId,
       });
+
+    const recordUpdate = trackLatestRecordUpdate({
+      recordId: idToUpdate,
+      fieldNames: [
+        ...new Set([
+          ...Object.keys(updateOneRecordInput),
+          ...Object.keys(optimisticRecordInput),
+        ]),
+      ],
+    });
 
     const computedRecordGqlFields =
       recordGqlFields ??
@@ -199,22 +210,41 @@ export const useUpdateOneRecord = () => {
         fetchPolicy: 'no-cache',
         update: (cache, { data }) => {
           const record = (data as Record<string, any>)?.[mutationResponseField];
-          if (!isDefined(record) || recordUpdate.isSuperseded()) {
+          if (!isDefined(record)) {
             return;
           }
 
-          const recordToUpsert = getRecordFromRecordNode({
-            recordNode: record,
+          const fieldNamesUpdatedLater =
+            recordUpdate.getFieldNamesUpdatedLater();
+          const recordNode: RecordGqlNode = {
+            ...omit(record, fieldNamesUpdatedLater),
+            id: record.id,
+            __typename: record.__typename,
+          };
+
+          cache.writeFragment({
+            id: cache.identify({
+              __typename: getObjectTypename(objectMetadataItem.nameSingular),
+              id: idToUpdate,
+            }),
+            fragment: generateRecordCacheFragment({
+              objectMetadataItems,
+              objectMetadataItem,
+              recordGqlFields: omit(
+                computedRecordGqlFields,
+                fieldNamesUpdatedLater,
+              ),
+              objectPermissionsByObjectMetadataId,
+            }),
+            data: recordNode,
           });
-          updateRecordFromCache({
-            objectMetadataItems,
-            objectMetadataItem,
-            cache,
-            record: recordToUpsert,
-            recordGqlFields: computedRecordGqlFields,
-            objectPermissionsByObjectMetadataId,
+          upsertRecordsInStore({
+            partialRecords: [getRecordFromRecordNode({ recordNode })],
           });
-          upsertRecordsInStore({ partialRecords: [recordToUpsert] });
+
+          if (fieldNamesUpdatedLater.length > 0) {
+            return;
+          }
 
           triggerUpdateRecordOptimisticEffect({
             cache,
@@ -228,19 +258,29 @@ export const useUpdateOneRecord = () => {
         },
       })
       .catch((error: Error) => {
-        if (!shouldHandleOptimisticCache || recordUpdate.isSuperseded()) {
+        const fieldNamesUpdatedLater = recordUpdate.getFieldNamesUpdatedLater();
+        const fieldNamesToRestore = Object.keys(optimisticRecordInput).filter(
+          (fieldName) => !fieldNamesUpdatedLater.includes(fieldName),
+        );
+
+        if (!shouldHandleOptimisticCache || fieldNamesToRestore.length === 0) {
           throw error;
         }
-        const cachedRecordKeys = new Set(Object.keys(cachedRecord));
-        const recordKeysAddedByOptimisticCache = Object.keys(
-          optimisticRecordInput,
-        ).filter((diffKey) => !cachedRecordKeys.has(diffKey));
+
+        const cachedRecordToRestore = omit(
+          cachedRecord,
+          fieldNamesUpdatedLater,
+        ) as ObjectRecord;
+        const cachedRecordKeys = new Set(Object.keys(cachedRecordToRestore));
+        const recordKeysAddedByOptimisticCache = fieldNamesToRestore.filter(
+          (fieldName) => !cachedRecordKeys.has(fieldName),
+        );
 
         const recordGqlFields: RecordGqlFields = {
           ...generateDepthRecordGqlFieldsFromRecord({
             objectMetadataItem,
             objectMetadataItems,
-            record: cachedRecord,
+            record: cachedRecordToRestore,
             depth: 1,
           }),
           ...buildRecordFromKeysWithSameValue(
@@ -254,7 +294,7 @@ export const useUpdateOneRecord = () => {
           objectMetadataItem,
           cache: apolloCoreClient.cache,
           record: {
-            ...cachedRecord,
+            ...cachedRecordToRestore,
             ...buildRecordFromKeysWithSameValue(
               recordKeysAddedByOptimisticCache,
               null,
@@ -274,9 +314,9 @@ export const useUpdateOneRecord = () => {
           upsertRecordsInStore,
         });
 
-        const optimisticallyUpdatedFieldsToRestore = Object.keys(
-          optimisticRecordInput,
-        ).reduce<Partial<ObjectRecord>>(
+        const optimisticallyUpdatedFieldsToRestore = fieldNamesToRestore.reduce<
+          Partial<ObjectRecord>
+        >(
           (restoredFields, fieldName) => ({
             ...restoredFields,
             [fieldName]: cachedRecordKeys.has(fieldName)
@@ -299,15 +339,15 @@ export const useUpdateOneRecord = () => {
         // Views that lay records out by field value, like board columns, only re-sync on update events
         dispatchUpdateOneRecordOperation(
           Object.fromEntries(
-            Object.keys(updateOneRecordInput).map((fieldName) => [
-              fieldName,
-              cachedRecord?.[fieldName] ?? null,
-            ]),
+            Object.keys(omit(updateOneRecordInput, fieldNamesUpdatedLater)).map(
+              (fieldName) => [fieldName, cachedRecord?.[fieldName] ?? null],
+            ),
           ),
         );
 
         throw error;
-      });
+      })
+      .finally(recordUpdate.settle);
 
     await refetchAggregateQueries({
       objectMetadataNamePlural: objectMetadataItem.namePlural,
@@ -317,7 +357,14 @@ export const useUpdateOneRecord = () => {
       (updatedRecord?.data as Record<string, any>)?.[mutationResponseField] ??
       null;
 
-    dispatchUpdateOneRecordOperation(updateOneRecordInput);
+    const updatedFieldsNotUpdatedLater = omit(
+      updateOneRecordInput,
+      recordUpdate.getFieldNamesUpdatedLater(),
+    );
+
+    if (Object.keys(updatedFieldsNotUpdatedLater).length > 0) {
+      dispatchUpdateOneRecordOperation(updatedFieldsNotUpdatedLater);
+    }
 
     return resultRecord;
   };
