@@ -88,6 +88,7 @@ export type OrderByClause = {
   expression: string;
   direction: 'ASC' | 'DESC';
   nulls?: 'NULLS FIRST' | 'NULLS LAST';
+  collation?: string;
 };
 
 type SQLConditionsByAliasAndName = Record<string, Record<string, string[]>>;
@@ -916,10 +917,15 @@ export const buildOrderByClause = (state: SelectStatementState): string => {
     });
 
   return `ORDER BY ${state.orderByClauses
-    .map(
-      (orderByClause, index) =>
-        `${expressionsWithReplacements[index]} ${orderByClause.direction}${isDefined(orderByClause.nulls) ? ` ${orderByClause.nulls}` : ''}`,
-    )
+    .map((orderByClause, index) => {
+      const expression = expressionsWithReplacements[index];
+      // Parenthesised so COLLATE applies to the whole expression, unreadable-column CASE included
+      const collatedExpression = isDefined(orderByClause.collation)
+        ? `(${expression}) COLLATE ${escapeIdentifier(orderByClause.collation)}`
+        : expression;
+
+      return `${collatedExpression} ${orderByClause.direction}${isDefined(orderByClause.nulls) ? ` ${orderByClause.nulls}` : ''}`;
+    })
     .join(', ')}`;
 };
 

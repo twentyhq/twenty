@@ -4,8 +4,8 @@ import { parseCompositeFieldForOrder } from 'src/engine/api/common/common-query-
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 
 describe('parseCompositeFieldForOrder', () => {
-  describe('case-insensitive sorting for composite subfields', () => {
-    it('should set useLower: true for TEXT subfields in FULL_NAME composite', () => {
+  describe('composite subfield columns', () => {
+    it('should map TEXT subfields in FULL_NAME composite to their column', () => {
       const fieldMetadata = {
         type: FieldMetadataType.FULL_NAME,
         name: 'name',
@@ -22,12 +22,11 @@ describe('parseCompositeFieldForOrder', () => {
         'person.nameFirstName': {
           order: 'ASC',
           nulls: 'NULLS FIRST',
-          useLower: true,
         },
       });
     });
 
-    it('should set useLower: true for TEXT subfields in LINKS composite', () => {
+    it('should map TEXT subfields in LINKS composite to their column', () => {
       const fieldMetadata = {
         type: FieldMetadataType.LINKS,
         name: 'linkedinLink',
@@ -44,12 +43,11 @@ describe('parseCompositeFieldForOrder', () => {
         'company.linkedinLinkPrimaryLinkLabel': {
           order: 'DESC',
           nulls: 'NULLS LAST',
-          useLower: true,
         },
       });
     });
 
-    it('should set useLower: true for TEXT subfields in ADDRESS composite', () => {
+    it('should map TEXT subfields in ADDRESS composite to their column', () => {
       const fieldMetadata = {
         type: FieldMetadataType.ADDRESS,
         name: 'address',
@@ -66,14 +64,13 @@ describe('parseCompositeFieldForOrder', () => {
         'company.addressAddressCity': {
           order: 'ASC',
           nulls: 'NULLS LAST',
-          useLower: true,
         },
       });
     });
   });
 
-  describe('case-sensitive sorting for non-text composite subfields', () => {
-    it('should set useLower: false for non-TEXT subfields in CURRENCY composite', () => {
+  describe('non-text composite subfield columns', () => {
+    it('should map non-TEXT subfields in CURRENCY composite to their column', () => {
       const fieldMetadata = {
         type: FieldMetadataType.CURRENCY,
         name: 'annualRevenue',
@@ -90,12 +87,11 @@ describe('parseCompositeFieldForOrder', () => {
         'company.annualRevenueAmountMicros': {
           order: 'DESC',
           nulls: 'NULLS FIRST',
-          useLower: false,
         },
       });
     });
 
-    it('should set useLower: false for non-TEXT subfields in ADDRESS lat/lng', () => {
+    it('should map non-TEXT subfields in ADDRESS lat/lng to their column', () => {
       const fieldMetadata = {
         type: FieldMetadataType.ADDRESS,
         name: 'address',
@@ -112,7 +108,6 @@ describe('parseCompositeFieldForOrder', () => {
         'company.addressAddressLat': {
           order: 'ASC',
           nulls: 'NULLS FIRST',
-          useLower: false,
         },
       });
     });
@@ -136,7 +131,6 @@ describe('parseCompositeFieldForOrder', () => {
         'person.nameFirstName': {
           order: 'DESC',
           nulls: 'NULLS LAST',
-          useLower: true,
         },
       });
     });

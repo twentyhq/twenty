@@ -131,6 +131,27 @@ describe('buildSelectStatement', () => {
     expect(sql).toContain(`ORDER BY ${unreadableColumn} ASC`);
   });
 
+  it('should order a clause in its collation, the unreadable null value included', () => {
+    const sql = buildSelectStatement(
+      buildState({
+        unreadableColumnConditions: { person: { id: ['"person"."x" = :x'] } },
+        orderByClauses: [
+          {
+            expression: '"person"."id"',
+            direction: 'ASC',
+            nulls: 'NULLS FIRST',
+            collation: 'en-x-icu',
+          },
+          { expression: '"person"."deletedAt"', direction: 'DESC' },
+        ],
+      }),
+    );
+
+    expect(sql).toContain(
+      'ORDER BY ((CASE WHEN ("person"."x" = :x) THEN NULL ELSE "person"."id" END)) COLLATE "en-x-icu" ASC NULLS FIRST, "person"."deletedAt" DESC',
+    );
+  });
+
   it('should keep matching through another condition of an OR when one condition reads an unreadable column', () => {
     const sql = buildSelectStatement(
       buildState({

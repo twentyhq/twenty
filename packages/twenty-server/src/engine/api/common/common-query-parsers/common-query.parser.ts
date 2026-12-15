@@ -1,6 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined } from 'class-validator';
 import { type OrderByWithGroupBy } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { type FindOptionsWhere, type ObjectLiteral } from 'typeorm';
 
 import {
@@ -26,6 +26,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
+import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 
 export class CommonQueryParser {
   private flatObjectMetadata: FlatObjectMetadata;
@@ -229,13 +230,11 @@ export class CommonQueryParser {
             ? `"${parts[0]}"."${parts[1]}"`
             : `"${orderByField}"`;
 
-        let columnExpr = quotedColumn;
+        const collationClause = isDefined(orderByCondition.collation)
+          ? ` COLLATE ${escapeIdentifier(orderByCondition.collation)}`
+          : '';
 
-        if (orderByCondition.useLower) {
-          columnExpr = `LOWER(${columnExpr})`;
-        }
-
-        return `${columnExpr} ${orderByCondition.order}${nullsCondition}`;
+        return `${quotedColumn}${collationClause} ${orderByCondition.order}${nullsCondition}`;
       },
     );
 

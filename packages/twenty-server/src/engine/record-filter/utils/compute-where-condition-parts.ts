@@ -11,6 +11,7 @@ import {
   RecordFilterExceptionCode,
 } from 'src/engine/record-filter/exceptions/record-filter.exception';
 import { formatSearchTerms } from 'src/engine/core-modules/search/utils/format-search-terms';
+import { getOrderByCollation } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/build-order-by-column-expression.util';
 import {
   escapeIdentifier,
   removeSqlDDLInjection,
@@ -28,6 +29,7 @@ export const computeWhereConditionParts = ({
   subFieldKey,
   value,
   fieldMetadataType,
+  subFieldMetadataType,
   useDirectTableReference = false,
 }: {
   operator: string;
@@ -37,6 +39,7 @@ export const computeWhereConditionParts = ({
   // oxlint-disable-next-line typescript/no-explicit-any
   value: any;
   fieldMetadataType: FieldMetadataType;
+  subFieldMetadataType?: FieldMetadataType;
   useDirectTableReference?: boolean;
 }): WhereConditionParts => {
   const parameterKey = removeSqlDDLInjection(key);
@@ -58,6 +61,14 @@ export const computeWhereConditionParts = ({
   );
 
   const hasNullEquivalentFieldValue = isDefined(nullEquivalentFieldValue);
+
+  // Keyset cursors compare in the collation the column is ordered by, or pages skip or repeat rows
+  const keysetCollation = getOrderByCollation(
+    subFieldMetadataType ?? fieldMetadataType,
+  );
+  const keysetFieldReference = isDefined(keysetCollation)
+    ? `${fieldReference} COLLATE ${escapeIdentifier(keysetCollation)}`
+    : fieldReference;
 
   switch (operator) {
     case 'isEmptyArray':
@@ -169,7 +180,12 @@ export const computeWhereConditionParts = ({
       };
     case 'gtStrict':
       return {
-        sql: `${fieldReference} > :${parameterKey}${paramSuffix}`,
+        sql: `${keysetFieldReference} > :${parameterKey}${paramSuffix}`,
+        params: { [`${parameterKey}${paramSuffix}`]: value },
+      };
+    case 'ltStrict':
+      return {
+        sql: `${keysetFieldReference} < :${parameterKey}${paramSuffix}`,
         params: { [`${parameterKey}${paramSuffix}`]: value },
       };
     case 'eqStrict':

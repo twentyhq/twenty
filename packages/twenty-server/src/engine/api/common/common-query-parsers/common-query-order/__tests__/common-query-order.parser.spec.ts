@@ -134,17 +134,17 @@ describe('CommonQueryOrderFieldParser', () => {
       'opportunity.closeDate': {
         order: 'DESC',
         nulls: 'NULLS LAST',
-        useLower: false,
+        collation: undefined,
       },
       'opportunity.fullNameFirstName': {
         order: 'ASC',
         nulls: 'NULLS LAST',
-        useLower: true,
+        collation: 'en-x-icu',
       },
       'company.name': {
         order: 'ASC',
         nulls: 'NULLS LAST',
-        useLower: true,
+        collation: 'en-x-icu',
       },
     });
     expect(result.relationJoins).toEqual([{ joinAlias: 'company' }]);
@@ -184,7 +184,7 @@ describe('CommonQueryOrderFieldParser', () => {
       'opportunity.companyId': {
         order: 'ASC',
         nulls: 'NULLS FIRST',
-        useLower: false,
+        collation: undefined,
       },
     });
     expect(result.relationJoins).toEqual([]);

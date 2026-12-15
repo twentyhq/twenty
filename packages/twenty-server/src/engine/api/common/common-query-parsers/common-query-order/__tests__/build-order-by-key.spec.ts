@@ -2,7 +2,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 import {
   buildOrderByColumnExpression,
-  shouldUseCaseInsensitiveOrder,
+  getOrderByCollation,
 } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/build-order-by-column-expression.util';
 
 describe('buildOrderByColumnExpression', () => {
@@ -27,38 +27,19 @@ describe('buildOrderByColumnExpression', () => {
   });
 });
 
-describe('shouldUseCaseInsensitiveOrder', () => {
-  it('should return true for TEXT fields', () => {
-    expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.TEXT)).toBe(true);
+describe('getOrderByCollation', () => {
+  it('should order TEXT with the explicit ICU collation the frontend cache mirrors', () => {
+    expect(getOrderByCollation(FieldMetadataType.TEXT)).toBe('en-x-icu');
   });
 
-  it('should return false for SELECT fields', () => {
-    expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.SELECT)).toBe(false);
-  });
-
-  it('should return false for MULTI_SELECT fields', () => {
-    expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.MULTI_SELECT)).toBe(
-      false,
-    );
-  });
-
-  it('should return false for NUMBER fields', () => {
-    expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.NUMBER)).toBe(false);
-  });
-
-  it('should return false for DATE_TIME fields', () => {
-    expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.DATE_TIME)).toBe(
-      false,
-    );
-  });
-
-  it('should return false for UUID fields', () => {
-    expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.UUID)).toBe(false);
-  });
-
-  it('should return false for BOOLEAN fields', () => {
-    expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.BOOLEAN)).toBe(
-      false,
-    );
+  it.each([
+    FieldMetadataType.SELECT,
+    FieldMetadataType.MULTI_SELECT,
+    FieldMetadataType.NUMBER,
+    FieldMetadataType.DATE_TIME,
+    FieldMetadataType.UUID,
+    FieldMetadataType.BOOLEAN,
+  ])('should keep the native order for %s', (fieldType) => {
+    expect(getOrderByCollation(fieldType)).toBeUndefined();
   });
 });

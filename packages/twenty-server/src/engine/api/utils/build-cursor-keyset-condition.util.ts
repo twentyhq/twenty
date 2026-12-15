@@ -47,8 +47,9 @@ export function buildCursorKeysetCondition({
     return areNullsScannedLast ? null : buildNullCheckCondition(false);
   }
 
+  // Strict operators compare in the column's ORDER BY collation, unlike the user-facing 'gt' and 'lt' filters
   const mainCondition = buildLeafCondition({
-    [isAscending ? 'gtStrict' : 'lt']: cursorValue,
+    [isAscending ? 'gtStrict' : 'ltStrict']: cursorValue,
   });
 
   if (areNullsScannedLast && canFieldHoldNullValue) {

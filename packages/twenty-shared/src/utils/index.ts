@@ -356,6 +356,7 @@ export { removeUndefinedFields } from './removeUndefinedFields';
 export { safeParseRelativeDateFilterJsonStringified } from './safeParseRelativeDateFilterJsonStringified';
 export { getGenericOperationName } from './sentry/getGenericOperationName';
 export { getHumanReadableNameFromCode } from './sentry/getHumanReadableNameFromCode';
+export { compareTextValues } from './sort/compareTextValues';
 export { getEnabledAddressSubFields } from './sort/getEnabledAddressSubFields';
 export type { OrderByFieldMetadata } from './sort/getOrderByForFieldMetadataType';
 export { getOrderByForFieldMetadataType } from './sort/getOrderByForFieldMetadataType';

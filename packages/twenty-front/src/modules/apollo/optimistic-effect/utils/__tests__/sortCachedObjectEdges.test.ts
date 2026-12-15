@@ -28,6 +28,8 @@ const RECORD_OBJECT_METADATA_ITEM: OrderByObjectMetadataItem = {
       type: FieldMetadataType.MULTI_SELECT,
       options: PRIORITY_OPTIONS,
     },
+    { name: 'title', type: FieldMetadataType.TEXT },
+    { name: 'name', type: FieldMetadataType.FULL_NAME },
   ],
 };
 
@@ -42,6 +44,7 @@ const RECORDS_QUERY = gql`
           rank
           priority
           tags
+          title
           name {
             firstName
             lastName
@@ -65,6 +68,7 @@ type TestRecord = {
   rank?: number | null;
   priority?: string | null;
   tags?: string[] | null;
+  title?: string | null;
   name?: { firstName: string; lastName: string } | null;
   owner?: {
     id: string;
@@ -89,6 +93,7 @@ const sortRecords = (
             rank: null,
             priority: null,
             tags: null,
+            title: null,
             name: null,
             owner: null,
             ...record,
@@ -243,5 +248,33 @@ describe('sortCachedObjectEdges', () => {
         [{ tags: 'AscNullsLast' }],
       ),
     ).toEqual(['empty', 'urgent', 'urgent-low', 'low-urgent']);
+  });
+
+  it('orders text like the server collation: accents beside their base letter, case ignored first', () => {
+    expect(
+      sortRecords(
+        [
+          { id: 'zoe', title: 'Zoe' },
+          { id: 'emile', title: 'Émile' },
+          { id: 'kkr', title: 'KKR' },
+          { id: 'kestrel', title: 'Kestrel' },
+          { id: 'eclair', title: 'eclair' },
+        ],
+        [{ title: 'AscNullsLast' }],
+      ),
+    ).toEqual(['eclair', 'emile', 'kestrel', 'kkr', 'zoe']);
+  });
+
+  it('orders text sub-fields of composite fields like the server collation', () => {
+    expect(
+      sortRecords(
+        [
+          { id: 'zoe', name: { firstName: 'Zoe', lastName: 'A' } },
+          { id: 'angstrom', name: { firstName: 'Ångström', lastName: 'A' } },
+          { id: 'anna', name: { firstName: 'anna', lastName: 'A' } },
+        ],
+        [{ name: { firstName: 'DescNullsLast' } }],
+      ),
+    ).toEqual(['zoe', 'anna', 'angstrom']);
   });
 });

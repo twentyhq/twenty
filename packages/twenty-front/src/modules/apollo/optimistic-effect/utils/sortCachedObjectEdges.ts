@@ -3,22 +3,28 @@ import { type FieldFunctionOptions } from '@apollo/client/cache';
 import { isNonEmptyString, isNumber, isString } from '@sniptt/guards';
 
 import { type OrderByObjectMetadataItem } from '@/apollo/optimistic-effect/types/OrderByObjectMetadataItem';
-import { getSelectOptionsForOrderByFieldPath } from '@/apollo/optimistic-effect/utils/getSelectOptionsForOrderByFieldPath';
+import {
+  getOrderByLeafFieldForFieldPath,
+  type OrderByLeafField,
+} from '@/apollo/optimistic-effect/utils/getOrderByLeafFieldForFieldPath';
 import { type RecordGqlRefEdge } from '@/object-record/cache/types/RecordGqlRefEdge';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import {
+  FieldMetadataType,
   type OrderBy,
   type RecordGqlOperationOrderBy,
 } from 'twenty-shared/types';
-import { compareSelectOptionValues, isDefined } from 'twenty-shared/utils';
+import {
+  compareSelectOptionValues,
+  compareTextValues,
+  isDefined,
+} from 'twenty-shared/utils';
 import { sortAsc, sortNullsFirst, sortNullsLast } from '~/utils/sort';
 
 type SortCriterion = {
   fieldPath: string[];
   direction: OrderBy;
 };
-
-type SelectOptions = ReturnType<typeof getSelectOptionsForOrderByFieldPath>;
 
 type ScalarFieldValue = string | number;
 
@@ -67,39 +73,54 @@ const compareArrays = ({
   return valuesA.length - valuesB.length;
 };
 
-// The server sorts select enums by option position, falling back to value order for unknown options
+const isSelectFieldType = (fieldType: FieldMetadataType | undefined) =>
+  fieldType === FieldMetadataType.SELECT ||
+  fieldType === FieldMetadataType.MULTI_SELECT;
+
+// Mirrors the server ORDER BY: select enums by option position (value order for unknown options),
+// text in the server's text collation
 const compareScalarValues = ({
   valueA,
   valueB,
-  selectOptions,
+  leafField,
 }: {
   valueA: ScalarFieldValue;
   valueB: ScalarFieldValue;
-  selectOptions: SelectOptions;
+  leafField: OrderByLeafField | undefined;
 }): number => {
+  if (!isString(valueA) || !isString(valueB)) {
+    return sortAsc(valueA, valueB);
+  }
+
   const optionPositionComparison =
-    isDefined(selectOptions) && isString(valueA) && isString(valueB)
+    isSelectFieldType(leafField?.type) && isDefined(leafField?.options)
       ? compareSelectOptionValues({
           value: valueA,
           comparisonValue: valueB,
-          options: selectOptions,
+          options: leafField.options,
         })
       : null;
 
-  return optionPositionComparison ?? sortAsc(valueA, valueB);
+  if (isDefined(optionPositionComparison)) {
+    return optionPositionComparison;
+  }
+
+  return leafField?.type === FieldMetadataType.TEXT
+    ? compareTextValues(valueA, valueB)
+    : sortAsc(valueA, valueB);
 };
 
 const compareNonNullFieldValuesAscending = ({
   fieldValueA,
   fieldValueB,
-  selectOptions,
+  leafField,
 }: {
   fieldValueA: NonNullable<CachedFieldValue>;
   fieldValueB: NonNullable<CachedFieldValue>;
-  selectOptions: SelectOptions;
+  leafField: OrderByLeafField | undefined;
 }): number => {
   const compareElements: CompareScalarValues = (valueA, valueB) =>
-    compareScalarValues({ valueA, valueB, selectOptions });
+    compareScalarValues({ valueA, valueB, leafField });
 
   if (isScalarFieldValue(fieldValueA) && isScalarFieldValue(fieldValueB)) {
     return compareElements(fieldValueA, fieldValueB);
@@ -133,7 +154,7 @@ export const sortCachedObjectEdges = ({
     .flatMap((criterion) => extractSortCriteria(criterion))
     .map((criterion) => ({
       ...criterion,
-      selectOptions: getSelectOptionsForOrderByFieldPath({
+      leafField: getOrderByLeafFieldForFieldPath({
         fieldPath: criterion.fieldPath,
         objectMetadataItem,
         objectMetadataItems,
@@ -166,7 +187,7 @@ export const sortCachedObjectEdges = ({
   };
 
   return [...edges].sort((edgeA, edgeB) => {
-    for (const { fieldPath, direction, selectOptions } of sortCriteria) {
+    for (const { fieldPath, direction, leafField } of sortCriteria) {
       const fieldValueA = readFieldValueToSort(edgeA, fieldPath);
       const fieldValueB = readFieldValueToSort(edgeB, fieldPath);
       const isAsc = direction.startsWith(doNotTranslate('Asc'));
@@ -180,7 +201,7 @@ export const sortCachedObjectEdges = ({
             compareNonNullFieldValuesAscending({
               fieldValueA,
               fieldValueB,
-              selectOptions,
+              leafField,
             });
 
       if (comparison !== 0) {

@@ -187,4 +187,71 @@ describe('computeWhereConditionParts', () => {
       });
     });
   });
+
+  describe('keyset cursor operators', () => {
+    it.each([
+      ['gtStrict', '>'],
+      ['ltStrict', '<'],
+    ])(
+      'should compare a TEXT column in its ORDER BY collation with %s',
+      (operator, sqlOperator) => {
+        expect(
+          computeWhereConditionParts({
+            operator,
+            objectNameSingular: 'company',
+            key: 'name',
+            value: 'Acme',
+            fieldMetadataType: FieldMetadataType.TEXT,
+          }),
+        ).toEqual({
+          sql: `"company"."name" COLLATE "en-x-icu" ${sqlOperator} :name0000000000`,
+          params: { name0000000000: 'Acme' },
+        });
+      },
+    );
+
+    it('should compare a TEXT sub-field of a composite in its ORDER BY collation', () => {
+      expect(
+        computeWhereConditionParts({
+          operator: 'gtStrict',
+          objectNameSingular: 'person',
+          key: 'nameFirstName',
+          subFieldKey: 'firstName',
+          value: 'Ada',
+          fieldMetadataType: FieldMetadataType.FULL_NAME,
+          subFieldMetadataType: FieldMetadataType.TEXT,
+        }),
+      ).toEqual({
+        sql: `"person"."nameFirstName" COLLATE "en-x-icu" > :nameFirstName0000000000`,
+        params: { nameFirstName0000000000: 'Ada' },
+      });
+    });
+
+    it('should leave the user-facing lt filter and non-text columns uncollated', () => {
+      expect(
+        computeWhereConditionParts({
+          operator: 'lt',
+          objectNameSingular: 'company',
+          key: 'name',
+          value: 'Acme',
+          fieldMetadataType: FieldMetadataType.TEXT,
+        }),
+      ).toEqual({
+        sql: `"company"."name" < :name0000000000`,
+        params: { name0000000000: 'Acme' },
+      });
+      expect(
+        computeWhereConditionParts({
+          operator: 'ltStrict',
+          objectNameSingular: 'company',
+          key: 'employees',
+          value: 10,
+          fieldMetadataType: FieldMetadataType.NUMBER,
+        }),
+      ).toEqual({
+        sql: `"company"."employees" < :employees0000000000`,
+        params: { employees0000000000: 10 },
+      });
+    });
+  });
 });

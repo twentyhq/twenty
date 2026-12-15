@@ -245,7 +245,7 @@ describe('computeCursorArgFilter', () => {
         isForwardPagination: false,
       });
 
-      expect(result).toEqual([{ name: { lt: 'John' } }]);
+      expect(result).toEqual([{ name: { ltStrict: 'John' } }]);
     });
   });
 
@@ -276,7 +276,9 @@ describe('computeCursorArgFilter', () => {
         {
           and: [
             { name: { eqStrict: 'John' } },
-            { or: [{ age: { lt: 30 } }, { age: { isStrictly: 'NULL' } }] },
+            {
+              or: [{ age: { ltStrict: 30 } }, { age: { isStrictly: 'NULL' } }],
+            },
           ],
         },
       ]);
@@ -435,7 +437,7 @@ describe('computeCursorArgFilter', () => {
       expect(result).toEqual([
         {
           fullName: {
-            firstName: { lt: 'John' },
+            firstName: { ltStrict: 'John' },
           },
         },
         {
@@ -447,7 +449,7 @@ describe('computeCursorArgFilter', () => {
             },
             {
               fullName: {
-                lastName: { lt: 'Doe' },
+                lastName: { ltStrict: 'Doe' },
               },
             },
           ],
@@ -601,7 +603,7 @@ describe('computeCursorArgFilter', () => {
       expect(result).toEqual([
         {
           or: [
-            { closeDate: { lt: '2026-01-01T00:00:00Z' } },
+            { closeDate: { ltStrict: '2026-01-01T00:00:00Z' } },
             { closeDate: { isStrictly: 'NULL' } },
           ],
         },

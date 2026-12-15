@@ -54,6 +54,7 @@ export type OrderByValueLike =
   | {
       order?: OrderByDirectionLike;
       nulls?: OrderByNullsLike;
+      collation?: string;
     };
 
 export type OrderByConditionLike = Record<string, OrderByValueLike>;

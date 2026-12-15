@@ -6,6 +6,7 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 
 describe('CommonQueryParser.getOrderByRawSQL', () => {
   const OBJECT_ID = 'opportunity-object-id';
@@ -52,7 +53,7 @@ describe('CommonQueryParser.getOrderByRawSQL', () => {
     universalIdentifiersByApplicationId: {},
   };
 
-  it('orders select fields natively so they follow option position, like cursors', () => {
+  it('orders select fields natively and text fields with the explicit ICU collation, like cursors', () => {
     const commonQueryParser = new CommonQueryParser({
       flatObjectMetadata,
       flatObjectMetadataMaps,
@@ -68,7 +69,42 @@ describe('CommonQueryParser.getOrderByRawSQL', () => {
     });
 
     expect(orderByRawSQL).toBe(
-      'ORDER BY "opportunity"."priority" ASC NULLS FIRST, LOWER("opportunity"."stage") ASC NULLS FIRST',
+      'ORDER BY "opportunity"."priority" ASC NULLS FIRST, "opportunity"."stage" COLLATE "en-x-icu" ASC NULLS FIRST',
     );
+  });
+
+  it('passes the text collation to the plain list ORDER BY, so lists and grouped lists order text alike', () => {
+    const commonQueryParser = new CommonQueryParser({
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    });
+    const orderBy = jest.fn();
+    const queryBuilder = {
+      orderBy,
+      recordReadRestrictions: undefined,
+    } as unknown as WorkspaceSelectQueryBuilder;
+
+    commonQueryParser.applyOrderToBuilder({
+      queryBuilder,
+      orderBy: [
+        { priority: OrderByDirection.AscNullsFirst },
+        { stage: OrderByDirection.DescNullsLast },
+      ],
+      objectNameSingular: 'opportunity',
+    });
+
+    expect(orderBy).toHaveBeenCalledWith({
+      'opportunity.priority': {
+        order: 'ASC',
+        nulls: 'NULLS FIRST',
+        collation: undefined,
+      },
+      'opportunity.stage': {
+        order: 'DESC',
+        nulls: 'NULLS LAST',
+        collation: 'en-x-icu',
+      },
+    });
   });
 });

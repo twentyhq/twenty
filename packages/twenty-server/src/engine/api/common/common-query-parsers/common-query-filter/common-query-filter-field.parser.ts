@@ -469,6 +469,7 @@ export class CommonQueryFilterFieldParser {
         subFieldKey,
         value,
         fieldMetadataType: fieldMetadata.type,
+        subFieldMetadataType: subFieldMetadata.type,
         useDirectTableReference,
       });
 

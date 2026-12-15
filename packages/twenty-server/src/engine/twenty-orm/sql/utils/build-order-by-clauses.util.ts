@@ -33,6 +33,7 @@ export const buildOrderByClauses = ({
       expression: normalisedExpression,
       direction: value.order ?? 'ASC',
       nulls: value.nulls,
+      collation: value.collation,
     };
   });
 };
