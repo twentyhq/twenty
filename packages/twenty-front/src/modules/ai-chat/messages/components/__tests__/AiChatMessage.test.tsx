@@ -499,6 +499,18 @@ describe('AiChatMessage', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('shows the error when the assistant finished without a reply', () => {
+    renderMessage({
+      messageId: EMPTY_ASSISTANT_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+      error: new Error('The agent stopped without replying.'),
+    });
+
+    expect(
+      screen.getByText('The agent stopped without replying.'),
+    ).toBeInTheDocument();
+  });
+
   it('hides a reply Marcel chose not to send', () => {
     const { container } = renderMessage({
       messageId: SILENT_MESSAGE.id,

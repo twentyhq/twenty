@@ -1,7 +1,8 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { isObject } from '@sniptt/guards';
 import { isToolUIPart } from 'ai';
 
 import { type ExtendedUIMessagePart } from '../types/ExtendedUIMessagePart';
+import { isEmptyAgentChatMessagePart } from './is-empty-agent-chat-message-part.util';
 import { isPausingToolPart } from './is-pausing-tool-part.util';
 
 const isSucceededToolPart = (part: ExtendedUIMessagePart): boolean =>
@@ -15,10 +16,8 @@ const isSucceededToolPart = (part: ExtendedUIMessagePart): boolean =>
 
 const isQuietPart = (part: ExtendedUIMessagePart): boolean =>
   (isSucceededToolPart(part) && !isPausingToolPart(part)) ||
-  part.type === 'step-start' ||
   part.type === 'reasoning' ||
-  part.type === 'data-thread-title' ||
-  (part.type === 'text' && !isNonEmptyString(part.text));
+  isEmptyAgentChatMessagePart(part);
 
 export const isToolsOnlyAgentChatMessageParts = (
   parts: ExtendedUIMessagePart[],
