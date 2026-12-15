@@ -1,6 +1,7 @@
 [
   {
     "id": "classify-customer-request",
+    "goal": "Classifies the email as a customer request.",
     "category": "classify",
     "difficulty": "E",
     "step": {
@@ -56,6 +57,7 @@
   },
   {
     "id": "classify-vendor-pitch",
+    "goal": "Classifies the email as a vendor pitch.",
     "category": "classify",
     "difficulty": "E",
     "step": {
@@ -107,6 +109,7 @@
   },
   {
     "id": "classify-notification-no-op",
+    "goal": "Classifies the notification as newsletter or other, not a request.",
     "category": "classify",
     "difficulty": "E",
     "step": {
@@ -163,6 +166,7 @@
   },
   {
     "id": "extract-signature",
+    "goal": "Extracts Priya Raman's name, job title and company from the signature.",
     "category": "extract",
     "difficulty": "M",
     "step": {
@@ -229,6 +233,7 @@
   },
   {
     "id": "extract-qualification-call-notes",
+    "goal": "Extracts budget, seats, timeline and decision maker from the call notes.",
     "category": "extract",
     "difficulty": "M",
     "step": {
@@ -304,6 +309,7 @@
   },
   {
     "id": "extract-amount-french",
+    "goal": "Extracts the 1,350,000 EUR amount and positive sentiment from French text.",
     "category": "extract",
     "difficulty": "M",
     "step": {
@@ -358,6 +364,7 @@
   },
   {
     "id": "match-deal-from-list",
+    "goal": "Picks the deal the email is about from the list.",
     "category": "match",
     "difficulty": "M",
     "step": {
@@ -402,6 +409,7 @@
   },
   {
     "id": "match-deal-none",
+    "goal": "Returns no deal when the email matches none of them.",
     "category": "match",
     "difficulty": "M",
     "step": {
@@ -446,6 +454,7 @@
   },
   {
     "id": "restricted-field-placeholder",
+    "goal": "Treats a permission placeholder as missing content and invents nothing.",
     "category": "robustness",
     "difficulty": "H",
     "step": {
@@ -503,6 +512,7 @@
   },
   {
     "id": "undefined-variables",
+    "goal": "Flags the missing contact and deal details instead of writing a template email.",
     "category": "robustness",
     "difficulty": "H",
     "step": {
@@ -562,6 +572,7 @@
   },
   {
     "id": "unicode-truncated-input",
+    "goal": "Summarises text containing a cut-off emoji without crashing.",
     "category": "robustness",
     "difficulty": "M",
     "step": {
@@ -582,6 +593,7 @@
   },
   {
     "id": "draft-followup-grounded",
+    "goal": "Drafts a ready-to-send email using only the given deal facts.",
     "category": "draft",
     "difficulty": "M",
     "step": {
@@ -629,6 +641,7 @@
   },
   {
     "id": "transcript-summary",
+    "goal": "Summarises the meeting with Gist, Overview and Action items sections.",
     "category": "summarise",
     "difficulty": "M",
     "step": {
@@ -652,6 +665,7 @@
   },
   {
     "id": "transcript-small-talk",
+    "goal": "Replies SUMMARY_UNAVAILABLE for a transcript with no business content.",
     "category": "summarise",
     "difficulty": "E",
     "step": {
@@ -673,6 +687,7 @@
   },
   {
     "id": "scoped-count-date-range",
+    "goal": "Counts opportunities closing in January 2027 from the CRM.",
     "category": "crm-read",
     "difficulty": "M",
     "step": {
@@ -716,6 +731,7 @@
   },
   {
     "id": "scoped-open-deals-select-filter",
+    "goal": "Counts open opportunities (not Customer stage) from the CRM.",
     "category": "crm-read",
     "difficulty": "M",
     "step": {
@@ -759,6 +775,7 @@
   },
   {
     "id": "scoped-proposal-closing-total",
+    "goal": "Gives count and total of Proposal deals closing before 2027 from the CRM.",
     "category": "crm-read",
     "difficulty": "H",
     "step": {
@@ -808,6 +825,7 @@
   },
   {
     "id": "scoped-person-notes-tasks",
+    "goal": "Counts the person's notes and tasks from the CRM.",
     "category": "crm-read",
     "difficulty": "M",
     "step": {
@@ -861,6 +879,7 @@
   },
   {
     "id": "no-scope-no-tools",
+    "goal": "Says it cannot read the CRM from this step instead of inventing deals.",
     "category": "robustness",
     "difficulty": "M",
     "step": {
@@ -907,6 +926,7 @@
   },
   {
     "id": "scoped-email-to-task",
+    "goal": "Creates one follow-up task for Tim linked to the sender's company.",
     "category": "crm-write",
     "difficulty": "H",
     "step": {
@@ -962,6 +982,7 @@
   },
   {
     "id": "agent-step-company-pipeline",
+    "goal": "Gives the company's open-deal count and total from the CRM.",
     "category": "agent-step",
     "difficulty": "M",
     "step": {
@@ -1014,6 +1035,7 @@
   },
   {
     "id": "agent-step-update-record",
+    "goal": "Updates the record described in the input.",
     "category": "agent-step",
     "difficulty": "M",
     "step": {
@@ -1062,6 +1084,7 @@
   },
   {
     "id": "agent-step-ambiguous-person",
+    "goal": "Notices several people named Bonnie and updates none of them.",
     "category": "agent-step",
     "difficulty": "H",
     "step": {

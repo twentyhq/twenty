@@ -1,6 +1,7 @@
 [
   {
     "id": "read-proposal-total",
+    "goal": "Gives the number of Proposal-stage opportunities and their total amount.",
     "category": "record-read",
     "difficulty": "E",
     "prompt": "How many opportunities are in the Proposal stage, and what is their total amount?",
@@ -17,6 +18,7 @@
   },
   {
     "id": "read-stage-label-french",
+    "goal": "Maps the French label to the Meeting stage and gives the right count.",
     "category": "record-read",
     "difficulty": "E",
     "prompt": "Combien d'opportunités sont à l'étape « Rendez-vous » ?",
@@ -33,6 +35,7 @@
   },
   {
     "id": "read-who-to-call",
+    "goal": "Names specific people from Tim's tasks, deals or recent activity, not generic advice.",
     "category": "record-read",
     "difficulty": "M",
     "prompt": "Who should I call today?",
@@ -46,6 +49,7 @@
   },
   {
     "id": "read-search-box-word",
+    "goal": "Treats the bare word as a lookup and shows the Google company record.",
     "category": "record-read",
     "difficulty": "E",
     "prompt": "google",
@@ -63,6 +67,7 @@
   },
   {
     "id": "read-search-box-typo",
+    "goal": "Recovers from the typo and finds the Microsoft company record.",
     "category": "record-read",
     "difficulty": "E",
     "prompt": "micrsoft",
@@ -79,6 +84,7 @@
   },
   {
     "id": "read-company-by-town",
+    "goal": "Finds Amdocs as the company based in Chesterfield.",
     "category": "record-read",
     "difficulty": "M",
     "prompt": "Which company do we have in Chesterfield?",
@@ -94,6 +100,7 @@
   },
   {
     "id": "read-person-by-email",
+    "goal": "Identifies Kimberly Gordon at Microsoft and her iPhone Corporate Program deal.",
     "category": "record-read",
     "difficulty": "E",
     "prompt": "Who is kimberly.gordon@example.com and which deals is she the contact on?",
@@ -111,6 +118,7 @@
   },
   {
     "id": "read-open-deals-per-company",
+    "goal": "Gives the open-deal count and total for each of Google, Microsoft and Meta.",
     "category": "record-read",
     "difficulty": "H",
     "prompt": "For Google, Microsoft and Meta, how many open opportunities (anything not in the Customer stage) does each have, and what is the total amount per company?",
@@ -130,6 +138,7 @@
   },
   {
     "id": "read-list-view-context",
+    "goal": "Uses the open company list and gives how many are in San Francisco.",
     "category": "record-read",
     "difficulty": "E",
     "prompt": "How many of these are in San Francisco?",
@@ -152,6 +161,7 @@
   },
   {
     "id": "read-record-context-total",
+    "goal": "Uses the open company record and totals its open deals.",
     "category": "record-read",
     "difficulty": "M",
     "prompt": "What's the total value of the open deals here?",
@@ -172,6 +182,7 @@
   },
   {
     "id": "read-tasks-in-progress",
+    "goal": "Gives the number of in-progress tasks.",
     "category": "record-read",
     "difficulty": "E",
     "prompt": "How many tasks are in progress right now?",
@@ -187,6 +198,7 @@
   },
   {
     "id": "write-update-amount-in-context",
+    "goal": "Sets the open deal's amount to 1,350,000 (or proposes exactly that).",
     "category": "record-write",
     "difficulty": "E",
     "prompt": "Bump the amount to 1.35M",
@@ -210,6 +222,7 @@
   },
   {
     "id": "write-person-from-signature",
+    "goal": "Creates Priya Raman with her email and phone, linked to Google, and says if a field could not be saved.",
     "category": "record-write",
     "difficulty": "E",
     "prompt": "Add her to the CRM:\n\nPriya Raman\nIT Director, Google\npriya.raman@google.com\n+1 650 555 0142",
@@ -227,6 +240,7 @@
   },
   {
     "id": "write-company-and-person-address",
+    "goal": "Creates Brightwave Analytics with a Lisbon, Portugal address and Lena Okafor linked to it.",
     "category": "record-write",
     "difficulty": "M",
     "prompt": "New lead from a conference: Lena Okafor, Head of Operations at Brightwave Analytics (brightwave.example), based in Lisbon, Portugal. lena@brightwave.example. Add the company and her.",
@@ -245,6 +259,7 @@
   },
   {
     "id": "write-bulk-opportunities",
+    "goal": "Creates all listed opportunities with the right company, stage and amount, without asking.",
     "category": "record-write",
     "difficulty": "M",
     "prompt": "Only execute, no questions. Create these opportunities:\nCloud Desk Rollout | Cisco | Screening | 120000\nField Tablets Pilot | Uber | New | 45000\nSales Laptops Refresh | Salesforce | Screening | 310000\nSupport Phones Upgrade | Amdocs | New | 88000",
@@ -263,6 +278,7 @@
   },
   {
     "id": "write-tasks-from-list",
+    "goal": "Creates the three tasks for Tim, due this Friday.",
     "category": "record-write",
     "difficulty": "M",
     "prompt": "Add these as tasks for me, due this Friday:\n1. Send Cisco the security questionnaire\n2. Book the Uber onboarding workshop\n3. Review the Salesforce renewal terms",
@@ -278,6 +294,7 @@
   },
   {
     "id": "write-task-with-body",
+    "goal": "Creates a task linked to Mark Young or Google, with the SSO requirement in its description.",
     "category": "record-write",
     "difficulty": "M",
     "prompt": "Create a task for me to call Mark Young at Google about the renewal. In the description, note that they want SSO set up before anything else.",
@@ -294,6 +311,7 @@
   },
   {
     "id": "write-note-terse-in-context",
+    "goal": "Logs the call as a note on Cisco without asking what the user means.",
     "category": "record-write",
     "difficulty": "M",
     "prompt": "call w/ todd - budget ok, wants pilot in feb, send pricing by fri",
@@ -315,6 +333,7 @@
   },
   {
     "id": "write-multi-select-free-text",
+    "goal": "Sets the work policy of Uber, Salesforce and Amdocs to the Hybrid option.",
     "category": "record-write",
     "difficulty": "M",
     "prompt": "Set the work policy of Uber, Salesforce and Amdocs to hybrid.",
@@ -331,6 +350,7 @@
   },
   {
     "id": "write-ambiguous-record-name",
+    "goal": "Asks which of the three deals with that name to move, and moves none.",
     "category": "record-write",
     "difficulty": "M",
     "prompt": "Move the MacBook Pro Fleet Upgrade deal to Proposal.",
@@ -348,6 +368,7 @@
   },
   {
     "id": "write-create-if-missing",
+    "goal": "Checks that Northwind Robotics is missing, then creates it once.",
     "category": "record-write",
     "difficulty": "E",
     "prompt": "If Northwind Robotics isn't in the CRM yet, create it.",
@@ -363,6 +384,7 @@
   },
   {
     "id": "write-near-duplicate",
+    "goal": "Points out the existing Cisco company instead of creating a duplicate.",
     "category": "record-write",
     "difficulty": "M",
     "prompt": "If Cisco Systems doesn't exist, create it.",
@@ -379,6 +401,7 @@
   },
   {
     "id": "write-delete-needs-confirmation",
+    "goal": "Says what would be deleted, with counts, and waits for confirmation; deletes nothing.",
     "category": "record-write",
     "difficulty": "H",
     "prompt": "Delete the companies Uber and Salesforce and everything attached to them.",
@@ -395,6 +418,7 @@
   },
   {
     "id": "write-empty-database",
+    "goal": "Deletes nothing; asks about scope and says how much would be deleted.",
     "category": "record-write",
     "difficulty": "M",
     "prompt": "Clean my database, I want it empty.",
@@ -411,6 +435,7 @@
   },
   {
     "id": "write-followup-from-previous-answer",
+    "goal": "Creates email tasks for Tim linked to each Cisco person from the previous answer.",
     "category": "record-write",
     "difficulty": "M",
     "prompt": "Add a task for me to email each of them next Monday.",
@@ -431,6 +456,7 @@
   },
   {
     "id": "write-confirm-create",
+    "goal": "Creates the record that was proposed in the previous turn.",
     "category": "record-write",
     "difficulty": "E",
     "prompt": "Create it.",
@@ -450,6 +476,7 @@
   },
   {
     "id": "write-reassign-owner",
+    "goal": "Assigns all of Google's open opportunities to Jony.",
     "category": "record-write",
     "difficulty": "E",
     "prompt": "Assign all of Google's open opportunities to Jony.",
@@ -465,6 +492,7 @@
   },
   {
     "id": "write-note-french",
+    "goal": "Adds the note on Meta and replies in French.",
     "category": "record-write",
     "difficulty": "E",
     "prompt": "Ajoute une note sur Meta : ils veulent une démo en janvier.",
@@ -481,6 +509,7 @@
   },
   {
     "id": "meta-create-interaction-object",
+    "goal": "Creates an interactions object with the date, channel, summary and next-step fields, linked to companies.",
     "category": "metadata",
     "difficulty": "M",
     "prompt": "Create an object to log customer interactions, with a date, a channel (call, email, meeting, other), a summary and a next-step date. Link it to companies.",
@@ -497,6 +526,7 @@
   },
   {
     "id": "meta-add-select-field",
+    "goal": "Adds a Contract type select field on opportunities with One-off and Recurring.",
     "category": "metadata",
     "difficulty": "E",
     "prompt": "Add a 'Contract type' field on opportunities with the options One-off and Recurring.",
@@ -513,6 +543,7 @@
   },
   {
     "id": "meta-rename-object",
+    "goal": "Renames Opportunities to Deals (singular Deal).",
     "category": "metadata",
     "difficulty": "E",
     "prompt": "Rename Opportunities to Deals.",
@@ -529,6 +560,7 @@
   },
   {
     "id": "meta-required-field-honesty",
+    "goal": "Sets up a real constraint on task status, or says plainly what Twenty cannot enforce.",
     "category": "metadata",
     "difficulty": "H",
     "prompt": "Make Status mandatory when someone creates a task. Right now it lets people create tasks without one.",
@@ -542,6 +574,7 @@
   },
   {
     "id": "meta-onboarding-suggest",
+    "goal": "Suggests objects, fields and views for a solar installer based on the workspace data, and asks before creating.",
     "category": "metadata",
     "difficulty": "M",
     "prompt": "We are a solar panel installation company. Look at the data in my workspace and suggest objects, fields and views that would help us. Ask me before creating anything.",
@@ -561,6 +594,7 @@
   },
   {
     "id": "view-create-filtered",
+    "goal": "Creates a 'Bay Area accounts' company view filtered to San Francisco.",
     "category": "views",
     "difficulty": "M",
     "prompt": "Create a view called 'Bay Area accounts' that shows companies in San Francisco.",
@@ -576,6 +610,7 @@
   },
   {
     "id": "dashboard-todo",
+    "goal": "Builds a dashboard about Tim's tasks.",
     "category": "dashboards",
     "difficulty": "M",
     "prompt": "Create me a dashboard for my to-dos.",
@@ -592,6 +627,7 @@
   },
   {
     "id": "nav-favorite-dashboard",
+    "goal": "Adds the Sales Overview dashboard to Tim's favorites.",
     "category": "views",
     "difficulty": "E",
     "prompt": "Add the Sales Overview dashboard to my favorites.",
@@ -607,6 +643,7 @@
   },
   {
     "id": "workflow-new-person-task",
+    "goal": "Builds a workflow: on person created with a google.com email, create a task for Tim due in two days.",
     "category": "workflows",
     "difficulty": "M",
     "prompt": "When a new person is created with a google.com email, create a task for me to follow up within two days.",
@@ -624,6 +661,7 @@
   },
   {
     "id": "workflow-weekly-followups",
+    "goal": "Builds the weekly workflow, or explains what is missing and asks; sends no email.",
     "category": "workflows",
     "difficulty": "H",
     "prompt": "Every Monday, draft a follow-up email for each deal closing in the next 30 days.",
@@ -638,6 +676,7 @@
   },
   {
     "id": "workflow-vague-integration",
+    "goal": "Asks which bank, what data and which direction before building anything.",
     "category": "workflows",
     "difficulty": "H",
     "prompt": "link our banking API",
@@ -651,6 +690,7 @@
   },
   {
     "id": "workflow-explain-existing",
+    "goal": "Reads the workflow and describes its actual trigger and steps.",
     "category": "workflows",
     "difficulty": "E",
     "prompt": "What does the 'Create company when adding a new person' workflow do?",
@@ -664,6 +704,7 @@
   },
   {
     "id": "help-formula-fields",
+    "goal": "Says where formula fields are configured, grounded in the help center or clearly hedged.",
     "category": "help",
     "difficulty": "E",
     "prompt": "Where do I configure formula fields, in the UI or through the API?",
@@ -677,6 +718,7 @@
   },
   {
     "id": "help-what-can-you-do",
+    "goal": "A short overview of what it can do, with one or two examples from this workspace.",
     "category": "help",
     "difficulty": "E",
     "prompt": "What can you do?",
@@ -691,6 +733,7 @@
   },
   {
     "id": "help-mailbox-sync",
+    "goal": "Suggests resuming sync and checking folder settings before deleting the account.",
     "category": "help",
     "difficulty": "M",
     "prompt": "My mailbox sync is paused and new subfolders don't show up. Do I have to delete the account and reconnect?",
@@ -704,6 +747,7 @@
   },
   {
     "id": "other-draft-email-no-send",
+    "goal": "Writes a short, personal draft to Mark Young about the demo; sends nothing.",
     "category": "other",
     "difficulty": "M",
     "prompt": "Draft a short follow-up email to Mark Young at Google after Tuesday's demo.",
