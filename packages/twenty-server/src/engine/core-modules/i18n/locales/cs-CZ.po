@@ -3643,6 +3643,11 @@ msgstr "Vyberte sdílené zobrazení widgetu Fields v objektu stránky záznamu.
 msgid "Choose a text, emails, phones, links or full name field."
 msgstr "Vyberte pole textu, e-mailů, telefonů, odkazů nebo celého jména."
 
+#. js-lingui-id: k5OdFo
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a true/false field."
+msgstr ""
+
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts

@@ -3643,6 +3643,11 @@ msgstr "Trieu una visualització compartida del giny Fields a l'objecte de la p�
 msgid "Choose a text, emails, phones, links or full name field."
 msgstr "Trieu un camp de text, correus electrònics, telèfons, enllaços o nom complet."
 
+#. js-lingui-id: k5OdFo
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a true/false field."
+msgstr ""
+
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
