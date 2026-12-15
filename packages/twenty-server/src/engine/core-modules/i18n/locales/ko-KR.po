@@ -150,7 +150,7 @@ msgstr "{threadLabel}의 {senderName}"
 #. js-lingui-id: ZSfmYl
 #: src/modules/emailing/services/campaign-sender.service.ts
 msgid "{toAddress} has unsubscribed."
-msgstr ""
+msgstr "{toAddress}의 구독이 취소되었습니다."
 
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -345,7 +345,7 @@ msgstr "필터를 다른 페이지 레이아웃으로 이동할 수 없습니다
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter's object cannot be changed"
-msgstr ""
+msgstr "필터의 객체는 변경할 수 없습니다"
 
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -595,7 +595,7 @@ msgstr "사람이 목록에 속해 있는 멤버십입니다."
 #. js-lingui-id: DnsBgN
 #: src/modules/emailing/services/campaign-inbox-send-allowance.service.ts
 msgid "A personal inbox can send {emailsPerDay} campaign emails a day. {handle} has {remainingEmailCount} left and this campaign has {recipientCount}. Use a shared inbox instead."
-msgstr ""
+msgstr "개인 받은편지함에서는 하루에 캠페인 이메일을 {emailsPerDay}개 보낼 수 있습니다. {handle}에는 {remainingEmailCount}개가 남아 있고 이 캠페인에는 수신자가 {recipientCount}명 있습니다. 대신 공유 받은편지함을 사용하세요."
 
 #. js-lingui-id: 0keAOg
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -652,7 +652,7 @@ msgstr "관련 레코드의 관계는 필터링하거나 정렬하는 데 사용
 #. js-lingui-id: w+HOMy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "A relation filter requires an active target object"
-msgstr ""
+msgstr "관계 필터에는 활성 대상 객체가 필요합니다"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -766,6 +766,11 @@ msgstr "이 애플리케이션에 해당 이름의 타임라인 활동 유형이
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "A title is required to create a calendar event"
 msgstr "캘린더 이벤트를 만들려면 제목이 필요합니다"
+
+#. js-lingui-id: pHg7Hm
+#: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
+msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
+msgstr ""
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -3598,12 +3603,12 @@ msgstr "날짜 또는 날짜-시간 필드를 선택하세요."
 #. js-lingui-id: FK6j7B
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a many-to-one relation field."
-msgstr ""
+msgstr "다대일 관계 필드를 선택하세요."
 
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a relation field pointing to the filter's object."
-msgstr ""
+msgstr "필터의 객체를 가리키는 관계 필드를 선택하세요."
 
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
@@ -3673,7 +3678,7 @@ msgstr "공유할 한 명의 사용자 또는 하나의 역할을 선택하세�
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Choose records or Me"
-msgstr ""
+msgstr "레코드 또는 나를 선택하세요"
 
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
@@ -3693,7 +3698,7 @@ msgstr "관련 레코드에서 유지할 필드와 값을 선택하세요"
 #. js-lingui-id: IQRP/K
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the field on each widget binding"
-msgstr ""
+msgstr "각 위젯 바인딩에서 필드를 선택하세요"
 
 #. js-lingui-id: IkeRn2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3708,7 +3713,7 @@ msgstr "이 타임라인 활동 유형을 발생시키는 객체를 선택하세
 #. js-lingui-id: iuSwdc
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Choose the object the filter's records come from"
-msgstr ""
+msgstr "필터의 레코드가 속한 객체를 선택하세요"
 
 #. js-lingui-id: fr9dvq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -5923,7 +5928,7 @@ msgstr "경로 또는 와일드카드 없이 HTTPS 오리진을 입력하세요"
 #. js-lingui-id: XUmz86
 #: src/engine/core-modules/user/user.resolver.ts
 msgid "Enter your two-factor authentication code to change your email."
-msgstr ""
+msgstr "이메일을 변경하려면 2단계 인증 코드를 입력하세요."
 
 #. js-lingui-id: q1jHuq
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -6812,7 +6817,7 @@ msgstr "파일 ID"
 #. js-lingui-id: VgkaSW
 #: src/engine/core-modules/file/file.exception.ts
 msgid "File is too large."
-msgstr ""
+msgstr "파일이 너무 큽니다."
 
 #. js-lingui-id: OR7oBd
 #: src/engine/core-modules/sdk-client/exceptions/sdk-client.exception.ts
@@ -9520,12 +9525,12 @@ msgstr "MCP 서버를 찾을 수 없음."
 #. js-lingui-id: cI28Ms
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Me can only be selected on relation filters targeting workspace members."
-msgstr ""
+msgstr "나 옵션은 워크스페이스 멤버를 대상으로 하는 관계 필터에서만 선택할 수 있습니다."
 
 #. js-lingui-id: NScu6+
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Me is only available for workspace members"
-msgstr ""
+msgstr "나 옵션은 워크스페이스 멤버에게만 사용할 수 있습니다"
 
 #. js-lingui-id: DICk6O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -11093,12 +11098,12 @@ msgstr "하나의 레코드에 연결되는 필드만 해당 레코드의 필드
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Only a relation filter can have a target object"
-msgstr ""
+msgstr "대상 객체는 관계 필터에만 지정할 수 있습니다"
 
 #. js-lingui-id: ZiKEf4
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Only a relation filter picks records from an object"
-msgstr ""
+msgstr "객체에서 레코드를 선택할 수 있는 것은 관계 필터뿐입니다"
 
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
@@ -11113,7 +11118,7 @@ msgstr "예약되었거나 전송 중인 캠페인만 취소할 수 있습니다
 #. js-lingui-id: keshiB
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Only a select filter can have a source field"
-msgstr ""
+msgstr "소스 필드는 선택 필터에만 지정할 수 있습니다"
 
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -11173,7 +11178,7 @@ msgstr "필드 제한만 허용됩니다."
 #. js-lingui-id: vsJS8K
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Only its owner can send from the personal inbox {fromAddress}. Pick another sender."
-msgstr ""
+msgstr "개인 받은편지함 {fromAddress}에서는 소유자만 보낼 수 있습니다. 다른 발신자를 선택하세요."
 
 #. js-lingui-id: KmZMUH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -11634,7 +11639,7 @@ msgstr "페이지 레이아웃 필터의 페이지 레이아웃은 생성 후 �
 #. js-lingui-id: FK8ivJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter target object cannot be changed after creation"
-msgstr ""
+msgstr "페이지 레이아웃 필터 대상 객체는 생성 후 변경할 수 없습니다"
 
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11673,12 +11678,12 @@ msgstr "페이지 레이아웃을 찾을 수 없습니다."
 #. js-lingui-id: dMAgsM
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Page layout relation filters checking emptiness take no value."
-msgstr ""
+msgstr "비어 있는지 확인하는 페이지 레이아웃 관계 필터에는 값이 필요하지 않습니다."
 
 #. js-lingui-id: NedkxI
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Page layout relation filters only accept record ids."
-msgstr ""
+msgstr "페이지 레이아웃 관계 필터는 레코드 ID만 허용합니다."
 
 #. js-lingui-id: qJ9V6q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
@@ -12623,7 +12628,7 @@ msgstr "수신자"
 #. js-lingui-id: 4HLkJQ
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Reconnect {handle} in Settings to send from it."
-msgstr ""
+msgstr "여기에서 발송하려면 설정에서 {handle}을 다시 연결하세요."
 
 #. js-lingui-id: Ba9XCy
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -15410,7 +15415,7 @@ msgstr "레코드 작성자"
 #. js-lingui-id: KDOcJK
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "The current record cannot be selected on page layout filters."
-msgstr ""
+msgstr "페이지 레이아웃 필터에서는 현재 레코드를 선택할 수 없습니다."
 
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -15993,7 +15998,7 @@ msgstr "이 타임라인 활동 유형에서 사용하는 대상 관계를 사�
 #. placeholder {0}: connectedAccount.handle
 #: src/modules/emailing/services/campaign-sender.service.ts
 msgid "The test email could not be sent from {0}."
-msgstr ""
+msgstr "{0}에서 테스트 이메일을 보낼 수 없습니다."
 
 #. js-lingui-id: PLlXuR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -19239,6 +19244,11 @@ msgstr "위젯 유형 VIEW는 아직 지원되지 않습니다."
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "Widget views must use a widget view type"
 msgstr "위젯 뷰는 위젯 뷰 타입을 사용해야 합니다"
+
+#. js-lingui-id: TWXyY2
+#: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
+msgid "Widgets can only move to a tab of the same page layout."
+msgstr "위젯은 동일한 페이지 레이아웃의 탭으로만 이동할 수 있습니다."
 
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
