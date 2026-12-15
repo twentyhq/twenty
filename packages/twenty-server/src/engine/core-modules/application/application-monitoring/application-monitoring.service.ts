@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { ClickHouseService } from 'src/database/clickhouse/clickhouse.service';
@@ -34,6 +34,7 @@ import {
 } from 'src/engine/core-modules/application/application-monitoring/utils/resolve-application-monitoring-period.util';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
 import { BillingApplicationSubscriptionService } from 'src/engine/core-modules/billing/services/billing-application-subscription.service';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { EventLogRetentionService } from 'src/engine/core-modules/event-logs/retention/services/event-log-retention.service';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { UsageAnalyticsService } from 'src/engine/core-modules/usage/services/usage-analytics.service';
@@ -55,6 +56,14 @@ type GetApplicationMonitoringArgs = {
   periodEnd?: Date;
 };
 
+type ApplicationMonitoringRegistration = NonNullable<
+  Awaited<
+    ReturnType<
+      ApplicationRegistrationService['findUniversalIdentifierAndBilling']
+    >
+  >
+>;
+
 @Injectable()
 export class ApplicationMonitoringService {
   private readonly logger = new Logger(ApplicationMonitoringService.name);
@@ -66,6 +75,7 @@ export class ApplicationMonitoringService {
     private readonly usageAnalyticsService: UsageAnalyticsService,
     private readonly fileUrlService: FileUrlService,
     private readonly billingApplicationSubscriptionService: BillingApplicationSubscriptionService,
+    private readonly twentyConfigService: TwentyConfigService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
@@ -174,6 +184,12 @@ export class ApplicationMonitoringService {
     period: ApplicationMonitoringPeriod;
     lookbackInHours: number;
   }): Promise<ApplicationMonitoringDTO> {
+    // Shared by credits and subscriptions so the registration is read once
+    const registration =
+      this.applicationRegistrationService.findUniversalIdentifierAndBilling(
+        params.applicationRegistrationId,
+      );
+
     const [
       totals,
       activity,
@@ -208,8 +224,8 @@ export class ApplicationMonitoringService {
         APPLICATION_MONITORING_QUERIES.functions,
         params,
       ),
-      this.queryCreditUsage({ params, period }),
-      this.querySubscriptions(params),
+      this.queryCreditUsage({ params, period, registration }),
+      this.querySubscriptions({ params, registration }),
     ]);
 
     return {
@@ -225,32 +241,44 @@ export class ApplicationMonitoringService {
 
   // Current state only: subscription items are not historized, so these ignore the selected period
   private async querySubscriptions({
-    applicationRegistrationId,
-    workspaceId,
-  }: Pick<
-    ApplicationMonitoringQueryParams,
-    'applicationRegistrationId' | 'workspaceId'
-  >): Promise<ApplicationMonitoringSubscriptionsDTO | null> {
+    params: { applicationRegistrationId, workspaceId },
+    registration,
+  }: {
+    params: Pick<
+      ApplicationMonitoringQueryParams,
+      'applicationRegistrationId' | 'workspaceId'
+    >;
+    registration: Promise<ApplicationMonitoringRegistration | null>;
+  }): Promise<ApplicationMonitoringSubscriptionsDTO | null> {
+    // Billing entities are not loaded into the datasource when billing is off
+    if (!this.twentyConfigService.get('IS_BILLING_ENABLED')) {
+      return null;
+    }
+
     try {
-      const { universalIdentifier } =
-        await this.applicationRegistrationService.findOneByIdGlobal(
-          applicationRegistrationId,
-        );
+      const resolvedRegistration = await registration;
+
+      if (!isDefined(resolvedRegistration)) {
+        return null;
+      }
+
       const rows =
         await this.billingApplicationSubscriptionService.findOngoingSubscriptionItems(
-          { applicationUniversalIdentifier: universalIdentifier, workspaceId },
+          {
+            applicationUniversalIdentifier:
+              resolvedRegistration.universalIdentifier,
+            workspaceId,
+          },
         );
 
       if (!isNonEmptyArray(rows)) {
         return null;
       }
 
-      const billing = await this.applicationRegistrationService.findBilling(
-        applicationRegistrationId,
-      );
-      const prices = billing?.prices ?? [];
-
-      return mapApplicationMonitoringSubscriptionRows({ rows, prices });
+      return mapApplicationMonitoringSubscriptionRows({
+        rows,
+        prices: resolvedRegistration.billing?.prices ?? [],
+      });
     } catch (error) {
       this.logger.warn(
         `Failed to load subscriptions for registration ${applicationRegistrationId}`,
@@ -264,25 +292,26 @@ export class ApplicationMonitoringService {
   private async queryCreditUsage({
     params,
     period,
+    registration,
   }: {
     params: Pick<
       ApplicationMonitoringQueryParams,
       'applicationRegistrationId' | 'workspaceId'
     >;
     period: ApplicationMonitoringPeriod;
+    registration: Promise<ApplicationMonitoringRegistration | null>;
   }): Promise<ApplicationMonitoringCreditUsage | null> {
     try {
-      const [installations, billing] = await Promise.all([
+      const [installations, resolvedRegistration] = await Promise.all([
         this.applicationRegistrationService.findInstallations({
           applicationRegistrationId: params.applicationRegistrationId,
           workspaceId: isNonEmptyString(params.workspaceId)
             ? params.workspaceId
             : undefined,
         }),
-        this.applicationRegistrationService.findBilling(
-          params.applicationRegistrationId,
-        ),
+        registration,
       ]);
+      const billing = resolvedRegistration?.billing ?? null;
 
       const rows =
         await this.usageAnalyticsService.getCreditsUsedTimeSeriesForInstallations(
