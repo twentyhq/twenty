@@ -1,5 +1,6 @@
 import { FieldMetadataType, OrderByDirection } from 'twenty-shared/types';
 
+import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
 import { CommonQueryOrderFieldParser } from 'src/engine/api/common/common-query-parsers/common-query-order/common-query-order.parser';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -40,6 +41,12 @@ describe('CommonQueryOrderFieldParser', () => {
     name: 'stage',
   });
 
+  const priorityField = createMockField({
+    id: 'priority-id',
+    type: FieldMetadataType.SELECT,
+    name: 'priority',
+  });
+
   const fullNameField = createMockField({
     id: 'fullname-id',
     type: FieldMetadataType.FULL_NAME,
@@ -72,7 +79,13 @@ describe('CommonQueryOrderFieldParser', () => {
     objectMetadataId: 'company-object-id',
   });
 
-  const rootFields = [closeDateField, stageField, fullNameField, companyField];
+  const rootFields = [
+    closeDateField,
+    stageField,
+    priorityField,
+    fullNameField,
+    companyField,
+  ];
   const fields = [...rootFields, companyNameField, companyContactNameField];
 
   const flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata> = {
@@ -135,19 +148,16 @@ describe('CommonQueryOrderFieldParser', () => {
         order: 'DESC',
         nulls: 'NULLS LAST',
         useLower: false,
-        castToText: false,
       },
       'opportunity.fullNameFirstName': {
         order: 'ASC',
         nulls: 'NULLS LAST',
         useLower: true,
-        castToText: false,
       },
       'company.name': {
         order: 'ASC',
         nulls: 'NULLS LAST',
         useLower: true,
-        castToText: false,
       },
     });
     expect(result.relationJoins).toEqual([{ joinAlias: 'company' }]);
@@ -188,7 +198,6 @@ describe('CommonQueryOrderFieldParser', () => {
         order: 'ASC',
         nulls: 'NULLS FIRST',
         useLower: false,
-        castToText: false,
       },
     });
     expect(result.relationJoins).toEqual([]);
@@ -205,6 +214,26 @@ describe('CommonQueryOrderFieldParser', () => {
       order: 'DESC',
       nulls: 'NULLS FIRST',
     });
+  });
+
+  it('should order select fields natively so they follow option position, like cursors', () => {
+    const commonQueryParser = new CommonQueryParser({
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    });
+
+    const { orderByRawSQL } = commonQueryParser.getOrderByRawSQL({
+      orderBy: [
+        { priority: OrderByDirection.AscNullsFirst },
+        { stage: OrderByDirection.AscNullsFirst },
+      ],
+      objectNameSingular: 'opportunity',
+    });
+
+    expect(orderByRawSQL).toBe(
+      'ORDER BY "opportunity"."priority" ASC NULLS FIRST, LOWER("opportunity"."stage") ASC NULLS FIRST',
+    );
   });
 
   it('should keep the first direction when the same field is ordered twice', () => {

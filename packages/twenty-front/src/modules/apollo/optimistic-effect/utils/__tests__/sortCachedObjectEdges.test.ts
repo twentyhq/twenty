@@ -1,8 +1,41 @@
 import { gql, InMemoryCache } from '@apollo/client';
 
 import { sortCachedObjectEdges } from '@/apollo/optimistic-effect/utils/sortCachedObjectEdges';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type RecordGqlRefEdge } from '@/object-record/cache/types/RecordGqlRefEdge';
-import { type RecordGqlOperationOrderBy } from 'twenty-shared/types';
+import {
+  FieldMetadataType,
+  type RecordGqlOperationOrderBy,
+} from 'twenty-shared/types';
+
+const PRIORITY_OPTIONS = [
+  { id: 'low', value: 'LOW', label: 'Low', color: 'gray', position: 3 },
+  { id: 'urgent', value: 'URGENT', label: 'Urgent', color: 'red', position: 0 },
+  {
+    id: 'medium',
+    value: 'MEDIUM',
+    label: 'Medium',
+    color: 'blue',
+    position: 2,
+  },
+  { id: 'high', value: 'HIGH', label: 'High', color: 'orange', position: 1 },
+];
+
+const RECORD_OBJECT_METADATA_ITEM = {
+  id: 'record-object-id',
+  fields: [
+    {
+      name: 'priority',
+      type: FieldMetadataType.SELECT,
+      options: PRIORITY_OPTIONS,
+    },
+    {
+      name: 'tags',
+      type: FieldMetadataType.MULTI_SELECT,
+      options: PRIORITY_OPTIONS,
+    },
+  ],
+} as unknown as EnrichedObjectMetadataItem;
 
 const RECORDS_QUERY = gql`
   query Records {
@@ -13,6 +46,8 @@ const RECORDS_QUERY = gql`
           id
           score
           rank
+          priority
+          tags
           name {
             firstName
             lastName
@@ -34,6 +69,8 @@ type TestRecord = {
   id: string;
   score?: number | null;
   rank?: number | null;
+  priority?: string | null;
+  tags?: string[] | null;
   name?: { firstName: string; lastName: string } | null;
   owner?: {
     id: string;
@@ -56,6 +93,8 @@ const sortRecords = (
             __typename: 'Record',
             score: null,
             rank: null,
+            priority: null,
+            tags: null,
             name: null,
             owner: null,
             ...record,
@@ -77,6 +116,8 @@ const sortRecords = (
           ],
           orderBy,
           readCacheField: readField,
+          objectMetadataItem: RECORD_OBJECT_METADATA_ITEM,
+          objectMetadataItems: [RECORD_OBJECT_METADATA_ITEM],
         });
 
         return { ...connection, edges: sortedEdges };
@@ -167,5 +208,46 @@ describe('sortCachedObjectEdges', () => {
         [{ score: 'AscNullsLast' }, { rank: 'AscNullsLast' }],
       ),
     ).toEqual(['b', 'a']);
+  });
+
+  it('orders select values by option position, not alphabetically', () => {
+    expect(
+      sortRecords(
+        [
+          { id: 'low', priority: 'LOW' },
+          { id: 'high', priority: 'HIGH' },
+          { id: 'urgent', priority: 'URGENT' },
+          { id: 'medium', priority: 'MEDIUM' },
+        ],
+        [{ priority: 'AscNullsLast' }],
+      ),
+    ).toEqual(['urgent', 'high', 'medium', 'low']);
+  });
+
+  it('reverses option position order for descending select sorts', () => {
+    expect(
+      sortRecords(
+        [
+          { id: 'urgent', priority: 'URGENT' },
+          { id: 'null' },
+          { id: 'low', priority: 'LOW' },
+        ],
+        [{ priority: 'DescNullsFirst' }],
+      ),
+    ).toEqual(['null', 'low', 'urgent']);
+  });
+
+  it('orders multi-select values element by element by option position', () => {
+    expect(
+      sortRecords(
+        [
+          { id: 'low-urgent', tags: ['LOW', 'URGENT'] },
+          { id: 'urgent-low', tags: ['URGENT', 'LOW'] },
+          { id: 'urgent', tags: ['URGENT'] },
+          { id: 'empty', tags: [] },
+        ],
+        [{ tags: 'AscNullsLast' }],
+      ),
+    ).toEqual(['empty', 'urgent', 'urgent-low', 'low-urgent']);
   });
 });
