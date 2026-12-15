@@ -3255,7 +3255,7 @@ export interface PageLayoutFilterDefaultValue {
     __typename: 'PageLayoutFilterDefaultValue'
 }
 
-export type PageLayoutFilterType = 'DATE' | 'RELATION' | 'SELECT'
+export type PageLayoutFilterType = 'DATE' | 'NUMBER' | 'RELATION' | 'SELECT'
 
 export interface PageLayoutTab {
     applicationId: Scalars['UUID']
@@ -4004,7 +4004,7 @@ export interface Sentry {
     __typename: 'Sentry'
 }
 
-export type SettingsFormAiFormType = 'FIELD' | 'VALIDATION_RULE'
+export type SettingsFormAiFormType = 'FIELD' | 'OBJECT' | 'VALIDATION_RULE'
 
 export interface SettingsFormAiResult {
     error?: Scalars['String']
@@ -14599,6 +14599,7 @@ export const enumOpenRecordIn = {
 
 export const enumPageLayoutFilterType = {
    DATE: 'DATE' as const,
+   NUMBER: 'NUMBER' as const,
    RELATION: 'RELATION' as const,
    SELECT: 'SELECT' as const
 }
@@ -14721,6 +14722,7 @@ export const enumSsoIdentityProviderStatus = {
 
 export const enumSettingsFormAiFormType = {
    FIELD: 'FIELD' as const,
+   OBJECT: 'OBJECT' as const,
    VALIDATION_RULE: 'VALIDATION_RULE' as const
 }
 

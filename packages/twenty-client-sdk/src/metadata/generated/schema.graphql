@@ -4456,6 +4456,7 @@ input PageLayoutFilterDefaultValueInput {
 
 enum PageLayoutFilterType {
   DATE
+  NUMBER
   RELATION
   SELECT
 }
@@ -5452,6 +5453,7 @@ input SetInboxAttentionPreferencesInput {
 
 enum SettingsFormAiFormType {
   FIELD
+  OBJECT
   VALIDATION_RULE
 }
 
