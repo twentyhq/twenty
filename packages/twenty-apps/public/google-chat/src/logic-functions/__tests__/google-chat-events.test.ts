@@ -6,6 +6,7 @@ import { createGoogleChatRequestTokenSigner } from 'src/__tests__/utils/create-g
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { createServiceAccountKey } from 'src/__tests__/utils/create-service-account-key';
 import {
+  buildAddedToSpaceEvent,
   buildDirectMessageEvent,
   buildMentionEvent,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
@@ -192,6 +193,15 @@ describe('Google Chat events', () => {
       expect(sentTexts()).toEqual([GOOGLE_CHAT_WORK_ACCOUNT_REQUIRED_TEXT]);
     });
 
+    it('stays silent when a sender of an organization nobody connected adds the app', async () => {
+      const { result } = await deliver(
+        buildAddedToSpaceEvent('DIRECT_MESSAGE'),
+      );
+
+      expect(result).toMatchObject({ body: {} });
+      expect(apiCalls).toHaveLength(0);
+    });
+
     it('refuses a connect code no workspace created', async () => {
       await deliver(
         buildDirectMessageEvent({ text: 'connect ABCD-EFGH-JKLM' }),
@@ -226,6 +236,7 @@ describe('Google Chat events', () => {
         workspaceId: 'workspace-7',
       });
     });
+
     it('reads a connect code only in a direct message', async () => {
       kvFake.actAsWorkspace('workspace-1');
 
