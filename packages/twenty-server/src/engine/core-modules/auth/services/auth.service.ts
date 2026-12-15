@@ -184,29 +184,33 @@ export class AuthService {
     return castAppTokenToWorkspaceInvitationUtil(invitation);
   }
 
-  private async validatePasswordCredentialsOrThrow(
-    user: UserEntity,
-    password: string,
-    workspace?: WorkspaceEntity,
-  ) {
-    await assertUserPasswordIsValidOrThrow({ user, password });
-
+  private async resendVerificationEmailIfEmailIsNotVerified({
+    user,
+    workspace,
+  }: {
+    user: UserEntity;
+    workspace?: WorkspaceEntity;
+  }) {
     if (
-      this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED') &&
-      !user.isEmailVerified
+      !this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED') ||
+      user.isEmailVerified
     ) {
-      await this.emailVerificationService.resendEmailVerificationTokenUnlessRateLimited(
-        { email: user.email, workspace, locale: user.locale },
-      );
+      return;
     }
 
-    await this.checkIsEmailVerified(user.isEmailVerified);
+    await this.emailVerificationService.resendEmailVerificationTokenUnlessRateLimited(
+      { email: user.email, workspace, locale: user.locale },
+    );
   }
 
   async validateLoginWithPassword(input: UserCredentialsInput) {
     const user = await this.findUserByEmailOrThrow(input.email);
 
-    await this.validatePasswordCredentialsOrThrow(user, input.password);
+    await assertUserPasswordIsValidOrThrow({ user, password: input.password });
+
+    await this.resendVerificationEmailIfEmailIsNotVerified({ user });
+
+    await this.checkIsEmailVerified(user.isEmailVerified);
 
     return user;
   }
@@ -226,32 +230,23 @@ export class AuthService {
         workspace.id,
       );
 
-    if (isWorkspaceMember) {
-      await this.validatePasswordCredentialsOrThrow(
+    const workspaceInvitation = isWorkspaceMember
+      ? undefined
+      : await this.getValidWorkspaceInvitationOrThrow(workspace, user);
+
+    await assertUserPasswordIsValidOrThrow({ user, password: input.password });
+
+    await this.resendVerificationEmailIfEmailIsNotVerified({ user, workspace });
+
+    await this.checkIsEmailVerified(user.isEmailVerified);
+
+    if (isDefined(workspaceInvitation)) {
+      await this.userWorkspaceService.addUserToWorkspaceIfUserNotInWorkspace(
         user,
-        input.password,
         workspace,
+        workspaceInvitation.roleId,
       );
-
-      return user;
     }
-
-    const workspaceInvitation = await this.getValidWorkspaceInvitationOrThrow(
-      workspace,
-      user,
-    );
-
-    await this.validatePasswordCredentialsOrThrow(
-      user,
-      input.password,
-      workspace,
-    );
-
-    await this.userWorkspaceService.addUserToWorkspaceIfUserNotInWorkspace(
-      user,
-      workspace,
-      workspaceInvitation.roleId,
-    );
 
     return user;
   }
