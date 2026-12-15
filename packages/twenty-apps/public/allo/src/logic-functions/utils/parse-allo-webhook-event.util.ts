@@ -57,6 +57,8 @@ const readTranscription = ({
   const text = readString({ data: entry, key: 'text' });
 
   if (!isDefined(text)) {
+    console.warn(`Allo call ${callId} sent a transcription entry without text`);
+
     return [];
   }
 

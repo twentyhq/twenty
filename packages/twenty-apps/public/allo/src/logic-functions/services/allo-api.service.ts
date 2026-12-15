@@ -218,6 +218,10 @@ export class AlloApiService {
         error instanceof AlloApiError &&
         RECORDING_UNAVAILABLE_HTTP_STATUSES.includes(error.status)
       ) {
+        console.warn(
+          `[allo] No recording for call ${callId}: ${error.message}`,
+        );
+
         return null;
       }
 
