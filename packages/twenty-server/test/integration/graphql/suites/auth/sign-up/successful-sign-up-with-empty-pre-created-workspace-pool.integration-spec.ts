@@ -22,7 +22,13 @@ const queryWorkspace = async (workspaceId: string) => {
   return workspace;
 };
 
-const countRows = async (workspaceId: string, sql: string) => {
+const countRows = async ({
+  workspaceId,
+  sql,
+}: {
+  workspaceId: string;
+  sql: string;
+}) => {
   const [{ count }] = await globalThis.testDataSource.query(
     sql.replace('$schema', `"${getWorkspaceSchemaName(workspaceId)}"`),
   );
@@ -62,26 +68,26 @@ const getWorkspaceFingerprint = async ({
     creatorRoles,
     featureFlags,
     hasUpgradeCursor,
-    workspaceMemberCount: await countRows(
+    workspaceMemberCount: await countRows({
       workspaceId,
-      `SELECT count(*)::int AS count FROM $schema."workspaceMember"`,
-    ),
-    companyCount: await countRows(
+      sql: `SELECT count(*)::int AS count FROM $schema."workspaceMember"`,
+    }),
+    companyCount: await countRows({
       workspaceId,
-      `SELECT count(*)::int AS count FROM $schema."company"`,
-    ),
-    personCount: await countRows(
+      sql: `SELECT count(*)::int AS count FROM $schema."company"`,
+    }),
+    personCount: await countRows({
       workspaceId,
-      `SELECT count(*)::int AS count FROM $schema."person"`,
-    ),
-    opportunityCount: await countRows(
+      sql: `SELECT count(*)::int AS count FROM $schema."person"`,
+    }),
+    opportunityCount: await countRows({
       workspaceId,
-      `SELECT count(*)::int AS count FROM $schema."opportunity"`,
-    ),
-    unownedOpportunityCount: await countRows(
+      sql: `SELECT count(*)::int AS count FROM $schema."opportunity"`,
+    }),
+    unownedOpportunityCount: await countRows({
       workspaceId,
-      `SELECT count(*)::int AS count FROM $schema."opportunity" WHERE "ownerId" IS NULL`,
-    ),
+      sql: `SELECT count(*)::int AS count FROM $schema."opportunity" WHERE "ownerId" IS NULL`,
+    }),
   };
 };
 
