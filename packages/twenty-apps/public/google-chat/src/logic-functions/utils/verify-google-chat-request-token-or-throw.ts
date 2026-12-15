@@ -11,26 +11,9 @@ import { GOOGLE_ID_TOKEN_ISSUER } from 'src/logic-functions/constants/google-id-
 import { GOOGLE_ID_TOKEN_KEYS_URL } from 'src/logic-functions/constants/google-id-token-keys-url';
 import { GoogleChatRequestTokenInvalidError } from 'src/logic-functions/types/google-chat-request-token-invalid-error';
 import { buildGoogleChatRequestTokenEmail } from 'src/logic-functions/utils/build-google-chat-request-token-email';
+import { extractBearerToken } from 'src/logic-functions/utils/extract-bearer-token';
 
 const googleIdTokenKeys = createRemoteJWKSet(new URL(GOOGLE_ID_TOKEN_KEYS_URL));
-
-const extractBearerToken = (
-  authorizationHeader: string | undefined,
-): string | undefined => {
-  if (!isNonEmptyString(authorizationHeader)) {
-    return undefined;
-  }
-
-  const [scheme, token, ...extraParts] = authorizationHeader
-    .trim()
-    .split(/\s+/);
-
-  if (scheme?.toLowerCase() !== 'bearer' || extraParts.length > 0) {
-    return undefined;
-  }
-
-  return isNonEmptyString(token) ? token : undefined;
-};
 
 export const verifyGoogleChatRequestTokenOrThrow = async ({
   authorizationHeader,
