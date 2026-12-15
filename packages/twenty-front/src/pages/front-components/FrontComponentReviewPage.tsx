@@ -99,7 +99,12 @@ const FrontComponentReview = ({ draftId }: FrontComponentReviewProps) => {
       <StyledReview>
         <AiChatFrontComponentPreviewContent
           draftId={draftId}
-          {...previewState}
+          preview={preview}
+          isRendered={isRendered}
+          error={error}
+          loadPreview={previewState.loadPreview}
+          reportPreviewError={previewState.reportPreviewError}
+          reportPreviewRendered={previewState.reportPreviewRendered}
         />
         {isDefined(preview?.source) && (
           <details>
