@@ -9,13 +9,15 @@ import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-web
 
 const mocks = vi.hoisted(() => ({
   kvGet: vi.fn(),
+  kvSet: vi.fn(),
+  kvDelete: vi.fn(),
   query: vi.fn(),
   mutation: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  kv: { get: mocks.kvGet },
+  kv: { get: mocks.kvGet, set: mocks.kvSet, delete: mocks.kvDelete },
 }));
 
 vi.mock('twenty-client-sdk/core', () => ({
@@ -51,6 +53,20 @@ const CALL_COMPLETED_BODY = JSON.stringify({
     type: 'INBOUND',
     result: 'ANSWERED',
     user_email: 'john@acme.com',
+  },
+});
+
+const ANSWER_KEY =
+  'allo-call-answer:INBOUND:33612345678:33112345678:2026-12-09T09:00:00.000Z';
+
+const CALL_ANSWERED_BODY = JSON.stringify({
+  topic: 'call.answered',
+  data: {
+    from_number: '+33612345678',
+    to_number: '+33112345678',
+    direction: 'INBOUND',
+    started_at: '2026-12-09T09:00:00.000Z',
+    answered_at: '2026-12-09T09:00:08.000Z',
   },
 });
 
@@ -103,14 +119,24 @@ const NO_STORED_WEBHOOK = {
 };
 
 const twenty = { fake: createFakeTwenty() };
+const storedValues = new Map<string, unknown>();
 
 describe('alloWebhookHandler', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.stubEnv('APPLICATION_ID', 'application-1');
+    storedValues.clear();
     mocks.kvGet.mockImplementation(async (key: string) =>
-      key === `allo-webhook:${CONNECTION_ID}` ? REGISTRATION : null,
+      key === `allo-webhook:${CONNECTION_ID}`
+        ? REGISTRATION
+        : (storedValues.get(key) ?? null),
+    );
+    mocks.kvSet.mockImplementation(async (key: string, value: unknown) => {
+      storedValues.set(key, value);
+    });
+    mocks.kvDelete.mockImplementation(async (key: string) =>
+      storedValues.delete(key),
     );
     twenty.fake = createFakeTwenty();
     twenty.fake.seed({
@@ -243,11 +269,50 @@ describe('alloWebhookHandler', () => {
     expect(mocks.query).not.toHaveBeenCalled();
   });
 
+  describe('answered calls', () => {
+    it('should set the answer time on a call that arrives after it', async () => {
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: CALL_ANSWERED_BODY })),
+      ).resolves.toEqual({ success: true, answerOutcome: 'STORED' });
+
+      await alloWebhookHandler(buildDelivery());
+
+      expect(twenty.fake.list('calls')).toEqual([
+        expect.objectContaining({ answeredAt: '2026-12-09T09:00:08.000Z' }),
+      ]);
+      expect(storedValues.has(ANSWER_KEY)).toBe(false);
+    });
+
+    it('should keep the answer time when Allo delivers the call again', async () => {
+      await alloWebhookHandler(buildDelivery({ rawBody: CALL_ANSWERED_BODY }));
+      await alloWebhookHandler(buildDelivery());
+      await alloWebhookHandler(buildDelivery());
+
+      expect(twenty.fake.list('calls')).toEqual([
+        expect.objectContaining({ answeredAt: '2026-12-09T09:00:08.000Z' }),
+      ]);
+    });
+
+    it('should refuse a call.answered event without an answer time', async () => {
+      const rawBody = JSON.stringify({
+        topic: 'call.answered',
+        data: { started_at: '2026-12-09T09:00:00.000Z' },
+      });
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody })),
+      ).resolves.toEqual({
+        success: false,
+        error: 'Invalid Allo webhook event',
+      });
+    });
+  });
+
   it.each([
     {
       name: 'Twenty cannot save the call',
       breakDependency: () => twenty.fake.breakWith(new Error('server down')),
-      expectedMessage: `cll_1 of Allo connection ${CONNECTION_ID} failed: server down`,
+      expectedMessage: `call.completed for call cll_1 of Allo connection ${CONNECTION_ID} failed: server down`,
     },
     {
       name: 'the registration cannot be read',
