@@ -5,8 +5,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { putStreamToUploadUrlOrThrow } from 'src/logic-functions/utils/put-stream-to-upload-url.util';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
-
-export type CallRecordingAudioFile = { fileId: string; label: string };
+import { type CallRecordingAudioFile } from 'src/logic-functions/types/call-sync-fields.type';
 
 const RECORDING_FILE_NAME = 'recording.mp3';
 const TRANSFER_TIMEOUT_MILLISECONDS = 100_000;

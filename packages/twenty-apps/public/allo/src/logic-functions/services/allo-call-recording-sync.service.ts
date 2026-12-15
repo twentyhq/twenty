@@ -6,11 +6,12 @@ import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call
 import { buildAlloCallTitleAndTimes } from 'src/logic-functions/utils/build-allo-call-title-and-times.util';
 import { buildAlloCallTranscript } from 'src/logic-functions/utils/build-allo-call-transcript.util';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
+import { importAlloRecordingAudioOrThrow } from 'src/logic-functions/utils/import-allo-recording-audio.util';
+import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import {
   type CallRecordingAudioFile,
-  importAlloRecordingAudioOrThrow,
-} from 'src/logic-functions/utils/import-allo-recording-audio.util';
-import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
+  type CallRecordingSyncFields,
+} from 'src/logic-functions/types/call-sync-fields.type';
 
 export type AlloCallRecordingSyncResult = {
   recordingOutcome: 'CREATED' | 'UPDATED' | 'SKIPPED_DELETED' | 'SKIPPED_EMPTY';
@@ -22,7 +23,12 @@ type CallRecordingNode = {
   audio?: { fileId?: string | null }[] | null;
 };
 
-const toRichText = (markdown: string) => ({ blocknote: null, markdown });
+const toRichText = (
+  markdown: string,
+): NonNullable<CallRecordingSyncFields['summary']> => ({
+  blocknote: null,
+  markdown,
+});
 
 export const getAlloCallRecordingId = (alloCallId: string): string =>
   computeAlloRecordId(`call-recording:${alloCallId}`);
@@ -59,7 +65,7 @@ export class AlloCallRecordingSyncService {
       return { recordingOutcome: 'SKIPPED_DELETED', hasAudio: false };
     }
 
-    const fields = {
+    const fields: CallRecordingSyncFields = {
       ...buildAlloCallTitleAndTimes(call),
       status: 'COMPLETED',
       externalRecordingId: call.id,
@@ -183,7 +189,7 @@ export class AlloCallRecordingSyncService {
     fields,
   }: {
     recordingId: string;
-    fields: Record<string, unknown>;
+    fields: CallRecordingSyncFields;
   }): Promise<'CREATED' | 'UPDATED'> {
     try {
       await this.coreApiClient.mutation({
@@ -208,7 +214,7 @@ export class AlloCallRecordingSyncService {
     fields,
   }: {
     recordingId: string;
-    fields: Record<string, unknown>;
+    fields: CallRecordingSyncFields;
   }): Promise<void> {
     await this.coreApiClient.mutation({
       updateCallRecording: {

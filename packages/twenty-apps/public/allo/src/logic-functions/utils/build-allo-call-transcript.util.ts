@@ -2,12 +2,8 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
+import { type CallRecordingTranscriptEntry } from 'src/logic-functions/types/call-sync-fields.type';
 import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
-
-type CallRecordingTranscriptEntry = {
-  participant: { name: string | null };
-  words: { text: string; start_timestamp?: { relative: number } }[];
-};
 
 const getSecondsSinceStart = ({
   time,
