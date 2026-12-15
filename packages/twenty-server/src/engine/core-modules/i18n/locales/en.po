@@ -11159,6 +11159,11 @@ msgstr "Only applications synced from local source can be exported."
 msgid "Only count, sum, average, min and max can aggregate related records"
 msgstr "Only count, sum, average, min and max can aggregate related records"
 
+#. js-lingui-id: zs/Ozz
+#: src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service.ts
+msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
+msgstr "Only Done, Move to inbox and Snooze with a time apply to a channel."
+
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
 msgid "Only error"

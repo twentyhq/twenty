@@ -27384,10 +27384,10 @@ msgstr "Kjør en test for å se hva verktøyet returnerer, og bruk feltene i de 
 msgid "Run a workflow and return here to view its executions"
 msgstr "Kjør en arbeidsflyt og kom tilbake her for å se på kjøringene"
 
-#. js-lingui-id: OI5vF+
+#. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents"
-msgstr "Kjør AI-agenter"
+msgid "Run AI agents and start AI chats"
+msgstr ""
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts

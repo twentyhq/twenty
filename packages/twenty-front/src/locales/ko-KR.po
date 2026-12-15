@@ -27384,10 +27384,10 @@ msgstr "테스트를 실행하여 도구가 반환하는 내용을 확인하고 
 msgid "Run a workflow and return here to view its executions"
 msgstr "워크플로를 실행하고 여기로 돌아와 실행 결과를 확인하세요"
 
-#. js-lingui-id: OI5vF+
+#. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents"
-msgstr "AI 에이전트 실행"
+msgid "Run AI agents and start AI chats"
+msgstr ""
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts

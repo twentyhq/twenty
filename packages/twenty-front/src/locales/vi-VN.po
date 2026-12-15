@@ -27384,10 +27384,10 @@ msgstr "Chạy kiểm thử để xem công cụ trả về gì và sử dụng 
 msgid "Run a workflow and return here to view its executions"
 msgstr "Chạy một quy trình làm việc và trở lại đây để xem các thực thi của nó"
 
-#. js-lingui-id: OI5vF+
+#. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents"
-msgstr "Chạy tác nhân AI"
+msgid "Run AI agents and start AI chats"
+msgstr ""
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts

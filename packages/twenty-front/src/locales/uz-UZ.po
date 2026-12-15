@@ -27384,10 +27384,10 @@ msgstr "Vosita nima qaytarishini ko‘rish va uning maydonlaridan keyingi qadaml
 msgid "Run a workflow and return here to view its executions"
 msgstr "Ish jarayonini ishga tushiring va uning bajarilishini ko‘rish uchun bu yerga qayting"
 
-#. js-lingui-id: OI5vF+
+#. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents"
-msgstr "AI agentlarni ishga tushirish"
+msgid "Run AI agents and start AI chats"
+msgstr ""
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts

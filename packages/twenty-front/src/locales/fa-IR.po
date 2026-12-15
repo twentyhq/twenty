@@ -27384,10 +27384,10 @@ msgstr "یک آزمایش اجرا کنید تا ببینید ابزار چه چ
 msgid "Run a workflow and return here to view its executions"
 msgstr "یک گردش کار اجرا کنید و برای مشاهده اجراهای آن به اینجا بازگردید"
 
-#. js-lingui-id: OI5vF+
+#. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents"
-msgstr "اجرای عامل‌های هوش مصنوعی"
+msgid "Run AI agents and start AI chats"
+msgstr ""
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts

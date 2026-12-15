@@ -11164,6 +11164,11 @@ msgstr "Можна експортувати лише застосунки, си�
 msgid "Only count, sum, average, min and max can aggregate related records"
 msgstr "Лише count, sum, average, min і max можуть агрегувати пов’язані записи"
 
+#. js-lingui-id: zs/Ozz
+#: src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service.ts
+msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
+msgstr ""
+
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
 msgid "Only error"

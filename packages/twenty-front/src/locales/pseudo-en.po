@@ -27343,9 +27343,9 @@ msgstr ""
 msgid "Run a workflow and return here to view its executions"
 msgstr ""
 
-#. js-lingui-id: OI5vF+
+#. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents"
+msgid "Run AI agents and start AI chats"
 msgstr ""
 
 #. js-lingui-id: jaxldt
