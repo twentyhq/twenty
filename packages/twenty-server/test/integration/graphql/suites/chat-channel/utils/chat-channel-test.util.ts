@@ -3,6 +3,7 @@ import { parse } from 'graphql';
 import { type AgentChatInboxAction } from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { type QueryRunner } from 'typeorm';
+import { UPDATE_CHANNEL_INBOX_STATE } from 'test/integration/graphql/suites/chat-channel/utils/update-channel-inbox-state-mutation.constant';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateOneRole } from 'test/integration/metadata/suites/role/utils/update-one-role.util';
@@ -102,6 +103,23 @@ export const runThreadMutation = (
 ) =>
   makeMetadataApiRequest(
     { query: THREAD_MUTATION(name), variables: { threadId } },
+    token,
+  );
+
+export const runChannelInboxAction = ({
+  action,
+  threadIds,
+  token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
+}: {
+  action: AgentChatInboxAction;
+  threadIds: string[];
+  token?: string;
+}) =>
+  makeMetadataApiRequest(
+    {
+      query: UPDATE_CHANNEL_INBOX_STATE,
+      variables: { threadIds, action },
+    },
     token,
   );
 

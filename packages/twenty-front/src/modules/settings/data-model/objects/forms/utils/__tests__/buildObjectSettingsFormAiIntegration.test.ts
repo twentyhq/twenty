@@ -42,7 +42,11 @@ describe('buildObjectSettingsFormAiIntegration', () => {
     const { editableFields, values, context, isAutoSaved } =
       buildObjectSettingsFormAiIntegration({
         objectMetadataItems: [company, person],
-        existingObject: { id: company.id, isCustom: false },
+        existingObject: {
+          id: company.id,
+          isCustom: false,
+          isLabelSyncedWithName: true,
+        },
         values: { labelSingular: 'Company', labelPlural: 'Companies' },
         validationErrors: [],
         onUpdate: jest.fn(),
@@ -57,12 +61,35 @@ describe('buildObjectSettingsFormAiIntegration', () => {
     expect(editableFields.map(({ name }) => name)).toEqual(editableFieldNames);
     expect(Object.keys(values)).toEqual(editableFieldNames);
     expect(context).toEqual({
+      doLabelsRenameApi: false,
       existingObjects: [
         expect.objectContaining({ nameSingular: person.nameSingular }),
       ],
     });
     expect(isAutoSaved).toBe(true);
   });
+
+  it.each([
+    { isLabelSyncedWithName: true, doLabelsRenameApi: true },
+    { isLabelSyncedWithName: false, doLabelsRenameApi: false },
+  ])(
+    'should say whether new labels rename a custom object in the API ($doLabelsRenameApi)',
+    ({ isLabelSyncedWithName, doLabelsRenameApi }) => {
+      const { context } = buildObjectSettingsFormAiIntegration({
+        objectMetadataItems: [company],
+        existingObject: {
+          id: 'custom-object-id',
+          isCustom: true,
+          isLabelSyncedWithName,
+        },
+        values: {},
+        validationErrors: [],
+        onUpdate: jest.fn(),
+      });
+
+      expect(context).toMatchObject({ doLabelsRenameApi });
+    },
+  );
 
   it('should turn an update into form values', () => {
     const onUpdate = jest.fn();

@@ -14,7 +14,7 @@ import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-
 import { FormDateRangePicker } from '@/object-record/record-field/ui/form-types/components/FormDateRangePicker';
 import { FormRelativeDatePicker } from '@/object-record/record-field/ui/form-types/components/FormRelativeDatePicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
-import { FormWorkspaceMemberFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput';
+import { FormRelationFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput';
 import {
   type FieldMetadata,
   type FieldMultiSelectMetadata,
@@ -53,6 +53,7 @@ export const AdvancedFilterSidePanelValueFormInput = ({
     VariablePicker,
     objectMetadataItem,
     isWorkflowFindRecords,
+    shouldOfferRecordEntryForEveryRelation,
   } = useContext(AdvancedFilterContext);
 
   const currentRecordFilters = useAtomComponentStateValue(
@@ -244,16 +245,18 @@ export const AdvancedFilterSidePanelValueFormInput = ({
     metadata: fieldDefinition?.metadata as FieldMetadata,
   };
 
-  const isDirectWorkspaceMemberRelationFilter =
+  const isDirectRelationRecordFilter =
     !isDefined(recordFilter.relationTargetFieldMetadataId) &&
     isFieldRelationManyToOne(field) &&
-    field.metadata.relationObjectMetadataNameSingular ===
-      StandardObjectNameSingular.WorkspaceMember;
+    (shouldOfferRecordEntryForEveryRelation ||
+      field.metadata.relationObjectMetadataNameSingular ===
+        StandardObjectNameSingular.WorkspaceMember);
 
-  if (isDirectWorkspaceMemberRelationFilter) {
+  if (isDirectRelationRecordFilter) {
     return (
-      <FormWorkspaceMemberFilterValueInput
+      <FormRelationFilterValueInput
         label=""
+        objectNameSingular={field.metadata.relationObjectMetadataNameSingular}
         defaultValue={recordFilter.value}
         onChange={handleChange}
         onClear={handleClear}

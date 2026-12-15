@@ -24,7 +24,6 @@ const buildTool = ({
         options: errorFieldOptions,
       },
     ],
-    isAutoSaved: false,
     onUpdate,
   });
 
@@ -97,34 +96,12 @@ describe('createUpdateFormFieldsTool', () => {
       editableFields: [
         { name: 'icon', label: 'Icon', type: 'ICON', isNullable: false },
       ],
-      isAutoSaved: false,
       onUpdate: jest.fn(),
     });
 
     expect(tool.inputSchema.shape.icon.description).toContain(
       'Tabler icon name',
     );
-  });
-
-  it('should ask for a fitting icon only on a form the person saves', () => {
-    const [manuallySavedTool, autoSavedTool] = [false, true].map(
-      (isAutoSaved) =>
-        createUpdateFormFieldsTool({
-          editableFields: [
-            { name: 'icon', label: 'Icon', type: 'ICON', isNullable: false },
-          ],
-          isAutoSaved,
-          onUpdate: jest.fn(),
-        }),
-    );
-
-    expect(manuallySavedTool.inputSchema.shape.icon.description).toContain(
-      'Whenever you fill or rename the form',
-    );
-    expect(autoSavedTool.inputSchema.shape.icon.description).not.toContain(
-      'Whenever you fill or rename the form',
-    );
-    expect(autoSavedTool.description).toContain('They are saved right away.');
   });
 
   it('should accept a list of labels with one of the listed colors', () => {
@@ -138,7 +115,6 @@ describe('createUpdateFormFieldsTool', () => {
           itemColors: ['green', 'red'],
         },
       ],
-      isAutoSaved: false,
       onUpdate: jest.fn(),
     });
 

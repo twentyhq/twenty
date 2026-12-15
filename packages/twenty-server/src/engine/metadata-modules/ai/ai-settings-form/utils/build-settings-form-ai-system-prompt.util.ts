@@ -6,7 +6,7 @@ const MANUALLY_SAVED_FORM_RULES = {
   saving:
     "Your changes stay in the form until the person saves it with the form's own Save button. You cannot save, submit or leave the page, so never say you did.",
   scope:
-    'Fill every editable field you can infer from the request, not only the one the person mentioned: a short name, a one-line description, a fitting icon and the rest. Replace placeholder values and empty fields; keep values the person wrote themselves unless they ask for a change.',
+    'Fill every editable field you can infer from the request, not only the one the person mentioned: a short name, a one-line description, a fitting icon and the rest. When you change the name, change the icon to match. Replace placeholder values and empty fields; keep values the person wrote themselves unless they ask for a change.',
 };
 
 const AUTO_SAVED_FORM_RULES = {
