@@ -697,11 +697,11 @@ export class ConnectedAccountMetadataService {
     const [messageChannels, calendarChannels] = await Promise.all([
       this.messageChannelRepository.find({
         where: { connectedAccountId: In(connectedAccountIds), workspaceId },
-        select: { id: true, connectedAccountId: true },
+        select: { id: true },
       }),
       this.calendarChannelRepository.find({
         where: { connectedAccountId: In(connectedAccountIds), workspaceId },
-        select: { id: true, connectedAccountId: true },
+        select: { id: true },
       }),
     ]);
 
@@ -714,24 +714,16 @@ export class ConnectedAccountMetadataService {
       workspaceId,
     });
 
-    const connectedAccountIdsWithTokens = new Set(
-      latestConnectedAccounts
-        .filter(
-          ({ accessToken, refreshToken }) =>
-            isDefined(accessToken) || isDefined(refreshToken),
-        )
-        .map(({ id }) => id),
-    );
-
     await this.stopWebhookSubscriptions({
-      messageChannels: messageChannels.filter(({ connectedAccountId }) =>
-        connectedAccountIdsWithTokens.has(connectedAccountId),
-      ),
-      calendarChannels: calendarChannels.filter(({ connectedAccountId }) =>
-        connectedAccountIdsWithTokens.has(connectedAccountId),
-      ),
+      messageChannels,
+      calendarChannels,
       workspaceId,
-    });
+    }).catch((error) =>
+      this.logger.warn(
+        `WorkspaceId: ${workspaceId} Failed to stop webhook subscriptions while deleting connected accounts`,
+        error,
+      ),
+    );
 
     for (const latestConnectedAccount of latestConnectedAccounts) {
       await this.appOAuthRevokeService.revokeIfApp(latestConnectedAccount);
