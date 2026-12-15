@@ -38,6 +38,7 @@ import { PHONE_COUNTRY_PICKER_PART_PROP_DESCRIPTIONS } from './phoneCountryPicke
 import { PHONE_COUNTRY_PICKER_PROP_DESCRIPTIONS } from './phoneCountryPickerPropDescriptions';
 import { TEXT_AREA_FIELD_PROP_DESCRIPTIONS } from './textAreaFieldPropDescriptions';
 import { SEARCH_INPUT_PROP_DESCRIPTIONS } from './searchInputPropDescriptions';
+import { SELECT_INPUT_PROP_DESCRIPTIONS } from './selectInputPropDescriptions';
 import { TEXT_INPUT_PROP_DESCRIPTIONS } from './textInputPropDescriptions';
 import { DATE_PICKER_PROP_DESCRIPTIONS } from './datePickerPropDescriptions';
 import { NUMBER_STEPPER_PROP_DESCRIPTIONS } from './numberStepperPropDescriptions';
@@ -1238,6 +1239,13 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/input',
     slug: 'components/input/search-input',
     propDescriptions: SEARCH_INPUT_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'SelectInput',
+    source: 'components/input/SelectInput/SelectInput.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/select-input',
+    propDescriptions: SELECT_INPUT_PROP_DESCRIPTIONS,
   },
   {
     name: 'TextInput',
