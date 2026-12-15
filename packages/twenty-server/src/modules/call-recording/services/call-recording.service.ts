@@ -28,6 +28,18 @@ export class CallRecordingService {
   async findCallRecordingIdForCalendarEvent(
     calendarEventId: string,
   ): Promise<string | undefined> {
+    return this.findPreferredCallRecordingId({ calendarEventId });
+  }
+
+  async findCallRecordingIdForCall(
+    callId: string,
+  ): Promise<string | undefined> {
+    return this.findPreferredCallRecordingId({ callId });
+  }
+
+  private async findPreferredCallRecordingId(
+    where: { calendarEventId: string } | { callId: string },
+  ): Promise<string | undefined> {
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const callRecordingRepository =
         this.workspaceOrmManager.getRepository<CallRecordingWorkspaceEntity>(
@@ -51,7 +63,7 @@ export class CallRecordingService {
       }
 
       const callRecordingsByCreation = await callRecordingRepository.find({
-        where: { calendarEventId },
+        where,
         select: { id: true, status: true },
         order: {
           createdAt: { order: 'ASC', nulls: 'NULLS LAST' },
