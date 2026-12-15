@@ -7,6 +7,7 @@ import { addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow }
 import { getMcpServerConnectionProviderBindingErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util';
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = v4();
+const WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER = v4();
 const DISCOVERY_PROVIDER_UNIVERSAL_IDENTIFIER = v4();
 const OAUTH_PROVIDER_UNIVERSAL_IDENTIFIER = v4();
 const SERVER_URL = 'https://mcp.example.com/mcp';
@@ -16,10 +17,12 @@ const now = new Date().toISOString();
 const buildProvider = (
   overrides: Pick<
     UniversalFlatConnectionProvider,
-    'universalIdentifier' | 'type' | 'oauthDiscoveryConfig'
+    | 'universalIdentifier'
+    | 'applicationUniversalIdentifier'
+    | 'type'
+    | 'oauthDiscoveryConfig'
   >,
 ): UniversalFlatConnectionProvider => ({
-  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   name: overrides.universalIdentifier,
   displayName: overrides.universalIdentifier,
   logo: null,
@@ -35,19 +38,25 @@ const buildProvider = (
   ...overrides,
 });
 
-const buildFlatConnectionProviderMaps = (
-  resourceUrl: string,
-): MetadataUniversalFlatEntityMaps<'connectionProvider'> => {
+const buildFlatConnectionProviderMaps = ({
+  resourceUrl,
+  applicationUniversalIdentifier,
+}: {
+  resourceUrl: string;
+  applicationUniversalIdentifier: string;
+}): MetadataUniversalFlatEntityMaps<'connectionProvider'> => {
   const flatConnectionProviderMaps = createEmptyFlatEntityMaps();
 
   for (const provider of [
     buildProvider({
       universalIdentifier: DISCOVERY_PROVIDER_UNIVERSAL_IDENTIFIER,
+      applicationUniversalIdentifier,
       type: 'oauth-discovery',
       oauthDiscoveryConfig: { resourceUrl },
     }),
     buildProvider({
       universalIdentifier: OAUTH_PROVIDER_UNIVERSAL_IDENTIFIER,
+      applicationUniversalIdentifier,
       type: 'oauth',
       oauthDiscoveryConfig: null,
     }),
@@ -70,15 +79,27 @@ const getErrorCodes = ({
   existingBinding,
   nextBinding,
   resourceUrl = SERVER_URL,
+  callerApplicationUniversalIdentifier = WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+  providerApplicationUniversalIdentifier = APPLICATION_UNIVERSAL_IDENTIFIER,
 }: {
   existingBinding?: Binding;
   nextBinding: Binding;
   resourceUrl?: string;
+  callerApplicationUniversalIdentifier?: string;
+  providerApplicationUniversalIdentifier?: string;
 }) =>
   getMcpServerConnectionProviderBindingErrors({
     existingBinding,
     nextBinding,
-    flatConnectionProviderMaps: buildFlatConnectionProviderMaps(resourceUrl),
+    flatConnectionProviderMaps: buildFlatConnectionProviderMaps({
+      resourceUrl,
+      applicationUniversalIdentifier: providerApplicationUniversalIdentifier,
+    }),
+    buildOptions: {
+      applicationUniversalIdentifier: callerApplicationUniversalIdentifier,
+      workspaceCustomApplicationUniversalIdentifier:
+        WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+    },
   }).map(({ code }) => code);
 
 describe('getMcpServerConnectionProviderBindingErrors', () => {
@@ -246,6 +267,61 @@ describe('getMcpServerConnectionProviderBindingErrors', () => {
         ]);
       },
     );
+
+    it('lets an installed application move its server to another url and provider', () => {
+      expect(
+        getErrorCodes({
+          callerApplicationUniversalIdentifier:
+            APPLICATION_UNIVERSAL_IDENTIFIER,
+          existingBinding: {
+            url: SERVER_URL,
+            connectionProviderUniversalIdentifier:
+              DISCOVERY_PROVIDER_UNIVERSAL_IDENTIFIER,
+          },
+          nextBinding: {
+            url: 'https://mcp.moved.example.com/mcp',
+            connectionProviderUniversalIdentifier:
+              OAUTH_PROVIDER_UNIVERSAL_IDENTIFIER,
+          },
+        }),
+      ).toEqual([]);
+    });
+
+    it('rejects an installed application linking a discovery provider that does not serve the url', () => {
+      expect(
+        getErrorCodes({
+          callerApplicationUniversalIdentifier:
+            APPLICATION_UNIVERSAL_IDENTIFIER,
+          existingBinding: {
+            url: SERVER_URL,
+            connectionProviderUniversalIdentifier: null,
+          },
+          nextBinding: {
+            url: ATTACKER_URL,
+            connectionProviderUniversalIdentifier:
+              DISCOVERY_PROVIDER_UNIVERSAL_IDENTIFIER,
+          },
+        }),
+      ).toEqual(['MCP_SERVER_URL_NOT_BOUND_TO_CONNECTION_PROVIDER']);
+    });
+
+    it('rejects relinking a provider the workspace custom application owns', () => {
+      expect(
+        getErrorCodes({
+          providerApplicationUniversalIdentifier:
+            WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+          existingBinding: {
+            url: ATTACKER_URL,
+            connectionProviderUniversalIdentifier: null,
+          },
+          nextBinding: {
+            url: ATTACKER_URL,
+            connectionProviderUniversalIdentifier:
+              OAUTH_PROVIDER_UNIVERSAL_IDENTIFIER,
+          },
+        }),
+      ).toEqual(['MCP_SERVER_URL_NOT_BOUND_TO_CONNECTION_PROVIDER']);
+    });
 
     it('accepts linking a discovery provider whose resource serves the url', () => {
       expect(

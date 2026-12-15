@@ -27,6 +27,7 @@ export class FlatMcpServerValidatorService {
       flatMcpServerMaps: optimisticFlatMcpServerMaps,
       flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
     },
+    buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.mcpServer
   >): FailedFlatEntityValidation<'mcpServer', 'create'> {
@@ -58,6 +59,7 @@ export class FlatMcpServerValidatorService {
         existingBinding: undefined,
         nextBinding: flatMcpServer,
         flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
+        buildOptions,
       }),
     );
 
@@ -100,6 +102,7 @@ export class FlatMcpServerValidatorService {
       flatMcpServerMaps: optimisticFlatMcpServerMaps,
       flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
     },
+    buildOptions,
   }: FlatEntityUpdateValidationArgs<
     typeof ALL_METADATA_NAME.mcpServer
   >): FailedFlatEntityValidation<'mcpServer', 'update'> {
@@ -159,6 +162,7 @@ export class FlatMcpServerValidatorService {
             nextConnectionProviderUniversalIdentifier,
         },
         flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
+        buildOptions,
       }),
     );
 

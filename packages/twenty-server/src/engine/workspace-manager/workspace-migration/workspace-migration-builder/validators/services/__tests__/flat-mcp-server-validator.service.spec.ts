@@ -204,16 +204,14 @@ describe('FlatMcpServerValidatorService', () => {
       expect(errorCodes(result)).toEqual([]);
     });
 
-    it('rejects moving to another provider without a resource url', () => {
+    it('accepts a url change that moves to another provider in the same update', () => {
       const result = validate({
         url: 'https://other.example.com/mcp',
         connectionProviderUniversalIdentifier:
           SECOND_PROVIDER_UNIVERSAL_IDENTIFIER,
       });
 
-      expect(errorCodes(result)).toEqual([
-        'MCP_SERVER_URL_NOT_BOUND_TO_CONNECTION_PROVIDER',
-      ]);
+      expect(errorCodes(result)).toEqual([]);
     });
 
     it('accepts the same url while linked', () => {
