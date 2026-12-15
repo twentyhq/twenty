@@ -166,17 +166,36 @@ export class AlloWebhookRegistrationService {
       return 'NOT_DELIVERING';
     }
 
-    // Connections made before call.answered was subscribed get it without a reconnect
-    if (!this.isReusableWebhook({ webhook: storedWebhook, webhookUrl })) {
-      await (
-        await this.getAlloApiServiceOrThrow()
-      ).updateWebhookTopicsOrThrow({
-        webhookId: storedWebhook.id,
-        topics: ALLO_WEBHOOK_TOPICS,
-      });
+    if (this.isReusableWebhook({ webhook: storedWebhook, webhookUrl })) {
+      return 'DELIVERING';
     }
 
-    return 'DELIVERING';
+    return this.addMissingTopicsOrThrow(storedWebhook.id);
+  }
+
+  // Connections made before call.answered was subscribed get it without a reconnect
+  private async addMissingTopicsOrThrow(
+    webhookId: string,
+  ): Promise<AlloWebhookState> {
+    try {
+      await (
+        await this.getAlloApiServiceOrThrow()
+      ).updateWebhookTopicsOrThrow({ webhookId, topics: ALLO_WEBHOOK_TOPICS });
+
+      return 'DELIVERING';
+    } catch (error) {
+      if (isAlloKeyRejectedError(error)) {
+        await this.reportRejectedKeyOrThrow(error);
+
+        return 'KEY_REJECTED';
+      }
+
+      console.warn(
+        `[allo] Could not add the missing topics to webhook ${webhookId} of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
+      );
+
+      return 'DELIVERING_WITHOUT_ANSWERS';
+    }
   }
 
   private async removeRegisteredWebhookOrThrow(): Promise<void> {
