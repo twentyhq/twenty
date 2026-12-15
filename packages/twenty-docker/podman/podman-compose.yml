@@ -38,6 +38,7 @@ services:
   worker:
     container_name: twenty-worker
     image: twentycrm/twenty:latest
+    stop_grace_period: 360s
     command: yarn worker:prod
     environment:
       SERVER_URL: ${SERVER_URL}

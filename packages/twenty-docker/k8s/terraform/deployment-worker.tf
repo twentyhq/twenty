@@ -31,6 +31,7 @@ resource "kubernetes_deployment" "twentycrm_worker" {
       }
 
       spec {
+        termination_grace_period_seconds = 360
         container {
           image   = var.twentycrm_server_image
           name    = var.twentycrm_app_name

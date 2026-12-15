@@ -74,3 +74,9 @@ tests:
       - matchRegex:
           path: spec.template.spec.containers[0].image
           pattern: ":v1.14.0$"
+
+  - it: gives running jobs time to finish on shutdown
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 360

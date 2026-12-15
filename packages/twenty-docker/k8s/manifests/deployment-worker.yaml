@@ -21,6 +21,7 @@ spec:
       labels:
         app: twentycrm-worker
     spec:
+      terminationGracePeriodSeconds: 360
       containers:
         - name: twentycrm
           image: twentycrm/twenty:latest

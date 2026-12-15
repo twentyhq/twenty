@@ -65,6 +65,8 @@ services:
 
   worker:
     image: twentycrm/twenty:${TAG:-latest}
+    # On stop, the worker finishes its running jobs; AI streams drain for up to 300s
+    stop_grace_period: 360s
     volumes:
       - server-local-data:/app/packages/twenty-server/.local-storage
     command: ["yarn", "worker:prod"]
