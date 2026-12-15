@@ -284,6 +284,11 @@ msgstr "이 애플리케이션에 해당 이름의 연결 공급자가 이미 �
 msgid "A connection provider with this name already exists for this application."
 msgstr "이 이름의 연결 공급자가 이 애플리케이션에 이미 존재합니다."
 
+#. js-lingui-id: mxoS4O
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
+msgstr ""
+
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "A count of related records cannot have a related record field"
@@ -700,10 +705,11 @@ msgstr "선택 필터에는 활성 소스 필드가 필요합니다"
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "선택 필터의 소스 필드는 선택 또는 다중 선택 필드여야 합니다"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "로그인한 채팅이 필요합니다."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr ""
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -1933,7 +1939,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "애플리케이션 소스를 복원하려면 애플리케이션을 다시 적용하거나 게시하세요."
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "원래 채팅에서 이 초안을 승인하세요."
 
@@ -3605,6 +3611,11 @@ msgstr "날짜 또는 날짜-시간 필드를 선택하세요."
 msgid "Choose a many-to-one relation field."
 msgstr "다대일 관계 필드를 선택하세요."
 
+#. js-lingui-id: iRjTN5
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a number, currency or rating field."
+msgstr ""
+
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a relation field pointing to the filter's object."
@@ -3961,7 +3972,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "컴포넌트 빌드가 {maximumOutputMegabytes} MB 출력 제한을 초과했습니다."
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "컴포넌트 초안을 찾을 수 없거나 만료되었습니다."
 
@@ -4185,6 +4196,16 @@ msgstr "연결 공급자를 찾을 수 없음."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "Connection provider oauthConfig.{label} is required"
 msgstr "연결 공급자 oauthConfig.{label}가 필요합니다"
+
+#. js-lingui-id: H1FT5k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
+msgstr ""
+
+#. js-lingui-id: gjRoKq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider resource URL cannot be changed"
+msgstr ""
 
 #. js-lingui-id: zPRwem
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -5416,8 +5437,8 @@ msgid "Discard Draft"
 msgstr "초안 삭제"
 
 #. js-lingui-id: OaH7rc
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "Disconnect the MCP server before changing its URL"
 msgstr "URL을 변경하기 전에 MCP 서버의 연결을 해제하세요"
 
@@ -6921,7 +6942,7 @@ msgid "Filter value is not valid for this operand"
 msgstr "이 연산자에 대해 필터 값이 올바르지 않습니다."
 
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "이 관계를 통한 필터링 또는 정렬은 지원되지 않습니다."
 
@@ -11164,6 +11185,11 @@ msgstr "로컬 소스에서 동기화된 애플리케이션만 내보낼 수 있
 msgid "Only count, sum, average, min and max can aggregate related records"
 msgstr "개수, 합계, 평균, 최솟값 및 최댓값만 관련 레코드를 집계할 수 있습니다"
 
+#. js-lingui-id: zs/Ozz
+#: src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service.ts
+msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
+msgstr ""
+
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
 msgid "Only error"
@@ -13695,10 +13721,10 @@ msgctxt "commandMenuItem.label"
 msgid "Save Dashboard"
 msgstr "대시보드 저장"
 
-#. js-lingui-id: YlXHmh
+#. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Saving a component requires human approval."
-msgstr "컴포넌트를 저장하려면 사람의 승인이 필요합니다."
+msgid "Saving a component requires a workspace member."
+msgstr ""
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -15700,6 +15726,21 @@ msgstr "MCP 요청 매개변수가 유효하지 않습니다."
 msgid "The MCP server exposes too many tools to be synced."
 msgstr "MCP 서버가 동기화하기에 도구를 너무 많이 노출합니다."
 
+#. js-lingui-id: efDL8h
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL is not served by the connection provider resource URL"
+msgstr ""
+
+#. js-lingui-id: VcIRTY
+#: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
+msgid "The MCP server URL must match its connection provider."
+msgstr ""
+
+#. js-lingui-id: ms0huf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL must match the connection provider resource URL"
+msgstr ""
+
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-validator.service.ts
@@ -16441,6 +16482,11 @@ msgstr "이 연결된 계정은 이 작업에 사용할 수 없습니다."
 msgid "This connection is not allowed."
 msgstr "이 연결은 허용되지 않습니다."
 
+#. js-lingui-id: TB5RU2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "This connection provider can only be linked when the MCP server is created"
+msgstr ""
+
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
 msgid "This connection provider scope is not supported."
@@ -16502,7 +16548,7 @@ msgid "This draft is being updated. Try again."
 msgstr "이 초안은 업데이트 중입니다. 다시 시도하세요."
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "이 초안은 대체되었거나 저장되었거나 다른 채팅에 속합니다. 새 초안을 시작하세요."
 
@@ -17769,11 +17815,6 @@ msgstr "AI 기록에 액세스할 수 없습니다. 다시 시도해 주세요."
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "애플리케이션 패키지를 가져올 수 없습니다."
-
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "이 채팅 구독을 취소하기 전에 자신을 할당 해제하세요."
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
