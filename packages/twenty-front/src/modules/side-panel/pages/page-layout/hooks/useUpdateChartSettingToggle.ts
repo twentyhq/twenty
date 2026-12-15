@@ -1,9 +1,13 @@
 import { type ChartConfiguration } from '@/side-panel/pages/page-layout/types/ChartConfiguration';
 import { CHART_CONFIGURATION_SETTING_IDS } from '@/side-panel/pages/page-layout/types/ChartConfigurationSettingIds';
 import { getConfigKeyFromSettingId } from '@/side-panel/pages/page-layout/utils/getConfigKeyFromSettingId';
+import { isDefined } from 'twenty-shared/utils';
 import { BarChartGroupMode } from '~/generated-metadata/graphql';
 import { useChartSettingsValues } from './useChartSettingsValues';
 import { useUpdateCurrentWidgetConfig } from './useUpdateCurrentWidgetConfig';
+
+const isSettingValueEnabled = (value: boolean | string | undefined) =>
+  isDefined(value) && value !== false && value !== '';
 
 export const useUpdateChartSettingToggle = ({
   pageLayoutId,
@@ -28,8 +32,10 @@ export const useUpdateChartSettingToggle = ({
     const configKey = getConfigKeyFromSettingId(settingId);
 
     if (settingId === CHART_CONFIGURATION_SETTING_IDS.STACKED_BARS) {
-      const isCurrentlyStacked = getChartSettingsValues(settingId);
-      const newGroupMode = Boolean(isCurrentlyStacked)
+      const isCurrentlyStacked = isSettingValueEnabled(
+        getChartSettingsValues(settingId),
+      );
+      const newGroupMode = isCurrentlyStacked
         ? BarChartGroupMode.GROUPED
         : BarChartGroupMode.STACKED;
 
@@ -42,17 +48,19 @@ export const useUpdateChartSettingToggle = ({
     }
 
     if (settingId === CHART_CONFIGURATION_SETTING_IDS.STACKED_LINES) {
-      const isCurrentlyStacked = getChartSettingsValues(settingId);
+      const isCurrentlyStacked = isSettingValueEnabled(
+        getChartSettingsValues(settingId),
+      );
 
       updateCurrentWidgetConfig({
         configToUpdate: {
-          isStacked: !Boolean(isCurrentlyStacked),
+          isStacked: !isCurrentlyStacked,
         },
       });
       return;
     }
 
-    const newValue = !Boolean(getChartSettingsValues(settingId));
+    const newValue = !isSettingValueEnabled(getChartSettingsValues(settingId));
 
     updateCurrentWidgetConfig({
       configToUpdate: {
