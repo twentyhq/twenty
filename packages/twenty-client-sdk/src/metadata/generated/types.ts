@@ -12400,6 +12400,15 @@ export default {
                     ]
                 }
             ],
+            "callRecordingIdForCall": [
+                612,
+                {
+                    "callId": [
+                        612,
+                        "UUID!"
+                    ]
+                }
+            ],
             "chatMessages": [
                 23,
                 {
@@ -14457,6 +14466,9 @@ export default {
             ]
         },
         "SendInboxMessageInput": {
+            "assigneeWorkspaceMemberId": [
+                612
+            ],
             "idempotencyKey": [
                 4
             ],

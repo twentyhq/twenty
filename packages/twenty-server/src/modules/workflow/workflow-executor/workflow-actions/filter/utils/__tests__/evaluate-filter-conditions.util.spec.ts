@@ -2316,22 +2316,16 @@ describe('evaluateFilterConditions', () => {
         leftOperand,
       });
 
-      it('should evaluate each group id once instead of once per copy', () => {
-        expect(
+      it('should reject ids repeated at every level before evaluating them', () => {
+        expect(() =>
           evaluateFilterConditions({
             filterGroups: repeatedGroupsPerLevel,
             filters: [deepestFilter('open')],
           }),
-        ).toBe(true);
-        expect(
-          evaluateFilterConditions({
-            filterGroups: repeatedGroupsPerLevel,
-            filters: [deepestFilter('closed')],
-          }),
-        ).toBe(false);
+        ).toThrow('Filter group ids must be unique');
       });
 
-      it('should throw when a repeated id nests a group in itself', () => {
+      it('should reject a repeated id that would nest a group in itself', () => {
         const filterGroups: StepFilterGroup[] = [
           { id: 'root', logicalOperator: StepLogicalOperator.AND },
           {
@@ -2353,7 +2347,7 @@ describe('evaluateFilterConditions', () => {
 
         expect(() =>
           evaluateFilterConditions({ filterGroups, filters: [] }),
-        ).toThrow('Filter group with id looping is nested in itself');
+        ).toThrow('Filter group ids must be unique');
       });
     });
 

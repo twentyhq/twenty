@@ -1,4 +1,3 @@
-import { EDITABLE_DASHBOARD_FILTER_TYPES } from '@/page-layout/dashboard-filters/constants/EditableDashboardFilterTypes';
 import { DashboardFilterChip } from '@/page-layout/dashboard-filters/components/DashboardFilterChip';
 import { DashboardFiltersResetButton } from '@/page-layout/dashboard-filters/components/DashboardFiltersResetButton';
 import { useDashboardFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardFilters';
@@ -40,7 +39,7 @@ export const DashboardFiltersBar = ({
   const boundFilters = getDashboardFiltersBoundToWidgets({
     filters,
     widgets: activeTab.widgets,
-  }).filter(({ type }) => EDITABLE_DASHBOARD_FILTER_TYPES.includes(type));
+  });
 
   if (!isNonEmptyArray(boundFilters)) {
     return null;
