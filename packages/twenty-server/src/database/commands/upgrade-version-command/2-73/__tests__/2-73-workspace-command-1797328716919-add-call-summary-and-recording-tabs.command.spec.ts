@@ -136,17 +136,17 @@ describe('AddCallSummaryAndRecordingTabsCommand', () => {
     });
 
   const mockWorkspaceCache = ({
-    pageLayoutExists = true,
+    hasPageLayout = true,
     tabs = [],
     widgets = [],
   }: {
-    pageLayoutExists?: boolean;
+    hasPageLayout?: boolean;
     tabs?: ReturnType<typeof buildPageLayoutTab>[];
     widgets?: { universalIdentifier: string }[];
   }) => {
     getOrRecomputeMock.mockResolvedValue({
       flatPageLayoutMaps: buildByUniversalIdentifierMap(
-        pageLayoutExists
+        hasPageLayout
           ? [
               {
                 id: PAGE_LAYOUT_ID,
@@ -249,7 +249,7 @@ describe('AddCallSummaryAndRecordingTabsCommand', () => {
   });
 
   it('skips workspaces without a Call page layout', async () => {
-    mockWorkspaceCache({ pageLayoutExists: false });
+    mockWorkspaceCache({ hasPageLayout: false });
 
     await runOnWorkspace();
 
