@@ -7,16 +7,53 @@ import {
   AlloCallSyncService,
   type AlloCallSyncResult,
 } from 'src/logic-functions/services/allo-call-sync.service';
+import {
+  AlloCallRecordingSyncService,
+  type AlloCallRecordingSyncResult,
+} from 'src/logic-functions/services/allo-call-recording-sync.service';
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
+import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
+import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { type AlloWebhookDelivery } from 'src/logic-functions/types/allo-webhook-delivery.type';
+import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { parseAlloWebhookEvent } from 'src/logic-functions/utils/parse-allo-webhook-event.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 import { verifyStandardWebhookSignature } from 'src/logic-functions/utils/verify-standard-webhook-signature.util';
 
 type AlloWebhookResult =
-  | ({ success: true; callId: string } & AlloCallSyncResult)
+  | ({ success: true; callId: string } & AlloCallSyncResult &
+      AlloCallRecordingSyncResult)
   | { success: true; skipped: true; topic: string }
   | { success: false; error: string };
+
+const syncCompletedCallOrThrow = async ({
+  call,
+  registrationService,
+}: {
+  call: AlloCallCompletedEvent;
+  registrationService: AlloWebhookRegistrationService;
+}): Promise<AlloWebhookResult> => {
+  const callSyncResult = await new AlloCallSyncService().syncCallOrThrow(call);
+  const recordingSyncResult: AlloCallRecordingSyncResult =
+    callSyncResult.outcome === 'SKIPPED_DELETED'
+      ? { recordingOutcome: 'SKIPPED_DELETED', hasAudio: false }
+      : await new AlloCallRecordingSyncService().syncRecordingOrThrow({
+          call,
+          callId: computeAlloRecordId(`call:${call.id}`),
+          summary: call.summary,
+          findRecordingDownloadUrlOrThrow: async () =>
+            (
+              await registrationService.getAlloApiServiceOrThrow()
+            ).findRecordingDownloadUrlOrThrow(call.id),
+        });
+
+  return {
+    success: true,
+    callId: call.id,
+    ...callSyncResult,
+    ...recordingSyncResult,
+  };
+};
 
 const refuseDelivery = ({
   delivery,
@@ -39,13 +76,14 @@ const handleAlloDeliveryOrThrow = async (
 ): Promise<AlloWebhookResult> => {
   const connectedAccountId =
     delivery.queryStringParameters?.[ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER];
-  const registration = isNonEmptyString(connectedAccountId)
-    ? await new AlloWebhookRegistrationService(
-        connectedAccountId,
-      ).findRegistrationOrThrow()
+  const registrationService = isNonEmptyString(connectedAccountId)
+    ? new AlloWebhookRegistrationService(connectedAccountId)
+    : null;
+  const registration = isDefined(registrationService)
+    ? await registrationService.findRegistrationOrThrow()
     : null;
 
-  if (!isNonEmptyString(connectedAccountId) || !isDefined(registration)) {
+  if (!isDefined(registrationService) || !isDefined(registration)) {
     return refuseDelivery({
       delivery,
       error: 'No webhook is stored for this Allo connection',
@@ -90,15 +128,13 @@ const handleAlloDeliveryOrThrow = async (
     return { success: true, skipped: true, topic };
   }
 
-  const syncResult = await new AlloCallSyncService()
-    .syncCallOrThrow(call)
-    .catch((error: unknown) => {
-      throw new Error(
-        `saving Allo call ${call.id} of Allo connection ${connectedAccountId} failed: ${toErrorMessage(error)}`,
-      );
-    });
-
-  return { success: true, callId: call.id, ...syncResult };
+  return syncCompletedCallOrThrow({ call, registrationService }).catch(
+    (error: unknown) => {
+      throw new AlloSyncError({
+        message: `saving Allo call ${call.id} of Allo connection ${connectedAccountId} failed: ${toErrorMessage(error)}`,
+      });
+    },
+  );
 };
 
 // Allo already got its answer from the resolver, so only a retry by Twenty can still save the call

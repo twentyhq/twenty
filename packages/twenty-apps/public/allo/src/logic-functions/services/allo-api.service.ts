@@ -38,6 +38,7 @@ type AlloApiKeyInfo = {
 
 const ALLO_API_BASE_URL = 'https://api.withallo.com';
 const ALLO_WEBHOOKS_PATH = '/v2/api/webhooks';
+const RECORDING_UNAVAILABLE_HTTP_STATUSES = [403, 404];
 const JSON_CONTENT_TYPE = 'application/json';
 
 const readJsonOrThrow = async ({
@@ -194,6 +195,34 @@ export class AlloApiService {
     }
 
     return { id: data.id, signingSecret: data.signing_secret };
+  }
+
+  async findRecordingDownloadUrlOrThrow(
+    callId: string,
+  ): Promise<string | null> {
+    const request: AlloRequest = {
+      method: 'GET',
+      path: `/v2/api/conversations/items/${encodeURIComponent(callId)}/recording`,
+    };
+
+    try {
+      const data = await this.requestDataOrThrow(request);
+
+      if (!isJsonRecord(data) || !isNonEmptyString(data.url)) {
+        throw new AlloInvalidResponseError(request);
+      }
+
+      return data.url;
+    } catch (error) {
+      if (
+        error instanceof AlloApiError &&
+        RECORDING_UNAVAILABLE_HTTP_STATUSES.includes(error.status)
+      ) {
+        return null;
+      }
+
+      throw error;
+    }
   }
 
   async deleteWebhooksOrThrow(webhookIds: string[]): Promise<void> {

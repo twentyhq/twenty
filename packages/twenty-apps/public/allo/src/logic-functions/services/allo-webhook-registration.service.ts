@@ -382,7 +382,7 @@ export class AlloWebhookRegistrationService {
     );
   }
 
-  private async getAlloApiServiceOrThrow(): Promise<AlloApiService> {
+  async getAlloApiServiceOrThrow(): Promise<AlloApiService> {
     const apiKey = await this.findApiKeyOrThrow();
 
     if (!isDefined(apiKey)) {

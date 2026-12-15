@@ -5,17 +5,35 @@ import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
 import { buildRoutePayload } from 'src/logic-functions/handlers/__tests__/build-route-payload';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
+import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
 
 const mocks = vi.hoisted(() => ({
   kvGet: vi.fn(),
+  kvSet: vi.fn(),
+  kvDelete: vi.fn(),
+  getConnection: vi.fn(),
   query: vi.fn(),
   mutation: vi.fn(),
+  metadataMutation: vi.fn(),
+  fetch: vi.fn(),
+  putStreamToUploadUrl: vi.fn(),
+}));
+
+vi.mock('src/logic-functions/utils/put-stream-to-upload-url.util', () => ({
+  putStreamToUploadUrlOrThrow: mocks.putStreamToUploadUrl,
 }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  kv: { get: mocks.kvGet },
+  kv: { get: mocks.kvGet, set: mocks.kvSet, delete: mocks.kvDelete },
+  getConnection: mocks.getConnection,
+}));
+
+vi.mock('twenty-client-sdk/metadata', () => ({
+  MetadataApiClient: class MetadataApiClient {
+    mutation = mocks.metadataMutation;
+  },
 }));
 
 vi.mock('twenty-client-sdk/core', () => ({
@@ -52,6 +70,40 @@ const CALL_COMPLETED_BODY = JSON.stringify({
     result: 'ANSWERED',
     user_email: 'john@acme.com',
   },
+});
+
+const RECORDING_DOWNLOAD_URL =
+  'https://storage.withallo.com/object/sign/recordings/cll_1.mp3?token=signed';
+const FRESH_RECORDING_URL =
+  'https://storage.withallo.com/object/sign/recordings/cll_1.mp3?token=fresh';
+const UPLOAD_URL = 'https://files.twenty.test/upload/file-1';
+const RECORDING_ENDPOINT =
+  'https://api.withallo.com/v2/api/conversations/items/cll_1/recording';
+const API_KEY = 'ak_live_test_key';
+const CALL_ID = computeAlloRecordId('call:cll_1');
+const CALL_RECORDING_ID = computeAlloRecordId('call-recording:cll_1');
+const buildCallCompletedBody = (data: Record<string, unknown> = {}) =>
+  JSON.stringify({
+    ...JSON.parse(CALL_COMPLETED_BODY),
+    data: { ...JSON.parse(CALL_COMPLETED_BODY).data, ...data },
+  });
+
+const RECORDED_CALL_BODY = buildCallCompletedBody({
+  recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
+  recording_download_url: RECORDING_DOWNLOAD_URL,
+  summary: 'Marie asked about her invoice.',
+  transcriptions: [
+    {
+      source: 'EXTERNAL',
+      time: '2026-12-09T09:00:05.000Z',
+      text: 'Hi, I have a question about my invoice.',
+    },
+    {
+      source: 'USER',
+      time: '2026-12-09T09:00:12.000Z',
+      text: 'Of course, let me check.',
+    },
+  ],
 });
 
 const REGISTRATION: AlloWebhookRegistration = {
@@ -103,15 +155,66 @@ const NO_STORED_WEBHOOK = {
 };
 
 const twenty = { fake: createFakeTwenty() };
+const storedValues = new Map<string, unknown>();
+
+const answerFetch = async (
+  input: string | URL | Request,
+): Promise<Response> => {
+  const url = String(input);
+
+  if (url.startsWith('https://storage.withallo.com/')) {
+    return new Response(new Uint8Array([1, 2, 3]), {
+      headers: { 'content-length': '3' },
+    });
+  }
+
+  if (url === RECORDING_ENDPOINT) {
+    return Response.json({ data: { url: FRESH_RECORDING_URL } });
+  }
+
+  return new Response(null, { status: 404 });
+};
+
+const fetchedUrls = () =>
+  mocks.fetch.mock.calls.map(([input]) => String(input));
 
 describe('alloWebhookHandler', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.stubEnv('APPLICATION_ID', 'application-1');
+    storedValues.clear();
     mocks.kvGet.mockImplementation(async (key: string) =>
-      key === `allo-webhook:${CONNECTION_ID}` ? REGISTRATION : null,
+      key === `allo-webhook:${CONNECTION_ID}`
+        ? REGISTRATION
+        : (storedValues.get(key) ?? null),
     );
+    mocks.kvSet.mockImplementation(async (key: string, value: unknown) => {
+      storedValues.set(key, value);
+    });
+    mocks.kvDelete.mockImplementation(async (key: string) =>
+      storedValues.delete(key),
+    );
+    mocks.getConnection.mockResolvedValue({ accessToken: API_KEY });
+    mocks.metadataMutation.mockImplementation(
+      async (request: Record<string, unknown>) =>
+        'createFileUpload' in request
+          ? {
+              createFileUpload: {
+                fileId: 'file-1',
+                uploadUrl: UPLOAD_URL,
+                contentType: 'audio/mpeg',
+              },
+            }
+          : { completeFileUpload: { id: 'file-1' } },
+    );
+    mocks.fetch.mockImplementation(answerFetch);
+    mocks.putStreamToUploadUrl.mockImplementation(
+      async ({ body }: { body: ReadableStream<Uint8Array> }) => {
+        await new Response(body).arrayBuffer();
+      },
+    );
+    vi.stubGlobal('fetch', mocks.fetch);
     twenty.fake = createFakeTwenty();
     twenty.fake.seed({
       collection: 'workspaceMembers',
@@ -123,6 +226,7 @@ describe('alloWebhookHandler', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
@@ -134,6 +238,8 @@ describe('alloWebhookHandler', () => {
       outcome: 'CREATED',
       createdParticipantCount: 2,
       createdTargetCount: 0,
+      recordingOutcome: 'SKIPPED_EMPTY',
+      hasAudio: false,
     });
     expect(twenty.fake.list('calls')).toEqual([
       expect.objectContaining({
@@ -231,6 +337,26 @@ describe('alloWebhookHandler', () => {
     ).resolves.toEqual({ success: false, error: 'Invalid Allo webhook event' });
   });
 
+  it('should save a call whose dates are not dates, without its times', async () => {
+    const rawBody = buildCallCompletedBody({
+      start_date: 'not a date',
+      transcriptions: [{ source: 'USER', time: 'soon', text: 'Hello' }],
+    });
+
+    await expect(
+      alloWebhookHandler(buildDelivery({ rawBody })),
+    ).resolves.toMatchObject({ success: true });
+    expect(twenty.fake.list('calls')).toEqual([
+      expect.objectContaining({ startedAt: null }),
+    ]);
+    expect(twenty.fake.list('callRecordings')[0]?.transcript).toEqual([
+      expect.objectContaining({ words: [{ text: 'Hello' }] }),
+    ]);
+    expect(console.warn).toHaveBeenCalledWith(
+      expect.stringContaining('sent start_date "not a date"'),
+    );
+  });
+
   it('should acknowledge topics other than call.completed without writing', async () => {
     const rawBody = JSON.stringify({
       topic: 'tag.added',
@@ -241,6 +367,160 @@ describe('alloWebhookHandler', () => {
       alloWebhookHandler(buildDelivery({ rawBody })),
     ).resolves.toEqual({ success: true, skipped: true, topic: 'tag.added' });
     expect(mocks.query).not.toHaveBeenCalled();
+  });
+
+  describe('call recordings', () => {
+    it('should save the recording, transcript and summary of a finished call', async () => {
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
+      ).resolves.toMatchObject({ recordingOutcome: 'CREATED', hasAudio: true });
+      expect(twenty.fake.list('callRecordings')).toEqual([
+        expect.objectContaining({
+          id: CALL_RECORDING_ID,
+          callId: CALL_ID,
+          title: 'Call with Marie Dupont',
+          status: 'COMPLETED',
+          externalRecordingId: 'cll_1',
+          startedAt: '2026-12-09T09:00:00.000Z',
+          endedAt: '2026-12-09T09:05:30.000Z',
+          summary: {
+            blocknote: null,
+            markdown: 'Marie asked about her invoice.',
+          },
+          transcript: [
+            {
+              participant: { name: 'Marie Dupont' },
+              words: [
+                {
+                  text: 'Hi, I have a question about my invoice.',
+                  start_timestamp: { relative: 5 },
+                },
+              ],
+            },
+            {
+              participant: { name: 'Acme' },
+              words: [
+                {
+                  text: 'Of course, let me check.',
+                  start_timestamp: { relative: 12 },
+                },
+              ],
+            },
+          ],
+          audio: [{ fileId: 'file-1', label: 'recording.mp3' }],
+        }),
+      ]);
+      expect(fetchedUrls()).toEqual([RECORDING_DOWNLOAD_URL]);
+      expect(mocks.putStreamToUploadUrl).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          sizeBytes: 3,
+          uploadUrl: UPLOAD_URL,
+          contentType: 'audio/mpeg',
+        }),
+      );
+    });
+
+    it('should ask Allo for a fresh link when the event carries none', async () => {
+      const rawBody = buildCallCompletedBody({
+        recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
+      });
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody })),
+      ).resolves.toMatchObject({ hasAudio: true });
+      expect(fetchedUrls()).toEqual([RECORDING_ENDPOINT, FRESH_RECORDING_URL]);
+      expect(mocks.fetch.mock.calls[0]?.[1]?.headers).toMatchObject({
+        Authorization: `Api-Key ${API_KEY}`,
+      });
+    });
+
+    it('should save the transcript without audio when Allo refuses the recording link', async () => {
+      mocks.fetch.mockImplementation(async (input) =>
+        String(input) === RECORDING_ENDPOINT
+          ? Response.json(
+              { error: { code: 'RECORDING_ACCESS_DENIED' } },
+              { status: 403 },
+            )
+          : answerFetch(input),
+      );
+      const rawBody = buildCallCompletedBody({
+        recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
+        concatenated_transcript: 'Hi',
+        transcriptions: [{ source: 'EXTERNAL', time: null, text: 'Hi' }],
+      });
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody })),
+      ).resolves.toMatchObject({
+        recordingOutcome: 'CREATED',
+        hasAudio: false,
+      });
+      expect(twenty.fake.list('callRecordings')).toEqual([
+        expect.objectContaining({
+          transcript: [
+            { participant: { name: 'Marie Dupont' }, words: [{ text: 'Hi' }] },
+          ],
+        }),
+      ]);
+      expect(twenty.fake.list('callRecordings')[0]).not.toHaveProperty('audio');
+    });
+
+    it('should skip a recording larger than Twenty accepts without uploading it', async () => {
+      mocks.fetch.mockResolvedValue(
+        new Response(new Uint8Array([1]), {
+          headers: { 'content-length': String(600 * 1024 * 1024) },
+        }),
+      );
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
+      ).resolves.toMatchObject({
+        recordingOutcome: 'CREATED',
+        hasAudio: false,
+      });
+      expect(mocks.metadataMutation).not.toHaveBeenCalled();
+      expect(mocks.putStreamToUploadUrl).not.toHaveBeenCalled();
+    });
+
+    it('should ask Twenty to retry a download without a content length, keeping the transcript', async () => {
+      mocks.fetch.mockImplementation(async () => {
+        const response = new Response('chunked');
+
+        response.headers.delete('content-length');
+
+        return response;
+      });
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
+      ).rejects.toThrow('without a content length');
+      expect(twenty.fake.list('callRecordings')).toEqual([
+        expect.objectContaining({ id: CALL_RECORDING_ID }),
+      ]);
+    });
+
+    it('should not download the recording again when Allo delivers the call again', async () => {
+      await alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY }));
+      mocks.fetch.mockClear();
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
+      ).resolves.toMatchObject({ recordingOutcome: 'UPDATED', hasAudio: true });
+      expect(mocks.fetch).not.toHaveBeenCalled();
+      expect(twenty.fake.list('callRecordings')).toHaveLength(1);
+    });
+
+    it('should leave a recording in the trash alone', async () => {
+      twenty.fake.seed({
+        collection: 'callRecordings',
+        records: [{ id: CALL_RECORDING_ID, deletedAt: '2026-12-10T00:00:00Z' }],
+      });
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
+      ).resolves.toMatchObject({ recordingOutcome: 'SKIPPED_DELETED' });
+      expect(mocks.fetch).not.toHaveBeenCalled();
+    });
   });
 
   it.each([

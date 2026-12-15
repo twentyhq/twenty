@@ -14,7 +14,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Allo sync role',
   description:
-    'Saves Allo calls and their participants, linked to People and workspace members.',
+    'Saves Allo calls, their participants and recordings, linked to People and workspace members.',
   recordsPermissions: {
     canReadAllRecords: false,
     canCreateAllRecords: false,
@@ -37,6 +37,14 @@ export default defineApplicationRole({
         objectUniversalIdentifier: CALL_TARGET_OBJECT_UNIVERSAL_IDENTIFIER,
         canReadAllRecords: true,
         canCreateAllRecords: true,
+      },
+      {
+        objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording
+            .universalIdentifier,
+        canReadAllRecords: true,
+        canCreateAllRecords: true,
+        canUpdateAllRecords: true,
       },
       {
         objectUniversalIdentifier:
