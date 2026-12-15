@@ -119,6 +119,13 @@ const buildTextFilter = () => ({
   type: PageLayoutFilterType.TEXT,
 });
 
+const buildBooleanFilter = () => ({
+  id: v4(),
+  label: 'Visa sponsorship',
+  position: 0,
+  type: PageLayoutFilterType.BOOLEAN,
+});
+
 const buildSelectFilter = (fieldMetadataId: string) => ({
   id: v4(),
   label: 'Stage',
@@ -168,6 +175,7 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
   let tabId: string;
   let opportunity: ReturnType<typeof buildDateTarget>;
   let task: ReturnType<typeof buildDateTarget>;
+  let company: ReturnType<typeof buildDateTarget>;
   let objectMetadataIdByNameSingular: Record<string, string>;
 
   const getOpportunityWidget = (pageLayoutTabId = tabId) =>
@@ -177,6 +185,9 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
       title: 'Opportunities',
       column: 0,
     });
+
+  const getCompanyWidget = () =>
+    buildCountWidget({ tabId, ...company, title: 'Companies', column: 1 });
 
   const getLayoutInput = (...widgets: UpdatePageLayoutWidgetWithIdInput[]) =>
     buildLayoutInput({ pageLayoutId, tabId, widgets });
@@ -215,6 +226,14 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
       textFieldName: 'title',
       selectFieldName: 'status',
     });
+    company = buildDateTarget({
+      objectMetadata: objects.find(
+        (object) => object.nameSingular === 'company',
+      ),
+      dateFieldName: 'createdAt',
+      textFieldName: 'name',
+      selectFieldName: 'workPolicy',
+    });
     objectMetadataIdByNameSingular = Object.fromEntries(
       objects.map(({ id, nameSingular }) => [nameSingular, id]),
     );
@@ -238,6 +257,9 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
     get task() {
       return task;
     },
+    get company() {
+      return company;
+    },
     get objectMetadataIdByNameSingular() {
       return objectMetadataIdByNameSingular;
     },
@@ -247,10 +269,12 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
     buildRelationFilter,
     buildNumberFilter,
     buildTextFilter,
+    buildBooleanFilter,
     buildLayoutInput,
     createTestDashboardLayout,
     getLayoutInput,
     getOpportunityWidget,
+    getCompanyWidget,
     reloadLayout,
   };
 };

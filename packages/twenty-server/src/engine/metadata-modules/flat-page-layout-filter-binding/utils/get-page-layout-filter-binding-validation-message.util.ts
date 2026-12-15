@@ -17,6 +17,7 @@ const INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE: Record<
   RELATION: msg`Choose a many-to-one relation field.`,
   NUMBER: msg`Choose a number, currency or rating field.`,
   TEXT: msg`Choose a text, emails, phones, links or full name field.`,
+  BOOLEAN: msg`Choose a true/false field.`,
 };
 
 export const getPageLayoutFilterBindingValidationMessage = ({
