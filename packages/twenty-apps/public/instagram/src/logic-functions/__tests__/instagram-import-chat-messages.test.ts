@@ -34,9 +34,12 @@ vi.mock('src/unipile/utils/list-unipile-chat-messages-page.util', () => ({
   listUnipileChatMessagesPage: mocks.listUnipileChatMessagesPage,
 }));
 
-vi.mock('src/logic-functions/utils/ingest-instagram-chat-messages.util', () => ({
-  ingestInstagramChatMessages: mocks.ingestInstagramChatMessages,
-}));
+vi.mock(
+  'src/logic-functions/utils/ingest-instagram-chat-messages.util',
+  () => ({
+    ingestInstagramChatMessages: mocks.ingestInstagramChatMessages,
+  }),
+);
 
 const { UnipileRateLimitError, UnipileRequestError } =
   await import('src/unipile/utils/request-unipile.util');
@@ -387,17 +390,6 @@ describe('instagramImportChatMessagesHandler', () => {
       }),
     ).rejects.toThrow('list chat messages failed');
     expect(mocks.kvStore.get(CHAT_KEY)).toBeUndefined();
-  });
-
-  it('drops a chunk job queued by the previous version of the import', async () => {
-    await expect(
-      instagramImportChatMessagesHandler({
-        connectedAccountId: 'connection-id',
-        runId: 'run-1',
-        chunkIndex: 2,
-      }),
-    ).resolves.toEqual({ status: 'CANCELLED' });
-    expect(mocks.listUnipileChatMessagesPage).not.toHaveBeenCalled();
   });
 
   it('does nothing once the run is cancelled', async () => {

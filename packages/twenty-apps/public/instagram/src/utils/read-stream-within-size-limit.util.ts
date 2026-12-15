@@ -16,7 +16,7 @@ export const readStreamWithinSizeLimitOrThrow = async ({
     if (sizeBytes > maxSizeBytes) {
       await reader.cancel();
 
-      throw new Error(`Attachment is larger than ${maxSizeBytes} bytes`);
+      throw new Error(`Content is larger than ${maxSizeBytes} bytes`);
     }
 
     chunks.push(readResult.value);

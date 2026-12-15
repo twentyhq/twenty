@@ -5,6 +5,7 @@ import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { INSTAGRAM_AVATAR_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/instagram-avatar-request-timeout-milliseconds.constant';
 import { INSTAGRAM_AVATAR_MAX_SIZE_BYTES } from 'src/constants/instagram-avatar-max-size-bytes.constant';
 import { PERSON_AVATAR_FILE_FIELD_UNIVERSAL_IDENTIFIER } from 'src/constants/person-avatar-file-field-universal-identifier.constant';
+import { readStreamWithinSizeLimitOrThrow } from 'src/utils/read-stream-within-size-limit.util';
 
 type PersonAvatarRecord = {
   id: string;
@@ -39,32 +40,6 @@ const findPersonIdsWithoutAvatar = async (
       )
       .map((person: PersonAvatarRecord) => person.id),
   );
-};
-
-const readBoundedBody = async (
-  body: ReadableStream<Uint8Array>,
-): Promise<Buffer> => {
-  const reader = body.getReader();
-  const chunks: Uint8Array[] = [];
-  let sizeBytes = 0;
-  let readResult = await reader.read();
-
-  while (!readResult.done) {
-    sizeBytes += readResult.value.byteLength;
-
-    if (sizeBytes > INSTAGRAM_AVATAR_MAX_SIZE_BYTES) {
-      await reader.cancel();
-
-      throw new Error(
-        `picture is larger than ${INSTAGRAM_AVATAR_MAX_SIZE_BYTES} bytes`,
-      );
-    }
-
-    chunks.push(readResult.value);
-    readResult = await reader.read();
-  }
-
-  return Buffer.concat(chunks);
 };
 
 const getRemainingTimeSignal = (deadlineAtMs: number): AbortSignal =>
@@ -106,7 +81,13 @@ const downloadInstagramPicture = async ({
     throw new Error(`unexpected content type ${mimeType}`);
   }
 
-  return { content: await readBoundedBody(response.body), mimeType };
+  return {
+    content: await readStreamWithinSizeLimitOrThrow({
+      stream: response.body,
+      maxSizeBytes: INSTAGRAM_AVATAR_MAX_SIZE_BYTES,
+    }),
+    mimeType,
+  };
 };
 
 // Calls the upload mutations directly: the runtime client injected by the

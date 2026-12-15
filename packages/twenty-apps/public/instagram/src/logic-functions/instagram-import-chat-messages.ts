@@ -9,12 +9,13 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachment-deadline-margin-milliseconds.constant';
-import { INSTAGRAM_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT } from 'src/constants/instagram-history-import-chat-job-retry-limit.constant';
-import { INSTAGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS } from 'src/constants/instagram-import-history-timeout-seconds.constant';
+import {
+  INSTAGRAM_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
+  INSTAGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS,
+} from 'src/constants/instagram-history-import-scheduling.constant';
 import { INSTAGRAM_IMPORT_CHAT_MESSAGES_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type InstagramHistoryImportChatJobResult } from 'src/logic-functions/types/instagram-history-import-chat-job-result.type';
 import { type InstagramImportChatMessagesJobPayload } from 'src/logic-functions/types/instagram-import-chat-messages-job-payload.type';
-import { type InstagramLegacyImportHistoryJobPayload } from 'src/logic-functions/types/instagram-legacy-import-history-job-payload.type';
 import { finishInstagramHistoryImportChat } from 'src/logic-functions/utils/finish-instagram-history-import-chat.util';
 import { getActiveInstagramHistoryImportState } from 'src/logic-functions/utils/get-active-instagram-history-import-state.util';
 import { getNextInstagramChatMessagesPage } from 'src/logic-functions/utils/get-next-instagram-chat-messages-page.util';
@@ -103,17 +104,12 @@ const importChatMessagesPage = async ({
 };
 
 export const instagramImportChatMessagesHandler = async (
-  payload:
-    | InstagramImportChatMessagesJobPayload
-    | InstagramLegacyImportHistoryJobPayload,
+  payload: InstagramImportChatMessagesJobPayload,
   context?: Pick<LogicFunctionExecutionContext, 'retryCount' | 'maxRetries'>,
 ): Promise<InstagramHistoryImportChatJobResult> => {
   const invokedAt = Date.now();
 
-  if (
-    !('chat' in payload) ||
-    !isDefined(await getActiveInstagramHistoryImportState(payload))
-  ) {
+  if (!isDefined(await getActiveInstagramHistoryImportState(payload))) {
     console.log(
       `[instagram] history run ${payload.runId}: messages skipped, the run is no longer active`,
     );
@@ -149,14 +145,10 @@ export default defineLogicFunction({
   onJobFailure: async ({
     payload,
     error,
-  }: LogicFunctionJobFailure<
-    InstagramImportChatMessagesJobPayload | InstagramLegacyImportHistoryJobPayload
-  >) => {
-    if ('chat' in payload) {
-      await recordInstagramHistoryImportChatJobFailure({
-        job: { kind: 'MESSAGES', payload },
-        message: error.message,
-      });
-    }
+  }: LogicFunctionJobFailure<InstagramImportChatMessagesJobPayload>) => {
+    await recordInstagramHistoryImportChatJobFailure({
+      job: { kind: 'MESSAGES', payload },
+      message: error.message,
+    });
   },
 });

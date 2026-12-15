@@ -53,35 +53,6 @@ describe('removeInstagramConnectionResources', () => {
     );
   });
 
-  it('clears the progress and listed chunks of a run started before 0.3', async () => {
-    mocks.kvGet.mockImplementation(async (key: string) => {
-      if (key === 'instagram-history-import:connection-id') {
-        return { runId: 'run-1' };
-      }
-
-      return key.startsWith('instagram-history-import-planning:')
-        ? { plannedChunkCount: 3, chunkCount: 2 }
-        : null;
-    });
-
-    await removeInstagramConnectionResources({
-      connectedAccountId: 'connection-id',
-      unipileAccountId: null,
-    });
-
-    expect(mocks.kvDelete.mock.calls.map(([key]) => key)).toEqual(
-      expect.arrayContaining([
-        'instagram-history-import-planning:connection-id:run-1',
-        'instagram-history-import-progress:connection-id:run-1',
-        'instagram-history-import-chats:connection-id:run-1:0',
-        'instagram-history-import-chats:connection-id:run-1:1',
-      ]),
-    );
-    expect(mocks.kvDelete).not.toHaveBeenCalledWith(
-      'instagram-history-import-chats:connection-id:run-1:2',
-    );
-  });
-
   it('deletes the channel, the sync state, the Unipile account and the routing claim', async () => {
     await removeInstagramConnectionResources({
       connectedAccountId: 'connection-id',

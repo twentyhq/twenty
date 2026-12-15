@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_HISTORY_IMPORT_REPEATED_PAGE_LIMIT } from 'src/constants/instagram-history-import-repeated-page-limit.constant';
+import { INSTAGRAM_HISTORY_IMPORT_REPEATED_PAGE_LIMIT } from 'src/constants/instagram-history-import-scheduling.constant';
 import { type InstagramImportChatMessagesJobPayload } from 'src/logic-functions/types/instagram-import-chat-messages-job-payload.type';
 import { UNIPILE_CHAT_MESSAGES_PAGE_SIZE } from 'src/unipile/constants/unipile-chat-messages-page-size.constant';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';

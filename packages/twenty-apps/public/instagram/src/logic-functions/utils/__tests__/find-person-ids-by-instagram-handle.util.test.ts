@@ -11,8 +11,18 @@ vi.mock('twenty-client-sdk/core', () => ({
 const { findPersonIdsByInstagramHandle } =
   await import('src/logic-functions/utils/find-person-ids-by-instagram-handle.util');
 
-const buildPerson = (id: string, primaryLinkUrl: string | null) => ({
-  node: { id, instagramProfile: { primaryLinkUrl } },
+const buildPerson = (
+  id: string,
+  primaryLinkUrl: string | null,
+  secondaryLinkUrls: string[] = [],
+) => ({
+  node: {
+    id,
+    instagramProfile: {
+      primaryLinkUrl,
+      secondaryLinks: secondaryLinkUrls.map((url) => ({ url })),
+    },
+  },
 });
 
 describe('findPersonIdsByInstagramHandle', () => {
@@ -42,14 +52,38 @@ describe('findPersonIdsByInstagramHandle', () => {
     ).resolves.toEqual(['typed-person', 'full-url-person']);
   });
 
+  it('finds a person who has the profile among their secondary links', async () => {
+    mocks.query.mockResolvedValue({
+      people: {
+        edges: [
+          buildPerson('secondary-person', 'https://www.instagram.com/brand', [
+            'https://www.instagram.com/ada_lovelace/',
+          ]),
+          buildPerson('prefix-person', null, [
+            'https://www.instagram.com/ada_lovelace2',
+          ]),
+        ],
+      },
+    });
+
+    await expect(
+      findPersonIdsByInstagramHandle('https://www.instagram.com/ada_lovelace'),
+    ).resolves.toEqual(['secondary-person']);
+    expect(mocks.query.mock.calls[0][0].people.__args.filter.or).toContainEqual(
+      {
+        instagramProfile: {
+          secondaryLinks: { ilike: '%instagram.com/ada\\_lovelace%' },
+        },
+      },
+    );
+  });
+
   it('escapes the underscore so it does not match any character', async () => {
     mocks.query.mockResolvedValue({ people: { edges: [] } });
 
     await findPersonIdsByInstagramHandle('@ada_lovelace');
 
-    expect(
-      mocks.query.mock.calls[0][0].people.__args.filter.or[0],
-    ).toEqual({
+    expect(mocks.query.mock.calls[0][0].people.__args.filter.or[0]).toEqual({
       instagramProfile: {
         primaryLinkUrl: { ilike: '%instagram.com/ada\\_lovelace' },
       },

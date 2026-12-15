@@ -40,9 +40,12 @@ vi.mock('src/unipile/utils/list-unipile-chat-messages-page.util', () => ({
   listUnipileChatMessagesPage: mocks.listUnipileChatMessagesPage,
 }));
 
-vi.mock('src/logic-functions/utils/resolve-instagram-chat-persons.util', () => ({
-  resolveInstagramChatPersons: mocks.resolveInstagramChatPersons,
-}));
+vi.mock(
+  'src/logic-functions/utils/resolve-instagram-chat-persons.util',
+  () => ({
+    resolveInstagramChatPersons: mocks.resolveInstagramChatPersons,
+  }),
+);
 
 vi.mock(
   'src/logic-functions/utils/set-instagram-chat-person-avatars.util',
@@ -59,7 +62,8 @@ const { instagramImportChatContactsHandler } =
 
 const STATE_KEY = 'instagram-history-import:connection-id';
 const CHAT_KEY = 'instagram-history-import-chat:connection-id:run-1:chat-1';
-const NEXT_CHAT_KEY = 'instagram-history-import-chat:connection-id:run-1:chat-2';
+const NEXT_CHAT_KEY =
+  'instagram-history-import-chat:connection-id:run-1:chat-2';
 const PLANNING_KEY = 'instagram-history-import-planning:connection-id:run-1';
 
 const RUNNING_STATE: InstagramHistoryImportState = {
@@ -167,12 +171,8 @@ describe('instagramImportChatContactsHandler', () => {
     );
   });
 
-  it('skips the conversation when no person is matched or created', async () => {
-    mocks.resolveInstagramChatPersons.mockResolvedValue({
-      personIdByHandle: new Map(),
-      matchedPersonCount: 0,
-      createdPersonCount: 0,
-    });
+  it('skips the conversation when its import policy needs a contact and nobody matches', async () => {
+    mocks.resolveInstagramChatPersons.mockResolvedValue(undefined);
 
     await expect(instagramImportChatContactsHandler(PAYLOAD)).resolves.toEqual({
       status: 'SKIPPED',
@@ -187,6 +187,32 @@ describe('instagramImportChatContactsHandler', () => {
     expect(mocks.kvStore.get(CHAT_KEY)).toEqual({ status: 'SKIPPED' });
     expect(mocks.kvStore.get(NEXT_CHAT_KEY)).toEqual(
       expect.objectContaining({ status: 'IMPORTING' }),
+    );
+  });
+
+  it('imports a selected conversation with nobody in Twenty when contact creation is off', async () => {
+    mocks.kvStore.set('instagram-settings:connection-id', {
+      importPolicy: 'SELECTED',
+      selectedChats: [{ id: 'chat-1', name: 'Ada Lovelace' }],
+      contactAutoCreationPolicy: 'NONE',
+    });
+    mocks.resolveInstagramChatPersons.mockResolvedValue({
+      personIdByHandle: new Map(),
+      matchedPersonCount: 0,
+      createdPersonCount: 0,
+    });
+
+    await expect(instagramImportChatContactsHandler(PAYLOAD)).resolves.toEqual({
+      status: 'CONTINUED',
+    });
+    expect(mocks.kvStore.get(CHAT_KEY)).toEqual(
+      expect.objectContaining({
+        status: 'IMPORTING',
+        job: expect.objectContaining({
+          kind: 'MESSAGES',
+          payload: expect.objectContaining({ personIdByHandle: {} }),
+        }),
+      }),
     );
   });
 
@@ -227,6 +253,40 @@ describe('instagramImportChatContactsHandler', () => {
       accountId: 'acc_1',
       chatId: 'chat-1',
     });
+  });
+
+  it('looks past a page of replies for an earlier message the member sent', async () => {
+    const receivedPage = Array.from({ length: 20 }, (_, index) => ({
+      id: `received-${index}`,
+      chat_id: 'chat-1',
+      sender_id: ADA.id,
+      sender: ADA,
+      is_sender: false,
+      timestamp: '2026-01-02T00:00:00.000Z',
+    }));
+
+    mocks.listUnipileChatMessagesPage
+      .mockResolvedValueOnce({ items: receivedPage, nextCursor: 'page-2' })
+      .mockResolvedValueOnce({
+        items: [
+          {
+            id: 'sent-1',
+            chat_id: 'chat-1',
+            is_sender: true,
+            timestamp: '2026-01-01T00:00:00.000Z',
+          },
+        ],
+      });
+
+    await instagramImportChatContactsHandler(PAYLOAD);
+
+    const [{ hasUserSentMessage }] =
+      mocks.resolveInstagramChatPersons.mock.calls[0];
+
+    await expect(hasUserSentMessage()).resolves.toBe(true);
+    expect(mocks.listUnipileChatMessagesPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ cursor: 'page-2' }),
+    );
   });
 
   it.each([

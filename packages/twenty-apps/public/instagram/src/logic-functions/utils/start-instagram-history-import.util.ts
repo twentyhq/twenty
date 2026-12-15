@@ -1,6 +1,6 @@
 import { enqueueJobs } from 'twenty-sdk/logic-function';
 
-import { INSTAGRAM_HISTORY_CONVERSATION_LIMIT } from 'src/constants/instagram-history-conversation-limit.constant';
+import { INSTAGRAM_HISTORY_CONVERSATION_LIMIT } from 'src/constants/instagram-history-import-scheduling.constant';
 import { INSTAGRAM_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { getInstagramPlanHistoryImportJobId } from 'src/logic-functions/utils/get-instagram-history-import-job-id.util';
 import { saveInstagramHistoryImportState } from 'src/logic-functions/utils/save-instagram-history-import-state.util';

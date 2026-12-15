@@ -9,8 +9,10 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachment-deadline-margin-milliseconds.constant';
-import { INSTAGRAM_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT } from 'src/constants/instagram-history-import-chat-job-retry-limit.constant';
-import { INSTAGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS } from 'src/constants/instagram-import-history-timeout-seconds.constant';
+import {
+  INSTAGRAM_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
+  INSTAGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS,
+} from 'src/constants/instagram-history-import-scheduling.constant';
 import { INSTAGRAM_IMPORT_CHAT_CONTACTS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type InstagramHistoryImportChatJobResult } from 'src/logic-functions/types/instagram-history-import-chat-job-result.type';
 import { type InstagramImportChatContactsJobPayload } from 'src/logic-functions/types/instagram-import-chat-contacts-job-payload.type';
@@ -18,8 +20,8 @@ import { finishInstagramHistoryImportChat } from 'src/logic-functions/utils/fini
 import { getActiveInstagramHistoryImportState } from 'src/logic-functions/utils/get-active-instagram-history-import-state.util';
 import { getInstagramChatCounterparts } from 'src/logic-functions/utils/get-instagram-chat-counterparts.util';
 import { getInstagramSettings } from 'src/logic-functions/utils/get-instagram-settings.util';
+import { hasInstagramUserSentMessage } from 'src/logic-functions/utils/has-instagram-user-sent-message.util';
 import { handleInstagramHistoryImportChatJobError } from 'src/logic-functions/utils/handle-instagram-history-import-chat-job-error.util';
-import { mapInstagramMessages } from 'src/logic-functions/utils/map-instagram-messages.util';
 import { resolveInstagramChatPersons } from 'src/logic-functions/utils/resolve-instagram-chat-persons.util';
 import { setInstagramChatPersonAvatars } from 'src/logic-functions/utils/set-instagram-chat-person-avatars.util';
 import { isInstagramChatSelected } from 'src/logic-functions/utils/is-instagram-chat-selected.util';
@@ -30,7 +32,6 @@ import { scheduleNextInstagramHistoryImportContacts } from 'src/logic-functions/
 import { toInstagramCounterparts } from 'src/logic-functions/utils/to-instagram-counterparts.util';
 import { withInstagramGroupParticipants } from 'src/logic-functions/utils/with-instagram-group-participants.util';
 import { getUnipileChatIfExists } from 'src/unipile/utils/get-unipile-chat-if-exists.util';
-import { listUnipileChatMessagesPage } from 'src/unipile/utils/list-unipile-chat-messages-page.util';
 
 const importChatContacts = async ({
   payload,
@@ -110,22 +111,18 @@ const importChatContacts = async ({
   const chatPersons = await resolveInstagramChatPersons({
     settings,
     counterparts,
-    hasUserSentMessage: async () => {
-      const { items } = await listUnipileChatMessagesPage({
+    hasUserSentMessage: () =>
+      hasInstagramUserSentMessage({
         accountId: unipileAccountId,
         chatId: chat.id,
-      });
-
-      return mapInstagramMessages({
-        messages: items,
         channelHandle: channel.handle,
         counterparts,
-      }).some(({ message }) => message.is_sender);
-    },
+        deadlineAtMs,
+      }),
     isGroupChat: isInstagramGroupChat(chat),
   });
 
-  if (!isDefined(chatPersons) || chatPersons.personIdByHandle.size === 0) {
+  if (!isDefined(chatPersons)) {
     return skipChat('no contact to import it to');
   }
 
@@ -197,7 +194,7 @@ export default defineLogicFunction({
   universalIdentifier: INSTAGRAM_IMPORT_CHAT_CONTACTS_UNIVERSAL_IDENTIFIER,
   name: 'instagram-import-chat-contacts',
   description:
-    'Matches or creates the people of one past Instagram conversation, queues the import of its messages when it has at least one person, then moves on to the next conversation.',
+    'Matches or creates the people of one past Instagram conversation, queues the import of its messages when its import policy allows it, then moves on to the next conversation.',
   timeoutSeconds: INSTAGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS,
   retryLimit: INSTAGRAM_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
   handler: instagramImportChatContactsHandler,

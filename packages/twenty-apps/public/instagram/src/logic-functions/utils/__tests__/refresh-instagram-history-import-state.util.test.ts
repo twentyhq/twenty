@@ -143,11 +143,8 @@ describe('refreshInstagramHistoryImportState', () => {
     expect(mocks.kvStore.get(STATE_KEY)).toEqual(startedState);
   });
 
-  it('fails a run whose planner from before this format already finished', async () => {
+  it('fails a run whose planner finished without listing its conversations', async () => {
     mocks.kvStore.set(PLANNING_KEY, {
-      plannedChunkCount: 3,
-      plannedConversationCount: 45,
-      chunkCount: 3,
       planJobId: 'instagram-history-plan-run-1-0',
     });
     mockJobStates({ 'instagram-history-plan-run-1-0': 'COMPLETED' });

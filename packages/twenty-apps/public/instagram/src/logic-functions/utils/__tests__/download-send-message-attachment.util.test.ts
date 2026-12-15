@@ -52,7 +52,7 @@ describe('downloadSendMessageAttachmentOrThrow', () => {
     fetchMock.mockResolvedValue(new Response('a much longer report'));
 
     await expect(download(10)).rejects.toThrow(
-      'Attachment is larger than 10 bytes',
+      'Content is larger than 10 bytes',
     );
   });
 

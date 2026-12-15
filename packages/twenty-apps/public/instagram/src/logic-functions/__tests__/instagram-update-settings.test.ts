@@ -206,15 +206,16 @@ describe('instagramUpdateSettingsHandler', () => {
   it('replaces a running import and drops what it had listed', async () => {
     setHistoryImport('IMPORTING');
     mocks.kvStore.set('instagram-history-import-planning:connection-id:run-1', {
-      plannedChunkCount: 1,
-      plannedConversationCount: 20,
+      chatIds: ['chat-1'],
     });
 
     await updateSettings({ importPolicy: 'ALL' });
 
     expect(mocks.enqueueJobs).toHaveBeenCalledOnce();
     expect(
-      mocks.kvStore.has('instagram-history-import-planning:connection-id:run-1'),
+      mocks.kvStore.has(
+        'instagram-history-import-planning:connection-id:run-1',
+      ),
     ).toBe(false);
     expect(mocks.kvStore.get(HISTORY_KEY)).toEqual(
       expect.objectContaining({ status: 'IMPORTING', importPolicy: 'ALL' }),

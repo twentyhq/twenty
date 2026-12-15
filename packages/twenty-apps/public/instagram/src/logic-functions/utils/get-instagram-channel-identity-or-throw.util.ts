@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-sdk/utils';
 
+import { INSTAGRAM_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/instagram-owner-name-request-timeout-milliseconds.constant';
 import { getInstagramAccountHandle } from 'src/logic-functions/utils/get-instagram-account-handle.util';
 import { getInstagramProfileHandle } from 'src/logic-functions/utils/get-instagram-profile-handle.util';
 import { getInstagramUserName } from 'src/logic-functions/utils/get-instagram-user-name.util';
@@ -13,9 +14,12 @@ export const getInstagramChannelIdentityOrThrow = async (
   unipileAccountId: string,
 ): Promise<InstagramChannelIdentity> => {
   const account = await getUnipileAccount(unipileAccountId);
+  // Optional: a rate limited read must leave time for the account name fallback
   const profile = await getUnipileUser({
     accountId: unipileAccountId,
     userId: 'me',
+    deadlineAtMs:
+      Date.now() + INSTAGRAM_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS,
   }).catch(() => undefined);
   const handle =
     (isDefined(profile) ? getInstagramProfileHandle(profile) : undefined) ??

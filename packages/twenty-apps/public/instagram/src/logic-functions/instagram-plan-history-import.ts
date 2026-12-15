@@ -9,8 +9,10 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachment-deadline-margin-milliseconds.constant';
 import { INSTAGRAM_CHAT_OPTIONS_MAX_COUNT } from 'src/constants/instagram-chat-options-max-count.constant';
-import { INSTAGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS } from 'src/constants/instagram-import-history-timeout-seconds.constant';
-import { INSTAGRAM_INITIAL_SYNC_POLL_DELAY_MILLISECONDS } from 'src/constants/instagram-initial-sync-poll-delay-milliseconds.constant';
+import {
+  INSTAGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS,
+  INSTAGRAM_INITIAL_SYNC_POLL_DELAY_MILLISECONDS,
+} from 'src/constants/instagram-history-import-scheduling.constant';
 import { INSTAGRAM_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type InstagramPlanHistoryImportJobPayload } from 'src/logic-functions/types/instagram-plan-history-import-job-payload.type';
 import { failInstagramHistoryImportJob } from 'src/logic-functions/utils/fail-instagram-history-import-job.util';
@@ -85,7 +87,10 @@ const listChatsToImport = async ({
 }: {
   connectedAccountId: string;
   unipileAccountId: string;
-  state: Pick<InstagramHistoryImportState, 'importPolicy' | 'conversationLimit'>;
+  state: Pick<
+    InstagramHistoryImportState,
+    'importPolicy' | 'conversationLimit'
+  >;
   deadlineAtMs: number;
 }): Promise<UnipileChat[]> => {
   if (state.importPolicy !== 'SELECTED') {

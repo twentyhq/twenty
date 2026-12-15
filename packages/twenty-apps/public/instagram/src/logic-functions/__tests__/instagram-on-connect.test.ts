@@ -126,6 +126,23 @@ describe('instagramOnConnectHandler', () => {
     );
   });
 
+  it('caps the profile read so a rate limited Unipile leaves time for the account name', async () => {
+    const startedAtMs = Date.now();
+
+    mocks.getUnipileUser.mockRejectedValue(new Error('rate limited'));
+
+    await instagramOnConnectHandler(PAYLOAD);
+
+    const [{ deadlineAtMs }] = mocks.getUnipileUser.mock.calls[0];
+
+    expect(deadlineAtMs - startedAtMs).toBeLessThanOrEqual(5_000);
+    expect(mocks.createMessageChannel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        handle: 'https://www.instagram.com/ada.lovelace',
+      }),
+    );
+  });
+
   it('fails the connection when Unipile exposes no username for the account', async () => {
     mocks.getUnipileAccount.mockResolvedValue({
       id: 'acc_1',

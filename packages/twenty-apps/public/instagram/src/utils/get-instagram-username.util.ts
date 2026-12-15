@@ -5,7 +5,6 @@ const INSTAGRAM_USERNAME_PATTERN = /^[a-z0-9._]{1,30}$/;
 const INSTAGRAM_PROFILE_URL_PATTERN =
   /^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/([^/?#]+)\/?(?:[?#].*)?$/i;
 
-// Accepts a username, an @username or a profile URL, and returns the lowercase username
 export const getInstagramUsername = (
   value: string | null | undefined,
 ): string | undefined => {

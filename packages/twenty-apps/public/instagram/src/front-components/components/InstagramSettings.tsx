@@ -1,18 +1,9 @@
-import 'twenty-ui/style.css';
-import 'twenty-ui/theme-dark.css';
-import 'twenty-ui/theme-light.css';
-
 import styled from '@emotion/styled';
 import { Fragment, useRef, useState } from 'react';
-import { enqueueSnackbar, t, useColorScheme } from 'twenty-sdk/front-component';
+import { enqueueSnackbar, t } from 'twenty-sdk/front-component';
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
-import {
-  THEME_DARK,
-  THEME_LIGHT,
-  ThemeProvider,
-  themeCssVariables,
-} from 'twenty-ui/theme';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { INSTAGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/instagram-settings-route-paths.constant';
 import { InstagramAccountBanners } from 'src/front-components/components/InstagramAccountBanners';
@@ -56,7 +47,6 @@ type InstagramSettingsState =
   | { step: 'ready'; view: InstagramSettingsView };
 
 export const InstagramSettings = () => {
-  const colorScheme = useColorScheme();
   const [state, setState] = useState<InstagramSettingsState>({
     step: 'loading',
   });
@@ -202,92 +192,85 @@ export const InstagramSettings = () => {
     view?.isConnected && view.historyImport?.status === 'IMPORTING';
 
   return (
-    <ThemeProvider
-      colorScheme={colorScheme}
-      theme={colorScheme === 'dark' ? THEME_DARK : THEME_LIGHT}
-    >
-      <StyledContainer>
-        <OnMountEffect onMount={loadSettings} />
-        {isImportingHistory && (
-          <TimeoutEffect
-            key={pollCount}
-            delayMilliseconds={HISTORY_IMPORT_POLL_MILLISECONDS}
-            onTimeout={loadSettings}
-          />
-        )}
-        {state.step === 'loading' && <InstagramSettingsSkeleton />}
-        {state.step === 'unavailable' && (
-          <InlineBanner
-            layout="compact"
-            status="error"
-            action={
-              <InlineBanner.Action onClick={loadSettings}>
-                {t('Retry')}
-              </InlineBanner.Action>
-            }
-          >
-            {t('Could not load Instagram settings.')}
-          </InlineBanner>
-        )}
-        {view?.isConnected === false && (
-          <Section.Root>
-            <Section.Header
-              title={t('Account')}
-              description={t(
-                'Connect your Instagram account to choose what gets synced.',
-              )}
-            />
-          </Section.Root>
-        )}
-        {view?.isConnected === true && (
-          <Fragment key={view.connection.id}>
-            {view.connections.length > 1 && (
-              <InstagramConnectionSelect
-                connections={view.connections}
-                selectedConnectionId={view.connection.id}
-                onChange={handleConnectionChange}
-              />
+    <StyledContainer>
+      <OnMountEffect onMount={loadSettings} />
+      {isImportingHistory && (
+        <TimeoutEffect
+          key={pollCount}
+          delayMilliseconds={HISTORY_IMPORT_POLL_MILLISECONDS}
+          onTimeout={loadSettings}
+        />
+      )}
+      {state.step === 'loading' && <InstagramSettingsSkeleton />}
+      {state.step === 'unavailable' && (
+        <InlineBanner
+          layout="compact"
+          status="error"
+          action={
+            <InlineBanner.Action onClick={loadSettings}>
+              {t('Retry')}
+            </InlineBanner.Action>
+          }
+        >
+          {t('Could not load Instagram settings.')}
+        </InlineBanner>
+      )}
+      {view?.isConnected === false && (
+        <Section.Root>
+          <Section.Header
+            title={t('Account')}
+            description={t(
+              'Connect your Instagram account to choose what gets synced.',
             )}
-            <InstagramAccountBanners
-              isAuthFailed={view.connection.isAuthFailed}
-              historyImport={view.historyImport}
-              isImportRetrying={isImportRetrying}
-              onRetryImport={handleRetryImport}
+          />
+        </Section.Root>
+      )}
+      {view?.isConnected === true && (
+        <Fragment key={view.connection.id}>
+          {view.connections.length > 1 && (
+            <InstagramConnectionSelect
+              connections={view.connections}
+              selectedConnectionId={view.connection.id}
+              onChange={handleConnectionChange}
             />
-            <InstagramAccountField
-              name={view.connection.name}
-              handle={view.connection.handle}
-              historyImport={view.historyImport}
-              importProgress={
-                importProgress?.runId === view.historyImport?.runId
-                  ? importProgress?.progress
-                  : undefined
-              }
-            />
-            <InstagramImportSection
-              connectedAccountId={view.connection.id}
-              importPolicy={view.settings.importPolicy}
-              selectedChats={view.settings.selectedChats}
-              onChange={(importPolicy) =>
-                handleSettingsChange({ importPolicy })
-              }
-              onSelectedChatsChange={(selectedChats) =>
-                handleSettingsChange({ selectedChats })
-              }
-            />
-            <InstagramVisibilitySection
-              visibility={view.settings.visibility}
-              onChange={(visibility) => handleSettingsChange({ visibility })}
-            />
-            <InstagramContactAutoCreationSection
-              policy={view.settings.contactAutoCreationPolicy}
-              onChange={(contactAutoCreationPolicy) =>
-                handleSettingsChange({ contactAutoCreationPolicy })
-              }
-            />
-          </Fragment>
-        )}
-      </StyledContainer>
-    </ThemeProvider>
+          )}
+          <InstagramAccountBanners
+            isAuthFailed={view.connection.isAuthFailed}
+            historyImport={view.historyImport}
+            isImportRetrying={isImportRetrying}
+            onRetryImport={handleRetryImport}
+          />
+          <InstagramAccountField
+            name={view.connection.name}
+            handle={view.connection.handle}
+            historyImport={view.historyImport}
+            importProgress={
+              importProgress?.runId === view.historyImport?.runId
+                ? importProgress?.progress
+                : undefined
+            }
+          />
+          <InstagramImportSection
+            connectedAccountId={view.connection.id}
+            importPolicy={view.settings.importPolicy}
+            selectedChats={view.settings.selectedChats}
+            onChange={(importPolicy) => handleSettingsChange({ importPolicy })}
+            onSelectedChatsChange={(selectedChats) =>
+              handleSettingsChange({ selectedChats })
+            }
+          />
+          <InstagramVisibilitySection
+            visibility={view.settings.visibility}
+            onChange={(visibility) => handleSettingsChange({ visibility })}
+          />
+          <InstagramContactAutoCreationSection
+            policy={view.settings.contactAutoCreationPolicy}
+            onChange={(contactAutoCreationPolicy) =>
+              handleSettingsChange({ contactAutoCreationPolicy })
+            }
+          />
+        </Fragment>
+      )}
+    </StyledContainer>
   );
 };

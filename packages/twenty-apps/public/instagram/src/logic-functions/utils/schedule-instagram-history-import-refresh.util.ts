@@ -1,6 +1,6 @@
 import { enqueueJobs } from 'twenty-sdk/logic-function';
 
-import { INSTAGRAM_HISTORY_IMPORT_REFRESH_INTERVAL_MILLISECONDS } from 'src/constants/instagram-history-import-refresh-interval-milliseconds.constant';
+import { INSTAGRAM_HISTORY_IMPORT_REFRESH_INTERVAL_MILLISECONDS } from 'src/constants/instagram-history-import-scheduling.constant';
 import { INSTAGRAM_REFRESH_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
 export const scheduleInstagramHistoryImportRefresh = async ({

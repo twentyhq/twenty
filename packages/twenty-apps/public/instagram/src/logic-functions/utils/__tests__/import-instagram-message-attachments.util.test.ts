@@ -194,6 +194,42 @@ describe('importInstagramMessageAttachments', () => {
     ]);
   });
 
+  it('fails the import on a temporary download failure instead of attaching a partial set', async () => {
+    const unavailableError = Object.assign(
+      new Error('Unipile download message attachment failed (503)'),
+      { status: 503 },
+    );
+
+    mocks.downloadUnipileMessageAttachment
+      .mockResolvedValueOnce(Buffer.from('image'))
+      .mockRejectedValueOnce(unavailableError);
+
+    await expect(
+      importAttachments({
+        attachments: [
+          { id: 'img-1', type: 'img', mimetype: 'image/png' },
+          { id: 'img-2', type: 'img', mimetype: 'image/png' },
+        ],
+      }),
+    ).rejects.toBe(unavailableError);
+    expect(mocks.uploadMessageAttachment).not.toHaveBeenCalled();
+  });
+
+  it('fails the import on a temporary upload failure instead of attaching a partial set', async () => {
+    const networkError = new TypeError('fetch failed');
+
+    mocks.uploadMessageAttachment.mockRejectedValueOnce(networkError);
+
+    await expect(
+      importAttachments({
+        attachments: [
+          { id: 'img-1', type: 'img', mimetype: 'image/png' },
+          { id: 'img-2', type: 'img', mimetype: 'image/png' },
+        ],
+      }),
+    ).rejects.toBe(networkError);
+  });
+
   it('drops a file that fails to upload and keeps the others', async () => {
     mocks.uploadMessageAttachment.mockRejectedValueOnce(
       new Error('upload failed'),

@@ -9,6 +9,7 @@ import { INSTAGRAM_ATTACHMENT_MAX_SIZE_BYTES } from 'src/constants/instagram-att
 import { INSTAGRAM_IMPORTED_ATTACHMENT_TYPES } from 'src/constants/instagram-imported-attachment-types.constant';
 import { type InstagramMessageAttachments } from 'src/logic-functions/types/instagram-message-attachments.type';
 import { buildInstagramAttachmentFilename } from 'src/logic-functions/utils/build-instagram-attachment-filename.util';
+import { isTransientInstagramError } from 'src/logic-functions/utils/is-transient-instagram-error.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipileMessageAttachment } from 'src/unipile/types/unipile-message-attachment.type';
 import { downloadUnipileMessageAttachment } from 'src/unipile/utils/download-unipile-message-attachment.util';
@@ -119,7 +120,17 @@ export const importInstagramMessageAttachments = async ({
           downloadedAttachments.push({ attachment, content });
         }
       } catch (error) {
-        if (error instanceof UnipileRateLimitError) {
+        if (Date.now() >= deadlineAtMs) {
+          warnDeadlineReached(message);
+
+          return importedCount;
+        }
+
+        // Committing the rest would mark the message as having attachments, so the missing file is never retried
+        if (
+          error instanceof UnipileRateLimitError ||
+          isTransientInstagramError(error)
+        ) {
           throw error;
         }
 
@@ -155,6 +166,10 @@ export const importInstagramMessageAttachments = async ({
         );
       } catch (error) {
         hasUploadFailedAtDeadline ||= Date.now() >= deadlineAtMs;
+
+        if (!hasUploadFailedAtDeadline && isTransientInstagramError(error)) {
+          throw error;
+        }
 
         warnAttachmentNotImported({
           attachmentId: attachment.id,
