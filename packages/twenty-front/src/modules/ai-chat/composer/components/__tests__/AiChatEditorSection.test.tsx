@@ -115,24 +115,6 @@ describe('AiChatEditorSection', () => {
     );
   });
 
-  it.each([
-    'Add files, records or skills',
-    'Context and usage, context window unavailable',
-  ])(
-    'keeps focus in the message editor when "%s" is pressed',
-    async (actionName) => {
-      renderEditorSection({ threadId: NEW_CHAT_THREAD_ID });
-      editor.view.dom.focus();
-
-      await userEvent.pointer({
-        keys: '[MouseLeft>]',
-        target: screen.getByRole('button', { name: actionName }),
-      });
-
-      expect(editor.view.dom).toHaveFocus();
-    },
-  );
-
   it('waits for the permissions of an existing chat', () => {
     renderEditorSection({ threadId: '20202020-7c1e-4a0f-9d2b-3f4e5a6b7c8e' });
 

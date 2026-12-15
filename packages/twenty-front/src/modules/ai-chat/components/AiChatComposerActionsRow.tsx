@@ -1,8 +1,9 @@
 import { styled } from '@linaria/react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useContext, useState } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiModelTierDropdown } from '@/ai-chat/components/AiModelTierDropdown';
+import { AiChatApprovalComposerContext } from '@/ai-chat/contexts/AiChatApprovalComposerContext';
 import { AiChatComposerActionsRowContext } from '@/ai-chat/contexts/AiChatComposerActionsRowContext';
 import { aiModelsState } from '@/client-config/states/aiModelsState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -13,7 +14,7 @@ const StyledActionsRow = styled.div`
   gap: ${themeCssVariables.spacing[2]};
   width: 100%;
 
-  [data-approval-composer] & {
+  &[data-approval-composer] {
     bottom: ${themeCssVariables.spacing[2]};
     inset-inline: ${themeCssVariables.spacing[2]};
     position: absolute;
@@ -29,7 +30,7 @@ const StyledActionsRow = styled.div`
     }
   }
 
-  [data-compact-composer] & {
+  &[data-compact-composer] {
     bottom: calc(
       ${themeCssVariables.spacing[2]} - var(--composer-border-width)
     );
@@ -71,11 +72,18 @@ export const AiChatComposerActionsRow = ({
   isModelPickerHidden = false,
 }: AiChatComposerActionsRowProps) => {
   const aiModels = useAtomStateValue(aiModelsState);
+  const { hasApprovalComposer, isCompact } = useContext(
+    AiChatApprovalComposerContext,
+  );
   const [actionsRowElement, setActionsRowElement] =
     useState<HTMLDivElement | null>(null);
 
   return (
-    <StyledActionsRow ref={setActionsRowElement}>
+    <StyledActionsRow
+      ref={setActionsRowElement}
+      data-approval-composer={hasApprovalComposer || undefined}
+      data-compact-composer={isCompact || undefined}
+    >
       <StyledLeftActions>
         <AiChatComposerActionsRowContext.Provider value={actionsRowElement}>
           {leftActions}

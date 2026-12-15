@@ -12,6 +12,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { aiChatInputIsEmptyFamilySelector } from '@/ai-chat/states/selectors/aiChatInputIsEmptyFamilySelector';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
+import { AiChatApprovalComposerContext } from '@/ai-chat/contexts/AiChatApprovalComposerContext';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { AiChatApprovalPagerChip } from '@/ai-chat/tool-calls/components/AiChatApprovalPagerChip';
 import { AiChatPendingRequestsPager } from '@/ai-chat/tool-calls/components/AiChatPendingRequestsPager';
@@ -109,8 +110,16 @@ export const AiChatPendingAskGate = ({
   const isCompact =
     hasApprovalComposer && canCollapse && isInputEmpty && !isComposerEditing;
 
-  const handlePagerMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    if (isComposerEditing) {
+  // Safari focuses nothing when a button is pressed, so the editor would blur to nowhere and collapse the composer before the click lands.
+  const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+    if (
+      isComposerEditing &&
+      event.target instanceof Element &&
+      event.currentTarget.contains(event.target) &&
+      !isDefined(
+        event.target.closest('[contenteditable="true"], input, textarea'),
+      )
+    ) {
       event.preventDefault();
     }
   };
@@ -165,13 +174,18 @@ export const AiChatPendingAskGate = ({
           onFocus={handleFocus}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
+          onMouseDown={handleMouseDown}
         >
           {hasPager && hasApprovalComposer && (
-            <StyledPagerSlot onMouseDown={handlePagerMouseDown}>
+            <StyledPagerSlot>
               <AiChatPendingRequestsPager navigation={navigation} />
             </StyledPagerSlot>
           )}
-          {children}
+          <AiChatApprovalComposerContext.Provider
+            value={{ hasApprovalComposer, isCompact }}
+          >
+            {children}
+          </AiChatApprovalComposerContext.Provider>
         </StyledComposer>
       )}
     </StyledInputStack>

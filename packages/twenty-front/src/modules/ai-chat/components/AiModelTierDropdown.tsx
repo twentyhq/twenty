@@ -62,7 +62,6 @@ export const AiModelTierDropdown = ({
             selectedTier={selectedTier}
             label={tierLabel}
             disabled={disabled}
-            onMouseDown={(event) => event.preventDefault()}
           />
         }
       />

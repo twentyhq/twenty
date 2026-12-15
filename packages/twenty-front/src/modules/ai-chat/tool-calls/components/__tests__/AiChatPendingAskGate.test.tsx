@@ -552,6 +552,29 @@ describe('AiChatPendingAskGate', () => {
     expect(getComposer()).toHaveAttribute('data-compact-composer');
   });
 
+  it('keeps focus in the message editor when a composer action is pressed', async () => {
+    mockPendingToolCalls([EMAIL_APPROVAL]);
+
+    render(
+      <I18nProvider i18n={i18n}>
+        <AiChatPendingAskGate>
+          <textarea aria-label="Message" />
+          <button type="button">Attach files</button>
+        </AiChatPendingAskGate>
+      </I18nProvider>,
+    );
+
+    const input = screen.getByRole('textbox', { name: 'Message' });
+    await userEvent.click(input);
+    await userEvent.pointer({
+      keys: '[MouseLeft>]',
+      target: screen.getByRole('button', { name: 'Attach files' }),
+    });
+
+    expect(input).toHaveFocus();
+    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
+  });
+
   it.each([4, 15])(
     'keeps the composer expanded through all %i requests while editing',
     async (count) => {
