@@ -196,6 +196,35 @@ export class AlloApiService {
     return { id: data.id, signingSecret: data.signing_secret };
   }
 
+  // A call without a recording, or one the key's user may not play, has no link to give
+  async findRecordingDownloadUrlOrThrow(
+    callId: string,
+  ): Promise<string | null> {
+    const request: AlloRequest = {
+      method: 'GET',
+      path: `/v2/api/conversations/items/${encodeURIComponent(callId)}/recording`,
+    };
+
+    try {
+      const data = await this.requestDataOrThrow(request);
+
+      if (!isJsonRecord(data) || !isNonEmptyString(data.url)) {
+        throw new AlloInvalidResponseError(request);
+      }
+
+      return data.url;
+    } catch (error) {
+      if (
+        error instanceof AlloApiError &&
+        (error.status === 403 || error.status === 404)
+      ) {
+        return null;
+      }
+
+      throw error;
+    }
+  }
+
   async deleteWebhooksOrThrow(webhookIds: string[]): Promise<void> {
     for (const webhookId of webhookIds) {
       await this.deleteWebhookUnlessGoneOrThrow(webhookId);

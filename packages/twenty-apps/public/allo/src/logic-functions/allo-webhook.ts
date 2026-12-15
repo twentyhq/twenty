@@ -7,7 +7,8 @@ export default defineLogicFunction({
   universalIdentifier: ALLO_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'allo-webhook',
   description:
-    'Checks the signature of an Allo call.completed delivery and saves the finished call as a Call in Twenty.',
-  timeoutSeconds: 20,
+    'Checks the signature of an Allo delivery and saves the call, its answer time, its recording and its summary edits in Twenty.',
+  // Room to download the recording from Allo and upload it to Twenty
+  timeoutSeconds: 120,
   handler: alloWebhookHandler,
 });

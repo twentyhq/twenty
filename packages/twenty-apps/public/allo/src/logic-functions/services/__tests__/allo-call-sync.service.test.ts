@@ -36,6 +36,10 @@ const CALL: AlloCallCompletedEvent = {
   toName: 'Marie Dupont',
   lengthInMinutes: 2,
   userEmail: 'John@Acme.com',
+  hasRecording: false,
+  recordingDownloadUrl: null,
+  summary: null,
+  transcriptions: [],
 };
 
 const UNNAMED_CALL: AlloCallCompletedEvent = { ...CALL, toName: null };
@@ -131,7 +135,6 @@ describe('AlloCallSyncService', () => {
         direction: 'OUTBOUND',
         status: 'ANSWERED',
         startedAt: '2026-12-09T09:00:00.000Z',
-        answeredAt: null,
         endedAt: '2026-12-09T09:02:00.000Z',
         externalId: 'cll_1',
         applicationId: 'application-1',

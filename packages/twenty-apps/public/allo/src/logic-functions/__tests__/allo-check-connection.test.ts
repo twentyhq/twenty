@@ -81,6 +81,12 @@ describe('alloCheckConnectionHandler', () => {
     await expect(checkConnectionOrThrow()).resolves.toEqual({ status: 'OK' });
   });
 
+  it('should report nothing for a webhook made before summary edits and answers were sent', async () => {
+    useAlloWebhooks([{ ...STORED_WEBHOOK, topics: ['call.completed'] }]);
+
+    await expect(checkConnectionOrThrow()).resolves.toEqual({ status: 'OK' });
+  });
+
   it.each([
     {
       missing: 'no webhook is stored yet',

@@ -10,6 +10,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
+import { ALLO_WEBHOOK_TOPICS } from 'src/constants/allo-webhook-topics.constant';
 import {
   AlloApiService,
   type AlloWebhook,
@@ -151,10 +152,15 @@ export class AlloWebhookRegistrationService {
       return 'KEY_REJECTED';
     }
 
+    // A webhook made before the other topics existed still delivers calls
     return connectionWebhooks.some(
       (webhook) =>
         webhook.id === registration.webhookId &&
-        this.isReusableWebhook({ webhook, webhookUrl }),
+        this.isReusableWebhook({
+          webhook,
+          webhookUrl,
+          requiredTopics: [ALLO_CALL_COMPLETED_TOPIC],
+        }),
     )
       ? 'DELIVERING'
       : 'NOT_DELIVERING';
@@ -300,14 +306,16 @@ export class AlloWebhookRegistrationService {
   private isReusableWebhook({
     webhook,
     webhookUrl,
+    requiredTopics = ALLO_WEBHOOK_TOPICS,
   }: {
     webhook: Pick<AlloWebhook, 'isEnabled' | 'url' | 'topics'>;
     webhookUrl: string;
+    requiredTopics?: string[];
   }): boolean {
     return (
       webhook.isEnabled &&
       webhook.url === webhookUrl &&
-      webhook.topics.includes(ALLO_CALL_COMPLETED_TOPIC)
+      requiredTopics.every((topic) => webhook.topics.includes(topic))
     );
   }
 
@@ -319,7 +327,7 @@ export class AlloWebhookRegistrationService {
         await this.getAlloApiServiceOrThrow()
       ).createWebhookOrThrow({
         url: webhookUrl,
-        topics: [ALLO_CALL_COMPLETED_TOPIC],
+        topics: ALLO_WEBHOOK_TOPICS,
       });
 
       return { webhookId: id, signingSecret };
@@ -382,7 +390,7 @@ export class AlloWebhookRegistrationService {
     );
   }
 
-  private async getAlloApiServiceOrThrow(): Promise<AlloApiService> {
+  async getAlloApiServiceOrThrow(): Promise<AlloApiService> {
     const apiKey = await this.findApiKeyOrThrow();
 
     if (!isDefined(apiKey)) {

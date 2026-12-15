@@ -61,14 +61,9 @@ const getCallStatus = (
   return 'NO_ANSWER';
 };
 
-export const buildAlloCallSyncFields = ({
-  call,
-  applicationId,
-}: {
-  call: AlloCallCompletedEvent;
-  applicationId: string;
-}): CallSyncFields => {
-  const direction = getCallDirection(call);
+export const buildAlloCallTitleAndTimes = (
+  call: AlloCallCompletedEvent,
+): Pick<CallSyncFields, 'title' | 'startedAt' | 'endedAt'> => {
   const startedAt = parseDate(call.startDate);
   const endedAt = computeEndedAt({
     startedAt,
@@ -78,11 +73,26 @@ export const buildAlloCallSyncFields = ({
 
   return {
     title: `Call with ${externalParty.name ?? externalParty.number ?? 'unknown number'}`,
-    direction,
-    status: getCallStatus(call),
     startedAt: startedAt?.toISOString() ?? null,
-    answeredAt: null,
     endedAt: endedAt?.toISOString() ?? null,
+  };
+};
+
+export const buildAlloCallSyncFields = ({
+  call,
+  applicationId,
+}: {
+  call: AlloCallCompletedEvent;
+  applicationId: string;
+}): CallSyncFields => {
+  const { title, startedAt, endedAt } = buildAlloCallTitleAndTimes(call);
+
+  return {
+    title,
+    direction: getCallDirection(call),
+    status: getCallStatus(call),
+    startedAt,
+    endedAt,
     externalId: call.id,
     applicationId,
   };

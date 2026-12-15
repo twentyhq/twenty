@@ -60,14 +60,18 @@ export class AlloCallSyncService {
 
   async syncCallOrThrow(
     call: AlloCallCompletedEvent,
+    { answeredAt }: { answeredAt?: string } = {},
   ): Promise<AlloCallSyncResult> {
     const callId = computeAlloRecordId(`call:${call.id}`);
     const outcome = await this.upsertCallOrThrow({
       callId,
-      fields: buildAlloCallSyncFields({
-        call,
-        applicationId: this.applicationId,
-      }),
+      fields: {
+        ...buildAlloCallSyncFields({
+          call,
+          applicationId: this.applicationId,
+        }),
+        ...(isNonEmptyString(answeredAt) && { answeredAt }),
+      },
     });
 
     if (outcome === 'SKIPPED_DELETED') {
@@ -106,6 +110,50 @@ export class AlloCallSyncService {
       : 0;
 
     return { outcome, createdParticipantCount, createdTargetCount };
+  }
+
+  // Allo sends no call id with call.answered, so the call is found by its start time and direction
+  async setAnsweredAtOrThrow({
+    startedAt,
+    direction,
+    answeredAt,
+  }: {
+    startedAt: string;
+    direction: string | null;
+    answeredAt: string;
+  }): Promise<boolean> {
+    const { calls } = await this.coreApiClient.query({
+      calls: {
+        __args: {
+          filter: {
+            startedAt: { eq: startedAt },
+            direction: {
+              eq: direction === 'OUTBOUND' ? 'OUTBOUND' : 'INBOUND',
+            },
+            applicationId: { eq: this.applicationId },
+          },
+          first: 2,
+        },
+        edges: { node: { id: true } },
+      },
+    });
+
+    if (!isDefined(calls)) {
+      throw new Error('Calls query returned no connection');
+    }
+
+    const [match, ...otherMatches] = calls.edges;
+
+    if (!isDefined(match) || isNonEmptyArray(otherMatches)) {
+      return false;
+    }
+
+    await this.updateCallOrThrow({
+      callId: match.node.id,
+      fields: { answeredAt },
+    });
+
+    return true;
   }
 
   // Same targets core gives emails and meetings: the person, their company and their opportunities
@@ -253,7 +301,7 @@ export class AlloCallSyncService {
     fields,
   }: {
     callId: string;
-    fields: CallSyncFields;
+    fields: Partial<CallSyncFields>;
   }): Promise<void> {
     await this.coreApiClient.mutation({
       updateCall: {

@@ -14,6 +14,10 @@ const INBOUND_CALL: AlloCallCompletedEvent = {
   toName: 'Acme',
   lengthInMinutes: 5.5,
   userEmail: null,
+  hasRecording: false,
+  recordingDownloadUrl: null,
+  summary: null,
+  transcriptions: [],
 };
 
 const build = (call: Partial<AlloCallCompletedEvent> = {}) =>
@@ -29,7 +33,6 @@ describe('buildAlloCallSyncFields', () => {
       direction: 'INBOUND',
       status: 'ANSWERED',
       startedAt: '2026-12-09T09:00:00.000Z',
-      answeredAt: null,
       endedAt: '2026-12-09T09:05:30.000Z',
       externalId: 'cll_1',
       applicationId: 'application-1',
