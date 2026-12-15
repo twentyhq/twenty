@@ -254,7 +254,8 @@ export const SidePanelEmailBlockSettingsPage = () => {
   const activeEmailEditor = useAtomStateValue(activeEmailEditorState);
 
   if (
-    activeEmailEditor?.mode !== 'rich' ||
+    !isDefined(activeEmailEditor) ||
+    activeEmailEditor.mode !== 'rich' ||
     activeEmailEditor.editor.isDestroyed
   ) {
     return (
