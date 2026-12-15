@@ -878,6 +878,18 @@ export class WorkspaceService {
     workspaceId: string;
     activationStatus: WorkspaceActivationStatus;
   }): Promise<void> {
+    const hasUpgradeCursor = (
+      await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName([
+        workspaceId,
+      ])
+    ).has(workspaceId);
+
+    if (hasUpgradeCursor) {
+      await this.workspaceRepository.update(workspaceId, { activationStatus });
+
+      return;
+    }
+
     const lastAttemptedInstanceCommand =
       await this.upgradeMigrationService.getLastAttemptedInstanceCommandOrThrow();
 
