@@ -1,10 +1,8 @@
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CALL_ANSWER_MATCH_TOLERANCE_MILLISECONDS } from 'src/constants/allo-call-answer-match-tolerance-milliseconds.constant';
-import { type AlloCallAnsweredEvent } from 'src/logic-functions/types/allo-call-answered-event.type';
+import { type AlloCallAnswer } from 'src/logic-functions/types/allo-call-answer.type';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
-
-type AlloCallAnswer = Pick<AlloCallAnsweredEvent, 'startedAt' | 'answeredAt'>;
 
 const ONE_MINUTE_MILLISECONDS = 60_000;
 
