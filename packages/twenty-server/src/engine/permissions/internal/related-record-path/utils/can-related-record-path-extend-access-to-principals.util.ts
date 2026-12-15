@@ -15,7 +15,10 @@ const canMainRolesAccessSomeRecords = ({
   metadataMaps,
   flatObjectMetadata,
   operationType,
-}: PermissionsObjectAccessRequest): boolean =>
+}: Pick<
+  PermissionsObjectAccessRequest,
+  'principals' | 'metadataMaps' | 'flatObjectMetadata' | 'operationType'
+>): boolean =>
   principals.mainPrincipal.roleIds.some((roleId) => {
     const objectRecordsPermissions =
       metadataMaps.rolesPermissions[roleId]?.objects[flatObjectMetadata.id];
