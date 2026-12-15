@@ -1,8 +1,14 @@
+import {
+  type ExtendedUIMessagePart,
+  isSilentAgentChatMessageParts,
+} from 'twenty-shared/ai';
+
 import { AgentChatTurnCancellationReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-turn-cancellation-reason.enum';
 import {
   classifyAgentChatTurnOutcome,
   resolveSupersededTurnOutcome,
 } from 'src/engine/metadata-modules/ai/ai-chat/utils/classify-agent-chat-turn-outcome.util';
+import { hasReplyText } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-reply-text.util';
 
 const baseTurn = {
   hasText: true,
@@ -99,8 +105,18 @@ describe('classifyAgentChatTurnOutcome', () => {
   });
 
   it('counts an empty reply as a no_text failure', () => {
+    const parts: ExtendedUIMessagePart[] = [
+      { type: 'step-start' },
+      { type: 'reasoning', text: '', state: 'done' },
+      { type: 'text', text: '  ' },
+    ];
+
     expect(
-      classifyAgentChatTurnOutcome({ ...baseTurn, hasText: false }),
+      classifyAgentChatTurnOutcome({
+        ...baseTurn,
+        hasText: hasReplyText(parts),
+        isSilent: isSilentAgentChatMessageParts(parts),
+      }),
     ).toEqual({ kind: 'failed', failurePhase: 'no_text' });
   });
 
