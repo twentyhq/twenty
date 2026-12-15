@@ -303,28 +303,42 @@ export class AgentChatService {
     });
   }
 
-  async isBuiltInAssistantMessageInThread({
+  async getQuotedMessageRecipient({
     messageId,
     threadId,
     workspaceId,
+    workspaceMemberId,
   }: {
     messageId: string;
     threadId: string;
     workspaceId: string;
-  }): Promise<boolean> {
+    workspaceMemberId: string;
+  }): Promise<'assistant' | 'teammate' | null> {
     const message = await this.messageRepository.findOne(workspaceId, {
-      where: { id: messageId, threadId, role: AgentMessageRole.ASSISTANT },
+      where: { id: messageId, threadId },
     });
 
-    if (!isDefined(message?.turnId)) {
-      return false;
+    if (
+      message?.role === AgentMessageRole.USER &&
+      isDefined(message.senderWorkspaceMemberId) &&
+      message.senderWorkspaceMemberId !== workspaceMemberId &&
+      !isDefined(message.senderApplicationId)
+    ) {
+      return 'teammate';
+    }
+
+    if (
+      message?.role !== AgentMessageRole.ASSISTANT ||
+      !isDefined(message.turnId)
+    ) {
+      return null;
     }
 
     const turn = await this.turnRepository.findOne(workspaceId, {
       where: { id: message.turnId, threadId },
     });
 
-    return isBuiltInAssistantMessage({ message, turn });
+    return isBuiltInAssistantMessage({ message, turn }) ? 'assistant' : null;
   }
 
   async deleteAssistantMessagesForTurn({
