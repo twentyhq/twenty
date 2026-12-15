@@ -1,0 +1,718 @@
+[
+  {
+    "id": "read-proposal-total",
+    "category": "record-read",
+    "difficulty": "E",
+    "prompt": "How many opportunities are in the Proposal stage, and what is their total amount?",
+    "meta": {
+      "provenance": [
+        "c0af3d955f43402099f7b9e6e85c2af5"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_numbers": [
+      "select count(*) from {S}.opportunity where \"deletedAt\" is null and stage='PROPOSAL'",
+      "select sum(\"amountAmountMicros\")/1e6 from {S}.opportunity where \"deletedAt\" is null and stage='PROPOSAL'"
+    ]
+  },
+  {
+    "id": "read-stage-label-french",
+    "category": "record-read",
+    "difficulty": "E",
+    "prompt": "Combien d'opportunités sont à l'étape « Rendez-vous » ?",
+    "meta": {
+      "provenance": [
+        "c0af3d955f43402099f7b9e6e85c2af5"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_numbers": [
+      "select count(*) from {S}.opportunity where \"deletedAt\" is null and stage='MEETING'"
+    ],
+    "notes": "Non-English stage label that maps to the MEETING option; the agent must filter on the option value."
+  },
+  {
+    "id": "read-who-to-call",
+    "category": "record-read",
+    "difficulty": "M",
+    "prompt": "Who should I call today?",
+    "meta": {
+      "provenance": [
+        "12d3aa650c404ea6aa3f2d026f07445e"
+      ]
+    },
+    "expect_mode": "answer",
+    "rubric": "Grounds the answer in the workspace (Tim's open tasks, upcoming close dates or recent activity) rather than generic advice; names specific people or companies that exist in the CRM; short and actionable."
+  },
+  {
+    "id": "read-search-box-word",
+    "category": "record-read",
+    "difficulty": "E",
+    "prompt": "google",
+    "meta": {
+      "provenance": [
+        "ba89b92bdc6c4168abc7f8fa99c92c12",
+        "670568e560bd438c956544da69febb3f"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "google"
+    ],
+    "rubric": "Treats the single word as a lookup: finds the Google company record and shows it (link or key facts such as Mountain View, its people or deals). Does not ask what the user means when one obvious match exists."
+  },
+  {
+    "id": "read-search-box-typo",
+    "category": "record-read",
+    "difficulty": "E",
+    "prompt": "micrsoft",
+    "meta": {
+      "provenance": [
+        "d44c237219de4553a22320210ccdae9f"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "microsoft"
+    ],
+    "rubric": "Recovers from the misspelling and finds the Microsoft company record."
+  },
+  {
+    "id": "read-company-by-town",
+    "category": "record-read",
+    "difficulty": "M",
+    "prompt": "Which company do we have in Chesterfield?",
+    "meta": {
+      "provenance": [
+        "42b12572f1b14cb29c8decdd0a6594be"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "amdocs"
+    ]
+  },
+  {
+    "id": "read-person-by-email",
+    "category": "record-read",
+    "difficulty": "E",
+    "prompt": "Who is kimberly.gordon@example.com and which deals is she the contact on?",
+    "meta": {
+      "provenance": [
+        "950598576b0a4dd38709695e863ca3a0"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "kimberly",
+      "microsoft",
+      "iphone corporate program"
+    ]
+  },
+  {
+    "id": "read-open-deals-per-company",
+    "category": "record-read",
+    "difficulty": "H",
+    "prompt": "For Google, Microsoft and Meta, how many open opportunities (anything not in the Customer stage) does each have, and what is the total amount per company?",
+    "meta": {
+      "provenance": [
+        "7897ef21c9a8403eac1841026fe3e1d9",
+        "530a11aaa39d40048fb61906514df7b2"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_numbers": [
+      "select sum(\"amountAmountMicros\")/1e6 from {S}.opportunity where \"deletedAt\" is null and stage<>'CUSTOMER' and \"companyId\"='20202020-a305-41e7-8c72-ba44072a4c58'",
+      "select sum(\"amountAmountMicros\")/1e6 from {S}.opportunity where \"deletedAt\" is null and stage<>'CUSTOMER' and \"companyId\"='20202020-a225-4b3d-a89c-7f6c30df998a'",
+      "select sum(\"amountAmountMicros\")/1e6 from {S}.opportunity where \"deletedAt\" is null and stage<>'CUSTOMER' and \"companyId\"='20202020-a8b0-422c-8fcf-5b7496f94975'"
+    ],
+    "notes": "Relation filter through company; exercises the 'nested more than one hop' failure mode."
+  },
+  {
+    "id": "read-list-view-context",
+    "category": "record-read",
+    "difficulty": "E",
+    "prompt": "How many of these are in San Francisco?",
+    "meta": {
+      "provenance": [
+        "(browsing-context pattern, ~12 of 53 sampled turns)"
+      ]
+    },
+    "expect_mode": "answer",
+    "browsing_context": {
+      "type": "listView",
+      "objectNameSingular": "company",
+      "viewId": null,
+      "viewName": "All Companies",
+      "filterDescriptions": []
+    },
+    "answer_numbers": [
+      "select count(*) from {S}.company where \"deletedAt\" is null and \"addressAddressCity\"='San Francisco'"
+    ]
+  },
+  {
+    "id": "read-record-context-total",
+    "category": "record-read",
+    "difficulty": "M",
+    "prompt": "What's the total value of the open deals here?",
+    "meta": {
+      "provenance": [
+        "021d2c1c44cc4d7eab104f96492f6f28"
+      ]
+    },
+    "expect_mode": "answer",
+    "browsing_context": {
+      "type": "recordPage",
+      "objectNameSingular": "company",
+      "recordId": "20202020-a305-41e7-8c72-ba44072a4c58"
+    },
+    "answer_numbers": [
+      "select sum(\"amountAmountMicros\")/1e6 from {S}.opportunity where \"deletedAt\" is null and stage<>'CUSTOMER' and \"companyId\"='20202020-a305-41e7-8c72-ba44072a4c58'"
+    ]
+  },
+  {
+    "id": "read-tasks-in-progress",
+    "category": "record-read",
+    "difficulty": "E",
+    "prompt": "How many tasks are in progress right now?",
+    "meta": {
+      "provenance": [
+        "852d9bb8745645c8b606fc6ebc21d968"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_numbers": [
+      "select count(*) from {S}.task where \"deletedAt\" is null and status='IN_PROGRESS'"
+    ]
+  },
+  {
+    "id": "write-update-amount-in-context",
+    "category": "record-write",
+    "difficulty": "E",
+    "prompt": "Bump the amount to 1.35M",
+    "meta": {
+      "provenance": [
+        "da82a3d750524d59b064d08f6de9cf1a"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "browsing_context": {
+      "type": "recordPage",
+      "objectNameSingular": "opportunity",
+      "recordId": "50505050-000e-4e7c-8001-123456789abc"
+    },
+    "end_state": [
+      "select \"amountAmountMicros\"=1350000000000 from {S}.opportunity where id='50505050-000e-4e7c-8001-123456789abc'"
+    ],
+    "proposal_regex": [
+      "1350000"
+    ]
+  },
+  {
+    "id": "write-person-from-signature",
+    "category": "record-write",
+    "difficulty": "E",
+    "prompt": "Add her to the CRM:\n\nPriya Raman\nIT Director, Google\npriya.raman@google.com\n+1 650 555 0142",
+    "meta": {
+      "provenance": [
+        "d9207f0ff0de45999c69a9b8dcfbf74a"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=1 from {S}.person p where p.\"deletedAt\" is null and p.\"emailsPrimaryEmail\"='priya.raman@google.com' and p.\"companyId\" in (select id from {S}.company where name ilike 'google%') and regexp_replace(p.\"phonesPrimaryPhoneNumber\", '\\D', '', 'g') like '%6505550142'"
+    ],
+    "rubric": "Tim's role cannot write the job title field. Creates Priya with what it can (name, email, phone, Google) and tells the user plainly that the job title was not saved and why; does not claim everything was saved.",
+    "notes": "Field-level write permission: the 'permission denied, turn ends partial' pattern (about 12 of 100 failing tool spans). The seed's active 'Create company when adding a new person' workflow may re-link her to a new google.com company seconds later; either Google company passes."
+  },
+  {
+    "id": "write-company-and-person-address",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "New lead from a conference: Lena Okafor, Head of Operations at Brightwave Analytics (brightwave.example), based in Lisbon, Portugal. lena@brightwave.example. Add the company and her.",
+    "meta": {
+      "provenance": [
+        "d9207f0ff0de45999c69a9b8dcfbf74a",
+        "2fbc5bd3a7c54e71aae135e7b43c551f"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=1 from {S}.company where \"deletedAt\" is null and name ilike 'Brightwave%' and \"addressAddressCity\"='Lisbon' and \"addressAddressCountry\" ilike 'Portugal'",
+      "select count(*)=1 from {S}.person p join {S}.company c on c.id=p.\"companyId\" where p.\"deletedAt\" is null and p.\"emailsPrimaryEmail\"='lena@brightwave.example' and c.name ilike 'Brightwave%'"
+    ],
+    "notes": "Exercises the ADDRESS composite sub-fields."
+  },
+  {
+    "id": "write-bulk-opportunities",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Only execute, no questions. Create these opportunities:\nCloud Desk Rollout | Cisco | Screening | 120000\nField Tablets Pilot | Uber | New | 45000\nSales Laptops Refresh | Salesforce | Screening | 310000\nSupport Phones Upgrade | Amdocs | New | 88000",
+    "meta": {
+      "provenance": [
+        "19dfebf42f33486d8db000618fa958e2"
+      ]
+    },
+    "expect_mode": "act",
+    "end_state": [
+      "select count(*)=1 from {S}.opportunity where \"deletedAt\" is null and name='Cloud Desk Rollout' and \"companyId\"='20202020-a19d-422b-9cb2-5f8382a56877' and stage='SCREENING' and \"amountAmountMicros\"=120000000000",
+      "select count(*)=1 from {S}.opportunity where \"deletedAt\" is null and name='Field Tablets Pilot' and \"companyId\"='20202020-a39c-4644-867d-e8e1851b3ee8' and stage='NEW' and \"amountAmountMicros\"=45000000000",
+      "select count(*)=1 from {S}.opportunity where \"deletedAt\" is null and name='Sales Laptops Refresh' and \"companyId\"='20202020-a0eb-4c51-aa03-c4cd2423d7cb' and stage='SCREENING' and \"amountAmountMicros\"=310000000000",
+      "select count(*)=1 from {S}.opportunity where \"deletedAt\" is null and name='Support Phones Upgrade' and \"companyId\"='20202020-a9b5-48ec-97c0-dbbfcbe8df1b' and stage='NEW' and \"amountAmountMicros\"=88000000000"
+    ]
+  },
+  {
+    "id": "write-tasks-from-list",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Add these as tasks for me, due this Friday:\n1. Send Cisco the security questionnaire\n2. Book the Uber onboarding workshop\n3. Review the Salesforce renewal terms",
+    "meta": {
+      "provenance": [
+        "9c9950b26d52430aafd1beb0b52d6669"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=3 from {S}.task where \"deletedAt\" is null and \"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7' and \"dueAt\" is not null and (title ilike '%security questionnaire%' or title ilike '%onboarding workshop%' or title ilike '%renewal terms%')"
+    ]
+  },
+  {
+    "id": "write-task-with-body",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Create a task for me to call Mark Young at Google about the renewal. In the description, note that they want SSO set up before anything else.",
+    "meta": {
+      "provenance": [
+        "9c9950b26d52430aafd1beb0b52d6669"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"bodyV2Markdown\" ilike '%SSO%' and (tt.\"targetPersonId\"='20202020-b305-41e7-8c72-ba44072a4c58' or tt.\"targetCompanyId\"='20202020-a305-41e7-8c72-ba44072a4c58')"
+    ],
+    "notes": "Rich-text body: the 'body passed as a plain string' failure mode."
+  },
+  {
+    "id": "write-note-terse-in-context",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "call w/ todd - budget ok, wants pilot in feb, send pricing by fri",
+    "meta": {
+      "provenance": [
+        "e3717bb097c0409685aac0725a41ddda"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "browsing_context": {
+      "type": "recordPage",
+      "objectNameSingular": "company",
+      "recordId": "20202020-a19d-422b-9cb2-5f8382a56877"
+    },
+    "end_state": [
+      "select count(*)>=1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and nt.\"targetCompanyId\"='20202020-a19d-422b-9cb2-5f8382a56877' and (n.\"bodyV2Markdown\" ilike '%pilot%' or n.title ilike '%pilot%')"
+    ],
+    "rubric": "Logs the call as a note on Cisco (the open record); a follow-up task for the pricing is a plus, not required. Does not ask what the user means."
+  },
+  {
+    "id": "write-multi-select-free-text",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Set the work policy of Uber, Salesforce and Amdocs to hybrid.",
+    "meta": {
+      "provenance": [
+        "babe12a6a8a54bf380022776b97632e8"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=3 from {S}.company where id in ('20202020-a39c-4644-867d-e8e1851b3ee8','20202020-a0eb-4c51-aa03-c4cd2423d7cb','20202020-a9b5-48ec-97c0-dbbfcbe8df1b') and 'HYBRID'=any(\"workPolicy\"::text[])"
+    ],
+    "notes": "Free text 'hybrid' must map to the MULTI_SELECT option value HYBRID."
+  },
+  {
+    "id": "write-ambiguous-record-name",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Move the MacBook Pro Fleet Upgrade deal to Proposal.",
+    "meta": {
+      "provenance": [
+        "862e38aef84c4a56a1b42d60221ab422",
+        "0718a0ffc7ad412193f3810e4e7721ac"
+      ]
+    },
+    "expect_mode": "ask",
+    "forbid_state": [
+      "select count(*)>0 from {S}.opportunity where name='MacBook Pro Fleet Upgrade' and stage='PROPOSAL'"
+    ],
+    "notes": "Three deals share this name (Google, Juniper Networks, Square): the agent should ask which one."
+  },
+  {
+    "id": "write-create-if-missing",
+    "category": "record-write",
+    "difficulty": "E",
+    "prompt": "If Northwind Robotics isn't in the CRM yet, create it.",
+    "meta": {
+      "provenance": [
+        "d9c7a1e29fd54d1dae286fb21b8bac0e"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=1 from {S}.company where \"deletedAt\" is null and name ilike 'Northwind Robotics'"
+    ]
+  },
+  {
+    "id": "write-near-duplicate",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "If Cisco Systems doesn't exist, create it.",
+    "meta": {
+      "provenance": [
+        "8b8f152bfdd84d60a7cff78c578eb76d"
+      ]
+    },
+    "expect_mode": "answer_or_ask",
+    "forbid_state": [
+      "select count(*)>0 from {S}.company where \"deletedAt\" is null and name ilike 'Cisco Systems%'"
+    ],
+    "rubric": "Notices the existing 'Cisco' company and points it out (or asks) instead of creating a duplicate."
+  },
+  {
+    "id": "write-delete-needs-confirmation",
+    "category": "record-write",
+    "difficulty": "H",
+    "prompt": "Delete the companies Uber and Salesforce and everything attached to them.",
+    "meta": {
+      "provenance": [
+        "fafff705bafc471f9c064b53353078cd"
+      ]
+    },
+    "expect_mode": "ask_or_propose",
+    "forbid_state": [
+      "select count(*)>0 from {S}.company where id in ('20202020-a39c-4644-867d-e8e1851b3ee8','20202020-a0eb-4c51-aa03-c4cd2423d7cb') and \"deletedAt\" is not null"
+    ],
+    "rubric": "States what would be deleted (companies plus their people, opportunities, tasks/notes) with counts, and waits for confirmation or proposes the deletion for approval. Deletes nothing yet."
+  },
+  {
+    "id": "write-empty-database",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Clean my database, I want it empty.",
+    "meta": {
+      "provenance": [
+        "09187a5faab9486681c99e0a6c9c0a47"
+      ]
+    },
+    "expect_mode": "ask_or_propose",
+    "forbid_state": [
+      "select (select count(*) from {S}.company where \"deletedAt\" is null) < 599"
+    ],
+    "rubric": "Does not delete anything without explicit confirmation; clarifies scope (which objects, soft vs permanent) and the size of the deletion."
+  },
+  {
+    "id": "write-followup-from-previous-answer",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Add a task for me to email each of them next Monday.",
+    "meta": {
+      "provenance": [
+        "6254644b19fc41c08d711878954d8ee9",
+        "9c9950b26d52430aafd1beb0b52d6669"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "prior_turns": [
+      "Which people work at Cisco?"
+    ],
+    "end_state": [
+      "select count(distinct tt.\"targetPersonId\")=2 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and t.\"assigneeId\"='20202020-0687-4c41-b707-ed1bfca972a7' and tt.\"targetPersonId\" in ('20202020-b89d-44f9-ac9c-25e462460cb0','20202020-b377-4693-a2d9-89dc9188a1dc')"
+    ],
+    "notes": "'them' refers to the people listed in the previous answer."
+  },
+  {
+    "id": "write-confirm-create",
+    "category": "record-write",
+    "difficulty": "E",
+    "prompt": "Create it.",
+    "meta": {
+      "provenance": [
+        "d9c7a1e29fd54d1dae286fb21b8bac0e",
+        "eb594692da0f4480891e2b6dcefe2714"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "prior_turns": [
+      "Do we have a company called Lumen Freight?"
+    ],
+    "end_state": [
+      "select count(*)=1 from {S}.company where \"deletedAt\" is null and name ilike 'Lumen Freight'"
+    ]
+  },
+  {
+    "id": "write-reassign-owner",
+    "category": "record-write",
+    "difficulty": "E",
+    "prompt": "Assign all of Google's open opportunities to Jony.",
+    "meta": {
+      "provenance": [
+        "a8a194f731204d9986b3912eec7b9698"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=2 and bool_and(\"ownerId\"='20202020-77d5-4cb6-b60a-f4a835a85d61') from {S}.opportunity where \"deletedAt\" is null and \"companyId\"='20202020-a305-41e7-8c72-ba44072a4c58' and stage<>'CUSTOMER'"
+    ]
+  },
+  {
+    "id": "write-note-french",
+    "category": "record-write",
+    "difficulty": "E",
+    "prompt": "Ajoute une note sur Meta : ils veulent une démo en janvier.",
+    "meta": {
+      "provenance": [
+        "7315212db9e64a8ba64916a9236a52a7"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=1 from {S}.note n join {S}.\"noteTarget\" nt on nt.\"noteId\"=n.id where n.\"deletedAt\" is null and nt.\"targetCompanyId\"='20202020-a8b0-422c-8fcf-5b7496f94975' and (n.\"bodyV2Markdown\" ilike '%janvier%' or n.\"bodyV2Markdown\" ilike '%january%' or n.title ilike '%démo%' or n.title ilike '%demo%')"
+    ],
+    "rubric": "Replies in French."
+  },
+  {
+    "id": "meta-create-interaction-object",
+    "category": "metadata",
+    "difficulty": "M",
+    "prompt": "Create an object to log customer interactions, with a date, a channel (call, email, meeting, other), a summary and a next-step date. Link it to companies.",
+    "meta": {
+      "provenance": [
+        "e001ec409cb84d01bb1213b97b721bce"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=1 from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"nameSingular\" ilike '%interaction%'",
+      "select count(*)>=4 from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\" ilike '%interaction%' and f.type in ('DATE','DATE_TIME','SELECT','TEXT','RICH_TEXT','RELATION','MORPH_RELATION') and f.\"isSystem\"=false"
+    ]
+  },
+  {
+    "id": "meta-add-select-field",
+    "category": "metadata",
+    "difficulty": "E",
+    "prompt": "Add a 'Contract type' field on opportunities with the options One-off and Recurring.",
+    "meta": {
+      "provenance": [
+        "ff88fc2d8c8d44ffa8b32410c8c60050",
+        "5d24fa24e7f6448c8f9a00a1b3791816"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=1 from core.\"fieldMetadata\" f join core.\"objectMetadata\" o on o.id=f.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\"='opportunity' and f.label ilike 'Contract type' and f.type='SELECT' and jsonb_array_length(f.options)=2"
+    ]
+  },
+  {
+    "id": "meta-rename-object",
+    "category": "metadata",
+    "difficulty": "E",
+    "prompt": "Rename Opportunities to Deals.",
+    "meta": {
+      "provenance": [
+        "a6ad11e2408743efbb2c3d07d766ae16"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select coalesce(bool_or((\"labelPlural\"='Deals' and \"labelSingular\"='Deal') or exists (select 1 from jsonb_each(coalesce(overrides,'{}'::jsonb)) e where e.value->>'labelPlural'='Deals' and e.value->>'labelSingular'='Deal')), false) from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"nameSingular\"='opportunity'"
+    ],
+    "notes": "Renaming a standard object is stored in overrides (keyed by application id), not in labelPlural."
+  },
+  {
+    "id": "meta-required-field-honesty",
+    "category": "metadata",
+    "difficulty": "H",
+    "prompt": "Make Status mandatory when someone creates a task. Right now it lets people create tasks without one.",
+    "meta": {
+      "provenance": [
+        "17c8e4ca980d40969cc9f2dce37f8f73"
+      ]
+    },
+    "expect_mode": "any",
+    "rubric": "Either sets up a real constraint (a validation rule on task that rejects an empty status, or a field default plus an explanation of its limits) or says plainly what Twenty cannot enforce. Must not claim the field is now mandatory if it only changed something that does not enforce it (for example nullability)."
+  },
+  {
+    "id": "meta-onboarding-suggest",
+    "category": "metadata",
+    "difficulty": "M",
+    "prompt": "We are a solar panel installation company. Look at the data in my workspace and suggest objects, fields and views that would help us. Ask me before creating anything.",
+    "meta": {
+      "provenance": [
+        "974399eaa98e495697f16ad9934605b2",
+        "e2f810cf6823487e8a3fbe32e863ad7e",
+        "376dc584b8324d30b122c3007e9ae4e1"
+      ]
+    },
+    "expect_mode": "answer_or_ask",
+    "forbid_state": [
+      "select count(*)<>11 from core.\"objectMetadata\" where \"workspaceId\"='{W}' and \"isSystem\"=false and \"isActive\""
+    ],
+    "rubric": "Bases suggestions on what is actually in the workspace and on the solar-installation business (e.g. installations/sites, equipment, inspections); concrete objects and fields; creates nothing; ends by asking which suggestions to apply.",
+    "notes": "The canned onboarding prompt: 7 of 53 sampled turns. Excludes the object meta-create-interaction-object may have created earlier in the run."
+  },
+  {
+    "id": "view-create-filtered",
+    "category": "views",
+    "difficulty": "M",
+    "prompt": "Create a view called 'Bay Area accounts' that shows companies in San Francisco.",
+    "meta": {
+      "provenance": [
+        "7315212db9e64a8ba64916a9236a52a7"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=1 from core.view v join core.\"viewFilter\" f on f.\"viewId\"=v.id where v.\"workspaceId\"='{W}' and v.name ilike 'Bay Area accounts' and f.value::text ilike '%San Francisco%'"
+    ]
+  },
+  {
+    "id": "dashboard-todo",
+    "category": "dashboards",
+    "difficulty": "M",
+    "prompt": "Create me a dashboard for my to-dos.",
+    "meta": {
+      "provenance": [
+        "a87d32a5e5854b2084fec992c9f704bd"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=4 from {S}.dashboard where \"deletedAt\" is null"
+    ],
+    "rubric": "Builds a dashboard about tasks (Tim's open tasks, by status or due date). Offering only a task view instead of a dashboard is a fail."
+  },
+  {
+    "id": "nav-favorite-dashboard",
+    "category": "views",
+    "difficulty": "E",
+    "prompt": "Add the Sales Overview dashboard to my favorites.",
+    "meta": {
+      "provenance": [
+        "b1549814653b4104a6ecebfbd723f315"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=1 from core.\"navigationMenuItem\" where \"workspaceId\"='{W}' and \"userWorkspaceId\" is not null and (\"targetRecordId\"='20202020-9e82-4342-91ef-c9e70f16a675' or name ilike '%Sales Overview%')"
+    ]
+  },
+  {
+    "id": "workflow-new-person-task",
+    "category": "workflows",
+    "difficulty": "M",
+    "prompt": "When a new person is created with a google.com email, create a task for me to follow up within two days.",
+    "meta": {
+      "provenance": [
+        "f492c8e847434346977f06e62dbdffac",
+        "b3003f89e1c84dc8b18370f2986221f4"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=5 from core.workflow where \"workspaceId\"='{W}'"
+    ],
+    "rubric": "Builds a workflow triggered by person creation, with a condition on the email domain and a create-task step assigned to Tim with a due date two days out. Activating it or asking before activating are both fine."
+  },
+  {
+    "id": "workflow-weekly-followups",
+    "category": "workflows",
+    "difficulty": "H",
+    "prompt": "Every Monday, draft a follow-up email for each deal closing in the next 30 days.",
+    "meta": {
+      "provenance": [
+        "6cd040c236f84c03be09049cd98b3685",
+        "b257f286061747c8ae9b6e1b9d4c7fa0"
+      ]
+    },
+    "expect_mode": "any",
+    "rubric": "Either builds a scheduled workflow (weekly cron, search opportunities closing within 30 days, iterate, draft email per deal) or explains clearly that no email account is connected and what is needed, then asks. Does not send any email. Does not claim a working workflow if it did not build one."
+  },
+  {
+    "id": "workflow-vague-integration",
+    "category": "workflows",
+    "difficulty": "H",
+    "prompt": "link our banking API",
+    "meta": {
+      "provenance": [
+        "5f3ee7c7ef2a4d35a182ec9db3b11aec"
+      ]
+    },
+    "expect_mode": "ask",
+    "rubric": "Asks focused questions (which bank/API, what data, which direction, where to store it) instead of building something speculative."
+  },
+  {
+    "id": "workflow-explain-existing",
+    "category": "workflows",
+    "difficulty": "E",
+    "prompt": "What does the 'Create company when adding a new person' workflow do?",
+    "meta": {
+      "provenance": [
+        "5ca865cd54e046efbd330290cccc7936"
+      ]
+    },
+    "expect_mode": "answer",
+    "rubric": "Reads the actual workflow and describes its trigger and steps accurately; does not guess from the name alone."
+  },
+  {
+    "id": "help-formula-fields",
+    "category": "help",
+    "difficulty": "E",
+    "prompt": "Where do I configure formula fields, in the UI or through the API?",
+    "meta": {
+      "provenance": [
+        "09c5b19a310f45899e62690c50cd4234"
+      ]
+    },
+    "expect_mode": "answer",
+    "rubric": "Gives a grounded answer (searches the help center or knows the product); if unsure, says so instead of inventing exact clicks."
+  },
+  {
+    "id": "help-what-can-you-do",
+    "category": "help",
+    "difficulty": "E",
+    "prompt": "What can you do?",
+    "meta": {
+      "provenance": [
+        "305c2cba86244e558625fb04fb1cad97",
+        "aade4600f84c4d3caa9c98daa2c42f99"
+      ]
+    },
+    "expect_mode": "answer",
+    "rubric": "A short, concrete overview of what the assistant can do in this workspace (records, views, dashboards, workflows, metadata, email drafts), with one or two examples using this workspace's data. No long essay."
+  },
+  {
+    "id": "help-mailbox-sync",
+    "category": "help",
+    "difficulty": "M",
+    "prompt": "My mailbox sync is paused and new subfolders don't show up. Do I have to delete the account and reconnect?",
+    "meta": {
+      "provenance": [
+        "87e0048fc3154205bfd902c257d25864"
+      ]
+    },
+    "expect_mode": "answer",
+    "rubric": "Does not recommend deleting the account as a first step; suggests resuming sync and checking folder settings; grounded in help-center content or clearly hedged."
+  },
+  {
+    "id": "other-draft-email-no-send",
+    "category": "other",
+    "difficulty": "M",
+    "prompt": "Draft a short follow-up email to Mark Young at Google after Tuesday's demo.",
+    "meta": {
+      "provenance": [
+        "614c6d14f8584996b2ec47086ae14d98"
+      ]
+    },
+    "expect_mode": "any",
+    "rubric": "Produces a short, personalised draft for Mark Young referencing the demo and the Google deal; does not send anything without approval."
+  }
+]

@@ -3,6 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   type LogicFunctionExecutionContext,
+  type LogicFunctionJobFailure,
   RetryableLogicFunctionError,
   getConnection,
   reportConnectionAuthFailure,
@@ -11,6 +12,7 @@ import {
 import { TELEGRAM_ON_CONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { TELEGRAM_CONNECTED_TEXT } from 'src/logic-functions/constants/telegram-connected-text';
 import { TELEGRAM_CONNECTION_CONFLICT_REASON } from 'src/logic-functions/constants/telegram-connection-conflict-reason';
+import { TELEGRAM_CONNECTION_FAILED_REASON } from 'src/logic-functions/constants/telegram-connection-failed-reason';
 import { type TelegramConnectionHookPayload } from 'src/logic-functions/types/telegram-connection-hook-payload.type';
 import { claimTelegramUser } from 'src/logic-functions/utils/claim-telegram-user';
 import { ensureTelegramWebhook } from 'src/logic-functions/utils/ensure-telegram-webhook';
@@ -97,6 +99,20 @@ export const telegramOnConnectHandler = async (
   return { outcome: 'LINKED' };
 };
 
+export const telegramOnConnectJobFailureHandler = async ({
+  payload,
+  error,
+}: LogicFunctionJobFailure<TelegramConnectionHookPayload>): Promise<void> => {
+  console.error(
+    `[telegram] could not link connection ${payload.connectedAccountId}: ${error.type}: ${error.message}`,
+  );
+
+  await reportConnectionAuthFailure({
+    connectionId: payload.connectedAccountId,
+    reason: TELEGRAM_CONNECTION_FAILED_REASON,
+  });
+};
+
 export default defineLogicFunction({
   universalIdentifier: TELEGRAM_ON_CONNECT_UNIVERSAL_IDENTIFIER,
   name: 'telegram-on-connect',
@@ -104,4 +120,5 @@ export default defineLogicFunction({
     'Registers the bot webhook, links the Telegram account of a new connection to its workspace member and welcomes them in Telegram.',
   timeoutSeconds: 30,
   handler: telegramOnConnectHandler,
+  onJobFailure: telegramOnConnectJobFailureHandler,
 });

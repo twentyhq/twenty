@@ -10,8 +10,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { getWhatsappHistoryImportState } from 'src/logic-functions/utils/get-whatsapp-history-import-state.util';
 import { deleteWhatsappHistoryImportData } from 'src/logic-functions/utils/whatsapp-history-import-kv.util';
 import { getWhatsappConnectionKvKey } from 'src/logic-functions/utils/get-whatsapp-connection-kv-key.util';
-import { deleteUnipileAccountOrThrow } from 'src/unipile/utils/delete-unipile-account-or-throw.util';
-import { getUnipileAccountClaimKey } from 'src/unipile/utils/get-unipile-account-claim-key.util';
+import { removeWhatsappUnipileAccount } from 'src/logic-functions/utils/remove-whatsapp-unipile-account.util';
 
 export const removeWhatsappConnectionResources = async ({
   connectedAccountId,
@@ -42,9 +41,6 @@ export const removeWhatsappConnectionResources = async ({
   );
 
   if (isNonEmptyString(unipileAccountId)) {
-    await deleteUnipileAccountOrThrow(unipileAccountId);
-    await kv.delete(getUnipileAccountClaimKey(unipileAccountId), {
-      scope: 'SERVER',
-    });
+    await removeWhatsappUnipileAccount(unipileAccountId);
   }
 };
