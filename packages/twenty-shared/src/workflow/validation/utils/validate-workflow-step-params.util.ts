@@ -44,11 +44,13 @@ const findLiteralStepOutputKeys = (
 const buildLiteralStepOutputKeyMessage = ({
   owner,
   stepOutputKey,
+  variablePrefix,
 }: {
   owner: string;
   stepOutputKey: string;
+  variablePrefix: string;
 }): string =>
-  `${owner} has a condition on "${stepOutputKey}", which is compared as plain text and never matches: set stepOutputKey to a variable such as "{{<stepId>.${stepOutputKey}}}".`;
+  `${owner} has a condition on "${stepOutputKey}", which is compared as plain text and never matches: set stepOutputKey to a variable such as "{{${variablePrefix}.${stepOutputKey}}}".`;
 
 export const validateWorkflowStepParams = ({
   trigger,
@@ -80,6 +82,7 @@ export const validateWorkflowStepParams = ({
           message: buildLiteralStepOutputKeyMessage({
             owner: 'The trigger',
             stepOutputKey,
+            variablePrefix: 'trigger',
           }),
         });
       }
@@ -133,6 +136,7 @@ export const validateWorkflowStepParams = ({
           message: buildLiteralStepOutputKeyMessage({
             owner: `Step "${step.name ?? step.id}"`,
             stepOutputKey,
+            variablePrefix: 'stepId',
           }),
           stepId: step.id,
         });

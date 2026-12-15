@@ -268,7 +268,7 @@ describe('validateWorkflowStepParams', () => {
           expect.objectContaining({
             code: 'STEP_FILTER_NOT_A_VARIABLE',
             stepId: CONDITION_STEP_ID,
-            message: expect.stringContaining('{{<stepId>.isGoogle}}'),
+            message: expect.stringContaining('"{{stepId.isGoogle}}"'),
           }),
         ]);
       },
@@ -301,7 +301,12 @@ describe('validateWorkflowStepParams', () => {
         });
 
       expect(triggerIssues('properties.after.city')).toEqual([
-        expect.objectContaining({ code: 'STEP_FILTER_NOT_A_VARIABLE' }),
+        expect.objectContaining({
+          code: 'STEP_FILTER_NOT_A_VARIABLE',
+          message: expect.stringContaining(
+            '"{{trigger.properties.after.city}}"',
+          ),
+        }),
       ]);
       expect(triggerIssues('{{trigger.properties.after.city}}')).toEqual([]);
     });
