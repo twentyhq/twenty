@@ -63,7 +63,7 @@ export class AlloWebhookRegistrationService {
   private readonly registrationKey: string;
   private apiKeyPromise?: Promise<string | null>;
 
-  constructor(private readonly connectedAccountId: string) {
+  constructor(readonly connectedAccountId: string) {
     this.registrationKey = `allo-webhook:${connectedAccountId}`;
   }
 
@@ -173,7 +173,7 @@ export class AlloWebhookRegistrationService {
     return this.addMissingTopicsOrThrow(storedWebhook.id);
   }
 
-  // Connections made before call.answered was subscribed get it without a reconnect
+  // Connections made before a topic was subscribed get it without a reconnect
   private async addMissingTopicsOrThrow(
     webhookId: string,
   ): Promise<AlloWebhookState> {
@@ -194,7 +194,7 @@ export class AlloWebhookRegistrationService {
         `[allo] Could not add the missing topics to webhook ${webhookId} of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
       );
 
-      return 'DELIVERING_WITHOUT_ANSWERS';
+      return 'DELIVERING_WITHOUT_ALL_TOPICS';
     }
   }
 
@@ -422,7 +422,7 @@ export class AlloWebhookRegistrationService {
     );
   }
 
-  private async getAlloApiServiceOrThrow(): Promise<AlloApiService> {
+  async getAlloApiServiceOrThrow(): Promise<AlloApiService> {
     const apiKey = await this.findApiKeyOrThrow();
 
     if (!isDefined(apiKey)) {

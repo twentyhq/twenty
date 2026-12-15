@@ -25,6 +25,11 @@ describe('getSafeUrl', () => {
     expect(getSafeUrl('example.com/path')).toBe('https://example.com/path');
   });
 
+  it('rejects dot-relative paths instead of turning them into a host', () => {
+    expect(getSafeUrl('./SETUP.md')).toBeUndefined();
+    expect(getSafeUrl('../README.md')).toBeUndefined();
+  });
+
   it('rejects dangerous schemes', () => {
     expect(getSafeUrl('javascript:alert(1)')).toBeUndefined();
     expect(getSafeUrl('JavaScript:alert(1)')).toBeUndefined();

@@ -258,13 +258,15 @@ const handleWebhookEvent = async (
         : result;
     }
     case 'account.status.disconnected':
-    case 'account.status.errored':
       await reportConnectionAuthFailure({
         connectionId: connection.id,
         reason: event.type,
       });
 
       return { handled: true };
+    // authFailedAt only clears on reconnect; check-connection already reports this as interrupted
+    case 'account.status.errored':
+      return { handled: false, reason: 'Transient account error' };
     case 'account.initial_sync.completed':
       return restartHistoryImportAfterInitialSync({
         connectedAccountId: connection.id,
