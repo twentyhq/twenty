@@ -283,6 +283,34 @@ describe('Formula fields', () => {
     });
   });
 
+  it.each([
+    { fields: 'id total', phases: ['record'] },
+    { fields: 'id supplier { name }', phases: ['record', 'relations'] },
+  ])('times findOne reads for $fields', async ({ fields, phases }) => {
+    const histogram = jest.spyOn(
+      getAppProviderByClassName<MetricsService>('MetricsService'),
+      'recordHistogram',
+    );
+
+    try {
+      expect(await findGadget(fields)).toMatchObject({ id: gadgetId });
+
+      const readPhases = histogram.mock.calls
+        .map(([observation]) => observation)
+        .filter(
+          ({ key, attributes }) =>
+            key === MetricsKeys.RecordQueryPhaseDurationMs &&
+            attributes?.actionType === 'findOne' &&
+            (attributes.phase === 'record' || attributes.phase === 'relations'),
+        )
+        .map(({ attributes }) => attributes?.phase);
+
+      expect(readPhases).toEqual(phases);
+    } finally {
+      histogram.mockRestore();
+    }
+  });
+
   it('should compute formulas of records read through a relation', async () => {
     const response = await makeGraphqlApiRequest({
       query: gql`
@@ -579,6 +607,43 @@ describe('Formula fields', () => {
       buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
     );
   };
+
+  it('summarizes filtered relations without selecting or hydrating child rows', async () => {
+    const builder = await getQueryBuilderPrototype();
+    const getQuerySpy = jest.spyOn(builder, 'getQuery');
+    const getManySpy = jest.spyOn(builder, 'getMany');
+
+    try {
+      const response = await makeGraphqlApiRequest({
+        query: gql`
+          query FormulaSupplier($id: UUID!) {
+            formulaSupplier(filter: { id: { eq: $id } }) {
+              gadgets(filter: { total: { gt: 0 } }, first: 1) {
+                totalCount
+                sumPrice
+              }
+              empty: gadgets(filter: { total: { lt: 0 } }) {
+                totalCount
+                sumPrice
+              }
+            }
+          }
+        `,
+        variables: { id: supplierId },
+      });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.formulaSupplier).toEqual({
+        gadgets: { totalCount: 1, sumPrice: 12.5 },
+        empty: { totalCount: 0, sumPrice: null },
+      });
+      expect(getQuerySpy).not.toHaveBeenCalled();
+      expect(getManySpy).not.toHaveBeenCalled();
+    } finally {
+      getQuerySpy.mockRestore();
+      getManySpy.mockRestore();
+    }
+  });
 
   it.each([
     {

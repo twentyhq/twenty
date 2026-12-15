@@ -1166,6 +1166,17 @@ export const DOCUMENTED_COMPONENTS = [
     },
   },
   {
+    name: 'SkeletonLine',
+    source: 'components/feedback/SkeletonLine/SkeletonLine.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/skeleton-line',
+    propDescriptions: {
+      isAnimated:
+        'Show the shimmer unless the user prefers reduced motion. The region stays busy while the line is mounted.',
+    },
+    propDefaults: { isAnimated: 'true' },
+  },
+  {
     name: 'ToastProvider',
     source: 'components/feedback/Toast/ToastProvider.tsx',
     entryPoint: 'twenty-ui/components/feedback',
