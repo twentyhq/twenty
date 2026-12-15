@@ -19,6 +19,7 @@ export const AiChatDictationButton = () => {
       variant="ghost"
       size="sm"
       color={isRecording ? 'danger' : 'neutral'}
+      onMouseDown={(event) => event.preventDefault()}
       onClick={toggleDictation}
       aria-label={ariaLabel}
     >

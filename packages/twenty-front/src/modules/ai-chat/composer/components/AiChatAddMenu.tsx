@@ -43,6 +43,7 @@ export const AiChatAddMenu = ({ editor }: AiChatAddMenuProps) => {
               variant="ghost"
               size="sm"
               aria-label={t`Add files, records or skills`}
+              onMouseDown={(event) => event.preventDefault()}
             >
               <IconPlus />
             </IconButton>

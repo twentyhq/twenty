@@ -182,7 +182,9 @@ export const AiChatContextUsageButton = () => {
             : t`Context and usage, context window unavailable`
         }
         // oxlint-disable-next-line react/jsx-props-no-spreading
-        {...getReferenceProps()}
+        {...getReferenceProps({
+          onMouseDown: (event) => event.preventDefault(),
+        })}
       >
         <ProgressRing
           value={percentage}

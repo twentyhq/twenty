@@ -25,6 +25,7 @@ export const AiChatAttachFileButton = ({
         aria-label={t`Attach files`}
         tooltip={t`Attach files`}
         tooltipPlace="top"
+        onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
           editor?.view.focus();
           fileInputRef.current?.click();
