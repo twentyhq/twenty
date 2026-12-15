@@ -5498,7 +5498,6 @@ msgstr "fondo"
 #. js-lingui-id: GtJbUa
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorContainerAppearanceSettings.ts
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailBodyThemeFields.ts
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailPageThemeFields.ts
 msgid "Background"
@@ -13150,11 +13149,6 @@ msgstr "Error al eliminar el Proveedor de Identidad SSO"
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 msgid "Error editing SSO Identity Provider"
 msgstr "Error al editar el Proveedor de Identidad SSO"
-
-#. js-lingui-id: GdBN5t
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
-msgid "Error illustration"
-msgstr "Ilustración de error"
 
 #. js-lingui-id: 9e/9KK
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
@@ -24730,7 +24724,6 @@ msgid "Please reconnect your mailbox {mailboxHandle} to update your email aliase
 msgstr "Vuelve a conectar tu buzón {mailboxHandle} para actualizar tus alias de correo:"
 
 #. js-lingui-id: CjNkdJ
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 msgid "Please refresh the page."
 msgstr "Por favor, actualiza la página."
@@ -26231,7 +26224,6 @@ msgid "Release & transfer to this server"
 msgstr "Liberar y transferir a este servidor"
 
 #. js-lingui-id: HpK/8d
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
@@ -30081,7 +30073,6 @@ msgstr "Próximamente"
 #. js-lingui-id: wTrpxV
 #: src/modules/error-handler/components/AppFullScreenErrorFallback.tsx
 #: src/modules/error-handler/components/AppPageErrorFallback.tsx
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 msgid "Sorry, something went wrong"
 msgstr "Lo siento, algo salió mal"
