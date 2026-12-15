@@ -82,7 +82,6 @@ const UPLOAD_URL = 'https://files.twenty.test/upload/file-1';
 const RECORDING_ENDPOINT =
   'https://api.withallo.com/v2/api/conversations/items/cll_1/recording';
 const API_KEY = 'ak_live_test_key';
-const CALL_ID = computeAlloRecordId('call:cll_1');
 const CALL_RECORDING_ID = computeAlloRecordId('call-recording:cll_1');
 const buildCallCompletedBody = (data: Record<string, unknown> = {}) =>
   JSON.stringify({
@@ -442,7 +441,7 @@ describe('alloWebhookHandler', () => {
       expect(twenty.fake.list('callRecordings')).toEqual([
         expect.objectContaining({
           id: CALL_RECORDING_ID,
-          callId: CALL_ID,
+          callId: twenty.fake.list('calls')[0]?.id,
           title: 'Call with Marie Dupont',
           status: 'COMPLETED',
           externalRecordingId: 'cll_1',

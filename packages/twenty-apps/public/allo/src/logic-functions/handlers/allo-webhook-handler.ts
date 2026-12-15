@@ -6,6 +6,7 @@ import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webh
 import {
   AlloCallSyncService,
   type AlloCallSyncResult,
+  getAlloCallId,
 } from 'src/logic-functions/services/allo-call-sync.service';
 import {
   AlloCallRecordingSyncService,
@@ -16,7 +17,6 @@ import { type AlloCallAnsweredEvent } from 'src/logic-functions/types/allo-call-
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { type AlloWebhookDelivery } from 'src/logic-functions/types/allo-webhook-delivery.type';
-import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { getAlloCallAnswerKey } from 'src/logic-functions/utils/get-allo-call-answer-key.util';
 import {
   parseAlloWebhookEvent,
@@ -76,7 +76,7 @@ const syncRecordingOrThrow = async ({
 
   return new AlloCallRecordingSyncService().syncRecordingOrThrow({
     call,
-    callId: computeAlloRecordId(`call:${call.id}`),
+    callId: getAlloCallId(call.id),
     summary: call.summary,
     findRecordingDownloadUrlOrThrow: async () =>
       (
