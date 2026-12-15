@@ -1,7 +1,10 @@
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
+import { type OrderByObjectMetadataItem } from '@/apollo/optimistic-effect/types/OrderByObjectMetadataItem';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+
+type OrderBySelectOption = NonNullable<
+  OrderByObjectMetadataItem['fields'][number]['options']
+>[number];
 
 export const getSelectOptionsForOrderByFieldPath = ({
   fieldPath,
@@ -9,9 +12,9 @@ export const getSelectOptionsForOrderByFieldPath = ({
   objectMetadataItems,
 }: {
   fieldPath: string[];
-  objectMetadataItem: EnrichedObjectMetadataItem;
-  objectMetadataItems: EnrichedObjectMetadataItem[];
-}): FieldMetadataItemOption[] | undefined => {
+  objectMetadataItem: Pick<OrderByObjectMetadataItem, 'fields'>;
+  objectMetadataItems: OrderByObjectMetadataItem[];
+}): OrderBySelectOption[] | undefined => {
   const [fieldName, ...remainingFieldPath] = fieldPath;
 
   const fieldMetadataItem = objectMetadataItem.fields.find(

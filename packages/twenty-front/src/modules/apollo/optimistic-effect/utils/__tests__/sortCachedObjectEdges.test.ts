@@ -1,7 +1,7 @@
 import { gql, InMemoryCache } from '@apollo/client';
 
+import { type OrderByObjectMetadataItem } from '@/apollo/optimistic-effect/types/OrderByObjectMetadataItem';
 import { sortCachedObjectEdges } from '@/apollo/optimistic-effect/utils/sortCachedObjectEdges';
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type RecordGqlRefEdge } from '@/object-record/cache/types/RecordGqlRefEdge';
 import {
   FieldMetadataType,
@@ -9,19 +9,13 @@ import {
 } from 'twenty-shared/types';
 
 const PRIORITY_OPTIONS = [
-  { id: 'low', value: 'LOW', label: 'Low', color: 'gray', position: 3 },
-  { id: 'urgent', value: 'URGENT', label: 'Urgent', color: 'red', position: 0 },
-  {
-    id: 'medium',
-    value: 'MEDIUM',
-    label: 'Medium',
-    color: 'blue',
-    position: 2,
-  },
-  { id: 'high', value: 'HIGH', label: 'High', color: 'orange', position: 1 },
+  { value: 'LOW', position: 3 },
+  { value: 'URGENT', position: 0 },
+  { value: 'MEDIUM', position: 2 },
+  { value: 'HIGH', position: 1 },
 ];
 
-const RECORD_OBJECT_METADATA_ITEM = {
+const RECORD_OBJECT_METADATA_ITEM: OrderByObjectMetadataItem = {
   id: 'record-object-id',
   fields: [
     {
@@ -35,7 +29,7 @@ const RECORD_OBJECT_METADATA_ITEM = {
       options: PRIORITY_OPTIONS,
     },
   ],
-} as unknown as EnrichedObjectMetadataItem;
+};
 
 const RECORDS_QUERY = gql`
   query Records {

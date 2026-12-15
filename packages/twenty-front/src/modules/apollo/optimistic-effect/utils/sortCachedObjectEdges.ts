@@ -1,10 +1,9 @@
 import { type Reference, type StoreObject } from '@apollo/client';
 import { type FieldFunctionOptions } from '@apollo/client/cache';
-import { isNonEmptyString, isString } from '@sniptt/guards';
+import { isNonEmptyString, isNumber, isString } from '@sniptt/guards';
 
+import { type OrderByObjectMetadataItem } from '@/apollo/optimistic-effect/types/OrderByObjectMetadataItem';
 import { getSelectOptionsForOrderByFieldPath } from '@/apollo/optimistic-effect/utils/getSelectOptionsForOrderByFieldPath';
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { type RecordGqlRefEdge } from '@/object-record/cache/types/RecordGqlRefEdge';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import {
@@ -12,14 +11,18 @@ import {
   type RecordGqlOperationOrderBy,
 } from 'twenty-shared/types';
 import { compareSelectOptionValues, isDefined } from 'twenty-shared/utils';
-import { sortAsc, sortDesc, sortNullsFirst, sortNullsLast } from '~/utils/sort';
+import { sortAsc, sortNullsFirst, sortNullsLast } from '~/utils/sort';
 
 type SortCriterion = {
   fieldPath: string[];
   direction: OrderBy;
 };
 
-type CachedFieldValue = string | number | readonly string[] | null;
+type SelectOptions = ReturnType<typeof getSelectOptionsForOrderByFieldPath>;
+
+type ScalarFieldValue = string | number;
+
+type CachedFieldValue = ScalarFieldValue | readonly ScalarFieldValue[] | null;
 
 const extractSortCriteria = (
   orderBy: RecordGqlOperationOrderBy[number],
@@ -33,43 +36,47 @@ const extractSortCriteria = (
       : extractSortCriteria(value, fieldPath);
   });
 
-// The server sorts select enums by option position, and multi-select arrays element by element
-const compareByOptionPosition = ({
-  fieldValueA,
-  fieldValueB,
-  options,
-}: {
-  fieldValueA: NonNullable<CachedFieldValue>;
-  fieldValueB: NonNullable<CachedFieldValue>;
-  options: FieldMetadataItemOption[];
-}): number | null => {
-  if (isString(fieldValueA) && isString(fieldValueB)) {
-    return compareSelectOptionValues({
-      value: fieldValueA,
-      comparisonValue: fieldValueB,
-      options,
-    });
-  }
+const isScalarFieldValue = (value: unknown): value is ScalarFieldValue =>
+  isString(value) || isNumber(value);
 
-  if (!Array.isArray(fieldValueA) || !Array.isArray(fieldValueB)) {
-    return null;
-  }
-
-  const sharedLength = Math.min(fieldValueA.length, fieldValueB.length);
+// Postgres compares arrays element by element, a shorter prefix first
+const compareArrays = (
+  valuesA: readonly ScalarFieldValue[],
+  valuesB: readonly ScalarFieldValue[],
+  compareElements: (
+    valueA: ScalarFieldValue,
+    valueB: ScalarFieldValue,
+  ) => number,
+): number => {
+  const sharedLength = Math.min(valuesA.length, valuesB.length);
 
   for (let index = 0; index < sharedLength; index++) {
-    const elementComparison = compareSelectOptionValues({
-      value: fieldValueA[index],
-      comparisonValue: fieldValueB[index],
-      options,
-    });
+    const elementComparison = compareElements(valuesA[index], valuesB[index]);
 
     if (elementComparison !== 0) {
       return elementComparison;
     }
   }
 
-  return fieldValueA.length - fieldValueB.length;
+  return valuesA.length - valuesB.length;
+};
+
+// The server sorts select enums by option position, falling back to value order for unknown options
+const compareScalarValues = (
+  valueA: ScalarFieldValue,
+  valueB: ScalarFieldValue,
+  selectOptions: SelectOptions,
+): number => {
+  const optionPositionComparison =
+    isDefined(selectOptions) && isString(valueA) && isString(valueB)
+      ? compareSelectOptionValues({
+          value: valueA,
+          comparisonValue: valueB,
+          options: selectOptions,
+        })
+      : null;
+
+  return optionPositionComparison ?? sortAsc(valueA, valueB);
 };
 
 const compareNonNullFieldValues = ({
@@ -81,26 +88,22 @@ const compareNonNullFieldValues = ({
   fieldValueA: NonNullable<CachedFieldValue>;
   fieldValueB: NonNullable<CachedFieldValue>;
   isAsc: boolean;
-  selectOptions: FieldMetadataItemOption[] | undefined;
+  selectOptions: SelectOptions;
 }): number => {
-  const optionPositionComparison = isDefined(selectOptions)
-    ? compareByOptionPosition({
-        fieldValueA,
-        fieldValueB,
-        options: selectOptions,
-      })
-    : null;
+  const compareElements = (
+    valueA: ScalarFieldValue,
+    valueB: ScalarFieldValue,
+  ) => compareScalarValues(valueA, valueB, selectOptions);
 
-  if (isDefined(optionPositionComparison)) {
-    return isAsc ? optionPositionComparison : -optionPositionComparison;
-  }
+  const ascendingComparison = isScalarFieldValue(fieldValueA)
+    ? isScalarFieldValue(fieldValueB)
+      ? compareElements(fieldValueA, fieldValueB)
+      : 0
+    : isScalarFieldValue(fieldValueB)
+      ? 0
+      : compareArrays(fieldValueA, fieldValueB, compareElements);
 
-  const sortableValueA = fieldValueA as string | number;
-  const sortableValueB = fieldValueB as string | number;
-
-  return isAsc
-    ? sortAsc(sortableValueA, sortableValueB)
-    : sortDesc(sortableValueA, sortableValueB);
+  return isAsc ? ascendingComparison : -ascendingComparison;
 };
 
 export const sortCachedObjectEdges = ({
@@ -113,8 +116,8 @@ export const sortCachedObjectEdges = ({
   edges: RecordGqlRefEdge[];
   orderBy: RecordGqlOperationOrderBy;
   readCacheField: FieldFunctionOptions['readField'];
-  objectMetadataItem: EnrichedObjectMetadataItem;
-  objectMetadataItems: EnrichedObjectMetadataItem[];
+  objectMetadataItem: Pick<OrderByObjectMetadataItem, 'fields'>;
+  objectMetadataItems: OrderByObjectMetadataItem[];
 }) => {
   const sortCriteria = orderBy
     .flatMap((criterion) => extractSortCriteria(criterion))

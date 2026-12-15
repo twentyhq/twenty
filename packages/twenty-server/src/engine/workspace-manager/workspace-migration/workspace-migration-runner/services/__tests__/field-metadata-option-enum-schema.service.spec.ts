@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 
 import { FieldMetadataType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { type QueryRunner } from 'typeorm';
 
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
@@ -30,10 +31,9 @@ const optionRow = ({
   label: value,
   color: null,
   position,
-  overrides:
-    overriddenPosition === undefined
-      ? null
-      : { [WORKSPACE_APPLICATION_ID]: { position: overriddenPosition } },
+  overrides: isDefined(overriddenPosition)
+    ? { [WORKSPACE_APPLICATION_ID]: { position: overriddenPosition } }
+    : null,
 });
 
 describe('FieldMetadataOptionEnumSchemaService.applyEnumChange', () => {
