@@ -13,14 +13,17 @@ const observeContentOverflow = (content: HTMLDivElement | null) => {
     return;
   }
 
-  const observer = new ResizeObserver(() => {
+  const updateKeyboardAccess = () => {
     if (content.scrollHeight > content.clientHeight) {
       content.tabIndex = 0;
     } else {
       content.removeAttribute('tabindex');
     }
-  });
+  };
+  const observer = new ResizeObserver(updateKeyboardAccess);
 
+  // ResizeObserver first reports after a frame, which leaves a mounted scroll region without keyboard access.
+  updateKeyboardAccess();
   observer.observe(content);
 
   return () => observer.disconnect();
