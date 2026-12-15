@@ -14,7 +14,7 @@ import { type UseFormReturn } from 'react-hook-form';
 import { TRANSLATABLE_PROPERTIES_BY_METADATA_NAME } from 'twenty-shared/i18n';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { SettingsPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectColorWithFallback';
 import { useLocaleOptions } from '@/localization/hooks/useLocaleOptions';
 import { MetadataTranslationsDocument } from '~/generated-metadata/graphql';
@@ -63,22 +63,20 @@ export const useSaveUpdateDataModelObjectAboutForm = ({
   const { description, icon, isLabelSyncedWithName, namePlural, nameSingular } =
     objectMetadataItem;
 
+  const isFieldDirty = (
+    fieldName: keyof SettingsDataModelObjectAboutFormValues,
+  ) => formConfig.getFieldState(fieldName).isDirty;
+
   const pickDirtyTranslatableProperties = (): ObjectTranslatableProperty[] =>
-    OBJECT_TRANSLATABLE_PROPERTIES.filter((property) =>
-      isDefined(formConfig.formState.dirtyFields[property]),
-    );
+    OBJECT_TRANSLATABLE_PROPERTIES.filter(isFieldDirty);
 
   // Only dirty fields are sent: untouched values hold viewer-locale labels, and sending them back would turn a translation into a rename
   const pickDirtyValues = (
     formValues: SettingsDataModelObjectAboutFormValues,
   ): Partial<SettingsDataModelObjectAboutFormValues> => {
     const dirtyValues = Object.fromEntries(
-      Object.entries(formValues).filter(([key]) =>
-        isDefined(
-          formConfig.formState.dirtyFields[
-            key as keyof SettingsDataModelObjectAboutFormValues
-          ],
-        ),
+      typedObjectEntries(formValues).filter(([fieldName]) =>
+        isFieldDirty(fieldName),
       ),
     ) as Partial<SettingsDataModelObjectAboutFormValues>;
 
@@ -166,7 +164,11 @@ export const useSaveUpdateDataModelObjectAboutForm = ({
       return;
     }
 
-    if (!(Object.keys(formConfig.formState.dirtyFields).length > 0)) {
+    const hasDirtyField = typedObjectEntries(formValues).some(([fieldName]) =>
+      isFieldDirty(fieldName),
+    );
+
+    if (!hasDirtyField) {
       return;
     }
 
