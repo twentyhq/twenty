@@ -185,8 +185,14 @@ export class AlloPastCallLinkingService {
     const linkedParticipants: { id: string }[] | null | undefined =
       updateCallParticipants;
 
+    if (!isDefined(linkedParticipants)) {
+      throw new AlloSyncError({
+        message: 'Update call participants returned no records',
+      });
+    }
+
     return {
-      linkedParticipantCount: linkedParticipants?.length ?? 0,
+      linkedParticipantCount: linkedParticipants.length,
       createdTargetCount,
     };
   }
