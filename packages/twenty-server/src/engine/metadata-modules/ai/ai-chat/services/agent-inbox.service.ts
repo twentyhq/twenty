@@ -165,6 +165,7 @@ export class AgentInboxService {
 
     const assigneeWorkspaceMemberId =
       isDefined(input.assigneeWorkspaceMemberId) &&
+      !isDefined(existingThread?.assigneeId) &&
       !(await this.messageExists({ workspaceId, id: openingMessageId }))
         ? input.assigneeWorkspaceMemberId
         : undefined;
