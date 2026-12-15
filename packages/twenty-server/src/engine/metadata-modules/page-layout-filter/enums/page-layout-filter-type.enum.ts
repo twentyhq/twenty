@@ -7,6 +7,7 @@ export const PageLayoutFilterType = {
   RELATION: 'RELATION',
   NUMBER: 'NUMBER',
   TEXT: 'TEXT',
+  BOOLEAN: 'BOOLEAN',
 } as const satisfies Record<
   StoredPageLayoutFilterType,
   StoredPageLayoutFilterType

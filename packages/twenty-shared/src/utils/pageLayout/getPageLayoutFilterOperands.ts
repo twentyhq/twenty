@@ -22,6 +22,7 @@ const EXCLUDED_OPERANDS_BY_PAGE_LAYOUT_FILTER_TYPE: Record<
     ViewFilterOperand.IS_EMPTY,
     ViewFilterOperand.IS_NOT_EMPTY,
   ],
+  BOOLEAN: [],
 };
 
 export const getPageLayoutFilterOperands = (
