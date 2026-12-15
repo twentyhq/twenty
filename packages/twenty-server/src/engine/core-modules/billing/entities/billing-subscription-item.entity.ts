@@ -5,6 +5,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -21,6 +22,7 @@ import { BillingSubscriptionItemMetadata } from 'src/engine/core-modules/billing
   'IDX_BILLING_SUBSCRIPTION_ITEM_BILLING_SUBSCRIPTION_ID_STRIPE_PRODUCT_ID_UNIQUE',
   ['billingSubscriptionId', 'stripeProductId'],
 )
+@Index('IDX_BILLING_SUBSCRIPTION_ITEM_STRIPE_PRODUCT_ID', ['stripeProductId'])
 export class BillingSubscriptionItemEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;

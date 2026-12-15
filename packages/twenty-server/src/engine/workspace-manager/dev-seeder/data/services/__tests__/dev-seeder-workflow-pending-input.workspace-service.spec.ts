@@ -149,7 +149,7 @@ describe('seeded workflow pending input', () => {
                 messageId: message.id,
               }),
           ),
-        ).resolves.toBeUndefined();
+        ).resolves.toBeNull();
       }
 
       expect(
