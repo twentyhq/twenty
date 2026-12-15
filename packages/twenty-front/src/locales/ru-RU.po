@@ -25903,7 +25903,7 @@ msgid "Record creation stopped. {formattedCreatedRecordsCount} records created."
 msgstr "Создание записей остановлено. {formattedCreatedRecordsCount} записей создано."
 
 #. js-lingui-id: S2Kvcv
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Record filter rule options"
 msgstr "Параметры правил фильтра записи"
 
@@ -26557,7 +26557,7 @@ msgid "Remove redirect URI"
 msgstr "Удалить URI перенаправления"
 
 #. js-lingui-id: SjxzXf
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Remove rule"
 msgstr "Удалить правило"
 
