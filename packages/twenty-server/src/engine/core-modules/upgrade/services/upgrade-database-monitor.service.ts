@@ -55,6 +55,7 @@ type Pause = {
 export class UpgradeDatabaseMonitorService {
   private readonly logger = new Logger(UpgradeDatabaseMonitorService.name);
   private isRunning = false;
+  private canPause = true;
   private nextSampleTimeout: NodeJS.Timeout | undefined;
   private inFlightSample: Promise<void> | undefined;
   private previousWalPosition:
@@ -70,15 +71,26 @@ export class UpgradeDatabaseMonitorService {
     private readonly commandShutdownService: CommandShutdownService,
   ) {}
 
-  async start(): Promise<void> {
+  async start({ canPause }: { canPause: boolean }): Promise<void> {
     if (this.isRunning) {
       return;
     }
 
     this.isRunning = true;
+    this.canPause = canPause;
     this.previousWalPosition = undefined;
     this.consecutiveUnderWaterSamples = 0;
     this.consecutiveHealthySamples = 0;
+
+    if (!canPause) {
+      this.logger.warn(
+        formatUpgradeLog({
+          humanMessage:
+            'Database pause disabled: samples are logged but the upgrade never pauses',
+          event: 'database.pause.disabled',
+        }),
+      );
+    }
 
     await this.warnIfOtherRolesAreHidden();
     await this.runSample();
@@ -121,7 +133,9 @@ export class UpgradeDatabaseMonitorService {
   private async sampleAndUpdatePause(): Promise<void> {
     const underWaterSignals = await this.sampleAndLog();
 
-    this.updatePause(underWaterSignals);
+    if (this.canPause) {
+      this.updatePause(underWaterSignals);
+    }
   }
 
   // Resolves to undefined when the sample failed for a reason that says

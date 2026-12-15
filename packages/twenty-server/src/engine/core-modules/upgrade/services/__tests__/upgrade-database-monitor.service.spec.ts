@@ -76,7 +76,7 @@ describe('UpgradeDatabaseMonitorService', () => {
   it('holds back new workspaces after two under-water samples and lets them start after three healthy ones', async () => {
     nextSample = async () => UNDER_WATER_ROW;
 
-    await monitor.start();
+    await monitor.start({ canPause: true });
     await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
 
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
@@ -96,7 +96,7 @@ describe('UpgradeDatabaseMonitorService', () => {
   it('fails a workspace held back for ten minutes, not counting time paused while none waits', async () => {
     nextSample = async () => UNDER_WATER_ROW;
 
-    await monitor.start();
+    await monitor.start({ canPause: true });
     await jest.advanceTimersByTimeAsync(15 * 60_000);
 
     const waitingWorkspace = monitor.waitUntilWorkspaceCanStart();
@@ -121,7 +121,7 @@ describe('UpgradeDatabaseMonitorService', () => {
   it('lets paused workspaces go when the monitor stops', async () => {
     nextSample = async () => UNDER_WATER_ROW;
 
-    await monitor.start();
+    await monitor.start({ canPause: true });
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
 
     const waitingDuringPause = trackSettlement(
@@ -134,10 +134,22 @@ describe('UpgradeDatabaseMonitorService', () => {
     expect(waitingDuringPause.isSettled).toBe(true);
   });
 
+  it('keeps logging samples but never pauses when pausing is disabled', async () => {
+    nextSample = async () => UNDER_WATER_ROW;
+
+    await monitor.start({ canPause: false });
+    await jest.advanceTimersByTimeAsync(15 * 60_000);
+
+    await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
+    expect(Logger.prototype.log).toHaveBeenCalledWith(
+      expect.stringContaining('underWater=connections'),
+    );
+  });
+
   it('warns at start when the database role cannot see other roles', async () => {
     canReadAllStats = false;
 
-    await monitor.start();
+    await monitor.start({ canPause: true });
 
     expect(Logger.prototype.warn).toHaveBeenCalledWith(
       expect.stringContaining('event=database.monitor.limited'),
@@ -147,7 +159,7 @@ describe('UpgradeDatabaseMonitorService', () => {
   it('lets paused workspaces go when a shutdown is requested', async () => {
     nextSample = async () => UNDER_WATER_ROW;
 
-    await monitor.start();
+    await monitor.start({ canPause: true });
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
 
     const waitingDuringPause = trackSettlement(
@@ -165,7 +177,7 @@ describe('UpgradeDatabaseMonitorService', () => {
       throw new Error('permission denied for function pg_current_wal_lsn');
     };
 
-    await monitor.start();
+    await monitor.start({ canPause: true });
     await jest.advanceTimersByTimeAsync(2 * SAMPLE_INTERVAL_MS);
 
     await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();

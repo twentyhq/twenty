@@ -15,6 +15,7 @@ type RawUpgradeCommandOptions = {
   startFromWorkspaceId?: string;
   workspaceCountLimit?: number;
   maxWorkers?: number;
+  disableDatabasePause?: boolean;
   dryRun?: boolean;
   verbose?: boolean;
 };
@@ -132,6 +133,16 @@ export class UpgradeCommand extends CommandRunner {
     return maxWorkers;
   }
 
+  @Option({
+    flags: '--disable-database-pause',
+    description:
+      'Keep logging database samples but never pause, even when the database is under pressure.',
+    required: false,
+  })
+  parseDisableDatabasePause(): boolean {
+    return true;
+  }
+
   override async run(
     _passedParams: string[],
     options: RawUpgradeCommandOptions,
@@ -186,7 +197,9 @@ export class UpgradeCommand extends CommandRunner {
         );
       }
 
-      await this.upgradeDatabaseMonitorService.start();
+      await this.upgradeDatabaseMonitorService.start({
+        canPause: options.disableDatabasePause !== true,
+      });
 
       const { totalSuccesses, totalFailures } =
         await this.upgradeSequenceRunnerService.run({

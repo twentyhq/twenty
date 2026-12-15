@@ -160,7 +160,7 @@ Two older commands break the second rule: `1-21 add-global-key-value-pair-unique
 
 ## Pausing when the database is under pressure
 
-Every `upgrade` samples Postgres every 10 seconds and logs an `event=database.sample` line: active sessions, lock waiters, connections, the oldest open transaction, the WAL write rate and replica lag. When two samples in a row are over a limit (see `evaluate-database-pressure.util.ts`), it pauses: workspaces in progress finish, but no new one starts. Three healthy samples in a row resume it. A workspace held back for 10 minutes fails the run, which resumes from where it stopped once rerun; time paused while no workspace waits, such as during an instance command, does not count. Instance commands are never paused.
+Every `upgrade` samples Postgres every 10 seconds and logs an `event=database.sample` line: active sessions, lock waiters, connections, the oldest open transaction, the WAL write rate and replica lag. When two samples in a row are over a limit (see `evaluate-database-pressure.util.ts`), it pauses: workspaces in progress finish, but no new one starts. Three healthy samples in a row resume it. A workspace held back for 10 minutes fails the run, which resumes from where it stopped once rerun; time paused while no workspace waits, such as during an instance command, does not count. Instance commands are never paused. `--disable-database-pause` keeps the samples in the logs but never pauses, for when a limit fires on a healthy database.
 
 The database role needs `pg_monitor` (or `pg_read_all_stats`): without it Postgres hides other roles' sessions and replica lag, and the upgrade logs `event=database.monitor.limited` at start. CPU is not a pause signal, so load from many cheap queries, like the 2.65 catalog scans, shows only as a rising `activeSessions`.
 
@@ -207,7 +207,7 @@ yarn command:prod:background:logs               # re-attach from another shell
 yarn command:prod:background:stop               # graceful stop; --now immediate, --force SIGKILL
 ```
 
-`<command> [args]` is forwarded verbatim to `node dist/command/command`, so `yarn command:prod:background upgrade -w <id>` is the detached form of `yarn command:prod upgrade -w <id>`. For `upgrade` the accepted args are `-d/--dry-run`, `-v/--verbose`, `-w/--workspace-id <id>` (repeatable), `--start-from-workspace-id <id>`, `--workspace-count-limit <n>`, `--max-workers <n>` (1 to 4). The two workspace selectors are mutually exclusive. `--include-slow` is not among them, it belongs to `run-instance-commands`.
+`<command> [args]` is forwarded verbatim to `node dist/command/command`, so `yarn command:prod:background upgrade -w <id>` is the detached form of `yarn command:prod upgrade -w <id>`. For `upgrade` the accepted args are `-d/--dry-run`, `-v/--verbose`, `-w/--workspace-id <id>` (repeatable), `--start-from-workspace-id <id>`, `--workspace-count-limit <n>`, `--max-workers <n>` (1 to 4), `--disable-database-pause`. The two workspace selectors are mutually exclusive. `--include-slow` is not among them, it belongs to `run-instance-commands`.
 
 Ctrl+C detaches the stream only, and `logs` takes any number of concurrent readers. `logs` reports whether a run is alive before streaming, and on a finished one prints the verdict and the log tail rather than following a log that will never grow again: a segment can run for minutes without printing, so a silent log alone cannot tell a slow step from a dead process.
 
