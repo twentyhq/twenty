@@ -38,6 +38,7 @@ describe('Sign up on a pre-created workspace (integration)', () => {
   let preCreatedWorkspaceId: string;
   let poolWorkspaceIds: string[];
   let configSpy: jest.SpyInstance;
+  let refillSpy: jest.SpyInstance;
 
   beforeAll(async () => {
     jest.useRealTimers();
@@ -64,6 +65,14 @@ describe('Sign up on a pre-created workspace (integration)', () => {
       'WorkspaceService',
     ).refillPreCreatedWorkspacePool();
 
+    // the refill job runs in this process and would outlive the test's pool size
+    refillSpy = jest
+      .spyOn(
+        getAppProviderByClassName<WorkspaceService>('WorkspaceService'),
+        'refillPreCreatedWorkspacePool',
+      )
+      .mockResolvedValue();
+
     const preCreatedWorkspaces = await globalThis.testDataSource.query(
       `SELECT id FROM core."workspace" WHERE "activationStatus" = $1 ORDER BY "createdAt"`,
       [WorkspaceActivationStatus.PRE_CREATED],
@@ -79,6 +88,7 @@ describe('Sign up on a pre-created workspace (integration)', () => {
 
   afterAll(async () => {
     configSpy.mockRestore();
+    refillSpy.mockRestore();
 
     for (const workspaceId of poolWorkspaceIds) {
       await getAppProviderByClassName<WorkspaceService>(
