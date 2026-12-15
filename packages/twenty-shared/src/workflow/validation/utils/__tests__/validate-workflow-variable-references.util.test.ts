@@ -10,19 +10,19 @@ const OUTPUT_SCHEMA = {
   name: { isLeaf: true, type: 'string', label: 'name', value: 'John' },
 };
 
-const getCodes = (
-  workflow: ValidatableWorkflow,
-): WorkflowValidationIssueCode[] => {
-  const steps = workflow.steps ?? [];
-
-  return validateWorkflowVariableReferences({
+const getIssues = (workflow: ValidatableWorkflow) =>
+  validateWorkflowVariableReferences({
     workflow,
     graph: buildWorkflowGraph(workflow),
     stepsById: new Map<string, ValidatableWorkflowStep>(
-      steps.map((step) => [step.id, step]),
+      (workflow.steps ?? []).map((step) => [step.id, step]),
     ),
-  }).map((issue) => issue.code);
-};
+  });
+
+const getCodes = (
+  workflow: ValidatableWorkflow,
+): WorkflowValidationIssueCode[] =>
+  getIssues(workflow).map((issue) => issue.code);
 
 describe('validateWorkflowVariableReferences', () => {
   it('should only check the inputs of a CODE step, not its source', () => {
@@ -225,19 +225,13 @@ describe('validateWorkflowVariableReferences', () => {
       ],
     });
 
-    const getIssues = (workflow: ValidatableWorkflow) =>
-      validateWorkflowVariableReferences({
-        workflow,
-        graph: buildWorkflowGraph(workflow),
-        stepsById: new Map<string, ValidatableWorkflowStep>(
-          (workflow.steps ?? []).map((step) => [step.id, step]),
-        ),
-      });
-
-    const conditionWorkflow = (
-      type: 'IF_ELSE' | 'FILTER',
-      stepOutputKey: string,
-    ): ValidatableWorkflow => ({
+    const conditionWorkflow = ({
+      type,
+      stepOutputKey,
+    }: {
+      type: 'IF_ELSE' | 'FILTER';
+      stepOutputKey: string;
+    }): ValidatableWorkflow => ({
       trigger: { type: 'MANUAL', nextStepIds: ['code'] },
       steps: [
         {
@@ -262,7 +256,9 @@ describe('validateWorkflowVariableReferences', () => {
     it.each(['IF_ELSE', 'FILTER'] as const)(
       'should flag a %s condition whose stepOutputKey is literal text',
       (type) => {
-        expect(getIssues(conditionWorkflow(type, 'isGoogle'))).toEqual([
+        expect(
+          getIssues(conditionWorkflow({ type, stepOutputKey: 'isGoogle' })),
+        ).toEqual([
           expect.objectContaining({
             code: 'STEP_FILTER_NOT_A_VARIABLE',
             stepId: 'condition',
@@ -272,7 +268,9 @@ describe('validateWorkflowVariableReferences', () => {
           }),
         ]);
         expect(
-          getIssues(conditionWorkflow(type, 'is {{code.isGoogle}}')),
+          getIssues(
+            conditionWorkflow({ type, stepOutputKey: 'is {{code.isGoogle}}' }),
+          ),
         ).toEqual([
           expect.objectContaining({ code: 'STEP_FILTER_NOT_A_VARIABLE' }),
         ]);
@@ -282,10 +280,14 @@ describe('validateWorkflowVariableReferences', () => {
     it.each(['IF_ELSE', 'FILTER'] as const)(
       'should accept a %s condition on a variable or one not filled in yet',
       (type) => {
-        expect(getIssues(conditionWorkflow(type, '{{code.isGoogle}}'))).toEqual(
-          [],
-        );
-        expect(getIssues(conditionWorkflow(type, ''))).toEqual([]);
+        expect(
+          getIssues(
+            conditionWorkflow({ type, stepOutputKey: '{{code.isGoogle}}' }),
+          ),
+        ).toEqual([]);
+        expect(
+          getIssues(conditionWorkflow({ type, stepOutputKey: '' })),
+        ).toEqual([]);
       },
     );
 

@@ -50,7 +50,6 @@ const findLiteralStepOutputKeys = (filter: unknown): string[] =>
       !isStandaloneVariableString(stepOutputKey),
   );
 
-// where each trigger type puts the fields a filter compares
 const TRIGGER_FILTER_VARIABLE_PREFIX_BY_TYPE: Record<string, string> = {
   DATABASE_EVENT: `${TRIGGER_STEP_ID}.properties.after`,
   APP_EVENT: `${TRIGGER_STEP_ID}.properties`,
