@@ -33,6 +33,7 @@ const trackSettlement = (promise: Promise<void>) => {
 describe('UpgradeDatabaseMonitorService', () => {
   let nextSample: () => Promise<typeof HEALTHY_ROW>;
   let isShutdownRequested: boolean;
+  let canReadAllStats: boolean;
   let monitor: UpgradeDatabaseMonitorService;
 
   beforeEach(() => {
@@ -42,8 +43,10 @@ describe('UpgradeDatabaseMonitorService', () => {
 
     nextSample = async () => HEALTHY_ROW;
     isShutdownRequested = false;
+    canReadAllStats = true;
 
     const coreDataSource = {
+      query: async () => [{ canReadAllStats }],
       transaction: async (
         run: (entityManager: {
           query: (sql: string) => Promise<unknown[]>;
@@ -90,21 +93,54 @@ describe('UpgradeDatabaseMonitorService', () => {
     expect(waitingDuringPause.isSettled).toBe(true);
   });
 
-  it('fails new workspaces once the pause outlasts ten minutes', async () => {
+  it('fails a workspace held back for ten minutes, not counting time paused while none waits', async () => {
+    nextSample = async () => UNDER_WATER_ROW;
+
+    await monitor.start();
+    await jest.advanceTimersByTimeAsync(15 * 60_000);
+
+    const waitingWorkspace = monitor.waitUntilWorkspaceCanStart();
+    const settlement = trackSettlement(waitingWorkspace);
+
+    await jest.advanceTimersByTimeAsync(9 * 60_000);
+    expect(settlement.isSettled).toBe(false);
+
+    const failure = expect(waitingWorkspace).rejects.toThrow(
+      'Workspaces waited 10 minutes for the database to recover',
+    );
+
+    await jest.advanceTimersByTimeAsync(60_000);
+    await failure;
+
+    nextSample = async () => HEALTHY_ROW;
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
+  });
+
+  it('lets paused workspaces go when the monitor stops', async () => {
     nextSample = async () => UNDER_WATER_ROW;
 
     await monitor.start();
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
 
-    const waitingDuringPause = expect(
+    const waitingDuringPause = trackSettlement(
       monitor.waitUntilWorkspaceCanStart(),
-    ).rejects.toThrow('Database stayed under pressure for 10 minutes');
+    );
 
-    await jest.advanceTimersByTimeAsync(10 * 60_000);
+    await monitor.stop();
+    await jest.advanceTimersByTimeAsync(0);
 
-    await waitingDuringPause;
-    await expect(monitor.waitUntilWorkspaceCanStart()).rejects.toThrow(
-      'Database stayed under pressure for 10 minutes',
+    expect(waitingDuringPause.isSettled).toBe(true);
+  });
+
+  it('warns at start when the database role cannot see other roles', async () => {
+    canReadAllStats = false;
+
+    await monitor.start();
+
+    expect(Logger.prototype.warn).toHaveBeenCalledWith(
+      expect.stringContaining('event=database.monitor.limited'),
     );
   });
 

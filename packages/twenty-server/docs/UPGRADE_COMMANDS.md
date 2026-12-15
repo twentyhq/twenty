@@ -160,7 +160,9 @@ Two older commands break the second rule: `1-21 add-global-key-value-pair-unique
 
 ## Pausing when the database is under pressure
 
-Every `upgrade` samples Postgres every 10 seconds and logs an `event=database.sample` line: active sessions, lock waiters, connections, the oldest open transaction, the WAL write rate and replica lag. When two samples in a row are over a limit (see `evaluate-database-pressure.util.ts`), it pauses: workspaces in progress finish, but no new one starts. Three healthy samples in a row resume it. A pause longer than 10 minutes fails the run, which resumes from where it stopped once rerun. Instance commands are never paused.
+Every `upgrade` samples Postgres every 10 seconds and logs an `event=database.sample` line: active sessions, lock waiters, connections, the oldest open transaction, the WAL write rate and replica lag. When two samples in a row are over a limit (see `evaluate-database-pressure.util.ts`), it pauses: workspaces in progress finish, but no new one starts. Three healthy samples in a row resume it. A workspace held back for 10 minutes fails the run, which resumes from where it stopped once rerun; time paused while no workspace waits, such as during an instance command, does not count. Instance commands are never paused.
+
+The database role needs `pg_monitor` (or `pg_read_all_stats`): without it Postgres hides other roles' sessions and replica lag, and the upgrade logs `event=database.monitor.limited` at start. CPU is not a pause signal, so load from many cheap queries, like the 2.65 catalog scans, shows only as a rising `activeSessions`.
 
 ## Adding a sub-field to a composite type
 

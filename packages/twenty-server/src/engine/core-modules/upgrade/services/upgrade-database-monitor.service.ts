@@ -1,23 +1,22 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { DataSource, QueryFailedError } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
-import { type QueryFailedErrorWithCode } from 'src/engine/api/graphql/workspace-query-runner/utils/workspace-query-runner-graphql-api-exception-handler.util';
+import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-runner/utils/is-query-canceled-error.util';
 import {
   type DatabaseSample,
   evaluateDatabasePressure,
 } from 'src/engine/core-modules/upgrade/utils/evaluate-database-pressure.util';
 import { formatUpgradeLog } from 'src/engine/core-modules/upgrade/utils/format-upgrade-log.util';
-import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constants';
 
 const SAMPLE_INTERVAL_MS = 10_000;
 const SAMPLE_STATEMENT_TIMEOUT_MS = 5_000;
 const PAUSE_AFTER_UNDER_WATER_SAMPLES = 2;
 const RESUME_AFTER_HEALTHY_SAMPLES = 3;
-const MAX_PAUSE_MS = 10 * 60_000;
+const MAX_WAIT_MS = 10 * 60_000;
 
 // Not filtered on current_database(): CPU, connections and WAL are shared by the whole server.
 const DATABASE_SAMPLE_QUERY = `
@@ -45,6 +44,8 @@ type DatabaseSampleRow = {
 
 type Pause = {
   startedAtMs: number;
+  // The wait limit only counts time a workspace is actually held back.
+  waitingSinceMs: number | undefined;
   gate: Promise<void>;
   release: () => void;
   abort: (error: Error) => void;
@@ -62,7 +63,6 @@ export class UpgradeDatabaseMonitorService {
   private consecutiveUnderWaterSamples = 0;
   private consecutiveHealthySamples = 0;
   private pause: Pause | undefined;
-  private pauseAbortError: Error | undefined;
 
   constructor(
     @InjectDataSource()
@@ -79,8 +79,8 @@ export class UpgradeDatabaseMonitorService {
     this.previousWalPosition = undefined;
     this.consecutiveUnderWaterSamples = 0;
     this.consecutiveHealthySamples = 0;
-    this.pauseAbortError = undefined;
 
+    await this.warnIfOtherRolesAreHidden();
     await this.runSample();
   }
 
@@ -94,11 +94,15 @@ export class UpgradeDatabaseMonitorService {
   }
 
   async waitUntilWorkspaceCanStart(): Promise<void> {
-    if (isDefined(this.pauseAbortError)) {
-      throw this.pauseAbortError;
+    const pause = this.pause;
+
+    if (!isDefined(pause)) {
+      return;
     }
 
-    await this.pause?.gate;
+    pause.waitingSinceMs ??= Date.now();
+
+    await pause.gate;
   }
 
   private async runSample(): Promise<void> {
@@ -146,10 +150,7 @@ export class UpgradeDatabaseMonitorService {
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      const hasTimedOut =
-        error instanceof QueryFailedError &&
-        (error as QueryFailedErrorWithCode).code ===
-          POSTGRESQL_ERROR_CODES.QUERY_CANCELED;
+      const hasTimedOut = isQueryCanceledError(error);
 
       this.logger.warn(
         formatUpgradeLog({
@@ -198,7 +199,10 @@ export class UpgradeDatabaseMonitorService {
       return;
     }
 
-    if (Date.now() - this.pause.startedAtMs >= MAX_PAUSE_MS) {
+    if (
+      isDefined(this.pause.waitingSinceMs) &&
+      Date.now() - this.pause.waitingSinceMs >= MAX_WAIT_MS
+    ) {
       this.abortPause();
     }
   }
@@ -214,7 +218,13 @@ export class UpgradeDatabaseMonitorService {
     // Rejecting with nobody waiting must not crash the process.
     gate.catch(() => {});
 
-    this.pause = { startedAtMs: Date.now(), gate, release, abort };
+    this.pause = {
+      startedAtMs: Date.now(),
+      waitingSinceMs: undefined,
+      gate,
+      release,
+      abort,
+    };
 
     this.logger.warn(
       formatUpgradeLog({
@@ -254,19 +264,40 @@ export class UpgradeDatabaseMonitorService {
     }
 
     const pauseAbortError = new Error(
-      `Database stayed under pressure for ${MAX_PAUSE_MS / 60_000} minutes. ` +
-        'Rerun the upgrade once it recovers.',
+      `Workspaces waited ${MAX_WAIT_MS / 60_000} minutes for the database to recover. ` +
+        'Rerun the upgrade once it does.',
     );
 
-    this.pauseAbortError = pauseAbortError;
     this.pause.abort(pauseAbortError);
     this.pause = undefined;
+    this.consecutiveUnderWaterSamples = 0;
 
     this.logger.error(
       formatUpgradeLog({
         humanMessage: pauseAbortError.message,
         event: 'database.pause.aborted',
-        logFields: { maxPauseMinutes: MAX_PAUSE_MS / 60_000 },
+        logFields: { maxWaitMinutes: MAX_WAIT_MS / 60_000 },
+      }),
+    );
+  }
+
+  private async warnIfOtherRolesAreHidden(): Promise<void> {
+    const [{ canReadAllStats }]: { canReadAllStats: boolean }[] =
+      await this.coreDataSource.query(
+        `SELECT pg_has_role(current_user, 'pg_read_all_stats', 'USAGE') AS "canReadAllStats"`,
+      );
+
+    if (canReadAllStats) {
+      return;
+    }
+
+    this.logger.warn(
+      formatUpgradeLog({
+        humanMessage:
+          "The database role cannot see other roles' sessions or replica lag, so pauses only react to its own load. " +
+          'Grant it pg_monitor to watch the whole server.',
+        event: 'database.monitor.limited',
+        logFields: { missingRole: 'pg_read_all_stats' },
       }),
     );
   }
