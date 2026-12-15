@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- File earlier calls on a person once their number is saved in Twenty, on a
+  new person or added to an existing one, and show them on the person, their
+  company and their opportunities. Call titles stay as they were.
+
 ## 1.0.0
 
 - Connect Allo with an API key; the signed webhook is registered automatically.
