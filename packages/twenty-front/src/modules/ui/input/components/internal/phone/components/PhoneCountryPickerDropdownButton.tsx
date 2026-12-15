@@ -1,7 +1,7 @@
-import { type KeyboardEvent, useId, useMemo } from 'react';
+import { type KeyboardEvent, useId } from 'react';
 import { PhoneCountryPicker } from 'twenty-ui/components/input';
 
-import { useCountries } from '@/ui/input/components/internal/hooks/useCountries';
+import { usePhoneCountryPickerCountries } from '@/ui/input/components/internal/phone/hooks/usePhoneCountryPickerCountries';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useLingui } from '@lingui/react/macro';
@@ -31,19 +31,7 @@ export const PhoneCountryPickerDropdownButton = ({
 }: PhoneCountryPickerDropdownButtonProps) => {
   const { t } = useLingui();
   const dropdownId = useId();
-  const availableCountries = useCountries();
-  const countries = useMemo(
-    () =>
-      availableCountries.map(
-        ({ countryCode, countryName, callingCode, Flag }) => ({
-          value: countryCode,
-          label: countryName,
-          callingCode,
-          flag: <Flag />,
-        }),
-      ),
-    [availableCountries],
-  );
+  const countries = usePhoneCountryPickerCountries();
 
   return (
     <PhoneCountryPicker.Root

@@ -2,7 +2,6 @@ import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts
 import { usePhonesField } from '@/object-record/record-field/ui/meta-types/hooks/usePhonesField';
 import { MultiItemFieldEditedItem } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldEditedItem';
 import { MultiItemFieldCategorySlot } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySlot';
-import { MultiItemFieldCategorySelect } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect';
 import { MultiItemFieldAddButton } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldAddButton';
 import { MultiItemFieldInputRow } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldInputRow';
 import { MultiItemFieldList } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldList';
@@ -292,16 +291,16 @@ export const PhonesFieldInput = () => {
         onEscape={handleEscape}
         defaultCountry={defaultCountry}
         shouldPreventTabNavigation
-        leftElement={
-          hasCategories ? (
-            <MultiItemFieldCategorySelect
-              dropdownId={`${MULTI_ITEM_FIELD_INPUT_DROPDOWN_ID_PREFIX}-${fieldDefinition.metadata.fieldName}-category`}
-              categories={categories}
-              value={categoryDraft}
-              onChange={setCategoryDraft}
-              inputRef={itemInputRef}
-            />
-          ) : undefined
+        categoryPicker={
+          hasCategories
+            ? {
+                dropdownId: `${MULTI_ITEM_FIELD_INPUT_DROPDOWN_ID_PREFIX}-${fieldDefinition.metadata.fieldName}-category`,
+                categories,
+                category: categoryDraft,
+                onCategoryChange: setCategoryDraft,
+                inputRef: itemInputRef,
+              }
+            : undefined
         }
       />
     </MultiItemFieldInputRow>
