@@ -105,7 +105,7 @@ const resetFakeTwenty = ({
 };
 
 const syncCall = (call: AlloCallCompletedEvent = CALL) =>
-  new AlloCallSyncService().syncCallOrThrow(call);
+  new AlloCallSyncService().syncCallOrThrow({ call });
 
 const turnOffContactCreation = () =>
   vi.stubEnv(
@@ -137,7 +137,6 @@ describe('AlloCallSyncService', () => {
         direction: 'OUTBOUND',
         status: 'ANSWERED',
         startedAt: '2026-12-09T09:00:00.000Z',
-        answeredAt: null,
         endedAt: '2026-12-09T09:02:00.000Z',
         externalId: 'cll_1',
         applicationId: 'application-1',
