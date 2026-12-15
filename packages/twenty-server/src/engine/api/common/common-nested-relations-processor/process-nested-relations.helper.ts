@@ -13,6 +13,7 @@ import {
 import { assignManyToOneRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-many-to-one-relation-records.util';
 import { assignOneToManyRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-one-to-many-relation-records.util';
 import { getUniqueRelationIds } from 'src/engine/api/common/common-nested-relations-processor/utils/get-unique-relation-ids.util';
+import { getNonToOneJoinAliases } from 'src/engine/api/common/utils/get-non-to-one-join-aliases.util';
 import { getRelationSelectionEntries } from 'src/engine/api/common/utils/get-relation-selection-entries.util';
 import {
   type CommonAggregatedValues,
@@ -446,7 +447,7 @@ export class ProcessNestedRelationsHelper {
     targetObjectNameSingular: string;
     relationSelection: Pick<
       CommonRelationSelection,
-      'selection' | 'filter' | 'orderBy'
+      'selection' | 'filter' | 'orderBy' | 'shouldIncludePage'
     >;
     relationQueryParser: CommonQueryParser;
   }): Promise<{
@@ -461,10 +462,11 @@ export class ProcessNestedRelationsHelper {
     const qualifiedColumn = `"${targetObjectNameSingular}".${column}`;
     const columnWithoutQuotes = column.replace(/["']/g, '');
     const { aggregates } = relationSelection.selection;
+    const hasAggregates = !isEmptyObject(aggregates);
     let valuesByParentRecordId: CommonRelationAggregatedValues['valuesByParentRecordId'] =
       {};
 
-    if (!isEmptyObject(aggregates)) {
+    if (hasAggregates) {
       const aggregateQueryBuilder = referenceQueryBuilder.clone();
 
       this.applyNestedRelationFilterToBuilder({
@@ -513,6 +515,26 @@ export class ProcessNestedRelationsHelper {
       return { relationResults: result, valuesByParentRecordId };
     }
 
+    if (isDefined(relationSelection.orderBy)) {
+      relationQueryParser.applyOrderToBuilder({
+        queryBuilder: referenceQueryBuilder,
+        orderBy: relationSelection.orderBy,
+        objectNameSingular: targetObjectNameSingular,
+      });
+    }
+
+    if (
+      relationSelection.shouldIncludePage === false &&
+      hasAggregates &&
+      getNonToOneJoinAliases(referenceQueryBuilder).length === 0
+    ) {
+      await referenceQueryBuilder
+        .setFindOptions(findOptionsWithJoinColumn)
+        .applyRowLevelPermissions();
+
+      return { relationResults: [], valuesByParentRecordId };
+    }
+
     const allowedRelationRecordIds =
       await this.findRelationRecordIdsLimitedPerParent({
         targetObjectRepository,
@@ -540,14 +562,6 @@ export class ProcessNestedRelationsHelper {
       relationQueryParser.applyDeletedAtToBuilder({
         queryBuilder: hydrationQueryBuilder,
         recordFilter: relationSelection.filter,
-      });
-    }
-
-    if (isDefined(relationSelection.orderBy)) {
-      relationQueryParser.applyOrderToBuilder({
-        queryBuilder: hydrationQueryBuilder,
-        orderBy: relationSelection.orderBy,
-        objectNameSingular: targetObjectNameSingular,
       });
     }
 
