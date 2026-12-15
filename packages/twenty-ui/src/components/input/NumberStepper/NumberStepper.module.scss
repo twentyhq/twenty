@@ -14,7 +14,7 @@
 .button {
   @include square-button;
 
-  --tw-button-size: var(--t-control-height-24);
+  --tw-button-size: var(--t-component-height-24);
 
   &[data-readonly] {
     --tw-button-active: var(--tw-button-background);

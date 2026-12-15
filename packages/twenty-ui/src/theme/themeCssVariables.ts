@@ -1,12 +1,12 @@
 // Generated from design-tokens by scripts/generateThemeTokens.ts.
 // Do not edit manually. Regenerate with: npx nx generateTokens twenty-ui.
 export const themeCssVariables = {
-  control: {
+  component: {
     height: {
-      '20': 'var(--t-control-height-20)',
-      '24': 'var(--t-control-height-24)',
-      '28': 'var(--t-control-height-28)',
-      '32': 'var(--t-control-height-32)',
+      '20': 'var(--t-component-height-20)',
+      '24': 'var(--t-component-height-24)',
+      '28': 'var(--t-component-height-28)',
+      '32': 'var(--t-component-height-32)',
     },
   },
   icon: {

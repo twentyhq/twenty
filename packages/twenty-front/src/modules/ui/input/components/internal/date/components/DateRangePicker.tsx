@@ -24,7 +24,7 @@ const StyledBoundRow = styled.label`
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  height: ${themeCssVariables.control.height[32]};
+  height: ${themeCssVariables.component.height[32]};
   padding: 0 ${themeCssVariables.spacing[2]};
 
   &[data-active] {

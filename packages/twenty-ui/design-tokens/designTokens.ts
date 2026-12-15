@@ -7,7 +7,7 @@ import { BOX_SHADOW_TOKENS } from './boxShadow';
 import { BUTTONS_TOKENS } from './buttons';
 import { CODE_TOKENS } from './code';
 import { COLOR_TOKENS } from './color';
-import { CONTROL_TOKENS } from './control';
+import { COMPONENT_TOKENS } from './component';
 import { FONT_TOKENS } from './font';
 import { GRAY_SCALE_TOKENS } from './grayScale';
 import { ICON_TOKENS } from './icon';
@@ -23,7 +23,7 @@ import { TOOLTIP_TOKENS } from './tooltip';
 import { type DesignTokenNode } from './types/DesignTokenNode';
 
 export const DESIGN_TOKENS: DesignTokenNode = {
-  control: CONTROL_TOKENS,
+  component: COMPONENT_TOKENS,
   icon: ICON_TOKENS,
   modal: MODAL_TOKENS,
   text: TEXT_TOKENS,
