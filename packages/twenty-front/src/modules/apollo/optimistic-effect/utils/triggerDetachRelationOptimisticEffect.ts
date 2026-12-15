@@ -118,6 +118,6 @@ export const triggerDetachRelationOptimisticEffect = ({
     objectMetadataItem: targetObjectMetadataItem,
     objectMetadataItems,
     updatedRecords: [newCachedRecordNode],
-    shouldKeepRecordsWithUnloadedRelations: false,
+    shouldKeepRecordsWhenRelationMatchIsUnknown: false,
   });
 };

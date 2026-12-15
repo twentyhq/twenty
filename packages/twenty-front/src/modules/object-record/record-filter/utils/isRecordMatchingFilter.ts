@@ -52,7 +52,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { computePossibleMorphGqlFieldForFieldName } from '@/object-record/cache/utils/computePossibleMorphGqlFieldForFieldName';
 import { isObjectRecordConnection } from '@/object-record/cache/utils/isObjectRecordConnection';
 import { isMatchingFieldReferenceFilter } from '@/object-record/record-filter/utils/isMatchingFieldReferenceFilter';
-import { isUnloadedRelationRuledOutByJoinColumn } from '@/object-record/record-filter/utils/isUnloadedRelationRuledOutByJoinColumn';
+import { doesJoinColumnRuleOutRelationMatch } from '@/object-record/record-filter/utils/doesJoinColumnRuleOutRelationMatch';
 
 const isLeafFilter = (
   filter: RecordGqlOperationFilter,
@@ -134,7 +134,7 @@ const getJoinColumnValue = ({
     : relationRecord;
 };
 
-const hasRelatedRecordIdFilter = (
+const hasNonEmptyRelatedRecordIdFilter = (
   filter: RecordGqlOperationFilter,
 ): filter is { id: UUIDFilter } =>
   isLeafFilter(filter) &&
@@ -149,7 +149,7 @@ const isRecordMatchingNestedRelationFilter = ({
   relationFieldMetadataItem,
   objectMetadataItems,
   isWithinNegatedFilter,
-  shouldMatchUnloadedRelations,
+  shouldAllowUnloadedRelationsToMatch,
   parentRecord,
 }: {
   relationRecord: unknown;
@@ -158,7 +158,7 @@ const isRecordMatchingNestedRelationFilter = ({
   relationFieldMetadataItem: Pick<FieldMetadataItem, 'relation'>;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   isWithinNegatedFilter: boolean;
-  shouldMatchUnloadedRelations: boolean;
+  shouldAllowUnloadedRelationsToMatch: boolean;
   parentRecord: Record<string, unknown>;
 }): boolean => {
   // Null fails the nested predicate (backend NOT EXISTS); unloaded follows the negation parity to stay excluded, or matched when asked.
@@ -167,15 +167,16 @@ const isRecordMatchingNestedRelationFilter = ({
   }
 
   if (!isObject(relationRecord)) {
-    const isRuledOut = isUnloadedRelationRuledOutByJoinColumn({
+    const joinColumnRulesOutMatch = doesJoinColumnRuleOutRelationMatch({
       joinColumnValue,
-      relatedRecordIdFilter: hasRelatedRecordIdFilter(nestedFilter)
+      relatedRecordIdFilter: hasNonEmptyRelatedRecordIdFilter(nestedFilter)
         ? nestedFilter.id
         : undefined,
     });
 
     return (
-      !isRuledOut && shouldMatchUnloadedRelations !== isWithinNegatedFilter
+      !joinColumnRulesOutMatch &&
+      shouldAllowUnloadedRelationsToMatch !== isWithinNegatedFilter
     );
   }
 
@@ -196,7 +197,7 @@ const isRecordMatchingNestedRelationFilter = ({
       objectMetadataItem: relationTargetObjectMetadataItem,
       objectMetadataItems,
       isWithinNegatedFilter,
-      shouldMatchUnloadedRelations,
+      shouldAllowUnloadedRelationsToMatch,
       parentRecord,
     });
 
@@ -238,7 +239,7 @@ export const isRecordMatchingFilter = ({
   objectMetadataItem,
   objectMetadataItems,
   isWithinNegatedFilter = false,
-  shouldMatchUnloadedRelations = false,
+  shouldAllowUnloadedRelationsToMatch = false,
   parentRecord,
 }: {
   record: any;
@@ -246,7 +247,7 @@ export const isRecordMatchingFilter = ({
   objectMetadataItem: EnrichedObjectMetadataItem;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   isWithinNegatedFilter?: boolean;
-  shouldMatchUnloadedRelations?: boolean;
+  shouldAllowUnloadedRelationsToMatch?: boolean;
   parentRecord?: Record<string, unknown>;
 }): boolean => {
   if (Object.keys(filter).length === 0 && record.deletedAt === null) {
@@ -261,7 +262,7 @@ export const isRecordMatchingFilter = ({
         objectMetadataItem,
         objectMetadataItems,
         isWithinNegatedFilter,
-        shouldMatchUnloadedRelations,
+        shouldAllowUnloadedRelationsToMatch,
         parentRecord,
       }),
     );
@@ -286,7 +287,7 @@ export const isRecordMatchingFilter = ({
           objectMetadataItem,
           objectMetadataItems,
           isWithinNegatedFilter,
-          shouldMatchUnloadedRelations,
+          shouldAllowUnloadedRelationsToMatch,
           parentRecord,
         }),
       )
@@ -306,7 +307,7 @@ export const isRecordMatchingFilter = ({
             objectMetadataItem,
             objectMetadataItems,
             isWithinNegatedFilter,
-            shouldMatchUnloadedRelations,
+            shouldAllowUnloadedRelationsToMatch,
             parentRecord,
           }),
         )
@@ -321,7 +322,7 @@ export const isRecordMatchingFilter = ({
         objectMetadataItem,
         objectMetadataItems,
         isWithinNegatedFilter,
-        shouldMatchUnloadedRelations,
+        shouldAllowUnloadedRelationsToMatch,
         parentRecord,
       });
     }
@@ -348,7 +349,7 @@ export const isRecordMatchingFilter = ({
         objectMetadataItem,
         objectMetadataItems,
         isWithinNegatedFilter: !isWithinNegatedFilter,
-        shouldMatchUnloadedRelations,
+        shouldAllowUnloadedRelationsToMatch,
         parentRecord,
       })
     );
@@ -546,7 +547,7 @@ export const isRecordMatchingFilter = ({
             relationFieldMetadataItem: objectMetadataField,
             objectMetadataItems,
             isWithinNegatedFilter,
-            shouldMatchUnloadedRelations,
+            shouldAllowUnloadedRelationsToMatch,
             parentRecord: record,
           });
         }

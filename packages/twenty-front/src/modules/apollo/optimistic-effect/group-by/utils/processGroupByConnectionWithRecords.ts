@@ -22,7 +22,7 @@ type ProcessGroupByConnectionWithRecordsArgs = {
   operation: 'create' | 'update' | 'delete';
   queryFilter: any;
   shouldMatchRootQueryFilter: boolean;
-  shouldKeepRecordsWithUnloadedRelations?: boolean;
+  shouldKeepRecordsWhenRelationMatchIsUnknown?: boolean;
   groupByDimensionValues: readonly string[];
   groupByConfig?:
     | Array<Record<string, boolean | Record<string, string>>>
@@ -40,7 +40,7 @@ export const processGroupByConnectionWithRecords = ({
   operation,
   queryFilter,
   shouldMatchRootQueryFilter,
-  shouldKeepRecordsWithUnloadedRelations = true,
+  shouldKeepRecordsWhenRelationMatchIsUnknown = true,
   groupByDimensionValues,
   groupByConfig,
   objectMetadataItem,
@@ -68,15 +68,15 @@ export const processGroupByConnectionWithRecords = ({
       objectMetadataItem,
       objectMetadataItems,
     });
-    const recordCanMatchFilter =
+    const recordCouldStillMatchFilter =
       recordMatchesFilter ||
-      (shouldKeepRecordsWithUnloadedRelations &&
+      (shouldKeepRecordsWhenRelationMatchIsUnknown &&
         isRecordMatchingFilter({
           record,
           filter: queryFilter ?? {},
           objectMetadataItem,
           objectMetadataItems,
-          shouldMatchUnloadedRelations: true,
+          shouldAllowUnloadedRelationsToMatch: true,
         }));
 
     const belongsToGroup = doesRecordBelongToGroup(
@@ -118,10 +118,11 @@ export const processGroupByConnectionWithRecords = ({
     }
 
     if (operation === 'update') {
-      const shouldBeInGroup = recordMatchesFilter && belongsToGroup;
-      const canBeInGroup = recordCanMatchFilter && belongsToGroup;
+      const canAddRecordToGroup = recordMatchesFilter && belongsToGroup;
+      const canKeepRecordInGroup =
+        recordCouldStillMatchFilter && belongsToGroup;
 
-      if (shouldBeInGroup && !recordExistsInEdges) {
+      if (canAddRecordToGroup && !recordExistsInEdges) {
         const edge = createCacheEdgeWithRecordRef({
           record,
           objectMetadataItem,
@@ -132,7 +133,7 @@ export const processGroupByConnectionWithRecords = ({
           nextEdges.push(edge);
           totalCountDelta++;
         }
-      } else if (!canBeInGroup && recordExistsInEdges) {
+      } else if (!canKeepRecordInGroup && recordExistsInEdges) {
         nextEdges.splice(recordIndexInEdges, 1);
         totalCountDelta--;
       }

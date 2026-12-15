@@ -746,7 +746,7 @@ describe('isRecordMatchingFilter', () => {
           filter,
           objectMetadataItem: opportunityMockObjectMetadataItem,
           objectMetadataItems,
-          shouldMatchUnloadedRelations: true,
+          shouldAllowUnloadedRelationsToMatch: true,
         });
 
       expect(canMatchWithPointOfContactId()).toBe(true);
@@ -767,7 +767,7 @@ describe('isRecordMatchingFilter', () => {
           filter: { pointOfContact: { id: {} } },
           objectMetadataItem: opportunityMockObjectMetadataItem,
           objectMetadataItems,
-          shouldMatchUnloadedRelations: true,
+          shouldAllowUnloadedRelationsToMatch: true,
         }),
       ).toBe(true);
     });

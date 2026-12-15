@@ -17,13 +17,13 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
   objectMetadataItem,
   objectMetadataItems,
   updatedRecords,
-  shouldKeepRecordsWithUnloadedRelations = true,
+  shouldKeepRecordsWhenRelationMatchIsUnknown = true,
 }: {
   cache: ApolloCache;
   objectMetadataItem: EnrichedObjectMetadataItem;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   updatedRecords: RecordGqlNode[];
-  shouldKeepRecordsWithUnloadedRelations?: boolean;
+  shouldKeepRecordsWhenRelationMatchIsUnknown?: boolean;
 }) => {
   cache.modify<StoreObject>({
     fields: {
@@ -50,19 +50,19 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
         const rootQueryFilter = rootQueryVariables?.filter ?? {};
         const rootQueryOrderBy = rootQueryVariables?.orderBy;
 
-        const isMatchingRootQueryFilter = ({
+        const doesRecordMatchRootQueryFilter = ({
           record,
-          shouldMatchUnloadedRelations,
+          shouldAllowUnloadedRelationsToMatch,
         }: {
           record: RecordGqlNode;
-          shouldMatchUnloadedRelations: boolean;
+          shouldAllowUnloadedRelationsToMatch: boolean;
         }) =>
           isRecordMatchingFilter({
             record,
             filter: rootQueryFilter,
             objectMetadataItem,
             objectMetadataItems,
-            shouldMatchUnloadedRelations,
+            shouldAllowUnloadedRelationsToMatch,
           });
 
         // Counted from edges, not the filter: one change can reach a list several times (update, then cascaded detach),
@@ -81,19 +81,19 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
             );
           const updatedRecordFoundInRootQueryEdges =
             updatedRecordIndexInRootQueryEdges > -1;
-          const updatedRecordMatches = isMatchingRootQueryFilter({
+          const recordMatchesFilter = doesRecordMatchRootQueryFilter({
             record: updatedRecord,
-            shouldMatchUnloadedRelations: false,
+            shouldAllowUnloadedRelationsToMatch: false,
           });
-          const updatedRecordCanMatch =
-            updatedRecordMatches ||
-            (shouldKeepRecordsWithUnloadedRelations &&
-              isMatchingRootQueryFilter({
+          const recordCouldStillMatchFilter =
+            recordMatchesFilter ||
+            (shouldKeepRecordsWhenRelationMatchIsUnknown &&
+              doesRecordMatchRootQueryFilter({
                 record: updatedRecord,
-                shouldMatchUnloadedRelations: true,
+                shouldAllowUnloadedRelationsToMatch: true,
               }));
 
-          if (updatedRecordMatches && !updatedRecordFoundInRootQueryEdges) {
+          if (recordMatchesFilter && !updatedRecordFoundInRootQueryEdges) {
             const updatedRecordNodeReference = toReference(updatedRecord);
 
             if (isDefined(updatedRecordNodeReference)) {
@@ -106,7 +106,10 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
             }
           }
 
-          if (!updatedRecordCanMatch && updatedRecordFoundInRootQueryEdges) {
+          if (
+            !recordCouldStillMatchFilter &&
+            updatedRecordFoundInRootQueryEdges
+          ) {
             rootQueryNextEdges.splice(updatedRecordIndexInRootQueryEdges, 1);
             totalCountDelta -= 1;
           }
@@ -143,6 +146,6 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
     operation: 'update',
     records: updatedRecords,
     shouldMatchRootQueryFilter: true,
-    shouldKeepRecordsWithUnloadedRelations,
+    shouldKeepRecordsWhenRelationMatchIsUnknown,
   });
 };

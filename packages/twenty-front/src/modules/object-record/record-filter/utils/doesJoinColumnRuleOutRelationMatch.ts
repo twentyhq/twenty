@@ -2,7 +2,7 @@ import { isNull } from '@sniptt/guards';
 import { type UUIDFilter } from 'twenty-shared/types';
 import { isDefined, isMatchingUUIDFilter } from 'twenty-shared/utils';
 
-export const isUnloadedRelationRuledOutByJoinColumn = ({
+export const doesJoinColumnRuleOutRelationMatch = ({
   joinColumnValue,
   relatedRecordIdFilter,
 }: {

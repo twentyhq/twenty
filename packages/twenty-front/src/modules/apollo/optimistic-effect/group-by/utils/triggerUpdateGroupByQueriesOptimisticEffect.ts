@@ -21,7 +21,7 @@ type TriggerUpdateGroupByQueriesOptimisticEffectArgs = {
   operation: 'create' | 'update' | 'delete';
   records: RecordGqlNode[];
   shouldMatchRootQueryFilter?: boolean;
-  shouldKeepRecordsWithUnloadedRelations?: boolean;
+  shouldKeepRecordsWhenRelationMatchIsUnknown?: boolean;
 };
 
 export const triggerUpdateGroupByQueriesOptimisticEffect = ({
@@ -31,7 +31,7 @@ export const triggerUpdateGroupByQueriesOptimisticEffect = ({
   operation,
   records,
   shouldMatchRootQueryFilter = false,
-  shouldKeepRecordsWithUnloadedRelations = true,
+  shouldKeepRecordsWhenRelationMatchIsUnknown = true,
 }: TriggerUpdateGroupByQueriesOptimisticEffectArgs) => {
   const groupByQueryFieldName = `${objectMetadataItem.namePlural}GroupBy`;
 
@@ -85,7 +85,7 @@ export const triggerUpdateGroupByQueriesOptimisticEffect = ({
                 operation,
                 queryFilter,
                 shouldMatchRootQueryFilter,
-                shouldKeepRecordsWithUnloadedRelations,
+                shouldKeepRecordsWhenRelationMatchIsUnknown,
                 groupByDimensionValues: Array.isArray(groupByDimensionValues)
                   ? groupByDimensionValues
                   : [],
