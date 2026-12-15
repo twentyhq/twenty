@@ -317,8 +317,8 @@ export { fromArrayToUniqueKeyRecord } from './from-array-to-unique-key-record.ut
 export { fromArrayToValuesByKeyRecord } from './fromArrayToValuesByKeyRecord.util';
 export { getUrlSafely } from './getUrlSafely';
 export {
-  computeRelationWithArgumentsResponseKey,
   isRelationWithArgumentsResponseKey,
+  computeRelationWithArgumentsResponseKey,
 } from './graphql/computeRelationWithArgumentsResponseKey';
 export {
   getNodeTypename,
