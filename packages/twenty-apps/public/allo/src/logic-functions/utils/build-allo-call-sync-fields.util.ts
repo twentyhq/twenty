@@ -47,7 +47,6 @@ export const buildAlloCallSyncFields = ({
     direction: getCallDirection(call),
     status: getCallStatus(call),
     startedAt,
-    answeredAt: null,
     endedAt,
     externalId: call.id,
     applicationId,

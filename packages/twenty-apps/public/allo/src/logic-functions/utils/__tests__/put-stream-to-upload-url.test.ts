@@ -1,3 +1,4 @@
+import assert from 'node:assert';
 import { createServer, type Server } from 'node:http';
 
 import { isString } from '@sniptt/guards';
@@ -28,9 +29,7 @@ const startUploadServer = async (status: number) => {
 
   const address = server.address();
 
-  if (!isDefined(address) || isString(address)) {
-    throw new Error('The upload server has no port');
-  }
+  assert(isDefined(address) && !isString(address));
 
   return { received, uploadUrl: `http://127.0.0.1:${address.port}/upload` };
 };

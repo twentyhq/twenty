@@ -106,6 +106,20 @@ const RECORDED_CALL_BODY = buildCallCompletedBody({
   ],
 });
 
+const ANSWER_KEY =
+  'allo-call-answer:INBOUND:33612345678:33112345678:2026-12-09T09:00:00.000Z';
+
+const CALL_ANSWERED_BODY = JSON.stringify({
+  topic: 'call.answered',
+  data: {
+    from_number: '+33612345678',
+    to_number: '+33112345678',
+    direction: 'INBOUND',
+    started_at: '2026-12-09T09:00:00.000Z',
+    answered_at: '2026-12-09T09:00:08.000Z',
+  },
+});
+
 const REGISTRATION: AlloWebhookRegistration = {
   webhookId: 'ep_1',
   signingSecret: SIGNING_SECRET,
@@ -367,6 +381,45 @@ describe('alloWebhookHandler', () => {
       alloWebhookHandler(buildDelivery({ rawBody })),
     ).resolves.toEqual({ success: true, skipped: true, topic: 'tag.added' });
     expect(mocks.query).not.toHaveBeenCalled();
+  });
+
+  describe('answered calls', () => {
+    it('should set the answer time on a call that arrives after it', async () => {
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: CALL_ANSWERED_BODY })),
+      ).resolves.toEqual({ success: true, answerOutcome: 'STORED' });
+
+      await alloWebhookHandler(buildDelivery());
+
+      expect(twenty.fake.list('calls')).toEqual([
+        expect.objectContaining({ answeredAt: '2026-12-09T09:00:08.000Z' }),
+      ]);
+      expect(storedValues.has(ANSWER_KEY)).toBe(false);
+    });
+
+    it('should keep the answer time when Allo delivers the call again', async () => {
+      await alloWebhookHandler(buildDelivery({ rawBody: CALL_ANSWERED_BODY }));
+      await alloWebhookHandler(buildDelivery());
+      await alloWebhookHandler(buildDelivery());
+
+      expect(twenty.fake.list('calls')).toEqual([
+        expect.objectContaining({ answeredAt: '2026-12-09T09:00:08.000Z' }),
+      ]);
+    });
+
+    it('should refuse a call.answered event without an answer time', async () => {
+      const rawBody = JSON.stringify({
+        topic: 'call.answered',
+        data: { started_at: '2026-12-09T09:00:00.000Z' },
+      });
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody })),
+      ).resolves.toEqual({
+        success: false,
+        error: 'Invalid Allo webhook event',
+      });
+    });
   });
 
   describe('call recordings', () => {
