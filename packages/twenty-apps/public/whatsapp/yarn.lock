@@ -801,8 +801,8 @@ __metadata:
     oxlint: "npm:^0.16.0"
     react: "npm:^19.0.0"
     react-dom: "npm:^19.0.0"
-    twenty-client-sdk: "npm:2.67.0"
-    twenty-sdk: "npm:2.67.0"
+    twenty-client-sdk: "npm:2.72.0"
+    twenty-sdk: "npm:2.72.0"
     twenty-ui: "npm:2.61.0"
     typescript: "npm:^5.9.3"
     vite-tsconfig-paths: "npm:^4.2.1"
@@ -2019,30 +2019,30 @@ __metadata:
   languageName: node
   linkType: hard
 
-"twenty-client-sdk@npm:2.67.0":
-  version: 2.67.0
-  resolution: "twenty-client-sdk@npm:2.67.0"
+"twenty-client-sdk@npm:2.72.0":
+  version: 2.72.0
+  resolution: "twenty-client-sdk@npm:2.72.0"
   dependencies:
     esbuild: "npm:^0.28.1"
     graphql: "npm:^16.8.1"
     lodash: "npm:^4.17.21"
     prettier: "npm:^3.8.3"
-  checksum: 10c0/499967c192147b448cd0218f9040f7c841619ae14bd7deb547349985c7f464f99a8297dbce9ea1c7ef36161c6ddfe302cbff9b385c7366083d7eb3f3710cea7c
+  checksum: 10c0/98583ae49fcbe412bb1fde0ed5f2c8a0755e630be824963492d521d02d050934f154ee924102e01cd8e7026f76a226a9056dbbc21ded296692d9544077375c43
   languageName: node
   linkType: hard
 
-"twenty-sdk@npm:2.67.0":
-  version: 2.67.0
-  resolution: "twenty-sdk@npm:2.67.0"
+"twenty-sdk@npm:2.72.0":
+  version: 2.72.0
+  resolution: "twenty-sdk@npm:2.72.0"
   dependencies:
     "@sniptt/guards": "npm:^0.2.0"
     esbuild: "npm:^0.28.1"
     preact: "npm:^11.0.0"
     react: "npm:^19.2.0"
     react-dom: "npm:^19.2.0"
-    twenty-client-sdk: "npm:2.67.0"
+    twenty-client-sdk: "npm:2.72.0"
     uuid: "npm:^13.0.2"
-  checksum: 10c0/37d71c19ad100b1071694a52af5c56c5692de9a372e27f7f38c40db7438dcb18d1825becaaf2209e40812ed8890031ba8db4aab419fa79f9abe0826a3b70bcbf
+  checksum: 10c0/197dc9f9c86a7fbfe4013a970ac9999528d51a756046c7114736c4762bd76526e794daa449bdc53a8856df2fa1f1d1e7c98256d049cd4879bae6bcfdf16e12bc
   languageName: node
   linkType: hard
 

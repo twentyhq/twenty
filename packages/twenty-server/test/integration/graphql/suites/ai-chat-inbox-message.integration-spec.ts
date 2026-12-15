@@ -295,6 +295,40 @@ describe('Sending an inbox message as an application', () => {
     ).toEqual([{ isSubscribed: true }]);
   });
 
+  it('gives a new conversation to the first member listed as its owner, and assigns no one', async () => {
+    const response = await sendInboxMessage(applicationToken, {
+      workspaceMemberIds: [
+        WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      ],
+      threadKey: `inbox-thread-${uuidv4()}`,
+      toolCall: null,
+    });
+
+    expect(response.body.errors).toBeUndefined();
+
+    const sharedThreadId = response.body.data.sendInboxMessage.threadId;
+
+    try {
+      expect(
+        await global.testDataSource.query(
+          `SELECT "workspaceMemberId", "assigneeId" FROM "${schema}"."inboxThread" WHERE id = $1`,
+          [sharedThreadId],
+        ),
+      ).toEqual([
+        {
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+          assigneeId: null,
+        },
+      ]);
+    } finally {
+      await destroyAgentChatThread({
+        threadId: sharedThreadId,
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+    }
+  });
+
   it('refuses a member who cannot have the conversation', async () => {
     const response = await sendInboxMessage(applicationToken, {
       workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JANE, uuidv4()],
