@@ -51,7 +51,7 @@ export const mapApplicationMonitoringSubscriptionRows = ({
 
   for (const row of rows) {
     const key = row.priceUniversalIdentifier ?? row.productName;
-    const unitAmountCents = Number(row.unitAmountDecimal ?? 0);
+    const unitAmountCents = Number(row.unitAmount ?? 0);
     const price =
       priceByKey.get(key) ??
       toEmptyPrice({
@@ -69,7 +69,7 @@ export const mapApplicationMonitoringSubscriptionRows = ({
       continue;
     }
 
-    const quantity = row.quantity ?? 0;
+    const quantity = Number(row.quantity ?? 0);
     const monthsPerInterval =
       row.interval === SubscriptionInterval.Year ? 12 : 1;
 

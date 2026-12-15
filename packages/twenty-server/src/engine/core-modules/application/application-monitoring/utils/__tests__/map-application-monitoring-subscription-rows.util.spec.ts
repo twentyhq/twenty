@@ -25,8 +25,8 @@ const ROW = {
   status: 'active',
   priceUniversalIdentifier: 'seat',
   productName: 'Recorder - Pro seat',
-  quantity: 3,
-  unitAmountDecimal: '600',
+  quantity: '3',
+  unitAmount: '600',
   interval: 'month',
 };
 
@@ -61,12 +61,17 @@ describe('mapApplicationMonitoringSubscriptionRows', () => {
         {
           ...ROW,
           priceUniversalIdentifier: 'account',
-          quantity: 2,
-          unitAmountDecimal: '10800',
+          quantity: '2',
+          unitAmount: '10800',
           interval: 'year',
         },
         { ...ROW, workspaceId: 'workspace-2', status: 'trialing' },
-        { ...ROW, workspaceId: 'workspace-3', status: 'past_due', quantity: 1 },
+        {
+          ...ROW,
+          workspaceId: 'workspace-3',
+          status: 'past_due',
+          quantity: '1',
+        },
       ],
       prices: [SEAT_PRICE, ACCOUNT_PRICE],
     });

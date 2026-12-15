@@ -237,17 +237,6 @@ export class ApplicationMonitoringService {
     'applicationRegistrationId' | 'workspaceId'
   >): Promise<ApplicationMonitoringSubscriptionsDTO | null> {
     try {
-      const prices =
-        (
-          await this.applicationRegistrationService.findBilling(
-            applicationRegistrationId,
-          )
-        )?.prices ?? [];
-
-      if (!isNonEmptyArray(prices)) {
-        return null;
-      }
-
       const queryBuilder = this.billingSubscriptionItemRepository
         .createQueryBuilder('item')
         .select('subscription.workspaceId', 'workspaceId')
@@ -258,14 +247,14 @@ export class ApplicationMonitoringService {
         )
         .addSelect('product.name', 'productName')
         .addSelect('item.quantity', 'quantity')
-        .addSelect('price.unitAmountDecimal', 'unitAmountDecimal')
-        .addSelect("price.recurring ->> 'interval'", 'interval')
+        .addSelect('price.unitAmount', 'unitAmount')
+        .addSelect('price.interval', 'interval')
         .innerJoin('item.billingSubscription', 'subscription')
         .innerJoin('item.billingProduct', 'product')
         .innerJoin(
           ApplicationRegistrationEntity,
           'registration',
-          "registration.universalIdentifier = product.metadata ->> 'applicationUniversalIdentifier'",
+          "registration.universalIdentifier::text = product.metadata ->> 'applicationUniversalIdentifier'",
         )
         .leftJoin(
           BillingPriceEntity,
@@ -289,10 +278,20 @@ export class ApplicationMonitoringService {
         });
       }
 
-      return mapApplicationMonitoringSubscriptionRows({
-        rows: await queryBuilder.getRawMany<ApplicationMonitoringSubscriptionRow>(),
-        prices,
-      });
+      const [rows, billing] = await Promise.all([
+        queryBuilder.getRawMany<ApplicationMonitoringSubscriptionRow>(),
+        this.applicationRegistrationService.findBilling(
+          applicationRegistrationId,
+        ),
+      ]);
+      const prices = billing?.prices ?? [];
+
+      // Installs keep paying the prices they accepted, even once the latest manifest drops them
+      if (!isNonEmptyArray(prices) && !isNonEmptyArray(rows)) {
+        return null;
+      }
+
+      return mapApplicationMonitoringSubscriptionRows({ rows, prices });
     } catch (error) {
       this.logger.warn(
         `Failed to load subscriptions for registration ${applicationRegistrationId}`,
