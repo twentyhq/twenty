@@ -1,5 +1,5 @@
 import { FieldDateDisplayFormat } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { getNewFieldTypeSettingsFormAi } from '@/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi';
+import { getFieldTypeSettingsFormAi } from '@/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 const addressDefaultValue = {
@@ -14,9 +14,9 @@ const phonesDefaultValue = {
   primaryPhoneCallingCode: "'+49'",
 };
 
-describe('getNewFieldTypeSettingsFormAi', () => {
+describe('getFieldTypeSettingsFormAi', () => {
   it('should expose the number type and decimals and turn an update into settings', () => {
-    const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+    const typeSettingsFormAi = getFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.NUMBER,
       values: { settings: { type: 'number', decimals: 0 } },
     });
@@ -34,7 +34,7 @@ describe('getNewFieldTypeSettingsFormAi', () => {
   });
 
   it('should reset the decimals of a short number like the form does', () => {
-    const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+    const typeSettingsFormAi = getFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.NUMBER,
       values: { settings: { type: 'number', decimals: 3 } },
     });
@@ -48,7 +48,7 @@ describe('getNewFieldTypeSettingsFormAi', () => {
   });
 
   it('should ignore number settings outside the allowed values', () => {
-    const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+    const typeSettingsFormAi = getFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.NUMBER,
       values: { settings: { type: 'number', decimals: 0 } },
     });
@@ -62,7 +62,7 @@ describe('getNewFieldTypeSettingsFormAi', () => {
   });
 
   it('should set the default currency without dropping the default amount', () => {
-    const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+    const typeSettingsFormAi = getFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.CURRENCY,
       values: {
         defaultValue: { amountMicros: null, currencyCode: "'USD'" },
@@ -88,7 +88,7 @@ describe('getNewFieldTypeSettingsFormAi', () => {
   });
 
   it('should only take a custom date format that formats a date', () => {
-    const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+    const typeSettingsFormAi = getFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.DATE_TIME,
       values: {
         settings: { displayFormat: FieldDateDisplayFormat.USER_SETTINGS },
@@ -112,7 +112,7 @@ describe('getNewFieldTypeSettingsFormAi', () => {
   });
 
   it('should not switch to a custom date display without a usable format', () => {
-    const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+    const typeSettingsFormAi = getFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.DATE,
       values: {
         settings: { displayFormat: FieldDateDisplayFormat.USER_SETTINGS },
@@ -128,7 +128,7 @@ describe('getNewFieldTypeSettingsFormAi', () => {
   });
 
   it('should turn a boolean default value into a boolean', () => {
-    const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+    const typeSettingsFormAi = getFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.BOOLEAN,
       values: { defaultValue: true },
     });
@@ -140,7 +140,7 @@ describe('getNewFieldTypeSettingsFormAi', () => {
   });
 
   it('should set or clear the default country of an address', () => {
-    const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+    const typeSettingsFormAi = getFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.ADDRESS,
       values: { defaultValue: addressDefaultValue },
     });
@@ -160,7 +160,7 @@ describe('getNewFieldTypeSettingsFormAi', () => {
   });
 
   it('should set the default country and calling code of a phone', () => {
-    const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+    const typeSettingsFormAi = getFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.PHONES,
       values: { defaultValue: phonesDefaultValue },
     });
@@ -177,7 +177,7 @@ describe('getNewFieldTypeSettingsFormAi', () => {
 
   it('should have no type settings for a type without them', () => {
     expect(
-      getNewFieldTypeSettingsFormAi({
+      getFieldTypeSettingsFormAi({
         fieldType: FieldMetadataType.RATING,
         values: {},
       }),

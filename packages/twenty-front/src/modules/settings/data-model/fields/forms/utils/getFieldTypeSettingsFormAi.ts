@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core';
 import { t } from '@lingui/core/macro';
-import { isBoolean, isNonEmptyString, isNull, isObject } from '@sniptt/guards';
+import { isBoolean, isNonEmptyString, isNull } from '@sniptt/guards';
 import {
   type SettingsFormAiEditableField,
   type SettingsFormAiForm,
@@ -8,7 +8,7 @@ import {
 } from 'twenty-shared/ai';
 import { CurrencyCode } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { DEFAULT_DECIMAL_VALUE } from '@/localization/utils/formatNumber';
 import { validateCustomDateFormat } from '@/localization/utils/validateCustomDateFormat';
@@ -30,7 +30,7 @@ import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { applySimpleQuotesToString } from '~/utils/string/applySimpleQuotesToString';
 import { stripSimpleQuotesFromString } from '~/utils/string/stripSimpleQuotesFromString';
 
-export type NewFieldTypeSettingsFormAiValues = {
+export type FieldTypeSettingsFormAiValues = {
   settings?: {
     type?: FieldNumberVariant | null;
     format?: FieldCurrencyFormat;
@@ -40,6 +40,8 @@ export type NewFieldTypeSettingsFormAiValues = {
   };
   defaultValue?:
     | boolean
+    | string
+    | string[]
     | {
         amountMicros?: number | null;
         currencyCode?: string;
@@ -50,12 +52,12 @@ export type NewFieldTypeSettingsFormAiValues = {
     | null;
 };
 
-type NewFieldTypeSettingsFormAi = {
+type FieldTypeSettingsFormAi = {
   editableFields: SettingsFormAiEditableField[];
   values: SettingsFormAiForm['values'];
   toFormValues: (
     update: SettingsFormAiForm['values'],
-  ) => NewFieldTypeSettingsFormAiValues;
+  ) => FieldTypeSettingsFormAiValues;
 };
 
 const findAllowedValue = <TValue extends string>({
@@ -100,9 +102,9 @@ const getDecimalsEditableField = (
 const getNumberSettingsFormAi = ({
   settings,
 }: Pick<
-  NewFieldTypeSettingsFormAiValues,
+  FieldTypeSettingsFormAiValues,
   'settings'
->): NewFieldTypeSettingsFormAi => {
+>): FieldTypeSettingsFormAi => {
   const numberTypes = NUMBER_DATA_MODEL_SELECT_OPTIONS.map(
     ({ value }) => value,
   );
@@ -166,12 +168,14 @@ const getCurrencySettingsFormAi = ({
   settings,
   defaultValue,
 }: Pick<
-  NewFieldTypeSettingsFormAiValues,
+  FieldTypeSettingsFormAiValues,
   'settings' | 'defaultValue'
->): NewFieldTypeSettingsFormAi => {
+>): FieldTypeSettingsFormAi => {
   const currencyCodes = CURRENCIES.map(({ value }) => value);
   const decimalValues = getDecimalValues(CURRENCY_MAXIMUM_DECIMALS);
-  const currentDefaultValue = isObject(defaultValue) ? defaultValue : undefined;
+  const currentDefaultValue = isPlainObject(defaultValue)
+    ? defaultValue
+    : undefined;
   const currentFormat = settings?.format ?? fieldMetadataCurrencyFormat[0];
   const currentDecimals = settings?.decimals ?? DEFAULT_DECIMAL_VALUE;
 
@@ -250,9 +254,9 @@ const getCurrencySettingsFormAi = ({
 const getDateSettingsFormAi = ({
   settings,
 }: Pick<
-  NewFieldTypeSettingsFormAiValues,
+  FieldTypeSettingsFormAiValues,
   'settings'
->): NewFieldTypeSettingsFormAi => {
+>): FieldTypeSettingsFormAi => {
   const displayFormats = Object.values(FieldDateDisplayFormat);
   const currentCustomUnicodeDateFormat = settings?.customUnicodeDateFormat;
 
@@ -326,9 +330,9 @@ const getDateSettingsFormAi = ({
 const getBooleanSettingsFormAi = ({
   defaultValue,
 }: Pick<
-  NewFieldTypeSettingsFormAiValues,
+  FieldTypeSettingsFormAiValues,
   'defaultValue'
->): NewFieldTypeSettingsFormAi => {
+>): FieldTypeSettingsFormAi => {
   const booleanOptions = BOOLEAN_DATA_MODEL_SELECT_OPTIONS.map(
     ({ value, label }) => ({ value: String(value), label: i18n._(label) }),
   );
@@ -388,11 +392,13 @@ const toCountryUpdate = <TCountryKey extends string>({
 const getAddressSettingsFormAi = ({
   defaultValue,
 }: Pick<
-  NewFieldTypeSettingsFormAiValues,
+  FieldTypeSettingsFormAiValues,
   'defaultValue'
->): NewFieldTypeSettingsFormAi => {
+>): FieldTypeSettingsFormAi => {
   const countries = buildCountries();
-  const currentDefaultValue = isObject(defaultValue) ? defaultValue : undefined;
+  const currentDefaultValue = isPlainObject(defaultValue)
+    ? defaultValue
+    : undefined;
   const currentCountryName = stripSimpleQuotesFromString(
     currentDefaultValue?.addressCountry ?? '',
   );
@@ -435,11 +441,13 @@ const getAddressSettingsFormAi = ({
 const getPhonesSettingsFormAi = ({
   defaultValue,
 }: Pick<
-  NewFieldTypeSettingsFormAiValues,
+  FieldTypeSettingsFormAiValues,
   'defaultValue'
->): NewFieldTypeSettingsFormAi => {
+>): FieldTypeSettingsFormAi => {
   const countries = buildCountries();
-  const currentDefaultValue = isObject(defaultValue) ? defaultValue : undefined;
+  const currentDefaultValue = isPlainObject(defaultValue)
+    ? defaultValue
+    : undefined;
   const currentCountryCode = stripSimpleQuotesFromString(
     currentDefaultValue?.primaryPhoneCountryCode ?? '',
   );
@@ -482,13 +490,13 @@ const getPhonesSettingsFormAi = ({
   };
 };
 
-export const getNewFieldTypeSettingsFormAi = ({
+export const getFieldTypeSettingsFormAi = ({
   fieldType,
   values,
 }: {
   fieldType: FieldMetadataType;
-  values: NewFieldTypeSettingsFormAiValues;
-}): NewFieldTypeSettingsFormAi | undefined => {
+  values: FieldTypeSettingsFormAiValues;
+}): FieldTypeSettingsFormAi | undefined => {
   switch (fieldType) {
     case FieldMetadataType.NUMBER:
       return getNumberSettingsFormAi(values);

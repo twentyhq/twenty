@@ -3,35 +3,42 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
+import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
 import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import {
-  buildNewFieldSettingsFormAiIntegration,
-  type NewFieldSettingsFormAiValues,
-} from '@/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration';
+  buildFieldSettingsFormAiIntegration,
+  type FieldSettingsFormAiValues,
+} from '@/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration';
 import { type FieldMetadataType } from '~/generated-metadata/graphql';
 
-type SettingsDataModelNewFieldFormAiFormValues =
-  NewFieldSettingsFormAiValues & {
-    name: string;
-  };
-
-type SettingsDataModelNewFieldFormAiProps = {
-  objectMetadataItem: EnrichedObjectMetadataItem;
-  fieldType: FieldMetadataType;
+type SettingsDataModelFieldFormAiFormValues = FieldSettingsFormAiValues & {
+  name: string;
+  isLabelSyncedWithName?: boolean;
 };
 
-export const SettingsDataModelNewFieldFormAi = ({
+type SettingsDataModelFieldFormAiProps = {
+  objectMetadataItem: EnrichedObjectMetadataItem;
+  fieldType: FieldMetadataType;
+  fieldMetadataItem?: FieldMetadataItem;
+};
+
+export const SettingsDataModelFieldFormAi = ({
   objectMetadataItem,
   fieldType,
-}: SettingsDataModelNewFieldFormAiProps) => {
+  fieldMetadataItem,
+}: SettingsDataModelFieldFormAiProps) => {
   const { control, getValues, setValue, formState } =
-    useFormContext<SettingsDataModelNewFieldFormAiFormValues>();
+    useFormContext<SettingsDataModelFieldFormAiFormValues>();
   useWatch({ control });
   const { activeObjectMetadataItems } = useFilteredObjectMetadataItems();
+  const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
+  const isCustomField =
+    isDefined(fieldMetadataItem) && getIsMetadataItemCustom(fieldMetadataItem);
   const labelErrorMessage = getErrorMessageFromError(
     formState.errors.label?.message,
   );
@@ -39,13 +46,18 @@ export const SettingsDataModelNewFieldFormAi = ({
   const handleUpdate = ({
     label,
     ...otherUpdates
-  }: Partial<NewFieldSettingsFormAiValues>) => {
+  }: Partial<FieldSettingsFormAiValues>) => {
     if (isDefined(label)) {
       const truncatedLabel = label.slice(0, FIELD_NAME_MAXIMUM_LENGTH);
 
-      setValue('name', computeMetadataNameFromLabel(truncatedLabel), {
-        shouldDirty: true,
-      });
+      if (
+        !isDefined(fieldMetadataItem) ||
+        (isCustomField && getValues('isLabelSyncedWithName') === true)
+      ) {
+        setValue('name', computeMetadataNameFromLabel(truncatedLabel), {
+          shouldDirty: true,
+        });
+      }
       setValue('label', truncatedLabel, {
         shouldDirty: true,
         shouldValidate: true,
@@ -61,9 +73,12 @@ export const SettingsDataModelNewFieldFormAi = ({
 
   return (
     <SettingsFormAi
-      integration={buildNewFieldSettingsFormAiIntegration({
+      integration={buildFieldSettingsFormAiIntegration({
         objectMetadataItem,
         objectMetadataItems: activeObjectMetadataItems,
+        existingFieldMetadataItem: isDefined(fieldMetadataItem)
+          ? { ...fieldMetadataItem, isCustom: isCustomField }
+          : undefined,
         fieldType,
         values: getValues(),
         validationErrors: isNonEmptyString(labelErrorMessage)
