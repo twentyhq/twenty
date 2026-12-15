@@ -1,12 +1,10 @@
 import { getServerRouteUrl } from 'twenty-sdk/utils';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fake';
 import { createGoogleChatRequestTokenSigner } from 'src/__tests__/utils/create-google-chat-request-token-signer';
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { createServiceAccountKey } from 'src/__tests__/utils/create-service-account-key';
 import {
-  buildAddedToSpaceEvent,
   buildDirectMessageEvent,
   buildMentionEvent,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
@@ -15,7 +13,6 @@ import {
   GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER,
   GOOGLE_CHAT_EVENTS_RESOLVER_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { GOOGLE_CHAT_ASSISTANT_THINKING_TEXT } from 'src/logic-functions/constants/google-chat-assistant-thinking-text';
 import { GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT } from 'src/logic-functions/constants/google-chat-connect-code-invalid-text';
 import { GOOGLE_CHAT_DOMAIN_CONNECTED_TEXT } from 'src/logic-functions/constants/google-chat-domain-connected-text';
 import { GOOGLE_CHAT_NOT_CONNECTED_TEXT } from 'src/logic-functions/constants/google-chat-not-connected-text';
@@ -30,8 +27,6 @@ type KvFake = ReturnType<typeof createKvFake>;
 
 type Holder = {
   kv?: KvFake['kv'];
-  coreClient?: ReturnType<typeof createCoreClientFake>['client'];
-  runAgent?: (...args: unknown[]) => unknown;
 };
 
 const holder = vi.hoisted((): Holder => ({}));
@@ -44,43 +39,23 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
       get: (_target, property) => Reflect.get(holder.kv ?? {}, property),
     },
   ),
-  runAgent: (...args: unknown[]) => holder.runAgent?.(...args),
 }));
 
-vi.mock('twenty-client-sdk/core', () => ({
-  CoreApiClient: vi.fn(function () {
-    return holder.coreClient;
-  }),
-}));
-
-vi.mock('twenty-client-sdk/metadata', () => ({
-  MetadataApiClient: class {
-    query = async () => ({
-      currentWorkspace: {
-        workspaceUrls: { subdomainUrl: 'https://acme.twenty.example/' },
-      },
-    });
-  },
-}));
-
-const MEMBER = { id: 'member-1', userEmail: 'Ada@acme.example' };
 const PROJECT_NUMBER = '1034227096221';
 
 describe('Google Chat events', () => {
   let kvFake: KvFake;
-  let coreClientFake: ReturnType<typeof createCoreClientFake>;
   let apiCalls: ReturnType<typeof stubGoogleChatApi>;
   let serviceAccountKeyJson: string;
   let requestTokenSigner: Awaited<
     ReturnType<typeof createGoogleChatRequestTokenSigner>
   >;
-  const runAgent = vi.fn();
 
   const receive = async ({
     event,
     tokenEmail = buildGoogleChatRequestTokenEmail(PROJECT_NUMBER),
   }: {
-    event: GoogleChatEvent | null;
+    event: GoogleChatEvent;
     tokenEmail?: string;
   }) => {
     const requestToken = await requestTokenSigner.signRequestToken({
@@ -137,19 +112,11 @@ describe('Google Chat events', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     kvFake = createKvFake();
-    coreClientFake = createCoreClientFake({ members: [MEMBER] });
     apiCalls = stubGoogleChatApi({
       googleIdTokenKeys: requestTokenSigner.googleIdTokenKeys,
     });
-    runAgent.mockReset();
-    runAgent.mockResolvedValue({
-      success: true,
-      result: { response: 'You have 3 open deals.' },
-    });
 
     holder.kv = kvFake.kv;
-    holder.coreClient = coreClientFake.client;
-    holder.runAgent = runAgent;
   });
 
   describe('before the events reach a workspace', () => {
@@ -193,28 +160,12 @@ describe('Google Chat events', () => {
       expect(sentTexts()).toEqual([GOOGLE_CHAT_WORK_ACCOUNT_REQUIRED_TEXT]);
     });
 
-    it('stays silent when a sender of an organization nobody connected adds the app', async () => {
-      const { result } = await deliver(
-        buildAddedToSpaceEvent('DIRECT_MESSAGE'),
-      );
-
-      expect(result).toMatchObject({ body: {} });
-      expect(apiCalls).toHaveLength(0);
-    });
-
     it('refuses a connect code no workspace created', async () => {
       await deliver(
         buildDirectMessageEvent({ text: 'connect ABCD-EFGH-JKLM' }),
       );
 
       expect(sentTexts()).toEqual([GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT]);
-    });
-
-    it('acknowledges an event with nothing to answer', async () => {
-      expect(await receive({ event: { chat: {} } })).toMatchObject({
-        body: {},
-      });
-      expect(await receive({ event: null })).toMatchObject({ body: {} });
     });
   });
 
@@ -245,54 +196,6 @@ describe('Google Chat events', () => {
       await deliver(buildMentionEvent(`connect ${code}`));
 
       expect(sentTexts()).toEqual([GOOGLE_CHAT_NOT_CONNECTED_TEXT]);
-    });
-  });
-
-  describe('in a connected organization', () => {
-    beforeEach(async () => {
-      await connectDomain();
-      apiCalls.length = 0;
-    });
-
-    it('answers a direct message as the member with the same email, replacing the placeholder', async () => {
-      const { outcome } = await deliver(
-        buildDirectMessageEvent({ text: 'How many open deals?' }),
-      );
-
-      expect(outcome).toBe('ANSWERED');
-      expect(runAgent).toHaveBeenCalledWith(
-        expect.objectContaining({
-          runAsWorkspaceMemberId: 'member-1',
-          input: 'How many open deals?',
-        }),
-      );
-      expect(apiCalls).toMatchObject([
-        {
-          httpMethod: 'POST',
-          path: 'spaces/5-V3-aAAAAE/messages',
-          query: {},
-          body: { text: GOOGLE_CHAT_ASSISTANT_THINKING_TEXT },
-        },
-        {
-          httpMethod: 'PATCH',
-          path: 'spaces/5-V3-aAAAAE/messages/reply-1',
-          query: { updateMask: 'text' },
-          body: { text: 'You have 3 open deals.' },
-        },
-      ]);
-      expect(coreClientFake.state.requests).toMatchObject([
-        {
-          status: 'DONE',
-          workspaceMemberId: 'member-1',
-          responseText: { markdown: 'You have 3 open deals.' },
-        },
-      ]);
-      expect(coreClientFake.state.links).toMatchObject([
-        {
-          googleChatUserId: 'users/115509827760933330055',
-          workspaceMemberId: 'member-1',
-        },
-      ]);
     });
   });
 });

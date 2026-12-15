@@ -22,7 +22,6 @@ import { parseGoogleChatEvent } from 'src/logic-functions/utils/parse-google-cha
 import { sendGoogleChatNotice } from 'src/logic-functions/utils/send-google-chat-notice';
 import { verifyGoogleChatRequestTokenOrThrow } from 'src/logic-functions/utils/verify-google-chat-request-token-or-throw';
 
-// Google Chat shows "not responding" for any body it does not know, so every outcome answers with an empty one
 const acknowledge = () => new Response({});
 
 export const googleChatEventsResolverHandler = async (
@@ -67,8 +66,14 @@ export const googleChatEventsResolverHandler = async (
   }
 
   const { sender, replyTarget } = event;
-  const sendNotice = (text: string) =>
-    sendGoogleChatNotice({ credentials, replyTarget, text });
+
+  const acknowledgeWithNotice = async (text: string) => {
+    if (event.kind === 'MESSAGE') {
+      await sendGoogleChatNotice({ credentials, replyTarget, text });
+    }
+
+    return acknowledge();
+  };
 
   const dispatchTo = ({
     workspaceId,
@@ -85,11 +90,7 @@ export const googleChatEventsResolverHandler = async (
   });
 
   if (!isNonEmptyString(sender.domainId)) {
-    if (event.kind === 'MESSAGE') {
-      await sendNotice(GOOGLE_CHAT_WORK_ACCOUNT_REQUIRED_TEXT);
-    }
-
-    return acknowledge();
+    return acknowledgeWithNotice(GOOGLE_CHAT_WORK_ACCOUNT_REQUIRED_TEXT);
   }
 
   const connectCode =
@@ -104,9 +105,7 @@ export const googleChatEventsResolverHandler = async (
     );
 
     if (!isNonEmptyString(connectingWorkspaceId)) {
-      await sendNotice(GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT);
-
-      return acknowledge();
+      return acknowledgeWithNotice(GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT);
     }
 
     return dispatchTo({ workspaceId: connectingWorkspaceId, connectCode });
@@ -118,11 +117,7 @@ export const googleChatEventsResolverHandler = async (
   );
 
   if (!isNonEmptyString(workspaceId)) {
-    if (event.kind === 'MESSAGE') {
-      await sendNotice(GOOGLE_CHAT_NOT_CONNECTED_TEXT);
-    }
-
-    return acknowledge();
+    return acknowledgeWithNotice(GOOGLE_CHAT_NOT_CONNECTED_TEXT);
   }
 
   return dispatchTo({ workspaceId });
