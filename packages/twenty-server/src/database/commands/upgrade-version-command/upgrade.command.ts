@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
 import { CommandLogger } from 'src/database/commands/logger';
 import { UPGRADE_MAX_WORKERS } from 'src/engine/core-modules/upgrade/constants/upgrade-max-workers.constant';
+import { UpgradeDatabaseMonitorService } from 'src/engine/core-modules/upgrade/services/upgrade-database-monitor.service';
 import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
 import { UpgradeSequenceRunnerService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-runner.service';
 import { UpgradeStatusService } from 'src/engine/core-modules/upgrade/services/upgrade-status.service';
@@ -14,6 +15,7 @@ type RawUpgradeCommandOptions = {
   startFromWorkspaceId?: string;
   workspaceCountLimit?: number;
   maxWorkers?: number;
+  monitorDatabase?: boolean;
   dryRun?: boolean;
   verbose?: boolean;
 };
@@ -39,6 +41,7 @@ export class UpgradeCommand extends CommandRunner {
     protected readonly upgradeSequenceRunnerService: UpgradeSequenceRunnerService,
     protected readonly upgradeStatusService: UpgradeStatusService,
     protected readonly commandShutdownService: CommandShutdownService,
+    protected readonly upgradeDatabaseMonitorService: UpgradeDatabaseMonitorService,
   ) {
     super();
     this.logger = new CommandLogger({
@@ -130,6 +133,15 @@ export class UpgradeCommand extends CommandRunner {
     return maxWorkers;
   }
 
+  @Option({
+    flags: '--monitor-database',
+    description: 'Log Postgres load every 10 seconds while the upgrade runs',
+    required: false,
+  })
+  parseMonitorDatabase(): boolean {
+    return true;
+  }
+
   override async run(
     _passedParams: string[],
     options: RawUpgradeCommandOptions,
@@ -184,6 +196,10 @@ export class UpgradeCommand extends CommandRunner {
         );
       }
 
+      if (options.monitorDatabase === true) {
+        await this.upgradeDatabaseMonitorService.start();
+      }
+
       const { totalSuccesses, totalFailures } =
         await this.upgradeSequenceRunnerService.run({
           sequence,
@@ -225,6 +241,7 @@ export class UpgradeCommand extends CommandRunner {
       );
       throw error;
     } finally {
+      await this.upgradeDatabaseMonitorService.stop();
       await this.safeInvalidateUpgradeStatusCache();
     }
   }
