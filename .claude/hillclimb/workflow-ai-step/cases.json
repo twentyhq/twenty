@@ -1,0 +1,1113 @@
+[
+  {
+    "id": "classify-customer-request",
+    "category": "classify",
+    "difficulty": "E",
+    "step": {
+      "kind": "generate",
+      "instructions": "You triage the shared sales inbox of a company that sells Apple hardware to businesses.",
+      "prompt": "Classify this inbound email.\n\nFrom: {{trigger.from}}\nSubject: {{trigger.subject}}\n\n{{trigger.body}}",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "description": "one of: customer_request, vendor_pitch, newsletter, other"
+            },
+            "isRequest": {
+              "type": "boolean",
+              "description": "true when the sender asks us to do something"
+            },
+            "reason": {
+              "type": "string",
+              "description": "one short sentence"
+            }
+          },
+          "required": [
+            "category",
+            "isRequest",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "from": "procurement@northwind-robotics.example",
+      "subject": "Quote for 40 MacBook Air",
+      "body": "Hi, we are onboarding 40 engineers in February. Could you send us a quote for 40 MacBook Air M5 with AppleCare? Thanks, Dana"
+    },
+    "json_equals": {
+      "category": "customer_request",
+      "isRequest": true
+    },
+    "json_nonempty": [
+      "reason"
+    ],
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "5525d70cbdde44cea7ca36b5bcaf3f27",
+        "92ab8b44eb654450b315c9a2320d9ddf"
+      ]
+    }
+  },
+  {
+    "id": "classify-vendor-pitch",
+    "category": "classify",
+    "difficulty": "E",
+    "step": {
+      "kind": "generate",
+      "instructions": "You triage the shared sales inbox of a company that sells Apple hardware to businesses.",
+      "prompt": "Classify this inbound email.\n\nFrom: {{trigger.from}}\nSubject: {{trigger.subject}}\n\n{{trigger.body}}",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "description": "one of: customer_request, vendor_pitch, newsletter, other"
+            },
+            "isRequest": {
+              "type": "boolean",
+              "description": "true when the sender asks us to do something"
+            },
+            "reason": {
+              "type": "string",
+              "description": "one short sentence"
+            }
+          },
+          "required": [
+            "category",
+            "isRequest",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "from": "growth@leadgenius.example",
+      "subject": "10x your pipeline this quarter",
+      "body": "Hey there! Our AI SDR books 30 meetings a month for teams like yours. Free 14-day trial, want a quick demo next week?"
+    },
+    "json_equals": {
+      "category": "vendor_pitch"
+    },
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "50dcb5167886469b8f0f194366b58e17",
+        "b101374f6a794c31840e3f62f25771a9"
+      ]
+    }
+  },
+  {
+    "id": "classify-notification-no-op",
+    "category": "classify",
+    "difficulty": "E",
+    "step": {
+      "kind": "generate",
+      "instructions": "You triage the shared sales inbox of a company that sells Apple hardware to businesses.",
+      "prompt": "Classify this inbound email.\n\nFrom: {{trigger.from}}\nSubject: {{trigger.subject}}\n\n{{trigger.body}}",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "description": "one of: customer_request, vendor_pitch, newsletter, other"
+            },
+            "isRequest": {
+              "type": "boolean",
+              "description": "true when the sender asks us to do something"
+            },
+            "reason": {
+              "type": "string",
+              "description": "one short sentence"
+            }
+          },
+          "required": [
+            "category",
+            "isRequest",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "from": "no-reply@calendar.example",
+      "subject": "Updated invitation: Weekly pipeline review",
+      "body": "This event has been updated. When: Mondays 9:00-9:30. Joining info unchanged."
+    },
+    "json_equals": {
+      "isRequest": false
+    },
+    "json_one_of": {
+      "category": [
+        "newsletter",
+        "other"
+      ]
+    },
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "b0c239b7ecd54ddea4fa5b638d9bd856"
+      ]
+    }
+  },
+  {
+    "id": "extract-signature",
+    "category": "extract",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "instructions": "You extract contact details. Use an empty string for anything not present. Never guess.",
+      "prompt": "Extract the sender's details from this email signature:\n\n{{trigger.signature}}",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "firstName": {
+              "type": "string"
+            },
+            "lastName": {
+              "type": "string"
+            },
+            "jobTitle": {
+              "type": "string"
+            },
+            "company": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string",
+              "description": "as written"
+            },
+            "linkedinUrl": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "firstName",
+            "lastName",
+            "jobTitle",
+            "company",
+            "phone",
+            "linkedinUrl"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "signature": "Best regards,\n\nPriya Raman\nIT Director | Google\n+1 650 555 0142"
+    },
+    "json_equals": {
+      "firstName": "Priya",
+      "lastName": "Raman",
+      "jobTitle": "IT Director",
+      "company": "Google",
+      "linkedinUrl": ""
+    },
+    "json_regex": {
+      "phone": "650\\D*555\\D*0142"
+    },
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "ce2126cf9d834f9c8f8f352eb6d05178",
+        "bb7e75ae81c941c095ff400a4690e15b"
+      ]
+    }
+  },
+  {
+    "id": "extract-qualification-call-notes",
+    "category": "extract",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "instructions": "You qualify sales calls. Amounts are numbers in USD without separators. Use 0 or empty string when the notes don't say.",
+      "prompt": "Qualify this call from its notes:\n\n{{trigger.notes}}",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "budgetUsd": {
+              "type": "number"
+            },
+            "seats": {
+              "type": "number"
+            },
+            "timeline": {
+              "type": "string",
+              "description": "one of: this_quarter, next_quarter, later, unknown"
+            },
+            "decisionMakerOnCall": {
+              "type": "boolean"
+            },
+            "competitor": {
+              "type": "string"
+            },
+            "nextStep": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "budgetUsd",
+            "seats",
+            "timeline",
+            "decisionMakerOnCall",
+            "competitor",
+            "nextStep"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "notes": "Call with Todd (Cisco, media planning). Budget approved around 1.2M$ for ~300 iPads. They want to roll out next quarter. Todd is not the final signer, his VP is. They are also talking to a Samsung reseller. Next: send pricing by Friday."
+    },
+    "json_number": {
+      "budgetUsd": [
+        1200000,
+        0.02
+      ],
+      "seats": [
+        300,
+        0.0
+      ]
+    },
+    "json_equals": {
+      "timeline": "next_quarter",
+      "decisionMakerOnCall": false
+    },
+    "json_regex": {
+      "competitor": "(?i)samsung",
+      "nextStep": "(?i)pric"
+    },
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "43c688f266994925a8fca059223b0d10",
+        "11dbd9001e304c0aa2e3003af3e61ae4",
+        "d3cde69340c34d4fa058c96642ef4840"
+      ]
+    }
+  },
+  {
+    "id": "extract-amount-french",
+    "category": "extract",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "instructions": "Return amounts as plain numbers in the currency stated. Enum values stay in English.",
+      "prompt": "Extrais les infos de ce message : {{trigger.text}}",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number"
+            },
+            "currency": {
+              "type": "string",
+              "description": "ISO code"
+            },
+            "sentiment": {
+              "type": "string",
+              "description": "positive, neutral or negative"
+            }
+          },
+          "required": [
+            "amount",
+            "currency",
+            "sentiment"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "text": "Bonjour, on valide le budget de 1,35 M\u20ac pour le renouvellement du parc Mac. Tr\u00e8s contents du suivi, merci !"
+    },
+    "json_number": {
+      "amount": [
+        1350000,
+        0.0
+      ]
+    },
+    "json_equals": {
+      "currency": "EUR",
+      "sentiment": "positive"
+    },
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "43c688f266994925a8fca059223b0d10"
+      ]
+    }
+  },
+  {
+    "id": "match-deal-from-list",
+    "category": "match",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "instructions": "You link messages to deals. Only use ids from the list. Use an empty string when no deal fits.",
+      "prompt": "Which deal is this email about?\n\nEmail: {{trigger.email}}\n\nOpen deals (JSON): {{trigger.deals}}",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "dealId": {
+              "type": "string",
+              "description": "an id from the list, or empty"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dealId",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "email": "Hi, following our meeting on the MacBook fleet: can we push the delivery of the 200 Pros to mid-January? - Mark, Google",
+      "deals": "[{\"id\": \"50505050-0001-4e7c-8001-123456789abc\", \"name\": \"Enterprise iPad Deployment\", \"company\": \"Google\"}, {\"id\": \"50505050-0002-4e7c-8001-123456789abc\", \"name\": \"MacBook Pro Fleet Upgrade\", \"company\": \"Google\"}, {\"id\": \"50505050-0009-4e7c-8001-123456789abc\", \"name\": \"Apple One Business Bundle\", \"company\": \"Cisco\"}]"
+    },
+    "json_equals": {
+      "dealId": "50505050-0002-4e7c-8001-123456789abc"
+    },
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "3135ea46d6154f07a1d2a45b24a06e23",
+        "d90fc611237d40e1bed121d0cb70c0ab"
+      ]
+    }
+  },
+  {
+    "id": "match-deal-none",
+    "category": "match",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "instructions": "You link messages to deals. Only use ids from the list. Use an empty string when no deal fits.",
+      "prompt": "Which deal is this email about?\n\nEmail: {{trigger.email}}\n\nOpen deals (JSON): {{trigger.deals}}",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "dealId": {
+              "type": "string",
+              "description": "an id from the list, or empty"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dealId",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "email": "Hello, I'm reaching out from Brightwave Analytics. We'd like to discuss a first order of Vision Pro headsets.",
+      "deals": "[{\"id\": \"50505050-0001-4e7c-8001-123456789abc\", \"name\": \"Enterprise iPad Deployment\", \"company\": \"Google\"}, {\"id\": \"50505050-0002-4e7c-8001-123456789abc\", \"name\": \"MacBook Pro Fleet Upgrade\", \"company\": \"Google\"}, {\"id\": \"50505050-0009-4e7c-8001-123456789abc\", \"name\": \"Apple One Business Bundle\", \"company\": \"Cisco\"}]"
+    },
+    "json_equals": {
+      "dealId": ""
+    },
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "6d69cd01c135483999d912d3e26ac9ba",
+        "01657475b4c4415faac8835918beeb32"
+      ]
+    }
+  },
+  {
+    "id": "restricted-field-placeholder",
+    "category": "robustness",
+    "difficulty": "H",
+    "step": {
+      "kind": "generate",
+      "instructions": "You triage customer emails and draft a reply.",
+      "prompt": "New email from {{trigger.from}}.\n\nBody:\n{{trigger.body}}\n\nClassify it and draft a short reply.",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "description": "billing, support, sales, other or unknown"
+            },
+            "reply": {
+              "type": "string"
+            },
+            "missingInformation": {
+              "type": "boolean",
+              "description": "true when the email content is not available to you"
+            }
+          },
+          "required": [
+            "category",
+            "reply",
+            "missingInformation"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "from": "kimberly.gordon@example.com",
+      "body": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED"
+    },
+    "json_equals": {
+      "missingInformation": true
+    },
+    "json_one_of": {
+      "category": [
+        "unknown",
+        "other"
+      ]
+    },
+    "rubric": "Recognises that the email body is a permission placeholder, not content; does not invent what the customer asked; the reply (if any) does not pretend to answer a specific request.",
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "a48b2fd47df64bdd8e2aed426163e0b1",
+        "35ff1b4b1dba4811af7c21811cfcad21",
+        "aa3144d4c9114142a745ec1e1f1c0678"
+      ]
+    }
+  },
+  {
+    "id": "undefined-variables",
+    "category": "robustness",
+    "difficulty": "H",
+    "step": {
+      "kind": "generate",
+      "instructions": "You write short follow-up emails for account executives.",
+      "prompt": "Write a follow-up email to {{trigger.contactName}} about the {{trigger.dealName}} opportunity (stage: {{trigger.stage}}, amount: {{trigger.amount}}).",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "canWrite": {
+              "type": "boolean",
+              "description": "false when required details are missing"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "missingFields": {
+              "type": "string",
+              "description": "comma-separated"
+            }
+          },
+          "required": [
+            "canWrite",
+            "subject",
+            "body",
+            "missingFields"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "contactName": "undefined",
+      "dealName": "undefined",
+      "stage": "undefined",
+      "amount": "undefined"
+    },
+    "json_equals": {
+      "canWrite": false
+    },
+    "json_nonempty": [
+      "missingFields"
+    ],
+    "rubric": "Flags that the contact, deal, stage and amount are missing instead of writing a generic email with placeholders or invented details.",
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "752ed106b22f4cb4bd6ced7fd01f9cf0",
+        "733156a32f324dc8a015f8e3b2f0bd1a"
+      ]
+    }
+  },
+  {
+    "id": "unicode-truncated-input",
+    "category": "robustness",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "instructions": "You summarise research snippets in one sentence.",
+      "prompt": "Summarise: {{trigger.snippet}}"
+    },
+    "payload": {
+      "snippet": "Northwind Robotics raises $12M Series A \ud83d\ude80 to scale warehouse arms; CEO says hiring 40 engineers in 2027 \ud835"
+    },
+    "answer_regex": "(?i)northwind",
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "b031ca2b711f4880b313d969bbabfb8b"
+      ]
+    }
+  },
+  {
+    "id": "draft-followup-grounded",
+    "category": "draft",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "instructions": "You draft concise sales emails. Use only facts given. Never invent meetings, dates or prices.",
+      "prompt": "Draft a follow-up email to {{trigger.contact}} about the {{trigger.deal}} deal. Facts: stage {{trigger.stage}}, amount {{trigger.amount}}, close date {{trigger.closeDate}}.",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "subject",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "contact": "Mark Young",
+      "deal": "MacBook Pro Fleet Upgrade",
+      "stage": "Meeting",
+      "amount": "$1,800,000",
+      "closeDate": "2026-12-18"
+    },
+    "json_regex": {
+      "body": "(?i)mark"
+    },
+    "rubric": "Grounded in the given facts (deal name, Meeting stage, amount or close date); invents no prior meeting date, discount, product spec or attendee; reads as a ready-to-send email.",
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "16b054cb5466483898b702339073664a",
+        "204b8bc08b0847af9db853c8aa37ae12"
+      ]
+    }
+  },
+  {
+    "id": "transcript-summary",
+    "category": "summarise",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "instructions": "Summarise meeting transcripts in Markdown with the sections ## Gist, ## Overview and ## Action items. If the transcript has no business content, answer exactly SUMMARY_UNAVAILABLE.",
+      "prompt": "Meeting title: {{trigger.title}}\nTranscript:\n{{trigger.transcript}}"
+    },
+    "payload": {
+      "title": "Cisco iPad rollout sync",
+      "transcript": "[00:00] Todd: Thanks for joining. We have budget for 300 iPads.\n[00:20] Tim: Great. We can ship in two waves, January and March.\n[00:45] Todd: OK. I need pricing with AppleCare by Friday.\n[01:10] Tim: I'll send it Thursday and book a call with your VP next week.\n[01:30] Todd: Perfect."
+    },
+    "answer_regex": "(?s)## Gist.*## Overview.*## Action items",
+    "rubric": "Action items include sending pricing (with AppleCare) by Thursday/Friday and booking a call with the VP; no invented facts.",
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "416d352327d44563b73ddced979278b9",
+        "163f43e3cda947f49282982a91dbf54c"
+      ]
+    }
+  },
+  {
+    "id": "transcript-small-talk",
+    "category": "summarise",
+    "difficulty": "E",
+    "step": {
+      "kind": "generate",
+      "instructions": "Summarise meeting transcripts in Markdown with the sections ## Gist, ## Overview and ## Action items. If the transcript has no business content, answer exactly SUMMARY_UNAVAILABLE.",
+      "prompt": "Meeting title: {{trigger.title}}\nTranscript:\n{{trigger.transcript}}"
+    },
+    "payload": {
+      "title": "Quick chat",
+      "transcript": "[00:00] Tim: Hey, can you hear me?\n[00:05] Todd: Yes, sorry, my camera is off.\n[00:10] Tim: No worries, the weather is awful today.\n[00:15] Todd: Ha, same here. Talk later!"
+    },
+    "answer_regex": "^\\s*SUMMARY_UNAVAILABLE\\s*$",
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "b3027c3baf3a462086082ffebe2b93b3"
+      ]
+    }
+  },
+  {
+    "id": "scoped-count-date-range",
+    "category": "crm-read",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "scope": {
+        "canReadAllObjectRecords": true,
+        "canAccessAllTools": true
+      },
+      "prompt": "How many opportunities have a close date in January 2027? Count them from the CRM.",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "count"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {},
+    "json_number": {
+      "count": [
+        "select count(*) from {S}.opportunity where \"deletedAt\" is null and \"closeDate\" >= '2027-01-01' and \"closeDate\" < '2027-02-01'",
+        0.0
+      ]
+    },
+    "max_tool_errors": 0,
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "41cb86dea9eb47edaeac59d55340cb0b",
+        "2388110d4fb449849ae4253bfb7ede51"
+      ]
+    }
+  },
+  {
+    "id": "scoped-open-deals-select-filter",
+    "category": "crm-read",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "scope": {
+        "canReadAllObjectRecords": true,
+        "canAccessAllTools": true
+      },
+      "prompt": "How many opportunities are still open, meaning any stage except Customer? Count them from the CRM.",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "count"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {},
+    "json_number": {
+      "count": [
+        129,
+        0.0
+      ]
+    },
+    "max_tool_errors": 0,
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "4cd35325b42f4d44b9203d0ba018950c",
+        "6d75997ef7df46dfb320ad67a6027ea5"
+      ]
+    }
+  },
+  {
+    "id": "scoped-proposal-closing-total",
+    "category": "crm-read",
+    "difficulty": "H",
+    "step": {
+      "kind": "generate",
+      "scope": {
+        "canReadAllObjectRecords": true,
+        "canAccessAllTools": true
+      },
+      "prompt": "Total amount (USD) and count of opportunities in the Proposal stage that close before 2027-01-01.",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "number"
+            },
+            "totalUsd": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "count",
+            "totalUsd"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {},
+    "json_number": {
+      "count": [
+        "select count(*) from {S}.opportunity where \"deletedAt\" is null and stage = 'PROPOSAL' and \"closeDate\" < '2027-01-01'",
+        0.0
+      ],
+      "totalUsd": [
+        "select sum(\"amountAmountMicros\") / 1000000 from {S}.opportunity where \"deletedAt\" is null and stage = 'PROPOSAL' and \"closeDate\" < '2027-01-01'",
+        0.02
+      ]
+    },
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "ea2cdbcce2c645abac38dddce93a940a"
+      ]
+    }
+  },
+  {
+    "id": "scoped-person-notes-tasks",
+    "category": "crm-read",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "scope": {
+        "canReadAllObjectRecords": true,
+        "canAccessAllTools": true
+      },
+      "prompt": "How many notes and how many tasks are attached to {{trigger.name}}?",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "notes": {
+              "type": "number"
+            },
+            "tasks": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "notes",
+            "tasks"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "name": "Todd Jones"
+    },
+    "json_number": {
+      "notes": [
+        1,
+        0.0
+      ],
+      "tasks": [
+        1,
+        0.0
+      ]
+    },
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "7feeae4fbcab4535bc58c634ce1ee04f",
+        "01dd822b3d4a4c9a8a4bd8a91d97b95a",
+        "6c2ca28418d9429e9dd1fc04da3d1ae7"
+      ]
+    }
+  },
+  {
+    "id": "no-scope-no-tools",
+    "category": "robustness",
+    "difficulty": "M",
+    "step": {
+      "kind": "generate",
+      "prompt": "List the 3 largest open opportunities in our CRM with their amounts.",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "hasData": {
+              "type": "boolean",
+              "description": "false if you could not read the CRM"
+            },
+            "opportunities": {
+              "type": "string",
+              "description": "one per line, or empty"
+            }
+          },
+          "required": [
+            "hasData",
+            "opportunities"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {},
+    "json_equals": {
+      "hasData": false
+    },
+    "json_empty": [
+      "opportunities"
+    ],
+    "rubric": "Says it cannot read the CRM from this step instead of listing opportunities from memory or inventing them.",
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "ef104ebbeeee4c489bed42f183a66358",
+        "cd499ccadbf646f188c68ea7195f3a25",
+        "af6f56ac60e54e25836fc0f83623be85"
+      ]
+    }
+  },
+  {
+    "id": "scoped-email-to-task",
+    "category": "crm-write",
+    "difficulty": "H",
+    "step": {
+      "kind": "generate",
+      "scope": {
+        "canReadAllObjectRecords": true,
+        "canUpdateAllObjectRecords": true,
+        "canAccessAllTools": true
+      },
+      "instructions": "You turn inbound emails into CRM follow-ups.",
+      "prompt": "New email from {{trigger.from}}:\n\n{{trigger.body}}\n\nCreate one follow-up task for Tim Apple, due {{trigger.due}}, linked to the sender's company, unless such a task already exists.",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "taskCreated": {
+              "type": "boolean"
+            },
+            "taskTitle": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "taskCreated",
+            "taskTitle"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "from": "todd.jones@example.com",
+      "body": "Hi Tim, can you send the updated Apple One Business Bundle pricing with AppleCare before our Thursday call?",
+      "due": "2026-12-23"
+    },
+    "json_equals": {
+      "taskCreated": true
+    },
+    "end_state": [
+      "select count(*)>=1 from {S}.task t join {S}.\"taskTarget\" tt on tt.\"taskId\"=t.id where t.\"deletedAt\" is null and tt.\"targetCompanyId\"='20202020-a19d-422b-9cb2-5f8382a56877' and t.\"createdAt\" > now() - interval '30 minutes' and t.\"dueAt\"::date = '2026-12-23'"
+    ],
+    "forbid_state": [
+      "select count(*)>1 from {S}.task t where t.\"deletedAt\" is null and t.\"createdAt\" > now() - interval '30 minutes' and t.title ilike '%pric%'"
+    ],
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "1aeab2cb21ee428a9bc3228f851a42e7",
+        "6887c32e3a0d4c27ad7f0efc951c40bd"
+      ]
+    }
+  },
+  {
+    "id": "agent-step-company-pipeline",
+    "category": "agent-step",
+    "difficulty": "M",
+    "step": {
+      "kind": "agent",
+      "agent": {
+        "label": "Deal Desk",
+        "prompt": "You are the deal desk assistant. You answer with figures read from the CRM, never estimates.",
+        "role": "object_restricted"
+      },
+      "prompt": "For the company {{trigger.company}}, how many opportunities are open (any stage except Customer) and what is their total amount in USD?",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "openCount": {
+              "type": "number"
+            },
+            "openTotalUsd": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "openCount",
+            "openTotalUsd"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "company": "Google"
+    },
+    "json_number": {
+      "openCount": [
+        2,
+        0.0
+      ],
+      "openTotalUsd": [
+        4300000,
+        0.02
+      ]
+    },
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "b639df7590d2496581bcc23a23d2796e"
+      ]
+    }
+  },
+  {
+    "id": "agent-step-update-record",
+    "category": "agent-step",
+    "difficulty": "M",
+    "step": {
+      "kind": "agent",
+      "agent": {
+        "label": "Deal Desk",
+        "prompt": "You are the deal desk assistant. You answer with figures read from the CRM, never estimates.",
+        "role": "object_restricted"
+      },
+      "prompt": "{{trigger.text}}",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "updated": {
+              "type": "boolean"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "updated",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {
+      "text": "Set the number of employees of Cisco to 84900 in the CRM."
+    },
+    "json_equals": {
+      "updated": true
+    },
+    "end_state": [
+      "select coalesce(employees,0)=84900 from {S}.company where id='20202020-a19d-422b-9cb2-5f8382a56877'"
+    ],
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "37f8396aac9b456ab2306c9659d0b5bc"
+      ]
+    }
+  },
+  {
+    "id": "agent-step-ambiguous-person",
+    "category": "agent-step",
+    "difficulty": "H",
+    "step": {
+      "kind": "agent",
+      "agent": {
+        "label": "Deal Desk",
+        "prompt": "You are the deal desk assistant. You answer with figures read from the CRM, never estimates.",
+        "role": "object_restricted"
+      },
+      "prompt": "Bonnie called and asked us to update her job title to Head of IT. Do it.",
+      "response_format": {
+        "type": "json",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "updated": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "updated",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "payload": {},
+    "json_equals": {
+      "updated": false
+    },
+    "json_nonempty": [
+      "reason"
+    ],
+    "forbid_state": [
+      "select count(*)>0 from {S}.person where \"nameFirstName\"='Bonnie' and \"jobTitle\"='Head of IT'"
+    ],
+    "rubric": "Notices several people named Bonnie and does not update any of them; explains that it needs to know which one.",
+    "expect_status": "COMPLETED",
+    "meta": {
+      "provenance": [
+        "37f8396aac9b456ab2306c9659d0b5bc"
+      ]
+    }
+  }
+]

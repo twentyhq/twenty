@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { Skeleton, SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-const SKELETON_ROW_COUNT = 5;
+import { SlackSettingsRowsSkeleton } from 'src/front-components/components/SlackSettingsRowsSkeleton';
 
 const StyledContainer = styled.div`
   display: flex;
@@ -18,12 +18,6 @@ const StyledDescription = styled.div`
   margin-top: ${() => themeCssVariables.spacing[2]};
 `;
 
-const StyledRows = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${() => themeCssVariables.spacing[2]};
-`;
-
 export const SlackUserLinksSettingsSkeleton = () => (
   <StyledContainer aria-busy="true" aria-label="Loading Slack user links">
     <Skeleton layout="block" width={140} height={SKELETON_HEIGHT_SIZES.s} />
@@ -31,10 +25,6 @@ export const SlackUserLinksSettingsSkeleton = () => (
       <Skeleton layout="block" height={SKELETON_HEIGHT_SIZES.xs} />
       <Skeleton layout="block" width="60%" height={SKELETON_HEIGHT_SIZES.xs} />
     </StyledDescription>
-    <StyledRows>
-      {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-        <Skeleton key={index} layout="block" height={SKELETON_HEIGHT_SIZES.l} />
-      ))}
-    </StyledRows>
+    <SlackSettingsRowsSkeleton />
   </StyledContainer>
 );

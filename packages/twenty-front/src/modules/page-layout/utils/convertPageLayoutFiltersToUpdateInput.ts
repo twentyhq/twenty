@@ -14,6 +14,7 @@ export const convertPageLayoutFiltersToUpdateInput = ({
     position: filter.position,
     icon: filter.icon ?? null,
     fieldMetadataId: filter.fieldMetadataId ?? null,
+    targetObjectMetadataId: filter.targetObjectMetadataId ?? null,
     defaultValue: isDefined(filter.defaultValue)
       ? {
           operand: filter.defaultValue.operand,

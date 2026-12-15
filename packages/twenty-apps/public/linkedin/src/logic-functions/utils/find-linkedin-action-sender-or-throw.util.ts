@@ -19,21 +19,26 @@ export const findLinkedinActionSenderOrThrow = async ({
     ? connectedAccountId.trim()
     : '';
 
-  if (!isNonEmptyString(connectionId)) {
-    throw new Error('connectedAccountId is required.');
-  }
-
   const connections = await listConnections({
     providerName: LINKEDIN_PROVIDER_NAME,
   });
+  // AI tool calls cannot pick an account, so they run with the caller's own
   const connection = findConnectionForRequest(
-    connections.filter(({ id }) => id === connectionId),
+    isNonEmptyString(connectionId)
+      ? connections.filter(({ id }) => id === connectionId)
+      : connections,
     context,
   );
 
+  if (!isDefined(connection) && !isNonEmptyString(connectionId)) {
+    throw new Error(
+      'No LinkedIn account is available to this run. Connect one in the LinkedIn app settings.',
+    );
+  }
+
   if (!isDefined(connection)) {
     throw new Error(
-      'This LinkedIn account is unavailable to this run. A personal account only works in a workflow launched manually by its owner, not from a record, schedule or webhook trigger.',
+      'This LinkedIn account is unavailable to this run. A personal account only works in a workflow that runs as its owner: launched manually by them, or created by them when an automatic trigger starts it.',
     );
   }
 

@@ -73,10 +73,36 @@ export class ImapSmtpMessageOutboundService implements MessageOutboundDriver {
     });
 
     if (isDefined(connectionParameters?.IMAP)) {
-      const imapClient = await this.imapClientProvider.getClient(
-        connectedAccount.id,
+      await this.appendToSentFolder({
+        connectedAccount,
+        handle,
+        messageBuffer,
+      }).catch((error) =>
+        this.logger.warn(
+          `Failed to copy a sent message to the Sent folder of connected account ${connectedAccount.id}: ${error}`,
+        ),
       );
+    }
 
+    return {
+      headerMessageId: extractMessageIdFromBuffer(messageBuffer),
+    };
+  }
+
+  private async appendToSentFolder({
+    connectedAccount,
+    handle,
+    messageBuffer,
+  }: {
+    connectedAccount: Pick<ConnectedAccountEntity, 'id' | 'workspaceId'>;
+    handle: string;
+    messageBuffer: Buffer;
+  }): Promise<void> {
+    const imapClient = await this.imapClientProvider.getClient(
+      connectedAccount.id,
+    );
+
+    try {
       const messageChannel = await this.messageChannelRepository.findOne({
         where: {
           connectedAccountId: connectedAccount.id,
@@ -106,13 +132,9 @@ export class ImapSmtpMessageOutboundService implements MessageOutboundDriver {
       if (isDefined(sentFolderPath)) {
         await imapClient.append(sentFolderPath, messageBuffer);
       }
-
+    } finally {
       await this.imapClientProvider.closeClient(imapClient);
     }
-
-    return {
-      headerMessageId: extractMessageIdFromBuffer(messageBuffer),
-    };
   }
 
   async createDraft(

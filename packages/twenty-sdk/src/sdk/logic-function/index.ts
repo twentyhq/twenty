@@ -158,6 +158,9 @@ export type {
   CreateTimelineActivityInput,
 } from '@/sdk/logic-function/timeline/create-timeline-activity';
 
+export { uploadOrThrow } from '@/sdk/logic-function/files/upload-or-throw';
+export { UploadFailedError } from '@/sdk/logic-function/files/errors/upload-failed.error';
+
 export { kv } from '@/sdk/logic-function/key-value/kv';
 export type { AppKeyValue, AppKeyValueScope } from 'twenty-shared/application';
 

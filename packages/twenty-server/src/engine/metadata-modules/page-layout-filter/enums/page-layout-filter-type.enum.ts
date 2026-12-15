@@ -4,6 +4,7 @@ import { type PageLayoutFilterType as StoredPageLayoutFilterType } from 'twenty-
 export const PageLayoutFilterType = {
   DATE: 'DATE',
   SELECT: 'SELECT',
+  RELATION: 'RELATION',
 } as const satisfies Record<
   StoredPageLayoutFilterType,
   StoredPageLayoutFilterType

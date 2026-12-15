@@ -14,7 +14,6 @@ import { In, IsNull, Not } from 'typeorm';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { AGENT_CHAT_THREAD_ACTIVITY_COLUMNS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-activity-columns.constant';
 import { AgentChatAssistantParticipationService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-assistant-participation.service';
 import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
 import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
@@ -27,7 +26,7 @@ import { type AgentChatThreadCreationResult } from 'src/engine/metadata-modules/
 import { type AgentChatThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-access-args.type';
 import { type AgentChatThreadActivity } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-activity.type';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
-import { buildAgentChatThreadActivitySetClause } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-activity-set-clause.util';
+import { buildInboxThreadActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-activity-values.util';
 import { isUniqueViolationError } from 'src/engine/workspace-query-executor/utils/is-unique-violation-error.util';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -37,6 +36,8 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import { throwAgentChatChannelBusy } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-channel-busy.util';
 import { lockAgentChatChannelForThreadWriteOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/lock-agent-chat-channel-for-thread-write-or-throw.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
+import { classifyWorkspaceAuthContext } from 'src/engine/guards/utils/classify-workspace-auth-context.util';
+import { assertAgentChatThreadAssigneeCanReplyOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/assert-agent-chat-thread-assignee-can-reply-or-throw.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -237,10 +238,10 @@ export class AgentChatThreadService {
     threadBefore: AgentChatThreadWorkspaceEntity;
   }): Promise<void> {
     if (!isDefined(threadBefore.workspaceMemberId)) {
-      const claimedThread =
+      const isThreadClaimed =
         await this.sharingService.claimUnownedThreadForRun(args);
 
-      if (isDefined(claimedThread)) {
+      if (isThreadClaimed) {
         await this.participantService.emitParticipantCreated(args);
         await this.threadRecordEventService.emitThreadUpdated({
           workspaceId: args.workspaceId,
@@ -288,12 +289,16 @@ export class AgentChatThreadService {
     args: AgentChatThreadAccessArgs;
     threadBefore: AgentChatThreadWorkspaceEntity | null;
   }): Promise<AgentChatThreadWorkspaceEntity> {
-    const thread = await this.sharingService.restoreThreadWithAccess(args);
+    const thread = await this.sharingService.restoreThreadWithAccess({
+      ...args,
+      threadBefore,
+    });
 
     if (isDefined(threadBefore)) {
       await this.threadRecordEventService.emitThreadUpdated({
         workspaceId: args.workspaceId,
         threadBefore,
+        threadAfter: thread,
         action: DatabaseEventAction.RESTORED,
       });
     }
@@ -409,6 +414,8 @@ export class AgentChatThreadService {
             workspaceId,
             workspaceMemberId,
             threadIds: assignedThreadIds,
+            isAssignedToOwner:
+              classifyWorkspaceAuthContext(authContext)?.kind === 'userSession',
           }),
         buildSystemAuthContext(workspaceId),
         { lite: true },
@@ -556,19 +563,54 @@ export class AgentChatThreadService {
       assigneeWorkspaceMemberId !== args.workspaceMemberId
     ) {
       const [assigneeWhoCanReply] =
-        await this.sharingService.shareThreadWithMembers({
-          ...args,
+        await this.sharingService.findMembersWhoCanReply({
+          workspaceId: args.workspaceId,
+          threadId: thread.id,
           memberIds: [assigneeWorkspaceMemberId],
         });
 
-      if (!isDefined(assigneeWhoCanReply)) {
-        throw new AiException(
-          'The assignee cannot reply in the chat',
-          AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_REPLY,
-        );
-      }
+      assertAgentChatThreadAssigneeCanReplyOrThrow(
+        isDefined(assigneeWhoCanReply),
+      );
     }
 
+    await this.setAssigneeOrThrow({
+      workspaceId: args.workspaceId,
+      thread,
+      assigneeWorkspaceMemberId,
+      assignerWorkspaceMemberId: args.workspaceMemberId,
+    });
+  }
+
+  async assertCanBeAssignedOrThrow({
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<void> {
+    const memberIdsWithAiAccess =
+      await this.sharingService.findParticipantIdsWithAiAccess({
+        workspaceId,
+        memberIds: [workspaceMemberId],
+      });
+
+    assertAgentChatThreadAssigneeCanReplyOrThrow(
+      memberIdsWithAiAccess.has(workspaceMemberId),
+    );
+  }
+
+  async setAssigneeOrThrow({
+    workspaceId,
+    thread,
+    assigneeWorkspaceMemberId,
+    assignerWorkspaceMemberId,
+  }: {
+    workspaceId: string;
+    thread: AgentChatThreadWorkspaceEntity;
+    assigneeWorkspaceMemberId: string | null;
+    assignerWorkspaceMemberId?: string;
+  }): Promise<AgentChatThreadWorkspaceEntity> {
     const writeAssignment = async ({
       manager,
       table,
@@ -592,7 +634,7 @@ export class AgentChatThreadService {
            RETURNING id
          )
          SELECT id FROM assigned_thread`,
-        [args.threadId, assigneeWorkspaceMemberId],
+        [thread.id, assigneeWorkspaceMemberId],
       );
 
       if (assignedThreadIds.length !== 1) {
@@ -602,21 +644,29 @@ export class AgentChatThreadService {
 
     if (isDefined(assigneeWorkspaceMemberId)) {
       await this.participantService.markAsAssigned({
-        workspaceId: args.workspaceId,
-        threadId: args.threadId,
+        workspaceId,
+        threadId: thread.id,
         workspaceMemberId: assigneeWorkspaceMemberId,
-        isSelfAssigned: assigneeWorkspaceMemberId === args.workspaceMemberId,
+        isSelfAssigned: assigneeWorkspaceMemberId === assignerWorkspaceMemberId,
         writeAssignment,
       });
     } else {
-      await this.threadRepository.query(args.workspaceId, writeAssignment);
+      await this.threadRepository.query(workspaceId, writeAssignment);
     }
 
+    const threadAfter =
+      (await this.threadRepository.findOne(workspaceId, {
+        where: { id: thread.id },
+      })) ?? throwAgentChatThreadNotFound();
+
     await this.threadRecordEventService.emitThreadUpdated({
-      workspaceId: args.workspaceId,
+      workspaceId,
       threadBefore: thread,
-      workspaceMemberId: args.workspaceMemberId,
+      threadAfter,
+      workspaceMemberId: assignerWorkspaceMemberId,
     });
+
+    return threadAfter;
   }
 
   async moveToChannel({
@@ -827,45 +877,37 @@ export class AgentChatThreadService {
       return;
     }
 
-    const activity = await this.recordAgentActivity({
+    const { affected: updatedThreadCount } = await this.threadRepository.update(
       workspaceId,
-      threadId,
-      text,
-    });
+      { id: threadId },
+      buildInboxThreadActivityValues({ text }),
+    );
 
-    if (!isDefined(activity)) {
+    if (updatedThreadCount === 0) {
       return;
     }
 
-    await this.emitThreadActivityUpdated({ workspaceId, thread, activity });
-  }
+    const recordedActivity = await this.threadRepository.findOne(workspaceId, {
+      select: [
+        'lastActivityAt',
+        'updatedAt',
+        'lastMessageText',
+        'lastMessageSenderWorkspaceMemberId',
+        'writerWorkspaceMemberIds',
+        'pendingQuestionMessageId',
+      ],
+      where: { id: threadId },
+    });
 
-  private async recordAgentActivity({
-    workspaceId,
-    threadId,
-    text,
-  }: {
-    workspaceId: string;
-    threadId: string;
-    text: string | null;
-  }): Promise<AgentChatThreadActivity | null> {
-    const [activity] = await this.threadRepository.query(
+    if (!isDefined(recordedActivity)) {
+      return;
+    }
+
+    await this.threadRecordEventService.emitThreadUpdated({
       workspaceId,
-      ({ manager, table }) =>
-        manager.query<AgentChatThreadActivity[]>(
-          `WITH thread AS (
-             UPDATE ${table('agentChatThread')}
-             SET "updatedAt" = now(),
-               ${buildAgentChatThreadActivitySetClause({ textParameter: '$2' })}
-             WHERE id = $1
-             RETURNING ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS}
-           )
-           SELECT ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS} FROM thread`,
-          [threadId, text],
-        ),
-    );
-
-    return activity ?? null;
+      threadBefore: thread,
+      threadAfter: { ...thread, ...recordedActivity },
+    });
   }
 
   // Open chat lists reorder and bring the chat back from these events

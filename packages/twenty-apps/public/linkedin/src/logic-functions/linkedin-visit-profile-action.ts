@@ -5,6 +5,7 @@ import {
   type LogicFunctionExecutionContext,
 } from 'twenty-sdk/logic-function';
 
+import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-profile-tool-input-schema-property.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
@@ -70,8 +71,17 @@ export default defineLogicFunction({
   description:
     'Visits a LinkedIn profile from a connected LinkedIn account, so the visit shows in its "Who viewed your profile".',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
+  toolTriggerSettings: {
+    inputSchema: {
+      type: 'object',
+      properties: {
+        recipientProfileUrl: LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY,
+      },
+      required: ['recipientProfileUrl'],
+    },
+  },
   workflowActionTriggerSettings: {
-    label: 'Visit LinkedIn Profile',
+    label: 'Visit Profile',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

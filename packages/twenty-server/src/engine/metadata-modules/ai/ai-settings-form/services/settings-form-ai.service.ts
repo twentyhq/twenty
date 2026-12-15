@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { settingsFormAiFormSchema } from 'twenty-shared/ai';
+import {
+  type SettingsFormAiForm,
+  settingsFormAiFormSchema,
+} from 'twenty-shared/ai';
 
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
@@ -47,7 +50,7 @@ export class SettingsFormAiService {
     });
     const { registryToolCategories, registryToolNames, instructions } =
       SETTINGS_FORM_AI_CONFIG_BY_FORM_TYPE[formType];
-    const formUpdate: Record<string, string | null> = {};
+    const formUpdate: SettingsFormAiForm['values'] = {};
 
     const result = await this.aiGenerateService.generate({
       workspace,

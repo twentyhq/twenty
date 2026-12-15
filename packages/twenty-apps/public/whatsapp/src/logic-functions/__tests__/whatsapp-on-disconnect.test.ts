@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
+  enqueueJobs: vi.fn(),
   removeWhatsappConnectionResources: vi.fn(),
 }));
 
@@ -11,6 +12,7 @@ vi.mock('twenty-sdk/define', () => ({
 
 vi.mock('twenty-sdk/logic-function', () => ({
   listConnections: mocks.listConnections,
+  enqueueJobs: mocks.enqueueJobs,
 }));
 
 vi.mock(
@@ -92,5 +94,29 @@ describe('whatsappOnDisconnectHandler', () => {
       'Network error',
     );
     expect(mocks.removeWhatsappConnectionResources).not.toHaveBeenCalled();
+  });
+
+  it('retries removing the Unipile account later when the removal fails', async () => {
+    mocks.listConnections.mockResolvedValue([
+      { id: 'connection-id', externalAccountId: 'acc_1' },
+    ]);
+    mocks.removeWhatsappConnectionResources.mockRejectedValue(
+      new Error('Unipile account acc_1 removal failed with 429'),
+    );
+
+    await expect(whatsappOnDisconnectHandler(PAYLOAD)).rejects.toThrow(
+      'removal failed with 429',
+    );
+    expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        jobs: [
+          {
+            jobId: 'whatsapp-remove-unipile-account-acc_1-0',
+            payload: { unipileAccountId: 'acc_1', attempt: 0 },
+          },
+        ],
+        delayMs: 60 * 1000,
+      }),
+    );
   });
 });

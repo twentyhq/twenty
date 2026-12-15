@@ -53,6 +53,10 @@ describe('parseJsonPath', () => {
     expect(() => parseJsonPath('steps.error')).toThrow(JsonPathError);
   });
 
+  it('throws when the path has too many segments', () => {
+    expect(() => parseJsonPath('$' + '[0]'.repeat(33))).toThrow(JsonPathError);
+  });
+
   it('throws on unexpected token', () => {
     expect(() => parseJsonPath('$.steps#error')).toThrow(JsonPathError);
   });

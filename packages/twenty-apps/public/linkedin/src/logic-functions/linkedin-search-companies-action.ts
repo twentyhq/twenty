@@ -74,8 +74,20 @@ export default defineLogicFunction({
   description:
     'Searches LinkedIn company pages by keywords from a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
+  toolTriggerSettings: {
+    inputSchema: {
+      type: 'object',
+      properties: {
+        keywords: { type: 'string', description: 'Search keywords.' },
+        maxResults: {
+          type: 'number',
+          description: 'Maximum number of results, up to 50.',
+        },
+      },
+    },
+  },
   workflowActionTriggerSettings: {
-    label: 'Search LinkedIn Companies',
+    label: 'Search Companies',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {
