@@ -18,7 +18,10 @@ const getRelatedObjectMetadataIds = ({
   flatFieldMetadataMaps,
 }: {
   sourceFlatFieldMetadata: FlatFieldMetadata;
-  flatObjectMetadata: FlatObjectMetadata;
+  flatObjectMetadata: Pick<
+    FlatObjectMetadata,
+    'id' | 'nameSingular' | 'fieldIds'
+  >;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
 }) =>
   [
@@ -32,8 +35,7 @@ const getRelatedObjectMetadataIds = ({
       : []),
   ].map(({ relationTargetObjectMetadataId }) => relationTargetObjectMetadataId);
 
-// Mirrors the filter builder: a filter compares a field of the step's object,
-// or one field of a record it points to through a many-to-one relation.
+// Mirrors the filter builder: a field of the step's object, or of a record it points to many-to-one
 export const getFindRecordsFilterFieldIssue = ({
   fieldMetadataId,
   relationTargetFieldMetadataId,
@@ -42,7 +44,10 @@ export const getFindRecordsFilterFieldIssue = ({
 }: {
   fieldMetadataId: string;
   relationTargetFieldMetadataId?: string | null;
-  flatObjectMetadata: FlatObjectMetadata;
+  flatObjectMetadata: Pick<
+    FlatObjectMetadata,
+    'id' | 'nameSingular' | 'fieldIds'
+  >;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
 }): string | undefined => {
   const sourceFlatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
