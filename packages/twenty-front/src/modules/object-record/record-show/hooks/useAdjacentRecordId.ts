@@ -20,7 +20,10 @@ export const useAdjacentRecordId = ({
   });
   const { listQuery, adjacentQuery, isCurrentRecordLoading } =
     getQueryOptions(direction);
-  const neighbor = useFindManyRecords(adjacentQuery);
+  const neighbor = useFindManyRecords({
+    ...adjacentQuery,
+    shouldIncludeTotalCount: false,
+  });
   const queryState = getAdjacentRecordQueryState({
     isCurrentRecordLoading,
     isAdjacentQuerySkipped: adjacentQuery.skip,
@@ -28,6 +31,7 @@ export const useAdjacentRecordId = ({
   });
   const boundary = useFindManyRecords({
     ...listQuery,
+    shouldIncludeTotalCount: false,
     skip: !queryState.shouldWrap,
   });
 

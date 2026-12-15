@@ -5,11 +5,15 @@ import { getRecordPositionInView } from '@/object-record/record-show/utils/getRe
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { useRecordPaginationQueryOptions } from '@/object-record/record-show/hooks/useRecordPaginationQueryOptions';
 
-export const useRecordPositionInView = (record: {
+export const useRecordPositionInView = ({
+  skip,
+  ...record
+}: {
   objectNameSingular: string;
   objectRecordId: string;
+  skip: boolean;
 }) => {
-  const getQueryOptions = useRecordPaginationQueryOptions(record);
+  const getQueryOptions = useRecordPaginationQueryOptions({ ...record, skip });
   const { countBeforeQuery, listQuery, isPositionUnsupported } =
     getQueryOptions('previous');
   const before = useFindManyRecords(countBeforeQuery);

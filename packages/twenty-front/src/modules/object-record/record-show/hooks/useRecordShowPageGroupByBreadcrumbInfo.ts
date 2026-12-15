@@ -12,9 +12,11 @@ import { isDefined } from 'twenty-shared/utils';
 export const useRecordShowPageGroupByBreadcrumbInfo = ({
   objectNameSingular,
   objectRecordId,
+  skip,
 }: {
   objectNameSingular: string;
   objectRecordId: string;
+  skip: boolean;
 }) => {
   const { currentView } = useGetCurrentViewOnly();
 
@@ -31,7 +33,7 @@ export const useRecordShowPageGroupByBreadcrumbInfo = ({
     recordGqlFields: isDefined(groupByFieldGqlName)
       ? { [groupByFieldGqlName]: true }
       : undefined,
-    skip: !isDefined(groupByFieldMetadataItem),
+    skip: skip || !isDefined(groupByFieldMetadataItem),
   });
 
   const rawGroupFieldValue = isDefined(groupByFieldGqlName)
@@ -65,7 +67,7 @@ export const useRecordShowPageGroupByBreadcrumbInfo = ({
       objectNameSingular: relationObjectNameSingular ?? objectNameSingular,
       recordGqlFields: relationIdentifierGqlFields,
       objectRecordId: relationRecordId ?? '',
-      skip: !shouldFetchRelationRecord,
+      skip: skip || !shouldFetchRelationRecord,
       withSoftDeleted: true,
     });
 

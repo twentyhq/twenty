@@ -14,10 +14,12 @@ export const useRecordPaginationQueryOptions = ({
   objectNameSingular: propsObjectNameSingular,
   objectRecordId: propsObjectRecordId,
   currentRecordFetchPolicy,
+  skip,
 }: {
   objectNameSingular: string;
   objectRecordId: string;
   currentRecordFetchPolicy?: WatchQueryFetchPolicy;
+  skip?: boolean;
 }) => {
   const {
     objectNameSingular: paramObjectNameSingular,
@@ -61,6 +63,8 @@ export const useRecordPaginationQueryOptions = ({
     recordGqlFields: { ...orderByGqlFields, deletedAt: true },
     withSoftDeleted: true,
     fetchPolicy: currentRecordFetchPolicy,
+    shouldIncludeTotalCount: false,
+    skip,
   });
 
   return (direction: 'previous' | 'next') =>
@@ -71,9 +75,10 @@ export const useRecordPaginationQueryOptions = ({
       filter,
       isSoftDeleteFilterActive,
       cursor: pageInfo?.endCursor,
-      currentRecord: isDefined(currentRecordError)
-        ? undefined
-        : currentRecords.find((record) => record.id === objectRecordId),
+      currentRecord:
+        skip || isDefined(currentRecordError)
+          ? undefined
+          : currentRecords.find((record) => record.id === objectRecordId),
       isCurrentRecordLoading,
     });
 };
