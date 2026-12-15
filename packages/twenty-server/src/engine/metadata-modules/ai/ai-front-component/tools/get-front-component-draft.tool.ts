@@ -37,7 +37,10 @@ export class GetFrontComponentDraftTool extends FrontComponentBuilderBaseTool<
       workspaceId: context.workspaceId,
       userWorkspaceId: this.getUserWorkspaceIdOrThrow(context),
       draftId,
-      origin: getFrontComponentDraftOriginOrThrow(context),
+      access: {
+        action: 'read',
+        origin: getFrontComponentDraftOriginOrThrow(context),
+      },
     });
 
     return {
