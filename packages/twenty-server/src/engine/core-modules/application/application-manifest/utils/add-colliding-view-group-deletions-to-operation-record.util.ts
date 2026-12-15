@@ -4,8 +4,7 @@ import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/meta
 import { type FlatViewGroupMaps } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group-maps.type';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
 
-// Grouping a view generates its groups under random identifiers, so a manifest declaring the same values
-// must take those rows over: an additive sync, or one from another application, would keep both.
+// Generated groups belong to the grouped field's application, so the one declaring the view takes them over whatever their owner.
 export const addCollidingViewGroupDeletionsToOperationRecord = ({
   allFlatEntityOperationRecordByMetadataName,
   existingFlatViewGroupMaps,
