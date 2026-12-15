@@ -61,16 +61,17 @@ export const DashboardRelationFilterRecordPicker = ({
     targetObjectMetadataItem.nameSingular ===
       StandardObjectNameSingular.WorkspaceMember &&
     normalizeSearchText(t`Me`).includes(normalizeSearchText(searchFilter));
-  const unknownRecordIds =
-    loading ||
-    !normalizeSearchText(t`Unknown record`).includes(
+  const isUnknownRecordVisible =
+    !loading &&
+    normalizeSearchText(t`Unknown record`).includes(
       normalizeSearchText(searchFilter),
-    )
-      ? []
-      : relationFilterValue.selectedRecordIds.filter(
-          (selectedRecordId) =>
-            !selectedRecords.some(({ id }) => id === selectedRecordId),
-        );
+    );
+  const unknownRecordIds = isUnknownRecordVisible
+    ? relationFilterValue.selectedRecordIds.filter(
+        (selectedRecordId) =>
+          !selectedRecords.some(({ id }) => id === selectedRecordId),
+      )
+    : [];
   const records = [...filteredSelectedRecords, ...recordsToSelect];
   const hasNoResults =
     !loading &&
