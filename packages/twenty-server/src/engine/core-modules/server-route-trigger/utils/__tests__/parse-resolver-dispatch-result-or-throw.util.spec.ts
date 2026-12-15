@@ -44,6 +44,26 @@ describe('parseResolverDispatchResultOrThrow', () => {
     ).toEqual([{ event: 'invoice.paid' }]);
   });
 
+  it('should keep the acknowledgement the resolver wants sent to the caller', () => {
+    const acknowledgement = { __twentyHttpResponse: true, body: {} };
+
+    expect(
+      parseResolverDispatchResultOrThrow({
+        workspaceId: WORKSPACE_ID,
+        targetLogicFunctionUniversalIdentifier: TARGET_UNIVERSAL_IDENTIFIER,
+        acknowledgement,
+      }).acknowledgement,
+    ).toEqual(acknowledgement);
+  });
+
+  it('should throw RESOLVER_INVALID_RESULT when the acknowledgement is not a Response', () => {
+    expectInvalidResult({
+      workspaceId: WORKSPACE_ID,
+      targetLogicFunctionUniversalIdentifier: TARGET_UNIVERSAL_IDENTIFIER,
+      acknowledgement: { body: {} },
+    });
+  });
+
   it('should drop keys that are not part of the dispatch contract', () => {
     expect(
       parseResolverDispatchResultOrThrow({

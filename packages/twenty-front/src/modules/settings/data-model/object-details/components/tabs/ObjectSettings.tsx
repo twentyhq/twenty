@@ -20,7 +20,8 @@ import { SETTINGS_OBJECT_DETAIL_PAGE_TABS } from '@/settings/data-model/object-d
 import { SETTINGS_OBJECT_DETAIL_SECTION_IDS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailSectionIds';
 import { SETTINGS_OBJECT_DETAIL_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailTabs';
 import { getSettingsObjectDetailVisibility } from '@/settings/data-model/object-details/utils/getSettingsObjectDetailVisibility';
-import { SettingsDataModelObjectSettingsFormCard } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectSettingsFormCard';
+import { SettingsDataModelObjectPreviewBanner } from '@/settings/data-model/objects/components/SettingsDataModelObjectPreviewBanner';
+import { SettingsDataModelObjectIdentifiersForm } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm';
 import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
 import { useSettingsRequiredAccess } from '@/settings/hooks/useSettingsRequiredAccess';
 import {
@@ -57,6 +58,10 @@ const StyledContentContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[8]};
+`;
+
+const StyledObjectPreview = styled.div`
+  margin-bottom: ${themeCssVariables.spacing[4]};
 `;
 
 const StyledDangerButtonsContainer = styled.div`
@@ -172,6 +177,11 @@ export const ObjectSettings = ({
           title={t`About`}
           description={t`Name in both singular (e.g., 'Invoice') and plural (e.g., 'Invoices') forms.`}
         />
+        <StyledObjectPreview>
+          <SettingsDataModelObjectPreviewBanner
+            objectMetadataItem={objectMetadataItem}
+          />
+        </StyledObjectPreview>
         <SettingsUpdateDataModelObjectAboutForm
           objectMetadataItem={objectMetadataItem}
           formConfig={aboutFormConfig}
@@ -183,7 +193,7 @@ export const ObjectSettings = ({
           title={t`Options`}
           description={t`Choose the fields that will identify your records`}
         />
-        <SettingsDataModelObjectSettingsFormCard
+        <SettingsDataModelObjectIdentifiersForm
           objectMetadataItem={objectMetadataItem}
         />
       </Section.Root>

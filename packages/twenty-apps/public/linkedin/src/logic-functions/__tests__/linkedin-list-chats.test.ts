@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   listUnipileInboxIds: vi.fn(),
   listMostRecentUnipileChats: vi.fn(),
+  withLinkedinChatCounterpart: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -21,6 +22,13 @@ vi.mock('src/unipile/utils/list-unipile-inbox-ids.util', () => ({
 vi.mock('src/unipile/utils/list-most-recent-unipile-chats.util', () => ({
   listMostRecentUnipileChats: mocks.listMostRecentUnipileChats,
 }));
+
+vi.mock(
+  'src/logic-functions/utils/with-linkedin-chat-counterpart.util',
+  () => ({
+    withLinkedinChatCounterpart: mocks.withLinkedinChatCounterpart,
+  }),
+);
 
 const { linkedinListChatsHandler } =
   await import('src/logic-functions/linkedin-list-chats');
@@ -53,6 +61,26 @@ describe('linkedinListChatsHandler', () => {
     ]);
     mocks.listUnipileInboxIds.mockResolvedValue(['inbox-1', 'inbox-2']);
     mocks.listMostRecentUnipileChats.mockResolvedValue([]);
+    mocks.withLinkedinChatCounterpart.mockImplementation(
+      async ({ chat }) => chat,
+    );
+  });
+
+  it('lists a conversation under its id when its counterpart name is not resolved before the deadline', async () => {
+    vi.useFakeTimers();
+    mocks.listMostRecentUnipileChats.mockResolvedValue([
+      { id: 'chat-1', name: '', is_group: false, is_1to1: true, user_id: 'u' },
+    ]);
+    mocks.withLinkedinChatCounterpart.mockReturnValue(new Promise(() => {}));
+
+    const listedChats = listChats();
+
+    await vi.runAllTimersAsync();
+    vi.useRealTimers();
+
+    await expect(listedChats).resolves.toMatchObject({
+      chats: [{ id: 'chat-1', name: 'chat-1' }],
+    });
   });
 
   it('lists the conversations of the member across their inboxes, under the name of the other person or of the group', async () => {

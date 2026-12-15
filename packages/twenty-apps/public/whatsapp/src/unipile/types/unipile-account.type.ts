@@ -8,7 +8,6 @@ export type UnipileAccount = {
   user_id: string;
   name?: string;
   created_at: string;
-  account_scope_id?: string | null;
   status: UnipileAccountStatus;
   provider: UnipileProvider;
   initial_sync?: UnipileInitialSync;

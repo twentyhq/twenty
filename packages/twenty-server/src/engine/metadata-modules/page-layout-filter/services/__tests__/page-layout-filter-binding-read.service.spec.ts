@@ -38,6 +38,8 @@ const filter: FlatPageLayoutFilter = {
   pageLayoutUniversalIdentifier: 'layout',
   fieldMetadataId: null,
   fieldMetadataUniversalIdentifier: null,
+  targetObjectMetadataId: null,
+  targetObjectMetadataUniversalIdentifier: null,
   type: 'DATE',
   label: 'Reporting period',
   position: 0,

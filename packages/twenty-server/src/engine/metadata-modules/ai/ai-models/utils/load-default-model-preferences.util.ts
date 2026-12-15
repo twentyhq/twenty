@@ -27,14 +27,14 @@ export const DEFAULT_MODELS_BY_TIER: Record<AiModelTier, string[]> = {
   ],
   smart: [
     'openai/gpt-6.2-sol',
-    'google/gemini-4-carbon',
+    'google/gemini-4-neon',
     'anthropic/claude-opus-5-5@high',
     'xai/grok-4.6@high',
     'mistral/mistral-large-latest',
   ],
   extraSmart: [
     'anthropic/claude-fable-5-2',
-    'google/gemini-4-carbon',
+    'google/gemini-4-neon',
     'openai/gpt-6.2-sol',
     'xai/grok-4.7',
     'mistral/mistral-large-latest',
