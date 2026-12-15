@@ -86,9 +86,10 @@ A Telegram account can be claimed by one workspace at a time on a server.
 ## Troubleshooting
 
 - **A banner on the app page.** The app's health check says what is wrong
-  with the bot: the variables are missing, Telegram rejected the token, the
+  with the bot: the bot variables are missing, Telegram rejected the token, the
   webhook is missing or points to another server, or Telegram failed to
-  deliver messages in the last hour.
+  deliver messages in the last hour. It does not cover the two login
+  variables: when they are missing, the connection screen says so instead.
 - **The bot does not answer.** Check both server variables are set, then ask
   Telegram what it sees:
 
@@ -103,6 +104,7 @@ A Telegram account can be claimed by one workspace at a time on a server.
   write first. The member opens the bot's chat in Telegram and presses
   **Start**.
 - **"Sync failed" on a connection.** The Telegram account is connected to
-  another workspace or member, or it sent `/disconnect` or blocked the bot.
-  Send `/disconnect` from that account if needed, then choose **Reconnect** in
-  the connection's menu.
+  another workspace or member, it sent `/disconnect` or blocked the bot, it
+  was disconnected from the app's **Settings** tab, or connecting could not
+  finish. Send `/disconnect` from that account if needed, then choose
+  **Reconnect** in the connection's menu.
