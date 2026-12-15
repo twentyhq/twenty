@@ -174,7 +174,7 @@ export const RichTextFieldEditor = ({
           idToUpdate: recordId,
           objectNameSingular,
           updateOneRecordInput: { [fieldName]: richTextValue },
-          skipRetry: true,
+          shouldSkipNetworkRetry: true,
         });
       },
     });

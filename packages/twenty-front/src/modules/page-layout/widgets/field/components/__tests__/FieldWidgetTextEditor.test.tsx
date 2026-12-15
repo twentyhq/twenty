@@ -128,7 +128,7 @@ describe('FieldWidgetTextEditor', () => {
       updateOneRecordInput: {
         [FIELD_NAME]: 'Final edited use case',
       },
-      skipRetry: true,
+      shouldSkipNetworkRetry: true,
     });
     expect(
       store.get(recordStoreFamilyState.atomFamily(RECORD_ID))?.[FIELD_NAME],
