@@ -36,11 +36,16 @@ const getCallStatus = (
 export const buildAlloCallSyncFields = ({
   call,
   applicationId,
+  personName,
 }: {
   call: AlloCallCompletedEvent;
   applicationId: string;
+  personName: string | null;
 }): CallSyncFields => {
-  const { title, startedAt, endedAt } = buildAlloCallTitleAndTimes(call);
+  const { title, startedAt, endedAt } = buildAlloCallTitleAndTimes({
+    call,
+    personName,
+  });
 
   return {
     title,

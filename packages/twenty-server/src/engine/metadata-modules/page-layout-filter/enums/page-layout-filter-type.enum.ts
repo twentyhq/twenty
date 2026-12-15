@@ -5,6 +5,7 @@ export const PageLayoutFilterType = {
   DATE: 'DATE',
   SELECT: 'SELECT',
   RELATION: 'RELATION',
+  NUMBER: 'NUMBER',
 } as const satisfies Record<
   StoredPageLayoutFilterType,
   StoredPageLayoutFilterType
