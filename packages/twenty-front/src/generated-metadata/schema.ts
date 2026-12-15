@@ -6326,6 +6326,7 @@ export type PageLayoutFilterDefaultValueInput = {
 };
 
 export enum PageLayoutFilterType {
+  BOOLEAN = 'BOOLEAN',
   DATE = 'DATE',
   NUMBER = 'NUMBER',
   RELATION = 'RELATION',
