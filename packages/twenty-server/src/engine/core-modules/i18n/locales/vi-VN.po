@@ -6926,7 +6926,7 @@ msgid "Filter value is not valid for this operand"
 msgstr "Giá trị bộ lọc không hợp lệ cho toán hạng này"
 
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Không hỗ trợ lọc hoặc sắp xếp thông qua quan hệ này."
 

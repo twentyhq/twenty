@@ -6926,7 +6926,7 @@ msgid "Filter value is not valid for this operand"
 msgstr "Wartość filtra jest nieprawidłowa dla tego operandu"
 
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Filtrowanie lub sortowanie za pośrednictwem tej relacji nie jest obsługiwane."
 

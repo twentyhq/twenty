@@ -6926,7 +6926,7 @@ msgid "Filter value is not valid for this operand"
 msgstr "이 연산자에 대해 필터 값이 올바르지 않습니다."
 
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "이 관계를 통한 필터링 또는 정렬은 지원되지 않습니다."
 
