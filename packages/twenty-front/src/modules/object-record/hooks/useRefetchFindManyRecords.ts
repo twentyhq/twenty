@@ -1,4 +1,4 @@
-import { type ObservableQuery, type OperationVariables } from '@apollo/client';
+import { type ObservableQuery } from '@apollo/client';
 import { useStore } from 'jotai';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
@@ -65,11 +65,7 @@ export const useRefetchFindManyRecords = ({
     });
   };
 
-  const refetchFindManyRecords = async ({
-    shouldRefetchQuery,
-  }: {
-    shouldRefetchQuery?: (queryVariables: OperationVariables) => boolean;
-  } = {}) => {
+  const refetchFindManyRecords = async () => {
     const findManyRecordsQueryName = `FindMany${capitalize(
       objectMetadataNamePlural,
     )}`;
@@ -82,10 +78,6 @@ export const useRefetchFindManyRecords = ({
         }
 
         const { variables } = observableQuery;
-
-        if (isDefined(shouldRefetchQuery) && !shouldRefetchQuery(variables)) {
-          return false;
-        }
 
         const loadedRecordCount = getLoadedRecordCountWhenPastFirstPage({
           recordConnection:
