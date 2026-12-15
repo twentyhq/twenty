@@ -23,7 +23,7 @@ const StyledPlaceholderContainer = styled.div`
   margin: ${themeCssVariables.spacing[2]};
 `;
 
-type FormRelationFilterValueInputTriggerProps = {
+type FormWorkspaceMemberFilterValueInputTriggerProps = {
   isVariableValue: boolean;
   defaultValue?: string | null;
   isCurrentWorkspaceMemberSelected: boolean;
@@ -32,14 +32,14 @@ type FormRelationFilterValueInputTriggerProps = {
   onUnlinkVariable: () => void;
 };
 
-export const FormRelationFilterValueInputTrigger = ({
+export const FormWorkspaceMemberFilterValueInputTrigger = ({
   isVariableValue,
   defaultValue,
   isCurrentWorkspaceMemberSelected,
   triggerDisplayText,
   readonly,
   onUnlinkVariable,
-}: FormRelationFilterValueInputTriggerProps) => {
+}: FormWorkspaceMemberFilterValueInputTriggerProps) => {
   const { t } = useLingui();
   if (isVariableValue) {
     return (

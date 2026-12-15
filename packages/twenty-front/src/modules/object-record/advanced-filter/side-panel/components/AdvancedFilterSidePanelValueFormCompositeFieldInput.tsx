@@ -1,14 +1,11 @@
-import {
-  FieldActorSource,
-  StandardObjectNameSingular,
-} from 'twenty-shared/types';
+import { FieldActorSource } from 'twenty-shared/types';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { subFieldNameUsedInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/subFieldNameUsedInDropdownComponentState';
 import { FormCountryMultiSelectInput } from '@/object-record/record-field/ui/form-types/components/FormCountryMultiSelectInput';
 import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormMultiSelectFieldInput';
 import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types/components/FormNumberFieldInput';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
-import { FormRelationFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput';
+import { FormWorkspaceMemberFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput';
 
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { useCurrencies } from '@/ui/input/components/internal/hooks/useCurrencies';
@@ -106,8 +103,7 @@ export const AdvancedFilterSidePanelValueFormCompositeFieldInput = ({
             VariablePicker={VariablePicker}
           />
         ) : recordFilter.subFieldName === 'workspaceMemberId' ? (
-          <FormRelationFilterValueInput
-            objectNameSingular={StandardObjectNameSingular.WorkspaceMember}
+          <FormWorkspaceMemberFilterValueInput
             defaultValue={recordFilter.value}
             onChange={onChange}
             onClear={onClear}

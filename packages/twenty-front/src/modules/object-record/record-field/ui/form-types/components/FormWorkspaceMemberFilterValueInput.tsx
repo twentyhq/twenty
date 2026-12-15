@@ -1,17 +1,17 @@
 import { styled } from '@linaria/react';
 import { useCallback, useId, useMemo, useState } from 'react';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { IconChevronDown } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
 
-import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
-import { MAX_RECORDS_TO_DISPLAY } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect';
+import { MAX_WORKSPACE_MEMBERS_TO_DISPLAY } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
 import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputRowContainer';
-import { FormRelationFilterValueInputDropdownContent } from '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent';
-import { FormRelationFilterValueInputTrigger } from '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputTrigger';
+import { FormWorkspaceMemberFilterValueInputDropdownContent } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent';
+import { FormWorkspaceMemberFilterValueInputTrigger } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputTrigger';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { type RelationFilterValue } from '@/object-record/record-filter/types/RelationFilterValue';
 import { buildRelationFilterJsonValue } from '@/object-record/record-filter/utils/buildRelationFilterJsonValue';
@@ -40,9 +40,8 @@ const StyledIconButton = styled.div`
   padding-right: ${themeCssVariables.spacing[2]};
 `;
 
-type FormRelationFilterValueInputProps = {
+type FormWorkspaceMemberFilterValueInputProps = {
   label?: string;
-  objectNameSingular: string;
   defaultValue?: string | null;
   onChange: (value: JsonValue) => void;
   onClear?: () => void;
@@ -50,22 +49,19 @@ type FormRelationFilterValueInputProps = {
   VariablePicker?: VariablePickerComponent;
 };
 
-export const FormRelationFilterValueInput = ({
+export const FormWorkspaceMemberFilterValueInput = ({
   label,
-  objectNameSingular,
   defaultValue,
   onChange,
   onClear,
   readonly,
   VariablePicker,
-}: FormRelationFilterValueInputProps) => {
+}: FormWorkspaceMemberFilterValueInputProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const { objectMetadataItem } = useObjectMetadataItem({ objectNameSingular });
-  const targetObjectLabelPlural = objectMetadataItem.labelPlural.toLowerCase();
 
   const componentId = useId();
-  const dropdownId = `form-relation-filter-picker-${componentId}`;
+  const dropdownId = `form-workspace-member-filter-picker-${componentId}`;
   const variablesDropdownId = `${dropdownId}-variables`;
 
   const [searchFilter, setSearchFilter] = useState('');
@@ -89,7 +85,7 @@ export const FormRelationFilterValueInput = ({
     useRecordsForSelect({
       searchFilterText: searchFilter,
       selectedIds: selectedRecordIds,
-      objectNameSingular,
+      objectNameSingular: StandardObjectNameSingular.WorkspaceMember,
       limit: 10,
       allowRequestsToTwentyIcons: false,
     });
@@ -182,8 +178,8 @@ export const FormRelationFilterValueInput = ({
       return null;
     }
 
-    if (selectedItemNames.length > MAX_RECORDS_TO_DISPLAY) {
-      return t`${selectedItemNames.length} ${targetObjectLabelPlural}`;
+    if (selectedItemNames.length > MAX_WORKSPACE_MEMBERS_TO_DISPLAY) {
+      return t`${selectedItemNames.length} workspace members`;
     }
 
     return selectedItemNames.join(', ');
@@ -194,11 +190,10 @@ export const FormRelationFilterValueInput = ({
     selectedRecordIds,
     selectedRecords,
     t,
-    targetObjectLabelPlural,
   ]);
 
   const triggerContent = (
-    <FormRelationFilterValueInputTrigger
+    <FormWorkspaceMemberFilterValueInputTrigger
       isVariableValue={isVariableValue}
       defaultValue={defaultValue}
       isCurrentWorkspaceMemberSelected={isCurrentWorkspaceMemberSelected}
@@ -252,15 +247,13 @@ export const FormRelationFilterValueInput = ({
               </FormFieldInputInnerContainer>
             </Dropdown.Trigger>
             <DropdownContent
-              aria-label={t`Select ${targetObjectLabelPlural}`}
+              aria-label={t`Select workspace members`}
               side="bottom"
               align="start"
               sideOffset={parseInt(theme.spacing[1], 10)}
               width={GenericDropdownContentWidth.ExtraLarge}
             >
-              <FormRelationFilterValueInputDropdownContent
-                objectNameSingular={objectNameSingular}
-                targetObjectLabelPlural={targetObjectLabelPlural}
+              <FormWorkspaceMemberFilterValueInputDropdownContent
                 searchFilter={searchFilter}
                 onSearchChange={setSearchFilter}
                 isCurrentWorkspaceMemberSelected={

@@ -31,13 +31,11 @@ jest.mock(
 );
 
 jest.mock(
-  '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput',
+  '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput',
   () => ({
-    FormRelationFilterValueInput: ({
-      objectNameSingular,
-    }: {
-      objectNameSingular: string;
-    }) => <div data-testid="relation-filter-input">{objectNameSingular}</div>,
+    FormWorkspaceMemberFilterValueInput: () => (
+      <div data-testid="workspace-member-filter-input" />
+    ),
   }),
 );
 
@@ -206,24 +204,21 @@ describe('AdvancedFilterSidePanelValueFormInput', () => {
     });
 
     await waitFor(() => {
-      expect(getByTestId('relation-filter-input').textContent).toBe(
-        'workspaceMember',
-      );
+      expect(getByTestId('workspace-member-filter-input')).toBeInTheDocument();
     });
   });
 
-  it('renders the relation picker of the target object for a direct relation to another object', async () => {
+  it('falls through to the generic field input for a direct relation to a non-workspaceMember object', async () => {
     const { getByTestId, queryByTestId } = renderValueInput({
       recordFilter: nonWorkspaceMemberRelationFilter,
       dropdownFieldMetadataId: nonWorkspaceMemberRelationField.id,
     });
 
     await waitFor(() => {
-      expect(getByTestId('relation-filter-input').textContent).toBe(
-        nonWorkspaceMemberRelationField.relation?.targetObjectMetadata
-          .nameSingular,
-      );
+      expect(getByTestId('form-field-input')).toBeInTheDocument();
     });
-    expect(queryByTestId('form-field-input')).not.toBeInTheDocument();
+    expect(
+      queryByTestId('workspace-member-filter-input'),
+    ).not.toBeInTheDocument();
   });
 });

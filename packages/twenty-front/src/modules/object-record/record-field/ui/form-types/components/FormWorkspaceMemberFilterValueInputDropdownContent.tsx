@@ -1,4 +1,3 @@
-import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconUserCircle } from 'twenty-ui/icon';
@@ -12,9 +11,7 @@ import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { normalizeSearchText } from 'twenty-ui/utilities';
 import { useLingui } from '@lingui/react/macro';
 
-type FormRelationFilterValueInputDropdownContentProps = {
-  objectNameSingular: string;
-  targetObjectLabelPlural: string;
+type FormWorkspaceMemberFilterValueInputDropdownContentProps = {
   searchFilter: string;
   onSearchChange: (value: string) => void;
   isCurrentWorkspaceMemberSelected: boolean;
@@ -27,9 +24,7 @@ type FormRelationFilterValueInputDropdownContentProps = {
   }) => void;
 };
 
-export const FormRelationFilterValueInputDropdownContent = ({
-  objectNameSingular,
-  targetObjectLabelPlural,
+export const FormWorkspaceMemberFilterValueInputDropdownContent = ({
   searchFilter,
   onSearchChange,
   isCurrentWorkspaceMemberSelected,
@@ -37,11 +32,11 @@ export const FormRelationFilterValueInputDropdownContent = ({
   filteredSelectedRecords,
   loading,
   onSelectChange,
-}: FormRelationFilterValueInputDropdownContentProps) => {
+}: FormWorkspaceMemberFilterValueInputDropdownContentProps) => {
   const { t } = useLingui();
-  const isMeVisible =
-    objectNameSingular === StandardObjectNameSingular.WorkspaceMember &&
-    normalizeSearchText(t`Me`).includes(normalizeSearchText(searchFilter));
+  const isMeVisible = normalizeSearchText(t`Me`).includes(
+    normalizeSearchText(searchFilter),
+  );
   const items = [...filteredSelectedRecords, ...recordsToSelect];
   const hasNoResults = !loading && !isMeVisible && !isNonEmptyArray(items);
 
@@ -52,7 +47,7 @@ export const FormRelationFilterValueInputDropdownContent = ({
           value={searchFilter}
           onValueChange={onSearchChange}
           placeholder={t`Search`}
-          aria-label={t`Search ${targetObjectLabelPlural}`}
+          aria-label={t`Search workspace members`}
         />
       </Field.Root>
       {isMeVisible && (
