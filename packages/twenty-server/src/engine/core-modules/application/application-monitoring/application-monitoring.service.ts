@@ -20,7 +20,6 @@ import {
   type ApplicationMonitoringFunctionRow,
   type ApplicationMonitoringIssueRow,
   type ApplicationMonitoringLifecycleRow,
-  type ApplicationMonitoringSubscriptionRow,
   type ApplicationMonitoringTotalsRow,
   type ApplicationMonitoringVersionRow,
   type ApplicationMonitoringWorkspaceRow,
@@ -33,11 +32,8 @@ import {
   type ApplicationMonitoringPeriod,
   resolveApplicationMonitoringPeriod,
 } from 'src/engine/core-modules/application/application-monitoring/utils/resolve-application-monitoring-period.util';
-import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
-import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
-import { BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
-import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
+import { BillingApplicationSubscriptionService } from 'src/engine/core-modules/billing/services/billing-application-subscription.service';
 import { EventLogRetentionService } from 'src/engine/core-modules/event-logs/retention/services/event-log-retention.service';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { UsageAnalyticsService } from 'src/engine/core-modules/usage/services/usage-analytics.service';
@@ -69,10 +65,9 @@ export class ApplicationMonitoringService {
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly usageAnalyticsService: UsageAnalyticsService,
     private readonly fileUrlService: FileUrlService,
+    private readonly billingApplicationSubscriptionService: BillingApplicationSubscriptionService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
-    @InjectRepository(BillingSubscriptionItemEntity)
-    private readonly billingSubscriptionItemRepository: Repository<BillingSubscriptionItemEntity>,
   ) {}
 
   async getMonitoring(
@@ -237,49 +232,14 @@ export class ApplicationMonitoringService {
     'applicationRegistrationId' | 'workspaceId'
   >): Promise<ApplicationMonitoringSubscriptionsDTO | null> {
     try {
-      const queryBuilder = this.billingSubscriptionItemRepository
-        .createQueryBuilder('item')
-        .select('subscription.workspaceId', 'workspaceId')
-        .addSelect('subscription.status', 'status')
-        .addSelect(
-          "product.metadata ->> 'applicationPriceUniversalIdentifier'",
-          'priceUniversalIdentifier',
-        )
-        .addSelect('product.name', 'productName')
-        .addSelect('item.quantity', 'quantity')
-        .addSelect('price.unitAmount', 'unitAmount')
-        .addSelect('price.interval', 'interval')
-        .innerJoin('item.billingSubscription', 'subscription')
-        .innerJoin('item.billingProduct', 'product')
-        .innerJoin(
-          ApplicationRegistrationEntity,
-          'registration',
-          "registration.universalIdentifier::text = product.metadata ->> 'applicationUniversalIdentifier'",
-        )
-        .leftJoin(
-          BillingPriceEntity,
-          'price',
-          'price.stripePriceId = item.stripePriceId',
-        )
-        .where('registration.id = :applicationRegistrationId', {
+      const { universalIdentifier } =
+        await this.applicationRegistrationService.findOneByIdGlobal(
           applicationRegistrationId,
-        })
-        .andWhere('subscription.status IN (:...statuses)', {
-          statuses: [
-            SubscriptionStatus.Active,
-            SubscriptionStatus.PastDue,
-            SubscriptionStatus.Trialing,
-          ],
-        });
-
-      if (isNonEmptyString(workspaceId)) {
-        queryBuilder.andWhere('subscription.workspaceId = :workspaceId', {
-          workspaceId,
-        });
-      }
-
+        );
       const rows =
-        await queryBuilder.getRawMany<ApplicationMonitoringSubscriptionRow>();
+        await this.billingApplicationSubscriptionService.findOngoingSubscriptionItems(
+          { applicationUniversalIdentifier: universalIdentifier, workspaceId },
+        );
 
       if (!isNonEmptyArray(rows)) {
         return null;

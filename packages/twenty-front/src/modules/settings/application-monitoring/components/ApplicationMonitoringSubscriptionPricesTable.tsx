@@ -30,7 +30,10 @@ export const ApplicationMonitoringSubscriptionPricesTable = ({
   const formatUnitPrice = ({
     amountCents,
     per,
-  }: ApplicationMonitoringSubscriptions['prices'][number]) => {
+  }: Pick<
+    ApplicationMonitoringSubscriptions['prices'][number],
+    'amountCents' | 'per'
+  >) => {
     const amount = formatCents(amountCents);
 
     switch (per) {

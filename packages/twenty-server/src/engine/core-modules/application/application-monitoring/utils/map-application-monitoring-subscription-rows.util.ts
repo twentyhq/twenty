@@ -4,7 +4,7 @@ import {
   type ApplicationMonitoringSubscriptionPriceDTO,
   type ApplicationMonitoringSubscriptionsDTO,
 } from 'src/engine/core-modules/application/application-monitoring/dtos/application-monitoring.dto';
-import { type ApplicationMonitoringSubscriptionRow } from 'src/engine/core-modules/application/application-monitoring/types/application-monitoring-rows.type';
+import { type BillingApplicationSubscriptionItemRow } from 'src/engine/core-modules/billing/types/billing-application-subscription-item-row.type';
 import { SubscriptionInterval } from 'src/engine/core-modules/billing/enums/billing-subscription-interval.enum';
 import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 
@@ -27,12 +27,11 @@ const toEmptyPrice = ({
   monthlyRecurringRevenueCents: 0,
 });
 
-// Declared prices come first, even without subscribers; a price dropped from the manifest keeps its Stripe product name
 export const mapApplicationMonitoringSubscriptionRows = ({
   rows,
   prices,
 }: {
-  rows: ApplicationMonitoringSubscriptionRow[];
+  rows: BillingApplicationSubscriptionItemRow[];
   prices: ApplicationBillingPrice[];
 }): ApplicationMonitoringSubscriptionsDTO => {
   const priceByKey = new Map(

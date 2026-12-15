@@ -89,24 +89,26 @@ export const ApplicationMonitoringBillingSection = ({
     );
   };
 
-  const creditsUsedLabel = isDefined(creditsUsed)
-    ? i18n.number(
-        creditsUsed,
-        getApplicationMonitoringCreditsFormatOptions(creditsUsed),
-      )
-    : null;
+  const getCreditsDescription = () => {
+    if (!isDefined(creditsUsed)) {
+      return undefined;
+    }
+
+    const creditsUsedLabel = i18n.number(
+      creditsUsed,
+      getApplicationMonitoringCreditsFormatOptions(creditsUsed),
+    );
+
+    return isAdminView
+      ? t`${creditsUsedLabel} credits by operation type in this period`
+      : t`${creditsUsedLabel} credits by operation type, across every install in this period`;
+  };
 
   const creditsSection = (
     <Section.Root>
       <Section.Header
         title={t`Credits used`}
-        description={
-          !isDefined(creditsUsedLabel)
-            ? undefined
-            : isAdminView
-              ? t`${creditsUsedLabel} credits by operation type in this period`
-              : t`${creditsUsedLabel} credits by operation type, across every install in this period`
-        }
+        description={getCreditsDescription()}
       />
       {renderCredits()}
     </Section.Root>
