@@ -60,6 +60,7 @@ export const SettingsDataModelObjectFormAi = ({
           ? {
               id: objectMetadataItem.id,
               isCustom: getIsMetadataItemCustom(objectMetadataItem),
+              isLabelSyncedWithName: getValues('isLabelSyncedWithName'),
             }
           : undefined,
         values: getValues(),

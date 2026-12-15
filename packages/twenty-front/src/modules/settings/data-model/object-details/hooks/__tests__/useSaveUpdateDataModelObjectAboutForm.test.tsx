@@ -56,9 +56,11 @@ const renderSaveHook = () =>
 describe('useSaveUpdateDataModelObjectAboutForm', () => {
   beforeEach(() => {
     updateOneObjectMetadataItem.mockClear();
-    jest
-      .mocked(useUpdateOneObjectMetadataItem)
-      .mockReturnValue({ updateOneObjectMetadataItem, loading: false });
+    jest.mocked(useUpdateOneObjectMetadataItem).mockReturnValue({
+      updateOneObjectMetadataItem,
+      refetchCommandMenuItems: jest.fn(),
+      loading: false,
+    });
   });
 
   it('should save only the changed fields when no render happened since the change', async () => {

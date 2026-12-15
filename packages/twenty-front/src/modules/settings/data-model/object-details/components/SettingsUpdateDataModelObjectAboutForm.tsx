@@ -1,5 +1,7 @@
 import { Button } from 'twenty-ui/primitives/input';
 import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
+import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
+import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObjectMetadataReadOnly';
 import {
@@ -8,10 +10,13 @@ import {
 } from '@/settings/data-model/object-details/hooks/useSaveUpdateDataModelObjectAboutForm';
 import { SettingsDataModelObjectAboutForm } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm';
 import { SettingsDataModelObjectFormAi } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi';
+import { getConflictingObjectMetadataItem } from '@/settings/data-model/utils/getConflictingObjectMetadataItem';
 import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-model/validation-schemas/settingsDataModelObjectAboutFormSchema';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
+import { currentFocusIdSelector } from '@/ui/utilities/focus/states/currentFocusIdSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
+import { useStore } from 'jotai';
 import { createPortal } from 'react-dom';
 import { FormProvider, type UseFormReturn } from 'react-hook-form';
 import { isDefined } from 'twenty-shared/utils';
@@ -30,11 +35,29 @@ export const SettingsUpdateDataModelObjectAboutForm = ({
   floatingContentElement,
 }: SettingsUpdateDataModelObjectAboutFormProps) => {
   const { t } = useLingui();
+  const store = useStore();
   const isDDLLocked = useAtomStateValue(isDDLLockedState);
   const readonly =
     isObjectMetadataReadOnly({
       objectMetadataItem,
     }) || isDDLLocked;
+
+  const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
+  const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
+  const [nameSingular, namePlural] = formConfig.watch([
+    'nameSingular',
+    'namePlural',
+  ]);
+  const conflictingObjectMetadataItem = getIsMetadataItemCustom(
+    objectMetadataItem,
+  )
+    ? getConflictingObjectMetadataItem({
+        objectMetadataItems,
+        nameSingular,
+        namePlural,
+        excludeObjectId: objectMetadataItem.id,
+      })
+    : undefined;
 
   const {
     handleSave,
@@ -45,6 +68,16 @@ export const SettingsUpdateDataModelObjectAboutForm = ({
   } = saveForm;
 
   const submitForm = () => formConfig.handleSubmit(handleSave)();
+
+  const submitFormUnlessTyping = () => {
+    const isTypingInForm = store
+      .get(currentFocusIdSelector.atom)
+      ?.startsWith(`${objectMetadataItem.id}-`);
+
+    if (!isTypingInForm) {
+      submitForm();
+    }
+  };
 
   return (
     // oxlint-disable-next-line react/jsx-props-no-spreading
@@ -59,7 +92,8 @@ export const SettingsUpdateDataModelObjectAboutForm = ({
         createPortal(
           <SettingsDataModelObjectFormAi
             objectMetadataItem={objectMetadataItem}
-            onNewDirtyField={submitForm}
+            conflictingObjectMetadataItem={conflictingObjectMetadataItem}
+            onNewDirtyField={submitFormUnlessTyping}
           />,
           floatingContentElement,
         )}

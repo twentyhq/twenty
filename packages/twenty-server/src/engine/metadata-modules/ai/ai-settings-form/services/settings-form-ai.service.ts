@@ -66,7 +66,6 @@ export class SettingsFormAiService {
         extraTools: {
           [UPDATE_FORM_FIELDS_TOOL_NAME]: createUpdateFormFieldsTool({
             editableFields,
-            isAutoSaved,
             onUpdate: (update) => Object.assign(formUpdate, update),
           }),
         },
