@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
 import chunk from 'lodash.chunk';
-import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'src/database/commands/agent-history/inbox-object-names-by-legacy-name.constant';
 import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { findAgentChatRecordIdsByPrivacy } from 'src/database/commands/upgrade-version-command/2-72/utils/find-agent-chat-record-ids-by-privacy.util';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';

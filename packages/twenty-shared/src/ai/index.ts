@@ -59,7 +59,6 @@ export { INBOX_ATTENTION_REASONS } from './constants/inbox-attention-reasons.con
 export { INBOX_ATTENTION_THREAD_CHANNEL_FIELDS } from './constants/inbox-attention-thread-channel-fields.const';
 export { INBOX_ATTENTION_THREAD_FIELDS } from './constants/inbox-attention-thread-fields.const';
 export { INBOX_MESSAGE_REACTION_EMOJI_MAX_LENGTH } from './constants/inbox-message-reaction-emoji-max-length.const';
-export { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from './constants/inbox-object-names-by-legacy-name.const';
 export { INBOX_PREFERENCE_DEFINITIONS } from './constants/inbox-preference-definitions.const';
 export { INBOX_PREFERENCE_KEY } from './constants/inbox-preference-key.const';
 export type { InboxPreferenceKey } from './constants/inbox-preference-keys.const';
@@ -159,7 +158,6 @@ export { InboxThreadConversationType } from './types/InboxThreadConversationType
 export type { InboxThreadFacts } from './types/InboxThreadFacts';
 export type { InboxThreadNeed } from './types/InboxThreadNeed';
 export type { InboxThreadStatus } from './types/InboxThreadStatus';
-export type { LegacyInboxObjectName } from './types/LegacyInboxObjectName';
 export type { ModelConfiguration } from './types/ModelConfiguration';
 export type { PersonalInboxViewPresetFilter } from './types/PersonalInboxViewPresetFilter';
 export type { ProposedToolCall } from './types/ProposedToolCall';
