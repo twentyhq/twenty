@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { Injectable } from '@nestjs/common';
 
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -141,16 +142,30 @@ export class AgentChatThreadTriageService {
   }
 
   async applyToChannelCopies({
-    change,
+    action,
+    snoozedUntil = null,
     authContext,
     threadIds,
     isCallerInboxKept = false,
   }: {
     authContext: AgentInboxCallerAuthContext;
     threadIds: string[];
-    change: AgentChatThreadTriageChange;
+    action: AgentChatInboxAction;
+    snoozedUntil?: Date | null;
     isCallerInboxKept?: boolean;
   }): Promise<void> {
+    const change = buildAgentChatThreadTriageChange({ action, snoozedUntil });
+
+    if (!isDefined(change)) {
+      throw new AiException(
+        'A channel only takes archiving, moving to the inbox, or snoozing until a time',
+        AiExceptionCode.INVALID_AGENT_INPUT,
+        {
+          userFriendlyMessage: msg`Only Done, Move to inbox and Snooze with a time apply to a channel.`,
+        },
+      );
+    }
+
     const workspaceId = authContext.workspace.id;
     const workspaceMemberId = isUserAuthContext(authContext)
       ? authContext.workspaceMemberId

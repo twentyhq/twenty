@@ -1,4 +1,3 @@
-import { msg } from '@lingui/core/macro';
 import { UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
 import {
   Args,
@@ -10,12 +9,10 @@ import {
 } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
-import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AGENT_CHAT_CHANNEL_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-access-policy.constant';
@@ -34,7 +31,6 @@ import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/
 import { AgentChatChannelThreadsService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-threads.service';
 import { AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { buildAgentChatThreadTriageChange } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-triage-change.util';
 import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { IS_CUSTOM_DEPRECATION_REASON } from 'src/engine/metadata-modules/utils/constants/is-custom-deprecation-reason.constant';
@@ -217,7 +213,7 @@ export class AgentChatChannelResolver {
   ): Promise<boolean> {
     await this.triageService.applyToChannelCopies({
       threadIds: [threadId],
-      change: { action: AgentChatInboxAction.ARCHIVE },
+      action: AgentChatInboxAction.ARCHIVE,
       authContext: getAgentInboxCallerAuthContextOrThrow(),
     });
 
@@ -234,7 +230,8 @@ export class AgentChatChannelResolver {
   ): Promise<boolean> {
     await this.triageService.applyToChannelCopies({
       threadIds: [threadId],
-      change: { action: AgentChatInboxAction.SNOOZE, snoozedUntil },
+      action: AgentChatInboxAction.SNOOZE,
+      snoozedUntil,
       authContext: getAgentInboxCallerAuthContextOrThrow(),
     });
 
@@ -250,7 +247,7 @@ export class AgentChatChannelResolver {
   ): Promise<boolean> {
     await this.triageService.applyToChannelCopies({
       threadIds: [threadId],
-      change: { action: AgentChatInboxAction.MOVE_TO_INBOX },
+      action: AgentChatInboxAction.MOVE_TO_INBOX,
       authContext: getAgentInboxCallerAuthContextOrThrow(),
     });
 
@@ -266,23 +263,10 @@ export class AgentChatChannelResolver {
     @Args('snoozedUntil', { type: () => Date, nullable: true })
     snoozedUntil: Date | null,
   ): Promise<boolean> {
-    const change = buildAgentChatThreadTriageChange({
-      action,
-      snoozedUntil: snoozedUntil ?? null,
-    });
-
-    if (!isDefined(change)) {
-      throw new UserInputError(
-        'A channel only takes archiving, moving to the inbox, or snoozing until a time',
-        {
-          userFriendlyMessage: msg`Only Done, Move to inbox and Snooze with a time apply to a channel.`,
-        },
-      );
-    }
-
     await this.triageService.applyToChannelCopies({
       threadIds,
-      change,
+      action,
+      snoozedUntil,
       authContext: getAgentInboxCallerAuthContextOrThrow(),
     });
 

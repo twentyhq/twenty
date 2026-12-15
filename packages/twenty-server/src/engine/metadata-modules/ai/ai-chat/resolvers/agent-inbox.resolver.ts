@@ -107,7 +107,7 @@ export class AgentInboxResolver {
     if (!isDefined(input.workspaceMemberIds)) {
       await this.triageService.applyToChannelCopies({
         threadIds: [input.threadId],
-        change: { action: AgentChatInboxAction.ARCHIVE },
+        action: AgentChatInboxAction.ARCHIVE,
         authContext,
         isCallerInboxKept: true,
       });

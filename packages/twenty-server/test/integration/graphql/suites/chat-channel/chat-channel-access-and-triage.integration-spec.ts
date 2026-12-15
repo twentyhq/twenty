@@ -438,12 +438,11 @@ describe('Chat channel access and triage through the authenticated API', () => {
       (await readMemberCopy(unfollowedThreadId, JONY))?.archivedAt ?? null,
     ).toBeNull();
 
-    const readResponse = await runChannelInboxAction({
-      action: 'READ',
-      threadIds,
-    });
+    for (const action of ['READ', 'SNOOZE'] as const) {
+      const response = await runChannelInboxAction({ action, threadIds });
 
-    expect(readResponse.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
+      expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
+    }
   });
 
   it('refuses channel triage on a chat outside any channel', async () => {
