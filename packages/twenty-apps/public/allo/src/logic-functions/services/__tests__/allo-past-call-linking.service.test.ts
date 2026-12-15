@@ -41,12 +41,14 @@ const buildParticipant = ({
   handle = MARIE_HANDLE,
   personId = null,
   call = ALLO_INBOUND_CALL,
+  updatedAt = '2026-01-01T00:00:00.000Z',
 }: {
   id: string;
   role?: 'FROM' | 'TO';
   handle?: string;
   personId?: string | null;
   call?: { applicationId: string; direction: string } | null;
+  updatedAt?: string;
 }) => ({
   id,
   callId: `call-of-${id}`,
@@ -55,6 +57,7 @@ const buildParticipant = ({
   personId,
   workspaceMemberId: null,
   call,
+  updatedAt,
 });
 
 const twenty = { fake: createFakeTwenty() };
@@ -211,7 +214,7 @@ describe('AlloPastCallLinkingService', () => {
     });
   });
 
-  it('should leave the caller unlinked when filing the call fails, so a retry links it', async () => {
+  it('should file the calls on retry when filing failed after the claim', async () => {
     resetFakeTwenty([buildParticipant({ id: 'inbound-caller' })]);
     twenty.fake.runBeforeNextMutation({
       mutationName: 'createCallTargets',
@@ -221,12 +224,99 @@ describe('AlloPastCallLinkingService', () => {
     });
 
     await expect(linkPastCalls()).rejects.toThrow('server down');
-    expect(linkedPersonIdById()).toEqual({ 'inbound-caller': null });
+    expect(linkedPersonIdById()).toEqual({ 'inbound-caller': 'person-marie' });
 
     await expect(linkPastCalls()).resolves.toEqual({
-      linkedParticipantCount: 1,
+      linkedParticipantCount: 0,
       createdTargetCount: 2,
     });
+  });
+
+  it('should file the calls on retry when the claim was saved but its answer was lost', async () => {
+    resetFakeTwenty([buildParticipant({ id: 'inbound-caller' })]);
+    mocks.mutation.mockImplementationOnce(async (request) => {
+      await twenty.fake.mutation(request);
+
+      throw new Error('socket hang up');
+    });
+
+    await expect(linkPastCalls()).rejects.toThrow('socket hang up');
+    expect(twenty.fake.list('callTargets')).toEqual([]);
+
+    await expect(linkPastCalls()).resolves.toEqual({
+      linkedParticipantCount: 0,
+      createdTargetCount: 2,
+    });
+  });
+
+  it('should not file again the calls linked to the person long ago', async () => {
+    resetFakeTwenty([
+      buildParticipant({ id: 'linked-at-sync', personId: 'person-marie' }),
+    ]);
+
+    await expect(linkPastCalls()).resolves.toEqual({
+      linkedParticipantCount: 0,
+      createdTargetCount: 0,
+    });
+    expect(mocks.mutation).not.toHaveBeenCalled();
+  });
+
+  it('should resume the claim of the second person sharing a number in one batch', async () => {
+    resetFakeTwenty([
+      buildParticipant({
+        id: 'claimed-for-namesake',
+        personId: 'person-namesake',
+        updatedAt: new Date().toISOString(),
+      }),
+    ]);
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ id: 'person-namesake' }],
+    });
+
+    await linkPastCalls([MARIE, { ...MARIE, id: 'person-namesake' }]);
+
+    expect(
+      twenty.fake
+        .list('callTargets')
+        .map(({ targetPersonId }) => targetPersonId),
+    ).toContain('person-namesake');
+  });
+
+  it('should keep paging when another run claimed every caller on the first page', async () => {
+    const BOB = {
+      id: 'person-bob',
+      phones: {
+        primaryPhoneCallingCode: '+33',
+        primaryPhoneNumber: '612345678',
+        additionalPhones: [{ callingCode: '+33', number: '700000000' }],
+      },
+    };
+
+    resetFakeTwenty([
+      ...Array.from({ length: 200 }, (_, index) =>
+        buildParticipant({ id: `shared-number-${index}` }),
+      ),
+      buildParticipant({ id: 'z-bob-only-number', handle: '+33700000000' }),
+    ]);
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'updateCallParticipants',
+      run: () =>
+        twenty.fake.seed({
+          collection: 'callParticipants',
+          records: Array.from({ length: 200 }, (_, index) =>
+            buildParticipant({
+              id: `shared-number-${index}`,
+              personId: 'person-alice',
+            }),
+          ),
+        }),
+    });
+
+    await linkPastCalls([BOB]);
+
+    expect(linkedPersonIdById()['z-bob-only-number']).toBe('person-bob');
+    expect(linkedPersonIdById()['shared-number-0']).toBe('person-alice');
   });
 
   it('should file no call on a person whose job lost the caller to a concurrent job', async () => {

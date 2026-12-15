@@ -79,6 +79,8 @@ const matchesCondition = ({
         );
       case 'eq':
         return value === operand;
+      case 'gte':
+        return isString(value) && isString(operand) && value >= operand;
       case 'in':
         return isArray(operand) && operand.includes(value);
       case 'like':
@@ -160,24 +162,26 @@ export const createFakeTwenty = () => {
       isJsonRecord(selection) && isJsonRecord(selection.__args)
         ? selection.__args
         : {};
-    const matchingRecords = list(collection).filter((record) =>
-      matchesFilter({ record, filter: parameters.filter }),
-    );
-    const start = isString(parameters.after) ? Number(parameters.after) : 0;
-    const end =
-      start +
+    // Like Twenty's keyset cursors: ordered by id, a page starts after the cursor id even once that record no longer matches
+    const matchingRecords = list(collection)
+      .filter(
+        (record) => !isString(parameters.after) || record.id > parameters.after,
+      )
+      .filter((record) => matchesFilter({ record, filter: parameters.filter }))
+      .sort((left, right) => (left.id < right.id ? -1 : 1));
+    const pageRecords = matchingRecords.slice(
+      0,
       Math.min(
         isNumber(parameters.first) ? parameters.first : QUERY_MAX_RECORDS,
         QUERY_MAX_RECORDS,
-      );
+      ),
+    );
 
     return {
-      edges: matchingRecords
-        .slice(start, end)
-        .map((record) => ({ node: record })),
+      edges: pageRecords.map((record) => ({ node: record })),
       pageInfo: {
-        hasNextPage: end < matchingRecords.length,
-        endCursor: String(end),
+        hasNextPage: pageRecords.length < matchingRecords.length,
+        endCursor: pageRecords[pageRecords.length - 1]?.id ?? null,
       },
     };
   };
@@ -212,7 +216,11 @@ export const createFakeTwenty = () => {
       }
 
       const updateRecord = (record: FakeRecord): FakeRecord => {
-        const updatedRecord = { ...record, ...data };
+        const updatedRecord = {
+          ...record,
+          ...data,
+          updatedAt: new Date().toISOString(),
+        };
 
         collection.set(record.id, updatedRecord);
 

@@ -3,6 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION } from 'src/constants/allo-external-party-role-by-call-direction.constant';
+import { ALLO_INTERRUPTED_CLAIM_RESUME_WINDOW_MILLISECONDS } from 'src/constants/allo-interrupted-claim-resume-window-milliseconds.constant';
 import { AlloCallChildRecordsService } from 'src/logic-functions/services/allo-call-child-records.service';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
@@ -11,15 +12,19 @@ import {
   type PersonPhones,
 } from 'src/logic-functions/utils/get-person-phone-digits.util';
 import { normalizePhoneHandle } from 'src/logic-functions/utils/normalize-phone-handle.util';
-import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 const PARTICIPANTS_PER_PAGE = 200;
 
 export type LinkablePerson = PersonPhones & { id: string };
 
-type UnlinkedParticipant = { id: string; callId: string; handle: string };
+type CallerParticipant = {
+  id: string;
+  callId: string;
+  handle: string;
+  personId: string | null;
+};
 
-type ClaimedParticipant = Pick<UnlinkedParticipant, 'id' | 'callId'>;
+type ClaimedParticipant = Pick<CallerParticipant, 'id' | 'callId'>;
 
 export type AlloPastCallLinkingResult = {
   linkedParticipantCount: number;
@@ -82,20 +87,32 @@ export class AlloPastCallLinkingService {
       return NOTHING_LINKED;
     }
 
-    return this.linkNextPageOrThrow(personIdByHandle);
+    return this.linkPageOrThrow({
+      personIdByHandle,
+      personIds: people.map(({ id }) => id),
+      after: undefined,
+    });
   }
 
-  // Linked participants leave the filter, so each page is read from the start
-  private async linkNextPageOrThrow(
-    personIdByHandle: Map<string, string>,
-  ): Promise<AlloPastCallLinkingResult> {
-    const participants = await this.findUnlinkedParticipantsOrThrow([
-      ...personIdByHandle.keys(),
-    ]);
-    const participantsByPersonId = new Map<string, UnlinkedParticipant[]>();
+  private async linkPageOrThrow({
+    personIdByHandle,
+    personIds,
+    after,
+  }: {
+    personIdByHandle: Map<string, string>;
+    personIds: string[];
+    after: string | undefined;
+  }): Promise<AlloPastCallLinkingResult> {
+    const { participants, endCursor } = await this.findParticipantsPageOrThrow({
+      handles: [...personIdByHandle.keys()],
+      personIds,
+      after,
+    });
+    const participantsByPersonId = new Map<string, CallerParticipant[]>();
 
     for (const participant of participants) {
-      const personId = personIdByHandle.get(participant.handle);
+      const personId =
+        participant.personId ?? personIdByHandle.get(participant.handle);
 
       if (isDefined(personId)) {
         participantsByPersonId.set(personId, [
@@ -118,36 +135,64 @@ export class AlloPastCallLinkingService {
 
     const pageResult = sumLinkingResults(personResults);
 
-    if (
-      participants.length < PARTICIPANTS_PER_PAGE ||
-      pageResult.linkedParticipantCount === 0
-    ) {
+    if (!isNonEmptyString(endCursor)) {
       return pageResult;
     }
 
     return sumLinkingResults([
       pageResult,
-      await this.linkNextPageOrThrow(personIdByHandle),
+      await this.linkPageOrThrow({
+        personIdByHandle,
+        personIds,
+        after: endCursor,
+      }),
     ]);
   }
 
-  private async findUnlinkedParticipantsOrThrow(
-    handles: string[],
-  ): Promise<UnlinkedParticipant[]> {
+  // Callers recently linked to these people are read too, so a retry files the calls an interrupted run claimed
+  private async findParticipantsPageOrThrow({
+    handles,
+    personIds,
+    after,
+  }: {
+    handles: string[];
+    personIds: string[];
+    after: string | undefined;
+  }): Promise<{
+    participants: CallerParticipant[];
+    endCursor: string | undefined;
+  }> {
     const { callParticipants } = await this.coreApiClient.query({
       callParticipants: {
         __args: {
           filter: {
             and: [
               { handle: { in: handles } },
-              { personId: { is: 'NULL' } },
+              {
+                or: [
+                  { personId: { is: 'NULL' } },
+                  {
+                    personId: { in: personIds },
+                    updatedAt: {
+                      gte: new Date(
+                        Date.now() -
+                          ALLO_INTERRUPTED_CLAIM_RESUME_WINDOW_MILLISECONDS,
+                      ).toISOString(),
+                    },
+                  },
+                ],
+              },
               { call: { applicationId: { eq: this.applicationId } } },
               CALLER_SIDE_FILTER,
             ],
           },
           first: PARTICIPANTS_PER_PAGE,
+          ...(isDefined(after) ? { after } : {}),
         },
-        edges: { node: { id: true, callId: true, handle: true } },
+        edges: {
+          node: { id: true, callId: true, handle: true, personId: true },
+        },
+        pageInfo: { hasNextPage: true, endCursor: true },
       },
     });
 
@@ -157,95 +202,73 @@ export class AlloPastCallLinkingService {
       });
     }
 
-    return callParticipants.edges.map(
-      (edge: { node: UnlinkedParticipant }) => edge.node,
-    );
+    const { hasNextPage, endCursor } = callParticipants.pageInfo;
+
+    return {
+      participants: callParticipants.edges.map(
+        (edge: { node: CallerParticipant }) => edge.node,
+      ),
+      endCursor:
+        hasNextPage && isNonEmptyString(endCursor) ? endCursor : undefined,
+    };
   }
 
-  // Claiming first keeps a concurrent job for another person off these calls, and a failure releases the claim for the retry
+  // Claiming first keeps a concurrent run for another person off these calls
   private async linkParticipantsOrThrow({
     personId,
     participants,
   }: {
     personId: string;
-    participants: UnlinkedParticipant[];
+    participants: Pick<CallerParticipant, 'id' | 'callId' | 'personId'>[];
   }): Promise<AlloPastCallLinkingResult> {
-    const claimedParticipants = await this.setParticipantsPersonOrThrow({
-      participantIds: participants.map(({ id }) => id),
-      currentPersonId: null,
-      personId,
-    });
+    const unlinkedParticipantIds = participants
+      .filter((participant) => !isDefined(participant.personId))
+      .map(({ id }) => id);
+    const newlyClaimedParticipants = isNonEmptyArray(unlinkedParticipantIds)
+      ? await this.claimParticipantsOrThrow({
+          participantIds: unlinkedParticipantIds,
+          personId,
+        })
+      : [];
+    const claimedCallIds = new Set([
+      ...participants
+        .filter((participant) => participant.personId === personId)
+        .map(({ callId }) => callId),
+      ...newlyClaimedParticipants.map(({ callId }) => callId),
+    ]);
 
-    if (!isNonEmptyArray(claimedParticipants)) {
+    if (claimedCallIds.size === 0) {
       return NOTHING_LINKED;
     }
 
-    try {
-      const createdTargetCount =
-        await this.callChildRecordsService.createMissingRecordsOrThrow({
-          collection: 'callTargets',
-          records: await this.callChildRecordsService.buildCallTargetsOrThrow({
-            callIds: [
-              ...new Set(claimedParticipants.map(({ callId }) => callId)),
-            ],
-            personId,
-          }),
-        });
-
-      return {
-        linkedParticipantCount: claimedParticipants.length,
-        createdTargetCount,
-      };
-    } catch (error) {
-      await this.releaseParticipantsOrThrow({
-        participantIds: claimedParticipants.map(({ id }) => id),
-        personId,
-        filingError: error,
+    const createdTargetCount =
+      await this.callChildRecordsService.createMissingRecordsOrThrow({
+        collection: 'callTargets',
+        records: await this.callChildRecordsService.buildCallTargetsOrThrow({
+          callIds: [...claimedCallIds],
+          personId,
+        }),
       });
 
-      throw error;
-    }
+    return {
+      linkedParticipantCount: newlyClaimedParticipants.length,
+      createdTargetCount,
+    };
   }
 
-  private async releaseParticipantsOrThrow({
+  private async claimParticipantsOrThrow({
     participantIds,
     personId,
-    filingError,
   }: {
     participantIds: string[];
     personId: string;
-    filingError: unknown;
-  }): Promise<void> {
-    try {
-      await this.setParticipantsPersonOrThrow({
-        participantIds,
-        currentPersonId: personId,
-        personId: null,
-      });
-    } catch (releaseError) {
-      throw new AlloSyncError({
-        message: `Could not file calls on person ${personId} (${toErrorMessage(filingError)}), and their callers stay linked without them: ${toErrorMessage(releaseError)}`,
-      });
-    }
-  }
-
-  private async setParticipantsPersonOrThrow({
-    participantIds,
-    currentPersonId,
-    personId,
-  }: {
-    participantIds: string[];
-    currentPersonId: string | null;
-    personId: string | null;
   }): Promise<ClaimedParticipant[]> {
     const { updateCallParticipants } = await this.coreApiClient.mutation({
       updateCallParticipants: {
         __args: {
           filter: {
             id: { in: participantIds },
-            personId: isDefined(currentPersonId)
-              ? { eq: currentPersonId }
-              : { is: 'NULL' },
+            personId: { is: 'NULL' },
           },
           data: { personId },
         },
@@ -253,15 +276,15 @@ export class AlloPastCallLinkingService {
         callId: true,
       },
     });
-    const updatedParticipants: ClaimedParticipant[] | null | undefined =
+    const claimedParticipants: ClaimedParticipant[] | null | undefined =
       updateCallParticipants;
 
-    if (!isDefined(updatedParticipants)) {
+    if (!isDefined(claimedParticipants)) {
       throw new AlloSyncError({
         message: 'Update call participants returned no records',
       });
     }
 
-    return updatedParticipants;
+    return claimedParticipants;
   }
 }

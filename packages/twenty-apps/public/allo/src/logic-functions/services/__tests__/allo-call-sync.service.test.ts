@@ -597,6 +597,7 @@ describe('AlloCallSyncService', () => {
             ...NAMESAKE,
             name: { firstName: 'marie', lastName: 'DUPONT' },
             phones: { primaryPhoneNumber: '+33612345678' },
+            updatedAt: expect.any(String),
           },
         ]);
         expect(getExternalPersonId()).toBe('person-namesake');
