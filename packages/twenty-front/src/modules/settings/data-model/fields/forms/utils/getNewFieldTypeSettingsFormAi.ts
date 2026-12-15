@@ -19,8 +19,10 @@ import {
   type FieldNumberVariant,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { BOOLEAN_DATA_MODEL_SELECT_OPTIONS } from '@/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions';
+import { CURRENCY_MAXIMUM_DECIMALS } from '@/settings/data-model/fields/forms/currency/constants/CurrencyMaximumDecimals';
 import { getDisplayFormatLabel } from '@/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel';
 import { NUMBER_DATA_MODEL_SELECT_OPTIONS } from '@/settings/data-model/fields/forms/number/constants/NumberDataModelSelectOptions';
+import { NUMBER_MAXIMUM_DECIMALS } from '@/settings/data-model/fields/forms/number/constants/NumberMaximumDecimals';
 import { countryCodeToCallingCode } from '@/settings/data-model/fields/preview/utils/getPhonesFieldPreviewValue';
 import { CURRENCIES } from '@/ui/input/components/internal/currency/constants/Currencies';
 import { type Country } from '@/ui/input/components/internal/types/Country';
@@ -58,17 +60,32 @@ type NewFieldTypeSettingsFormAi = {
 
 export type NewFieldTypeSettingsFormAiCountry = Pick<
   Country,
-  'countryCode' | 'countryName' | 'callingCode'
+  'countryCode' | 'countryName'
 >;
 
-const NUMBER_MAXIMUM_DECIMALS = 100;
+const findAllowedValue = <TValue extends string>({
+  allowedValues,
+  value,
+}: {
+  allowedValues: readonly TValue[];
+  value: SettingsFormAiValue | undefined;
+}) => allowedValues.find((allowedValue) => allowedValue === value);
 
-const CURRENCY_MAXIMUM_DECIMALS = 5;
+const toDecimals = ({
+  hasDecimals,
+  decimals,
+  currentDecimals,
+}: {
+  hasDecimals: boolean;
+  decimals: string | undefined;
+  currentDecimals: number;
+}) => {
+  if (!hasDecimals) {
+    return DEFAULT_DECIMAL_VALUE;
+  }
 
-const findAllowedValue = <TValue extends string>(
-  allowedValues: readonly TValue[],
-  value: SettingsFormAiValue | undefined,
-) => allowedValues.find((allowedValue) => allowedValue === value);
+  return isDefined(decimals) ? Number(decimals) : currentDecimals;
+};
 
 const getDecimalValues = (maximumDecimals: number) =>
   Array.from({ length: maximumDecimals + 1 }, (_, decimals) =>
@@ -87,7 +104,10 @@ const getDecimalsEditableField = (
 
 const getNumberSettingsFormAi = ({
   settings,
-}: NewFieldTypeSettingsFormAiValues): NewFieldTypeSettingsFormAi => {
+}: Pick<
+  NewFieldTypeSettingsFormAiValues,
+  'settings'
+>): NewFieldTypeSettingsFormAi => {
   const numberTypes = NUMBER_DATA_MODEL_SELECT_OPTIONS.map(
     ({ value }) => value,
   );
@@ -117,8 +137,14 @@ const getNumberSettingsFormAi = ({
       decimals: String(currentDecimals),
     },
     toFormValues: (update) => {
-      const numberType = findAllowedValue(numberTypes, update.numberType);
-      const decimals = findAllowedValue(decimalValues, update.decimals);
+      const numberType = findAllowedValue({
+        allowedValues: numberTypes,
+        value: update.numberType,
+      });
+      const decimals = findAllowedValue({
+        allowedValues: decimalValues,
+        value: update.decimals,
+      });
 
       if (!isDefined(numberType) && !isDefined(decimals)) {
         return {};
@@ -130,12 +156,11 @@ const getNumberSettingsFormAi = ({
         settings: {
           ...settings,
           type: nextNumberType,
-          decimals:
-            nextNumberType === 'shortNumber'
-              ? DEFAULT_DECIMAL_VALUE
-              : isDefined(decimals)
-                ? Number(decimals)
-                : currentDecimals,
+          decimals: toDecimals({
+            hasDecimals: nextNumberType !== 'shortNumber',
+            decimals,
+            currentDecimals,
+          }),
         },
       };
     },
@@ -145,7 +170,10 @@ const getNumberSettingsFormAi = ({
 const getCurrencySettingsFormAi = ({
   settings,
   defaultValue,
-}: NewFieldTypeSettingsFormAiValues): NewFieldTypeSettingsFormAi => {
+}: Pick<
+  NewFieldTypeSettingsFormAiValues,
+  'settings' | 'defaultValue'
+>): NewFieldTypeSettingsFormAi => {
   const currencyCodes = CURRENCIES.map(({ value }) => value);
   const decimalValues = getDecimalValues(CURRENCY_MAXIMUM_DECIMALS);
   const currentDefaultValue = isObject(defaultValue) ? defaultValue : undefined;
@@ -186,15 +214,18 @@ const getCurrencySettingsFormAi = ({
       decimals: String(currentDecimals),
     },
     toFormValues: (update) => {
-      const currencyCode = findAllowedValue(
-        currencyCodes,
-        update.defaultCurrency,
-      );
-      const format = findAllowedValue(
-        fieldMetadataCurrencyFormat,
-        update.currencyFormat,
-      );
-      const decimals = findAllowedValue(decimalValues, update.decimals);
+      const currencyCode = findAllowedValue({
+        allowedValues: currencyCodes,
+        value: update.defaultCurrency,
+      });
+      const format = findAllowedValue({
+        allowedValues: fieldMetadataCurrencyFormat,
+        value: update.currencyFormat,
+      });
+      const decimals = findAllowedValue({
+        allowedValues: decimalValues,
+        value: update.decimals,
+      });
       const nextFormat = format ?? currentFormat;
 
       return {
@@ -209,12 +240,11 @@ const getCurrencySettingsFormAi = ({
           settings: {
             ...settings,
             format: nextFormat,
-            decimals:
-              nextFormat === fieldMetadataCurrencyFormat[0]
-                ? DEFAULT_DECIMAL_VALUE
-                : isDefined(decimals)
-                  ? Number(decimals)
-                  : currentDecimals,
+            decimals: toDecimals({
+              hasDecimals: nextFormat !== fieldMetadataCurrencyFormat[0],
+              decimals,
+              currentDecimals,
+            }),
           },
         }),
       };
@@ -224,7 +254,10 @@ const getCurrencySettingsFormAi = ({
 
 const getDateSettingsFormAi = ({
   settings,
-}: NewFieldTypeSettingsFormAiValues): NewFieldTypeSettingsFormAi => {
+}: Pick<
+  NewFieldTypeSettingsFormAiValues,
+  'settings'
+>): NewFieldTypeSettingsFormAi => {
   const displayFormats = Object.values(FieldDateDisplayFormat);
   const currentCustomUnicodeDateFormat = settings?.customUnicodeDateFormat;
 
@@ -259,10 +292,10 @@ const getDateSettingsFormAi = ({
         : null,
     },
     toFormValues: (update) => {
-      const displayFormat = findAllowedValue(
-        displayFormats,
-        update.displayFormat,
-      );
+      const displayFormat = findAllowedValue({
+        allowedValues: displayFormats,
+        value: update.displayFormat,
+      });
       const customUnicodeDateFormat =
         isNonEmptyString(update.customDateFormat) &&
         validateCustomDateFormat(update.customDateFormat)
@@ -288,7 +321,10 @@ const getDateSettingsFormAi = ({
 
 const getBooleanSettingsFormAi = ({
   defaultValue,
-}: NewFieldTypeSettingsFormAiValues): NewFieldTypeSettingsFormAi => {
+}: Pick<
+  NewFieldTypeSettingsFormAiValues,
+  'defaultValue'
+>): NewFieldTypeSettingsFormAi => {
   const booleanOptions = BOOLEAN_DATA_MODEL_SELECT_OPTIONS.map(
     ({ value, label }) => ({ value: String(value), label: i18n._(label) }),
   );
@@ -312,9 +348,11 @@ const getBooleanSettingsFormAi = ({
         ({ value }) => String(value) === update.defaultValue,
       );
 
-      return isDefined(booleanOption)
-        ? { defaultValue: booleanOption.value }
-        : {};
+      if (!isDefined(booleanOption)) {
+        return {};
+      }
+
+      return { defaultValue: booleanOption.value };
     },
   };
 };
@@ -340,13 +378,14 @@ const toCountryUpdate = <TCountryKey extends string>({
 }: {
   value: SettingsFormAiValue | undefined;
   countryKeys: TCountryKey[];
-}) => (isNull(value) ? '' : findAllowedValue(countryKeys, value));
+}) =>
+  isNull(value) ? '' : findAllowedValue({ allowedValues: countryKeys, value });
 
 const getAddressSettingsFormAi = ({
   values: { defaultValue },
   countries,
 }: {
-  values: NewFieldTypeSettingsFormAiValues;
+  values: Pick<NewFieldTypeSettingsFormAiValues, 'defaultValue'>;
   countries: NewFieldTypeSettingsFormAiCountry[];
 }): NewFieldTypeSettingsFormAi => {
   const currentDefaultValue = isObject(defaultValue) ? defaultValue : undefined;
@@ -375,14 +414,16 @@ const getAddressSettingsFormAi = ({
         countryKeys: countries.map(({ countryName }) => countryName),
       });
 
-      return isDefined(countryName)
-        ? {
-            defaultValue: {
-              ...currentDefaultValue,
-              addressCountry: applySimpleQuotesToString(countryName),
-            },
-          }
-        : {};
+      if (!isDefined(countryName)) {
+        return {};
+      }
+
+      return {
+        defaultValue: {
+          ...currentDefaultValue,
+          addressCountry: applySimpleQuotesToString(countryName),
+        },
+      };
     },
   };
 };
@@ -391,7 +432,7 @@ const getPhonesSettingsFormAi = ({
   values: { defaultValue },
   countries,
 }: {
-  values: NewFieldTypeSettingsFormAiValues;
+  values: Pick<NewFieldTypeSettingsFormAiValues, 'defaultValue'>;
   countries: NewFieldTypeSettingsFormAiCountry[];
 }): NewFieldTypeSettingsFormAi => {
   const currentDefaultValue = isObject(defaultValue) ? defaultValue : undefined;
@@ -403,9 +444,9 @@ const getPhonesSettingsFormAi = ({
     editableFields: [
       getDefaultCountryEditableField({
         label: t`Default Country Code`,
-        options: countries.map(({ countryCode, countryName, callingCode }) => ({
+        options: countries.map(({ countryCode, countryName }) => ({
           value: countryCode,
-          label: doNotTranslate(`${countryName} (+${callingCode})`),
+          label: countryName,
         })),
       }),
     ],
@@ -420,17 +461,19 @@ const getPhonesSettingsFormAi = ({
         countryKeys: countries.map(({ countryCode }) => countryCode),
       });
 
-      return isDefined(countryCode)
-        ? {
-            defaultValue: {
-              ...currentDefaultValue,
-              primaryPhoneCountryCode: applySimpleQuotesToString(countryCode),
-              primaryPhoneCallingCode: applySimpleQuotesToString(
-                countryCodeToCallingCode(countryCode),
-              ),
-            },
-          }
-        : {};
+      if (!isDefined(countryCode)) {
+        return {};
+      }
+
+      return {
+        defaultValue: {
+          ...currentDefaultValue,
+          primaryPhoneCountryCode: applySimpleQuotesToString(countryCode),
+          primaryPhoneCallingCode: applySimpleQuotesToString(
+            countryCodeToCallingCode(countryCode),
+          ),
+        },
+      };
     },
   };
 };

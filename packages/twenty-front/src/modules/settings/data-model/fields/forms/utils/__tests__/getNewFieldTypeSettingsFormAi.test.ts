@@ -3,8 +3,8 @@ import { getNewFieldTypeSettingsFormAi } from '@/settings/data-model/fields/form
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 const countries = [
-  { countryCode: 'FR' as const, countryName: 'France', callingCode: '33' },
-  { countryCode: 'DE' as const, countryName: 'Germany', callingCode: '49' },
+  { countryCode: 'FR' as const, countryName: 'France' },
+  { countryCode: 'DE' as const, countryName: 'Germany' },
 ];
 
 const addressDefaultValue = {
