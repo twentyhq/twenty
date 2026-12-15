@@ -5,8 +5,13 @@ import {
   isString,
 } from '@sniptt/guards';
 
-import { isDefined } from '@/utils';
+import {
+  type ViewFilterOperand,
+  type ViewFilterOperandDeprecated,
+} from '@/types';
+import { convertViewFilterOperandToCoreOperand, isDefined } from '@/utils';
 import { TRIGGER_STEP_ID } from '@/workflow/constants/TriggerStepId';
+import { getStepFilterSupportedOperands } from '@/workflow/utils/getStepFilterSupportedOperands';
 import { isStandaloneVariableString } from '@/workflow/utils/isStandaloneVariableString';
 import { parseVariablePath } from '@/workflow/utils/variable-path.util';
 import {
@@ -79,6 +84,73 @@ const findLiteralStepOutputKeys = (input: unknown): string[] => {
     );
 };
 
+type UnsupportedStepFilterOperand = {
+  stepOutputKey: string;
+  type: string;
+  operand: ViewFilterOperand;
+  supportedOperands: readonly ViewFilterOperand[];
+};
+
+const findUnsupportedStepFilterOperands = (
+  input: unknown,
+): UnsupportedStepFilterOperand[] => {
+  if (
+    !isObject(input) ||
+    !('stepFilters' in input) ||
+    !Array.isArray(input.stepFilters)
+  ) {
+    return [];
+  }
+
+  return input.stepFilters.flatMap(
+    (stepFilter: unknown): UnsupportedStepFilterOperand[] => {
+      if (
+        !isObject(stepFilter) ||
+        !('type' in stepFilter) ||
+        !('operand' in stepFilter) ||
+        !isNonEmptyString(stepFilter.type) ||
+        !isNonEmptyString(stepFilter.operand)
+      ) {
+        return [];
+      }
+
+      // an operand outside the enum is already reported by the step schema
+      const operand = convertViewFilterOperandToCoreOperand(
+        stepFilter.operand as ViewFilterOperand | ViewFilterOperandDeprecated,
+      );
+
+      if (!isDefined(operand)) {
+        return [];
+      }
+
+      const supportedOperands = getStepFilterSupportedOperands({
+        type: stepFilter.type,
+        compositeFieldSubFieldName:
+          'compositeFieldSubFieldName' in stepFilter &&
+          isString(stepFilter.compositeFieldSubFieldName)
+            ? stepFilter.compositeFieldSubFieldName
+            : undefined,
+      });
+
+      if (supportedOperands.includes(operand)) {
+        return [];
+      }
+
+      return [
+        {
+          stepOutputKey:
+            'stepOutputKey' in stepFilter && isString(stepFilter.stepOutputKey)
+              ? stepFilter.stepOutputKey
+              : '',
+          type: stepFilter.type,
+          operand,
+          supportedOperands,
+        },
+      ];
+    },
+  );
+};
+
 const getTriggerFilterVariablePrefix = (
   trigger: ValidatableWorkflowTrigger | null | undefined,
 ): string => {
@@ -133,6 +205,14 @@ export const validateWorkflowVariableReferences = ({
     issues.push(
       ...findLiteralStepOutputKeys(step.settings?.input).map((stepOutputKey) =>
         buildLiteralStepOutputKeyIssue({ step, stepOutputKey, variablePrefix }),
+      ),
+      ...findUnsupportedStepFilterOperands(step.settings?.input).map(
+        ({ stepOutputKey, type, operand, supportedOperands }) => ({
+          severity: 'error' as const,
+          code: 'STEP_FILTER_OPERAND_NOT_SUPPORTED' as const,
+          message: `Step "${step.name ?? step.id}" compares "${stepOutputKey}" with ${operand}, which a ${type} condition cannot evaluate: use one of ${supportedOperands.join(', ')}.`,
+          stepId: step.id,
+        }),
       ),
     );
 
