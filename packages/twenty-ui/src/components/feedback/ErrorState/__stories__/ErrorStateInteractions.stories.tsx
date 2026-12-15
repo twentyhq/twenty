@@ -57,3 +57,26 @@ export const NarrowContainer: Story = {
     await expect(onRetry).toHaveBeenCalledTimes(1);
   },
 };
+
+export const PageNotFound: Story = {
+  render: () => (
+    <ErrorState.Root>
+      <ErrorState.Content>
+        <ErrorState.Title level={1}>Page not found</ErrorState.Title>
+        <ErrorState.Description>This page has moved.</ErrorState.Description>
+      </ErrorState.Content>
+      <a href="/">Back to content</a>
+    </ErrorState.Root>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getByRole('heading', { level: 1, name: 'Page not found' }),
+    ).toBeVisible();
+    await expect(canvas.getByText('This page has moved.')).toBeVisible();
+    await expect(
+      canvas.getByRole('link', { name: 'Back to content' }),
+    ).toHaveAttribute('href', '/');
+  },
+};
