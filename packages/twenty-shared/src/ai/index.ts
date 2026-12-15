@@ -65,6 +65,7 @@ export { INBOX_PREFERENCE_KEY } from './constants/inbox-preference-key.const';
 export type { InboxPreferenceKey } from './constants/inbox-preference-keys.const';
 export { INBOX_PREFERENCE_KEYS } from './constants/inbox-preference-keys.const';
 export { INBOX_PREVIEW_TEXT_MAX_LENGTH } from './constants/inbox-preview-text-max-length.const';
+export { INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from './constants/inbox-thread-participants-add-max-count.const';
 export type { InboxThreadPresetFilter } from './constants/inbox-thread-preset-filter.const';
 export { INBOX_THREAD_PRESET_FILTER } from './constants/inbox-thread-preset-filter.const';
 export { JEV_MODEL_ID } from './constants/jev-model-id.const';

@@ -283,6 +283,34 @@ describe('Formula fields', () => {
     });
   });
 
+  it.each([
+    { fields: 'id total', phases: ['record'] },
+    { fields: 'id supplier { name }', phases: ['record', 'relations'] },
+  ])('times findOne reads for $fields', async ({ fields, phases }) => {
+    const histogram = jest.spyOn(
+      getAppProviderByClassName<MetricsService>('MetricsService'),
+      'recordHistogram',
+    );
+
+    try {
+      expect(await findGadget(fields)).toMatchObject({ id: gadgetId });
+
+      const readPhases = histogram.mock.calls
+        .map(([observation]) => observation)
+        .filter(
+          ({ key, attributes }) =>
+            key === MetricsKeys.RecordQueryPhaseDurationMs &&
+            attributes?.actionType === 'findOne' &&
+            (attributes.phase === 'record' || attributes.phase === 'relations'),
+        )
+        .map(({ attributes }) => attributes?.phase);
+
+      expect(readPhases).toEqual(phases);
+    } finally {
+      histogram.mockRestore();
+    }
+  });
+
   it('should compute formulas of records read through a relation', async () => {
     const response = await makeGraphqlApiRequest({
       query: gql`
