@@ -31,9 +31,9 @@ jest.mock(
 );
 
 jest.mock(
-  '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput',
+  '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput',
   () => ({
-    FormWorkspaceMemberFilterValueInput: () => (
+    FormRelationFilterValueInput: () => (
       <div data-testid="workspace-member-filter-input" />
     ),
   }),
