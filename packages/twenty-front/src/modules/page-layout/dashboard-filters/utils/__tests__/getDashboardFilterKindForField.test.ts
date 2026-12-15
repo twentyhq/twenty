@@ -34,6 +34,11 @@ describe('getDashboardFilterKindForField', () => {
     [FieldMetadataType.NUMBER, PageLayoutFilterType.NUMBER],
     [FieldMetadataType.CURRENCY, PageLayoutFilterType.NUMBER],
     [FieldMetadataType.RATING, PageLayoutFilterType.NUMBER],
+    [FieldMetadataType.TEXT, PageLayoutFilterType.TEXT],
+    [FieldMetadataType.EMAILS, PageLayoutFilterType.TEXT],
+    [FieldMetadataType.PHONES, PageLayoutFilterType.TEXT],
+    [FieldMetadataType.LINKS, PageLayoutFilterType.TEXT],
+    [FieldMetadataType.FULL_NAME, PageLayoutFilterType.TEXT],
   ])('should map a %s field to a %s filter', (fieldType, filterType) => {
     expect(getDashboardFilterKindForField({ type: fieldType })).toEqual({
       type: filterType,
@@ -61,7 +66,7 @@ describe('getDashboardFilterKindForField', () => {
       }),
     ).toBeUndefined();
     expect(
-      getDashboardFilterKindForField({ type: FieldMetadataType.TEXT }),
+      getDashboardFilterKindForField({ type: FieldMetadataType.RAW_JSON }),
     ).toBeUndefined();
   });
 });

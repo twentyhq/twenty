@@ -3638,10 +3638,10 @@ msgstr "Izaberite polje za jednostruki ili višestruki izbor."
 msgid "Choose a shared Fields widget view on the record page object."
 msgstr "Izaberite deljeni prikaz vidžeta Polja na objektu stranice zapisa."
 
-#. js-lingui-id: lCaBzt
+#. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
-msgid "Choose a valid part of the field."
-msgstr "Izaberite važeći deo polja."
+msgid "Choose a text, emails, phones, links or full name field."
+msgstr ""
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3740,6 +3740,11 @@ msgstr "Izaberite relaciju koju koristi ovaj tip aktivnosti vremenske linije."
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Izaberite polje za jednostruki izbor iz kog potiču opcije filtera"
+
+#. js-lingui-id: XXRLNP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose the whole field, not one of its parts."
+msgstr ""
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
