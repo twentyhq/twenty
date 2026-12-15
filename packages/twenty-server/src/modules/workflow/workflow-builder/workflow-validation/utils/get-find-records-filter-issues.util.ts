@@ -1,5 +1,10 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { getFilterValueValidationIssue, isDefined } from 'twenty-shared/utils';
+import {
+  getFilterOperandsForFilterableFieldType,
+  getFilterTypeFromFieldType,
+  getFilterValueValidationIssue,
+  isDefined,
+} from 'twenty-shared/utils';
 import {
   CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX,
   recordFilterSchema,
@@ -53,14 +58,6 @@ export const getFindRecordsFilterIssues = ({
         ];
       }
 
-      // Variables are only resolved when the step runs
-      if (
-        !isNonEmptyString(value) ||
-        isDefined(value.match(CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX))
-      ) {
-        return [];
-      }
-
       const flatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
         flatEntityId: recordFilter.fieldMetadataId,
         flatEntityMaps: flatFieldMetadataMaps,
@@ -79,11 +76,39 @@ export const getFindRecordsFilterIssues = ({
           })
         : undefined;
 
+      const fieldType = getEffectiveFilterFieldType({
+        fieldType: flatFieldMetadata.type,
+        relationTargetFieldType: relationTargetFlatFieldMetadata?.type,
+      });
+
+      const filterType = getFilterTypeFromFieldType(fieldType);
+
+      const supportedOperands = getFilterOperandsForFilterableFieldType({
+        filterType,
+        subFieldName: recordFilter.subFieldName,
+      });
+
+      if (!supportedOperands.includes(recordFilter.operand)) {
+        return [
+          {
+            severity: 'error',
+            code: 'RECORD_FILTER_OPERAND_NOT_SUPPORTED',
+            message: `Step "${step.name ?? step.id}" filters "${flatFieldMetadata.name}" with operand "${recordFilter.operand}", which field type "${filterType}" does not support. Supported operands: ${supportedOperands.join(', ')}.`,
+            stepId: step.id,
+          },
+        ];
+      }
+
+      // Variables are only resolved when the step runs
+      if (
+        !isNonEmptyString(value) ||
+        isDefined(value.match(CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX))
+      ) {
+        return [];
+      }
+
       const issue = getFilterValueValidationIssue({
-        fieldType: getEffectiveFilterFieldType({
-          fieldType: flatFieldMetadata.type,
-          relationTargetFieldType: relationTargetFlatFieldMetadata?.type,
-        }),
+        fieldType,
         operand: recordFilter.operand,
         subFieldName: recordFilter.subFieldName,
         value,

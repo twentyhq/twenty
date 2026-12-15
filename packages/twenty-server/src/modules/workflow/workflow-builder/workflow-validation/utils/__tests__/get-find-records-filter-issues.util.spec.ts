@@ -22,6 +22,7 @@ const OPPORTUNITY_PEOPLE_FIELD_ID = '77777777-7777-4777-8777-777777777777';
 const COMPANY_NAME_FIELD_ID = '88888888-8888-4888-8888-888888888888';
 const COMPANY_PEOPLE_FIELD_ID = '99999999-9999-4999-8999-999999999999';
 const PERSON_CITY_FIELD_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const CONTACT_EMAILS_FIELD_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
 const buildRelationField = ({
   id,
@@ -73,6 +74,12 @@ const flatFieldMetadataMaps = addAllFlatEntitiesToFlatEntityMaps({
       name: 'stage',
       type: FieldMetadataType.SELECT,
     }),
+    buildField({
+      id: CONTACT_EMAILS_FIELD_ID,
+      objectMetadataId: OPPORTUNITY_OBJECT_ID,
+      name: 'contactEmails',
+      type: FieldMetadataType.EMAILS,
+    }),
     buildRelationField({
       id: OPPORTUNITY_COMPANY_FIELD_ID,
       objectMetadataId: OPPORTUNITY_OBJECT_ID,
@@ -118,6 +125,7 @@ const flatObjectMetadata = getFlatObjectMetadataMock({
     STAGE_FIELD_ID,
     OPPORTUNITY_COMPANY_FIELD_ID,
     OPPORTUNITY_PEOPLE_FIELD_ID,
+    CONTACT_EMAILS_FIELD_ID,
   ],
 });
 
@@ -305,6 +313,40 @@ describe('getFindRecordsFilterIssues', () => {
           message: expect.stringContaining('"stage" is not a relation'),
         }),
       ]);
+    });
+  });
+
+  describe('filter operands', () => {
+    it('flags an operand the field type does not support, even when the value is a variable', () => {
+      expect(
+        getIssues(
+          buildFindRecordsStep({
+            fieldMetadataId: CONTACT_EMAILS_FIELD_ID,
+            operand: ViewFilterOperand.IS,
+            value: '{{trigger.email}}',
+          }),
+        ),
+      ).toEqual([
+        expect.objectContaining({
+          code: 'RECORD_FILTER_OPERAND_NOT_SUPPORTED',
+          stepId: 'step-1',
+          message: expect.stringContaining(
+            'Supported operands: CONTAINS, DOES_NOT_CONTAIN',
+          ),
+        }),
+      ]);
+    });
+
+    it('accepts an operand the field type supports', () => {
+      expect(
+        getIssues(
+          buildFindRecordsStep({
+            fieldMetadataId: CONTACT_EMAILS_FIELD_ID,
+            operand: ViewFilterOperand.CONTAINS,
+            value: '{{trigger.email}}',
+          }),
+        ),
+      ).toEqual([]);
     });
   });
 });
