@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
 import { AddCallSummaryAndRecordingTabsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797324330632-add-call-summary-and-recording-tabs.command';
 import { AddChatUnreadMessageCountCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1796917335000-add-chat-unread-message-count.command';
+import { UpdateDashboardBuildingSkillBuildDirectlyCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797281415325-update-dashboard-building-skill-build-directly.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
@@ -16,6 +17,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
   ],
   providers: [
     AddChatUnreadMessageCountCommand,
+    UpdateDashboardBuildingSkillBuildDirectlyCommand,
     AddCallSummaryAndRecordingTabsCommand,
   ],
 })
