@@ -1,5 +1,9 @@
-import { isNonEmptyString } from '@sniptt/guards';
-import { type ExtendedUIMessagePart } from 'twenty-shared/ai';
+import {
+  type ExtendedUIMessagePart,
+  isEmptyAgentChatMessagePart,
+} from 'twenty-shared/ai';
 
 export const hasReplyText = (parts: ExtendedUIMessagePart[]): boolean =>
-  parts.some((part) => part.type === 'text' && isNonEmptyString(part.text));
+  parts.some(
+    (part) => part.type === 'text' && !isEmptyAgentChatMessagePart(part),
+  );

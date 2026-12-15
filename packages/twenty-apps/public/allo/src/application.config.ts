@@ -24,7 +24,11 @@ export default defineApplication({
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
   galleryImages: ['public/gallery/allo-cover.png'],
-  allowedOutboundHosts: ['api.withallo.com', 'storage.withallo.com'],
+  allowedOutboundHosts: [
+    'api.withallo.com',
+    'storage.withallo.com',
+    'xnqvjxlmomfcdnkluulj.supabase.co',
+  ],
   applicationVariables: {
     [ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled]: {
       universalIdentifier: NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
