@@ -464,6 +464,70 @@ try {
 }
 ```
 
+## Starting an AI chat
+
+`openSidePanelPage` can open a new AI chat with a prompt from your app. `preprompt.mode` decides who sends it, and whose access the AI gets:
+
+| `mode`                | What happens                                               | What the AI can access                                          |
+| --------------------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
+| `'PREFILL'` (default) | The prompt waits in the composer until the member sends it | Everything the member can                                       |
+| `'SEND'`              | The prompt is sent right away, and the AI starts answering | Only what the member **and** your app's default role can access |
+
+```tsx
+import {
+  openSidePanelPage,
+  SidePanelPages,
+  t,
+} from 'twenty-sdk/front-component';
+
+await openSidePanelPage({
+  page: SidePanelPages.AskAI,
+  pageTitle: t('Ask AI'),
+  preprompt: {
+    text: 'Summarize the opportunities closing this month.',
+    mode: 'SEND',
+  },
+});
+```
+
+For this prompt, your app's [default role](/developers/extend/apps/config/roles#the-default-function-role) needs the `AI` permission to start the chat, and read access to opportunities so the AI can find them:
+
+```ts src/default-role.ts
+import {
+  defineApplicationRole,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+  SystemPermissionFlag,
+} from 'twenty-sdk/define';
+
+export default defineApplicationRole({
+  universalIdentifier: 'b648f87b-1d26-4961-b974-0908fd991061',
+  label: 'Default function role',
+  recordsPermissions: {
+    objects: [
+      {
+        objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier,
+        canReadAllRecords: true,
+      },
+    ],
+  },
+  permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
+});
+```
+
+- The member needs the `AI` permission too. When either one lacks it, nothing is sent and the member sees an error.
+- The `AI` permission is enough to start the chat: your app needs no access to the chat objects. It does not let your app read the member's chats or post in an existing one.
+- When the member writes a new message in the chat, the AI answers it with the member's own access. Answering a question or an approval from the AI does not change its access: it keeps working within your app's default role.
+- `preprompt.model` picks the model: `'FAST'` or `'SMART'`.
+
+<Note>
+  `'SEND'` follows these rules since Twenty 2.73. If your app already used it,
+  add `SystemPermissionFlag.AI` and the record access its prompts rely on to the
+  default role. Workspaces that installed the app from the marketplace have to
+  [approve the new
+  permissions](/developers/extend/apps/config/roles#permission-changes-on-upgrade).
+</Note>
+
 ## Posting to the inbox
 
 `sendInboxMessage` and the [inbox](/developers/extend/apps/logic/inbox) mention helpers are exported from `twenty-sdk/front-component` too, so a component can post a message without a logic function in between. The message is from your app, and the call carries the component's token, so the member looking at the page needs the `AI` permission, like every recipient.
