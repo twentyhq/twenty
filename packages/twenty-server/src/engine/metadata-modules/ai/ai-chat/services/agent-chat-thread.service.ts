@@ -163,6 +163,16 @@ export class AgentChatThreadService {
     });
   }
 
+  hasThread({
+    workspaceId,
+    threadId,
+  }: Pick<
+    AgentChatThreadAccessArgs,
+    'workspaceId' | 'threadId'
+  >): Promise<boolean> {
+    return this.threadRepository.existsBy(workspaceId, { id: threadId });
+  }
+
   // The client picks a new chat's id, so its first message creates the thread.
   // An existing thread is left for the caller to check access to.
   async createThreadIfMissing({
@@ -174,9 +184,7 @@ export class AgentChatThreadService {
     Omit<AgentChatThreadCreationArgs, 'id'>): Promise<
     AgentChatThreadCreationResult | undefined
   > {
-    if (
-      await this.threadRepository.existsBy(args.workspaceId, { id: threadId })
-    ) {
+    if (await this.hasThread({ workspaceId: args.workspaceId, threadId })) {
       return;
     }
 
