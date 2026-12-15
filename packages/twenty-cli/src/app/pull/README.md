@@ -107,6 +107,23 @@ static-string rules, whitespace normalization and deduplication are checked
 against the SDK reference by parity tests. It does not depend on ts-morph or
 load parser tooling for help and command discovery.
 
+## Identifiers derived from the application
+
+The server derives the identifiers of system fields, system views, initial
+views, record page layouts and their view fields from the owning
+application's identifier. A workspace custom application has a different
+identifier in every workspace, so writing those values as literals would tie
+the source to the workspace it was pulled from.
+
+`buildDerivedUniversalIdentifierCalls` recomputes every candidate with the
+app SDK's own `twenty-sdk/define` helpers, and the writer prints a value that
+matches one as that helper call. Calls read the application identifier from
+the application definition (`application.config.universalIdentifier`), so
+changing it there rederives them all at build. A helper the installed SDK
+does not export leaves its values as literals. Only rendering changes:
+configs, change detection and the baseline still hold plain strings, and an
+unchanged entity keeps the file an older pull wrote.
+
 ## Workflows and Code-step files
 
 Workflows arrive in `manifest.workflows` and are written as `defineWorkflow`

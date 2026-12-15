@@ -1,3 +1,4 @@
+import { type DerivedUniversalIdentifierCall } from '@/app/pull/build-derived-universal-identifier-calls';
 import {
   FIELD_ENUM_BINDINGS,
   INDEX_ENUM_BINDINGS,
@@ -752,11 +753,14 @@ describe('writeDefineFile', () => {
     const derivedUniversalIdentifiers = {
       applicationUniversalIdentifier,
       applicationImportPath: '../application.config',
-      callByUniversalIdentifier: new Map([
+      callByUniversalIdentifier: new Map<
+        string,
+        DerivedUniversalIdentifierCall
+      >([
         [
           viewUniversalIdentifier,
           {
-            helperName: 'getInitialObjectViewUniversalIdentifier' as const,
+            helperName: 'getInitialObjectViewUniversalIdentifier',
             argument: {
               viewApplicationUniversalIdentifier:
                 applicationUniversalIdentifier,
@@ -767,7 +771,7 @@ describe('writeDefineFile', () => {
         [
           createdAtUniversalIdentifier,
           {
-            helperName: 'getFieldUniversalIdentifier' as const,
+            helperName: 'getFieldUniversalIdentifier',
             argument: {
               applicationUniversalIdentifier,
               objectUniversalIdentifier,
@@ -778,7 +782,7 @@ describe('writeDefineFile', () => {
         [
           viewFieldUniversalIdentifier,
           {
-            helperName: 'getViewFieldUniversalIdentifier' as const,
+            helperName: 'getViewFieldUniversalIdentifier',
             argument: {
               applicationUniversalIdentifier,
               viewUniversalIdentifier,

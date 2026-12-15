@@ -4,6 +4,7 @@ import {
   type getSystemRecordPageLayoutUniversalIdentifier,
   type getSystemViewFieldUniversalIdentifier,
   type getSystemViewUniversalIdentifier,
+  type FieldManifest,
   type getViewFieldUniversalIdentifier,
   type ViewFieldManifest,
   type ViewManifest,
@@ -31,7 +32,7 @@ export type DerivedUniversalIdentifierCall = {
 
 type DerivableManifest = {
   objects?: Pick<ObjectManifest, 'universalIdentifier'>[];
-  fields?: { objectUniversalIdentifier: string }[];
+  fields?: Pick<FieldManifest, 'objectUniversalIdentifier'>[];
   views?: (Pick<
     ViewManifest,
     'universalIdentifier' | 'objectUniversalIdentifier'
@@ -81,12 +82,13 @@ export const buildDerivedUniversalIdentifierCalls = ({
   >();
   const systemViewUniversalIdentifiers = new Set<string>();
   const systemViewKeys = Object.values(SYSTEM_VIEW_KEYS);
+  const derivedFieldNames = ['name', ...SYSTEM_FIELD_NAMES];
 
   for (const objectUniversalIdentifier of collectObjectUniversalIdentifiers(
     manifests,
   )) {
     if (isDefined(helpers.getFieldUniversalIdentifier)) {
-      for (const name of ['name', ...SYSTEM_FIELD_NAMES]) {
+      for (const name of derivedFieldNames) {
         const argument = {
           applicationUniversalIdentifier,
           objectUniversalIdentifier,
