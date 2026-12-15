@@ -2316,22 +2316,16 @@ describe('evaluateFilterConditions', () => {
         leftOperand,
       });
 
-      it('should evaluate each group id once instead of once per copy', () => {
-        expect(
+      it('should reject ids repeated at every level before evaluating them', () => {
+        expect(() =>
           evaluateFilterConditions({
             filterGroups: repeatedGroupsPerLevel,
             filters: [deepestFilter('open')],
           }),
-        ).toBe(true);
-        expect(
-          evaluateFilterConditions({
-            filterGroups: repeatedGroupsPerLevel,
-            filters: [deepestFilter('closed')],
-          }),
-        ).toBe(false);
+        ).toThrow('Filter group ids must be unique');
       });
 
-      it('should throw when a repeated id nests a group in itself', () => {
+      it('should reject a repeated id that would nest a group in itself', () => {
         const filterGroups: StepFilterGroup[] = [
           { id: 'root', logicalOperator: StepLogicalOperator.AND },
           {
@@ -2353,7 +2347,7 @@ describe('evaluateFilterConditions', () => {
 
         expect(() =>
           evaluateFilterConditions({ filterGroups, filters: [] }),
-        ).toThrow('Filter group with id looping is nested in itself');
+        ).toThrow('Filter group ids must be unique');
       });
     });
 
@@ -2395,6 +2389,57 @@ describe('evaluateFilterConditions', () => {
         expect(() =>
           evaluateFilterConditions({ filterGroups, filters }),
         ).toThrow('Filter group with id nonexistent not found');
+      });
+
+      it('should throw error when filter group ids are duplicated', () => {
+        const filterGroups: StepFilterGroup[] = [
+          {
+            id: 'group1',
+            logicalOperator: StepLogicalOperator.AND,
+          },
+          {
+            id: 'group1',
+            logicalOperator: StepLogicalOperator.OR,
+          },
+        ];
+
+        expect(() =>
+          evaluateFilterConditions({ filterGroups, filters: [] }),
+        ).toThrow('Filter group ids must be unique');
+      });
+
+      it('should reject deeply nested duplicated groups without evaluating them', () => {
+        const depth = 10;
+        const duplicatesPerLevel = 10;
+
+        const filterGroups: StepFilterGroup[] = Array.from(
+          { length: depth },
+          (_, level) =>
+            Array.from({ length: duplicatesPerLevel }, () => ({
+              id: `group${level}`,
+              logicalOperator: StepLogicalOperator.AND,
+              parentStepFilterGroupId:
+                level === 0 ? undefined : `group${level - 1}`,
+            })),
+        ).flat();
+
+        const filters: ResolvedFilter[] = [
+          {
+            id: 'filter1',
+            type: 'RELATION',
+            rightOperand: 'John',
+            operand: ViewFilterOperand.IS,
+            stepFilterGroupId: `group${depth - 1}`,
+            leftOperand: 'John',
+          },
+        ];
+
+        const startTime = Date.now();
+
+        expect(() =>
+          evaluateFilterConditions({ filterGroups, filters }),
+        ).toThrow('Filter group ids must be unique');
+        expect(Date.now() - startTime).toBeLessThan(1000);
       });
     });
   });

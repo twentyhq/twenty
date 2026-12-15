@@ -2,6 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
+import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
 import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
@@ -30,6 +31,7 @@ export const SettingsDataModelNewFieldFormAi = ({
   const { control, getValues, setValue, formState } =
     useFormContext<SettingsDataModelNewFieldFormAiFormValues>();
   useWatch({ control });
+  const { activeObjectMetadataItems } = useFilteredObjectMetadataItems();
   const labelErrorMessage = getErrorMessageFromError(
     formState.errors.label?.message,
   );
@@ -61,6 +63,7 @@ export const SettingsDataModelNewFieldFormAi = ({
     <SettingsFormAi
       integration={buildNewFieldSettingsFormAiIntegration({
         objectMetadataItem,
+        objectMetadataItems: activeObjectMetadataItems,
         fieldType,
         values: getValues(),
         validationErrors: isNonEmptyString(labelErrorMessage)

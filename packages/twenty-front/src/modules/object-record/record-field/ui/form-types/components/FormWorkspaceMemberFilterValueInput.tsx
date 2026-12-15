@@ -7,18 +7,17 @@ import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
 
 import { MAX_WORKSPACE_MEMBERS_TO_DISPLAY } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect';
-import { CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID } from '@/object-record/object-filter-dropdown/constants/CurrentWorkspaceMemberSelectableItemId';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
 import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputRowContainer';
 import { FormWorkspaceMemberFilterValueInputDropdownContent } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent';
 import { FormWorkspaceMemberFilterValueInputTrigger } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputTrigger';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
-import {
-  buildWorkspaceMemberFilterJsonValue,
-  type ParsedWorkspaceMemberFilterValue,
-  parseWorkspaceMemberFilterValue,
-} from '@/object-record/record-field/ui/form-types/utils/parseWorkspaceMemberFilterValue';
+import { type RelationFilterValue } from '@/object-record/record-filter/types/RelationFilterValue';
+import { buildRelationFilterJsonValue } from '@/object-record/record-filter/utils/buildRelationFilterJsonValue';
+import { getRelationFilterSelectedItemIds } from '@/object-record/record-filter/utils/getRelationFilterSelectedItemIds';
+import { getRelationFilterValueFromSelectedItemIds } from '@/object-record/record-filter/utils/getRelationFilterValueFromSelectedItemIds';
+import { parseRelationFilterValue } from '@/object-record/record-filter/utils/parseRelationFilterValue';
 import { useRecordsForSelect } from '@/object-record/select/hooks/useRecordsForSelect';
 import { type SelectableItem } from '@/object-record/select/types/SelectableItem';
 import { Field } from 'twenty-ui/primitives/input';
@@ -76,7 +75,7 @@ export const FormWorkspaceMemberFilterValueInput = ({
             isCurrentWorkspaceMemberSelected: false,
             selectedRecordIds: [] as string[],
           }
-        : parseWorkspaceMemberFilterValue(defaultValue),
+        : parseRelationFilterValue(defaultValue),
     [defaultValue, isVariableValue],
   );
 
@@ -92,8 +91,13 @@ export const FormWorkspaceMemberFilterValueInput = ({
     });
 
   const emitChange = useCallback(
-    (next: ParsedWorkspaceMemberFilterValue) => {
-      const jsonValue = buildWorkspaceMemberFilterJsonValue(next);
+    (
+      next: Pick<
+        RelationFilterValue,
+        'isCurrentWorkspaceMemberSelected' | 'selectedRecordIds'
+      >,
+    ) => {
+      const jsonValue = buildRelationFilterJsonValue(next);
 
       if (jsonValue === '' && onClear) {
         onClear();
@@ -117,25 +121,19 @@ export const FormWorkspaceMemberFilterValueInput = ({
         return;
       }
 
-      const isItemCurrentWorkspaceMember =
-        itemToSelect.id === CURRENT_WORKSPACE_MEMBER_SELECTABLE_ITEM_ID;
+      const selectedItemIds = getRelationFilterSelectedItemIds(parsedValue);
 
-      const nextIsCurrentWorkspaceMemberSelected = isItemCurrentWorkspaceMember
-        ? isNewSelectedValue
-        : isCurrentWorkspaceMemberSelected;
-
-      const nextSelectedRecordIds = isItemCurrentWorkspaceMember
-        ? selectedRecordIds
-        : isNewSelectedValue
-          ? [...selectedRecordIds, itemToSelect.id]
-          : selectedRecordIds.filter((id) => id !== itemToSelect.id);
-
-      emitChange({
-        isCurrentWorkspaceMemberSelected: nextIsCurrentWorkspaceMemberSelected,
-        selectedRecordIds: nextSelectedRecordIds,
-      });
+      emitChange(
+        getRelationFilterValueFromSelectedItemIds(
+          isNewSelectedValue
+            ? [...selectedItemIds, itemToSelect.id]
+            : selectedItemIds.filter(
+                (selectedItemId) => selectedItemId !== itemToSelect.id,
+              ),
+        ),
+      );
     },
-    [emitChange, isCurrentWorkspaceMemberSelected, loading, selectedRecordIds],
+    [emitChange, loading, parsedValue],
   );
 
   const handleVariableTagInsert = useCallback(

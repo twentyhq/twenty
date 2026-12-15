@@ -8,6 +8,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.service';
 import { computePostgresEnumName } from 'src/engine/workspace-manager/workspace-migration/utils/compute-postgres-enum-name.util';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
@@ -93,12 +94,19 @@ export class FieldMetadataOptionEnumSchemaService {
       return false;
     }
 
-    // Enum order drives SQL comparisons and sorts, so it follows option positions like realtime matching does.
-    const orderedToOptionRows = [...toOptionRows].sort(
-      (first, second) =>
-        first.position - second.position ||
-        first.universalIdentifier.localeCompare(second.universalIdentifier),
-    );
+    // Enum order drives SQL comparisons and sorts, so it follows the option positions the API serves, overrides included.
+    const orderedToOptionRows = toOptionRows
+      .map((optionRow) =>
+        resolveEffectiveFlatEntity({
+          metadataName: 'fieldMetadataOption',
+          flatEntity: optionRow,
+        }),
+      )
+      .sort(
+        (first, second) =>
+          first.position - second.position ||
+          first.universalIdentifier.localeCompare(second.universalIdentifier),
+      );
     const toValueByUniversalIdentifier = new Map(
       orderedToOptionRows.map(({ universalIdentifier, value }) => [
         universalIdentifier,
