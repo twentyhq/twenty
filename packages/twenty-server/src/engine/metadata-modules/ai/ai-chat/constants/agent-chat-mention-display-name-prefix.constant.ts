@@ -1,1 +1,0 @@
-export const AGENT_CHAT_MENTION_DISPLAY_NAME_PREFIX = '@';

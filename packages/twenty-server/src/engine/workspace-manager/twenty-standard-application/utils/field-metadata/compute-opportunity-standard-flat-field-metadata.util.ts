@@ -505,18 +505,17 @@ export const buildOpportunityStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
-  agentChatThreadTargets: createStandardRelationFieldFlatMetadata({
+  inboxThreadTargets: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,
     context: {
       type: FieldMetadataType.RELATION,
       morphId: null,
-      fieldName: 'agentChatThreadTargets',
-      name: 'inboxThreadTargets',
+      fieldName: 'inboxThreadTargets',
       isSystemSideEffect: true,
       label: i18nLabel(
-        STANDARD_RELATION_FIELD_PROPERTIES_BY_RELATION_OBJECT
-          .agentChatThreadTarget.label,
+        STANDARD_RELATION_FIELD_PROPERTIES_BY_RELATION_OBJECT.inboxThreadTarget
+          .label,
       ),
       description: i18nLabel(
         msg({
@@ -525,10 +524,10 @@ export const buildOpportunityStandardFlatFieldMetadatas = ({
         }),
       ),
       icon: STANDARD_RELATION_FIELD_PROPERTIES_BY_RELATION_OBJECT
-        .agentChatThreadTarget.icon,
+        .inboxThreadTarget.icon,
       isUIEditable: false,
       isNullable: true,
-      targetObjectName: 'agentChatThreadTarget',
+      targetObjectName: 'inboxThreadTarget',
       targetFieldName: 'targetOpportunity',
       settings: {
         relationType: RelationType.ONE_TO_MANY,

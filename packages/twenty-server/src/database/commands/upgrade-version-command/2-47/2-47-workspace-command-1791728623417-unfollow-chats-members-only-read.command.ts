@@ -103,7 +103,7 @@ export class UnfollowChatsMembersOnlyReadCommand extends ProvisionedWorkspaceCom
 
     return isDefined(
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier
+        STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier
       ],
     );
   }

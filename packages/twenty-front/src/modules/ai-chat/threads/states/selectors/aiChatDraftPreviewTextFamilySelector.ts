@@ -1,4 +1,4 @@
-import { getAgentChatPreviewPlainText } from 'twenty-shared/ai';
+import { getInboxPreviewPlainText } from 'twenty-shared/ai';
 import { isNonEmptyString } from '@sniptt/guards';
 import { tipTapDocumentToMarkdown } from 'twenty-shared/utils';
 
@@ -21,7 +21,7 @@ export const aiChatDraftPreviewTextFamilySelector = createAtomFamilySelector<
       }
 
       const assistantProfile = get(aiChatAssistantProfileSelector);
-      const text = getAgentChatPreviewPlainText({
+      const text = getInboxPreviewPlainText({
         markdown: tipTapDocumentToMarkdown(serializedDraft),
         assistantDisplayName: assistantProfile.displayName,
       });

@@ -7,7 +7,7 @@ import { useIsCurrentAiChatThreadReadOnly } from '@/ai-chat/threads/hooks/useIsC
 import { styled } from '@linaria/react';
 import { type ReactNode, useState } from 'react';
 
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 import { CHAT_GROUPED_MESSAGE_GAP } from '@/chat/constants/ChatGroupedMessageGap';
 import { CHAT_MESSAGE_LIST_GAP } from '@/chat/constants/ChatMessageListGap';
 import { CHAT_RUN_GAP } from '@/chat/constants/ChatRunGap';
@@ -219,14 +219,14 @@ export const AiChatMessage = ({
     currentWorkspaceMemberId: currentWorkspaceMember?.id,
     isSenderlessUserMessageOwn: !isAiChatInboxEnabled,
   });
-  const isUser = aiChatMessage.role === AGENT_MESSAGE_ROLE.USER;
+  const isUser = aiChatMessage.role === INBOX_MESSAGE_ROLE.USER;
   const canReply = isAiChatInboxEnabled && !isReadOnly;
   const isRightAligned = isAiChatInboxEnabled ? isOwnMessage : isUser;
   const canManageMessage = isUser && isOwnMessage && !isReadOnly;
   const shouldMirrorMessageActions = isAiChatInboxEnabled && isOwnMessage;
   const createdAt = aiChatMessage.metadata?.createdAt ?? new Date();
   const isOtherMemberMessage = isAiChatInboxEnabled && !isOwnMessage;
-  const isAssistant = aiChatMessage.role === AGENT_MESSAGE_ROLE.ASSISTANT;
+  const isAssistant = aiChatMessage.role === INBOX_MESSAGE_ROLE.ASSISTANT;
   const hasHeader = isOtherMemberMessage && !isGroupedWithPrevious;
   const hasTimeInBubble = isAiChatInboxEnabled && isUser;
   const hasVisibleTimeInBubble = hasTimeInBubble && !isTimeSharedWithNext;
@@ -273,7 +273,7 @@ export const AiChatMessage = ({
   const isTightlyGroupedWithNext =
     isGroupedWithNext && !hasVisibleTimeInBubble && !hasFooter;
   const shouldShowError =
-    isDefined(error) && aiChatMessage.role === AGENT_MESSAGE_ROLE.ASSISTANT;
+    isDefined(error) && aiChatMessage.role === INBOX_MESSAGE_ROLE.ASSISTANT;
   const isToolsOnlyTurn =
     isAiChatInboxEnabled &&
     !isLastMessageStreaming &&
@@ -401,7 +401,7 @@ export const AiChatMessage = ({
             : undefined
         }
         onPointerLeave={isAssistant ? () => setIsHovered(false) : undefined}
-        data-agent-chat-message-id={messageId}
+        data-inbox-message-id={messageId}
       >
         {hasHeader && isUser && (
           <AiChatMessageAuthorHeader

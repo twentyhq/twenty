@@ -13,7 +13,7 @@ import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/del
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
@@ -273,7 +273,7 @@ describe('what an agent turn offers the model (integration)', () => {
     );
     recordSystemPrompt('chat', calls[0].systemPrompt);
 
-    await destroyAgentChatThread({ threadId });
+    await destroyInboxThread({ threadId });
   });
 
   it('lets a chat turn read records with a generic record tool and a relation filter', async () => {
@@ -341,7 +341,7 @@ describe('what an agent turn offers the model (integration)', () => {
         objectMetadataSingularName: 'company',
         recordId: company.id,
       });
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
   });
 

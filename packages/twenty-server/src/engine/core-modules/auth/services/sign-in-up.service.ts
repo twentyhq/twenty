@@ -243,9 +243,7 @@ export class SignInUpService {
       email,
     );
 
-    await this.userService.markEmailAsVerified(updatedUser.id);
-
-    return updatedUser;
+    return await this.userService.markEmailAsVerified(updatedUser.id);
   }
 
   private async throwIfWorkspaceIsNotReadyForSignInUp(
@@ -302,23 +300,9 @@ export class SignInUpService {
         newUserWithPicture: PartialUserWithPicture;
       };
 
-      if (
-        await this.billingSeatService.isWorkspaceAtSeatLimit(
-          params.workspace.id,
-        )
-      ) {
-        throw this.buildSeatLimitReachedException();
-      }
-
-      const user = await this.saveNewUser(userData.newUserWithPicture, {
-        canAccessFullAdminPanel: false,
-        canImpersonate: false,
-      });
-
-      await this.activateOnboardingForUser({
-        user,
+      const user = await this.createNewUserForWorkspace({
         workspace: params.workspace,
-        shouldShowConnectAccountStep: true,
+        newUserWithPicture: userData.newUserWithPicture,
       });
 
       await this.addUserToWorkspaceWithinSeatLimit({
@@ -341,6 +325,48 @@ export class SignInUpService {
       user,
       workspace: params.workspace,
       roleId: params.roleId,
+    });
+
+    return user;
+  }
+
+  async signUpWithoutJoiningWorkspace({
+    workspace,
+    newUserWithPicture,
+  }: {
+    workspace: WorkspaceEntity;
+    newUserWithPicture: PartialUserWithPicture;
+  }) {
+    await this.throwIfWorkspaceIsNotReadyForSignInUp(workspace, {
+      userData: { type: 'newUserWithPicture', newUserWithPicture },
+    });
+
+    return await this.createNewUserForWorkspace({
+      workspace,
+      newUserWithPicture,
+    });
+  }
+
+  private async createNewUserForWorkspace({
+    workspace,
+    newUserWithPicture,
+  }: {
+    workspace: WorkspaceEntity;
+    newUserWithPicture: PartialUserWithPicture;
+  }) {
+    if (await this.billingSeatService.isWorkspaceAtSeatLimit(workspace.id)) {
+      throw this.buildSeatLimitReachedException();
+    }
+
+    const user = await this.saveNewUser(newUserWithPicture, {
+      canAccessFullAdminPanel: false,
+      canImpersonate: false,
+    });
+
+    await this.activateOnboardingForUser({
+      user,
+      workspace,
+      shouldShowConnectAccountStep: true,
     });
 
     return user;

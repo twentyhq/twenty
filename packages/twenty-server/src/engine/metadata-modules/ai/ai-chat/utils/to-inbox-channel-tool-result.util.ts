@@ -1,4 +1,4 @@
-import { type FlatAgentChatChannelWithRoleIds } from 'src/engine/metadata-modules/agent-chat-channel/types/flat-agent-chat-channel-with-role-ids.type';
+import { type FlatInboxChannelWithRoleIds } from 'src/engine/metadata-modules/inbox-channel/types/flat-inbox-channel-with-role-ids.type';
 
 export const toInboxChannelToolResult = ({
   id,
@@ -8,7 +8,7 @@ export const toInboxChannelToolResult = ({
   position,
   roleIds,
 }: Pick<
-  FlatAgentChatChannelWithRoleIds,
+  FlatInboxChannelWithRoleIds,
   'id' | 'name' | 'icon' | 'color' | 'position' | 'roleIds'
 >) => ({
   id,

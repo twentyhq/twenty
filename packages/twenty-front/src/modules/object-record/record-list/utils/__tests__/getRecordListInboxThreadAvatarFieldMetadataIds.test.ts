@@ -11,7 +11,7 @@ describe('getRecordListInboxThreadAvatarFieldMetadataIds', () => {
   it('should return the fields holding the members of an inbox thread', () => {
     expect(
       getRecordListInboxThreadAvatarFieldMetadataIds({
-        nameSingular: StandardObjectNameSingular.AgentChatThread,
+        nameSingular: StandardObjectNameSingular.InboxThread,
         fields,
       }),
     ).toEqual(['workspace-member-id', 'writer-workspace-member-ids-id']);

@@ -12,7 +12,7 @@ import {
 import { stopGenerateQueryFactory } from 'test/integration/ai/utils/stop-generate-query-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { type ScriptedModelResponse } from 'test/utils/scripted-model-response.type';
-import { isAgentChatTurnEndEvent } from 'twenty-shared/ai';
+import { isAgentTurnEndEvent } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AGENT_RUN_STOPPED_ERROR } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-run-stopped-error.constant';
@@ -132,7 +132,7 @@ describe('stopGenerate (integration)', () => {
 
       expectStopped(await generation, runId);
 
-      await waitForOrThrow(() => stream.events.some(isAgentChatTurnEndEvent));
+      await waitForOrThrow(() => stream.events.some(isAgentTurnEndEvent));
     } finally {
       await stream.close();
     }

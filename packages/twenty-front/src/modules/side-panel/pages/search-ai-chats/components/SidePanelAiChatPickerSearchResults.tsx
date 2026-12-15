@@ -36,7 +36,7 @@ export const SidePanelAiChatPickerSearchResults = ({
   const [isLoadingMoreChats, setIsLoadingMoreChats] = useState(false);
   const { records, loading, hasNextPage, error, fetchMoreRecords, refetch } =
     useFindManyRecords<AiChatThreadRecord>({
-      objectNameSingular: StandardObjectNameSingular.AgentChatThread,
+      objectNameSingular: StandardObjectNameSingular.InboxThread,
       recordGqlFields: AI_CHAT_PICKER_RECORD_GQL_FIELDS,
       filter: getAiChatThreadSearchFilter({
         searchTerm,
