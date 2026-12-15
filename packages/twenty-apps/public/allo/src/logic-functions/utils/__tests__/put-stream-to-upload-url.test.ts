@@ -1,5 +1,7 @@
 import { createServer, type Server } from 'node:http';
 
+import { isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { putStreamToUploadUrlOrThrow } from 'src/logic-functions/utils/put-stream-to-upload-url.util';
@@ -26,7 +28,7 @@ const startUploadServer = async (status: number) => {
 
   const address = server.address();
 
-  if (address === null || typeof address === 'string') {
+  if (!isDefined(address) || isString(address)) {
     throw new Error('The upload server has no port');
   }
 

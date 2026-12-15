@@ -117,7 +117,10 @@ export class AlloCallRecordingSyncService {
     call,
     findRecordingDownloadUrlOrThrow,
   }: {
-    call: AlloCallCompletedEvent;
+    call: Pick<
+      AlloCallCompletedEvent,
+      'id' | 'hasRecording' | 'recordingDownloadUrl'
+    >;
     findRecordingDownloadUrlOrThrow: () => Promise<string | null>;
   }): Promise<CallRecordingAudioFile[] | null> {
     if (!call.hasRecording) {
