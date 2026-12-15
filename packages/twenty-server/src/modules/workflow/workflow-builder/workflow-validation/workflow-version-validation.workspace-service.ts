@@ -8,17 +8,19 @@ import {
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
 
+import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { OBJECT_TARGETING_ACTION_TYPES } from 'src/modules/workflow/workflow-builder/workflow-validation/constants/object-targeting-action-types.constant';
 import {
   WorkflowVersionValidationException,
   WorkflowVersionValidationExceptionCode,
 } from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
-import { getCodeStepSyntaxIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-code-step-syntax-issues.util';
+import { getCodeStepCompilationIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-code-step-compilation-issues.util';
 import { getWorkflowRecordStepMetadataIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-workflow-record-step-metadata-issues.util';
 import { validateWorkflowAiAgentStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-ai-agent-step.util';
 import { validateWorkflowClassifyStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-classify-step.util';
 import { validateWorkflowConversationStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-conversation-step.util';
+import { buildCodeStepTranspileParams } from 'src/modules/workflow/workflow-executor/workflow-actions/code/utils/build-code-step-transpile-params.util';
 import { isWorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/code/guards/is-workflow-code-action.guard';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
@@ -31,6 +33,7 @@ const isBlockingActivation = (issue: WorkflowValidationIssue): boolean =>
 export class WorkflowVersionValidationWorkspaceService {
   constructor(
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
+    private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
   ) {}
 
   // Legacy versions written before the write-time gate can still hold malformed content, so both malformed and
@@ -94,9 +97,15 @@ export class WorkflowVersionValidationWorkspaceService {
 
     const codeStepIssues = (
       await Promise.all(
-        steps
-          .filter(isWorkflowCodeAction)
-          .map((step) => getCodeStepSyntaxIssues(step)),
+        steps.filter(isWorkflowCodeAction).map((step) =>
+          getCodeStepCompilationIssues({
+            step,
+            transpile: (code) =>
+              this.logicFunctionExecutorService.transpile(
+                buildCodeStepTranspileParams(code),
+              ),
+          }),
+        ),
       )
     ).flat();
 

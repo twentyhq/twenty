@@ -13,6 +13,7 @@ import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
+import { buildCodeStepTranspileParams } from 'src/modules/workflow/workflow-executor/workflow-actions/code/utils/build-code-step-transpile-params.util';
 
 const CODE_STEP_BUILD_LOCK_OPTIONS = {
   ttl: 60_000,
@@ -113,12 +114,7 @@ export class CodeStepRunnerService {
         }
 
         const { builtCode } = await this.logicFunctionExecutorService.transpile(
-          {
-            targetRuntime: LOGIC_FUNCTION_RUNTIME,
-            sourceCode: code,
-            sourceFileName: 'index.ts',
-            builtFileName: 'index.mjs',
-          },
+          buildCodeStepTranspileParams(code),
         );
 
         await this.logicFunctionResourceService.uploadBuiltFile({
