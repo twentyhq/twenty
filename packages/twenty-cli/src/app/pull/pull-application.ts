@@ -16,7 +16,9 @@ import { preserveNestedPullEntities } from '@/app/pull/preserve-nested-pull-enti
 import { reconcilePullBaseManifest } from '@/app/pull/reconcile-pull-base-manifest';
 import { createPullBaseWrite } from '@/app/pull/create-pull-base-write';
 import { readTargetBoundPullBase } from '@/app/pull/read-target-bound-pull-base';
+import { resolveAppDerivedUniversalIdentifierHelpers } from '@/app/project/resolve-app-derived-universal-identifier-helpers';
 import { resolveAppSystemPermissionFlag } from '@/app/project/resolve-app-system-permission-flag';
+import { buildDerivedUniversalIdentifierCalls } from '@/app/pull/build-derived-universal-identifier-calls';
 import { type PullAppOptions, type PullAppResult } from '@/app/pull/types';
 import { type ToolingResult } from '@/app/types/tooling-result.type';
 import { CliError } from '@/output/cli-error';
@@ -76,6 +78,8 @@ export const pullApplication = async (
       scannedFiles,
       baseEntities,
     });
+    const applicationUniversalIdentifier =
+      applicationExport.application.universalIdentifier;
     const plan = planPullWrites({
       entities,
       baseEntities,
@@ -83,6 +87,14 @@ export const pullApplication = async (
       workspaceUniversalIdentifiers,
       unreconciledUniversalIdentifiers: unreconciledBaseIdentifiers,
       localCodeStepFilesByWorkflowPath,
+      derivedUniversalIdentifiers: {
+        applicationUniversalIdentifier,
+        callByUniversalIdentifier: buildDerivedUniversalIdentifierCalls({
+          applicationUniversalIdentifier,
+          manifests: [manifest, baseManifest].filter(isDefined),
+          helpers: resolveAppDerivedUniversalIdentifierHelpers(appPath),
+        }),
+      },
     });
     const protectedIdentifiers = new Set<string>();
 
