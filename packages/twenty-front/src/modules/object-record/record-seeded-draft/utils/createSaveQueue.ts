@@ -20,7 +20,6 @@ const startSave = (save: Save): Promise<unknown> => {
   }
 };
 
-// Runs saves one at a time, keeps only the latest waiting one, and retries network failures with backoff.
 export const createSaveQueue = ({
   onPendingChange,
   onSaveFailed,

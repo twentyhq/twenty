@@ -72,6 +72,7 @@ describe('usePersistedCampaignDraft', () => {
       objectNameSingular: 'messageCampaign',
       idToUpdate: campaignId,
       updateOneRecordInput: { subject: 'Typed locally' },
+      skipRetry: true,
     });
 
     const resyncKeyBeforeEcho = result.current.draftResyncKey;
@@ -138,6 +139,7 @@ describe('usePersistedCampaignDraft', () => {
       objectNameSingular: 'messageCampaign',
       idToUpdate: campaignId,
       updateOneRecordInput: { subject: 'Typed locally' },
+      skipRetry: true,
     });
   });
 

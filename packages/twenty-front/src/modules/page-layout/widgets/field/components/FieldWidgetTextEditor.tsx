@@ -69,6 +69,7 @@ export const FieldWidgetTextEditor = ({
         updateOneRecordInput: {
           [fieldName]: text,
         },
+        skipRetry: true,
       });
     },
   });
