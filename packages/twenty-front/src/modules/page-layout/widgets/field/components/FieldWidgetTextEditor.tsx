@@ -7,11 +7,7 @@ import { isFieldTextValue } from '@/object-record/record-field/ui/types/guards/i
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { TextArea } from '@/ui/input/components/TextArea';
 import { useAtomFamilySelectorState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorState';
-import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
-import { isDefined } from 'twenty-shared/utils';
-import { InlineBanner } from 'twenty-ui/components/feedback';
-import { IconAlertTriangle } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
@@ -34,7 +30,6 @@ export const FieldWidgetTextEditor = ({
   objectMetadataItem,
   recordId,
 }: FieldWidgetTextEditorProps) => {
-  const { t } = useLingui();
   const fieldName = fieldMetadataItem.name;
   const { updateOneRecord } = useUpdateOneRecord();
 
@@ -57,30 +52,29 @@ export const FieldWidgetTextEditor = ({
   );
   const fieldTextValue = isFieldTextValue(fieldValue) ? fieldValue : '';
 
-  const { draft, updateDraft, flush, saveFailureStatus, retryFailedSave } =
-    useRecordSeededDraft({
-      upstreamDraft: { text: fieldTextValue },
-      persistDebounceMs: PERSIST_DEBOUNCE_MS,
-      resetKey: `${recordId}-${fieldMetadataItem.id}`,
-      onPersist: ({ text }) => {
-        if (isRecordFieldReadOnly) {
-          return;
-        }
+  const { draft, updateDraft, flush } = useRecordSeededDraft({
+    upstreamDraft: { text: fieldTextValue },
+    persistDebounceMs: PERSIST_DEBOUNCE_MS,
+    resetKey: `${recordId}-${fieldMetadataItem.id}`,
+    onPersist: ({ text }) => {
+      if (isRecordFieldReadOnly === true) {
+        return;
+      }
 
-        setFieldValue(text);
+      setFieldValue(text);
 
-        return updateOneRecord({
-          objectNameSingular: objectMetadataItem.nameSingular,
-          idToUpdate: recordId,
-          updateOneRecordInput: {
-            [fieldName]: text,
-          },
-        });
-      },
-    });
+      return updateOneRecord({
+        objectNameSingular: objectMetadataItem.nameSingular,
+        idToUpdate: recordId,
+        updateOneRecordInput: {
+          [fieldName]: text,
+        },
+      });
+    },
+  });
 
   const handleChange = (text: string) => {
-    if (isRecordFieldReadOnly) {
+    if (isRecordFieldReadOnly === true) {
       return;
     }
 
@@ -90,22 +84,6 @@ export const FieldWidgetTextEditor = ({
 
   return (
     <StyledContainer>
-      {isDefined(saveFailureStatus) && (
-        <InlineBanner
-          status={saveFailureStatus === 'failed' ? 'error' : 'warning'}
-          layout="compact"
-          icon={<IconAlertTriangle aria-hidden="true" />}
-          action={
-            <InlineBanner.Action onClick={retryFailedSave}>
-              {t`Retry`}
-            </InlineBanner.Action>
-          }
-        >
-          {saveFailureStatus === 'failed'
-            ? t`Your latest changes could not be saved.`
-            : t`Your latest changes are not saved yet. Retrying automatically.`}
-        </InlineBanner>
-      )}
       <TextArea
         textAreaId={textAreaId}
         value={draft.text}

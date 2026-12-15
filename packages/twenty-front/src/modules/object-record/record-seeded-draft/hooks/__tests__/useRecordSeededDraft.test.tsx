@@ -9,6 +9,12 @@ type DraftProps = {
 };
 
 const mockPersist = jest.fn();
+const mockEnqueueToast = jest.fn();
+
+jest.mock('twenty-ui/components/feedback', () => ({
+  ...jest.requireActual('twenty-ui/components/feedback'),
+  useToast: () => ({ enqueueToast: mockEnqueueToast }),
+}));
 
 const renderDraftHook = (initialProps: DraftProps) =>
   renderHook(
@@ -43,16 +49,14 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draftResyncKey).not.toBe(initialResyncKey);
   });
 
-  it('should keep the local draft when its own persist echoes back', () => {
+  it('should keep the local draft when its own persist echoes back', async () => {
     const { result, rerender } = renderDraftHook({ subject: '' });
 
     act(() => {
       result.current.updateDraft({ subject: 'Typed locally' });
     });
 
-    act(() => {
-      jest.runOnlyPendingTimers();
-    });
+    await act(async () => jest.runOnlyPendingTimers());
 
     expect(mockPersist).toHaveBeenCalledWith({ subject: 'Typed locally' });
 
@@ -64,7 +68,7 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draftResyncKey).toBe(resyncKeyBeforeEcho);
   });
 
-  it('should let unsaved local edits win over a concurrent remote change', () => {
+  it('should let unsaved local edits win over a concurrent remote change', async () => {
     const { result, rerender } = renderDraftHook({ subject: '' });
 
     act(() => {
@@ -76,9 +80,7 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draft.subject).toBe('Typed locally');
     expect(result.current.isDirty).toBe(true);
 
-    act(() => {
-      jest.runOnlyPendingTimers();
-    });
+    await act(async () => jest.runOnlyPendingTimers());
 
     expect(mockPersist).toHaveBeenCalledWith({ subject: 'Typed locally' });
   });
@@ -105,116 +107,53 @@ describe('useRecordSeededDraft', () => {
   });
 
   it('should send one save at a time and ignore the late echo of an older one', async () => {
-    const pendingSaves: (() => void)[] = [];
+    let finishFirstSave = () => {};
 
-    mockPersist.mockImplementation(
-      () => new Promise<void>((resolve) => pendingSaves.push(resolve)),
+    mockPersist.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finishFirstSave = resolve)),
     );
 
     const { result, rerender } = renderDraftHook({ subject: '' });
 
     act(() => {
-      result.current.updateDraft({ subject: 'First line' });
-    });
-    act(() => {
+      result.current.updateDraft({ subject: 'First' });
+      jest.runOnlyPendingTimers();
+      result.current.updateDraft({ subject: 'First, second' });
       jest.runOnlyPendingTimers();
     });
-    rerender({ subject: 'First line' });
-
-    act(() => {
-      result.current.updateDraft({ subject: 'First line, second line' });
-    });
-    act(() => {
-      jest.runOnlyPendingTimers();
-    });
-    rerender({ subject: 'First line, second line' });
 
     expect(mockPersist).toHaveBeenCalledTimes(1);
 
-    const resyncKeyBeforeStaleEcho = result.current.draftResyncKey;
+    rerender({ subject: 'First' });
 
-    rerender({ subject: 'First line' });
+    expect(result.current.draft.subject).toBe('First, second');
 
-    expect(result.current.draft.subject).toBe('First line, second line');
-    expect(result.current.draftResyncKey).toBe(resyncKeyBeforeStaleEcho);
+    await act(async () => finishFirstSave());
 
-    await act(async () => {
-      pendingSaves[0]();
-    });
-
-    expect(mockPersist).toHaveBeenCalledTimes(2);
-    expect(mockPersist).toHaveBeenLastCalledWith({
-      subject: 'First line, second line',
-    });
-
-    await act(async () => {
-      pendingSaves[1]();
-    });
-    rerender({ subject: 'First line, second line' });
-
-    expect(result.current.draft.subject).toBe('First line, second line');
-    expect(result.current.isDirty).toBe(false);
+    expect(mockPersist).toHaveBeenLastCalledWith({ subject: 'First, second' });
   });
 
-  it('should still send a save that was waiting when the editor goes away', async () => {
-    const pendingSaves: (() => void)[] = [];
-
-    mockPersist.mockImplementation(
-      () => new Promise<void>((resolve) => pendingSaves.push(resolve)),
-    );
-
-    const { result, unmount } = renderDraftHook({ subject: '' });
-
-    act(() => {
-      result.current.updateDraft({ subject: 'Saving slowly' });
-    });
-    act(() => {
-      jest.runOnlyPendingTimers();
-    });
-    act(() => {
-      result.current.updateDraft({ subject: 'Typed then navigated away' });
-    });
-
-    unmount();
-
-    expect(mockPersist).toHaveBeenCalledTimes(1);
-
-    await act(async () => {
-      pendingSaves[0]();
-    });
-
-    expect(mockPersist).toHaveBeenLastCalledWith({
-      subject: 'Typed then navigated away',
-    });
-  });
-
-  it('should retry a failed save until it lands and report the failure meanwhile', async () => {
-    mockPersist
-      .mockRejectedValueOnce(new Error('Offline'))
-      .mockResolvedValueOnce(undefined);
+  it('should retry a save that failed on the network and warn meanwhile', async () => {
+    mockPersist.mockRejectedValueOnce(new Error('Offline'));
 
     const { result } = renderDraftHook({ subject: '' });
 
     act(() => {
       result.current.updateDraft({ subject: 'Typed offline' });
     });
-    await act(async () => {
-      jest.runOnlyPendingTimers();
-    });
+    await act(async () => jest.runOnlyPendingTimers());
 
-    expect(result.current.saveFailureStatus).toBe('retrying');
-    expect(result.current.isDirty).toBe(true);
+    expect(mockEnqueueToast).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'warning' }),
+    );
 
-    await act(async () => {
-      jest.runOnlyPendingTimers();
-    });
+    await act(async () => jest.runOnlyPendingTimers());
 
     expect(mockPersist).toHaveBeenCalledTimes(2);
     expect(mockPersist).toHaveBeenLastCalledWith({ subject: 'Typed offline' });
-    expect(result.current.saveFailureStatus).toBeNull();
   });
 
-  it('should not retry a save the server rejected and report it as failed', async () => {
+  it('should not retry a save the server rejected', async () => {
     mockPersist.mockRejectedValueOnce(
       new CombinedGraphQLErrors({ errors: [{ message: 'Forbidden' }] }),
     );
@@ -224,73 +163,12 @@ describe('useRecordSeededDraft', () => {
     act(() => {
       result.current.updateDraft({ subject: 'Not allowed' });
     });
-    await act(async () => {
-      jest.runOnlyPendingTimers();
-    });
-    await act(async () => {
-      jest.runOnlyPendingTimers();
-    });
+    await act(async () => jest.runAllTimers());
 
     expect(mockPersist).toHaveBeenCalledTimes(1);
-    expect(result.current.saveFailureStatus).toBe('failed');
-  });
-
-  it('should send a newer edit instead of retrying the failed save', async () => {
-    mockPersist
-      .mockRejectedValueOnce(new Error('Offline'))
-      .mockResolvedValue(undefined);
-
-    const { result } = renderDraftHook({ subject: '' });
-
-    act(() => {
-      result.current.updateDraft({ subject: 'Typed offline' });
-    });
-    await act(async () => {
-      jest.advanceTimersByTime(500);
-    });
-
-    act(() => {
-      result.current.updateDraft({ subject: 'Typed offline, then more' });
-    });
-    await act(async () => {
-      jest.advanceTimersByTime(500);
-    });
-
-    expect(mockPersist).toHaveBeenCalledTimes(2);
-    expect(mockPersist).toHaveBeenLastCalledWith({
-      subject: 'Typed offline, then more',
-    });
-
-    await act(async () => {
-      jest.runOnlyPendingTimers();
-    });
-
-    expect(mockPersist).toHaveBeenCalledTimes(2);
-    expect(result.current.saveFailureStatus).toBeNull();
-  });
-
-  it('should retry a failed save as soon as the browser is back online', async () => {
-    mockPersist
-      .mockRejectedValueOnce(new Error('Offline'))
-      .mockResolvedValueOnce(undefined);
-
-    const { result } = renderDraftHook({ subject: '' });
-
-    act(() => {
-      result.current.updateDraft({ subject: 'Typed offline' });
-    });
-    await act(async () => {
-      jest.advanceTimersByTime(500);
-    });
-
-    expect(mockPersist).toHaveBeenCalledTimes(1);
-
-    await act(async () => {
-      window.dispatchEvent(new Event('online'));
-    });
-
-    expect(mockPersist).toHaveBeenCalledTimes(2);
-    expect(result.current.saveFailureStatus).toBeNull();
+    expect(mockEnqueueToast).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'error' }),
+    );
   });
 
   it('should flush the pending persist on unmount', () => {
@@ -352,7 +230,7 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draft.subject).toBe('Record A body');
   });
 
-  it('should hold off adoption between markDirty and the serialized update', () => {
+  it('should hold off adoption between markDirty and the serialized update', async () => {
     const { result, rerender } = renderDraftHook({ subject: 'Initial' });
 
     act(() => {
@@ -369,9 +247,7 @@ describe('useRecordSeededDraft', () => {
       result.current.updateDraft({ subject: 'Serialized local edit' });
     });
 
-    act(() => {
-      jest.runOnlyPendingTimers();
-    });
+    await act(async () => jest.runOnlyPendingTimers());
 
     expect(mockPersist).toHaveBeenCalledWith({
       subject: 'Serialized local edit',

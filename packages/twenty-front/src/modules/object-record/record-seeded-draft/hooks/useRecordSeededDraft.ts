@@ -1,9 +1,10 @@
+import { useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { useToast } from 'twenty-ui/components/feedback';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { useListenToBrowserEvent } from '@/browser-event/hooks/useListenToBrowserEvent';
-import { type SaveFailureStatus } from '@/object-record/record-seeded-draft/types/SaveFailureStatus';
 import { isRetryableSaveError } from '@/object-record/record-seeded-draft/utils/isRetryableSaveError';
 
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
@@ -11,6 +12,7 @@ import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 const PERSIST_DEBOUNCE_MS = 500;
 const MAX_SAVE_RETRY_DELAY_MS = 30_000;
 const MAX_FAILED_SAVE_ATTEMPTS = 10;
+const SAVE_FAILED_TOAST_DEDUPE_KEY = 'record-seeded-draft-save-failed';
 
 type UseRecordSeededDraftArgs<TDraft extends object> = {
   upstreamDraft: TDraft;
@@ -52,6 +54,8 @@ export const useRecordSeededDraft = <TDraft extends object>({
   persistDebounceMs = PERSIST_DEBOUNCE_MS,
   resetKey,
 }: UseRecordSeededDraftArgs<TDraft>) => {
+  const { t } = useLingui();
+  const { enqueueToast } = useToast();
   const [draft, setDraft] = useState<TDraft>(upstreamDraft);
   const [lastUpstreamDraft, setLastUpstreamDraft] =
     useState<TDraft>(upstreamDraft);
@@ -60,8 +64,6 @@ export const useRecordSeededDraft = <TDraft extends object>({
   const [resetGeneration, setResetGeneration] = useState(0);
   const [hasUncommittedEdit, setHasUncommittedEdit] = useState(false);
   const [isSavePending, setIsSavePending] = useState(false);
-  const [saveFailureStatus, setSaveFailureStatus] =
-    useState<SaveFailureStatus | null>(null);
   // oxlint-disable-next-line twenty/no-state-useref
   const saveQueueRef = useRef<SaveQueue>({
     isSaving: false,
@@ -101,8 +103,6 @@ export const useRecordSeededDraft = <TDraft extends object>({
     };
 
     const handleSaveSucceeded = () => {
-      setSaveFailureStatus(null);
-
       if (!runNextSave()) {
         setIsSavePending(false);
       }
@@ -112,23 +112,27 @@ export const useRecordSeededDraft = <TDraft extends object>({
       saveQueue.failedAttempts += 1;
 
       if (runNextSave()) {
-        setSaveFailureStatus('retrying');
         return;
       }
-
-      saveQueue.failedSave = save;
 
       const shouldRetry =
         isRetryableSaveError(error) &&
         saveQueue.failedAttempts < MAX_FAILED_SAVE_ATTEMPTS;
 
+      enqueueToast({
+        status: shouldRetry ? 'warning' : 'error',
+        dedupeKey: SAVE_FAILED_TOAST_DEDUPE_KEY,
+        children: shouldRetry
+          ? t`Your latest changes are not saved yet. Retrying automatically.`
+          : t`Your latest changes could not be saved.`,
+      });
+
       if (!shouldRetry) {
-        setSaveFailureStatus('failed');
         setIsSavePending(false);
         return;
       }
 
-      setSaveFailureStatus('retrying');
+      saveQueue.failedSave = save;
       saveQueue.retryTimeoutId = setTimeout(
         retryFailedSave,
         Math.min(
@@ -222,7 +226,5 @@ export const useRecordSeededDraft = <TDraft extends object>({
       isSavePending ||
       !isDeeplyEqual(draft, lastUpstreamDraft),
     draftResyncKey: resyncCount,
-    saveFailureStatus,
-    retryFailedSave,
   };
 };

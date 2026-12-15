@@ -33,8 +33,7 @@ import { styled } from '@linaria/react';
 import { type Editor } from '@tiptap/core';
 import { Key } from 'ts-key-enum';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
-import { InlineBanner, useToast } from 'twenty-ui/components/feedback';
-import { IconAlertTriangle } from 'twenty-ui/icon';
+import { useToast } from 'twenty-ui/components/feedback';
 import { useDebouncedCallback } from 'use-debounce';
 import { useLingui } from '@lingui/react/macro';
 import { FileFolder } from '~/generated-metadata/graphql';
@@ -141,49 +140,43 @@ export const RichTextFieldEditor = ({
     });
   };
 
-  const {
-    updateDraft,
-    markDirty,
-    flush,
-    draftResyncKey,
-    saveFailureStatus,
-    retryFailedSave,
-  } = useRecordSeededDraft({
-    upstreamDraft: {
-      tiptap: stripRichTextFileUrlTokens(
-        getRichTextFieldSerializedContent(fieldValue) ?? '',
-      ),
-    },
-    persistDebounceMs: 300,
-    resetKey: recordId,
-    onPersist: ({ tiptap }) => {
-      if (isRecordFieldReadOnly) {
-        return;
-      }
+  const { updateDraft, markDirty, flush, draftResyncKey } =
+    useRecordSeededDraft({
+      upstreamDraft: {
+        tiptap: stripRichTextFileUrlTokens(
+          getRichTextFieldSerializedContent(fieldValue) ?? '',
+        ),
+      },
+      persistDebounceMs: 300,
+      resetKey: recordId,
+      onPersist: ({ tiptap }) => {
+        if (isRecordFieldReadOnly) {
+          return;
+        }
 
-      const files = computeRichTextFieldFilesToPersist({
-        listedFiles,
-        uploadedFiles,
-        serializedDocument: tiptap,
-      });
-      const richTextValue: FieldRichTextValue = {
-        blocknote: null,
-        markdown: null,
-        tiptap,
-        ...(isDefined(files) && { files }),
-      };
+        const files = computeRichTextFieldFilesToPersist({
+          listedFiles,
+          uploadedFiles,
+          serializedDocument: tiptap,
+        });
+        const richTextValue: FieldRichTextValue = {
+          blocknote: null,
+          markdown: null,
+          tiptap,
+          ...(isDefined(files) && { files }),
+        };
 
-      if (onPersistBody) {
-        return onPersistBody(richTextValue);
-      }
+        if (onPersistBody) {
+          return onPersistBody(richTextValue);
+        }
 
-      return updateOneRecord({
-        idToUpdate: recordId,
-        objectNameSingular,
-        updateOneRecordInput: { [fieldName]: richTextValue },
-      });
-    },
-  });
+        return updateOneRecord({
+          idToUpdate: recordId,
+          objectNameSingular,
+          updateOneRecordInput: { [fieldName]: richTextValue },
+        });
+      },
+    });
 
   const handleBodyChange = (newSerializedDocument: string) => {
     const oldRecord = store.get(recordStoreFamilyState.atomFamily(recordId));
@@ -298,22 +291,6 @@ export const RichTextFieldEditor = ({
 
   return (
     <StyledEditorContainer>
-      {isDefined(saveFailureStatus) && (
-        <InlineBanner
-          status={saveFailureStatus === 'failed' ? 'error' : 'warning'}
-          layout="compact"
-          icon={<IconAlertTriangle aria-hidden="true" />}
-          action={
-            <InlineBanner.Action onClick={retryFailedSave}>
-              {t`Retry`}
-            </InlineBanner.Action>
-          }
-        >
-          {saveFailureStatus === 'failed'
-            ? t`Your latest changes could not be saved.`
-            : t`Your latest changes are not saved yet. Retrying automatically.`}
-        </InlineBanner>
-      )}
       <AdvancedTextEditor
         editor={editor}
         readonly={isRecordFieldReadOnly}
