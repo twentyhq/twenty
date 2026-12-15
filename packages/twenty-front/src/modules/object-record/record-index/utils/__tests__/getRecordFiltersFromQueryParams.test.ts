@@ -22,9 +22,16 @@ if (!isDefined(nameFieldMetadataItem)) {
 
 describe('getRecordFiltersFromQueryParams', () => {
   it('should put filter group filters first, then the mapped URL filters', () => {
-    const filterGroupRecordFilter = {
+    const filterGroupRecordFilter: RecordFilter = {
       id: 'filter-group-filter',
-    } as RecordFilter;
+      fieldMetadataId: nameFieldMetadataItem.id,
+      value: 'acme',
+      displayValue: 'acme',
+      type: 'TEXT',
+      operand: ViewFilterOperand.IS,
+      label: 'Name',
+      recordFilterGroupId: 'filter-group',
+    };
 
     const recordFilters = getRecordFiltersFromQueryParams({
       filterGroupRecordFilters: [filterGroupRecordFilter],
