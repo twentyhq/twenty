@@ -6,6 +6,7 @@ import { type createStore } from 'jotai';
 import {
   type AgentChatSubscriptionEvent,
   type ExtendedUIMessage,
+  isAgentChatTurnEndEvent,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -245,6 +246,10 @@ export const openAiChatThreadStream = ({
 
       case 'stream-ended':
       case 'message-persisted': {
+        if (isAgentChatTurnEndEvent(event)) {
+          firstLiveSeq = null;
+        }
+
         resetStreamProcessing();
         refetchMessages();
         break;

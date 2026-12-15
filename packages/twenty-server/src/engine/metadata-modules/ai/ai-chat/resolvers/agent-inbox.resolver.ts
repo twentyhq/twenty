@@ -105,9 +105,9 @@ export class AgentInboxResolver {
 
     // Without members, the conversation is marked done in its channel
     if (!isDefined(input.workspaceMemberIds)) {
-      await this.triageService.applyToChannelCopy({
-        threadId: input.threadId,
-        change: { action: AgentChatInboxAction.ARCHIVE },
+      await this.triageService.applyToChannelCopies({
+        threadIds: [input.threadId],
+        action: AgentChatInboxAction.ARCHIVE,
         authContext,
         isCallerInboxKept: true,
       });
