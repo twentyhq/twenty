@@ -656,12 +656,12 @@ msgstr "{fieldCount}-kohteen {allowedFieldCount}"
 #. js-lingui-id: 58Yel5
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "{amount} / account"
-msgstr ""
+msgstr "{amount} / tili"
 
 #. js-lingui-id: wYcsdO
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "{amount} / member"
-msgstr ""
+msgstr "{amount} / jäsen"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -2308,7 +2308,7 @@ msgstr "Aktiivinen"
 #. js-lingui-id: P8Gux2
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Active and trialing subscriptions today, whatever the selected period"
-msgstr ""
+msgstr "Aktiiviset ja kokeilujaksolla olevat tilaukset tänään valitusta ajanjaksosta riippumatta"
 
 #. js-lingui-id: Mue4oc
 #: src/pages/settings/developers/SettingsDevelopers.tsx
@@ -2318,7 +2318,7 @@ msgstr "Sinun tai tiimisi luomat aktiiviset API-avaimet."
 #. js-lingui-id: O5viXu
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Active subscriptions"
-msgstr ""
+msgstr "Aktiiviset tilaukset"
 
 #. js-lingui-id: QHjErc
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthAccountSyncCountersTable.tsx
@@ -7348,6 +7348,7 @@ msgstr "Leikepöytä edellyttää suojattua yhteyttä (HTTPS). Avaa tämä sovel
 #: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -8345,6 +8346,7 @@ msgstr "Säilö"
 
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
+#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 msgid "Contains"
 msgstr "Sisältää"
 
@@ -8758,7 +8760,7 @@ msgstr "Omistukseen ottamista ei voitu saattaa loppuun. Yritä uudelleen."
 #. js-lingui-id: FbccpN
 #: src/modules/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState.ts
 msgid "Could not confirm the inbox update."
-msgstr ""
+msgstr "Saapuneet-kansion päivitystä ei voitu vahvistaa."
 
 #. js-lingui-id: VVRHmR
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
@@ -13534,7 +13536,7 @@ msgstr "Jokainen"
 #. js-lingui-id: xifp8S
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 msgid "Everyone in {workspaceName}"
-msgstr ""
+msgstr "Kaikki kohteessa {workspaceName}"
 
 #. js-lingui-id: 2/si3Y
 #: src/modules/object-record/record-sharing/utils/getRecordSharingGeneralAccess.ts
@@ -20435,7 +20437,7 @@ msgstr "Kuukausittain päivänä {startDayOfMonth}"
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Monthly recurring revenue"
-msgstr ""
+msgstr "Kuukausittainen toistuva liikevaihto"
 
 #. js-lingui-id: 6jefe3
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityPluralLabel.ts
@@ -20641,7 +20643,7 @@ msgstr "Siirtää käynnissä olevan kokeilujakson päättymisen tähän päivä
 #. js-lingui-id: KL/6rB
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "MRR"
-msgstr ""
+msgstr "Kuukausittainen toistuva liikevaihto"
 
 #. js-lingui-id: TpHstq
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -21594,7 +21596,7 @@ msgstr "Ei puhelutallennetta"
 #. js-lingui-id: OIYY7H
 #: src/modules/page-layout/widgets/call-recording-summary/components/CallRecordingSummaryBody.tsx
 msgid "No call recording exists yet."
-msgstr ""
+msgstr "Puhelutallennetta ei vielä ole."
 
 #. js-lingui-id: c3+z7H
 #: src/modules/object-record/record-field/ui/form-types/components/FormCallingCodeSelectInput.tsx
@@ -22337,7 +22339,7 @@ msgstr "Tälle tallenteelle ei ole saatavilla transkriptiota."
 #. js-lingui-id: AnNDel
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingTranscriptBody.tsx
 msgid "No transcript is available yet."
-msgstr ""
+msgstr "Transkriptiota ei ole vielä saatavilla."
 
 #. js-lingui-id: ZCTuAQ
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
@@ -25042,7 +25044,7 @@ msgstr "Edellinen arvo:"
 #. js-lingui-id: a7u1N9
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Price"
-msgstr ""
+msgstr "Hinta"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -25360,7 +25362,7 @@ msgstr "Määrä"
 #. js-lingui-id: mL+KVF
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Quantity × unit price of active subscriptions, trials excluded, yearly prices spread over 12 months"
-msgstr ""
+msgstr "Aktiivisten tilausten määrä × yksikköhinta, kokeilut eivät sisälly, vuosihinnat jaettu 12 kuukaudelle"
 
 #. js-lingui-id: 2vudsu
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
@@ -27400,7 +27402,7 @@ msgstr "Suorita työnkulku ja palaa tänne nähdäksesi sen suoritukset"
 #. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run AI agents and start AI chats"
-msgstr ""
+msgstr "Suorita tekoälyagentteja ja aloita tekoälykeskusteluja"
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -27815,7 +27817,7 @@ msgstr "Etsi {lowerCaseTypeLabel}..."
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 msgid "Search {targetObjectLabelPlural}"
-msgstr ""
+msgstr "Hae {targetObjectLabelPlural}"
 
 #. js-lingui-id: g2dQp/
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
@@ -28398,7 +28400,7 @@ msgstr "Näytä kaikki tähän kalenteritapahtumaan liitetyt puhelutallenteet"
 #. js-lingui-id: JEdasY
 #: src/modules/page-layout/widgets/call-recording/components/WidgetActionCallRecordingSeeAll.tsx
 msgid "See all call recordings linked to this call"
-msgstr ""
+msgstr "Näytä kaikki tähän puheluun liitetyt puhelutallenteet"
 
 #. js-lingui-id: B5odfQ
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -28524,7 +28526,7 @@ msgstr "Valitse {fieldLabel}"
 #. js-lingui-id: f4ujs0
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
 msgid "Select {targetObjectLabelPlural}"
-msgstr ""
+msgstr "Valitse {targetObjectLabelPlural}"
 
 #. js-lingui-id: XjisK1
 #: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
@@ -28697,7 +28699,7 @@ msgstr "Valitse kaikki tietueet"
 #. js-lingui-id: V5+/vK
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 msgid "Select all results"
-msgstr ""
+msgstr "Valitse kaikki tulokset"
 
 #. js-lingui-id: /fhMKz
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderCheckboxColumn.tsx
@@ -29926,7 +29928,7 @@ msgstr "Ohita silti"
 #. js-lingui-id: 8TUMYo
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 msgid "Skip creating a Name field"
-msgstr ""
+msgstr "Ohita Nimi-kentän luominen"
 
 #. js-lingui-id: TyudBs
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -33853,7 +33855,7 @@ msgstr "Yksikkö"
 #. js-lingui-id: phPGy4
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Unit price"
-msgstr ""
+msgstr "Yksikköhinta"
 
 #. js-lingui-id: Eh7Dql
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -33956,7 +33958,7 @@ msgstr "Tuntematon jäsennysvirhe"
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 msgid "Unknown record"
-msgstr ""
+msgstr "Tuntematon tietue"
 
 #. js-lingui-id: lZSo+Q
 #: src/modules/activities/emails/components/EmailThreadMessageSender.tsx
@@ -35963,7 +35965,7 @@ msgstr "Mitä tähän kenttään tulee?"
 #. js-lingui-id: pMq6de
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 msgid "What should this object track?"
-msgstr ""
+msgstr "Mitä tämän objektin tulisi seurata?"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -36552,12 +36554,12 @@ msgstr "Työtilat"
 #. js-lingui-id: fCq9SZ
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Workspaces in trial, not billed yet"
-msgstr ""
+msgstr "Kokeilujaksolla olevat työtilat, joita ei vielä laskuteta"
 
 #. js-lingui-id: w5cxnN
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Workspaces paying for at least one price of this app today"
-msgstr ""
+msgstr "Työtilat, jotka maksavat tänään vähintään yhden tämän sovelluksen hinnan"
 
 #. js-lingui-id: 33fb3H
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminUpgradeStatusListCard.tsx

@@ -287,7 +287,7 @@ msgstr "Постачальник підключення з такою назво
 #. js-lingui-id: mxoS4O
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
-msgstr ""
+msgstr "Постачальника підключення без URL ресурсу можна пов’язати лише під час створення сервера MCP"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -709,7 +709,7 @@ msgstr "Вихідне поле фільтра вибору має бути по
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 #: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
 msgid "A signed-in chat or MCP session is required."
-msgstr ""
+msgstr "Потрібен сеанс чату або MCP із виконаним входом."
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -3614,7 +3614,7 @@ msgstr "Виберіть поле зв'язку «багато-до-одного
 #. js-lingui-id: iRjTN5
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a number, currency or rating field."
-msgstr ""
+msgstr "Виберіть числове поле, поле валюти або рейтингу."
 
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3641,6 +3641,11 @@ msgstr "Виберіть спільний вигляд віджета «Поля
 #. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a text, emails, phones, links or full name field."
+msgstr "Виберіть поле тексту, електронних адрес, телефонів, посилань або повного імені."
+
+#. js-lingui-id: k5OdFo
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a true/false field."
 msgstr ""
 
 #. js-lingui-id: LSi09r
@@ -3744,7 +3749,7 @@ msgstr "Виберіть поле вибору, з якого надходять
 #. js-lingui-id: XXRLNP
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose the whole field, not one of its parts."
-msgstr ""
+msgstr "Виберіть усе поле, а не одну з його частин."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -4205,12 +4210,12 @@ msgstr "Поле oauthConfig.{label} постачальника підключе
 #. js-lingui-id: H1FT5k
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
 msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
-msgstr ""
+msgstr "Постачальник підключення oauthDiscoveryConfig.resourceUrl не можна змінити після створення: оголосіть нового постачальника підключення з новим universalIdentifier"
 
 #. js-lingui-id: gjRoKq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
 msgid "Connection provider resource URL cannot be changed"
-msgstr ""
+msgstr "URL ресурсу постачальника підключення не можна змінити"
 
 #. js-lingui-id: zPRwem
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -10621,7 +10626,7 @@ msgstr "Неканонічні поля подання не підтримуют
 #. js-lingui-id: /KdbPi
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "None of the people you picked can reply in this chat. Add {INBOX_ASSISTANT_NAME} or someone who can reply."
-msgstr ""
+msgstr "Жодна з вибраних вами людей не може відповідати в цьому чаті. Додайте {INBOX_ASSISTANT_NAME} або когось, хто може відповідати."
 
 #. js-lingui-id: a78k8n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11193,7 +11198,7 @@ msgstr "Лише count, sum, average, min і max можуть агрегуват
 #. js-lingui-id: zs/Ozz
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service.ts
 msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
-msgstr ""
+msgstr "Лише \"Готово\", \"Перемістити до вхідних\" і \"Відкласти\" з указаним часом застосовуються до каналу."
 
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
@@ -12741,7 +12746,7 @@ msgstr "Запис"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Recording"
-msgstr ""
+msgstr "Запис"
 
 #. js-lingui-id: lTGIDF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -13729,7 +13734,7 @@ msgstr "Зберегти інформаційну панель"
 #. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Saving a component requires a workspace member."
-msgstr ""
+msgstr "Для збереження компонента потрібен учасник робочого простору."
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -15734,17 +15739,17 @@ msgstr "MCP-сервер надає забагато інструментів д
 #. js-lingui-id: efDL8h
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
 msgid "The MCP server URL is not served by the connection provider resource URL"
-msgstr ""
+msgstr "URL-адресу сервера MCP не обслуговує URL-адреса ресурсу постачальника підключення"
 
 #. js-lingui-id: VcIRTY
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "The MCP server URL must match its connection provider."
-msgstr ""
+msgstr "URL-адреса сервера MCP має відповідати своєму постачальнику підключення."
 
 #. js-lingui-id: ms0huf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
 msgid "The MCP server URL must match the connection provider resource URL"
-msgstr ""
+msgstr "URL-адреса сервера MCP має відповідати URL-адресі ресурсу постачальника підключення"
 
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
@@ -16490,7 +16495,7 @@ msgstr "Це з'єднання не дозволене."
 #. js-lingui-id: TB5RU2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "This connection provider can only be linked when the MCP server is created"
-msgstr ""
+msgstr "Цей постачальник підключення можна пов’язати лише під час створення сервера MCP"
 
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -17012,13 +17017,13 @@ msgstr "Цю роль неможливо змінити, оскільки вон
 #. js-lingui-id: FdQKsX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace"
-msgstr ""
+msgstr "Цей ідентифікатор ролі зарезервовано для робочого простору"
 
 #. js-lingui-id: muNXSW
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace."
-msgstr ""
+msgstr "Цей ідентифікатор ролі зарезервовано для робочого простору."
 
 #. js-lingui-id: ujHiJC
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts

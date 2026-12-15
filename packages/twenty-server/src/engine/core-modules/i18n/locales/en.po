@@ -3638,6 +3638,11 @@ msgstr "Choose a shared Fields widget view on the record page object."
 msgid "Choose a text, emails, phones, links or full name field."
 msgstr "Choose a text, emails, phones, links or full name field."
 
+#. js-lingui-id: k5OdFo
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a true/false field."
+msgstr "Choose a true/false field."
+
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
