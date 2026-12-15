@@ -1,6 +1,7 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { useRelevantRecordsGqlFields } from '@/object-record/record-field/hooks/useRelevantRecordsGqlFields';
+import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useFindManyRecordIndexTableParams } from '@/object-record/record-index/hooks/useFindManyRecordIndexTableParams';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
@@ -15,6 +16,7 @@ export const useRecordIndexTableQuery = ({
   objectNameSingular,
   additionalFieldMetadataIds = [],
 }: UseRecordIndexTableQueryArgs) => {
+  const { recordIndexId } = useRecordIndexContextOrThrow();
   const params = useFindManyRecordIndexTableParams(objectNameSingular);
 
   const { objectMetadataItem } = useObjectMetadataItem({
@@ -50,6 +52,7 @@ export const useRecordIndexTableQuery = ({
   } = useFindManyRecords({
     ...params,
     recordGqlFields,
+    recordIndexId,
     shouldPreserveLoadedPages: true,
   });
 

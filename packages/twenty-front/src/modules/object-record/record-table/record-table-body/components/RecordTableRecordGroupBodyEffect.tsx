@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { useListenToScopedRelationRecordOperation } from '@/object-record/record-column-scope/hooks/useListenToScopedRelationRecordOperation';
 import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/states/lastShowPageRecordId';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useCurrentRecordGroupId } from '@/object-record/record-group/hooks/useCurrentRecordGroupId';
@@ -10,14 +11,14 @@ import { RECORD_TABLE_ROW_HEIGHT } from '@/object-record/record-table/constants/
 import { useRecordTableContextOrThrow } from '@/object-record/record-table/contexts/RecordTableContext';
 import { useSetRecordTableData } from '@/object-record/record-table/hooks/internal/useSetRecordTableData';
 import { isRecordTableInitialLoadingComponentState } from '@/object-record/record-table/states/isRecordTableInitialLoadingComponentState';
+import { SSE_RESYNC_DEBOUNCE_TIME_IN_MS } from '@/sse-db-event/constants/SseResyncDebounceTimeInMs';
 import { useScrollToPosition } from '@/ui/utilities/scroll/hooks/useScrollToPosition';
 import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentFamilyState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { isNonEmptyString } from '@sniptt/guards';
 
 export const RecordTableRecordGroupBodyEffect = () => {
-  const { objectNameSingular } = useRecordTableContextOrThrow();
-  const { recordTableId } = useRecordTableContextOrThrow();
+  const { objectNameSingular, recordTableId } = useRecordTableContextOrThrow();
 
   const setRecordTableData = useSetRecordTableData({
     recordTableId,
@@ -29,8 +30,14 @@ export const RecordTableRecordGroupBodyEffect = () => {
 
   const recordGroupId = useCurrentRecordGroupId();
 
-  const { records, loading, hasNextPage } = useRecordIndexTableQuery({
+  const { records, loading, hasNextPage, refetch } = useRecordIndexTableQuery({
     objectNameSingular,
+  });
+
+  useListenToScopedRelationRecordOperation({
+    objectNameSingular,
+    onScopedRelationRecordOperation: () => void refetch(),
+    debounceTimeInMs: SSE_RESYNC_DEBOUNCE_TIME_IN_MS,
   });
 
   const setRecordIndexHasFetchedAllRecordsByGroup =
@@ -78,5 +85,5 @@ export const RecordTableRecordGroupBodyEffect = () => {
     }
   }, [lastShowPageRecordId, records, scrollToPosition]);
 
-  return <></>;
+  return null;
 };

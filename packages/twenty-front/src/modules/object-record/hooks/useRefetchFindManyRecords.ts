@@ -9,8 +9,10 @@ type FindManyRecordsQuery = ObservableQuery<RecordGqlOperationFindManyResult>;
 
 export const useRefetchFindManyRecords = ({
   objectMetadataNamePlural,
+  recordIndexId,
 }: {
   objectMetadataNamePlural: string;
+  recordIndexId?: string;
 }) => {
   const apolloCoreClient = useApolloCoreClient();
 
@@ -58,7 +60,11 @@ export const useRefetchFindManyRecords = ({
       onQueryUpdated: (observableQuery: FindManyRecordsQuery) => {
         const { options, variables } = observableQuery;
 
-        if (options.fetchPolicy === 'standby') {
+        if (
+          options.fetchPolicy === 'standby' ||
+          (isDefined(recordIndexId) &&
+            options.context?.recordIndexId !== recordIndexId)
+        ) {
           return false;
         }
 

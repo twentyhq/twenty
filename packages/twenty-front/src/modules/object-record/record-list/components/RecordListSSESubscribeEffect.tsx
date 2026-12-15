@@ -10,7 +10,7 @@ export const RecordListSSESubscribeEffect = () => {
     RecordListComponentInstanceContext,
   );
 
-  const { objectNameSingular, objectMetadataItem } =
+  const { objectNameSingular, objectMetadataItem, recordIndexId } =
     useRecordIndexContextOrThrow();
 
   const { filter, orderBy } =
@@ -20,6 +20,7 @@ export const RecordListSSESubscribeEffect = () => {
 
   const { refetchFindManyRecords } = useRefetchFindManyRecords({
     objectMetadataNamePlural: objectMetadataItem.namePlural,
+    recordIndexId,
   });
 
   const queryId = `record-list-${recordListId}`;
