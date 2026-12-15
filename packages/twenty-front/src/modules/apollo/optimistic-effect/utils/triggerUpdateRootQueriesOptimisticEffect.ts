@@ -98,6 +98,8 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
             edges: rootQueryNextEdges,
             orderBy: rootQueryOrderBy,
             readCacheField: readField,
+            objectMetadataItem,
+            objectMetadataItems,
           });
         }
 

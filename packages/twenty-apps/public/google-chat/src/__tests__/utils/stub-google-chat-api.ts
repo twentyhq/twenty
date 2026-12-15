@@ -1,0 +1,73 @@
+import { type JSONWebKeySet } from 'jose';
+import { isDefined } from 'twenty-sdk/utils';
+import { vi } from 'vitest';
+
+import { GOOGLE_ID_TOKEN_KEYS_URL } from 'src/logic-functions/constants/google-id-token-keys-url';
+
+type GoogleChatApiCall = {
+  httpMethod: string;
+  path: string;
+  query: Record<string, string>;
+  body: Record<string, unknown>;
+};
+
+export const stubGoogleChatApi = ({
+  googleIdTokenKeys,
+  nextFailureStatuses = [],
+}: {
+  googleIdTokenKeys: JSONWebKeySet;
+  nextFailureStatuses?: number[];
+}): GoogleChatApiCall[] => {
+  const calls: GoogleChatApiCall[] = [];
+  const pendingFailures = [...nextFailureStatuses];
+
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      async (input: string | URL, init: { method: string; body: unknown }) => {
+        const url = new URL(input);
+
+        if (url.href === GOOGLE_ID_TOKEN_KEYS_URL) {
+          return { status: 200, json: async () => googleIdTokenKeys };
+        }
+
+        if (url.hostname === 'oauth2.googleapis.com') {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ access_token: 'access-token' }),
+          };
+        }
+
+        const path = url.pathname.replace('/v1/', '');
+
+        calls.push({
+          httpMethod: init.method,
+          path,
+          query: Object.fromEntries(url.searchParams),
+          body: JSON.parse(String(init.body)),
+        });
+
+        const failureStatus = pendingFailures.shift();
+
+        if (isDefined(failureStatus)) {
+          return {
+            ok: false,
+            status: failureStatus,
+            json: async () => ({
+              error: { code: failureStatus, message: 'refused' },
+            }),
+          };
+        }
+
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ name: `${path}/reply-${calls.length}` }),
+        };
+      },
+    ),
+  );
+
+  return calls;
+};

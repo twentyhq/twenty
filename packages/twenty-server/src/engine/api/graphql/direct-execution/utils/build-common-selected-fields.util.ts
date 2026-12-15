@@ -6,6 +6,7 @@ import {
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { type CommonSelectedFields } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { getTargetObjectMetadataOrThrow } from 'src/engine/api/common/utils/get-target-object-metadata.util';
+import { CONNECTION_PAGE_FIELD_NAMES } from 'src/engine/api/graphql/direct-execution/constants/connection-page-field-names.constant';
 import { type GraphqlFieldSelection } from 'src/engine/api/graphql/workspace-resolver-builder/types/graphql-field-selection.type';
 import { computeSelectionKey } from 'src/engine/api/graphql/workspace-resolver-builder/utils/compute-selection-key.util';
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
@@ -17,7 +18,10 @@ import { buildFieldMapsFromFlatObjectMetadata } from 'src/engine/metadata-module
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
-const CONNECTION_STRUCTURE_FIELD_NAMES = ['edges', 'pageInfo', '__typename'];
+const CONNECTION_STRUCTURE_FIELD_NAMES = [
+  ...CONNECTION_PAGE_FIELD_NAMES,
+  '__typename',
+];
 
 type BuildCommonSelectedFieldsArgs = {
   selectionKind: 'record' | 'connection';

@@ -169,13 +169,15 @@ const handleWebhookEvent = async (
         deadlineAtMs: attachmentDeadlineAtMs,
       });
     case 'account.status.disconnected':
-    case 'account.status.errored':
       await reportConnectionAuthFailure({
         connectionId: connection.id,
         reason: event.type,
       });
 
       return { handled: true };
+    // authFailedAt only clears on reconnect; check-connection already reports this as interrupted
+    case 'account.status.errored':
+      return { handled: false, reason: 'Transient account error' };
     default:
       return { handled: false, reason: `Unhandled event ${eventType}` };
   }
