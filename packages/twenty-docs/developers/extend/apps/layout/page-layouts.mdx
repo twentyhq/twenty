@@ -161,6 +161,8 @@ If a widget declares both `conditionalAvailability` and legacy JSON Logic in `co
 
 A `FIELD` widget renders one field of the current record. For relation fields, it can also embed a view of records related to the current record.
 
+For a one-to-many relation, set `fieldDisplayMode` to `TABLE` and `viewId` to the embedded view's universal identifier. In that view, [filter by the current record](/developers/extend/apps/layout/views#filter-by-the-current-record) using the relation that points back to the page's record.
+
 To embed a view that is not scoped to the current record, use a [record table widget](#record-table-widgets).
 
 ```ts
