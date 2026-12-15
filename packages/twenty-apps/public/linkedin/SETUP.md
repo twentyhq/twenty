@@ -5,7 +5,7 @@ LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API 
 ## Prerequisites
 
 - Node.js (version in `.nvmrc`) and Yarn 4
-- A Twenty server on 2.64 or later
+- A Twenty server on 2.72 or later
 - A Unipile application on [dashboardv2.unipile.com](https://dashboardv2.unipile.com)
 - A public HTTPS URL reaching the Twenty server, so Unipile can deliver webhooks (a tunnel such as `cloudflared tunnel --url http://localhost:3000` in development)
 
@@ -64,7 +64,7 @@ Pick them under **Apps** when choosing a workflow trigger.
 
 ### LinkedIn Message Received
 
-**LinkedIn Message Received** starts a workflow each time the LinkedIn account picked in the trigger's **Account** input receives a message. Pick it under **Apps** when choosing the trigger. Messages the member sent do not start it.
+**LinkedIn Message Received** starts a workflow each time the LinkedIn account picked in the trigger's **Account** input receives a message. Pick it under **Apps** when choosing the trigger. Messages the member sent do not start it. Only messages imported into Twenty count: under **Selected chats**, the default, a conversation the member has not selected starts no run, and neither does a new conversation until it is selected; under **Contacts only**, a message from someone who matches no Person starts no run.
 
 The steps read `{{trigger.properties.<name>}}`:
 
