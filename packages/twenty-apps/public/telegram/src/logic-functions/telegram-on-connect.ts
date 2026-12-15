@@ -107,7 +107,6 @@ export const telegramOnConnectJobFailureHandler = async ({
     `[telegram] could not link connection ${payload.connectedAccountId}: ${error.type}: ${error.message}`,
   );
 
-  // The login itself succeeded, so without this the connection shows as healthy with no link behind it.
   await reportConnectionAuthFailure({
     connectionId: payload.connectedAccountId,
     reason: TELEGRAM_CONNECTION_FAILED_REASON,
