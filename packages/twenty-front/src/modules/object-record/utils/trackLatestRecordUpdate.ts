@@ -1,52 +1,22 @@
-type RecordUpdates = {
-  pendingUpdateCount: number;
-  latestUpdateSequenceByFieldName: Map<string, number>;
-};
+const latestUpdateByRecordId = new Map<string, symbol>();
 
-let lastUpdateSequence = 0;
-const recordUpdatesByRecordId = new Map<string, RecordUpdates>();
+export const trackLatestRecordUpdate = (recordId: string) => {
+  const update = Symbol(recordId);
 
-export const trackLatestRecordUpdate = ({
-  recordId,
-  fieldNames,
-}: {
-  recordId: string;
-  fieldNames: string[];
-}) => {
-  const updateSequence = ++lastUpdateSequence;
+  latestUpdateByRecordId.set(recordId, update);
 
-  const recordUpdates = recordUpdatesByRecordId.get(recordId) ?? {
-    pendingUpdateCount: 0,
-    latestUpdateSequenceByFieldName: new Map<string, number>(),
-  };
+  let wasSupersededWhenSettled: boolean | undefined;
 
-  recordUpdates.pendingUpdateCount += 1;
-  fieldNames.forEach((fieldName) =>
-    recordUpdates.latestUpdateSequenceByFieldName.set(
-      fieldName,
-      updateSequence,
-    ),
-  );
-  recordUpdatesByRecordId.set(recordId, recordUpdates);
-
-  const computeFieldNamesUpdatedLater = () =>
-    [...recordUpdates.latestUpdateSequenceByFieldName.entries()]
-      .filter(
-        ([, latestUpdateSequence]) => latestUpdateSequence > updateSequence,
-      )
-      .map(([fieldName]) => fieldName);
-
-  let settledFieldNamesUpdatedLater: string[] | undefined;
+  const isSuperseded = () =>
+    wasSupersededWhenSettled ?? latestUpdateByRecordId.get(recordId) !== update;
 
   return {
-    getFieldNamesUpdatedLater: () =>
-      settledFieldNamesUpdatedLater ?? computeFieldNamesUpdatedLater(),
+    isSuperseded,
     settle: () => {
-      settledFieldNamesUpdatedLater = computeFieldNamesUpdatedLater();
-      recordUpdates.pendingUpdateCount -= 1;
+      wasSupersededWhenSettled = isSuperseded();
 
-      if (recordUpdates.pendingUpdateCount === 0) {
-        recordUpdatesByRecordId.delete(recordId);
+      if (!wasSupersededWhenSettled) {
+        latestUpdateByRecordId.delete(recordId);
       }
     },
   };
