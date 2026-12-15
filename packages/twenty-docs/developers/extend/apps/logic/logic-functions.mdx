@@ -1476,6 +1476,24 @@ Key points:
 - The MIME type is detected from the file contents once uploaded, so there is nothing to declare.
 - The returned `url` is a signed URL you can use to access the uploaded file.
 
+For a file too large to hold in memory, such as a call recording, stream it instead. Ask for an upload target with `createFileUpload`, send the body with `putStreamToUploadUrlOrThrow` from `twenty-sdk/logic-function`, then confirm it with `completeFileUpload`:
+
+```ts
+import { putStreamToUploadUrlOrThrow } from 'twenty-sdk/logic-function';
+
+const download = await fetch(recordingUrl);
+
+await putStreamToUploadUrlOrThrow({
+  body: download.body,
+  sizeBytes: Number(download.headers.get('content-length')),
+  uploadUrl: uploadTarget.uploadUrl,
+  contentType: uploadTarget.contentType,
+  signal: AbortSignal.timeout(100_000),
+});
+```
+
+It sends the body over `node:http` without buffering it, and throws `UploadFailedError` (with `statusCode`) when the upload answers a non-2xx status.
+
 </Accordion>
 </AccordionGroup>
 
