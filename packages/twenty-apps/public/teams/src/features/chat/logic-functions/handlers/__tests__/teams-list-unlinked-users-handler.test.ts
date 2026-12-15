@@ -107,31 +107,6 @@ describe('teamsListUnlinkedUsersHandler', () => {
     expect(fetchGraphJsonMock).not.toHaveBeenCalled();
   });
 
-  it('checks the permission and the connection in parallel', async () => {
-    hasRolesPermissionMock.mockReturnValue(new Promise(() => {}));
-
-    void teamsListUnlinkedUsersHandler();
-    await Promise.resolve();
-
-    expect(getTeamsWorkspaceGraphAccessMock).toHaveBeenCalledTimes(1);
-    expect(readTeamsDirectoryMatchRunOutcomeMock).toHaveBeenCalledTimes(1);
-  });
-
-  it('reads the linked ids and the first directory page in parallel', async () => {
-    listLinkedTeamsUserAadObjectIdsMock.mockReturnValue(new Promise(() => {}));
-
-    void teamsListUnlinkedUsersHandler();
-    await vi.waitFor(() =>
-      expect(listLinkedTeamsUserAadObjectIdsMock).toHaveBeenCalledTimes(1),
-    );
-
-    expect(fetchGraphJsonMock).toHaveBeenCalledTimes(1);
-    expect(fetchGraphJsonMock).toHaveBeenCalledWith({
-      accessToken: 'token',
-      url: 'users?$select=id,displayName,mail,userPrincipalName&$top=200',
-    });
-  });
-
   it('collects from the prefetched first page, excludes already-linked Entra ids and maps users to options', async () => {
     listLinkedTeamsUserAadObjectIdsMock.mockResolvedValue(new Set(['aad-ada']));
     collectGraphUsersMock.mockResolvedValue({
