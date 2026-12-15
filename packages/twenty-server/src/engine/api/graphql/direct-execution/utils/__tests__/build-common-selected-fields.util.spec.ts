@@ -1,10 +1,7 @@
 import { Kind, parse } from 'graphql';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
-import {
-  buildCommonSelectedFields,
-  isConnectionPageSelected,
-} from 'src/engine/api/graphql/direct-execution/utils/build-common-selected-fields.util';
+import { buildCommonSelectedFields } from 'src/engine/api/graphql/direct-execution/utils/build-common-selected-fields.util';
 import { type GraphqlFieldSelection } from 'src/engine/api/graphql/workspace-resolver-builder/types/graphql-field-selection.type';
 import { computeSelectionKey } from 'src/engine/api/graphql/workspace-resolver-builder/utils/compute-selection-key.util';
 import { getGraphqlFieldSelections } from 'src/engine/api/graphql/workspace-resolver-builder/utils/get-graphql-field-selections.util';
@@ -322,24 +319,6 @@ describe('buildCommonSelectedFields for a record', () => {
       aggregates: [],
       relations: {},
     });
-  });
-});
-
-describe('isConnectionPageSelected', () => {
-  it.each([
-    ['__typename count: totalCount', false],
-    ['edges: totalCount pageInfo @include(if: false) { endCursor }', false],
-    ['totalCount edges @skip(if: true) { cursor }', false],
-    ['items: edges { cursor } totalCount', true],
-    [
-      'totalCount ... on CompanyConnection { paging: pageInfo { endCursor } }',
-      true,
-    ],
-    ['pageInfo { hasNextPage }', true],
-  ])('checks the included fields in %s', (selection, expected) => {
-    const fields = getRootFieldSelections(`{ companies { ${selection} } }`);
-
-    expect(isConnectionPageSelected(fields)).toBe(expected);
   });
 });
 
