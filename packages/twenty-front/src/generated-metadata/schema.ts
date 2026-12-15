@@ -6327,6 +6327,7 @@ export type PageLayoutFilterDefaultValueInput = {
 
 export enum PageLayoutFilterType {
   DATE = 'DATE',
+  NUMBER = 'NUMBER',
   RELATION = 'RELATION',
   SELECT = 'SELECT'
 }
