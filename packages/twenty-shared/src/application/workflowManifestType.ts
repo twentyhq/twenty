@@ -37,7 +37,16 @@ export const workflowManifestSchema = z
     }
 
     const validatableWorkflow = {
-      trigger: { type: trigger.type, nextStepIds: trigger.nextStepIds },
+      trigger: {
+        type: trigger.type,
+        nextStepIds: trigger.nextStepIds,
+        settings: {
+          filter:
+            trigger.type === 'DATABASE_EVENT' || trigger.type === 'APP_EVENT'
+              ? trigger.settings.filter
+              : undefined,
+        },
+      },
       steps: steps.map((step) => ({
         ...step,
         id: step.universalIdentifier,
