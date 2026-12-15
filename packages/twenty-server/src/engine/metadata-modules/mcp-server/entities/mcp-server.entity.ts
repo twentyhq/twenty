@@ -43,7 +43,7 @@ export class McpServerEntity
   url: string;
 
   @ManyToOne(() => ConnectionProviderEntity, {
-    onDelete: 'CASCADE',
+    onDelete: 'SET NULL',
     nullable: true,
   })
   @JoinColumn({ name: 'connectionProviderId' })

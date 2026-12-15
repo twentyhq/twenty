@@ -23,6 +23,7 @@ import { v4 as uuidv4 } from 'uuid';
 const TEST_APP_ID = uuidv4();
 const TEST_ROLE_ID = uuidv4();
 const CONNECTION_PROVIDER_ID = uuidv4();
+const REPLACEMENT_CONNECTION_PROVIDER_ID = uuidv4();
 const MCP_SERVER_ID = uuidv4();
 
 const CONNECTION_PROVIDER: ConnectionProviderManifest = {
@@ -52,9 +53,11 @@ const buildMcpServer = (
 
 const syncMcpServers = ({
   mcpServers,
+  connectionProviders = [CONNECTION_PROVIDER],
   expectToFail = false,
 }: {
   mcpServers: McpServerManifest[];
+  connectionProviders?: ConnectionProviderManifest[];
   expectToFail?: boolean;
 }) =>
   syncApplication({
@@ -62,7 +65,7 @@ const syncMcpServers = ({
       appId: TEST_APP_ID,
       roleId: TEST_ROLE_ID,
       overrides: {
-        connectionProviders: [CONNECTION_PROVIDER],
+        connectionProviders,
         mcpServers,
       },
     }),
@@ -303,5 +306,81 @@ describe('MCP server manifest sync', () => {
         toolsSyncError: null,
       });
     }, 60000);
+
+    it.each<{
+      title: string;
+      nextConnectionProviders: ConnectionProviderManifest[];
+    }>([
+      {
+        title: 'replaced by one with a new name',
+        nextConnectionProviders: [
+          {
+            ...CONNECTION_PROVIDER,
+            universalIdentifier: REPLACEMENT_CONNECTION_PROVIDER_ID,
+            name: 'github-enterprise',
+          },
+        ],
+      },
+      {
+        title: 'replaced by one with the same name',
+        nextConnectionProviders: [
+          {
+            ...CONNECTION_PROVIDER,
+            universalIdentifier: REPLACEMENT_CONNECTION_PROVIDER_ID,
+          },
+        ],
+      },
+      { title: 'removed', nextConnectionProviders: [] },
+    ])(
+      'keeps the server and its tools when its connection provider is $title',
+      async ({ nextConnectionProviders }) => {
+        const { id, tools, toolsSyncedAt } = await syncMcpServerAndFetchTools();
+
+        const linkSync = await syncMcpServers({
+          mcpServers: [
+            buildPublicMcpServer({
+              connectionProviderUniversalIdentifier: CONNECTION_PROVIDER_ID,
+            }),
+          ],
+        });
+
+        expect(linkSync.errors).toBeUndefined();
+        expect(await findMcpServers()).toEqual([
+          expect.objectContaining({
+            id,
+            connectionProviderUniversalIdentifier: CONNECTION_PROVIDER_ID,
+          }),
+        ]);
+
+        const [nextConnectionProvider] = nextConnectionProviders;
+        const nextSync = await syncMcpServers({
+          connectionProviders: nextConnectionProviders,
+          mcpServers: [
+            buildPublicMcpServer({
+              connectionProviderUniversalIdentifier:
+                nextConnectionProvider?.universalIdentifier,
+            }),
+          ],
+        });
+
+        expect(nextSync.errors).toBeUndefined();
+        expect(await findMcpServers()).toEqual([
+          expect.objectContaining({
+            id,
+            connectionProviderUniversalIdentifier:
+              nextConnectionProvider?.universalIdentifier ?? null,
+          }),
+        ]);
+
+        const response = await getMcpServer(id);
+
+        expect(response.body.data.mcpServer).toMatchObject({
+          tools,
+          toolsSyncedAt,
+          toolsSyncError: null,
+        });
+      },
+      60000,
+    );
   });
 });

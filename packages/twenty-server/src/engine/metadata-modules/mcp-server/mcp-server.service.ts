@@ -281,7 +281,6 @@ export class McpServerService {
         'Multiple validation errors occurred while deleting MCP server',
     });
 
-    // Deleting a provider cascades to the servers still on it, so it goes once the server is gone.
     if (isDefined(signInFlatConnectionProvider)) {
       await this.mcpServerSignInService.deleteSignInFlatConnectionProviderIfUnused(
         {

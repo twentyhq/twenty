@@ -238,6 +238,14 @@ describe('getFlatEntityMapsKeysToInvalidateForWorkspaceMigration', () => {
     ).toContain('flatPageLayoutFilterMaps');
   });
 
+  it('invalidates the MCP server map when deleting a connection provider unlinks its servers', () => {
+    expect(
+      getFlatEntityMapsKeysToInvalidateForWorkspaceMigration([
+        buildAction({ type: 'delete', metadataName: 'connectionProvider' }),
+      ]),
+    ).toContain('flatMcpServerMaps');
+  });
+
   it.each(['fieldMetadata', 'objectMetadata'] as const)(
     'invalidates the filter and page layout maps when a %s delete cascades a select filter',
     (metadataName) => {
