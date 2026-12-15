@@ -28,8 +28,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@sniptt/guards": "^0.2.0",
-    "jose": "^6.2.12"
+    "@sniptt/guards": "^0.2.0"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
