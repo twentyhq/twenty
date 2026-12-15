@@ -4422,11 +4422,6 @@ msgstr "Operazione dell'app"
 msgid "App owner workspace"
 msgstr "Workspace del proprietario dell'app"
 
-#. js-lingui-id: 8sHJNv
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "App permission approval"
-msgstr "Approvazione delle autorizzazioni dell'app"
-
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "App registration ID"
@@ -16384,11 +16379,6 @@ msgstr "Citazione evidenziata"
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Hire a partner to help you implement and customize Twenty."
 msgstr "Assumi un partner che ti aiuti a implementare e personalizzare Twenty."
-
-#. js-lingui-id: tzpoU2
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it."
-msgstr "Impedisci l'accesso più ampio richiesto da un aggiornamento dell'app del marketplace finché un membro in grado di gestire app e ruoli non lo approva."
 
 #. js-lingui-id: i0qMbr
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageActions.tsx

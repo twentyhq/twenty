@@ -54,11 +54,13 @@ const toSelectedChats = (chat: WhatsappChatOption): WhatsappSelectedChat[] =>
   chat.chatIds.map((id) => ({ id, name: chat.name }));
 
 type WhatsappChatPickerProps = {
+  connectedAccountId: string;
   selectedChats: WhatsappSelectedChat[];
   onChange: (selectedChats: WhatsappSelectedChat[]) => void;
 };
 
 export const WhatsappChatPicker = ({
+  connectedAccountId,
   selectedChats,
   onChange,
 }: WhatsappChatPickerProps) => {
@@ -71,7 +73,10 @@ export const WhatsappChatPicker = ({
 
   const loadFirstChats = async () => {
     try {
-      setState({ step: 'ready', page: await fetchWhatsappChatOptions(limit) });
+      setState({
+        step: 'ready',
+        page: await fetchWhatsappChatOptions({ connectedAccountId, limit }),
+      });
     } catch {
       setState({ step: 'unavailable' });
     }
@@ -86,7 +91,10 @@ export const WhatsappChatPicker = ({
     setIsLoadingMore(true);
 
     const requestedLimit = limit + WHATSAPP_CHAT_OPTIONS_PAGE_SIZE;
-    const page = await loadMoreWhatsappChatOptions(requestedLimit);
+    const page = await loadMoreWhatsappChatOptions({
+      connectedAccountId,
+      limit: requestedLimit,
+    });
 
     if (isDefined(page)) {
       setLimit(requestedLimit);

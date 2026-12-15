@@ -23,7 +23,6 @@ describe('parseCompositeFieldForOrder', () => {
           order: 'ASC',
           nulls: 'NULLS FIRST',
           useLower: true,
-          castToText: false,
         },
       });
     });
@@ -46,7 +45,6 @@ describe('parseCompositeFieldForOrder', () => {
           order: 'DESC',
           nulls: 'NULLS LAST',
           useLower: true,
-          castToText: false,
         },
       });
     });
@@ -69,7 +67,6 @@ describe('parseCompositeFieldForOrder', () => {
           order: 'ASC',
           nulls: 'NULLS LAST',
           useLower: true,
-          castToText: false,
         },
       });
     });
@@ -94,7 +91,6 @@ describe('parseCompositeFieldForOrder', () => {
           order: 'DESC',
           nulls: 'NULLS FIRST',
           useLower: false,
-          castToText: false,
         },
       });
     });
@@ -117,7 +113,6 @@ describe('parseCompositeFieldForOrder', () => {
           order: 'ASC',
           nulls: 'NULLS FIRST',
           useLower: false,
-          castToText: false,
         },
       });
     });
@@ -142,7 +137,6 @@ describe('parseCompositeFieldForOrder', () => {
           order: 'DESC',
           nulls: 'NULLS LAST',
           useLower: true,
-          castToText: false,
         },
       });
     });

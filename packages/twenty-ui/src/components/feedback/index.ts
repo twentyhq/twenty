@@ -20,6 +20,8 @@ export type { CalloutVariant } from './Callout/types/CalloutVariant';
 export { InlineBanner } from './InlineBanner/InlineBanner';
 export type { InlineBannerLayout } from './InlineBanner/types/InlineBannerLayout';
 export type { InlineBannerProps } from './InlineBanner/types/InlineBannerProps';
+export { SkeletonLine } from './SkeletonLine/SkeletonLine';
+export type { SkeletonLineProps } from './SkeletonLine/types/SkeletonLineProps';
 export { useToast } from './Toast/hooks/useToast';
 export { Toast } from './Toast/Toast';
 export { ToastProvider } from './Toast/ToastProvider';
