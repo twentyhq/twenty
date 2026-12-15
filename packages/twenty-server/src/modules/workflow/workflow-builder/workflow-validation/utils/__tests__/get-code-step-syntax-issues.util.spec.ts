@@ -51,7 +51,9 @@ describe('getCodeStepSyntaxIssues', () => {
 
   it('should skip a legacy step whose source lives in a logic function', async () => {
     expect(
-      await getCodeStepSyntaxIssues(buildStep({ logicFunctionId: 'function-1' })),
+      await getCodeStepSyntaxIssues(
+        buildStep({ logicFunctionId: 'function-1' }),
+      ),
     ).toEqual([]);
   });
 });
