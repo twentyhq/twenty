@@ -1,4 +1,4 @@
-Bring your LinkedIn inbox into Twenty. Conversations land on the people and companies they're about, so your whole team sees the relationship, not just the person who sent the message.
+Bring your LinkedIn conversations into Twenty
 
 ## Why teams use it
 

@@ -1,4 +1,4 @@
-Bring your WhatsApp conversations into Twenty. Messages land on the people and companies they're about, so the deals that happen on WhatsApp stop living on one phone.
+Bring your WhatsApp conversations into Twenty
 
 ## Why teams use it
 
