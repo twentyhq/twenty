@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
 import { AggregateOperations } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { combineFilters, isDefined } from 'twenty-shared/utils';
 
+import { CommonGroupByQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-group-by-query-runner.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -15,10 +16,17 @@ import {
   ChartDataExceptionCode,
   generateChartDataExceptionMessage,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
-import { ChartDataQueryService } from 'src/modules/dashboard/chart-data/services/chart-data-query.service';
-import { type AggregateChartData } from 'src/modules/dashboard/chart-data/types/aggregate-chart-data.type';
+import { ChartPageFilterService } from 'src/modules/dashboard/chart-data/services/chart-page-filter.service';
+import {
+  type AggregateChartData,
+  type AggregateChartValue,
+} from 'src/modules/dashboard/chart-data/types/aggregate-chart-data.type';
+import { type ExecuteAggregateQueryParams } from 'src/modules/dashboard/chart-data/types/execute-aggregate-query-params.type';
+import { buildAggregateFieldKey } from 'src/modules/dashboard/chart-data/utils/build-aggregate-field-key.util';
 import { buildRatioNumeratorGqlOperationFilter } from 'src/modules/dashboard/chart-data/utils/build-ratio-numerator-gql-operation-filter.util';
 import { getFieldMetadata } from 'src/modules/dashboard/chart-data/utils/get-field-metadata.util';
+import { isDateAggregate } from 'src/modules/dashboard/chart-data/utils/is-date-aggregate.util';
+import { transformAggregateValue } from 'src/modules/dashboard/chart-data/utils/transform-aggregate-value.util';
 import { wrapChartDataQueryError } from 'src/modules/dashboard/chart-data/utils/wrap-chart-data-query-error.util';
 
 type GetAggregateChartDataParams = Pick<
@@ -43,7 +51,8 @@ type GetAggregateChartDataParams = Pick<
 export class AggregateChartDataService {
   constructor(
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
-    private readonly chartDataQueryService: ChartDataQueryService,
+    private readonly commonGroupByQueryRunnerService: CommonGroupByQueryRunnerService,
+    private readonly chartPageFilterService: ChartPageFilterService,
   ) {}
 
   async getAggregateChartData({
@@ -98,8 +107,7 @@ export class AggregateChartDataService {
 
       if (!isDefined(ratioConfig)) {
         return {
-          value:
-            await this.chartDataQueryService.executeAggregateQuery(queryParams),
+          value: await this.executeAggregateQuery(queryParams),
         };
       }
 
@@ -110,7 +118,7 @@ export class AggregateChartDataService {
 
       const [numeratorCount, denominatorCount] = (
         await Promise.all([
-          this.chartDataQueryService.executeAggregateQuery({
+          this.executeAggregateQuery({
             ...queryParams,
             aggregateOperation: AggregateOperations.COUNT,
             additionalGqlOperationFilter: buildRatioNumeratorGqlOperationFilter(
@@ -120,7 +128,7 @@ export class AggregateChartDataService {
               },
             ),
           }),
-          this.chartDataQueryService.executeAggregateQuery({
+          this.executeAggregateQuery({
             ...queryParams,
             aggregateOperation: AggregateOperations.COUNT,
           }),
@@ -140,5 +148,86 @@ export class AggregateChartDataService {
         'Aggregate chart data retrieval failed',
       );
     }
+  }
+
+  private async executeAggregateQuery({
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
+    flatObjectMetadataMaps,
+    objectIdByNameSingular,
+    authContext,
+    aggregateFieldMetadataId,
+    aggregateOperation,
+    filter,
+    additionalGqlOperationFilter,
+    configurationType,
+    widgetId,
+    pageFilterValues,
+    userTimezone,
+  }: ExecuteAggregateQueryParams): Promise<AggregateChartValue> {
+    const { gqlOperationFilter } =
+      await this.chartPageFilterService.buildGqlOperationFilterOrThrow({
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+        flatObjectMetadataMaps,
+        authContext,
+        filter,
+        configurationType,
+        widgetId,
+        pageFilterValues,
+        userTimezone,
+      });
+
+    const aggregateField = getFieldMetadata(
+      aggregateFieldMetadataId,
+      flatFieldMetadataMaps,
+    );
+
+    const aggregateFieldKey = buildAggregateFieldKey({
+      aggregateOperation,
+      aggregateFieldMetadata: aggregateField,
+    });
+
+    const { results } = await this.commonGroupByQueryRunnerService.execute(
+      {
+        filter: isDefined(additionalGqlOperationFilter)
+          ? combineFilters([gqlOperationFilter, additionalGqlOperationFilter])
+          : gqlOperationFilter,
+        groupBy: [],
+        selectedFields: {
+          fields: {},
+          aggregates: [aggregateFieldKey],
+          relations: {},
+        },
+        limit: 1,
+      },
+      {
+        authContext,
+        flatObjectMetadata,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        objectIdByNameSingular,
+      },
+    );
+
+    const rawValue = results[0]?.[aggregateFieldKey];
+    const isDateResult = isDateAggregate({
+      aggregateFieldType: aggregateField.type,
+      aggregateOperation,
+    });
+
+    if (isDateResult && !isDefined(rawValue)) {
+      return null;
+    }
+
+    if (isDateResult) {
+      return String(rawValue);
+    }
+
+    return transformAggregateValue({
+      rawValue,
+      aggregateFieldType: aggregateField.type,
+      aggregateOperation,
+    });
   }
 }

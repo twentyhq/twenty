@@ -7,6 +7,7 @@ import {
   isNonEmptyArray,
 } from 'twenty-shared/utils';
 
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -22,6 +23,8 @@ import {
   ChartDataException,
   ChartDataExceptionCode,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
+import { type ExecuteGroupByQueryParams } from 'src/modules/dashboard/chart-data/types/execute-group-by-query-params.type';
+import { buildChartGqlOperationFilterOrThrow } from 'src/modules/dashboard/chart-data/utils/build-chart-gql-operation-filter-or-throw.util';
 import { getPageFilterBindingOptionValues } from 'src/modules/dashboard/chart-data/utils/get-page-filter-binding-option-values.util';
 
 @Injectable()
@@ -209,5 +212,52 @@ export class ChartPageFilterService {
       })),
       timeZone: userTimezone,
     });
+  }
+
+  async buildGqlOperationFilterOrThrow({
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
+    flatObjectMetadataMaps,
+    authContext,
+    filter,
+    configurationType,
+    widgetId,
+    pageFilterValues,
+    userTimezone,
+  }: Pick<
+    ExecuteGroupByQueryParams,
+    | 'flatObjectMetadata'
+    | 'flatFieldMetadataMaps'
+    | 'flatObjectMetadataMaps'
+    | 'authContext'
+    | 'filter'
+    | 'configurationType'
+    | 'widgetId'
+    | 'pageFilterValues'
+    | 'userTimezone'
+  >) {
+    const pageFilterRecordFilters =
+      await this.resolvePageFilterRecordFiltersOrThrow({
+        workspaceId: authContext.workspace.id,
+        objectMetadataId: flatObjectMetadata.id,
+        configurationType,
+        widgetId,
+        pageFilterValues,
+        userTimezone,
+        flatFieldMetadataMaps,
+      });
+
+    const gqlOperationFilter = buildChartGqlOperationFilterOrThrow({
+      chartFilter: filter,
+      pageFilterRecordFilters: pageFilterRecordFilters ?? [],
+      flatFieldMetadataMaps,
+      flatObjectMetadataMaps,
+      userTimezone,
+      currentWorkspaceMemberId: isUserAuthContext(authContext)
+        ? authContext.workspaceMemberId
+        : undefined,
+    });
+
+    return { gqlOperationFilter, pageFilterRecordFilters };
   }
 }

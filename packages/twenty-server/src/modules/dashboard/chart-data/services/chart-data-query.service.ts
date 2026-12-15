@@ -12,7 +12,6 @@ import { type CommonSelectedFields } from 'src/engine/api/common/types/common-se
 import { ObjectRecordGroupBy } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 
 import { CommonGroupByQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-group-by-query-runner.service';
-import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { GRAPH_DEFAULT_DATE_GRANULARITY } from 'src/modules/dashboard/chart-data/constants/graph-default-date-granularity.constant';
 import { GRAPH_DEFAULT_ORDER_BY } from 'src/modules/dashboard/chart-data/constants/graph-default-order-by.constant';
 import {
@@ -21,12 +20,9 @@ import {
   generateChartDataExceptionMessage,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
 import { ChartPageFilterService } from 'src/modules/dashboard/chart-data/services/chart-page-filter.service';
-import { type AggregateChartValue } from 'src/modules/dashboard/chart-data/types/aggregate-chart-data.type';
-import { type ExecuteAggregateQueryParams } from 'src/modules/dashboard/chart-data/types/execute-aggregate-query-params.type';
 import { type ExecuteGroupByQueryParams } from 'src/modules/dashboard/chart-data/types/execute-group-by-query-params.type';
 import { GroupByRawResult } from 'src/modules/dashboard/chart-data/types/group-by-raw-result.type';
 import { buildAggregateFieldKey } from 'src/modules/dashboard/chart-data/utils/build-aggregate-field-key.util';
-import { buildChartGqlOperationFilterOrThrow } from 'src/modules/dashboard/chart-data/utils/build-chart-gql-operation-filter-or-throw.util';
 import {
   buildGroupByFieldObject,
   type GroupByFieldObject,
@@ -34,7 +30,6 @@ import {
 import { buildNonEmptyChartGroupFilter } from 'src/modules/dashboard/chart-data/utils/build-non-empty-chart-group-filter.util';
 import { getFieldMetadata } from 'src/modules/dashboard/chart-data/utils/get-field-metadata.util';
 import { getGroupByOrderBy } from 'src/modules/dashboard/chart-data/utils/get-group-by-order-by.util';
-import { isDateAggregate } from 'src/modules/dashboard/chart-data/utils/is-date-aggregate.util';
 import { isRelationNestedFieldDateKind } from 'src/modules/dashboard/chart-data/utils/is-relation-nested-field-date-kind.util';
 import { transformAggregateValue } from 'src/modules/dashboard/chart-data/utils/transform-aggregate-value.util';
 
@@ -76,7 +71,7 @@ export class ChartDataQueryService {
     ungroupedAggregate?: string;
   }> {
     const { gqlOperationFilter, pageFilterRecordFilters } =
-      await this.buildGqlOperationFilter({
+      await this.chartPageFilterService.buildGqlOperationFilterOrThrow({
         flatObjectMetadata,
         flatFieldMetadataMaps,
         flatObjectMetadataMaps,
@@ -292,132 +287,5 @@ export class ChartDataQueryService {
         ? String(ungroupedValue)
         : undefined,
     };
-  }
-
-  async executeAggregateQuery({
-    flatObjectMetadata,
-    flatFieldMetadataMaps,
-    flatObjectMetadataMaps,
-    objectIdByNameSingular,
-    authContext,
-    aggregateFieldMetadataId,
-    aggregateOperation,
-    filter,
-    additionalGqlOperationFilter,
-    configurationType,
-    widgetId,
-    pageFilterValues,
-    userTimezone,
-  }: ExecuteAggregateQueryParams): Promise<AggregateChartValue> {
-    const { gqlOperationFilter } = await this.buildGqlOperationFilter({
-      flatObjectMetadata,
-      flatFieldMetadataMaps,
-      flatObjectMetadataMaps,
-      authContext,
-      filter,
-      configurationType,
-      widgetId,
-      pageFilterValues,
-      userTimezone,
-    });
-
-    const aggregateField = getFieldMetadata(
-      aggregateFieldMetadataId,
-      flatFieldMetadataMaps,
-    );
-
-    const aggregateFieldKey = buildAggregateFieldKey({
-      aggregateOperation,
-      aggregateFieldMetadata: aggregateField,
-    });
-
-    const { results } = await this.commonGroupByQueryRunnerService.execute(
-      {
-        filter: isDefined(additionalGqlOperationFilter)
-          ? combineFilters([gqlOperationFilter, additionalGqlOperationFilter])
-          : gqlOperationFilter,
-        groupBy: [],
-        selectedFields: {
-          fields: {},
-          aggregates: [aggregateFieldKey],
-          relations: {},
-        },
-        limit: 1,
-      },
-      {
-        authContext,
-        flatObjectMetadata,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-        objectIdByNameSingular,
-      },
-    );
-
-    const rawValue = results[0]?.[aggregateFieldKey];
-    const isDateResult = isDateAggregate({
-      aggregateFieldType: aggregateField.type,
-      aggregateOperation,
-    });
-
-    if (isDateResult && !isDefined(rawValue)) {
-      return null;
-    }
-
-    if (isDateResult) {
-      return String(rawValue);
-    }
-
-    return transformAggregateValue({
-      rawValue,
-      aggregateFieldType: aggregateField.type,
-      aggregateOperation,
-    });
-  }
-
-  private async buildGqlOperationFilter({
-    flatObjectMetadata,
-    flatFieldMetadataMaps,
-    flatObjectMetadataMaps,
-    authContext,
-    filter,
-    configurationType,
-    widgetId,
-    pageFilterValues,
-    userTimezone,
-  }: Pick<
-    ExecuteGroupByQueryParams,
-    | 'flatObjectMetadata'
-    | 'flatFieldMetadataMaps'
-    | 'flatObjectMetadataMaps'
-    | 'authContext'
-    | 'filter'
-    | 'configurationType'
-    | 'widgetId'
-    | 'pageFilterValues'
-    | 'userTimezone'
-  >) {
-    const pageFilterRecordFilters =
-      await this.chartPageFilterService.resolvePageFilterRecordFiltersOrThrow({
-        workspaceId: authContext.workspace.id,
-        objectMetadataId: flatObjectMetadata.id,
-        configurationType,
-        widgetId,
-        pageFilterValues,
-        userTimezone,
-        flatFieldMetadataMaps,
-      });
-
-    const gqlOperationFilter = buildChartGqlOperationFilterOrThrow({
-      chartFilter: filter,
-      pageFilterRecordFilters: pageFilterRecordFilters ?? [],
-      flatFieldMetadataMaps,
-      flatObjectMetadataMaps,
-      userTimezone,
-      currentWorkspaceMemberId: isUserAuthContext(authContext)
-        ? authContext.workspaceMemberId
-        : undefined,
-    });
-
-    return { gqlOperationFilter, pageFilterRecordFilters };
   }
 }
