@@ -3,13 +3,24 @@ import { transformAggregateRawValueIntoAggregateDisplayValue } from '@/object-re
 import { getRecordAggregateDisplayLabel } from '@/object-record/record-index/utils/getRecordndexAggregateDisplayLabel';
 import { isUndefined } from '@sniptt/guards';
 
+type GetRecordTableFooterAggregateDisplayParams = Pick<
+  Parameters<typeof transformAggregateRawValueIntoAggregateDisplayValue>[0],
+  | 'aggregateOperation'
+  | 'aggregateRawValue'
+  | 'dateFormat'
+  | 'timeFormat'
+  | 'timeZone'
+  | 'localeCatalog'
+  | 'numberFormat'
+> & {
+  aggregateFieldMetadataItem: FieldMetadataItem;
+  isQueryLoading: boolean;
+};
+
 export const getRecordTableFooterAggregateDisplay = ({
   isQueryLoading,
   ...aggregate
-}: Parameters<typeof transformAggregateRawValueIntoAggregateDisplayValue>[0] & {
-  aggregateFieldMetadataItem: FieldMetadataItem;
-  isQueryLoading: boolean;
-}) => ({
+}: GetRecordTableFooterAggregateDisplayParams) => ({
   ...getRecordAggregateDisplayLabel(aggregate),
   aggregateValue:
     transformAggregateRawValueIntoAggregateDisplayValue(aggregate),
