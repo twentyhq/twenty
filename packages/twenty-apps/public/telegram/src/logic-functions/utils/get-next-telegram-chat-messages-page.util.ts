@@ -6,6 +6,7 @@ import { type TelegramImportChatMessagesJobPayload } from 'src/logic-functions/t
 import { UNIPILE_CHAT_MESSAGES_PAGE_SIZE } from 'src/constants/unipile';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipilePage } from 'src/unipile/types/unipile-page.type';
+import { parseUnipileTimestamp } from 'src/unipile/utils/parse-unipile-timestamp.util';
 
 type TelegramChatMessagesPagePosition = Pick<
   TelegramImportChatMessagesJobPayload,
@@ -43,8 +44,8 @@ export const getNextTelegramChatMessagesPage = ({
   // A tied date is not counted as older: an ignored offset can reorder the messages sharing one
   const isReachingOlderMessages =
     !isDefined(previousOldestMessage) ||
-    Date.parse(oldestMessage.timestamp) <
-      Date.parse(previousOldestMessage.timestamp);
+    (parseUnipileTimestamp(oldestMessage.timestamp) ?? 0) <
+      (parseUnipileTimestamp(previousOldestMessage.timestamp) ?? 0);
 
   if (isReachingOlderMessages) {
     return {

@@ -30,7 +30,7 @@ import { recordTelegramHistoryImportChatJobFailure } from 'src/logic-functions/u
 import { scheduleTelegramHistoryImportChatJob } from 'src/logic-functions/utils/schedule-telegram-history-import-chat-job.util';
 import { scheduleNextTelegramHistoryImportContacts } from 'src/logic-functions/utils/schedule-next-telegram-history-import-contacts.util';
 import { toTelegramCounterparts } from 'src/logic-functions/utils/to-telegram-counterparts.util';
-import { withTelegramGroupParticipants } from 'src/logic-functions/utils/with-telegram-group-participants.util';
+import { withTelegramChatParticipants } from 'src/logic-functions/utils/with-telegram-chat-participants.util';
 import { getUnipileChatIfExists } from 'src/unipile/utils/get-unipile-chat-if-exists.util';
 
 const importChatContacts = async ({
@@ -92,7 +92,7 @@ const importChatContacts = async ({
     return skipChat('it no longer exists');
   }
 
-  const chat = await withTelegramGroupParticipants({
+  const chat = await withTelegramChatParticipants({
     unipileAccountId,
     chat: fetchedChat,
     deadlineAtMs,

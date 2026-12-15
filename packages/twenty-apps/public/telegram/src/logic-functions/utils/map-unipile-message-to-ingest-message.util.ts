@@ -8,6 +8,7 @@ import { type TelegramCounterpart } from 'src/logic-functions/types/telegram-cou
 import { buildTelegramParticipant } from 'src/logic-functions/utils/build-telegram-participant.util';
 import { toTelegramCounterparts } from 'src/logic-functions/utils/to-telegram-counterparts.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
+import { parseUnipileTimestamp } from 'src/unipile/utils/parse-unipile-timestamp.util';
 
 const buildTelegramMessageParticipants = ({
   message,
@@ -75,7 +76,9 @@ export const mapUnipileMessageToIngestMessage = ({
     externalId: message.id,
     threadExternalId: message.chat_id,
     text: message.text ?? '',
-    receivedAt: new Date(message.timestamp),
+    receivedAt: new Date(
+      parseUnipileTimestamp(message.timestamp) ?? message.timestamp,
+    ),
     participants,
   };
 };

@@ -29,7 +29,7 @@ import { isTelegramChatSelected } from 'src/logic-functions/utils/is-telegram-ch
 import { isTelegramGroupChat } from 'src/logic-functions/utils/is-telegram-group-chat.util';
 import { refreshTelegramHistoryImportState } from 'src/logic-functions/utils/refresh-telegram-history-import-state.util';
 import { restartTelegramHistoryImport } from 'src/logic-functions/utils/restart-telegram-history-import.util';
-import { withTelegramGroupParticipants } from 'src/logic-functions/utils/with-telegram-group-participants.util';
+import { withTelegramChatParticipants } from 'src/logic-functions/utils/with-telegram-chat-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
@@ -73,7 +73,7 @@ const ingestUnipileMessage = async ({
     return { handled: false, reason: 'Conversation is not selected' };
   }
 
-  const chat = await withTelegramGroupParticipants({
+  const chat = await withTelegramChatParticipants({
     unipileAccountId,
     chat: await getUnipileChat({
       accountId: unipileAccountId,

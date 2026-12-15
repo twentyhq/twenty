@@ -7,6 +7,7 @@ import { getTelegramHandle } from 'src/logic-functions/utils/get-telegram-handle
 import { isTelegramGroupChat } from 'src/logic-functions/utils/is-telegram-group-chat.util';
 import { type TelegramChatOption } from 'src/types/telegram-chat-option.type';
 import { type UnipileChat } from 'src/unipile/types/unipile-chat.type';
+import { parseUnipileTimestamp } from 'src/unipile/utils/parse-unipile-timestamp.util';
 
 const getCounterpartTelegramHandle = (
   chat: UnipileChat,
@@ -37,6 +38,8 @@ export const buildTelegramChatOptions = (
 
     const subject = buildTelegramChatSubject(chat);
 
+    const lastMessageAtMs = parseUnipileTimestamp(chat.last_message_timestamp);
+
     optionByKey.set(key, {
       id: chat.id,
       chatIds: [chat.id],
@@ -44,7 +47,9 @@ export const buildTelegramChatOptions = (
         ? subject
         : (counterpartHandle ?? chat.id),
       isGroup: isTelegramGroupChat(chat),
-      lastMessageAt: chat.last_message_timestamp,
+      ...(isDefined(lastMessageAtMs)
+        ? { lastMessageAt: new Date(lastMessageAtMs).toISOString() }
+        : {}),
     });
   }
 

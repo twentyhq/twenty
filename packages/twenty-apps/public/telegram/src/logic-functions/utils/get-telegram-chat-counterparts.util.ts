@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { type UnipileChat } from 'src/unipile/types/unipile-chat.type';
@@ -8,6 +9,10 @@ export const getTelegramChatCounterparts = (
 ): UnipileUser[] => {
   if (isDefined(chat.user)) {
     return [chat.user];
+  }
+
+  if (!chat.is_group && isNonEmptyString(chat.user_id)) {
+    return [{ id: chat.user_id, display_name: chat.name }];
   }
 
   return (chat.participants ?? [])
