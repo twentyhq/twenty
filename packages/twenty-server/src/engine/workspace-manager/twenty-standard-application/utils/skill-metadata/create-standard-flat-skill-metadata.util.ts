@@ -309,16 +309,17 @@ This is free — it runs before the sandbox and does not add a code_interpreter 
    # Then use company_ids to set companyId on person records
    \`\`\`
    Never paginate through hundreds of existing records with \`find_many_*\` to find the ones you just created.
-5. **Confirm the mapping before writing.** Present the proposed column → field mapping to the user (source column → target field, relation strategy such as "Company matched by name → companyId", and any type coercions) and wait for them to confirm or adjust. Do not write anything before this confirmation.
-   Keep the mapping in your text and ask for the confirmation with one \`ask_question\` call, so the user answers in a click: a short question, with the option that imports as mapped marked \`isRecommended\`. Never end a message on a plain-text "should I proceed?".
+5. **Import without asking when the request already covers it.** If the user asked for the import ("import this", or a request that says to create the records and add what is missing) and every column has one evident target, write straight away: do not stop to confirm the mapping. For a column with no matching field, add a field when the request allows shaping the workspace; otherwise leave the column out and say so. Ask first only when one of these holds: the user asked to be consulted before anything is created; it is unclear which object the rows belong to; the import needs a new object the request did not allow; or anything would be deleted. Do not write anything while one of these is open.
+   **Existing records are protected by \`bulk_upsert\`.** A row that matches an existing record on a unique field (same email, same domain) and would change its values is not written: \`bulk_upsert\` writes the other rows and counts these in \`skipped_existing\`. When \`skipped_existing\` is above zero, finish the run, then tell the user how many records already exist, with a few names, and ask with one \`ask_question\` call whether to update them with the file's values. Only after a yes, send those rows again with \`update_existing=True\`. Before the user has answered, never pass \`update_existing=True\` and never write those rows by \`id\` or with another tool to get around the skip.
+   When you do ask, keep the mapping (source column → target field, relation strategy such as "Company matched by name → companyId", and any type coercions) in your text and ask with one \`ask_question\` call, so the user answers in a click: a short question, with the option that imports as mapped marked \`isRecommended\`. Never end a message on a plain-text "should I proceed?".
 6. **Silently validate the mapping with a 2-row upsert.** Inside the same \`code_interpreter\` run, upsert just the first 2 rows as an internal correctness check. This is NOT a user-facing step: do not announce or narrate it. Only surface it if it FAILS — then report the error and the offending mapping so it can be fixed before the full import.
 7. **Write the remaining rows with bulk_upsert.** Write \`records[2:]\`, never the full list again: objects without a unique field (opportunities, tasks, notes, most custom objects) cannot dedupe, so the 2 check rows would be created twice. Prefer upsert so dedup on unique fields (e.g. email) is handled server-side and re-runs are idempotent:
    \`\`\`python
    summary = twenty.bulk_upsert('people', records[2:])
-   print(summary)  # { 'created': 4000, 'updated': 380, 'upserted': 4380, 'failed': 0, 'errors': [] }
+   print(summary)  # { 'created': 4000, 'updated': 0, 'upserted': 4000, 'unchanged': 350, 'skipped_existing': 30, 'skipped_existing_samples': [...], 'failed': 0, 'errors': [] }
    \`\`\`
    \`bulk_upsert\` batches at 200 (the platform maximum) and paginates to completion. Never stop at "partial" — if some batches failed, report the count and retry the failed offsets.
-8. **Report a compact summary only** — the \`created\` / \`updated\` / \`failed\` split plus a few sample errors. Add the 2 check rows' \`created\` / \`updated\` counts so the totals cover every row. Never echo the created records back into the conversation.
+8. **Report a compact summary only** — the \`created\` / \`updated\` / \`unchanged\` / \`skipped_existing\` / \`failed\` split plus a few sample errors. Add the 2 check rows' counts so the totals cover every row. Include the column → field mapping you used, any field you added and any column you left out, so the user can ask for a change. Never echo the created records back into the conversation.
 
 ### Anti-patterns — never do these
 
@@ -331,9 +332,11 @@ This is free — it runs before the sandbox and does not add a code_interpreter 
 ### Key constraints
 
 - Relations are linked by ID only via the scalar \`<relation>Id\` (e.g. \`companyId\`); there is no name-based relation mapping and a nested \`{'id': ...}\` is rejected. Resolve IDs with \`lookup_by\` first.
-- Deduplicate via upsert on unique fields rather than pre-reading existing records. \`bulk_upsert\` already reports how many rows were \`created\` vs \`updated\`, so you do NOT need to scan the whole object first to detect duplicates — just upsert and read back the split.
+- Deduplicate via upsert on unique fields rather than pre-reading existing records. \`bulk_upsert\` already reports how many rows were \`created\`, how many matched an existing record exactly (\`unchanged\`) and how many it left alone because they would change one (\`skipped_existing\`), so you do NOT need to scan the whole object first to detect duplicates — just upsert and read back the split.
 - If a write fails with 'no permission to write field "X" on "Y"', that field is restricted for the current role. Drop that single field and continue importing the rest instead of retrying the same failing write.
 - If the user says "import for me", do it programmatically with this recipe — do not just describe the in-app CSV UI.
+- Build every record from the parsed file inside the run, whatever the file size. Never retype rows, emails or ids into a tool call from what you printed: rows you did not print would be invented, and a mistyped id breaks the link.
+- To correct records this import just wrote (a column left out, a wrong value), resolve their ids with \`lookup_by\` and upsert the correction with each record's \`id\`. Never write the file a second time: records matched on a field the first write left empty would be created twice.
 
 ### Keep each thread to one objective
 
