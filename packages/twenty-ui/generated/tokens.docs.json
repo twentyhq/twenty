@@ -189,13 +189,6 @@
     "isNumber": false
   },
   {
-    "path": "background.noisy",
-    "cssVariable": "--t-background-noisy",
-    "light": "url(data:image/png;base64,...)",
-    "dark": "url(data:image/jpeg;base64,...)",
-    "isNumber": false
-  },
-  {
     "path": "background.overlayPrimary",
     "cssVariable": "--t-background-overlay-primary",
     "light": "color(display-p3 0 0 0 / 0.722)",

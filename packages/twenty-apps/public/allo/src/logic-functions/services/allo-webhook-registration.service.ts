@@ -10,6 +10,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
+import { ALLO_WEBHOOK_TOPICS } from 'src/constants/allo-webhook-topics.constant';
 import {
   AlloApiService,
   type AlloWebhook,
@@ -151,13 +152,50 @@ export class AlloWebhookRegistrationService {
       return 'KEY_REJECTED';
     }
 
-    return connectionWebhooks.some(
+    const storedWebhook = connectionWebhooks.find(
       (webhook) =>
         webhook.id === registration.webhookId &&
-        this.isReusableWebhook({ webhook, webhookUrl }),
-    )
-      ? 'DELIVERING'
-      : 'NOT_DELIVERING';
+        this.isReusableWebhook({
+          webhook,
+          webhookUrl,
+          requiredTopics: [ALLO_CALL_COMPLETED_TOPIC],
+        }),
+    );
+
+    if (!isDefined(storedWebhook)) {
+      return 'NOT_DELIVERING';
+    }
+
+    if (this.isReusableWebhook({ webhook: storedWebhook, webhookUrl })) {
+      return 'DELIVERING';
+    }
+
+    return this.addMissingTopicsOrThrow(storedWebhook.id);
+  }
+
+  // Connections made before call.answered was subscribed get it without a reconnect
+  private async addMissingTopicsOrThrow(
+    webhookId: string,
+  ): Promise<AlloWebhookState> {
+    try {
+      await (
+        await this.getAlloApiServiceOrThrow()
+      ).updateWebhookTopicsOrThrow({ webhookId, topics: ALLO_WEBHOOK_TOPICS });
+
+      return 'DELIVERING';
+    } catch (error) {
+      if (isAlloKeyRejectedError(error)) {
+        await this.reportRejectedKeyOrThrow(error);
+
+        return 'KEY_REJECTED';
+      }
+
+      console.warn(
+        `[allo] Could not add the missing topics to webhook ${webhookId} of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
+      );
+
+      return 'DELIVERING_WITHOUT_ANSWERS';
+    }
   }
 
   private async removeRegisteredWebhookOrThrow(): Promise<void> {
@@ -300,14 +338,16 @@ export class AlloWebhookRegistrationService {
   private isReusableWebhook({
     webhook,
     webhookUrl,
+    requiredTopics = ALLO_WEBHOOK_TOPICS,
   }: {
     webhook: Pick<AlloWebhook, 'isEnabled' | 'url' | 'topics'>;
     webhookUrl: string;
+    requiredTopics?: string[];
   }): boolean {
     return (
       webhook.isEnabled &&
       webhook.url === webhookUrl &&
-      webhook.topics.includes(ALLO_CALL_COMPLETED_TOPIC)
+      requiredTopics.every((topic) => webhook.topics.includes(topic))
     );
   }
 
@@ -319,7 +359,7 @@ export class AlloWebhookRegistrationService {
         await this.getAlloApiServiceOrThrow()
       ).createWebhookOrThrow({
         url: webhookUrl,
-        topics: [ALLO_CALL_COMPLETED_TOPIC],
+        topics: ALLO_WEBHOOK_TOPICS,
       });
 
       return { webhookId: id, signingSecret };
