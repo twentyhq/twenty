@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { MemoryRouter } from 'react-router-dom';
@@ -77,6 +77,37 @@ describe('useSaveUpdateDataModelObjectAboutForm', () => {
       idToUpdate: objectMetadataItem.id,
       updatePayload: { description: 'A customer' },
     });
+  });
+
+  it('should keep a change made while a save is running', async () => {
+    const { result } = renderSaveHook();
+    let finishSave = (_updateResult: unknown) => {};
+
+    updateOneObjectMetadataItem.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishSave = resolve;
+      }),
+    );
+
+    await act(async () => {
+      const { formConfig, handleSave } = result.current;
+
+      formConfig.setValue('description', 'A customer', { shouldDirty: true });
+      const save = formConfig.handleSubmit(handleSave)();
+
+      await waitFor(() =>
+        expect(updateOneObjectMetadataItem).toHaveBeenCalled(),
+      );
+      formConfig.setValue('icon', 'IconUser', { shouldDirty: true });
+      finishSave({ status: 'successful', response: {} });
+      await save;
+    });
+
+    const { formConfig } = result.current;
+
+    expect(formConfig.getValues('icon')).toBe('IconUser');
+    expect(formConfig.getFieldState('icon').isDirty).toBe(true);
+    expect(formConfig.getFieldState('description').isDirty).toBe(false);
   });
 
   it('should save nothing when no field changed', async () => {

@@ -69,12 +69,16 @@ export const SettingsUpdateDataModelObjectAboutForm = ({
 
   const submitForm = () => formConfig.handleSubmit(handleSave)();
 
-  const submitFormUnlessTyping = () => {
-    const isTypingInForm = store
+  const submitFormUnlessTyping = ({
+    hadUnsavedChanges,
+  }: {
+    hadUnsavedChanges: boolean;
+  }) => {
+    const isTextFieldFocused = store
       .get(currentFocusIdSelector.atom)
       ?.startsWith(`${objectMetadataItem.id}-`);
 
-    if (!isTypingInForm) {
+    if (!hadUnsavedChanges || !isTextFieldFocused) {
       submitForm();
     }
   };
