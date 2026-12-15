@@ -5,8 +5,15 @@ import { stepFilterSchema } from './step-filter-schema';
 
 export const stepIfElseBranchSchema = z.object({
   id: z.string(),
-  nextStepIds: z.array(z.string()),
-  filterGroupId: z.string().optional(),
+  nextStepIds: z
+    .array(z.string())
+    .describe('Steps that run when this branch is taken.'),
+  filterGroupId: z
+    .string()
+    .optional()
+    .describe(
+      'Root group in stepFilterGroups that this branch tests. Leave it out on the else branch, which always matches.',
+    ),
 });
 
 export const workflowIfElseActionSettingsSchema =
@@ -14,6 +21,10 @@ export const workflowIfElseActionSettingsSchema =
     input: z.object({
       stepFilterGroups: z.array(stepFilterGroupSchema),
       stepFilters: z.array(stepFilterSchema),
-      branches: z.array(stepIfElseBranchSchema),
+      branches: z
+        .array(stepIfElseBranchSchema)
+        .describe(
+          'Tried in order: the first branch that matches is taken. Put the else branch last, since no branch after it is ever taken. A run where no branch matches fails.',
+        ),
     }),
   });

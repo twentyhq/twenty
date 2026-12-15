@@ -44,18 +44,22 @@ const buildIntegration = (onUpdate = jest.fn()) =>
   });
 
 describe('buildNewFieldSettingsFormAiIntegration', () => {
-  it('should expose the label, icon and formula with their unsaved values', () => {
+  it('should expose the label, icon, formula and type settings with their unsaved values', () => {
     const { editableFields, values } = buildIntegration();
 
     expect(editableFields.map(({ name }) => name)).toEqual([
       'label',
       'icon',
       'formula',
+      'displayFormat',
+      'customDateFormat',
     ]);
     expect(values).toEqual({
       label: 'Renewal',
       icon: 'IconCalendarEvent',
       formula: null,
+      displayFormat: 'USER_SETTINGS',
+      customDateFormat: null,
     });
   });
 
@@ -207,6 +211,9 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
       'icon',
       'formula',
       'formulaCurrencyCode',
+      'defaultCurrency',
+      'currencyFormat',
+      'decimals',
     ]);
     expect(values).toMatchObject({
       formula: 'annualRecurringRevenue.amountMicros * 2',

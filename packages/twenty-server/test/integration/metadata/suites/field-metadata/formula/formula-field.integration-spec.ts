@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import gql from 'graphql-tag';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
@@ -8,7 +10,14 @@ import { createOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { createRelationBetweenObjects } from 'test/integration/metadata/suites/object-metadata/utils/create-relation-between-objects.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
-import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { createOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/create-one-view-filter.util';
+import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
+import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
+import {
+  FieldMetadataType,
+  RelationType,
+  ViewFilterOperand,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -21,6 +30,7 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 
 const SUPPLIER_NAME_SINGULAR = 'formulaSupplier';
 const GADGET_NAME_SINGULAR = 'formulaGadget';
+const FORMULA_VIEW_ID = randomUUID();
 
 const createFormulaField = ({
   objectMetadataId,
@@ -131,7 +141,7 @@ describe('Formula fields', () => {
       targetFieldLabel: 'Gadgets',
     });
 
-    await createFormulaField({
+    const { data: totalField } = await createFormulaField({
       objectMetadataId: gadgetObjectMetadataId,
       name: 'total',
       type: FieldMetadataType.NUMBER,
@@ -148,6 +158,27 @@ describe('Formula fields', () => {
       name: 'isExpensive',
       type: FieldMetadataType.BOOLEAN,
       expression: 'price * quantity > 100',
+    });
+
+    await createOneView({
+      expectToFail: false,
+      gqlFields: 'id',
+      input: {
+        id: FORMULA_VIEW_ID,
+        objectMetadataId: gadgetObjectMetadataId,
+        name: 'Gadgets by total',
+        icon: 'IconTable',
+      },
+    });
+    await createOneViewFilter({
+      expectToFail: false,
+      gqlFields: 'id',
+      input: {
+        viewId: FORMULA_VIEW_ID,
+        fieldMetadataId: totalField.createOneField.id,
+        operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+        value: 10,
+      },
     });
 
     const supplierResponse = await makeGraphqlApiRequest({
@@ -194,6 +225,8 @@ describe('Formula fields', () => {
   }, 120000);
 
   afterAll(async () => {
+    await destroyOneView({ viewId: FORMULA_VIEW_ID, expectToFail: false });
+
     for (const idToDelete of [
       gadgetObjectMetadataId,
       supplierObjectMetadataId,
@@ -248,6 +281,34 @@ describe('Formula fields', () => {
       id: gadgetId,
       supplierLabel: 'Acme gadget',
     });
+  });
+
+  it.each([
+    { fields: 'id total', phases: ['record'] },
+    { fields: 'id supplier { name }', phases: ['record', 'relations'] },
+  ])('times findOne reads for $fields', async ({ fields, phases }) => {
+    const histogram = jest.spyOn(
+      getAppProviderByClassName<MetricsService>('MetricsService'),
+      'recordHistogram',
+    );
+
+    try {
+      expect(await findGadget(fields)).toMatchObject({ id: gadgetId });
+
+      const readPhases = histogram.mock.calls
+        .map(([observation]) => observation)
+        .filter(
+          ({ key, attributes }) =>
+            key === MetricsKeys.RecordQueryPhaseDurationMs &&
+            attributes?.actionType === 'findOne' &&
+            (attributes.phase === 'record' || attributes.phase === 'relations'),
+        )
+        .map(({ attributes }) => attributes?.phase);
+
+      expect(readPhases).toEqual(phases);
+    } finally {
+      histogram.mockRestore();
+    }
   });
 
   it('should compute formulas of records read through a relation', async () => {
@@ -531,6 +592,22 @@ describe('Formula fields', () => {
     ).toEqual(['Widget', 'Orphan']);
   });
 
+  const getQueryBuilderPrototype = () => {
+    const workspaceOrmManager = getAppProviderByClassName<WorkspaceOrmManager>(
+      'WorkspaceOrmManager',
+    );
+
+    return workspaceOrmManager.executeInWorkspaceContext<WorkspaceSelectQueryBuilder>(
+      () =>
+        Object.getPrototypeOf(
+          workspaceOrmManager
+            .getRepositoryWithoutPermissionChecks(GADGET_NAME_SINGULAR)
+            .createQueryBuilder(),
+        ),
+      buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
+    );
+  };
+
   it.each([
     {
       label: 'the next page of a formula sort',
@@ -546,13 +623,54 @@ describe('Formula fields', () => {
       args: 'orderBy: [{ total: AscNullsLast }], filter: { price: { ltField: "total" } }',
       kind: 'sort_query_time_filter_query_time',
       phases: ['page', 'total_count'],
+      expectedResult: {
+        totalCount: 1,
+        edges: [{ node: { id: expect.any(String) } }],
+      },
+    },
+    {
+      label: 'a count with page info but no edges',
+      selection: 'totalCount pageInfo { hasNextPage endCursor }',
+      args: 'first: 1, orderBy: [{ total: AscNullsLast }]',
+      kind: 'sort_query_time_filter_none',
+      phases: ['page', 'total_count'],
+      expectedResult: {
+        totalCount: 2,
+        pageInfo: { hasNextPage: true, endCursor: expect.any(String) },
+      },
+    },
+    {
+      label: 'a count with edge cursors but no nodes',
+      selection: 'totalCount items: edges { cursor }',
+      args: 'first: 1, orderBy: [{ total: AscNullsLast }]',
+      kind: 'sort_query_time_filter_none',
+      phases: ['page', 'total_count'],
+      expectedResult: {
+        totalCount: 2,
+        items: [{ cursor: expect.any(String) }],
+      },
+    },
+    {
+      label: 'a formula filter from a saved view',
+      selection: 'edges { node { id } } totalCount',
+      args: `viewId: "${FORMULA_VIEW_ID}"`,
+      kind: 'sort_ordinary_filter_query_time',
+      phases: ['page', 'total_count'],
+    },
+    {
+      label: 'a saved formula filter combined with an ordinary request filter',
+      selection: 'edges { node { id } } totalCount',
+      args: `viewId: "${FORMULA_VIEW_ID}", filter: { price: { gt: 0 } }, orderBy: [{ total: AscNullsLast }]`,
+      kind: 'sort_query_time_filter_query_time',
+      phases: ['page', 'total_count'],
     },
     {
       label: 'a count combined with a sum',
       selection: 'totalCount sumTotal',
       args: 'filter: { total: { gt: 0 } }',
       kind: 'sort_none_filter_query_time',
-      phases: ['page', 'total_count_with_aggregates'],
+      phases: ['total_count_with_aggregates'],
+      expectedResult: { totalCount: 2, sumTotal: 126 },
     },
     {
       label: 'a formula filter on a to-many relation',
@@ -560,28 +678,30 @@ describe('Formula fields', () => {
       list: 'formulaSuppliers',
       args: 'filter: { or: [{ not: { gadgets: { total: { gt: 0 } } } }] }',
       kind: 'sort_none_filter_query_time',
-      phases: ['page', 'total_count'],
+      phases: ['total_count'],
     },
     {
       label: 'a related field compared to a parent formula',
       selection: 'totalCount',
       args: 'filter: { supplier: { position: { ltField: "gadgets.total" } } }',
       kind: 'sort_none_filter_query_time',
-      phases: ['page', 'total_count'],
+      phases: ['total_count'],
     },
     {
       label: 'a sum without a count',
       selection: 'sumTotal',
       args: 'orderBy: [{ price: AscNullsLast }]',
       kind: 'sort_ordinary_filter_none',
-      phases: ['page', 'aggregates'],
+      phases: ['aggregates'],
+      expectedResult: { sumTotal: 126 },
     },
     {
       label: 'an empty sort and filter',
       selection: 'totalCount',
       args: 'orderBy: [{}], filter: {}',
       kind: 'sort_none_filter_none',
-      phases: ['page', 'total_count'],
+      phases: ['total_count'],
+      expectedResult: { totalCount: 2 },
     },
     {
       label: 'an explicit id sort and ordinary filter',
@@ -599,6 +719,7 @@ describe('Formula fields', () => {
       phases,
       list = 'formulaGadgets',
       afterFirstPage,
+      expectedResult,
     }) => {
       let pagination = '';
 
@@ -612,6 +733,10 @@ describe('Formula fields', () => {
         pagination = `, after: ${JSON.stringify(cursor)}`;
       }
 
+      const pageRead = jest.spyOn(
+        await getQueryBuilderPrototype(),
+        'getRawAndEntities',
+      );
       const histogram = jest.spyOn(
         getAppProviderByClassName<MetricsService>('MetricsService'),
         'recordHistogram',
@@ -623,6 +748,12 @@ describe('Formula fields', () => {
         });
 
         expect(response.body.errors).toBeUndefined();
+        expect(pageRead).toHaveBeenCalledTimes(phases.includes('page') ? 1 : 0);
+
+        if (isDefined(expectedResult)) {
+          expect(response.body.data[list]).toEqual(expectedResult);
+        }
+
         const measuredPhases = histogram.mock.calls
           .map(([observation]) => observation)
           .filter(
@@ -634,12 +765,17 @@ describe('Formula fields', () => {
           )
           .map(({ attributes }) => attributes);
 
+        // The page and its aggregates run concurrently, so their phases finish in either order
+        expect(measuredPhases).toHaveLength(phases.length);
         expect(measuredPhases).toEqual(
-          phases.map((phase) =>
-            expect.objectContaining({ phase, kind, outcome: 'success' }),
+          expect.arrayContaining(
+            phases.map((phase) =>
+              expect.objectContaining({ phase, kind, outcome: 'success' }),
+            ),
           ),
         );
       } finally {
+        pageRead.mockRestore();
         histogram.mockRestore();
       }
     },
@@ -711,18 +847,7 @@ describe('Formula fields', () => {
   ])(
     'records a page $outcome without timing the skipped count',
     async ({ outcome, error }) => {
-      const workspaceOrmManager =
-        getAppProviderByClassName<WorkspaceOrmManager>('WorkspaceOrmManager');
-      const builderPrototype: WorkspaceSelectQueryBuilder =
-        await workspaceOrmManager.executeInWorkspaceContext(
-          () =>
-            Object.getPrototypeOf(
-              workspaceOrmManager
-                .getRepositoryWithoutPermissionChecks(GADGET_NAME_SINGULAR)
-                .createQueryBuilder(),
-            ),
-          buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
-        );
+      const builderPrototype = await getQueryBuilderPrototype();
       const histogram = jest.spyOn(
         getAppProviderByClassName<MetricsService>('MetricsService'),
         'recordHistogram',
