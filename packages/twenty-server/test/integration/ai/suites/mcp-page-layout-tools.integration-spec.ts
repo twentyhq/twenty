@@ -28,20 +28,15 @@ import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layou
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type GetPageLayoutTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout.tool';
-import { type PageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-tool-output.type';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type GetWidgetDataTool } from 'src/modules/dashboard/tools/get-widget-data.tool';
 
 const NAME_PREFIX = 'MCP page layout tools';
 
-type GetWidgetDataResult = {
-  widget: PageLayoutWidgetToolOutput & {
-    pageLayoutId: string;
-    pageLayoutTabId: string;
-    isUIEditable: boolean;
-  };
-  view: { id: string; mainGroupByFieldMetadataId: string | null } | null;
-};
+type GetWidgetDataResult = Extract<
+  NonNullable<Awaited<ReturnType<GetWidgetDataTool['execute']>>['result']>,
+  { widget: object }
+>;
 
 type GetPageLayoutResult = NonNullable<
   Awaited<ReturnType<GetPageLayoutTool['execute']>>['result']

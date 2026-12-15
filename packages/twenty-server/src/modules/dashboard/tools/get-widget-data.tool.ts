@@ -30,6 +30,7 @@ import { AggregateChartDataService } from 'src/modules/dashboard/chart-data/serv
 import { BarChartDataService } from 'src/modules/dashboard/chart-data/services/bar-chart-data.service';
 import { LineChartDataService } from 'src/modules/dashboard/chart-data/services/line-chart-data.service';
 import { PieChartDataService } from 'src/modules/dashboard/chart-data/services/pie-chart-data.service';
+import { type GetWidgetDataToolResult } from 'src/modules/dashboard/tools/types/get-widget-data-tool-result.type';
 import { buildPageLayoutWidgetToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-widget-tool-output.util';
 
 const CHART_DISPLAY_SETTINGS = [
@@ -92,7 +93,9 @@ export class GetWidgetDataTool extends BaseTool<typeof getWidgetDataSchema> {
   async execute({
     input,
     context: { workspaceId, authContext, locale },
-  }: ToolExecuteArgs<typeof getWidgetDataSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof getWidgetDataSchema>): Promise<
+    ToolOutput<GetWidgetDataToolResult>
+  > {
     if (!isDefined(authContext)) {
       return {
         success: false,
