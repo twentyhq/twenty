@@ -1,5 +1,8 @@
+import { type JSONWebKeySet } from 'jose';
 import { isDefined } from 'twenty-sdk/utils';
 import { vi } from 'vitest';
+
+import { GOOGLE_ID_TOKEN_KEYS_URL } from 'src/logic-functions/constants/google-id-token-keys-url';
 
 type GoogleChatApiCall = {
   httpMethod: string;
@@ -9,10 +12,12 @@ type GoogleChatApiCall = {
 };
 
 export const stubGoogleChatApi = ({
+  googleIdTokenKeys,
   nextFailureStatuses = [],
 }: {
+  googleIdTokenKeys: JSONWebKeySet;
   nextFailureStatuses?: number[];
-} = {}): GoogleChatApiCall[] => {
+}): GoogleChatApiCall[] => {
   const calls: GoogleChatApiCall[] = [];
   const pendingFailures = [...nextFailureStatuses];
 
@@ -21,6 +26,10 @@ export const stubGoogleChatApi = ({
     vi.fn(
       async (input: string | URL, init: { method: string; body: unknown }) => {
         const url = new URL(input);
+
+        if (url.href === GOOGLE_ID_TOKEN_KEYS_URL) {
+          return { status: 200, json: async () => googleIdTokenKeys };
+        }
 
         if (url.hostname === 'oauth2.googleapis.com') {
           return {

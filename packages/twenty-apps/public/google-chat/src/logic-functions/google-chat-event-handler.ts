@@ -81,14 +81,16 @@ export const googleChatEventHandler = async (
     return { outcome: 'WELCOMED' };
   }
 
-  if (!isNonEmptyString(event.text) || isGoogleChatHelpRequest(event.text)) {
-    await reply(
-      event.hasAttachment
-        ? GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT
-        : GOOGLE_CHAT_ASSISTANT_HELP_TEXT,
-    );
+  if (!isNonEmptyString(event.text) && event.hasAttachment) {
+    await reply(GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT);
 
-    return { outcome: event.hasAttachment ? 'UNSUPPORTED_MESSAGE' : 'HELPED' };
+    return { outcome: 'UNSUPPORTED_MESSAGE' };
+  }
+
+  if (!isNonEmptyString(event.text) || isGoogleChatHelpRequest(event.text)) {
+    await reply(GOOGLE_CHAT_ASSISTANT_HELP_TEXT);
+
+    return { outcome: 'HELPED' };
   }
 
   const client = new CoreApiClient({ runAs: 'application' });

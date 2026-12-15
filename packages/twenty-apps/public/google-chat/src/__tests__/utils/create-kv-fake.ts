@@ -6,8 +6,6 @@ export const createKvFake = () => {
   const workspaceKey = (key: string) => `${state.workspaceId}:${key}`;
 
   return {
-    serverClaims,
-    workspaceValues,
     actAsWorkspace: (workspaceId: string) => {
       state.workspaceId = workspaceId;
     },

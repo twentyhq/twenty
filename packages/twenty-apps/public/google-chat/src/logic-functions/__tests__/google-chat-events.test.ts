@@ -1,6 +1,8 @@
+import { getServerRouteUrl } from 'twenty-sdk/utils';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fake';
+import { createGoogleChatRequestTokenSigner } from 'src/__tests__/utils/create-google-chat-request-token-signer';
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { createServiceAccountKey } from 'src/__tests__/utils/create-service-account-key';
 import {
@@ -9,8 +11,12 @@ import {
   buildMentionEvent,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
-import { GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER,
+  GOOGLE_CHAT_EVENTS_RESOLVER_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { GOOGLE_CHAT_ASSISTANT_HELP_TEXT } from 'src/logic-functions/constants/google-chat-assistant-help-text';
+import { GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT } from 'src/logic-functions/constants/google-chat-assistant-unsupported-message-text';
 import { GOOGLE_CHAT_ASSISTANT_THINKING_TEXT } from 'src/logic-functions/constants/google-chat-assistant-thinking-text';
 import { GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT } from 'src/logic-functions/constants/google-chat-connect-code-invalid-text';
 import { GOOGLE_CHAT_DOMAIN_CONFLICT_TEXT } from 'src/logic-functions/constants/google-chat-domain-conflict-text';
@@ -21,8 +27,7 @@ import { GOOGLE_CHAT_WORK_ACCOUNT_REQUIRED_TEXT } from 'src/logic-functions/cons
 import { googleChatEventHandler } from 'src/logic-functions/google-chat-event-handler';
 import { googleChatEventsResolverHandler } from 'src/logic-functions/google-chat-events-resolver';
 import { type GoogleChatEvent } from 'src/logic-functions/types/google-chat-event.type';
-import { type GoogleChatEventsDispatchPayload } from 'src/logic-functions/types/google-chat-events-dispatch-payload.type';
-import { GoogleChatRequestTokenInvalidError } from 'src/logic-functions/types/google-chat-request-token-invalid-error';
+import { buildGoogleChatRequestTokenEmail } from 'src/logic-functions/utils/build-google-chat-request-token-email';
 import { createGoogleChatConnectCode } from 'src/logic-functions/utils/create-google-chat-connect-code';
 import { disconnectGoogleChatDomain } from 'src/logic-functions/utils/disconnect-google-chat-domain';
 
@@ -64,29 +69,37 @@ vi.mock('twenty-client-sdk/metadata', () => ({
 }));
 
 const MEMBER = { id: 'member-1', userEmail: 'Ada@acme.example' };
+const PROJECT_NUMBER = '1034227096221';
 
 describe('Google Chat events', () => {
   let kvFake: KvFake;
   let coreClientFake: ReturnType<typeof createCoreClientFake>;
   let apiCalls: ReturnType<typeof stubGoogleChatApi>;
   let serviceAccountKeyJson: string;
+  let requestTokenSigner: Awaited<
+    ReturnType<typeof createGoogleChatRequestTokenSigner>
+  >;
   const runAgent = vi.fn();
 
-  const receive = ({
+  const receive = async ({
     event,
-    isTokenValid = true,
+    tokenEmail = buildGoogleChatRequestTokenEmail(PROJECT_NUMBER),
   }: {
     event: GoogleChatEvent | null;
-    isTokenValid?: boolean;
-  }) =>
-    googleChatEventsResolverHandler({
-      routePayload: { headers: { authorization: 'Bearer token' }, body: event },
-      verifyRequestToken: async () => {
-        if (!isTokenValid) {
-          throw new GoogleChatRequestTokenInvalidError({ message: 'invalid' });
-        }
-      },
+    tokenEmail?: string;
+  }) => {
+    const requestToken = await requestTokenSigner.signRequestToken({
+      audience: getServerRouteUrl(
+        GOOGLE_CHAT_EVENTS_RESOLVER_UNIVERSAL_IDENTIFIER,
+      ),
+      email: tokenEmail,
     });
+
+    return googleChatEventsResolverHandler({
+      headers: { authorization: `Bearer ${requestToken}` },
+      body: event,
+    });
+  };
 
   const deliver = async (event: GoogleChatEvent) => {
     const result = await receive({ event });
@@ -97,9 +110,7 @@ describe('Google Chat events', () => {
 
     kvFake.actAsWorkspace(result.workspaceId);
 
-    const { outcome } = await googleChatEventHandler(
-      result.payload as GoogleChatEventsDispatchPayload,
-    );
+    const { outcome } = await googleChatEventHandler(result.payload);
 
     return { result, outcome };
   };
@@ -116,11 +127,12 @@ describe('Google Chat events', () => {
 
   beforeAll(async () => {
     serviceAccountKeyJson = (await createServiceAccountKey()).json;
+    requestTokenSigner = await createGoogleChatRequestTokenSigner();
   });
 
   beforeEach(() => {
     vi.unstubAllEnvs();
-    vi.stubEnv('GOOGLE_CHAT_PROJECT_NUMBER', '1034227096221');
+    vi.stubEnv('GOOGLE_CHAT_PROJECT_NUMBER', PROJECT_NUMBER);
     vi.stubEnv('GOOGLE_CHAT_SERVICE_ACCOUNT_KEY', serviceAccountKeyJson);
     vi.stubEnv(
       'TWENTY_SERVER_ROUTES_URL',
@@ -131,7 +143,9 @@ describe('Google Chat events', () => {
 
     kvFake = createKvFake();
     coreClientFake = createCoreClientFake({ members: [MEMBER] });
-    apiCalls = stubGoogleChatApi();
+    apiCalls = stubGoogleChatApi({
+      googleIdTokenKeys: requestTokenSigner.googleIdTokenKeys,
+    });
     runAgent.mockReset();
     runAgent.mockResolvedValue({
       success: true,
@@ -154,11 +168,11 @@ describe('Google Chat events', () => {
       });
     });
 
-    it('answers 401 to a request Google did not sign', async () => {
+    it('answers 401 to a token Google issued to another account', async () => {
       expect(
         await receive({
           event: buildDirectMessageEvent({ text: 'hello' }),
-          isTokenValid: false,
+          tokenEmail: 'someone@gmail.com',
         }),
       ).toMatchObject({ status: 401 });
       expect(apiCalls).toHaveLength(0);
@@ -360,7 +374,10 @@ describe('Google Chat events', () => {
     });
 
     it('sends the answer as a new message when the placeholder could not be sent', async () => {
-      apiCalls = stubGoogleChatApi({ nextFailureStatuses: [500] });
+      apiCalls = stubGoogleChatApi({
+        googleIdTokenKeys: requestTokenSigner.googleIdTokenKeys,
+        nextFailureStatuses: [500],
+      });
 
       const { outcome } = await deliver(
         buildDirectMessageEvent({ text: 'hello there' }),
@@ -397,10 +414,33 @@ describe('Google Chat events', () => {
       expect(sentTexts()).toEqual([GOOGLE_CHAT_ASSISTANT_HELP_TEXT]);
     });
 
-    it('explains itself when asked for help', async () => {
+    it('explains itself when asked for help, even with an attachment', async () => {
       expect(
         (await deliver(buildDirectMessageEvent({ text: 'help' }))).outcome,
       ).toBe('HELPED');
+      expect(
+        (
+          await deliver(
+            buildDirectMessageEvent({ text: 'help', attachment: [{}] }),
+          )
+        ).outcome,
+      ).toBe('HELPED');
+      expect(sentTexts()).toEqual([
+        GOOGLE_CHAT_ASSISTANT_HELP_TEXT,
+        GOOGLE_CHAT_ASSISTANT_HELP_TEXT,
+      ]);
+      expect(runAgent).not.toHaveBeenCalled();
+    });
+
+    it('asks for text when a message holds only an attachment', async () => {
+      const { outcome } = await deliver(
+        buildDirectMessageEvent({ text: '', attachment: [{}] }),
+      );
+
+      expect(outcome).toBe('UNSUPPORTED_MESSAGE');
+      expect(sentTexts()).toEqual([
+        GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT,
+      ]);
       expect(runAgent).not.toHaveBeenCalled();
     });
   });

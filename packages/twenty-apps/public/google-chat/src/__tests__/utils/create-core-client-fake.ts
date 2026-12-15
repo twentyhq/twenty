@@ -20,7 +20,6 @@ type RequestRecord = {
   requestText?: { markdown: string | null };
   responseText?: { markdown: string | null };
   errorMessage?: string;
-  deletedAt?: string;
 };
 
 type EqualityFilter = Record<string, { eq: string }>;
@@ -44,12 +43,6 @@ type RequestClaimFilter = {
   ];
 };
 
-const REQUEST_FILTER_FIELDS = ['id', 'status', 'googleChatUserId'] as const;
-
-type RequestFieldsFilter = Partial<
-  Record<(typeof REQUEST_FILTER_FIELDS)[number], { eq: string }>
-> & { deletedAt?: { is: 'NULL' } };
-
 const LINK_FILTER_FIELDS: (keyof LinkRecord)[] = [
   'id',
   'googleChatUserId',
@@ -66,14 +59,13 @@ type FakeQuery = {
 
 type FakeMutation = {
   createGoogleChatUserLink?: { __args: { data: Omit<LinkRecord, 'id'> } };
-  destroyGoogleChatUserLink?: { __args: { id: string } };
   createGoogleChatAssistantRequest?: {
     __args: { data: Omit<RequestRecord, 'id' | 'status' | 'updatedAt'> };
   };
   updateGoogleChatAssistantRequests?: {
     __args: {
       data: Partial<RequestRecord>;
-      filter: RequestClaimFilter | RequestFieldsFilter;
+      filter: RequestClaimFilter;
     };
   };
   updateGoogleChatAssistantRequest?: {
@@ -87,14 +79,13 @@ const toConnection = <TNode>(nodes: TNode[]) => ({
 });
 
 export const createCoreClientFake = ({
-  links = [],
-  members = [],
+  members,
 }: {
-  links?: LinkRecord[];
-  members?: { id: string; userEmail: string }[];
-} = {}) => {
+  members: { id: string; userEmail: string }[];
+}) => {
+  const links: LinkRecord[] = [];
   const requests: RequestRecord[] = [];
-  const state = { links: [...links], createdCount: 0, requests };
+  const state = { links, requests };
 
   return {
     state,
@@ -166,14 +157,7 @@ export const createCoreClientFake = ({
             throw new Error('duplicate key value violates unique constraint');
           }
 
-          state.createdCount += 1;
-          state.links.push({ id: `link-${state.createdCount}`, ...data });
-        }
-
-        if (isDefined(mutation.destroyGoogleChatUserLink)) {
-          const { id } = mutation.destroyGoogleChatUserLink.__args;
-
-          state.links = state.links.filter((link) => link.id !== id);
+          state.links.push({ id: `link-${state.links.length + 1}`, ...data });
         }
 
         if (isDefined(mutation.createGoogleChatAssistantRequest)) {
@@ -204,28 +188,14 @@ export const createCoreClientFake = ({
         if (isDefined(mutation.updateGoogleChatAssistantRequests)) {
           const { data, filter } =
             mutation.updateGoogleChatAssistantRequests.__args;
-          const claimed = state.requests.filter((request) => {
-            if (!('and' in filter)) {
-              return (
-                (!isDefined(filter.deletedAt) ||
-                  !isDefined(request.deletedAt)) &&
-                REQUEST_FILTER_FIELDS.every(
-                  (field) =>
-                    !isDefined(filter[field]) ||
-                    request[field] === filter[field].eq,
-                )
-              );
-            }
-
-            const [{ id }, { or }] = filter.and;
-
-            return (
+          const [{ id }, { or }] = filter.and;
+          const claimed = state.requests.filter(
+            (request) =>
               request.id === id.eq &&
               (request.status === 'PENDING' ||
                 (request.status === 'PROCESSING' &&
-                  request.updatedAt < or[1].updatedAt.lt))
-            );
-          });
+                  request.updatedAt < or[1].updatedAt.lt)),
+          );
 
           for (const request of claimed) {
             Object.assign(request, data, {
