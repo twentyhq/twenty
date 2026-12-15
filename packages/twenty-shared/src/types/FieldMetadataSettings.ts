@@ -1,6 +1,5 @@
 import { type AllowedAddressSubField } from '@/types/AddressFieldsType';
 import { type FieldMetadataMultiItemSettings } from '@/types/FieldMetadataMultiItemSettings';
-import { type FieldMetadataComplexOption } from '@/types/FieldMetadataOptions';
 import { type FieldMetadataType } from '@/types/FieldMetadataType';
 import { type IsExactly } from '@/types/IsExactly';
 import { type RelationOnDeleteAction } from '@/types/RelationOnDeleteAction';
@@ -63,9 +62,18 @@ type FieldMetadataAddressSettings = {
   subFields?: AllowedAddressSubField[];
 };
 
-// Options a user picks from to categorize each phone or email of the field, e.g. Mobile or Work
+// What a user picks to categorize each phone or email of the field, e.g. Mobile or Work
+export type FieldMetadataCategoryOption = {
+  id: string;
+  label: string;
+  // Stored on records, so it must not change once the category is saved
+  value: string;
+  icon: string;
+  position: number;
+};
+
 export type FieldMetadataCategoriesSettings = {
-  categories?: FieldMetadataComplexOption[] | null;
+  categories?: FieldMetadataCategoryOption[] | null;
 };
 
 type FieldMetadataLinksSettings = FieldMetadataMultiItemSettings & {

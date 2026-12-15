@@ -28,6 +28,7 @@ export const PhonesFieldDisplay = () => {
   return (
     <PhonesDisplay
       value={fieldValue}
+      categories={fieldDefinition.metadata.settings?.categories}
       isFocused={isFocused}
       onPhoneNumberClick={handleClick}
     />

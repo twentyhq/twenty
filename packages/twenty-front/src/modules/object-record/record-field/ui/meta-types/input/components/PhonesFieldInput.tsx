@@ -1,6 +1,7 @@
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { usePhonesField } from '@/object-record/record-field/ui/meta-types/hooks/usePhonesField';
 import { MultiItemFieldEditedItem } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldEditedItem';
+import { MultiItemFieldCategorySlot } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySlot';
 import { MultiItemFieldCategorySelect } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect';
 import { MultiItemFieldAddButton } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldAddButton';
 import { MultiItemFieldInputRow } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldInputRow';
@@ -291,16 +292,18 @@ export const PhonesFieldInput = () => {
         onEscape={handleEscape}
         defaultCountry={defaultCountry}
         shouldPreventTabNavigation
+        leftElement={
+          hasCategories ? (
+            <MultiItemFieldCategorySelect
+              dropdownId={`${MULTI_ITEM_FIELD_INPUT_DROPDOWN_ID_PREFIX}-${fieldDefinition.metadata.fieldName}-category`}
+              categories={categories}
+              value={categoryDraft}
+              onChange={setCategoryDraft}
+              inputRef={itemInputRef}
+            />
+          ) : undefined
+        }
       />
-      {hasCategories && (
-        <MultiItemFieldCategorySelect
-          dropdownId={`${MULTI_ITEM_FIELD_INPUT_DROPDOWN_ID_PREFIX}-${fieldDefinition.metadata.fieldName}-category`}
-          categories={categories}
-          value={categoryDraft}
-          onChange={setCategoryDraft}
-          inputRef={itemInputRef}
-        />
-      )}
     </MultiItemFieldInputRow>
   );
 
@@ -337,7 +340,13 @@ export const PhonesFieldInput = () => {
             showPrimaryIcon={index === 0 && phones.length > 1}
             showSetAsPrimaryButton={index > 0}
             phone={phone}
-            category={findCategory(phone.category)}
+            LeftComponent={
+              hasCategories ? (
+                <MultiItemFieldCategorySlot
+                  category={findCategory(phone.category)}
+                />
+              ) : undefined
+            }
             onEdit={() => startEditingItem({ itemIndex: index })}
             onSetAsPrimary={() => handleSetAsPrimary(index)}
             onDelete={() => handleDelete(index)}

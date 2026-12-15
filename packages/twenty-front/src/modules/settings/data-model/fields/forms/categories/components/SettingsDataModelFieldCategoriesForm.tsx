@@ -2,18 +2,20 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { FieldMetadataType } from 'twenty-shared/types';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  FieldMetadataType,
+  type FieldMetadataCategoryOption,
+} from 'twenty-shared/types';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { LightButton } from 'twenty-ui/components/input';
 import { IconPlus, IconTag } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
-import { type ThemeColor, themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useFieldMetadataItemById } from '@/object-metadata/hooks/useFieldMetadataItemById';
-import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
-import { SettingsDataModelFieldSelectFormOptionRow } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow';
-import { generateNewSelectOption } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOption';
+import { SettingsDataModelFieldCategoryFormOptionRow } from '@/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow';
+import { generateNewCategory } from '@/settings/data-model/fields/forms/categories/utils/generateNewCategory';
 import { type SettingsDataModelFieldCategoriesFormValues } from '@/settings/data-model/fields/forms/utils/settingsDataModelFieldCategoriesSchema';
 import { DraggableItem } from '@/ui/layout/draggable-list/components/DraggableItem';
 import { DraggableList } from '@/ui/layout/draggable-list/components/DraggableList';
@@ -40,18 +42,18 @@ type SettingsDataModelFieldCategoriesFormProps = {
 };
 
 const buildCategories = (
-  defaultCategories: { label: string; color: ThemeColor }[],
+  defaultCategories: { label: string; icon: string }[],
 ) =>
-  defaultCategories.reduce<FieldMetadataItemOption[]>(
-    (categories, { label, color }) => [
+  defaultCategories.reduce<FieldMetadataCategoryOption[]>(
+    (categories, { label, icon }) => [
       ...categories,
-      { ...generateNewSelectOption(categories, label), color },
+      generateNewCategory({ categories, label, icon }),
     ],
     [],
   );
 
-const withSequentialPositions = (options: FieldMetadataItemOption[]) =>
-  options.map((option, position) => ({ ...option, position }));
+const withSequentialPositions = (categories: FieldMetadataCategoryOption[]) =>
+  categories.map((category, position) => ({ ...category, position }));
 
 export const SettingsDataModelFieldCategoriesForm = ({
   disabled,
@@ -68,6 +70,15 @@ export const SettingsDataModelFieldCategoriesForm = ({
 
   const isPhonesField = fieldType === FieldMetadataType.PHONES;
 
+  const savedSettings = fieldMetadataItem?.settings;
+  const savedCategories: FieldMetadataCategoryOption[] =
+    isDefined(savedSettings) && 'categories' in savedSettings
+      ? (savedSettings.categories ?? [])
+      : [];
+  const savedCategoryValues = new Set(
+    savedCategories.map((category) => category.value),
+  );
+
   const description = isPhonesField
     ? t`Let users pick a category for each phone number, e.g. Mobile or Work`
     : t`Let users pick a category for each email address, e.g. Work or Personal`;
@@ -76,13 +87,13 @@ export const SettingsDataModelFieldCategoriesForm = ({
     buildCategories(
       isPhonesField
         ? [
-            { label: t`Mobile`, color: 'blue' },
-            { label: t`Work`, color: 'green' },
-            { label: t`Home`, color: 'orange' },
+            { label: t`Mobile`, icon: 'IconDeviceMobile' },
+            { label: t`Work`, icon: 'IconBriefcase' },
+            { label: t`Home`, icon: 'IconHome' },
           ]
         : [
-            { label: t`Work`, color: 'green' },
-            { label: t`Personal`, color: 'purple' },
+            { label: t`Work`, icon: 'IconBriefcase' },
+            { label: t`Personal`, icon: 'IconUser' },
           ],
     );
 
@@ -92,12 +103,12 @@ export const SettingsDataModelFieldCategoriesForm = ({
       control={control}
       defaultValue={fieldMetadataItem?.settings ?? {}}
       render={({ field: { value: settings, onChange } }) => {
-        const categories: FieldMetadataItemOption[] =
+        const categories: FieldMetadataCategoryOption[] =
           settings?.categories ?? [];
         const isEnabled = isNonEmptyArray(categories);
 
         const setCategories = (
-          nextCategories: FieldMetadataItemOption[] | null,
+          nextCategories: FieldMetadataCategoryOption[] | null,
         ) =>
           onChange({
             ...settings,
@@ -107,7 +118,7 @@ export const SettingsDataModelFieldCategoriesForm = ({
           });
 
         const handleAddCategory = () => {
-          const newCategory = generateNewSelectOption(categories);
+          const newCategory = generateNewCategory({ categories });
 
           setOptionIdToFocus(newCategory.id);
           setCategories([...categories, newCategory]);
@@ -151,10 +162,13 @@ export const SettingsDataModelFieldCategoriesForm = ({
                         draggableId={category.id}
                         index={index}
                         itemComponent={
-                          <SettingsDataModelFieldSelectFormOptionRow
-                            option={category}
+                          <SettingsDataModelFieldCategoryFormOptionRow
+                            category={category}
+                            isValueLocked={savedCategoryValues.has(
+                              category.value,
+                            )}
                             isNewRow={category.id === optionIdToFocus}
-                            isApiValueVisible={false}
+                            disabled={disabled}
                             onChange={(nextCategory) =>
                               setCategories(
                                 categories.map((currentCategory) =>

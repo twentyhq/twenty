@@ -224,7 +224,7 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
                   onClick={() => onRemoveAsDefault?.()}
                 >{t`Remove as default`}</Dropdown.ActionItem>
               )}
-              {!isInactive && !isDefault && isDefined(onSetAsDefault) && (
+              {!isInactive && !isDefault && (
                 <Dropdown.ActionItem
                   startIcon={<IconCheck />}
                   onClick={() => onSetAsDefault?.()}

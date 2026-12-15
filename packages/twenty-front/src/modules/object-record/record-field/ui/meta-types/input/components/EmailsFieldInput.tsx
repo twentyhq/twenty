@@ -1,6 +1,7 @@
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useEmailsField } from '@/object-record/record-field/ui/meta-types/hooks/useEmailsField';
 import { EmailsFieldMenuItem } from '@/object-record/record-field/ui/meta-types/input/components/EmailsFieldMenuItem';
+import { MultiItemFieldCategorySlot } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySlot';
 import { MultiItemFieldCategorySelect } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect';
 import { MultiItemFieldAddButton } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldAddButton';
 import { MultiItemFieldEditedItem } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldEditedItem';
@@ -289,6 +290,15 @@ export const EmailsFieldInput = () => {
         ) : undefined
       }
     >
+      {hasCategories && (
+        <MultiItemFieldCategorySelect
+          dropdownId={`${MULTI_ITEM_FIELD_INPUT_DROPDOWN_ID_PREFIX}-${fieldDefinition.metadata.fieldName}-category`}
+          categories={categories}
+          value={categoryDraft}
+          onChange={setCategoryDraft}
+          inputRef={itemInputRef}
+        />
+      )}
       <MultiItemFieldTextInput
         ref={itemInputRef}
         autoFocus
@@ -301,15 +311,6 @@ export const EmailsFieldInput = () => {
         onEscape={handleEscape}
         shouldPreventTabNavigation
       />
-      {hasCategories && (
-        <MultiItemFieldCategorySelect
-          dropdownId={`${MULTI_ITEM_FIELD_INPUT_DROPDOWN_ID_PREFIX}-${fieldDefinition.metadata.fieldName}-category`}
-          categories={categories}
-          value={categoryDraft}
-          onChange={setCategoryDraft}
-          inputRef={itemInputRef}
-        />
-      )}
     </MultiItemFieldInputRow>
   );
 
@@ -347,7 +348,13 @@ export const EmailsFieldInput = () => {
             showSetAsPrimaryButton={index > 0}
             showCopyButton={true}
             email={item.email}
-            category={findCategory(item.category)}
+            LeftComponent={
+              hasCategories ? (
+                <MultiItemFieldCategorySlot
+                  category={findCategory(item.category)}
+                />
+              ) : undefined
+            }
             onEdit={() => startEditingItem({ itemIndex: index })}
             onSetAsPrimary={() => handleSetAsPrimary(index)}
             onDelete={() => handleDelete(index)}

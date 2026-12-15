@@ -1,5 +1,6 @@
 import { type FieldMetadataItemRelation } from '@/object-metadata/types/FieldMetadataItemRelation';
 import {
+  type FieldCategoriesMetadataSettings,
   type FieldDateMetadataSettings,
   type FieldRelationMetadataSettings,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
@@ -37,6 +38,7 @@ export type FieldMetadataItem = Omit<
   settings?:
     | FieldDateMetadataSettings
     | FieldMetadataMultiItemSettings
+    | FieldCategoriesMetadataSettings
     | FieldRelationMetadataSettings
     | null;
   isLabelSyncedWithName?: boolean | null;

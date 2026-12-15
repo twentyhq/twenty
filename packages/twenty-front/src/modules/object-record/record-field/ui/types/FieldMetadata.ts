@@ -1,11 +1,11 @@
 import { type FieldMetadataItemRelation } from '@/object-metadata/types/FieldMetadataItemRelation';
-import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { type ZodHelperLiteral } from '@/object-record/record-field/ui/types/ZodHelperLiteral';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type CurrencyCode } from 'twenty-shared/constants';
 import {
   ConnectedAccountProvider,
   type AllowedAddressSubField,
+  type FieldMetadataCategoriesSettings,
   type FieldMetadataMultiItemSettings,
   type FileCategory,
 } from 'twenty-shared/types';
@@ -109,9 +109,8 @@ export type FieldEmailMetadata = BaseFieldMetadata & {
   settings?: null;
 };
 
-export type FieldCategoriesMetadataSettings = FieldMetadataMultiItemSettings & {
-  categories?: FieldMetadataItemOption[] | null;
-};
+export type FieldCategoriesMetadataSettings = FieldMetadataMultiItemSettings &
+  FieldMetadataCategoriesSettings;
 
 export type FieldEmailsMetadata = BaseFieldMetadata & {
   settings?: FieldCategoriesMetadataSettings | null;

@@ -3,7 +3,7 @@ import { getMultiItemInputKeyDownHandler } from '@/object-record/record-field/ui
 import { PhoneCountryPickerDropdownButton } from '@/ui/input/components/internal/phone/components/PhoneCountryPickerDropdownButton';
 import { styled } from '@linaria/react';
 import { type CountryCode, type E164Number } from 'libphonenumber-js';
-import { type Ref } from 'react';
+import { type ReactNode, type Ref } from 'react';
 import ReactPhoneNumberInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -28,6 +28,7 @@ const StyledPhoneInputContainer = styled.div<{
       : 'none'};
   border-radius: ${({ hasBorder }) =>
     hasBorder ? themeCssVariables.border.radius.sm : '0'};
+  display: flex;
   flex: 1;
   height: ${({ hasBorder }) => (hasBorder ? '30px' : 'auto')};
   min-width: 0;
@@ -39,11 +40,12 @@ const StyledPhoneInputWrapper = styled.div<{
   background-color: transparent;
   border: none;
   color: ${themeCssVariables.font.color.primary};
+  flex: 1;
   font-family: ${themeCssVariables.font.family};
   font-size: inherit;
   font-weight: inherit;
   height: 100%;
-  width: 100%;
+  min-width: 0;
 
   .PhoneInput {
     height: 100%;
@@ -87,6 +89,7 @@ type PhonesFieldPhoneInputProps = {
   onBlur?: () => void;
   shouldPreventTabNavigation?: boolean;
   ref?: Ref<HTMLInputElement>;
+  leftElement?: ReactNode;
 };
 
 export const PhonesFieldPhoneInput = ({
@@ -103,12 +106,14 @@ export const PhonesFieldPhoneInput = ({
   onBlur,
   shouldPreventTabNavigation,
   ref,
+  leftElement,
 }: PhonesFieldPhoneInputProps) => (
   <StyledPhoneInputContainer
     hasBorder={hasBorder}
     hasError={hasError}
     spacing={spacing}
   >
+    {leftElement}
     <StyledPhoneInputWrapper spacing={spacing}>
       <ReactPhoneNumberInput
         // Typed as the class component, but the library forwards it to the <input>
