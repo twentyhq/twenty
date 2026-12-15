@@ -967,21 +967,21 @@ export class AuthService {
     };
   }
 
-  // An invitation matched by address alone does not prove who signs up, so the join waits for verifyEmailAndGetLoginToken
-  async shouldJoinWorkspaceOnceEmailIsVerified({
-    userData,
+  // An address match proves nothing about who signs up, so it only counts where the email gets verified
+  async isInvitedByEmailOnly({
+    email,
     invitation,
     workspaceInviteHash,
     workspace,
   }: {
+    email: string;
+    invitation?: AppTokenEntity;
     workspaceInviteHash?: string;
-  } & ExistingUserOrNewUser &
-    SignInUpBaseParams): Promise<boolean> {
+    workspace: WorkspaceEntity;
+  }): Promise<boolean> {
     if (
-      !isDefined(workspace) ||
       isDefined(invitation) ||
       isNonEmptyString(workspaceInviteHash) ||
-      userData.type !== 'newUser' ||
       !this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED')
     ) {
       return false;
@@ -990,10 +990,35 @@ export class AuthService {
     const pendingInvitation =
       await this.workspaceInvitationService.getOneWorkspaceInvitation(
         workspace.id,
-        userData.newUserPayload.email,
+        email,
       );
 
     return isDefined(pendingInvitation);
+  }
+
+  // verifyEmailAndGetLoginToken joins the invited workspace once the email is verified
+  async signUpWithoutJoiningWorkspace({
+    newUserPayload,
+    workspace,
+    authParams,
+  }: {
+    newUserPayload: SignInUpNewUserPayload;
+    workspace: WorkspaceEntity;
+  } & AuthProviderWithPasswordType) {
+    await this.isAuthProviderEnabledOrThrow(
+      { type: 'newUser', newUserPayload },
+      authParams,
+      workspace,
+    );
+
+    return await this.signInUpService.signUpWithoutJoiningWorkspace({
+      workspace,
+      newUserWithPicture:
+        await this.signInUpService.computePartialUserFromUserPayload(
+          newUserPayload,
+          authParams,
+        ),
+    });
   }
 
   async checkAccessForSignIn({
@@ -1001,17 +1026,13 @@ export class AuthService {
     invitation,
     workspaceInviteHash,
     workspace,
-    shouldJoinWorkspaceOnceEmailIsVerified = false,
   }: {
     workspaceInviteHash?: string;
   } & ExistingUserOrNewUser &
     SignInUpBaseParams) {
     const hasPublicInviteLink = !!workspaceInviteHash;
     const hasPersonalInvitation = !!invitation;
-    const isInvitedToWorkspace =
-      hasPersonalInvitation ||
-      hasPublicInviteLink ||
-      shouldJoinWorkspaceOnceEmailIsVerified;
+    const isInvitedToWorkspace = hasPersonalInvitation || hasPublicInviteLink;
     const isTargetAnExistingWorkspace = !!workspace;
     const isAnExistingUser = userData.type === 'existingUser';
 

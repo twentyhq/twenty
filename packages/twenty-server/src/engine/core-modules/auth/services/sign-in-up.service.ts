@@ -156,8 +156,6 @@ export class SignInUpService {
       const updatedUser = await this.signInUpOnExistingWorkspace({
         workspace: params.workspace,
         userData: params.userData,
-        shouldJoinWorkspaceOnceEmailIsVerified:
-          params.shouldJoinWorkspaceOnceEmailIsVerified,
       });
 
       return { user: updatedUser, workspace: params.workspace };
@@ -290,7 +288,6 @@ export class SignInUpService {
     params: {
       workspace: WorkspaceEntity;
       roleId?: string | null;
-      shouldJoinWorkspaceOnceEmailIsVerified?: boolean;
     } & ExistingUserOrPartialUserWithPicture,
   ) {
     await this.throwIfWorkspaceIsNotReadyForSignInUp(params.workspace, params);
@@ -303,28 +300,10 @@ export class SignInUpService {
         newUserWithPicture: PartialUserWithPicture;
       };
 
-      if (
-        await this.billingSeatService.isWorkspaceAtSeatLimit(
-          params.workspace.id,
-        )
-      ) {
-        throw this.buildSeatLimitReachedException();
-      }
-
-      const user = await this.saveNewUser(userData.newUserWithPicture, {
-        canAccessFullAdminPanel: false,
-        canImpersonate: false,
-      });
-
-      await this.activateOnboardingForUser({
-        user,
+      const user = await this.createNewUserForWorkspace({
         workspace: params.workspace,
-        shouldShowConnectAccountStep: true,
+        newUserWithPicture: userData.newUserWithPicture,
       });
-
-      if (params.shouldJoinWorkspaceOnceEmailIsVerified === true) {
-        return user;
-      }
 
       await this.addUserToWorkspaceWithinSeatLimit({
         user,
@@ -346,6 +325,48 @@ export class SignInUpService {
       user,
       workspace: params.workspace,
       roleId: params.roleId,
+    });
+
+    return user;
+  }
+
+  async signUpWithoutJoiningWorkspace({
+    workspace,
+    newUserWithPicture,
+  }: {
+    workspace: WorkspaceEntity;
+    newUserWithPicture: PartialUserWithPicture;
+  }) {
+    await this.throwIfWorkspaceIsNotReadyForSignInUp(workspace, {
+      userData: { type: 'newUserWithPicture', newUserWithPicture },
+    });
+
+    return await this.createNewUserForWorkspace({
+      workspace,
+      newUserWithPicture,
+    });
+  }
+
+  private async createNewUserForWorkspace({
+    workspace,
+    newUserWithPicture,
+  }: {
+    workspace: WorkspaceEntity;
+    newUserWithPicture: PartialUserWithPicture;
+  }) {
+    if (await this.billingSeatService.isWorkspaceAtSeatLimit(workspace.id)) {
+      throw this.buildSeatLimitReachedException();
+    }
+
+    const user = await this.saveNewUser(newUserWithPicture, {
+      canAccessFullAdminPanel: false,
+      canImpersonate: false,
+    });
+
+    await this.activateOnboardingForUser({
+      user,
+      workspace,
+      shouldShowConnectAccountStep: true,
     });
 
     return user;

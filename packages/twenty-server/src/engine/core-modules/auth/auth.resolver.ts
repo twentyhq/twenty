@@ -656,33 +656,65 @@ export class AuthResolver {
       existingUser,
     );
 
-    const shouldJoinWorkspaceOnceEmailIsVerified =
-      await this.authService.shouldJoinWorkspaceOnceEmailIsVerified({
-        userData,
+    // An existing account joins through sign-in, which checks its password and email first
+    if (
+      isDefined(currentWorkspace) &&
+      !isDefined(existingUser) &&
+      (await this.authService.isInvitedByEmailOnly({
+        email: signUpInput.email,
         invitation,
         workspaceInviteHash: signUpInput.workspaceInviteHash,
         workspace: currentWorkspace,
+      }))
+    ) {
+      const user = await this.authService.signUpWithoutJoiningWorkspace({
+        newUserPayload: {
+          email: signUpInput.email,
+          locale: signUpInput.locale,
+        },
+        workspace: currentWorkspace,
+        authParams: {
+          provider: AuthProviderEnum.Password,
+          password: signUpInput.password,
+        },
       });
+
+      return this.completeSignUpInWorkspace({
+        user,
+        workspace: currentWorkspace,
+        signUpInput,
+      });
+    }
 
     await this.authService.checkAccessForSignIn({
       userData,
       invitation,
       workspaceInviteHash: signUpInput.workspaceInviteHash,
       workspace: currentWorkspace,
-      shouldJoinWorkspaceOnceEmailIsVerified,
     });
 
     const { user, workspace } = await this.authService.signInUp({
       userData,
       workspace: currentWorkspace,
       invitation,
-      shouldJoinWorkspaceOnceEmailIsVerified,
       authParams: {
         provider: AuthProviderEnum.Password,
         password: signUpInput.password,
       },
     });
 
+    return this.completeSignUpInWorkspace({ user, workspace, signUpInput });
+  }
+
+  private async completeSignUpInWorkspace({
+    user,
+    workspace,
+    signUpInput,
+  }: {
+    user: UserEntity;
+    workspace: WorkspaceEntity;
+    signUpInput: SignUpInput;
+  }): Promise<SignUpDTO> {
     if (!user.isEmailVerified) {
       await this.emailVerificationService.sendVerificationEmail({
         userId: user.id,
