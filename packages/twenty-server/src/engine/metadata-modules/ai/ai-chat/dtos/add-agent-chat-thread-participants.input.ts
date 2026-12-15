@@ -1,9 +1,9 @@
 import { Field, InputType } from '@nestjs/graphql';
 
 import { ArrayMaxSize, ArrayNotEmpty, IsArray, IsUUID } from 'class-validator';
+import { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
-import { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-participants-add-max-count.constant';
 
 @InputType('AddAgentChatThreadParticipantsInput')
 export class AddAgentChatThreadParticipantsInputDTO {

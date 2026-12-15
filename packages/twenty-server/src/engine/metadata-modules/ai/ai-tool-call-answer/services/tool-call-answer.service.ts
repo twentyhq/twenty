@@ -124,7 +124,7 @@ export class ToolCallAnswerService {
       thread.pendingQuestionMessageId === toolPart.messageId &&
       isAwaitingPausingToolOutput(toolPart.toolOutput);
 
-    await this.assertCanAnswerInChat({
+    const turnApplicationId = await this.assertCanAnswerInChat({
       ...args,
       messageId: toolPart.messageId,
       isStartingChatTurn: !isDefined(wakeUp) && isToolCallPending,
@@ -142,6 +142,18 @@ export class ToolCallAnswerService {
         AiExceptionCode.INVALID_TOOL_CALL_OUTPUT,
       );
     }
+
+    const requestAuthContext = workspaceAuthContextStorage.getStore();
+    const toolCallAnswer = buildToolCallAnswer({
+      output: validation.output,
+      workspaceMemberId: args.workspaceMemberId,
+      workspaceId,
+      requestAuthContext:
+        isDefined(requestAuthContext) && isUserAuthContext(requestAuthContext)
+          ? requestAuthContext
+          : undefined,
+      turnApplicationId,
+    });
 
     await this.streamRecoveryService.reapDeadStream({
       thread,
@@ -217,16 +229,6 @@ export class ToolCallAnswerService {
 
       isLastAnswer = awaitingToolParts.length === 1;
 
-      const requestAuthContext = workspaceAuthContextStorage.getStore();
-      const toolCallAnswer = buildToolCallAnswer({
-        output: validation.output,
-        workspaceMemberId: args.workspaceMemberId,
-        workspaceId,
-        requestAuthContext:
-          isDefined(requestAuthContext) && isUserAuthContext(requestAuthContext)
-            ? requestAuthContext
-            : undefined,
-      });
       const queuedCompletion = pausingToolCall.queue?.toQueuedCompletion(
         validation.output,
       );
@@ -384,6 +386,7 @@ export class ToolCallAnswerService {
         threadId,
         workspaceId,
         workspaceMemberId: args.workspaceMemberId,
+        applicationId: toolCallAnswer.applicationId,
       });
 
       await this.agentChatStreamingService.enqueueStreamJob({
@@ -465,7 +468,7 @@ export class ToolCallAnswerService {
   }: AnswerToolCallArgs & {
     messageId: string;
     isStartingChatTurn: boolean;
-  }): Promise<void> {
+  }): Promise<string | null> {
     await this.assertHasSettingPermission({
       setting: PermissionFlagType.AI,
       userWorkspaceId,
@@ -488,7 +491,7 @@ export class ToolCallAnswerService {
       });
     }
 
-    await this.actorService.authorizeToolCallResolution({
+    return this.actorService.authorizeToolCallResolution({
       workspaceId: workspace.id,
       threadId,
       messageId,
