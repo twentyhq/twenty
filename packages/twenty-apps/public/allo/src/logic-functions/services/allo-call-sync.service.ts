@@ -28,6 +28,9 @@ export type AlloCallSyncResult = {
   createdTargetCount: number;
 };
 
+export const getAlloCallId = (alloCallId: string): string =>
+  computeAlloRecordId(`call:${alloCallId}`);
+
 const CREATE_MUTATION_BY_CALL_CHILD_COLLECTION = {
   callParticipants: 'createCallParticipants',
   callTargets: 'createCallTargets',
@@ -65,7 +68,7 @@ export class AlloCallSyncService {
     call: AlloCallCompletedEvent;
     answeredAt?: string;
   }): Promise<AlloCallSyncResult> {
-    const callId = computeAlloRecordId(`call:${call.id}`);
+    const callId = getAlloCallId(call.id);
     const outcome = await this.upsertCallOrThrow({
       callId,
       fields: {
