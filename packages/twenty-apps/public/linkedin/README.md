@@ -23,4 +23,4 @@ Nothing is imported until you pick conversations in **Import → Selected chats*
 
 Accounts are linked through [Unipile](https://www.unipile.com): it holds the LinkedIn session and relays messages and files between LinkedIn and Twenty. Disconnecting an account or uninstalling the app deletes that account from Unipile.
 
-Import rules, limits and self-hosting are covered in [SETUP.md](./SETUP.md).
+Import rules, limits and self-hosting are covered in [SETUP.md](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/linkedin/SETUP.md).
