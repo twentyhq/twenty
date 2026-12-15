@@ -12,24 +12,26 @@ See [User interface](/developers/extend/apps/guides/user-interface#choose-a-surf
 to decide where a task belongs and [Design patterns](/developers/extend/apps/guides/design-patterns)
 to arrange the page and handle user input.
 
-A Twenty app's **layout layer** is everything the user sees: where the app surfaces in the sidebar, which list views it ships, how its record detail pages are arranged, and which custom React components render inside those pages.
+The layout layer defines how users reach your app and what they see on each page.
+Both record pages and standalone pages group widgets into tabs.
 
 ```text
-   Sidebar               Record list            Record detail page
-   ───────               ───────────            ──────────────────
-   [📋 My View]    ────▶ ┌──────────┐          ┌─────────────────────┐
-   [📋 Drafts ]          │ Companies│          │ Tabs: [Overview ]   │
-   [📋 Inbox  ]          │ ──────── │          │       [Notes    ]   │
-        ▲                │  Apple   │          │       [Hello    ]◀──── definePageLayoutTab
-        │                │  Acme    │          │                     │   adds a tab...
-        └ defineNavi-    │  …       │          │  ┌────────────────┐ │
-          gationMenu-    └────▲─────┘          │  │                │ │
-          Item points         │                │  │   React UI     │◀── …with a
-          to a defineView     │                │  │  (sandboxed in │ │   defineFrontComponent
-                              └ defineView     │  │   a Worker)    │ │   widget inside
-                                picks columns  │  └────────────────┘ │
-                                and filters    └─────────────────────┘
+Sidebar
+├─ OBJECT → Object's record list
+│  └─ Open a record → Record page
+├─ VIEW → Specific saved view
+│  └─ Open a record → Record page
+└─ PAGE_LAYOUT → Standalone page
+   └─ Tabs
+      ├─ Built-in widgets
+      │  └─ Record table (saved view)
+      └─ Front component widgets
 ```
+
+An `OBJECT` shortcut can reopen the last view a user visited in **Companies**.
+Use a [`VIEW` shortcut](/developers/extend/apps/layout/navigation-menu-items#key-points)
+to always open **Companies to enrich**. To show that same view
+inside a page, use a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets).
 
 ## In this section
 
