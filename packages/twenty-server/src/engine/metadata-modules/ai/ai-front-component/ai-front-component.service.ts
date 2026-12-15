@@ -31,7 +31,6 @@ import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-c
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FrontComponentQuery } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-query.type';
 import { buildFrontComponentPreviewContext } from 'src/engine/metadata-modules/ai/ai-front-component/utils/build-front-component-preview-context.util';
-import { PUBLISH_FRONT_COMPONENT_TOOL } from 'src/engine/metadata-modules/ai/ai-front-component/constants/publish-front-component-tool.constant';
 import { type FrontComponentDraftAccess } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-draft-access.type';
 import { getAccessibleFrontComponentDraftOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util';
 import { getFrontComponentDraftOriginOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util';
@@ -374,26 +373,23 @@ export class AiFrontComponentService {
       | 'workspaceId'
       | 'userWorkspaceId'
       | 'authContext'
-      | 'approvedToolName'
+      | 'isMcpClientCall'
       | 'threadId'
     >;
   }) {
-    const { workspaceId, userWorkspaceId, authContext, threadId } = context;
+    const { workspaceId, userWorkspaceId, authContext } = context;
 
-    if (
-      context.approvedToolName !== PUBLISH_FRONT_COMPONENT_TOOL.name ||
-      !isDefined(threadId) ||
-      !isDefined(userWorkspaceId) ||
-      !isDefined(authContext)
-    ) {
+    if (!isDefined(userWorkspaceId) || !isDefined(authContext)) {
       throw new ApplicationException(
-        doNotTranslate('Saving a component requires human approval.'),
+        doNotTranslate('Saving a component requires a workspace member.'),
         ApplicationExceptionCode.FORBIDDEN,
         {
-          userFriendlyMessage: msg`Saving a component requires human approval.`,
+          userFriendlyMessage: msg`Saving a component requires a workspace member.`,
         },
       );
     }
+
+    const origin = getFrontComponentDraftOriginOrThrow(context);
 
     return this.withDraftLock({
       workspaceId,
@@ -403,7 +399,7 @@ export class AiFrontComponentService {
           workspaceId,
           userWorkspaceId,
           draftId,
-          access: { action: 'publish', origin: { threadId } },
+          access: { action: 'publish', origin },
         });
 
         if (draft.isSuperseded || draft.checksum !== checksum) {
