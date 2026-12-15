@@ -21,9 +21,15 @@ const casesPath = join(dirname(variantDirectory), 'cases.json');
 const cases = new Map(JSON.parse(readFileSync(casesPath, 'utf8')).map((testCase) => [testCase.id, testCase]));
 const readLines = (path) => readFileSync(path, 'utf8').split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line));
 const grades = new Map(readLines(join(variantDirectory, 'rubric-grades.jsonl')).map((rubricGrade) => [`${rubricGrade.prompt_id}\0${rubricGrade.rep}`, rubricGrade]));
+const results = readLines(join(variantDirectory, 'results.jsonl'));
+const unknownCaseIds = [...new Set(results.map((row) => row.meta?.original_id ?? row.prompt_id).filter((caseId) => !cases.has(caseId)))];
+if (unknownCaseIds.length > 0) {
+  console.error(`results.jsonl has rows for cases not in cases.json: ${unknownCaseIds.join(', ')}`);
+  process.exit(2);
+}
 let merged = 0;
 let missing = 0;
-const rows = readLines(join(variantDirectory, 'results.jsonl')).map((row) => {
+const rows = results.map((row) => {
   const testCase = cases.get(row.meta?.original_id ?? row.prompt_id);
   const hasRubric = typeof testCase?.rubric === 'string' && testCase.rubric !== '';
   const rubricGrade = grades.get(`${row.prompt_id}\0${row.rep}`);
