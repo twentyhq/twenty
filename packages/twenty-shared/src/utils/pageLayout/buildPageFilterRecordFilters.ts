@@ -1,8 +1,14 @@
 import { RATING_VALUES } from '@/constants/RatingValues';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
+import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
 import { isRecordFilterValueValid } from '@/utils/filter/isRecordFilterValueValid';
 import { type RecordFilter } from '@/utils/filter/turnRecordFilterGroupIntoGqlOperationFilter';
+import {
+  convertGreaterThanOrEqualRatingToArrayOfRatingValues,
+  convertLessThanOrEqualRatingToArrayOfRatingValues,
+  convertRatingToRatingValue,
+} from '@/utils/filter/utils/fieldRatingConvertors';
 import { arrayOfStringsOrVariablesSchema } from '@/utils/filter/utils/validation-schemas/arrayOfStringsOrVariablesSchema';
 import {
   instantFilterValueSchema,
@@ -33,10 +39,6 @@ type PageFilterValue = {
   value: string;
 };
 
-const RATING_SCORES = RATING_VALUES.map((ratingValue) =>
-  Number(ratingValue.split('_')[1]),
-);
-
 const buildMatchNothingRecordFilters = (
   field: Pick<
     RecordFilter,
@@ -47,27 +49,33 @@ const buildMatchNothingRecordFilters = (
   { ...field, operand: ViewFilterOperand.IS_NOT_EMPTY, value: '' },
 ];
 
-const RATING_SCORE_MATCHERS: Partial<
-  Record<ViewFilterOperand, (score: number, number: number) => boolean>
-> = {
-  [ViewFilterOperand.IS]: (score, number) => score === number,
-  [ViewFilterOperand.GREATER_THAN_OR_EQUAL]: (score, number) => score >= number,
-  [ViewFilterOperand.LESS_THAN_OR_EQUAL]: (score, number) => score <= number,
-};
-
 // A rating column is an enum, so a number outside its scores cannot be compared.
 const hasMatchingRatingScore = ({
   operand,
   value,
-}: Omit<PageFilterValue, 'pageLayoutFilterId'>) => {
-  const number = numericFilterValueSchema.safeParse(value).data;
-  const matchesScore = RATING_SCORE_MATCHERS[operand];
+}: Pick<PageFilterValue, 'operand' | 'value'>) => {
+  const rating = numericFilterValueSchema.safeParse(value).data;
 
-  return (
-    !isDefined(matchesScore) ||
-    (isDefined(number) &&
-      RATING_SCORES.some((score) => matchesScore(score, number)))
-  );
+  if (!isDefined(rating)) {
+    return false;
+  }
+
+  switch (operand) {
+    case ViewFilterOperand.GREATER_THAN_OR_EQUAL:
+      return isNonEmptyArray(
+        convertGreaterThanOrEqualRatingToArrayOfRatingValues(rating),
+      );
+    case ViewFilterOperand.LESS_THAN_OR_EQUAL:
+      return isNonEmptyArray(
+        convertLessThanOrEqualRatingToArrayOfRatingValues(rating),
+      );
+    case ViewFilterOperand.IS:
+      return RATING_VALUES.some(
+        (ratingValue) => ratingValue === convertRatingToRatingValue(rating),
+      );
+    default:
+      return true;
+  }
 };
 
 const buildSelectPageFilterRecordFilters = ({
