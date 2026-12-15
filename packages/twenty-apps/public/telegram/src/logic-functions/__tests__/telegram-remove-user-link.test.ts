@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fake';
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { TELEGRAM_FLAG_CONNECTIONS_FOR_RECONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/logic-functions/constants/telegram-connection-disconnected-reason';
+import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/constants/telegram-bot-texts';
 import { telegramFlagConnectionsForReconnectHandler } from 'src/logic-functions/telegram-flag-connections-for-reconnect';
 import { telegramRemoveUserLinkHandler } from 'src/logic-functions/telegram-remove-user-link';
 

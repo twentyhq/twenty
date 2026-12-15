@@ -4,8 +4,8 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-provider-name.constant';
-import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/logic-functions/constants/telegram-connection-disconnected-reason';
+import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-sync';
+import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/constants/telegram-bot-texts';
 import { type TelegramReconnectFlagPayload } from 'src/logic-functions/types/telegram-reconnect-flag-payload.type';
 import { getConnectionTelegramUserId } from 'src/logic-functions/utils/get-connection-telegram-user-id.util';
 

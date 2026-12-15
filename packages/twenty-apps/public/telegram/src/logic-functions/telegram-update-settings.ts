@@ -7,8 +7,8 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_HISTORY_IMPORT_DEBOUNCE_MILLISECONDS } from 'src/constants/telegram-history-import-debounce-milliseconds.constant';
-import { TELEGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/telegram-settings-route-paths.constant';
+import { TELEGRAM_HISTORY_IMPORT_DEBOUNCE_MILLISECONDS } from 'src/constants/telegram-history-import';
+import { TELEGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/telegram-sync';
 import { TELEGRAM_UPDATE_SETTINGS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { buildTelegramSettingsView } from 'src/logic-functions/utils/build-telegram-settings-view.util';
 import { findOwnTelegramConnections } from 'src/logic-functions/utils/find-own-telegram-connections.util';

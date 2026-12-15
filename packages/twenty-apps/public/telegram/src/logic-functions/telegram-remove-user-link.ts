@@ -5,7 +5,7 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { TELEGRAM_REMOVE_USER_LINK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { TELEGRAM_USER_LINKS_REMOVE_ROUTE_PATH } from 'src/logic-functions/constants/telegram-user-links-route-path';
+import { TELEGRAM_USER_LINKS_REMOVE_ROUTE_PATH } from 'src/constants/telegram-bot';
 import { destroyTelegramUserLink } from 'src/logic-functions/data/destroy-telegram-user-link';
 import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-user-links';
 import { type TelegramUserLinkActionResult } from 'src/logic-functions/types/telegram-user-link-action-result.type';

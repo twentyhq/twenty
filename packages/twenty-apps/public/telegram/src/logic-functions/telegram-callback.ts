@@ -7,7 +7,7 @@ import {
 } from 'twenty-sdk/logic-function';
 
 import { TELEGRAM_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
+import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/constants/unipile';
 import { getTelegramAccountIdentity } from 'src/logic-functions/utils/get-telegram-account-identity.util';
 import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';

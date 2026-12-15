@@ -1,7 +1,7 @@
 import { getJobs, type JobStatusResult } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_HISTORY_IMPORT_PLANNER_QUEUEING_GRACE_MILLISECONDS } from 'src/constants/telegram-history-import-planner-queueing-grace-milliseconds.constant';
+import { TELEGRAM_HISTORY_IMPORT_PLANNER_QUEUEING_GRACE_MILLISECONDS } from 'src/constants/telegram-history-import';
 import { type TelegramHistoryImportChatProgress } from 'src/logic-functions/types/telegram-history-import-chat-progress.type';
 import { type TelegramHistoryImportPlanning } from 'src/logic-functions/types/telegram-history-import-planning.type';
 import {

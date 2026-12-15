@@ -1,8 +1,10 @@
 import { isArray, isNonEmptyString, isObject, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_SELECTED_CHAT_NAME_MAX_LENGTH } from 'src/constants/telegram-selected-chat-name-max-length.constant';
-import { TELEGRAM_SELECTED_CHATS_MAX_COUNT } from 'src/constants/telegram-selected-chats-max-count.constant';
+import {
+  TELEGRAM_SELECTED_CHATS_MAX_COUNT,
+  TELEGRAM_SELECTED_CHAT_NAME_MAX_LENGTH,
+} from 'src/constants/telegram-sync';
 import { type TelegramContactAutoCreationPolicy } from 'src/types/telegram-contact-auto-creation-policy.type';
 import { type TelegramImportPolicy } from 'src/types/telegram-import-policy.type';
 import { type TelegramSelectedChat } from 'src/types/telegram-selected-chat.type';

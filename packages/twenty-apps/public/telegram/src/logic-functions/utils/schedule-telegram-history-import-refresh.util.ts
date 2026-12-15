@@ -1,6 +1,6 @@
 import { enqueueJobs } from 'twenty-sdk/logic-function';
 
-import { TELEGRAM_HISTORY_IMPORT_REFRESH_INTERVAL_MILLISECONDS } from 'src/constants/telegram-history-import-refresh-interval-milliseconds.constant';
+import { TELEGRAM_HISTORY_IMPORT_REFRESH_INTERVAL_MILLISECONDS } from 'src/constants/telegram-history-import';
 import { TELEGRAM_REFRESH_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
 export const scheduleTelegramHistoryImportRefresh = async ({

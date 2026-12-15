@@ -6,7 +6,7 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-provider-name.constant';
+import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-sync';
 
 export const findTelegramActionSenderOrThrow = async ({
   connectedAccountId,

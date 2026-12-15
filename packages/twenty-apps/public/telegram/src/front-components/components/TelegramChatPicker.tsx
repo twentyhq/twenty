@@ -10,8 +10,10 @@ import { IconMessage, IconUser, IconUsers } from 'twenty-ui/icon';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { TELEGRAM_CHAT_OPTIONS_PAGE_SIZE } from 'src/constants/telegram-chat-options-page-size.constant';
-import { TELEGRAM_SELECTED_CHATS_MAX_COUNT } from 'src/constants/telegram-selected-chats-max-count.constant';
+import {
+  TELEGRAM_CHAT_OPTIONS_PAGE_SIZE,
+  TELEGRAM_SELECTED_CHATS_MAX_COUNT,
+} from 'src/constants/telegram-sync';
 import { TelegramChatPickerSkeleton } from 'src/front-components/components/TelegramChatPickerSkeleton';
 import { OnMountEffect } from 'src/front-components/components/OnMountEffect';
 import { fetchTelegramChatOptions } from 'src/front-components/utils/fetch-telegram-chat-options.util';

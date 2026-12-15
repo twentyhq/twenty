@@ -1,7 +1,7 @@
 import { type IngestMessageParticipant } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INGEST_MESSAGE_MAX_PARTICIPANT_COUNT } from 'src/constants/ingest-message-max-participant-count.constant';
+import { INGEST_MESSAGE_MAX_PARTICIPANT_COUNT } from 'src/constants/telegram-sync';
 
 // Twenty rejects more participants; people in Twenty stay, as only they place the thread on a record
 export const limitTelegramMessageParticipants = ({

@@ -3,9 +3,11 @@ import { defineLogicFunction, type RoutePayload } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_CHAT_OPTIONS_MAX_COUNT } from 'src/constants/telegram-chat-options-max-count.constant';
-import { TELEGRAM_CHAT_OPTIONS_PAGE_SIZE } from 'src/constants/telegram-chat-options-page-size.constant';
-import { TELEGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/telegram-settings-route-paths.constant';
+import {
+  TELEGRAM_CHAT_OPTIONS_MAX_COUNT,
+  TELEGRAM_CHAT_OPTIONS_PAGE_SIZE,
+  TELEGRAM_SETTINGS_ROUTE_PATHS,
+} from 'src/constants/telegram-sync';
 import { TELEGRAM_LIST_CHATS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { buildTelegramChatOptions } from 'src/logic-functions/utils/build-telegram-chat-options.util';
 import { findOwnTelegramConnections } from 'src/logic-functions/utils/find-own-telegram-connections.util';

@@ -14,7 +14,7 @@ import {
   themeCssVariables,
 } from 'twenty-ui/theme';
 
-import { TELEGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/telegram-settings-route-paths.constant';
+import { TELEGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/telegram-sync';
 import { TelegramAccountBanners } from 'src/front-components/components/TelegramAccountBanners';
 import { TelegramAccountField } from 'src/front-components/components/TelegramAccountField';
 import { TelegramConnectionSelect } from 'src/front-components/components/TelegramConnectionSelect';

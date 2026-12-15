@@ -5,9 +5,9 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-provider-name.constant';
+import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-sync';
 import { TELEGRAM_POST_INSTALL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { TELEGRAM_CONNECTION_LEGACY_LOGIN_REASON } from 'src/logic-functions/constants/telegram-connection-legacy-login-reason';
+import { TELEGRAM_CONNECTION_LEGACY_LOGIN_REASON } from 'src/constants/telegram-bot-texts';
 import { ensureTelegramWebhook } from 'src/logic-functions/utils/ensure-telegram-webhook';
 import { getTelegramBotCredentials } from 'src/logic-functions/utils/get-telegram-bot-credentials';
 import { isLegacyTelegramLoginConnection } from 'src/logic-functions/utils/is-legacy-telegram-login-connection.util';

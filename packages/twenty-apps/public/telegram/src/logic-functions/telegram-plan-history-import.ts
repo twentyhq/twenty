@@ -7,10 +7,12 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachment-deadline-margin-milliseconds.constant';
-import { TELEGRAM_CHAT_OPTIONS_MAX_COUNT } from 'src/constants/telegram-chat-options-max-count.constant';
-import { TELEGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS } from 'src/constants/telegram-import-history-timeout-seconds.constant';
-import { TELEGRAM_INITIAL_SYNC_POLL_DELAY_MILLISECONDS } from 'src/constants/telegram-initial-sync-poll-delay-milliseconds.constant';
+import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachments';
+import { TELEGRAM_CHAT_OPTIONS_MAX_COUNT } from 'src/constants/telegram-sync';
+import {
+  TELEGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS,
+  TELEGRAM_INITIAL_SYNC_POLL_DELAY_MILLISECONDS,
+} from 'src/constants/telegram-history-import';
 import { TELEGRAM_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type TelegramPlanHistoryImportJobPayload } from 'src/logic-functions/types/telegram-plan-history-import-job-payload.type';
 import { failTelegramHistoryImportJob } from 'src/logic-functions/utils/fail-telegram-history-import-job.util';

@@ -1,6 +1,6 @@
 import { enqueueJobs } from 'twenty-sdk/logic-function';
 
-import { TELEGRAM_HISTORY_CONVERSATION_LIMIT } from 'src/constants/telegram-history-conversation-limit.constant';
+import { TELEGRAM_HISTORY_CONVERSATION_LIMIT } from 'src/constants/telegram-history-import';
 import { TELEGRAM_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { getTelegramPlanHistoryImportJobId } from 'src/logic-functions/utils/get-telegram-history-import-job-id.util';
 import { saveTelegramHistoryImportState } from 'src/logic-functions/utils/save-telegram-history-import-state.util';

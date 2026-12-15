@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { UNIPILE_WEBHOOK_SIGNATURE_TOLERANCE_SECONDS } from 'src/unipile/constants/unipile-webhook-signature-tolerance-seconds.constant';
+import { UNIPILE_WEBHOOK_SIGNATURE_TOLERANCE_SECONDS } from 'src/constants/unipile';
 
 const parseSignatureHeader = (
   signatureHeader: string,

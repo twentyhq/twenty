@@ -1,8 +1,10 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { UnipileMessaging } from '@unipile/sdk';
 
-import { UNIPILE_CHAT_PARTICIPANTS_MAX_PAGE_COUNT } from 'src/constants/unipile-chat-participants-max-page-count.constant';
-import { UNIPILE_CHAT_PARTICIPANTS_PAGE_SIZE } from 'src/constants/unipile-chat-participants-page-size.constant';
+import {
+  UNIPILE_CHAT_PARTICIPANTS_MAX_PAGE_COUNT,
+  UNIPILE_CHAT_PARTICIPANTS_PAGE_SIZE,
+} from 'src/constants/unipile';
 import { type UnipileChatParticipant } from 'src/unipile/types/unipile-chat-participant.type';
 import { getUnipileRequestOptions } from 'src/unipile/utils/get-unipile-request-options.util';
 import { requestUnipile } from 'src/unipile/utils/request-unipile.util';

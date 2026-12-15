@@ -1,6 +1,6 @@
 import { type CreateAuthLinkData, UnipileHostedAuth } from '@unipile/sdk';
 
-import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
+import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/constants/unipile';
 import { type UnipileProvider } from 'src/unipile/types/unipile-provider.type';
 import { getUnipileRequestOptions } from 'src/unipile/utils/get-unipile-request-options.util';
 

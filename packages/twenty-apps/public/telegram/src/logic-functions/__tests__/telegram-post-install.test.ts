@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubTelegramApi } from 'src/__tests__/utils/stub-telegram-api';
-import { TELEGRAM_CONNECTION_LEGACY_LOGIN_REASON } from 'src/logic-functions/constants/telegram-connection-legacy-login-reason';
+import { TELEGRAM_CONNECTION_LEGACY_LOGIN_REASON } from 'src/constants/telegram-bot-texts';
 
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),

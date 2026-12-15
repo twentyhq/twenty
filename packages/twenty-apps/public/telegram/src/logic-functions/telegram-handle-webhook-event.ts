@@ -7,11 +7,13 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachment-deadline-margin-milliseconds.constant';
-import { TELEGRAM_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS } from 'src/constants/telegram-handle-webhook-event-timeout-seconds.constant';
+import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachments';
+import {
+  TELEGRAM_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
+  TELEGRAM_MESSAGE_READ_RETRY_DELAYS_MILLISECONDS,
+  TELEGRAM_WEBHOOK_RATE_LIMIT_RETRY_LIMIT,
+} from 'src/constants/telegram-sync';
 import { TELEGRAM_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { TELEGRAM_MESSAGE_READ_RETRY_DELAYS_MILLISECONDS } from 'src/constants/telegram-message-read-retry.constant';
-import { TELEGRAM_WEBHOOK_RATE_LIMIT_RETRY_LIMIT } from 'src/constants/telegram-webhook-rate-limit-retry-limit.constant';
 import { type TelegramIngestResult } from 'src/logic-functions/types/telegram-ingest-result.type';
 import { type TelegramIngestedMessage } from 'src/logic-functions/types/telegram-ingested-message.type';
 import { type TelegramWebhookEventJobPayload } from 'src/logic-functions/types/telegram-webhook-event-job-payload.type';

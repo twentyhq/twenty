@@ -4,8 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fake';
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { stubTelegramApi } from 'src/__tests__/utils/stub-telegram-api';
-import { TELEGRAM_CONNECTED_TEXT } from 'src/logic-functions/constants/telegram-connected-text';
-import { TELEGRAM_CONNECTION_FAILED_REASON } from 'src/logic-functions/constants/telegram-connection-failed-reason';
+import {
+  TELEGRAM_CONNECTED_TEXT,
+  TELEGRAM_CONNECTION_FAILED_REASON,
+} from 'src/constants/telegram-bot-texts';
 import {
   telegramOnConnectHandler,
   telegramOnConnectJobFailureHandler,

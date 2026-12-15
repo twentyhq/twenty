@@ -6,8 +6,8 @@ import {
   type SendAppMessageResult,
 } from 'twenty-sdk/logic-function';
 
-import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachment-deadline-margin-milliseconds.constant';
-import { TELEGRAM_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/telegram-send-message-timeout-seconds.constant';
+import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachments';
+import { TELEGRAM_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/telegram-sync';
 import { TELEGRAM_SEND_MESSAGE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { downloadTelegramSendAttachmentsOrThrow } from 'src/logic-functions/utils/download-telegram-send-attachments-or-throw.util';
 import { sendUnipileChatMessage } from 'src/unipile/utils/send-unipile-chat-message.util';

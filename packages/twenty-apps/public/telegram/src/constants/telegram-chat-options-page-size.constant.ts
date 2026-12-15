@@ -1,1 +1,0 @@
-export const TELEGRAM_CHAT_OPTIONS_PAGE_SIZE = 50;

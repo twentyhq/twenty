@@ -1,6 +1,6 @@
 import { defineConnectionProvider } from 'twenty-sdk/define';
 
-import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-provider-name.constant';
+import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-sync';
 import {
   TELEGRAM_AUTHORIZE_UNIVERSAL_IDENTIFIER,
   TELEGRAM_CALLBACK_UNIVERSAL_IDENTIFIER,

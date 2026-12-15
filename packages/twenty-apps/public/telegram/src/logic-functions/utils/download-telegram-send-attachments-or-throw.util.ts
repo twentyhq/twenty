@@ -1,7 +1,9 @@
 import { type SendAppMessageAttachment } from 'twenty-sdk/logic-function';
 
-import { TELEGRAM_ATTACHMENT_MAX_SIZE_BYTES } from 'src/constants/telegram-attachment-max-size-bytes.constant';
-import { TELEGRAM_SEND_MESSAGE_ATTACHMENTS_MAX_TOTAL_SIZE_BYTES } from 'src/constants/telegram-send-message-attachments-max-total-size-bytes.constant';
+import {
+  TELEGRAM_ATTACHMENT_MAX_SIZE_BYTES,
+  TELEGRAM_SEND_MESSAGE_ATTACHMENTS_MAX_TOTAL_SIZE_BYTES,
+} from 'src/constants/telegram-attachments';
 import { downloadSendMessageAttachmentOrThrow } from 'src/logic-functions/utils/download-send-message-attachment.util';
 import { type UnipileOutgoingAttachment } from 'src/unipile/types/unipile-outgoing-attachment.type';
 

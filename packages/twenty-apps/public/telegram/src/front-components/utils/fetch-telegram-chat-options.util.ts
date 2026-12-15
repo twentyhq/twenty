@@ -1,6 +1,6 @@
 import { RestApiClient } from 'twenty-client-sdk/rest';
 
-import { TELEGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/telegram-settings-route-paths.constant';
+import { TELEGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/telegram-sync';
 import { type TelegramChatOptionsPage } from 'src/types/telegram-chat-options-page.type';
 
 export const fetchTelegramChatOptions = ({

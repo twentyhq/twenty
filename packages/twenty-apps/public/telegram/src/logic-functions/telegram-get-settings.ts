@@ -1,7 +1,7 @@
 import { defineLogicFunction, type RoutePayload } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
-import { TELEGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/telegram-settings-route-paths.constant';
+import { TELEGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/telegram-sync';
 import { TELEGRAM_GET_SETTINGS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { buildTelegramSettingsView } from 'src/logic-functions/utils/build-telegram-settings-view.util';
 import { findOwnTelegramConnections } from 'src/logic-functions/utils/find-own-telegram-connections.util';

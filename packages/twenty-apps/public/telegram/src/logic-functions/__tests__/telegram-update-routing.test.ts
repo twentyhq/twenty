@@ -4,9 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fake';
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { stubTelegramApi } from 'src/__tests__/utils/stub-telegram-api';
-import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/logic-functions/constants/telegram-connection-disconnected-reason';
-import { TELEGRAM_DISCONNECTED_TEXT } from 'src/logic-functions/constants/telegram-disconnected-text';
-import { TELEGRAM_NOT_CONNECTED_TEXT } from 'src/logic-functions/constants/telegram-not-connected-text';
+import {
+  TELEGRAM_CONNECTION_DISCONNECTED_REASON,
+  TELEGRAM_DISCONNECTED_TEXT,
+  TELEGRAM_NOT_CONNECTED_TEXT,
+} from 'src/constants/telegram-bot-texts';
 import { telegramUpdateHandler } from 'src/logic-functions/telegram-update-handler';
 import { telegramUpdatesResolverHandler } from 'src/logic-functions/telegram-updates-resolver';
 import { type TelegramUpdate } from 'src/logic-functions/types/telegram-update.type';

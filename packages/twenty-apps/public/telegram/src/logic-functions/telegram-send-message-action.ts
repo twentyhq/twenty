@@ -2,9 +2,11 @@ import { isNonEmptyArray, isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
-import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachment-deadline-margin-milliseconds.constant';
-import { TELEGRAM_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/telegram-connected-account-input-schema-property.constant';
-import { TELEGRAM_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/telegram-send-message-timeout-seconds.constant';
+import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachments';
+import {
+  TELEGRAM_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
+  TELEGRAM_SEND_MESSAGE_TIMEOUT_SECONDS,
+} from 'src/constants/telegram-sync';
 import { TELEGRAM_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { downloadTelegramSendAttachmentsOrThrow } from 'src/logic-functions/utils/download-telegram-send-attachments-or-throw.util';
 import { findTelegramActionSenderOrThrow } from 'src/logic-functions/utils/find-telegram-action-sender-or-throw.util';

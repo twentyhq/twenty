@@ -4,7 +4,7 @@ import {
   TELEGRAM_MESSAGING_PROVIDER_UNIVERSAL_IDENTIFIER,
   TELEGRAM_PERSON_TELEGRAM_HANDLE_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { TELEGRAM_CONNECTION_CONFLICT_REASON } from 'src/logic-functions/constants/telegram-connection-conflict-reason';
+import { TELEGRAM_CONNECTION_CONFLICT_REASON } from 'src/constants/telegram-bot-texts';
 
 const mocks = vi.hoisted(() => ({
   getConnection: vi.fn(),

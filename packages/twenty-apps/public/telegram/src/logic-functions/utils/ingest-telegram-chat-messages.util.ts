@@ -5,7 +5,7 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/ingest-messages-max-batch-size.constant';
+import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/telegram-sync';
 import { type TelegramCounterpart } from 'src/logic-functions/types/telegram-counterpart.type';
 import { type TelegramIngestResult } from 'src/logic-functions/types/telegram-ingest-result.type';
 import { type TelegramIngestedMessage } from 'src/logic-functions/types/telegram-ingested-message.type';

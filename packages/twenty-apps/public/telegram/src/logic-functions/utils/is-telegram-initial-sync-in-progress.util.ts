@@ -1,4 +1,4 @@
-import { TELEGRAM_INITIAL_SYNC_MAX_WAIT_MILLISECONDS } from 'src/constants/telegram-initial-sync-max-wait-milliseconds.constant';
+import { TELEGRAM_INITIAL_SYNC_MAX_WAIT_MILLISECONDS } from 'src/constants/telegram-history-import';
 import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';
 
 // Until Unipile has downloaded the account's history, its chats only hold part of their messages

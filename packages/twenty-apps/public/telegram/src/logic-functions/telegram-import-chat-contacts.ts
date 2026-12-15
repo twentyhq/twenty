@@ -8,9 +8,11 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachment-deadline-margin-milliseconds.constant';
-import { TELEGRAM_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT } from 'src/constants/telegram-history-import-chat-job-retry-limit.constant';
-import { TELEGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS } from 'src/constants/telegram-import-history-timeout-seconds.constant';
+import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachments';
+import {
+  TELEGRAM_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
+  TELEGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS,
+} from 'src/constants/telegram-history-import';
 import { TELEGRAM_IMPORT_CHAT_CONTACTS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type TelegramHistoryImportChatJobResult } from 'src/logic-functions/types/telegram-history-import-chat-job-result.type';
 import { type TelegramImportChatContactsJobPayload } from 'src/logic-functions/types/telegram-import-chat-contacts-job-payload.type';

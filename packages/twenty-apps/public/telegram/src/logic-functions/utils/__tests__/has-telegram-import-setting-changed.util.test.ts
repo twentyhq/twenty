@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_TELEGRAM_SETTINGS } from 'src/constants/default-telegram-settings.constant';
+import { DEFAULT_TELEGRAM_SETTINGS } from 'src/constants/telegram-sync';
 import { hasTelegramImportSettingChanged } from 'src/logic-functions/utils/has-telegram-import-setting-changed.util';
 import { type TelegramSettings } from 'src/types/telegram-settings.type';
 

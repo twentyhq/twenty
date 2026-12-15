@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { UnipileMessaging } from '@unipile/sdk';
 
-import { UNIPILE_CHAT_MESSAGES_PAGE_SIZE } from 'src/unipile/constants/unipile-chat-messages-page-size.constant';
+import { UNIPILE_CHAT_MESSAGES_PAGE_SIZE } from 'src/constants/unipile';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipilePage } from 'src/unipile/types/unipile-page.type';
 import { getUnipileRequestOptions } from 'src/unipile/utils/get-unipile-request-options.util';

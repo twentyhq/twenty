@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_TELEGRAM_SETTINGS } from 'src/constants/default-telegram-settings.constant';
+import { DEFAULT_TELEGRAM_SETTINGS } from 'src/constants/telegram-sync';
 import { type TelegramSettings } from 'src/types/telegram-settings.type';
 import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';

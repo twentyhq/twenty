@@ -1,7 +1,7 @@
 import { kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { DEFAULT_TELEGRAM_SETTINGS } from 'src/constants/default-telegram-settings.constant';
+import { DEFAULT_TELEGRAM_SETTINGS } from 'src/constants/telegram-sync';
 import { getTelegramConnectionKvKey } from 'src/logic-functions/utils/get-telegram-connection-kv-key.util';
 import { type TelegramSettings } from 'src/types/telegram-settings.type';
 

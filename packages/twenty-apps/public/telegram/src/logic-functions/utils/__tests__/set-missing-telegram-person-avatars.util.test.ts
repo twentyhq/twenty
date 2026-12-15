@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TELEGRAM_AVATAR_MAX_SIZE_BYTES } from 'src/constants/telegram-avatar-max-size-bytes.constant';
+import { TELEGRAM_AVATAR_MAX_SIZE_BYTES } from 'src/constants/telegram-attachments';
 
 const mocks = vi.hoisted(() => ({
   query: vi.fn(),

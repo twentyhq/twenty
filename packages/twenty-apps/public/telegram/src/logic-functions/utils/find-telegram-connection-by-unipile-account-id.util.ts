@@ -1,6 +1,6 @@
 import { type AppConnection, listConnections } from 'twenty-sdk/logic-function';
 
-import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-provider-name.constant';
+import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-sync';
 
 export const findTelegramConnectionByUnipileAccountId = async (
   unipileAccountId: string,

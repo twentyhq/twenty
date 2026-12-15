@@ -12,15 +12,17 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_CONNECT_HISTORY_IMPORT_DELAY_MILLISECONDS } from 'src/constants/telegram-connect-history-import-delay-milliseconds.constant';
+import { TELEGRAM_CONNECT_HISTORY_IMPORT_DELAY_MILLISECONDS } from 'src/constants/telegram-history-import';
 import {
   TELEGRAM_MESSAGING_PROVIDER_UNIVERSAL_IDENTIFIER,
   TELEGRAM_ON_CONNECT_UNIVERSAL_IDENTIFIER,
   TELEGRAM_PERSON_TELEGRAM_HANDLE_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { TELEGRAM_CONNECTED_TEXT } from 'src/logic-functions/constants/telegram-connected-text';
-import { TELEGRAM_CONNECTION_CONFLICT_REASON } from 'src/logic-functions/constants/telegram-connection-conflict-reason';
-import { TELEGRAM_CONNECTION_FAILED_REASON } from 'src/logic-functions/constants/telegram-connection-failed-reason';
+import {
+  TELEGRAM_CONNECTED_TEXT,
+  TELEGRAM_CONNECTION_CONFLICT_REASON,
+  TELEGRAM_CONNECTION_FAILED_REASON,
+} from 'src/constants/telegram-bot-texts';
 import { type TelegramConnectionHookPayload } from 'src/logic-functions/types/telegram-connection-hook-payload.type';
 import { ensureTelegramWebhook } from 'src/logic-functions/utils/ensure-telegram-webhook';
 import { getTelegramBotCredentials } from 'src/logic-functions/utils/get-telegram-bot-credentials';

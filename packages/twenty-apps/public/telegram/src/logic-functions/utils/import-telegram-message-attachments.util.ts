@@ -5,8 +5,10 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_ATTACHMENT_MAX_SIZE_BYTES } from 'src/constants/telegram-attachment-max-size-bytes.constant';
-import { TELEGRAM_IMPORTED_ATTACHMENT_TYPES } from 'src/constants/telegram-imported-attachment-types.constant';
+import {
+  TELEGRAM_ATTACHMENT_MAX_SIZE_BYTES,
+  TELEGRAM_IMPORTED_ATTACHMENT_TYPES,
+} from 'src/constants/telegram-attachments';
 import { type TelegramMessageAttachments } from 'src/logic-functions/types/telegram-message-attachments.type';
 import { buildTelegramAttachmentFilename } from 'src/logic-functions/utils/build-telegram-attachment-filename.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';

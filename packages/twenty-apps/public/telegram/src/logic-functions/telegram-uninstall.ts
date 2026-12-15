@@ -3,7 +3,7 @@ import { defineUninstallLogicFunction } from 'twenty-sdk/define';
 import { listConnections } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-provider-name.constant';
+import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-sync';
 import { TELEGRAM_UNINSTALL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-user-links';
 import { isLegacyTelegramLoginConnection } from 'src/logic-functions/utils/is-legacy-telegram-login-connection.util';

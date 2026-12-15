@@ -1,9 +1,9 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_HISTORY_IMPORT_REPEATED_PAGE_LIMIT } from 'src/constants/telegram-history-import-repeated-page-limit.constant';
+import { TELEGRAM_HISTORY_IMPORT_REPEATED_PAGE_LIMIT } from 'src/constants/telegram-history-import';
 import { type TelegramImportChatMessagesJobPayload } from 'src/logic-functions/types/telegram-import-chat-messages-job-payload.type';
-import { UNIPILE_CHAT_MESSAGES_PAGE_SIZE } from 'src/unipile/constants/unipile-chat-messages-page-size.constant';
+import { UNIPILE_CHAT_MESSAGES_PAGE_SIZE } from 'src/constants/unipile';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipilePage } from 'src/unipile/types/unipile-page.type';
 
