@@ -12,7 +12,11 @@ import { buildTelegramAttachmentFilename } from 'src/logic-functions/utils/build
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipileMessageAttachment } from 'src/unipile/types/unipile-message-attachment.type';
 import { downloadUnipileMessageAttachment } from 'src/unipile/utils/download-unipile-message-attachment.util';
-import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
+import {
+  UnipileRateLimitError,
+  UnipileRequestError,
+} from 'src/unipile/utils/request-unipile.util';
+import { StreamSizeLimitExceededError } from 'src/utils/read-stream-within-size-limit.util';
 
 const isImportableAttachment = (
   attachment: UnipileMessageAttachment,
@@ -21,6 +25,14 @@ const isImportableAttachment = (
   !attachment.is_unavailable &&
   (!isDefined(attachment.file_size) ||
     attachment.file_size <= TELEGRAM_ATTACHMENT_MAX_SIZE_BYTES);
+
+const isPermanentDownloadError = (error: unknown): boolean =>
+  error instanceof StreamSizeLimitExceededError ||
+  (error instanceof UnipileRequestError &&
+    !(error instanceof UnipileRateLimitError) &&
+    isDefined(error.status) &&
+    error.status >= 400 &&
+    error.status < 500);
 
 type DownloadedAttachment = {
   attachment: UnipileMessageAttachment;
@@ -78,8 +90,8 @@ const warnDeadlineReached = (message: UnipileMessage) =>
     `[telegram] chat ${message.chat_id}: attachment import reached the job deadline, files of message ${message.id} and later ones skipped`,
   );
 
-// A message only gets attachments once, so a set cut by the deadline is dropped,
-// and every file is downloaded before any upload so a dropped set leaves no stored files
+// A message only gets attachments once, so a set cut by the deadline is dropped and a
+// transient failure is thrown for the job to retry; only permanently missing files are skipped
 export const importTelegramMessageAttachments = async ({
   unipileAccountId,
   messages,
@@ -119,7 +131,13 @@ export const importTelegramMessageAttachments = async ({
           downloadedAttachments.push({ attachment, content });
         }
       } catch (error) {
-        if (error instanceof UnipileRateLimitError) {
+        if (Date.now() >= deadlineAtMs) {
+          warnDeadlineReached(message);
+
+          return importedCount;
+        }
+
+        if (!isPermanentDownloadError(error)) {
           throw error;
         }
 
@@ -142,7 +160,6 @@ export const importTelegramMessageAttachments = async ({
     }
 
     const attachments: IngestMessageAttachment[] = [];
-    let hasUploadFailedAtDeadline = false;
 
     for (const { attachment, content } of downloadedAttachments) {
       try {
@@ -154,24 +171,14 @@ export const importTelegramMessageAttachments = async ({
           }),
         );
       } catch (error) {
-        hasUploadFailedAtDeadline ||= Date.now() >= deadlineAtMs;
+        if (Date.now() < deadlineAtMs) {
+          throw error;
+        }
 
-        warnAttachmentNotImported({
-          attachmentId: attachment.id,
-          messageId: message.id,
-          error,
-        });
+        warnDeadlineReached(message);
+
+        return importedCount;
       }
-    }
-
-    if (hasUploadFailedAtDeadline) {
-      warnDeadlineReached(message);
-
-      return importedCount;
-    }
-
-    if (attachments.length === 0) {
-      continue;
     }
 
     try {

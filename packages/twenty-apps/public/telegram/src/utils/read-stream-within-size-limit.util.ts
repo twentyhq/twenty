@@ -1,3 +1,10 @@
+export class StreamSizeLimitExceededError extends Error {
+  constructor(maxSizeBytes: number) {
+    super(`Attachment is larger than ${maxSizeBytes} bytes`);
+    this.name = 'StreamSizeLimitExceededError';
+  }
+}
+
 export const readStreamWithinSizeLimitOrThrow = async ({
   stream,
   maxSizeBytes,
@@ -16,7 +23,7 @@ export const readStreamWithinSizeLimitOrThrow = async ({
     if (sizeBytes > maxSizeBytes) {
       await reader.cancel();
 
-      throw new Error(`Attachment is larger than ${maxSizeBytes} bytes`);
+      throw new StreamSizeLimitExceededError(maxSizeBytes);
     }
 
     chunks.push(readResult.value);

@@ -167,12 +167,29 @@ describe('telegramImportChatContactsHandler', () => {
     );
   });
 
-  it('skips the conversation when no person is matched or created', async () => {
+  it('imports a selected conversation whose people are neither matched nor created', async () => {
     mocks.resolveTelegramChatPersons.mockResolvedValue({
       personIdByHandle: new Map(),
       matchedPersonCount: 0,
       createdPersonCount: 0,
     });
+
+    await expect(telegramImportChatContactsHandler(PAYLOAD)).resolves.toEqual({
+      status: 'CONTINUED',
+    });
+    expect(getEnqueueInputs()).toContainEqual(
+      expect.objectContaining({
+        jobs: [
+          expect.objectContaining({
+            payload: expect.objectContaining({ personIdByHandle: {} }),
+          }),
+        ],
+      }),
+    );
+  });
+
+  it('skips the conversation when the import policy requires a contact it does not have', async () => {
+    mocks.resolveTelegramChatPersons.mockResolvedValue(undefined);
 
     await expect(telegramImportChatContactsHandler(PAYLOAD)).resolves.toEqual({
       status: 'SKIPPED',
@@ -226,6 +243,46 @@ describe('telegramImportChatContactsHandler', () => {
     expect(mocks.listUnipileChatMessagesPage).toHaveBeenCalledWith({
       accountId: 'acc_1',
       chatId: 'chat-1',
+      cursor: undefined,
+      offset: undefined,
+    });
+  });
+
+  it('looks past the first page for a message the member sent', async () => {
+    mocks.listUnipileChatMessagesPage
+      .mockResolvedValueOnce({
+        items: [
+          {
+            id: 'message-2',
+            chat_id: 'chat-1',
+            is_sender: false,
+            timestamp: '2026-01-02T00:00:00.000Z',
+          },
+        ],
+        nextCursor: 'cursor-2',
+      })
+      .mockResolvedValueOnce({
+        items: [
+          {
+            id: 'message-1',
+            chat_id: 'chat-1',
+            is_sender: true,
+            timestamp: '2026-01-01T00:00:00.000Z',
+          },
+        ],
+      });
+
+    await telegramImportChatContactsHandler(PAYLOAD);
+
+    const [{ hasUserSentMessage }] =
+      mocks.resolveTelegramChatPersons.mock.calls[0];
+
+    await expect(hasUserSentMessage()).resolves.toBe(true);
+    expect(mocks.listUnipileChatMessagesPage).toHaveBeenLastCalledWith({
+      accountId: 'acc_1',
+      chatId: 'chat-1',
+      cursor: 'cursor-2',
+      offset: undefined,
     });
   });
 

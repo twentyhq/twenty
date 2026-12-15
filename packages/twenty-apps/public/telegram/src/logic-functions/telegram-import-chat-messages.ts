@@ -14,7 +14,6 @@ import { TELEGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS } from 'src/constants/telegram-
 import { TELEGRAM_IMPORT_CHAT_MESSAGES_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type TelegramHistoryImportChatJobResult } from 'src/logic-functions/types/telegram-history-import-chat-job-result.type';
 import { type TelegramImportChatMessagesJobPayload } from 'src/logic-functions/types/telegram-import-chat-messages-job-payload.type';
-import { type TelegramLegacyImportHistoryJobPayload } from 'src/logic-functions/types/telegram-legacy-import-history-job-payload.type';
 import { finishTelegramHistoryImportChat } from 'src/logic-functions/utils/finish-telegram-history-import-chat.util';
 import { getActiveTelegramHistoryImportState } from 'src/logic-functions/utils/get-active-telegram-history-import-state.util';
 import { getNextTelegramChatMessagesPage } from 'src/logic-functions/utils/get-next-telegram-chat-messages-page.util';
@@ -103,17 +102,12 @@ const importChatMessagesPage = async ({
 };
 
 export const telegramImportChatMessagesHandler = async (
-  payload:
-    | TelegramImportChatMessagesJobPayload
-    | TelegramLegacyImportHistoryJobPayload,
+  payload: TelegramImportChatMessagesJobPayload,
   context?: Pick<LogicFunctionExecutionContext, 'retryCount' | 'maxRetries'>,
 ): Promise<TelegramHistoryImportChatJobResult> => {
   const invokedAt = Date.now();
 
-  if (
-    !('chat' in payload) ||
-    !isDefined(await getActiveTelegramHistoryImportState(payload))
-  ) {
+  if (!isDefined(await getActiveTelegramHistoryImportState(payload))) {
     console.log(
       `[telegram] history run ${payload.runId}: messages skipped, the run is no longer active`,
     );
@@ -149,14 +143,10 @@ export default defineLogicFunction({
   onJobFailure: async ({
     payload,
     error,
-  }: LogicFunctionJobFailure<
-    TelegramImportChatMessagesJobPayload | TelegramLegacyImportHistoryJobPayload
-  >) => {
-    if ('chat' in payload) {
-      await recordTelegramHistoryImportChatJobFailure({
-        job: { kind: 'MESSAGES', payload },
-        message: error.message,
-      });
-    }
+  }: LogicFunctionJobFailure<TelegramImportChatMessagesJobPayload>) => {
+    await recordTelegramHistoryImportChatJobFailure({
+      job: { kind: 'MESSAGES', payload },
+      message: error.message,
+    });
   },
 });

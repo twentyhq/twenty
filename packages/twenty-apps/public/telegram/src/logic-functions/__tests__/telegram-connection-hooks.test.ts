@@ -313,6 +313,33 @@ describe('linking a Telegram connection to the bot', () => {
     ]);
   });
 
+  it('moves a member from Log in with Telegram to a new connection without losing the bot link', async () => {
+    const legacyConnection = {
+      ...JANE_CONNECTION,
+      id: 'connection-jane-legacy',
+      externalAccountId: '42',
+    };
+
+    holder.connections = [legacyConnection, JANE_CONNECTION];
+    await kvFake.kv.set('telegram-user:42', null, { scope: 'SERVER' });
+    coreFake.state.links.push({
+      id: 'link-jane',
+      telegramUserId: '42',
+      workspaceMemberId: 'member-jane',
+      name: 'Jane Doe',
+      telegramUsername: 'jane',
+    });
+
+    await expect(connect()).resolves.toMatchObject({ outcome: 'LINKED' });
+    await disconnect(legacyConnection);
+
+    expect(holder.authFailures).toEqual([]);
+    expect(coreFake.state.links).toMatchObject([
+      { id: 'link-jane', workspaceMemberId: 'member-jane' },
+    ]);
+    expect(kvFake.serverClaims.has('telegram-user:42')).toBe(true);
+  });
+
   it('keeps the link while the member has another connection to the same account', async () => {
     const secondConnection = {
       ...JANE_CONNECTION,

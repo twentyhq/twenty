@@ -19,7 +19,7 @@ import { getActiveTelegramHistoryImportState } from 'src/logic-functions/utils/g
 import { getTelegramChatCounterparts } from 'src/logic-functions/utils/get-telegram-chat-counterparts.util';
 import { getTelegramSettings } from 'src/logic-functions/utils/get-telegram-settings.util';
 import { handleTelegramHistoryImportChatJobError } from 'src/logic-functions/utils/handle-telegram-history-import-chat-job-error.util';
-import { mapTelegramMessages } from 'src/logic-functions/utils/map-telegram-messages.util';
+import { hasTelegramUserSentMessage } from 'src/logic-functions/utils/has-telegram-user-sent-message.util';
 import { resolveTelegramChatPersons } from 'src/logic-functions/utils/resolve-telegram-chat-persons.util';
 import { setTelegramChatPersonAvatars } from 'src/logic-functions/utils/set-telegram-chat-person-avatars.util';
 import { isTelegramChatSelected } from 'src/logic-functions/utils/is-telegram-chat-selected.util';
@@ -30,7 +30,6 @@ import { scheduleNextTelegramHistoryImportContacts } from 'src/logic-functions/u
 import { toTelegramCounterparts } from 'src/logic-functions/utils/to-telegram-counterparts.util';
 import { withTelegramGroupParticipants } from 'src/logic-functions/utils/with-telegram-group-participants.util';
 import { getUnipileChatIfExists } from 'src/unipile/utils/get-unipile-chat-if-exists.util';
-import { listUnipileChatMessagesPage } from 'src/unipile/utils/list-unipile-chat-messages-page.util';
 
 const importChatContacts = async ({
   payload,
@@ -110,22 +109,18 @@ const importChatContacts = async ({
   const chatPersons = await resolveTelegramChatPersons({
     settings,
     counterparts,
-    hasUserSentMessage: async () => {
-      const { items } = await listUnipileChatMessagesPage({
-        accountId: unipileAccountId,
+    hasUserSentMessage: () =>
+      hasTelegramUserSentMessage({
+        unipileAccountId,
         chatId: chat.id,
-      });
-
-      return mapTelegramMessages({
-        messages: items,
         channelHandle: channel.handle,
         counterparts,
-      }).some(({ message }) => message.is_sender);
-    },
+        deadlineAtMs,
+      }),
     isGroupChat: isTelegramGroupChat(chat),
   });
 
-  if (!isDefined(chatPersons) || chatPersons.personIdByHandle.size === 0) {
+  if (!isDefined(chatPersons)) {
     return skipChat('no contact to import it to');
   }
 

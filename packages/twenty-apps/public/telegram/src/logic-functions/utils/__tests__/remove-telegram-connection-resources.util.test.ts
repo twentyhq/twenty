@@ -53,35 +53,6 @@ describe('removeTelegramConnectionResources', () => {
     );
   });
 
-  it('clears the progress and listed chunks of a run started before 0.3', async () => {
-    mocks.kvGet.mockImplementation(async (key: string) => {
-      if (key === 'telegram-history-import:connection-id') {
-        return { runId: 'run-1' };
-      }
-
-      return key.startsWith('telegram-history-import-planning:')
-        ? { plannedChunkCount: 3, chunkCount: 2 }
-        : null;
-    });
-
-    await removeTelegramConnectionResources({
-      connectedAccountId: 'connection-id',
-      unipileAccountId: null,
-    });
-
-    expect(mocks.kvDelete.mock.calls.map(([key]) => key)).toEqual(
-      expect.arrayContaining([
-        'telegram-history-import-planning:connection-id:run-1',
-        'telegram-history-import-progress:connection-id:run-1',
-        'telegram-history-import-chats:connection-id:run-1:0',
-        'telegram-history-import-chats:connection-id:run-1:1',
-      ]),
-    );
-    expect(mocks.kvDelete).not.toHaveBeenCalledWith(
-      'telegram-history-import-chats:connection-id:run-1:2',
-    );
-  });
-
   it('deletes the channel, the sync state, the Unipile account and the routing claim', async () => {
     await removeTelegramConnectionResources({
       connectedAccountId: 'connection-id',

@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type TelegramMessageAttachments } from 'src/logic-functions/types/telegram-message-attachments.type';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipileMessageAttachment } from 'src/unipile/types/unipile-message-attachment.type';
-import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
+import {
+  UnipileRateLimitError,
+  UnipileRequestError,
+} from 'src/unipile/utils/request-unipile.util';
 
 const mocks = vi.hoisted(() => ({
   downloadUnipileMessageAttachment: vi.fn(),
@@ -177,9 +180,12 @@ describe('importTelegramMessageAttachments', () => {
     expect(mocks.uploadMessageAttachment).not.toHaveBeenCalled();
   });
 
-  it('drops a file that fails to download and keeps the others', async () => {
+  it('drops a file that is gone for good and keeps the others', async () => {
     mocks.downloadUnipileMessageAttachment.mockRejectedValueOnce(
-      new Error('Unipile download message attachment failed (404)'),
+      new UnipileRequestError(
+        'Unipile download message attachment failed (404)',
+        404,
+      ),
     );
 
     const { files } = await importAttachments({
@@ -194,19 +200,61 @@ describe('importTelegramMessageAttachments', () => {
     ]);
   });
 
-  it('drops a file that fails to upload and keeps the others', async () => {
-    mocks.uploadMessageAttachment.mockRejectedValueOnce(
-      new Error('upload failed'),
+  it('attaches nothing and throws when a download fails temporarily, then imports every file on retry', async () => {
+    mocks.downloadUnipileMessageAttachment.mockRejectedValueOnce(
+      new UnipileRequestError(
+        'Unipile download message attachment failed (503)',
+        503,
+      ),
     );
-
-    const { importedCount } = await importAttachments({
-      attachments: [
-        { id: 'img-1', type: 'img', mimetype: 'image/png' },
-        { id: 'img-2', type: 'img', mimetype: 'image/png' },
+    const onMessageAttachments = vi.fn().mockResolvedValue(undefined);
+    const importInput = {
+      unipileAccountId: 'acc_1',
+      messages: [
+        buildMessage([
+          { id: 'img-1', type: 'img', mimetype: 'image/png' },
+          { id: 'img-2', type: 'img', mimetype: 'image/png' },
+        ]),
       ],
-    });
+      deadlineAtMs: Date.now() + 60_000,
+      onMessageAttachments,
+    };
 
-    expect(importedCount).toBe(1);
+    await expect(
+      importTelegramMessageAttachments(importInput),
+    ).rejects.toBeInstanceOf(UnipileRequestError);
+    expect(mocks.uploadMessageAttachment).not.toHaveBeenCalled();
+    expect(onMessageAttachments).not.toHaveBeenCalled();
+
+    await expect(importTelegramMessageAttachments(importInput)).resolves.toBe(
+      2,
+    );
+    expect(onMessageAttachments).toHaveBeenCalledOnce();
+  });
+
+  it('attaches nothing and throws when an upload fails before the deadline', async () => {
+    mocks.uploadMessageAttachment
+      .mockResolvedValueOnce({
+        fileId: 'file-id-1',
+        label: 'telegram-image.png',
+      })
+      .mockRejectedValueOnce(new Error('upload failed'));
+    const onMessageAttachments = vi.fn();
+
+    await expect(
+      importTelegramMessageAttachments({
+        unipileAccountId: 'acc_1',
+        messages: [
+          buildMessage([
+            { id: 'img-1', type: 'img', mimetype: 'image/png' },
+            { id: 'img-2', type: 'img', mimetype: 'image/png' },
+          ]),
+        ],
+        deadlineAtMs: Date.now() + 60_000,
+        onMessageAttachments,
+      }),
+    ).rejects.toThrow('upload failed');
+    expect(onMessageAttachments).not.toHaveBeenCalled();
   });
 
   it('attaches nothing to a message cut by the deadline', async () => {
