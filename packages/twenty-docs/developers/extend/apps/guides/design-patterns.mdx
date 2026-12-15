@@ -13,7 +13,7 @@ the preview next to the column mapping controls so users can check each change.
 
 - **Title.** Check the page header in Twenty. If it already says **Notifications**, start with the first field or a section such as **Email alerts**.
 - **Width.** Choose a [standalone page width](/developers/extend/apps/layout/page-layouts#standalone-pages) that fits all tabs. Use `NARROW` for a short form, `WIDE` for a table beside a preview and `FULL` for a map that needs the entire canvas.
-- **Spacing.** `WIDE` and `NARROW` already include side padding. If the first section touches the header or tab bar, add top padding with a [spacing token](/ui/theming).
+- **Spacing.** On `WIDE` and `NARROW` pages, aim for 24 px ([`theme.spacing[6]`](/ui/theming)) between the header or tabs and the first section. Add top padding to the page container only if that space is missing. Twenty already provides side padding. Keep `FULL` canvases edge to edge.
 
 ## Navigation and tabs
 
