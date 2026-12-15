@@ -4459,6 +4459,7 @@ enum PageLayoutFilterType {
   NUMBER
   RELATION
   SELECT
+  TEXT
 }
 
 type PageLayoutTab {

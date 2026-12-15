@@ -222,4 +222,15 @@ describe('validatePageLayoutFilterBindingTarget', () => {
       ).toBe('Choose a many-to-one relation field.');
     });
   });
+
+  it('rejects a text subfield on a text filter', () => {
+    expect(
+      validate({
+        fieldMetadataUniversalIdentifier: 'opportunity',
+        relationTargetFieldMetadataUniversalIdentifier: 'amount',
+        subFieldName: 'currencyCode',
+        pageLayoutFilter: { ...filter, type: 'TEXT' },
+      })?.message,
+    ).toBe('Choose the whole field, not one of its parts.');
+  });
 });

@@ -6329,7 +6329,8 @@ export enum PageLayoutFilterType {
   DATE = 'DATE',
   NUMBER = 'NUMBER',
   RELATION = 'RELATION',
-  SELECT = 'SELECT'
+  SELECT = 'SELECT',
+  TEXT = 'TEXT'
 }
 
 export type PageLayoutTab = {

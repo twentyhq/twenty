@@ -17,6 +17,7 @@ const INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE: Record<
   SELECT: msg`Choose a select or multi-select field.`,
   RELATION: msg`Choose a many-to-one relation field.`,
   NUMBER: msg`Choose a number, currency or rating field.`,
+  TEXT: msg`Choose a text, emails, phones, links or full name field.`,
 };
 
 export const getPageLayoutFilterBindingValidationMessage = ({
@@ -97,6 +98,10 @@ export const getPageLayoutFilterBindingValidationMessage = ({
 
   if (isDefined(subFieldName) && !isDefined(subField)) {
     return msg`Choose a valid part of the field.`;
+  }
+
+  if (filter.type === 'TEXT' && isDefined(subFieldName)) {
+    return msg`Choose the whole field, not one of its parts.`;
   }
 
   if (

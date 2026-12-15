@@ -148,18 +148,20 @@ const getRelationValueErrors = ({
   return [];
 };
 
-const getNumberValueErrors = ({
-  filterValue: { operand, value },
-}: Pick<FilterValueErrorsArgs, 'filterValue'>): FilterValueError[] =>
-  [
-    getInvalidViewFilterValueError({
-      operand,
-      value,
-      fieldType: FieldMetadataType.NUMBER,
-      subFieldName: undefined,
-      relationTargetFieldType: undefined,
-    }),
-  ].filter(isDefined);
+const getValueErrorsForFieldType =
+  (fieldType: FieldMetadataType) =>
+  ({
+    filterValue: { operand, value },
+  }: Pick<FilterValueErrorsArgs, 'filterValue'>): FilterValueError[] =>
+    [
+      getInvalidViewFilterValueError({
+        operand,
+        value,
+        fieldType,
+        subFieldName: undefined,
+        relationTargetFieldType: undefined,
+      }),
+    ].filter(isDefined);
 
 const GET_VALUE_ERRORS_BY_FILTER_TYPE: Record<
   PageLayoutFilterType,
@@ -168,7 +170,8 @@ const GET_VALUE_ERRORS_BY_FILTER_TYPE: Record<
   DATE: getDateValueErrors,
   SELECT: getSelectValueErrors,
   RELATION: getRelationValueErrors,
-  NUMBER: getNumberValueErrors,
+  NUMBER: getValueErrorsForFieldType(FieldMetadataType.NUMBER),
+  TEXT: getValueErrorsForFieldType(FieldMetadataType.TEXT),
 };
 
 // Without its source field, a value is only shape-checked: viewer values and unchanged defaults may hold stale options.

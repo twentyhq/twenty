@@ -7,7 +7,9 @@ import {
   RelationType,
 } from '~/generated-metadata/graphql';
 
-const PAGE_LAYOUT_FILTER_TYPES = Object.values(PageLayoutFilterType);
+const PAGE_LAYOUT_FILTER_TYPES = Object.values(PageLayoutFilterType).filter(
+  (type) => type !== PageLayoutFilterType.TEXT,
+);
 
 export const getDashboardFilterKindForField = (
   field: Pick<FieldMetadataItem, 'type' | 'relation'>,
