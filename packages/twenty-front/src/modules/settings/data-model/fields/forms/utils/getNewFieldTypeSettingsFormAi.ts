@@ -19,7 +19,7 @@ import {
   type FieldNumberVariant,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { BOOLEAN_DATA_MODEL_SELECT_OPTIONS } from '@/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions';
-import { CURRENCY_MAXIMUM_DECIMALS } from '@/settings/data-model/fields/forms/currency/constants/CurrencyMaximumDecimals';
+import { CURRENCY_MAXIMUM_DECIMALS } from '@/object-record/record-field/ui/constants/CurrencyMaximumDecimals';
 import { getDisplayFormatLabel } from '@/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel';
 import { NUMBER_DATA_MODEL_SELECT_OPTIONS } from '@/settings/data-model/fields/forms/number/constants/NumberDataModelSelectOptions';
 import { NUMBER_MAXIMUM_DECIMALS } from '@/settings/data-model/fields/forms/number/constants/NumberMaximumDecimals';
@@ -281,7 +281,7 @@ const getDateSettingsFormAi = ({
           'A date-fns format such as d-MMM-y, used when the display format is CUSTOM.',
         ),
         type: 'TEXT',
-        isNullable: true,
+        isNullable: false,
       },
     ],
     values: {
@@ -302,7 +302,16 @@ const getDateSettingsFormAi = ({
           ? update.customDateFormat
           : undefined;
 
-      if (!isDefined(displayFormat) && !isDefined(customUnicodeDateFormat)) {
+      const isCustomFormatMissing =
+        displayFormat === FieldDateDisplayFormat.CUSTOM &&
+        !isNonEmptyString(
+          customUnicodeDateFormat ?? currentCustomUnicodeDateFormat,
+        );
+
+      if (
+        isCustomFormatMissing ||
+        (!isDefined(displayFormat) && !isDefined(customUnicodeDateFormat))
+      ) {
         return {};
       }
 

@@ -10,7 +10,7 @@ import { currencyFieldSettingsSchema } from '@/object-record/record-field/ui/val
 import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparator';
 import { SettingsOptionCardContentCounter } from '@/settings/components/SettingsOptions/SettingsOptionCardContentCounter';
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
-import { CURRENCY_MAXIMUM_DECIMALS } from '@/settings/data-model/fields/forms/currency/constants/CurrencyMaximumDecimals';
+import { CURRENCY_MAXIMUM_DECIMALS } from '@/object-record/record-field/ui/constants/CurrencyMaximumDecimals';
 import { useCurrencySettingsFormInitialValues } from '@/settings/data-model/fields/forms/currency/hooks/useCurrencySettingsFormInitialValues';
 import { Select } from '@/ui/input/components/Select';
 import { useCurrencies } from '@/ui/input/components/internal/hooks/useCurrencies';

@@ -121,6 +121,23 @@ describe('getNewFieldTypeSettingsFormAi', () => {
     ).toEqual({ settings: { displayFormat: 'RELATIVE' } });
   });
 
+  it('should not switch to a custom date display without a usable format', () => {
+    const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+      fieldType: FieldMetadataType.DATE,
+      values: {
+        settings: { displayFormat: FieldDateDisplayFormat.USER_SETTINGS },
+      },
+      countries,
+    });
+
+    expect(
+      typeSettingsFormAi?.toFormValues({
+        displayFormat: 'CUSTOM',
+        customDateFormat: 'DD/MM/YYYY',
+      }),
+    ).toEqual({});
+  });
+
   it('should turn a boolean default value into a boolean', () => {
     const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.BOOLEAN,

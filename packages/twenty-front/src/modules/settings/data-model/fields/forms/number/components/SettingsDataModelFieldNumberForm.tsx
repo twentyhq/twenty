@@ -92,7 +92,7 @@ export const SettingsDataModelFieldNumberForm = ({
                 onChange={(value) => onChange({ type: type, decimals: value })}
                 disabled={disabled}
                 minValue={0}
-                maxValue={NUMBER_MAXIMUM_DECIMALS} // needs to be changed
+                maxValue={NUMBER_MAXIMUM_DECIMALS}
               />
             )}
           </>
