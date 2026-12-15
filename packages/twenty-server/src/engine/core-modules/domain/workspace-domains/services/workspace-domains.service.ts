@@ -52,7 +52,6 @@ export class WorkspaceDomainsService {
     return url;
   }
 
-  // Cookies are host-only, so a request reaching SERVER_URL carries none of the workspace host's
   findWorkspaceHostUrl({
     request,
     workspace,

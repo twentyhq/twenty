@@ -34,7 +34,6 @@ export class ConnectedAccountOAuthService {
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
 
-  // The transient token travels in a link: without this, a member could connect someone else's mailbox to their own account
   async verifyBrowserIsSignedInAsUser({
     request,
     userId,
