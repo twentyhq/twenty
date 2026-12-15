@@ -18,6 +18,7 @@ import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-e
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
+import { type FlatMcpServer } from 'src/engine/metadata-modules/flat-mcp-server/types/flat-mcp-server.type';
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
@@ -112,6 +113,32 @@ const SKILL: FlatSkill = {
   isSystem: false,
   isActive: true,
   overrides: null,
+};
+
+const MCP_SERVER: FlatMcpServer = {
+  ...APPLICATION_FLAT_ENTITY_PROPERTIES,
+  id: 'mcp-server-id',
+  universalIdentifier: 'mcp-server-universal-identifier',
+  name: 'docs',
+  label: 'Docs',
+  url: 'https://docs.example.com/mcp',
+  connectionProviderId: null,
+  connectionProviderUniversalIdentifier: null,
+  isActive: true,
+  tools: [],
+  toolsSyncedAt: null,
+  toolsSyncError: null,
+};
+
+const buildAllFlatEntityMapsWithMcpServer = (mcpServer: FlatMcpServer) => {
+  const allFlatEntityMaps = createEmptyAllFlatEntityMaps();
+
+  allFlatEntityMaps.flatMcpServerMaps = addFlatEntityToFlatEntityMapsOrThrow({
+    flatEntity: mcpServer,
+    flatEntityMaps: allFlatEntityMaps.flatMcpServerMaps,
+  });
+
+  return allFlatEntityMaps;
 };
 
 const buildAllFlatEntityMapsWithAgentAndSkill = ({
@@ -484,6 +511,43 @@ describe('buildAllFlatEntityOperationRecordByMetadataNameFromFromTo', () => {
 
     expect(result).toEqual({});
   });
+
+  it.each<[string, Partial<FlatMcpServer>]>([
+    [
+      'fetched its tools',
+      {
+        tools: [
+          {
+            name: 'search_docs',
+            description: null,
+            inputSchema: { type: 'object' },
+            annotations: null,
+          },
+        ],
+        toolsSyncedAt: '2026-12-01T00:00:00.000Z',
+        toolsSyncError: null,
+      },
+    ],
+    [
+      'failed to fetch its tools',
+      { tools: [], toolsSyncedAt: null, toolsSyncError: 'Connection refused' },
+    ],
+  ])(
+    'does not update an MCP server that %s when its manifest is unchanged',
+    (_, toolsState) => {
+      const result = buildAllFlatEntityOperationRecordByMetadataNameFromFromTo({
+        fromAllFlatEntityMaps: buildAllFlatEntityMapsWithMcpServer({
+          ...MCP_SERVER,
+          ...toolsState,
+        }),
+        toAllUniversalFlatEntityMaps:
+          buildAllFlatEntityMapsWithMcpServer(MCP_SERVER),
+        buildOptions: BUILD_OPTIONS,
+      });
+
+      expect(result).toEqual({});
+    },
+  );
 
   it('uses the app default when creating a layout', () => {
     const result = buildAllFlatEntityOperationRecordByMetadataNameFromFromTo({

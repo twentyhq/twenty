@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
@@ -52,7 +54,18 @@ export class UpdateMcpServerActionHandlerService extends WorkspaceMigrationRunne
     const mcpServerRepository =
       queryRunner.manager.getRepository<McpServerEntity>(McpServerEntity);
 
-    await mcpServerRepository.update({ id: entityId, workspaceId }, update);
+    // The cached tools describe the server at the previous url, so clearing them makes the next tool catalog fetch them again.
+    await mcpServerRepository.update(
+      { id: entityId, workspaceId },
+      {
+        ...update,
+        ...(isDefined(update.url) && {
+          tools: [],
+          toolsSyncedAt: null,
+          toolsSyncError: null,
+        }),
+      },
+    );
   }
 
   async executeForWorkspaceSchema(

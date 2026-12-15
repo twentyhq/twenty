@@ -2,8 +2,17 @@ import { buildBaseManifest } from 'test/integration/metadata/suites/application/
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
-import { updateMcpServer } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
+import {
+  type FakeMcpServer,
+  startFakeMcpServer,
+} from 'test/integration/metadata/suites/utils/mcp-server-fake-server.util';
+import {
+  getMcpServer,
+  syncMcpServerTools,
+  updateMcpServer,
+} from 'test/integration/metadata/suites/utils/mcp-server-test.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import {
   type ConnectionProviderManifest,
   type McpServerManifest,
@@ -200,4 +209,99 @@ describe('MCP server manifest sync', () => {
       }),
     ]);
   }, 60000);
+
+  describe('once the workspace fetched the tools', () => {
+    let fakeMcpServer: FakeMcpServer;
+
+    const buildPublicMcpServer = (
+      overrides: Partial<McpServerManifest> = {},
+    ): McpServerManifest =>
+      buildMcpServer({
+        url: fakeMcpServer.url,
+        connectionProvider: undefined,
+        ...overrides,
+      });
+
+    const syncMcpServerAndFetchTools = async () => {
+      await syncMcpServers({ mcpServers: [buildPublicMcpServer()] });
+
+      const [{ id }] = await findMcpServers();
+      const response = await syncMcpServerTools({ id });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.syncMcpServerTools).toMatchObject({
+        tools: [{ name: 'search_docs' }],
+        toolsSyncedAt: expect.any(String),
+        toolsSyncError: null,
+      });
+
+      return response.body.data.syncMcpServerTools;
+    };
+
+    beforeAll(async () => {
+      await updateFeatureFlag({
+        featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
+        value: true,
+        expectToFail: false,
+      });
+      await updateConfigVariable({
+        input: {
+          key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',
+          value: ['127.0.0.1'],
+        },
+      });
+      fakeMcpServer = await startFakeMcpServer();
+    });
+
+    afterAll(async () => {
+      await fakeMcpServer.close();
+      await updateConfigVariable({
+        input: { key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS', value: [] },
+      });
+    });
+
+    it('accepts a re-sync and keeps the tools while the url is unchanged', async () => {
+      const { id, tools, toolsSyncedAt } = await syncMcpServerAndFetchTools();
+
+      const unchangedSync = await syncMcpServers({
+        mcpServers: [buildPublicMcpServer()],
+      });
+      const relabelSync = await syncMcpServers({
+        mcpServers: [buildPublicMcpServer({ label: 'GitHub Enterprise' })],
+      });
+
+      expect(unchangedSync.errors).toBeUndefined();
+      expect(relabelSync.errors).toBeUndefined();
+
+      const response = await getMcpServer(id);
+
+      expect(response.body.data.mcpServer).toMatchObject({
+        label: 'GitHub Enterprise',
+        tools,
+        toolsSyncedAt,
+        toolsSyncError: null,
+      });
+    }, 60000);
+
+    it('clears the tools when a re-sync moves the server to another url', async () => {
+      const { id } = await syncMcpServerAndFetchTools();
+
+      const { errors } = await syncMcpServers({
+        mcpServers: [
+          buildPublicMcpServer({ url: 'https://moved.example.com/mcp' }),
+        ],
+      });
+
+      expect(errors).toBeUndefined();
+
+      const response = await getMcpServer(id);
+
+      expect(response.body.data.mcpServer).toMatchObject({
+        url: 'https://moved.example.com/mcp',
+        tools: [],
+        toolsSyncedAt: null,
+        toolsSyncError: null,
+      });
+    }, 60000);
+  });
 });

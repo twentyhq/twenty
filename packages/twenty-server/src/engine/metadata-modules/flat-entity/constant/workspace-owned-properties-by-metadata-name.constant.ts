@@ -4,13 +4,13 @@ import { type MetadataEntityPropertyName } from 'src/engine/metadata-modules/fla
 
 // Properties a workspace owns on the entities an application ships: the
 // application creates them with a default, then leaves whatever the workspace
-// chose, instead of resetting it on every synchronization.
+// chose or fetched, instead of resetting it on every synchronization.
 export const WORKSPACE_OWNED_PROPERTIES_BY_METADATA_NAME: Partial<{
   [P in AllMetadataName]: MetadataEntityPropertyName<P>[];
 }> = {
   agent: ['createdByUserWorkspaceId', 'isPrivate'],
   agentChatChannel: ['name', 'icon', 'color', 'position'],
-  mcpServer: ['isActive'],
+  mcpServer: ['isActive', 'tools', 'toolsSyncedAt', 'toolsSyncError'],
   pageLayout: ['isFirstTabPinned'],
   pageLayoutFilter: ['defaultValue'],
   role: ['canBeAssignedToApplications'],
