@@ -3,7 +3,7 @@ import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { putStreamToUploadUrlOrThrow } from 'src/logic-functions/utils/put-stream-to-upload-url.util';
+import { uploadOrThrow } from 'src/logic-functions/utils/upload-or-throw.util';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { type CallRecordingAudioFile } from 'src/logic-functions/types/call-sync-fields.type';
 
@@ -70,7 +70,7 @@ export const importAlloRecordingAudioOrThrow = async (
     });
   }
 
-  await putStreamToUploadUrlOrThrow({
+  await uploadOrThrow({
     body: download.body,
     sizeBytes,
     uploadUrl: uploadTarget.uploadUrl,

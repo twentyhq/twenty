@@ -19,11 +19,11 @@ const mocks = vi.hoisted(() => ({
   mutation: vi.fn(),
   metadataMutation: vi.fn(),
   fetch: vi.fn(),
-  putStreamToUploadUrl: vi.fn(),
+  uploadOrThrow: vi.fn(),
 }));
 
-vi.mock('src/logic-functions/utils/put-stream-to-upload-url.util', () => ({
-  putStreamToUploadUrlOrThrow: mocks.putStreamToUploadUrl,
+vi.mock('src/logic-functions/utils/upload-or-throw.util', () => ({
+  uploadOrThrow: mocks.uploadOrThrow,
 }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
@@ -234,7 +234,7 @@ describe('alloWebhookHandler', () => {
       },
     );
     mocks.fetch.mockImplementation(answerFetch);
-    mocks.putStreamToUploadUrl.mockImplementation(
+    mocks.uploadOrThrow.mockImplementation(
       async ({ body }: { body: ReadableStream<Uint8Array> }) => {
         await new Response(body).arrayBuffer();
       },
@@ -475,7 +475,7 @@ describe('alloWebhookHandler', () => {
         }),
       ]);
       expect(fetchedUrls()).toEqual([RECORDING_DOWNLOAD_URL]);
-      expect(mocks.putStreamToUploadUrl).toHaveBeenCalledExactlyOnceWith(
+      expect(mocks.uploadOrThrow).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
           sizeBytes: 3,
           uploadUrl: UPLOAD_URL,
@@ -543,7 +543,7 @@ describe('alloWebhookHandler', () => {
         hasAudio: false,
       });
       expect(mocks.metadataMutation).not.toHaveBeenCalled();
-      expect(mocks.putStreamToUploadUrl).not.toHaveBeenCalled();
+      expect(mocks.uploadOrThrow).not.toHaveBeenCalled();
     });
 
     it('should ask Twenty to retry a download without a content length, keeping the transcript', async () => {

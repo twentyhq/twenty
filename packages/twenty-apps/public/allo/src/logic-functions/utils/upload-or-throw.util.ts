@@ -19,9 +19,9 @@ async function* readChunks(
   }
 }
 
-// TODO(ehconitin): use putStreamToUploadUrlOrThrow from twenty-sdk once #33381 is released
+// TODO(ehconitin): use uploadOrThrow from twenty-sdk once #33381 is released
 // Same as the call recorder: node:http streams the body, where fetch may buffer a whole recording in memory
-export const putStreamToUploadUrlOrThrow = async ({
+export const uploadOrThrow = async ({
   body,
   sizeBytes,
   uploadUrl,

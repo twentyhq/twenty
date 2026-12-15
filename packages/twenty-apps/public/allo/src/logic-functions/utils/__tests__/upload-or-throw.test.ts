@@ -5,7 +5,7 @@ import { isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { putStreamToUploadUrlOrThrow } from 'src/logic-functions/utils/put-stream-to-upload-url.util';
+import { uploadOrThrow } from 'src/logic-functions/utils/upload-or-throw.util';
 
 const servers: Server[] = [];
 
@@ -50,7 +50,7 @@ const buildStalledBody = (cancel: () => void) =>
   });
 
 const upload = (uploadUrl: string) =>
-  putStreamToUploadUrlOrThrow({
+  uploadOrThrow({
     body: new Blob(['recording-bytes']).stream(),
     sizeBytes: 15,
     uploadUrl,
@@ -58,7 +58,7 @@ const upload = (uploadUrl: string) =>
     signal: AbortSignal.timeout(5_000),
   });
 
-describe('putStreamToUploadUrlOrThrow', () => {
+describe('uploadOrThrow', () => {
   afterEach(async () => {
     await Promise.all(
       servers
@@ -87,7 +87,7 @@ describe('putStreamToUploadUrlOrThrow', () => {
     const cancel = vi.fn();
 
     await expect(
-      putStreamToUploadUrlOrThrow({
+      uploadOrThrow({
         body: buildStalledBody(cancel),
         sizeBytes: 15,
         uploadUrl,
@@ -105,7 +105,7 @@ describe('putStreamToUploadUrlOrThrow', () => {
     const cancel = vi.fn();
 
     await expect(
-      putStreamToUploadUrlOrThrow({
+      uploadOrThrow({
         body: buildStalledBody(cancel),
         sizeBytes: 15,
         uploadUrl,
