@@ -31,16 +31,25 @@ const getStepVariableInput = (step: ValidatableWorkflowStep): unknown => {
   return step.settings.input.logicFunctionInput;
 };
 
-const getStepFilterOutputKeys = (filter: unknown): unknown[] =>
-  isObject(filter) &&
-  'stepFilters' in filter &&
-  Array.isArray(filter.stepFilters)
-    ? filter.stepFilters.map((stepFilter: unknown) =>
-        isObject(stepFilter) && 'stepOutputKey' in stepFilter
-          ? stepFilter.stepOutputKey
-          : undefined,
-      )
-    : [];
+const getStepFilterOutputKey = (stepFilter: unknown): unknown => {
+  if (!isObject(stepFilter) || !('stepOutputKey' in stepFilter)) {
+    return undefined;
+  }
+
+  return stepFilter.stepOutputKey;
+};
+
+const getStepFilterOutputKeys = (filter: unknown): unknown[] => {
+  if (
+    !isObject(filter) ||
+    !('stepFilters' in filter) ||
+    !Array.isArray(filter.stepFilters)
+  ) {
+    return [];
+  }
+
+  return filter.stepFilters.map(getStepFilterOutputKey);
+};
 
 // a filter reads stepOutputKey only from a lone {{ }} reference; anything else is compared as that text
 const findLiteralStepOutputKeys = (filter: unknown): string[] =>
