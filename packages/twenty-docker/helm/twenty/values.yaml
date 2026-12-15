@@ -145,6 +145,8 @@ worker:
   replicaCount: 1
   image: {}
   command: ["yarn", "worker:prod"]
+  # On SIGTERM the worker finishes its running jobs; keep above AI_STREAM_SHUTDOWN_DRAIN_MS (300s by default)
+  terminationGracePeriodSeconds: 360
 
   resources:
     requests:

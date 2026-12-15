@@ -80,3 +80,11 @@ tests:
       - equal:
           path: spec.template.spec.terminationGracePeriodSeconds
           value: 360
+
+  - it: uses the configured shutdown grace period
+    set:
+      worker.terminationGracePeriodSeconds: 900
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 900

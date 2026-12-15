@@ -219,6 +219,7 @@
       "properties": {
         "enabled": { "type": "boolean" },
         "replicaCount": { "type": "integer", "minimum": 1 },
+        "terminationGracePeriodSeconds": { "type": "integer", "minimum": 0 },
         "podSecurityContext": { "type": "object" },
         "containerSecurityContext": { "type": "object" },
         "env": {
