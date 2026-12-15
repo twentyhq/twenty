@@ -770,7 +770,7 @@ msgstr "Takvim etkinliği oluşturmak için bir başlık gereklidir"
 #. js-lingui-id: pHg7Hm
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
-msgstr ""
+msgstr "Bu uygulamanın bir araç kartı onayları yanıtlayamaz; bu nedenle uygulama yüklenemez."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -12707,6 +12707,12 @@ msgctxt "fieldMetadata.label"
 msgid "Recording"
 msgstr "Kayıt"
 
+#. js-lingui-id: 0xTXZK
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
+msgctxt "pageLayoutTab.title"
+msgid "Recording"
+msgstr ""
+
 #. js-lingui-id: lTGIDF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -14788,12 +14794,14 @@ msgstr "Özet"
 
 #. js-lingui-id: 2n/OzT
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Summary"
 msgstr "Özet"
 
 #. js-lingui-id: f6BBGv
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Summary"
 msgstr "Özet"
@@ -16951,6 +16959,17 @@ msgstr "Bu rol düzenlenemez."
 msgid "This role cannot be modified because it is a system role. Only custom roles can be edited."
 msgstr "Bu rol sistem rolü olduğu için değiştirilemez. Sadece özel roller düzenlenebilir."
 
+#. js-lingui-id: FdQKsX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace"
+msgstr ""
+
+#. js-lingui-id: muNXSW
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace."
+msgstr ""
+
 #. js-lingui-id: ujHiJC
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
 msgid "This row level permission rule does not belong to this role and object."
@@ -17635,6 +17654,7 @@ msgstr "Döküm"
 
 #. js-lingui-id: TX9XHL
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Transcript"
 msgstr "Döküm"

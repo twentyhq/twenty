@@ -50,14 +50,15 @@ export class ConnectionProviderCustomFlowService {
 
     assertCustomProvider(connectionProvider);
 
-    await this.connectedAccountService.assertCallerCanConnectOrThrow({
-      connectionProviderId: connectionProvider.id,
-      workspaceId,
-      userWorkspaceId,
-      scope: connectionProvider.scope,
-      reconnectingConnectedAccountId:
-        authorizationArgs.reconnectingConnectedAccountId,
-    });
+    const reconnectTarget =
+      await this.connectedAccountService.assertCallerCanConnectOrThrow({
+        connectionProviderId: connectionProvider.id,
+        workspaceId,
+        userWorkspaceId,
+        scope: connectionProvider.scope,
+        reconnectingConnectedAccountId:
+          authorizationArgs.reconnectingConnectedAccountId,
+      });
 
     const state = await this.authorizationStateService.sign({
       ...authorizationArgs,
@@ -73,6 +74,12 @@ export class ConnectionProviderCustomFlowService {
           serverUrl: this.twentyConfigService.get('SERVER_URL'),
           state,
         }),
+        reconnectingConnection: isDefined(reconnectTarget)
+          ? {
+              id: reconnectTarget.id,
+              externalAccountId: reconnectTarget.externalAccountId,
+            }
+          : undefined,
       });
 
     return { authorizationUrl };

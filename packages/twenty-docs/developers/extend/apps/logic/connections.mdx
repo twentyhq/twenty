@@ -198,6 +198,8 @@ export const linkedinAuthorizeHandler = async ({
 };
 ```
 
+On **Reconnect**, the payload also carries `reconnectingConnection`: the connection's `id` and the `externalAccountId` stored on it. Services that can re-authenticate an existing account in place, such as Unipile's `type: 'reconnect'` with `reconnect_account`, should do so with it: if they return a new account instead, the reconnect refusal described below rejects it. Twenty servers before 2.73 never send it.
+
 Hand `callbackUrl` to the service unchanged. Twenty accepts it as a browser redirect (`GET`) and as a server notification (`POST`), and runs the callback logic function for each request with its method, query parameters (without `state`), headers, parsed body and `rawBody` (the exact request bytes, `null` on `GET`). Return the account the request proves, or `null` when it carries none — typically the browser coming back while the account id travels by notification:
 
 ```ts src/logic-functions/handlers/linkedin-callback-handler.ts
