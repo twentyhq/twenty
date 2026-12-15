@@ -149,6 +149,25 @@ describe('useUpdateAiChatThreadInboxState', () => {
     expect(enqueueToast).not.toHaveBeenCalled();
   });
 
+  it('reports a missing mutation result and restores the optimistic participant', async () => {
+    mutate.mockResolvedValue({ data: undefined });
+    const { result, store } = renderUpdateInboxState();
+
+    await act(async () => {
+      await result.current.updateAiChatThreadInboxState({
+        threadIds: [THREAD_ID],
+        action: AgentChatInboxAction.SUBSCRIBE,
+      });
+    });
+
+    expect(enqueueToast).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'error' }),
+    );
+    expect(
+      store.get(aiChatThreadParticipantsState.atom).rowsByThreadId[THREAD_ID],
+    ).toBeUndefined();
+  });
+
   it('remembers the activity of each thread the member reopens', async () => {
     mutate.mockResolvedValue(
       buildAcceptedResponse([THREAD_ID, OTHER_THREAD_ID]),

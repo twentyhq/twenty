@@ -1,9 +1,10 @@
 import { useApolloClient } from '@apollo/client/react';
+import { t } from '@lingui/core/macro';
 import { updateLoadedAiChatThreadParticipantRows } from '@/ai-chat/threads/utils/updateLoadedAiChatThreadParticipantRows';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { applyAgentChatInboxAction } from 'twenty-shared/ai';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { CustomError, isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { aiChatReopenedThreadActivityState } from '@/ai-chat/threads/states/aiChatReopenedThreadActivityState';
@@ -159,8 +160,14 @@ export const useUpdateAiChatThreadInboxState = () => {
             snoozedUntil: snoozedUntil?.toISOString(),
           },
         });
+        const writtenParticipants = data?.updateAgentChatThreadInboxState;
+
+        if (!isDefined(writtenParticipants)) {
+          throw new CustomError(t`Could not confirm the inbox update.`);
+        }
+
         const writtenThreadIds = new Set(
-          data?.updateAgentChatThreadInboxState.map(({ threadId }) => threadId),
+          writtenParticipants.map(({ threadId }) => threadId),
         );
 
         restoreParticipants(
