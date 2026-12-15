@@ -3646,7 +3646,7 @@ msgstr "Matn, elektron pochta, telefon, havolalar yoki to‘liq ism maydonini ta
 #. js-lingui-id: k5OdFo
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a true/false field."
-msgstr ""
+msgstr "Mantiqiy maydonni tanlang."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts

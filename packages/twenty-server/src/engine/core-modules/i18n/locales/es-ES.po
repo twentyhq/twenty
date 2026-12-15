@@ -3646,7 +3646,7 @@ msgstr "Elija un campo de texto, correos electrónicos, teléfonos, enlaces o no
 #. js-lingui-id: k5OdFo
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a true/false field."
-msgstr ""
+msgstr "Elige un campo de verdadero/falso."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts

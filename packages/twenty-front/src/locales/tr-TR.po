@@ -4239,7 +4239,7 @@ msgstr "Yanıtlar"
 #. js-lingui-id: lu2qW5
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 msgid "Any"
-msgstr ""
+msgstr "Herhangi biri"
 
 #. js-lingui-id: 9BhGWn
 #. placeholder {0}: fieldMetadataItem.label

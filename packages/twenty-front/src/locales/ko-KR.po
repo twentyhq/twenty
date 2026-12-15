@@ -4239,7 +4239,7 @@ msgstr "답변"
 #. js-lingui-id: lu2qW5
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 msgid "Any"
-msgstr ""
+msgstr "모두"
 
 #. js-lingui-id: 9BhGWn
 #. placeholder {0}: fieldMetadataItem.label
