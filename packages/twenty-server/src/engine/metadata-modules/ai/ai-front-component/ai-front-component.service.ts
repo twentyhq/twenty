@@ -339,6 +339,7 @@ export class AiFrontComponentService {
       draftId: draft.id,
       ...(draft.mcpApplicationId !== undefined && {
         mcpReviewChecksum: draft.checksum,
+        source: draft.source,
       }),
       name: draft.name,
       pageLayoutType: draft.pageLayoutType,

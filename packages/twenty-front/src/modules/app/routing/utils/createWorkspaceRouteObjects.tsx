@@ -60,6 +60,14 @@ const StandalonePageLayoutPage = lazy(() =>
   })),
 );
 
+const FrontComponentReviewPage = lazy(() =>
+  import('~/pages/front-components/FrontComponentReviewPage').then(
+    (module) => ({
+      default: module.FrontComponentReviewPage,
+    }),
+  ),
+);
+
 const LegacyAiChatPage = lazy(() =>
   import('~/pages/legacy-ai-chat/LegacyAiChatPage').then((module) => ({
     default: module.LegacyAiChatPage,
@@ -188,6 +196,14 @@ export const createWorkspaceRouteObjects = ({
       element: (
         <LazyRoute>
           <StandalonePageLayoutPage />
+        </LazyRoute>
+      ),
+    },
+    {
+      path: AppPath.FrontComponentReview,
+      element: (
+        <LazyRoute>
+          <FrontComponentReviewPage />
         </LazyRoute>
       ),
     },

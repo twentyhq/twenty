@@ -3,6 +3,10 @@ import {
   ToolCategory,
 } from 'twenty-shared/ai';
 
+import { AppPath } from 'twenty-shared/types';
+import { getAppPath, isDefined } from 'twenty-shared/utils';
+
+import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -18,7 +22,7 @@ import { FrontComponentBuilderBaseTool } from 'src/engine/metadata-modules/ai/ai
   accessPolicy: FRONT_COMPONENT_BUILDER_TOOL_ACCESS_POLICY,
   icon: 'IconLayoutGridAdd',
   description:
-    'Create or revise a frontend component preview with sample data. Inspect object metadata first. Choose one surface, DASHBOARD or RECORD_PAGE. Pass previousDraftId to revise a draft. Returns draftId and checksum after compilation, without saving the component or confirming browser rendering. Use get_front_component_draft to read reported browser errors.' +
+    'Create or revise a frontend component preview with sample data. Inspect object metadata first. Choose one surface, DASHBOARD or RECORD_PAGE. Pass previousDraftId to revise a draft. Returns draftId and checksum after compilation, without saving the component or confirming browser rendering. Use get_front_component_draft to read reported browser errors. If reviewUrl is returned, give it to the user to preview and approve saving in Twenty. Check publishedComponentId with get_front_component_draft before offering placement.' +
     FRONT_COMPONENT_UI_INSTRUCTIONS,
 })
 export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<
@@ -28,6 +32,7 @@ export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<
 
   constructor(
     private readonly aiFrontComponentService: AiFrontComponentService,
+    private readonly workspaceDomainsService: WorkspaceDomainsService,
   ) {
     super();
   }
@@ -36,13 +41,31 @@ export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<
     input,
     context,
   }: ToolExecuteArgs<typeof frontComponentDraftSchema>): Promise<ToolOutput> {
+    const result = await this.aiFrontComponentService.createDraft({
+      draftInput: input,
+      context,
+    });
+
+    if (context.isMcpClientCall && isDefined(context.authContext)) {
+      const reviewUrl = this.workspaceDomainsService.buildWorkspaceURL({
+        workspace: context.authContext.workspace,
+        pathname: getAppPath(AppPath.FrontComponentReview, {
+          draftId: result.draftId,
+        }),
+      });
+
+      return {
+        success: true,
+        message:
+          'Open the review link in Twenty to preview and approve saving this revision. The link expires in 24 hours.',
+        result: { ...result, reviewUrl: reviewUrl.toString() },
+      };
+    }
+
     return {
       success: true,
       message: 'Component preview built with sample data.',
-      result: await this.aiFrontComponentService.createDraft({
-        draftInput: input,
-        context,
-      }),
+      result,
     };
   }
 }
