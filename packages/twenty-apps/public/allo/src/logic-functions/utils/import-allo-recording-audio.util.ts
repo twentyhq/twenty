@@ -8,7 +8,8 @@ import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { type CallRecordingAudioFile } from 'src/logic-functions/types/call-sync-fields.type';
 
 const RECORDING_FILE_NAME = 'recording.mp3';
-const TRANSFER_TIMEOUT_MILLISECONDS = 100_000;
+// Under the 900 second limit of allo-import-recording
+const TRANSFER_TIMEOUT_MILLISECONDS = 840_000;
 const MAX_RECORDING_SIZE_BYTES = 500 * 1024 * 1024;
 
 const readContentLength = (response: Response): number | null => {

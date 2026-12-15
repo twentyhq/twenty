@@ -2,12 +2,18 @@ import { createHmac } from 'node:crypto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SystemPermissionFlag } from 'twenty-sdk/define';
-import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import {
+  type EnqueueJobsInput,
+  type EnqueueJobsResult,
+  RetryableLogicFunctionError,
+} from 'twenty-sdk/logic-function';
 
 import { buildRoutePayload } from 'src/logic-functions/handlers/__tests__/build-route-payload';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
+import { ALLO_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import alloImportRecordingDefinition from 'src/logic-functions/allo-import-recording';
 import defaultFunctionRole from 'src/roles/default-function.role';
 
 const mocks = vi.hoisted(() => ({
@@ -20,6 +26,7 @@ const mocks = vi.hoisted(() => ({
   metadataMutation: vi.fn(),
   fetch: vi.fn(),
   uploadOrThrow: vi.fn(),
+  enqueueJobs: vi.fn<(input: EnqueueJobsInput) => Promise<EnqueueJobsResult>>(),
 }));
 
 vi.mock('src/logic-functions/utils/upload-or-throw.util', () => ({
@@ -30,6 +37,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   kv: { get: mocks.kvGet, set: mocks.kvSet, delete: mocks.kvDelete },
   getConnection: mocks.getConnection,
+  enqueueJobs: mocks.enqueueJobs,
 }));
 
 vi.mock('twenty-client-sdk/metadata', () => ({
@@ -47,6 +55,8 @@ vi.mock('twenty-client-sdk/core', () => ({
 
 const { alloWebhookHandler } =
   await import('src/logic-functions/handlers/allo-webhook-handler');
+const { alloImportRecordingHandler } =
+  await import('src/logic-functions/handlers/allo-import-recording-handler');
 
 const SIGNING_KEY = Buffer.from('allo-test-signing-key');
 const SIGNING_SECRET = `whsec_${SIGNING_KEY.toString('base64')}`;
@@ -190,6 +200,25 @@ const answerFetch = async (
   return new Response(null, { status: 404 });
 };
 
+const queuedImportPayloads = () =>
+  mocks.enqueueJobs.mock.calls.flatMap(([{ jobs = [] }]) =>
+    jobs.map(({ payload = {} }) => payload),
+  );
+
+const deliverAndImportRecording = async (
+  delivery: Parameters<typeof alloWebhookHandler>[0],
+) => {
+  const result = await alloWebhookHandler(delivery);
+
+  for (const payload of queuedImportPayloads()) {
+    await alloImportRecordingHandler(payload);
+  }
+
+  mocks.enqueueJobs.mockClear();
+
+  return result;
+};
+
 const fetchedUrls = () =>
   mocks.fetch.mock.calls.map(([input]) => String(input));
 
@@ -265,6 +294,7 @@ describe('alloWebhookHandler', () => {
       createdTargetCount: 0,
       recordingOutcome: 'SKIPPED_EMPTY',
       hasAudio: false,
+      isAudioImportQueued: false,
     });
     expect(twenty.fake.list('calls')).toEqual([
       expect.objectContaining({
@@ -436,8 +466,13 @@ describe('alloWebhookHandler', () => {
   describe('call recordings', () => {
     it('should save the recording, transcript and summary of a finished call', async () => {
       await expect(
-        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
-      ).resolves.toMatchObject({ recordingOutcome: 'CREATED', hasAudio: true });
+        deliverAndImportRecording(
+          buildDelivery({ rawBody: RECORDED_CALL_BODY }),
+        ),
+      ).resolves.toMatchObject({
+        recordingOutcome: 'CREATED',
+        isAudioImportQueued: true,
+      });
       expect(twenty.fake.list('callRecordings')).toEqual([
         expect.objectContaining({
           id: CALL_RECORDING_ID,
@@ -489,10 +524,12 @@ describe('alloWebhookHandler', () => {
         recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
       });
 
-      await expect(
-        alloWebhookHandler(buildDelivery({ rawBody })),
-      ).resolves.toMatchObject({ hasAudio: true });
+      await deliverAndImportRecording(buildDelivery({ rawBody }));
+
       expect(fetchedUrls()).toEqual([RECORDING_ENDPOINT, FRESH_RECORDING_URL]);
+      expect(twenty.fake.list('callRecordings')).toEqual([
+        expect.objectContaining({ audio: [expect.anything()] }),
+      ]);
       expect(mocks.fetch.mock.calls[0]?.[1]?.headers).toMatchObject({
         Authorization: `Api-Key ${API_KEY}`,
       });
@@ -513,12 +550,8 @@ describe('alloWebhookHandler', () => {
         transcriptions: [{ source: 'EXTERNAL', time: null, text: 'Hi' }],
       });
 
-      await expect(
-        alloWebhookHandler(buildDelivery({ rawBody })),
-      ).resolves.toMatchObject({
-        recordingOutcome: 'CREATED',
-        hasAudio: false,
-      });
+      await deliverAndImportRecording(buildDelivery({ rawBody }));
+
       expect(twenty.fake.list('callRecordings')).toEqual([
         expect.objectContaining({
           transcript: [
@@ -536,17 +569,15 @@ describe('alloWebhookHandler', () => {
         }),
       );
 
-      await expect(
-        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
-      ).resolves.toMatchObject({
-        recordingOutcome: 'CREATED',
-        hasAudio: false,
-      });
+      await deliverAndImportRecording(
+        buildDelivery({ rawBody: RECORDED_CALL_BODY }),
+      );
+
       expect(mocks.metadataMutation).not.toHaveBeenCalled();
       expect(mocks.uploadOrThrow).not.toHaveBeenCalled();
     });
 
-    it('should ask Twenty to retry a download without a content length, keeping the transcript', async () => {
+    it('should ask Twenty to retry the import of a download without a content length, keeping the transcript', async () => {
       mocks.fetch.mockImplementation(async () => {
         const response = new Response('chunked');
 
@@ -556,20 +587,29 @@ describe('alloWebhookHandler', () => {
       });
 
       await expect(
-        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
-      ).rejects.toThrow('without a content length');
+        deliverAndImportRecording(
+          buildDelivery({ rawBody: RECORDED_CALL_BODY }),
+        ),
+      ).rejects.toThrow(RetryableLogicFunctionError);
       expect(twenty.fake.list('callRecordings')).toEqual([
         expect.objectContaining({ id: CALL_RECORDING_ID }),
       ]);
     });
 
     it('should not download the recording again when Allo delivers the call again', async () => {
-      await alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY }));
+      await deliverAndImportRecording(
+        buildDelivery({ rawBody: RECORDED_CALL_BODY }),
+      );
       mocks.fetch.mockClear();
 
       await expect(
         alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
-      ).resolves.toMatchObject({ recordingOutcome: 'UPDATED', hasAudio: true });
+      ).resolves.toMatchObject({
+        recordingOutcome: 'UPDATED',
+        hasAudio: true,
+        isAudioImportQueued: false,
+      });
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
       expect(mocks.fetch).not.toHaveBeenCalled();
       expect(twenty.fake.list('callRecordings')).toHaveLength(1);
     });
@@ -606,8 +646,51 @@ describe('alloWebhookHandler', () => {
 
       await expect(
         alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
-      ).resolves.toMatchObject({ recordingOutcome: 'SKIPPED_DELETED' });
+      ).resolves.toMatchObject({
+        recordingOutcome: 'SKIPPED_DELETED',
+        isAudioImportQueued: false,
+      });
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+    });
+    it('should queue the audio import with a long timeout instead of downloading during the delivery', async () => {
+      await alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY }));
+
       expect(mocks.fetch).not.toHaveBeenCalled();
+      expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith({
+        logicFunctionUniversalIdentifier:
+          ALLO_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+        retryLimit: 2,
+        jobs: [
+          {
+            payload: {
+              connectedAccountId: CONNECTION_ID,
+              alloCallId: 'cll_1',
+              recordingDownloadUrl: RECORDING_DOWNLOAD_URL,
+            },
+          },
+        ],
+      });
+      expect(alloImportRecordingDefinition.config.timeoutSeconds).toBe(900);
+    });
+
+    it('should skip an import job whose recording was deleted meanwhile', async () => {
+      await expect(
+        alloImportRecordingHandler({
+          connectedAccountId: CONNECTION_ID,
+          alloCallId: 'cll_1',
+          recordingDownloadUrl: RECORDING_DOWNLOAD_URL,
+        }),
+      ).resolves.toEqual({ success: true, audioOutcome: 'NOT_FOUND' });
+      expect(mocks.fetch).not.toHaveBeenCalled();
+    });
+
+    it('should refuse an import job without a call id', async () => {
+      await expect(
+        alloImportRecordingHandler({ connectedAccountId: CONNECTION_ID }),
+      ).resolves.toEqual({
+        success: false,
+        error: 'Invalid Allo recording import job',
+      });
     });
   });
 

@@ -8,15 +8,19 @@ import { buildAlloCallTranscript } from 'src/logic-functions/utils/build-allo-ca
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { importAlloRecordingAudioOrThrow } from 'src/logic-functions/utils/import-allo-recording-audio.util';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
-import {
-  type CallRecordingAudioFile,
-  type CallRecordingSyncFields,
-} from 'src/logic-functions/types/call-sync-fields.type';
+import { type CallRecordingSyncFields } from 'src/logic-functions/types/call-sync-fields.type';
 
 export type AlloCallRecordingSyncResult = {
   recordingOutcome: 'CREATED' | 'UPDATED' | 'SKIPPED_DELETED' | 'SKIPPED_EMPTY';
   hasAudio: boolean;
 };
+
+export type AlloRecordingAudioImportOutcome =
+  | 'IMPORTED'
+  | 'ALREADY_IMPORTED'
+  | 'NOT_FOUND'
+  | 'NO_DOWNLOAD_LINK'
+  | 'TOO_LARGE';
 
 type CallRecordingNode = {
   id: string;
@@ -40,12 +44,10 @@ export class AlloCallRecordingSyncService {
     call,
     callId,
     summary,
-    findRecordingDownloadUrlOrThrow,
   }: {
     call: AlloCallCompletedEvent;
     callId: string;
     summary: string | null;
-    findRecordingDownloadUrlOrThrow: () => Promise<string | null>;
   }): Promise<AlloCallRecordingSyncResult> {
     if (
       !call.hasRecording &&
@@ -80,56 +82,56 @@ export class AlloCallRecordingSyncService {
       isExisting: isDefined(existingRecording),
     });
 
-    if (isNonEmptyArray(existingRecording?.audio)) {
-      return { recordingOutcome, hasAudio: true };
-    }
-
-    const audio = await this.importAudioOrThrow({
-      call,
-      findRecordingDownloadUrlOrThrow,
-    });
-
-    if (isDefined(audio)) {
-      await this.updateRecordingOrThrow({ recordingId, fields: { audio } });
-    }
-
-    return { recordingOutcome, hasAudio: isDefined(audio) };
+    return {
+      recordingOutcome,
+      hasAudio: isNonEmptyArray(existingRecording?.audio),
+    };
   }
 
-  private async importAudioOrThrow({
-    call,
+  async importAudioOrThrow({
+    alloCallId,
+    recordingDownloadUrl,
     findRecordingDownloadUrlOrThrow,
   }: {
-    call: Pick<
-      AlloCallCompletedEvent,
-      'id' | 'hasRecording' | 'recordingDownloadUrl'
-    >;
+    alloCallId: string;
+    recordingDownloadUrl: string | null;
     findRecordingDownloadUrlOrThrow: () => Promise<string | null>;
-  }): Promise<CallRecordingAudioFile[] | null> {
-    if (!call.hasRecording) {
-      return null;
+  }): Promise<AlloRecordingAudioImportOutcome> {
+    const recordingId = getAlloCallRecordingId(alloCallId);
+    const recording = await this.findRecordingOrThrow({ recordingId });
+
+    if (!isDefined(recording)) {
+      return 'NOT_FOUND';
+    }
+
+    if (isNonEmptyArray(recording.audio)) {
+      return 'ALREADY_IMPORTED';
     }
 
     const downloadUrl =
-      call.recordingDownloadUrl ?? (await findRecordingDownloadUrlOrThrow());
+      recordingDownloadUrl ?? (await findRecordingDownloadUrlOrThrow());
 
     if (!isDefined(downloadUrl)) {
       console.warn(
-        `[allo] Allo gave no download link for the recording of call ${call.id}`,
+        `[allo] Allo gave no download link for the recording of call ${alloCallId}`,
       );
 
-      return null;
+      return 'NO_DOWNLOAD_LINK';
     }
 
     const audio = await importAlloRecordingAudioOrThrow(downloadUrl);
 
     if (!isDefined(audio)) {
       console.warn(
-        `[allo] Skipped the recording of call ${call.id}: it is too large to import`,
+        `[allo] Skipped the recording of call ${alloCallId}: it is too large to import`,
       );
+
+      return 'TOO_LARGE';
     }
 
-    return audio;
+    await this.updateRecordingOrThrow({ recordingId, fields: { audio } });
+
+    return 'IMPORTED';
   }
 
   private async findRecordingOrThrow({

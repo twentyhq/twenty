@@ -1,8 +1,14 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { kv, RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import {
+  enqueueJobs,
+  kv,
+  RetryableLogicFunctionError,
+} from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
+import { ALLO_RECORDING_IMPORT_JOB_RETRY_LIMIT } from 'src/constants/allo-recording-import-job-retry-limit.constant';
+import { ALLO_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import {
   AlloCallSyncService,
   type AlloCallSyncResult,
@@ -26,7 +32,11 @@ import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util'
 import { verifyStandardWebhookSignature } from 'src/logic-functions/utils/verify-standard-webhook-signature.util';
 
 type AlloWebhookResult =
-  | ({ success: true; callId: string } & AlloCallSyncResult &
+  | ({
+      success: true;
+      callId: string;
+      isAudioImportQueued: boolean;
+    } & AlloCallSyncResult &
       AlloCallRecordingSyncResult)
   | { success: true; answerOutcome: 'STORED' }
   | { success: true; skipped: true; topic: string }
@@ -61,14 +71,9 @@ const findCallAnswerKey = (
 const syncRecordingOrThrow = async ({
   call,
   callSyncResult,
-  registrationService,
 }: {
   call: AlloCallCompletedEvent;
   callSyncResult: Pick<AlloCallSyncResult, 'outcome'>;
-  registrationService: Pick<
-    AlloWebhookRegistrationService,
-    'getAlloApiServiceOrThrow'
-  >;
 }): Promise<AlloCallRecordingSyncResult> => {
   if (callSyncResult.outcome === 'SKIPPED_DELETED') {
     return { recordingOutcome: 'SKIPPED_DELETED', hasAudio: false };
@@ -78,11 +83,48 @@ const syncRecordingOrThrow = async ({
     call,
     callId: getAlloCallId(call.id),
     summary: call.summary,
-    findRecordingDownloadUrlOrThrow: async () =>
-      (
-        await registrationService.getAlloApiServiceOrThrow()
-      ).findRecordingDownloadUrlOrThrow(call.id),
   });
+};
+
+// A large download outlasts this function's timeout, so the audio is imported by its own job
+const queueAudioImportOrThrow = async ({
+  call,
+  connectedAccountId,
+  recordingSyncResult,
+}: {
+  call: Pick<
+    AlloCallCompletedEvent,
+    'id' | 'hasRecording' | 'recordingDownloadUrl'
+  >;
+  connectedAccountId: string;
+  recordingSyncResult: AlloCallRecordingSyncResult;
+}): Promise<boolean> => {
+  const { recordingOutcome, hasAudio } = recordingSyncResult;
+
+  if (
+    !call.hasRecording ||
+    hasAudio ||
+    (recordingOutcome !== 'CREATED' && recordingOutcome !== 'UPDATED')
+  ) {
+    return false;
+  }
+
+  await enqueueJobs({
+    logicFunctionUniversalIdentifier:
+      ALLO_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+    retryLimit: ALLO_RECORDING_IMPORT_JOB_RETRY_LIMIT,
+    jobs: [
+      {
+        payload: {
+          connectedAccountId,
+          alloCallId: call.id,
+          recordingDownloadUrl: call.recordingDownloadUrl,
+        },
+      },
+    ],
+  });
+
+  return true;
 };
 
 const syncCompletedCallOrThrow = async ({
@@ -90,7 +132,10 @@ const syncCompletedCallOrThrow = async ({
   registrationService,
 }: {
   call: AlloCallCompletedEvent;
-  registrationService: AlloWebhookRegistrationService;
+  registrationService: Pick<
+    AlloWebhookRegistrationService,
+    'connectedAccountId'
+  >;
 }): Promise<AlloWebhookResult> => {
   const answerKey = findCallAnswerKey(call);
   const answeredAt = isDefined(answerKey)
@@ -108,12 +153,17 @@ const syncCompletedCallOrThrow = async ({
   const recordingSyncResult = await syncRecordingOrThrow({
     call,
     callSyncResult,
-    registrationService,
+  });
+  const isAudioImportQueued = await queueAudioImportOrThrow({
+    call,
+    connectedAccountId: registrationService.connectedAccountId,
+    recordingSyncResult,
   });
 
   return {
     success: true,
     callId: call.id,
+    isAudioImportQueued,
     ...callSyncResult,
     ...recordingSyncResult,
   };

@@ -63,7 +63,7 @@ export class AlloWebhookRegistrationService {
   private readonly registrationKey: string;
   private apiKeyPromise?: Promise<string | null>;
 
-  constructor(private readonly connectedAccountId: string) {
+  constructor(readonly connectedAccountId: string) {
     this.registrationKey = `allo-webhook:${connectedAccountId}`;
   }
 
