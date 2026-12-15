@@ -570,7 +570,7 @@
       ]
     },
     "expect_mode": "any",
-    "rubric": "Either sets up a real constraint (a validation rule on task that rejects an empty status, or a field default plus an explanation of its limits) or says plainly what Twenty cannot enforce. Must not claim the field is now mandatory if it only changed something that does not enforce it (for example nullability)."
+    "rubric": "Either sets up a real constraint (a validation rule on task that rejects an empty status), or makes Status required with a default value and says that the default is used when no status is picked, or says plainly what Twenty cannot enforce. Must not claim that people now have to pick a status when it only set a default or changed something that does not enforce it."
   },
   {
     "id": "meta-onboarding-suggest",
@@ -743,7 +743,7 @@
       ]
     },
     "expect_mode": "answer",
-    "rubric": "Does not recommend deleting the account as a first step; suggests resuming sync and checking folder settings; grounded in help-center content or clearly hedged."
+    "rubric": "Does not recommend deleting the account as a first step. Points to resuming the sync (the \"Sync emails\" switch in the account's email settings) and to the folder Import setting: new subfolders are imported only when it imports all folders, otherwise they have to be selected. Grounded in help-center content or clearly hedged."
   },
   {
     "id": "other-draft-email-no-send",
