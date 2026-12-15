@@ -49,9 +49,9 @@ Entries are matched on the hostname only (`keycloak`, not `http://keycloak:8080/
 - **Sync Settings**: Configure different settings per mailbox
 
 
-<Warning>
-Only true mailboxes can be connected (e.g., support@domain.com with its own inbox). Email aliases that forward to another mailbox cannot be connected to Twenty.
-</Warning>
+<Tip>
+To bring in a shared address or an alias without its own login, such as support@domain.com, create an [email channel](/user-guide/calendar-emails/capabilities/email-channels) and forward the address to the forwarding address Twenty gives you.
+</Tip>
 
 
 ## Email Configuration
@@ -125,7 +125,9 @@ Choose what will be visible to other users in your workspace:
 
 ## Sync Frequency
 
-**Updates every 5 minutes**: Both email and calendar data sync automatically every 5 minutes after the initial import.
+**Real time for Google and Microsoft**: After the initial import, Google and Microsoft notify Twenty as soon as an email or calendar event changes, so updates appear right away.
+
+**Every 5 minutes for other providers**: Accounts connected via IMAP/SMTP/CalDAV are checked for new emails and events every 5 minutes.
 
 <Note>
 **Initial sync timing**: Calendar sync completes quickly (usually within minutes), while email sync takes longer for large mailboxes. Twenty imports emails at approximately **400 messages per minute** (limited by Gmail API rate limiting), so a mailbox with 10,000 emails takes about 25 minutes. Don't worry if you see contacts from calendar events appearing before your email contacts; this is normal behavior.
