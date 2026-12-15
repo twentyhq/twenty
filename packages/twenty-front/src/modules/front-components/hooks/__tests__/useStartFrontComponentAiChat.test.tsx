@@ -41,13 +41,6 @@ jest.mock('@/ai-chat/utils/getAiChatModelIdForRequest', () => ({
   getAiChatModelIdForRequest: () => 'model-id',
 }));
 
-const THREAD = {
-  id: 'thread-id',
-  title: null,
-  createdAt: '2026-12-14T10:00:00.000Z',
-  updatedAt: '2026-12-14T10:00:00.000Z',
-};
-
 const Wrapper = ({ children }: { children: ReactNode }) => (
   <JotaiProvider store={jotaiStore}>{children}</JotaiProvider>
 );
@@ -71,8 +64,10 @@ describe('useStartFrontComponentAiChat', () => {
     resetJotaiStore();
   });
 
-  it('starts the chat with the application token, then opens it', async () => {
-    mutate.mockResolvedValue({ data: { startApplicationChat: THREAD } });
+  it('sends the first message with the application token, then opens the chat', async () => {
+    mutate.mockResolvedValue({
+      data: { sendChatMessage: { queued: false, streamId: 'stream-id' } },
+    });
 
     await startChat();
 
@@ -81,17 +76,25 @@ describe('useStartFrontComponentAiChat', () => {
     );
     expect(mutate).toHaveBeenCalledWith(
       expect.objectContaining({
-        variables: { text: 'Summarize this company', modelId: 'model-id' },
+        variables: {
+          threadId: expect.any(String),
+          messageId: expect.any(String),
+          text: 'Summarize this company',
+          modelId: 'model-id',
+        },
         context: {
           headers: { Authorization: 'Bearer application-access-token' },
         },
       }),
     );
+
+    const { threadId } = mutate.mock.calls[0][0].variables;
+
     expect(adoptServerStartedAiChatThread).toHaveBeenCalledWith({
-      thread: THREAD,
+      thread: expect.objectContaining({ id: threadId, title: null }),
       isFirstTurnStarted: true,
     });
-    expect(openAiChatThread).toHaveBeenCalledWith({ threadId: 'thread-id' });
+    expect(openAiChatThread).toHaveBeenCalledWith({ threadId });
   });
 
   it('opens no chat when the application could not start one', async () => {

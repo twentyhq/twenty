@@ -1,6 +1,7 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 
 import { useApplyAiChatModelPreselection } from '@/ai-chat/composer/hooks/useApplyAiChatModelPreselection';
 import { useOpenAiChatThread } from '@/ai-chat/hooks/useOpenAiChatThread';
@@ -8,7 +9,7 @@ import { useAdoptServerStartedAiChatThread } from '@/inbox/hooks/useAdoptServerS
 import { type AiChatModelPreselection } from '@/ai-chat/types/AiChatModelPreselection';
 import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForRequest';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
-import { StartApplicationChatDocument } from '~/generated-metadata/graphql';
+import { SendChatMessageDocument } from '~/generated-metadata/graphql';
 
 export const useStartFrontComponentAiChat = () => {
   const apolloClient = useApolloClient();
@@ -31,23 +32,39 @@ export const useStartFrontComponentAiChat = () => {
   }) => {
     applyAiChatModelPreselection(model);
 
+    const threadId = v4();
     const { applicationAccessToken } =
       await loadFrontComponentApplicationTokenPair(applicationId);
     const { data } = await apolloClient.mutate({
-      mutation: StartApplicationChatDocument,
-      variables: { text, modelId: getAiChatModelIdForRequest(store) },
+      mutation: SendChatMessageDocument,
+      variables: {
+        threadId,
+        text,
+        messageId: v4(),
+        modelId: getAiChatModelIdForRequest(store),
+      },
       context: {
         headers: { Authorization: `Bearer ${applicationAccessToken.token}` },
       },
     });
-    const thread = data?.startApplicationChat;
 
-    if (!isDefined(thread)) {
+    if (!isDefined(data)) {
       return;
     }
 
-    adoptServerStartedAiChatThread({ thread, isFirstTurnStarted: true });
-    openAiChatThread({ threadId: thread.id });
+    const startedAt = new Date().toISOString();
+
+    adoptServerStartedAiChatThread({
+      thread: {
+        id: threadId,
+        title: null,
+        createdAt: startedAt,
+        updatedAt: startedAt,
+      },
+      isFirstTurnStarted:
+        data.sendChatMessage.queued || isDefined(data.sendChatMessage.streamId),
+    });
+    openAiChatThread({ threadId });
   };
 
   return { startFrontComponentAiChat };

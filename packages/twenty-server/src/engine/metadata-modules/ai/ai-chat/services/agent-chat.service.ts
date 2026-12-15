@@ -41,7 +41,6 @@ type AddMessageArgs = {
   id?: string;
   workspaceId: string;
   workspaceMemberId?: string;
-  applicationId?: string;
 };
 
 @Injectable()
@@ -63,18 +62,15 @@ export class AgentChatService {
   private getMessageSenderValues({
     workspaceId,
     workspaceMemberId,
-    applicationId,
   }: {
     workspaceId: string;
     workspaceMemberId?: string;
-    applicationId?: string;
   }) {
     return {
       senderWorkspaceMemberId: workspaceMemberId ?? null,
       senderApplicationId: resolveMessageSenderApplicationId({
         workspaceId,
         workspaceMemberId,
-        applicationId,
       }),
     };
   }
@@ -104,7 +100,6 @@ export class AgentChatService {
     id,
     workspaceId,
     workspaceMemberId,
-    applicationId,
     scope,
   }: AddMessageArgs & { scope?: AgentHistoryTransactionScope }) {
     const turnId = await this.conversationWriterService.insertTurn({
@@ -119,7 +114,6 @@ export class AgentChatService {
     const senderValues = this.getMessageSenderValues({
       workspaceId,
       workspaceMemberId,
-      applicationId,
     });
     const processedAt = new Date();
 

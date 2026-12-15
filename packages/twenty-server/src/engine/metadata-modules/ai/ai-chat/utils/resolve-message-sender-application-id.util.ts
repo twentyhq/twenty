@@ -6,16 +6,10 @@ import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storag
 export const resolveMessageSenderApplicationId = ({
   workspaceId,
   workspaceMemberId,
-  applicationId,
 }: {
   workspaceId: string;
   workspaceMemberId?: string;
-  applicationId?: string;
 }): string | null => {
-  if (isDefined(applicationId)) {
-    return applicationId;
-  }
-
   const context = workspaceAuthContextStorage.getStore();
 
   if (!isDefined(context) || !isUserAuthContext(context)) {

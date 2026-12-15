@@ -166,14 +166,7 @@ export class AgentChatActorService {
       workspaceId,
       ...sender,
     });
-    const memberAuthContext = isDefined(sender.applicationId)
-      ? await this.userAuthContextService.resolve({
-          workspaceId,
-          userWorkspaceId: sender.userWorkspaceId,
-          applicationId: null,
-        })
-      : authContext;
-    const thread = await withWorkspaceAuthContext(memberAuthContext, () =>
+    const thread = await withWorkspaceAuthContext(authContext, () =>
       this.threadService.getWritableThread({
         workspaceId,
         threadId,
