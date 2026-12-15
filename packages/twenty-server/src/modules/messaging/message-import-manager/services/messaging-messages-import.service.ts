@@ -105,6 +105,27 @@ export class MessagingMessagesImportService {
           );
 
           if (!messageIdsToFetch?.length) {
+            const importProgress =
+              await this.messageChannelSyncStatusService.getImportProgress({
+                messageChannelId: messageChannel.id,
+                workspaceId,
+              });
+
+            // The cursor already moved past this backlog, so if Redis lost it
+            // (flush on restart, eviction, TTL) only a full resync gets it back
+            if (importProgress !== 100) {
+              this.logger.warn(
+                `WorkspaceId: ${workspaceId}, MessageChannelId: ${messageChannel.id} - Messages to import were lost before being imported, resetting for a full resync`,
+              );
+
+              await this.messageChannelSyncStatusService.resetAndMarkAsMessagesListFetchPending(
+                [messageChannel.id],
+                workspaceId,
+              );
+
+              return;
+            }
+
             await this.messageChannelSyncStatusService.markAsMessageSyncCompleted(
               [messageChannel.id],
               workspaceId,
