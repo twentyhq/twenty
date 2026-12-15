@@ -7,7 +7,7 @@ import { ShowInboxCommandsOnSelectAllCommand } from 'src/database/commands/upgra
 import { UpdateDashboardBuildingSkillAskBeforeDataModelCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797325311021-update-dashboard-building-skill-ask-before-data-model.command';
 import { UpdateDashboardBuildingSkillBuildDirectlyCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797281415325-update-dashboard-building-skill-build-directly.command';
 import { UpdateDashboardBuildingSkillWidgetDataAndTabsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797356896407-update-dashboard-building-skill-widget-data-and-tabs.command';
-import { UpdateDashboardBuildingSkillSavePageLayoutCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797353705764-update-dashboard-building-skill-save-page-layout.command';
+import { UpdateDashboardBuildingSkillSavePageLayoutCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797357012746-update-dashboard-building-skill-save-page-layout.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
