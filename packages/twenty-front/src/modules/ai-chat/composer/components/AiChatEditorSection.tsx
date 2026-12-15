@@ -12,6 +12,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { AiChatComposerQuote } from '@/ai-chat/composer/components/AiChatComposerQuote';
 import { AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK } from '@/ai-chat/composer/constants/AiChatComposerInputAreaPaddingBlock';
 import { AI_CHAT_COMPOSER_OVERLAP } from '@/ai-chat/constants/AiChatComposerOverlap';
+import { AiChatComposerEditorWrapper } from '@/ai-chat/composer/components/AiChatComposerEditorWrapper';
 import { AiChatComposerInputBox } from '@/ai-chat/composer/components/AiChatComposerInputBox';
 import { AiChatInlineBanner } from '@/ai-chat/components/AiChatInlineBanner';
 import { AiChatEmptyState } from '@/ai-chat/composer/components/AiChatEmptyState';
@@ -102,45 +103,6 @@ const StyledComposerStack = styled.div`
   width: 100%;
 `;
 
-const StyledEditorWrapper = styled.div<{ isMobile: boolean }>`
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-
-  .tiptap {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    color: ${themeCssVariables.font.color.primary};
-    cursor: text;
-    font-family: inherit;
-    font-size: ${themeCssVariables.font.size.md};
-    font-weight: ${themeCssVariables.font.weight.regular};
-    line-height: 16px;
-    max-height: ${({ isMobile }) => (isMobile ? '160px' : '320px')};
-    min-height: ${({ isMobile }) =>
-      isMobile ? 'auto' : themeCssVariables.spacing[6]};
-    outline: none;
-    overflow-y: auto;
-    padding: 0;
-
-    p {
-      margin: 0;
-    }
-
-    p.is-editor-empty:first-of-type::before {
-      color: ${themeCssVariables.font.color.light};
-      content: attr(data-placeholder);
-      float: left;
-      font-weight: ${themeCssVariables.font.weight.regular};
-      height: 0;
-      pointer-events: none;
-    }
-  }
-`;
-
 const StyledMessageListPlaceholder = styled.div`
   display: flex;
   flex: 1;
@@ -201,9 +163,9 @@ const EditableAiChatEditorSection = () => {
     <AiChatComposerInputBox isMobile={isMobile}>
       <AiChatComposerQuote />
       <AiChatComposerAttachmentPreviews />
-      <StyledEditorWrapper isMobile={isMobile}>
+      <AiChatComposerEditorWrapper isMobile={isMobile}>
         <EditorContent editor={editor} />
-      </StyledEditorWrapper>
+      </AiChatComposerEditorWrapper>
       {!isDirectMessage && (
         <AiChatDictationHint interimText={dictationInterimText} />
       )}

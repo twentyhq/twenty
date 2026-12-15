@@ -39,32 +39,6 @@ const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
       )
       0 0;
   }
-
-  &[data-compact-composer] .tiptap {
-    height: calc(
-      ${themeCssVariables.spacing[10]} - 2 *
-        ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
-    );
-    overflow: hidden;
-    padding-block: calc(
-      ${themeCssVariables.spacing[3]} -
-        ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
-    );
-    padding-inline-end: ${themeCssVariables.spacing[2]};
-    padding-inline-start: ${themeCssVariables.spacing[3]};
-
-    p,
-    p.is-editor-empty:first-of-type::before {
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    p.is-editor-empty:first-of-type::before {
-      height: auto;
-    }
-  }
 `;
 
 type AiChatComposerInputBoxProps = {
