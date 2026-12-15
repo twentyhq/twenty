@@ -770,7 +770,7 @@ msgstr "Este necesar un titlu pentru a crea un eveniment de calendar"
 #. js-lingui-id: pHg7Hm
 #: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
 msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
-msgstr ""
+msgstr "Un card de instrument al acestei aplicații nu poate răspunde la aprobări, astfel că aplicația nu poate fi instalată."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -16949,6 +16949,17 @@ msgstr "Acest rol nu poate fi editat."
 #. js-lingui-id: KoDdqN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util.ts
 msgid "This role cannot be modified because it is a system role. Only custom roles can be edited."
+msgstr ""
+
+#. js-lingui-id: FdQKsX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace"
+msgstr ""
+
+#. js-lingui-id: muNXSW
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace."
 msgstr ""
 
 #. js-lingui-id: ujHiJC

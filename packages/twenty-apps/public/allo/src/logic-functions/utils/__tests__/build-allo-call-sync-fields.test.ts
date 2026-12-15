@@ -29,7 +29,6 @@ describe('buildAlloCallSyncFields', () => {
       direction: 'INBOUND',
       status: 'ANSWERED',
       startedAt: '2026-12-09T09:00:00.000Z',
-      answeredAt: null,
       endedAt: '2026-12-09T09:05:30.000Z',
       externalId: 'cll_1',
       applicationId: 'application-1',

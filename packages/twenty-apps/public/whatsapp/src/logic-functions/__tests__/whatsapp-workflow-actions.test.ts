@@ -173,6 +173,29 @@ describe('Send Message', () => {
     },
   );
 
+  it('falls back to the member own account without an account ID', async () => {
+    await whatsappSendMessageActionHandler(
+      { ...INPUT, connectedAccountId: undefined },
+      CONTEXT,
+    );
+
+    expect(mocks.startChat).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ path: { account_id: 'acc_ada' } }),
+    );
+  });
+
+  it('rejects a missing account ID when the member has no account', async () => {
+    mocks.listConnections.mockResolvedValue([OTHER_CONNECTION]);
+
+    await expect(
+      whatsappSendMessageActionHandler(
+        { ...INPUT, connectedAccountId: undefined },
+        CONTEXT,
+      ),
+    ).rejects.toThrow('No WhatsApp account is available to this run.');
+    expect(mocks.startChat).not.toHaveBeenCalled();
+  });
+
   it('refuses an account the run cannot use', async () => {
     await expect(
       whatsappSendMessageActionHandler(
