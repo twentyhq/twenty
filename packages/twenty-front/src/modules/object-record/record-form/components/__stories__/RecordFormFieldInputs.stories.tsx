@@ -5,12 +5,16 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { RecordFormFieldInputs } from '@/object-record/record-form/components/RecordFormFieldInputs';
+import { RecordCreationFormContextProvider } from '@/object-record/record-form/contexts/RecordCreationFormContext';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { CurrencyCode } from 'twenty-shared/constants';
 import { type JsonValue } from 'type-fest';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
+import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
+import { WorkspaceDecorator } from '~/testing/decorators/WorkspaceDecorator';
+import { graphqlMocks } from '~/testing/graphqlMocks';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
@@ -120,16 +124,28 @@ const taglineFieldMetadataItem: FieldMetadataItem = {
   settings: { displayedMaxRows: 3 },
 };
 
+const pointOfContactFieldMetadataItem = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: opportunityObjectMetadataItem,
+  fieldName: 'pointOfContact',
+});
+
+const companyRelationFieldMetadataItem = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: opportunityObjectMetadataItem,
+  fieldName: 'company',
+});
+
 type RecordFormFieldInputsWithDraftProps = {
   fieldMetadataItems: FieldMetadataItem[];
   initialDraftRecord?: Partial<ObjectRecord>;
   onFieldValueChange: (gqlFieldName: string, value: JsonValue) => void;
+  canCreateRelatedRecords?: boolean;
 };
 
 const RecordFormFieldInputsWithDraft = ({
   fieldMetadataItems,
   initialDraftRecord = {},
   onFieldValueChange,
+  canCreateRelatedRecords,
 }: RecordFormFieldInputsWithDraftProps) => {
   const [draftRecord, setDraftRecord] =
     useState<Partial<ObjectRecord>>(initialDraftRecord);
@@ -160,6 +176,7 @@ const RecordFormFieldInputsWithDraft = ({
       onFieldValueClear={(gqlFieldName) =>
         writeDraft({ gqlFieldName, value: null })
       }
+      canCreateRelatedRecords={canCreateRelatedRecords}
     />
   );
 };
@@ -957,5 +974,77 @@ export const WrappingText: Story = {
       'tagline',
       'Build\nthe CRM',
     );
+  },
+};
+
+const relationPickerDecorators: Story['decorators'] = [
+  (Story) => (
+    <RecordCreationFormContextProvider
+      value={{
+        requestRecordCreation: fn(async () => null),
+        settleRecordCreationDraft: fn(async () => ({})),
+      }}
+    >
+      <Story />
+    </RecordCreationFormContextProvider>
+  ),
+  ObjectMetadataItemsDecorator,
+  WorkspaceDecorator,
+];
+
+const openRelationPicker = async (canvasElement: HTMLElement) => {
+  const body = within(canvasElement.ownerDocument.body);
+
+  await userEvent.click(await within(canvasElement).findByRole('button'));
+
+  await expect(await body.findByPlaceholderText('Search')).toBeVisible();
+
+  return body;
+};
+
+export const RelationAddNew: Story = {
+  decorators: relationPickerDecorators,
+  parameters: { msw: graphqlMocks },
+  args: {
+    fieldMetadataItems: [pointOfContactFieldMetadataItem],
+    canCreateRelatedRecords: true,
+  },
+  play: async ({ canvasElement }) => {
+    const body = await openRelationPicker(canvasElement);
+
+    await expect(
+      await body.findByRole('button', { name: 'Add New' }),
+    ).toBeVisible();
+  },
+};
+
+export const RelationWithoutAddNew: Story = {
+  decorators: relationPickerDecorators,
+  parameters: { msw: graphqlMocks },
+  args: {
+    fieldMetadataItems: [pointOfContactFieldMetadataItem],
+  },
+  play: async ({ canvasElement }) => {
+    const body = await openRelationPicker(canvasElement);
+
+    await expect(
+      body.queryByRole('button', { name: 'Add New' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const SelfReferencingRelationWithoutAddNew: Story = {
+  decorators: relationPickerDecorators,
+  parameters: { msw: graphqlMocks },
+  args: {
+    fieldMetadataItems: [companyRelationFieldMetadataItem],
+    canCreateRelatedRecords: true,
+  },
+  play: async ({ canvasElement }) => {
+    const body = await openRelationPicker(canvasElement);
+
+    await expect(
+      body.queryByRole('button', { name: 'Add New' }),
+    ).not.toBeInTheDocument();
   },
 };

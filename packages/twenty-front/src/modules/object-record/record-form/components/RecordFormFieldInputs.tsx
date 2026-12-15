@@ -34,6 +34,7 @@ type RecordFormFieldInputsProps = {
   onFieldValueChange: (gqlFieldName: string, value: JsonValue) => void;
   onFieldValueClear: (gqlFieldName: string) => void;
   formInstanceId: string;
+  canCreateRelatedRecords?: boolean;
 };
 
 export const RecordFormFieldInputs = ({
@@ -44,6 +45,7 @@ export const RecordFormFieldInputs = ({
   onFieldValueChange,
   onFieldValueClear,
   formInstanceId,
+  canCreateRelatedRecords,
 }: RecordFormFieldInputsProps) => {
   return (
     <>
@@ -91,6 +93,7 @@ export const RecordFormFieldInputs = ({
                   }
                   onChange={(value) => onFieldValueChange(gqlFieldName, value)}
                   onClear={() => onFieldValueClear(gqlFieldName)}
+                  canCreateRelatedRecords={canCreateRelatedRecords}
                   placeholder={placeholder}
                   subFieldPlaceholders={subFieldPlaceholders}
                 />

@@ -57,6 +57,7 @@ type RecordFormFieldInputProps = {
   onChange: (value: JsonValue) => void;
   onClear?: () => void;
   readonly?: boolean;
+  canCreateRelatedRecords?: boolean;
   placeholder?: string;
   subFieldPlaceholders?: FormFieldInputSubFieldPlaceholders;
 };
@@ -67,6 +68,7 @@ export const RecordFormFieldInput = ({
   onChange,
   onClear,
   readonly,
+  canCreateRelatedRecords = false,
   placeholder,
   subFieldPlaceholders,
 }: RecordFormFieldInputProps) => {
@@ -252,7 +254,13 @@ export const RecordFormFieldInput = ({
     );
   }
 
-  if (isFieldRelationManyToOne(field) && !readonly) {
+  if (
+    isFieldRelationManyToOne(field) &&
+    !readonly &&
+    canCreateRelatedRecords &&
+    field.metadata.relationObjectMetadataNameSingular !==
+      field.metadata.objectMetadataNameSingular
+  ) {
     return (
       <RecordFormRelationToOneFieldInput
         label={field.label}
