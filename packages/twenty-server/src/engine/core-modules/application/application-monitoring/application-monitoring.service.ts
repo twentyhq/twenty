@@ -184,7 +184,6 @@ export class ApplicationMonitoringService {
     period: ApplicationMonitoringPeriod;
     lookbackInHours: number;
   }): Promise<ApplicationMonitoringDTO> {
-    // Shared by credits and subscriptions so the registration is read once
     const registration =
       this.applicationRegistrationService.findUniversalIdentifierAndBilling(
         params.applicationRegistrationId,
