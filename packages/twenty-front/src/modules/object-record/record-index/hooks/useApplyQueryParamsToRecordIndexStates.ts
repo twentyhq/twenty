@@ -4,7 +4,6 @@ import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
-import { getRecordFiltersFromQueryParams } from '@/object-record/record-index/utils/getRecordFiltersFromQueryParams';
 import { removeRecordIndexQueryParams } from '@/object-record/record-index/utils/removeRecordIndexQueryParams';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
@@ -12,6 +11,7 @@ import { currentRecordSortsComponentState } from '@/object-record/record-sort/st
 import { useFiltersFromQueryParams } from '@/views/hooks/internal/useFiltersFromQueryParams';
 import { useHasFiltersInQueryParams } from '@/views/hooks/internal/useHasFiltersInQueryParams';
 import { useSortsFromQueryParams } from '@/views/hooks/internal/useSortsFromQueryParams';
+import { mapViewFiltersToFilters } from '@/views/utils/mapViewFiltersToFilters';
 
 export const useApplyQueryParamsToRecordIndexStates = () => {
   const store = useStore();
@@ -42,11 +42,13 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
 
     const recordSorts = getSortsFromQueryParams();
     const filterGroupsFromQueryParams = getFilterGroupsFromQueryParams();
-    const recordFilters = getRecordFiltersFromQueryParams({
-      filterGroupRecordFilters: filterGroupsFromQueryParams.recordFilters,
-      viewFilters: getFiltersFromQueryParams(),
-      fieldMetadataItems: store.get(flattenedFieldMetadataItemsSelector.atom),
-    });
+    const recordFilters = [
+      ...filterGroupsFromQueryParams.recordFilters,
+      ...mapViewFiltersToFilters(
+        getFiltersFromQueryParams(),
+        store.get(flattenedFieldMetadataItemsSelector.atom),
+      ),
+    ];
 
     if (isNonEmptyArray(recordSorts)) {
       store.set(
