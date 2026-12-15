@@ -32,7 +32,7 @@ export const WORKFLOW_HANDLE_STALED_RUNS_CRON_PATTERN = '*/10 * * * *';
 const LAST_PARTITION_CACHE_KEY = 'workflow-handle-staled-runs:last-partition';
 const NUMBER_OF_PARTITIONS = 10;
 // Each check holds a core pool connection that the pod's other jobs share.
-export const MAX_CONCURRENT_WORKSPACE_CHECKS = 5;
+const MAX_CONCURRENT_WORKSPACE_CHECKS = 5;
 
 @Processor(MessageQueue.cronQueue)
 export class WorkflowHandleStaledRunsCronJob {
