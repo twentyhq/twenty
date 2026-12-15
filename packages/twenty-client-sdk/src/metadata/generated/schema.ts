@@ -669,6 +669,7 @@ export interface ApplicationMonitoring {
     periodStart: Scalars['DateTime']
     rateLimitEventCount: Scalars['Int']
     runCount: Scalars['Int']
+    subscriptions?: ApplicationMonitoringSubscriptions
     versions: ApplicationMonitoringVersion[]
     __typename: 'ApplicationMonitoring'
 }
@@ -716,6 +717,26 @@ export interface ApplicationMonitoringLifecycleBucket {
     uninstallCount: Scalars['Int']
     upgradeCount: Scalars['Int']
     __typename: 'ApplicationMonitoringLifecycleBucket'
+}
+
+export interface ApplicationMonitoringSubscriptionPrice {
+    activeSubscriptionCount: Scalars['Int']
+    amountCents: Scalars['Int']
+    billedQuantity: Scalars['Int']
+    label: Scalars['String']
+    monthlyRecurringRevenueCents: Scalars['Int']
+    per?: ApplicationBillingPriceUnit
+    priceUniversalIdentifier: Scalars['String']
+    trialingSubscriptionCount: Scalars['Int']
+    __typename: 'ApplicationMonitoringSubscriptionPrice'
+}
+
+export interface ApplicationMonitoringSubscriptions {
+    activeSubscriptionCount: Scalars['Int']
+    monthlyRecurringRevenueCents: Scalars['Int']
+    prices: ApplicationMonitoringSubscriptionPrice[]
+    trialingSubscriptionCount: Scalars['Int']
+    __typename: 'ApplicationMonitoringSubscriptions'
 }
 
 export interface ApplicationMonitoringVersion {
@@ -5601,6 +5622,7 @@ export interface ApplicationMonitoringGenqlSelection{
     periodStart?: boolean | number
     rateLimitEventCount?: boolean | number
     runCount?: boolean | number
+    subscriptions?: ApplicationMonitoringSubscriptionsGenqlSelection
     versions?: ApplicationMonitoringVersionGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -5652,6 +5674,28 @@ export interface ApplicationMonitoringLifecycleBucketGenqlSelection{
     installCount?: boolean | number
     uninstallCount?: boolean | number
     upgradeCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationMonitoringSubscriptionPriceGenqlSelection{
+    activeSubscriptionCount?: boolean | number
+    amountCents?: boolean | number
+    billedQuantity?: boolean | number
+    label?: boolean | number
+    monthlyRecurringRevenueCents?: boolean | number
+    per?: boolean | number
+    priceUniversalIdentifier?: boolean | number
+    trialingSubscriptionCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationMonitoringSubscriptionsGenqlSelection{
+    activeSubscriptionCount?: boolean | number
+    monthlyRecurringRevenueCents?: boolean | number
+    prices?: ApplicationMonitoringSubscriptionPriceGenqlSelection
+    trialingSubscriptionCount?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -11039,6 +11083,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationMonitoringLifecycleBucket = (obj?: { __typename?: any } | null): obj is ApplicationMonitoringLifecycleBucket => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationMonitoringLifecycleBucket"')
       return ApplicationMonitoringLifecycleBucket_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationMonitoringSubscriptionPrice_possibleTypes: string[] = ['ApplicationMonitoringSubscriptionPrice']
+    export const isApplicationMonitoringSubscriptionPrice = (obj?: { __typename?: any } | null): obj is ApplicationMonitoringSubscriptionPrice => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationMonitoringSubscriptionPrice"')
+      return ApplicationMonitoringSubscriptionPrice_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationMonitoringSubscriptions_possibleTypes: string[] = ['ApplicationMonitoringSubscriptions']
+    export const isApplicationMonitoringSubscriptions = (obj?: { __typename?: any } | null): obj is ApplicationMonitoringSubscriptions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationMonitoringSubscriptions"')
+      return ApplicationMonitoringSubscriptions_possibleTypes.includes(obj.__typename)
     }
     
 
