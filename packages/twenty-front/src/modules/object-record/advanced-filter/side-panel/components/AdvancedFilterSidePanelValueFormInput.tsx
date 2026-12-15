@@ -30,11 +30,7 @@ import { stringifyRelativeDateFilter } from '@/views/view-filter-value/utils/str
 import { WORKFLOW_TIMEZONE } from '@/workflow/constants/WorkflowTimeZone';
 import { isObject, isString } from '@sniptt/guards';
 import { useContext } from 'react';
-import {
-  RecordFilterOperand,
-  StandardObjectNameSingular,
-  FieldMetadataType,
-} from 'twenty-shared/types';
+import { RecordFilterOperand, FieldMetadataType } from 'twenty-shared/types';
 import {
   arrayOfStringsOrVariablesSchema,
   isDefined,
@@ -244,17 +240,14 @@ export const AdvancedFilterSidePanelValueFormInput = ({
     metadata: fieldDefinition?.metadata as FieldMetadata,
   };
 
-  const isDirectWorkspaceMemberRelationFilter =
+  if (
     !isDefined(recordFilter.relationTargetFieldMetadataId) &&
-    isFieldRelationManyToOne(field) &&
-    field.metadata.relationObjectMetadataNameSingular ===
-      StandardObjectNameSingular.WorkspaceMember;
-
-  if (isDirectWorkspaceMemberRelationFilter) {
+    isFieldRelationManyToOne(field)
+  ) {
     return (
       <FormRelationFilterValueInput
         label=""
-        objectNameSingular={StandardObjectNameSingular.WorkspaceMember}
+        objectNameSingular={field.metadata.relationObjectMetadataNameSingular}
         defaultValue={recordFilter.value}
         onChange={handleChange}
         onClear={handleClear}
