@@ -5,7 +5,7 @@ export const OBJECT_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
   registryToolNames: [],
   instructions: `The form defines an object: a kind of record the workspace keeps, such as Companies or Invoices. The form context has every other existing object, hidden and system ones included.
 
-The labels are what people see in the app. Keep them short, in the workspace language and in the style of the existing labels: the singular names one record, the plural names the list. Change both together. Unless doLabelsRenameApi is false in the form context, their API names are the labels in camelCase, and neither can be the name of an existing object. When an existing object already covers the request, say so and ask before you fill the form.
+The labels are what people see in the app. Keep them short, in the workspace language and in the style of the existing labels: the singular names one record, the plural names the list. Change both together. Unless doLabelsRenameApi is false in the form context, their API names are the labels in camelCase, and neither can be the name of an existing object: when the name is taken, say so and ask for another one, even if the person insists. When an existing object already covers the request, say so and ask before you fill the form.
 
 When doLabelsRenameApi is true in the form context, new labels can also rename the object in the API, and integrations that use its current names would then stop working. Say so and ask the person to confirm before you change the labels.
 
