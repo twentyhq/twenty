@@ -166,7 +166,14 @@ export class AgentChatActorService {
       workspaceId,
       ...sender,
     });
-    const thread = await withWorkspaceAuthContext(authContext, () =>
+    const memberAuthContext = isDefined(sender.applicationId)
+      ? await this.userAuthContextService.resolve({
+          workspaceId,
+          userWorkspaceId: sender.userWorkspaceId,
+          applicationId: null,
+        })
+      : authContext;
+    const thread = await withWorkspaceAuthContext(memberAuthContext, () =>
       this.threadService.getWritableThread({
         workspaceId,
         threadId,
@@ -215,7 +222,7 @@ export class AgentChatActorService {
     workspaceId: string;
     threadId: string;
     messageId: string;
-  }): Promise<void> {
+  }): Promise<string | null> {
     const toolCallMessage = await this.messages.findOne(workspaceId, {
       where: { id: messageId, threadId, role: AgentMessageRole.ASSISTANT },
       select: ['turnId'],
@@ -262,13 +269,15 @@ export class AgentChatActorService {
       principal.variant === 'withUser';
     if (
       (request.application?.id ?? null) !== turnApplicationId &&
-      !isSignedInPersonAnsweringTwentyTurn
+      !isSignedInPersonAnsweringTwentyTurn &&
+      principal?.kind !== 'userSession'
     ) {
       throw new AiException(
         'Resolving this tool call requires the original application context',
         AiExceptionCode.TOOL_CALL_RESOLUTION_FORBIDDEN,
       );
     }
+    return turnApplicationId;
   }
 
   async authorizeRetry(args: {
@@ -284,7 +293,8 @@ export class AgentChatActorService {
       isUserAuthContext(request) &&
       (request.workspace.id !== args.workspaceId ||
         request.userWorkspaceId !== execution.sender.userWorkspaceId ||
-        (request.application?.id ?? null) !== execution.sender.applicationId)
+        ((request.application?.id ?? null) !== execution.sender.applicationId &&
+          classifyWorkspaceAuthContext(request)?.kind !== 'userSession'))
     ) {
       throw new AiException(
         'Retry requires the original sender context',
