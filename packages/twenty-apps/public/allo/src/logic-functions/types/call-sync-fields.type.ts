@@ -14,7 +14,7 @@ export type CallSyncFields = {
   direction: CallDirection;
   status: CallStatus;
   startedAt: string | null;
-  answeredAt: string | null;
+  answeredAt?: string;
   endedAt: string | null;
   externalId: string;
   applicationId: string;
@@ -39,3 +39,21 @@ export type CallTargetRecord = {
   isAutomaticallyAssigned: true;
   isManuallyAssigned: false;
 };
+
+export type CallRecordingAudioFile = { fileId: string; label: string };
+
+export type CallRecordingTranscriptEntry = {
+  participant: { name: string | null };
+  words: { text: string; start_timestamp?: { relative: number } }[];
+};
+
+export type CallRecordingSyncFields = Partial<
+  Pick<CallSyncFields, 'title' | 'startedAt' | 'endedAt'> & {
+    status: 'COMPLETED';
+    externalRecordingId: string;
+    callId: string;
+    transcript: CallRecordingTranscriptEntry[];
+    summary: { blocknote: null; markdown: string };
+    audio: CallRecordingAudioFile[];
+  }
+>;
