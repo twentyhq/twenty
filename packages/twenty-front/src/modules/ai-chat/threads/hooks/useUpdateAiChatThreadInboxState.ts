@@ -1,9 +1,10 @@
 import { useApolloClient } from '@apollo/client/react';
+import { t } from '@lingui/core/macro';
 import { updateLoadedAiChatThreadParticipantRows } from '@/ai-chat/threads/utils/updateLoadedAiChatThreadParticipantRows';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { applyInboxAction } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
+import { CustomError, isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { aiChatReopenedThreadActivityState } from '@/ai-chat/threads/states/aiChatReopenedThreadActivityState';
@@ -121,26 +122,9 @@ export const useUpdateAiChatThreadInboxState = () => {
         aiChatThreadParticipantsState.atom,
       ).rowsByThreadId;
 
-      try {
-        await client.mutate({
-          mutation: UpdateAgentChatThreadInboxStateDocument,
-          variables: {
-            threadIds,
-            action,
-            snoozedUntil: snoozedUntil?.toISOString(),
-          },
-        });
-      } catch (error) {
-        enqueueToast(getToastOptionsFromError({ error }));
-
-        for (const {
-          visitAtom,
-          previousVisit,
-          optimisticVisitState,
-        } of visitUpdates) {
-          store.set(visitAtom, (visit) =>
-            visit === optimisticVisitState ? previousVisit : visit,
-          );
+      const restoreParticipants = (threadIdsToRestore: string[]) => {
+        if (!isNonEmptyArray(threadIdsToRestore)) {
+          return;
         }
 
         store.set(
@@ -148,7 +132,7 @@ export const useUpdateAiChatThreadInboxState = () => {
           updateLoadedAiChatThreadParticipantRows((participants) => {
             const restoredParticipants = { ...participants };
 
-            for (const threadId of threadIds) {
+            for (const threadId of threadIdsToRestore) {
               if (participants[threadId] !== optimisticParticipants[threadId]) {
                 continue;
               }
@@ -165,6 +149,44 @@ export const useUpdateAiChatThreadInboxState = () => {
             return restoredParticipants;
           }),
         );
+      };
+
+      try {
+        const { data } = await client.mutate({
+          mutation: UpdateAgentChatThreadInboxStateDocument,
+          variables: {
+            threadIds,
+            action,
+            snoozedUntil: snoozedUntil?.toISOString(),
+          },
+        });
+        const writtenParticipants = data?.updateAgentChatThreadInboxState;
+
+        if (!isDefined(writtenParticipants)) {
+          throw new CustomError(t`Could not confirm the inbox update.`);
+        }
+
+        const writtenThreadIds = new Set(
+          writtenParticipants.map(({ threadId }) => threadId),
+        );
+
+        restoreParticipants(
+          threadIds.filter((threadId) => !writtenThreadIds.has(threadId)),
+        );
+      } catch (error) {
+        enqueueToast(getToastOptionsFromError({ error }));
+
+        for (const {
+          visitAtom,
+          previousVisit,
+          optimisticVisitState,
+        } of visitUpdates) {
+          store.set(visitAtom, (visit) =>
+            visit === optimisticVisitState ? previousVisit : visit,
+          );
+        }
+
+        restoreParticipants(threadIds);
       }
     },
     [client, enqueueToast, store],
