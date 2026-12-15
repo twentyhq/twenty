@@ -24,6 +24,11 @@ jest.mock(
     }),
   }),
 );
+const enqueueToast = jest.fn();
+jest.mock('twenty-ui/components/feedback', () => ({
+  ...jest.requireActual('twenty-ui/components/feedback'),
+  useToast: () => ({ enqueueToast }),
+}));
 const openAiChatThread = jest.fn();
 jest.mock('@/ai-chat/hooks/useOpenAiChatThread', () => ({
   useOpenAiChatThread: () => ({ openAiChatThread }),
@@ -97,10 +102,14 @@ describe('useStartFrontComponentAiChat', () => {
     expect(openAiChatThread).toHaveBeenCalledWith({ threadId });
   });
 
-  it('opens no chat when the application could not start one', async () => {
+  it('shows the error and opens no chat when the application could not start one', async () => {
     mutate.mockRejectedValue(new Error('Forbidden'));
 
-    await expect(startChat()).rejects.toThrow('Forbidden');
+    await startChat();
+
+    expect(enqueueToast).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'error' }),
+    );
     expect(openAiChatThread).not.toHaveBeenCalled();
   });
 });
