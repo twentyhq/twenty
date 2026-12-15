@@ -2,19 +2,6 @@
 
 exports[`getStandardPageLayoutMetadataRelatedEntityIds should return standard page layout metadata related entity ids 1`] = `
 {
-  "inboxThreadRecordPage": {
-    "id": "00000000-0000-0000-0000-000000000011",
-    "tabs": {
-      "chat": {
-        "id": "00000000-0000-0000-0000-000000000012",
-        "widgets": {
-          "chat": {
-            "id": "00000000-0000-0000-0000-000000000013",
-          },
-        },
-      },
-    },
-  },
   "attachmentRecordPage": {
     "id": "00000000-0000-0000-0000-000000000014",
     "tabs": {
@@ -311,6 +298,19 @@ exports[`getStandardPageLayoutMetadataRelatedEntityIds should return standard pa
         "widgets": {
           "timeline": {
             "id": "00000000-0000-0000-0000-000000000076",
+          },
+        },
+      },
+    },
+  },
+  "inboxThreadRecordPage": {
+    "id": "00000000-0000-0000-0000-000000000011",
+    "tabs": {
+      "chat": {
+        "id": "00000000-0000-0000-0000-000000000012",
+        "widgets": {
+          "chat": {
+            "id": "00000000-0000-0000-0000-000000000013",
           },
         },
       },
