@@ -1482,10 +1482,16 @@ For a file too large to hold in memory, such as a call recording, stream it inst
 import { putStreamToUploadUrlOrThrow } from 'twenty-sdk/logic-function';
 
 const download = await fetch(recordingUrl);
+const sizeBytes = Number(download.headers.get('content-length') ?? Number.NaN);
+
+// The upload declares its size up front, so refuse a download of unknown length
+if (!download.ok || !download.body || !Number.isSafeInteger(sizeBytes)) {
+  throw new Error(`Cannot stream ${recordingUrl}: no body or no known length`);
+}
 
 await putStreamToUploadUrlOrThrow({
   body: download.body,
-  sizeBytes: Number(download.headers.get('content-length')),
+  sizeBytes,
   uploadUrl: uploadTarget.uploadUrl,
   contentType: uploadTarget.contentType,
   signal: AbortSignal.timeout(100_000),

@@ -1,7 +1,9 @@
+import assert from 'node:assert';
 import { createServer, type Server } from 'node:http';
 
 import { isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
+import { vi } from 'vitest';
 
 import { putStreamToUploadUrlOrThrow } from '@/sdk/logic-function/files/put-stream-to-upload-url-or-throw';
 import { UploadFailedError } from '@/sdk/logic-function/files/errors/upload-failed.error';
@@ -26,12 +28,32 @@ const startUploadServer = async (status: number) => {
 
   const address = server.address();
 
-  if (!isDefined(address) || isString(address)) {
-    throw new Error('The upload server has no port');
-  }
+  assert(isDefined(address) && !isString(address));
 
   return { received, uploadUrl: `http://127.0.0.1:${address.port}/upload` };
 };
+
+const startServer = async (
+  handleRequest: Parameters<typeof createServer>[1],
+) => {
+  const server = createServer(handleRequest);
+
+  servers.push(server);
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+
+  const address = server.address();
+
+  assert(isDefined(address) && !isString(address));
+
+  return `http://127.0.0.1:${address.port}/upload`;
+};
+
+const buildStalledBody = (cancel: () => void) =>
+  new ReadableStream<Uint8Array>({
+    start: (controller) => controller.enqueue(new Uint8Array([1])),
+    pull: () => new Promise<void>(() => undefined),
+    cancel,
+  });
 
 const upload = (uploadUrl: string) =>
   putStreamToUploadUrlOrThrow({
@@ -64,5 +86,41 @@ describe('putStreamToUploadUrlOrThrow', () => {
     await expect(upload(uploadUrl)).rejects.toThrow(
       new UploadFailedError({ statusCode: 403 }),
     );
+  });
+
+  it('should cancel a stalled download when the signal aborts', async () => {
+    const uploadUrl = await startServer((request) => request.resume());
+    const cancel = vi.fn();
+    const abortController = new AbortController();
+
+    setTimeout(() => abortController.abort(), 50);
+
+    await expect(
+      putStreamToUploadUrlOrThrow({
+        body: buildStalledBody(cancel),
+        sizeBytes: 10,
+        uploadUrl,
+        contentType: 'audio/mpeg',
+        signal: abortController.signal,
+      }),
+    ).rejects.toThrow();
+    expect(cancel).toHaveBeenCalled();
+  });
+
+  it('should cancel a stalled download when the upload is refused early', async () => {
+    const uploadUrl = await startServer((_request, response) =>
+      response.writeHead(403).end(),
+    );
+    const cancel = vi.fn();
+
+    await expect(
+      putStreamToUploadUrlOrThrow({
+        body: buildStalledBody(cancel),
+        sizeBytes: 10,
+        uploadUrl,
+        contentType: 'audio/mpeg',
+      }),
+    ).rejects.toThrow(new UploadFailedError({ statusCode: 403 }));
+    expect(cancel).toHaveBeenCalled();
   });
 });
