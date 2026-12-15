@@ -14457,6 +14457,9 @@ export default {
             ]
         },
         "SendInboxMessageInput": {
+            "assigneeWorkspaceMemberId": [
+                612
+            ],
             "idempotencyKey": [
                 4
             ],

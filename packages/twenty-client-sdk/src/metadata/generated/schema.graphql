@@ -5371,6 +5371,7 @@ type SendEmailViaDomainOutput {
 }
 
 input SendInboxMessageInput {
+  assigneeWorkspaceMemberId: UUID
   idempotencyKey: String!
   inboxChannelUniversalIdentifier: UUID
   text: String!
