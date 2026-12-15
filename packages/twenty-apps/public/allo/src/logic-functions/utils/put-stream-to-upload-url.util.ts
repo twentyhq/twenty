@@ -6,22 +6,16 @@ import { finished, pipeline } from 'node:stream/promises';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 
 async function* readChunks(
-  body: ReadableStream<Uint8Array>,
+  reader: ReadableStreamDefaultReader<Uint8Array>,
 ): AsyncGenerator<Uint8Array> {
-  const reader = body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
 
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-
-      if (done) {
-        return;
-      }
-
-      yield value;
+    if (done) {
+      return;
     }
-  } finally {
-    await reader.cancel();
+
+    yield value;
   }
 }
 
@@ -52,35 +46,47 @@ export const putStreamToUploadUrlOrThrow = async ({
     request.once('response', resolve);
     request.once('error', reject);
   });
-  const source = Readable.from(readChunks(body));
-  const uploadPromise = pipeline(source, request, { signal });
+  const reader = body.getReader();
+  // Destroying the source waits for a pending read, so a stalled download is cancelled first
+  const stopReading = () => reader.cancel().catch(() => undefined);
 
-  const response = await Promise.race([
-    responsePromise,
-    uploadPromise.then(() => responsePromise),
-  ]).catch(async (error: unknown) => {
-    source.destroy();
-    request.destroy();
-    await uploadPromise.catch(() => undefined);
+  signal.addEventListener('abort', stopReading, { once: true });
 
-    throw error;
-  });
+  try {
+    const source = Readable.from(readChunks(reader));
+    const uploadPromise = pipeline(source, request, { signal });
 
-  response.resume();
+    const response = await Promise.race([
+      responsePromise,
+      uploadPromise.then(() => responsePromise),
+    ]).catch(async (error: unknown) => {
+      await stopReading();
+      source.destroy();
+      request.destroy();
+      await uploadPromise.catch(() => undefined);
 
-  const statusCode = response.statusCode ?? 0;
-
-  if (statusCode < 200 || statusCode >= 300) {
-    const error = new AlloSyncError({
-      message: `uploading the recording answered HTTP ${statusCode}`,
+      throw error;
     });
 
-    source.destroy(error);
-    request.destroy(error);
-    await Promise.allSettled([uploadPromise, finished(response)]);
+    response.resume();
 
-    throw error;
+    const statusCode = response.statusCode ?? 0;
+
+    if (statusCode < 200 || statusCode >= 300) {
+      const error = new AlloSyncError({
+        message: `uploading the recording answered HTTP ${statusCode}`,
+      });
+
+      await stopReading();
+      source.destroy(error);
+      request.destroy(error);
+      await Promise.allSettled([uploadPromise, finished(response)]);
+
+      throw error;
+    }
+
+    await Promise.all([uploadPromise, finished(response)]);
+  } finally {
+    signal.removeEventListener('abort', stopReading);
   }
-
-  await Promise.all([uploadPromise, finished(response)]);
 };
