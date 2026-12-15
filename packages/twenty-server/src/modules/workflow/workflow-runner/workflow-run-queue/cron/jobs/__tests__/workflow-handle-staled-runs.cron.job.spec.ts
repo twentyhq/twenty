@@ -11,6 +11,7 @@ import {
   MAX_CONCURRENT_WORKSPACE_CHECKS,
   WorkflowHandleStaledRunsCronJob,
 } from 'src/modules/workflow/workflow-runner/workflow-run-queue/cron/jobs/workflow-handle-staled-runs.cron.job';
+import { WorkflowHandleStaledRunsJob } from 'src/modules/workflow/workflow-runner/workflow-run-queue/jobs/workflow-handle-staled-runs.job';
 import { getStuckRunningRunsMonitorCacheKey } from 'src/modules/workflow/workflow-runner/workflow-run-queue/utils/get-stuck-running-runs-monitor-cache-key.util';
 
 const buildWorkspaceId = (index: number) =>
@@ -104,7 +105,7 @@ describe('WorkflowHandleStaledRunsCronJob', () => {
     expect(maxInFlightQueryCount).toBe(MAX_CONCURRENT_WORKSPACE_CHECKS);
   });
 
-  it('enqueues only the workspaces with flagged, staled or stuck runs', async () => {
+  it('enqueues flagged workspaces without probing them, and probed workspaces that have a matching run', async () => {
     // With no stored partition the cron checks indexes 0, 10 and 20.
     const flaggedWorkspaceId = buildWorkspaceId(0);
     const workspaceIdWithStuckRun = buildWorkspaceId(10);
@@ -123,8 +124,20 @@ describe('WorkflowHandleStaledRunsCronJob', () => {
     await cronJob.handle();
 
     expect(coreDataSource.query).toHaveBeenCalledTimes(2);
-    expect(
-      messageQueueService.add.mock.calls.map(([, data]) => data.workspaceId),
-    ).toEqual([flaggedWorkspaceId, workspaceIdWithStuckRun]);
+    expect(coreDataSource.query).not.toHaveBeenCalledWith(
+      expect.stringContaining(getWorkspaceSchemaName(flaggedWorkspaceId)),
+      expect.anything(),
+    );
+    expect(messageQueueService.add).toHaveBeenCalledTimes(2);
+    expect(messageQueueService.add).toHaveBeenCalledWith(
+      WorkflowHandleStaledRunsJob.name,
+      { workspaceId: flaggedWorkspaceId },
+      expect.anything(),
+    );
+    expect(messageQueueService.add).toHaveBeenCalledWith(
+      WorkflowHandleStaledRunsJob.name,
+      { workspaceId: workspaceIdWithStuckRun },
+      expect.anything(),
+    );
   });
 });
