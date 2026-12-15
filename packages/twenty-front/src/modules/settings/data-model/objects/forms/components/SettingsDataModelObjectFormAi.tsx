@@ -18,7 +18,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 type SettingsDataModelObjectFormAiProps = {
   objectMetadataItem?: EnrichedObjectMetadataItem;
   conflictingObjectMetadataItem?: EnrichedObjectMetadataItem;
-  onNewDirtyField: () => void;
+  onNewDirtyField: (params: { hadUnsavedChanges: boolean }) => void;
 };
 
 export const SettingsDataModelObjectFormAi = ({
@@ -27,7 +27,7 @@ export const SettingsDataModelObjectFormAi = ({
   onNewDirtyField,
 }: SettingsDataModelObjectFormAiProps) => {
   const { t } = useLingui();
-  const { control, getValues, setValue } =
+  const { control, getFieldState, getValues, setValue } =
     useFormContext<SettingsDataModelObjectAboutFormValues>();
   useWatch({ control });
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
@@ -35,6 +35,10 @@ export const SettingsDataModelObjectFormAi = ({
   const { fillObjectNamesFromLabels } = useFillObjectNamesFromLabels();
 
   const handleUpdate = (update: Partial<ObjectSettingsFormAiValues>) => {
+    const hadUnsavedChanges = typedObjectEntries(getValues()).some(
+      ([name]) => getFieldState(name).isDirty,
+    );
+
     for (const [name, value] of typedObjectEntries(update)) {
       if (!isUndefined(value)) {
         setValue(name, value, { shouldDirty: true });
@@ -49,7 +53,7 @@ export const SettingsDataModelObjectFormAi = ({
       fillObjectNamesFromLabels({ labelSingular, labelPlural });
     }
 
-    onNewDirtyField();
+    onNewDirtyField({ hadUnsavedChanges });
   };
 
   return (
