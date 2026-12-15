@@ -4,9 +4,10 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_USER_CONNECTION_PROVIDER_NAME } from 'src/constants/telegram-user-connection-provider-name';
+import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-provider-name.constant';
 import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/logic-functions/constants/telegram-connection-disconnected-reason';
 import { type TelegramReconnectFlagPayload } from 'src/logic-functions/types/telegram-reconnect-flag-payload.type';
+import { getConnectionTelegramUserId } from 'src/logic-functions/utils/get-connection-telegram-user-id.util';
 
 export const flagTelegramConnectionsForReconnect = async ({
   telegramUserId,
@@ -14,15 +15,18 @@ export const flagTelegramConnectionsForReconnect = async ({
 }: TelegramReconnectFlagPayload): Promise<void> => {
   try {
     const connections = await listConnections({
-      providerName: TELEGRAM_USER_CONNECTION_PROVIDER_NAME,
+      providerName: TELEGRAM_PROVIDER_NAME,
     });
 
     for (const connection of connections) {
       if (
-        connection.externalAccountId === telegramUserId &&
         (!isDefined(workspaceMemberId) ||
           connection.workspaceMemberId === workspaceMemberId) &&
-        !isDefined(connection.authFailedAt)
+        !isDefined(connection.authFailedAt) &&
+        (await getConnectionTelegramUserId({
+          connectedAccountId: connection.id,
+          externalAccountId: connection.externalAccountId,
+        })) === telegramUserId
       ) {
         await reportConnectionAuthFailure({
           connectionId: connection.id,

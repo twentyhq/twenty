@@ -1,0 +1,96 @@
+import { isDefined } from 'twenty-sdk/utils';
+
+import { type TelegramChatPersons } from 'src/logic-functions/types/telegram-chat-persons.type';
+import { type TelegramCounterpart } from 'src/logic-functions/types/telegram-counterpart.type';
+import { createTelegramPerson } from 'src/logic-functions/utils/create-telegram-person.util';
+import { findPersonIdsByTelegramHandle } from 'src/logic-functions/utils/find-person-ids-by-telegram-handle.util';
+import { isTelegramContactCreationAllowed } from 'src/logic-functions/utils/is-telegram-contact-creation-allowed.util';
+import { splitTelegramUserName } from 'src/logic-functions/utils/split-telegram-user-name.util';
+import { type TelegramSettings } from 'src/types/telegram-settings.type';
+
+const createPersonOrWarn = async ({
+  counterpart: { user, handle },
+  isGroupChat,
+}: {
+  counterpart: TelegramCounterpart;
+  isGroupChat: boolean;
+}): Promise<string | undefined> => {
+  // Group members are all imported, so one Telegram only knows by number is named after it
+  const name =
+    splitTelegramUserName(user) ??
+    (isGroupChat ? { firstName: handle, lastName: '' } : undefined);
+
+  if (!isDefined(name)) {
+    return undefined;
+  }
+
+  try {
+    return await createTelegramPerson({ ...name, handle });
+  } catch (error) {
+    console.warn(
+      `[telegram] could not create the person for ${handle}: ${error instanceof Error ? error.message : String(error)}`,
+    );
+
+    return undefined;
+  }
+};
+
+export const resolveTelegramChatPersons = async ({
+  settings,
+  counterparts,
+  hasUserSentMessage,
+  isGroupChat,
+}: {
+  settings: TelegramSettings;
+  counterparts: TelegramCounterpart[];
+  hasUserSentMessage: () => Promise<boolean>;
+  isGroupChat: boolean;
+}): Promise<TelegramChatPersons | undefined> => {
+  const personIdByHandle = new Map<string, string>();
+  const unmatchedCounterparts: TelegramCounterpart[] = [];
+
+  for (const counterpart of counterparts) {
+    const [personId] = await findPersonIdsByTelegramHandle(counterpart.handle);
+
+    if (isDefined(personId)) {
+      personIdByHandle.set(counterpart.handle, personId);
+    } else {
+      unmatchedCounterparts.push(counterpart);
+    }
+  }
+
+  const isContactRequired =
+    settings.importPolicy === 'CONTACTS_ONLY' ||
+    (isGroupChat && settings.importPolicy !== 'SELECTED');
+
+  if (isContactRequired && personIdByHandle.size === 0) {
+    return undefined;
+  }
+
+  const matchedPersonCount = personIdByHandle.size;
+
+  if (
+    unmatchedCounterparts.length === 0 ||
+    !isTelegramContactCreationAllowed({
+      policy: settings.contactAutoCreationPolicy,
+      hasUserSentMessage:
+        settings.contactAutoCreationPolicy === 'SENT' &&
+        (await hasUserSentMessage()),
+    })
+  ) {
+    return { personIdByHandle, matchedPersonCount, createdPersonCount: 0 };
+  }
+
+  let createdPersonCount = 0;
+
+  for (const counterpart of unmatchedCounterparts) {
+    const personId = await createPersonOrWarn({ counterpart, isGroupChat });
+
+    if (isDefined(personId)) {
+      personIdByHandle.set(counterpart.handle, personId);
+      createdPersonCount += 1;
+    }
+  }
+
+  return { personIdByHandle, matchedPersonCount, createdPersonCount };
+};

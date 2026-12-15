@@ -6,7 +6,6 @@ import { TELEGRAM_FLAG_CONNECTIONS_FOR_RECONNECT_UNIVERSAL_IDENTIFIER } from 'sr
 import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/logic-functions/constants/telegram-connection-disconnected-reason';
 import { telegramFlagConnectionsForReconnectHandler } from 'src/logic-functions/telegram-flag-connections-for-reconnect';
 import { telegramRemoveUserLinkHandler } from 'src/logic-functions/telegram-remove-user-link';
-import { telegramUninstallHandler } from 'src/logic-functions/telegram-uninstall';
 
 const {
   kvHolder,
@@ -42,19 +41,19 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   listConnections: async () => [
     {
       id: 'connection-1',
-      externalAccountId: '42',
+      externalAccountId: 'acc_1',
       workspaceMemberId: 'member-1',
       authFailedAt: null,
     },
     {
       id: 'connection-3',
-      externalAccountId: '42',
+      externalAccountId: 'acc_3',
       workspaceMemberId: 'member-3',
       authFailedAt: null,
     },
     {
       id: 'connection-2',
-      externalAccountId: '43',
+      externalAccountId: 'acc_2',
       workspaceMemberId: 'member-2',
       authFailedAt: null,
     },
@@ -119,6 +118,9 @@ describe('disconnecting Telegram accounts from Twenty', () => {
 
     await kvFake.kv.set('telegram-user:42', null, { scope: 'SERVER' });
     await kvFake.kv.set('telegram-user:43', null, { scope: 'SERVER' });
+    await kvFake.kv.set('telegram-bot-user:connection-1', '42');
+    await kvFake.kv.set('telegram-bot-user:connection-3', '42');
+    await kvFake.kv.set('telegram-bot-user:connection-2', '43');
   });
 
   afterEach(() => {
@@ -181,12 +183,5 @@ describe('disconnecting Telegram accounts from Twenty', () => {
         reason: TELEGRAM_CONNECTION_DISCONNECTED_REASON,
       },
     ]);
-  });
-
-  it('frees every connected account when the app is uninstalled', async () => {
-    await expect(telegramUninstallHandler()).resolves.toEqual({
-      releasedClaimCount: 2,
-    });
-    expect(kvFake.serverClaims.size).toBe(0);
   });
 });

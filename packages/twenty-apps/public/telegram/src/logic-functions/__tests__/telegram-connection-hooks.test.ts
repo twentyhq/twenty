@@ -24,10 +24,13 @@ const { holder } = vi.hoisted(() => ({
   holder: {
     kv: undefined as ReturnType<typeof createKvFake>['kv'] | undefined,
     client: undefined as
-      | ReturnType<typeof createCoreClientFake>['client']
-      | undefined,
+      ReturnType<typeof createCoreClientFake>['client'] | undefined,
     connections: [] as Connection[],
     authFailures: [] as { connectionId: string; reason?: string }[],
+    removedResources: [] as {
+      connectedAccountId: string;
+      unipileAccountId: string | null;
+    }[],
   },
 }));
 
@@ -46,6 +49,8 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
     return connection;
   },
   listConnections: async () => holder.connections,
+  listMessageChannels: async () => [],
+  createMessageChannel: async () => ({ id: 'channel-id' }),
   reportConnectionAuthFailure: async (failure: {
     connectionId: string;
     reason?: string;
@@ -54,11 +59,43 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   },
 }));
 
+vi.mock('src/unipile/utils/get-unipile-account.util', () => ({
+  getUnipileAccount: async (id: string) => ({
+    id,
+    user_id: UNIPILE_USER_ID_BY_ACCOUNT_ID[id],
+  }),
+}));
+
+vi.mock(
+  'src/logic-functions/utils/get-telegram-channel-identity-or-throw.util',
+  () => ({
+    getTelegramChannelIdentityOrThrow: async () => ({ handle: 'jane' }),
+  }),
+);
+
+vi.mock(
+  'src/logic-functions/utils/remove-telegram-connection-resources.util',
+  () => ({
+    removeTelegramConnectionResources: async (resources: {
+      connectedAccountId: string;
+      unipileAccountId: string | null;
+    }) => {
+      holder.removedResources.push(resources);
+    },
+  }),
+);
+
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: vi.fn(function () {
     return holder.client;
   }),
 }));
+
+const UNIPILE_USER_ID_BY_ACCOUNT_ID: Record<string, string> = {
+  'unipile-jane': '42',
+  'unipile-jane-2': '42',
+  'unipile-john': '42',
+};
 
 const HOOK_PAYLOAD = {
   connectionProviderId: 'provider-id',
@@ -67,13 +104,13 @@ const HOOK_PAYLOAD = {
 const JANE_CONNECTION = {
   id: 'connection-jane',
   name: 'Jane Doe',
-  handle: '@jane',
-  externalAccountId: '42',
+  handle: 'jane',
+  externalAccountId: 'unipile-jane',
   workspaceMemberId: 'member-jane',
 };
 const CONTEXT = { workspaceId: 'workspace-1' };
 
-describe('connecting Telegram through Log in with Telegram', () => {
+describe('linking a Telegram connection to the bot', () => {
   let kvFake: ReturnType<typeof createKvFake>;
   let coreFake: ReturnType<typeof createCoreClientFake>;
   let telegramCalls: ReturnType<typeof stubTelegramApi>;
@@ -103,6 +140,7 @@ describe('connecting Telegram through Log in with Telegram', () => {
     holder.client = coreFake.client;
     holder.connections = [JANE_CONNECTION];
     holder.authFailures = [];
+    holder.removedResources = [];
     telegramCalls = stubTelegramApi();
   });
 
@@ -112,7 +150,10 @@ describe('connecting Telegram through Log in with Telegram', () => {
   });
 
   it('registers the webhook, links the account to the member and welcomes them', async () => {
-    await expect(connect()).resolves.toEqual({ outcome: 'LINKED' });
+    await expect(connect()).resolves.toEqual({
+      outcome: 'LINKED',
+      messageChannelId: 'channel-id',
+    });
 
     expect(coreFake.state.links).toMatchObject([
       {
@@ -144,7 +185,7 @@ describe('connecting Telegram through Log in with Telegram', () => {
       message: expect.stringContaining('Too Many Requests'),
     });
     expect(coreFake.state.links).toEqual([]);
-    expect(kvFake.serverClaims.size).toBe(0);
+    expect(kvFake.serverClaims.has('telegram-user:42')).toBe(false);
   });
 
   it('asks for a reconnect once the connect job has failed for good', async () => {
@@ -178,7 +219,7 @@ describe('connecting Telegram through Log in with Telegram', () => {
       },
     });
 
-    await expect(connect()).resolves.toEqual({ outcome: 'LINKED' });
+    await expect(connect()).resolves.toMatchObject({ outcome: 'LINKED' });
     expect(coreFake.state.links).toHaveLength(1);
   });
 
@@ -204,6 +245,7 @@ describe('connecting Telegram through Log in with Telegram', () => {
     const johnConnection = {
       ...JANE_CONNECTION,
       id: 'connection-john',
+      externalAccountId: 'unipile-john',
       workspaceMemberId: 'member-john',
     };
 
@@ -222,7 +264,7 @@ describe('connecting Telegram through Log in with Telegram', () => {
     expect(coreFake.state.links).toMatchObject([
       { workspaceMemberId: 'member-jane' },
     ]);
-    expect(kvFake.serverClaims.size).toBe(1);
+    expect(kvFake.serverClaims.has('telegram-user:42')).toBe(true);
   });
 
   it('removes the link and frees the account when the connection is removed', async () => {
@@ -231,11 +273,52 @@ describe('connecting Telegram through Log in with Telegram', () => {
     await expect(disconnect()).resolves.toEqual({ success: true });
 
     expect(coreFake.state.links).toEqual([]);
-    expect(kvFake.serverClaims.size).toBe(0);
+    expect(kvFake.serverClaims.has('telegram-user:42')).toBe(false);
+    expect(holder.removedResources).toEqual([
+      {
+        connectedAccountId: 'connection-jane',
+        unipileAccountId: 'unipile-jane',
+      },
+    ]);
+  });
+
+  it('registers no webhook and sends no welcome while the bot is not configured', async () => {
+    vi.stubEnv('TELEGRAM_BOT_TOKEN', '');
+
+    await expect(connect()).resolves.toMatchObject({ outcome: 'LINKED' });
+
+    expect(coreFake.state.links).toHaveLength(1);
+    expect(telegramCalls).toEqual([]);
+  });
+
+  it('frees a connection made with Log in with Telegram without asking Unipile', async () => {
+    const legacyConnection = { ...JANE_CONNECTION, externalAccountId: '42' };
+
+    holder.connections = [legacyConnection];
+    await kvFake.kv.set('telegram-user:42', null, { scope: 'SERVER' });
+    coreFake.state.links.push({
+      id: 'link-jane',
+      telegramUserId: '42',
+      workspaceMemberId: 'member-jane',
+      name: 'Jane Doe',
+      telegramUsername: 'jane',
+    });
+
+    await disconnect(legacyConnection);
+
+    expect(coreFake.state.links).toEqual([]);
+    expect(kvFake.serverClaims.has('telegram-user:42')).toBe(false);
+    expect(holder.removedResources).toEqual([
+      { connectedAccountId: 'connection-jane', unipileAccountId: null },
+    ]);
   });
 
   it('keeps the link while the member has another connection to the same account', async () => {
-    const secondConnection = { ...JANE_CONNECTION, id: 'connection-jane-2' };
+    const secondConnection = {
+      ...JANE_CONNECTION,
+      id: 'connection-jane-2',
+      externalAccountId: 'unipile-jane-2',
+    };
 
     holder.connections = [JANE_CONNECTION, secondConnection];
     await connect();
@@ -245,6 +328,6 @@ describe('connecting Telegram through Log in with Telegram', () => {
     expect(coreFake.state.links).toMatchObject([
       { workspaceMemberId: 'member-jane' },
     ]);
-    expect(kvFake.serverClaims.size).toBe(1);
+    expect(kvFake.serverClaims.has('telegram-user:42')).toBe(true);
   });
 });

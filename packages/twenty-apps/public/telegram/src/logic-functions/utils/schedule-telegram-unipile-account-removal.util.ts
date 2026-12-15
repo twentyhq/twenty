@@ -1,0 +1,24 @@
+import { enqueueJobs } from 'twenty-sdk/logic-function';
+
+import { TELEGRAM_REMOVE_UNIPILE_ACCOUNT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { type TelegramRemoveUnipileAccountJobPayload } from 'src/logic-functions/types/telegram-remove-unipile-account-job-payload.type';
+
+export const scheduleTelegramUnipileAccountRemoval = async ({
+  unipileAccountId,
+  attempt = 0,
+  delayMs,
+}: TelegramRemoveUnipileAccountJobPayload & {
+  delayMs?: number;
+}): Promise<void> => {
+  await enqueueJobs({
+    logicFunctionUniversalIdentifier:
+      TELEGRAM_REMOVE_UNIPILE_ACCOUNT_UNIVERSAL_IDENTIFIER,
+    jobs: [
+      {
+        jobId: `telegram-remove-unipile-account-${unipileAccountId}-${attempt}`,
+        payload: { unipileAccountId, attempt },
+      },
+    ],
+    delayMs,
+  });
+};
