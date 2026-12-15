@@ -134,8 +134,7 @@ let unavailableThreadId: string | undefined;
 
 type ChatQueryVariables = {
   filter?: {
-    title?: { ilike?: string };
-    and?: { id?: { eq?: string } }[];
+    and?: { id?: { eq?: string }; title?: { ilike?: string } }[];
   };
   lastCursor?: string;
 };
@@ -292,7 +291,9 @@ const meta = {
               });
             }
 
-            const titlePattern = variables.filter?.title?.ilike;
+            const titlePattern = variables.filter?.and?.find((filter) =>
+              isDefined(filter.title),
+            )?.title?.ilike;
 
             if (isNonEmptyString(titlePattern)) {
               return getSearchResponse({
@@ -506,7 +507,11 @@ export const SearchChats: Story = {
       }),
     ).toBeVisible();
     await expect(findChats).toHaveBeenCalledWith(
-      expect.objectContaining({ filter: { title: { ilike: '%Older%' } } }),
+      expect.objectContaining({
+        filter: {
+          and: expect.arrayContaining([{ title: { ilike: '%Older%' } }]),
+        },
+      }),
     );
     await expect(
       canvas.queryByRole('button', { name: 'Recent company research' }),
@@ -546,7 +551,11 @@ export const Searching: Story = {
     await userEvent.type(canvas.getByRole('textbox'), 'Older');
     await waitFor(() =>
       expect(findChats).toHaveBeenCalledWith(
-        expect.objectContaining({ filter: { title: { ilike: '%Older%' } } }),
+        expect.objectContaining({
+          filter: {
+            and: expect.arrayContaining([{ title: { ilike: '%Older%' } }]),
+          },
+        }),
       ),
     );
     await expect(
@@ -590,7 +599,11 @@ export const LoadMoreStaysWithItsSearch: Story = {
     await userEvent.type(searchInput, 'Older');
     await waitFor(() =>
       expect(findChats).toHaveBeenCalledWith(
-        expect.objectContaining({ filter: { title: { ilike: '%Older%' } } }),
+        expect.objectContaining({
+          filter: {
+            and: expect.arrayContaining([{ title: { ilike: '%Older%' } }]),
+          },
+        }),
       ),
     );
     await expect(

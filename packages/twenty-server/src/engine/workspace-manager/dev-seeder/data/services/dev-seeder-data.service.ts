@@ -148,21 +148,31 @@ type RecordSeedConfig = {
   recordSeeds: Record<string, unknown>[];
 };
 
-const getRecordSeedsBatches = (
-  workspaceId: string,
-  attachmentSeeds: RecordSeedConfig['recordSeeds'],
-  _featureFlags?: Record<FeatureFlagKey, boolean>,
-): RecordSeedConfig[][] => {
+const getRecordSeedsBatches = ({
+  workspaceId,
+  attachmentSeeds,
+  light,
+}: {
+  workspaceId: string;
+  attachmentSeeds: RecordSeedConfig['recordSeeds'];
+  featureFlags?: Record<FeatureFlagKey, boolean>;
+  light: boolean;
+}): RecordSeedConfig[][] => {
   // Participants are random, so the derived target seeds must come from the same arrays
-  const messageParticipantSeeds = getMessageParticipantDataSeeds(workspaceId);
-  const calendarEventParticipantSeeds =
-    getCalendarEventParticipantDataSeeds(workspaceId);
+  const messageParticipantSeeds = getMessageParticipantDataSeeds({
+    workspaceId,
+    light,
+  });
+  const calendarEventParticipantSeeds = getCalendarEventParticipantDataSeeds({
+    workspaceId,
+    light,
+  });
 
   const batch1: RecordSeedConfig[] = [
     {
       tableName: 'workspaceMember',
       pgColumns: WORKSPACE_MEMBER_DATA_SEED_COLUMNS,
-      recordSeeds: getWorkspaceMemberDataSeeds(workspaceId),
+      recordSeeds: getWorkspaceMemberDataSeeds({ workspaceId, light }),
     },
     {
       tableName: 'messageList',
@@ -444,11 +454,12 @@ export class DevSeederDataService {
     objectMetadataItems: FlatObjectMetadata[];
     light?: boolean;
   }) {
-    const batches = getRecordSeedsBatches(
+    const batches = getRecordSeedsBatches({
       workspaceId,
       attachmentSeeds,
       featureFlags,
-    );
+      light,
+    });
 
     for (const batch of batches) {
       await Promise.all(

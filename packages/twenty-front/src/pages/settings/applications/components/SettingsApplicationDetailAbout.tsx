@@ -199,7 +199,7 @@ export const SettingsApplicationDetailAbout = ({
         )}
         {isDefined(markdownText) && (
           <StyledMarkdownContent>
-            <LazyMarkdownRenderer text={markdownText} noImage />
+            <LazyMarkdownRenderer text={markdownText} />
           </StyledMarkdownContent>
         )}
       </StyledMainColumn>

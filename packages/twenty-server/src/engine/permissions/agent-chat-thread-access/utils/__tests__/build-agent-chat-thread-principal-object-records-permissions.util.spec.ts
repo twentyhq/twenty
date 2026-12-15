@@ -29,6 +29,7 @@ const findRules = (principal: BaseAccessRolePrincipal) =>
       ['jony', ['sales', 'general']],
       ['tim', []],
     ]),
+    agentChatChannelIdsByApplicationId: new Map([['application', ['support']]]),
     allAgentChatChannelIds: ['general', 'sales', 'support'],
   }).flatMap(({ objectUniversalIdentifier, rowLevelRecordsPermissions }) =>
     (rowLevelRecordsPermissions ?? []).map(({ predicateGroups }) => {
@@ -74,6 +75,22 @@ describe('buildAgentChatThreadPrincipalObjectRecordsPermissions', () => {
     [
       'a member whose roles do not grant AI',
       { type: 'userWorkspace', userWorkspaceId: 'phil' },
+      [],
+    ],
+    [
+      'an application whose role opens a channel',
+      {
+        type: 'application',
+        applicationId: 'application',
+      },
+      [[THREAD, CHANNEL, ['support']]],
+    ],
+    [
+      'an application whose role does not grant AI',
+      {
+        type: 'application',
+        applicationId: 'other-application',
+      },
       [],
     ],
     [

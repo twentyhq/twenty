@@ -2,7 +2,7 @@
 
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconCalendar, IconCheck } from '@tabler/icons-react';
+import { IconCalendar, IconCheck } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
 import { Chip } from '@/app-preview/primitives/Chip';
