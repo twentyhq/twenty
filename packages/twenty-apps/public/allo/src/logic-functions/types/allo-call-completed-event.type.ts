@@ -1,3 +1,9 @@
+export type AlloTranscriptionEntry = {
+  source: string | null;
+  time: string | null;
+  text: string;
+};
+
 export type AlloCallCompletedEvent = {
   id: string;
   startDate: string | null;
@@ -9,4 +15,8 @@ export type AlloCallCompletedEvent = {
   toName: string | null;
   lengthInMinutes: number | null;
   userEmail: string | null;
+  hasRecording: boolean;
+  recordingDownloadUrl: string | null;
+  summary: string | null;
+  transcriptions: AlloTranscriptionEntry[];
 };

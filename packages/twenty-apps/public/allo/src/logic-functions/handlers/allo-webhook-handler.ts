@@ -1,12 +1,23 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { kv, RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import {
+  enqueueJobs,
+  kv,
+  RetryableLogicFunctionError,
+} from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
+import { ALLO_RECORDING_IMPORT_JOB_RETRY_LIMIT } from 'src/constants/allo-recording-import-job-retry-limit.constant';
+import { ALLO_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import {
   AlloCallSyncService,
   type AlloCallSyncResult,
+  getAlloCallId,
 } from 'src/logic-functions/services/allo-call-sync.service';
+import {
+  AlloCallRecordingSyncService,
+  type AlloCallRecordingSyncResult,
+} from 'src/logic-functions/services/allo-call-recording-sync.service';
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
 import { type AlloCallAnsweredEvent } from 'src/logic-functions/types/allo-call-answered-event.type';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
@@ -21,7 +32,12 @@ import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util'
 import { verifyStandardWebhookSignature } from 'src/logic-functions/utils/verify-standard-webhook-signature.util';
 
 type AlloWebhookResult =
-  | ({ success: true; callId: string } & AlloCallSyncResult)
+  | ({
+      success: true;
+      callId: string;
+      isAudioImportQueued: boolean;
+    } & AlloCallSyncResult &
+      AlloCallRecordingSyncResult)
   | { success: true; answerOutcome: 'STORED' }
   | { success: true; skipped: true; topic: string }
   | { success: false; error: string };
@@ -52,9 +68,75 @@ const findCallAnswerKey = (
   });
 };
 
-const syncCompletedCallOrThrow = async (
-  call: AlloCallCompletedEvent,
-): Promise<AlloWebhookResult> => {
+const syncRecordingOrThrow = async ({
+  call,
+  callSyncResult,
+}: {
+  call: AlloCallCompletedEvent;
+  callSyncResult: Pick<AlloCallSyncResult, 'outcome'>;
+}): Promise<AlloCallRecordingSyncResult> => {
+  if (callSyncResult.outcome === 'SKIPPED_DELETED') {
+    return { recordingOutcome: 'SKIPPED_DELETED', hasAudio: false };
+  }
+
+  return new AlloCallRecordingSyncService().syncRecordingOrThrow({
+    call,
+    callId: getAlloCallId(call.id),
+    summary: call.summary,
+  });
+};
+
+// A large download outlasts this function's timeout, so the audio is imported by its own job
+const queueAudioImportOrThrow = async ({
+  call,
+  connectedAccountId,
+  recordingSyncResult,
+}: {
+  call: Pick<
+    AlloCallCompletedEvent,
+    'id' | 'hasRecording' | 'recordingDownloadUrl'
+  >;
+  connectedAccountId: string;
+  recordingSyncResult: AlloCallRecordingSyncResult;
+}): Promise<boolean> => {
+  const { recordingOutcome, hasAudio } = recordingSyncResult;
+
+  if (
+    !call.hasRecording ||
+    hasAudio ||
+    (recordingOutcome !== 'CREATED' && recordingOutcome !== 'UPDATED')
+  ) {
+    return false;
+  }
+
+  await enqueueJobs({
+    logicFunctionUniversalIdentifier:
+      ALLO_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+    retryLimit: ALLO_RECORDING_IMPORT_JOB_RETRY_LIMIT,
+    jobs: [
+      {
+        payload: {
+          connectedAccountId,
+          alloCallId: call.id,
+          recordingDownloadUrl: call.recordingDownloadUrl,
+        },
+      },
+    ],
+  });
+
+  return true;
+};
+
+const syncCompletedCallOrThrow = async ({
+  call,
+  registrationService,
+}: {
+  call: AlloCallCompletedEvent;
+  registrationService: Pick<
+    AlloWebhookRegistrationService,
+    'connectedAccountId'
+  >;
+}): Promise<AlloWebhookResult> => {
   const answerKey = findCallAnswerKey(call);
   const answeredAt = isDefined(answerKey)
     ? await kv.get<string>(answerKey)
@@ -68,7 +150,23 @@ const syncCompletedCallOrThrow = async (
     await kv.delete(answerKey);
   }
 
-  return { success: true, callId: call.id, ...callSyncResult };
+  const recordingSyncResult = await syncRecordingOrThrow({
+    call,
+    callSyncResult,
+  });
+  const isAudioImportQueued = await queueAudioImportOrThrow({
+    call,
+    connectedAccountId: registrationService.connectedAccountId,
+    recordingSyncResult,
+  });
+
+  return {
+    success: true,
+    callId: call.id,
+    isAudioImportQueued,
+    ...callSyncResult,
+    ...recordingSyncResult,
+  };
 };
 
 const syncAnswerOrThrow = async (
@@ -94,11 +192,15 @@ const syncAnswerOrThrow = async (
   return { success: true, answerOutcome: 'STORED' };
 };
 
-const syncEventOrThrow = async (
-  event: ParsedAlloWebhookEvent,
-): Promise<AlloWebhookResult | null> => {
+const syncEventOrThrow = async ({
+  event,
+  registrationService,
+}: {
+  event: ParsedAlloWebhookEvent;
+  registrationService: AlloWebhookRegistrationService;
+}): Promise<AlloWebhookResult | null> => {
   if ('call' in event) {
-    return syncCompletedCallOrThrow(event.call);
+    return syncCompletedCallOrThrow({ call: event.call, registrationService });
   }
 
   if ('answer' in event) {
@@ -129,13 +231,14 @@ const handleAlloDeliveryOrThrow = async (
 ): Promise<AlloWebhookResult> => {
   const connectedAccountId =
     delivery.queryStringParameters?.[ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER];
-  const registration = isNonEmptyString(connectedAccountId)
-    ? await new AlloWebhookRegistrationService(
-        connectedAccountId,
-      ).findRegistrationOrThrow()
+  const registrationService = isNonEmptyString(connectedAccountId)
+    ? new AlloWebhookRegistrationService(connectedAccountId)
+    : null;
+  const registration = isDefined(registrationService)
+    ? await registrationService.findRegistrationOrThrow()
     : null;
 
-  if (!isNonEmptyString(connectedAccountId) || !isDefined(registration)) {
+  if (!isDefined(registrationService) || !isDefined(registration)) {
     return refuseDelivery({
       delivery,
       error: 'No webhook is stored for this Allo connection',
@@ -174,7 +277,10 @@ const handleAlloDeliveryOrThrow = async (
     return refuseDelivery({ delivery, error: 'Invalid Allo webhook event' });
   }
 
-  const syncResult = await syncEventOrThrow(event).catch((error: unknown) => {
+  const syncResult = await syncEventOrThrow({
+    event,
+    registrationService,
+  }).catch((error: unknown) => {
     throw new AlloSyncError({
       message: `handling Allo ${event.topic}${'call' in event ? ` for call ${event.call.id}` : ''} of Allo connection ${connectedAccountId} failed: ${toErrorMessage(error)}`,
     });
