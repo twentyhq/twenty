@@ -2806,7 +2806,6 @@ export enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
-  IS_APPLICATION_GRANT_APPROVAL_ENABLED = 'IS_APPLICATION_GRANT_APPROVAL_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
@@ -6630,6 +6629,7 @@ export type Query = {
   billingPortalSession: BillingSession;
   calendarChannels: Array<PublicCalendarChannel>;
   callRecordingIdForCalendarEvent?: Maybe<Scalars['UUID']['output']>;
+  callRecordingIdForCall?: Maybe<Scalars['UUID']['output']>;
   chatMessages: Array<AgentMessage>;
   chatStreamCatchupChunks: ChatStreamCatchupChunks;
   chatThread: AgentChatThread;
@@ -6867,6 +6867,11 @@ export type QueryBillingPortalSessionArgs = {
 
 export type QueryCallRecordingIdForCalendarEventArgs = {
   calendarEventId: Scalars['UUID']['input'];
+};
+
+
+export type QueryCallRecordingIdForCallArgs = {
+  callId: Scalars['UUID']['input'];
 };
 
 
@@ -7846,6 +7851,7 @@ export type SendEmailViaDomainOutput = {
 };
 
 export type SendInboxMessageInput = {
+  assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
   idempotencyKey: Scalars['String']['input'];
   inboxChannelUniversalIdentifier?: InputMaybe<Scalars['UUID']['input']>;
   text: Scalars['String']['input'];

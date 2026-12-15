@@ -13,7 +13,7 @@ import {
 import { assignManyToOneRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-many-to-one-relation-records.util';
 import { assignOneToManyRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-one-to-many-relation-records.util';
 import { getUniqueRelationIds } from 'src/engine/api/common/common-nested-relations-processor/utils/get-unique-relation-ids.util';
-import { getNonToOneJoinAliases } from 'src/engine/api/common/utils/get-non-to-one-join-aliases.util';
+import { assertNoToManyJoins } from 'src/engine/api/common/utils/assert-no-to-many-joins.util';
 import { getRelationSelectionEntries } from 'src/engine/api/common/utils/get-relation-selection-entries.util';
 import {
   type CommonAggregatedValues,
@@ -515,26 +515,6 @@ export class ProcessNestedRelationsHelper {
       return { relationResults: result, valuesByParentRecordId };
     }
 
-    if (relationSelection.shouldIncludePage === false && hasAggregates) {
-      const validationQueryBuilder = referenceQueryBuilder
-        .clone()
-        .setFindOptions(findOptionsWithJoinColumn);
-
-      if (isDefined(relationSelection.orderBy)) {
-        relationQueryParser.applyOrderToBuilder({
-          queryBuilder: validationQueryBuilder,
-          orderBy: relationSelection.orderBy,
-          objectNameSingular: targetObjectNameSingular,
-        });
-      }
-
-      if (getNonToOneJoinAliases(validationQueryBuilder).length === 0) {
-        await validationQueryBuilder.applyRowLevelPermissions();
-
-        return { relationResults: [], valuesByParentRecordId };
-      }
-    }
-
     const allowedRelationRecordIds =
       await this.findRelationRecordIdsLimitedPerParent({
         targetObjectRepository,
@@ -544,7 +524,13 @@ export class ProcessNestedRelationsHelper {
         perParentLimit,
         relationSelection,
         relationQueryParser,
+        shouldFetchPage:
+          relationSelection.shouldIncludePage !== false || !hasAggregates,
       });
+
+    if (!isDefined(allowedRelationRecordIds)) {
+      return { relationResults: [], valuesByParentRecordId };
+    }
 
     const recordIdsToHydrate =
       allowedRelationRecordIds.length > 0
@@ -586,15 +572,17 @@ export class ProcessNestedRelationsHelper {
     perParentLimit,
     relationSelection,
     relationQueryParser,
+    shouldFetchPage,
   }: {
     targetObjectRepository: WorkspaceRepository;
+    shouldFetchPage: boolean;
     targetObjectNameSingular: string;
     column: string;
     ids: string[];
     perParentLimit: number;
     relationSelection: Pick<CommonRelationSelection, 'filter' | 'orderBy'>;
     relationQueryParser: CommonQueryParser;
-  }): Promise<string[]> {
+  }): Promise<string[] | undefined> {
     const sanitizedIds = ids.filter(isValidUuid);
 
     if (sanitizedIds.length === 0) {
@@ -624,7 +612,12 @@ export class ProcessNestedRelationsHelper {
       });
     }
 
+    assertNoToManyJoins(perParentRecordIdsQueryBuilder);
     await perParentRecordIdsQueryBuilder.applyRowLevelPermissions();
+
+    if (!shouldFetchPage) {
+      return;
+    }
 
     const perParentRecordIdsSql = `${perParentRecordIdsQueryBuilder.getQuery()} LIMIT ${Number(perParentLimit)}`;
 

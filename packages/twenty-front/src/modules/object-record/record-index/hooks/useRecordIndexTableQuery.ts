@@ -1,11 +1,9 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { useRelevantRecordsGqlFields } from '@/object-record/record-field/hooks/useRelevantRecordsGqlFields';
-import { hasRecordGroupsComponentSelector } from '@/object-record/record-group/states/selectors/hasRecordGroupsComponentSelector';
 import { useFindManyRecordIndexTableParams } from '@/object-record/record-index/hooks/useFindManyRecordIndexTableParams';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
-import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
 type UseRecordIndexTableQueryArgs = {
@@ -18,10 +16,6 @@ export const useRecordIndexTableQuery = ({
   additionalFieldMetadataIds = [],
 }: UseRecordIndexTableQueryArgs) => {
   const params = useFindManyRecordIndexTableParams(objectNameSingular);
-
-  const hasRecordGroups = useAtomComponentSelectorValue(
-    hasRecordGroupsComponentSelector,
-  );
 
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
@@ -50,13 +44,12 @@ export const useRecordIndexTableQuery = ({
     queryIdentifier,
     loading,
     error,
-    totalCount,
     fetchMoreRecords,
     refetch,
   } = useFindManyRecords({
     ...params,
     recordGqlFields,
-    shouldIncludeTotalCount: !hasRecordGroups,
+    shouldIncludeTotalCount: false,
   });
 
   return {
@@ -65,7 +58,6 @@ export const useRecordIndexTableQuery = ({
     error,
     hasNextPage,
     queryIdentifier,
-    totalCount,
     fetchMoreRecords,
     refetch,
   };

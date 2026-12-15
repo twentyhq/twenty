@@ -3,7 +3,7 @@ import 'twenty-ui/theme-dark.css';
 import 'twenty-ui/theme-light.css';
 
 import styled from '@emotion/styled';
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { enqueueSnackbar, t, useColorScheme } from 'twenty-sdk/front-component';
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
@@ -17,6 +17,7 @@ import {
 import { WHATSAPP_SETTINGS_ROUTE_PATHS } from 'src/constants/whatsapp-settings-route-paths.constant';
 import { WhatsappAccountBanners } from 'src/front-components/components/WhatsappAccountBanners';
 import { WhatsappAccountField } from 'src/front-components/components/WhatsappAccountField';
+import { WhatsappConnectionSelect } from 'src/front-components/components/WhatsappConnectionSelect';
 import { WhatsappContactAutoCreationSection } from 'src/front-components/components/WhatsappContactAutoCreationSection';
 import { WhatsappImportSection } from 'src/front-components/components/WhatsappImportSection';
 import { WhatsappSettingsSkeleton } from 'src/front-components/components/WhatsappSettingsSkeleton';
@@ -67,11 +68,16 @@ export const WhatsappSettings = () => {
     progress: number;
   } | null>(null);
   const lastHistoryImportRef = useRef<WhatsappHistoryImportState | null>(null);
+  const displayedConnectionIdRef = useRef<string | undefined>(undefined);
   const [settingsSaveQueue] = useState(() =>
     createSettingsSaveQueue<WhatsappSettingsView>(),
   );
 
   const showView = (view: WhatsappSettingsView) => {
+    displayedConnectionIdRef.current = view.isConnected
+      ? view.connection.id
+      : undefined;
+
     const historyImport = view.isConnected ? view.historyImport : null;
 
     notifyWhatsappHistoryImportEnd({
@@ -85,13 +91,28 @@ export const WhatsappSettings = () => {
     setState({ step: 'ready', view });
   };
 
+  const showViewIfDisplayed = (view: WhatsappSettingsView) => {
+    if (
+      !view.isConnected ||
+      view.connection.id === displayedConnectionIdRef.current
+    ) {
+      showView(view);
+    }
+  };
+
   const loadSettings = async () => {
+    const requestedConnectionId = displayedConnectionIdRef.current;
+
     try {
       const view = await postWhatsappSettingsRouteOrThrow({
         routePath: WHATSAPP_SETTINGS_ROUTE_PATHS.get,
+        body: { connectedAccountId: requestedConnectionId },
       });
 
-      if (!settingsSaveQueue.hasPendingSave()) {
+      if (
+        !settingsSaveQueue.hasPendingSave() &&
+        requestedConnectionId === displayedConnectionIdRef.current
+      ) {
         showView(view);
       }
     } catch {
@@ -120,13 +141,15 @@ export const WhatsappSettings = () => {
       };
     });
 
+    const connectedAccountId = displayedConnectionIdRef.current;
+
     await settingsSaveQueue.enqueue({
       save: () =>
         postWhatsappSettingsRouteOrThrow({
           routePath: WHATSAPP_SETTINGS_ROUTE_PATHS.update,
-          body: update,
+          body: { ...update, connectedAccountId },
         }),
-      onSaved: showView,
+      onSaved: showViewIfDisplayed,
       onFailed: async (hasPendingSave) => {
         enqueueSnackbar({
           message: t('Could not save WhatsApp settings. Try again.'),
@@ -141,14 +164,17 @@ export const WhatsappSettings = () => {
   };
 
   const handleRetryImport = async () => {
+    const connectedAccountId = displayedConnectionIdRef.current;
+
     setIsImportRetrying(true);
 
     try {
       await settingsSaveQueue.whenIdle();
 
-      showView(
+      showViewIfDisplayed(
         await postWhatsappSettingsRouteOrThrow({
           routePath: WHATSAPP_SETTINGS_ROUTE_PATHS.syncHistory,
+          body: { connectedAccountId },
         }),
       );
     } catch {
@@ -159,6 +185,16 @@ export const WhatsappSettings = () => {
     } finally {
       setIsImportRetrying(false);
     }
+  };
+
+  const handleConnectionChange = async (connectionId: string) => {
+    displayedConnectionIdRef.current = connectionId;
+    lastHistoryImportRef.current = null;
+    setImportProgress(null);
+    setState({ step: 'loading' });
+
+    await settingsSaveQueue.whenIdle();
+    await loadSettings();
   };
 
   const view = state.step === 'ready' ? state.view : undefined;
@@ -203,8 +239,15 @@ export const WhatsappSettings = () => {
             />
           </Section.Root>
         )}
-        {view?.isConnected && (
-          <>
+        {view?.isConnected === true && (
+          <Fragment key={view.connection.id}>
+            {view.connections.length > 1 && (
+              <WhatsappConnectionSelect
+                connections={view.connections}
+                selectedConnectionId={view.connection.id}
+                onChange={handleConnectionChange}
+              />
+            )}
             <WhatsappAccountBanners
               isAuthFailed={view.connection.isAuthFailed}
               historyImport={view.historyImport}
@@ -222,6 +265,7 @@ export const WhatsappSettings = () => {
               }
             />
             <WhatsappImportSection
+              connectedAccountId={view.connection.id}
               importPolicy={view.settings.importPolicy}
               selectedChats={view.settings.selectedChats}
               onChange={(importPolicy) =>
@@ -241,7 +285,7 @@ export const WhatsappSettings = () => {
                 handleSettingsChange({ contactAutoCreationPolicy })
               }
             />
-          </>
+          </Fragment>
         )}
       </StyledContainer>
     </ThemeProvider>

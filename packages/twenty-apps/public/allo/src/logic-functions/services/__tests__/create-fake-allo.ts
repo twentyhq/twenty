@@ -1,7 +1,7 @@
 import { isArray, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
+import { ALLO_WEBHOOK_TOPICS } from 'src/constants/allo-webhook-topics.constant';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 
 type FakeAlloApiKey = {
@@ -58,6 +58,18 @@ const parseWebhookRequestOrNull = (
   return { url: request.url, topics: request.topics.filter(isString) };
 };
 
+const parseWebhookUpdateOrNull = (
+  body: RequestInit['body'],
+): { topics: string[] } | null => {
+  const update: unknown = JSON.parse(String(body));
+
+  if (!isJsonRecord(update) || !isArray(update.topics)) {
+    return null;
+  }
+
+  return { topics: update.topics.filter(isString) };
+};
+
 export const createFakeAllo = () => {
   const apiKeys = new Map<string, FakeAlloApiKey>();
   const answers = new Map<string, FakeAlloAnswer>();
@@ -69,7 +81,7 @@ export const createFakeAllo = () => {
   const storeWebhook = (webhook: FakeAlloWebhook) => {
     clock.tick += 1;
     webhooks.set(webhook.id, {
-      topics: [ALLO_CALL_COMPLETED_TOPIC],
+      topics: ALLO_WEBHOOK_TOPICS,
       created_at: new Date(CLOCK_START + clock.tick * 1_000).toISOString(),
       ...webhook,
     });
@@ -156,6 +168,18 @@ export const createFakeAllo = () => {
 
     if (!isDefined(webhook)) {
       return errorResponse({ status: 404, code: 'NOT_FOUND' });
+    }
+
+    if (route.startsWith('PUT ')) {
+      const update = parseWebhookUpdateOrNull(body);
+
+      if (!isDefined(update)) {
+        return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+      }
+
+      webhooks.set(webhook.id, { ...webhook, ...update });
+
+      return jsonResponse({ body: { data: webhooks.get(webhook.id) } });
     }
 
     if (route.startsWith('DELETE ')) {

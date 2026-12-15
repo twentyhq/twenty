@@ -166,10 +166,14 @@ export const FieldWidgetRelationRecordsCard = ({
                     <Fragment
                       key={`${objectNameSingular}-${record.id}-${fieldMetadataId}`}
                     >
-                      <RecordDetailRelationRecordsListItemEffect
-                        relationRecordId={record.id}
-                        relationObjectMetadataNameSingular={objectNameSingular}
-                      />
+                      {expandedItem === record.id && (
+                        <RecordDetailRelationRecordsListItemEffect
+                          relationRecordId={record.id}
+                          relationObjectMetadataNameSingular={
+                            objectNameSingular
+                          }
+                        />
+                      )}
                       <RecordDetailRelationRecordsListItem
                         isExpanded={expandedItem === record.id}
                         onClick={handleItemClick}

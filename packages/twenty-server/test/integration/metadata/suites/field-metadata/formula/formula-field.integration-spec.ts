@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import gql from 'graphql-tag';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
@@ -8,7 +10,14 @@ import { createOneObjectMetadata } from 'test/integration/metadata/suites/object
 import { createRelationBetweenObjects } from 'test/integration/metadata/suites/object-metadata/utils/create-relation-between-objects.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
-import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { createOneViewFilter } from 'test/integration/metadata/suites/view-filter/utils/create-one-view-filter.util';
+import { createOneView } from 'test/integration/metadata/suites/view/utils/create-one-view.util';
+import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
+import {
+  FieldMetadataType,
+  RelationType,
+  ViewFilterOperand,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -21,6 +30,7 @@ import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder
 
 const SUPPLIER_NAME_SINGULAR = 'formulaSupplier';
 const GADGET_NAME_SINGULAR = 'formulaGadget';
+const FORMULA_VIEW_ID = randomUUID();
 
 const createFormulaField = ({
   objectMetadataId,
@@ -131,7 +141,7 @@ describe('Formula fields', () => {
       targetFieldLabel: 'Gadgets',
     });
 
-    await createFormulaField({
+    const { data: totalField } = await createFormulaField({
       objectMetadataId: gadgetObjectMetadataId,
       name: 'total',
       type: FieldMetadataType.NUMBER,
@@ -148,6 +158,27 @@ describe('Formula fields', () => {
       name: 'isExpensive',
       type: FieldMetadataType.BOOLEAN,
       expression: 'price * quantity > 100',
+    });
+
+    await createOneView({
+      expectToFail: false,
+      gqlFields: 'id',
+      input: {
+        id: FORMULA_VIEW_ID,
+        objectMetadataId: gadgetObjectMetadataId,
+        name: 'Gadgets by total',
+        icon: 'IconTable',
+      },
+    });
+    await createOneViewFilter({
+      expectToFail: false,
+      gqlFields: 'id',
+      input: {
+        viewId: FORMULA_VIEW_ID,
+        fieldMetadataId: totalField.createOneField.id,
+        operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+        value: 10,
+      },
     });
 
     const supplierResponse = await makeGraphqlApiRequest({
@@ -194,6 +225,8 @@ describe('Formula fields', () => {
   }, 120000);
 
   afterAll(async () => {
+    await destroyOneView({ viewId: FORMULA_VIEW_ID, expectToFail: false });
+
     for (const idToDelete of [
       gadgetObjectMetadataId,
       supplierObjectMetadataId,
@@ -549,8 +582,8 @@ describe('Formula fields', () => {
 
   it('summarizes filtered relations without selecting or hydrating child rows', async () => {
     const builder = await getQueryBuilderPrototype();
-    const childIds = jest.spyOn(builder, 'getQuery');
-    const childRecords = jest.spyOn(builder, 'getMany');
+    const getQuerySpy = jest.spyOn(builder, 'getQuery');
+    const getManySpy = jest.spyOn(builder, 'getMany');
 
     try {
       const response = await makeGraphqlApiRequest({
@@ -576,11 +609,11 @@ describe('Formula fields', () => {
         gadgets: { totalCount: 1, sumPrice: 12.5 },
         empty: { totalCount: 0, sumPrice: null },
       });
-      expect(childIds).not.toHaveBeenCalled();
-      expect(childRecords).not.toHaveBeenCalled();
+      expect(getQuerySpy).not.toHaveBeenCalled();
+      expect(getManySpy).not.toHaveBeenCalled();
     } finally {
-      childIds.mockRestore();
-      childRecords.mockRestore();
+      getQuerySpy.mockRestore();
+      getManySpy.mockRestore();
     }
   });
 
@@ -625,6 +658,20 @@ describe('Formula fields', () => {
         totalCount: 2,
         items: [{ cursor: expect.any(String) }],
       },
+    },
+    {
+      label: 'a formula filter from a saved view',
+      selection: 'edges { node { id } } totalCount',
+      args: `viewId: "${FORMULA_VIEW_ID}"`,
+      kind: 'sort_ordinary_filter_query_time',
+      phases: ['page', 'total_count'],
+    },
+    {
+      label: 'a saved formula filter combined with an ordinary request filter',
+      selection: 'edges { node { id } } totalCount',
+      args: `viewId: "${FORMULA_VIEW_ID}", filter: { price: { gt: 0 } }, orderBy: [{ total: AscNullsLast }]`,
+      kind: 'sort_query_time_filter_query_time',
+      phases: ['page', 'total_count'],
     },
     {
       label: 'a count combined with a sum',
@@ -727,9 +774,13 @@ describe('Formula fields', () => {
           )
           .map(({ attributes }) => attributes);
 
+        // The page and its aggregates run concurrently, so their phases finish in either order
+        expect(measuredPhases).toHaveLength(phases.length);
         expect(measuredPhases).toEqual(
-          phases.map((phase) =>
-            expect.objectContaining({ phase, kind, outcome: 'success' }),
+          expect.arrayContaining(
+            phases.map((phase) =>
+              expect.objectContaining({ phase, kind, outcome: 'success' }),
+            ),
           ),
         );
       } finally {
