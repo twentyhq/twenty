@@ -12,7 +12,12 @@ export const getCallRecordingWidgetFilter = ({
     return undefined;
   }
 
-  return targetKind === 'calendarEvent'
-    ? { calendarEventId: { eq: targetRecordId } }
-    : { id: { eq: targetRecordId } };
+  switch (targetKind) {
+    case 'calendarEvent':
+      return { calendarEventId: { eq: targetRecordId } };
+    case 'call':
+      return { callId: { eq: targetRecordId } };
+    default:
+      return { id: { eq: targetRecordId } };
+  }
 };
