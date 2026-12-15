@@ -205,7 +205,7 @@ export class RecordPermissionsReadService {
     if (
       canAllRecordsAccessOperation(request) ||
       canRlsAccessOperation(request) ||
-      canRelatedRecordPathExtendAccessToPrincipals(request)
+      canRelatedRecordPathExtendAccessToPrincipals({ request })
     ) {
       return true;
     }

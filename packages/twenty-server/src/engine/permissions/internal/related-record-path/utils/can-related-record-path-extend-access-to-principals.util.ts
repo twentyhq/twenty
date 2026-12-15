@@ -33,10 +33,13 @@ const canMainRolesAccessSomeRecords = ({
     );
   });
 
-export const canRelatedRecordPathExtendAccessToPrincipals = (
-  request: PermissionsObjectAccessRequest,
-  visitedObjectMetadataIds: string[] = [],
-): boolean => {
+export const canRelatedRecordPathExtendAccessToPrincipals = ({
+  request,
+  visitedObjectMetadataIds = [],
+}: {
+  request: PermissionsObjectAccessRequest;
+  visitedObjectMetadataIds?: string[];
+}): boolean => {
   const nextVisitedObjectMetadataIds = [
     ...visitedObjectMetadataIds,
     request.flatObjectMetadata.id,
@@ -58,10 +61,10 @@ export const canRelatedRecordPathExtendAccessToPrincipals = (
           canMainRolesAccessSomeRecords(sourceRequest)) ||
         (isInherent &&
           !nextVisitedObjectMetadataIds.includes(sourceFlatObjectMetadata.id) &&
-          canRelatedRecordPathExtendAccessToPrincipals(
-            sourceRequest,
-            nextVisitedObjectMetadataIds,
-          ))
+          canRelatedRecordPathExtendAccessToPrincipals({
+            request: sourceRequest,
+            visitedObjectMetadataIds: nextVisitedObjectMetadataIds,
+          }))
       );
     },
   );
