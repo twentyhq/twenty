@@ -515,24 +515,24 @@ export class ProcessNestedRelationsHelper {
       return { relationResults: result, valuesByParentRecordId };
     }
 
-    if (isDefined(relationSelection.orderBy)) {
-      relationQueryParser.applyOrderToBuilder({
-        queryBuilder: referenceQueryBuilder,
-        orderBy: relationSelection.orderBy,
-        objectNameSingular: targetObjectNameSingular,
-      });
-    }
+    if (relationSelection.shouldIncludePage === false && hasAggregates) {
+      const validationQueryBuilder = referenceQueryBuilder
+        .clone()
+        .setFindOptions(findOptionsWithJoinColumn);
 
-    if (
-      relationSelection.shouldIncludePage === false &&
-      hasAggregates &&
-      getNonToOneJoinAliases(referenceQueryBuilder).length === 0
-    ) {
-      await referenceQueryBuilder
-        .setFindOptions(findOptionsWithJoinColumn)
-        .applyRowLevelPermissions();
+      if (isDefined(relationSelection.orderBy)) {
+        relationQueryParser.applyOrderToBuilder({
+          queryBuilder: validationQueryBuilder,
+          orderBy: relationSelection.orderBy,
+          objectNameSingular: targetObjectNameSingular,
+        });
+      }
 
-      return { relationResults: [], valuesByParentRecordId };
+      if (getNonToOneJoinAliases(validationQueryBuilder).length === 0) {
+        await validationQueryBuilder.applyRowLevelPermissions();
+
+        return { relationResults: [], valuesByParentRecordId };
+      }
     }
 
     const allowedRelationRecordIds =
@@ -562,6 +562,14 @@ export class ProcessNestedRelationsHelper {
       relationQueryParser.applyDeletedAtToBuilder({
         queryBuilder: hydrationQueryBuilder,
         recordFilter: relationSelection.filter,
+      });
+    }
+
+    if (isDefined(relationSelection.orderBy)) {
+      relationQueryParser.applyOrderToBuilder({
+        queryBuilder: hydrationQueryBuilder,
+        orderBy: relationSelection.orderBy,
+        objectNameSingular: targetObjectNameSingular,
       });
     }
 
