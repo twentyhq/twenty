@@ -5,7 +5,11 @@ import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fak
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { stubTelegramApi } from 'src/__tests__/utils/stub-telegram-api';
 import { TELEGRAM_CONNECTED_TEXT } from 'src/logic-functions/constants/telegram-connected-text';
-import { telegramOnConnectHandler } from 'src/logic-functions/telegram-on-connect';
+import { TELEGRAM_CONNECTION_FAILED_REASON } from 'src/logic-functions/constants/telegram-connection-failed-reason';
+import {
+  telegramOnConnectHandler,
+  telegramOnConnectJobFailureHandler,
+} from 'src/logic-functions/telegram-on-connect';
 import { telegramOnDisconnectHandler } from 'src/logic-functions/telegram-on-disconnect';
 
 type Connection = {
@@ -141,6 +145,24 @@ describe('connecting Telegram through Log in with Telegram', () => {
     });
     expect(coreFake.state.links).toEqual([]);
     expect(kvFake.serverClaims.size).toBe(0);
+  });
+
+  it('asks for a reconnect once the connect job has failed for good', async () => {
+    await telegramOnConnectJobFailureHandler({
+      payload: { ...HOOK_PAYLOAD, connectedAccountId: JANE_CONNECTION.id },
+      error: {
+        type: 'RetryableLogicFunctionError',
+        message: 'Could not register the Telegram webhook',
+      },
+      job: { id: 'job-1', attemptsMade: 4 },
+    });
+
+    expect(holder.authFailures).toEqual([
+      {
+        connectionId: JANE_CONNECTION.id,
+        reason: TELEGRAM_CONNECTION_FAILED_REASON,
+      },
+    ]);
   });
 
   it('keeps the link when the bot is not allowed to message the member', async () => {
