@@ -53,6 +53,7 @@ export const AdvancedFilterSidePanelValueFormInput = ({
     VariablePicker,
     objectMetadataItem,
     isWorkflowFindRecords,
+    shouldOfferRecordEntryForEveryRelation,
   } = useContext(AdvancedFilterContext);
 
   const currentRecordFilters = useAtomComponentStateValue(
@@ -244,17 +245,18 @@ export const AdvancedFilterSidePanelValueFormInput = ({
     metadata: fieldDefinition?.metadata as FieldMetadata,
   };
 
-  const isDirectWorkspaceMemberRelationFilter =
+  const isDirectRelationRecordFilter =
     !isDefined(recordFilter.relationTargetFieldMetadataId) &&
     isFieldRelationManyToOne(field) &&
-    field.metadata.relationObjectMetadataNameSingular ===
-      StandardObjectNameSingular.WorkspaceMember;
+    (shouldOfferRecordEntryForEveryRelation ||
+      field.metadata.relationObjectMetadataNameSingular ===
+        StandardObjectNameSingular.WorkspaceMember);
 
-  if (isDirectWorkspaceMemberRelationFilter) {
+  if (isDirectRelationRecordFilter) {
     return (
       <FormRelationFilterValueInput
         label=""
-        objectNameSingular={StandardObjectNameSingular.WorkspaceMember}
+        objectNameSingular={field.metadata.relationObjectMetadataNameSingular}
         defaultValue={recordFilter.value}
         onChange={handleChange}
         onClear={handleClear}
