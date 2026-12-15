@@ -53,22 +53,20 @@ const readTranscription = ({
 }: {
   entry: JsonRecord;
   callId: string;
-}): AlloTranscriptionEntry[] => {
+}): AlloTranscriptionEntry | null => {
   const text = readString({ data: entry, key: 'text' });
 
   if (!isDefined(text)) {
     console.warn(`Allo call ${callId} sent a transcription entry without text`);
 
-    return [];
+    return null;
   }
 
-  return [
-    {
-      source: readString({ data: entry, key: 'source' }),
-      time: readDate({ data: entry, key: 'time', callId }),
-      text,
-    },
-  ];
+  return {
+    source: readString({ data: entry, key: 'source' }),
+    time: readDate({ data: entry, key: 'time', callId }),
+    text,
+  };
 };
 
 const readTranscriptions = ({
@@ -84,7 +82,8 @@ const readTranscriptions = ({
 
   return value
     .filter(isJsonRecord)
-    .flatMap((entry) => readTranscription({ entry, callId }));
+    .map((entry) => readTranscription({ entry, callId }))
+    .filter(isDefined);
 };
 
 const parseJsonOrUndefined = (rawBody: string): unknown => {
