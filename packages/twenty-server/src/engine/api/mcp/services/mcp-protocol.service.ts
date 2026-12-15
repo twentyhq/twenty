@@ -5,6 +5,7 @@ import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
 import {
   type CallToolRequest,
   type CallToolResult,
+  type InputRequiredResult,
   type ListToolsResult,
   createMcpHandler,
   ProtocolError,
@@ -24,6 +25,7 @@ import * as Sentry from '@sentry/node';
 import {
   EXECUTE_TOOL_TOOL_NAME,
   GENERIC_RECORD_TOOL_OPERATION_BY_NAME,
+  PREVIEW_FRONT_COMPONENT_TOOL_NAME,
   ToolCategory,
 } from 'twenty-shared/ai';
 import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
@@ -59,6 +61,8 @@ import {
 import { type McpAnnotatedTool } from 'src/engine/api/mcp/types/mcp-annotated-tool.type';
 import { type McpCoreQueryContext } from 'src/engine/api/mcp/types/mcp-core-query-context.type';
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
+import { callFrontComponentPreview } from 'src/engine/api/mcp/utils/call-front-component-preview.util';
+import { resolveToolName } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name.util';
 import { buildJsonRpcError } from 'src/engine/api/mcp/utils/build-json-rpc-error.util';
 import { getMcpToolAnnotations } from 'src/engine/api/mcp/utils/get-mcp-tool-annotations.util';
 import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
@@ -533,7 +537,7 @@ export class McpProtocolService {
     request: CallToolRequest;
     serverContext: ServerContext;
     context: McpCoreQueryContext;
-  }): Promise<CallToolResult> {
+  }): Promise<CallToolResult | InputRequiredResult> {
     const { name: requestedToolName, arguments: requestedToolArguments } =
       request.params;
     const progressToken = request.params._meta?.progressToken;
@@ -557,17 +561,39 @@ export class McpProtocolService {
             toolContext,
           });
 
-    return this.mcpToolExecutorService.handleToolCall({
-      toolSet,
-      workspaceId: context.workspace.id,
-      ...call,
-      notifyToolCallStarted: isDefined(progressToken)
-        ? () =>
-            serverContext.mcpReq.notify({
-              method: MCP_PROGRESS_NOTIFICATION_METHOD,
-              params: { progressToken, progress: 0, total: 1 },
-            })
-        : undefined,
+    const execute = (includeStructuredContent = false) =>
+      this.mcpToolExecutorService.handleToolCall({
+        includeStructuredContent,
+        toolSet,
+        workspaceId: context.workspace.id,
+        ...call,
+        notifyToolCallStarted: isDefined(progressToken)
+          ? () =>
+              serverContext.mcpReq.notify({
+                method: MCP_PROGRESS_NOTIFICATION_METHOD,
+                params: { progressToken, progress: 0, total: 1 },
+              })
+          : undefined,
+      });
+
+    if (
+      resolveToolName({
+        toolName: call.toolName,
+        input: call.toolArguments,
+      }) !== PREVIEW_FRONT_COMPONENT_TOOL_NAME
+    ) {
+      return execute();
+    }
+
+    return callFrontComponentPreview({
+      request: serverContext.mcpReq,
+      execute,
+      readDraft: (draftId) =>
+        this.toolRegistry.resolveAndExecute(
+          'get_front_component_draft',
+          { draftId },
+          toolContext,
+        ),
     });
   }
 

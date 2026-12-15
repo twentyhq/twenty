@@ -49,6 +49,7 @@ export class McpToolExecutorService {
     toolArguments,
     workspaceId,
     uiMeta,
+    includeStructuredContent = false,
     notifyToolCallStarted,
   }: {
     toolSet: McpToolSet;
@@ -56,6 +57,7 @@ export class McpToolExecutorService {
     toolArguments: Record<string, unknown> | undefined;
     workspaceId: string;
     uiMeta?: McpUiToolMeta;
+    includeStructuredContent?: boolean;
     notifyToolCallStarted?: () => Promise<void>;
   }): Promise<CallToolResult> {
     const tool = toolSet[toolName];
@@ -108,7 +110,9 @@ export class McpToolExecutorService {
       });
 
       const viewContent =
-        isDefined(uiMeta) && isPlainObject(result) ? result : undefined;
+        (includeStructuredContent || isDefined(uiMeta)) && isPlainObject(result)
+          ? result
+          : undefined;
 
       // An app-only tool's result can carry credentials, so it goes in _meta, which hosts keep from the model
       const isViewOnly =
