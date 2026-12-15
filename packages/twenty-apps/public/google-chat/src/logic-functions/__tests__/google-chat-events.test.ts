@@ -161,7 +161,10 @@ describe('Google Chat events', () => {
 
       vi.spyOn(Date, 'now').mockImplementation(() => nowMs);
       vi.stubGlobal('fetch', (...fetchArguments: Parameters<typeof fetch>) => {
-        if (String(fetchArguments[0]).includes('oauth2.googleapis.com')) {
+        if (
+          new URL(String(fetchArguments[0])).hostname ===
+          'oauth2.googleapis.com'
+        ) {
           nowMs += 19_000;
         }
 
