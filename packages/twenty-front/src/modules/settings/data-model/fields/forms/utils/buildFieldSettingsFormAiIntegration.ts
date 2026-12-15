@@ -32,7 +32,7 @@ import {
   getFieldTypeSettingsFormAi,
   type FieldTypeSettingsFormAiValues,
 } from '@/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi';
-import { isCustomNonRelationField } from '@/settings/data-model/fields/forms/utils/isCustomNonRelationField';
+import { isFieldLabelEditable } from '@/settings/data-model/fields/forms/utils/isFieldLabelEditable';
 import { isSelectOptionDefaultValue } from '@/settings/data-model/utils/isSelectOptionDefaultValue';
 import {
   FieldMetadataType,
@@ -264,8 +264,7 @@ export const buildFieldSettingsFormAiIntegration = ({
   const isNewField = !isDefined(existingFieldMetadataItem);
   const isLabelEditable =
     isNewField ||
-    !existingFieldMetadataItem.isCustom ||
-    isCustomNonRelationField({
+    isFieldLabelEditable({
       isCustomField: existingFieldMetadataItem.isCustom,
       fieldType,
     });
