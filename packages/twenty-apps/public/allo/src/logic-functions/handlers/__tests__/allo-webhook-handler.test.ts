@@ -663,7 +663,8 @@ describe('alloWebhookHandler', () => {
 
     it('should ask Allo for a fresh link when the event carries none', async () => {
       const rawBody = buildCallCompletedBody({
-        recording_url: 'https://api.withallo.com/v1/assets/recordings/cll_1.mp3',
+        recording_url:
+          'https://api.withallo.com/v1/assets/recordings/cll_1.mp3',
       });
 
       await deliverAndImportRecording(buildDelivery({ rawBody }));
@@ -687,7 +688,8 @@ describe('alloWebhookHandler', () => {
           : answerFetch(input),
       );
       const rawBody = buildCallCompletedBody({
-        recording_url: 'https://api.withallo.com/v1/assets/recordings/cll_1.mp3',
+        recording_url:
+          'https://api.withallo.com/v1/assets/recordings/cll_1.mp3',
         concatenated_transcript: 'Hi',
         transcriptions: [{ source: 'EXTERNAL', time: null, text: 'Hi' }],
       });

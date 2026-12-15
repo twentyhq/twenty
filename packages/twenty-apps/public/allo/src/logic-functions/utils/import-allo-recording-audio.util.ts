@@ -1,8 +1,8 @@
 import { isArray, isNull } from '@sniptt/guards';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
-import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { CALL_RECORDING_AUDIO_FIELD_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { uploadOrThrow } from 'src/logic-functions/utils/upload-or-throw.util';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
@@ -73,8 +73,7 @@ export const importAlloRecordingAudioOrThrow = async (
           size: sizeBytes,
           fileFolder: 'FilesField',
           fieldMetadataUniversalIdentifier:
-            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording.fields.audio
-              .universalIdentifier,
+            CALL_RECORDING_AUDIO_FIELD_UNIVERSAL_IDENTIFIER,
         },
         fileId: true,
         uploadUrl: true,
