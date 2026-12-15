@@ -3,11 +3,13 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CALL_ANSWERED_TOPIC } from 'src/constants/allo-call-answered-topic.constant';
 import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
+import { ALLO_SUMMARY_UPDATED_TOPIC } from 'src/constants/allo-summary-updated-topic.constant';
 import { type AlloCallAnsweredEvent } from 'src/logic-functions/types/allo-call-answered-event.type';
 import {
   type AlloCallCompletedEvent,
   type AlloTranscriptionEntry,
 } from 'src/logic-functions/types/allo-call-completed-event.type';
+import { type AlloSummaryUpdatedEvent } from 'src/logic-functions/types/allo-summary-updated-event.type';
 import {
   isJsonRecord,
   type JsonRecord,
@@ -150,9 +152,31 @@ const parseCallAnswered = (data: JsonRecord): AlloCallAnsweredEvent | null => {
   };
 };
 
+const parseSummaryUpdated = (
+  data: JsonRecord,
+): AlloSummaryUpdatedEvent | null => {
+  const callId = readString({ data, key: 'call_id' });
+  const content = readString({ data, key: 'content' });
+
+  if (
+    !isDefined(callId) ||
+    !isDefined(content) ||
+    !isNumber(data.version) ||
+    !Number.isSafeInteger(data.version)
+  ) {
+    return null;
+  }
+
+  return { callId, content, version: data.version };
+};
+
 export type ParsedAlloWebhookEvent =
   | { topic: typeof ALLO_CALL_COMPLETED_TOPIC; call: AlloCallCompletedEvent }
   | { topic: typeof ALLO_CALL_ANSWERED_TOPIC; answer: AlloCallAnsweredEvent }
+  | {
+      topic: typeof ALLO_SUMMARY_UPDATED_TOPIC;
+      summary: AlloSummaryUpdatedEvent;
+    }
   | { topic: string; ignored: true };
 
 export const parseAlloWebhookEvent = (
@@ -182,6 +206,11 @@ export const parseAlloWebhookEvent = (
       const answer = isJsonRecord(data) ? parseCallAnswered(data) : null;
 
       return isDefined(answer) ? { topic, answer } : null;
+    }
+    case ALLO_SUMMARY_UPDATED_TOPIC: {
+      const summary = isJsonRecord(data) ? parseSummaryUpdated(data) : null;
+
+      return isDefined(summary) ? { topic, summary } : null;
     }
     default:
       return { topic, ignored: true };

@@ -88,6 +88,27 @@ export class AlloCallRecordingSyncService {
     };
   }
 
+  async updateSummaryOrThrow({
+    alloCallId,
+    summary,
+  }: {
+    alloCallId: string;
+    summary: string;
+  }): Promise<boolean> {
+    const recordingId = getAlloCallRecordingId(alloCallId);
+
+    if (!isDefined(await this.findRecordingOrThrow({ recordingId }))) {
+      return false;
+    }
+
+    await this.updateRecordingOrThrow({
+      recordingId,
+      fields: { summary: toRichText(summary) },
+    });
+
+    return true;
+  }
+
   async importAudioOrThrow({
     alloCallId,
     recordingDownloadUrl,
