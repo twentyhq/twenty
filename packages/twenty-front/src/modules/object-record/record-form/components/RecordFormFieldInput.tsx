@@ -26,6 +26,7 @@ import { isFieldNumber } from '@/object-record/record-field/ui/types/guards/isFi
 import { isFieldNumberValue } from '@/object-record/record-field/ui/types/guards/isFieldNumberValue';
 import { isFieldPhones } from '@/object-record/record-field/ui/types/guards/isFieldPhones';
 import { isFieldPhonesValue } from '@/object-record/record-field/ui/types/guards/isFieldPhonesValue';
+import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOne';
 import { RecordFormAddressFieldInput } from '@/object-record/record-form/components/RecordFormAddressFieldInput';
 import { RecordFormArrayFieldInput } from '@/object-record/record-form/components/RecordFormArrayFieldInput';
 import { RecordFormBooleanFieldInput } from '@/object-record/record-form/components/RecordFormBooleanFieldInput';
@@ -36,11 +37,12 @@ import { RecordFormFilesFieldInput } from '@/object-record/record-form/component
 import { RecordFormFullNameFieldInput } from '@/object-record/record-form/components/RecordFormFullNameFieldInput';
 import { RecordFormLinksFieldInput } from '@/object-record/record-form/components/RecordFormLinksFieldInput';
 import { RecordFormPhonesFieldInput } from '@/object-record/record-form/components/RecordFormPhonesFieldInput';
+import { RecordFormRelationToOneFieldInput } from '@/object-record/record-form/components/RecordFormRelationToOneFieldInput';
 import { RecordFormTextAreaFieldInput } from '@/object-record/record-form/components/RecordFormTextAreaFieldInput';
 import { getRecordFormCurrencyFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormCurrencyFieldDefaultValue';
 import { getLinksVariant } from '@/object-record/spreadsheet-import/utils/getLinksVariant';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isNull, isString } from '@sniptt/guards';
 import { isDefined, isValidCountryCode } from 'twenty-shared/utils';
 import { type JsonValue } from 'type-fest';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
@@ -246,6 +248,24 @@ export const RecordFormFieldInput = ({
         }
         onChange={onChange}
         readonly={readonly}
+      />
+    );
+  }
+
+  if (isFieldRelationManyToOne(field) && !readonly) {
+    return (
+      <RecordFormRelationToOneFieldInput
+        label={field.label}
+        relationObjectNameSingular={
+          field.metadata.relationObjectMetadataNameSingular
+        }
+        defaultValue={
+          isString(defaultValue) || isNull(defaultValue)
+            ? defaultValue
+            : undefined
+        }
+        onChange={onChange}
+        onClear={onClear}
       />
     );
   }

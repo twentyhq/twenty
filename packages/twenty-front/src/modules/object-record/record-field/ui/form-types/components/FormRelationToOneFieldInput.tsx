@@ -14,6 +14,7 @@ export type FormRelationToOneFieldInputProps = {
   defaultValue?: FieldRelationValue<FieldRelationToOneValue> | string | null;
   onChange: (value: JsonValue) => void;
   onClear?: () => void;
+  onCreate?: (searchInput?: string) => void | Promise<void>;
   readonly?: boolean;
   VariablePicker?: VariablePickerComponent;
 };
@@ -29,6 +30,7 @@ export const FormRelationToOneFieldInput = ({
   objectNameSingular,
   onChange,
   onClear,
+  onCreate,
   defaultValue,
   readonly,
   VariablePicker,
@@ -44,6 +46,7 @@ export const FormRelationToOneFieldInput = ({
         }
         onChange={onChange}
         onClear={onClear}
+        onCreate={onCreate}
         objectNameSingulars={[objectNameSingular]}
         disabled={readonly}
         VariablePicker={VariablePicker}
