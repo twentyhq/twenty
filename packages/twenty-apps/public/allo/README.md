@@ -31,7 +31,7 @@ Connected Allo before recordings came in? Reconnect with a key that has both sco
 ## Not yet
 
 - Tags added in Allo after the call
-- Recordings over 100 MB
+- Recordings over 500 MB
 
 ## Development
 

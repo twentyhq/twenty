@@ -1,74 +1,81 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNull } from '@sniptt/guards';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { putStreamToUploadUrlOrThrow } from 'src/logic-functions/utils/put-stream-to-upload-url.util';
+
 export type CallRecordingAudioFile = { fileId: string; label: string };
 
 const RECORDING_FILE_NAME = 'recording.mp3';
-const DOWNLOAD_TIMEOUT_MILLISECONDS = 60_000;
-// shortcut: the file is held in memory, so recordings past this size are skipped; stream it like the call recorder to lift the cap
-const MAX_RECORDING_SIZE_BYTES = 100 * 1024 * 1024;
+const TRANSFER_TIMEOUT_MILLISECONDS = 100_000;
+// Same cap as the call recorder
+const MAX_RECORDING_SIZE_BYTES = 500 * 1024 * 1024;
 
-// Returns null for a recording too large to import, which a retry would not change
+const readContentLength = (response: Response): number | null => {
+  const header = response.headers.get('content-length');
+  const sizeBytes = isNull(header) ? Number.NaN : Number(header.trim());
+
+  return Number.isFinite(sizeBytes) && sizeBytes >= 0 ? sizeBytes : null;
+};
+
 export const importAlloRecordingAudioOrThrow = async (
   downloadUrl: string,
 ): Promise<CallRecordingAudioFile[] | null> => {
-  const response = await fetch(downloadUrl, {
-    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MILLISECONDS),
-  });
+  const signal = AbortSignal.timeout(TRANSFER_TIMEOUT_MILLISECONDS);
+  const download = await fetch(downloadUrl, { signal });
+  const sizeBytes = readContentLength(download);
 
-  if (!response.ok) {
+  if (!download.ok || !isDefined(download.body) || !isDefined(sizeBytes)) {
+    await download.body?.cancel();
+
     throw new Error(
-      `downloading the Allo recording answered HTTP ${response.status}`,
+      `downloading the Allo recording answered HTTP ${download.status}${isDefined(sizeBytes) ? '' : ' without a content length'}`,
     );
   }
 
-  const declaredSize = Number(response.headers.get('content-length'));
+  if (sizeBytes > MAX_RECORDING_SIZE_BYTES) {
+    await download.body.cancel();
 
-  if (declaredSize > MAX_RECORDING_SIZE_BYTES) {
-    await response.body?.cancel();
-
-    return null;
-  }
-
-  const recording = await response.arrayBuffer();
-
-  if (recording.byteLength > MAX_RECORDING_SIZE_BYTES) {
     return null;
   }
 
   const metadataClient = new MetadataApiClient();
-  const { createFileUpload: uploadTarget } = await metadataClient.mutation({
-    createFileUpload: {
-      __args: {
-        filename: RECORDING_FILE_NAME,
-        size: recording.byteLength,
-        fileFolder: 'FilesField',
-        fieldMetadataUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording.fields.audio
-            .universalIdentifier,
+  const { createFileUpload: uploadTarget } = await metadataClient
+    .mutation({
+      createFileUpload: {
+        __args: {
+          filename: RECORDING_FILE_NAME,
+          size: sizeBytes,
+          fileFolder: 'FilesField',
+          fieldMetadataUniversalIdentifier:
+            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording.fields.audio
+              .universalIdentifier,
+        },
+        fileId: true,
+        uploadUrl: true,
+        contentType: true,
       },
-      fileId: true,
-      uploadUrl: true,
-      contentType: true,
-    },
-  });
+    })
+    .catch(async (error: unknown) => {
+      await download.body?.cancel();
+
+      throw error;
+    });
 
   if (!isDefined(uploadTarget)) {
+    await download.body.cancel();
+
     throw new Error('createFileUpload returned no upload target');
   }
 
-  const upload = await fetch(uploadTarget.uploadUrl, {
-    method: 'PUT',
-    headers: { 'Content-Type': uploadTarget.contentType },
-    body: recording,
-    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MILLISECONDS),
+  await putStreamToUploadUrlOrThrow({
+    body: download.body,
+    sizeBytes,
+    uploadUrl: uploadTarget.uploadUrl,
+    contentType: uploadTarget.contentType,
+    signal,
   });
-
-  if (!upload.ok) {
-    throw new Error(`uploading the recording answered HTTP ${upload.status}`);
-  }
 
   const { completeFileUpload } = await metadataClient.mutation({
     completeFileUpload: {
@@ -77,7 +84,7 @@ export const importAlloRecordingAudioOrThrow = async (
     },
   });
 
-  if (!isNonEmptyString(completeFileUpload?.id)) {
+  if (!isDefined(completeFileUpload?.id)) {
     throw new Error('completeFileUpload returned no file id');
   }
 

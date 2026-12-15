@@ -35,22 +35,29 @@ const parseJsonOrUndefined = (rawBody: string): unknown => {
   }
 };
 
-const readTranscriptions = (value: unknown): AlloTranscriptionEntry[] =>
-  isArray(value)
-    ? value.filter(isJsonRecord).flatMap((entry) => {
-        const text = readString({ data: entry, key: 'text' });
+const readTranscription = (entry: JsonRecord): AlloTranscriptionEntry[] => {
+  const text = readString({ data: entry, key: 'text' });
 
-        return isDefined(text)
-          ? [
-              {
-                source: readString({ data: entry, key: 'source' }),
-                time: readString({ data: entry, key: 'time' }),
-                text,
-              },
-            ]
-          : [];
-      })
-    : [];
+  if (!isDefined(text)) {
+    return [];
+  }
+
+  return [
+    {
+      source: readString({ data: entry, key: 'source' }),
+      time: readString({ data: entry, key: 'time' }),
+      text,
+    },
+  ];
+};
+
+const readTranscriptions = (value: unknown): AlloTranscriptionEntry[] => {
+  if (!isArray(value)) {
+    return [];
+  }
+
+  return value.filter(isJsonRecord).flatMap(readTranscription);
+};
 
 const parseCallCompleted = (
   data: JsonRecord,

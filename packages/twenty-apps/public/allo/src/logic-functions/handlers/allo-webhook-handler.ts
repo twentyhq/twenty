@@ -34,7 +34,7 @@ type AlloWebhookResult =
       callId: string;
       summaryOutcome: 'UPDATED' | 'STORED' | 'SKIPPED_OLDER';
     }
-  | { success: true; answerOutcome: 'UPDATED' | 'STORED' }
+  | { success: true; answerOutcome: 'STORED' }
   | { success: true; skipped: true; topic: string }
   | { success: false; error: string };
 
@@ -53,11 +53,15 @@ const findStoredSummaryOrThrow = async (
 ): Promise<StoredSummary | null> => {
   const stored: unknown = await kv.get(getSummaryKey(alloCallId));
 
-  return isJsonRecord(stored) &&
-    isNumber(stored.version) &&
-    isNonEmptyString(stored.content)
-    ? { version: stored.version, content: stored.content }
-    : null;
+  if (
+    !isJsonRecord(stored) ||
+    !isNumber(stored.version) ||
+    !isNonEmptyString(stored.content)
+  ) {
+    return null;
+  }
+
+  return { version: stored.version, content: stored.content };
 };
 
 const syncCompletedCallOrThrow = async ({
@@ -80,7 +84,8 @@ const syncCompletedCallOrThrow = async ({
     isDefined(answerKey) ? kv.get<string>(answerKey) : null,
     findStoredSummaryOrThrow(call.id),
   ]);
-  const callSyncResult = await new AlloCallSyncService().syncCallOrThrow(call, {
+  const callSyncResult = await new AlloCallSyncService().syncCallOrThrow({
+    call,
     answeredAt: answeredAt ?? undefined,
   });
 
@@ -141,7 +146,7 @@ const syncSummaryOrThrow = async (
   };
 };
 
-// call.answered usually lands first, so its time waits in the store until call.completed saves the call
+// call.answered lands before call.completed and carries no call id, so its time waits in the store for it
 const syncAnswerOrThrow = async (
   answer: AlloCallAnsweredEvent,
 ): Promise<AlloWebhookResult | null> => {
@@ -150,16 +155,6 @@ const syncAnswerOrThrow = async (
 
   if (!isDefined(startedAt) || !isDefined(answeredAt)) {
     return null;
-  }
-
-  if (
-    await new AlloCallSyncService().setAnsweredAtOrThrow({
-      startedAt,
-      direction: answer.direction,
-      answeredAt,
-    })
-  ) {
-    return { success: true, answerOutcome: 'UPDATED' };
   }
 
   await kv.set(

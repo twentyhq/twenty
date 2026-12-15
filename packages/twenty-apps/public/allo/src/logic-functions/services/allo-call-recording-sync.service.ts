@@ -3,7 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
-import { buildAlloCallTitleAndTimes } from 'src/logic-functions/utils/build-allo-call-sync-fields.util';
+import { buildAlloCallTitleAndTimes } from 'src/logic-functions/utils/build-allo-call-title-and-times.util';
 import { buildAlloCallTranscript } from 'src/logic-functions/utils/build-allo-call-transcript.util';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import {

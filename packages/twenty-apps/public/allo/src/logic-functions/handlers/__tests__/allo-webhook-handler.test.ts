@@ -17,6 +17,11 @@ const mocks = vi.hoisted(() => ({
   mutation: vi.fn(),
   metadataMutation: vi.fn(),
   fetch: vi.fn(),
+  putStreamToUploadUrl: vi.fn(),
+}));
+
+vi.mock('src/logic-functions/utils/put-stream-to-upload-url.util', () => ({
+  putStreamToUploadUrlOrThrow: mocks.putStreamToUploadUrl,
 }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
@@ -185,7 +190,6 @@ const storedValues = new Map<string, unknown>();
 
 const answerFetch = async (
   input: string | URL | Request,
-  init?: RequestInit,
 ): Promise<Response> => {
   const url = String(input);
 
@@ -193,10 +197,6 @@ const answerFetch = async (
     return new Response(new Uint8Array([1, 2, 3]), {
       headers: { 'content-length': '3' },
     });
-  }
-
-  if (url === UPLOAD_URL && init?.method === 'PUT') {
-    return new Response(null, { status: 200 });
   }
 
   if (url === RECORDING_ENDPOINT) {
@@ -240,6 +240,11 @@ describe('alloWebhookHandler', () => {
           : { completeFileUpload: { id: 'file-1' } },
     );
     mocks.fetch.mockImplementation(answerFetch);
+    mocks.putStreamToUploadUrl.mockImplementation(
+      async ({ body }: { body: ReadableStream<Uint8Array> }) => {
+        await new Response(body).arrayBuffer();
+      },
+    );
     vi.stubGlobal('fetch', mocks.fetch);
     twenty.fake = createFakeTwenty();
     twenty.fake.seed({
@@ -416,7 +421,14 @@ describe('alloWebhookHandler', () => {
           audio: [{ fileId: 'file-1', label: 'recording.mp3' }],
         }),
       ]);
-      expect(fetchedUrls()).toEqual([RECORDING_DOWNLOAD_URL, UPLOAD_URL]);
+      expect(fetchedUrls()).toEqual([RECORDING_DOWNLOAD_URL]);
+      expect(mocks.putStreamToUploadUrl).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          sizeBytes: 3,
+          uploadUrl: UPLOAD_URL,
+          contentType: 'audio/mpeg',
+        }),
+      );
     });
 
     it('should ask Allo for a fresh link when the event carries none', async () => {
@@ -427,24 +439,20 @@ describe('alloWebhookHandler', () => {
       await expect(
         alloWebhookHandler(buildDelivery({ rawBody })),
       ).resolves.toMatchObject({ hasAudio: true });
-      expect(fetchedUrls()).toEqual([
-        RECORDING_ENDPOINT,
-        FRESH_RECORDING_URL,
-        UPLOAD_URL,
-      ]);
+      expect(fetchedUrls()).toEqual([RECORDING_ENDPOINT, FRESH_RECORDING_URL]);
       expect(mocks.fetch.mock.calls[0]?.[1]?.headers).toMatchObject({
         Authorization: `Api-Key ${API_KEY}`,
       });
     });
 
     it('should save the transcript without audio when Allo refuses the recording link', async () => {
-      mocks.fetch.mockImplementation(async (input, init) =>
+      mocks.fetch.mockImplementation(async (input) =>
         String(input) === RECORDING_ENDPOINT
           ? Response.json(
               { error: { code: 'RECORDING_ACCESS_DENIED' } },
               { status: 403 },
             )
-          : answerFetch(input, init),
+          : answerFetch(input),
       );
       const rawBody = buildCallCompletedBody({
         recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
@@ -466,6 +474,40 @@ describe('alloWebhookHandler', () => {
         }),
       ]);
       expect(twenty.fake.list('callRecordings')[0]).not.toHaveProperty('audio');
+    });
+
+    it('should skip a recording larger than Twenty accepts without uploading it', async () => {
+      mocks.fetch.mockResolvedValue(
+        new Response(new Uint8Array([1]), {
+          headers: { 'content-length': String(600 * 1024 * 1024) },
+        }),
+      );
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
+      ).resolves.toMatchObject({
+        recordingOutcome: 'CREATED',
+        hasAudio: false,
+      });
+      expect(mocks.metadataMutation).not.toHaveBeenCalled();
+      expect(mocks.putStreamToUploadUrl).not.toHaveBeenCalled();
+    });
+
+    it('should ask Twenty to retry a download without a content length, keeping the transcript', async () => {
+      mocks.fetch.mockImplementation(async () => {
+        const response = new Response('chunked');
+
+        response.headers.delete('content-length');
+
+        return response;
+      });
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
+      ).rejects.toThrow('without a content length');
+      expect(twenty.fake.list('callRecordings')).toEqual([
+        expect.objectContaining({ id: CALL_RECORDING_ID }),
+      ]);
     });
 
     it('should not download the recording again when Allo delivers the call again', async () => {
@@ -565,18 +607,6 @@ describe('alloWebhookHandler', () => {
         expect.objectContaining({ answeredAt: '2026-12-09T09:00:08.000Z' }),
       ]);
       expect(storedValues.has(ANSWER_KEY)).toBe(false);
-    });
-
-    it('should set the answer time on a call already saved', async () => {
-      await alloWebhookHandler(buildDelivery());
-
-      await expect(
-        alloWebhookHandler(buildDelivery({ rawBody: CALL_ANSWERED_BODY })),
-      ).resolves.toEqual({ success: true, answerOutcome: 'UPDATED' });
-      expect(twenty.fake.list('calls')).toEqual([
-        expect.objectContaining({ answeredAt: '2026-12-09T09:00:08.000Z' }),
-      ]);
-      expect(storedValues.size).toBe(0);
     });
 
     it('should keep the answer time when Allo delivers the call again', async () => {
