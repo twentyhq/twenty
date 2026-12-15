@@ -32,18 +32,30 @@ const toIsoDateOrNull = (value: string | null): string | null => {
   return Number.isNaN(time) ? null : new Date(time).toISOString();
 };
 
+const findCallAnswerKey = (
+  call: Pick<
+    AlloCallCompletedEvent,
+    'type' | 'fromNumber' | 'toNumber' | 'startDate'
+  >,
+): string | null => {
+  const startedAt = toIsoDateOrNull(call.startDate);
+
+  if (!isDefined(startedAt)) {
+    return null;
+  }
+
+  return getAlloCallAnswerKey({
+    direction: call.type,
+    fromNumber: call.fromNumber,
+    toNumber: call.toNumber,
+    startedAt,
+  });
+};
+
 const syncCompletedCallOrThrow = async (
   call: AlloCallCompletedEvent,
 ): Promise<AlloWebhookResult> => {
-  const startedAt = toIsoDateOrNull(call.startDate);
-  const answerKey = isDefined(startedAt)
-    ? getAlloCallAnswerKey({
-        direction: call.type,
-        fromNumber: call.fromNumber,
-        toNumber: call.toNumber,
-        startedAt,
-      })
-    : null;
+  const answerKey = findCallAnswerKey(call);
   const answeredAt = isDefined(answerKey)
     ? await kv.get<string>(answerKey)
     : null;

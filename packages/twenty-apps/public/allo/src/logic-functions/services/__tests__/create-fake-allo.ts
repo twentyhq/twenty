@@ -58,6 +58,18 @@ const parseWebhookRequestOrNull = (
   return { url: request.url, topics: request.topics.filter(isString) };
 };
 
+const parseWebhookUpdateOrNull = (
+  body: RequestInit['body'],
+): { topics: string[] } | null => {
+  const update: unknown = JSON.parse(String(body));
+
+  if (!isJsonRecord(update) || !isArray(update.topics)) {
+    return null;
+  }
+
+  return { topics: update.topics.filter(isString) };
+};
+
 export const createFakeAllo = () => {
   const apiKeys = new Map<string, FakeAlloApiKey>();
   const answers = new Map<string, FakeAlloAnswer>();
@@ -156,6 +168,18 @@ export const createFakeAllo = () => {
 
     if (!isDefined(webhook)) {
       return errorResponse({ status: 404, code: 'NOT_FOUND' });
+    }
+
+    if (route.startsWith('PUT ')) {
+      const update = parseWebhookUpdateOrNull(body);
+
+      if (!isDefined(update)) {
+        return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+      }
+
+      webhooks.set(webhook.id, { ...webhook, ...update });
+
+      return jsonResponse({ body: { data: webhooks.get(webhook.id) } });
     }
 
     if (route.startsWith('DELETE ')) {
