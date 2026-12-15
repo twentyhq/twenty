@@ -67,7 +67,7 @@ describe('AiChatInstanceEffect', () => {
       id: MEMBER_ID,
     } as never);
     jotaiStore.set(recordStoreFamilyState.atomFamily(THREAD_ID), {
-      __typename: 'AgentChatThread',
+      __typename: 'InboxThread',
       id: THREAD_ID,
       deletedAt: null,
       lastActivityAt: LAST_ACTIVITY_AT,

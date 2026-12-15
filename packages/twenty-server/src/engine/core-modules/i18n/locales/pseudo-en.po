@@ -279,6 +279,11 @@ msgstr ""
 msgid "A connection provider with this name already exists for this application."
 msgstr ""
 
+#. js-lingui-id: mxoS4O
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
+msgstr ""
+
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "A count of related records cannot have a related record field"
@@ -695,9 +700,10 @@ msgstr ""
 msgid "A select filter source field must be a select or multi-select field"
 msgstr ""
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
 msgstr ""
 
 #. js-lingui-id: 0/nqSW
@@ -1928,7 +1934,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr ""
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr ""
 
@@ -3600,6 +3606,11 @@ msgstr ""
 msgid "Choose a many-to-one relation field."
 msgstr ""
 
+#. js-lingui-id: iRjTN5
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a number, currency or rating field."
+msgstr ""
+
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a relation field pointing to the filter's object."
@@ -3956,7 +3967,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr ""
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr ""
 
@@ -4179,6 +4190,16 @@ msgstr ""
 #. js-lingui-id: z2V1Q6
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "Connection provider oauthConfig.{label} is required"
+msgstr ""
+
+#. js-lingui-id: H1FT5k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
+msgstr ""
+
+#. js-lingui-id: gjRoKq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider resource URL cannot be changed"
 msgstr ""
 
 #. js-lingui-id: zPRwem
@@ -5411,8 +5432,8 @@ msgid "Discard Draft"
 msgstr ""
 
 #. js-lingui-id: OaH7rc
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "Disconnect the MCP server before changing its URL"
 msgstr ""
 
@@ -6916,7 +6937,7 @@ msgid "Filter value is not valid for this operand"
 msgstr ""
 
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr ""
 
@@ -11159,6 +11180,11 @@ msgstr ""
 msgid "Only count, sum, average, min and max can aggregate related records"
 msgstr ""
 
+#. js-lingui-id: zs/Ozz
+#: src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service.ts
+msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
+msgstr ""
+
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
 msgid "Only error"
@@ -13690,9 +13716,9 @@ msgctxt "commandMenuItem.label"
 msgid "Save Dashboard"
 msgstr ""
 
-#. js-lingui-id: YlXHmh
+#. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Saving a component requires human approval."
+msgid "Saving a component requires a workspace member."
 msgstr ""
 
 #. js-lingui-id: gqz/Jf
@@ -15695,6 +15721,21 @@ msgstr ""
 msgid "The MCP server exposes too many tools to be synced."
 msgstr ""
 
+#. js-lingui-id: efDL8h
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL is not served by the connection provider resource URL"
+msgstr ""
+
+#. js-lingui-id: VcIRTY
+#: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
+msgid "The MCP server URL must match its connection provider."
+msgstr ""
+
+#. js-lingui-id: ms0huf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL must match the connection provider resource URL"
+msgstr ""
+
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-validator.service.ts
@@ -16436,6 +16477,11 @@ msgstr ""
 msgid "This connection is not allowed."
 msgstr ""
 
+#. js-lingui-id: TB5RU2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "This connection provider can only be linked when the MCP server is created"
+msgstr ""
+
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
 msgid "This connection provider scope is not supported."
@@ -16497,7 +16543,7 @@ msgid "This draft is being updated. Try again."
 msgstr ""
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr ""
 
@@ -17763,11 +17809,6 @@ msgstr ""
 #. js-lingui-id: SpmRxi
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
-msgstr ""
-
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
 msgstr ""
 
 #. js-lingui-id: ysWwLd

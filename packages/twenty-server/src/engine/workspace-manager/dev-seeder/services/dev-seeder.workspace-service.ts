@@ -1,5 +1,5 @@
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
-import { seedAgentChatThreadInboxState } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-agent-chat-thread-inbox-state.util';
+import { seedInboxThreadState } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-inbox-thread-state.util';
 import { AgentHistoryWorkspaceStorageService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { Injectable } from '@nestjs/common';
@@ -22,7 +22,7 @@ import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/service
 import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
 import { type UpgradeMigrationStatus } from 'src/engine/core-modules/upgrade/upgrade-migration.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/agent-chat-channel/services/agent-chat-channel-metadata.service';
+import { InboxChannelMetadataService } from 'src/engine/metadata-modules/inbox-channel/services/inbox-channel-metadata.service';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { NavigationMenuItemEntity } from 'src/engine/metadata-modules/navigation-menu-item/entities/navigation-menu-item.entity';
 import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
@@ -53,9 +53,9 @@ import { seedUnsubscribeTopics } from 'src/engine/workspace-manager/dev-seeder/c
 import { seedUserWorkspaces } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { seedUsers } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
 import { createWorkspace } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-workspace.util';
-import { DevSeederAgentChatChannelWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-agent-chat-channel.workspace-service';
-import { DevSeederAgentChatPendingInputWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-agent-chat-pending-input.workspace-service';
-import { DevSeederAgentChatToolCallWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-agent-chat-tool-call.workspace-service';
+import { DevSeederInboxChannelWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-inbox-channel.workspace-service';
+import { DevSeederInboxPendingInputWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-inbox-pending-input.workspace-service';
+import { DevSeederInboxToolCallWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-inbox-tool-call.workspace-service';
 import { DevSeederDataService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-data.service';
 import { DevSeederWorkflowPendingInputWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-workflow-pending-input.workspace-service';
 import { DevSeederMetadataService } from 'src/engine/workspace-manager/dev-seeder/metadata/services/dev-seeder-metadata.service';
@@ -77,10 +77,10 @@ export class DevSeederWorkspaceService {
     private readonly devSeederPermissionsService: DevSeederPermissionsService,
     private readonly devSeederDataService: DevSeederDataService,
     private readonly devSeederWorkflowPendingInputService: DevSeederWorkflowPendingInputWorkspaceService,
-    private readonly devSeederAgentChatPendingInputService: DevSeederAgentChatPendingInputWorkspaceService,
-    private readonly devSeederAgentChatToolCallService: DevSeederAgentChatToolCallWorkspaceService,
-    private readonly devSeederAgentChatChannelService: DevSeederAgentChatChannelWorkspaceService,
-    private readonly agentChatChannelMetadataService: AgentChatChannelMetadataService,
+    private readonly devSeederInboxPendingInputService: DevSeederInboxPendingInputWorkspaceService,
+    private readonly devSeederInboxToolCallService: DevSeederInboxToolCallWorkspaceService,
+    private readonly devSeederInboxChannelService: DevSeederInboxChannelWorkspaceService,
+    private readonly inboxChannelMetadataService: InboxChannelMetadataService,
     private readonly applicationService: ApplicationService,
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -149,9 +149,7 @@ export class DevSeederWorkspaceService {
       },
     );
 
-    await this.agentChatChannelMetadataService.ensureChannelViewsExist(
-      workspaceId,
-    );
+    await this.inboxChannelMetadataService.ensureChannelViewsExist(workspaceId);
 
     await this.sdkClientGenerationService.generateSdkClientForApplication({
       workspaceId,
@@ -243,11 +241,11 @@ export class DevSeederWorkspaceService {
     });
 
     // Before the chat seed, whose owner grants then cover these threads too.
-    await this.devSeederAgentChatPendingInputService.seed({ workspaceId });
-    await this.devSeederAgentChatToolCallService.seed({ workspaceId });
-    await this.devSeederAgentChatChannelService.seed({ workspaceId });
+    await this.devSeederInboxPendingInputService.seed({ workspaceId });
+    await this.devSeederInboxToolCallService.seed({ workspaceId });
+    await this.devSeederInboxChannelService.seed({ workspaceId });
 
-    await this.seedAgentChat({
+    await this.seedInbox({
       workspaceId,
       chatReferenceIds: {
         applicationId: twentyStandardFlatApplication.id,
@@ -265,7 +263,7 @@ export class DevSeederWorkspaceService {
     await this.workspaceCacheStorageService.flush(workspaceId);
   }
 
-  private async seedAgentChat({
+  private async seedInbox({
     workspaceId,
     chatReferenceIds,
   }: {
@@ -281,7 +279,7 @@ export class DevSeederWorkspaceService {
           workspaceId,
           chatReferenceIds,
         });
-        await seedAgentChatThreadInboxState({
+        await seedInboxThreadState({
           context: { manager, table },
         });
       },

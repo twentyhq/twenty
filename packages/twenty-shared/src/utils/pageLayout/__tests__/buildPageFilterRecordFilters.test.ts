@@ -310,4 +310,42 @@ describe('buildPageFilterRecordFilters', () => {
       ).toEqual([]);
     });
   });
+
+  describe('rating bindings', () => {
+    const ratingBinding = {
+      pageLayoutFilterId: 'period',
+      fieldMetadataId: 'rating',
+      fieldType: FieldMetadataType.RATING,
+      optionValues: null,
+    };
+
+    it.each([
+      [ViewFilterOperand.GREATER_THAN_OR_EQUAL, '3'],
+      [ViewFilterOperand.LESS_THAN_OR_EQUAL, '10000'],
+      [ViewFilterOperand.IS, '5'],
+    ])('keeps %s %s when a rating score matches', (operand, value) => {
+      expect(buildFilters({ binding: ratingBinding, operand, value })).toEqual([
+        { fieldMetadataId: 'rating', operand, value },
+      ]);
+    });
+
+    it.each([
+      [ViewFilterOperand.GREATER_THAN_OR_EQUAL, '10000'],
+      [ViewFilterOperand.LESS_THAN_OR_EQUAL, '0'],
+      [ViewFilterOperand.IS, '3.5'],
+    ])('matches nothing for %s %s', (operand, value) => {
+      expect(buildFilters({ binding: ratingBinding, operand, value })).toEqual([
+        {
+          fieldMetadataId: 'rating',
+          operand: ViewFilterOperand.IS_EMPTY,
+          value: '',
+        },
+        {
+          fieldMetadataId: 'rating',
+          operand: ViewFilterOperand.IS_NOT_EMPTY,
+          value: '',
+        },
+      ]);
+    });
+  });
 });

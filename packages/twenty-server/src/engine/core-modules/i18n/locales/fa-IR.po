@@ -284,6 +284,11 @@ msgstr "ارائه‌دهنده اتصال با این نام از قبل برا
 msgid "A connection provider with this name already exists for this application."
 msgstr "ارائه‌دهنده اتصال با این نام از پیش برای این برنامه وجود دارد."
 
+#. js-lingui-id: mxoS4O
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
+msgstr ""
+
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "A count of related records cannot have a related record field"
@@ -700,10 +705,11 @@ msgstr "یک فیلتر انتخابی به یک فیلد منبع فعال نی
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "فیلد منبع یک فیلتر انتخابی باید از نوع انتخابی یا چندانتخابی باشد"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "یک گفت‌وگوی واردشده لازم است."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr ""
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -1933,7 +1939,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "برای بازیابی منابع برنامه، برنامه را دوباره اعمال یا منتشر کنید."
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "این پیش‌نویس را در گفتگوی اصلی آن تأیید کنید."
 
@@ -3605,6 +3611,11 @@ msgstr "یک فیلد تاریخ یا تاریخ‌و‌زمان انتخاب ک
 msgid "Choose a many-to-one relation field."
 msgstr "یک فیلد رابطهٔ چندبه‌یک انتخاب کنید."
 
+#. js-lingui-id: iRjTN5
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a number, currency or rating field."
+msgstr ""
+
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a relation field pointing to the filter's object."
@@ -3961,7 +3972,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "ساخت مؤلفه از محدودیت خروجی {maximumOutputMegabytes} مگابایت فراتر رفت."
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "پیش‌نویس مؤلفه یافت نشد یا منقضی شده است."
 
@@ -4185,6 +4196,16 @@ msgstr "ارائه‌دهنده اتصال یافت نشد."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-connection-provider-validator.service.ts
 msgid "Connection provider oauthConfig.{label} is required"
 msgstr "oauthConfig.{label} ارائه‌دهنده اتصال الزامی است"
+
+#. js-lingui-id: H1FT5k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
+msgstr ""
+
+#. js-lingui-id: gjRoKq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider resource URL cannot be changed"
+msgstr ""
 
 #. js-lingui-id: zPRwem
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -5416,8 +5437,8 @@ msgid "Discard Draft"
 msgstr "دور انداختن پیش‌نویس"
 
 #. js-lingui-id: OaH7rc
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "Disconnect the MCP server before changing its URL"
 msgstr "پیش از تغییر URL سرور MCP، اتصال آن را قطع کنید"
 
@@ -6921,7 +6942,7 @@ msgid "Filter value is not valid for this operand"
 msgstr "مقدار فیلتر برای این عملوند معتبر نیست"
 
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "فیلتر کردن یا مرتب‌سازی از طریق این رابطه پشتیبانی نمی‌شود."
 
@@ -11164,6 +11185,11 @@ msgstr "فقط برنامه‌هایی که از منبع محلی همگام‌
 msgid "Only count, sum, average, min and max can aggregate related records"
 msgstr "فقط شمارش، جمع، میانگین، کمینه و بیشینه می‌توانند رکوردهای مرتبط را تجمیع کنند"
 
+#. js-lingui-id: zs/Ozz
+#: src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service.ts
+msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
+msgstr ""
+
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
 msgid "Only error"
@@ -13695,10 +13721,10 @@ msgctxt "commandMenuItem.label"
 msgid "Save Dashboard"
 msgstr "ذخیره داشبورد"
 
-#. js-lingui-id: YlXHmh
+#. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Saving a component requires human approval."
-msgstr "ذخیره یک مؤلفه به تأیید انسان نیاز دارد."
+msgid "Saving a component requires a workspace member."
+msgstr ""
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -15700,6 +15726,21 @@ msgstr "پارامترهای درخواست MCP نامعتبر هستند."
 msgid "The MCP server exposes too many tools to be synced."
 msgstr "سرور MCP ابزارهای بسیار زیادی را برای همگام‌سازی ارائه می‌دهد."
 
+#. js-lingui-id: efDL8h
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL is not served by the connection provider resource URL"
+msgstr ""
+
+#. js-lingui-id: VcIRTY
+#: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
+msgid "The MCP server URL must match its connection provider."
+msgstr ""
+
+#. js-lingui-id: ms0huf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL must match the connection provider resource URL"
+msgstr ""
+
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-validator.service.ts
@@ -16441,6 +16482,11 @@ msgstr "این حساب متصل را نمی‌توان برای این اقدا
 msgid "This connection is not allowed."
 msgstr "این اتصال مجاز نیست."
 
+#. js-lingui-id: TB5RU2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "This connection provider can only be linked when the MCP server is created"
+msgstr ""
+
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
 msgid "This connection provider scope is not supported."
@@ -16502,7 +16548,7 @@ msgid "This draft is being updated. Try again."
 msgstr "این پیش‌نویس در حال به‌روزرسانی است. دوباره تلاش کنید."
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "این پیش‌نویس جایگزین شده، ذخیره شده است یا به گفتگوی دیگری تعلق دارد. یک پیش‌نویس جدید شروع کنید."
 
@@ -17769,11 +17815,6 @@ msgstr "دسترسی به تاریخچه هوش مصنوعی ممکن نیست. 
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "دریافت بسته برنامه ممکن نیست."
-
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "پیش از لغو اشتراک از این گفتگو، واگذاری به خودتان را لغو کنید."
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts

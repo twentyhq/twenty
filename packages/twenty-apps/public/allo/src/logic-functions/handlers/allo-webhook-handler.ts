@@ -130,9 +130,11 @@ const removeAlloCallAnswerOrThrow = async ({
 const syncRecordingOrThrow = async ({
   call,
   callSyncResult,
+  personName,
 }: {
   call: AlloCallCompletedEvent;
   callSyncResult: Pick<AlloCallSyncResult, 'outcome'>;
+  personName: string | null;
 }): Promise<AlloCallRecordingSyncResult> => {
   if (callSyncResult.outcome === 'SKIPPED_DELETED') {
     return { recordingOutcome: 'SKIPPED_DELETED', hasAudio: false };
@@ -145,6 +147,7 @@ const syncRecordingOrThrow = async ({
     callId: getAlloCallId(call.id),
     // An edit made in Allo wins over the AI summary a late retry still carries
     summary: storedSummary?.content ?? call.summary,
+    personName,
   });
 };
 
@@ -208,10 +211,11 @@ const syncCompletedCallOrThrow = async ({
     answers: await findAlloCallAnswersOrThrow(answerKey),
     call,
   });
-  const callSyncResult = await new AlloCallSyncService().syncCallOrThrow({
-    call,
-    answeredAt: answer?.answeredAt,
-  });
+  const { personName, ...callSyncResult } =
+    await new AlloCallSyncService().syncCallOrThrow({
+      call,
+      answeredAt: answer?.answeredAt,
+    });
 
   if (isDefined(answer)) {
     await removeAlloCallAnswerOrThrow({
@@ -223,6 +227,7 @@ const syncCompletedCallOrThrow = async ({
   const recordingSyncResult = await syncRecordingOrThrow({
     call,
     callSyncResult,
+    personName,
   });
   const isAudioImportQueued = await queueAudioImportOrThrow({
     call,
