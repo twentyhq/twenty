@@ -196,6 +196,10 @@ export const importInstagramMessageAttachments = async ({
       });
       importedCount += attachments.length;
     } catch (error) {
+      if (Date.now() < deadlineAtMs && isTransientInstagramError(error)) {
+        throw error;
+      }
+
       console.warn(
         `[instagram] attachments of message ${message.id} not attached: ${error instanceof Error ? error.message : String(error)}`,
       );

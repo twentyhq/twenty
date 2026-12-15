@@ -354,6 +354,21 @@ describe('importInstagramMessageAttachments', () => {
     expect(onMessageAttachments).toHaveBeenCalledTimes(2);
   });
 
+  it('fails the import when attaching the files hits a temporary failure, so the job retries', async () => {
+    const networkError = new TypeError('fetch failed');
+
+    await expect(
+      importInstagramMessageAttachments({
+        unipileAccountId: 'acc_1',
+        messages: [
+          buildMessage([{ id: 'img-1', type: 'img', mimetype: 'image/png' }]),
+        ],
+        deadlineAtMs: Date.now() + 60_000,
+        onMessageAttachments: vi.fn().mockRejectedValue(networkError),
+      }),
+    ).rejects.toBe(networkError);
+  });
+
   it('lets a rate limit through so the import can pause', async () => {
     mocks.downloadUnipileMessageAttachment.mockRejectedValue(
       new UnipileRateLimitError('rate limited', 3600),
