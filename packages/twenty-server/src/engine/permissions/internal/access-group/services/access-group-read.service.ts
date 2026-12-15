@@ -80,6 +80,14 @@ export class AccessGroupReadService {
     });
   }
 
+  async hasPrincipalsRelatedRecordPathAccessGroups(
+    request: PermissionsObjectAccessRequest,
+  ): Promise<boolean> {
+    return isNonEmptyArray(
+      await this.buildPrincipalsRelatedRecordPathAccessGroups(request),
+    );
+  }
+
   async findPrincipalsRelatedRecordPathAccessGroupCompactIdsShowingFields({
     request,
     sourceFields,
