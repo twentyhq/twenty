@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-sdk/utils';
 
+import { TELEGRAM_ACCOUNT_PROFILE_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/telegram-sync';
 import { getTelegramHandle } from 'src/logic-functions/utils/get-telegram-handle.util';
 import { getTelegramUserName } from 'src/logic-functions/utils/get-telegram-user-name.util';
 import { toTelegramName } from 'src/logic-functions/utils/to-telegram-name.util';
@@ -15,6 +16,8 @@ export const getTelegramChannelIdentityOrThrow = async (
   const profile = await getUnipileUser({
     accountId: unipileAccountId,
     userId: 'me',
+    deadlineAtMs:
+      Date.now() + TELEGRAM_ACCOUNT_PROFILE_REQUEST_TIMEOUT_MILLISECONDS,
   }).catch(() => undefined);
   const handle =
     (isDefined(profile) ? getTelegramHandle(profile) : undefined) ??
