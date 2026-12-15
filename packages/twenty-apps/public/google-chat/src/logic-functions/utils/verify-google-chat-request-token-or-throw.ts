@@ -25,11 +25,11 @@ const extractBearerToken = (
     .trim()
     .split(/\s+/);
 
-  return scheme?.toLowerCase() === 'bearer' &&
-    isNonEmptyString(token) &&
-    extraParts.length === 0
-    ? token
-    : undefined;
+  if (scheme?.toLowerCase() !== 'bearer' || extraParts.length > 0) {
+    return undefined;
+  }
+
+  return isNonEmptyString(token) ? token : undefined;
 };
 
 export const verifyGoogleChatRequestTokenOrThrow = async ({

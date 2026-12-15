@@ -5,15 +5,17 @@ import { type GoogleChatCredentialsResult } from 'src/logic-functions/types/goog
 const NOT_CONFIGURED_ERROR =
   'The Google Chat app is not configured: GOOGLE_CHAT_PROJECT_NUMBER and GOOGLE_CHAT_SERVICE_ACCOUNT_KEY must be set on the server.';
 
+const isStringKeyedRecord = (
+  value: unknown,
+): value is Record<string, unknown> => isObject(value);
+
 const parseServiceAccountKey = (
   serviceAccountKey: string,
 ): Record<string, unknown> | undefined => {
   try {
     const parsedKey: unknown = JSON.parse(serviceAccountKey);
 
-    return isObject(parsedKey)
-      ? (parsedKey as Record<string, unknown>)
-      : undefined;
+    return isStringKeyedRecord(parsedKey) ? parsedKey : undefined;
   } catch {
     return undefined;
   }

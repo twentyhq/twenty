@@ -1,0 +1,130 @@
+import { isNonEmptyString } from '@sniptt/guards';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+import { defineLogicFunction } from 'twenty-sdk/define';
+import { isDefined } from 'twenty-sdk/utils';
+
+import { GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { GOOGLE_CHAT_ASSISTANT_AGENT_BUDGET_SECONDS } from 'src/logic-functions/constants/google-chat-assistant-agent-budget-seconds';
+import { GOOGLE_CHAT_ASSISTANT_DELIVERY_BUDGET_SECONDS } from 'src/logic-functions/constants/google-chat-assistant-delivery-budget-seconds';
+import { GOOGLE_CHAT_ASSISTANT_HELP_TEXT } from 'src/logic-functions/constants/google-chat-assistant-help-text';
+import { GOOGLE_CHAT_ASSISTANT_REQUEST_TIMEOUT_SECONDS } from 'src/logic-functions/constants/google-chat-assistant-request-timeout-seconds';
+import { GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT } from 'src/logic-functions/constants/google-chat-assistant-unsupported-message-text';
+import { GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT } from 'src/logic-functions/constants/google-chat-connect-code-invalid-text';
+import { GOOGLE_CHAT_DOMAIN_CONFLICT_TEXT } from 'src/logic-functions/constants/google-chat-domain-conflict-text';
+import { GOOGLE_CHAT_DOMAIN_CONNECTED_TEXT } from 'src/logic-functions/constants/google-chat-domain-connected-text';
+import { GOOGLE_CHAT_NO_MATCHING_MEMBER_TEXT } from 'src/logic-functions/constants/google-chat-no-matching-member-text';
+import { type GoogleChatEventHandlerResult } from 'src/logic-functions/types/google-chat-event-handler-result.type';
+import { type GoogleChatEventsDispatchPayload } from 'src/logic-functions/types/google-chat-events-dispatch-payload.type';
+import { answerGoogleChatAssistantRequest } from 'src/logic-functions/utils/answer-google-chat-assistant-request';
+import { connectGoogleChatDomain } from 'src/logic-functions/utils/connect-google-chat-domain';
+import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-google-chat-access-token-or-throw';
+import { getGoogleChatCredentialsOrThrow } from 'src/logic-functions/utils/get-google-chat-credentials-or-throw';
+import { isGoogleChatHelpRequest } from 'src/logic-functions/utils/is-google-chat-help-request';
+import { parseGoogleChatEvent } from 'src/logic-functions/utils/parse-google-chat-event';
+import { resolveGoogleChatSenderWorkspaceMemberId } from 'src/logic-functions/utils/resolve-google-chat-sender-workspace-member-id';
+import { sendGoogleChatMessage } from 'src/logic-functions/utils/send-google-chat-message';
+
+const CONNECT_OUTCOMES = {
+  CONNECTED: {
+    outcome: 'DOMAIN_CONNECTED',
+    text: GOOGLE_CHAT_DOMAIN_CONNECTED_TEXT,
+  },
+  CONFLICT: {
+    outcome: 'DOMAIN_CONFLICT',
+    text: GOOGLE_CHAT_DOMAIN_CONFLICT_TEXT,
+  },
+  INVALID_CODE: {
+    outcome: 'CONNECT_CODE_INVALID',
+    text: GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT,
+  },
+} as const;
+
+export const googleChatEventHandler = async (
+  payload: GoogleChatEventsDispatchPayload,
+): Promise<GoogleChatEventHandlerResult> => {
+  const startedAtMs = Date.now();
+  const event = parseGoogleChatEvent(payload.event);
+
+  if (!isDefined(event)) {
+    return { outcome: 'SKIPPED' };
+  }
+
+  const { sender, replyTarget } = event;
+  const accessToken = await getGoogleChatAccessTokenOrThrow(
+    getGoogleChatCredentialsOrThrow(),
+  );
+  const reply = (text: string) =>
+    sendGoogleChatMessage({ accessToken, replyTarget, text });
+
+  if (isNonEmptyString(payload.connectCode)) {
+    const { outcome, text } =
+      CONNECT_OUTCOMES[
+        await connectGoogleChatDomain({
+          sender,
+          connectCode: payload.connectCode,
+        })
+      ];
+
+    await reply(text);
+
+    return { outcome };
+  }
+
+  if (event.kind === 'ADDED_TO_SPACE') {
+    // In a space the app is added by the mention it is about to answer, so a welcome would only be noise
+    if (!event.isDirectMessage) {
+      return { outcome: 'SKIPPED' };
+    }
+
+    await reply(GOOGLE_CHAT_ASSISTANT_HELP_TEXT);
+
+    return { outcome: 'WELCOMED' };
+  }
+
+  if (!isNonEmptyString(event.text) || isGoogleChatHelpRequest(event.text)) {
+    await reply(
+      event.hasAttachment
+        ? GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT
+        : GOOGLE_CHAT_ASSISTANT_HELP_TEXT,
+    );
+
+    return { outcome: event.hasAttachment ? 'UNSUPPORTED_MESSAGE' : 'HELPED' };
+  }
+
+  const client = new CoreApiClient({ runAs: 'application' });
+  const workspaceMemberId = await resolveGoogleChatSenderWorkspaceMemberId({
+    client,
+    sender,
+  });
+
+  if (!isDefined(workspaceMemberId)) {
+    await reply(GOOGLE_CHAT_NO_MATCHING_MEMBER_TEXT);
+
+    return { outcome: 'NO_MATCHING_MEMBER' };
+  }
+
+  const outcome = await answerGoogleChatAssistantRequest({
+    client,
+    accessToken,
+    replyTarget,
+    messageName: event.messageName,
+    googleChatUserId: sender.googleChatUserId,
+    workspaceMemberId,
+    requestText: event.text,
+    agentDeadlineAtMs:
+      startedAtMs + GOOGLE_CHAT_ASSISTANT_AGENT_BUDGET_SECONDS * 1000,
+    deliveryDeadlineAtMs:
+      startedAtMs + GOOGLE_CHAT_ASSISTANT_DELIVERY_BUDGET_SECONDS * 1000,
+  });
+
+  return { outcome };
+};
+
+export default defineLogicFunction({
+  universalIdentifier: GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER,
+  name: 'google-chat-event-handler',
+  description:
+    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
+  timeoutSeconds: GOOGLE_CHAT_ASSISTANT_REQUEST_TIMEOUT_SECONDS,
+  handler: googleChatEventHandler,
+});
