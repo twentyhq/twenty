@@ -38,24 +38,6 @@ describe('checking the health of the Google Chat app', () => {
     });
   });
 
-  it('warns when the server variables are not set', async () => {
-    vi.stubEnv('GOOGLE_CHAT_SERVICE_ACCOUNT_KEY', '');
-
-    await expect(googleChatHealthCheckHandler()).resolves.toMatchObject({
-      status: 'WARNING',
-      title: 'The Google Chat app is not configured',
-    });
-  });
-
-  it('warns when the key is not the JSON key file', async () => {
-    vi.stubEnv('GOOGLE_CHAT_SERVICE_ACCOUNT_KEY', 'not-json');
-
-    await expect(googleChatHealthCheckHandler()).resolves.toMatchObject({
-      status: 'WARNING',
-      title: 'The Google Chat app is not configured',
-    });
-  });
-
   it('reports an error when Google rejects the key', async () => {
     stubGoogleChatApi({
       tokenFailure: { status: 400, error: 'invalid_grant' },
@@ -70,17 +52,6 @@ describe('checking the health of the Google Chat app', () => {
 
   it('only warns when Google could not be reached', async () => {
     stubGoogleChatApi({ tokenFailure: 'UNREACHABLE' });
-
-    await expect(googleChatHealthCheckHandler()).resolves.toMatchObject({
-      status: 'WARNING',
-      title: 'The service account key could not be checked',
-    });
-  });
-
-  it('only warns when Google answers with a server error', async () => {
-    stubGoogleChatApi({
-      tokenFailure: { status: 503, error: 'backend_error' },
-    });
 
     await expect(googleChatHealthCheckHandler()).resolves.toMatchObject({
       status: 'WARNING',

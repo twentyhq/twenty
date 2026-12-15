@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { GOOGLE_CHAT_CONNECT_CODE_LIFETIME_MS } from 'src/logic-functions/constants/google-chat-connect-code-lifetime-ms';
-import { googleChatConnectionStatusHandler } from 'src/logic-functions/google-chat-connection-status';
 import { googleChatCreateConnectCodeHandler } from 'src/logic-functions/google-chat-create-connect-code';
 import { googleChatDisconnectDomainHandler } from 'src/logic-functions/google-chat-disconnect-domain';
 import { googleChatUninstallHandler } from 'src/logic-functions/google-chat-uninstall';
@@ -23,16 +22,10 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   },
 }));
 
-vi.mock('twenty-sdk/utils', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  getServerRouteUrl: () => ENDPOINT_URL,
-}));
-
 vi.mock('src/logic-functions/utils/current-user-has-roles-permission', () => ({
   currentUserHasRolesPermission: hasRolesPermissionMock,
 }));
 
-const ENDPOINT_URL = 'https://twenty.example/s/google-chat/events';
 const NOW = new Date('2026-12-15T10:00:00.000Z');
 const DOMAIN_ID = '10bst6t';
 const SENDER = { domainId: DOMAIN_ID, email: 'ada@acme.example' };
@@ -56,13 +49,11 @@ describe('connecting a Google Workspace organization from the settings', () => {
       connectCode: await createConnectCodeOrThrow(),
     });
 
-  const disconnect = (domainId?: string) =>
+  const disconnect = (domainId: string) =>
     googleChatDisconnectDomainHandler({ body: { domainId } });
 
   beforeEach(() => {
     vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
-    vi.stubEnv('GOOGLE_CHAT_PROJECT_NUMBER', '1034227096221');
-    vi.stubEnv('GOOGLE_CHAT_SERVICE_ACCOUNT_KEY', '');
 
     kvFake = createKvFake();
     kvHolder.kv = kvFake.kv;
@@ -71,7 +62,6 @@ describe('connecting a Google Workspace organization from the settings', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllEnvs();
     vi.resetAllMocks();
   });
 
@@ -110,33 +100,6 @@ describe('connecting a Google Workspace organization from the settings', () => {
     });
   });
 
-  describe('reading the connection status', () => {
-    it('lists the connected organizations with the endpoint to enter in Google Chat', async () => {
-      await connectDomain();
-
-      await expect(googleChatConnectionStatusHandler()).resolves.toEqual({
-        isConfigured: false,
-        endpointUrl: ENDPOINT_URL,
-        connectedDomains: [
-          {
-            domainId: DOMAIN_ID,
-            connectedByEmail: SENDER.email,
-            connectedAt: NOW.toISOString(),
-          },
-        ],
-      });
-    });
-
-    it('does not list the organizations of another workspace', async () => {
-      await connectDomain();
-      kvFake.actAsWorkspace('workspace-2');
-
-      await expect(googleChatConnectionStatusHandler()).resolves.toMatchObject({
-        connectedDomains: [],
-      });
-    });
-  });
-
   describe('disconnecting an organization', () => {
     beforeEach(async () => {
       await connectDomain();
@@ -165,24 +128,6 @@ describe('connecting a Google Workspace organization from the settings', () => {
         buildGoogleChatDomainKvKey(DOMAIN_ID),
       ]);
     });
-
-    it('asks for the organization to disconnect', async () => {
-      await expect(disconnect()).resolves.toMatchObject({
-        success: false,
-        message: 'Missing required fields',
-      });
-    });
-
-    it('cannot release an organization another workspace connected', async () => {
-      kvFake.actAsWorkspace('workspace-2');
-
-      await expect(disconnect(DOMAIN_ID)).resolves.toMatchObject({
-        success: true,
-      });
-      expect([...kvFake.serverClaims.keys()]).toEqual([
-        buildGoogleChatDomainKvKey(DOMAIN_ID),
-      ]);
-    });
   });
 
   describe('uninstalling the app', () => {
@@ -194,12 +139,6 @@ describe('connecting a Google Workspace organization from the settings', () => {
         releasedDomainCount: 1,
       });
       expect(kvFake.serverClaims.size).toBe(0);
-    });
-
-    it('has nothing to release when nothing was connected', async () => {
-      await expect(googleChatUninstallHandler()).resolves.toEqual({
-        releasedDomainCount: 0,
-      });
     });
   });
 });

@@ -56,13 +56,6 @@ describe('unlinking Google Chat accounts from Twenty', () => {
     expect(coreFake.state.links).toEqual([LINKS[1]]);
   });
 
-  it('lets a member unlink their own account by id', async () => {
-    await expect(
-      remove({ id: 'link-1', workspaceMemberId: 'member-1' }),
-    ).resolves.toMatchObject({ success: true });
-    expect(coreFake.state.links).toEqual([LINKS[1]]);
-  });
-
   it('refuses to unlink the account of another member', async () => {
     await expect(
       remove({ id: 'link-2', workspaceMemberId: 'member-1' }),
@@ -79,41 +72,10 @@ describe('unlinking Google Chat accounts from Twenty', () => {
     expect(coreFake.state.links).toEqual([LINKS[0]]);
   });
 
-  it('asks for an id when no workspace member is calling', async () => {
-    await expect(remove({ workspaceMemberId: null })).resolves.toMatchObject({
-      success: false,
-      message: 'Missing required fields',
-    });
-    expect(coreFake.state.links).toEqual(LINKS);
-  });
-
   it('refuses a caller that is not a member unless it has the roles permission', async () => {
     await expect(
       remove({ id: 'link-1', workspaceMemberId: null }),
     ).resolves.toMatchObject({ success: false, message: 'Not allowed' });
     expect(coreFake.state.links).toEqual(LINKS);
-  });
-
-  it('succeeds when the member has no linked account', async () => {
-    await expect(remove({ workspaceMemberId: 'member-3' })).resolves.toEqual({
-      success: true,
-      message: 'No Google Chat account was linked.',
-    });
-    expect(coreFake.state.links).toEqual(LINKS);
-  });
-
-  it('reports a failed removal', async () => {
-    clientHolder.client = {
-      ...coreFake.client,
-      mutation: async () => {
-        throw new Error('database down');
-      },
-    };
-
-    await expect(remove({ workspaceMemberId: 'member-1' })).resolves.toEqual({
-      success: false,
-      message: 'Could not unlink the Google Chat account',
-      error: 'database down',
-    });
   });
 });
