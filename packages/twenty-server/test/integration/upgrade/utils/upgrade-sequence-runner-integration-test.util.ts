@@ -300,6 +300,7 @@ export const createUpgradeSequenceRunnerIntegrationTestModule = async ({
                         index,
                         total: ids.length,
                         dataSource,
+                        workerId: 1,
                       });
                       report.success.push({ workspaceId });
                     } catch (error) {
