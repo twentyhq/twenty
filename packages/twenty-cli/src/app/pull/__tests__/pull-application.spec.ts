@@ -26,7 +26,12 @@ import { buildAndValidateManifest } from '@/app/manifest/build-and-validate-mani
 import { buildManifest } from '@/app/manifest/manifest-build';
 import { buildApplication } from '@/app/bundles/build-application';
 import { manifestUpdateChecksums } from '@/app/manifest/manifest-update-checksums';
-import { EMPTY_YARN_LOCK_CONTENT } from 'twenty-shared/application';
+import {
+  EMPTY_YARN_LOCK_CONTENT,
+  getFieldUniversalIdentifier,
+  getInitialObjectViewUniversalIdentifier,
+  getViewFieldUniversalIdentifier,
+} from 'twenty-shared/application';
 import { collectSourceFingerprints } from '@/app/pull/collect-source-fingerprints';
 import { pullApplication } from '@/app/pull/pull-application';
 import { writePullBase } from '@/app/pull/write-pull-base';
@@ -1553,6 +1558,102 @@ export const main = async () => ({});
       });
     },
   );
+
+  it('writes identifiers derived from the application identifier as helper calls that follow another application identifier', async () => {
+    const otherApplicationIdentifier = '12121212-1212-4121-8121-121212121212';
+    const deriveViewIdentifiers = (applicationUniversalIdentifier: string) => {
+      const createdAt = getFieldUniversalIdentifier({
+        applicationUniversalIdentifier,
+        objectUniversalIdentifier: OBJECT_IDENTIFIER,
+        name: 'createdAt',
+      });
+      const initialView = getInitialObjectViewUniversalIdentifier({
+        viewApplicationUniversalIdentifier: applicationUniversalIdentifier,
+        objectUniversalIdentifier: OBJECT_IDENTIFIER,
+      });
+      const viewField = getViewFieldUniversalIdentifier({
+        applicationUniversalIdentifier,
+        viewUniversalIdentifier: initialView,
+        fieldMetadataUniversalIdentifier: createdAt,
+      });
+
+      return { createdAt, initialView, viewField };
+    };
+    const source = deriveViewIdentifiers(APPLICATION_IDENTIFIER);
+    const exported = createExport();
+    const withInitialView = {
+      ...exported,
+      manifest: {
+        ...exported.manifest,
+        views: [
+          {
+            universalIdentifier: source.initialView,
+            name: 'All Pets',
+            objectUniversalIdentifier: OBJECT_IDENTIFIER,
+            type: 'TABLE',
+            fields: [
+              {
+                universalIdentifier: source.viewField,
+                fieldMetadataUniversalIdentifier: source.createdAt,
+                position: 0,
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    const pulled = requireSuccess(await pull(withInitialView));
+    const viewWrite = pulled.writes.find(
+      (write) => write.universalIdentifier === source.initialView,
+    );
+    assert(viewWrite);
+    const viewSource = await read(viewWrite.relativePath);
+
+    expect(viewSource).toContain(
+      "import application from '../application.config';",
+    );
+    expect(viewSource).not.toContain(APPLICATION_IDENTIFIER);
+    expect(viewSource).not.toContain(source.createdAt);
+
+    const sourceBuild = await buildManifest(appPath);
+    expect(sourceBuild.errors).toEqual([]);
+    expect(sourceBuild.manifest?.views).toMatchObject([
+      {
+        universalIdentifier: source.initialView,
+        fields: [
+          {
+            universalIdentifier: source.viewField,
+            fieldMetadataUniversalIdentifier: source.createdAt,
+          },
+        ],
+      },
+    ]);
+
+    const applicationPath = 'src/application.config.ts';
+    await writeFile(
+      join(appPath, applicationPath),
+      (await read(applicationPath)).replace(
+        APPLICATION_IDENTIFIER,
+        otherApplicationIdentifier,
+      ),
+    );
+    const target = deriveViewIdentifiers(otherApplicationIdentifier);
+    const targetBuild = await buildManifest(appPath);
+
+    expect(targetBuild.errors).toEqual([]);
+    expect(targetBuild.manifest?.views).toMatchObject([
+      {
+        universalIdentifier: target.initialView,
+        fields: [
+          {
+            universalIdentifier: target.viewField,
+            fieldMetadataUniversalIdentifier: target.createdAt,
+          },
+        ],
+      },
+    ]);
+  });
 
   it('writes the source of a code step next to its workflow, which reads it back', async () => {
     const workflowPath = 'src/workflows/greet-new-pets.workflow.ts';

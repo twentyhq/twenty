@@ -1,32 +1,77 @@
+import { posix } from 'node:path';
+
+import { isDefined } from 'twenty-shared/utils';
+
 import { type PullEntity } from '@/app/pull/build-pull-entities';
 import {
   extractWorkflowCodeStepFiles,
   type IsCodeStepPathAvailable,
   type WorkflowCodeStepFile,
 } from '@/app/pull/extract-workflow-code-step-files';
-import { writeDefineFile } from '@/app/pull/write-define-file';
+import {
+  type DerivedUniversalIdentifierResolution,
+  writeDefineFile,
+} from '@/app/pull/write-define-file';
+
+export type PullDerivedUniversalIdentifiers = Omit<
+  DerivedUniversalIdentifierResolution,
+  'applicationImportPath'
+> & { applicationRelativePath: string };
+
+const getApplicationImportPath = ({
+  relativePath,
+  applicationRelativePath,
+}: {
+  relativePath: string;
+  applicationRelativePath: string;
+}): string => {
+  const importPath = posix.relative(
+    posix.dirname(relativePath),
+    applicationRelativePath.replace(/\.tsx?$/, ''),
+  );
+
+  return importPath.startsWith('.') ? importPath : `./${importPath}`;
+};
 
 export const writePullEntityFile = ({
   entity,
   relativePath,
   isCodeStepPathAvailable,
   localCodeStepPathByStepIdentifier,
+  derivedUniversalIdentifiers,
 }: {
   entity: Pick<PullEntity, 'kind' | 'definer' | 'config' | 'enumBindings'>;
   relativePath: string;
   isCodeStepPathAvailable?: IsCodeStepPathAvailable;
   localCodeStepPathByStepIdentifier?: ReadonlyMap<string, string>;
+  derivedUniversalIdentifiers?: PullDerivedUniversalIdentifiers;
 }): {
   content: string;
   requiredSdkExports: string[];
   codeStepFiles: WorkflowCodeStepFile[];
 } => {
+  const derivedUniversalIdentifierResolution =
+    isDefined(derivedUniversalIdentifiers) && entity.kind !== 'application'
+      ? {
+          applicationUniversalIdentifier:
+            derivedUniversalIdentifiers.applicationUniversalIdentifier,
+          callByUniversalIdentifier:
+            derivedUniversalIdentifiers.callByUniversalIdentifier,
+          applicationImportPath: getApplicationImportPath({
+            relativePath,
+            applicationRelativePath:
+              derivedUniversalIdentifiers.applicationRelativePath,
+          }),
+        }
+      : undefined;
+
   if (entity.kind !== 'workflow') {
     return {
       ...writeDefineFile({
         definer: entity.definer,
         config: entity.config,
         enumBindings: entity.enumBindings,
+        derivedUniversalIdentifiers: derivedUniversalIdentifierResolution,
       }),
       codeStepFiles: [],
     };
@@ -46,6 +91,7 @@ export const writePullEntityFile = ({
       config,
       enumBindings: entity.enumBindings,
       importStatements,
+      derivedUniversalIdentifiers: derivedUniversalIdentifierResolution,
     }),
     codeStepFiles,
   };

@@ -15,10 +15,31 @@ export const typescriptExpression = (source: string): TypescriptExpression => ({
 const isTypescriptExpression = (value: object): value is TypescriptExpression =>
   TYPESCRIPT_EXPRESSION in value;
 
+const TYPESCRIPT_CALL = Symbol('typescriptCall');
+
+export type TypescriptCall = {
+  [TYPESCRIPT_CALL]: { callee: string; argument: Record<string, string> };
+};
+
+export const typescriptCall = ({
+  callee,
+  argument,
+}: {
+  callee: string;
+  argument: Record<string, string>;
+}): TypescriptCall => ({ [TYPESCRIPT_CALL]: { callee, argument } });
+
+const isTypescriptCall = (value: object): value is TypescriptCall =>
+  TYPESCRIPT_CALL in value;
+
 export type EnumSymbolResolver = (params: {
   path: string[];
   value: string;
 }) => string | undefined;
+
+export type StringValueResolver = (
+  value: string,
+) => TypescriptExpression | TypescriptCall | undefined;
 
 export const printString = (value: string): string =>
   `'${value
@@ -49,11 +70,13 @@ export const printTypescriptValue = ({
   depth = 0,
   path = [],
   resolveEnumSymbol,
+  resolveStringValue,
 }: {
   value: unknown;
   depth?: number;
   path?: string[];
   resolveEnumSymbol?: EnumSymbolResolver;
+  resolveStringValue?: StringValueResolver;
 }): string => {
   if (value === null) {
     return 'null';
@@ -62,7 +85,21 @@ export const printTypescriptValue = ({
   if (typeof value === 'string') {
     const enumSymbol = resolveEnumSymbol?.({ path, value });
 
-    return isDefined(enumSymbol) ? enumSymbol : printString(value);
+    if (isDefined(enumSymbol)) {
+      return enumSymbol;
+    }
+
+    const resolvedValue = resolveStringValue?.(value);
+
+    return isDefined(resolvedValue)
+      ? printTypescriptValue({
+          value: resolvedValue,
+          depth,
+          path,
+          resolveEnumSymbol,
+          resolveStringValue,
+        })
+      : printString(value);
   }
 
   if (typeof value === 'number' || typeof value === 'boolean') {
@@ -81,6 +118,7 @@ export const printTypescriptValue = ({
           depth: depth + 1,
           path: [...path, '[]'],
           resolveEnumSymbol,
+          resolveStringValue,
         })},`,
     );
 
@@ -89,6 +127,18 @@ export const printTypescriptValue = ({
 
   if (typeof value === 'object' && isTypescriptExpression(value)) {
     return value[TYPESCRIPT_EXPRESSION];
+  }
+
+  if (typeof value === 'object' && isTypescriptCall(value)) {
+    const { callee, argument } = value[TYPESCRIPT_CALL];
+
+    return `${callee}(${printTypescriptValue({
+      value: argument,
+      depth,
+      path: [...path, '()'],
+      resolveEnumSymbol,
+      resolveStringValue,
+    })})`;
   }
 
   if (typeof value === 'object') {
@@ -107,6 +157,7 @@ export const printTypescriptValue = ({
           depth: depth + 1,
           path: [...path, key],
           resolveEnumSymbol,
+          resolveStringValue,
         })},`,
     );
 
