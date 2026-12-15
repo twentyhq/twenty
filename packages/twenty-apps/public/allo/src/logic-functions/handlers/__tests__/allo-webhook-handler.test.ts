@@ -368,29 +368,25 @@ describe('alloWebhookHandler', () => {
     ).resolves.toEqual({ success: false, error: 'Invalid Allo webhook event' });
   });
 
-  it.each([
-    {
-      name: 'a start date',
-      rawBody: buildCallCompletedBody({ start_date: 'not a date' }),
-    },
-    {
-      name: 'a transcript time',
-      rawBody: buildCallCompletedBody({
-        transcriptions: [{ source: 'USER', time: 'soon', text: 'Hello' }],
-      }),
-    },
-  ])(
-    'should refuse a call.completed event with $name that is not a date',
-    async ({ rawBody }) => {
-      await expect(
-        alloWebhookHandler(buildDelivery({ rawBody })),
-      ).resolves.toEqual({
-        success: false,
-        error: 'Invalid Allo webhook event',
-      });
-      expect(twenty.fake.list('calls')).toEqual([]);
-    },
-  );
+  it('should save a call whose dates are not dates, without its times', async () => {
+    const rawBody = buildCallCompletedBody({
+      start_date: 'not a date',
+      transcriptions: [{ source: 'USER', time: 'soon', text: 'Hello' }],
+    });
+
+    await expect(
+      alloWebhookHandler(buildDelivery({ rawBody })),
+    ).resolves.toMatchObject({ success: true });
+    expect(twenty.fake.list('calls')).toEqual([
+      expect.objectContaining({ startedAt: null }),
+    ]);
+    expect(twenty.fake.list('callRecordings')[0]?.transcript).toEqual([
+      expect.objectContaining({ words: [{ text: 'Hello' }] }),
+    ]);
+    expect(console.warn).toHaveBeenCalledWith(
+      expect.stringContaining('sent start_date "not a date"'),
+    );
+  });
 
   it('should acknowledge topics other than call.completed without writing', async () => {
     const rawBody = JSON.stringify({
