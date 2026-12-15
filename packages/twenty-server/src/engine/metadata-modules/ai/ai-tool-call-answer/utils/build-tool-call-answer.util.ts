@@ -15,9 +15,11 @@ export const buildToolCallAnswer = ({
   workspaceMemberId,
   workspaceId,
   requestAuthContext,
+  turnApplicationId,
 }: Pick<ToolCallAnswer, 'output' | 'workspaceMemberId'> & {
   workspaceId: string;
   requestAuthContext: AnsweringRequestAuthContext | undefined;
+  turnApplicationId: string | null;
 }): ToolCallAnswer => {
   if (
     !isDefined(requestAuthContext) ||
@@ -27,7 +29,7 @@ export const buildToolCallAnswer = ({
     return {
       output,
       workspaceMemberId,
-      applicationId: null,
+      applicationId: turnApplicationId,
       userSessionVariant: 'standard',
     };
   }
@@ -35,7 +37,7 @@ export const buildToolCallAnswer = ({
   return {
     output,
     workspaceMemberId,
-    applicationId: requestAuthContext.application?.id ?? null,
+    applicationId: requestAuthContext.application?.id ?? turnApplicationId,
     userSessionVariant: requestAuthContext.userSessionVariant,
   };
 };
