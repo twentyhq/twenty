@@ -20,10 +20,13 @@ const INBOUND_CALL: AlloCallCompletedEvent = {
   transcriptions: [],
 };
 
-const build = (
-  call: Partial<AlloCallCompletedEvent> = {},
-  personName: string | null = null,
-) =>
+const build = ({
+  call = {},
+  personName = null,
+}: {
+  call?: Partial<AlloCallCompletedEvent>;
+  personName?: string | null;
+} = {}) =>
   buildAlloCallSyncFields({
     call: { ...INBOUND_CALL, ...call },
     applicationId: 'application-1',
@@ -46,10 +49,12 @@ describe('buildAlloCallSyncFields', () => {
   it('should name an outbound call after the person called', () => {
     expect(
       build({
-        type: 'OUTBOUND',
-        fromName: 'Acme',
-        toName: null,
-        toNumber: '+447700900000',
+        call: {
+          type: 'OUTBOUND',
+          fromName: 'Acme',
+          toName: null,
+          toNumber: '+447700900000',
+        },
       }),
     ).toMatchObject({
       direction: 'OUTBOUND',
@@ -58,10 +63,12 @@ describe('buildAlloCallSyncFields', () => {
   });
 
   it('should name the call after the linked person over the name Allo sent', () => {
-    expect(build({}, 'Marie Curie').title).toBe('Call with Marie Curie');
-    expect(build({ fromName: null }, 'Marie Curie').title).toBe(
+    expect(build({ personName: 'Marie Curie' }).title).toBe(
       'Call with Marie Curie',
     );
+    expect(
+      build({ call: { fromName: null }, personName: 'Marie Curie' }).title,
+    ).toBe('Call with Marie Curie');
   });
 
   it.each([
@@ -72,19 +79,21 @@ describe('buildAlloCallSyncFields', () => {
     { result: 'BLOCKED', status: 'FAILED' },
     { result: 'FAILED_EXTERNAL', status: 'FAILED' },
   ])('should map the $result result to $status', ({ result, status }) => {
-    expect(build({ result }).status).toBe(status);
+    expect(build({ call: { result } }).status).toBe(status);
   });
 
   it('should fall back on the call length for a result Allo adds later', () => {
-    expect(build({ result: 'SOMETHING_NEW' }).status).toBe('ANSWERED');
-    expect(build({ result: 'SOMETHING_NEW', lengthInMinutes: 0 }).status).toBe(
-      'NO_ANSWER',
+    expect(build({ call: { result: 'SOMETHING_NEW' } }).status).toBe(
+      'ANSWERED',
     );
+    expect(
+      build({ call: { result: 'SOMETHING_NEW', lengthInMinutes: 0 } }).status,
+    ).toBe('NO_ANSWER');
   });
 
   it('should leave the end time empty without a start or a length', () => {
-    expect(build({ lengthInMinutes: null }).endedAt).toBeNull();
-    expect(build({ startDate: null })).toMatchObject({
+    expect(build({ call: { lengthInMinutes: null } }).endedAt).toBeNull();
+    expect(build({ call: { startDate: null } })).toMatchObject({
       startedAt: null,
       endedAt: null,
     });
