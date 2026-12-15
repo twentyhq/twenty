@@ -26,6 +26,7 @@ import {
 
 import { DEFAULT_SEARCH_REQUEST_LIMIT } from '@/object-record/constants/DefaultSearchRequestLimit';
 import { cursorFamilyState } from '@/object-record/states/cursorFamilyState';
+import { hasFetchedMoreRecordsFamilyState } from '@/object-record/states/hasFetchedMoreRecordsFamilyState';
 import { hasNextPageFamilyState } from '@/object-record/states/hasNextPageFamilyState';
 import { useStore } from 'jotai';
 import {
@@ -140,6 +141,10 @@ export const useLazyFetchMoreRecordsWithPagination = <
                 store.set(
                   cursorFamilyState.atomFamily(queryIdentifier),
                   pageInfo.endCursor ?? '',
+                );
+                store.set(
+                  hasFetchedMoreRecordsFamilyState.atomFamily(queryIdentifier),
+                  true,
                 );
                 store.set(
                   hasNextPageFamilyState.atomFamily(queryIdentifier),

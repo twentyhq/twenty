@@ -41,6 +41,7 @@ export const useIncrementalUpdateManyRecords = <
   const { refetchAggregateQueries } = useRefetchAggregateQueries();
 
   const { refetchFindManyRecords } = useRefetchFindManyRecords({
+    objectMetadataNameSingular: objectMetadataItem.nameSingular,
     objectMetadataNamePlural: objectMetadataItem.namePlural,
   });
 
