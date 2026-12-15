@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **`uploadOrThrow` in `twenty-sdk/logic-function`.** Streams a `ReadableStream` to an upload URL, such as the one `createFileUpload` returns, over `node:http` without buffering the whole file in memory. It takes `body`, `sizeBytes`, `uploadUrl`, `contentType`, an optional `signal` and an optional `onProgress(uploadedBytes)` callback, and throws `UploadFailedError` (with `statusCode`) on a non-2xx answer. Apps that copied this helper (meet, call-recorder, companion, fathom, allo) can switch to it once they depend on this SDK version.
+
 - **`response` on the dispatch a server route resolver returns.** Set it to a `Response` and Twenty sends it to the caller in place of `{ queued: true }` once the target is queued, for providers that reject an acknowledgement body they do not recognize. Give it a `2xx` status. Requires Twenty 2.73.
 
 - **`logoUrl` on the connections returned by `listConnections` and `getConnection`.** The absolute URL of the connection provider's `logo`, or `null` when the provider declares none. Both calls now always request it, so from this SDK version `listConnections` and `getConnection` require Twenty 2.72.

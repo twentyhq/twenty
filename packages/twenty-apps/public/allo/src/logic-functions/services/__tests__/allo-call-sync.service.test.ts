@@ -36,6 +36,10 @@ const CALL: AlloCallCompletedEvent = {
   toName: 'Marie Dupont',
   lengthInMinutes: 2,
   userEmail: 'John@Acme.com',
+  hasRecording: false,
+  recordingDownloadUrl: null,
+  summary: null,
+  transcriptions: [],
 };
 
 const UNNAMED_CALL: AlloCallCompletedEvent = { ...CALL, toName: null };
