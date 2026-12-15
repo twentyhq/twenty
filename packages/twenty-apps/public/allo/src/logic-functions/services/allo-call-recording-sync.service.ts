@@ -77,7 +77,7 @@ export class AlloCallRecordingSyncService {
     const recordingOutcome = await this.upsertRecordingOrThrow({
       recordingId,
       fields,
-      exists: isDefined(existingRecording),
+      isExisting: isDefined(existingRecording),
     });
 
     if (isNonEmptyArray(existingRecording?.audio)) {
@@ -164,13 +164,13 @@ export class AlloCallRecordingSyncService {
   private async upsertRecordingOrThrow({
     recordingId,
     fields,
-    exists,
+    isExisting,
   }: {
     recordingId: string;
     fields: CallRecordingSyncFields;
-    exists: boolean;
+    isExisting: boolean;
   }): Promise<'CREATED' | 'UPDATED'> {
-    if (exists) {
+    if (isExisting) {
       await this.updateRecordingOrThrow({ recordingId, fields });
 
       return 'UPDATED';
