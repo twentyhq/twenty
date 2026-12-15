@@ -1522,7 +1522,7 @@ await metadataApiClient.mutation({
 });
 ```
 
-It sends the body over `node:http` without buffering it, and throws `UploadFailedError` (with `statusCode`) when the upload answers a non-2xx status.
+It sends the body over `node:http` without buffering it, and throws `UploadFailedError` (with `statusCode`) when the upload answers a non-2xx status. Pass `onProgress: (uploadedBytes) => ...` to follow the upload; it is called after each chunk with the bytes sent so far.
 
 </Accordion>
 </AccordionGroup>
