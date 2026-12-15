@@ -22,7 +22,7 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
-  allowedOutboundHosts: ['api.withallo.com', 'storage.withallo.com'],
+  allowedOutboundHosts: ['api.withallo.com', 'xnqvjxlmomfcdnkluulj.supabase.co'],
   applicationVariables: {
     [ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled]: {
       universalIdentifier: NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,

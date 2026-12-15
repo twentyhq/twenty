@@ -85,9 +85,9 @@ const CALL_COMPLETED_BODY = JSON.stringify({
 });
 
 const RECORDING_DOWNLOAD_URL =
-  'https://storage.withallo.com/object/sign/recordings/cll_1.mp3?token=signed';
+  'https://xnqvjxlmomfcdnkluulj.supabase.co/storage/v1/object/sign/recordings/cll_1.mp3?token=signed';
 const FRESH_RECORDING_URL =
-  'https://storage.withallo.com/object/sign/recordings/cll_1.mp3?token=fresh';
+  'https://xnqvjxlmomfcdnkluulj.supabase.co/storage/v1/object/sign/recordings/cll_1.mp3?token=fresh';
 const UPLOAD_URL = 'https://files.twenty.test/upload/file-1';
 const RECORDING_ENDPOINT =
   'https://api.withallo.com/v2/api/conversations/items/cll_1/recording';
@@ -100,7 +100,7 @@ const buildCallCompletedBody = (data: Record<string, unknown> = {}) =>
   });
 
 const RECORDED_CALL_BODY = buildCallCompletedBody({
-  recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
+  recording_url: 'https://api.withallo.com/v1/assets/recordings/cll_1.mp3',
   recording_download_url: RECORDING_DOWNLOAD_URL,
   summary: 'Marie asked about her invoice.',
   transcriptions: [
@@ -209,7 +209,7 @@ const answerFetch = async (
 ): Promise<Response> => {
   const url = String(input);
 
-  if (url.startsWith('https://storage.withallo.com/')) {
+  if (url.startsWith('https://xnqvjxlmomfcdnkluulj.supabase.co/')) {
     return new Response(new Uint8Array([1, 2, 3]), {
       headers: { 'content-length': '3' },
     });
@@ -663,7 +663,7 @@ describe('alloWebhookHandler', () => {
 
     it('should ask Allo for a fresh link when the event carries none', async () => {
       const rawBody = buildCallCompletedBody({
-        recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
+        recording_url: 'https://api.withallo.com/v1/assets/recordings/cll_1.mp3',
       });
 
       await deliverAndImportRecording(buildDelivery({ rawBody }));
@@ -687,7 +687,7 @@ describe('alloWebhookHandler', () => {
           : answerFetch(input),
       );
       const rawBody = buildCallCompletedBody({
-        recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
+        recording_url: 'https://api.withallo.com/v1/assets/recordings/cll_1.mp3',
         concatenated_transcript: 'Hi',
         transcriptions: [{ source: 'EXTERNAL', time: null, text: 'Hi' }],
       });
