@@ -4239,7 +4239,7 @@ msgstr "Odpovědi"
 #. js-lingui-id: lu2qW5
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 msgid "Any"
-msgstr ""
+msgstr "Libovolné"
 
 #. js-lingui-id: 9BhGWn
 #. placeholder {0}: fieldMetadataItem.label
