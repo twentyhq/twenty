@@ -46,11 +46,11 @@ export const useRecordSeededDraft = <TDraft extends object>({
   const [saveQueue] = useState(() =>
     createSaveQueue({
       onPendingChange: setIsSavePending,
-      onSaveFailed: ({ willRetry }) =>
+      onSaveFailed: ({ shouldRetry }) =>
         enqueueToast({
-          status: willRetry ? 'warning' : 'error',
+          status: shouldRetry ? 'warning' : 'error',
           dedupeKey: SAVE_FAILED_TOAST_DEDUPE_KEY,
-          children: willRetry
+          children: shouldRetry
             ? t`Your latest changes are not saved yet. Retrying automatically.`
             : t`Your latest changes could not be saved.`,
         }),

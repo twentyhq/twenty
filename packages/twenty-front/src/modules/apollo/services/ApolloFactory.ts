@@ -126,8 +126,8 @@ export class ApolloFactory implements ApolloManager {
             console.log('retryIf error from retryLink', error);
             // A retry carries whatever cookie exists by then. See PendingServerSignOutEffect.
             if (
-              operation.getContext().skipRetry === true ||
-              operation.getContext().shouldSkipNetworkRetry === true
+              operation.getContext().skipRetry ||
+              operation.getContext().shouldSkipNetworkRetry
             ) {
               return false;
             }

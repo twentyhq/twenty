@@ -9,7 +9,7 @@ type Save = () => void | Promise<unknown>;
 
 type CreateSaveQueueArgs = {
   onPendingChange: (isPending: boolean) => void;
-  onSaveFailed: ({ willRetry }: { willRetry: boolean }) => void;
+  onSaveFailed: ({ shouldRetry }: { shouldRetry: boolean }) => void;
 };
 
 const startSave = (save: Save): Promise<unknown> => {
@@ -73,13 +73,13 @@ export const createSaveQueue = ({
         return;
       }
 
-      const willRetry =
+      const shouldRetry =
         isRetryableSaveError(error) &&
         failedAttempts < MAX_FAILED_SAVE_ATTEMPTS;
 
-      onSaveFailed({ willRetry });
+      onSaveFailed({ shouldRetry });
 
-      if (!willRetry) {
+      if (!shouldRetry) {
         onPendingChange(false);
         return;
       }
