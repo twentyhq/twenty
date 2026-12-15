@@ -30,6 +30,7 @@ import { TableHeaderText } from '@/ui/layout/table/components/TableHeaderText';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { getWorkflowRunStatusTagProps } from '@/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps';
 import { Tag } from 'twenty-ui/primitives/data-display';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { formatDuration } from '~/utils/format/formatDuration';
 
 type CoreWorkflowRunsTabProps = {
@@ -140,7 +141,9 @@ export const CoreWorkflowRunsTab = ({
                 role="button"
                 tabIndex={0}
               >
-                <TableCell overflow="hidden">{run.name}</TableCell>
+                <TableCell overflow="hidden">
+                  <OverflowingTextWithTooltip text={run.name} />
+                </TableCell>
                 <TableCell>
                   <Tag color={color}>{text}</Tag>
                 </TableCell>
