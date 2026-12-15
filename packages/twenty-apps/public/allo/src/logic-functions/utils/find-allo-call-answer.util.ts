@@ -8,6 +8,24 @@ type AlloCallAnswer = Pick<AlloCallAnsweredEvent, 'startedAt' | 'answeredAt'>;
 
 const ONE_MINUTE_MILLISECONDS = 60_000;
 
+const getLatestAnswerTime = ({
+  callStart,
+  lengthInMinutes,
+}: {
+  callStart: number;
+  lengthInMinutes: number | null;
+}): number => {
+  if (!isDefined(lengthInMinutes)) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  return (
+    callStart +
+    lengthInMinutes * ONE_MINUTE_MILLISECONDS +
+    ALLO_CALL_ANSWER_MATCH_TOLERANCE_MILLISECONDS
+  );
+};
+
 export const findAlloCallAnswer = ({
   answers,
   call,
@@ -21,26 +39,22 @@ export const findAlloCallAnswer = ({
     return null;
   }
 
-  const latestAnswerTime = isDefined(call.lengthInMinutes)
-    ? callStart +
-      call.lengthInMinutes * ONE_MINUTE_MILLISECONDS +
-      ALLO_CALL_ANSWER_MATCH_TOLERANCE_MILLISECONDS
-    : Number.POSITIVE_INFINITY;
+  const latestAnswerTime = getLatestAnswerTime({
+    callStart,
+    lengthInMinutes: call.lengthInMinutes,
+  });
   const getStartGap = (answer: AlloCallAnswer) =>
     Math.abs(Date.parse(answer.startedAt) - callStart);
 
-  return answers
+  const [closestAnswer] = answers
     .filter(
       (answer) =>
         getStartGap(answer) <= ALLO_CALL_ANSWER_MATCH_TOLERANCE_MILLISECONDS &&
         Date.parse(answer.answeredAt) <= latestAnswerTime,
     )
-    .reduce<AlloCallAnswer | null>(
-      (closestAnswer, answer) =>
-        !isDefined(closestAnswer) ||
-        getStartGap(answer) < getStartGap(closestAnswer)
-          ? answer
-          : closestAnswer,
-      null,
+    .sort(
+      (answer, otherAnswer) => getStartGap(answer) - getStartGap(otherAnswer),
     );
+
+  return closestAnswer ?? null;
 };
