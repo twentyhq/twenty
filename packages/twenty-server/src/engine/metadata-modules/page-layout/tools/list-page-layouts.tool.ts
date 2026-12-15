@@ -18,6 +18,7 @@ import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/servi
 import { DashboardPageLayoutAdapterService } from 'src/engine/metadata-modules/page-layout/tools/services/dashboard-page-layout-adapter.service';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { type PageLayoutToolOutput } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-tool-output.type';
+import { buildPageLayoutToolOutput } from 'src/engine/metadata-modules/page-layout/tools/utils/build-page-layout-tool-output.util';
 
 const listPageLayoutsSchema = z.strictObject({
   type: z
@@ -116,12 +117,11 @@ export class ListPageLayoutsTool extends BaseTool<
             return [];
           }
 
-          const { tabs, ...output } =
-            this.pageLayoutToolService.buildPageLayoutToolOutput({
-              pageLayout,
-              dashboardId: dashboard?.id,
-              maps,
-            });
+          const { tabs, ...output } = buildPageLayoutToolOutput({
+            pageLayout,
+            dashboardId: dashboard?.id,
+            maps,
+          });
 
           return [
             {
