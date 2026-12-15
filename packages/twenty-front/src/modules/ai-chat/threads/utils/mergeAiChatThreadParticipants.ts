@@ -1,12 +1,12 @@
 import { isBefore } from 'date-fns';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type InboxThreadParticipantFieldsFragment } from '@/ai-chat/threads/types/InboxThreadParticipantFieldsFragment';
+import { type AgentChatThreadParticipantFieldsFragment } from '~/generated-metadata/graphql';
 
 export const mergeAiChatThreadParticipants = (
-  participants: Record<string, InboxThreadParticipantFieldsFragment>,
-  incomingParticipants: InboxThreadParticipantFieldsFragment[],
-): Record<string, InboxThreadParticipantFieldsFragment> =>
+  participants: Record<string, AgentChatThreadParticipantFieldsFragment>,
+  incomingParticipants: AgentChatThreadParticipantFieldsFragment[],
+): Record<string, AgentChatThreadParticipantFieldsFragment> =>
   incomingParticipants.reduce((mergedParticipants, incomingParticipant) => {
     const participant = mergedParticipants[incomingParticipant.threadId];
 

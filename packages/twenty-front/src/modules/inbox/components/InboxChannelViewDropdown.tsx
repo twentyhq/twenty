@@ -9,9 +9,11 @@ import { inboxChannelSummariesState } from '@/inbox/states/inboxChannelSummaries
 import { type InboxChannelView } from '@/inbox/types/InboxChannelView';
 import { findInboxChannelOpenViewItem } from '@/inbox/utils/findInboxChannelOpenViewItem';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
-import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
-import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
+import {
+  AgentChatChannelAssignmentFilter,
+  AgentChatChannelThreadFilter,
+  AgentChatChannelThreadStatus,
+} from '~/generated-metadata/graphql';
 
 type InboxChannelViewDropdownProps = {
   channelView: InboxChannelView;
@@ -33,7 +35,7 @@ export const InboxChannelViewDropdown = ({
   }: Pick<InboxChannelView, 'assignment' | 'filter'>) => {
     openInboxChannel({
       channelId: channelView.channelId,
-      channelStatus: InboxChannelThreadStatus.OPEN,
+      channelStatus: AgentChatChannelThreadStatus.OPEN,
       assignment,
       filter,
     });
@@ -42,8 +44,8 @@ export const InboxChannelViewDropdown = ({
   return (
     <InboxFilterDropdown
       isFiltered={
-        channelView.assignment !== InboxChannelAssignmentFilter.ANY ||
-        channelView.filter !== InboxChannelThreadFilter.ANY
+        channelView.assignment !== AgentChatChannelAssignmentFilter.ANY ||
+        channelView.filter !== AgentChatChannelThreadFilter.ANY
       }
       options={INBOX_CHANNEL_OPEN_VIEW_ITEMS.map((openViewItem) => ({
         key: openViewItem.presetFilter,

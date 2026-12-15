@@ -9,9 +9,11 @@ import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInb
 import { type InboxChannelView } from '@/inbox/types/InboxChannelView';
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
-import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
-import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
-import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
+import {
+  AgentChatChannelAssignmentFilter,
+  AgentChatChannelThreadFilter,
+  AgentChatChannelThreadStatus,
+} from '~/generated-metadata/graphql';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 export const useOpenInboxChannel = () => {
@@ -23,9 +25,9 @@ export const useOpenInboxChannel = () => {
   const openInboxChannel = useCallback(
     ({
       channelId,
-      channelStatus = InboxChannelThreadStatus.OPEN,
-      assignment = InboxChannelAssignmentFilter.ANY,
-      filter = InboxChannelThreadFilter.ANY,
+      channelStatus = AgentChatChannelThreadStatus.OPEN,
+      assignment = AgentChatChannelAssignmentFilter.ANY,
+      filter = AgentChatChannelThreadFilter.ANY,
     }: Pick<InboxChannelView, 'channelId'> &
       Partial<
         Pick<InboxChannelView, 'channelStatus' | 'assignment' | 'filter'>

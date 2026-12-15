@@ -13,7 +13,7 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
+import { AgentChatInboxAction } from '~/generated-metadata/graphql';
 
 const updateAiChatThreadInboxState = jest.fn();
 
@@ -100,7 +100,7 @@ describe('AiChatInstanceEffect', () => {
 
     expect(updateAiChatThreadInboxState).toHaveBeenCalledWith({
       threadIds: [THREAD_ID],
-      action: InboxAction.ARCHIVE,
+      action: AgentChatInboxAction.ARCHIVE,
     });
   });
 

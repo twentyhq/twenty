@@ -15,15 +15,17 @@ import {
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { closeAiChatThreadWebPushNotifications } from '@/ai-chat/threads/utils/closeAiChatThreadWebPushNotifications';
-import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
-import { UpdateAgentChatThreadInboxStateDocument } from '~/generated-metadata/graphql';
+import {
+  AgentChatInboxAction,
+  UpdateAgentChatThreadInboxStateDocument,
+} from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
 
 const OPTIMISTIC_VISIT_BY_ACTION: Partial<
-  Record<InboxAction, Partial<AiChatThreadVisit>>
+  Record<AgentChatInboxAction, Partial<AiChatThreadVisit>>
 > = {
-  [InboxAction.READ]: { isKeptUnread: false },
-  [InboxAction.UNREAD]: {
+  [AgentChatInboxAction.READ]: { isKeptUnread: false },
+  [AgentChatInboxAction.UNREAD]: {
     isKeptUnread: true,
     isUnread: true,
     lastReadAt: null,
@@ -42,7 +44,7 @@ export const useUpdateAiChatThreadInboxState = () => {
       snoozedUntil,
     }: {
       threadIds: string[];
-      action: InboxAction;
+      action: AgentChatInboxAction;
       snoozedUntil?: Date;
     }) => {
       const now = new Date();
@@ -71,11 +73,14 @@ export const useUpdateAiChatThreadInboxState = () => {
         store.get(aiChatThreadRecordFamilySelector.selectorFamily(threadId))
           ?.lastActivityAt ?? null;
 
-      if (action === InboxAction.READ || action === InboxAction.ARCHIVE) {
+      if (
+        action === AgentChatInboxAction.READ ||
+        action === AgentChatInboxAction.ARCHIVE
+      ) {
         closeAiChatThreadWebPushNotifications(threadIds).catch(logError);
       }
 
-      if (action === InboxAction.MOVE_TO_INBOX) {
+      if (action === AgentChatInboxAction.MOVE_TO_INBOX) {
         store.set(
           aiChatReopenedThreadActivityState.atom,
           (reopenedThreadActivity) => ({

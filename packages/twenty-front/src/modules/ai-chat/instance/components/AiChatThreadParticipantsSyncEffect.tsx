@@ -13,7 +13,7 @@ import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objec
 import { useListenToEventsForQuery } from '@/sse-db-event/hooks/useListenToEventsForQuery';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { type InboxThreadParticipantFieldsFragment } from '@/ai-chat/threads/types/InboxThreadParticipantFieldsFragment';
+import { type AgentChatThreadParticipantFieldsFragment } from '~/generated-metadata/graphql';
 
 export const AiChatThreadParticipantsSyncEffect = () => {
   const store = useStore();
@@ -50,7 +50,7 @@ export const AiChatThreadParticipantsSyncEffect = () => {
   const handleParticipantOperation = useCallback(
     ({ operation }: ObjectRecordOperationBrowserEventDetail) => {
       const applyParticipants = (
-        participants: InboxThreadParticipantFieldsFragment[],
+        participants: AgentChatThreadParticipantFieldsFragment[],
       ) => {
         store.set(
           aiChatThreadParticipantsState.atom,

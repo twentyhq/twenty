@@ -1,23 +1,23 @@
 import { msg } from '@lingui/core/macro';
 import { IconCircleCheck, IconCircleDashed, IconZzz } from 'twenty-ui/icon';
 
-import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
+import { AgentChatChannelThreadStatus } from '~/generated-metadata/graphql';
 
 export const INBOX_CHANNEL_NAVIGATION_ITEMS = [
   {
-    channelStatus: InboxChannelThreadStatus.OPEN,
+    channelStatus: AgentChatChannelThreadStatus.OPEN,
     label: msg({ message: 'Open', context: 'Inbox thread status' }),
     Icon: IconCircleDashed,
     countKey: undefined,
   },
   {
-    channelStatus: InboxChannelThreadStatus.SNOOZED,
+    channelStatus: AgentChatChannelThreadStatus.SNOOZED,
     label: msg`Snoozed`,
     Icon: IconZzz,
     countKey: 'snoozedCount',
   },
   {
-    channelStatus: InboxChannelThreadStatus.DONE,
+    channelStatus: AgentChatChannelThreadStatus.DONE,
     label: msg`Done`,
     Icon: IconCircleCheck,
     countKey: 'doneCount',

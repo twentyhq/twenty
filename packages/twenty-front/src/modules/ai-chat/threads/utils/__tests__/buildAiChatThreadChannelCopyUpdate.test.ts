@@ -1,5 +1,5 @@
 import { buildAiChatThreadChannelCopyUpdate } from '@/ai-chat/threads/utils/buildAiChatThreadChannelCopyUpdate';
-import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
+import { AgentChatInboxAction } from '~/generated-metadata/graphql';
 
 const NOW = new Date('2026-12-11T09:00:00.000Z');
 const SNOOZED_UNTIL = new Date('2026-12-12T09:00:00.000Z');
@@ -10,7 +10,7 @@ describe('buildAiChatThreadChannelCopyUpdate', () => {
       {
         threadIds: ['loaded', 'unloaded'],
         change: {
-          action: InboxAction.SNOOZE,
+          action: AgentChatInboxAction.SNOOZE,
           snoozedUntil: SNOOZED_UNTIL,
         },
         isThreadLoaded: (threadId) => threadId === 'loaded',
@@ -20,7 +20,7 @@ describe('buildAiChatThreadChannelCopyUpdate', () => {
 
     expect(variables).toEqual({
       threadIds: ['loaded', 'unloaded'],
-      action: InboxAction.SNOOZE,
+      action: AgentChatInboxAction.SNOOZE,
       snoozedUntil: SNOOZED_UNTIL.toISOString(),
     });
     expect(optimisticUpdates).toEqual([
@@ -34,10 +34,10 @@ describe('buildAiChatThreadChannelCopyUpdate', () => {
 
   it.each([
     {
-      action: InboxAction.ARCHIVE,
+      action: AgentChatInboxAction.ARCHIVE,
       channelArchivedAt: NOW.toISOString(),
     },
-    { action: InboxAction.MOVE_TO_INBOX, channelArchivedAt: null },
+    { action: AgentChatInboxAction.MOVE_TO_INBOX, channelArchivedAt: null },
   ] as const)(
     'clears the snooze on $action',
     ({ action, channelArchivedAt }) => {

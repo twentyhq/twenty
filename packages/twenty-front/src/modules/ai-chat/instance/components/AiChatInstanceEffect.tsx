@@ -28,7 +28,7 @@ import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMembe
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
+import { AgentChatInboxAction } from '~/generated-metadata/graphql';
 
 const isDocumentVisible = () => document.visibilityState === 'visible';
 
@@ -122,7 +122,7 @@ export const AiChatInstanceEffect = () => {
       ) {
         void updateAiChatThreadInboxState({
           threadIds: [persistedThreadId],
-          action: InboxAction.ARCHIVE,
+          action: AgentChatInboxAction.ARCHIVE,
         });
       }
     };
@@ -190,7 +190,7 @@ export const AiChatInstanceEffect = () => {
     });
     void updateAiChatThreadInboxState({
       threadIds: [persistedThreadId],
-      action: InboxAction.READ,
+      action: AgentChatInboxAction.READ,
     });
   }, [
     isVisible,

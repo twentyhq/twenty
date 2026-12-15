@@ -15,9 +15,11 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
-import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
-import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
+import {
+  AgentChatChannelAssignmentFilter,
+  AgentChatChannelThreadFilter,
+  AgentChatChannelThreadStatus,
+} from '~/generated-metadata/graphql';
 import { messages } from '~/locales/generated/en';
 
 i18n.load({ [SOURCE_LOCALE]: messages });
@@ -152,9 +154,9 @@ describe('InboxThreadListItem', () => {
     jotaiStore.set(aiChatChannelsState.atom, [SALES_CHANNEL]);
     setInboxSelectedChannelView(jotaiStore, {
       channelId: SALES_CHANNEL.id,
-      channelStatus: InboxChannelThreadStatus.OPEN,
-      assignment: InboxChannelAssignmentFilter.ANY,
-      filter: InboxChannelThreadFilter.ANY,
+      channelStatus: AgentChatChannelThreadStatus.OPEN,
+      assignment: AgentChatChannelAssignmentFilter.ANY,
+      filter: AgentChatChannelThreadFilter.ANY,
     });
 
     renderListItem({ thread: buildThread({ channelId: SALES_CHANNEL.id }) });

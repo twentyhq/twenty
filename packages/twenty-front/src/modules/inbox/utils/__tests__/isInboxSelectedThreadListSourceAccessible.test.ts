@@ -2,17 +2,19 @@ import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { type InboxSelectedThreadListSource } from '@/inbox/types/InboxSelectedThreadListSource';
 import { isInboxSelectedThreadListSourceAccessible } from '@/inbox/utils/isInboxSelectedThreadListSourceAccessible';
-import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
-import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
-import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
+import {
+  AgentChatChannelAssignmentFilter,
+  AgentChatChannelThreadFilter,
+  AgentChatChannelThreadStatus,
+} from '~/generated-metadata/graphql';
 
 const SALES_CHANNEL_SOURCE: InboxSelectedThreadListSource = {
   type: 'channel',
   channelView: {
     channelId: 'sales',
-    channelStatus: InboxChannelThreadStatus.OPEN,
-    assignment: InboxChannelAssignmentFilter.ANY,
-    filter: InboxChannelThreadFilter.ANY,
+    channelStatus: AgentChatChannelThreadStatus.OPEN,
+    assignment: AgentChatChannelAssignmentFilter.ANY,
+    filter: AgentChatChannelThreadFilter.ANY,
   },
 };
 

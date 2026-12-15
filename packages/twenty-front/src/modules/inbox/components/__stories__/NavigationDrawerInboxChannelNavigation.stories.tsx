@@ -15,10 +15,12 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { NAVIGATION_DRAWER_CONSTRAINTS } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerConstraints';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
-import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
-import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
-import { InboxAttentionLevel } from '~/generated-metadata/graphql';
+import {
+  AgentChatChannelAssignmentFilter,
+  AgentChatChannelThreadFilter,
+  AgentChatChannelThreadStatus,
+  InboxAttentionLevel,
+} from '~/generated-metadata/graphql';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 
@@ -31,9 +33,9 @@ const StyledNavigation = styled.div`
 
 const OPEN_VIEW: InboxChannelView = {
   channelId: 'sales',
-  channelStatus: InboxChannelThreadStatus.OPEN,
-  assignment: InboxChannelAssignmentFilter.ANY,
-  filter: InboxChannelThreadFilter.ANY,
+  channelStatus: AgentChatChannelThreadStatus.OPEN,
+  assignment: AgentChatChannelAssignmentFilter.ANY,
+  filter: AgentChatChannelThreadFilter.ANY,
 };
 
 const OPEN_CHANNEL_LABEL_PATTERN = /^Open$/;
@@ -129,14 +131,14 @@ export const Open: Story = {
     await expect(jotaiStore.get(inboxSelectedChannelViewSelector.atom)).toEqual(
       {
         ...OPEN_VIEW,
-        channelStatus: InboxChannelThreadStatus.SNOOZED,
+        channelStatus: AgentChatChannelThreadStatus.SNOOZED,
       },
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Done' }));
     await expect(jotaiStore.get(inboxSelectedChannelViewSelector.atom)).toEqual(
       {
         ...OPEN_VIEW,
-        channelStatus: InboxChannelThreadStatus.DONE,
+        channelStatus: AgentChatChannelThreadStatus.DONE,
       },
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Sales' }));
@@ -151,7 +153,7 @@ export const Open: Story = {
     await expect(jotaiStore.get(inboxSelectedChannelViewSelector.atom)).toEqual(
       {
         ...OPEN_VIEW,
-        channelStatus: InboxChannelThreadStatus.DONE,
+        channelStatus: AgentChatChannelThreadStatus.DONE,
       },
     );
   },
@@ -207,7 +209,7 @@ export const NeedsInput: Story = {
   args: {
     channelView: {
       ...OPEN_VIEW,
-      filter: InboxChannelThreadFilter.NEEDS_INPUT,
+      filter: AgentChatChannelThreadFilter.NEEDS_INPUT,
     },
   },
   play: async ({ canvasElement }) => {

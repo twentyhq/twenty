@@ -1,6 +1,6 @@
 import { INBOX_CHANNEL_OPEN_VIEW_ITEMS } from '@/inbox/constants/InboxChannelOpenViewItems';
 import { type InboxChannelView } from '@/inbox/types/InboxChannelView';
-import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
+import { AgentChatChannelThreadStatus } from '~/generated-metadata/graphql';
 
 export const findInboxChannelOpenViewItem = (
   channelView: Pick<
@@ -8,7 +8,7 @@ export const findInboxChannelOpenViewItem = (
     'channelStatus' | 'assignment' | 'filter'
   >,
 ) =>
-  channelView.channelStatus === InboxChannelThreadStatus.OPEN
+  channelView.channelStatus === AgentChatChannelThreadStatus.OPEN
     ? INBOX_CHANNEL_OPEN_VIEW_ITEMS.find(
         ({ assignment, filter }) =>
           assignment === channelView.assignment &&

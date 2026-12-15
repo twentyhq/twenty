@@ -1,7 +1,7 @@
-import { type InboxAction } from '@/ai-chat/threads/types/InboxAction';
+import { type AgentChatInboxAction } from '~/generated-metadata/graphql';
 
 export type AiChatThreadChannelCopyChange =
   | {
-      action: InboxAction.ARCHIVE | InboxAction.MOVE_TO_INBOX;
+      action: AgentChatInboxAction.ARCHIVE | AgentChatInboxAction.MOVE_TO_INBOX;
     }
-  | { action: InboxAction.SNOOZE; snoozedUntil: Date };
+  | { action: AgentChatInboxAction.SNOOZE; snoozedUntil: Date };

@@ -1,7 +1,7 @@
 import { type AiChatThreadParticipants } from '@/ai-chat/threads/types/AiChatThreadParticipants';
-import { type InboxThreadParticipantFieldsFragment } from '@/ai-chat/threads/types/InboxThreadParticipantFieldsFragment';
+import { type AgentChatThreadParticipantFieldsFragment } from '~/generated-metadata/graphql';
 
-type ParticipantRows = Record<string, InboxThreadParticipantFieldsFragment>;
+type ParticipantRows = Record<string, AgentChatThreadParticipantFieldsFragment>;
 
 export const updateLoadedAiChatThreadParticipantRows =
   (updateRows: (rows: ParticipantRows) => ParticipantRows) =>

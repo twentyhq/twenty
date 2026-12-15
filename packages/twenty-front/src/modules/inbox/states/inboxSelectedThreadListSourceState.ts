@@ -6,9 +6,11 @@ import { INBOX_DEFAULT_SELECTED_THREAD_LIST_SOURCE } from '@/inbox/constants/Inb
 import { type InboxSelectedThreadListSource } from '@/inbox/types/InboxSelectedThreadListSource';
 import { findInboxChannelOpenViewItem } from '@/inbox/utils/findInboxChannelOpenViewItem';
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
-import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
-import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
-import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
+import {
+  AgentChatChannelAssignmentFilter,
+  AgentChatChannelThreadFilter,
+  AgentChatChannelThreadStatus,
+} from '~/generated-metadata/graphql';
 
 export const inboxSelectedThreadListSourceState =
   createAtomState<InboxSelectedThreadListSource>({
@@ -29,11 +31,11 @@ export const inboxSelectedThreadListSourceState =
         isDefined(channelView) &&
         isNonEmptyString(channelView.channelId) &&
         (isDefined(findInboxChannelOpenViewItem(channelView)) ||
-          (Object.values(InboxChannelThreadStatus).includes(
+          (Object.values(AgentChatChannelThreadStatus).includes(
             channelView.channelStatus,
           ) &&
-            channelView.assignment === InboxChannelAssignmentFilter.ANY &&
-            channelView.filter === InboxChannelThreadFilter.ANY))
+            channelView.assignment === AgentChatChannelAssignmentFilter.ANY &&
+            channelView.filter === AgentChatChannelThreadFilter.ANY))
       );
     },
   });

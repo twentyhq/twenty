@@ -39,9 +39,11 @@ import {
   resetJotaiStore,
   jotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
-import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
-import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
+import {
+  AgentChatChannelAssignmentFilter,
+  AgentChatChannelThreadFilter,
+  AgentChatChannelThreadStatus,
+} from '~/generated-metadata/graphql';
 import { messages } from '~/locales/generated/en';
 import { InboxPage } from '~/pages/inbox/InboxPage';
 
@@ -597,9 +599,9 @@ describe('InboxPage', () => {
       );
       setInboxSelectedChannelView(jotaiStore, {
         channelId: '3d8a1f5c-6b2e-4c9d-8e7f-0a1b2c3d4e5f',
-        channelStatus: InboxChannelThreadStatus.OPEN,
-        assignment: InboxChannelAssignmentFilter.ANY,
-        filter: InboxChannelThreadFilter.ANY,
+        channelStatus: AgentChatChannelThreadStatus.OPEN,
+        assignment: AgentChatChannelAssignmentFilter.ANY,
+        filter: AgentChatChannelThreadFilter.ANY,
       });
     });
 

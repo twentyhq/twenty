@@ -10,17 +10,19 @@ import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
 import { type InboxThreadListSource } from '@/inbox/types/InboxThreadListSource';
 import { getInboxThreadListSourceKey } from '@/inbox/utils/getInboxThreadListSourceKey';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { InboxChannelAssignmentFilter } from '@/inbox/types/InboxChannelAssignmentFilter';
-import { InboxChannelThreadFilter } from '@/inbox/types/InboxChannelThreadFilter';
-import { InboxChannelThreadStatus } from '@/inbox/types/InboxChannelThreadStatus';
+import {
+  AgentChatChannelAssignmentFilter,
+  AgentChatChannelThreadFilter,
+  AgentChatChannelThreadStatus,
+} from '~/generated-metadata/graphql';
 
 const LAST_ACTIVITY_AT = '2026-10-01T10:00:00.000Z';
 
 const CHANNEL_VIEW = {
   channelId: 'channel',
-  channelStatus: InboxChannelThreadStatus.OPEN,
-  assignment: InboxChannelAssignmentFilter.ANY,
-  filter: InboxChannelThreadFilter.ANY,
+  channelStatus: AgentChatChannelThreadStatus.OPEN,
+  assignment: AgentChatChannelAssignmentFilter.ANY,
+  filter: AgentChatChannelThreadFilter.ANY,
 };
 
 const CHANNEL_SOURCE: InboxThreadListSource = {

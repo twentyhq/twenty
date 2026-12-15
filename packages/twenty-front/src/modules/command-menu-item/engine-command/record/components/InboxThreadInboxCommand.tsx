@@ -1,10 +1,10 @@
 import { useExecuteAiChatThreadStatusAction } from '@/ai-chat/threads/hooks/useExecuteAiChatThreadStatusAction';
 import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-command/components/HeadlessEngineCommandWrapperEffect';
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
-import { type InboxAction } from '@/ai-chat/threads/types/InboxAction';
+import { type AgentChatInboxAction } from '~/generated-metadata/graphql';
 
 type InboxThreadInboxCommandProps = {
-  action: InboxAction | 'assign';
+  action: AgentChatInboxAction | 'assign';
 };
 
 export const InboxThreadInboxCommand = ({

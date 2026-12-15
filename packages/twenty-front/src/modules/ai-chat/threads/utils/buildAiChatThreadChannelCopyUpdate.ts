@@ -1,5 +1,5 @@
 import { type AiChatThreadChannelCopyChange } from '@/ai-chat/threads/types/AiChatThreadChannelCopyChange';
-import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
+import { AgentChatInboxAction } from '~/generated-metadata/graphql';
 
 export const buildAiChatThreadChannelCopyUpdate = ({
   threadIds,
@@ -13,11 +13,13 @@ export const buildAiChatThreadChannelCopyUpdate = ({
   now: Date;
 }) => {
   const snoozedUntil =
-    change.action === InboxAction.SNOOZE
+    change.action === AgentChatInboxAction.SNOOZE
       ? change.snoozedUntil.toISOString()
       : null;
   const channelArchivedAt =
-    change.action === InboxAction.MOVE_TO_INBOX ? null : now.toISOString();
+    change.action === AgentChatInboxAction.MOVE_TO_INBOX
+      ? null
+      : now.toISOString();
 
   return {
     variables: { threadIds, action: change.action, snoozedUntil },

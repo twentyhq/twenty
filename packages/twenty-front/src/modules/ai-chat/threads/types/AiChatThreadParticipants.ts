@@ -1,6 +1,6 @@
-import { type InboxThreadParticipantFieldsFragment } from '@/ai-chat/threads/types/InboxThreadParticipantFieldsFragment';
+import { type AgentChatThreadParticipantFieldsFragment } from '~/generated-metadata/graphql';
 
 export type AiChatThreadParticipants = {
   isLoaded: boolean;
-  rowsByThreadId: Record<string, InboxThreadParticipantFieldsFragment>;
+  rowsByThreadId: Record<string, AgentChatThreadParticipantFieldsFragment>;
 };

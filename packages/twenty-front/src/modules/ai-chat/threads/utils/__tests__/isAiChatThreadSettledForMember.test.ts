@@ -1,5 +1,5 @@
 import { isAiChatThreadSettledForMember } from '@/ai-chat/threads/utils/isAiChatThreadSettledForMember';
-import { type InboxThreadParticipantFieldsFragment } from '@/ai-chat/threads/types/InboxThreadParticipantFieldsFragment';
+import { type AgentChatThreadParticipantFieldsFragment } from '~/generated-metadata/graphql';
 
 const MEMBER_ID = 'member';
 const OTHER_MEMBER_ID = 'other-member';
@@ -16,7 +16,7 @@ const SETTLED_THREAD: Parameters<
   pendingQuestionMessageId: null,
 };
 
-const READ_PARTICIPANT: InboxThreadParticipantFieldsFragment = {
+const READ_PARTICIPANT: AgentChatThreadParticipantFieldsFragment = {
   id: 'participant',
   threadId: 'thread',
   lastReadAt: LAST_ACTIVITY_AT,

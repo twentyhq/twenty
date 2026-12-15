@@ -5,7 +5,7 @@ import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpda
 import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
 import { isSnoozeInboxForChannelComponentState } from '@/side-panel/states/isSnoozeInboxForChannelComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
-import { InboxAction } from '@/ai-chat/threads/types/InboxAction';
+import { AgentChatInboxAction } from '~/generated-metadata/graphql';
 import { arrayToChunks } from '~/utils/array/arrayToChunks';
 
 export const useSnoozeAiChatThreads = () => {
@@ -39,7 +39,7 @@ export const useSnoozeAiChatThreads = () => {
 
       await updateAiChatThreadInboxState({
         threadIds: threadIdsChunk,
-        action: InboxAction.SNOOZE,
+        action: AgentChatInboxAction.SNOOZE,
         snoozedUntil,
       });
     }

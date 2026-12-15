@@ -22,13 +22,15 @@ import { mergeLoadedAiChatThread } from '@/ai-chat/threads/utils/mergeLoadedAiCh
 import { mergeInboxThreadListIds } from '@/inbox/utils/mergeInboxThreadListIds';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
-import { type InboxThreadParticipantFieldsFragment } from '@/ai-chat/threads/types/InboxThreadParticipantFieldsFragment';
-import { GetAgentChatChannelThreadIdsDocument } from '~/generated-metadata/graphql';
+import {
+  type AgentChatThreadParticipantFieldsFragment,
+  GetAgentChatChannelThreadIdsDocument,
+} from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
 
 type AiChatThreadRecordsPage = {
   threads: AiChatThreadRecord[];
-  participants: InboxThreadParticipantFieldsFragment[];
+  participants: AgentChatThreadParticipantFieldsFragment[];
 };
 
 type InboxThreadListPage = AiChatThreadRecordsPage & {
@@ -52,7 +54,7 @@ export const useLoadInboxThreadList = () => {
       threadIds: string[],
     ): Promise<AiChatThreadRecordsPage | undefined> => {
       const threads: AiChatThreadRecord[] = [];
-      const participants: InboxThreadParticipantFieldsFragment[] = [];
+      const participants: AgentChatThreadParticipantFieldsFragment[] = [];
 
       if (!isNonEmptyArray(threadIds)) {
         return { threads, participants };
