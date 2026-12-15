@@ -13716,10 +13716,10 @@ msgctxt "commandMenuItem.label"
 msgid "Save Dashboard"
 msgstr "Save Dashboard"
 
-#. js-lingui-id: YlXHmh
+#. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Saving a component requires human approval."
-msgstr "Saving a component requires human approval."
+msgid "Saving a component requires a workspace member."
+msgstr "Saving a component requires a workspace member."
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
