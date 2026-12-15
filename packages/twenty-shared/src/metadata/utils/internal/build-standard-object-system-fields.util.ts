@@ -1,19 +1,8 @@
+import { SYSTEM_FIELD_NAMES } from '@/application/constants/SystemFieldNames';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from '@/application/constants/TwentyStandardApplicationUniversalIdentifier';
 import { getFieldUniversalIdentifier } from '@/application/deterministic-identifier/get-field-universal-identifier.util';
 
-export const STANDARD_OBJECT_SYSTEM_FIELD_NAMES = [
-  'id',
-  'createdAt',
-  'updatedAt',
-  'deletedAt',
-  'createdBy',
-  'updatedBy',
-  'position',
-  'searchVector',
-] as const;
-
-type StandardObjectSystemFieldName =
-  (typeof STANDARD_OBJECT_SYSTEM_FIELD_NAMES)[number];
+type SystemFieldName = (typeof SYSTEM_FIELD_NAMES)[number];
 
 // System field universal identifiers are deterministically derived from the
 // standard application universal identifier, the object universal identifier
@@ -22,9 +11,9 @@ type StandardObjectSystemFieldName =
 // of existing workspaces.
 export const buildStandardObjectSystemFields = (
   objectUniversalIdentifier: string,
-): Record<StandardObjectSystemFieldName, { universalIdentifier: string }> =>
+): Record<SystemFieldName, { universalIdentifier: string }> =>
   Object.fromEntries(
-    STANDARD_OBJECT_SYSTEM_FIELD_NAMES.map((fieldName) => [
+    SYSTEM_FIELD_NAMES.map((fieldName) => [
       fieldName,
       {
         universalIdentifier: getFieldUniversalIdentifier({
@@ -35,4 +24,4 @@ export const buildStandardObjectSystemFields = (
         }),
       },
     ]),
-  ) as Record<StandardObjectSystemFieldName, { universalIdentifier: string }>;
+  ) as Record<SystemFieldName, { universalIdentifier: string }>;

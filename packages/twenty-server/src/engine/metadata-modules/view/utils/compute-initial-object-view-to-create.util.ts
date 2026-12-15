@@ -1,4 +1,4 @@
-import { getInitialObjectViewUniversalIdentifier } from 'src/engine/metadata-modules/view/utils/get-initial-object-view-universal-identifier.util';
+import { getInitialObjectViewUniversalIdentifier } from 'twenty-shared/application';
 import { VIEW_TYPE_DEFAULT_ICONS } from 'twenty-shared/constants';
 
 import { buildBaseUniversalFlatView } from 'src/engine/metadata-modules/view/utils/build-base-universal-flat-view.util';

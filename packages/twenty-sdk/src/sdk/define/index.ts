@@ -235,10 +235,12 @@ export { defineViewField } from '@/sdk/define/view-fields/define-view-field';
 export { defineWorkflow } from '@/sdk/define/workflows/define-workflow';
 export type { WorkflowManifest } from '@/sdk/define/common/types/loose-shared-types.type';
 export {
+  getInitialObjectViewUniversalIdentifier,
   getSystemPageLayoutTabUniversalIdentifier,
   getSystemRecordPageLayoutUniversalIdentifier,
   getSystemViewFieldUniversalIdentifier,
   getSystemViewUniversalIdentifier,
+  getViewFieldUniversalIdentifier,
   SYSTEM_VIEW_KEYS,
   type SystemViewKey,
 } from 'twenty-shared/application';
