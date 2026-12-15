@@ -437,6 +437,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     await expect(
       shouldReply({ threadId, isAssistantMentioned: true }),
     ).resolves.toBe(true);
+    await expect(shouldReply({ threadId })).resolves.toBe(false);
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
@@ -637,6 +638,65 @@ describe('Assistant reply selection with stored conversation participants', () =
     await expect(
       sendReply({ threadId, quotedMessageId: adaMessageId }),
     ).resolves.toMatchObject({ isAssistantReplying: false });
+    expect(models.evaluate).not.toHaveBeenCalled();
+  });
+
+  it('skips automatic replies to a teammate unless the new message mentions the assistant', async () => {
+    models.enableEvaluation();
+    const threadId = await createGroup();
+    const { id: quotedMessageId } = await context.chatService.addMessage({
+      threadId,
+      workspaceId: context.workspaceId,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      turnStatus: AgentTurnStatus.COMPLETED,
+      uiMessage: {
+        role: AgentMessageRole.USER,
+        parts: [{ type: 'text', text: 'We could import these conversations.' }],
+      },
+    });
+    const reply = {
+      threadId,
+      quotedMessageId,
+      text: '> **Jony:** We could import these conversations.\n\nShould we select them first?',
+    };
+
+    const toTeammate = await sendChatParticipationMessage(reply);
+
+    expect(toTeammate.body.errors).toBeUndefined();
+    expect(toTeammate.body.data.sendChatMessage).toMatchObject({
+      queued: false,
+      streamId: null,
+    });
+    expect(models.evaluate).not.toHaveBeenCalled();
+
+    const toAssistant = await sendChatParticipationMessage({
+      ...reply,
+      isAssistantMentioned: true,
+    });
+
+    expect(toAssistant.body.errors).toBeUndefined();
+    expect(toAssistant.body.data.sendChatMessage.streamId).toEqual(
+      expect.any(String),
+    );
+    expect(models.evaluate).not.toHaveBeenCalled();
+    await waitForAllJobsToFinish();
+  });
+
+  it('skips automatic replies to a message mentioning only another member', async () => {
+    models.enableEvaluation();
+    const threadId = await createGroup();
+
+    const response = await sendChatParticipationMessage({
+      threadId,
+      mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      text: 'Jony, should we select the conversations first?',
+    });
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.sendChatMessage).toMatchObject({
+      queued: false,
+      streamId: null,
+    });
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 

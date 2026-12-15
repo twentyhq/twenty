@@ -87,14 +87,23 @@ export class AgentChatMemberMessageSenderService {
         workspaceId: actor.workspaceId,
         message,
       });
+    const quotedMessageRecipient =
+      !assistant.isMentioned && isDefined(message.quotedMessageId)
+        ? await this.agentChatService.getQuotedMessageRecipient({
+            ...threadAccess,
+            messageId: message.quotedMessageId,
+          })
+        : null;
     const isAssistantMentioned =
-      assistant.isMentioned ||
-      (isDefined(message.quotedMessageId) &&
-        (await this.agentChatService.isBuiltInAssistantMessageInThread({
-          workspaceId: actor.workspaceId,
-          threadId: target.threadId,
-          messageId: message.quotedMessageId,
-        })));
+      assistant.isMentioned || quotedMessageRecipient === 'assistant';
+    const isAddressedToTeammate =
+      quotedMessageRecipient === 'teammate' ||
+      addressing.mentionedWorkspaceMemberIds.some(
+        (memberId) => memberId !== actor.workspaceMemberId,
+      );
+    const isReplyRequested =
+      assistant.isReplyRequested &&
+      (isAssistantMentioned || !isAddressedToTeammate);
 
     const shouldValidateRecipients =
       !assistant.isInitiallyIncluded &&
@@ -113,7 +122,7 @@ export class AgentChatMemberMessageSenderService {
       callerAuthContext,
       shouldApplyAssistantParticipation: false,
       shouldValidateRecipients,
-      isReplyRequested: assistant.isReplyRequested,
+      isReplyRequested,
     });
 
     const storedMessage = isDefined(message.id)
@@ -186,7 +195,7 @@ export class AgentChatMemberMessageSenderService {
           messageAddressing.mentionedWorkspaceMemberIds,
         recipientWorkspaceMemberIds:
           messageAddressing.initialRecipientWorkspaceMemberIds,
-        isReplyRequested: assistant.isReplyRequested,
+        isReplyRequested,
       }));
     const assistantReplyPolicyArgs = {
       actor,

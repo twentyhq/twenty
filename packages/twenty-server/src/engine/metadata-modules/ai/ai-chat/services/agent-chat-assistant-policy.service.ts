@@ -176,7 +176,9 @@ export class AgentChatAssistantPolicyService {
     ) {
       return this.resolveDirectMessageAssistantMode({
         workspaceId,
-        configuredMode: workspace.aiChatDirectMessageAssistantMode,
+        configuredMode:
+          workspace.aiChatDirectMessageAssistantMode ??
+          AiChatAssistantMode.MENTION_ONLY,
       });
     }
 

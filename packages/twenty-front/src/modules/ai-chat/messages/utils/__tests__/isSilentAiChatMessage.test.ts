@@ -16,6 +16,18 @@ const buildMessage = (
 ): ExtendedUIMessage => ({ id: 'message', role, parts });
 
 describe('isSilentAiChatMessage', () => {
+  it('keeps an empty assistant reply visible only while it is in progress', () => {
+    const message = buildMessage('assistant', [{ type: 'text', text: '  ' }]);
+
+    expect(isSilentAiChatMessage(message)).toBe(false);
+    expect(
+      isSilentAiChatMessage({
+        ...message,
+        metadata: { finishedAt: '2026-10-15T08:03:01.000Z' },
+      }),
+    ).toBe(true);
+  });
+
   it('treats an assistant message that only chose not to reply as silent', () => {
     expect(
       isSilentAiChatMessage(
