@@ -3,8 +3,10 @@ import { isDefined } from 'twenty-sdk/utils';
 import { type TelegramChatPersons } from 'src/logic-functions/types/telegram-chat-persons.type';
 import { type TelegramCounterpart } from 'src/logic-functions/types/telegram-counterpart.type';
 import { createTelegramPerson } from 'src/logic-functions/utils/create-telegram-person.util';
+import { findPersonIdByTelegramUserName } from 'src/logic-functions/utils/find-person-id-by-telegram-user-name.util';
 import { findPersonIdsByTelegramHandle } from 'src/logic-functions/utils/find-person-ids-by-telegram-handle.util';
 import { isTelegramContactCreationAllowed } from 'src/logic-functions/utils/is-telegram-contact-creation-allowed.util';
+import { setPersonTelegramHandle } from 'src/logic-functions/utils/set-person-telegram-handle.util';
 import { splitTelegramUserName } from 'src/logic-functions/utils/split-telegram-user-name.util';
 import { type TelegramSettings } from 'src/types/telegram-settings.type';
 
@@ -35,6 +37,24 @@ const createPersonOrWarn = async ({
   }
 };
 
+// Saving the handle lets the server match this person on every later message
+const findPersonByNameAndLinkHandle = async ({
+  user,
+  handle,
+}: TelegramCounterpart): Promise<string | undefined> => {
+  const personId = await findPersonIdByTelegramUserName(user);
+
+  if (!isDefined(personId)) {
+    return undefined;
+  }
+
+  await setPersonTelegramHandle({ personId, handle });
+
+  console.log(`[telegram] matched person ${personId} to ${handle} by name`);
+
+  return personId;
+};
+
 export const resolveTelegramChatPersons = async ({
   settings,
   counterparts,
@@ -50,7 +70,9 @@ export const resolveTelegramChatPersons = async ({
   const unmatchedCounterparts: TelegramCounterpart[] = [];
 
   for (const counterpart of counterparts) {
-    const [personId] = await findPersonIdsByTelegramHandle(counterpart.handle);
+    const personId =
+      (await findPersonIdsByTelegramHandle(counterpart.handle))[0] ??
+      (await findPersonByNameAndLinkHandle(counterpart));
 
     if (isDefined(personId)) {
       personIdByHandle.set(counterpart.handle, personId);
