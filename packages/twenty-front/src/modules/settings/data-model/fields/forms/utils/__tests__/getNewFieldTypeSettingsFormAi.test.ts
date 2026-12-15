@@ -2,11 +2,6 @@ import { FieldDateDisplayFormat } from '@/object-record/record-field/ui/types/Fi
 import { getNewFieldTypeSettingsFormAi } from '@/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
-const countries = [
-  { countryCode: 'FR' as const, countryName: 'France' },
-  { countryCode: 'DE' as const, countryName: 'Germany' },
-];
-
 const addressDefaultValue = {
   addressStreet1: "''",
   addressCity: 'Paris',
@@ -24,7 +19,6 @@ describe('getNewFieldTypeSettingsFormAi', () => {
     const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.NUMBER,
       values: { settings: { type: 'number', decimals: 0 } },
-      countries,
     });
 
     expect(typeSettingsFormAi?.values).toEqual({
@@ -43,7 +37,6 @@ describe('getNewFieldTypeSettingsFormAi', () => {
     const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.NUMBER,
       values: { settings: { type: 'number', decimals: 3 } },
-      countries,
     });
 
     expect(
@@ -58,7 +51,6 @@ describe('getNewFieldTypeSettingsFormAi', () => {
     const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.NUMBER,
       values: { settings: { type: 'number', decimals: 0 } },
-      countries,
     });
 
     expect(
@@ -76,7 +68,6 @@ describe('getNewFieldTypeSettingsFormAi', () => {
         defaultValue: { amountMicros: null, currencyCode: "'USD'" },
         settings: { format: 'short', decimals: 0 },
       },
-      countries,
     });
 
     expect(typeSettingsFormAi?.values).toEqual({
@@ -102,7 +93,6 @@ describe('getNewFieldTypeSettingsFormAi', () => {
       values: {
         settings: { displayFormat: FieldDateDisplayFormat.USER_SETTINGS },
       },
-      countries,
     });
 
     expect(
@@ -127,7 +117,6 @@ describe('getNewFieldTypeSettingsFormAi', () => {
       values: {
         settings: { displayFormat: FieldDateDisplayFormat.USER_SETTINGS },
       },
-      countries,
     });
 
     expect(
@@ -142,7 +131,6 @@ describe('getNewFieldTypeSettingsFormAi', () => {
     const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.BOOLEAN,
       values: { defaultValue: true },
-      countries,
     });
 
     expect(typeSettingsFormAi?.values).toEqual({ defaultValue: 'true' });
@@ -155,7 +143,6 @@ describe('getNewFieldTypeSettingsFormAi', () => {
     const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.ADDRESS,
       values: { defaultValue: addressDefaultValue },
-      countries,
     });
 
     expect(typeSettingsFormAi?.values).toEqual({ defaultCountry: null });
@@ -176,7 +163,6 @@ describe('getNewFieldTypeSettingsFormAi', () => {
     const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.PHONES,
       values: { defaultValue: phonesDefaultValue },
-      countries,
     });
 
     expect(typeSettingsFormAi?.values).toEqual({ defaultCountry: 'DE' });
@@ -194,7 +180,6 @@ describe('getNewFieldTypeSettingsFormAi', () => {
       getNewFieldTypeSettingsFormAi({
         fieldType: FieldMetadataType.RATING,
         values: {},
-        countries,
       }),
     ).toBeUndefined();
   });

@@ -12,7 +12,6 @@ import {
   buildNewFieldSettingsFormAiIntegration,
   type NewFieldSettingsFormAiValues,
 } from '@/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration';
-import { useCountries } from '@/ui/input/components/internal/hooks/useCountries';
 import { type FieldMetadataType } from '~/generated-metadata/graphql';
 
 type SettingsDataModelNewFieldFormAiFormValues =
@@ -33,7 +32,6 @@ export const SettingsDataModelNewFieldFormAi = ({
     useFormContext<SettingsDataModelNewFieldFormAiFormValues>();
   useWatch({ control });
   const { activeObjectMetadataItems } = useFilteredObjectMetadataItems();
-  const countries = useCountries();
   const labelErrorMessage = getErrorMessageFromError(
     formState.errors.label?.message,
   );
@@ -66,7 +64,6 @@ export const SettingsDataModelNewFieldFormAi = ({
       integration={buildNewFieldSettingsFormAiIntegration({
         objectMetadataItem,
         objectMetadataItems: activeObjectMetadataItems,
-        countries,
         fieldType,
         values: getValues(),
         validationErrors: isNonEmptyString(labelErrorMessage)

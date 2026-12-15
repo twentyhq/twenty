@@ -27,7 +27,6 @@ import { type SettingsDataModelFieldMorphRelationFormValues } from '@/settings/d
 import { convertSettingsFormAiListToSelectOptions } from '@/settings/data-model/fields/forms/select/utils/convertSettingsFormAiListToSelectOptions';
 import {
   getNewFieldTypeSettingsFormAi,
-  type NewFieldTypeSettingsFormAiCountry,
   type NewFieldTypeSettingsFormAiValues,
 } from '@/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi';
 import {
@@ -234,7 +233,6 @@ const toFormulaExpression = (value: SettingsFormAiValue | undefined) => {
 export const buildNewFieldSettingsFormAiIntegration = ({
   objectMetadataItem,
   objectMetadataItems,
-  countries,
   fieldType,
   values,
   validationErrors,
@@ -245,7 +243,6 @@ export const buildNewFieldSettingsFormAiIntegration = ({
     'nameSingular' | 'labelSingular' | 'fields'
   >;
   objectMetadataItems: WorkspaceObjectMetadataItem[];
-  countries: NewFieldTypeSettingsFormAiCountry[];
   fieldType: FieldMetadataType;
   values: NewFieldSettingsFormAiValues;
   validationErrors: SettingsFormAiForm['validationErrors'];
@@ -270,7 +267,6 @@ export const buildNewFieldSettingsFormAiIntegration = ({
   const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
     fieldType,
     values,
-    countries,
   });
 
   return {

@@ -24,8 +24,8 @@ import { getDisplayFormatLabel } from '@/settings/data-model/fields/forms/date/u
 import { NUMBER_DATA_MODEL_SELECT_OPTIONS } from '@/settings/data-model/fields/forms/number/constants/NumberDataModelSelectOptions';
 import { NUMBER_MAXIMUM_DECIMALS } from '@/settings/data-model/fields/forms/number/constants/NumberMaximumDecimals';
 import { countryCodeToCallingCode } from '@/settings/data-model/fields/preview/utils/getPhonesFieldPreviewValue';
+import { buildCountries } from '@/ui/input/components/internal/country/utils/buildCountries';
 import { CURRENCIES } from '@/ui/input/components/internal/currency/constants/Currencies';
-import { type Country } from '@/ui/input/components/internal/types/Country';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { applySimpleQuotesToString } from '~/utils/string/applySimpleQuotesToString';
 import { stripSimpleQuotesFromString } from '~/utils/string/stripSimpleQuotesFromString';
@@ -57,11 +57,6 @@ type NewFieldTypeSettingsFormAi = {
     update: SettingsFormAiForm['values'],
   ) => NewFieldTypeSettingsFormAiValues;
 };
-
-export type NewFieldTypeSettingsFormAiCountry = Pick<
-  Country,
-  'countryCode' | 'countryName'
->;
 
 const findAllowedValue = <TValue extends string>({
   allowedValues,
@@ -391,12 +386,12 @@ const toCountryUpdate = <TCountryKey extends string>({
   isNull(value) ? '' : findAllowedValue({ allowedValues: countryKeys, value });
 
 const getAddressSettingsFormAi = ({
-  values: { defaultValue },
-  countries,
-}: {
-  values: Pick<NewFieldTypeSettingsFormAiValues, 'defaultValue'>;
-  countries: NewFieldTypeSettingsFormAiCountry[];
-}): NewFieldTypeSettingsFormAi => {
+  defaultValue,
+}: Pick<
+  NewFieldTypeSettingsFormAiValues,
+  'defaultValue'
+>): NewFieldTypeSettingsFormAi => {
+  const countries = buildCountries();
   const currentDefaultValue = isObject(defaultValue) ? defaultValue : undefined;
   const currentCountryName = stripSimpleQuotesFromString(
     currentDefaultValue?.addressCountry ?? '',
@@ -438,12 +433,12 @@ const getAddressSettingsFormAi = ({
 };
 
 const getPhonesSettingsFormAi = ({
-  values: { defaultValue },
-  countries,
-}: {
-  values: Pick<NewFieldTypeSettingsFormAiValues, 'defaultValue'>;
-  countries: NewFieldTypeSettingsFormAiCountry[];
-}): NewFieldTypeSettingsFormAi => {
+  defaultValue,
+}: Pick<
+  NewFieldTypeSettingsFormAiValues,
+  'defaultValue'
+>): NewFieldTypeSettingsFormAi => {
+  const countries = buildCountries();
   const currentDefaultValue = isObject(defaultValue) ? defaultValue : undefined;
   const currentCountryCode = stripSimpleQuotesFromString(
     currentDefaultValue?.primaryPhoneCountryCode ?? '',
@@ -490,11 +485,9 @@ const getPhonesSettingsFormAi = ({
 export const getNewFieldTypeSettingsFormAi = ({
   fieldType,
   values,
-  countries,
 }: {
   fieldType: FieldMetadataType;
   values: NewFieldTypeSettingsFormAiValues;
-  countries: NewFieldTypeSettingsFormAiCountry[];
 }): NewFieldTypeSettingsFormAi | undefined => {
   switch (fieldType) {
     case FieldMetadataType.NUMBER:
@@ -507,9 +500,9 @@ export const getNewFieldTypeSettingsFormAi = ({
     case FieldMetadataType.BOOLEAN:
       return getBooleanSettingsFormAi(values);
     case FieldMetadataType.ADDRESS:
-      return getAddressSettingsFormAi({ values, countries });
+      return getAddressSettingsFormAi(values);
     case FieldMetadataType.PHONES:
-      return getPhonesSettingsFormAi({ values, countries });
+      return getPhonesSettingsFormAi(values);
     default:
       return undefined;
   }
