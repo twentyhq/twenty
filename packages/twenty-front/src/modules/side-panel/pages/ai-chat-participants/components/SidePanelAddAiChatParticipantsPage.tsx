@@ -1,5 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Button } from 'twenty-ui/primitives/input';
@@ -11,6 +12,8 @@ import { useAiChatThreadMembers } from '@/ai-chat/threads/hooks/useAiChatThreadM
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { useCommandMenuItemWorkspaceSectionContext } from '@/command-menu-item/display/hooks/useCommandMenuItemWorkspaceSectionContext';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
@@ -37,10 +40,6 @@ const StyledMemberList = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[0.5]};
-`;
-
-const StyledSeparator = styled.div`
-  padding: ${themeCssVariables.spacing[0.5]} 0;
 `;
 
 export const SidePanelAddAiChatParticipantsPage = () => {
@@ -73,6 +72,17 @@ export const SidePanelAddAiChatParticipantsPage = () => {
   const { addParticipantsToAiChatThread, isAdding } =
     useAddParticipantsToAiChatThread();
   const { goBackFromSidePanel } = useSidePanelHistory();
+
+  const { icon: workspaceIcon } = useCommandMenuItemWorkspaceSectionContext();
+  const workspaceName = useAtomStateValue(
+    currentWorkspaceState,
+  )?.displayName?.trim();
+  const everyoneLabel = isNonEmptyString(workspaceName)
+    ? t`Everyone in ${workspaceName}`
+    : t`Everyone`;
+  const selectAllLabel = isNonEmptyString(search.trim())
+    ? t`Select all results`
+    : everyoneLabel;
 
   const candidateIds = candidates.map(
     ({ workspaceMember }) => workspaceMember.id,
@@ -165,14 +175,13 @@ export const SidePanelAddAiChatParticipantsPage = () => {
             <>
               <SidePanelAddAiChatParticipantsSelectAllItem
                 itemId={SELECT_ALL_ITEM_ID}
-                search={search}
+                label={selectAllLabel}
+                icon={workspaceIcon}
                 checked={allChecked}
                 indeterminate={visibleCheckedCount > 0 && !allChecked}
                 onToggle={toggleAll}
               />
-              <StyledSeparator>
-                <Separator />
-              </StyledSeparator>
+              <Separator />
             </>
           )}
           {candidates.map(({ workspaceMember, label }) => (

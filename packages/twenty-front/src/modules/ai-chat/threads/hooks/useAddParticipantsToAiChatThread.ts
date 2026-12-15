@@ -1,5 +1,6 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
+import { captureException } from '@sentry/react';
 import { useStore } from 'jotai';
 import { useCallback, useState } from 'react';
 import { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
@@ -68,6 +69,8 @@ export const useAddParticipantsToAiChatThread = () => {
 
           return false;
         }
+
+        captureException(error);
       } finally {
         setIsAdding(false);
       }

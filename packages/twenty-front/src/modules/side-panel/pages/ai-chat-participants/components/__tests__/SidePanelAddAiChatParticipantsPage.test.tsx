@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Provider as JotaiProvider } from 'jotai';
 import { MemoryRouter } from 'react-router-dom';
 import { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
+import { ToastProvider } from 'twenty-ui/components/feedback';
 
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -11,6 +12,7 @@ import { recordStoreFamilyState } from '@/object-record/record-store/states/reco
 import { SidePanelAddAiChatParticipantsPage } from '@/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage';
 import { aiChatParticipantsThreadIdComponentState } from '@/side-panel/states/aiChatParticipantsThreadIdComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
+import { AppToaster } from '@/ui/feedback/toast/components/AppToaster';
 import {
   jotaiStore,
   resetJotaiStore,
@@ -21,21 +23,10 @@ import {
 } from '~/testing/mock-data/users';
 
 const mutate = jest.fn();
-const enqueueToast = jest.fn();
-const goBackFromSidePanel = jest.fn();
 
 jest.mock('@apollo/client/react', () => ({
   ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => ({ mutate }),
-}));
-
-jest.mock('twenty-ui/components/feedback', () => ({
-  ...jest.requireActual('twenty-ui/components/feedback'),
-  useToast: () => ({ enqueueToast }),
-}));
-
-jest.mock('@/side-panel/hooks/useSidePanelHistory', () => ({
-  useSidePanelHistory: () => ({ goBackFromSidePanel }),
 }));
 
 const page = { instanceId: 'add-participants' };
@@ -68,7 +59,10 @@ const renderPage = (names = members) => {
     <JotaiProvider store={jotaiStore}>
       <SidePanelPageComponentInstanceContext.Provider value={page}>
         <MemoryRouter>
-          <SidePanelAddAiChatParticipantsPage />
+          <ToastProvider>
+            <AppToaster />
+            <SidePanelAddAiChatParticipantsPage />
+          </ToastProvider>
         </MemoryRouter>
       </SidePanelPageComponentInstanceContext.Provider>
     </JotaiProvider>,
@@ -78,8 +72,13 @@ const renderPage = (names = members) => {
 };
 
 describe('SidePanelAddAiChatParticipantsPage', () => {
+  beforeAll(() => {
+    if (typeof window.PointerEvent === 'undefined') {
+      Object.defineProperty(window, 'PointerEvent', { value: MouseEvent });
+    }
+  });
+
   beforeEach(() => {
-    window.PointerEvent ??= MouseEvent as typeof PointerEvent;
     jest.resetAllMocks();
     resetJotaiStore();
     jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
@@ -115,7 +114,10 @@ describe('SidePanelAddAiChatParticipantsPage', () => {
       threadId: 'thread',
       workspaceMemberIds: members,
     });
-    expect(goBackFromSidePanel).toHaveBeenCalled();
+    expect(jotaiStore.get(thread)?.writerWorkspaceMemberIds).toEqual([
+      'Writer',
+      ...members,
+    ]);
   });
 
   it('toggles only matching members and keeps hidden selections', async () => {
@@ -170,8 +172,8 @@ describe('SidePanelAddAiChatParticipantsPage', () => {
       'Writer',
       ...firstBatch,
     ]);
-    expect(enqueueToast).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'warning' }),
-    );
+    expect(
+      await screen.findByText('Some members could not be added.'),
+    ).toBeVisible();
   });
 });
