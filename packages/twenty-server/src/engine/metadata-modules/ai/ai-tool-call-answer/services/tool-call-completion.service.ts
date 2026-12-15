@@ -239,22 +239,28 @@ export class ToolCallCompletionService {
       return requestAuthContext;
     }
 
+    const resolveMemberAuthContext = async (
+      contextApplicationId: string | null,
+    ) => ({
+      ...(await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
+        workspaceId,
+        workspaceMemberId,
+        applicationId: contextApplicationId,
+      })),
+      userSessionVariant,
+    });
+
     try {
-      const memberAuthContext = {
-        ...(await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
-          workspaceId,
-          workspaceMemberId,
-          applicationId,
-        })),
-        userSessionVariant,
-      };
+      const memberAuthContext = await resolveMemberAuthContext(null);
 
       await this.sharingService.getCallerWritableThreadOrThrow({
         authContext: memberAuthContext,
         threadId,
       });
 
-      return memberAuthContext;
+      return isDefined(applicationId)
+        ? await resolveMemberAuthContext(applicationId)
+        : memberAuthContext;
     } catch (error) {
       if (
         error instanceof AuthException ||

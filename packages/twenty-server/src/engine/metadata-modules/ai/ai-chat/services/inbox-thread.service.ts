@@ -163,6 +163,16 @@ export class InboxThreadService {
     });
   }
 
+  hasThread({
+    workspaceId,
+    threadId,
+  }: Pick<
+    InboxThreadAccessArgs,
+    'workspaceId' | 'threadId'
+  >): Promise<boolean> {
+    return this.threadRepository.existsBy(workspaceId, { id: threadId });
+  }
+
   // The client picks a new chat's id, so its first message creates the thread.
   // An existing thread is left for the caller to check access to.
   async createThreadIfMissing({
@@ -173,9 +183,7 @@ export class InboxThreadService {
   }: InboxThreadAccessArgs & Omit<InboxThreadCreationArgs, 'id'>): Promise<
     InboxThreadCreationResult | undefined
   > {
-    if (
-      await this.threadRepository.existsBy(args.workspaceId, { id: threadId })
-    ) {
+    if (await this.hasThread({ workspaceId: args.workspaceId, threadId })) {
       return;
     }
 

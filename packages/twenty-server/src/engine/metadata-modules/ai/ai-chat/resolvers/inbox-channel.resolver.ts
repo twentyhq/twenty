@@ -204,29 +204,50 @@ export class InboxChannelResolver {
     return true;
   }
 
-  @Mutation(() => Boolean)
+  @Mutation(() => Boolean, {
+    deprecationReason: 'Use updateAgentChatThreadChannelInboxState instead',
+  })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   async markAgentChatThreadAsDoneInChannel(
     @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
   ): Promise<boolean> {
-    await this.triageService.applyToChannelCopy({
-      threadId,
-      change: { action: InboxAction.ARCHIVE },
+    await this.triageService.applyToChannelCopies({
+      threadIds: [threadId],
+      action: InboxAction.ARCHIVE,
       authContext: getAgentInboxCallerAuthContextOrThrow(),
     });
 
     return true;
   }
 
-  @Mutation(() => Boolean)
+  @Mutation(() => Boolean, {
+    deprecationReason: 'Use updateAgentChatThreadChannelInboxState instead',
+  })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   async snoozeAgentChatThreadInChannel(
     @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
     @Args('snoozedUntil', { type: () => Date }) snoozedUntil: Date,
   ): Promise<boolean> {
-    await this.triageService.applyToChannelCopy({
-      threadId,
-      change: { action: InboxAction.SNOOZE, snoozedUntil },
+    await this.triageService.applyToChannelCopies({
+      threadIds: [threadId],
+      action: InboxAction.SNOOZE,
+      snoozedUntil,
+      authContext: getAgentInboxCallerAuthContextOrThrow(),
+    });
+
+    return true;
+  }
+
+  @Mutation(() => Boolean, {
+    deprecationReason: 'Use updateAgentChatThreadChannelInboxState instead',
+  })
+  @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
+  async reopenAgentChatThreadInChannel(
+    @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
+  ): Promise<boolean> {
+    await this.triageService.applyToChannelCopies({
+      threadIds: [threadId],
+      action: InboxAction.MOVE_TO_INBOX,
       authContext: getAgentInboxCallerAuthContextOrThrow(),
     });
 
@@ -235,12 +256,17 @@ export class InboxChannelResolver {
 
   @Mutation(() => Boolean)
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
-  async reopenAgentChatThreadInChannel(
-    @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
+  async updateAgentChatThreadChannelInboxState(
+    @Args('threadIds', { type: () => [UUIDScalarType] }) threadIds: string[],
+    @Args('action', { type: () => InboxAction })
+    action: InboxAction,
+    @Args('snoozedUntil', { type: () => Date, nullable: true })
+    snoozedUntil: Date | null,
   ): Promise<boolean> {
-    await this.triageService.applyToChannelCopy({
-      threadId,
-      change: { action: InboxAction.MOVE_TO_INBOX },
+    await this.triageService.applyToChannelCopies({
+      threadIds,
+      action,
+      snoozedUntil,
       authContext: getAgentInboxCallerAuthContextOrThrow(),
     });
 

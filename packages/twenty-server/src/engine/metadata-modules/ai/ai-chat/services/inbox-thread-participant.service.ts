@@ -1,7 +1,8 @@
 import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { In } from 'typeorm';
 
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -35,6 +36,8 @@ import {
   AgentHistoryWorkspaceStorageService,
 } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import {
   AiException,
   AiExceptionCode,
@@ -162,13 +165,14 @@ export class InboxThreadParticipantService {
     private readonly delayedJobsQueueService: MessageQueueService,
     private readonly threadAccessService: InboxThreadAccessService,
     private readonly storageService: AgentHistoryWorkspaceStorageService,
+    private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
 
   async updateInboxState({
     threadIds,
     action,
     snoozedUntil,
-    writeThread,
+    writeChannelCopies,
     workspaceId,
     workspaceMemberId,
     isArchivedOnlyIfFollowing = false,
@@ -176,7 +180,7 @@ export class InboxThreadParticipantService {
     threadIds: string[];
     action: InboxAction;
     snoozedUntil: Date | null;
-    writeThread?: InboxThreadWriteStep;
+    writeChannelCopies?: (context: AgentHistoryStorageContext) => Promise<void>;
     isArchivedOnlyIfFollowing?: boolean;
   }): Promise<InboxThreadParticipantDTO[]> {
     const isArchiveIfFollowing =
@@ -236,7 +240,8 @@ export class InboxThreadParticipantService {
       buildExtraParameters: () =>
         buildInboxActionStampParameters({ action, snoozedUntil: snoozeEnd }),
       writeThread:
-        action === InboxAction.UNSUBSCRIBE ? assertIsNotAssignee : writeThread,
+        action === InboxAction.UNSUBSCRIBE ? assertIsNotAssignee : undefined,
+      writeChannelCopies,
     });
   }
 
@@ -355,17 +360,40 @@ export class InboxThreadParticipantService {
     });
   }
 
-  async isFollowing(args: InboxThreadAccessArgs): Promise<boolean> {
-    await this.sharingService.assertHasMentionResolutionOrThrow(
-      args.workspaceId,
-    );
+  async findFollowedThreadIds({
+    workspaceId,
+    workspaceMemberId,
+    threadIds,
+  }: Omit<InboxThreadAccessArgs, 'threadId'> & {
+    threadIds: string[];
+  }): Promise<Set<string>> {
+    if (!isNonEmptyArray(threadIds)) {
+      return new Set();
+    }
 
-    const participant = await this.threadRepository.query(
-      args.workspaceId,
-      ({ manager, table }) => this.findOne({ manager, table, ...args }),
-    );
+    await this.sharingService.assertHasMentionResolutionOrThrow(workspaceId);
 
-    return participant?.isSubscribed ?? false;
+    const followedParticipants =
+      await this.workspaceOrmManager.executeInWorkspaceContext(
+        () =>
+          this.workspaceOrmManager
+            .getRepositoryWithoutPermissionChecks<InboxThreadParticipantRow>(
+              'inboxThreadParticipant',
+            )
+            .find({
+              select: ['threadId'],
+              where: {
+                workspaceMemberId,
+                threadId: In(threadIds),
+                isSubscribed: true,
+              },
+              withDeleted: true,
+            }),
+        buildSystemAuthContext(workspaceId),
+        { lite: true },
+      );
+
+    return new Set(followedParticipants.map(({ threadId }) => threadId));
   }
 
   // For the row written along with a new thread
@@ -607,12 +635,14 @@ export class InboxThreadParticipantService {
     buildQuery,
     buildExtraParameters = () => [],
     writeThread,
+    writeChannelCopies,
   }: Omit<InboxThreadAccessArgs, 'threadId'> & {
     threadIds: string[];
     isEveryRowRequired?: boolean;
     buildQuery: BuildParticipantWriteQuery;
     buildExtraParameters?: () => unknown[];
     writeThread?: InboxThreadWriteStep;
+    writeChannelCopies?: (context: AgentHistoryStorageContext) => Promise<void>;
   }): Promise<InboxThreadParticipantRow[]> {
     const writes = await this.threadRepository.query(
       workspaceId,
@@ -650,6 +680,8 @@ export class InboxThreadParticipantService {
             throwInboxThreadNotFound();
           }
         }
+
+        await writeChannelCopies?.({ manager, table });
 
         const createdParticipants = writes
           .filter(({ before }) => !isDefined(before))
