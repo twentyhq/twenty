@@ -52,6 +52,7 @@ import { isObjectOperationDisabledToPrincipals } from 'src/engine/permissions/in
 import { canRelatedRecordPathExtendAccessToObject } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access-to-object.util';
 import { areRecordIdsReadableByPrincipals } from 'src/engine/permissions/internal/role/utils/are-record-ids-readable-by-principals.util';
 import { canRelatedRecordPathExtendAccess } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access.util';
+import { canRelatedRecordPathGrantSomeRecords } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-grant-some-records.util';
 import { type RelatedRecordPathUnreadableNestedField } from 'src/engine/permissions/internal/related-record-path/utils/find-related-record-path-unreadable-nested-fields.util';
 import { buildRecordShareOrPrivateRecordAccessSQLCondition } from 'src/engine/permissions/internal/combine/utils/build-record-share-or-private-record-access-sql-condition.util';
 import { combineSQLConditionOutcomesWithOr } from 'src/engine/permissions/internal/record-permission-repository/utils/combine-sql-condition-outcomes-with-or.util';
@@ -194,6 +195,22 @@ export class RecordPermissionsReadService {
       return false;
     }
 
+    return this.canRequestAccessSomeRecords({
+      request,
+      shouldFollowRelatedRecordPaths: true,
+      visitedObjectMetadataIds: new Set(),
+    });
+  }
+
+  private async canRequestAccessSomeRecords({
+    request,
+    shouldFollowRelatedRecordPaths,
+    visitedObjectMetadataIds,
+  }: {
+    request: PermissionsObjectAccessRequest;
+    shouldFollowRelatedRecordPaths: boolean;
+    visitedObjectMetadataIds: Set<string>;
+  }): Promise<boolean> {
     if (
       isObjectOperationDisabledToPrincipals(request) ||
       isObjectOperationDeniedToPrincipals(request)
@@ -203,8 +220,19 @@ export class RecordPermissionsReadService {
 
     if (
       canAllRecordsAccessOperation(request) ||
-      canRlsAccessOperation(request) ||
-      canRelatedRecordPathExtendAccess(request)
+      canRlsAccessOperation(request)
+    ) {
+      return true;
+    }
+
+    if (
+      shouldFollowRelatedRecordPaths &&
+      (await canRelatedRecordPathGrantSomeRecords({
+        request,
+        visitedObjectMetadataIds,
+        canAccessSourceRecords: (sourceArgs) =>
+          this.canRequestAccessSomeRecords(sourceArgs),
+      }))
     ) {
       return true;
     }
