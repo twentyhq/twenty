@@ -20,10 +20,14 @@ const INBOUND_CALL: AlloCallCompletedEvent = {
   transcriptions: [],
 };
 
-const build = (call: Partial<AlloCallCompletedEvent> = {}) =>
+const build = (
+  call: Partial<AlloCallCompletedEvent> = {},
+  personName: string | null = null,
+) =>
   buildAlloCallSyncFields({
     call: { ...INBOUND_CALL, ...call },
     applicationId: 'application-1',
+    personName,
   });
 
 describe('buildAlloCallSyncFields', () => {
@@ -51,6 +55,13 @@ describe('buildAlloCallSyncFields', () => {
       direction: 'OUTBOUND',
       title: 'Call with +447700900000',
     });
+  });
+
+  it('should name the call after the linked person over the name Allo sent', () => {
+    expect(build({}, 'Marie Curie').title).toBe('Call with Marie Curie');
+    expect(build({ fromName: null }, 'Marie Curie').title).toBe(
+      'Call with Marie Curie',
+    );
   });
 
   it.each([

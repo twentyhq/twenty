@@ -135,6 +135,7 @@ describe('AlloCallSyncService', () => {
       outcome: 'CREATED',
       createdParticipantCount: 2,
       createdTargetCount: 1,
+      personName: null,
     });
     expect(twenty.fake.list('calls')).toEqual([
       {
@@ -179,11 +180,37 @@ describe('AlloCallSyncService', () => {
       outcome: 'UPDATED',
       createdParticipantCount: 0,
       createdTargetCount: 0,
+      personName: null,
     });
     expect(twenty.fake.list('calls')).toEqual([
       expect.objectContaining({ title: 'Call with Marie Martin' }),
     ]);
     expect(twenty.fake.list('callParticipants')).toHaveLength(2);
+  });
+
+  it('should name the call after the linked person', async () => {
+    resetFakeTwenty({
+      people: [{ ...MARIE, name: { firstName: 'Marie', lastName: 'Curie' } }],
+    });
+
+    await expect(syncCall(UNNAMED_CALL)).resolves.toMatchObject({
+      personName: 'Marie Curie',
+    });
+    expect(twenty.fake.list('calls')).toEqual([
+      expect.objectContaining({ title: 'Call with Marie Curie' }),
+    ]);
+  });
+
+  it('should fall back on the number when the linked person has no name', async () => {
+    resetFakeTwenty({
+      people: [{ ...MARIE, name: { firstName: '', lastName: '' } }],
+    });
+
+    await syncCall(UNNAMED_CALL);
+
+    expect(twenty.fake.list('calls')).toEqual([
+      expect.objectContaining({ title: 'Call with +33 6 12 34 56 78' }),
+    ]);
   });
 
   it('should leave a call in the trash alone', async () => {
@@ -196,6 +223,7 @@ describe('AlloCallSyncService', () => {
       outcome: 'SKIPPED_DELETED',
       createdParticipantCount: 0,
       createdTargetCount: 0,
+      personName: null,
     });
     expect(twenty.fake.list('calls')).toEqual([
       { id: CALL_ID, title: 'Kept', deletedAt: '2026-12-09' },
@@ -248,6 +276,7 @@ describe('AlloCallSyncService', () => {
       outcome: 'CREATED',
       createdParticipantCount: 0,
       createdTargetCount: 1,
+      personName: null,
     });
   });
 
@@ -764,6 +793,7 @@ describe('AlloCallSyncService', () => {
         outcome: 'CREATED',
         createdParticipantCount: 2,
         createdTargetCount: 0,
+        personName: null,
       });
       expect(getExternalPersonId()).toBeNull();
     });

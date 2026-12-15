@@ -39,6 +39,8 @@ const CREATE_MUTATION_BY_CALL_CHILD_COLLECTION = {
 type CallChildCollection =
   keyof typeof CREATE_MUTATION_BY_CALL_CHILD_COLLECTION;
 
+type PersonName = { firstName?: string | null; lastName?: string | null };
+
 type CallFilter = {
   id: { eq: string };
   deletedAt?: { is: 'NOT_NULL' };
@@ -67,23 +69,8 @@ export class AlloCallSyncService {
   }: {
     call: AlloCallCompletedEvent;
     answeredAt?: string;
-  }): Promise<AlloCallSyncResult> {
+  }): Promise<AlloCallSyncResult & { personName: string | null }> {
     const callId = getAlloCallId(call.id);
-    const outcome = await this.upsertCallOrThrow({
-      callId,
-      fields: {
-        ...buildAlloCallSyncFields({
-          call,
-          applicationId: this.applicationId,
-        }),
-        ...(isNonEmptyString(answeredAt) && { answeredAt }),
-      },
-    });
-
-    if (outcome === 'SKIPPED_DELETED') {
-      return { outcome, createdParticipantCount: 0, createdTargetCount: 0 };
-    }
-
     const externalParty = getAlloCallExternalParty(call);
     const [personId, workspaceMemberId] = await Promise.all([
       this.personMatchingService.findOrCreatePersonIdOrThrow({
@@ -98,6 +85,29 @@ export class AlloCallSyncService {
         call.userEmail,
       ),
     ]);
+    const personName = isDefined(personId)
+      ? await this.findPersonNameOrThrow(personId)
+      : null;
+    const outcome = await this.upsertCallOrThrow({
+      callId,
+      fields: {
+        ...buildAlloCallSyncFields({
+          call,
+          applicationId: this.applicationId,
+          personName,
+        }),
+        ...(isNonEmptyString(answeredAt) && { answeredAt }),
+      },
+    });
+
+    if (outcome === 'SKIPPED_DELETED') {
+      return {
+        outcome,
+        createdParticipantCount: 0,
+        createdTargetCount: 0,
+        personName,
+      };
+    }
 
     const createdParticipantCount = await this.createMissingRecordsOrThrow({
       collection: 'callParticipants',
@@ -115,7 +125,37 @@ export class AlloCallSyncService {
         })
       : 0;
 
-    return { outcome, createdParticipantCount, createdTargetCount };
+    return {
+      outcome,
+      createdParticipantCount,
+      createdTargetCount,
+      personName,
+    };
+  }
+
+  private async findPersonNameOrThrow(
+    personId: string,
+  ): Promise<string | null> {
+    const { people } = await this.coreApiClient.query({
+      people: {
+        __args: { filter: { id: { eq: personId } }, first: 1 },
+        edges: {
+          node: { id: true, name: { firstName: true, lastName: true } },
+        },
+      },
+    });
+
+    if (!isDefined(people)) {
+      throw new Error('People query returned no connection');
+    }
+
+    const name: PersonName | undefined = people.edges[0]?.node.name;
+    const fullName = [name?.firstName, name?.lastName]
+      .filter(isNonEmptyString)
+      .join(' ')
+      .trim();
+
+    return isNonEmptyString(fullName) ? fullName : null;
   }
 
   // Same targets core gives emails and meetings: the person, their company and their opportunities

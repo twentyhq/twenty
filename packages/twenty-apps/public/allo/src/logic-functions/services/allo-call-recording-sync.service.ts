@@ -44,10 +44,12 @@ export class AlloCallRecordingSyncService {
     call,
     callId,
     summary,
+    personName,
   }: {
     call: AlloCallCompletedEvent;
     callId: string;
     summary: string | null;
+    personName: string | null;
   }): Promise<AlloCallRecordingSyncResult> {
     if (
       !call.hasRecording &&
@@ -68,7 +70,7 @@ export class AlloCallRecordingSyncService {
     }
 
     const fields: CallRecordingSyncFields = {
-      ...buildAlloCallTitleAndTimes(call),
+      ...buildAlloCallTitleAndTimes({ call, personName }),
       status: 'COMPLETED',
       externalRecordingId: call.id,
       callId,
