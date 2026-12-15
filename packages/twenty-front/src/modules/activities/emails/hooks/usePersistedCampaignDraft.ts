@@ -29,7 +29,7 @@ export const usePersistedCampaignDraft = <TDraft extends object>({
   const { draft, updateDraft, flush, draftResyncKey } = useRecordSeededDraft({
     upstreamDraft: initialDraft(),
     onPersist: (nextDraft) => {
-      return updateOneRecord<MessageCampaign>({
+      updateOneRecord<MessageCampaign>({
         objectNameSingular: StandardObjectNameSingular.MessageCampaign,
         idToUpdate: campaignId,
         updateOneRecordInput: toUpdateOneRecordInput(nextDraft),

@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 
-import { createSaveQueue } from '@/object-record/record-seeded-draft/utils/createSaveQueue';
-
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 const PERSIST_DEBOUNCE_MS = 500;
 
 type UseRecordSeededDraftArgs<TDraft extends object> = {
   upstreamDraft: TDraft;
-  onPersist: (draft: TDraft) => void | Promise<unknown>;
+  onPersist: (draft: TDraft) => void;
   persistDebounceMs?: number;
   // Changing it reseeds the draft and drops any pending persist of the previous record.
   resetKey?: string;
@@ -36,10 +34,6 @@ export const useRecordSeededDraft = <TDraft extends object>({
   const [resyncCount, setResyncCount] = useState(0);
   const [resetGeneration, setResetGeneration] = useState(0);
   const [hasUncommittedEdit, setHasUncommittedEdit] = useState(false);
-  const [isSavePending, setIsSavePending] = useState(false);
-  const [saveQueue] = useState(() =>
-    createSaveQueue({ onPendingChange: setIsSavePending }),
-  );
 
   // Cancelling the timer during render is unsafe, so each persist carries its reset generation and is dropped once stale.
   // A counter rather than the key, so going A to B back to A still drops A's first pending persist.
@@ -52,7 +46,7 @@ export const useRecordSeededDraft = <TDraft extends object>({
         return;
       }
 
-      saveQueue.run(() => onPersist(draftToPersist));
+      onPersist(draftToPersist);
     },
     persistDebounceMs,
   );
@@ -68,7 +62,6 @@ export const useRecordSeededDraft = <TDraft extends object>({
     const isDraftPristine =
       !hasUncommittedEdit &&
       !persistDebounced.isPending() &&
-      !isSavePending &&
       isDeeplyEqual(draft, lastUpstreamDraft);
 
     setLastUpstreamDraft(upstreamDraft);
@@ -106,7 +99,6 @@ export const useRecordSeededDraft = <TDraft extends object>({
     isDirty:
       hasUncommittedEdit ||
       persistDebounced.isPending() ||
-      isSavePending ||
       !isDeeplyEqual(draft, lastUpstreamDraft),
     draftResyncKey: resyncCount,
   };

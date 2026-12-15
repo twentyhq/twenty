@@ -50,9 +50,7 @@ type RichTextFieldEditorProps = {
   recordId: string;
   objectNameSingular: string;
   fieldName: string;
-  onPersistBody?: (
-    richTextValue: FieldRichTextValue,
-  ) => void | Promise<unknown>;
+  onPersistBody?: (richTextValue: FieldRichTextValue) => void;
   onFocus?: () => void;
   onBlur?: () => void;
   editorRef?: React.MutableRefObject<Editor | null>;
@@ -167,10 +165,11 @@ export const RichTextFieldEditor = ({
         };
 
         if (onPersistBody) {
-          return onPersistBody(richTextValue);
+          onPersistBody(richTextValue);
+          return;
         }
 
-        return updateOneRecord({
+        updateOneRecord({
           idToUpdate: recordId,
           objectNameSingular,
           updateOneRecordInput: { [fieldName]: richTextValue },

@@ -28,7 +28,7 @@ describe('useRecordSeededDraft', () => {
   afterEach(() => {
     jest.runOnlyPendingTimers();
     jest.useRealTimers();
-    jest.resetAllMocks();
+    jest.clearAllMocks();
   });
 
   it('should adopt a remote change when the draft is pristine', () => {
@@ -42,14 +42,16 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draftResyncKey).not.toBe(initialResyncKey);
   });
 
-  it('should keep the local draft when its own persist echoes back', async () => {
+  it('should keep the local draft when its own persist echoes back', () => {
     const { result, rerender } = renderDraftHook({ subject: '' });
 
     act(() => {
       result.current.updateDraft({ subject: 'Typed locally' });
     });
 
-    await act(async () => jest.runOnlyPendingTimers());
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
 
     expect(mockPersist).toHaveBeenCalledWith({ subject: 'Typed locally' });
 
@@ -61,7 +63,7 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draftResyncKey).toBe(resyncKeyBeforeEcho);
   });
 
-  it('should let unsaved local edits win over a concurrent remote change', async () => {
+  it('should let unsaved local edits win over a concurrent remote change', () => {
     const { result, rerender } = renderDraftHook({ subject: '' });
 
     act(() => {
@@ -73,19 +75,21 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draft.subject).toBe('Typed locally');
     expect(result.current.isDirty).toBe(true);
 
-    await act(async () => jest.runOnlyPendingTimers());
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
 
     expect(mockPersist).toHaveBeenCalledWith({ subject: 'Typed locally' });
   });
 
-  it('should adopt a remote change arriving after local edits were persisted and echoed', async () => {
+  it('should adopt a remote change arriving after local edits were persisted and echoed', () => {
     const { result, rerender } = renderDraftHook({ subject: '' });
 
     act(() => {
       result.current.updateDraft({ subject: 'Typed locally' });
     });
 
-    await act(async () => {
+    act(() => {
       jest.runOnlyPendingTimers();
     });
 
@@ -97,33 +101,6 @@ describe('useRecordSeededDraft', () => {
 
     expect(result.current.draft.subject).toBe('Updated remotely afterwards');
     expect(result.current.draftResyncKey).not.toBe(resyncKeyAfterEcho);
-  });
-
-  it('should send one save at a time and ignore the late echo of an older one', async () => {
-    let finishFirstSave = () => {};
-
-    mockPersist.mockImplementationOnce(
-      () => new Promise<void>((resolve) => (finishFirstSave = resolve)),
-    );
-
-    const { result, rerender } = renderDraftHook({ subject: '' });
-
-    act(() => {
-      result.current.updateDraft({ subject: 'First' });
-      jest.runOnlyPendingTimers();
-      result.current.updateDraft({ subject: 'First, second' });
-      jest.runOnlyPendingTimers();
-    });
-
-    expect(mockPersist).toHaveBeenCalledTimes(1);
-
-    rerender({ subject: 'First' });
-
-    expect(result.current.draft.subject).toBe('First, second');
-
-    await act(async () => finishFirstSave());
-
-    expect(mockPersist).toHaveBeenLastCalledWith({ subject: 'First, second' });
   });
 
   it('should flush the pending persist on unmount', () => {
@@ -185,7 +162,7 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draft.subject).toBe('Record A body');
   });
 
-  it('should hold off adoption between markDirty and the serialized update', async () => {
+  it('should hold off adoption between markDirty and the serialized update', () => {
     const { result, rerender } = renderDraftHook({ subject: 'Initial' });
 
     act(() => {
@@ -202,7 +179,9 @@ describe('useRecordSeededDraft', () => {
       result.current.updateDraft({ subject: 'Serialized local edit' });
     });
 
-    await act(async () => jest.runOnlyPendingTimers());
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
 
     expect(mockPersist).toHaveBeenCalledWith({
       subject: 'Serialized local edit',

@@ -63,7 +63,7 @@ export const FieldWidgetTextEditor = ({
 
       setFieldValue(text);
 
-      return updateOneRecord({
+      updateOneRecord({
         objectNameSingular: objectMetadataItem.nameSingular,
         idToUpdate: recordId,
         updateOneRecordInput: {

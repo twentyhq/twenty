@@ -20,6 +20,7 @@ import { computeOptimisticRecordFromInput } from '@/object-record/utils/computeO
 import { getUpdatedFieldsFromRecordInput } from '@/object-record/utils/getUpdatedFieldsFromRecordInput';
 import { getUpdateOneRecordMutationResponseField } from '@/object-record/utils/getUpdateOneRecordMutationResponseField';
 import { sanitizeRecordInput } from '@/object-record/utils/sanitizeRecordInput';
+import { trackLatestRecordUpdate } from '@/object-record/utils/trackLatestRecordUpdate';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isNull } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
@@ -81,6 +82,8 @@ export const useUpdateOneRecord = () => {
           },
         },
       });
+
+    const recordUpdate = trackLatestRecordUpdate(idToUpdate);
 
     const optimisticRecordInput =
       optimisticRecord ??
@@ -192,14 +195,24 @@ export const useUpdateOneRecord = () => {
           idToUpdate,
           input: sanitizedInput,
         },
+        // Written by hand so a late reply to an older update never overwrites a newer value.
+        fetchPolicy: 'no-cache',
         update: (cache, { data }) => {
           const record = (data as Record<string, any>)?.[mutationResponseField];
-          if (!isDefined(record)) {
+          if (!isDefined(record) || recordUpdate.isSuperseded()) {
             return;
           }
 
           const recordToUpsert = getRecordFromRecordNode({
             recordNode: record,
+          });
+          updateRecordFromCache({
+            objectMetadataItems,
+            objectMetadataItem,
+            cache,
+            record: recordToUpsert,
+            recordGqlFields: computedRecordGqlFields,
+            objectPermissionsByObjectMetadataId,
           });
           upsertRecordsInStore({ partialRecords: [recordToUpsert] });
 
@@ -215,7 +228,7 @@ export const useUpdateOneRecord = () => {
         },
       })
       .catch((error: Error) => {
-        if (!shouldHandleOptimisticCache) {
+        if (!shouldHandleOptimisticCache || recordUpdate.isSuperseded()) {
           throw error;
         }
         const cachedRecordKeys = new Set(Object.keys(cachedRecord));
