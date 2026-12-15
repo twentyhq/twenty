@@ -48,7 +48,7 @@ export const DashboardRelationFilterRecordPicker = ({
 
   const relationFilterValue = parseRelationFilterValue(filterValue.value);
 
-  const { loading, filteredSelectedRecords, recordsToSelect } =
+  const { loading, selectedRecords, filteredSelectedRecords, recordsToSelect } =
     useRecordsForSelect({
       searchFilterText: searchFilter,
       selectedIds: relationFilterValue.selectedRecordIds,
@@ -61,8 +61,22 @@ export const DashboardRelationFilterRecordPicker = ({
     targetObjectMetadataItem.nameSingular ===
       StandardObjectNameSingular.WorkspaceMember &&
     normalizeSearchText(t`Me`).includes(normalizeSearchText(searchFilter));
+  const unknownRecordIds =
+    loading ||
+    !normalizeSearchText(t`Unknown record`).includes(
+      normalizeSearchText(searchFilter),
+    )
+      ? []
+      : relationFilterValue.selectedRecordIds.filter(
+          (selectedRecordId) =>
+            !selectedRecords.some(({ id }) => id === selectedRecordId),
+        );
   const records = [...filteredSelectedRecords, ...recordsToSelect];
-  const hasNoResults = !loading && !isMeVisible && !isNonEmptyArray(records);
+  const hasNoResults =
+    !loading &&
+    !isMeVisible &&
+    !isNonEmptyArray(unknownRecordIds) &&
+    !isNonEmptyArray(records);
 
   const handleSelectedItemIdsChange = (selectedItemIds: string[]) => {
     setDashboardFilterValue({
@@ -104,6 +118,21 @@ export const DashboardRelationFilterRecordPicker = ({
               {t`Me`}
             </Dropdown.OptionItem>
           )}
+          {unknownRecordIds.map((unknownRecordId) => (
+            <Dropdown.OptionItem
+              key={unknownRecordId}
+              value={unknownRecordId}
+              startIcon={
+                <Avatar
+                  colorSeed={unknownRecordId}
+                  name={t`Unknown record`}
+                  size="md"
+                />
+              }
+            >
+              {t`Unknown record`}
+            </Dropdown.OptionItem>
+          ))}
           {records.map((record) => (
             <Dropdown.OptionItem
               key={record.id}

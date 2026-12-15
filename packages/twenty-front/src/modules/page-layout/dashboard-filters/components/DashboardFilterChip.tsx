@@ -1,7 +1,6 @@
 import { DashboardDateFilterChip } from '@/page-layout/dashboard-filters/components/DashboardDateFilterChip';
 import { DashboardRelationFilterChip } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterChip';
 import { DashboardSelectFilterChip } from '@/page-layout/dashboard-filters/components/DashboardSelectFilterChip';
-import { assertUnreachable } from 'twenty-shared/utils';
 import {
   type PageLayoutFilter,
   PageLayoutFilterType,
@@ -30,6 +29,6 @@ export const DashboardFilterChip = ({ filter }: DashboardFilterChipProps) => {
     case PageLayoutFilterType.RELATION:
       return <DashboardRelationFilterChip relationFilter={filter} />;
     default:
-      return assertUnreachable(filter.type);
+      return null;
   }
 };

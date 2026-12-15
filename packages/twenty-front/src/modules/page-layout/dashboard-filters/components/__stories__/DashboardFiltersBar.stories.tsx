@@ -416,6 +416,14 @@ export const RelationFilterKeepsRecordsItCannotFind: Story = {
     await waitFor(() =>
       expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull(),
     );
+
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Unknown record' }),
+    );
+    await waitFor(() =>
+      expect(canvas.queryByText(': Unknown record')).toBeNull(),
+    );
+    expect(canvas.getByRole('button', { name: 'Reset' })).toBeVisible();
   },
 };
 
