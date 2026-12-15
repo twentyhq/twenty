@@ -12,7 +12,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 const TYPE_DESCRIPTIONS: Partial<
   Record<SettingsFormAiEditableField['type'], string>
 > = {
-  ICON: ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper.',
+  ICON: ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper. Whenever you fill or rename the form, also set one that matches what it describes.',
   LIST: ' The whole list, in order: include every item to keep.',
   MULTI_SELECT: ' The whole selection, in order: include every option to keep.',
 };
@@ -93,7 +93,7 @@ export const createUpdateFormFieldsTool = ({
   onUpdate: (update: SettingsFormAiForm['values']) => void;
 }) => ({
   description:
-    "Put values in the person's form when you finish. Pass only the fields to change; each value replaces the whole field.",
+    "Put values in the person's form when you finish. They stay unsaved until the person saves the form. Pass only the fields to change; each value replaces the whole field.",
   inputSchema: z
     .object(
       Object.fromEntries(
@@ -132,7 +132,7 @@ export const createUpdateFormFieldsTool = ({
 
     return {
       success: true,
-      message: `Sent to the form: ${updatedFields.map(({ label }) => label).join(', ')}.`,
+      message: `Sent to the form: ${updatedFields.map(({ label }) => label).join(', ')}. The person saves it themselves.`,
     };
   },
 });

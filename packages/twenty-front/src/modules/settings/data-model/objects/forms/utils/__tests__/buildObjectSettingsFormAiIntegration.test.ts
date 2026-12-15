@@ -2,7 +2,6 @@ import { buildObjectSettingsFormAiIntegration } from '@/settings/data-model/obje
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const company = getMockObjectMetadataItemOrThrow('company');
-const person = getMockObjectMetadataItemOrThrow('person');
 
 const buildIntegration = (onUpdate = jest.fn()) =>
   buildObjectSettingsFormAiIntegration({
@@ -37,59 +36,6 @@ describe('buildObjectSettingsFormAiIntegration', () => {
       ],
     });
   });
-
-  it('should leave out the color and Name field of an existing standard object', () => {
-    const { editableFields, values, context, isAutoSaved } =
-      buildObjectSettingsFormAiIntegration({
-        objectMetadataItems: [company, person],
-        existingObject: {
-          id: company.id,
-          isCustom: false,
-          isLabelSyncedWithName: true,
-        },
-        values: { labelSingular: 'Company', labelPlural: 'Companies' },
-        validationErrors: [],
-        onUpdate: jest.fn(),
-      });
-    const editableFieldNames = [
-      'labelSingular',
-      'labelPlural',
-      'icon',
-      'description',
-    ];
-
-    expect(editableFields.map(({ name }) => name)).toEqual(editableFieldNames);
-    expect(Object.keys(values)).toEqual(editableFieldNames);
-    expect(context).toEqual({
-      doLabelsRenameApi: false,
-      existingObjects: [
-        expect.objectContaining({ nameSingular: person.nameSingular }),
-      ],
-    });
-    expect(isAutoSaved).toBe(true);
-  });
-
-  it.each([
-    { isLabelSyncedWithName: true, doLabelsRenameApi: true },
-    { isLabelSyncedWithName: false, doLabelsRenameApi: false },
-  ])(
-    'should say whether new labels rename a custom object in the API ($doLabelsRenameApi)',
-    ({ isLabelSyncedWithName, doLabelsRenameApi }) => {
-      const { context } = buildObjectSettingsFormAiIntegration({
-        objectMetadataItems: [company],
-        existingObject: {
-          id: 'custom-object-id',
-          isCustom: true,
-          isLabelSyncedWithName,
-        },
-        values: {},
-        validationErrors: [],
-        onUpdate: jest.fn(),
-      });
-
-      expect(context).toMatchObject({ doLabelsRenameApi });
-    },
-  );
 
   it('should turn an update into form values', () => {
     const onUpdate = jest.fn();

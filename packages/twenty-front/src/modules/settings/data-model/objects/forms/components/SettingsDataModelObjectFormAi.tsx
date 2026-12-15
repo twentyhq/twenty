@@ -3,7 +3,6 @@ import { isUndefined } from '@sniptt/guards';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
-import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
@@ -16,29 +15,22 @@ import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-mod
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 type SettingsDataModelObjectFormAiProps = {
-  objectMetadataItem?: EnrichedObjectMetadataItem;
   conflictingObjectMetadataItem?: EnrichedObjectMetadataItem;
-  onNewDirtyField: (params: { hadUnsavedChanges: boolean }) => void;
+  onNewDirtyField: () => void;
 };
 
 export const SettingsDataModelObjectFormAi = ({
-  objectMetadataItem,
   conflictingObjectMetadataItem,
   onNewDirtyField,
 }: SettingsDataModelObjectFormAiProps) => {
   const { t } = useLingui();
-  const { control, getFieldState, getValues, setValue } =
+  const { control, getValues, setValue } =
     useFormContext<SettingsDataModelObjectAboutFormValues>();
   useWatch({ control });
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
-  const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
   const { fillObjectNamesFromLabels } = useFillObjectNamesFromLabels();
 
   const handleUpdate = (update: Partial<ObjectSettingsFormAiValues>) => {
-    const hadUnsavedChanges = typedObjectEntries(getValues()).some(
-      ([name]) => getFieldState(name).isDirty,
-    );
-
     for (const [name, value] of typedObjectEntries(update)) {
       if (!isUndefined(value)) {
         setValue(name, value, { shouldDirty: true });
@@ -53,20 +45,13 @@ export const SettingsDataModelObjectFormAi = ({
       fillObjectNamesFromLabels({ labelSingular, labelPlural });
     }
 
-    onNewDirtyField({ hadUnsavedChanges });
+    onNewDirtyField();
   };
 
   return (
     <SettingsFormAi
       integration={buildObjectSettingsFormAiIntegration({
         objectMetadataItems,
-        existingObject: isDefined(objectMetadataItem)
-          ? {
-              id: objectMetadataItem.id,
-              isCustom: getIsMetadataItemCustom(objectMetadataItem),
-              isLabelSyncedWithName: getValues('isLabelSyncedWithName'),
-            }
-          : undefined,
         values: getValues(),
         validationErrors: isDefined(conflictingObjectMetadataItem)
           ? [

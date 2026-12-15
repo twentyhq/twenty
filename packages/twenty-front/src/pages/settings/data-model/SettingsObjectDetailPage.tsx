@@ -70,8 +70,6 @@ export const SettingsObjectDetailPage = () => {
     ) ?? SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.FIELDS;
 
   const [isDeleting, setIsDeleting] = useState(false);
-  const [floatingContentElement, setFloatingContentElement] =
-    useState<HTMLElement | null>(null);
 
   useEffect(() => {
     if (objectNamePlural === updatedObjectNamePlural) {
@@ -117,7 +115,6 @@ export const SettingsObjectDetailPage = () => {
             objectMetadataItem={objectMetadataItem}
             isDeleting={isDeleting}
             setIsDeleting={setIsDeleting}
-            floatingContentElement={floatingContentElement}
           />
         );
       case SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.LAYOUT:
@@ -175,7 +172,6 @@ export const SettingsObjectDetailPage = () => {
           componentInstanceId={tabsComponentInstanceId}
         />
       }
-      floatingContent={<div ref={setFloatingContentElement} />}
     >
       <SettingsPageContainer>
         <StyledContentContainer>
