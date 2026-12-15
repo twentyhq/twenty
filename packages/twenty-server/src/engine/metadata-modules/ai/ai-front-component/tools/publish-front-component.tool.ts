@@ -47,6 +47,11 @@ export class PublishFrontComponentTool extends FrontComponentBuilderBaseTool<
         draftId,
         checksum,
         context,
+        approval: {
+          type: 'chat',
+          threadId: context.threadId,
+          approvedToolName: context.approvedToolName,
+        },
       }),
     };
   }

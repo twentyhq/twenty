@@ -60,6 +60,38 @@ export class AiFrontComponentController {
     });
   }
 
+  @Post('drafts/:draftId/publish')
+  publishMcpDraft(
+    @Param('draftId', ParseUUIDPipe) draftId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthUserWorkspaceId() userWorkspaceId: string,
+    @Body('checksum') checksum: unknown,
+  ) {
+    const validation = z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .safeParse(checksum);
+
+    if (!validation.success) {
+      throw new ApplicationException(
+        doNotTranslate('Invalid preview checksum.'),
+        ApplicationExceptionCode.INVALID_INPUT,
+        { userFriendlyMessage: msg`Invalid preview checksum.` },
+      );
+    }
+
+    return this.components.publish({
+      draftId,
+      checksum: validation.data,
+      approval: { type: 'mcpReview' },
+      context: {
+        workspaceId: workspace.id,
+        userWorkspaceId,
+        authContext: getWorkspaceAuthContext(),
+      },
+    });
+  }
+
   @Post('drafts/:draftId/preview-error')
   reportPreviewError(
     @Param('draftId', ParseUUIDPipe) draftId: string,
