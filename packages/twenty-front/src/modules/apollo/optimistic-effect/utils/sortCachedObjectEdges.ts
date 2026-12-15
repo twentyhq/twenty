@@ -39,15 +39,21 @@ const extractSortCriteria = (
 const isScalarFieldValue = (value: unknown): value is ScalarFieldValue =>
   isString(value) || isNumber(value);
 
+type CompareScalarValues = (
+  valueA: ScalarFieldValue,
+  valueB: ScalarFieldValue,
+) => number;
+
 // Postgres compares arrays element by element, a shorter prefix first
-const compareArrays = (
-  valuesA: readonly ScalarFieldValue[],
-  valuesB: readonly ScalarFieldValue[],
-  compareElements: (
-    valueA: ScalarFieldValue,
-    valueB: ScalarFieldValue,
-  ) => number,
-): number => {
+const compareArrays = ({
+  valuesA,
+  valuesB,
+  compareElements,
+}: {
+  valuesA: readonly ScalarFieldValue[];
+  valuesB: readonly ScalarFieldValue[];
+  compareElements: CompareScalarValues;
+}): number => {
   const sharedLength = Math.min(valuesA.length, valuesB.length);
 
   for (let index = 0; index < sharedLength; index++) {
@@ -62,11 +68,15 @@ const compareArrays = (
 };
 
 // The server sorts select enums by option position, falling back to value order for unknown options
-const compareScalarValues = (
-  valueA: ScalarFieldValue,
-  valueB: ScalarFieldValue,
-  selectOptions: SelectOptions,
-): number => {
+const compareScalarValues = ({
+  valueA,
+  valueB,
+  selectOptions,
+}: {
+  valueA: ScalarFieldValue;
+  valueB: ScalarFieldValue;
+  selectOptions: SelectOptions;
+}): number => {
   const optionPositionComparison =
     isDefined(selectOptions) && isString(valueA) && isString(valueB)
       ? compareSelectOptionValues({
@@ -79,31 +89,31 @@ const compareScalarValues = (
   return optionPositionComparison ?? sortAsc(valueA, valueB);
 };
 
-const compareNonNullFieldValues = ({
+const compareNonNullFieldValuesAscending = ({
   fieldValueA,
   fieldValueB,
-  isAsc,
   selectOptions,
 }: {
   fieldValueA: NonNullable<CachedFieldValue>;
   fieldValueB: NonNullable<CachedFieldValue>;
-  isAsc: boolean;
   selectOptions: SelectOptions;
 }): number => {
-  const compareElements = (
-    valueA: ScalarFieldValue,
-    valueB: ScalarFieldValue,
-  ) => compareScalarValues(valueA, valueB, selectOptions);
+  const compareElements: CompareScalarValues = (valueA, valueB) =>
+    compareScalarValues({ valueA, valueB, selectOptions });
 
-  const ascendingComparison = isScalarFieldValue(fieldValueA)
-    ? isScalarFieldValue(fieldValueB)
-      ? compareElements(fieldValueA, fieldValueB)
-      : 0
-    : isScalarFieldValue(fieldValueB)
-      ? 0
-      : compareArrays(fieldValueA, fieldValueB, compareElements);
+  if (isScalarFieldValue(fieldValueA) && isScalarFieldValue(fieldValueB)) {
+    return compareElements(fieldValueA, fieldValueB);
+  }
 
-  return isAsc ? ascendingComparison : -ascendingComparison;
+  if (isScalarFieldValue(fieldValueA) || isScalarFieldValue(fieldValueB)) {
+    return 0;
+  }
+
+  return compareArrays({
+    valuesA: fieldValueA,
+    valuesB: fieldValueB,
+    compareElements,
+  });
 };
 
 export const sortCachedObjectEdges = ({
@@ -166,10 +176,10 @@ export const sortCachedObjectEdges = ({
           ? isNullsFirst
             ? sortNullsFirst(fieldValueA, fieldValueB)
             : sortNullsLast(fieldValueA, fieldValueB)
-          : compareNonNullFieldValues({
+          : (isAsc ? 1 : -1) *
+            compareNonNullFieldValuesAscending({
               fieldValueA,
               fieldValueB,
-              isAsc,
               selectOptions,
             });
 
