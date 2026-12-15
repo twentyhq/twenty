@@ -15,4 +15,18 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
+  serverVariables: {
+    GOOGLE_CHAT_PROJECT_NUMBER: {
+      description:
+        'Number of the Google Cloud project that owns the Chat app. Google signs every event as the service agent of this project, so events of any other project are rejected.',
+      isSecret: false,
+      isRequired: false,
+    },
+    GOOGLE_CHAT_SERVICE_ACCOUNT_KEY: {
+      description:
+        'Whole JSON key file of a service account of that project. The app posts its replies as this account. One Chat app serves every workspace of this server.',
+      isSecret: true,
+      isRequired: false,
+    },
+  },
 });
