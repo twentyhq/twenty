@@ -61,6 +61,13 @@ async function readRun(runId) {
   return run && TERMINAL.includes(run.status) ? run : null;
 }
 
+const outputText = ({ result, isText }) => {
+  if (result == null) {
+    return '';
+  }
+  return isText ? String(result.response ?? '') : JSON.stringify(result);
+};
+
 async function runCase(input, ctx) {
   const model = ctx.model ?? DEFAULT_MODEL;
   const expected = input.expect_status ?? 'COMPLETED';
@@ -94,7 +101,7 @@ async function runCase(input, ctx) {
   const errorText = JSON.stringify(runError ?? '');
   const result = info.result ?? null;
   const isText = (input.step.response_format?.type ?? 'text') === 'text';
-  const output = result == null ? '' : isText ? String(result.response ?? '') : JSON.stringify(result);
+  const output = outputText({ result, isText });
   const toolCalls = details.toolCalls ?? [];
   const usage = details.usage ?? {};
   const runStatus = run?.status ?? (platformError === 'timeout' ? 'TIMED_OUT' : 'NOT_STARTED');

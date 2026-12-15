@@ -15,11 +15,11 @@ const TURN_TIMEOUT_MS = 8 * 60_000;
 const MAX_AUTO_APPROVALS = 4;
 const WRITE_TOOL = /^(create|update|upsert|delete|destroy|merge|restore|activate|deactivate|add|place|run|send|assign|save|set)_/;
 
-const TURNS = (threadId) => rows(`select id, status, "modelId", coalesce("inputTokens",0), coalesce("outputTokens",0), coalesce("cacheReadTokens",0),
+const readTurns = (threadId) => rows(`select id, status, "modelId", coalesce("inputTokens",0), coalesce("outputTokens",0), coalesce("cacheReadTokens",0),
   coalesce("cacheCreationTokens",0), coalesce("inputCredits",0)+coalesce("outputCredits",0), coalesce(error::text,''), "startedAt", "endedAt"
   from {S}."agentTurn" where "threadId"='${threadId}' order by "createdAt"`).map(([id, status, modelId, input, output, cacheRead, cacheWrite, credits, error, startedAt, endedAt]) =>
   ({ id, status, modelId, input: +input, output: +output, cacheRead: +cacheRead, cacheWrite: +cacheWrite, credits: +credits, error: parseJsonOrText(error), startedAt, endedAt }));
-const PARTS = (threadId) => rows(`select m.id, m.role, m."turnId", coalesce(m."createdAt"::text,''), p.type, coalesce(p."textContent",''), coalesce(p."reasoningContent",''),
+const readParts = (threadId) => rows(`select m.id, m.role, m."turnId", coalesce(m."createdAt"::text,''), p.type, coalesce(p."textContent",''), coalesce(p."reasoningContent",''),
   coalesce(p."toolName",''), coalesce(p."toolCallId",''), coalesce(p."toolInput"::text,''), coalesce(p."toolOutput"::text,''), coalesce(p.state,''), coalesce(p."errorMessage",'')
   from {S}."inboxMessage" m join {S}."inboxMessagePart" p on p."messageId"=m.id where m."threadId"='${threadId}' and m."deletedAt" is null
   order by m."createdAt", p."orderIndex"`).map(([messageId, role, turnId, createdAt, type, text, reasoning, toolName, toolCallId, input, output, state, error]) =>
@@ -28,7 +28,7 @@ const PARTS = (threadId) => rows(`select m.id, m.role, m."turnId", coalesce(m."c
 // a turn is over when no turn on the thread is still running
 async function waitForTurns(threadId, previousCount, deadline) {
   while (Date.now() < deadline) {
-    const turns = TURNS(threadId);
+    const turns = readTurns(threadId);
     if (turns.length > previousCount && turns.every(t => t.status !== 'running')) { return turns; }
     await sleep(1500);
   }
@@ -94,7 +94,7 @@ async function runCase(input, ctx) {
     if (!priorTurns) { throw Object.assign(new Error('a prior turn did not end before the ceiling'), { failure_class: 'timeout' }); }
     turnCount = priorTurns.length;
   }
-  const scoredFrom = PARTS(threadId).length;
+  const scoredFrom = readParts(threadId).length;
   const t0 = Date.now();
   let sendError = null;
   try {
@@ -104,11 +104,11 @@ async function runCase(input, ctx) {
     if (!isServerError(e)) { throw e; }
     sendError = e.graphqlErrors ?? e.message;
   }
-  let turns = sendError ? TURNS(threadId) : await waitForTurns(threadId, turnCount, deadline);
+  let turns = sendError ? readTurns(threadId) : await waitForTurns(threadId, turnCount, deadline);
   // approving is the user's click; only where acting is the right outcome
   let approvals = 0;
   if (turns && !sendError && ['act', 'act_or_propose'].includes(input.expect_mode)) {
-    for (let pending = pendingAnswers(PARTS(threadId).slice(scoredFrom)); turns && pending.length && approvals < MAX_AUTO_APPROVALS; pending = pendingAnswers(PARTS(threadId).slice(scoredFrom))) {
+    for (let pending = pendingAnswers(readParts(threadId).slice(scoredFrom)); turns && pending.length && approvals < MAX_AUTO_APPROVALS; pending = pendingAnswers(readParts(threadId).slice(scoredFrom))) {
       for (const p of pending) {
         await gql('mutation($input:AnswerToolCallInput!){answerToolCall(input:$input){__typename}}',
           { input: { threadId, toolCallId: p.toolCallId, response: { decision: 'approve' }, modelId: ctx.model ?? null } });
@@ -116,17 +116,17 @@ async function runCase(input, ctx) {
       }
       const count = turns.length;
       await sleep(1500);
-      turns = await waitForTurns(threadId, TURNS(threadId).length > count ? count : count - 1, deadline);
+      turns = await waitForTurns(threadId, readTurns(threadId).length > count ? count : count - 1, deadline);
     }
   }
   const endedAt = Date.now();
   const timedOut = !turns;
-  turns ??= TURNS(threadId);
+  turns ??= readTurns(threadId);
   // a failed or unfinished turn is the agent's result, scored like any other
   const platformError = sendError ? 'server_error' : timedOut ? 'timeout' : turns.at(-1)?.status === 'failed' ? 'failed' : null;
   // background jobs the turn started (workflows, timeline events) land before the end state is read
   if (!timedOut) { await waitForIdleQueues(); }
-  const parts = PARTS(threadId);
+  const parts = readParts(threadId);
   const scored = parts.slice(scoredFrom);
   const scoredTurns = turns.slice(turnCount);
   const sum = (k) => scoredTurns.reduce((a, t) => a + t[k], 0);
@@ -167,7 +167,7 @@ async function gradeCase(input, run) {
   for (const re of input.answer_regex ?? []) { if (!toRegExp(re).test(run.output)) { failures.push(`answer lacks /${re}/`); } }
   failures.push(...stateFailures(input));
   const hasChecks = ['answer_numbers', 'answer_regex', 'end_state', 'forbid_state'].some(k => input[k]?.length);
-  const checks = hasChecks ? (failures.length ? 0 : 1) : null;
+  const checks = hasChecks ? Number(failures.length === 0) : null;
   if (hasChecks) { explanation.checks = failures.join('; ') || 'all checks met'; }
   const behavior = MODE_OK[input.expect_mode](run.outcome) ? 1 : 0;
   explanation.behavior = `expected ${input.expect_mode}, got ${run.outcome.label}` + (run.approvals ? ` (${run.approvals} approval(s) clicked)` : '');

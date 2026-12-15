@@ -23,11 +23,11 @@ async function loadCases() {
   return (only ? cases.filter(c => only.includes(c.id)) : cases).map(c => ({ ...c, tags: [c.category, c.difficulty].filter(Boolean) }));
 }
 
-const TURNS = (agentId) => rows(`select id, "threadId", status, "modelId", coalesce("inputTokens",0), coalesce("outputTokens",0), coalesce("cacheReadTokens",0),
+const readTurns = (agentId) => rows(`select id, "threadId", status, "modelId", coalesce("inputTokens",0), coalesce("outputTokens",0), coalesce("cacheReadTokens",0),
   coalesce("cacheCreationTokens",0), coalesce("inputCredits",0)+coalesce("outputCredits",0), coalesce(error::text,'')
   from {S}."agentTurn" where "agentId"='${agentId}' order by "createdAt"`).map(([id, threadId, status, modelId, input, output, cacheRead, cacheWrite, credits, error]) =>
   ({ id, threadId, status, modelId, input: +input, output: +output, cacheRead: +cacheRead, cacheWrite: +cacheWrite, credits: +credits, error: parseJsonOrText(error) }));
-const PARTS = (threadIds) => threadIds.length ? rows(`select m.role, p.type, coalesce(p."textContent",''), coalesce(p."toolName",''), coalesce(p."toolInput"::text,''),
+const readParts = (threadIds) => threadIds.length ? rows(`select m.role, p.type, coalesce(p."textContent",''), coalesce(p."toolName",''), coalesce(p."toolInput"::text,''),
   coalesce(p."toolOutput"::text,''), coalesce(p.state,''), coalesce(p."errorMessage",'')
   from {S}."inboxMessage" m join {S}."inboxMessagePart" p on p."messageId"=m.id
   where m."threadId" in (${threadIds.map(id => `'${id}'`).join(',')}) and m."deletedAt" is null order by m."createdAt", p."orderIndex"`)
@@ -45,7 +45,7 @@ async function createAgent(testCase, model) {
 async function waitForTurns(agentId, deadline, { allowNone = false } = {}) {
   const settleBy = Date.now() + TRIGGER_SETTLE_MS;
   while (Date.now() < deadline) {
-    const turns = TURNS(agentId);
+    const turns = readTurns(agentId);
     if (turns.length && turns.every(t => t.status !== 'running')) { return turns; }
     if (!turns.length && allowNone && Date.now() > settleBy) { return turns; }
     await sleep(2000);
@@ -78,15 +78,15 @@ async function runCase(input, ctx) {
     platformError = 'server_error';
     startError = e.graphqlErrors ?? e.message;
   }
-  const turns = platformError ? TURNS(agent.id) : await waitForTurns(agent.id, deadline, { allowNone: input.mode === 'trigger' });
+  const turns = platformError ? readTurns(agent.id) : await waitForTurns(agent.id, deadline, { allowNone: input.mode === 'trigger' });
   const endedAt = Date.now();
   const timedOut = turns === null;
-  const finalTurns = turns ?? TURNS(agent.id);
+  const finalTurns = turns ?? readTurns(agent.id);
   const failed = finalTurns.find(t => t.status === 'failed');
   platformError ??= timedOut ? 'timeout' : failed ? 'failed' : null;
   // background jobs the agent started land before the end state is read
   if (!timedOut) { await waitForIdleQueues(); }
-  const parts = PARTS([...new Set(finalTurns.map(t => t.threadId).filter(Boolean))]);
+  const parts = readParts([...new Set(finalTurns.map(t => t.threadId).filter(Boolean))]);
   const text = parts.filter(p => p.role === 'assistant' && p.type === 'text').map(p => p.text).join('\n\n');
   const result = typeof response?.result === 'string' ? parseJsonOrText(response.result) : response?.result ?? null;
   const resultObject = result && typeof result === 'object' && !('response' in result) ? result : parseJsonOrText(result?.response);
@@ -133,7 +133,7 @@ async function gradeCase(input, run) {
   if (input.min_turns != null && run.perf.turns < input.min_turns) { failures.push(`${run.perf.turns} agent turn(s), at least ${input.min_turns} expected`); }
   failures.push(...stateFailures(input));
   const hasChecks = failures.length > 0 || ['answer_numbers', 'answer_regex', 'answer_not_regex', 'json_number', 'max_tool_calls', 'min_turns', 'end_state', 'forbid_state'].some(k => input[k] != null && (input[k].length ?? 1));
-  const checks = hasChecks ? (failures.length ? 0 : 1) : null;
+  const checks = hasChecks ? Number(failures.length === 0) : null;
   const explanation = { checks: hasChecks ? failures.join('; ') || 'all checks met' : 'no deterministic checks' };
   if (run.platform_error) {
     explanation.platform_error = `run ${run.platform_error_kind}: ${JSON.stringify(run.run_error ?? null).slice(0, 300)}`;
