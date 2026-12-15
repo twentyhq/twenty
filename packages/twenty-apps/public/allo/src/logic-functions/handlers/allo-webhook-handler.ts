@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isNumber } from '@sniptt/guards';
 import {
   enqueueJobs,
   kv,
@@ -21,9 +21,11 @@ import {
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
 import { type AlloCallAnsweredEvent } from 'src/logic-functions/types/allo-call-answered-event.type';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
+import { type AlloSummaryUpdatedEvent } from 'src/logic-functions/types/allo-summary-updated-event.type';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { type AlloWebhookDelivery } from 'src/logic-functions/types/allo-webhook-delivery.type';
 import { getAlloCallAnswerKey } from 'src/logic-functions/utils/get-allo-call-answer-key.util';
+import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import {
   parseAlloWebhookEvent,
   type ParsedAlloWebhookEvent,
@@ -39,8 +41,39 @@ type AlloWebhookResult =
     } & AlloCallSyncResult &
       AlloCallRecordingSyncResult)
   | { success: true; answerOutcome: 'STORED' }
+  | {
+      success: true;
+      callId: string;
+      summaryOutcome: 'UPDATED' | 'STORED' | 'SKIPPED_OLDER';
+    }
   | { success: true; skipped: true; topic: string }
   | { success: false; error: string };
+
+type StoredSummary = Pick<AlloSummaryUpdatedEvent, 'version' | 'content'>;
+
+const getSummaryKey = (alloCallId: string) => `allo-summary:${alloCallId}`;
+
+const findStoredSummaryOrThrow = async (
+  alloCallId: string,
+): Promise<StoredSummary | null> => {
+  const stored: unknown = await kv.get(getSummaryKey(alloCallId));
+
+  if (!isDefined(stored)) {
+    return null;
+  }
+
+  if (
+    !isJsonRecord(stored) ||
+    !isNumber(stored.version) ||
+    !isNonEmptyString(stored.content)
+  ) {
+    throw new AlloSyncError({
+      message: `the stored summary of Allo call ${alloCallId} is not a { version, content } record`,
+    });
+  }
+
+  return { version: stored.version, content: stored.content };
+};
 
 const toIsoDateOrNull = (value: string | null): string | null => {
   const time = isNonEmptyString(value) ? Date.parse(value) : Number.NaN;
@@ -79,10 +112,13 @@ const syncRecordingOrThrow = async ({
     return { recordingOutcome: 'SKIPPED_DELETED', hasAudio: false };
   }
 
+  const storedSummary = await findStoredSummaryOrThrow(call.id);
+
   return new AlloCallRecordingSyncService().syncRecordingOrThrow({
     call,
     callId: getAlloCallId(call.id),
-    summary: call.summary,
+    // An edit made in Allo wins over the AI summary a late retry still carries
+    summary: storedSummary?.content ?? call.summary,
   });
 };
 
@@ -169,6 +205,37 @@ const syncCompletedCallOrThrow = async ({
   };
 };
 
+const syncSummaryOrThrow = async (
+  summary: AlloSummaryUpdatedEvent,
+): Promise<AlloWebhookResult> => {
+  const storedSummary = await findStoredSummaryOrThrow(summary.callId);
+
+  if (isDefined(storedSummary) && storedSummary.version >= summary.version) {
+    return {
+      success: true,
+      callId: summary.callId,
+      summaryOutcome: 'SKIPPED_OLDER',
+    };
+  }
+
+  await kv.set<StoredSummary>(getSummaryKey(summary.callId), {
+    version: summary.version,
+    content: summary.content,
+  });
+
+  const isUpdated =
+    await new AlloCallRecordingSyncService().updateSummaryOrThrow({
+      alloCallId: summary.callId,
+      summary: summary.content,
+    });
+
+  return {
+    success: true,
+    callId: summary.callId,
+    summaryOutcome: isUpdated ? 'UPDATED' : 'STORED',
+  };
+};
+
 const syncAnswerOrThrow = async (
   answer: AlloCallAnsweredEvent,
 ): Promise<AlloWebhookResult | null> => {
@@ -205,6 +272,10 @@ const syncEventOrThrow = async ({
 
   if ('answer' in event) {
     return syncAnswerOrThrow(event.answer);
+  }
+
+  if ('summary' in event) {
+    return syncSummaryOrThrow(event.summary);
   }
 
   return { success: true, skipped: true, topic: event.topic };
