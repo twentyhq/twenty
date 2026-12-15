@@ -163,9 +163,7 @@ export class AiFrontComponentService {
       !isDefined(draft) ||
       draft.expiresAt <= Date.now() ||
       draft.userWorkspaceId !== userWorkspaceId ||
-      (isDefined(origin) &&
-        (draft.threadId !== origin.threadId ||
-          draft.mcpApplicationId !== origin.mcpApplicationId))
+      (isDefined(origin) && draft.mcpApplicationId !== origin.mcpApplicationId)
     ) {
       throw new ApplicationException(
         doNotTranslate('Component draft not found or expired.'),
@@ -226,13 +224,35 @@ export class AiFrontComponentService {
       sampleRecords: input.sampleRecords,
       selectedFields: input.query.select,
     });
+    const getPreviousDraftOrThrow = async (draftId: string) => {
+      const previous = await this.getDraftOrThrow({
+        workspaceId: context.workspaceId,
+        userWorkspaceId,
+        draftId,
+        origin,
+      });
+
+      if (
+        previous.isSuperseded ||
+        previous.isPublicationStarted ||
+        previous.threadId !== origin.threadId
+      ) {
+        throw new ApplicationException(
+          doNotTranslate(
+            'This draft was superseded, saved or belongs to another chat. Start a new draft.',
+          ),
+          ApplicationExceptionCode.INVALID_INPUT,
+          {
+            userFriendlyMessage: msg`This draft was superseded, saved or belongs to another chat. Start a new draft.`,
+          },
+        );
+      }
+
+      return previous;
+    };
+
     let previous = isDefined(input.previousDraftId)
-      ? await this.getDraftOrThrow({
-          workspaceId: context.workspaceId,
-          userWorkspaceId,
-          draftId: input.previousDraftId,
-          origin,
-        })
+      ? await getPreviousDraftOrThrow(input.previousDraftId)
       : undefined;
     const id = v4();
     const { workspaceCustomFlatApplication: application } =
@@ -251,24 +271,7 @@ export class AiFrontComponentService {
 
     const saveRevision = async () => {
       if (isDefined(previous)) {
-        previous = await this.getDraftOrThrow({
-          workspaceId: context.workspaceId,
-          userWorkspaceId,
-          draftId: previous.id,
-          origin,
-        });
-
-        if (previous.isSuperseded || previous.isPublicationStarted) {
-          throw new ApplicationException(
-            doNotTranslate(
-              'This draft was superseded or saved. Start a new draft.',
-            ),
-            ApplicationExceptionCode.INVALID_INPUT,
-            {
-              userFriendlyMessage: msg`This draft was superseded or saved. Start a new draft.`,
-            },
-          );
-        }
+        previous = await getPreviousDraftOrThrow(previous.id);
       }
       const draft: FrontComponentDraft = {
         ...input,
