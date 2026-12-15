@@ -740,7 +740,7 @@ describe('isRecordMatchingFilter', () => {
         pointOfContact: { id: { eq: personId } },
       };
 
-      const canMatchWithPointOfContactId = (pointOfContactId: string | null) =>
+      const canMatchWithPointOfContactId = (pointOfContactId?: string | null) =>
         isRecordMatchingFilter({
           record: { id: opportunityWithPointOfContact.id, pointOfContactId },
           filter,
@@ -749,6 +749,7 @@ describe('isRecordMatchingFilter', () => {
           shouldMatchUnloadedRelations: true,
         });
 
+      expect(canMatchWithPointOfContactId()).toBe(true);
       expect(canMatchWithPointOfContactId(personId)).toBe(true);
       expect(canMatchWithPointOfContactId(null)).toBe(false);
       expect(

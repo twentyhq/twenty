@@ -1,4 +1,4 @@
-import { isString } from '@sniptt/guards';
+import { isNull } from '@sniptt/guards';
 import { type LeafFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -11,17 +11,17 @@ export const isUnloadedRelationRuledOutByJoinColumn = ({
   relationTargetObjectMetadataItem,
   objectMetadataItems,
 }: {
-  joinColumnValue: unknown;
+  joinColumnValue: string | null | undefined;
   relatedRecordIdFilter: LeafFilter | undefined;
   relationTargetObjectMetadataItem: EnrichedObjectMetadataItem | undefined;
   objectMetadataItems: EnrichedObjectMetadataItem[];
 }): boolean => {
-  if (joinColumnValue === null) {
+  if (isNull(joinColumnValue)) {
     return true;
   }
 
   if (
-    !isString(joinColumnValue) ||
+    !isDefined(joinColumnValue) ||
     !isDefined(relatedRecordIdFilter) ||
     !isDefined(relationTargetObjectMetadataItem)
   ) {

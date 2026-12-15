@@ -145,7 +145,7 @@ const isRecordMatchingNestedRelationFilter = ({
   parentRecord,
 }: {
   relationRecord: unknown;
-  joinColumnValue: unknown;
+  joinColumnValue: string | null | undefined;
   nestedFilter: RecordGqlOperationFilter;
   relationFieldMetadataItem: Pick<FieldMetadataItem, 'relation'>;
   objectMetadataItems: EnrichedObjectMetadataItem[];
