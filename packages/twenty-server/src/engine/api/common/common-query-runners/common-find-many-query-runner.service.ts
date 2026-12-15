@@ -56,20 +56,6 @@ import {
 } from 'src/engine/api/utils/resolve-order-by-leaves.util';
 import { type CommonQueryResultProcessingArgs } from 'src/engine/api/common/types/common-query-result-processing-args.type';
 
-type FindManyQueryRunnerContext = CommonBaseQueryRunnerContext &
-  Pick<
-    CommonExtendedQueryRunnerContext,
-    | 'commonQueryParser'
-    | 'measureQueryPhase'
-    | 'flatFieldMetadataOptionMaps'
-    | 'permissionsPrincipals'
-  > & {
-    repository: Pick<
-      CommonExtendedQueryRunnerContext['repository'],
-      'createQueryBuilder'
-    >;
-  };
-
 @Injectable()
 export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerService<
   FindManyQueryArgs,
@@ -84,7 +70,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
   async run(
     args: CommonExtendedInput<FindManyQueryArgs>,
-    queryRunnerContext: FindManyQueryRunnerContext,
+    queryRunnerContext: CommonExtendedQueryRunnerContext,
   ): Promise<CommonQueryRunResult<CommonFindManyOutput>> {
     const {
       flatObjectMetadata,

@@ -431,9 +431,12 @@ export abstract class CommonBaseQueryRunnerService<
   }
 
   // The repository already uses the replica only on read-only runners, so root reads and nested-relation loading agree
-  protected getReadRepository<
-    ReadRepository extends Pick<WorkspaceRepository, 'createQueryBuilder'>,
-  >({ repository }: { repository: ReadRepository }): ReadRepository {
+  protected getReadRepository({
+    repository,
+  }: Pick<
+    CommonExtendedQueryRunnerContext,
+    'repository'
+  >): WorkspaceRepository {
     this.metricsService.incrementCounterBy({
       key: MetricsKeys.OrmV2ReadPathUsed,
       amount: 1,
