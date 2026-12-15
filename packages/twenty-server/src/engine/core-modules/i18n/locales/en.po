@@ -3633,10 +3633,10 @@ msgstr "Choose a select or multi-select field."
 msgid "Choose a shared Fields widget view on the record page object."
 msgstr "Choose a shared Fields widget view on the record page object."
 
-#. js-lingui-id: lCaBzt
+#. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
-msgid "Choose a valid part of the field."
-msgstr "Choose a valid part of the field."
+msgid "Choose a text, emails, phones, links or full name field."
+msgstr "Choose a text, emails, phones, links or full name field."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3735,6 +3735,11 @@ msgstr "Choose the relation used by this timeline activity type"
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Choose the select field the filter's options come from"
+
+#. js-lingui-id: XXRLNP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose the whole field, not one of its parts."
+msgstr "Choose the whole field, not one of its parts."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts

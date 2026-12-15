@@ -3638,10 +3638,10 @@ msgstr "یک فیلد انتخابی یا چندانتخابی انتخاب کن
 msgid "Choose a shared Fields widget view on the record page object."
 msgstr "یک نمای ویجت Fields مشترک را در شیء صفحه رکورد انتخاب کنید."
 
-#. js-lingui-id: lCaBzt
+#. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
-msgid "Choose a valid part of the field."
-msgstr "یک بخش معتبر از فیلد انتخاب کنید."
+msgid "Choose a text, emails, phones, links or full name field."
+msgstr ""
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3740,6 +3740,11 @@ msgstr "رابطه استفاده‌شده توسط این نوع فعالیت �
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "فیلد انتخابی‌ای را که گزینه‌های فیلتر از آن می‌آیند انتخاب کنید"
+
+#. js-lingui-id: XXRLNP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose the whole field, not one of its parts."
+msgstr ""
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
