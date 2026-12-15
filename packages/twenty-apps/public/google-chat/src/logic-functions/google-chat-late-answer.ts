@@ -1,9 +1,8 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_LATE_ANSWER_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { GOOGLE_CHAT_LATE_ANSWER_DELIVERY_BUDGET_SECONDS } from 'src/logic-functions/constants/google-chat-late-answer-delivery-budget-seconds';
-import { GOOGLE_CHAT_LATE_ANSWER_TIMEOUT_SECONDS } from 'src/logic-functions/constants/google-chat-late-answer-timeout-seconds';
 import { claimLateGoogleChatAssistantRequest } from 'src/logic-functions/data/claim-late-google-chat-assistant-request';
 import { GoogleChatAssistantDeadlineError } from 'src/logic-functions/types/google-chat-assistant-deadline-error';
 import { type GoogleChatLateAnswerPayload } from 'src/logic-functions/types/google-chat-late-answer-payload.type';
@@ -15,25 +14,55 @@ import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-g
 import { getGoogleChatCredentialsOrThrow } from 'src/logic-functions/utils/get-google-chat-credentials-or-throw';
 import { readGoogleChatAssistantRunOutcome } from 'src/logic-functions/utils/read-google-chat-assistant-run-outcome';
 
+const TIMEOUT_SECONDS = 60;
+const DELIVERY_BUDGET_SECONDS = 40;
+
+const readEndedRunAndAccessToken = async ({
+  requestId,
+  giveUpAtMilliseconds,
+}: GoogleChatLateAnswerPayload) => {
+  const runOutcome = await readGoogleChatAssistantRunOutcome(requestId);
+
+  if (runOutcome.status === 'RUNNING' && Date.now() < giveUpAtMilliseconds) {
+    return undefined;
+  }
+
+  return {
+    runOutcome,
+    accessToken: await getGoogleChatAccessTokenOrThrow(
+      getGoogleChatCredentialsOrThrow(),
+    ),
+  };
+};
+
 export const googleChatLateAnswerHandler = async (
   payload: GoogleChatLateAnswerPayload,
 ): Promise<{
   outcome: 'ANSWERED' | 'FAILED' | 'STILL_RUNNING' | 'SKIPPED';
 }> => {
-  const deliveryDeadlineAtMs =
-    Date.now() + GOOGLE_CHAT_LATE_ANSWER_DELIVERY_BUDGET_SECONDS * 1000;
+  const deliveryDeadlineAtMs = Date.now() + DELIVERY_BUDGET_SECONDS * 1000;
   const { requestId, replyTarget, giveUpAtMilliseconds } = payload;
-  const runOutcome = await readGoogleChatAssistantRunOutcome(requestId);
 
-  if (runOutcome.status === 'RUNNING' && Date.now() < giveUpAtMilliseconds) {
+  // A failed job is not retried, so a check that fails before the claim is scheduled again like a run still in progress
+  const endedRun = await readEndedRunAndAccessToken(payload).catch(
+    (error: unknown) => {
+      if (Date.now() >= giveUpAtMilliseconds) {
+        throw error;
+      }
+
+      console.warn('[google-chat] late answer check failed', error);
+
+      return undefined;
+    },
+  );
+
+  if (!isDefined(endedRun)) {
     await enqueueGoogleChatLateAnswer(payload);
 
     return { outcome: 'STILL_RUNNING' };
   }
 
-  const accessToken = await getGoogleChatAccessTokenOrThrow(
-    getGoogleChatCredentialsOrThrow(),
-  );
+  const { runOutcome, accessToken } = endedRun;
   const client = new CoreApiClient({ runAs: 'application' });
 
   if (!(await claimLateGoogleChatAssistantRequest({ client, id: requestId }))) {
@@ -81,6 +110,6 @@ export default defineLogicFunction({
   name: 'google-chat-late-answer',
   description:
     'Checks on an agent run that outlasted the event handler. Sends its answer or its failure to the Google Chat conversation once the run has ended, and otherwise schedules itself again until the wait runs out.',
-  timeoutSeconds: GOOGLE_CHAT_LATE_ANSWER_TIMEOUT_SECONDS,
+  timeoutSeconds: TIMEOUT_SECONDS,
   handler: googleChatLateAnswerHandler,
 });
