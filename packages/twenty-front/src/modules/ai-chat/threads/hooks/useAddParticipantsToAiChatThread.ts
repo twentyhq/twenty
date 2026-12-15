@@ -1,13 +1,16 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
+import { captureException } from '@sentry/react';
 import { useStore } from 'jotai';
 import { useCallback, useState } from 'react';
+import { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { useApplyOptimisticAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyOptimisticAiChatThreadUpdate';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { AddAgentChatThreadParticipantsDocument } from '~/generated-metadata/graphql';
+import { arrayToChunks } from '~/utils/array/arrayToChunks';
 
 export const useAddParticipantsToAiChatThread = () => {
   const { t } = useLingui();
@@ -26,11 +29,11 @@ export const useAddParticipantsToAiChatThread = () => {
       threadId: string;
       workspaceMemberIds: string[];
     }): Promise<boolean> => {
-      const writerWorkspaceMemberIds =
-        store.get(aiChatThreadRecordFamilySelector.selectorFamily(threadId))
-          ?.writerWorkspaceMemberIds ?? [];
-      const applyWriters = (addedWorkspaceMemberIds: string[]) =>
-        applyOptimisticAiChatThreadUpdate({
+      const applyWriters = (addedWorkspaceMemberIds: string[]) => {
+        const writerWorkspaceMemberIds =
+          store.get(aiChatThreadRecordFamilySelector.selectorFamily(threadId))
+            ?.writerWorkspaceMemberIds ?? [];
+        return applyOptimisticAiChatThreadUpdate({
           id: threadId,
           writerWorkspaceMemberIds: [
             ...new Set([
@@ -39,36 +42,49 @@ export const useAddParticipantsToAiChatThread = () => {
             ]),
           ],
         });
+      };
       const { rollback } = applyWriters(workspaceMemberIds);
+      const addedWorkspaceMemberIds: string[] = [];
 
       setIsAdding(true);
 
       try {
-        const { data } = await apolloClient.mutate({
-          mutation: AddAgentChatThreadParticipantsDocument,
-          variables: { input: { threadId, workspaceMemberIds } },
-        });
-        const addedWorkspaceMemberIds =
-          data?.addAgentChatThreadParticipants ?? [];
-
-        if (addedWorkspaceMemberIds.length < workspaceMemberIds.length) {
-          rollback();
-          applyWriters(addedWorkspaceMemberIds);
-          enqueueToast({
-            status: 'warning',
-            children: t`Some members could not be added.`,
+        for (const batch of arrayToChunks(
+          workspaceMemberIds,
+          AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT,
+        )) {
+          const { data } = await apolloClient.mutate({
+            mutation: AddAgentChatThreadParticipantsDocument,
+            variables: { input: { threadId, workspaceMemberIds: batch } },
           });
+
+          addedWorkspaceMemberIds.push(
+            ...(data?.addAgentChatThreadParticipants ?? []),
+          );
+        }
+      } catch (error) {
+        if (addedWorkspaceMemberIds.length === 0) {
+          rollback();
+          enqueueToast(getToastOptionsFromError({ error }));
+
+          return false;
         }
 
-        return true;
-      } catch (error) {
-        rollback();
-        enqueueToast(getToastOptionsFromError({ error }));
-
-        return false;
+        captureException(error);
       } finally {
         setIsAdding(false);
       }
+
+      if (addedWorkspaceMemberIds.length < workspaceMemberIds.length) {
+        rollback();
+        applyWriters(addedWorkspaceMemberIds);
+        enqueueToast({
+          status: 'warning',
+          children: t`Some members could not be added.`,
+        });
+      }
+
+      return true;
     },
     [apolloClient, applyOptimisticAiChatThreadUpdate, enqueueToast, store, t],
   );

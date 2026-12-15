@@ -4173,6 +4173,7 @@ export type Mutation = {
   installApplication: Application;
   /** @deprecated Use installApplication instead */
   installMarketplaceApp: Scalars['Boolean']['output'];
+  /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   markAgentChatThreadAsDoneInChannel: Scalars['Boolean']['output'];
   markAppChannelThreadAsRead: Scalars['Boolean']['output'];
   moveAgentChatThreadToChannel: Scalars['Boolean']['output'];
@@ -4189,6 +4190,7 @@ export type Mutation = {
   renewApplicationToken: ApplicationTokenPair;
   /** @deprecated Refresh tokens are no longer issued; this is removed once the last one expires. */
   renewToken: AuthTokens;
+  /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   reopenAgentChatThreadInChannel: Scalars['Boolean']['output'];
   reportAppConnectionAuthFailure: Scalars['Boolean']['output'];
   resendEmailVerificationToken: ResendEmailVerificationToken;
@@ -4235,6 +4237,7 @@ export type Mutation = {
   signUpInNewWorkspace: SignUp;
   signUpInWorkspace: SignUp;
   skipSyncEmailOnboardingStep: OnboardingStepSuccess;
+  /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   snoozeAgentChatThreadInChannel: Scalars['Boolean']['output'];
   startAppChannelConversation: SendAppChannelMessageOutput;
   startChannelSync: ChannelSyncSuccess;
@@ -4260,6 +4263,7 @@ export type Mutation = {
   triggerUpgradeApplication: TriggerUpgradeApplicationResult;
   uninstallApplication: Scalars['Boolean']['output'];
   updateAgentChatChannel: AgentChatChannel;
+  updateAgentChatThreadChannelInboxState: Scalars['Boolean']['output'];
   updateAgentChatThreadInboxState: Array<AgentChatThreadParticipant>;
   updateApiKey?: Maybe<ApiKey>;
   updateAppMessageChannel: MessageChannel;
@@ -5577,6 +5581,13 @@ export type MutationUpdateAgentChatChannelArgs = {
 };
 
 
+export type MutationUpdateAgentChatThreadChannelInboxStateArgs = {
+  action: AgentChatInboxAction;
+  snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
+  threadIds: Array<Scalars['UUID']['input']>;
+};
+
+
 export type MutationUpdateAgentChatThreadInboxStateArgs = {
   action: AgentChatInboxAction;
   snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
@@ -6316,6 +6327,7 @@ export type PageLayoutFilterDefaultValueInput = {
 
 export enum PageLayoutFilterType {
   DATE = 'DATE',
+  NUMBER = 'NUMBER',
   RELATION = 'RELATION',
   SELECT = 'SELECT'
 }

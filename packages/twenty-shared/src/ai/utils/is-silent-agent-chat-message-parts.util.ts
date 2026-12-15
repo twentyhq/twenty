@@ -1,6 +1,7 @@
-import { isNonEmptyString, isObject } from '@sniptt/guards';
+import { isObject } from '@sniptt/guards';
 
 import { type ExtendedUIMessagePart } from '../types/ExtendedUIMessagePart';
+import { isEmptyAgentChatMessagePart } from './is-empty-agent-chat-message-part.util';
 import { isNoReplyToolPart } from './is-no-reply-tool-part.util';
 
 const isSucceededNoReplyToolPart = (part: ExtendedUIMessagePart): boolean =>
@@ -12,9 +13,8 @@ const isSucceededNoReplyToolPart = (part: ExtendedUIMessagePart): boolean =>
 
 const isHiddenInSilentTurn = (part: ExtendedUIMessagePart): boolean =>
   isNoReplyToolPart(part) ||
-  part.type === 'step-start' ||
   part.type === 'reasoning' ||
-  (part.type === 'text' && !isNonEmptyString(part.text));
+  isEmptyAgentChatMessagePart(part);
 
 export const isSilentAgentChatMessageParts = (
   parts: ExtendedUIMessagePart[],

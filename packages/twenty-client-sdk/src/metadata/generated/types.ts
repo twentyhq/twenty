@@ -10255,6 +10255,22 @@ export default {
                     ]
                 }
             ],
+            "updateAgentChatThreadChannelInboxState": [
+                1,
+                {
+                    "action": [
+                        17,
+                        "AgentChatInboxAction!"
+                    ],
+                    "snoozedUntil": [
+                        243
+                    ],
+                    "threadIds": [
+                        614,
+                        "[UUID!]!"
+                    ]
+                }
+            ],
             "updateAgentChatThreadInboxState": [
                 20,
                 {
