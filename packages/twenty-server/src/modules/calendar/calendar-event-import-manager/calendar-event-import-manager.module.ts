@@ -28,6 +28,7 @@ import { CalendarEventListFetchJob } from 'src/modules/calendar/calendar-event-i
 import { CalendarEventsImportJob } from 'src/modules/calendar/calendar-event-import-manager/jobs/calendar-events-import.job';
 import { CalendarOngoingStaleJob } from 'src/modules/calendar/calendar-event-import-manager/jobs/calendar-ongoing-stale.job';
 import { CalendarRelaunchFailedCalendarChannelJob } from 'src/modules/calendar/calendar-event-import-manager/jobs/calendar-relaunch-failed-calendar-channel.job';
+import { CalendarCursorService } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-cursor.service';
 import { CalendarEventImportErrorHandlerService } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-event-import-exception-handler.service';
 import { CalendarEventsImportService } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-events-import.service';
 import { CalendarFetchEventsService } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-fetch-events.service';
@@ -62,6 +63,7 @@ import { BlocklistRepository } from 'src/modules/blocklist/repositories/blocklis
     BlocklistRepository,
     WorkspaceInternalImportService,
     provideWorkspaceScopedRepository(CalendarChannelEntity),
+    CalendarCursorService,
     CalendarEventsImportService,
     CalendarFetchEventsService,
     CalendarEventImportErrorHandlerService,

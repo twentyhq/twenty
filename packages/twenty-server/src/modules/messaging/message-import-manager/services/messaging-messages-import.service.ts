@@ -21,6 +21,7 @@ import {
   MessageImportDriverException,
   MessageImportDriverExceptionCode,
 } from 'src/modules/messaging/message-import-manager/drivers/exceptions/message-import-driver.exception';
+import { MessagingCursorService } from 'src/modules/messaging/message-import-manager/services/messaging-cursor.service';
 import { MessagingGetMessagesService } from 'src/modules/messaging/message-import-manager/services/messaging-get-messages.service';
 import {
   MessageImportExceptionHandlerService,
@@ -53,6 +54,7 @@ export class MessagingMessagesImportService {
     private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
     private readonly workspaceInternalImportService: WorkspaceInternalImportService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly messagingCursorService: MessagingCursorService,
   ) {}
 
   async processMessageBatchImport(
@@ -105,6 +107,11 @@ export class MessagingMessagesImportService {
           );
 
           if (!messageIdsToFetch?.length) {
+            await this.messagingCursorService.commitStagedCursorsIfAllMessagesImported(
+              messageChannel,
+              workspaceId,
+            );
+
             await this.messageChannelSyncStatusService.markAsMessageSyncCompleted(
               [messageChannel.id],
               workspaceId,
@@ -211,9 +218,19 @@ export class MessagingMessagesImportService {
             );
           }
 
+          await this.cacheStorage.incrBy(
+            `messages-imported:${workspaceId}:${messageChannel.id}`,
+            messageIdsToFetch.length,
+          );
+
           const isLastBatch = messageIdsToFetch.length < messagesGetBatchSize;
 
           if (isLastBatch) {
+            await this.messagingCursorService.commitStagedCursorsIfAllMessagesImported(
+              messageChannel,
+              workspaceId,
+            );
+
             await this.messageChannelSyncStatusService.markAsMessageSyncCompleted(
               [messageChannel.id],
               workspaceId,
@@ -233,13 +250,6 @@ export class MessagingMessagesImportService {
               syncStageStartedAt: null,
             },
           );
-
-          if (!isLastBatch) {
-            await this.cacheStorage.incrBy(
-              `messages-imported:${workspaceId}:${messageChannel.id}`,
-              messageIdsToFetch.length,
-            );
-          }
 
           return await this.trackMessageImportCompleted(
             messageChannel,
