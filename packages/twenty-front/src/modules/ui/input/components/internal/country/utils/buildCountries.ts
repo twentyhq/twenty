@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { hasFlag } from 'country-flag-icons';
 import * as Flags from 'country-flag-icons/react/3x2';
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js';
@@ -14,7 +15,7 @@ export const buildCountries = (): Country[] => {
   return countryCodes.reduce<Country[]>((result, countryCode) => {
     const countryName = regionNamesInEnglish.of(countryCode);
 
-    if (!countryName) {
+    if (!isNonEmptyString(countryName)) {
       return result;
     }
 
