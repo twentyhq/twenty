@@ -43,6 +43,16 @@ describe('fetchRecordConnectionInChunks', () => {
     });
   });
 
+  it('reports a stalled cursor instead of retrying the same page', async () => {
+    await expect(
+      fetchRecordConnectionInChunks({
+        recordCount: QUERY_MAX_RECORDS + 1,
+        lastCursor: 'next',
+        fetchChunk: async () => firstPage,
+      }),
+    ).rejects.toThrow('Record pagination did not advance');
+  });
+
   it.each([undefined, { edges: [] }])(
     'discards partial results when a later page is incomplete (%p)',
     async (incompletePage) => {

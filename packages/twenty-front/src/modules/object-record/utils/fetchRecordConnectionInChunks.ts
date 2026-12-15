@@ -1,6 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import uniqBy from 'lodash.uniqby';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type RecordGqlConnection } from '@/object-record/graphql/types/RecordGqlConnection';
@@ -57,7 +58,9 @@ export const fetchRecordConnectionInChunks = async ({
       endCursor === cursor ||
       !isNonEmptyArray(chunk.edges)
     ) {
-      return undefined;
+      throw new Error(
+        doNotTranslate('Record pagination did not advance during refetch'),
+      );
     }
 
     cursor = endCursor;

@@ -1,4 +1,5 @@
 import { type ObservableQuery } from '@apollo/client';
+import { captureException } from '@sentry/react';
 import { capitalize, isDefined } from 'twenty-shared/utils';
 
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
@@ -80,7 +81,11 @@ export const useRefetchFindManyRecords = ({
           return true;
         }
 
-        return refetchLoadedPages({ observableQuery, recordCount });
+        return refetchLoadedPages({ observableQuery, recordCount }).catch(
+          (error) => {
+            captureException(error);
+          },
+        );
       },
     });
   };
