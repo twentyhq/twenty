@@ -287,7 +287,7 @@ msgstr "Υπάρχει ήδη πάροχος σύνδεσης με αυτό το
 #. js-lingui-id: mxoS4O
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
-msgstr ""
+msgstr "Ένας πάροχος σύνδεσης χωρίς URL πόρου μπορεί να συνδεθεί μόνο κατά τη δημιουργία του διακομιστή MCP"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -709,7 +709,7 @@ msgstr "Ένα πεδίο προέλευσης φίλτρου επιλογής �
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 #: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
 msgid "A signed-in chat or MCP session is required."
-msgstr ""
+msgstr "Απαιτείται μια συνδεδεμένη συνεδρία συνομιλίας ή MCP."
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -3614,7 +3614,7 @@ msgstr "Επιλέξτε ένα πεδίο συσχέτισης many-to-one."
 #. js-lingui-id: iRjTN5
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a number, currency or rating field."
-msgstr ""
+msgstr "Επιλέξτε ένα πεδίο αριθμού, νομίσματος ή αξιολόγησης."
 
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3641,7 +3641,7 @@ msgstr "Επιλέξτε μια κοινόχρηστη προβολή γραφι
 #. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a text, emails, phones, links or full name field."
-msgstr ""
+msgstr "Επιλέξτε ένα πεδίο κειμένου, email, τηλεφώνων, συνδέσμων ή πλήρους ονόματος."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3744,7 +3744,7 @@ msgstr "Επιλέξτε το πεδίο επιλογής από το οποίο
 #. js-lingui-id: XXRLNP
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose the whole field, not one of its parts."
-msgstr ""
+msgstr "Επιλέξτε ολόκληρο το πεδίο, όχι ένα από τα μέρη του."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -4205,12 +4205,12 @@ msgstr "Απαιτείται το oauthConfig.{label} του παρόχου σύ
 #. js-lingui-id: H1FT5k
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
 msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
-msgstr ""
+msgstr "Το oauthDiscoveryConfig.resourceUrl του παρόχου σύνδεσης δεν μπορεί να αλλάξει μετά τη δημιουργία: δηλώστε έναν νέο πάροχο σύνδεσης με νέο universalIdentifier"
 
 #. js-lingui-id: gjRoKq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
 msgid "Connection provider resource URL cannot be changed"
-msgstr ""
+msgstr "Το URL πόρου του παρόχου σύνδεσης δεν μπορεί να αλλάξει"
 
 #. js-lingui-id: zPRwem
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -10621,7 +10621,7 @@ msgstr "Τα πεδία μη κανονικής προβολής δεν υποσ
 #. js-lingui-id: /KdbPi
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "None of the people you picked can reply in this chat. Add {INBOX_ASSISTANT_NAME} or someone who can reply."
-msgstr ""
+msgstr "Κανένα από τα άτομα που επιλέξατε δεν μπορεί να απαντήσει σε αυτήν τη συνομιλία. Προσθέστε τον/την {INBOX_ASSISTANT_NAME} ή κάποιον που μπορεί να απαντήσει."
 
 #. js-lingui-id: a78k8n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11193,7 +11193,7 @@ msgstr "Μόνο οι λειτουργίες καταμέτρησης, αθρο�
 #. js-lingui-id: zs/Ozz
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service.ts
 msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
-msgstr ""
+msgstr "Μόνο οι ενέργειες Ολοκληρώθηκε, Μετακίνηση στα εισερχόμενα και Αναβολή με ώρα εφαρμόζονται σε ένα κανάλι."
 
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
@@ -12741,7 +12741,7 @@ msgstr "Εγγραφή"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Recording"
-msgstr ""
+msgstr "Εγγραφή"
 
 #. js-lingui-id: lTGIDF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -13729,7 +13729,7 @@ msgstr "Αποθήκευση πίνακα ελέγχου"
 #. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Saving a component requires a workspace member."
-msgstr ""
+msgstr "Η αποθήκευση ενός στοιχείου απαιτεί ένα μέλος του χώρου εργασίας."
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -15734,17 +15734,17 @@ msgstr "Ο διακομιστής MCP εκθέτει πάρα πολλά εργ�
 #. js-lingui-id: efDL8h
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
 msgid "The MCP server URL is not served by the connection provider resource URL"
-msgstr ""
+msgstr "Η διεύθυνση URL του διακομιστή MCP δεν εξυπηρετείται από τη διεύθυνση URL πόρου του παρόχου σύνδεσης"
 
 #. js-lingui-id: VcIRTY
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "The MCP server URL must match its connection provider."
-msgstr ""
+msgstr "Η διεύθυνση URL του διακομιστή MCP πρέπει να αντιστοιχεί στον πάροχο σύνδεσής του."
 
 #. js-lingui-id: ms0huf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
 msgid "The MCP server URL must match the connection provider resource URL"
-msgstr ""
+msgstr "Η διεύθυνση URL του διακομιστή MCP πρέπει να αντιστοιχεί στη διεύθυνση URL πόρου του παρόχου σύνδεσης"
 
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
@@ -16490,7 +16490,7 @@ msgstr "Αυτή η σύνδεση δεν επιτρέπεται."
 #. js-lingui-id: TB5RU2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "This connection provider can only be linked when the MCP server is created"
-msgstr ""
+msgstr "Αυτός ο πάροχος σύνδεσης μπορεί να συνδεθεί μόνο κατά τη δημιουργία του διακομιστή MCP"
 
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -17012,13 +17012,13 @@ msgstr "Αυτός ο ρόλος δεν μπορεί να τροποποιηθε
 #. js-lingui-id: FdQKsX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace"
-msgstr ""
+msgstr "Αυτό το αναγνωριστικό ρόλου είναι δεσμευμένο για τον χώρο εργασίας"
 
 #. js-lingui-id: muNXSW
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace."
-msgstr ""
+msgstr "Αυτό το αναγνωριστικό ρόλου είναι δεσμευμένο για τον χώρο εργασίας."
 
 #. js-lingui-id: ujHiJC
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
