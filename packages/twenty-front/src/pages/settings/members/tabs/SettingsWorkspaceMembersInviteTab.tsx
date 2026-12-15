@@ -29,6 +29,13 @@ import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { GetWorkspaceInvitationsDocument } from '~/generated-metadata/graphql';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
+import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
+import { SETTINGS_MEMBERS_SECTION_IDS } from '@/settings/members/constants/SettingsMembersSectionIds';
+import { SETTINGS_MEMBERS_TABS } from '@/settings/members/constants/SettingsMembersTabs';
+
+const INVITE_SECTIONS =
+  SETTINGS_MEMBERS_PAGE.tabs[SETTINGS_MEMBERS_TABS.TABS_IDS.INVITE].sections;
 
 const StyledButtonContainer = styled.div`
   align-items: center;
@@ -93,7 +100,7 @@ export const SettingsWorkspaceMembersInviteTab = () => {
     const result = await deleteWorkspaceInvitation({ appTokenId });
     if (isDefined(result.error)) {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children: t`Error deleting invitation`,
         duration: 2000,
       });
@@ -104,7 +111,7 @@ export const SettingsWorkspaceMembersInviteTab = () => {
     const result = await resendInvitation({ appTokenId });
     if (isDefined(result.error)) {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children: t`Error resending invitation`,
         duration: 2000,
       });
@@ -113,7 +120,9 @@ export const SettingsWorkspaceMembersInviteTab = () => {
 
   const getExpiresAtText = (expiresAt: string) => {
     const expirationDate = new Date(expiresAt);
-    if (expirationDate.getTime() <= Date.now()) return t`Expired`;
+    if (expirationDate.getTime() <= Date.now()) {
+      return t`Expired`;
+    }
     return formatDistanceToNow(expirationDate, { locale: localeCatalog });
   };
 
@@ -134,116 +143,130 @@ export const SettingsWorkspaceMembersInviteTab = () => {
             />
           </Section.Root>
         )}
-      <Section.Root>
-        <Section.Header
-          title={t`Invite by email`}
-          description={t`Send an invite email to your team`}
-        />
-        <WorkspaceInviteTeam roles={roles} />
-        {isNonEmptyArray(workspaceInvitations) && (
-          <StyledTableContainer>
-            <Table>
-              <TableRow
-                gridAutoColumns="2fr 1fr 1fr 80px"
-                mobileGridAutoColumns="2fr 1fr 1fr 72px"
-              >
-                <TableHeader>
-                  <Trans>Email</Trans>
-                </TableHeader>
-                <TableHeader>
-                  <Trans>Role</Trans>
-                </TableHeader>
-                <TableHeader align="center">
-                  <StyledExpiresInHeader>
-                    <Trans>Expires in</Trans>
-                  </StyledExpiresInHeader>
-                </TableHeader>
-                <TableHeader></TableHeader>
-              </TableRow>
-              <StyledTableRows>
-                {workspaceInvitations.map((workspaceInvitation) => (
-                  <TableRow
-                    gridAutoColumns="2fr 1fr 1fr 80px"
-                    mobileGridAutoColumns="2fr 1fr 1fr 72px"
-                    key={workspaceInvitation.id}
-                  >
-                    <TableCell
-                      color={themeCssVariables.font.color.primary}
-                      minWidth="0"
-                      overflow="hidden"
+      <SettingsSectionAnchor
+        sectionId={SETTINGS_MEMBERS_SECTION_IDS.INVITE_BY_EMAIL}
+      >
+        <Section.Root>
+          <Section.Header
+            title={t(
+              INVITE_SECTIONS[SETTINGS_MEMBERS_SECTION_IDS.INVITE_BY_EMAIL]
+                .label,
+            )}
+            description={t`Send an invite email to your team`}
+          />
+          <WorkspaceInviteTeam roles={roles} />
+          {isNonEmptyArray(workspaceInvitations) && (
+            <StyledTableContainer>
+              <Table>
+                <TableRow
+                  gridAutoColumns="2fr 1fr 1fr 80px"
+                  mobileGridAutoColumns="2fr 1fr 1fr 72px"
+                >
+                  <TableHeader>
+                    <Trans>Email</Trans>
+                  </TableHeader>
+                  <TableHeader>
+                    <Trans>Role</Trans>
+                  </TableHeader>
+                  <TableHeader align="center">
+                    <StyledExpiresInHeader>
+                      <Trans>Expires in</Trans>
+                    </StyledExpiresInHeader>
+                  </TableHeader>
+                  <TableHeader></TableHeader>
+                </TableRow>
+                <StyledTableRows>
+                  {workspaceInvitations.map((workspaceInvitation) => (
+                    <TableRow
+                      gridAutoColumns="2fr 1fr 1fr 80px"
+                      mobileGridAutoColumns="2fr 1fr 1fr 72px"
+                      key={workspaceInvitation.id}
                     >
-                      <StyledIconWrapper>
-                        <IconMail
-                          size={theme.icon.size.md}
-                          stroke={theme.icon.stroke.sm}
-                        />
-                      </StyledIconWrapper>
-                      <Tooltip
-                        content={workspaceInvitation.email}
-                        side="top"
-                        positionMethod="fixed"
-                        delay={TooltipDelay.shortDelay}
+                      <TableCell
+                        color={themeCssVariables.font.color.primary}
+                        minWidth="0"
+                        overflow="hidden"
                       >
-                        <StyledTextContainerWithEllipsis
-                          id={`invitation-email-${workspaceInvitation.id}`}
+                        <StyledIconWrapper>
+                          <IconMail
+                            size={theme.icon.size.md}
+                            stroke={theme.icon.stroke.sm}
+                          />
+                        </StyledIconWrapper>
+                        <Tooltip
+                          content={workspaceInvitation.email}
+                          side="top"
+                          positionMethod="fixed"
+                          delay={TooltipDelay.shortDelay}
                         >
-                          {workspaceInvitation.email}
+                          <StyledTextContainerWithEllipsis
+                            id={`invitation-email-${workspaceInvitation.id}`}
+                          >
+                            {workspaceInvitation.email}
+                          </StyledTextContainerWithEllipsis>
+                        </Tooltip>
+                      </TableCell>
+                      <TableCell minWidth="0" overflow="hidden">
+                        <StyledTextContainerWithEllipsis>
+                          {rolesById.get(workspaceInvitation.roleId ?? '')
+                            ?.label ?? t`Default role`}
                         </StyledTextContainerWithEllipsis>
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell minWidth="0" overflow="hidden">
-                      <StyledTextContainerWithEllipsis>
-                        {rolesById.get(workspaceInvitation.roleId ?? '')
-                          ?.label ?? t`Default role`}
-                      </StyledTextContainerWithEllipsis>
-                    </TableCell>
-                    <TableCell align="center">
-                      <Status color="gray">
-                        {getExpiresAtText(workspaceInvitation.expiresAt)}
-                      </Status>
-                    </TableCell>
-                    <TableCell align="right">
-                      <StyledButtonContainer>
-                        <IconButton
-                          aria-label={t`Resend invitation`}
-                          onClick={() => {
-                            handleResendWorkspaceInvitation(
-                              workspaceInvitation.id,
-                            );
-                          }}
-                          variant="ghost"
-                          size="md"
-                        >
-                          <IconReload />
-                        </IconButton>
-                        <IconButton
-                          aria-label={t`Remove invitation`}
-                          onClick={() => {
-                            handleRemoveWorkspaceInvitation(
-                              workspaceInvitation.id,
-                            );
-                          }}
-                          variant="ghost"
-                          size="md"
-                        >
-                          <IconTrash />
-                        </IconButton>
-                      </StyledButtonContainer>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </StyledTableRows>
-            </Table>
-          </StyledTableContainer>
-        )}
-      </Section.Root>
-      <Section.Root>
-        <Section.Header
-          title={t`Approved Domains`}
-          description={t`Anyone with an email address at these domains is allowed to sign up for this workspace.`}
-        />
-        <SettingsApprovedAccessDomainsListCard />
-      </Section.Root>
+                      </TableCell>
+                      <TableCell align="center">
+                        <Status color="gray">
+                          {getExpiresAtText(workspaceInvitation.expiresAt)}
+                        </Status>
+                      </TableCell>
+                      <TableCell align="right">
+                        <StyledButtonContainer>
+                          <IconButton
+                            aria-label={t`Resend invitation`}
+                            onClick={() => {
+                              handleResendWorkspaceInvitation(
+                                workspaceInvitation.id,
+                              );
+                            }}
+                            variant="ghost"
+                            size="md"
+                          >
+                            <IconReload />
+                          </IconButton>
+                          <IconButton
+                            aria-label={t`Remove invitation`}
+                            onClick={() => {
+                              handleRemoveWorkspaceInvitation(
+                                workspaceInvitation.id,
+                              );
+                            }}
+                            variant="ghost"
+                            size="md"
+                          >
+                            <IconTrash />
+                          </IconButton>
+                        </StyledButtonContainer>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </StyledTableRows>
+              </Table>
+            </StyledTableContainer>
+          )}
+        </Section.Root>
+      </SettingsSectionAnchor>
+      <SettingsSectionAnchor
+        sectionId={SETTINGS_MEMBERS_SECTION_IDS.APPROVED_DOMAINS}
+      >
+        <Section.Root>
+          <Section.Header
+            title={t(
+              INVITE_SECTIONS[SETTINGS_MEMBERS_SECTION_IDS.APPROVED_DOMAINS]
+                .label,
+            )}
+            description={t`Anyone with an email address at these domains is allowed to sign up for this workspace.`}
+          />
+          <SettingsApprovedAccessDomainsListCard />
+        </Section.Root>
+      </SettingsSectionAnchor>
     </>
   );
 };

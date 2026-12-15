@@ -14,4 +14,6 @@ export class AgentChatThreadParticipantWorkspaceEntity extends BaseWorkspaceEnti
   snoozedUntil: string | null;
   isSubscribed: boolean;
   lastMentionedAt: string | null;
+  mentionsResolvedAt: string | null;
+  unreadMessageCount: number | null;
 }

@@ -2,11 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resolveTeamsSenderWorkspaceMemberId } from 'src/features/chat/logic-functions/utils/resolve-teams-sender-workspace-member-id';
 
-const { getTeamsConversationMemberMock, findWorkspaceMemberIdByEmailMock } =
-  vi.hoisted(() => ({
-    getTeamsConversationMemberMock: vi.fn(),
-    findWorkspaceMemberIdByEmailMock: vi.fn(),
-  }));
+const {
+  getTeamsConversationMemberMock,
+  findWorkspaceMemberIdByEmailMock,
+  findTeamsUserLinkWorkspaceMemberIdMock,
+  createTeamsUserLinkMock,
+} = vi.hoisted(() => ({
+  getTeamsConversationMemberMock: vi.fn(),
+  findWorkspaceMemberIdByEmailMock: vi.fn(),
+  findTeamsUserLinkWorkspaceMemberIdMock: vi.fn(),
+  createTeamsUserLinkMock: vi.fn(),
+}));
 
 vi.mock(
   'src/features/chat/logic-functions/utils/get-teams-conversation-member',
@@ -18,15 +24,34 @@ vi.mock(
   () => ({ findWorkspaceMemberIdByEmail: findWorkspaceMemberIdByEmailMock }),
 );
 
-const CLIENT = { query: vi.fn() };
+vi.mock(
+  'src/features/chat/logic-functions/data/find-teams-user-link-workspace-member-id',
+  () => ({
+    findTeamsUserLinkWorkspaceMemberId: findTeamsUserLinkWorkspaceMemberIdMock,
+  }),
+);
+
+vi.mock(
+  'src/features/chat/logic-functions/data/create-teams-user-link',
+  () => ({
+    createTeamsUserLink: createTeamsUserLinkMock,
+  }),
+);
+
+const CLIENT = { query: vi.fn(), mutation: vi.fn() };
 const CLAIMED_TENANT_ID = 'claimed-tenant-id';
 
-const resolve = () =>
+const resolve = (
+  teamsUserAadObjectId?: string,
+  conversationType = 'personal',
+) =>
   resolveTeamsSenderWorkspaceMemberId({
     client: CLIENT,
     serviceUrl: 'https://smba.trafficmanager.net/amer/',
     conversationId: 'a:personal-conversation',
+    conversationType,
     teamsUserId: '29:user-id',
+    teamsUserAadObjectId,
     teamsTenantId: CLAIMED_TENANT_ID,
     accessToken: 'connector-access-token',
   });
@@ -35,6 +60,84 @@ describe('resolveTeamsSenderWorkspaceMemberId', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     findWorkspaceMemberIdByEmailMock.mockResolvedValue('workspace-member-id');
+    findTeamsUserLinkWorkspaceMemberIdMock.mockResolvedValue(undefined);
+    createTeamsUserLinkMock.mockResolvedValue(undefined);
+  });
+
+  it('should resolve a manual link from the activity object id without reading the roster or the email', async () => {
+    findTeamsUserLinkWorkspaceMemberIdMock.mockResolvedValue(
+      'linked-workspace-member-id',
+    );
+
+    expect(await resolve('aad-object-id')).toBe('linked-workspace-member-id');
+    expect(findTeamsUserLinkWorkspaceMemberIdMock).toHaveBeenCalledWith({
+      client: CLIENT,
+      teamsTenantId: CLAIMED_TENANT_ID,
+      teamsUserAadObjectId: 'aad-object-id',
+    });
+    expect(getTeamsConversationMemberMock).not.toHaveBeenCalled();
+    expect(findWorkspaceMemberIdByEmailMock).not.toHaveBeenCalled();
+    expect(createTeamsUserLinkMock).not.toHaveBeenCalled();
+  });
+
+  it('should save a link when the sender is matched on email', async () => {
+    getTeamsConversationMemberMock.mockResolvedValue({
+      id: '29:user-id',
+      name: 'Jane Doe',
+      tenantId: CLAIMED_TENANT_ID,
+      email: 'jane@acme.com',
+    });
+
+    expect(await resolve('aad-object-id')).toBe('workspace-member-id');
+    expect(createTeamsUserLinkMock).toHaveBeenCalledWith({
+      client: CLIENT,
+      name: 'Jane Doe',
+      email: 'jane@acme.com',
+      teamsTenantId: CLAIMED_TENANT_ID,
+      teamsUserAadObjectId: 'aad-object-id',
+      workspaceMemberId: 'workspace-member-id',
+      source: 'AUTO',
+      personalServiceUrl: 'https://smba.trafficmanager.net/amer',
+      personalConversationId: 'a:personal-conversation',
+    });
+  });
+
+  it('should not save a channel conversation as the personal reference of a new link', async () => {
+    getTeamsConversationMemberMock.mockResolvedValue({
+      id: '29:user-id',
+      name: 'Jane Doe',
+      tenantId: CLAIMED_TENANT_ID,
+      email: 'jane@acme.com',
+    });
+
+    await resolve('aad-object-id', 'channel');
+
+    expect(createTeamsUserLinkMock).toHaveBeenCalledExactlyOnceWith({
+      client: CLIENT,
+      name: 'Jane Doe',
+      email: 'jane@acme.com',
+      teamsTenantId: CLAIMED_TENANT_ID,
+      teamsUserAadObjectId: 'aad-object-id',
+      workspaceMemberId: 'workspace-member-id',
+      source: 'AUTO',
+    });
+  });
+
+  it('should still answer when saving the link fails', async () => {
+    getTeamsConversationMemberMock.mockResolvedValue({
+      id: '29:user-id',
+      tenantId: CLAIMED_TENANT_ID,
+      email: 'jane@acme.com',
+    });
+    createTeamsUserLinkMock.mockRejectedValue(new Error('duplicate link'));
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
+
+    expect(await resolve('aad-object-id')).toBe('workspace-member-id');
+    expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
+
+    consoleWarnSpy.mockRestore();
   });
 
   it('should match the sender to a workspace member by email', async () => {

@@ -1,0 +1,29 @@
+import { isDefined } from 'twenty-shared/utils';
+
+import { isWorkflowRelatedObject } from 'src/engine/core-modules/tool-provider/utils/is-workflow-related-object.util';
+import {
+  type OverridableFlatEntity,
+  resolveEffectiveFlatEntityProperty,
+} from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
+
+type FlatObjectWithActivityAndIdentifier = OverridableFlatEntity & {
+  isActive: boolean;
+  universalIdentifier: string;
+};
+
+export const getDatabaseCrudToolFlatObjects = <
+  TFlatObject extends FlatObjectWithActivityAndIdentifier,
+>(
+  byUniversalIdentifier: Partial<Record<string, TFlatObject>>,
+): TFlatObject[] => {
+  return Object.values(byUniversalIdentifier)
+    .filter(isDefined)
+    .filter(
+      (objectMetadata) =>
+        resolveEffectiveFlatEntityProperty({
+          metadataName: 'objectMetadata',
+          flatEntity: objectMetadata,
+          property: 'isActive',
+        }) && !isWorkflowRelatedObject(objectMetadata),
+    );
+};

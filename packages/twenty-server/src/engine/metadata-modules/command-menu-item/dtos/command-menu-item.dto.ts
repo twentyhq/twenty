@@ -16,10 +16,15 @@ import {
   IsString,
   IsUUID,
 } from 'class-validator';
+import GraphQLJSON from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 
 import { type AuthoredOverrides } from 'src/engine/metadata-modules/overrides/types/authored-overrides.type';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
-import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
+import {
+  CommandMenuItemAvailabilityType,
+  type NativePageKey,
+} from 'twenty-shared/types';
 import { type CommandMenuItemOverrides } from 'src/engine/metadata-modules/command-menu-item/entities/command-menu-item.entity';
 import { CommandMenuItemPayloadUnion } from 'src/engine/metadata-modules/command-menu-item/dtos/command-menu-item-payload.union';
 import { type PathCommandMenuItemPayload } from 'src/engine/metadata-modules/command-menu-item/dtos/types/path-command-menu-item-payload.type';
@@ -98,18 +103,42 @@ export class CommandMenuItemDTO {
 
   @IsString()
   @IsOptional()
-  @Field({ nullable: true })
+  @Field({
+    nullable: true,
+    deprecationReason: 'Use conditionalAvailability instead',
+  })
   conditionalAvailabilityExpression?: string;
 
   @IsString()
   @IsOptional()
-  @Field({ nullable: true })
+  @Field({
+    nullable: true,
+    deprecationReason: 'Use conditionalPinned instead',
+  })
   conditionalPinnedExpression?: string;
+
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalAvailability?: ConditionalEvaluationNode | null;
+
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalPinned?: ConditionalEvaluationNode | null;
 
   @IsUUID()
   @IsOptional()
   @Field(() => UUIDScalarType, { nullable: true })
   availabilityObjectMetadataId?: string;
+
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  availabilityNativePageKey?: NativePageKey | null;
+
+  // TODO(@thomtrp): remove the deprecated availabilityCoreObjectName alias once API clients use availabilityNativePageKey
+  @IsOptional()
+  @Field(() => String, {
+    nullable: true,
+    deprecationReason: 'Use availabilityNativePageKey instead.',
+  })
+  availabilityCoreObjectName?: 'workflow' | null;
 
   @IsUUID()
   @IsOptional()

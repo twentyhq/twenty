@@ -9,14 +9,14 @@
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{projectRoot}",
-        "command": "mintlify dev"
+        "command": "yarn mintlify dev"
       }
     },
     "validate": {
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{projectRoot}",
-        "command": "mintlify validate"
+        "command": "yarn mintlify validate"
       }
     },
     "lint": {
@@ -43,6 +43,14 @@
         "fix": {
           "command": "prettier . --write --cache --cache-location ../../.cache/prettier/{projectRoot} --cache-strategy metadata"
         }
+      }
+    },
+    "check:links": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "yarn mintlify broken-links --check-anchors --files 'getting-started/**/*.mdx' 'user-guide/**/*.mdx' 'developers/**/*.mdx' 'ui/**/*.mdx'"
       }
     },
     "test": {

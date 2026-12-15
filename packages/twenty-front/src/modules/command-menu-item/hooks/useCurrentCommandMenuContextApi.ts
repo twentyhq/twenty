@@ -1,9 +1,12 @@
-import { agentChatThreadParticipantsState } from '@/ai/states/agentChatThreadParticipantsState';
-import { agentChatThreadInboxStatusByThreadIdFamilySelector } from '@/ai/states/selectors/agentChatThreadInboxStatusByThreadIdFamilySelector';
+import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
+import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
+import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
+import { getCommandMenuContextApiObjectPermissions } from '@/command-menu-item/utils/getCommandMenuContextApiObjectPermissions';
+import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
@@ -19,11 +22,12 @@ import { hasAnySoftDeleteFilterOnViewComponentSelector } from '@/object-record/r
 import { recordPermissionsByRecordIdFamilySelector } from '@/object-record/record-sharing/states/recordPermissionsByRecordIdFamilySelector';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { recordStoreRecordsSelector } from '@/object-record/record-store/states/selectors/recordStoreRecordsSelector';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { getWorkspaceFeatureFlagsMap } from '@/workspace/utils/getWorkspaceFeatureFlagsMap';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -33,18 +37,27 @@ import { isNonEmptyArray } from '@sniptt/guards';
 import { useAtomValue } from 'jotai';
 import {
   ContextStorePageType,
-  CoreObjectNameSingular,
+  DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS,
+  StandardObjectNameSingular,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
 import { isDefined, resolveObjectMetadataLabel } from 'twenty-shared/utils';
+import { useLocation } from 'react-router-dom';
+
+import { isInboxPath } from '~/utils/isInboxPath';
 
 export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
   const isInSidePanel = workspaceSurface.type === 'side-panel';
   const contextStoreInstanceId = useContextStoreInstanceId();
+  const location = useLocation();
 
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
     contextStoreCurrentObjectMetadataItemIdComponentState,
+  );
+
+  const contextStoreCurrentNativePageKey = useAtomComponentStateValue(
+    contextStoreCurrentNativePageKeyComponentState,
   );
 
   const contextStoreTargetedRecordsRule = useAtomComponentStateValue(
@@ -95,18 +108,28 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   // A chat's read and done state belongs to the member, not to the record,
   // so the inbox commands read it from here. They stay hidden until the
   // member state loads rather than offering the wrong half of a pair
-  const agentChatThreadParticipants = useAtomStateValue(
-    agentChatThreadParticipantsState,
+  const aiChatThreadParticipants = useAtomStateValue(
+    aiChatThreadParticipantsState,
   );
   const inboxStatusThreadIds =
     objectMetadataItem?.nameSingular ===
-      CoreObjectNameSingular.AgentChatThread &&
-    isDefined(agentChatThreadParticipants)
+      StandardObjectNameSingular.AgentChatThread &&
+    aiChatThreadParticipants.isLoaded
       ? (recordIds ?? [])
       : [];
-  const agentChatThreadInboxStatusByThreadId = useAtomFamilySelectorValue(
-    agentChatThreadInboxStatusByThreadIdFamilySelector,
-    { threadIds: inboxStatusThreadIds },
+  const inboxSelectedChannelView = useAtomStateValue(
+    inboxSelectedChannelViewSelector,
+  );
+  const inboxThreadStatusByThreadId = useAtomFamilySelectorValue(
+    inboxThreadStatusByThreadIdFamilySelector,
+    {
+      threadIds: inboxStatusThreadIds,
+      // Every menu on the inbox page, the open chat's included, files the
+      // chats of the channel on screen for the channel
+      channelId: isInboxPath(location.pathname)
+        ? (inboxSelectedChannelView?.channelId ?? null)
+        : null,
+    },
   );
 
   // Records shared below the role's access level carry their own permissions, which availability expressions read per record
@@ -115,8 +138,8 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     ...(isDefined(recordPermissionsByRecordId[record.id]) && {
       recordPermissions: recordPermissionsByRecordId[record.id],
     }),
-    ...(isDefined(agentChatThreadInboxStatusByThreadId[record.id]) && {
-      inboxStatus: agentChatThreadInboxStatusByThreadId[record.id],
+    ...(isDefined(inboxThreadStatusByThreadId[record.id]) && {
+      inboxStatus: inboxThreadStatusByThreadId[record.id],
     }),
   }));
 
@@ -129,23 +152,30 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     objectMetadataItem?.id ?? '',
   );
   const objectPermissions = isDefined(objectMetadataItem)
-    ? currentObjectPermissions
+    ? getCommandMenuContextApiObjectPermissions({
+        objectMetadataId: objectMetadataItem.id,
+        objectRecordsPermissions: currentObjectPermissions,
+      })
     : EMPTY_COMMAND_MENU_CONTEXT_API.objectPermissions;
 
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
   );
 
-  const baseRecordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
-    objectMetadataItem?.namePlural ?? '',
-    contextStoreCurrentViewId ?? '',
+  const currentView = useAtomFamilySelectorValue(viewFromViewIdFamilySelector, {
+    viewId: contextStoreCurrentViewId ?? '',
+  });
+
+  const recordIndexIdFromContextStore = useAtomComponentSelectorValue(
+    recordIndexIdFromContextStoreComponentSelector,
+    contextStoreInstanceId,
   );
   const recordIndexId =
     isInSidePanel &&
     (workspaceSurface.ownsRouteLocation ||
       contextStoreInstanceId !== MAIN_CONTEXT_STORE_INSTANCE_ID)
-      ? `${baseRecordIndexId}-${workspaceSurface.instanceId}`
-      : baseRecordIndexId;
+      ? `${recordIndexIdFromContextStore}-${workspaceSurface.instanceId}`
+      : recordIndexIdFromContextStore;
 
   const hasAnySoftDeleteFilterOnView = useAtomComponentSelectorValue(
     hasAnySoftDeleteFilterOnViewComponentSelector,
@@ -213,5 +243,19 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     canAccessFullAdminPanel,
     objectMetadataItem: objectMetadataItem ?? {},
     objectMetadataLabel,
+    nativePageKey: contextStoreCurrentNativePageKey,
+    coreObjectName:
+      contextStoreCurrentNativePageKey ===
+      DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.nativePageKey
+        ? DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS.coreObjectName
+        : null,
+    // Record pages keep the object's last visited view in the context store
+    currentView:
+      pageType === ContextStorePageType.Index && isDefined(currentView)
+        ? {
+            id: currentView.id,
+            universalIdentifier: currentView.universalIdentifier ?? null,
+          }
+        : null,
   };
 };

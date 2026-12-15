@@ -24,13 +24,7 @@ export class CreateManyRecordsService {
   ) {}
 
   async execute(params: CreateManyRecordsParams): Promise<ToolOutput> {
-    const {
-      objectName,
-      objectRecords,
-      authContext,
-      rolePermissionConfig,
-      shareWith,
-    } = params;
+    const { objectName, objectRecords, authContext, shareWith } = params;
 
     try {
       const {
@@ -41,7 +35,6 @@ export class CreateManyRecordsService {
       } = await this.commonApiContextBuilder.build({
         authContext,
         objectName,
-        rolePermissionConfig,
       });
 
       if (
@@ -83,17 +76,15 @@ export class CreateManyRecordsService {
         success: true,
         message: `Created ${createdRecords.length} records in ${objectName}`,
         result: params.slimResponse
-          ? createdRecords.map((record) => ({ id: record.id }))
+          ? createdRecords.map((record) => ({
+              id: record.id,
+              displayName: getRecordDisplayName(
+                record,
+                flatObjectMetadata,
+                flatFieldMetadataMaps,
+              ),
+            }))
           : createdRecords,
-        recordReferences: createdRecords.map((record) => ({
-          objectNameSingular: objectName,
-          recordId: record.id,
-          displayName: getRecordDisplayName(
-            record,
-            flatObjectMetadata,
-            flatFieldMetadataMaps,
-          ),
-        })),
       };
     } catch (error) {
       if (error instanceof RecordCrudException) {

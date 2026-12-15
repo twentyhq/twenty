@@ -1,9 +1,17 @@
 ---
 title: Formula Fields
-description: Create formula fields using workflows until native support is available.
+description: Calculate field values with workflows when a native formula field isn't enough.
 ---
 
-Twenty doesn't yet support native formula fields (coming in 2026), but you can achieve the same result using workflows. This workaround lets you automatically calculate and populate field values—from simple concatenations to complex business logic.
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Overview
+
+<Tip>
+Twenty has native formula fields: add a formula in the **Formula** section of a field's settings. Use native formulas when you can: they stay up to date without a workflow.
+</Tip>
+
+Workflows remain useful when a calculation needs more than a formula can do, such as calling an external API, writing to another record, or running custom code. This page shows how to calculate and populate field values with workflows, from simple concatenations to complex business logic.
 
 ## Common Use Cases
 
@@ -27,7 +35,7 @@ For a complete example of tracking time in pipeline stages, see [Track How Long 
 
 ### Setup
 
-1. **Trigger**: Record is Updated or Created (People)
+1. **Trigger**: Record is Created or Updated (People)
 
 2. **Filter**: Check that first name or last name changed
 
@@ -81,7 +89,7 @@ export const main = async (params) => {
 
 ### Setup
 
-1. **Trigger**: Record is Updated or Created (Tasks, Due Date field)
+1. **Trigger**: Record is Created or Updated (Tasks, Due Date field)
 
 2. **Code action**:
 
@@ -197,3 +205,5 @@ export const main = async (params) => {
 - [How to Show Expected Amount in Pipeline](/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline)
 - [How to Track Time in Stage](/user-guide/views-pipelines/how-tos/track-time-in-stage)
 - [Workflow Actions](/user-guide/workflows/capabilities/workflow-actions)
+
+<PageBanner illustration="card-page-logic-functions" />

@@ -1,5 +1,6 @@
 'use client';
 
+import { Trans } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 
 import { CheckMark } from '@/icons';
@@ -11,6 +12,7 @@ import {
   semanticColor,
   spacing,
   typeRampDeclarations,
+  FOCUS_RING,
 } from '@/tokens';
 
 export type CategoryOption<TValue extends string> = {
@@ -51,8 +53,7 @@ const Card = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid ${color('blue')};
-    outline-offset: 2px;
+    ${FOCUS_RING}
   }
 `;
 
@@ -135,7 +136,9 @@ export function CategoryCardSelect<TValue extends string>({
             <Texts>
               <Title>{option.label}</Title>
               <Description>{option.description}</Description>
-              <Examples>ex. {option.examples}</Examples>
+              <Examples>
+                <Trans>ex. {option.examples}</Trans>
+              </Examples>
             </Texts>
           </Card>
         );

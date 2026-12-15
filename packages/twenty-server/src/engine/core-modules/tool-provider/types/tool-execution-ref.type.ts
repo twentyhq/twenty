@@ -1,4 +1,4 @@
-import { type DatabaseCrudOperation } from 'src/engine/core-modules/tool-provider/constants/database-crud-operation.const';
+import { type DatabaseCrudOperation } from 'twenty-shared/ai';
 
 export type ToolExecutionRef =
   | {
@@ -7,4 +7,5 @@ export type ToolExecutionRef =
       operation: DatabaseCrudOperation;
     }
   | { kind: 'static'; toolId: string }
-  | { kind: 'logic_function'; logicFunctionId: string };
+  | { kind: 'logic_function'; logicFunctionId: string }
+  | { kind: 'mcp_server_tool'; mcpServerId: string; toolName: string };

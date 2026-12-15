@@ -1,14 +1,19 @@
 ---
 title: 5. An AI agent
-icon: robot
 description: Permiteți unui agent să genereze documente dintr-o conversație, utilizând instrumentul dvs.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Prezentare generală {#overview}
 
 Pentru că `generate-document` este expus ca **unealtă**, un agent AI îl poate chema.
 Hai să adăugăm un agent și o abilitate astfel încât utilizatorii să poată spune *"generează o propunere pentru
 Jeffery Griffin"*.
 
-## Abilitatea
+## Abilitatea {#the-skill}
 
 Un [skill](/ro/developers/extend/apps/logic/skills-and-agents) este reutilizabil
 instrucțiuni - cunoștințele atașate la agenți. Noi învață modelul cum să folosești
@@ -33,7 +38,7 @@ export default defineSkill({
 });
 ```
 
-## Agentul
+## Agentul {#the-agent}
 
 Un [agent](/ro/developers/extend/apps/logic/skills-and-agents) împerechează o recomandare cu un model
 . Setați în mod explicit `responseFormat` pentru a evita un avertisment de construire.
@@ -63,7 +68,7 @@ Agentul poate apela instrumentul doar dacă rolul său îi permite acest lucru. 
 [capitolul 2](/ro/developers/extend/apps/tutorials/document-generator/generating-documents#grant-it-access).
 </Note>
 
-## Încearcă-l
+## Încearcă-l {#try-it}
 
 Deschideți o conversație cu **Asistentul pentru documente** și cereți-i să elaboreze un document pentru o persoană
 din CRM. Găsește înregistrarea, apelează `generate-document`, și raportează
@@ -76,6 +81,11 @@ meniul de comandă, HTTP, pasul fluxului de lucru, și acum limbajul natural.
 **După acest pas:** aplicația este completă și cu adevărat utilă. Timpul până la expedierea lui
 .
 
-<Card title="Următorul: publicare →" icon="rocket" href="/dezvoltatori/extindere/aplicații/tutoriale/generator documente/publicare">
-  Adăugați metadate de bazar și publicați.
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/ro/developers/extend/apps/tutorials/document-generator/publishing" img="/images/user-guide/halftone/card-page-publishing.svg">
+  <CardTitle>Următorul: publicarea →</CardTitle>
+  Adaugă metadate de bazar și publică.
 </Card>
+</CardGroup>
+
+<PageBanner illustration="card-page-tutorial-agent" />

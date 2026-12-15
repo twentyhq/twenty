@@ -1,0 +1,37 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`what an agent turn offers the model (integration) offers a chat turn the assistant tools 1`] = `
+[
+  "ask_question",
+  "attach_conversation_to_records",
+  "create_records",
+  "delete_records",
+  "destroy_records",
+  "execute_tool",
+  "find_records",
+  "group_records",
+  "learn_tools",
+  "list_fields",
+  "load_skills",
+  "merge_records",
+  "propose_tool_call",
+  "react_to_message",
+  "read_file",
+  "request_form",
+  "restore_records",
+  "search_help_center",
+  "search_records",
+  "update_record",
+  "update_records",
+  "upsert_records",
+]
+`;
+
+exports[`what an agent turn offers the model (integration) offers a runAgent call its agent tools 1`] = `
+[
+  "execute_tool",
+  "learn_tools",
+  "wait_for_duration",
+  "wait_for_event",
+]
+`;

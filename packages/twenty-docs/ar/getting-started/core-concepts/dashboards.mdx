@@ -1,16 +1,20 @@
 ---
 title: لوحات القيادة
 description: تتبّع الأداء واعرض بيانات CRM الخاصة بك بصريًا باستخدام لوحات قيادة مخصصة.
-icon: chart-bar
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## نظرة عامة {#overview}
 
 توفر لك لوحات القيادة رؤية في الوقت الفعلي لمؤشرات عملك — صحة مسار المبيعات، أداء الفريق، اتجاهات الإيرادات، وأي شيء آخر تريد تتبّعه.
 
 <VimeoEmbed videoId="1185511768" title="لوحة القيادة" />
 
-## الأدوات
+## الأدوات {#widgets}
 
 تتكوّن كل لوحة قيادة من أدوات. الأداة هي مخطط واحد أو مقياس واحد مرتبط ببيانات CRM الخاصة بك. يمكنك تكوين:
 
@@ -20,7 +24,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * **التجميع** — العد، المجموع، المتوسط، الحد الأدنى، الحد الأقصى لأي حقل رقمي
 * **التجميع حسب** — التفصيل حسب حقول محددة أو تواريخ أو علاقات
 
-## ما الذي يمكنك تتبّعه
+## ما الذي يمكنك تتبّعه {#what-you-can-track}
 
 * قيمة مسار المبيعات حسب المرحلة
 * الصفقات المُغلقة عبر الزمن
@@ -28,10 +32,15 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * معدلات إكمال المهام
 * مقاييس مخصصة على أي كيان
 
-## المشاركة
+## المشاركة {#sharing}
 
 لوحات القيادة على مستوى مساحة العمل — يمكن للجميع في فريقك رؤيتها. رتّب الأدوات في تخطيط شبكي وقم بتغيير حجمها لإنشاء العرض الذي يناسب فريقك.
 
-<Card title="دليل لوحات القيادة الكامل" icon="arrow-right" href="/ar/user-guide/dashboards/overview">
-  مرجع تفصيلي حول إنشاء لوحات القيادة، وتكوين الأدوات، وإعدادات المخططات.
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/ar/user-guide/dashboards/overview" img="/images/documentation/banner-icons-v2/dashboards.svg">
+  <CardTitle>دليل لوحة التحكم الكاملة</CardTitle>
+  مرجع مفصل على إنشاء لوحات التحكم وتكوين الأدوات وإعدادات المخطط.
 </Card>
+</CardGroup>
+
+<PageBanner illustration="getting-started-dashboards" />

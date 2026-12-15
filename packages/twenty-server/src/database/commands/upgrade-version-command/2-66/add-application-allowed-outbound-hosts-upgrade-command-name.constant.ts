@@ -1,0 +1,2 @@
+export const ADD_APPLICATION_ALLOWED_OUTBOUND_HOSTS_UPGRADE_COMMAND_NAME =
+  '2.66.0_AddApplicationAllowedOutboundHostsFastInstanceCommand_1796050306510';

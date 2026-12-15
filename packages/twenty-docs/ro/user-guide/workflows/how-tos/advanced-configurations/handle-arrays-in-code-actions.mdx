@@ -3,6 +3,10 @@ title: Gestionarea tablourilor în acțiunile de cod
 description: Aflați cum să gestionați corect intrările de tip tablou în acțiunile de cod din fluxurile de lucru.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Prezentare generală {#overview}
+
 Când lucrați cu tablouri în acțiunile de cod, este posibil să întâmpinați două provocări frecvente:
 
 1. **Tablouri transmise ca șiruri** — datele din sisteme externe sau din pașii anteriori sosesc ca un șir în loc de un tablou propriu-zis
@@ -10,7 +14,7 @@ Când lucrați cu tablouri în acțiunile de cod, este posibil să întâmpinaț
 
 Ambele pot fi rezolvate cu un nod de cod.
 
-## Analizarea tablourilor din șiruri
+## Analizarea tablourilor din șiruri {#parsing-arrays-from-strings}
 
 Tablourile sunt adesea transmise între pașii unui flux de lucru ca șiruri sau JSON, mai degrabă decât ca tablouri native. Acest lucru se întâmplă când:
 
@@ -41,7 +45,7 @@ export const main = async (params: {
 
 Linia esențială `typeof users === "string" ? JSON.parse(users) : users` verifică dacă intrarea este un șir, o parsează dacă este necesar sau o folosește direct dacă este deja un tablou.
 
-## Extragerea câmpurilor individuale din tablouri
+## Extragerea câmpurilor individuale din tablouri {#extracting-individual-fields-from-arrays}
 
 Un webhook poate returna un tablou de forma `answers: [...]`, dar în pașii următori ai fluxului de lucru puteți selecta doar **întregul tablou** — nu și elemente individuale din interiorul lui.
 
@@ -80,3 +84,5 @@ Nodul de cod returnează un obiect structurat în locul unui tablou. În pașii 
 <Tip>
 Faceți clic pe pictograma pătrată din dreapta sus a editorului de cod pentru a-l afișa pe tot ecranul — util, deoarece lățimea implicită a editorului este limitată.
 </Tip>
+
+<PageBanner illustration="card-page-logic-functions" />

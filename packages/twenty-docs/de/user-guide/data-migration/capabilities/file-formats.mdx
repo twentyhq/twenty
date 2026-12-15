@@ -3,7 +3,9 @@ title: Unterstützte Dateiformate
 description: Unterstützte Dateiformate für den Datenimport in Twenty.
 ---
 
-## Unterstützte Formate
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Unterstützte Formate {#supported-formats}
 
 Twenty unterstützt drei Dateiformate für den Import:
 
@@ -13,7 +15,7 @@ Twenty unterstützt drei Dateiformate für den Import:
 | **Excel**          | .xlsx       | Modernes Excel-Format        |
 | **Excel (Legacy)** | .xls        | Älteres Excel-Format         |
 
-## Datei-Anforderungen
+## Datei-Anforderungen {#file-requirements}
 
 | Anforderung          | Wert                                                |
 | -------------------- | --------------------------------------------------- |
@@ -22,14 +24,14 @@ Twenty unterstützt drei Dateiformate für den Import:
 | **Struktur**         | Die erste Zeile muss Spaltenüberschriften enthalten |
 | **Inhalt**           | Ein Objekttyp pro Datei                             |
 
-## CSV: Beste Praktiken
+## CSV: Beste Praktiken {#csv-best-practices}
 
 * **Trennzeichen**: Verwenden Sie Komma (`,`) oder Semikolon (`;`)
 * **Textbegrenzer**: Verwenden Sie doppelte Anführungszeichen (`"`) für Text, der Kommas enthält
 * **Zeilenenden**: Sowohl Windows (CRLF) als auch Unix (LF) werden unterstützt
 * **Leere Werte**: Zellen leer lassen, nicht "NULL" oder "N/A" verwenden
 
-## Excel: Beste Praktiken
+## Excel: Beste Praktiken {#excel-best-practices}
 
 Beim Export aus Excel:
 
@@ -38,7 +40,7 @@ Beim Export aus Excel:
 * Sicherstellen, dass keine zusammengeführten Zellen vorhanden sind
 * Nur das erste Tabellenblatt verwenden
 
-## Große Datensätze
+## Große Datensätze {#large-datasets}
 
 Für Datenmengen mit mehr als 10.000 Datensätzen:
 
@@ -46,3 +48,5 @@ Für Datenmengen mit mehr als 10.000 Datensätzen:
 * Oder den [API-Import](/de/user-guide/data-migration/how-tos/import-data-via-api) für unbegrenzte Datensätze verwenden
 
 <Note>Für sehr große Migrationen (über 100.000 Datensätze) ist die API deutlich schneller und zuverlässiger als CSV-Importe.</Note>
+
+<PageBanner illustration="card-page-csv-files" />

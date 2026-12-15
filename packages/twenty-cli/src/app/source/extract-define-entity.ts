@@ -1,5 +1,7 @@
 import * as ts from 'typescript';
 
+import { CODE_STEP_FILE_SUFFIX } from '@/app/constants/code-step-file-suffix.constant';
+
 export const DEFINE_ENTITY_KEYS = {
   defineApplication: 'application',
   defineApplicationRole: 'roles',
@@ -9,13 +11,18 @@ export const DEFINE_ENTITY_KEYS = {
   definePostInstallLogicFunction: 'logicFunctions',
   definePreInstallLogicFunction: 'logicFunctions',
   defineUninstallLogicFunction: 'logicFunctions',
+  definePermissionsApprovalLogicFunction: 'logicFunctions',
   defineHealthCheck: 'logicFunctions',
   defineObject: 'objects',
   definePermissionFlag: 'permissionFlags',
   defineRole: 'roles',
   defineSkill: 'skills',
   defineAgent: 'agents',
+  defineWorkflow: 'workflows',
   defineConnectionProvider: 'connectionProviders',
+  defineMessagingProvider: 'messagingProviders',
+  defineMcpServer: 'mcpServers',
+  defineEvent: 'events',
   defineFrontComponent: 'frontComponents',
   defineSettingsFrontComponent: 'frontComponents',
   defineView: 'views',
@@ -27,6 +34,9 @@ export const DEFINE_ENTITY_KEYS = {
   defineCommandMenuItem: 'commandMenuItems',
   defineTimelineActivityType: 'timelineActivityTypes',
   defineSettingsMenuItem: 'settingsMenuItems',
+  defineValidationRule: 'validationRules',
+  defineRelatedRecordPath: 'relatedRecordPaths',
+  defineInboxChannel: 'inboxChannels',
 } as const;
 
 export type TargetFunction = keyof typeof DEFINE_ENTITY_KEYS;
@@ -35,11 +45,20 @@ export type ManifestEntityKey = (typeof DEFINE_ENTITY_KEYS)[TargetFunction];
 const isTargetFunction = (name: string): name is TargetFunction =>
   Object.hasOwn(DEFINE_ENTITY_KEYS, name);
 
-export const extractDefineEntity = (
-  fileContent: string,
-): TargetFunction | undefined => {
+export const extractDefineEntity = ({
+  fileContent,
+  filePath,
+}: {
+  fileContent: string;
+  filePath: string;
+}): TargetFunction | undefined => {
+  // Workspace-authored workflow code is data, never a local app definition.
+  if (filePath.endsWith(CODE_STEP_FILE_SUFFIX)) {
+    return undefined;
+  }
+
   const sourceFile = ts.createSourceFile(
-    'temp.ts',
+    filePath,
     fileContent,
     ts.ScriptTarget.Latest,
     true,

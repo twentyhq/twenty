@@ -1,0 +1,37 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Emailing domain creation should fail when the domain belongs to a public email provider 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "EMAILING_DOMAIN_MUST_BE_A_COMPANY_DOMAIN",
+    "userFriendlyMessage": "Use a company domain. Public email providers cannot be verified for sending.",
+  },
+  "message": "Emailing domain gmail.com belongs to a public email provider",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Emailing domain creation should fail when the SES identity carries no tenant tag 1`] = `
+{
+  "extensions": {
+    "code": "CONFLICT",
+    "subCode": "EMAILING_DOMAIN_ALREADY_REGISTERED",
+    "userFriendlyMessage": "Registered by another workspace.",
+  },
+  "message": "SES identity untagged-identity.example.com was not created for tenant twenty-workspace-20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "name": "ConflictError",
+}
+`;
+
+exports[`Emailing domain creation should fail when the SES identity was created for another workspace 1`] = `
+{
+  "extensions": {
+    "code": "CONFLICT",
+    "subCode": "EMAILING_DOMAIN_ALREADY_REGISTERED",
+    "userFriendlyMessage": "Registered by another workspace.",
+  },
+  "message": "SES identity other-workspace-identity.example.com was not created for tenant twenty-workspace-20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "name": "ConflictError",
+}
+`;

@@ -1,6 +1,5 @@
-import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { Fragment, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { lastClickedNavigationMenuItemIdState } from '@/navigation-menu-item/common/states/lastClickedNavigationMenuItemIdState';
@@ -8,7 +7,6 @@ import { recordIdentifierToObjectRecordIdentifier } from '@/navigation-menu-item
 import { useIdentifyActiveNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useIdentifyActiveNavigationMenuItems';
 import { getObjectDrawerItemNavigationPath } from '@/navigation-menu-item/display/object/utils/getObjectDrawerItemNavigationPath';
 import { getNavigationMenuItemLabel } from '@/navigation-menu-item/display/utils/getNavigationMenuItemLabel';
-import { isCoreWorkflowsObjectNavigationMenuItem } from '@/navigation-menu-item/display/utils/isCoreWorkflowsObjectNavigationMenuItem';
 import { ObjectIconWithViewOverlay } from '@/navigation-menu-item/display/view/components/ObjectIconWithViewOverlay';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
@@ -16,7 +14,6 @@ import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMeta
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectColorWithFallback';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -24,16 +21,21 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useNavigate } from 'react-router-dom';
 import {
-  CoreObjectNameSingular,
-  FeatureFlagKey,
+  StandardObjectNameSingular,
   NavigationMenuItemType,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  canAccessThroughAllRecordsOrRlsPermission,
+  isDefined,
+} from 'twenty-shared/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
-import { IconLock, useIcons } from 'twenty-ui/icon';
+import { IconLock } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
+import { useLingui } from '@lingui/react/macro';
+import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
 
 export type NavigationDrawerItemForObjectMetadataItemProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -54,6 +56,7 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
   isDragging = false,
   rightOptions,
 }: NavigationDrawerItemForObjectMetadataItemProps) => {
+  const { t } = useLingui();
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
@@ -64,14 +67,14 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
   );
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const views = useAtomStateValue(viewsSelector);
-  const isInitialObjectViewEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_INITIAL_OBJECT_VIEW_ENABLED,
-  );
 
-  const canReadObjectRecords = getObjectPermissionsForObject(
-    objectPermissionsByObjectMetadataId,
-    objectMetadataItem.id,
-  ).canReadObjectRecords;
+  const canReadSomeRecords = canAccessThroughAllRecordsOrRlsPermission({
+    objectRecordsPermissions: getObjectPermissionsForObject(
+      objectPermissionsByObjectMetadataId,
+      objectMetadataItem.id,
+    ),
+    operationType: 'read',
+  });
 
   const { getIcon } = useIcons();
   const objectNavItemColor = getObjectColorWithFallback(objectMetadataItem);
@@ -94,7 +97,6 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
     objectMetadataItems,
     views,
     lastVisitedViewPerObjectMetadataItem,
-    isInitialObjectViewEnabled,
   });
 
   const isActive = hasNavigationMenuItem
@@ -129,7 +131,7 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
   const needsInaccessibleRecordPlaceholder =
     isLayoutCustomizationModeEnabled &&
     isRecord &&
-    !canReadObjectRecords &&
+    !canReadSomeRecords &&
     !isNonEmptyString(primaryLabel.trim());
 
   const label = needsInaccessibleRecordPlaceholder ? t`Record` : primaryLabel;
@@ -146,7 +148,8 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
     ? () => (
         <Avatar
           shape={
-            objectMetadataItem.nameSingular === CoreObjectNameSingular.Company
+            objectMetadataItem.nameSingular ===
+            StandardObjectNameSingular.Company
               ? 'square'
               : 'circle'
           }
@@ -165,60 +168,47 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
         )
       : () => <ObjectMetadataIcon objectMetadataItem={objectMetadataItem} />;
 
-  const isWorkflowCoreIndexPageEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_WORKFLOW_CORE_INDEX_PAGE_ENABLED,
-  );
-
-  const isCoreWorkflowsIndexItem = isCoreWorkflowsObjectNavigationMenuItem({
-    navigationMenuItemType: navigationMenuItem?.type,
-    objectNameSingular: objectMetadataItem.nameSingular,
-    isWorkflowCoreIndexPageEnabled,
-  });
-
-  const objectSecondaryLabel = isViewWithResolvedView
+  const secondaryLabel = isViewWithResolvedView
     ? objectMetadataItem.labelPlural
     : isRecord
       ? objectMetadataItem.labelSingular
       : undefined;
 
-  const secondaryLabel = isCoreWorkflowsIndexItem
-    ? t`System`
-    : objectSecondaryLabel;
-
   const showInaccessibleLock =
-    isLayoutCustomizationModeEnabled && !canReadObjectRecords;
+    isLayoutCustomizationModeEnabled && !canReadSomeRecords;
 
   return (
-    <NavigationDrawerItem
-      label={label}
-      secondaryLabel={secondaryLabel}
-      to={
-        isLayoutCustomizationModeEnabled || isDragging
-          ? undefined
-          : shouldNavigate
-            ? navigationPath
-            : undefined
-      }
-      onClick={handleClick}
-      Icon={Icon}
-      active={isActive}
-      isSelectedInEditMode={isSelectedInEditMode}
-      isDragging={isDragging}
-      triggerEvent={isLayoutCustomizationModeEnabled ? 'CLICK' : undefined}
-      alwaysShowRightOptions={showInaccessibleLock}
-      rightOptions={
-        showInaccessibleLock ? (
-          <Fragment>
+    <>
+      {isDefined(handleClick) && (
+        <NavigationMenuTabFirstItemOpenEffect onOpen={handleClick} />
+      )}
+      <NavigationDrawerItem
+        label={label}
+        secondaryLabel={secondaryLabel}
+        to={
+          isLayoutCustomizationModeEnabled || isDragging
+            ? undefined
+            : shouldNavigate
+              ? navigationPath
+              : undefined
+        }
+        onClick={handleClick}
+        Icon={Icon}
+        active={isActive}
+        isSelectedInEditMode={isSelectedInEditMode}
+        isDragging={isDragging}
+        triggerEvent={isLayoutCustomizationModeEnabled ? 'CLICK' : undefined}
+        trailingIcon={
+          showInaccessibleLock ? (
             <IconLock
               size={theme.icon.size.sm}
               stroke={theme.icon.stroke.sm}
               color={themeCssVariables.font.color.tertiary}
             />
-          </Fragment>
-        ) : (
-          rightOptions
-        )
-      }
-    />
+          ) : undefined
+        }
+        rightOptions={rightOptions}
+      />
+    </>
   );
 };

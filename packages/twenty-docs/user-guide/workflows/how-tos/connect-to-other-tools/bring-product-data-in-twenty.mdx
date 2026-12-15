@@ -3,7 +3,7 @@ title: Bring Product Data into Twenty
 description: Sync product catalog data from a data warehouse into your CRM on a schedule.
 ---
 
-Use this pattern to keep Twenty in sync with product data from your data warehouse (e.g., Snowflake, BigQuery, PostgreSQL).
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Workflow Structure
 
@@ -11,7 +11,7 @@ Use this pattern to keep Twenty in sync with product data from your data warehou
 2. **Code**: Query your data warehouse
 3. **Code** (optional): Format data as array
 4. **Iterator**: Loop through each product
-5. **Upsert Record**: Create or update in Twenty
+5. **Create or Update Record**: Create or update in Twenty
 
 <img src="/images/user-guide/workflows/create_users_workflow.png" style={{width:'100%'}}/>
 
@@ -149,20 +149,20 @@ Add an **Iterator** action:
 
 This loops through each product in the array.
 
-## Step 5: Upsert Each Record
+## Step 5: Create or Update Each Record
 
-Inside the iterator, add an **Upsert Record** action:
+Inside the iterator, add a **Create or Update Record** action:
 
 | Setting | Value |
 |---------|-------|
 | **Object** | Your custom Product object |
-| **Match by** | External ID or SKU (unique identifier) |
-| **Name** | `{{iterator.item.name}}` |
-| **SKU** | `{{iterator.item.sku}}` |
-| **Price** | `{{iterator.item.price}}` |
+| **Unique fields** | Shows the fields used for matching, such as External ID or SKU (fields marked as unique) |
+| **Name** | `{{iterator.currentItem.name}}` |
+| **SKU** | `{{iterator.currentItem.sku}}` |
+| **Price** | `{{iterator.currentItem.price}}` |
 
 <Tip>
-Use **Upsert** (update or create) instead of building separate branches for create vs. update. It's faster to build and easier to debug.
+Use **Create or Update Record** instead of building separate branches for create vs. update. It's faster to build and easier to debug.
 </Tip>
 
 ## Example Use Cases
@@ -180,3 +180,4 @@ Use **Upsert** (update or create) instead of building separate branches for crea
 - [Workflow Actions](/user-guide/workflows/capabilities/workflow-actions)
 - [Handle Arrays in Code Actions](/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions)
 
+<PageBanner illustration="card-page-connections" />

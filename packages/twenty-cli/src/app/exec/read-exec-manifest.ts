@@ -22,9 +22,12 @@ export const readExecManifest = async ({
     explicitPath: readStringOption(options, 'path'),
     workingDirectory: process.cwd(),
   });
-  const sdk = await resolveSourceSdk({ appPath: project.path });
+  const sdk = await resolveSourceSdk({
+    appPath: project.path,
+    warn: output.warn,
+  });
 
-  output.progress(`Reading app definitions in ${project.path}…`);
+  output.progress({ message: `Reading app definitions in ${project.path}…` });
   const worker = await runAppWorker({
     request: { type: 'buildManifest', appPath: project.path },
     signal,
@@ -59,6 +62,7 @@ export const readExecManifest = async ({
         'postInstallLogicFunction',
         'preInstallLogicFunction',
         'uninstallLogicFunction',
+        'permissionsApprovalLogicFunction',
       ]) {
         const hook = manifest.application[key];
         if (!isDefined(hook)) {
@@ -87,7 +91,7 @@ export const readExecManifest = async ({
 
   if (outputMode === 'human') {
     for (const diagnostic of diagnostics) {
-      output.progress(formatToolingDiagnostic(diagnostic));
+      output.progress({ message: formatToolingDiagnostic(diagnostic) });
     }
   }
   if (!result.success) {

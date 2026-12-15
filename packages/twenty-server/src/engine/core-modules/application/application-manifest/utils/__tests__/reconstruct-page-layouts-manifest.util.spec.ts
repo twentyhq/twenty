@@ -4,6 +4,7 @@ import {
   type PageLayoutWidgetManifest,
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
 } from 'twenty-shared/application';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   AggregateOperations,
   FieldMetadataType,
@@ -18,6 +19,8 @@ import { fromPageLayoutTabManifestToUniversalFlatPageLayoutTab } from 'src/engin
 import { fromFrontComponentManifestToUniversalFlatFrontComponent } from 'src/engine/core-modules/application/application-manifest/converters/from-front-component-manifest-to-universal-flat-front-component.util';
 import { fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-widget-manifest-to-universal-flat-page-layout-widget.util';
 import { fromViewManifestToUniversalFlatView } from 'src/engine/core-modules/application/application-manifest/converters/from-view-manifest-to-universal-flat-view.util';
+import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
+import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import { reconstructPageLayoutsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-page-layouts-manifest.util';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
@@ -147,6 +150,7 @@ const allPetsView: FlatView = {
   kanbanAggregateOperationFieldMetadataId: null,
   calendarFieldMetadataId: null,
   calendarEndFieldMetadataId: null,
+  listPinnedFieldMetadataId: null,
   mainGroupByFieldMetadataId: null,
   overrides: null,
   viewFieldIds: [],
@@ -174,6 +178,7 @@ const frontComponent: FlatFrontComponent = {
   id: `${FRONT_COMPONENT_UID}-id`,
   workspaceId: WORKSPACE_ID,
   applicationId: APP_ID,
+  widgetAvailability: [],
 };
 
 const buildFlatPageLayout = ({
@@ -196,6 +201,7 @@ const buildFlatPageLayout = ({
   defaultTabToFocusOnMobileAndSidePanelId: null,
   navigationMenuItemIds: [],
   tabIds: [],
+  filterIds: [],
   ...flatPageLayoutProperties,
 });
 
@@ -395,6 +401,93 @@ const reasonOf = (
 ) => statusOf(coverage, universalIdentifier)?.reason;
 
 describe('reconstructPageLayoutsManifest', () => {
+  it('prunes a widget using a private view from the application tab and preserves the workspace tab', () => {
+    const widget = buildFlatPageLayoutWidget({
+      pageLayoutWidgetManifest: FIELDS_WIDGET_MANIFEST,
+      pageLayoutTabUniversalIdentifier: COMPANY_HOME_TAB_UID,
+    });
+    const workspaceMaps = buildMaps({
+      views: [{ ...allPetsView, isPrivate: true }],
+      pageLayoutTabs: [
+        {
+          ...companyHomeTab,
+          widgetIds: [widget.id],
+          widgetUniversalIdentifiers: [widget.universalIdentifier],
+        },
+      ],
+      pageLayoutWidgets: [widget],
+    });
+    const applicationMaps = getApplicationSubAllFlatEntityMaps({
+      applicationIds: [APP_ID],
+      fromAllFlatEntityMaps: workspaceMaps,
+      privateUniversalIdentifiersByMetadataName:
+        getPrivateUniversalIdentifiersByMetadataName(workspaceMaps),
+    });
+
+    expect(
+      applicationMaps.flatPageLayoutWidgetMaps.byUniversalIdentifier,
+    ).toEqual({});
+    expect(
+      applicationMaps.flatPageLayoutTabMaps.byUniversalIdentifier[
+        COMPANY_HOME_TAB_UID
+      ]?.widgetUniversalIdentifiers,
+    ).toEqual([]);
+    expect(
+      workspaceMaps.flatPageLayoutTabMaps.byUniversalIdentifier[
+        COMPANY_HOME_TAB_UID
+      ]?.widgetUniversalIdentifiers,
+    ).toEqual([widget.universalIdentifier]);
+
+    const { coverage } = reconstructPageLayoutsManifest({
+      applicationAllFlatEntityMaps: applicationMaps,
+      allFlatEntityMaps: workspaceMaps,
+      exportedObjectUniversalIdentifiers: EXPORTED_OBJECT_UNIVERSAL_IDENTIFIERS,
+    });
+
+    expect(statusOf(coverage, widget.universalIdentifier)).toBeUndefined();
+  });
+
+  it('exports a widget referencing an exported app-owned front component', () => {
+    const applicationAllFlatEntityMaps = buildMaps({
+      frontComponents: [frontComponent],
+      pageLayoutWidgets: [
+        buildFlatPageLayoutWidget({
+          pageLayoutWidgetManifest: {
+            ...buildNotesWidgetManifest('component-widget'),
+            type: WidgetType.FRONT_COMPONENT,
+            configuration: {
+              configurationType: 'FRONT_COMPONENT',
+              frontComponentUniversalIdentifier: FRONT_COMPONENT_UID,
+            },
+          },
+          pageLayoutTabUniversalIdentifier: COMPANY_HOME_TAB_UID,
+        }),
+      ],
+    });
+    const result = reconstructPageLayoutsManifest({
+      applicationAllFlatEntityMaps,
+      allFlatEntityMaps,
+      exportedObjectUniversalIdentifiers: EXPORTED_OBJECT_UNIVERSAL_IDENTIFIERS,
+      exportedFrontComponentUniversalIdentifiers: new Set([
+        FRONT_COMPONENT_UID,
+      ]),
+    });
+    expect(result.pageLayoutWidgets).toEqual([
+      expect.objectContaining({
+        universalIdentifier: 'component-widget',
+        configuration: expect.objectContaining({
+          frontComponentUniversalIdentifier: FRONT_COMPONENT_UID,
+        }),
+      }),
+    ]);
+    expect(result.coverage).toContainEqual(
+      expect.objectContaining({
+        metadataName: 'pageLayoutWidget',
+        universalIdentifier: 'component-widget',
+        status: 'EXPORTED',
+      }),
+    );
+  });
   it('should nest tabs and widgets under an exported page layout, order tabs by universal identifier and let the order of vertical-list widgets carry their position', () => {
     const { pageLayouts, pageLayoutTabs, pageLayoutWidgets, coverage } =
       reconstruct({
@@ -637,6 +730,60 @@ describe('reconstructPageLayoutsManifest', () => {
     );
   });
 
+  it('should export visibility rules on standalone tabs and widgets', () => {
+    const conditionalAvailability =
+      buildDeviceConditionalEvaluationNode('MOBILE');
+    const widgetManifest = buildNotesWidgetManifest('conditional-widget');
+    const { pageLayoutTabs, pageLayoutWidgets, coverage } = reconstruct({
+      applicationAllFlatEntityMaps: buildMaps({
+        objects: [petObject],
+        pageLayoutTabs: [
+          buildFlatPageLayoutTab({
+            pageLayoutTabManifest: {
+              universalIdentifier: COMPANY_TAB_UID,
+              title: 'Tagline',
+              position: 60,
+              layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+            },
+            pageLayoutUniversalIdentifier: COMPANY_PAGE_UID,
+            conditionalAvailability,
+          }),
+        ],
+        pageLayoutWidgets: [
+          buildFlatPageLayoutWidget({
+            pageLayoutWidgetManifest: widgetManifest,
+            pageLayoutTabUniversalIdentifier: COMPANY_HOME_TAB_UID,
+            conditionalAvailability,
+          }),
+        ],
+      }),
+    });
+
+    expect(pageLayoutTabs).toEqual([
+      {
+        universalIdentifier: COMPANY_TAB_UID,
+        pageLayoutUniversalIdentifier: COMPANY_PAGE_UID,
+        title: 'Tagline',
+        position: 60,
+        layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+        conditionalAvailability,
+      },
+    ]);
+    expect(pageLayoutWidgets).toEqual([
+      {
+        ...widgetManifest,
+        pageLayoutTabUniversalIdentifier: COMPANY_HOME_TAB_UID,
+        conditionalAvailability,
+      },
+    ]);
+    expect(statusOf(coverage, COMPANY_TAB_UID)?.status).toBe(
+      ApplicationExportCoverageStatus.EXPORTED,
+    );
+    expect(statusOf(coverage, widgetManifest.universalIdentifier)?.status).toBe(
+      ApplicationExportCoverageStatus.EXPORTED,
+    );
+  });
+
   it('should refuse an unsupported page layout together with its tab and widget', () => {
     const { pageLayouts, pageLayoutTabs, coverage } = reconstruct({
       applicationAllFlatEntityMaps: buildMaps({
@@ -874,6 +1021,14 @@ describe('reconstructPageLayoutsManifest', () => {
             position: null,
           }),
           buildFlatPageLayoutWidget({
+            pageLayoutWidgetManifest: buildNotesWidgetManifest(
+              'unconfigured-widget',
+            ),
+            pageLayoutTabUniversalIdentifier: OVERVIEW_TAB_UID,
+            universalConfiguration:
+              null as unknown as FlatPageLayoutWidget['universalConfiguration'],
+          }),
+          buildFlatPageLayoutWidget({
             pageLayoutWidgetManifest: {
               ...buildNotesWidgetManifest('grid-widget'),
               position: {
@@ -995,6 +1150,9 @@ describe('reconstructPageLayoutsManifest', () => {
     );
     expect(reasonOf(coverage, 'unpositioned-widget')).toBe(
       'page layout widget without a position',
+    );
+    expect(reasonOf(coverage, 'unconfigured-widget')).toBe(
+      'page layout widget without a configuration',
     );
     expect(reasonOf(coverage, 'grid-widget')).toBe(
       'page layout widget positioned for another layout mode than its tab',

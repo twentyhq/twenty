@@ -12,6 +12,7 @@ import {
 import { v4 } from 'uuid';
 import { EntityManager, Repository } from 'typeorm';
 
+import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import {
   AuthException,
   AuthExceptionCode,
@@ -59,6 +60,7 @@ export class MicrosoftAPIsService {
   private readonly logger = new Logger(MicrosoftAPIsService.name);
 
   constructor(
+    private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectMessageQueue(MessageQueue.messagingQueue)
     private readonly messageQueueService: MessageQueueService,
@@ -253,6 +255,10 @@ export class MicrosoftAPIsService {
         },
       );
 
+      await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
+        workspaceId,
+      );
+
       if (
         this.twentyConfigService.get('MESSAGING_PROVIDER_MICROSOFT_ENABLED')
       ) {
@@ -310,6 +316,10 @@ export class MicrosoftAPIsService {
                 workspaceId,
                 messageChannelId: messageChannel.id,
               },
+              {
+                workspaceId,
+                isWorkspaceJob: true,
+              },
             );
             await this.enqueueWebhookSubscriptionCreation({
               channelType: WebhookSubscriptionChannelType.MESSAGING,
@@ -347,6 +357,10 @@ export class MicrosoftAPIsService {
             {
               calendarChannelId: calendarChannel.id,
               workspaceId,
+            },
+            {
+              workspaceId,
+              isWorkspaceJob: true,
             },
           );
           await this.enqueueWebhookSubscriptionCreation({
@@ -386,7 +400,11 @@ export class MicrosoftAPIsService {
       await this.webhookQueueService.add<CreateWebhookSubscriptionJobData>(
         CreateWebhookSubscriptionJob.name,
         { channelType, channelId, workspaceId },
-        { retryLimit: WEBHOOK_SUBSCRIPTION_JOB_RETRY_LIMIT },
+        {
+          retryLimit: WEBHOOK_SUBSCRIPTION_JOB_RETRY_LIMIT,
+          workspaceId,
+          isWorkspaceJob: true,
+        },
       );
     } catch (error) {
       this.logger.warn(

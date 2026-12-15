@@ -44,6 +44,7 @@ const buildPayload = ({
 describe('slackAssistantFeedbackHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    updateSlackAssistantRequestFeedbackMock.mockResolvedValue(true);
   });
 
   it('should store a positive rating on the request record', async () => {
@@ -103,6 +104,17 @@ describe('slackAssistantFeedbackHandler', () => {
     expect(result).toEqual({
       skipped: true,
       reason: 'Unknown feedback button value: something-else',
+    });
+  });
+
+  it('should skip feedback on a request that can no longer be rated', async () => {
+    updateSlackAssistantRequestFeedbackMock.mockResolvedValue(false);
+
+    const result = await slackAssistantFeedbackHandler(buildPayload());
+
+    expect(result).toEqual({
+      skipped: true,
+      reason: `Request ${REQUEST_ID} can no longer be rated`,
     });
   });
 });

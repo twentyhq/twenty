@@ -4,7 +4,7 @@ import { Temporal } from 'temporal-polyfill';
 import {
   FieldActorSource,
   FieldMetadataType,
-  ViewFilterOperand as RecordFilterOperand,
+  RecordFilterOperand,
   type ActorFilter,
   type AddressFilter,
   type ArrayFilter,
@@ -46,6 +46,7 @@ import {
   getNextPeriodStart,
   getPeriodStart,
   isDefined,
+  isNonEmptyArray,
   isRecordFilterValueValid,
   resolveDateFilter,
   resolveDateTimeFilter,
@@ -54,6 +55,7 @@ import {
 } from '@/utils';
 import { convertCurrencyAmountToCurrencyMicros } from '@/utils/currency/convertCurrencyAmountToCurrencyMicros';
 import { arrayOfStringsOrVariablesSchema } from '@/utils/filter/utils/validation-schemas/arrayOfStringsOrVariablesSchema';
+import { parseDateRangeFilterValueOrThrow } from '@/utils/filter/dates/utils/parseDateRangeFilterValueOrThrow';
 import {
   actorSourceFilterValueSchema,
   booleanFilterValueSchema,
@@ -64,10 +66,8 @@ import {
 import { arrayOfUuidOrVariableSchema } from '@/utils/filter/utils/validation-schemas/arrayOfUuidsOrVariablesSchema';
 import { jsonRelationFilterValueSchema } from '@/utils/filter/utils/validation-schemas/jsonRelationFilterValueSchema';
 import { computeMorphRelationGqlFieldName } from '@/utils/fieldMetadata/compute-morph-relation-gql-field-name';
-import {
-  computeMorphRelationGqlFieldJoinColumnName,
-  computeRelationGqlFieldJoinColumnName,
-} from '@/utils/fieldMetadata/compute-relation-gql-field-join-column-name';
+import { computeRelationGqlFieldJoinColumnName } from '@/utils/fieldMetadata/compute-relation-gql-field-join-column-name';
+import { computeMorphRelationJoinColumnNames } from '@/utils/filter/computeMorphRelationJoinColumnNames';
 
 const PHONE_FILTER_NON_SIGNIFICANT_CHARS = /(?!^)\+|[^0-9+]/g;
 
@@ -200,7 +200,7 @@ export const turnRecordFilterIntoRecordGqlOperationFilter = ({
 
     return {
       [traversalFieldName]: innerFilter,
-    } as RecordGqlOperationFilter;
+    };
   }
 
   return buildDirectFieldGqlOperationFilter({
@@ -216,37 +216,28 @@ type BuildDirectFieldGqlOperationFilterParams = {
   fieldMetadataItem: FieldShared;
 };
 
-const getRelationFilterJoinColumnName = ({
+const getRelationFilterJoinColumnNames = ({
   fieldMetadataItem,
-  filterValueDependencies,
 }: {
-  fieldMetadataItem: FieldShared;
-  filterValueDependencies: RecordFilterValueDependencies;
-}): string | undefined => {
-  if (fieldMetadataItem.type !== FieldMetadataType.MORPH_RELATION) {
-    return computeRelationGqlFieldJoinColumnName({
-      name: fieldMetadataItem.name,
-    });
-  }
+  fieldMetadataItem: Pick<FieldShared, 'type' | 'name' | 'morphRelations'>;
+}): string[] =>
+  fieldMetadataItem.type === FieldMetadataType.MORPH_RELATION &&
+  isNonEmptyArray(fieldMetadataItem.morphRelations)
+    ? computeMorphRelationJoinColumnNames({ fieldMetadataItem })
+    : [computeRelationGqlFieldJoinColumnName({ name: fieldMetadataItem.name })];
 
-  const matchingMorphRelation = fieldMetadataItem.morphRelations?.find(
-    (morphRelation) =>
-      morphRelation.targetObjectMetadata.nameSingular ===
-      filterValueDependencies.currentRecord?.objectMetadataNameSingular,
-  );
+const combineRelationJoinColumnFilters = ({
+  joinColumnFilters,
+  logicalOperator,
+}: {
+  joinColumnFilters: RecordGqlOperationFilter[];
+  logicalOperator: 'and' | 'or';
+}): RecordGqlOperationFilter => {
+  const [firstJoinColumnFilter] = joinColumnFilters;
 
-  if (!isDefined(matchingMorphRelation)) {
-    return;
-  }
-
-  return computeMorphRelationGqlFieldJoinColumnName({
-    fieldName: fieldMetadataItem.name,
-    relationType: matchingMorphRelation.type,
-    targetObjectMetadataNameSingular:
-      matchingMorphRelation.targetObjectMetadata.nameSingular,
-    targetObjectMetadataNamePlural:
-      matchingMorphRelation.targetObjectMetadata.namePlural,
-  });
+  return joinColumnFilters.length === 1 && isDefined(firstJoinColumnFilter)
+    ? firstJoinColumnFilter
+    : { [logicalOperator]: joinColumnFilters };
 };
 
 const buildDirectFieldGqlOperationFilter = ({
@@ -293,6 +284,25 @@ const buildDirectFieldGqlOperationFilter = ({
                 ilike: `%${recordFilter.value}%`,
               } as StringFilter,
             },
+          };
+        case RecordFilterOperand.IS:
+          return {
+            [fieldMetadataItem.name]: {
+              eq: recordFilter.value,
+            } as StringFilter,
+          };
+        case RecordFilterOperand.IS_NOT:
+          return {
+            or: [
+              {
+                [fieldMetadataItem.name]: {
+                  neq: recordFilter.value,
+                } as StringFilter,
+              },
+              {
+                [fieldMetadataItem.name]: { is: 'NULL' } as StringFilter,
+              },
+            ],
           };
         default:
           throw new CustomError(
@@ -409,6 +419,25 @@ const buildDirectFieldGqlOperationFilter = ({
         };
       }
 
+      if (recordFilter.operand === RecordFilterOperand.IS_BETWEEN) {
+        const dateRange = parseDateRangeFilterValueOrThrow(recordFilter.value);
+
+        return {
+          and: [
+            {
+              [fieldMetadataItem.name]: {
+                gte: dateRange.start.toString(),
+              } as DateFilter,
+            },
+            {
+              [fieldMetadataItem.name]: {
+                lt: dateRange.end.add({ days: 1 }).toString(),
+              } as DateFilter,
+            },
+          ],
+        };
+      }
+
       const operandIsTakingNowAsReference =
         recordFilter.operand === RecordFilterOperand.IS_TODAY ||
         recordFilter.operand === RecordFilterOperand.IS_IN_PAST ||
@@ -519,6 +548,34 @@ const buildDirectFieldGqlOperationFilter = ({
             {
               [fieldMetadataItem.name]: {
                 lt: end.toInstant().toString(),
+              } as DateTimeFilter,
+            },
+          ],
+        };
+      }
+
+      if (recordFilter.operand === RecordFilterOperand.IS_BETWEEN) {
+        const dateRange = parseDateRangeFilterValueOrThrow(recordFilter.value);
+
+        const timeZone = filterValueDependencies.timeZone ?? 'UTC';
+
+        return {
+          and: [
+            {
+              [fieldMetadataItem.name]: {
+                gte: dateRange.start
+                  .toZonedDateTime(timeZone)
+                  .toInstant()
+                  .toString(),
+              } as DateTimeFilter,
+            },
+            {
+              [fieldMetadataItem.name]: {
+                lt: dateRange.end
+                  .add({ days: 1 })
+                  .toZonedDateTime(timeZone)
+                  .toInstant()
+                  .toString(),
               } as DateTimeFilter,
             },
           ],
@@ -733,41 +790,44 @@ const buildDirectFieldGqlOperationFilter = ({
 
       if (recordIds.length === 0) return;
 
-      const relationFilterJoinColumnName = getRelationFilterJoinColumnName({
+      const relationFilterJoinColumnNames = getRelationFilterJoinColumnNames({
         fieldMetadataItem,
-        filterValueDependencies,
       });
 
-      if (!isDefined(relationFilterJoinColumnName)) {
+      if (relationFilterJoinColumnNames.length === 0) {
         return;
       }
 
       switch (recordFilter.operand) {
         case RecordFilterOperand.IS:
-          return {
-            [relationFilterJoinColumnName]: {
-              in: recordIds,
-            } as RelationFilter,
-          };
-        case RecordFilterOperand.IS_NOT: {
-          if (!isDefined(recordIds) || recordIds.length === 0) return;
-          return {
-            or: [
-              {
-                not: {
-                  [relationFilterJoinColumnName]: {
-                    in: recordIds,
-                  } as RelationFilter,
-                },
-              },
-              {
-                [relationFilterJoinColumnName]: {
-                  is: 'NULL',
-                } as RelationFilter,
-              },
-            ],
-          };
-        }
+          return combineRelationJoinColumnFilters({
+            joinColumnFilters: relationFilterJoinColumnNames.map(
+              (joinColumnName) => ({
+                [joinColumnName]: { in: recordIds } satisfies RelationFilter,
+              }),
+            ),
+            logicalOperator: 'or',
+          });
+        case RecordFilterOperand.IS_NOT:
+          return combineRelationJoinColumnFilters({
+            joinColumnFilters: relationFilterJoinColumnNames.map(
+              (joinColumnName) => ({
+                or: [
+                  {
+                    not: {
+                      [joinColumnName]: {
+                        in: recordIds,
+                      } satisfies RelationFilter,
+                    },
+                  },
+                  {
+                    [joinColumnName]: { is: 'NULL' } satisfies RelationFilter,
+                  },
+                ],
+              }),
+            ),
+            logicalOperator: 'and',
+          });
         default:
           throw new Error(
             `Unknown operand ${recordFilter.operand} for ${filterType} filter`,

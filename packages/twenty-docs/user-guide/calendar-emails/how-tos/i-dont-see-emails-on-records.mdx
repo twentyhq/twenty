@@ -3,6 +3,8 @@ title: I Don't See Emails on Records
 description: Troubleshooting missing emails on records.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Common Reasons
 
 ### 1. Initial Sync Still in Progress
@@ -18,22 +20,22 @@ Emails only appear on existing People records. If the contact wasn't created yet
 - Enable **Contact Auto-Creation** in your mailbox settings
 - Or manually create the Person record first
 
-**Solution**: Go to **Settings → Accounts**, select your mailbox, and enable contact auto-creation.
+**Solution**: Go to **Settings → Apps preferences**, open the **Accounts** tab, select your mailbox, and enable contact auto-creation.
 
 ### 3. Internal Emails Are Excluded
-Emails between colleagues (same email domain) are never synced to maintain privacy.
+Emails between colleagues (same email domain) are not synced by default to maintain privacy.
 
-**Solution**: This is expected behavior. Only external emails are synced.
+**Solution**: This is expected behavior. To include them, turn on **Sync Internal Emails** under **Settings → Communication**. This applies to the whole workspace.
 
 ### 4. Email Is from a Group or Distribution List
-Group emails and distribution lists are excluded from sync.
+Group emails and distribution lists are excluded from sync by default.
 
-**Solution**: This is expected behavior.
+**Solution**: This is expected behavior. To import them, turn off **Exclude group emails** in your mailbox settings.
 
 ### 5. Folder Not Selected for Sync
 If you're using the Message Folder feature, some folders might be excluded.
 
-**Solution**: Go to **Settings → Accounts**, select your mailbox, and check folder sync settings.
+**Solution**: Go to **Settings → Apps preferences**, open the **Accounts** tab, select your mailbox, and check folder sync settings.
 
 ### 6. Wrong Email Address on Record
 The Person record might have a different email address than the one used in the email.
@@ -44,3 +46,5 @@ The Person record might have a different email address than the one used in the 
 
 1. Try disconnecting and reconnecting your mailbox
 2. Contact support if issues persist
+
+<PageBanner illustration="page-cover-email" />

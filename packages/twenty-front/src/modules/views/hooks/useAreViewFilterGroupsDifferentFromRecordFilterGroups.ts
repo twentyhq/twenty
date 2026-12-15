@@ -1,10 +1,7 @@
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
-import { getViewFilterGroupsToCreate } from '@/views/utils/getViewFilterGroupsToCreate';
-import { getViewFilterGroupsToDelete } from '@/views/utils/getViewFilterGroupsToDelete';
-import { getViewFilterGroupsToUpdate } from '@/views/utils/getViewFilterGroupsToUpdate';
-import { mapRecordFilterGroupToViewFilterGroup } from '@/views/utils/mapRecordFilterGroupToViewFilterGroup';
+import { areViewFilterGroupsDifferentFromRecordFilterGroups } from '@/views/utils/areViewFilterGroupsDifferentFromRecordFilterGroups';
 import { isDefined } from 'twenty-shared/utils';
 
 export const useAreViewFilterGroupsDifferentFromRecordFilterGroups = () => {
@@ -14,36 +11,12 @@ export const useAreViewFilterGroupsDifferentFromRecordFilterGroups = () => {
     currentRecordFilterGroupsComponentState,
   );
 
-  const currentViewFilterGroups = currentView?.viewFilterGroups ?? [];
-
-  const viewFilterGroupsFromCurrentRecordFilterGroups = isDefined(currentView)
-    ? currentRecordFilterGroups.map((recordFilterGroup) =>
-        mapRecordFilterGroupToViewFilterGroup({
-          recordFilterGroup,
-          view: currentView,
-        }),
-      )
-    : [];
-
-  const viewFilterGroupsToCreate = getViewFilterGroupsToCreate(
-    currentViewFilterGroups,
-    viewFilterGroupsFromCurrentRecordFilterGroups,
-  );
-
-  const viewFilterGroupsToDelete = getViewFilterGroupsToDelete(
-    currentViewFilterGroups,
-    viewFilterGroupsFromCurrentRecordFilterGroups,
-  );
-
-  const viewFilterGroupsToUpdate = getViewFilterGroupsToUpdate(
-    currentViewFilterGroups,
-    viewFilterGroupsFromCurrentRecordFilterGroups,
-  );
-
   const viewFilterGroupsAreDifferentFromRecordFilterGroups =
-    viewFilterGroupsToCreate.length > 0 ||
-    viewFilterGroupsToDelete.length > 0 ||
-    viewFilterGroupsToUpdate.length > 0;
+    isDefined(currentView) &&
+    areViewFilterGroupsDifferentFromRecordFilterGroups({
+      view: currentView,
+      recordFilterGroups: currentRecordFilterGroups,
+    });
 
   return {
     viewFilterGroupsAreDifferentFromRecordFilterGroups,

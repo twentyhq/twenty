@@ -16,6 +16,9 @@ export const getSidePanelSubPageTitle = (
       return t`Sorts`;
     case SidePanelSubPages.PageLayoutFieldRelationTableFields:
       return t`Fields`;
+    case SidePanelSubPages.PageLayoutWidgetVisibility:
+    case SidePanelSubPages.PageLayoutFieldVisibility:
+      return t`Visibility`;
     default:
       assertUnreachable(subPage);
   }

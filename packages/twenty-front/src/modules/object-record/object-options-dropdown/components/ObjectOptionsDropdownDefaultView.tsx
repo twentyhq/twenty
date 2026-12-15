@@ -15,14 +15,16 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useOpenCreateViewDropdown } from '@/views/hooks/useOpenCreateViewDropown';
 import { useLingui } from '@lingui/react/macro';
+import { createPath, useLocation } from 'react-router-dom';
 import {
   IconCopy,
   IconLayout,
   IconListDetails,
   IconLock,
-  useIcons,
 } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 export const ObjectOptionsDropdownDefaultView = () => {
   const { t } = useLingui();
@@ -38,11 +40,11 @@ export const ObjectOptionsDropdownDefaultView = () => {
 
   const visibleFieldsCount = visibleRecordFields.length;
 
-  const selectableItemIdArray = [
+  const selectableItemIdArray = doNotTranslate([
     'Fields',
     'Copy link to view',
     'Create custom view',
-  ];
+  ]);
 
   const selectedItemId = useAtomComponentStateValue(
     selectedItemIdComponentState,
@@ -59,6 +61,14 @@ export const ObjectOptionsDropdownDefaultView = () => {
   };
 
   const { copyToClipboard } = useCopyToClipboard();
+  const location = useLocation();
+
+  const handleCopyLinkToView = () => {
+    copyToClipboard(
+      new URL(createPath(location), window.location.origin).toString(),
+      t`Link copied to clipboard`,
+    );
+  };
 
   const { getIcon } = useIcons();
   const MainIcon = getIcon(currentView?.icon);
@@ -97,17 +107,11 @@ export const ObjectOptionsDropdownDefaultView = () => {
         <DropdownMenuItemsContainer scrollable={false}>
           <SelectableListItem
             itemId="Copy link to view"
-            onEnter={() => {
-              const currentUrl = window.location.href;
-              copyToClipboard(currentUrl, t`Link copied to clipboard`);
-            }}
+            onEnter={handleCopyLinkToView}
           >
             <ListItemButton
               focused={selectedItemId === 'Copy link to view'}
-              onClick={() => {
-                const currentUrl = window.location.href;
-                copyToClipboard(currentUrl, t`Link copied to clipboard`);
-              }}
+              onClick={handleCopyLinkToView}
               startIcon={<IconCopy />}
             >{t`Copy link to view`}</ListItemButton>
           </SelectableListItem>

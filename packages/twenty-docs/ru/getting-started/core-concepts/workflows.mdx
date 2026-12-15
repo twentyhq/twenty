@@ -1,16 +1,20 @@
 ---
 title: Рабочие процессы
 description: Автоматизируйте бизнес-процессы с помощью визуального конструктора рабочих процессов Twenty.
-icon: bolt
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Обзор {#overview}
 
 Рабочие процессы позволяют автоматизировать повторяющиеся задачи и подключать Twenty к внешним инструментам — без написания кода (хотя при желании вы можете его использовать).
 
 <VimeoEmbed videoId="1185511711" title="Рабочий процесс" />
 
-## Как работают рабочие процессы
+## Как работают рабочие процессы {#how-workflows-work}
 
 У каждого рабочего процесса есть три части:
 
@@ -18,7 +22,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 2. **Шаги** — что происходит дальше (одно или несколько действий последовательно)
 3. **Переменные** — данные, которые передаются между шагами
 
-## Триггеры
+## Триггеры {#triggers}
 
 | Триггер            | Когда срабатывает                                                                 |
 | ------------------ | --------------------------------------------------------------------------------- |
@@ -27,7 +31,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 | **Расписание**     | Через регулярные интервалы (синтаксис cron)                                       |
 | **Вебхук**         | Внешняя система отправляет HTTP POST                                              |
 
-## Действия
+## Действия {#actions}
 
 Рабочие процессы могут объединять в цепочку любую комбинацию следующих элементов:
 
@@ -41,7 +45,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * **Задержка** — ожидание перед продолжением
 * **Форма** — сбор пользовательского ввода в середине рабочего процесса
 
-## Что вы можете создать
+## Что вы можете создать {#what-you-can-build}
 
 * Отправляйте оповещения в Slack, когда сделка достигает определенного этапа
 * Автоматически обогащайте новые контакты данными из внешних API
@@ -50,6 +54,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * Генерируйте PDF или счета на основе данных записей
 * Автоматически отвечайте на входящие письма, соответствующие определенным критериям
 
-<Card title="Полное руководство по рабочим процессам" icon="arrow-right" href="/ru/user-guide/workflows/overview">
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/ru/user-guide/workflows/overview" img="/images/user-guide/halftone/workflows-belt-v1.svg">
+  <CardTitle>Полное руководство по Workflows</CardTitle>
   Подробный справочник по триггерам, действиям, переменным и практическим сценариям автоматизации.
 </Card>
+</CardGroup>
+
+<PageBanner illustration="getting-started-workflows" />

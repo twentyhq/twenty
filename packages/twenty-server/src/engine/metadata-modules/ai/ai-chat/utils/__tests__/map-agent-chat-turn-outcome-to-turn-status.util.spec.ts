@@ -1,3 +1,4 @@
+import { AgentChatTurnCancellationReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-turn-cancellation-reason.enum';
 import { mapAgentChatTurnOutcomeToTurnStatus } from 'src/engine/metadata-modules/ai/ai-chat/utils/map-agent-chat-turn-outcome-to-turn-status.util';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 
@@ -24,7 +25,7 @@ describe('mapAgentChatTurnOutcomeToTurnStatus', () => {
     expect(
       mapAgentChatTurnOutcomeToTurnStatus({
         kind: 'cancelled',
-        reason: 'user_cancelled',
+        reason: AgentChatTurnCancellationReason.USER_CANCELLED,
       }),
     ).toEqual({ status: AgentTurnStatus.CANCELLED, error: null });
   });
@@ -38,6 +39,30 @@ describe('mapAgentChatTurnOutcomeToTurnStatus', () => {
     ).toEqual({
       status: AgentTurnStatus.FAILED,
       error: expect.objectContaining({ code: 'CREDITS_EXHAUSTED' }),
+    });
+  });
+
+  it('fails an interrupted turn with the stream interrupted error', () => {
+    expect(
+      mapAgentChatTurnOutcomeToTurnStatus({
+        kind: 'failed',
+        failurePhase: 'interrupted',
+      }),
+    ).toEqual({
+      status: AgentTurnStatus.FAILED,
+      error: expect.objectContaining({ code: 'STREAM_INTERRUPTED' }),
+    });
+  });
+
+  it('fails a turn the provider refused with its own error code', () => {
+    expect(
+      mapAgentChatTurnOutcomeToTurnStatus({
+        kind: 'failed',
+        failurePhase: 'content_filtered',
+      }),
+    ).toEqual({
+      status: AgentTurnStatus.FAILED,
+      error: expect.objectContaining({ code: 'CONTENT_FILTERED' }),
     });
   });
 

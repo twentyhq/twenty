@@ -3,61 +3,57 @@ import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
-import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
-import { AuthPrincipalGuard } from 'src/engine/guards/auth-principal.guard';
 import { CreateViewFilterGroupInput } from 'src/engine/metadata-modules/view-filter-group/dtos/inputs/create-view-filter-group.input';
 import { UpdateViewFilterGroupInput } from 'src/engine/metadata-modules/view-filter-group/dtos/inputs/update-view-filter-group.input';
 import { ViewFilterGroupDTO } from 'src/engine/metadata-modules/view-filter-group/dtos/view-filter-group.dto';
 import { ViewFilterGroupService } from 'src/engine/metadata-modules/view-filter-group/services/view-filter-group.service';
 import { ViewGraphqlApiExceptionFilter } from 'src/engine/metadata-modules/view/utils/view-graphql-api-exception.filter';
-import { CreateViewChildEntityPermissionGuard } from 'src/engine/metadata-modules/view-permissions/guards/create-view-child-entity-permission.guard';
-import { ViewChildEntityPermissionGuard } from 'src/engine/metadata-modules/view-permissions/guards/view-child-entity-permission.guard';
+import { CreateViewChildEntityPermissionGuard } from 'src/engine/metadata-modules/view/guards/create-view-child-entity-permission.guard';
+import { ViewChildEntityPermissionGuard } from 'src/engine/metadata-modules/view/guards/view-child-entity-permission.guard';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { VIEW_FILTER_GROUP_ACCESS_POLICY } from 'src/engine/metadata-modules/view-filter-group/constants/view-filter-group-access-policy.constant';
+import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
 @MetadataResolver(() => ViewFilterGroupDTO)
 @UseFilters(ViewGraphqlApiExceptionFilter, AuthGraphqlApiExceptionFilter)
-@UseGuards(
-  AuthPrincipalGuard({
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: true,
-    oauthClient: true,
-    application: true,
-  }),
-)
+@UseGuards(AccessPolicyGuard(VIEW_FILTER_GROUP_ACCESS_POLICY))
 export class ViewFilterGroupResolver {
   constructor(
     private readonly viewFilterGroupService: ViewFilterGroupService,
   ) {}
 
   @Query(() => [ViewFilterGroupDTO])
-  @UseGuards(NoPermissionGuard)
   async getViewFilterGroups(
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args('viewId', { type: () => String, nullable: true })
     viewId?: string,
   ): Promise<ViewFilterGroupDTO[]> {
     if (viewId) {
-      return this.viewFilterGroupService.findByViewId(workspace.id, viewId);
+      return this.viewFilterGroupService.findByViewId({
+        workspaceId: workspace.id,
+        viewId,
+      });
     }
 
-    return this.viewFilterGroupService.findByWorkspaceId(workspace.id);
+    return this.viewFilterGroupService.findByWorkspaceId({
+      workspaceId: workspace.id,
+    });
   }
 
   @Query(() => ViewFilterGroupDTO, { nullable: true })
-  @UseGuards(NoPermissionGuard)
   async getViewFilterGroup(
     @Args('id', { type: () => String }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
-  ): Promise<ViewFilterGroupDTO | null> {
-    return this.viewFilterGroupService.findById(id, workspace.id);
+  ): Promise<ViewFilterGroupDTO> {
+    return this.viewFilterGroupService.findByIdOrThrow({
+      id,
+      workspaceId: workspace.id,
+    });
   }
 
   @Mutation(() => ViewFilterGroupDTO)
@@ -65,10 +61,12 @@ export class ViewFilterGroupResolver {
   async createViewFilterGroup(
     @Args('input') input: CreateViewFilterGroupInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterGroupDTO> {
     return this.viewFilterGroupService.createOne({
       createViewFilterGroupInput: input,
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -78,11 +76,13 @@ export class ViewFilterGroupResolver {
     @Args('id', { type: () => String }) id: string,
     @Args('input') input: UpdateViewFilterGroupInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterGroupDTO> {
     return this.viewFilterGroupService.updateOne({
       id,
       updateViewFilterGroupInput: input,
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -91,10 +91,12 @@ export class ViewFilterGroupResolver {
   async deleteViewFilterGroup(
     @Args('id', { type: () => String }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<boolean> {
     const deletedViewFilterGroup = await this.viewFilterGroupService.deleteOne({
       deleteViewFilterGroupInput: { id },
       workspaceId: workspace.id,
+      authContext,
     });
 
     return isDefined(deletedViewFilterGroup);
@@ -105,11 +107,13 @@ export class ViewFilterGroupResolver {
   async destroyViewFilterGroup(
     @Args('id', { type: () => String }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<boolean> {
     const destroyedViewFilterGroup =
       await this.viewFilterGroupService.destroyOne({
         destroyViewFilterGroupInput: { id },
         workspaceId: workspace.id,
+        authContext,
       });
 
     return isDefined(destroyedViewFilterGroup);

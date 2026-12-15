@@ -3,10 +3,11 @@ import { type DocumentNode, parse } from 'graphql';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { mapObjectMetadataToGraphQLQuery } from '@/object-metadata/utils/mapObjectMetadataToGraphQLQuery';
 import {
-  type ObjectPermissions,
+  type ObjectRecordsPermissions,
   type RecordGqlFields,
 } from 'twenty-shared/types';
 import { capitalize, isDefined } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 type GenerateRecordCacheFragmentArgs = {
   objectMetadataItems: EnrichedObjectMetadataItem[];
@@ -16,10 +17,7 @@ type GenerateRecordCacheFragmentArgs = {
   >;
   recordGqlFields?: RecordGqlFields;
   computeReferences?: boolean;
-  objectPermissionsByObjectMetadataId: Record<
-    string,
-    ObjectPermissions & { objectMetadataId: string }
-  >;
+  objectPermissionsByObjectMetadataId: Record<string, ObjectRecordsPermissions>;
 };
 
 // Same source, same document: Apollo memoizes document transforms by identity
@@ -37,15 +35,17 @@ export const generateRecordCacheFragment = ({
 }: GenerateRecordCacheFragmentArgs): DocumentNode => {
   const capitalizedObjectName = capitalize(objectMetadataItem.nameSingular);
 
-  const fragmentSource = `fragment ${capitalizedObjectName}Fragment on ${capitalizedObjectName} ${mapObjectMetadataToGraphQLQuery(
-    {
-      objectMetadataItems,
-      objectMetadataItem,
-      computeReferences,
-      recordGqlFields,
-      objectPermissionsByObjectMetadataId,
-    },
-  )}`;
+  const fragmentSource = doNotTranslate(
+    `fragment ${capitalizedObjectName}Fragment on ${capitalizedObjectName} ${mapObjectMetadataToGraphQLQuery(
+      {
+        objectMetadataItems,
+        objectMetadataItem,
+        computeReferences,
+        recordGqlFields,
+        objectPermissionsByObjectMetadataId,
+      },
+    )}`,
+  );
 
   const cachedFragment = recordCacheFragmentBySource.get(fragmentSource);
 

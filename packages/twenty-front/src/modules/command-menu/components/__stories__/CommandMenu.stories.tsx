@@ -19,7 +19,6 @@ import {
   mockedLimitedPermissionsUserData,
   mockedWorkspaceMemberData,
 } from '~/testing/mock-data/users';
-import { sleep } from '~/utils/sleep';
 
 import { type SidePanelCommandMenuItemDisplayPage } from '@/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
@@ -41,8 +40,6 @@ import { HttpResponse, graphql } from 'msw';
 import { ContextStorePageType, SidePanelPages } from 'twenty-shared/types';
 import { IconDotsVertical, IconPlus } from 'twenty-ui/icon';
 import { JestContextStoreSetter } from '~/testing/jest/JestContextStoreSetter';
-
-const openTimeout = 50;
 
 const ContextStoreDecorator: Decorator = (Story) => {
   return (
@@ -146,6 +143,11 @@ export const DefaultWithoutSearch: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
+    expect(canvas.queryByText('Go to People')).not.toBeInTheDocument();
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Expand Go to' }),
+    );
+
     expect(await canvas.findByText('Go to People')).toBeVisible();
     expect(await canvas.findByText('Go to Opportunities')).toBeVisible();
     expect(await canvas.findByText('Go to Settings')).toBeVisible();
@@ -160,6 +162,9 @@ export const LimitedPermissions: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Expand Go to' }),
+    );
     expect(await canvas.findByText('Go to People')).toBeVisible();
     await waitFor(() => {
       expect(canvas.queryByText('Go to Opportunities')).not.toBeInTheDocument();
@@ -174,7 +179,7 @@ export const MatchingNavigate: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const searchInput = await canvas.findByTestId(SIDE_PANEL_FOCUS_ID);
-    await sleep(openTimeout);
+    await waitFor(() => expect(searchInput).toHaveFocus());
     await userEvent.type(searchInput, 'ta');
     expect(await canvas.findByText('Go to Tasks')).toBeVisible();
   },
@@ -184,21 +189,22 @@ export const MatchingNavigateShortcuts: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const searchInput = await canvas.findByTestId(SIDE_PANEL_FOCUS_ID);
-    await sleep(openTimeout);
+    await waitFor(() => expect(searchInput).toHaveFocus());
     await userEvent.type(searchInput, 'gp');
     expect(await canvas.findByText('Go to People')).toBeVisible();
   },
 };
 
-export const NoResultsSearchFallback: Story = {
+export const NoResultsShowsNoRecordsFound: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const searchInput = await canvas.findByTestId(SIDE_PANEL_FOCUS_ID);
-    await sleep(openTimeout);
+    const searchInput = await canvas.findByRole('textbox', { name: 'Search' });
+    await waitFor(() => expect(searchInput).toHaveFocus());
     await userEvent.type(searchInput, 'input without results');
+    expect(await canvas.findByText('No records found')).toBeVisible();
     expect(
-      await canvas.findByText('Use ‘input without results’ with...'),
-    ).toBeVisible();
+      canvas.queryByRole('button', { name: /^Search/ }),
+    ).not.toBeInTheDocument();
     await waitFor(() => {
       expect(canvas.queryByText('No results found')).not.toBeInTheDocument();
     });
@@ -206,7 +212,6 @@ export const NoResultsSearchFallback: Story = {
   parameters: {
     msw: {
       handlers: [
-        ...graphqlMocks.handlers,
         graphql.query('Search', () => {
           return HttpResponse.json({
             data: {
@@ -220,6 +225,7 @@ export const NoResultsSearchFallback: Story = {
             },
           });
         }),
+        ...graphqlMocks.handlers,
       ],
     },
   },

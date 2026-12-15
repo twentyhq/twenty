@@ -1,10 +1,12 @@
 import { type HealthCheckLogicFunctionApplicationManifest } from '@/application/healthCheckLogicFunctionApplicationType';
+import { type PermissionsApprovalLogicFunctionApplicationManifest } from '@/application/permissionsApprovalLogicFunctionApplicationType';
 import { type PostInstallLogicFunctionApplicationManifest } from '@/application/postInstallLogicFunctionApplicationType';
 import { type PreInstallLogicFunctionApplicationManifest } from '@/application/preInstallLogicFunctionApplicationType';
 import { type SettingsFrontComponentApplicationManifest } from '@/application/settingsFrontComponentApplicationType';
 import { type UninstallLogicFunctionApplicationManifest } from '@/application/uninstallLogicFunctionApplicationType';
 import { type FrontComponentSharedDependenciesManifest } from '@/application/frontComponentSharedDependenciesManifestType';
 import { type ApplicationCapability } from '@/application/applicationCapabilityType';
+import { type IframeMediaPermission } from '@/types/IframeMediaPermission';
 import { type ApplicationBilling } from './applicationBillingType';
 import { type ApplicationCategory } from './applicationCategoryType';
 import { type ApplicationVariables } from './applicationVariablesType';
@@ -16,6 +18,8 @@ export type ApplicationManifest = SyncableEntityOptions & {
   displayName: string;
   description: string;
   requestedCapabilities?: ApplicationCapability[];
+  requestedIframeMediaPermissions?: IframeMediaPermission[];
+  allowedOutboundHosts?: string[];
   applicationVariables?: ApplicationVariables;
   billing?: ApplicationBilling;
   serverVariables?: ServerVariables;
@@ -39,6 +43,7 @@ export type ApplicationManifest = SyncableEntityOptions & {
   postInstallLogicFunction?: PostInstallLogicFunctionApplicationManifest;
   preInstallLogicFunction?: PreInstallLogicFunctionApplicationManifest;
   uninstallLogicFunction?: UninstallLogicFunctionApplicationManifest;
+  permissionsApprovalLogicFunction?: PermissionsApprovalLogicFunctionApplicationManifest;
   healthCheckLogicFunction?: HealthCheckLogicFunctionApplicationManifest;
   settingsFrontComponent?: SettingsFrontComponentApplicationManifest;
   frontComponentSharedDependencies?: FrontComponentSharedDependenciesManifest;
@@ -47,7 +52,7 @@ export type ApplicationManifest = SyncableEntityOptions & {
    * as `settingsFrontComponent`) instead. This property is ignored.
    */
   settingsCustomTabFrontComponentUniversalIdentifier?: string;
-  packageJsonChecksum: string | null;
+  packageJsonChecksum: string;
   yarnLockChecksum: string | null;
   requiredServerVersionRange?: string | null;
 };

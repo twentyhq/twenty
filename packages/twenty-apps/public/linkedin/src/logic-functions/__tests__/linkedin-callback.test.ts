@@ -1,0 +1,135 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  getUnipileAccount: vi.fn(),
+  updateAccount: vi.fn(),
+}));
+
+vi.mock('@unipile/sdk', () => ({
+  UnipileAccounts: class {
+    updateAccount = mocks.updateAccount;
+  },
+}));
+
+vi.mock('src/unipile/utils/get-unipile-account.util', () => ({
+  getUnipileAccount: mocks.getUnipileAccount,
+}));
+
+const { linkedinCallbackHandler } =
+  await import('src/logic-functions/linkedin-callback');
+
+const buildPayload = (
+  queryStringParameters: Record<string, string | undefined>,
+) => ({
+  connectionProviderId: 'provider-id',
+  connectionProviderName: 'linkedin',
+  httpMethod: 'GET' as const,
+  queryStringParameters,
+  headers: {},
+  body: null,
+  rawBody: null,
+});
+
+const context = { workspaceId: 'workspace-id' };
+
+describe('linkedinCallbackHandler', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('UNIPILE_API_KEY', 'unipile-key');
+  });
+
+  it('returns the LinkedIn account Unipile redirected back with', async () => {
+    mocks.getUnipileAccount.mockResolvedValue({
+      id: 'acc_1',
+      provider: 'linkedin',
+      name: 'Ada Lovelace',
+      user_id: 'ACoME',
+      created_at: new Date().toISOString(),
+    });
+
+    await expect(
+      linkedinCallbackHandler(buildPayload({ account_id: 'acc_1' }), context),
+    ).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: 'Ada Lovelace',
+      name: 'Ada Lovelace',
+    });
+    expect(mocks.getUnipileAccount).toHaveBeenCalledExactlyOnceWith('acc_1');
+  });
+
+  it('records the workspace on the Unipile account it just linked', async () => {
+    mocks.getUnipileAccount.mockResolvedValue({
+      id: 'acc_1',
+      provider: 'linkedin',
+      user_id: 'ACoME',
+      created_at: new Date().toISOString(),
+    });
+
+    await linkedinCallbackHandler(
+      buildPayload({ account_id: 'acc_1' }),
+      context,
+    );
+
+    expect(mocks.updateAccount).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { account_id: 'acc_1' },
+        body: { metadata: { workspaceId: 'workspace-id' } },
+      }),
+    );
+  });
+
+  it('leaves an account another sign-in created untouched', async () => {
+    mocks.getUnipileAccount.mockResolvedValue({
+      id: 'acc_1',
+      provider: 'linkedin',
+      user_id: 'ACoME',
+      created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    });
+
+    await expect(
+      linkedinCallbackHandler(buildPayload({ account_id: 'acc_1' }), context),
+    ).rejects.toThrow('was not created by this sign-in');
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
+  it('leaves the connection name to Twenty when Unipile has no account name', async () => {
+    mocks.getUnipileAccount.mockResolvedValue({
+      id: 'acc_1',
+      provider: 'linkedin',
+      user_id: 'ACoME',
+      created_at: new Date().toISOString(),
+    });
+
+    await expect(
+      linkedinCallbackHandler(buildPayload({ account_id: 'acc_1' }), context),
+    ).resolves.toEqual({ externalAccountId: 'acc_1', handle: 'ACoME' });
+    expect(mocks.getUnipileAccount).toHaveBeenCalledExactlyOnceWith('acc_1');
+  });
+
+  it('connects no account and reports no error when the member cancels the sign-in', async () => {
+    await expect(
+      linkedinCallbackHandler(
+        buildPayload({
+          error_title: 'Canceled',
+          error_detail: 'Authentication canceled by the user',
+        }),
+        context,
+      ),
+    ).resolves.toBeNull();
+
+    expect(mocks.getUnipileAccount).not.toHaveBeenCalled();
+  });
+
+  it('fails with the reason Unipile gives when the sign-in fails', async () => {
+    await expect(
+      linkedinCallbackHandler(
+        buildPayload({
+          error_title: 'Invalid credentials',
+          error_detail: 'The password is incorrect',
+        }),
+        context,
+      ),
+    ).rejects.toThrow('Invalid credentials: The password is incorrect');
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+});

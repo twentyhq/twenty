@@ -1,11 +1,13 @@
 import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { getOrdinalNumber } from '~/utils/format/getOrdinalNumber';
 import { isListValue } from '~/utils/validation/isListValue';
 import { isNumericRange } from '~/utils/validation/isNumericRange';
 import { isStepValue } from '~/utils/validation/isStepValue';
 import { type CronDescriptionOptions } from '~/utils/cron-to-human/types/CronDescriptionOptions';
+import { expandCronListValues } from '~/utils/cron-to-human/utils/expandCronListValues';
 
 export const getDayOfMonthDescription = (
   dayOfMonth: string,
@@ -24,8 +26,8 @@ export const getDayOfMonthDescription = (
   }
 
   // Weekday (W) - closest weekday to the given date
-  if (dayOfMonth.includes('W')) {
-    const day = dayOfMonth.replace('W', '');
+  if (dayOfMonth.includes(doNotTranslate('W'))) {
+    const day = dayOfMonth.replace(doNotTranslate('W'), '');
     const dayNum = parseInt(day, 10);
     if (!isNaN(dayNum)) {
       const ordinalDay = getOrdinalNumber(dayNum);
@@ -71,7 +73,7 @@ export const getDayOfMonthDescription = (
   }
 
   if (isListValue(dayOfMonth)) {
-    const values = dayOfMonth.split(',').map((v) => v.trim());
+    const values = expandCronListValues(dayOfMonth);
     const ordinalDays = values.map((day) => {
       const dayNum = parseInt(day, 10);
       return !isNaN(dayNum) ? getOrdinalNumber(dayNum) : day;

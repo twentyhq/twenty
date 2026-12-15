@@ -8,17 +8,35 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  ValidateIf,
 } from 'class-validator';
+import { isDefined } from 'twenty-shared/utils';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 
 @InputType('SendInboxMessageInput')
 export class SendInboxMessageInputDTO {
+  // Optional once a channel is named, since the channel's members read the conversation
+  @ValidateIf(
+    (
+      input: Pick<
+        SendInboxMessageInputDTO,
+        'workspaceMemberIds' | 'inboxChannelUniversalIdentifier'
+      >,
+    ) =>
+      isDefined(input.workspaceMemberIds) ||
+      !isDefined(input.inboxChannelUniversalIdentifier),
+  )
   @IsArray()
   @ArrayNotEmpty()
   @IsUUID(undefined, { each: true })
-  @Field(() => [UUIDScalarType])
-  workspaceMemberIds: string[];
+  @Field(() => [UUIDScalarType], { nullable: true })
+  workspaceMemberIds?: string[];
+
+  @IsOptional()
+  @IsUUID()
+  @Field(() => UUIDScalarType, { nullable: true })
+  inboxChannelUniversalIdentifier?: string;
 
   @IsString()
   @IsNotEmpty()
@@ -41,6 +59,13 @@ export class SendInboxMessageInputDTO {
   text: string;
 
   @IsOptional()
-  @Field(() => GraphQLJSON, { nullable: true })
+  @Field(() => GraphQLJSON, {
+    nullable: true,
+    deprecationReason: 'Use toolCalls instead.',
+  })
   toolCall?: unknown;
+
+  @IsOptional()
+  @Field(() => [GraphQLJSON], { nullable: true })
+  toolCalls?: unknown[];
 }

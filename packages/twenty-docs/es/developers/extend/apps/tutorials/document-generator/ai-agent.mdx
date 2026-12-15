@@ -1,14 +1,19 @@
 ---
 title: 5. An AI agent
-icon: robot
 description: Deja que un agente genere documentos de un chat, usando tu herramienta.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Resumen {#overview}
 
 Debido a que `generate-document` está expuesto como una **herramienta**, un agente de IA puede llamarlo.
 Añadamos un agente y una habilidad para que los usuarios puedan decir *"generar una propuesta para
 Grifo de Jeffery"*.
 
-## La habilidad
+## La habilidad {#the-skill}
 
 Una [skill](/es/developers/extend/apps/logic/skills-and-agents) es reutilizable
 instrucciones: conocimiento que adjuntas a los agentes. La nuestra enseña al modelo cómo usar
@@ -33,7 +38,7 @@ export default defineSkill({
 });
 ```
 
-## El agente
+## El agente {#the-agent}
 
 Un [agent](/es/developers/extend/apps/logic/skills-and-agents) empareja un símbolo de espera de órdenes con un modelo
 . Establece `responseFormat` explícitamente para evitar una advertencia de compilación.
@@ -63,7 +68,7 @@ El agente sólo puede llamar a la herramienta si su papel lo permite. Ya estable
 [Capítulo 2](/es/developers/extend/apps/tutorials/document-generator/generating-documents#grant-it-access).
 </Note>
 
-## Pruébalo
+## Pruébalo {#try-it}
 
 Abre un chat con **Asistente de documentos** y pídele que elabore un documento para una personaformat@@0
 en tu CRM. Encuentra el registro, llama a `generate-document` y devuelve
@@ -76,6 +81,11 @@ menú de comandos, HTTP, paso de flujo de trabajo y ahora lenguaje natural.
 **Después de este paso:** la aplicación es completa y genuinamente útil. Es hora de
 enviarlo.
 
-<Card title="Siguiente: publicando →" icon="cohete" href="/Developopers/extend/apps/tutorials/document-generator/publishing">
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/es/developers/extend/apps/tutorials/document-generator/publishing" img="/images/user-guide/halftone/card-page-publishing.svg">
+  <CardTitle>Siguiente: publicar →</CardTitle>
   Añadir metadatos de mercado y publicar.
 </Card>
+</CardGroup>
+
+<PageBanner illustration="card-page-tutorial-agent" />

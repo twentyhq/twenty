@@ -10,9 +10,13 @@ import svgr from 'vite-plugin-svgr';
 
 type Checkers = Parameters<typeof checker>[0];
 
+import { wrapInTwentyUiCascadeLayer } from './build-tools/wrapInTwentyUiCascadeLayer';
 import { THEME_CSS_FILE_NAME_BY_SCHEME } from './design-tokens/themeCssFileNameByScheme';
 import packageJson from './package.json';
 import { isDefined } from './src/utilities/utils/isDefined';
+
+const assetFileNames = ({ names }: { names: string[] }) =>
+  names.includes('style.css') ? 'style.css' : 'assets/[name]-[hash][extname]';
 
 const isVitest = isDefined(process.env.VITEST);
 
@@ -51,6 +55,7 @@ export default defineConfig(({ command }) => {
   }).filter((dep) => !BUNDLED_DEPS.includes(dep));
 
   return {
+    base: isBuildCommand ? './' : undefined,
     resolve: {
       tsconfigPaths: true,
       alias: {
@@ -62,6 +67,13 @@ export default defineConfig(({ command }) => {
     css: {
       modules: {
         localsConvention: 'camelCaseOnly',
+      },
+      postcss: {
+        plugins: [
+          wrapInTwentyUiCascadeLayer({
+            sourceDirectory: path.resolve(__dirname, 'src'),
+          }),
+        ],
       },
       lightningcss: {
         exclude: Features.DirSelector,
@@ -85,6 +97,7 @@ export default defineConfig(({ command }) => {
       // optimized chunk hash and 404s in-flight dynamic imports (vite 8 / rolldown).
       include: [
         '@base-ui/utils/store',
+        'react-datepicker',
         'react',
         'react-dom',
         'react-dom/client',
@@ -134,13 +147,15 @@ export default defineConfig(({ command }) => {
       lib: {
         entry: entries,
         name: 'twenty-ui',
+        cssFileName: 'style',
       },
       rollupOptions: {
         external: (id: string) =>
+          id !== 'react-datepicker/dist/react-datepicker.css' &&
           externalDeps.some((dep) => id === dep || id.startsWith(dep + '/')),
         output: [
           {
-            assetFileNames: 'style.css',
+            assetFileNames,
             globals: {
               react: 'React',
               'react-dom': 'ReactDOM',
@@ -149,7 +164,7 @@ export default defineConfig(({ command }) => {
             entryFileNames: '[name].mjs',
           },
           {
-            assetFileNames: 'style.css',
+            assetFileNames,
             format: 'cjs',
             globals: {
               react: 'React',

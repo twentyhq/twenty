@@ -1,4 +1,5 @@
 import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
+import { type SelectableListPreselection } from '@/ui/layout/selectable-list/types/SelectableListPreselection';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useSelectableListNativeItemRef } from '@/ui/layout/selectable-list/hooks/useSelectableListNativeItemRef';
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
@@ -21,7 +22,8 @@ const focusId = 'selectable-list-story';
 
 type RenderProps = {
   onEnter: (itemLabel: string) => void;
-  shouldPreselectFirstItem?: boolean;
+  preselection?: SelectableListPreselection;
+  passiveItemLabels?: string[];
 };
 
 type NativeSelectableItemProps = {
@@ -44,9 +46,7 @@ const NativeSelectableItem = ({
   );
 };
 
-const Render = ({ onEnter, shouldPreselectFirstItem }: RenderProps) => {
-  const [searchFilter, setSearchFilter] = useState('');
-
+const SelectableListStoryFocusEffect = () => {
   const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
 
   useEffect(() => {
@@ -59,6 +59,16 @@ const Render = ({ onEnter, shouldPreselectFirstItem }: RenderProps) => {
     });
   }, [pushFocusItemToFocusStack]);
 
+  return null;
+};
+
+const Render = ({
+  onEnter,
+  preselection,
+  passiveItemLabels = [],
+}: RenderProps) => {
+  const [searchFilter, setSearchFilter] = useState('');
+
   const filteredItemLabels = ITEM_LABELS.filter((itemLabel) =>
     itemLabel.toLowerCase().includes(searchFilter.toLowerCase()),
   );
@@ -68,23 +78,34 @@ const Render = ({ onEnter, shouldPreselectFirstItem }: RenderProps) => {
       selectableListInstanceId={focusId}
       selectableItemIdArray={filteredItemLabels}
       focusId={focusId}
-      shouldPreselectFirstItem={
-        shouldPreselectFirstItem ?? isNonEmptyString(searchFilter)
+      preselection={
+        preselection ?? (isNonEmptyString(searchFilter) ? 'first-item' : 'none')
       }
     >
+      <SelectableListStoryFocusEffect />
       <input
         aria-label="Search"
         value={searchFilter}
         onChange={(event) => setSearchFilter(event.currentTarget.value)}
         autoFocus
       />
-      {filteredItemLabels.map((itemLabel) => (
-        <NativeSelectableItem
-          key={itemLabel}
-          itemLabel={itemLabel}
-          onEnter={() => onEnter(itemLabel)}
-        />
-      ))}
+      {filteredItemLabels.map((itemLabel) =>
+        passiveItemLabels.includes(itemLabel) ? (
+          <SelectableListItem
+            key={itemLabel}
+            itemId={itemLabel}
+            onEnter={() => onEnter(itemLabel)}
+          >
+            <div>{itemLabel}</div>
+          </SelectableListItem>
+        ) : (
+          <NativeSelectableItem
+            key={itemLabel}
+            itemLabel={itemLabel}
+            onEnter={() => onEnter(itemLabel)}
+          />
+        ),
+      )}
     </SelectableList>
   );
 };
@@ -166,7 +187,7 @@ export const SelectsNothingWithoutMatchingItem: Story = {
 
 export const SelectsNothingWithoutPreselection: Story = {
   args: {
-    shouldPreselectFirstItem: false,
+    preselection: 'none',
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -185,7 +206,7 @@ export const SelectsNothingWithoutPreselection: Story = {
 
 export const NavigatesNativeOwnersAfterPointerSelection: Story = {
   args: {
-    shouldPreselectFirstItem: true,
+    preselection: 'first-item',
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -201,5 +222,28 @@ export const NavigatesNativeOwnersAfterPointerSelection: Story = {
         canvas.getByRole('button', { name: 'Growth Hacking' }),
       ).toHaveFocus();
     });
+  },
+};
+
+export const NavigatesFromNativeToApplicationOwnedItems: Story = {
+  args: {
+    preselection: 'first-item',
+    passiveItemLabels: ['Growth Hacking'],
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const nativeAction = await canvas.findByRole('button', {
+      name: 'Content Marketing',
+    });
+
+    await userEvent.click(nativeAction);
+    await userEvent.keyboard('{ArrowDown}');
+
+    expect(nativeAction).not.toHaveFocus();
+
+    await userEvent.keyboard('{Enter}');
+
+    expect(args.onEnter).toHaveBeenCalledTimes(2);
+    expect(args.onEnter).toHaveBeenLastCalledWith('Growth Hacking');
   },
 };

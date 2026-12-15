@@ -1,3 +1,5 @@
+/* @license Enterprise */
+
 import { Injectable } from '@nestjs/common';
 
 import { v4 } from 'uuid';
@@ -26,29 +28,37 @@ export class CreateValidationRuleActionHandlerService extends WorkspaceMigration
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateValidationRuleAction>): Promise<FlatCreateValidationRuleAction> {
-    const { objectMetadataId, errorFieldMetadataId } =
-      resolveUniversalRelationIdentifiersToIds({
-        flatEntityMaps: allFlatEntityMaps,
-        metadataName: action.metadataName,
-        universalForeignKeyValues: action.flatEntity,
-      });
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'validationRule',
-      });
-
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        objectMetadataId,
-        errorFieldMetadataId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { objectMetadataId, errorFieldMetadataId } =
+            resolveUniversalRelationIdentifiersToIds({
+              flatEntityMaps: allFlatEntityMaps,
+              metadataName: action.metadataName,
+              universalForeignKeyValues: universalFlatEntity,
+            });
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'validationRule',
+            });
+
+          return {
+            ...universalFlatEntity,
+            objectMetadataId,
+            errorFieldMetadataId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
+        },
+      }),
     };
   }
 
@@ -56,11 +66,11 @@ export class CreateValidationRuleActionHandlerService extends WorkspaceMigration
     context: WorkspaceMigrationActionRunnerContext<FlatCreateValidationRuleAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

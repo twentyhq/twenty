@@ -1,8 +1,13 @@
 ---
 title: 1. Модель данных
-icon: database
 description: Типовые документы и шаблоны с объектами, полями и отношениями.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Обзор {#overview}
 
 Нашему приложению нужны два пользовательских объекта: **шаблоны документов** (что записывать) и
 **документы** (сгенерированный результат). Давайте определим их.
@@ -11,18 +16,18 @@ description: Типовые документы и шаблоны с объект
 для вас:
 
 ```bash filename="Terminal"
-yarn twenty dev:add object
+twenty app add object
 ```
 
 Ниже мы показываем готовые файлы.
 
 <Note>
-Каждый `*_UNIVERSAL_IDENTIFIER` живет в константе
-`src/constants/universal-identifiers.ts` и импортируется там, где используется. В приведенных ниже фрагментах
-эти импорты опущены для краткости — в своих файлах не удаляйте их.
+  Каждый `*_UNIVERSAL_IDENTIFIER` живет в константе
+  `src/constants/universal-identifiers.ts` и импортируется там, где используется. В приведенных ниже
+  фрагментах эти импорты опущены для краткости — сохраните их в своих файлах.
 </Note>
 
-## Объект шаблона
+## Объект шаблона {#the-template-object}
 
 Шаблон имеет `name`, `body` с `{{placeholders}}` и `target`, который
 указывает, предназначен ли он для Person или Company. `body` — это поле
@@ -41,43 +46,73 @@ export default defineObject({
   labelIdentifierFieldMetadataUniversalIdentifier:
     TEMPLATE_NAME_FIELD_UNIVERSAL_IDENTIFIER,
   fields: [
-    { universalIdentifier: TEMPLATE_NAME_FIELD_UNIVERSAL_IDENTIFIER,
-      type: FieldType.TEXT, name: 'name', label: 'Name', icon: 'IconAbc' },
-    { universalIdentifier: TEMPLATE_BODY_FIELD_UNIVERSAL_IDENTIFIER,
-      type: FieldType.RICH_TEXT, name: 'body', label: 'Body', icon: 'IconFileText',
-      description: 'Use {{placeholders}} like {{name.firstName}} or {{jobTitle}}.' },
-    { universalIdentifier: TEMPLATE_TARGET_FIELD_UNIVERSAL_IDENTIFIER,
-      type: FieldType.SELECT, name: 'target', label: 'Target', icon: 'IconTarget',
+    {
+      universalIdentifier: TEMPLATE_NAME_FIELD_UNIVERSAL_IDENTIFIER,
+      type: FieldType.TEXT,
+      name: 'name',
+      label: 'Name',
+      icon: 'IconAbc',
+    },
+    {
+      universalIdentifier: TEMPLATE_BODY_FIELD_UNIVERSAL_IDENTIFIER,
+      type: FieldType.RICH_TEXT,
+      name: 'body',
+      label: 'Body',
+      icon: 'IconFileText',
+      description:
+        'Use {{placeholders}} like {{name.firstName}} or {{jobTitle}}.',
+    },
+    {
+      universalIdentifier: TEMPLATE_TARGET_FIELD_UNIVERSAL_IDENTIFIER,
+      type: FieldType.SELECT,
+      name: 'target',
+      label: 'Target',
+      icon: 'IconTarget',
       defaultValue: `'PERSON'`,
       options: [
-        { id: TEMPLATE_TARGET_OPTION_PERSON_UNIVERSAL_IDENTIFIER,
-          value: 'PERSON', label: 'Person', color: 'blue', position: 0 },
-        { id: TEMPLATE_TARGET_OPTION_COMPANY_UNIVERSAL_IDENTIFIER,
-          value: 'COMPANY', label: 'Company', color: 'green', position: 1 },
-      ] },
+        {
+          id: TEMPLATE_TARGET_OPTION_PERSON_UNIVERSAL_IDENTIFIER,
+          value: 'PERSON',
+          label: 'Person',
+          color: 'blue',
+          position: 0,
+        },
+        {
+          id: TEMPLATE_TARGET_OPTION_COMPANY_UNIVERSAL_IDENTIFIER,
+          value: 'COMPANY',
+          label: 'Company',
+          color: 'green',
+          position: 1,
+        },
+      ],
+    },
   ],
 });
 ```
 
 <Warning>
-Опция `SELECT` **values** должна быть `UPPER_CASE` (`PERSON`, не `person`), а опция
-`defaultValue` завернута в дополнительные кавычки: `` `'PERSON'` ``. `label` - это то, что видят
-пользователей.
+  **Значения** параметра `SELECT` должны быть в формате `UPPER_CASE` (`PERSON`, а не `person`), а `defaultValue` заключено в дополнительные кавычки: `` `'PERSON'` ``. `label` — это то,
+  что видят пользователи.
 </Warning>
 
-## Объект документа
+## Объект документа {#the-document-object}
 
 Генерируемый документ хранит отображенный `content` и `status`. Определите
 так же с параметром `status` из `DRAFT` / `GENERATED`. Полный файл:
 [`document.object.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/objects/document.object.ts).
 
-## Связать их с отношением
+## Связать их с отношением {#linking-them-with-a-relation}
 
 Каждый документ должен ссылаться на шаблон, из которого он вышел. Отношения
 **двусторонний** — вы определяете обе стороны в своём собственном файле полей.
 
 ```ts filename="src/fields/document-template-relation.field.ts"
-import { defineField, FieldType, OnDeleteAction, RelationType } from 'twenty-sdk/define';
+import {
+  defineField,
+  FieldType,
+  OnDeleteAction,
+  RelationType,
+} from 'twenty-sdk/define';
 
 // The "many" side: each document belongs to one template.
 export default defineField({
@@ -102,17 +137,16 @@ export default defineField({
 `RelationType.ONE_TO_MANY` с именем `documents`, которое указывает на противоположный путь.
 Смотрите раздел [Relations](/ru/developers/extend/apps/data/relations) для полного шаблона.
 
-## Смотрите в двадцать
+## Смотрите в двадцать {#see-it-in-twenty}
 
-С запуском `yarn twenty dev` откройте **Settings → Data model**. Оба объекта
+Когда запущен `twenty app dev`, откройте **Настройки → Модель данных**. Оба объекта
 появляются, помеченные вашим приложением.
 
 <Frame caption="Оба пользовательских объекта, принадлежащие приложению Генератор документов.">
   <img src="/images/docs/developers/extends/apps/document-generator/01-data-model.png" alt="Настройки модели данных с отображением шаблонов документов и документов" />
 </Frame>
 
-Создайте один шаблон для тестирования — имя *Предложение продаж*, установите **цель** на
-*Персонал* и вставьте тело с несколькими заполнителями:
+Создайте шаблон для тестирования — назовите его *Коммерческое предложение*, установите для **Цели** значение *Person* и вставьте текст с несколькими заполнителями:
 
 ```text
 Dear {{name.firstName}} {{name.lastName}},
@@ -130,6 +164,11 @@ The Team
 **После этого шага:** у вас есть объекты `documentTemplate` и `document`, связанные
 отношением и одним шаблоном для генерации данных. Далее заполняется логика.
 
-<Card title="Далее: генерация документов →" icon="bolt" href="/ru/developers/extend/apps/tutorials/document-generator/generating-documents">
-  Напишите логическую функцию, которая заполняет шаблон.
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/ru/developers/extend/apps/tutorials/document-generator/generating-documents" img="/images/user-guide/halftone/card-page-tutorial-documents.svg">
+  <CardTitle>Далее: создание документов →</CardTitle>
+  Запишите логическую функцию, которая заполняет шаблон.
 </Card>
+</CardGroup>
+
+<PageBanner illustration="card-page-tutorial-data" />

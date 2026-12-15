@@ -1,11 +1,13 @@
 import { Field, InputType } from '@nestjs/graphql';
 
+import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
+  ValidateNested,
 } from 'class-validator';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -13,6 +15,7 @@ import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/
 @InputType()
 export class UpdateRolePayload {
   @IsString()
+  @IsNotEmpty()
   @IsOptional()
   @Field({ nullable: true })
   label?: string;
@@ -36,6 +39,11 @@ export class UpdateRolePayload {
   @IsOptional()
   @Field({ nullable: true })
   canAccessAllTools?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  @Field({ nullable: true })
+  canAccessAllAgentChatChannels?: boolean;
 
   @IsBoolean()
   @IsOptional()
@@ -75,6 +83,8 @@ export class UpdateRolePayload {
 
 @InputType()
 export class UpdateRoleInput {
+  @Type(() => UpdateRolePayload)
+  @ValidateNested()
   @Field(() => UpdateRolePayload)
   update: UpdateRolePayload;
 

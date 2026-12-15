@@ -3,6 +3,8 @@ title: Workflow Troubleshooting
 description: Common workflow issues and how to resolve them.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 
 ## Common Issues and Solutions
 
@@ -96,7 +98,7 @@ If you only want the workflow to run once per record, add a Filter action to che
 **Symptoms**: Send Email action doesn't deliver emails.
 
 **Possible Causes**:
-1. **No email account connected**: Check Settings → Accounts
+1. **No email account connected**: Check Settings → Apps preferences
 2. **Invalid email address**: Recipient email is malformed
 3. **Sending limits**: Email provider rate limits reached
 4. **Spam filters**: Emails being blocked
@@ -111,8 +113,8 @@ If you only want the workflow to run once per record, add a Filter action to che
 
 ### Using Workflow Runs
 
-1. Go to the workflow editor
-2. Open the **Runs** panel
+1. Open the workflow
+2. Open the **Runs** tab
 3. Find the failed run
 4. Click to see step-by-step details
 5. Review error messages and output data
@@ -154,3 +156,5 @@ Verify that each step receives the expected input data.
 - Set up alerts for failures
 - Review run history regularly
 - Keep workflows simple when possible
+
+<PageBanner illustration="card-page-bug-requests" />

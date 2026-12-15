@@ -2,6 +2,7 @@ import { type z } from 'zod';
 
 import { ViewFilterOperand } from '@/types';
 import { relativeDateFilterStringifiedSchema } from '@/utils/filter/dates/utils/relativeDateFilterStringifiedSchema';
+import { dateRangeFilterValueSchema } from '@/utils/filter/utils/validation-schemas/dateRangeFilterValueSchema';
 import { arrayOfStringsOrVariablesSchema } from '@/utils/filter/utils/validation-schemas/arrayOfStringsOrVariablesSchema';
 import { strictArrayOfUuidOrVariableSchema } from '@/utils/filter/utils/validation-schemas/arrayOfUuidsOrVariablesSchema';
 import {
@@ -58,27 +59,20 @@ const relationFilterValueSchema = jsonRelationFilterValueSchema
     ),
   );
 
-// Mirrors normalizeSelectFilterValues: a value that is not JSON is a legacy scalar option.
 const selectFilterValueSchema = nonEmptyStringFilterValueSchema.refine(
-  (value) => {
-    if (arrayOfStringsOrVariablesSchema.safeParse(value).success) {
-      return true;
-    }
-
-    try {
-      JSON.parse(value);
-    } catch {
-      return true;
-    }
-
-    return false;
-  },
+  (value) => arrayOfStringsOrVariablesSchema.safeParse(value).success,
   'Expected an array of option values',
 );
 
 const containsOperandsSchemas = {
   [ViewFilterOperand.CONTAINS]: nonEmptyStringFilterValueSchema,
   [ViewFilterOperand.DOES_NOT_CONTAIN]: nonEmptyStringFilterValueSchema,
+};
+
+const textOperandsSchemas = {
+  ...containsOperandsSchemas,
+  [ViewFilterOperand.IS]: nonEmptyStringFilterValueSchema,
+  [ViewFilterOperand.IS_NOT]: nonEmptyStringFilterValueSchema,
 };
 
 const numericOperandsSchemas = {
@@ -89,7 +83,7 @@ const numericOperandsSchemas = {
 };
 
 export const FILTER_VALUE_SCHEMAS_MAP = {
-  TEXT: containsOperandsSchemas,
+  TEXT: textOperandsSchemas,
   EMAILS: containsOperandsSchemas,
   FULL_NAME: containsOperandsSchemas,
   ADDRESS: containsOperandsSchemas,
@@ -114,12 +108,14 @@ export const FILTER_VALUE_SCHEMAS_MAP = {
     [ViewFilterOperand.IS]: plainDateFilterValueSchema,
     [ViewFilterOperand.IS_BEFORE]: plainDateFilterValueSchema,
     [ViewFilterOperand.IS_AFTER]: plainDateFilterValueSchema,
+    [ViewFilterOperand.IS_BETWEEN]: dateRangeFilterValueSchema,
     [ViewFilterOperand.IS_RELATIVE]: relativeDateFilterStringifiedSchema,
   },
   DATE_TIME: {
     [ViewFilterOperand.IS]: plainDateOrInstantFilterValueSchema,
     [ViewFilterOperand.IS_BEFORE]: instantFilterValueSchema,
     [ViewFilterOperand.IS_AFTER]: instantFilterValueSchema,
+    [ViewFilterOperand.IS_BETWEEN]: dateRangeFilterValueSchema,
     [ViewFilterOperand.IS_RELATIVE]: relativeDateFilterStringifiedSchema,
   },
   RELATION: {
@@ -173,5 +169,7 @@ export const FILTER_VALUE_FORMAT_HINTS: Partial<
 > = {
   [ViewFilterOperand.IS_RELATIVE]:
     'Expected a stringified relative date such as "NEXT_30_DAY".',
+  [ViewFilterOperand.IS_BETWEEN]:
+    'Expected a stringified date range with both days included, such as {"start":"2026-01-01","end":"2026-03-31"}.',
   [ViewFilterOperand.VECTOR_SEARCH]: 'Expected a non empty search string.',
 };

@@ -7,9 +7,8 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { atom, useStore } from 'jotai';
 import {
   type ClipboardEvent,
-  type KeyboardEvent,
-  type MouseEvent,
   type ReactNode,
+  type RefObject,
   useContext,
   useId,
   useMemo,
@@ -18,7 +17,11 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { isDefined } from 'twenty-shared/utils';
-import { Autocomplete } from 'twenty-ui/primitives/input';
+import {
+  Autocomplete,
+  type AutocompleteInputProps,
+  ChipsCombobox,
+} from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -26,6 +29,7 @@ import { EMAIL_RECIPIENT_DND_TYPE } from '@/activities/emails/recipients/constan
 import { EmailRecipientsFieldChipCell } from '@/activities/emails/recipients/components/EmailRecipientsFieldChipCell';
 import { type EmailRecipientChipDropEdge } from '@/activities/emails/recipients/types/EmailRecipientChipDropEdge';
 import { EmailRecipientSuggestionsDropdownContent } from '@/activities/emails/recipients/components/EmailRecipientSuggestionsDropdownContent';
+import { useEmailRecipientsContext } from '@/activities/emails/recipients/contexts/EmailRecipientsContext';
 import { useEmailRecipientsField } from '@/activities/emails/recipients/hooks/useEmailRecipientsField';
 import { useEmailRecipientsResolution } from '@/activities/emails/recipients/hooks/useEmailRecipientsResolution';
 import { useEmailRecipientSuggestions } from '@/activities/emails/recipients/hooks/useEmailRecipientSuggestions';
@@ -36,8 +40,8 @@ import { getEmailRecipientKey } from '@/activities/emails/recipients/utils/getEm
 import { isValidEmailRecipientAddress } from '@/activities/emails/recipients/utils/isValidEmailRecipientAddress';
 import { parseEmailRecipients } from '@/activities/emails/recipients/utils/parseEmailRecipients';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
-import { FORM_FIELD_PLACEHOLDER_STYLES } from '@/ui/input/constants/FormFieldPlaceholderStyles';
 import { AutocompleteRoot } from '@/ui/input/components/AutocompleteRoot';
+import { useRecipientChipAnnouncements } from '@/ui/input/hooks/useRecipientChipAnnouncements';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
@@ -47,6 +51,7 @@ import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePush
 import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackById';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
+import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
 const SUGGESTIONS_SEARCH_DEBOUNCE_MS = 300;
@@ -55,9 +60,7 @@ const StyledRowContainer = styled.div<{ $isDropTarget: boolean }>`
   align-content: flex-start;
   align-items: center;
   background-color: ${({ $isDropTarget }) =>
-    $isDropTarget
-      ? themeCssVariables.background.transparent.blue
-      : 'transparent'};
+    $isDropTarget ? themeCssVariables.accent.transparent : 'transparent'};
   border-radius: ${themeCssVariables.border.radius.sm};
   box-sizing: border-box;
   cursor: text;
@@ -67,7 +70,7 @@ const StyledRowContainer = styled.div<{ $isDropTarget: boolean }>`
   max-height: 96px;
   min-height: 24px;
   outline: ${({ $isDropTarget }) =>
-    $isDropTarget ? `1px solid ${themeCssVariables.color.blue}` : 'none'};
+    $isDropTarget ? `1px solid ${themeCssVariables.accent.accent9}` : 'none'};
   outline-offset: -1px;
   overflow-y: auto;
   padding: ${themeCssVariables.spacing[1]} 0;
@@ -77,51 +80,38 @@ const StyledRowContainer = styled.div<{ $isDropTarget: boolean }>`
   width: 100%;
 `;
 
-const StyledInput = styled.input`
-  background: transparent;
-  border: none;
-  color: ${themeCssVariables.font.color.primary};
-  flex: 1 1 60px;
-  font-family: inherit;
-  font-size: ${themeCssVariables.font.size.md};
-  font-weight: ${themeCssVariables.font.weight.regular};
-  height: 20px;
-  min-width: 60px;
-  outline: none;
-  padding: 0;
-
-  &::placeholder {
-    ${FORM_FIELD_PLACEHOLDER_STYLES}
-  }
-`;
-
 type EmailRecipientsFieldInputProps = {
   fieldId: EmailRecipientsFieldId;
-  // null when the drag started in another field.
-  draggedSourceIndices: number[] | null;
+  inputRef?: RefObject<HTMLInputElement | null>;
   label: string;
-  recipients: EmailRecipient[];
-  onChange: (recipients: EmailRecipient[]) => void;
   onSubmit?: () => void;
-  excludedSuggestionKeys?: string[];
   contextRecord?: EmailComposerContextRecord | null;
 };
 
 export const EmailRecipientsFieldInput = ({
   fieldId,
-  draggedSourceIndices,
+  inputRef: providedInputRef,
   label,
-  recipients,
-  onChange,
   onSubmit,
-  excludedSuggestionKeys = [],
   contextRecord,
 }: EmailRecipientsFieldInputProps) => {
+  const { recipientsByFieldId, draggedRecipients, setFieldRecipients } =
+    useEmailRecipientsContext();
+  const recipients = recipientsByFieldId[fieldId];
+  const onChange = (nextRecipients: EmailRecipient[]) =>
+    setFieldRecipients({ fieldId, recipients: nextRecipients });
+  const draggedSourceIndices =
+    draggedRecipients?.fieldId === fieldId ? draggedRecipients.indices : null;
+  const excludedSuggestionKeys = Object.values(recipientsByFieldId)
+    .flat()
+    .map((recipient) => getEmailRecipientKey(recipient.address));
+
   const instanceId = useId();
   const focusId = `email-recipients-field-${instanceId}`;
   const suggestionsDropdownId = `${focusId}-suggestions`;
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const localInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = providedInputRef ?? localInputRef;
 
   const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
   const { removeFocusItemFromFocusStackById } =
@@ -143,6 +133,9 @@ export const EmailRecipientsFieldInput = ({
     setInputValue,
     editingIndex,
     isEditing,
+    recipientKeys,
+    chipSelection,
+    setChipSelection,
     selectedChipIndices,
     selectionFocusIndex,
     chipFlash,
@@ -152,13 +145,17 @@ export const EmailRecipientsFieldInput = ({
     beginEditingChip,
     cancelEditing,
     removeRecipientAtIndex,
-    removeSelectedRecipients,
-    clearChipSelection,
-    extendChipSelectionToIndex,
-    toggleChipSelectionAtIndex,
-    moveChipSelection,
-    extendChipSelection,
+    removeRecipientsByKeys,
   } = useEmailRecipientsField({ recipients, onChange });
+
+  const { getSelectionAnnouncement, getRemovalAnnouncement } =
+    useRecipientChipAnnouncements({
+      getChipLabel: (chipKey) => {
+        const recipient = recipients[recipientKeys.indexOf(chipKey)];
+
+        return recipient?.displayName ?? recipient?.address ?? chipKey;
+      },
+    });
 
   const { activeDropTargetIndex, activeDroppableId } = useContext(
     DragDropItemDndContext,
@@ -207,11 +204,6 @@ export const EmailRecipientsFieldInput = ({
     [recipients],
   );
 
-  const selectedChipIndexSet = useMemo(
-    () => new Set(selectedChipIndices),
-    [selectedChipIndices],
-  );
-
   const openSuggestions = () => {
     if (!isDropdownOpen) {
       openDropdown({
@@ -228,8 +220,6 @@ export const EmailRecipientsFieldInput = ({
       closeDropdown(suggestionsDropdownId);
     }
   };
-
-  const getChipId = (chipIndex: number) => `${focusId}-chip-${chipIndex}`;
 
   // Gaps at either end of the dragged run are no-op drops, so marking them would promise a reorder.
   const isNoOpDropGap = (gapIndex: number) => {
@@ -267,24 +257,7 @@ export const EmailRecipientsFieldInput = ({
       : null;
   };
 
-  const scrollChipIntoView = (chipIndex: number | null) => {
-    if (chipIndex === null) {
-      return;
-    }
-
-    document
-      .getElementById(getChipId(chipIndex))
-      ?.scrollIntoView({ block: 'nearest' });
-  };
-
   const focusInput = () => inputRef.current?.focus();
-
-  const handleRowMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) {
-      event.preventDefault();
-      focusInput();
-    }
-  };
 
   const handleInputFocus = () => {
     pushFocusItemToFocusStack({
@@ -314,12 +287,10 @@ export const EmailRecipientsFieldInput = ({
   const handleInputBlur = () => {
     removeFocusItemFromFocusStackById({ focusId });
     commitInputAndCloseSuggestions();
-    clearChipSelection();
   };
 
   const handleInputChange = (value: string) => {
     setInputValue(value);
-    clearChipSelection();
     store.set(highlightedSuggestionIdAtom, undefined);
 
     if (isEditing) {
@@ -388,16 +359,6 @@ export const EmailRecipientsFieldInput = ({
     focusInput();
   };
 
-  const handleChipExtendSelectionTo = (chipIndex: number) => {
-    extendChipSelectionToIndex(chipIndex);
-    focusInput();
-  };
-
-  const handleChipToggleSelection = (chipIndex: number) => {
-    toggleChipSelectionAtIndex(chipIndex);
-    focusInput();
-  };
-
   const handleSubmitHotkey = () => {
     if (inputValue.length > 0) {
       commitInputAndCloseSuggestions();
@@ -420,19 +381,21 @@ export const EmailRecipientsFieldInput = ({
     dependencies: [handleSubmitHotkey],
   });
 
-  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.ctrlKey || event.metaKey) {
+  const handleInputKeyDown: AutocompleteInputProps['onKeyDown'] = (event) => {
+    if (
+      isKeyboardEventComposing(event.nativeEvent) ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
       return;
     }
 
-    const inputElement = event.currentTarget;
     const bufferIsEmpty = inputValue.length === 0;
-    const caretAtStart =
-      inputElement.selectionStart === 0 && inputElement.selectionEnd === 0;
 
     switch (event.key) {
       case 'Enter': {
         event.preventDefault();
+        event.preventBaseUIHandler();
 
         if (!isEditing && isDropdownOpen && suggestions.length > 0) {
           const highlightedSuggestionId = store.get(
@@ -471,6 +434,7 @@ export const EmailRecipientsFieldInput = ({
       case ',':
       case ';': {
         event.preventDefault();
+        event.preventBaseUIHandler();
 
         if (!bufferIsEmpty) {
           commitInputAndCloseSuggestions();
@@ -480,64 +444,23 @@ export const EmailRecipientsFieldInput = ({
       case ' ': {
         if (isValidEmailRecipientAddress(inputValue.trim())) {
           event.preventDefault();
+          event.preventBaseUIHandler();
           commitInputAndCloseSuggestions();
-        }
-        return;
-      }
-      case 'Backspace': {
-        if (!bufferIsEmpty || isEditing) {
-          return;
-        }
-
-        event.preventDefault();
-
-        if (selectedChipIndices.length > 0) {
-          removeSelectedRecipients();
-          return;
-        }
-
-        scrollChipIntoView(moveChipSelection(-1));
-        return;
-      }
-      case 'Delete': {
-        if (bufferIsEmpty && selectedChipIndices.length > 0) {
-          event.preventDefault();
-          removeSelectedRecipients();
         }
         return;
       }
       case 'ArrowDown': {
         if (!isEditing && !isDropdownOpen && suggestions.length > 0) {
           event.preventDefault();
+          event.preventBaseUIHandler();
           openSuggestions();
         }
-        return;
-      }
-      case 'ArrowLeft': {
-        if (!caretAtStart || isEditing || recipients.length === 0) {
-          return;
-        }
-
-        event.preventDefault();
-        scrollChipIntoView(
-          event.shiftKey ? extendChipSelection(-1) : moveChipSelection(-1),
-        );
-        return;
-      }
-      case 'ArrowRight': {
-        if (selectionFocusIndex === null) {
-          return;
-        }
-
-        event.preventDefault();
-        scrollChipIntoView(
-          event.shiftKey ? extendChipSelection(1) : moveChipSelection(1),
-        );
         return;
       }
       case 'Escape': {
         if (isDropdownOpen) {
           event.preventDefault();
+          event.preventBaseUIHandler();
           event.stopPropagation();
           closeSuggestions();
           return;
@@ -545,13 +468,8 @@ export const EmailRecipientsFieldInput = ({
 
         if (isEditing) {
           event.preventDefault();
+          event.preventBaseUIHandler();
           cancelEditing();
-          return;
-        }
-
-        if (selectedChipIndices.length > 0) {
-          event.preventDefault();
-          clearChipSelection();
         }
         return;
       }
@@ -563,10 +481,7 @@ export const EmailRecipientsFieldInput = ({
   const recipientsInput = (
     <Autocomplete.Input
       key="email-recipients-input"
-      render={(inputProps) => (
-        // oxlint-disable-next-line react/jsx-props-no-spreading
-        <StyledInput {...inputProps} className={undefined} />
-      )}
+      render={<ChipsCombobox.Input hasFocusRing={false} />}
       ref={inputRef}
       type="text"
       autoComplete="off"
@@ -594,7 +509,6 @@ export const EmailRecipientsFieldInput = ({
     return (
       <EmailRecipientsFieldChipCell
         key={flashNonce === null ? chipKey : `${chipKey}-flash-${flashNonce}`}
-        chipId={getChipId(chipIndex)}
         chipIndex={chipIndex}
         dropdownId={`${focusId}-chip-menu-${chipKey}`}
         inputRef={inputRef}
@@ -602,11 +516,8 @@ export const EmailRecipientsFieldInput = ({
         fieldId={fieldId}
         isFlashing={flashNonce !== null}
         isInvalid={invalidRecipientKeys.has(chipKey)}
-        isSelected={selectedChipIndexSet.has(chipIndex)}
         onEdit={() => handleChipEdit(chipIndex)}
-        onExtendSelectionTo={() => handleChipExtendSelectionTo(chipIndex)}
         onRemove={() => handleChipRemove(chipIndex)}
-        onToggleSelection={() => handleChipToggleSelection(chipIndex)}
         recipient={recipient}
         resolution={resolutionByRecipientKey.get(chipKey)}
         selectedIndices={selectedChipIndices}
@@ -637,11 +548,20 @@ export const EmailRecipientsFieldInput = ({
         >
           <Autocomplete.InputGroup
             render={
-              <StyledRowContainer
-                ref={droppableRef}
-                $isDropTarget={isActiveDropField}
-                data-drop-target={isActiveDropField}
-                onMouseDown={handleRowMouseDown}
+              <ChipsCombobox.Root
+                render={
+                  <StyledRowContainer
+                    ref={droppableRef}
+                    $isDropTarget={isActiveDropField}
+                    data-drop-target={isActiveDropField}
+                  />
+                }
+                chipKeys={isEditing ? [] : recipientKeys}
+                selection={chipSelection}
+                onSelectionChange={setChipSelection}
+                onRemoveChips={removeRecipientsByKeys}
+                getSelectionAnnouncement={getSelectionAnnouncement}
+                getRemovalAnnouncement={getRemovalAnnouncement}
               />
             }
           >

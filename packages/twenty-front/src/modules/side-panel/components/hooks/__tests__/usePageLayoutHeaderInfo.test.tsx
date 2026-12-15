@@ -2,15 +2,19 @@ import {
   makeTab,
   makeWidget,
 } from '@/page-layout/testing/pageLayoutDraftFixtures';
+import { createDefaultFieldWidget } from '@/page-layout/utils/createDefaultFieldWidget';
 import { usePageLayoutHeaderInfo } from '@/side-panel/components/hooks/usePageLayoutHeaderInfo';
 import { renderHook } from '@testing-library/react';
 import { SidePanelPages } from 'twenty-shared/types';
 import {
+  IconCalendarEvent,
   IconLayoutDashboard,
   IconListDetails,
   IconPerspective,
 } from 'twenty-ui/icon';
 import {
+  FieldDisplayMode,
+  PageLayoutFilterType,
   PageLayoutTabLayoutMode,
   PageLayoutWidgetVerticalListHeightBehavior,
   WidgetType,
@@ -29,6 +33,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
         pageLayoutEditingWidgetId: widget.id,
         openTabId: null,
+        dashboardFilterEditingId: null,
         editedTitle: null,
       }),
     ).result.current;
@@ -64,6 +69,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
         pageLayoutEditingWidgetId: widget.id,
         openTabId: null,
+        dashboardFilterEditingId: null,
         editedTitle: null,
       }),
     );
@@ -88,6 +94,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
         pageLayoutEditingWidgetId: widget.id,
         openTabId: null,
+        dashboardFilterEditingId: null,
         editedTitle: 'Edited field widget',
       }),
     );
@@ -100,6 +107,41 @@ describe('usePageLayoutHeaderInfo', () => {
     });
   });
 
+  it.each([
+    { fieldDisplayMode: FieldDisplayMode.CARD, headerType: 'Field Widget' },
+    {
+      fieldDisplayMode: FieldDisplayMode.TABLE,
+      headerType: 'Related Records Widget',
+    },
+  ])(
+    'labels a field widget in $fieldDisplayMode mode as $headerType',
+    ({ fieldDisplayMode, headerType }) => {
+      const widget = createDefaultFieldWidget({
+        id: 'widget-id',
+        pageLayoutTabId: 'tab-id',
+        title: 'Opportunities',
+        fieldMetadataId: 'field-id',
+        fieldDisplayMode,
+        viewId: 'view-id',
+        objectMetadataId: 'company',
+        positionIndex: 0,
+      });
+
+      const { result } = renderHook(() =>
+        usePageLayoutHeaderInfo({
+          sidePanelPage: SidePanelPages.RecordPageFieldSettings,
+          draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
+          pageLayoutEditingWidgetId: widget.id,
+          openTabId: null,
+          dashboardFilterEditingId: null,
+          editedTitle: null,
+        }),
+      );
+
+      expect(result.current?.headerType).toBe(headerType);
+    },
+  );
+
   it('uses the canonical tab icon when the tab has no custom icon', () => {
     const tab = makeTab('tab-id', []);
     const { result } = renderHook(() =>
@@ -108,6 +150,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [tab] },
         pageLayoutEditingWidgetId: null,
         openTabId: tab.id,
+        dashboardFilterEditingId: null,
         editedTitle: null,
       }),
     );
@@ -117,6 +160,37 @@ describe('usePageLayoutHeaderInfo', () => {
       headerType: 'Tab',
       title: tab.title,
       isIconEditable: true,
+    });
+  });
+
+  it('shows the edited dashboard filter name as an editable title', () => {
+    const { result } = renderHook(() =>
+      usePageLayoutHeaderInfo({
+        sidePanelPage: SidePanelPages.DashboardFilterSettings,
+        draftPageLayout: {
+          tabs: [],
+          filters: [
+            {
+              id: 'reporting-period',
+              type: PageLayoutFilterType.DATE,
+              label: 'Reporting period',
+              position: 0,
+              bindings: [],
+            },
+          ],
+        },
+        pageLayoutEditingWidgetId: null,
+        openTabId: null,
+        dashboardFilterEditingId: 'reporting-period',
+        editedTitle: null,
+      }),
+    );
+
+    expect(result.current).toMatchObject({
+      headerIcon: IconCalendarEvent,
+      headerType: 'Dashboard filter',
+      title: 'Reporting period',
+      isReadonly: false,
     });
   });
 });

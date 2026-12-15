@@ -1,6 +1,8 @@
 import { type UniversalFlatWorkflow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-workflow.type';
-import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
+import { type FlatEventMetadata } from 'src/engine/metadata-modules/flat-event-metadata/types/flat-event-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
+import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
 import { addWorkflowManifestsToFlatEntityMapsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/add-workflow-manifests-to-flat-entity-maps-or-throw.util';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -36,42 +38,27 @@ const MANIFEST = buildBaseManifest({
   },
 });
 
-describe('application workflow installation gate', () => {
-  it.each([undefined, false])(
-    'rejects workflows when the flag is %s',
-    (isApplicationWorkflowsEnabled) => {
-      expect(() =>
-        addWorkflowManifestsToFlatEntityMapsOrThrow({
-          workflows: MANIFEST.workflows ?? [],
-          ownerFlatApplication: {
-            id: MANIFEST.application.universalIdentifier,
-            universalIdentifier: MANIFEST.application.universalIdentifier,
-          },
-          fromAllFlatEntityMaps: createEmptyAllFlatEntityMaps(),
-          toAllUniversalFlatEntityMaps: createEmptyAllFlatEntityMaps(),
-          existingAllFlatEntityMaps: createEmptyAllFlatEntityMaps(),
-          idByUniversalIdentifierByMetadataName: {},
-          isApplicationWorkflowsEnabled,
-          now: '2026-09-28T00:00:00.000Z',
-        }),
-      ).toThrow('Application workflows are not enabled');
-    },
-  );
-});
+const WORKSPACE_ID = '44444444-4444-4444-8444-444444444444';
 
 const compute = ({
   workflows = MANIFEST.workflows ?? [],
   fromAllFlatEntityMaps = createEmptyAllFlatEntityMaps(),
+  isWorkspaceCustomApplication = false,
 } = {}) => {
   for (const workflow of Object.values(
     fromAllFlatEntityMaps.flatWorkflowMaps.byUniversalIdentifier,
   )) {
     const version = (workflow as UniversalFlatWorkflow | undefined)
       ?.flatUniversalWorkflowVersion;
-    if (isDefined(version)) {
+    if (isDefined(version) && isDefined(workflow)) {
       fromAllFlatEntityMaps.flatWorkflowVersionMaps.byUniversalIdentifier[
         version.universalIdentifier
-      ] = version as FlatWorkflowVersion;
+      ] = {
+        ...version,
+        workspaceId: WORKSPACE_ID,
+        applicationId: MANIFEST.application.universalIdentifier,
+        coreWorkflowId: workflow.id,
+      };
     }
   }
   const toAllUniversalFlatEntityMaps = createEmptyAllFlatEntityMaps();
@@ -86,7 +73,8 @@ const compute = ({
     toAllUniversalFlatEntityMaps,
     existingAllFlatEntityMaps: fromAllFlatEntityMaps,
     idByUniversalIdentifierByMetadataName: {},
-    isApplicationWorkflowsEnabled: true,
+    isWorkspaceCustomApplication,
+    connectedAccounts: [],
     now: '2026-09-28T00:00:00.000Z',
   });
 
@@ -137,6 +125,51 @@ describe('application workflow manifest updates', () => {
     expect(after.flatWorkflowMaps.byUniversalIdentifier).toEqual({});
   });
 
+  it("refuses an app event trigger on another application's event", () => {
+    const eventUniversalIdentifier = '77777777-7777-4777-8777-777777777777';
+    const existing = createEmptyAllFlatEntityMaps();
+    const otherApplicationEvent: FlatEventMetadata = {
+      ...fromEventManifestToUniversalFlatEventMetadata({
+        eventManifest: {
+          universalIdentifier: eventUniversalIdentifier,
+          name: 'messageReceived',
+          label: 'Message received',
+        },
+        applicationUniversalIdentifier: '99999999-9999-4999-8999-999999999999',
+        now: '2026-12-04T00:00:00.000Z',
+      }),
+      id: 'other-application-event-id',
+      workspaceId: 'workspace-id',
+      applicationId: 'other-application-id',
+    };
+
+    existing.flatEventMetadataMaps.byUniversalIdentifier[
+      eventUniversalIdentifier
+    ] = otherApplicationEvent;
+    const [workflow] = MANIFEST.workflows ?? [];
+
+    expect(() =>
+      compute({
+        fromAllFlatEntityMaps: existing,
+        workflows: [
+          {
+            ...workflow,
+            version: {
+              ...workflow.version,
+              trigger: {
+                ...workflow.version.trigger,
+                type: 'APP_EVENT',
+                settings: { eventUniversalIdentifier },
+              },
+            },
+          },
+        ],
+      }),
+    ).toThrow(
+      `Workflow trigger is triggered by event "${eventUniversalIdentifier}", which this application does not declare`,
+    );
+  });
+
   it('rejects unknown record fields and update selections in one error', () => {
     const objectUniversalIdentifier = '88888888-8888-4888-8888-888888888888';
     const existing = createEmptyAllFlatEntityMaps();
@@ -170,5 +203,83 @@ describe('application workflow manifest updates', () => {
     expect(() =>
       compute({ workflows, fromAllFlatEntityMaps: existing }),
     ).toThrow(/unknown record field missing.*fieldsToUpdate/);
+  });
+
+  describe('workspace custom application', () => {
+    const WORKFLOW_UNIVERSAL_IDENTIFIER =
+      '33333333-3333-4333-8333-333333333333';
+    const LEGACY_WORKFLOW_ID = '77777777-7777-4777-8777-777777777777';
+
+    const publishedFromBuilder = () => {
+      const published = compute({ isWorkspaceCustomApplication: true });
+      const workflow = published.flatWorkflowMaps.byUniversalIdentifier[
+        WORKFLOW_UNIVERSAL_IDENTIFIER
+      ] as UniversalFlatWorkflow & FlatWorkflow;
+
+      published.flatWorkflowMaps.byUniversalIdentifier[
+        WORKFLOW_UNIVERSAL_IDENTIFIER
+      ] = {
+        ...workflow,
+        versionDefinitionHash: null,
+        workspaceWorkflowId: LEGACY_WORKFLOW_ID,
+      };
+
+      return { published, version: workflow.flatUniversalWorkflowVersion };
+    };
+    const syncedWorkflow = (maps: ReturnType<typeof compute>) =>
+      maps.flatWorkflowMaps.byUniversalIdentifier[
+        WORKFLOW_UNIVERSAL_IDENTIFIER
+      ] as UniversalFlatWorkflow;
+
+    it('keeps the active version and its pointers when the definition matches it', () => {
+      const { published, version } = publishedFromBuilder();
+
+      const workflow = syncedWorkflow(
+        compute({
+          fromAllFlatEntityMaps: published,
+          isWorkspaceCustomApplication: true,
+        }),
+      );
+
+      expect(workflow).toMatchObject({
+        versionDefinitionHash: null,
+        lastPublishedCoreWorkflowVersionId: version?.id,
+      });
+      expect(workflow.flatUniversalWorkflowVersion).toEqual(version);
+    });
+
+    it('publishes a changed definition as a new version of the workflow', () => {
+      const { published, version } = publishedFromBuilder();
+      const workflows = structuredClone(MANIFEST.workflows ?? []);
+      const [step] = workflows[0]?.version.steps ?? [];
+
+      if (!isDefined(step)) {
+        throw new Error('Expected step');
+      }
+      step.name = 'Changed';
+
+      const workflow = syncedWorkflow(
+        compute({
+          workflows,
+          fromAllFlatEntityMaps: published,
+          isWorkspaceCustomApplication: true,
+        }),
+      );
+
+      expect(workflow.flatUniversalWorkflowVersion).toMatchObject({
+        status: 'ACTIVE',
+        workflowId: LEGACY_WORKFLOW_ID,
+        steps: [{ name: 'Changed' }],
+      });
+      expect(workflow.flatUniversalWorkflowVersion?.id).not.toBe(version?.id);
+      expect(
+        workflow.flatUniversalWorkflowVersion?.universalIdentifier,
+      ).not.toBe(version?.universalIdentifier);
+      expect(workflow).toMatchObject({
+        lastPublishedCoreWorkflowVersionId:
+          workflow.flatUniversalWorkflowVersion?.id,
+      });
+      expect(workflow.versionDefinitionHash).toEqual(expect.any(String));
+    });
   });
 });

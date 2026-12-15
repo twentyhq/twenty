@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { DnsManagerModule } from 'src/engine/core-modules/dns-manager/dns-manager.module';
+import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { CheckEmailingDomainVerificationCronCommand } from 'src/engine/core-modules/emailing-domain/crons/commands/check-emailing-domain-verification.cron.command';
 import { CheckEmailingDomainVerificationCronJob } from 'src/engine/core-modules/emailing-domain/crons/jobs/check-emailing-domain-verification.cron.job';
 import { AwsSesClientProvider } from 'src/engine/core-modules/emailing-domain/drivers/aws-ses/providers/aws-ses-client.provider';
@@ -21,12 +22,13 @@ import { EmailingDomainResolver } from 'src/engine/core-modules/emailing-domain/
 import { EmailingDomainWorkspaceCleanupJob } from 'src/engine/core-modules/emailing-domain/jobs/emailing-domain-workspace-cleanup.job';
 import { EmailingDomainTenantStatusService } from 'src/engine/core-modules/emailing-domain/services/emailing-domain-tenant-status.service';
 import { EmailingDomainService } from 'src/engine/core-modules/emailing-domain/services/emailing-domain.service';
+import { RecipientLinksService } from 'src/engine/core-modules/emailing-domain/services/recipient-links.service';
 import { UnsubscribeContentService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-content.service';
 import { DmarcRecordService } from 'src/engine/core-modules/emailing-domain/services/dmarc-record.service';
 import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
 import { UnsubscribeTokenService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-token.service';
 import { EnterpriseModule } from 'src/engine/core-modules/enterprise/enterprise.module';
-import { PermissionsModule } from 'src/engine/metadata-modules/permissions/permissions.module';
+import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { SecretEncryptionModule } from 'src/engine/core-modules/secret-encryption/secret-encryption.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
@@ -39,12 +41,16 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     SecretEncryptionModule,
     BillingModule,
     EnterpriseModule,
+    WorkspaceDomainsModule,
   ],
   exports: [
     EmailingDomainService,
     EmailingDomainTenantStatusService,
     EmailingDomainDriverFactory,
+    RecipientLinksService,
+    UnsubscribeContentService,
     UnsubscribeTokenService,
+    UnsubscribeHostnameService,
     EmailGroupAccessService,
     CheckEmailingDomainVerificationCronCommand,
   ],
@@ -54,6 +60,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     EmailGroupAccessService,
     EmailingDomainService,
     EmailingDomainTenantStatusService,
+    RecipientLinksService,
     UnsubscribeTokenService,
     UnsubscribeContentService,
     UnsubscribeHostnameService,

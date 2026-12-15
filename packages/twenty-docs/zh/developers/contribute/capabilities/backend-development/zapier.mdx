@@ -4,15 +4,15 @@ title: Zapier 应用
 
 通过 [Zapier](https://zapier.com/) 无缝同步 Twenty 和 3000 多个应用。 自动化任务，提高生产力，提升客户关系！
 
-## 关于 Zapier
+## 关于 Zapier {#about-zapier}
 
 Zapier 是一款工具，可通过连接你的团队每天使用的应用来实现工作流自动化。 Zapier 的基本概念是称为 Zaps 的自动化工作流，包含触发器和操作。
 
 您可以在[这里](https://zapier.com/how-it-works)了解更多关于 Zapier 的工作原理。
 
-## 设置
+## 设置 {#setup}
 
-### 步骤 1: 安装 Zapier 包
+### 步骤 1: 安装 Zapier 包 {#step-1-install-zapier-packages}
 
 ```bash
 cd packages/twenty-zapier
@@ -20,7 +20,7 @@ cd packages/twenty-zapier
 yarn
 ```
 
-### 步骤 2: 使用 CLI 登录
+### 步骤 2: 使用 CLI 登录 {#step-2-login-with-the-cli}
 
 使用您的 Zapier 凭证通过 CLI 登录：
 
@@ -28,7 +28,7 @@ yarn
 zapier login
 ```
 
-### 步骤 3: 设置环境变量
+### 步骤 3: 设置环境变量 {#step-3-set-environment-variables}
 
 从 `packages/twenty-zapier` 文件夹运行：
 
@@ -40,7 +40,7 @@ cp .env.example .env
 
 将 `.env` 文件中的 **YOUR_API_KEY** 值替换为你刚刚生成的 API 密钥。
 
-## 开发
+## 开发 {#development}
 
 <Warning>
 
@@ -48,7 +48,7 @@ cp .env.example .env
 
 </Warning>
 
-### 测试
+### 测试 {#test}
 
 ```bash
 yarn test
@@ -60,25 +60,25 @@ yarn test
 yarn format
 ```
 
-### 编辑代码时监视并编译
+### 编辑代码时监视并编译 {#watch-and-compile-as-you-edit-code}
 
 ```bash
 yarn watch
 ```
 
-### 验证您的 Zapier 应用
+### 验证您的 Zapier 应用 {#validate-your-zapier-app}
 
 ```bash
 yarn validate
 ```
 
-### 部署您的 Zapier 应用
+### 部署您的 Zapier 应用 {#deploy-your-zapier-app}
 
 ```bash
 yarn deploy
 ```
 
-### 列出所有 Zapier CLI 命令
+### 列出所有 Zapier CLI 命令 {#list-all-zapier-cli-commands}
 
 ```bash
 zapier

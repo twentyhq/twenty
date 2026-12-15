@@ -8,84 +8,82 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   FeatureFlagKey,
   { label: MessageDescriptor; description: MessageDescriptor }
 > = {
-  [FeatureFlagKey.IS_ASYNC_CSV_EXPORT_ENABLED]: {
-    label: msg`Async CSV export`,
-    description: msg`Generate CSV exports in the background with progress and automatic downloads.`,
-  },
   [FeatureFlagKey.IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED]: {
     label: msg`Configurable search fields`,
     description: msg`Choose which fields are used when searching for records.`,
-  },
-  [FeatureFlagKey.IS_JSON_FILTER_ENABLED]: {
-    label: msg`JSON filters`,
-    description: msg`Allow filtering records by values inside JSON fields.`,
-  },
-  [FeatureFlagKey.IS_MESSAGE_CAMPAIGN_ENABLED]: {
-    label: msg`Email campaigns`,
-    description: msg`Enable email campaigns, lists, and unsubscribe management.`,
   },
   [FeatureFlagKey.IS_REST_METADATA_API_NEW_FORMAT_DIRECT]: {
     label: msg`Direct REST metadata responses`,
     description: msg`Return metadata directly instead of wrapping it in the legacy response envelope.`,
   },
-  [FeatureFlagKey.IS_APPLICATION_WORKFLOWS_ENABLED]: {
-    label: msg`Application workflows`,
-    description: msg`Allow applications to install workflows and start new workflow runs.`,
-  },
-  [FeatureFlagKey.IS_WORKFLOW_CORE_INDEX_PAGE_ENABLED]: {
-    label: msg`Workflow index page`,
-    description: msg`Use the dedicated workflow index page to browse workflows and their versions.`,
-  },
-  [FeatureFlagKey.IS_AI_CHAT_SHARING_DROPDOWN_ENABLED]: {
-    label: msg`AI chat sharing dropdown`,
-    description: msg`Show the sharing dropdown on AI conversations when record sharing is enabled.`,
-  },
-  [FeatureFlagKey.IS_INITIAL_OBJECT_VIEW_ENABLED]: {
-    label: msg`Initial object views`,
-    description: msg`Use a dedicated initial view for each object in navigation and the view picker.`,
-  },
   [FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED]: {
     label: msg`Record sharing`,
     description: msg`Let people restrict and share individual records.`,
   },
-  [FeatureFlagKey.IS_RECORD_SHARE_VISIBILITY_GATING_ENABLED]: {
-    label: msg`Record sharing visibility`,
-    description: msg`Apply record sharing visibility rules when accessing records.`,
-  },
-  [FeatureFlagKey.IS_DEFERRED_WORKSPACE_MIGRATION_ACTIONS_ENABLED]: {
-    label: msg`Deferred workspace migration actions`,
-    description: msg`Run the slow parts of data model changes in the background after they are saved.`,
-  },
-  [FeatureFlagKey.IS_RECORD_CREATION_FORM_ENABLED]: {
-    label: msg`Record creation form`,
-    description: msg`Use a dedicated form when creating records.`,
-  },
-  [FeatureFlagKey.IS_LOGS_SETTINGS_SECTION_ENABLED]: {
-    label: msg`Logs console`,
-    description: msg`Show a logs console at the bottom of the app in Advanced mode.`,
-  },
-  [FeatureFlagKey.IS_CONVERSATIONS_TAB_ENABLED]: {
-    label: msg`Conversations tab`,
-    description: msg`Show a Conversations tab listing the AI conversations attached to the record, on record pages of new workspaces.`,
-  },
-  [FeatureFlagKey.IS_VALIDATION_RULES_ENABLED]: {
-    label: msg`Validation rules`,
-    description: msg`Let admins add conditions a record must meet to be saved, checked on every write.`,
-  },
-  [FeatureFlagKey.IS_WORKFLOW_SEND_CHAT_MESSAGE_ENABLED]: {
-    label: msg`Workflow inbox messages`,
-    description: msg`Add a workflow step that sends a message, and optionally an action to approve, to a member's inbox.`,
-  },
-  [FeatureFlagKey.IS_CALENDAR_SYNC_SKIP_UNCHANGED_RECORDS_ENABLED]: {
-    label: msg`Skip unchanged calendar records`,
-    description: msg`Only write calendar events and participants that changed since the last sync.`,
+  [FeatureFlagKey.IS_INTERNAL_IMPORT_COLUMN_ENABLED]: {
+    label: msg`Internal import setting column`,
+    description: msg`Read the internal import setting from its new workspace column. Turned on by the 2.59 upgrade.`,
   },
   [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]: {
     label: msg`AI chat inbox`,
-    description: msg`Turn the AI tab into an inbox to triage, assign, snooze and follow chats, and let workflows route agent questions to a member.`,
+    description: msg`Turn the AI tab into an inbox to triage, assign, snooze and follow chats, let workflows send messages and agent questions to a member's inbox, and show a Conversations tab on record pages.`,
   },
-  [FeatureFlagKey.IS_APP_PREFERENCES_ENABLED]: {
-    label: msg`App preferences`,
-    description: msg`Replace the Accounts settings with App preferences, built around accounts and the apps that use them.`,
+  [FeatureFlagKey.IS_MCP_SERVERS_ENABLED]: {
+    label: msg`MCP servers`,
+    description: msg`Register external MCP servers in Developers settings and expose their tools to AI chat.`,
+  },
+  // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
+  [FeatureFlagKey.IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED]: {
+    label: msg`Admin channel write access`,
+    description: msg`Turn on for a workspace that reported broken links, merges or deletes. Gives the Admin role back its write access to messages and calendar events, without letting it see more of them.`,
+  },
+  // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
+  [FeatureFlagKey.IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS]: {
+    label: msg`Channel visibility on API keys`,
+    description: msg`Remove the message and calendar access of API keys on roles assignable to users. While off, those API keys read them as a member who doesn't own the channel would, and keep their role's write access to them.`,
+  },
+  [FeatureFlagKey.IS_PRIVATE_RECORDS_ENABLED]: {
+    label: msg`Private records`,
+    description: msg`Apply private records on objects that aren't private by default. Always on for workspaces that have set record sharing. Turning this off makes records set as private on those objects visible again.`,
+  },
+  [FeatureFlagKey.IS_AI_DATA_POLICY_ENABLED]: {
+    label: msg`AI data policy and Privacy tab`,
+    description: msg`Show the Privacy tab and enforce its AI data policy and data sharing settings. Turning this off lifts any stored policy. Enable after the instance upgrade completes.`,
+  },
+  [FeatureFlagKey.IS_RECORD_GROUP_TABS_ENABLED]: {
+    label: msg`Group tabs`,
+    description: msg`Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes.`,
+  },
+  [FeatureFlagKey.IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED]: {
+    label: msg`Front components in iframes`,
+    description: msg`Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet.`,
+  },
+  [FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED]: {
+    label: msg`Command menu rule trees`,
+    description: msg`Read the availability and pinning rules of command menu items from their tree form only. Enabled after the workspace upgrade copies the stored rules.`,
+  },
+  [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: {
+    label: msg`Dashboard filters`,
+    description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
+  },
+  [FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED]: {
+    label: msg`Logic function egress proxy`,
+    description: msg`Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts.`,
+  },
+  [FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED]: {
+    label: msg`App permission approval`,
+    description: msg`Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it.`,
+  },
+  [FeatureFlagKey.IS_MCP_APPS_ENABLED]: {
+    label: msg`MCP Apps`,
+    description: msg`Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one.`,
+  },
+  [FeatureFlagKey.IS_SETTINGS_FORM_AI_ENABLED]: {
+    label: msg`AI on settings forms`,
+    description: msg`Show a floating AI input on settings forms that fills the fields for you to review and save.`,
+  },
+  [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: {
+    label: msg`Metadata sharing`,
+    description: msg`Let creators share their private workflows with other members.`,
   },
 };

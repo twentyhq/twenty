@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createSlackMessageTimestampSequence } from 'src/__tests__/utils/create-slack-message-timestamp-sequence.util';
 import { requireDefinedOrThrow } from 'src/__tests__/utils/require-defined-or-throw.util';
 import { setupSlackIntegrationTest } from 'src/__tests__/utils/setup-slack-integration-test.util';
-import { SLACK_ACCESS_DENIED_TEXT } from 'src/logic-functions/constants/slack-access-denied-text';
 import { SLACK_ASSISTANT_DEADLINE_ERROR } from 'src/logic-functions/constants/slack-assistant-deadline-error';
 import { SLACK_ASSISTANT_DEADLINE_FAILURE_TEXT } from 'src/logic-functions/constants/slack-assistant-deadline-failure-text';
 import { SLACK_ASSISTANT_EMPTY_RESPONSE_ERROR } from 'src/logic-functions/constants/slack-assistant-empty-response-error';
@@ -15,16 +14,20 @@ import { SLACK_ASSISTANT_FEEDBACK_ACTION_ID } from 'src/logic-functions/constant
 import { SLACK_ASSISTANT_REQUEST_STATUS } from 'src/logic-functions/constants/slack-assistant-request-status';
 import { SLACK_ASSISTANT_INITIAL_STATUS } from 'src/logic-functions/constants/slack-assistant-status-steps';
 import { SLACK_MARKDOWN_BLOCK_MAX_LENGTH } from 'src/logic-functions/constants/slack-markdown-block-max-length';
+import { type SlackAssistantRequestStatus } from 'src/logic-functions/types/slack-assistant-request-status.type';
 import { slackAssistantWorkerHandler } from 'src/logic-functions/handlers/slack-assistant-worker-handler';
+import { buildSlackAccessDeniedText } from 'src/logic-functions/utils/build-slack-access-denied-text';
 import { getSlackThreadKvKey } from 'src/logic-functions/utils/get-slack-thread-kv-key';
 
+const SLACK_ACCOUNT_NOT_LINKED_TEXT = buildSlackAccessDeniedText({
+  reason: 'NOT_A_MEMBER',
+  slackAppSettingsUrl: undefined,
+});
 const CHANNEL_ID = 'C0WORKERTEST';
 const DIRECT_MESSAGE_CHANNEL_ID = 'D0WORKERTEST';
 const REQUESTER_USER_ID = 'U0REQUESTER';
 const CONFIRMED_MEMBER_EMAIL = 'jane.austen@apple.dev';
-
-type SlackAssistantRequestStatus =
-  (typeof SLACK_ASSISTANT_REQUEST_STATUS)[keyof typeof SLACK_ASSISTANT_REQUEST_STATUS];
+const AGENT_CHAT_THREAD_ID = '7e4b1d4a-2c3f-4a5b-9c8d-1e2f3a4b5c6d';
 
 type SlackAssistantRequestRecordFields = {
   id?: string;
@@ -32,6 +35,7 @@ type SlackAssistantRequestRecordFields = {
   requestText?: string | null;
   responseText?: string | null;
   errorMessage?: string | null;
+  agentChatThreadId?: string | null;
 };
 
 type WorkerRecord = Parameters<typeof slackAssistantWorkerHandler>[0];
@@ -61,6 +65,8 @@ describe('Slack assistant worker', () => {
     requestText: string;
     slackChannelType?: string;
     slackThreadTimestamp?: string;
+    status?: SlackAssistantRequestStatus;
+    responseText?: string;
   }): Promise<{ id: string }> => {
     const mutationResult = await coreClient.mutation({
       createSlackAssistantRequest: {
@@ -105,6 +111,7 @@ describe('Slack assistant worker', () => {
         requestText: true,
         responseText: true,
         errorMessage: true,
+        agentChatThreadId: true,
       },
     });
 
@@ -214,17 +221,18 @@ describe('Slack assistant worker', () => {
     slack.addMessage({
       channelId: CHANNEL_ID,
       threadTimestamp: slackMessageTimestamp,
-      userId: 'U0COLLEAGUE',
-      text: 'good question',
+      userId: slack.botUserId,
+      text: 'Acme has 2 open deals.',
     });
     slack.addMessage({
       channelId: CHANNEL_ID,
       threadTimestamp: slackMessageTimestamp,
-      userId: slack.botUserId,
-      text: 'Acme has 2 open deals.\n\n_Answered in 4s_',
+      userId: 'U0COLLEAGUE',
+      text: 'good question',
     });
 
     appRuntime.setAgentResult({
+      threadId: AGENT_CHAT_THREAD_ID,
       success: true,
       result: { response: 'Acme has 3 open deals.' },
       error: null,
@@ -252,7 +260,6 @@ describe('Slack assistant worker', () => {
         role: 'user',
         content: '@unknown Slack user U0COLLEAGUE: good question',
       },
-      { role: 'assistant', content: 'Acme has 2 open deals.' },
       {
         role: 'user',
         content: expect.stringContaining(
@@ -260,6 +267,14 @@ describe('Slack assistant worker', () => {
         ),
       },
     ]);
+    expect(appRuntime.agentRuns[appRuntime.agentRuns.length - 1]).toEqual(
+      expect.objectContaining({
+        thread: {
+          key: `${CHANNEL_ID}:${slackMessageTimestamp}`,
+          title: 'how many open deals does Acme have?',
+        },
+      }),
+    );
     const agentMessages = appRuntime.lastAgentMessages;
     const agentRuns = appRuntime.agentRuns;
     const runAsWorkspaceMemberId =
@@ -308,6 +323,7 @@ describe('Slack assistant worker', () => {
       expect.objectContaining({
         status: SLACK_ASSISTANT_REQUEST_STATUS.DONE,
         responseText: 'Acme has 3 open deals.',
+        agentChatThreadId: AGENT_CHAT_THREAD_ID,
       }),
     );
 
@@ -320,6 +336,91 @@ describe('Slack assistant worker', () => {
         'WORKSPACE',
       ),
     ).toEqual({ expiresAt: expect.any(Number) });
+  });
+
+  it('should continue the thread conversation with only the Slack messages the agent has not seen', async () => {
+    slack.addChannel({ id: CHANNEL_ID, name: 'sales' });
+    addConfirmedRequester();
+    const rootMessageTimestamp = nextMessageTimestamp();
+    const followUpMessageTimestamp = nextMessageTimestamp();
+
+    slack.addMessage({
+      channelId: CHANNEL_ID,
+      timestamp: rootMessageTimestamp,
+      userId: REQUESTER_USER_ID,
+      text: mentionBot('who owns Acme?'),
+    });
+    slack.addMessage({
+      channelId: CHANNEL_ID,
+      threadTimestamp: rootMessageTimestamp,
+      userId: slack.botUserId,
+      text: 'Sarah owns Acme.',
+    });
+    slack.addMessage({
+      channelId: CHANNEL_ID,
+      threadTimestamp: rootMessageTimestamp,
+      userId: 'U0COLLEAGUE',
+      text: 'they moved to London',
+    });
+    slack.addMessage({
+      channelId: CHANNEL_ID,
+      timestamp: followUpMessageTimestamp,
+      threadTimestamp: rootMessageTimestamp,
+      userId: REQUESTER_USER_ID,
+      text: mentionBot('update their address'),
+    });
+
+    await createRequestRecord({
+      slackChannelId: CHANNEL_ID,
+      slackMessageTimestamp: rootMessageTimestamp,
+      requestText: 'who owns Acme?',
+      status: SLACK_ASSISTANT_REQUEST_STATUS.DONE,
+      responseText: 'Sarah owns Acme.',
+    });
+    const followUpRequest = await createRequestRecord({
+      slackChannelId: CHANNEL_ID,
+      slackMessageTimestamp: followUpMessageTimestamp,
+      slackThreadTimestamp: rootMessageTimestamp,
+      requestText: 'update their address',
+    });
+
+    appRuntime.setAgentResult({
+      success: true,
+      result: { response: 'Address updated.' },
+      error: null,
+    });
+
+    const result = await slackAssistantWorkerHandler(
+      buildPendingRequest({
+        ...followUpRequest,
+        slackChannelId: CHANNEL_ID,
+        slackMessageTimestamp: followUpMessageTimestamp,
+        slackThreadTimestamp: rootMessageTimestamp,
+        requestText: 'update their address',
+      }),
+    );
+
+    expect(result).toEqual({ done: true });
+    expect(appRuntime.lastAgentMessages).toEqual([
+      {
+        role: 'user',
+        content: '@unknown Slack user U0COLLEAGUE: they moved to London',
+      },
+      {
+        role: 'user',
+        content: expect.stringContaining(
+          'Ada asks from Slack:\nupdate their address',
+        ),
+      },
+    ]);
+    expect(appRuntime.agentRuns[appRuntime.agentRuns.length - 1]).toEqual(
+      expect.objectContaining({
+        thread: {
+          key: `${CHANNEL_ID}:${rootMessageTimestamp}`,
+          title: 'update their address',
+        },
+      }),
+    );
   });
 
   it('should title the assistant thread of a first direct message instead of subscribing it', async () => {
@@ -382,6 +483,7 @@ describe('Slack assistant worker', () => {
     });
 
     appRuntime.setAgentResult({
+      threadId: AGENT_CHAT_THREAD_ID,
       success: false,
       result: null,
       error: 'Agent is not available',
@@ -416,6 +518,7 @@ describe('Slack assistant worker', () => {
       expect.objectContaining({
         status: SLACK_ASSISTANT_REQUEST_STATUS.FAILED,
         errorMessage: 'Agent is not available',
+        agentChatThreadId: AGENT_CHAT_THREAD_ID,
       }),
     );
   });
@@ -651,14 +754,14 @@ describe('Slack assistant worker', () => {
     expect(appRuntime.agentRuns).toHaveLength(0);
     expect(botMessagesIn(CHANNEL_ID)).toEqual([
       expect.objectContaining({
-        markdownText: SLACK_ACCESS_DENIED_TEXT,
+        markdownText: SLACK_ACCOUNT_NOT_LINKED_TEXT,
         threadTimestamp: slackMessageTimestamp,
       }),
     ]);
     await expect(readRequest(request.id)).resolves.toEqual(
       expect.objectContaining({
-        status: SLACK_ASSISTANT_REQUEST_STATUS.DONE,
-        responseText: SLACK_ACCESS_DENIED_TEXT,
+        status: SLACK_ASSISTANT_REQUEST_STATUS.DECLINED,
+        responseText: SLACK_ACCOUNT_NOT_LINKED_TEXT,
       }),
     );
   });

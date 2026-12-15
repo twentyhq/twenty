@@ -1,0 +1,111 @@
+import { isNonEmptyString, isNumber } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
+
+import { ALLO_CALL_ANSWERED_TOPIC } from 'src/constants/allo-call-answered-topic.constant';
+import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
+import { type AlloCallAnsweredEvent } from 'src/logic-functions/types/allo-call-answered-event.type';
+import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
+import {
+  isJsonRecord,
+  type JsonRecord,
+} from 'src/logic-functions/utils/is-json-record.util';
+
+const readString = ({
+  data,
+  key,
+}: {
+  data: JsonRecord;
+  key: string;
+}): string | null => {
+  const value = data[key];
+
+  return isNonEmptyString(value) ? value : null;
+};
+
+const parseJsonOrUndefined = (rawBody: string): unknown => {
+  try {
+    return JSON.parse(rawBody);
+  } catch {
+    return undefined;
+  }
+};
+
+const parseCallCompleted = (
+  data: JsonRecord,
+): AlloCallCompletedEvent | null => {
+  const id = readString({ data, key: 'id' });
+
+  if (!isDefined(id)) {
+    return null;
+  }
+
+  return {
+    id,
+    startDate: readString({ data, key: 'start_date' }),
+    type: readString({ data, key: 'type' }),
+    result: readString({ data, key: 'result' }),
+    fromNumber: readString({ data, key: 'from_number' }),
+    fromName: readString({ data, key: 'from_name' }),
+    toNumber: readString({ data, key: 'to' }),
+    toName: readString({ data, key: 'to_name' }),
+    lengthInMinutes: isNumber(data.length_in_minutes)
+      ? data.length_in_minutes
+      : null,
+    userEmail: readString({ data, key: 'user_email' }),
+  };
+};
+
+const parseCallAnswered = (data: JsonRecord): AlloCallAnsweredEvent | null => {
+  const startedAt = readString({ data, key: 'started_at' });
+  const answeredAt = readString({ data, key: 'answered_at' });
+
+  if (!isDefined(startedAt) || !isDefined(answeredAt)) {
+    return null;
+  }
+
+  return {
+    fromNumber: readString({ data, key: 'from_number' }),
+    toNumber: readString({ data, key: 'to_number' }),
+    direction: readString({ data, key: 'direction' }),
+    startedAt,
+    answeredAt,
+  };
+};
+
+export type ParsedAlloWebhookEvent =
+  | { topic: typeof ALLO_CALL_COMPLETED_TOPIC; call: AlloCallCompletedEvent }
+  | { topic: typeof ALLO_CALL_ANSWERED_TOPIC; answer: AlloCallAnsweredEvent }
+  | { topic: string; ignored: true };
+
+export const parseAlloWebhookEvent = (
+  rawBody: string,
+): ParsedAlloWebhookEvent | null => {
+  const envelope = parseJsonOrUndefined(rawBody);
+
+  if (!isJsonRecord(envelope)) {
+    return null;
+  }
+
+  const topic = readString({ data: envelope, key: 'topic' });
+
+  if (!isDefined(topic)) {
+    return null;
+  }
+
+  const data = envelope.data;
+
+  switch (topic) {
+    case ALLO_CALL_COMPLETED_TOPIC: {
+      const call = isJsonRecord(data) ? parseCallCompleted(data) : null;
+
+      return isDefined(call) ? { topic, call } : null;
+    }
+    case ALLO_CALL_ANSWERED_TOPIC: {
+      const answer = isJsonRecord(data) ? parseCallAnswered(data) : null;
+
+      return isDefined(answer) ? { topic, answer } : null;
+    }
+    default:
+      return { topic, ignored: true };
+  }
+};

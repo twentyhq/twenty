@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { gql } from 'graphql-tag';
 import request from 'supertest';
 import { generateApiKeyToken } from 'test/integration/graphql/utils/generate-api-key-token.util';
@@ -9,7 +10,13 @@ import { ToolCategory } from 'twenty-shared/ai';
 
 const baseUrl = `http://localhost:${APP_PORT}`;
 
-const postMcp = (body: object, bearer: string, path = '/mcp') =>
+const META_MODE_PATH = '/mcp?mode=meta';
+
+const GENERIC_MODE_PATH = '/mcp';
+
+const DIRECT_MODE_PATH = '/mcp?mode=direct';
+
+const postMcp = (body: object, bearer: string, path = META_MODE_PATH) =>
   request(baseUrl)
     .post(path)
     .set('Authorization', `Bearer ${bearer}`)
@@ -21,7 +28,7 @@ const callMcpTool = async (
   bearer: string,
   toolName: string,
   toolArguments: object,
-  path = '/mcp',
+  path = META_MODE_PATH,
 ) => {
   const response = await postMcp(
     {
@@ -83,8 +90,11 @@ const listMcpTools = async (
 ): Promise<
   {
     name: string;
+    title?: string;
+    description?: string;
     inputSchema: { type?: string };
     annotations?: {
+      title?: string;
       readOnlyHint: boolean;
       openWorldHint: boolean;
       destructiveHint: boolean;
@@ -100,17 +110,52 @@ const listMcpTools = async (
   return response.body.result.tools;
 };
 
+const MENTIONED_TOOL_NAME_PATTERN =
+  /\b(?:find|get|list|search|create|update|delete|upsert|merge|restore|destroy|duplicate|load|learn|execute|run|send|draft|place|preview|publish|inspect|validate|compute|activate|deactivate|share|assign|complete|save|sync|propose)_[a-z0-9_]*[a-z0-9]\b/g;
+
+// Per-object record tools are reachable by name in every mode, even when not listed
+const PER_OBJECT_RECORD_TOOL_NAME_PATTERN =
+  /^(find_many|find_one|group_by|create_one|create_many|update_one|update_many|upsert_many|delete_one|delete_many|merge_many|restore_many|destroy_many)_/;
+
+// Named on purpose although unlisted: the meta-tools (to steer away from them) and the chat-only approval tool
+const UNLISTED_TOOL_NAMES_ALLOWED_IN_TEXT = [
+  'learn_tools',
+  'execute_tool',
+  'get_tool_catalog',
+  'propose_tool_call',
+];
+
+const findUnlistedToolNames = ({
+  texts,
+  listedToolNames,
+}: {
+  texts: string[];
+  listedToolNames: string[];
+}): string[] => {
+  const mentionedToolNames = new Set(
+    texts.flatMap((text) => text.match(MENTIONED_TOOL_NAME_PATTERN) ?? []),
+  );
+
+  return [...mentionedToolNames]
+    .filter(
+      (toolName) =>
+        !listedToolNames.includes(toolName) &&
+        !PER_OBJECT_RECORD_TOOL_NAME_PATTERN.test(toolName) &&
+        !UNLISTED_TOOL_NAMES_ALLOWED_IN_TEXT.includes(toolName),
+    )
+    .sort();
+};
+
 const META_MODE_TOOL_NAMES = [
   'execute_tool',
   'get_tool_catalog',
+  'get_workspace_schema',
   'learn_tools',
-  'list_object_metadata_names',
   'list_skills',
   'load_skills',
   'search_help_center',
+  'search_records',
 ];
-
-const DIRECT_MODE_PATH = '/mcp?mode=direct';
 
 const createApiKeyToken = async (roleId: string): Promise<string> => {
   const createResponse = await makeMetadataApiRequest({
@@ -299,6 +344,341 @@ describe('MCP tool catalog (integration)', () => {
     });
   });
 
+  describe('generic mode (default)', () => {
+    it('should list record tools and every workspace-independent tool, without per-object tools or meta-tools', async () => {
+      const toolNames = (
+        await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH)
+      ).map((tool) => tool.name);
+
+      expect(toolNames).toEqual(
+        expect.arrayContaining([
+          'find_records',
+          'group_records',
+          'create_records',
+          'update_record',
+          'update_records',
+          'upsert_records',
+          'delete_records',
+          'merge_records',
+          'search_records',
+          'list_fields',
+          'get_workspace_schema',
+          'list_workflows',
+          'save_workflow',
+          'create_complete_dashboard',
+          'list_views',
+          'list_webhooks',
+        ]),
+      );
+
+      for (const unlistedToolName of [
+        'find_many_companies',
+        'create_one_person',
+        'http_request',
+        'get_tool_catalog',
+        'learn_tools',
+        'execute_tool',
+      ]) {
+        expect(toolNames).not.toContain(unlistedToolName);
+      }
+    });
+
+    it('should flag the tools that overwrite, delete or send as destructive', async () => {
+      const destructiveHintByToolName = Object.fromEntries(
+        (await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH)).map(
+          (tool) => [tool.name, tool.annotations?.destructiveHint],
+        ),
+      );
+
+      expect(destructiveHintByToolName).toMatchObject({
+        create_records: false,
+        update_record: true,
+        update_records: true,
+        upsert_records: true,
+        delete_records: true,
+        merge_records: true,
+        create_objects: false,
+        update_objects: true,
+        delete_object: true,
+        save_workflow: true,
+        delete_workflow: true,
+        update_workflow_run: true,
+        save_campaign: true,
+        send_email: true,
+        send_campaign: true,
+        list_views: false,
+      });
+    });
+
+    it('should flag only the tools that reach outside the workspace as open world', async () => {
+      const openWorldHintByToolName = Object.fromEntries(
+        (await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH)).map(
+          (tool) => [tool.name, tool.annotations?.openWorldHint],
+        ),
+      );
+
+      expect(openWorldHintByToolName).toMatchObject({
+        send_email: true,
+        find_records: false,
+        create_records: false,
+        delete_records: false,
+        create_objects: false,
+      });
+    });
+
+    it('should mark the tools that change nothing as read-only', async () => {
+      const readOnlyHintByToolName = Object.fromEntries(
+        (await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH)).map(
+          (tool) => [tool.name, tool.annotations?.readOnlyHint],
+        ),
+      );
+
+      expect(readOnlyHintByToolName).toMatchObject({
+        find_records: true,
+        create_records: false,
+        list_objects: true,
+        list_fields: true,
+        list_views: true,
+        list_workflows: true,
+        search_help_center: true,
+        search_records: true,
+        create_objects: false,
+        update_objects: false,
+        get_workflow: true,
+        run_workflow: false,
+      });
+    });
+
+    it('should give every tool a title', async () => {
+      const tools = await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH);
+
+      expect(tools.filter((tool) => !isNonEmptyString(tool.title))).toEqual([]);
+      expect(
+        tools.filter((tool) => tool.annotations?.title !== tool.title),
+      ).toEqual([]);
+      expect(
+        Object.fromEntries(tools.map((tool) => [tool.name, tool.title])),
+      ).toMatchObject({
+        find_records: 'Find Records',
+        list_objects: 'List Objects',
+        search_help_center: 'Search Help Center',
+      });
+    });
+
+    it('should list the same record tools to a restricted API key', async () => {
+      const toolNames = (
+        await listMcpTools(restrictedApiKeyToken, GENERIC_MODE_PATH)
+      ).map((tool) => tool.name);
+
+      expect(toolNames).toEqual(
+        expect.arrayContaining(['find_records', 'create_records']),
+      );
+    });
+
+    it('should find records of an object named in singular or plural', async () => {
+      for (const objectName of ['company', 'companies']) {
+        const result = await callMcpTool(
+          adminApiKeyToken,
+          'find_records',
+          { objectName, select: ['id'], limit: 1 },
+          GENERIC_MODE_PATH,
+        );
+
+        expect(result.isError).toBe(false);
+      }
+    });
+
+    it('should apply the filter passed to find_records', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'find_records',
+        {
+          objectName: 'company',
+          select: ['id'],
+          filter: { name: { eq: 'definitely-not-an-existing-company' } },
+        },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(false);
+      expect(Number(JSON.parse(result.content[0].text).result.count)).toBe(0);
+    });
+
+    it('should refuse a write the role does not allow', async () => {
+      const result = await callMcpTool(
+        restrictedApiKeyToken,
+        'create_records',
+        { objectName: 'company', records: [{ name: 'Not allowed' }] },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.content[0].text).message).toBe(
+        'Operation "create_many" is not available on "company"',
+      );
+    });
+
+    it('should suggest object names for an unknown object', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'find_records',
+        { objectName: 'compnies', select: ['id'] },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.content[0].text).error).toContain(
+        'Did you mean: companies',
+      );
+    });
+
+    it('should run a per-object name as the generic record tool bound to its object', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'find_many_companies',
+        { limit: 1, select: ['id'], filter: { name: { ilike: '%' } } },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text).result.records).toHaveLength(1);
+
+      const invalidResult = await callMcpTool(
+        adminApiKeyToken,
+        'find_many_companies',
+        { limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(invalidResult.isError).toBe(true);
+      expect(JSON.parse(invalidResult.content[0].text).message).toBe(
+        'Invalid arguments for find_records',
+      );
+
+      const flatFilterResult = await callMcpTool(
+        adminApiKeyToken,
+        'find_many_companies',
+        { select: ['id'], name: { ilike: '%' } },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(flatFilterResult.isError).toBe(true);
+      expect(JSON.parse(flatFilterResult.content[0].text).error).toContain(
+        'Unrecognized key: "name"',
+      );
+    });
+
+    it('should keep running a renamed tool under its old name', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_views',
+        { objectName: 'company', limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        success: true,
+      });
+    });
+
+    it('should keep running a renamed tool under its old name', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_views',
+        { objectName: 'company', limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        success: true,
+      });
+    });
+
+    it('should keep execute_tool callable for clients that listed it earlier', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'execute_tool',
+        { toolName: 'list_workflows', arguments: {} },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(isDispatchFailure(result)).toBe(false);
+    });
+
+    it('should describe the workspace schema in one call', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_workspace_schema',
+        {},
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBeFalsy();
+
+      const { schema } = JSON.parse(result.content[0].text);
+
+      expect(schema).toContain('## Workspace Schema');
+      expect(schema).toMatch(/^- company \(Companies[^)]*\): .*name TEXT/m);
+    });
+
+    it('should not name workspace objects in the instructions', async () => {
+      const response = await postMcp(
+        {
+          jsonrpc: '2.0',
+          method: 'initialize',
+          id: '1',
+          params: {
+            protocolVersion: '2025-06-18',
+            capabilities: {},
+            clientInfo: { name: 'integration-test', version: '1.0.0' },
+          },
+        },
+        adminApiKeyToken,
+        GENERIC_MODE_PATH,
+      ).expect(200);
+
+      expect(response.body.result.instructions).toContain('find_records');
+      expect(response.body.result.instructions).toContain(
+        'get_workspace_schema()',
+      );
+      expect(response.body.result.instructions).not.toContain(
+        'Available objects:',
+      );
+    });
+
+    it('should only name tools that are listed, in the instructions and in tool descriptions', async () => {
+      const tools = await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH);
+
+      const initializeResponse = await postMcp(
+        {
+          jsonrpc: '2.0',
+          method: 'initialize',
+          id: '1',
+          params: {
+            protocolVersion: '2025-06-18',
+            capabilities: {},
+            clientInfo: { name: 'integration-test', version: '1.0.0' },
+          },
+        },
+        adminApiKeyToken,
+        GENERIC_MODE_PATH,
+      ).expect(200);
+
+      expect(
+        findUnlistedToolNames({
+          texts: [
+            initializeResponse.body.result.instructions,
+            ...tools.map((tool) => tool.description ?? ''),
+            ...tools.map((tool) => JSON.stringify(tool.inputSchema)),
+          ],
+          listedToolNames: tools.map((tool) => tool.name),
+        }),
+      ).toEqual([]);
+    });
+  });
+
   describe('direct mode', () => {
     it('should list registry tools directly, without the meta-tools or MCP-excluded tools', async () => {
       const toolNames = (
@@ -356,7 +736,7 @@ describe('MCP tool catalog (integration)', () => {
       expect(isDispatchFailure(result)).toBe(true);
     });
 
-    it('should mark database read tools read-only and keep execute hints on writes', async () => {
+    it('should mark database read tools read-only, creates non-destructive and other writes destructive', async () => {
       const annotationsByToolName = Object.fromEntries(
         (await listMcpTools(adminApiKeyToken, DIRECT_MODE_PATH)).map((tool) => [
           tool.name,
@@ -364,22 +744,27 @@ describe('MCP tool catalog (integration)', () => {
         ]),
       );
 
-      expect(annotationsByToolName.find_many_people).toEqual({
+      expect(annotationsByToolName.find_many_people).toMatchObject({
         readOnlyHint: true,
         openWorldHint: false,
         destructiveHint: false,
       });
-      expect(annotationsByToolName.create_one_person).toEqual({
+      expect(annotationsByToolName.create_one_person).toMatchObject({
         readOnlyHint: false,
-        openWorldHint: true,
+        openWorldHint: false,
         destructiveHint: false,
+      });
+      expect(annotationsByToolName.update_one_person).toMatchObject({
+        readOnlyHint: false,
+        openWorldHint: false,
+        destructiveHint: true,
       });
     });
 
-    it('should keep plain /mcp on the meta-tools', async () => {
-      const toolNames = (await listMcpTools(adminApiKeyToken, '/mcp')).map(
-        (tool) => tool.name,
-      );
+    it('should keep ?mode=meta on the meta-tools', async () => {
+      const toolNames = (
+        await listMcpTools(adminApiKeyToken, META_MODE_PATH)
+      ).map((tool) => tool.name);
 
       expect([...toolNames].sort()).toEqual(META_MODE_TOOL_NAMES);
 

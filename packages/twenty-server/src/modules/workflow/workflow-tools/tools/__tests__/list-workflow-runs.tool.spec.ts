@@ -1,10 +1,14 @@
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkflowRunStatus } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
-import { type WorkflowToolDependencies } from 'src/modules/workflow/workflow-tools/types/workflow-tool-dependencies.type';
 
-import { createListWorkflowRunsTool } from '../list-workflow-runs.tool';
+import { ListWorkflowRunsTool } from 'src/modules/workflow/workflow-tools/tools/list-workflow-runs.tool';
+import { buildWorkflowToolExecutor } from 'src/modules/workflow/workflow-tools/tools/__tests__/utils/build-workflow-tool-executor.util';
 
 const WORKSPACE_ID = '20202020-aaaa-4d02-bf25-6aeccf7ea419';
-const ROLE_ID = '20202020-cccc-4d02-bf25-6aeccf7ea419';
+const AUTH_CONTEXT = {
+  type: 'user',
+  workspace: { id: WORKSPACE_ID },
+} as WorkspaceAuthContext;
 
 const buildDeps = (findResult: unknown[]) => ({
   workspaceOrmManager: {
@@ -17,25 +21,27 @@ const buildDeps = (findResult: unknown[]) => ({
 
 const buildContext = () => ({
   workspaceId: WORKSPACE_ID,
-  rolePermissionConfig: { intersectionOf: [ROLE_ID] },
+  authContext: AUTH_CONTEXT,
 });
 
 describe('list_workflow_runs tool', () => {
-  it('should pass rolePermissionConfig to getRepository', async () => {
+  it('should read as the caller rather than bypassing permissions', async () => {
     const deps = buildDeps([]);
     const context = buildContext();
 
-    const tool = createListWorkflowRunsTool(
-      deps as unknown as Pick<WorkflowToolDependencies, 'workspaceOrmManager'>,
-      context,
-    );
+    const tool = buildWorkflowToolExecutor({
+      tool: new ListWorkflowRunsTool(deps.workspaceOrmManager as never),
+      context: context,
+    });
 
     await tool.execute({});
 
     expect(deps.workspaceOrmManager.getRepository).toHaveBeenCalledWith(
       'workflowRun',
-      context.rolePermissionConfig,
     );
+    expect(
+      deps.workspaceOrmManager.executeInWorkspaceContext,
+    ).toHaveBeenCalledWith(expect.any(Function), AUTH_CONTEXT);
   });
 
   it('should return workflow runs on success', async () => {
@@ -65,24 +71,26 @@ describe('list_workflow_runs tool', () => {
     const deps = buildDeps(workflowRuns);
     const context = buildContext();
 
-    const tool = createListWorkflowRunsTool(
-      deps as unknown as Pick<WorkflowToolDependencies, 'workspaceOrmManager'>,
-      context,
-    );
+    const tool = buildWorkflowToolExecutor({
+      tool: new ListWorkflowRunsTool(deps.workspaceOrmManager as never),
+      context: context,
+    });
 
     const result = await tool.execute({});
 
-    expect(result.success).toBe(true);
-
-    if (!('workflowRuns' in result)) {
-      throw new Error('Expected workflowRuns to be present in the result');
-    }
-
-    expect(result.workflowRuns).toHaveLength(2);
-    expect(result.workflowRuns[0].id).toBe('run-1');
-    expect(result.workflowRuns[0].coreWorkflowId).toBe('core-wf-1');
-    expect(result.workflowRuns[0].coreWorkflowVersionId).toBe('core-wfv-1');
-    expect(result.workflowRuns[1].error).toBe('Timeout');
+    expect(result).toMatchObject({
+      success: true,
+      result: {
+        workflowRuns: [
+          {
+            id: 'run-1',
+            coreWorkflowId: 'core-wf-1',
+            coreWorkflowVersionId: 'core-wfv-1',
+          },
+          { error: 'Timeout' },
+        ],
+      },
+    });
   });
 
   it('should apply filters when provided', async () => {
@@ -97,10 +105,10 @@ describe('list_workflow_runs tool', () => {
     };
     const context = buildContext();
 
-    const tool = createListWorkflowRunsTool(
-      deps as unknown as Pick<WorkflowToolDependencies, 'workspaceOrmManager'>,
-      context,
-    );
+    const tool = buildWorkflowToolExecutor({
+      tool: new ListWorkflowRunsTool(deps.workspaceOrmManager as never),
+      context: context,
+    });
 
     await tool.execute({
       coreWorkflowId: 'core-wf-1',

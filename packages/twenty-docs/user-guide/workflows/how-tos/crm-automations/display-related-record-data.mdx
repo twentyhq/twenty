@@ -3,6 +3,10 @@ title: Display Related Record Data
 description: Show data from related records (e.g., Company info on Opportunities) using workflows.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Overview
+
 Display data from related records directly on your records — for example, show the employee count from a Company on its Opportunities. This workflow workaround is useful until nested fields are natively available.
 
 ## Common Use Cases
@@ -21,7 +25,7 @@ Display data from related records directly on your records — for example, show
 
 ### Prerequisite
 
-Create the destination fields in **Settings → Data Model → Opportunities** before building the workflow:
+Create the destination fields in **Settings → Data model → Opportunities** before building the workflow:
 - Contact Email (type: Email)
 - Contact Phone (type: Phone)
 
@@ -33,11 +37,11 @@ Create the destination fields in **Settings → Data Model → Opportunities** b
 
 3. **Search Records**: Find the linked person
    - Object: People
-   - Filter: ID equals `{{trigger.object.pointOfContact.id}}`
+   - Filter: ID equals `{{trigger.properties.after.pointOfContactId}}`
 
 4. **Update Record**:
    - Object: Opportunities
-   - Record: `{{trigger.object.id}}`
+   - Record: `{{trigger.properties.after.id}}`
    - Contact Email: `{{searchRecords[0].email}}`
    - Contact Phone: `{{searchRecords[0].phone}}`
 
@@ -54,16 +58,16 @@ Create the destination fields in **Settings → Data Model → Opportunities** b
 
 2. **Search Records**: Find all opportunities for this company
    - Object: Opportunities
-   - Filter: Company ID equals `{{trigger.object.id}}`
+   - Filter: Company ID equals `{{trigger.properties.after.id}}`
 
 3. **Iterator**: Loop through each opportunity
 
 4. **Update Record** (inside iterator):
    - Object: Opportunities
    - Record: `{{iterator.currentItem.id}}`
-   - Company Industry: `{{trigger.object.industry}}`
-   - Company Size: `{{trigger.object.companySize}}`
-   - Company ARR: `{{trigger.object.annualRevenue}}`
+   - Company Industry: `{{trigger.properties.after.industry}}`
+   - Company Size: `{{trigger.properties.after.companySize}}`
+   - Company ARR: `{{trigger.properties.after.annualRevenue}}`
 
 ## Copy on Record Creation
 
@@ -73,7 +77,7 @@ Create the destination fields in **Settings → Data Model → Opportunities** b
 
 ### Prerequisite
 
-Create the destination fields in **Settings → Data Model → Opportunities**:
+Create the destination fields in **Settings → Data model → Opportunities**:
 - Company Industry (type: Text)
 - Company Size (type: Number)
 
@@ -84,16 +88,16 @@ Create the destination fields in **Settings → Data Model → Opportunities**:
 
 2. **Search Records**: Get the linked company's details
    - Object: Companies
-   - Filter: ID equals `{{trigger.object.company.id}}`
+   - Filter: ID equals `{{trigger.properties.after.companyId}}`
 
 3. **Update Record**:
    - Object: Opportunities
-   - Record: `{{trigger.object.id}}`
+   - Record: `{{trigger.properties.after.id}}`
    - Company Industry: `{{searchRecords[0].industry}}`
    - Company Size: `{{searchRecords[0].employees}}`
 
 <Note>
-**Tasks and Notes limitation**: Relations on Tasks and Notes are hardcoded as many-to-many and are not yet available in workflow triggers or actions. To access these relations, use the [API](/developers/extend/api) instead.
+**Linking Tasks and Notes to records**: In **Create Record** and **Update Record** actions, the **Relations** field of a task or note links it to other records. Add one record per row, or pick a list of records, such as the output of a **Search Records** step, to link every record in it at once. **Update Record** replaces the existing links with the ones you set. These relations aren't available in workflow triggers or in **Upsert Record**.
 </Note>
 
 ## Bidirectional Sync
@@ -163,3 +167,5 @@ export const main = async (params) => {
 
 - [Workflow Actions](/user-guide/workflows/capabilities/workflow-actions)
 - [Workflow Triggers](/user-guide/workflows/capabilities/workflow-triggers)
+
+<PageBanner illustration="card-page-relations" />

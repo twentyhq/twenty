@@ -4,9 +4,11 @@ export const COMMAND_MENU_ITEM_SECTIONS_IN_DISPLAY_ORDER = [
   'SELECTION',
   'CURRENT_VIEW',
   'THIS_OBJECT',
-  'ASK_AND_FIND',
-  'CREATE_RECORD',
   'WORKSPACE',
   'GO_TO',
+  'SETTINGS',
+  'CREATE_RECORD',
   'DEVELOPER',
+  'ASK_AI',
+  'SEARCH',
 ] as const satisfies readonly CommandMenuItemSection[];

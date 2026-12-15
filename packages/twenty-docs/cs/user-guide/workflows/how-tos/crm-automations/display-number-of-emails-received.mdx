@@ -7,11 +7,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/workflows/workflow-number-of-emails-received.png" style={{width:'100%'}} />
 
-## Přehled
+## Přehled {#overview}
 
 Tento pracovní postup se spustí pokaždé, když je přijat nový e-mail, a aktualizuje vlastní pole u záznamu osoby celkovým počtem e-mailů od tohoto odesílatele.
 
-## Předpoklady
+## Předpoklady {#prerequisites}
 
 Než tento pracovní postup nastavíte, vytvořte v objektu **Lidé** vlastní pole:
 
@@ -19,11 +19,11 @@ Než tento pracovní postup nastavíte, vytvořte v objektu **Lidé** vlastní p
 2. Přidejte nové pole **Number**
 3. Pojmenujte ho například "Počet e-mailů přijatých od této osoby"
 
-## Nastavení krok za krokem
+## Nastavení krok za krokem {#step-by-step-setup}
 
 <VimeoEmbed videoId="1148700336" title="Ukázka videa" />
 
-### Krok 1: Nakonfigurujte spouštěč
+### Krok 1: Nakonfigurujte spouštěč {#step-1-configure-the-trigger}
 
 1. Přejděte na **Pracovní postupy** a vytvořte nový pracovní postup
 2. Vyberte jako spouštěč **Záznam je vytvořen**
@@ -33,14 +33,14 @@ Než tento pracovní postup nastavíte, vytvořte v objektu **Lidé** vlastní p
 Účastník zprávy je kombinace ID zprávy a ID osoby, čímž vzniká jeden jedinečný záznam na zprávu. To je snazší sledovat než přímo Zprávy, protože můžeme přistupovat k poli `handle`, které obsahuje e-mailovou adresu odesílatele (nebo příjemce).
 </Note>
 
-### Krok 2: Filtrování podle role
+### Krok 2: Filtrování podle role {#step-2-filter-on-role}
 
 1. Přidejte akci **Filtr**
 2. Nastavte podmínku: **Role** se rovná **FROM**
 
 Tím zajistíte, že budete počítat pouze zprávy odeslané touto osobou, nikoli zprávy jí zaslané.
 
-### Krok 3: Vyhledejte všechny účastníky zpráv se stejnou hodnotou handle
+### Krok 3: Vyhledejte všechny účastníky zpráv se stejnou hodnotou handle {#step-3-search-all-message-participants-with-same-handle}
 
 1. Přidejte akci **Vyhledat záznamy**
 2. Vyberte jako objekt **Účastníci zpráv**
@@ -53,7 +53,7 @@ Tímto najdete všechny zprávy z této e-mailové adresy a získáte celkový p
 Akce Vyhledat záznamy je omezena na vrácení maximálně 200 záznamů. Protože však používáte pouze hodnotu `totalCount` (nikoli jednotlivé záznamy), tento krok vrátí celkový počet e-mailů odeslaných touto osobou.
 </Note>
 
-### Krok 4: Aktualizujte záznam osoby pomocí akce Vytvořit nebo aktualizovat záznam
+### Krok 4: Aktualizujte záznam osoby pomocí akce Vytvořit nebo aktualizovat záznam {#step-4-update-the-person-record-with-a-create-or-update-record-action}
 
 1. Přidejte akci **Vytvořit nebo aktualizovat záznam**
 2. Vyberte jako objekt **Lidé**
@@ -62,7 +62,7 @@ Akce Vyhledat záznamy je omezena na vrácení maximálně 200 záznamů. Proto�
 
 Hodnota `totalCount` z akce Vyhledat záznamy představuje celkový počet e-mailů přijatých od této osoby.
 
-## Související
+## Související {#related}
 
 * [Akce pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-actions)
 * [Vytvořit vlastní pole](/cs/user-guide/data-model/how-tos/customize-your-data-model)

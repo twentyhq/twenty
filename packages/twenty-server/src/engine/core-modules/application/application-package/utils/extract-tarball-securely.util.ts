@@ -9,29 +9,29 @@ import {
 
 export const MAX_EXTRACTED_SIZE_BYTES = 500 * 1024 * 1024;
 
-export const extractTarballSecurely = async (
-  tarballPath: string,
-  targetDir: string,
-): Promise<void> => {
+export const extractTarballSecurely = async ({
+  tarballPath,
+  targetDir,
+}: {
+  tarballPath: string;
+  targetDir: string;
+}): Promise<void> => {
   let totalExtractedSize = 0;
-  const resolvedTarget = resolve(targetDir) + sep;
+  const absoluteTargetDir = resolve(targetDir);
+  const resolvedTarget = absoluteTargetDir + sep;
 
   await tar.extract({
     file: tarballPath,
-    cwd: targetDir,
+    cwd: absoluteTargetDir,
     filter: (entryPath, entry) => {
-      const resolvedEntry = resolve(targetDir, entryPath);
+      const resolvedEntry = resolve(absoluteTargetDir, entryPath);
 
       if (!resolvedEntry.startsWith(resolvedTarget)) {
         return false;
       }
 
-      if ('type' in entry) {
-        const entryType = entry.type;
-
-        if (entryType === 'SymbolicLink' || entryType === 'Link') {
-          return false;
-        }
+      if (entry.type === 'SymbolicLink' || entry.type === 'Link') {
+        return false;
       }
 
       totalExtractedSize += entry.size ?? 0;

@@ -1,6 +1,12 @@
-import { createDeleteWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/delete-workflow.tool';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { DeleteWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/delete-workflow.tool';
+import { buildWorkflowToolExecutor } from 'src/modules/workflow/workflow-tools/tools/__tests__/utils/build-workflow-tool-executor.util';
 
 const CORE_WORKFLOW_ID = 'b3b8a4f0-0000-4000-8000-000000000000';
+const AUTH_CONTEXT = {
+  type: 'user',
+  workspace: { id: 'workspace-id' },
+} as WorkspaceAuthContext;
 
 const buildTool = () => {
   const coreWorkflowListService = {
@@ -10,23 +16,20 @@ const buildTool = () => {
     deleteWorkflows: jest.fn().mockResolvedValue([]),
   };
 
-  const tool = createDeleteWorkflowTool(
-    {
-      coreWorkflowListService,
-      coreWorkflowMutationService,
-    } as never,
-    {
-      workspaceId: 'workspace-id',
-      rolePermissionConfig: { shouldBypassPermissionChecks: true },
-    },
-  );
+  const tool = buildWorkflowToolExecutor({
+    tool: new DeleteWorkflowTool(
+      coreWorkflowListService as never,
+      coreWorkflowMutationService as never,
+    ),
+    context: { workspaceId: 'workspace-id', authContext: AUTH_CONTEXT },
+  });
 
   return { tool, coreWorkflowListService, coreWorkflowMutationService };
 };
 
 const baseInput = { coreWorkflowId: CORE_WORKFLOW_ID };
 
-describe('createDeleteWorkflowTool', () => {
+describe('DeleteWorkflowTool', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -34,7 +37,7 @@ describe('createDeleteWorkflowTool', () => {
   it('should delete the workflow through the core destroy path', async () => {
     const { tool, coreWorkflowMutationService } = buildTool();
 
-    const result = (await tool.execute(baseInput)) as Record<string, unknown>;
+    const result = await tool.execute(baseInput);
 
     expect(coreWorkflowMutationService.deleteWorkflows).toHaveBeenCalledWith({
       workspaceId: 'workspace-id',
@@ -42,7 +45,7 @@ describe('createDeleteWorkflowTool', () => {
       coreWorkflowIds: [CORE_WORKFLOW_ID],
     });
     expect(result.success).toBe(true);
-    expect(result.coreWorkflowId).toBe(CORE_WORKFLOW_ID);
+    expect(result.result).toEqual({ coreWorkflowId: CORE_WORKFLOW_ID });
   });
 
   it('should delete a workflow that has no workspace mirror', async () => {
@@ -50,7 +53,7 @@ describe('createDeleteWorkflowTool', () => {
 
     coreWorkflowMutationService.deleteWorkflows.mockResolvedValue([]);
 
-    const result = (await tool.execute(baseInput)) as Record<string, unknown>;
+    const result = await tool.execute(baseInput);
 
     expect(result.success).toBe(true);
   });
@@ -61,7 +64,7 @@ describe('createDeleteWorkflowTool', () => {
 
     coreWorkflowListService.findOneById.mockResolvedValue(null);
 
-    const result = (await tool.execute(baseInput)) as Record<string, unknown>;
+    const result = await tool.execute(baseInput);
 
     expect(coreWorkflowMutationService.deleteWorkflows).not.toHaveBeenCalled();
     expect(result.success).toBe(false);
@@ -75,7 +78,7 @@ describe('createDeleteWorkflowTool', () => {
       new Error('boom'),
     );
 
-    const result = (await tool.execute(baseInput)) as Record<string, unknown>;
+    const result = await tool.execute(baseInput);
 
     expect(result.success).toBe(false);
     expect(result.error).toBe('boom');

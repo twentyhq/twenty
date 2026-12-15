@@ -3,6 +3,8 @@ title: Prepare Your CSV Files
 description: Complete step-by-step guide to format your data for import into Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Overview
 
 This guide walks you through preparing your CSV file for a successful import. Follow these steps in order to avoid errors.
@@ -25,8 +27,8 @@ Before you start, ensure your file meets these requirements:
 **This is the most important step.** The sample file shows you the exact column names and format Twenty expects.
 
 1. Go to the object view (People, Companies, etc.)
-2. Click **⋮** → **Import records**
-3. Click **Download sample file**
+2. Click **⋮** → **Import [Object]** (for example, **Import People**)
+3. Click **Download sample**
 4. Use this file as your template
 
 <Note>**Pro tip:** Export a few existing records instead. This gives you real examples of how data should be formatted, and the column names will map automatically during import.</Note>
@@ -46,7 +48,7 @@ Twenty enforces uniqueness on certain fields. Duplicates will cause import error
 2. Remove or merge duplicate rows
 3. Check for duplicates that already exist in Twenty
 
-<Warning>**Soft-deleted records count toward uniqueness.** Records in Command Menu → See deleted records will cause duplicate errors. Delete them permanently or restore and update them.</Warning>
+<Warning>**Soft-deleted records count toward uniqueness.** If a row has the same unique value as a record in Command Menu → See deleted [Object], the import restores that deleted record with the new data. Delete it permanently first if you don't want it back.</Warning>
 
 ## Step 4: Format Each Field Type Correctly
 
@@ -65,11 +67,8 @@ Different field types require specific formats. Here's the complete reference:
 ```
 
 ### Domain Fields
-- **Recommended format**: `https://domain.com`
-- This matches the format used by mailbox/calendar sync (prevents duplicates)
-- Fill both columns:
-  - **Domain / Domain Label**: `domain.com`
-  - **Domain / Domain URL**: `https://domain.com`
+- The Companies **Domain Name** field stores only the domain: `https://www.domain.com/about` is imported as `domain.com`
+- Map your domain to **Domain Name / Link URL**. **Domain Name / Link Label** is optional
 - Must be unique within your file and in Twenty
 
 ### Phone Fields
@@ -109,17 +108,15 @@ Currency is a **nested field** requiring two columns that **both must be filled*
 | **Amount / Currency** | `USD` |
 
 ### Boolean Fields
-Use uppercase: `TRUE` or `FALSE`
-
-<Warning>Lowercase `true` or `false` will not work.</Warning>
+Use `true` or `false` (`yes` and `no` also work). Case does not matter. Any other value is imported as `false`.
 
 ### Select Fields
-Use the **API name** of the option, not the display label.
+Use the **API name** of the option or its exact display label. Values that match no option can be matched by hand in the column mapping step.
 
 **How to find API names:**
 1. Go to **Settings → Data Model**
 2. Select the object and field
-3. Enable **Advanced mode** (toggle at bottom right)
+3. Open the **⋮** menu next to **Options** and choose **Show API values**
 4. Copy the API name (e.g., `OPTION_1`, not "Option 1")
 
 <Note>New select options are not created automatically. Add them in **Settings → Data Model** before importing.</Note>
@@ -200,7 +197,7 @@ The import creates **records**, not **fields**. All fields you want to import mu
 1. Go to **Settings → Data Model**
 2. Select your object
 3. Create any custom fields you need
-4. Note the exact field names (they must match your column headers)
+4. Note the field names (columns with matching headers are mapped automatically)
 
 ## Step 7: Final Checklist
 
@@ -211,9 +208,8 @@ Before uploading your file, verify:
 <Check>Encoding is UTF-8</Check>
 <Check>No duplicate emails (for People) or domains (for Companies)</Check>
 <Check>Dates use consistent format throughout</Check>
-<Check>Domains use `https://domain.com` format</Check>
-<Check>Boolean fields use `TRUE` or `FALSE` (uppercase)</Check>
-<Check>Select fields use API names, not display labels</Check>
+<Check>Boolean fields use `true` or `false`</Check>
+<Check>Select fields use API names or exact display labels</Check>
 <Check>All custom fields exist in Settings → Data Model</Check>
 <Check>Parent records imported before child records</Check>
 <Check>Relation columns reference existing records</Check>
@@ -222,11 +218,8 @@ Before uploading your file, verify:
 
 | Mistake | Solution |
 |---------|----------|
-| Using `true` instead of `TRUE` | Boolean values must be uppercase |
-| Using display labels for Select fields | Find and use API names in Settings |
 | Importing People before Companies | Always import parent objects first |
 | Missing currency code for Currency fields | Fill both Amount and Currency columns |
-| Wrong domain format | Use `https://domain.com` consistently |
 | Mapping multiple unique fields for relations | Map only ONE (domain OR id, not both) |
 
 ## Next Steps
@@ -235,3 +228,5 @@ Your file is ready! Now:
 - [Import Companies](/user-guide/data-migration/how-tos/import-companies-via-csv) (import these first)
 - [Import Contacts](/user-guide/data-migration/how-tos/import-contacts-via-csv)
 - [Fix any import errors](/user-guide/data-migration/how-tos/fix-import-errors)
+
+<PageBanner illustration="card-page-csv-files" />

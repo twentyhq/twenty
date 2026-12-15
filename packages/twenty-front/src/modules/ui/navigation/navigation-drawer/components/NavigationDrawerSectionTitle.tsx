@@ -8,6 +8,12 @@ import { IconChevronRight } from 'twenty-ui/icon';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
+const StyledDisplayLabel = styled(Text)`
+  .section-title-container:hover & {
+    color: ${themeCssVariables.font.color.secondary};
+  }
+`;
+
 const StyledTitle = styled.div`
   align-items: center;
   border-radius: ${themeCssVariables.border.radius.md};
@@ -22,10 +28,6 @@ const StyledTitle = styled.div`
   &:hover {
     background-color: ${themeCssVariables.background.transparent.light};
     cursor: pointer;
-
-    .section-title-label {
-      color: ${themeCssVariables.font.color.tertiary};
-    }
   }
 `;
 
@@ -59,7 +61,8 @@ const StyledRightIcon = styled.div<StyledRightIconProps>`
   opacity: ${({ isMobile, $alwaysVisible }) =>
     isMobile || $alwaysVisible ? 1 : 0};
 
-  .section-title-container:hover & {
+  .section-title-container:hover &,
+  &:has(:focus-visible) {
     opacity: 1;
   }
 `;
@@ -67,6 +70,7 @@ const StyledRightIcon = styled.div<StyledRightIconProps>`
 type NavigationDrawerSectionTitleProps = {
   onClick?: () => void;
   label: string;
+  labelAccessory?: React.ReactNode;
   rightIcon?: React.ReactNode;
   alwaysShowRightIcon?: boolean;
   isOpen?: boolean;
@@ -75,6 +79,7 @@ type NavigationDrawerSectionTitleProps = {
 export const NavigationDrawerSectionTitle = ({
   onClick,
   label,
+  labelAccessory,
   rightIcon,
   alwaysShowRightIcon = false,
   isOpen,
@@ -92,9 +97,10 @@ export const NavigationDrawerSectionTitle = ({
   return (
     <StyledTitle className="section-title-container">
       <StyledLabelContainer onClick={handleTitleClick}>
-        <StyledDisplayLabel className="section-title-label">
+        <StyledDisplayLabel size="xs" weight="semibold" color="tertiary">
           {label}
         </StyledDisplayLabel>
+        {labelAccessory}
         {isOpen !== undefined && (
           <StyledChevron>
             <MotionIconChevronRight
@@ -119,9 +125,3 @@ export const NavigationDrawerSectionTitle = ({
     </StyledTitle>
   );
 };
-
-const StyledDisplayLabel = styled(Text)`
-  color: var(--t-font-color-light);
-  font-size: 11px;
-  font-weight: var(--t-font-weight-semi-bold);
-`;

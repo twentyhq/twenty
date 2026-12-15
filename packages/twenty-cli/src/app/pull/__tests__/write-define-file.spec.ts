@@ -8,6 +8,7 @@ import {
   ROLE_ENUM_BINDINGS,
   VIEW_ENUM_BINDINGS,
   VIEW_FIELD_ENUM_BINDINGS,
+  WORKFLOW_ENUM_BINDINGS,
   writeDefineFile,
 } from '@/app/pull/write-define-file';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
@@ -21,21 +22,15 @@ describe('writeDefineFile', () => {
         universalIdentifier: 'field-uid',
         type: 'TEXT',
         name: 'title',
-        writability: 'OPEN',
       },
       enumBindings: FIELD_ENUM_BINDINGS,
     });
 
     expect(file).toContain(
-      "import { defineField, FieldType, MetadataWritability } from 'twenty-sdk/define';",
+      "import { defineField, FieldType } from 'twenty-sdk/define';",
     );
-    expect(requiredSdkExports).toEqual([
-      'defineField',
-      'FieldType',
-      'MetadataWritability',
-    ]);
+    expect(requiredSdkExports).toEqual(['defineField', 'FieldType']);
     expect(file).toContain('type: FieldType.TEXT,');
-    expect(file).toContain('writability: MetadataWritability.OPEN,');
   });
 
   it('should look up an enum member whose name differs from its value', () => {
@@ -82,7 +77,6 @@ describe('writeDefineFile', () => {
     const { content: file } = writeDefineFile({
       definer: 'defineObject',
       config: {
-        writability: 'OPEN',
         openRecordIn: 'USER_CHOICE',
         fields: [
           {
@@ -143,7 +137,6 @@ describe('writeDefineFile', () => {
         name: 'Companies by owner',
         objectUniversalIdentifier: 'object-uid',
         type: 'TABLE_WIDGET',
-        visibility: 'WORKSPACE',
         openRecordIn: 'SIDE_PANEL',
         calendarLayout: 'MONTH',
         kanbanAggregateOperation: 'COUNT',
@@ -191,12 +184,10 @@ describe('writeDefineFile', () => {
           '  ViewOpenRecordIn,\n' +
           '  ViewSortDirection,\n' +
           '  ViewType,\n' +
-          '  ViewVisibility,\n' +
           "} from 'twenty-sdk/define';\n",
       ),
     ).toBe(true);
     expect(file).toContain('type: ViewType.TABLE_WIDGET,');
-    expect(file).toContain('visibility: ViewVisibility.WORKSPACE,');
     expect(file).toContain('openRecordIn: ViewOpenRecordIn.SIDE_PANEL,');
     expect(file).toContain('calendarLayout: ViewCalendarLayout.MONTH,');
     expect(file).toContain(
@@ -265,6 +256,39 @@ describe('writeDefineFile', () => {
     expect(file).toContain(
       "import { defineViewField, AggregateOperations } from 'twenty-sdk/define';",
     );
+  });
+
+  it('should write the enums of a view field relation scope as their members', () => {
+    const { content: file } = writeDefineFile({
+      definer: 'defineViewField',
+      config: {
+        universalIdentifier: 'view-field-uid',
+        viewUniversalIdentifier: 'view-uid',
+        fieldMetadataUniversalIdentifier: 'field-uid',
+        position: 0,
+        relationScope: {
+          filters: [
+            {
+              id: 'filter-id',
+              fieldMetadataUniversalIdentifier: 'stage-uid',
+              operand: 'IS',
+              value: ['OPEN'],
+              filterGroupId: 'group-id',
+            },
+          ],
+          filterGroups: [{ id: 'group-id', logicalOperator: 'AND' }],
+          sorts: [],
+          aggregateOperation: 'SUM',
+        },
+      },
+      enumBindings: VIEW_FIELD_ENUM_BINDINGS,
+    });
+
+    expect(file).toContain('operand: ViewFilterOperand.IS,');
+    expect(file).toContain(
+      'logicalOperator: ViewFilterGroupLogicalOperator.AND,',
+    );
+    expect(file).toContain('aggregateOperation: AggregateOperations.SUM,');
   });
 
   it('should write every bound page layout property as its enum symbol and import each symbol on its own line', () => {
@@ -531,6 +555,62 @@ describe('writeDefineFile', () => {
     expect(file).toContain("'application-permission-flag-uid'");
   });
 
+  it('should write the predicates and predicate groups nested in row-level records permissions as enum members', () => {
+    const { content: file } = writeDefineFile({
+      definer: 'defineRole',
+      config: {
+        universalIdentifier: 'role-uid',
+        label: 'Auditor',
+        recordsPermissions: {
+          objects: [
+            {
+              objectUniversalIdentifier: 'object-uid',
+              canUpdateAllRecords: true,
+              rowLevelRecordsPermissions: [
+                {
+                  universalIdentifier: 'rule-uid',
+                  canReadRecords: true,
+                  predicates: [
+                    {
+                      universalIdentifier: 'predicate-uid',
+                      fieldUniversalIdentifier: 'field-uid',
+                      operand: 'CONTAINS',
+                      value: 'Rex',
+                    },
+                  ],
+                  predicateGroups: [
+                    {
+                      universalIdentifier: 'predicate-group-uid',
+                      logicalOperator: 'OR',
+                      predicates: [
+                        {
+                          universalIdentifier: 'predicate-in-group-uid',
+                          fieldUniversalIdentifier: 'field-uid',
+                          operand: 'IS_EMPTY',
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      },
+      enumBindings: ROLE_ENUM_BINDINGS,
+    });
+
+    expect(file).toContain(
+      'logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator.OR,',
+    );
+    expect(file).toContain(
+      'operand: RowLevelPermissionPredicateOperand.CONTAINS,',
+    );
+    expect(file).toContain(
+      'operand: RowLevelPermissionPredicateOperand.IS_EMPTY,',
+    );
+  });
+
   it('should write a permission flag with its permission type as a literal', () => {
     const { content: file } = writeDefineFile({
       definer: 'definePermissionFlag',
@@ -552,5 +632,98 @@ describe('writeDefineFile', () => {
         "  permissionType: 'settings',\n" +
         '});\n',
     );
+  });
+
+  it('should write workflow filter operands and form field types as enum members, keeping logical operators and record pickers literal', () => {
+    const stepFilters = {
+      stepFilterGroups: [{ id: 'group', logicalOperator: 'AND' }],
+      stepFilters: [
+        {
+          id: 'filter',
+          type: 'TEXT',
+          stepOutputKey: '{{trigger.properties.after.status}}',
+          operand: 'IS',
+          value: 'open',
+          stepFilterGroupId: 'group',
+        },
+      ],
+    };
+    const { content: file, requiredSdkExports } = writeDefineFile({
+      definer: 'defineWorkflow',
+      config: {
+        universalIdentifier: 'workflow-uid',
+        name: 'Triage',
+        version: {
+          trigger: {
+            universalIdentifier: 'trigger-uid',
+            type: 'DATABASE_EVENT',
+            nextStepIds: ['find-uid'],
+            settings: {
+              action: 'updated',
+              filter: stepFilters,
+              objectUniversalIdentifier: 'object-uid',
+            },
+          },
+          steps: [
+            {
+              universalIdentifier: 'find-uid',
+              name: 'Find',
+              type: 'FIND_RECORDS',
+              nextStepIds: ['filter-uid'],
+              input: {
+                filter: {
+                  recordFilterGroups: [{ id: 'root', logicalOperator: 'OR' }],
+                  recordFilters: [
+                    {
+                      fieldMetadataUniversalIdentifier: 'field-uid',
+                      operand: 'IS_NOT_EMPTY',
+                    },
+                  ],
+                },
+                objectUniversalIdentifier: 'object-uid',
+              },
+            },
+            {
+              universalIdentifier: 'filter-uid',
+              name: 'Filter',
+              type: 'FILTER',
+              nextStepIds: ['form-uid'],
+              input: stepFilters,
+            },
+            {
+              universalIdentifier: 'form-uid',
+              name: 'Form',
+              type: 'FORM',
+              nextStepIds: [],
+              input: [
+                { id: 'name', label: 'Name', name: 'name', type: 'TEXT' },
+                {
+                  id: 'ticket',
+                  label: 'Ticket',
+                  name: 'ticket',
+                  settings: { objectUniversalIdentifier: 'object-uid' },
+                  type: 'RECORD',
+                },
+              ],
+            },
+          ],
+        },
+      },
+      enumBindings: WORKFLOW_ENUM_BINDINGS,
+    });
+
+    expect(requiredSdkExports).toEqual([
+      'defineWorkflow',
+      'FieldType',
+      'ViewFilterOperand',
+    ]);
+    expect(file.match(/operand: ViewFilterOperand\.IS,/g)).toHaveLength(2);
+    expect(file).toContain('operand: ViewFilterOperand.IS_NOT_EMPTY,');
+    expect(file).toContain("logicalOperator: 'AND',");
+    expect(file).toContain("logicalOperator: 'OR',");
+    expect(file).toContain('type: FieldType.TEXT,');
+    expect(file).toContain("type: 'RECORD',");
+    expect(file).toContain("type: 'FIND_RECORDS',");
+    expect(file).toContain("type: 'DATABASE_EVENT',");
   });
 });

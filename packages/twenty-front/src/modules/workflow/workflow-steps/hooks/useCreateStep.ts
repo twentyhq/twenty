@@ -13,6 +13,7 @@ import {
 import { useState } from 'react';
 import { type Nullable } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { v4 } from 'uuid';
 
 export const useCreateStep = () => {
@@ -29,25 +30,25 @@ export const useCreateStep = () => {
     useGetUpdatableWorkflowVersionOrThrow();
 
   const createStep = async ({
+    id = v4(),
     newStepType,
     parentStepId,
     nextStepId,
-    position,
     connectionOptions,
     shouldSelectNode = true,
     workflowVersionId: providedWorkflowVersionId,
     defaultSettings,
   }: {
+    id?: string;
     newStepType: WorkflowActionType;
     parentStepId: string | undefined;
     nextStepId: string | undefined;
-    position?: { x: number; y: number };
     connectionOptions?: WorkflowStepConnectionOptions;
     shouldSelectNode?: boolean;
     workflowVersionId?: string;
     defaultSettings?: Record<string, unknown>;
   }) => {
-    if (isLoading === true) {
+    if (isLoading) {
       return;
     }
 
@@ -56,7 +57,6 @@ export const useCreateStep = () => {
     try {
       const workflowVersionId =
         providedWorkflowVersionId ?? (await getUpdatableWorkflowVersion());
-      const id = v4();
 
       const workflowVersionStepChanges = (
         await createWorkflowVersionStep({
@@ -65,7 +65,6 @@ export const useCreateStep = () => {
           stepType: newStepType,
           parentStepId,
           nextStepId,
-          position,
           parentStepConnectionOptions: connectionOptions,
           defaultSettings,
         })
@@ -82,7 +81,7 @@ export const useCreateStep = () => {
       ) as Nullable<DifferenceChange>;
 
       if (!isDefined(createdFirstStepDiff) && !isDefined(addedStepDiff)) {
-        throw new Error("Couldn't create step");
+        throw new Error(doNotTranslate("Couldn't create step"));
       }
 
       if (shouldSelectNode) {

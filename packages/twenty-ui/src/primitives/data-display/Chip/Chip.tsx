@@ -8,6 +8,7 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './Chip.module.scss';
 import { type ChipProps } from './types/ChipProps';
+import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 
 const MEDIUM_LABEL_STYLE: CSSProperties = { height: 'var(--t-spacing-4)' };
 
@@ -18,6 +19,7 @@ export const Chip = ({
   color = 'primary',
   shape = 'square',
   weight = 'regular',
+  padding,
   onClick,
   clickable = isDefined(onClick),
   startElement,
@@ -45,7 +47,16 @@ export const Chip = ({
   return useRender({
     render,
     ref,
-    state: { size, variant, color, shape, weight, clickable, truncate },
+    state: {
+      size,
+      variant,
+      color,
+      shape,
+      weight,
+      padding,
+      clickable,
+      truncate,
+    },
     props: {
       ...props,
       onClick,
@@ -53,7 +64,7 @@ export const Chip = ({
       style: {
         ...(isDefined(maxWidth)
           ? {
-              '--tw-chip-max-width': `calc(${maxWidth}px - 2 * var(--tw-chip-padding))`,
+              '--tw-chip-max-width': doNotTranslate(`${maxWidth}px`),
             }
           : {}),
         ...style,
@@ -65,6 +76,7 @@ export const Chip = ({
             <OverflowingTextWithTooltip
               {...textProps}
               render={<span />}
+              className={styles.label}
               style={size === 'md' ? MEDIUM_LABEL_STYLE : undefined}
               truncate={truncate}
               tooltipDelay={tooltipDelay}

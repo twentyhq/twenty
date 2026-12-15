@@ -3,7 +3,7 @@ title: Set Up a Webhook Trigger
 description: Receive data from external services to trigger workflows.
 ---
 
-Webhook triggers allow external services to start your workflows by sending data to a unique URL. Use them to connect forms, third-party apps, and custom integrations.
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## When to Use Webhooks
 
@@ -18,25 +18,26 @@ Webhook triggers allow external services to start your workflows by sending data
 
 ### Step 1: Create the Workflow
 
-1. Go to **Settings → Workflows**
-2. Click **+ New Workflow**
+1. Go to **Workflows** in the sidebar
+2. Click **New Workflow**
 3. Name it (e.g., "Website Form Submission")
 
 ### Step 2: Configure the Webhook Trigger
 
 1. Click on the trigger block
 2. Select **Webhook**
-3. You'll receive a unique webhook URL like:
+3. You'll receive a unique webhook URL in the **Live URL** field, like:
    ```
-   https://api.twenty.com/webhooks/workflow/abc123...
+   https://your-twenty-server/webhooks/workflows/{workspace-id}/{workflow-id}
    ```
 4. Copy this URL—you'll need it for your external service
+5. Set **HTTP method** to **POST** (or **GET** if your service sends no body)
 
 ### Step 3: Define Expected Data Structure
 
 For **POST** requests, define the expected body structure:
 
-1. Click **Define expected body**
+1. Find the **Expected Body** field
 2. Enter a sample JSON that matches what your service will send:
 
 ```json
@@ -49,7 +50,7 @@ For **POST** requests, define the expected body structure:
 }
 ```
 
-3. Click **Save**—this creates variables you can use in subsequent steps
+3. Changes save automatically and create variables you can use in subsequent steps
 
 ### Step 4: Add Actions
 
@@ -63,18 +64,18 @@ Now add actions that use the webhook data:
 
 | Field | Value |
 |-------|-------|
-| First Name | `{{trigger.body.firstName}}` |
-| Last Name | `{{trigger.body.lastName}}` |
-| Email | `{{trigger.body.email}}` |
-| Company | Search or create based on `{{trigger.body.company}}` |
+| First Name | `{{trigger.firstName}}` |
+| Last Name | `{{trigger.lastName}}` |
+| Email | `{{trigger.email}}` |
+| Company | Search or create based on `{{trigger.company}}` |
 
 ### Step 5: Test the Webhook
 
-Before activating, test your webhook:
+Before activating, click **Test** to run the workflow with your expected body as sample data. The webhook URL itself only starts runs once the workflow is activated (Step 6), so send real requests after that:
 
 **Using cURL**:
 ```bash
-curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
+curl -X POST https://your-twenty-server/webhooks/workflows/{workspace-id}/{workflow-id} \
   -H "Content-Type: application/json" \
   -d '{"firstName":"Test","lastName":"User","email":"test@example.com"}'
 ```
@@ -87,7 +88,7 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 
 ### Step 6: Activate
 
-Once tested, click **Activate** to make the workflow live.
+Once tested, click **Activate** to make the workflow live. Then send a test request as shown in Step 5.
 
 ## Handling Different Data Structures
 
@@ -104,7 +105,7 @@ If your webhook sends nested data:
 }
 ```
 
-Reference with: `{{trigger.body.contact.email}}`
+Reference with: `{{trigger.contact.email}}`
 
 ### Arrays
 
@@ -166,3 +167,4 @@ For more details on handling arrays, see [Handle Arrays in Code Actions](/user-g
 - [Workflow Triggers](/user-guide/workflows/capabilities/workflow-triggers)
 - [Workflow Actions](/user-guide/workflows/capabilities/workflow-actions)
 
+<PageBanner illustration="card-page-webhooks" />

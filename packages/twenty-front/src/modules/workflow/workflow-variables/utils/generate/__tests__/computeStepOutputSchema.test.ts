@@ -60,7 +60,6 @@ describe('computeStepOutputSchema', () => {
         'threadId',
         'outcome',
         'toolName',
-        'feedback',
         'error',
         'arguments',
         'output',
@@ -175,7 +174,7 @@ describe('computeStepOutputSchema', () => {
       expect(result).toEqual({});
     });
 
-    it.each(['updated', 'deleted', 'upserted'])(
+    it.each(['updated', 'deleted', 'destroyed', 'restored', 'upserted'])(
       'should return record event output schema for %s action',
       (action) => {
         const result = computeStepOutputSchema({
@@ -220,7 +219,7 @@ describe('computeStepOutputSchema', () => {
           workspaceMemberId: {
             isLeaf: true,
             type: 'string',
-            label: 'Workspace Member Id',
+            label: 'Workspace Member ID',
           },
         },
       });

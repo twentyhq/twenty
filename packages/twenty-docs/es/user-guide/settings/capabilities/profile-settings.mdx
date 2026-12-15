@@ -3,33 +3,45 @@ title: Ajustes del perfil
 description: Gestiona tu perfil personal y los ajustes de seguridad.
 ---
 
-## Información personal
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-### Nombre y correo electrónico
+## Información personal {#personal-information}
+
+### Nombre y correo electrónico {#name-and-email}
 
 * **Nombre para mostrar**: Actualiza cómo aparece tu nombre a otros miembros del espacio de trabajo
 * **Correo electrónico**: Cambia tu correo de inicio de sesión (requiere verificación)
 * **Foto de perfil**: Carga un avatar personalizado o utiliza tus iniciales
 
-## Configuración de seguridad
+## Configuración de seguridad {#security-settings}
 
-### Autenticación de dos factores (2FA)
+### Autenticación de dos factores (2FA) {#two-factor-authentication-2fa}
 
-Habilita 2FA para agregar una capa extra de seguridad a tu cuenta.
+Habilita 2FA para agregar una capa extra de seguridad a tu cuenta:
 
 1. Ve a **Ajustes → Perfil**
 2. Haz clic en **Aplicación de autenticación**
 3. Escanea el código QR con tu aplicación de autenticación
 4. Introduce el código de verificación para confirmar
 
-### Gestión de contraseñas
+### Perdiste tu autenticador {#lost-your-authenticator}
+
+Si no puedes acceder a tu aplicación de autenticación, pide un código de recuperación a un administrador del espacio de trabajo. El código funciona una vez y caduca después de 1 hora de forma predeterminada. Luego:
+
+1. Inicia sesión con tu correo electrónico y contraseña
+2. En la pantalla de verificación, haz clic en **¿Perdiste el autenticador? Usa un código de recuperación**
+3. Introduce el código de recuperación y haz clic en **Continuar**
+
+Se elimina tu autenticador actual de ese espacio de trabajo y se cierran las demás sesiones. Configura de nuevo la autenticación de dos factores desde **Configuración → Perfil**.
+
+### Gestión de contraseñas {#password-management}
 
 * **Cambiar contraseña**: Actualiza tu contraseña actual
 * **Requisitos de la contraseña**: Debe tener al menos 8 caracteres
 
-## Gestión del perfil
+## Gestión del perfil {#profile-management}
 
-### Eliminar cuenta
+### Eliminar cuenta {#delete-account}
 
 <Warning>
 Eliminar tu cuenta eliminará permanentemente tu acceso a todos los espacios de trabajo. Esta acción no se puede deshacer. Perderás el acceso a todos los espacios de trabajo de los que eres miembro. Si solo quieres salir de equipos específicos, considera salir de espacios de trabajo individuales en su lugar.
@@ -41,3 +53,5 @@ Para eliminar tu cuenta:
 2. Desplázate hasta **Zona de peligro**
 3. Haz clic en **Eliminar cuenta**
 4. Confirma escribiendo tu dirección de correo electrónico
+
+<PageBanner illustration="page-cover-profile" />

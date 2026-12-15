@@ -18,6 +18,7 @@ import { TableHeaderText } from '@/ui/layout/table/components/TableHeaderText';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { type TableFieldMetadata } from '@/ui/layout/table/types/TableFieldMetadata';
 import { type TableMetadata } from '@/ui/layout/table/types/TableMetadata';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 
 type CoreObjectTableProps<TItem> = {
   tableId: string;
@@ -72,6 +73,7 @@ export const CoreObjectTable = <TItem,>({
             <CoreObjectTableCheckboxCell
               checked={areAllRowsSelected || areSomeRowsSelected}
               indeterminate={areSomeRowsSelected}
+              disabled={selectableRowIds.length === 0}
               ariaLabel={t`Select all loaded rows`}
               onToggle={() =>
                 selection.onToggleAllRows(
@@ -95,7 +97,9 @@ export const CoreObjectTable = <TItem,>({
           ) : (
             <TableHeader key={column.fieldName} align={column.align}>
               {isDefined(column.FieldIcon) && <column.FieldIcon size={14} />}
-              <TableHeaderText>{t(column.fieldLabel)}</TableHeaderText>
+              <TableHeaderText>
+                <OverflowingTextWithTooltip text={t(column.fieldLabel)} />
+              </TableHeaderText>
             </TableHeader>
           ),
         )}
@@ -112,13 +116,12 @@ export const CoreObjectTable = <TItem,>({
             >
               {isSelectable && (
                 <TableCell align="center" padding="0">
-                  {(selection.isItemSelectable?.(item) ?? true) && (
-                    <CoreObjectTableCheckboxCell
-                      checked={selection.selectedRowIds.includes(rowId)}
-                      ariaLabel={t`Select row`}
-                      onToggle={() => selection.onToggleRow(rowId)}
-                    />
-                  )}
+                  <CoreObjectTableCheckboxCell
+                    checked={selection.selectedRowIds.includes(rowId)}
+                    disabled={selection.isItemSelectable?.(item) === false}
+                    ariaLabel={t`Select row`}
+                    onToggle={() => selection.onToggleRow(rowId)}
+                  />
                 </TableCell>
               )}
               {columns.map((column) => (

@@ -57,13 +57,7 @@ const StyledSeparator = styled.span`
   color: ${themeCssVariables.font.color.tertiary};
 `;
 
-type FooterNoteProps = {
-  secondaryAgreement?: 'privacyPolicy' | 'dataProcessingAgreement';
-};
-
-export const FooterNote = ({
-  secondaryAgreement = 'privacyPolicy',
-}: FooterNoteProps) => {
+export const FooterNote = () => {
   const { isOnAWorkspace } = useIsCurrentLocationOnAWorkspace();
   const { i18n } = useLingui();
 
@@ -73,33 +67,25 @@ export const FooterNote = ({
   if (!isOnAWorkspace) {
     return (
       <StyledCopyContainer>
-        <Trans>By using Twenty, you agree to the</Trans>{' '}
-        <a
-          href={getTwentyWebsiteUrl(i18n.locale, 'terms')}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Trans>Terms of Service</Trans>
-        </a>{' '}
-        <Trans>and</Trans>{' '}
-        {secondaryAgreement === 'dataProcessingAgreement' ? (
+        <Trans>
+          By using Twenty, you agree to the{' '}
           <a
-            href="https://twenty.com/legal/dpa"
+            href={getTwentyWebsiteUrl(i18n.locale, 'terms')}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Trans>Data Processing Agreement</Trans>
-          </a>
-        ) : (
+            Terms of Service
+          </a>{' '}
+          and{' '}
           <a
             href={getTwentyWebsiteUrl(i18n.locale, 'privacy-policy')}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Trans>Privacy Policy</Trans>
+            Privacy Policy
           </a>
-        )}
-        .
+          .
+        </Trans>
       </StyledCopyContainer>
     );
   }

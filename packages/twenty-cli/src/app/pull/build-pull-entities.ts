@@ -6,9 +6,10 @@ import {
   OBJECT_ENUM_BINDINGS,
   PAGE_LAYOUT_ENUM_BINDINGS,
   PAGE_LAYOUT_TAB_ENUM_BINDINGS,
-  ROLE_ENUM_BINDINGS,
   VIEW_ENUM_BINDINGS,
   VIEW_FIELD_ENUM_BINDINGS,
+  WORKFLOW_ENUM_BINDINGS,
+  buildRoleEnumBindings,
   type EnumBinding,
 } from '@/app/pull/write-define-file';
 import {
@@ -19,7 +20,11 @@ import {
 } from '@/app/pull/pull-file-base-name';
 import { stripGraphqlTypename } from '@/app/pull/strip-graphql-typename';
 import { kebabCase } from '@/app/pull/kebab-case';
-import { type Manifest } from 'twenty-shared/application';
+import {
+  normalizeNavigationMenuItemManifest,
+  type Manifest,
+} from 'twenty-shared/application';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { fromApplicationManifestToApplicationConfig } from '@/app/pull/from-application-manifest-to-application-config';
 import { fromRoleManifestToRoleConfig } from '@/app/pull/from-role-manifest-to-role-config';
 import { buildPullFieldFileName } from '@/app/pull/build-pull-field-file-name';
@@ -32,6 +37,8 @@ import { type ScannedSourceFile } from '@/app/source/scan-project-source-files';
 
 export const PULL_ENTITY_KINDS = [
   'application',
+  'frontComponent',
+  'logicFunction',
   'object',
   'field',
   'index',
@@ -43,6 +50,12 @@ export const PULL_ENTITY_KINDS = [
   'pageLayoutTab',
   'navigationMenuItem',
   'pageLayoutWidget',
+  'workflow',
+  'skill',
+  'agent',
+  'validationRule',
+  'relatedRecordPath',
+  'inboxChannel',
 ] as const;
 
 export type PullEntityKind = (typeof PULL_ENTITY_KINDS)[number];
@@ -65,13 +78,15 @@ export type SkippedPullEntity = {
   reason: string;
 };
 
-export const buildPullEntities = (
-  manifest: Manifest,
-  sourceFileByUniversalIdentifier: ReadonlyMap<
-    string,
-    ScannedSourceFile
-  > = new Map(),
-): { entities: PullEntity[]; skipped: SkippedPullEntity[] } => {
+export const buildPullEntities = ({
+  manifest,
+  sourceFileByUniversalIdentifier = new Map(),
+  systemPermissionFlag = SystemPermissionFlag,
+}: {
+  manifest: Manifest;
+  sourceFileByUniversalIdentifier?: ReadonlyMap<string, ScannedSourceFile>;
+  systemPermissionFlag?: Record<string, string>;
+}): { entities: PullEntity[]; skipped: SkippedPullEntity[] } => {
   const applicationUniversalIdentifier =
     manifest.application.universalIdentifier;
   const entities: PullEntity[] = [];
@@ -194,6 +209,27 @@ export const buildPullEntities = (
     });
   }
 
+  for (const validationRuleManifest of manifest.validationRules ?? []) {
+    entities.push({
+      kind: 'validationRule',
+      universalIdentifier: validationRuleManifest.universalIdentifier,
+      definer: 'defineValidationRule',
+      config: validationRuleManifest,
+      enumBindings: [],
+      defaultFolder: 'src/validation-rules',
+      fileSuffix: '.validation-rule.ts',
+      fileBaseName: toFileBaseName({
+        segments: [validationRuleManifest.name],
+        universalIdentifier: validationRuleManifest.universalIdentifier,
+      }),
+      parentName: getObjectNameForPullFile({
+        objectUniversalIdentifier:
+          validationRuleManifest.objectUniversalIdentifier,
+        manifest,
+      }),
+    });
+  }
+
   for (const permissionFlagManifest of manifest.permissionFlags ?? []) {
     entities.push({
       kind: 'permissionFlag',
@@ -224,7 +260,7 @@ export const buildPullEntities = (
         roleManifest,
         applicationUniversalIdentifier,
       }),
-      enumBindings: ROLE_ENUM_BINDINGS,
+      enumBindings: buildRoleEnumBindings(systemPermissionFlag),
       defaultFolder: 'src/roles',
       fileSuffix: '.role.ts',
       fileBaseName: toFileBaseName({
@@ -327,7 +363,9 @@ export const buildPullEntities = (
   }
 
   for (const navigationMenuItemManifest of manifest.navigationMenuItems ?? []) {
-    const { folderUniversalIdentifier } = navigationMenuItemManifest;
+    const parentUniversalIdentifier = normalizeNavigationMenuItemManifest(
+      navigationMenuItemManifest,
+    ).parentUniversalIdentifier;
 
     entities.push({
       kind: 'navigationMenuItem',
@@ -341,9 +379,9 @@ export const buildPullEntities = (
         navigationMenuItemManifest,
         manifest,
       }),
-      parentName: isDefined(folderUniversalIdentifier)
+      parentName: isDefined(parentUniversalIdentifier)
         ? getNavigationFolderNameForPullFile({
-            folderUniversalIdentifier,
+            parentUniversalIdentifier,
             manifest,
           })
         : null,
@@ -368,6 +406,91 @@ export const buildPullEntities = (
       parentName: isDefined(objectUniversalIdentifier)
         ? getObjectNameForPullFile({ objectUniversalIdentifier, manifest })
         : null,
+    });
+  }
+
+  for (const workflowManifest of manifest.workflows ?? []) {
+    entities.push({
+      kind: 'workflow',
+      universalIdentifier: workflowManifest.universalIdentifier,
+      definer: 'defineWorkflow',
+      config: workflowManifest,
+      enumBindings: WORKFLOW_ENUM_BINDINGS,
+      defaultFolder: 'src/workflows',
+      fileSuffix: '.workflow.ts',
+      fileBaseName: toFileBaseName({
+        segments: [workflowManifest.name],
+        universalIdentifier: workflowManifest.universalIdentifier,
+      }),
+      parentName: null,
+    });
+  }
+
+  for (const skillManifest of manifest.skills ?? []) {
+    entities.push({
+      kind: 'skill',
+      universalIdentifier: skillManifest.universalIdentifier,
+      definer: 'defineSkill',
+      config: skillManifest,
+      enumBindings: [],
+      defaultFolder: 'src/skills',
+      fileSuffix: '.skill.ts',
+      fileBaseName: toFileBaseName({
+        segments: [skillManifest.name],
+        universalIdentifier: skillManifest.universalIdentifier,
+      }),
+      parentName: null,
+    });
+  }
+
+  for (const relatedRecordPathManifest of manifest.relatedRecordPaths ?? []) {
+    entities.push({
+      kind: 'relatedRecordPath',
+      universalIdentifier: relatedRecordPathManifest.universalIdentifier,
+      definer: 'defineRelatedRecordPath',
+      config: relatedRecordPathManifest,
+      enumBindings: [],
+      defaultFolder: 'src/related-record-paths',
+      fileSuffix: '.related-record-path.ts',
+      fileBaseName: toFileBaseName({
+        segments: [],
+        universalIdentifier: relatedRecordPathManifest.universalIdentifier,
+      }),
+      parentName: null,
+    });
+  }
+
+  for (const inboxChannelManifest of manifest.inboxChannels ?? []) {
+    entities.push({
+      kind: 'inboxChannel',
+      universalIdentifier: inboxChannelManifest.universalIdentifier,
+      definer: 'defineInboxChannel',
+      config: inboxChannelManifest,
+      enumBindings: [],
+      defaultFolder: 'src/inbox-channels',
+      fileSuffix: '.inbox-channel.ts',
+      fileBaseName: toFileBaseName({
+        segments: [inboxChannelManifest.name],
+        universalIdentifier: inboxChannelManifest.universalIdentifier,
+      }),
+      parentName: null,
+    });
+  }
+
+  for (const agentManifest of manifest.agents ?? []) {
+    entities.push({
+      kind: 'agent',
+      universalIdentifier: agentManifest.universalIdentifier,
+      definer: 'defineAgent',
+      config: agentManifest,
+      enumBindings: [],
+      defaultFolder: 'src/agents',
+      fileSuffix: '.agent.ts',
+      fileBaseName: toFileBaseName({
+        segments: [agentManifest.name],
+        universalIdentifier: agentManifest.universalIdentifier,
+      }),
+      parentName: null,
     });
   }
 

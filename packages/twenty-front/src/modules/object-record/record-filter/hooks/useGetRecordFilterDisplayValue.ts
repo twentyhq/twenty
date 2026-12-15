@@ -1,34 +1,51 @@
+import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Temporal } from 'temporal-polyfill';
 
 import { useGetFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useGetFieldMetadataItemById';
 import { useGetDateFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateFilterDisplayValue';
+import { useGetDateRangeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateRangeFilterDisplayValue';
 import { useGetDateTimeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateTimeFilterDisplayValue';
+import { getActorSourceFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue';
+import { getActorSourceMultiSelectOptions } from '@/object-record/object-filter-dropdown/utils/getActorSourceMultiSelectOptions';
+import { getCurrencyFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getCurrencyFilterDisplayValue';
 import { getRelativeDateDisplayValue } from '@/object-record/object-filter-dropdown/utils/getRelativeDateDisplayValue';
+import { isFilterOnActorSourceSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorSourceSubField';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { RecordFilterOperand } from '@/object-record/record-filter/types/RecordFilterOperand';
 import { isRecordFilterConsideredEmpty } from '@/object-record/record-filter/utils/isRecordFilterConsideredEmpty';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { getTimezoneAbbreviationForZonedDateTime } from '@/ui/input/components/internal/date/utils/getTimeZoneAbbreviationForZonedDateTime';
+import { useCurrencies } from '@/ui/input/components/internal/hooks/useCurrencies';
 import { isStandaloneVariableString } from 'twenty-shared/workflow';
 
-import { type Nullable } from 'twenty-shared/types';
+import {
+  RecordFilterOperand,
+  FieldMetadataType,
+  type Nullable,
+} from 'twenty-shared/types';
 import {
   isDefined,
   isEmptinessOperand,
+  isExpectedSubFieldName,
   parseJson,
   relativeDateFilterStringifiedSchema,
 } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 // TODO: finish the implementation of this hook to obtain filter display value and remove deprecated display value property
 export const useGetRecordFilterDisplayValue = () => {
+  const { t } = useLingui();
   const { isSystemTimezone, userTimezone } = useUserTimezone();
 
   const { getDateTimeFilterDisplayValue } = useGetDateTimeFilterDisplayValue();
   const { getDateFilterDisplayValue } = useGetDateFilterDisplayValue();
+  const { getDateRangeFilterDisplayValue } =
+    useGetDateRangeFilterDisplayValue();
 
   const { getFieldMetadataItemByIdOrThrow } =
     useGetFieldMetadataItemByIdOrThrow();
+
+  const currencies = useCurrencies();
 
   const getRecordFilterDisplayValue = (
     recordFilter?: Nullable<RecordFilter>,
@@ -56,7 +73,9 @@ export const useGetRecordFilterDisplayValue = () => {
 
     if (filterType === 'DATE') {
       switch (recordFilter.operand) {
-        case RecordFilterOperand.IS: {
+        case RecordFilterOperand.IS:
+        case RecordFilterOperand.IS_AFTER:
+        case RecordFilterOperand.IS_BEFORE: {
           if (!isDefined(recordFilter.value)) {
             return '';
           }
@@ -69,6 +88,8 @@ export const useGetRecordFilterDisplayValue = () => {
 
           return `${displayValue}`;
         }
+        case RecordFilterOperand.IS_BETWEEN:
+          return getDateRangeFilterDisplayValue(recordFilter.value);
         case RecordFilterOperand.IS_RELATIVE: {
           const relativeDateFilter =
             relativeDateFilterStringifiedSchema.safeParse(recordFilter.value);
@@ -101,7 +122,7 @@ export const useGetRecordFilterDisplayValue = () => {
             return '';
           }
 
-          const zonedDateTime = recordFilter.value.includes('T')
+          const zonedDateTime = recordFilter.value.includes(doNotTranslate('T'))
             ? Temporal.Instant.from(recordFilter.value).toZonedDateTimeISO(
                 userTimezone,
               )
@@ -127,6 +148,8 @@ export const useGetRecordFilterDisplayValue = () => {
 
           return `${displayValue}`;
         }
+        case RecordFilterOperand.IS_BETWEEN:
+          return getDateRangeFilterDisplayValue(recordFilter.value);
         case RecordFilterOperand.IS_RELATIVE: {
           const relativeDateFilter =
             relativeDateFilterStringifiedSchema.safeParse(recordFilter.value);
@@ -169,13 +192,56 @@ export const useGetRecordFilterDisplayValue = () => {
 
       const fieldMetadataItemOptions = fieldMetadataItem.options;
 
-      const optionLabels = valueArray.map(
-        (value) =>
-          fieldMetadataItemOptions?.find((option) => option.value === value)
-            ?.label,
+      const optionLabels = valueArray.map((value) =>
+        value === ''
+          ? t`No value`
+          : fieldMetadataItemOptions?.find((option) => option.value === value)
+              ?.label,
       );
 
       return `${optionLabels.join(', ')}`;
+    }
+
+    if (
+      !operandIsEmptiness &&
+      !recordFilterIsEmpty &&
+      filterType === 'ACTOR' &&
+      isFilterOnActorSourceSubField(recordFilter.subFieldName)
+    ) {
+      const sourceIds = parseJson<string[]>(recordFilter.value);
+
+      if (Array.isArray(sourceIds)) {
+        const selectedSourceOptions = getActorSourceMultiSelectOptions(
+          sourceIds,
+        ).filter((sourceOption) => sourceOption.isSelected);
+
+        if (selectedSourceOptions.length === sourceIds.length) {
+          return getActorSourceFilterDisplayValue(
+            selectedSourceOptions.map((sourceOption) => sourceOption.name),
+          );
+        }
+      }
+    }
+
+    if (
+      !operandIsEmptiness &&
+      !recordFilterIsEmpty &&
+      filterType === 'CURRENCY' &&
+      isExpectedSubFieldName(
+        FieldMetadataType.CURRENCY,
+        'currencyCode',
+        recordFilter.subFieldName,
+      )
+    ) {
+      const currencyCodes = parseJson<string[]>(recordFilter.value);
+
+      if (Array.isArray(currencyCodes)) {
+        return getCurrencyFilterDisplayValue(
+          currencies
+            .filter((currency) => currencyCodes.includes(currency.value))
+            .map((currency) => currency.label),
+        );
+      }
     }
 
     if (!operandIsEmptiness && !recordFilterIsEmpty) {

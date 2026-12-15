@@ -3,24 +3,27 @@ title: Auto-ospitazione
 description: Distribuisci e gestisci Twenty sulla tua infrastruttura.
 ---
 
-<Frame>
-  <img src="/images/user-guide/what-is-twenty/20.png" alt="AI" />
-</Frame>
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Panoramica {#overview}
 
 Twenty può essere auto-ospitato sulla tua infrastruttura, offrendoti il pieno controllo sui tuoi dati e sulla distribuzione.
 
-## Perché l'auto-ospitazione?
+## Perché l'auto-ospitazione? {#why-self-host}
 
 * **Proprietà dei dati**: Conserva tutti i dati del CRM sui tuoi server
 * **Conformità**: Soddisfa i requisiti normativi sulla residenza dei dati
 * **Personalizzazione**: Accesso completo per modificare ed estendere la piattaforma
 
-## Per iniziare
+## Per iniziare {#getting-started}
 
-<CardGroup cols={2}>
-  <Card title="Docker Compose" icon="docker" href="/it/developers/self-host/capabilities/docker-compose">
+<CardGroup cols={2} className="documentation-card-group">
+  <Card href="/it/developers/self-host/capabilities/docker-compose" img="/images/documentation/banner-icons-v2/dev-self-host.svg">
+    <CardTitle>Docker componi</CardTitle>
     Configurazione rapida con Docker
   </Card>
 </CardGroup>
+
+<PageBanner illustration="card-page-self-host-guide" />

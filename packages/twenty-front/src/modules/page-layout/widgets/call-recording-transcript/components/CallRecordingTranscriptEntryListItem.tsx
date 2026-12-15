@@ -3,12 +3,12 @@ import { CallRecordingTranscriptEntryWords } from '@/page-layout/widgets/call-re
 import { type CallRecordingTranscriptEntryPlaybackPhase } from '@/page-layout/widgets/call-recording-transcript/types/CallRecordingTranscriptEntryPlaybackPhase';
 import { formatCallRecordingTranscriptTimestamp } from '@/page-layout/widgets/call-recording-transcript/utils/formatCallRecordingTranscriptTimestamp';
 import { styled } from '@linaria/react';
-import { t } from '@lingui/core/macro';
 import { type Ref } from 'react';
 import { type CallRecordingParsedTranscriptEntry } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Avatar, Chip } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { useLingui } from '@lingui/react/macro';
 
 const StyledEntry = styled.li<{
   hasPlaybackControls: boolean;
@@ -16,7 +16,7 @@ const StyledEntry = styled.li<{
   isSelectable: boolean;
 }>`
   background: ${({ isActive }) =>
-    isActive ? themeCssVariables.background.transparent.blue : 'transparent'};
+    isActive ? themeCssVariables.accent.transparent : 'transparent'};
   border-radius: ${themeCssVariables.border.radius.sm};
   cursor: ${({ isSelectable }) => (isSelectable ? 'pointer' : 'default')};
   display: flex;
@@ -28,7 +28,7 @@ const StyledEntry = styled.li<{
   &:hover {
     background: ${({ isActive, isSelectable }) =>
       isActive
-        ? themeCssVariables.background.transparent.blue
+        ? themeCssVariables.accent.transparent
         : isSelectable
           ? themeCssVariables.background.transparent.lighter
           : 'transparent'};
@@ -57,7 +57,7 @@ const StyledTimestamp = styled.span`
   }
 
   &:focus-visible {
-    outline: 2px solid ${themeCssVariables.border.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent7};
     outline-offset: 2px;
   }
 `;
@@ -90,6 +90,7 @@ export const CallRecordingTranscriptEntryListItem = ({
   entryElementRef,
   onSelect,
 }: CallRecordingTranscriptEntryListItemProps) => {
+  const { t } = useLingui();
   const speakerName = entry.speakerName ?? t`Unknown speaker`;
   const entryStartSeconds = entry.startSeconds;
   const isSelectable = isDefined(entryStartSeconds) && isDefined(onSelect);
@@ -126,7 +127,7 @@ export const CallRecordingTranscriptEntryListItem = ({
     >
       <StyledEntryHeader>
         <Chip
-          variant="ghost"
+          variant="plain"
           startElement={
             <Avatar
               name={speakerName}
@@ -135,7 +136,6 @@ export const CallRecordingTranscriptEntryListItem = ({
               shape="circle"
             />
           }
-          style={{ paddingInlineStart: 0 }}
         >
           {getChipLabel(speakerName).content}
         </Chip>

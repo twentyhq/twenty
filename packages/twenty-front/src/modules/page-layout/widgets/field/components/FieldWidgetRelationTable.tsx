@@ -19,11 +19,13 @@ import { useViewById } from '@/views/hooks/useViewById';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useMemo } from 'react';
+import { DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE } from 'twenty-shared/constants';
 import {
   computeRelationGqlFieldJoinColumnName,
   isDefined,
 } from 'twenty-shared/utils';
 import { RelationType } from '~/generated-metadata/graphql';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 const FIELD_WIDGET_RELATION_TABLE_MAX_VISIBLE_RECORDS = 20;
 
@@ -52,18 +54,20 @@ export const FieldWidgetRelationTable = ({
 
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
 
+  const instanceIdSuffix = usePanePageScopedId(
+    `${recordId}${isInSidePanel ? '-side-panel' : ''}`,
+  );
+
   const { objectMetadataItems } = useObjectMetadataItems();
 
-  const viewId = isFieldWidget(widget)
-    ? widget.configuration.viewId
+  const fieldConfiguration = isFieldWidget(widget)
+    ? widget.configuration
     : undefined;
-  // Record page relation widget content defaults to editable, unlike dashboards.
-  const isUIEditable = isFieldWidget(widget)
-    ? (widget.configuration.isUIEditable ?? true)
-    : true;
-  const nestedRelationFieldMetadataId = isFieldWidget(widget)
-    ? widget.configuration.nestedRelationFieldMetadataId
-    : undefined;
+  const viewId = fieldConfiguration?.viewId;
+  const isUIEditable =
+    fieldConfiguration?.isUIEditable ?? DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE;
+  const nestedRelationFieldMetadataId =
+    fieldConfiguration?.nestedRelationFieldMetadataId;
 
   const relationObjectMetadataId =
     fieldDefinition.metadata.relationObjectMetadataId;
@@ -240,7 +244,7 @@ export const FieldWidgetRelationTable = ({
           widgetId={widget.id}
           isUIEditable={!isPageLayoutInEditMode && isUIEditable}
           isEmptyStateHidden
-          instanceIdSuffix={`${recordId}${isInSidePanel ? '-side-panel' : ''}`}
+          instanceIdSuffix={instanceIdSuffix}
           nestedRelationCreateThrough={nestedRelationCreateThrough}
           junctionCreateThrough={junctionCreateThrough}
         />

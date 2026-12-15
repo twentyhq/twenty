@@ -15,8 +15,9 @@ import {
 
 import type { ObjectLiteral } from 'typeorm';
 
-import { DatabaseEventAction } from 'src/engine/api/graphql/graphql-query-runner/enums/database-event-action';
-import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
+import { findEventActorFromAuthContext } from 'src/engine/core-modules/actor/utils/find-event-actor-from-auth-context.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import {
   computeUpdatedFieldsFromDiff,
   objectRecordChangedValues,
@@ -28,7 +29,6 @@ import {
   TwentyOrmException,
   TwentyOrmExceptionCode,
 } from 'src/engine/twenty-orm/exceptions/twenty-orm.exception';
-import { type InheritedReadabilityChildRecords } from 'src/engine/core-modules/record-share/types/inherited-readability-child-records.type';
 import { type DatabaseBatchEventInput } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 
 export const formatTwentyOrmEventToDatabaseBatchEvent = <
@@ -41,29 +41,19 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
   authContext,
   recordsAfter,
   recordsBefore,
-  inheritedReadabilityChildRecordsByRecordId,
 }: {
   action: DatabaseEventAction;
   objectMetadataItem: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   workspaceId: string;
-  authContext?: RawAuthContext;
+  authContext?: WorkspaceAuthContext;
   recordsAfter?: T[];
   recordsBefore?: T[];
-  inheritedReadabilityChildRecordsByRecordId?: Map<
-    string,
-    InheritedReadabilityChildRecords
-  >;
 }): DatabaseBatchEventInput<T, DatabaseEventAction> | undefined => {
   const objectMetadataNameSingular = objectMetadataItem.nameSingular;
-
-  const buildInheritedReadabilityChildRecordsProperty = (recordId: string) => {
-    const inheritedReadabilityChildRecords =
-      inheritedReadabilityChildRecordsByRecordId?.get(recordId);
-
-    return isDefined(inheritedReadabilityChildRecords)
-      ? { inheritedReadabilityChildRecords }
-      : {};
+  const eventAuthor = {
+    ...buildEventAuthorIds(authContext),
+    actor: findEventActorFromAuthContext(authContext),
   };
 
   let events: (
@@ -91,9 +81,7 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
         recordsAfter?.map((recordAfter) => {
           const event = new ObjectRecordCreateEvent<T>();
 
-          event.userId = authContext?.user?.id;
-          event.userWorkspaceId = authContext?.userWorkspaceId;
-          event.workspaceMemberId = authContext?.workspaceMemberId;
+          Object.assign(event, eventAuthor);
           event.recordId = recordAfter.id;
           event.properties = { after: recordAfter };
 
@@ -157,23 +145,18 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
           }
 
           const eventPayload = {
-            userId: authContext?.user?.id,
-            userWorkspaceId: authContext?.userWorkspaceId,
-            workspaceMemberId: authContext?.workspaceMemberId,
+            ...eventAuthor,
             recordId: recordAfter.id,
             properties: {
               before: correspondingRecordBefore,
               after: recordAfter,
               updatedFields,
               diff,
-              ...(action === DatabaseEventAction.DELETED
-                ? buildInheritedReadabilityChildRecordsProperty(recordAfter.id)
-                : {}),
             },
           } satisfies
-            | ObjectRecordUpdateEvent<T>
-            | ObjectRecordDeleteEvent<T>
-            | ObjectRecordRestoreEvent<T>;
+            | Omit<ObjectRecordUpdateEvent<T>, 'eventId'>
+            | Omit<ObjectRecordDeleteEvent<T>, 'eventId'>
+            | Omit<ObjectRecordRestoreEvent<T>, 'eventId'>;
 
           switch (action) {
             case DatabaseEventAction.DELETED:
@@ -210,13 +193,10 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
       events = recordsBefore.map((recordBefore) => {
         const event = new ObjectRecordDestroyEvent<T>();
 
-        event.userId = authContext?.user?.id;
-        event.userWorkspaceId = authContext?.userWorkspaceId;
-        event.workspaceMemberId = authContext?.workspaceMemberId;
+        Object.assign(event, eventAuthor);
         event.recordId = recordBefore.id;
         event.properties = {
           before: recordBefore,
-          ...buildInheritedReadabilityChildRecordsProperty(recordBefore.id),
         };
 
         return event;
@@ -235,26 +215,21 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
       events = recordsAfter.map((recordAfter) => {
         const event = new ObjectRecordUpsertEvent<T>();
 
-        event.userId = authContext?.user?.id;
-        event.userWorkspaceId = authContext?.userWorkspaceId;
-        event.workspaceMemberId = authContext?.workspaceMemberId;
+        Object.assign(event, eventAuthor);
         event.recordId = recordAfter.id;
 
         const correspondingRecordBefore = recordsBefore?.find(
           (recordBeforeToFind) => recordBeforeToFind.id === recordAfter.id,
         );
 
-        let updatedFields;
-        let diff;
-
-        diff = objectRecordChangedValues(
+        const diff = objectRecordChangedValues(
           correspondingRecordBefore ?? {},
           recordAfter,
           objectMetadataItem,
           flatFieldMetadataMaps,
         ) as Partial<ObjectRecordDiff<T>>;
 
-        updatedFields = computeUpdatedFieldsFromDiff(
+        const updatedFields = computeUpdatedFieldsFromDiff(
           diff,
           objectMetadataItem,
           flatFieldMetadataMaps,
@@ -290,3 +265,20 @@ export const formatTwentyOrmEventToDatabaseBatchEvent = <
     workspaceId,
   };
 };
+
+const buildEventAuthorIds = (
+  authContext: WorkspaceAuthContext | undefined,
+) => ({
+  userId:
+    isDefined(authContext) && 'user' in authContext
+      ? authContext.user?.id
+      : undefined,
+  userWorkspaceId:
+    isDefined(authContext) && 'userWorkspaceId' in authContext
+      ? authContext.userWorkspaceId
+      : undefined,
+  workspaceMemberId:
+    isDefined(authContext) && 'workspaceMemberId' in authContext
+      ? authContext.workspaceMemberId
+      : undefined,
+});

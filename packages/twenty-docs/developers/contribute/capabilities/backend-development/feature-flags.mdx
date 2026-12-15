@@ -1,51 +1,63 @@
 ---
 title: Feature Flags
+description: Hide experimental features behind workspace-level feature flags.
 ---
 
-
-Feature flags are used to hide experimental features. For Twenty, they are set on workspace level and not on a user level.
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Adding a new feature flag
 
-In `FeatureFlagKey.ts` add the feature flag:
+Add the key to the `FeatureFlagKey` enum in `packages/twenty-shared/src/types/FeatureFlagKey.ts`. The server and the frontend both import it from `twenty-shared/types`.
 
 ```ts
-type FeatureFlagKey =
-  | 'IS_FEATURENAME_ENABLED'
-  | ...;
-```
-
-Also add it to the enum in `feature-flag.entity.ts`:
-
-```ts
-enum FeatureFlagKeys {
-    IsFeatureNameEnabled = 'IS_FEATURENAME_ENABLED',
-    ...
+export enum FeatureFlagKey {
+  // ...
+  IS_FEATURENAME_ENABLED = 'IS_FEATURENAME_ENABLED',
 }
 ```
 
+Rebuild `twenty-shared` after editing it (`npx nx build twenty-shared`) and regenerate the frontend GraphQL types (`npx nx run twenty-front:graphql:generate`).
 
+To have the flag on in local dev workspaces, add it to `DEFAULT_SEEDED_FEATURE_FLAGS` in `twenty-server/src/engine/workspace-manager/dev-seeder/core/utils/seed-feature-flags.util.ts`.
 
-To apply a feature flag on a **backend** feature use:
+## Checking a flag
 
-```ts
-@Gate({
-  featureFlag: 'IS_FEATURENAME_ENABLED',
-})
-```
-
-To apply a feature flag on a **frontend** feature use:
+On the **backend**, use `FeatureFlagService`:
 
 ```ts
-const isFeatureNameEnabled = useIsFeatureEnabled('IS_FEATURENAME_ENABLED');
+const isFeatureNameEnabled = await this.featureFlagService.isFeatureEnabled(
+  FeatureFlagKey.IS_FEATURENAME_ENABLED,
+  workspaceId,
+);
 ```
 
+On the **frontend**, use `useIsFeatureEnabled`:
 
-## Configure feature flags for the deployment
+```ts
+const isFeatureNameEnabled = useIsFeatureEnabled(
+  FeatureFlagKey.IS_FEATURENAME_ENABLED,
+);
+```
 
-Change the corresponding record in the Table `core.featureFlag`:
+## Letting users opt in
+
+To show a flag under **Settings → Community → Features**, where workspace admins can turn it on themselves, add it with a label, description and icon to `PUBLIC_FEATURE_FLAGS` in `twenty-server/src/engine/core-modules/feature-flag/constants/public-feature-flag.const.ts`.
+
+## Enabling a flag for a workspace
+
+Flags are stored per workspace in the `core.featureFlag` table. You can turn them on in three ways:
+
+- **Admin panel**: server admins can toggle any flag for any workspace. It's always available in development and when billing is enabled. Otherwise set `IS_FEATURE_FLAG_MANAGEMENT_ENABLED=true`.
+- **Command**:
+
+  ```bash
+  npx nx run twenty-server:command -- feature-flag:update -w <workspace-id> -f IS_FEATURENAME_ENABLED --value true
+  ```
+
+- **SQL**: insert or update the row in `core.featureFlag`.
 
 | id       | key                      | workspaceId   | value  |
 |----------|--------------------------|---------------|--------|
 |  Random  | `IS_FEATURENAME_ENABLED` |  WorkspaceID  | `true` |
 
+<PageBanner illustration="page-cover-switch" />

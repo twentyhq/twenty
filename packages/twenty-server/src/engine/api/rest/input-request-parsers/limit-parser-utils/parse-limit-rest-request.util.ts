@@ -11,7 +11,7 @@ import { type AuthenticatedRequest } from 'src/engine/api/rest/types/authenticat
 import { type RequestContext } from 'src/engine/api/rest/types/request-context.type';
 
 export const parseLimitRestRequest = (
-  request: AuthenticatedRequest | RequestContext,
+  request: Pick<AuthenticatedRequest | RequestContext, 'query'>,
   defaultLimit = QUERY_DEFAULT_LIMIT_RECORDS,
   maxLimit = QUERY_MAX_RECORDS,
 ): number => {
@@ -20,7 +20,7 @@ export const parseLimitRestRequest = (
   }
   const limit = +request.query.limit;
 
-  if (isNaN(limit) || limit < 0) {
+  if (!Number.isInteger(limit) || limit < 0) {
     throw new RestInputRequestParserException(
       `limit '${request.query.limit}' is invalid. Should be an integer`,
       RestInputRequestParserExceptionCode.INVALID_LIMIT_QUERY_PARAM,

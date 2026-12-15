@@ -41,7 +41,10 @@ const buildUserContext = (
     ...applicationFields,
   }) as WorkspaceAuthContext;
 
-const runInterpreter = async (authContext?: WorkspaceAuthContext) => {
+const runInterpreter = async (
+  authContext?: WorkspaceAuthContext,
+  agentId?: string,
+) => {
   const codeInterpreterService = {
     execute: jest.fn().mockResolvedValue({
       exitCode: 0,
@@ -107,6 +110,7 @@ const runInterpreter = async (authContext?: WorkspaceAuthContext) => {
         userId: USER_ID,
         userWorkspaceId: USER_WORKSPACE_ID,
         threadId: 'thread',
+        agentId,
       },
     );
 
@@ -139,7 +143,7 @@ describe('Code interpreter sandbox token', () => {
     ],
     [
       'an application running its agent as the person',
-      buildUserContext({ viaApplication: { id: CALLING_APPLICATION_ID } }),
+      buildUserContext({ application: { id: CALLING_APPLICATION_ID } }),
       CALLING_APPLICATION_ID,
     ],
     [
@@ -224,11 +228,48 @@ describe('Code interpreter sandbox token', () => {
     expect(sandboxContext.env).toEqual({ TWENTY_SERVER_URL: SERVER_URL });
   });
 
+  it.each([
+    [
+      'the person through the application',
+      buildUserContext({ application: { id: CALLING_APPLICATION_ID } }),
+      { userId: USER_ID, userWorkspaceId: USER_WORKSPACE_ID },
+    ],
+    [
+      'the application on its own',
+      {
+        type: 'application',
+        workspace: { id: WORKSPACE_ID },
+        application: { id: CALLING_APPLICATION_ID },
+      } as WorkspaceAuthContext,
+      {},
+    ],
+  ])(
+    'binds the token to the agent running the code for %s',
+    async (_, authContext, expectedUserFields) => {
+      const { signAsyncOrThrow } = await runInterpreter(
+        authContext,
+        'agent-id',
+      );
+
+      expect(signAsyncOrThrow).toHaveBeenCalledWith(
+        {
+          sub: CALLING_APPLICATION_ID,
+          type: JwtTokenTypeEnum.APPLICATION_ACCESS,
+          workspaceId: WORKSPACE_ID,
+          applicationId: CALLING_APPLICATION_ID,
+          agentId: 'agent-id',
+          ...expectedUserFields,
+        },
+        { expiresIn: '5m' },
+      );
+    },
+  );
+
   it('never shares a sandbox between the person running it directly and an application acting for them', async () => {
     const { sandboxContext: directRun } =
       await runInterpreter(buildUserContext());
     const { sandboxContext: applicationRun } = await runInterpreter(
-      buildUserContext({ viaApplication: { id: CALLING_APPLICATION_ID } }),
+      buildUserContext({ application: { id: CALLING_APPLICATION_ID } }),
     );
 
     expect(directRun.sessionId).toBe(applicationRun.sessionId);

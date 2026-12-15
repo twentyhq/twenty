@@ -101,6 +101,14 @@ describe('deleteFlatEntityFromFlatEntityAndRelatedEntityMapsThroughMutationOrThr
     ).toBeUndefined();
 
     expect(
+      flatEntityAndRelatedMapsToMutate.flatViewMaps.universalIdentifierById,
+    ).toEqual({});
+    expect(
+      flatEntityAndRelatedMapsToMutate.flatViewMaps
+        .universalIdentifiersByApplicationId,
+    ).toEqual({});
+
+    expect(
       findFlatEntityByUniversalIdentifier({
         universalIdentifier: objectUniversalIdentifier,
         flatEntityMaps: flatEntityAndRelatedMapsToMutate.flatObjectMetadataMaps,

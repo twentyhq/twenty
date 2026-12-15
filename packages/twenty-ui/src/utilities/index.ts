@@ -7,6 +7,8 @@
  *                              |___/
  */
 
+export { useChartColors } from './color/hooks/useChartColors';
+export type { ChartColor } from './color/types/ChartColor';
 export { getMainColorNameFromPaletteColorName } from './color/utils/getMainColorNameFromPaletteColorName';
 export { parseThemeColor } from './color/utils/parseThemeColor';
 export {
@@ -22,6 +24,9 @@ export { useIsMobile } from './responsive/hooks/useIsMobile';
 export { useIsTouchDevice } from './responsive/hooks/useIsTouchDevice';
 export { useMediaQuery } from './responsive/hooks/useMediaQuery';
 export type { Nullable } from './types/Nullable';
+export { getAvatarInitial } from './utils/getAvatarInitial';
 export { getSafeUrl } from './utils/getSafeUrl';
 export { isDefined } from './utils/isDefined';
 export { normalizeSearchText } from './utils/normalizeSearchText';
+export { preventDismissingClickActivation } from './utils/preventDismissingClickActivation';
+export { isPageZoomGesture } from './zoom/utils/isPageZoomGesture';

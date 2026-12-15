@@ -23,6 +23,7 @@ export const queries = {
         description
         icon
         isActive
+        isUIEditable
         isNullable
         createdAt
         updatedAt
@@ -45,6 +46,7 @@ export const queries = {
         description
         icon
         isActive
+        isUIEditable
         isUnique
         isNullable
         createdAt
@@ -160,6 +162,7 @@ export const responseData = {
         isPublicInviteLinkEnabled: false,
         hasValidSignedEnterpriseKey: false,
         hasValidEnterpriseValidityToken: false,
+        isTrialAvailable: true,
         isGoogleAuthEnabled: true,
         isMicrosoftAuthEnabled: false,
         isPasswordAuthEnabled: true,

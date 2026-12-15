@@ -5,6 +5,8 @@ export const DEFAULT_ROLE_UNIVERSAL_IDENTIFIER =
   'abb2aa9f-8e9c-4e8b-a336-f864ee78b7cd';
 
 export const PDL_APPLICATION_VARIABLE_UNIVERSAL_IDENTIFIERS = {
+  personRequiredFields: '0715dff4-3bcf-425d-b001-743d98105d43',
+  companyRequiredFields: 'd259d523-296d-4cae-9d5d-025f3cb1c1ad',
   personMinLikelihood: 'a45f04fd-ce7b-468a-bc79-5945041dc7e8',
   companyMinLikelihood: '8301c260-5028-42f5-8f10-8b74d5d4d134',
   personWeakIdentifierMinLikelihood: '4160c7ad-fc3f-405d-87ed-7950292fbe22',
@@ -16,6 +18,11 @@ export const PDL_LOGIC_FUNCTION_CONSTANTS = {
   enrichPerson: { universalIdentifier:'864ad69b-ff9f-4635-9aed-16fd0c2ad210', path: '/people-data-labs/enrich-person' },
   enrichCompanies: { universalIdentifier:'c769fb49-d495-469f-a58f-1a69ab90ec24', path: '/people-data-labs/enrich-companies' },
   enrichCompany: { universalIdentifier:'560bbfd9-1107-4f7f-8398-ea835e7e5bbe', path: '/people-data-labs/enrich-company' },
+  enrichIp: { universalIdentifier: 'a52d9787-9190-48bd-8112-c9561fe728c7', path: '/people-data-labs/enrich-ip' },
+} as const;
+
+export const PDL_SKILL_UNIVERSAL_IDENTIFIERS = {
+  ipEnrichment: '9fc594b7-2bef-4c7f-8c36-0bc8a2b43fe6',
 } as const;
 
 export const PDL_FIELD_UNIVERSAL_IDENTIFIERS = {

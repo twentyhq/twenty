@@ -490,6 +490,7 @@ export const buildCompanyStandardFlatFieldMetadatas = ({
       type: FieldMetadataType.RELATION,
       morphId: null,
       fieldName: 'agentChatThreadTargets',
+      name: 'inboxThreadTargets',
       isSystemSideEffect: true,
       label: i18nLabel(
         STANDARD_RELATION_FIELD_PROPERTIES_BY_RELATION_OBJECT
@@ -537,6 +538,35 @@ export const buildCompanyStandardFlatFieldMetadatas = ({
       isUIEditable: false,
       isNullable: true,
       targetObjectName: 'calendarEventTarget',
+      targetFieldName: 'targetCompany',
+      settings: { relationType: RelationType.ONE_TO_MANY },
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  callTargets: createStandardRelationFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      type: FieldMetadataType.RELATION,
+      morphId: null,
+      fieldName: 'callTargets',
+      isSystemSideEffect: true,
+      label: i18nLabel(
+        msg({ message: `Calls`, context: 'fieldMetadata.label' }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Calls tied to the company`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconPhone',
+      isUIEditable: false,
+      isNullable: true,
+      targetObjectName: 'callTarget',
       targetFieldName: 'targetCompany',
       settings: { relationType: RelationType.ONE_TO_MANY },
     },

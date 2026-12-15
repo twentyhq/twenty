@@ -1,10 +1,13 @@
+import { BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import assert from 'assert';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
+import { FileFolder } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import {
   isWorkspaceProvisioned,
@@ -18,15 +21,21 @@ import {
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
+import { USER_EMAIL_CHANGED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-email-changed';
+import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
+import { VERIFICATION_EMAIL_SENDING_THROTTLE } from 'src/engine/core-modules/email-verification/constants/verification-email-sending-throttle.constant';
 import { EmailVerificationTrigger } from 'src/engine/core-modules/email-verification/email-verification.constants';
 import { EmailVerificationService } from 'src/engine/core-modules/email-verification/services/email-verification.service';
+import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { UserWorkspaceSuccessorTransferService } from 'src/engine/core-modules/user-workspace/services/user-workspace-successor-transfer.service';
 import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
 import {
   UpdateWorkspaceMemberEmailJob,
@@ -42,13 +51,13 @@ import {
   PermissionsException,
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
-} from 'src/engine/metadata-modules/permissions/permissions.exception';
-import { RecordShareOwnershipTransferService } from 'src/engine/core-modules/record-share/services/record-share-ownership-transfer.service';
-import { ConnectedAccountOwnershipTransferService } from 'src/engine/metadata-modules/connected-account/services/connected-account-ownership-transfer.service';
+} from 'src/engine/permissions/permissions.exception';
+import { InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { UserRoleService } from 'src/engine/metadata-modules/user-role/user-role.service';
+import { RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -59,22 +68,27 @@ export class UserService {
   constructor(
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
-    private readonly connectedAccountOwnershipTransferService: ConnectedAccountOwnershipTransferService,
-    private readonly recordShareOwnershipTransferService: RecordShareOwnershipTransferService,
+    @InjectRepository(UserWorkspaceEntity)
+    private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
+    private readonly userWorkspaceSuccessorTransferService: UserWorkspaceSuccessorTransferService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly emailVerificationService: EmailVerificationService,
     private readonly workspaceService: WorkspaceService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
-    private readonly userRoleService: UserRoleService,
+    private readonly roleAssignmentWriteService: RoleAssignmentWriteService,
     private readonly userWorkspaceService: UserWorkspaceService,
     @InjectMessageQueue(MessageQueue.workspaceQueue)
     private readonly workspaceQueueService: MessageQueueService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly workspaceMemberTranspiler: WorkspaceMemberTranspiler,
+    private readonly fileUrlService: FileUrlService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly eventLogEmitterService: EventLogEmitterService,
     @InjectAgentHistoryRepository('agentChatThread')
     private readonly agentChatThreadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
+    private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly inboxChannelThreadDetachService: InboxChannelThreadDetachService,
   ) {}
 
   async refreshWorkspaceIfPendingOrOngoingCreation<
@@ -112,9 +126,8 @@ export class UserService {
 
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const workspaceMemberRepository =
-        this.workspaceOrmManager.getRepository<WorkspaceMemberWorkspaceEntity>(
+        this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
           'workspaceMember',
-          { shouldBypassPermissionChecks: true },
         );
 
       return await workspaceMemberRepository.findOne({
@@ -141,9 +154,8 @@ export class UserService {
 
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const workspaceMemberRepository =
-        this.workspaceOrmManager.getRepository<WorkspaceMemberWorkspaceEntity>(
+        this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
           'workspaceMember',
-          { shouldBypassPermissionChecks: true },
         );
 
       return await workspaceMemberRepository.find({
@@ -154,12 +166,12 @@ export class UserService {
 
   async loadSignedAvatarUrlsByUserId({
     workspace,
-    fallbackAvatarUrlsByUserId,
+    fallbackAvatarFileIdsByUserId,
   }: {
     workspace: Pick<WorkspaceEntity, 'id' | 'activationStatus'>;
-    fallbackAvatarUrlsByUserId: Map<string, string | null>;
+    fallbackAvatarFileIdsByUserId: Map<string, string | null>;
   }): Promise<Map<string, string | null>> {
-    const userIds = Array.from(fallbackAvatarUrlsByUserId.keys());
+    const userIds = Array.from(fallbackAvatarFileIdsByUserId.keys());
 
     if (userIds.length === 0) {
       return new Map();
@@ -187,21 +199,19 @@ export class UserService {
           return [userId, memberSigned];
         }
 
-        const fallbackAvatarUrl = fallbackAvatarUrlsByUserId.get(userId);
+        const fallbackAvatarFileId = fallbackAvatarFileIdsByUserId.get(userId);
 
-        if (!isNonEmptyString(fallbackAvatarUrl)) {
+        if (!isDefined(fallbackAvatarFileId)) {
           return [userId, null];
         }
 
-        const fallbackSigned =
-          await this.workspaceMemberTranspiler.generateSignedAvatarUrl({
-            workspaceId: workspace.id,
-            workspaceMember: { avatarUrl: fallbackAvatarUrl, id: userId },
-          });
-
         return [
           userId,
-          isNonEmptyString(fallbackSigned) ? fallbackSigned : fallbackAvatarUrl,
+          await this.fileUrlService.signFileByIdUrl({
+            fileId: fallbackAvatarFileId,
+            workspaceId: workspace.id,
+            fileFolder: FileFolder.CorePicture,
+          }),
         ];
       }),
     );
@@ -224,9 +234,8 @@ export class UserService {
 
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const workspaceMemberRepository =
-        this.workspaceOrmManager.getRepository<WorkspaceMemberWorkspaceEntity>(
+        this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
           'workspaceMember',
-          { shouldBypassPermissionChecks: true },
         );
 
       return await workspaceMemberRepository.find({
@@ -247,9 +256,8 @@ export class UserService {
 
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const workspaceMemberRepository =
-        this.workspaceOrmManager.getRepository<WorkspaceMemberWorkspaceEntity>(
+        this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
           'workspaceMember',
-          { shouldBypassPermissionChecks: true },
         );
 
       return await workspaceMemberRepository.find({
@@ -269,6 +277,10 @@ export class UserService {
 
     userValidator.assertIsDefinedOrThrow(user);
 
+    await this.workspaceService.assertNotRemovingLastServerAdminOrThrow([
+      userId,
+    ]);
+
     for (const userWorkspace of user.userWorkspaces) {
       await this.removeUserFromWorkspaceAndPotentiallyDeleteWorkspace(
         userWorkspace,
@@ -284,6 +296,69 @@ export class UserService {
       },
       withDeleted: true,
     });
+  }
+
+  async removeWorkspaceMember({
+    workspaceId,
+    workspaceMemberId,
+    actingUserId,
+    actingUserWorkspaceId,
+    authContext,
+    selfRemoval,
+  }: {
+    workspaceId: string;
+    workspaceMemberId: string;
+    actingUserId: string | undefined;
+    actingUserWorkspaceId: string | undefined;
+    authContext: WorkspaceAuthContext | undefined;
+    selfRemoval: { isAllowed: true } | { isAllowed: false; refusal: Error };
+  }): Promise<{
+    workspaceMember: WorkspaceMemberWorkspaceEntity;
+    removedUserWorkspace: UserWorkspaceEntity;
+  }> {
+    const workspaceMember = await this.userWorkspaceService.getWorkspaceMember({
+      workspaceMemberId,
+      workspaceId,
+    });
+
+    if (!isDefined(workspaceMember)) {
+      throw new BadRequestException(
+        'Workspace member to delete not found in workspace',
+      );
+    }
+
+    const isSelfRemoval =
+      isDefined(actingUserId) && workspaceMember.userId === actingUserId;
+
+    if (isSelfRemoval && !selfRemoval.isAllowed) {
+      throw selfRemoval.refusal;
+    }
+
+    const canRemoveWorkspaceMember =
+      isSelfRemoval ||
+      (await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.WORKSPACE_MEMBERS,
+      }));
+
+    if (!canRemoveWorkspaceMember) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+        PermissionsExceptionCode.PERMISSION_DENIED,
+        {
+          userFriendlyMessage: msg`You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access.`,
+        },
+      );
+    }
+
+    const removedUserWorkspace =
+      await this.deleteUserWorkspaceAndPotentiallyDeleteUser({
+        userId: workspaceMember.userId,
+        workspaceId,
+        actingUserWorkspaceId,
+      });
+
+    return { workspaceMember, removedUserWorkspace };
   }
 
   async deleteUserWorkspaceAndPotentiallyDeleteUser({
@@ -312,12 +387,20 @@ export class UserService {
       throw new Error('User workspace not found.');
     }
 
+    const isLastUserWorkspace = user.userWorkspaces.length === 1;
+
+    if (isLastUserWorkspace) {
+      await this.workspaceService.assertNotRemovingLastServerAdminOrThrow([
+        userId,
+      ]);
+    }
+
     await this.removeUserFromWorkspaceAndPotentiallyDeleteWorkspace(
       userWorkspace,
       actingUserWorkspaceId,
     );
 
-    if (user.userWorkspaces.length === 1) {
+    if (isLastUserWorkspace) {
       await this.userRepository.softDelete(userId);
       await this.coreEntityCacheService.invalidate('user', userId);
     }
@@ -335,9 +418,8 @@ export class UserService {
     const workspaceMembers =
       await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
         const workspaceMemberRepository =
-          this.workspaceOrmManager.getRepository<WorkspaceMemberWorkspaceEntity>(
+          this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
             'workspaceMember',
-            { shouldBypassPermissionChecks: true },
           );
 
         return workspaceMemberRepository.find();
@@ -354,7 +436,7 @@ export class UserService {
 
     if (workspaceMembers.length > 1) {
       try {
-        await this.userRoleService.validateUserWorkspaceIsNotUniqueAdminOrThrow(
+        await this.roleAssignmentWriteService.assertUserWorkspaceIsNotUniqueAdminOrThrow(
           {
             workspaceId,
             userWorkspaceId: userWorkspace.id,
@@ -384,26 +466,21 @@ export class UserService {
 
     assert(workspaceMember, 'WorkspaceMember not found');
 
-    await this.connectedAccountOwnershipTransferService.transferConnectedAccountsOwnershipToCustodian(
-      {
-        removedUserWorkspace: userWorkspace,
-        actingUserWorkspaceId,
-      },
-    );
+    await this.userWorkspaceSuccessorTransferService.transferToSuccessor({
+      removedUserWorkspace: userWorkspace,
+      removedWorkspaceMemberId: workspaceMember.id,
+      actingUserWorkspaceId,
+    });
 
-    await this.recordShareOwnershipTransferService.transferRecordSharesToCustodian(
-      {
-        removedUserWorkspace: userWorkspace,
-        removedWorkspaceMemberId: workspaceMember.id,
-        actingUserWorkspaceId,
-      },
-    );
+    await this.inboxChannelThreadDetachService.detachFromWorkspaceMember({
+      workspaceId,
+      workspaceMemberId: workspaceMember.id,
+    });
 
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const workspaceMemberRepository =
-        this.workspaceOrmManager.getRepository<WorkspaceMemberWorkspaceEntity>(
+        this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
           'workspaceMember',
-          { shouldBypassPermissionChecks: true },
         );
 
       await workspaceMemberRepository.delete({
@@ -503,8 +580,20 @@ export class UserService {
     return savedUser;
   }
 
-  async updateEmailFromVerificationToken(userId: string, email: string) {
+  async updateEmailFromVerificationToken({
+    userId,
+    email,
+  }: {
+    userId: string;
+    email: string;
+  }) {
     const user = await this.findUserByIdOrThrow(userId);
+    const previousEmail = user.email;
+
+    const userWorkspaces = await this.userWorkspaceRepository.find({
+      where: { userId: user.id },
+      select: { workspaceId: true },
+    });
 
     user.email = email;
 
@@ -516,6 +605,15 @@ export class UserService {
       userId: user.id,
       email,
     });
+
+    for (const { workspaceId } of userWorkspaces) {
+      void this.eventLogEmitterService
+        .createContext({ workspaceId, userId: user.id })
+        .insertWorkspaceEvent(USER_EMAIL_CHANGED_EVENT, {
+          previousEmail,
+          newEmail: email,
+        });
+    }
 
     return updatedUser;
   }
@@ -569,7 +667,10 @@ export class UserService {
     }
 
     if (!this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED')) {
-      await this.updateEmailFromVerificationToken(user.id, normalizedEmail);
+      await this.updateEmailFromVerificationToken({
+        userId: user.id,
+        email: normalizedEmail,
+      });
 
       return;
     }
@@ -578,6 +679,30 @@ export class UserService {
       this.workspaceDomainsService.getSubdomainAndCustomDomainFromWorkspaceFallbackOnDefaultSubdomain(
         workspace,
       );
+
+    await this.emailVerificationService.assertVerificationEmailCooldownElapsedOrThrow(
+      {
+        userId: user.id,
+      },
+    );
+
+    await this.emailVerificationService.throttleVerificationEmailSendingOrThrow(
+      {
+        key: user.id,
+        limit: VERIFICATION_EMAIL_SENDING_THROTTLE.emailUpdatesByUserLimit,
+      },
+    );
+
+    await this.emailVerificationService.throttleVerificationEmailSendingOrThrow(
+      {
+        key: normalizedEmail,
+        limit: VERIFICATION_EMAIL_SENDING_THROTTLE.byRecipientLimit,
+      },
+    );
+
+    await this.emailVerificationService.deleteExistingVerificationTokens({
+      userId: user.id,
+    });
 
     await this.emailVerificationService.sendVerificationEmail({
       userId: user.id,
@@ -597,6 +722,7 @@ export class UserService {
       data,
       {
         retryLimit: 2,
+        isSystemJob: true,
       },
     );
   }

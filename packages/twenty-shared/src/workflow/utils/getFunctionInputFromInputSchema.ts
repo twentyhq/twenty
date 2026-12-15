@@ -11,7 +11,7 @@ export const getFunctionInputFromInputSchema = (
       return null;
     }
 
-    if (param.type === 'records') {
+    if (param.type === 'records' || param.type === 'files') {
       return [];
     }
 
@@ -23,9 +23,14 @@ export const getFunctionInputFromInputSchema = (
     } else if (param.type === 'object') {
       const result: FunctionInput = {};
       if (isDefined(param.properties)) {
-        Object.entries(param.properties).forEach(([key, val]) => {
-          result[key] = getFunctionInputFromInputSchema([val])[0];
-        });
+        Object.entries(param.properties)
+          .sort(
+            ([, property], [, otherProperty]) =>
+              (property.position ?? 0) - (otherProperty.position ?? 0),
+          )
+          .forEach(([key, property]) => {
+            result[key] = getFunctionInputFromInputSchema([property])[0];
+          });
       }
       return result;
     } else if (param.type === 'array' && isDefined(param.items)) {

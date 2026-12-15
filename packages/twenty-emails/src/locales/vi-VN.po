@@ -39,6 +39,11 @@ msgid "{senderName} (<0>{senderEmail}</0>): Please validate this domain to allow
 msgstr "{senderName} (<0>{senderEmail}</0>): Vui lòng xác thực tên miền này để cho phép người dùng có địa chỉ email <1>@{domain}</1> tham gia không gian làm việc của bạn mà không cần lời mời."
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "A backup code was used to sign in to {workspaceDisplayName}. Backup codes left: {remainingBackupCodeCount}."
+msgstr "Một mã dự phòng đã được dùng để đăng nhập vào {workspaceDisplayName}. Số mã dự phòng còn lại: {remainingBackupCodeCount}."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-trial-converting.email.tsx
 msgid "A heads up before your trial ends"
 msgstr "Thông báo trước khi bản dùng thử của bạn kết thúc"
@@ -62,6 +67,11 @@ msgstr "Thêm phương thức thanh toán"
 #: src/emails/warn-suspended-workspace.email.tsx
 msgid "After that, the workspace and all of its data will be permanently deleted — and we won't be able to bring it back."
 msgstr "Sau thời điểm đó, không gian làm việc và toàn bộ dữ liệu của nó sẽ bị xóa vĩnh viễn — và chúng tôi sẽ không thể khôi phục lại."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "Backup code used"
+msgstr "Đã sử dụng mã dự phòng"
 
 #. js-lingui-explicit-id
 #: src/emails/send-email-verification-link.email.tsx
@@ -138,6 +148,17 @@ msgid "Hi {userName},"
 msgstr "Chào {userName},"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "If this was not you, change your password and generate new backup codes under Settings, Profile, Two-factor authentication."
+msgstr "Nếu không phải bạn đã thực hiện việc này, hãy thay đổi mật khẩu và tạo mã dự phòng mới trong Cài đặt, Hồ sơ, Xác thực hai yếu tố."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "If this was not you, change your password and generate new backup codes."
+msgstr "Nếu không phải bạn đã thực hiện việc này, hãy thay đổi mật khẩu và tạo mã dự phòng mới."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
 #: src/emails/two-factor-authentication-reset.email.tsx
 msgid "If this was not you, contact your workspace administrator and change your password."
 msgstr "Nếu đây không phải là bạn, hãy liên hệ với quản trị viên không gian làm việc của bạn và thay đổi mật khẩu."
@@ -204,6 +225,16 @@ msgid "Manage subscription"
 msgstr "Quản lý gói đăng ký"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "New backup codes generated"
+msgstr "Đã tạo mã dự phòng mới"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-codes-regenerated.email.tsx
+msgid "New backup codes were generated for your account in {workspaceDisplayName}. Your previous backup codes no longer work."
+msgstr "Mã dự phòng mới đã được tạo cho tài khoản của bạn trong {workspaceDisplayName}. Các mã dự phòng trước đó của bạn không còn hoạt động."
+
+#. js-lingui-explicit-id
 #: src/emails/billing-subscription-renewing.email.tsx
 msgid "No action is needed if you'd like to continue. If you'd rather not renew, you can cancel anytime before then."
 msgstr "Bạn không cần thực hiện hành động nào nếu muốn tiếp tục. Nếu không muốn gia hạn, bạn có thể hủy bất kỳ lúc nào trước thời điểm đó."
@@ -215,8 +246,8 @@ msgstr "Mật khẩu đã được cập nhật"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Kích hoạt lại trong vòng {remainingDays} {dayOrDays} tới và bạn sẽ tiếp tục chính xác từ nơi đã dừng, với mọi bản ghi, chế độ xem và thiết lập vẫn nguyên vẹn như trước."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Kích hoạt lại trong {remainingDays, plural, other {# ngày}} tới và bạn sẽ tiếp tục chính xác từ nơi đã dừng, với mọi bản ghi, chế độ xem và thiết lập vẫn nguyên vẹn như trước."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
@@ -254,6 +285,7 @@ msgid "Set"
 msgstr "Thiết lập"
 
 #. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
 #: src/emails/two-factor-authentication-reset.email.tsx
 msgid "Set up two-factor authentication again under Settings, Profile."
 msgstr "Thiết lập lại xác thực hai yếu tố trong Cài đặt, Hồ sơ."
@@ -272,6 +304,16 @@ msgstr "Bắt đầu không gian làm việc mới"
 #: src/emails/test.email.tsx
 msgid "Test email"
 msgstr "Kiểm tra email"
+
+#. js-lingui-explicit-id
+#: src/emails/send-email-verification-link.email.tsx
+msgid "Thanks for registering for an account on Twenty! Before we get started, we just need to confirm that this is you. Click below to verify your email address."
+msgstr "Cảm ơn bạn đã đăng ký tài khoản trên Twenty! Trước khi bắt đầu, chúng tôi cần xác nhận đây chính là bạn. Nhấn vào bên dưới để xác minh địa chỉ email của bạn."
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+msgid "The authenticator for your account in {workspaceDisplayName} was removed from Settings. Your backup codes for this workspace no longer work."
+msgstr "Trình xác thực cho tài khoản của bạn trong {workspaceDisplayName} đã bị xóa khỏi Cài đặt. Các mã dự phòng của bạn cho không gian làm việc này không còn hoạt động."
 
 #. js-lingui-explicit-id
 #: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
@@ -294,6 +336,16 @@ msgid "To keep your workspace and everything you've built, add a payment method 
 msgstr "Để giữ không gian làm việc và mọi thứ bạn đã xây dựng, hãy thêm phương thức thanh toán và chọn một gói."
 
 #. js-lingui-explicit-id
+#: src/components/BaseHead.tsx
+msgid "Twenty email"
+msgstr "Email Twenty"
+
+#. js-lingui-explicit-id
+#: src/components/Logo.tsx
+msgid "Twenty logo"
+msgstr "Logo Twenty"
+
+#. js-lingui-explicit-id
 #: src/components/Footer.tsx
 msgid "Twenty.com, Public Benefit Corporation"
 msgstr "Twenty.com, Tập đoàn lợi ích công cộng"
@@ -302,6 +354,11 @@ msgstr "Twenty.com, Tập đoàn lợi ích công cộng"
 #: src/emails/two-factor-authentication-recovery-code-issued.email.tsx
 msgid "Two-factor authentication recovery code issued"
 msgstr "Đã cấp mã khôi phục xác thực hai yếu tố"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-removed.email.tsx
+msgid "Two-factor authentication removed"
+msgstr "Đã xóa xác thực hai yếu tố"
 
 #. js-lingui-explicit-id
 #: src/emails/two-factor-authentication-reset.email.tsx
@@ -345,6 +402,11 @@ msgid "We don't like surprise charges, so here's a friendly heads up."
 msgstr "Chúng tôi không thích những khoản phí bất ngờ, nên đây là một lời nhắc thân thiện."
 
 #. js-lingui-explicit-id
+#: src/emails/send-email-verification-link.email.tsx
+msgid "We received a request to change the email address associated with your Twenty account. Click below to confirm this change."
+msgstr "Chúng tôi đã nhận được yêu cầu thay đổi địa chỉ email liên kết với tài khoản Twenty của bạn. Nhấp vào bên dưới để xác nhận thay đổi này."
+
+#. js-lingui-explicit-id
 #: src/components/Footer.tsx
 msgid "Website"
 msgstr "Trang web"
@@ -353,6 +415,17 @@ msgstr "Trang web"
 #: src/components/WhatIsTwenty.tsx
 msgid "What is Twenty?"
 msgstr "Twenty là gì?"
+
+#. js-lingui-explicit-id
+#: src/emails/send-invite-link.email.tsx
+#: src/emails/validate-approved-access-domain.email.tsx
+msgid "Workspace logo"
+msgstr "Logo không gian làm việc"
+
+#. js-lingui-explicit-id
+#: src/emails/two-factor-authentication-backup-code-used.email.tsx
+msgid "You can generate new backup codes under Settings, Profile, Two-factor authentication."
+msgstr "Bạn có thể tạo mã dự phòng mới trong Cài đặt, Hồ sơ, Xác thực hai yếu tố."
 
 #. js-lingui-explicit-id
 #: src/emails/billing-subscription-renewing.email.tsx

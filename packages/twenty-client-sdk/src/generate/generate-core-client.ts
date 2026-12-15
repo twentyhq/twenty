@@ -1,32 +1,34 @@
-import { appendFile, copyFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { appendFile, copyFile, realpath, writeFile } from 'node:fs/promises';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
-import { build } from 'esbuild';
-import { DEFAULT_API_URL_NAME } from 'twenty-shared/application';
+import { build, type Plugin } from 'esbuild';
 
+import { buildDefaultApiUrlExpression } from './build-default-api-url-expression';
 import { buildClientWrapperSource } from './client-wrapper';
+import { type CoreClientContent } from './core-client-content.type';
 import { emptyDir, ensureDir, move, remove } from './fs-utils';
 import { generate } from './genql';
 import twentyClientTemplateSource from './twenty-client-template.ts?raw';
 
 const COMMON_SCALAR_TYPES = {
   DateTime: 'string',
-  JSON: 'Record<string, unknown>',
+  JSON: 'unknown',
   UUID: 'string',
 };
 
 export const GENERATED_CORE_DIR = 'core/generated';
 
 // Generates the core API client from a GraphQL schema string.
-// Produces both TypeScript source and compiled ESM/CJS bundles.
 export const generateCoreClientFromSchema = async ({
   schema,
   outputPath,
   clientWrapperTemplateSource,
+  content = 'full',
 }: {
   schema: string;
   outputPath: string;
   clientWrapperTemplateSource?: string;
+  content?: CoreClientContent;
 }): Promise<void> => {
   const templateSource =
     clientWrapperTemplateSource ?? twentyClientTemplateSource;
@@ -40,11 +42,12 @@ export const generateCoreClientFromSchema = async ({
       schema,
       output: tempPath,
       scalarTypes: COMMON_SCALAR_TYPES,
+      content,
     });
 
     const clientContent = buildClientWrapperSource(templateSource, {
       apiClientName: 'CoreApiClient',
-      defaultUrl: `\`\${process.env.${DEFAULT_API_URL_NAME}}/graphql\``,
+      defaultUrl: buildDefaultApiUrlExpression('/graphql'),
       includeUploadFile: true,
     });
 
@@ -53,7 +56,9 @@ export const generateCoreClientFromSchema = async ({
     await remove(outputPath);
     await move(tempPath, outputPath);
 
-    await compileGeneratedClient(outputPath);
+    if (content !== 'types') {
+      await compileGeneratedClient(outputPath);
+    }
   } catch (error) {
     await remove(tempPath);
     throw error;
@@ -62,18 +67,26 @@ export const generateCoreClientFromSchema = async ({
 
 // Generates the core client and replaces the pre-built stub inside
 // an installed twenty-client-sdk package (dist/core.mjs and dist/core.cjs).
-// Generated source files are kept in dist/generated-core/ for consumers
-// that need the raw .ts files (e.g. the app:dev upload step).
 export const replaceCoreClient = async ({
   packageRoot,
   schema,
+  content = 'full',
 }: {
   packageRoot: string;
   schema: string;
+  content?: CoreClientContent;
 }): Promise<void> => {
   const generatedPath = join(packageRoot, 'dist', GENERATED_CORE_DIR);
 
-  await generateCoreClientFromSchema({ schema, outputPath: generatedPath });
+  await generateCoreClientFromSchema({
+    schema,
+    outputPath: generatedPath,
+    content,
+  });
+
+  if (content === 'types') {
+    return;
+  }
 
   await copyFile(
     join(generatedPath, 'index.mjs'),
@@ -83,11 +96,78 @@ export const replaceCoreClient = async ({
     join(generatedPath, 'index.cjs'),
     join(packageRoot, 'dist', 'core.cjs'),
   );
+
+  if (content === 'runtime') {
+    await remove(generatedPath);
+  }
 };
+
+const isInsideDirectory = (directory: string, filePath: string): boolean => {
+  const relativePath = relative(directory, filePath);
+
+  return (
+    relativePath !== '' &&
+    relativePath !== '..' &&
+    !relativePath.startsWith(`..${sep}`) &&
+    !isAbsolute(relativePath)
+  );
+};
+
+const REFUSED_IMPORT = {
+  errors: [
+    {
+      text: 'The generated client may only import files from its own directory',
+    },
+  ],
+};
+
+const confineToDirectory = (directoryRealPath: string): Plugin => ({
+  name: 'confine-to-generated-directory',
+  setup: (pluginBuild) => {
+    let hasRefusedFile = false;
+
+    pluginBuild.onResolve(
+      { filter: /.*/ },
+      async ({ kind, path, resolveDir }) => {
+        if (kind === 'entry-point') {
+          return undefined;
+        }
+
+        const isRelativeImportInsideDirectory =
+          (path.startsWith('./') || path.startsWith('../')) &&
+          resolveDir !== '' &&
+          isInsideDirectory(
+            directoryRealPath,
+            resolve(await realpath(resolveDir), path),
+          );
+
+        return isRelativeImportInsideDirectory ? undefined : REFUSED_IMPORT;
+      },
+    );
+
+    pluginBuild.onLoad({ filter: /.*/ }, async ({ namespace, path }) => {
+      if (
+        namespace === 'file' &&
+        isInsideDirectory(directoryRealPath, await realpath(path))
+      ) {
+        return undefined;
+      }
+
+      if (hasRefusedFile) {
+        return { contents: '', loader: 'empty' };
+      }
+
+      hasRefusedFile = true;
+
+      return REFUSED_IMPORT;
+    });
+  },
+});
 
 const compileGeneratedClient = async (generatedDir: string): Promise<void> => {
   const entryPoint = join(generatedDir, 'index.ts');
   const outfile = join(generatedDir, 'index.mjs');
+  const plugins = [confineToDirectory(await realpath(generatedDir))];
 
   await build({
     entryPoints: [entryPoint],
@@ -98,6 +178,7 @@ const compileGeneratedClient = async (generatedDir: string): Promise<void> => {
     target: 'node18',
     sourcemap: false,
     minify: false,
+    plugins,
   });
 
   await build({
@@ -109,6 +190,7 @@ const compileGeneratedClient = async (generatedDir: string): Promise<void> => {
     target: 'node18',
     sourcemap: false,
     minify: false,
+    plugins,
   });
 
   await writeFile(

@@ -3,6 +3,10 @@ title: Gestire gli array nelle azioni Code
 description: Scopri come gestire correttamente gli input di tipo array nelle azioni Code dei workflow.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Panoramica {#overview}
+
 Quando lavori con gli array nelle azioni Code, potresti incontrare due problemi comuni:
 
 1. **Array passati come stringhe** — i dati provenienti da sistemi esterni o da passaggi precedenti arrivano come stringa invece che come un vero array
@@ -10,7 +14,7 @@ Quando lavori con gli array nelle azioni Code, potresti incontrare due problemi 
 
 Entrambi i casi si possono risolvere con un nodo Code.
 
-## Analizzare gli array dalle stringhe
+## Analizzare gli array dalle stringhe {#parsing-arrays-from-strings}
 
 Gli array vengono spesso passati tra i passaggi del workflow come stringhe o JSON invece che come array nativi. Ciò accade quando:
 
@@ -41,7 +45,7 @@ export const main = async (params: {
 
 La riga chiave `typeof users === "string" ? JSON.parse(users) : users` verifica se l'input è una stringa, lo analizza se necessario o lo usa direttamente se è già un array.
 
-## Estrazione di campi specifici dagli array
+## Estrazione di campi specifici dagli array {#extracting-individual-fields-from-arrays}
 
 Un webhook potrebbe restituire un array come `answers: [...]`, ma nei passaggi successivi del workflow puoi selezionare solo l'**intero array** — non i singoli elementi al suo interno.
 
@@ -80,3 +84,5 @@ Il nodo Code restituisce un oggetto strutturato invece di un array. Nei passaggi
 <Tip>
 Fai clic sull'icona quadrata in alto a destra dell'editor di codice per visualizzarlo a tutto schermo — utile poiché la larghezza predefinita dell'editor è limitata.
 </Tip>
+
+<PageBanner illustration="card-page-logic-functions" />

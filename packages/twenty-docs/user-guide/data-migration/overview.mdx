@@ -1,8 +1,10 @@
 ---
 title: Data Migration
+sidebarTitle: Overview
 description: Import and export your CRM data via CSV files or API.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 ## Import Methods
@@ -24,17 +26,17 @@ You can import data for any object using CSV, XLSX, or XLS files. Each file shou
 
 ### Steps
 1. Navigate to the object where you want to import data
-2. Click the **⋮** icon on the top right (this is the Command Menu) and click on **Import records**
-3. Download the template file to ensure your data is in the expected format
+2. Click the **⋮** icon on the top right (this is the Command Menu) and click on **Import [Object]** (for example, **Import People**)
+3. Click **Download sample** to get a file in the expected format
 4. Upload your formatted CSV file
 5. Map your columns to Twenty fields
 6. Review errors (highlighted in yellow) and fix them, directly editing in the UI
 7. Confirm the import
 
 ### Importing Relations Between Objects
-You can import relations between objects using the CSV import function. You need to reference the related object using a unique field from this object: the `id`, the `email` for People and Workspace Members, the `domain` for companies, any other field set as unique in the data model for any other object.
+You can import relations between objects using the CSV import function. You need to reference the related object using a unique field from this object: the `id`, the primary email for People, the user email for Workspace Members, the domain name for Companies, any other field set as unique in the data model for any other object.
 
-<Note>**Deleted records count toward uniqueness.** Soft-deleted records (visible under Command Menu → See deleted records) are included in uniqueness checks. If you import a record with the same unique value as a deleted record, the deleted record will be restored.</Note>
+<Note>**Deleted records count toward uniqueness.** Soft-deleted records (visible under Command Menu → See deleted [Object]) are included in uniqueness checks. If you import a record with the same unique value as a deleted record, the deleted record will be restored.</Note>
 
 <Warning>
 **Import Order Matters!**
@@ -57,12 +59,12 @@ Export your workspace data for backups, reporting, or migration.
 ### Steps
 1. Navigate to the object you want to export
 2. Configure the view with the columns you need
-3. Click **⋮** → **Export view**
+3. Click **⋮** → **Export View**
 4. Save the CSV file
 
 <Note>**Only visible columns are exported.** The CSV file will only contain the columns displayed in your current view. Add or hide columns before exporting to control what data is included.</Note>
 
-<Note>**Export limits**: Up to 20,000 records per export.</Note>
+<Note>**Export limits**: An export stops if the file exceeds 1 GB or takes more than one hour to generate.</Note>
 
 ## Permissions
 
@@ -77,3 +79,5 @@ Contact your workspace admin if you don't have these permissions.
 - [Prepare your CSV files](/user-guide/data-migration/how-tos/prepare-your-csv-files)
 - [Import relations between objects](/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)
 - [Import via API for large datasets](/user-guide/data-migration/how-tos/import-data-via-api)
+
+<PageBanner illustration="data-migration" />

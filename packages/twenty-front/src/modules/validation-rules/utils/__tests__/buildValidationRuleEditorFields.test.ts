@@ -1,4 +1,4 @@
-import { resolveValidationRuleIdentifierPath } from 'twenty-shared/utils';
+import { resolveExpressionIdentifierPath } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { buildValidationRuleEditorFields } from '@/validation-rules/utils/buildValidationRuleEditorFields';
@@ -41,7 +41,7 @@ describe('buildValidationRuleEditorFields', () => {
 
     const unresolvedPaths = paths.filter(
       (path) =>
-        !resolveValidationRuleIdentifierPath({ path, fields: descriptors })
+        !resolveExpressionIdentifierPath({ path, fields: descriptors })
           .isResolved,
     );
 
@@ -66,6 +66,24 @@ describe('buildValidationRuleEditorFields', () => {
     expect(
       editorFields.find(({ path }) => path === 'company')?.readsRelatedRecord,
     ).toBe(true);
+  });
+
+  it('should offer the previous value of own fields and their subfields', () => {
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        'previous.stage',
+        'previous.amount.amountMicros',
+      ]),
+    );
+    expect(
+      editorFields.find(({ path }) => path === 'previous.amount.amountMicros'),
+    ).toMatchObject({ parentLabel: 'Previous › Amount' });
+  });
+
+  it('should not offer previous values read through a relation', () => {
+    expect(paths.some((path) => path.startsWith('previous.company'))).toBe(
+      false,
+    );
   });
 
   describe('when icons are empty', () => {

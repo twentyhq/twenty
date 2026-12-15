@@ -2,31 +2,23 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
-import { IconChevronRight, IconPlus, useIcons } from 'twenty-ui/icon';
+import { IconChevronRight, IconPlus } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { Status } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { NavigationButton } from '@/ui/input/components/NavigationButton';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableBody } from '@/ui/layout/table/components/TableBody';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
+import { TableFooter } from '@/ui/layout/table/components/TableFooter';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
+import { NavigationButton } from '@/ui/input/components/NavigationButton';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { VALIDATION_RULE_DEFAULT_ICON } from '@/validation-rules/constants/ValidationRuleDefaultIcon';
 import { useValidationRules } from '@/validation-rules/hooks/useValidationRules';
 
 const VALIDATION_RULE_TABLE_GRID_TEMPLATE_COLUMNS = '1fr 1fr 28px';
-
-const StyledContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[3]};
-`;
-
-const StyledTableContainer = styled.div`
-  border-bottom: 1px solid ${themeCssVariables.border.color.light};
-`;
 
 const StyledNameCell = styled.span`
   align-items: center;
@@ -53,12 +45,6 @@ const StyledEmpty = styled.div`
   padding: ${themeCssVariables.spacing[3]} ${themeCssVariables.spacing[2]};
 `;
 
-const StyledButtonContainer = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  padding-top: ${themeCssVariables.spacing[2]};
-`;
-
 type SettingsObjectValidationRulesSectionProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   isReadOnly: boolean;
@@ -78,83 +64,81 @@ export const SettingsObjectValidationRulesSection = ({
   const objectNamePlural = objectMetadataItem.namePlural;
 
   return (
-    <StyledContent>
-      <StyledTableContainer>
-        <Table>
-          <TableRow
-            gridTemplateColumns={VALIDATION_RULE_TABLE_GRID_TEMPLATE_COLUMNS}
-          >
-            <TableHeader>{t`Name`}</TableHeader>
-            <TableHeader>{t`Status`}</TableHeader>
-            <TableHeader />
-          </TableRow>
-          <TableBody>
-            {validationRules.length === 0 ? (
-              <StyledEmpty>{t`No rules yet`}</StyledEmpty>
-            ) : (
-              validationRules.map((validationRule) => {
-                const RuleIcon = getIcon(
-                  validationRule.icon ?? VALIDATION_RULE_DEFAULT_ICON,
-                );
+    <>
+      <Table>
+        <TableRow
+          gridTemplateColumns={VALIDATION_RULE_TABLE_GRID_TEMPLATE_COLUMNS}
+        >
+          <TableHeader>{t`Name`}</TableHeader>
+          <TableHeader>{t`Status`}</TableHeader>
+          <TableHeader />
+        </TableRow>
+        <TableBody>
+          {validationRules.length === 0 ? (
+            <StyledEmpty>{t`No rules yet`}</StyledEmpty>
+          ) : (
+            validationRules.map((validationRule) => {
+              const RuleIcon = getIcon(
+                validationRule.icon ?? VALIDATION_RULE_DEFAULT_ICON,
+              );
 
-                return (
-                  <TableRow
-                    key={validationRule.id}
-                    gridTemplateColumns={
-                      VALIDATION_RULE_TABLE_GRID_TEMPLATE_COLUMNS
-                    }
-                    to={getSettingsPath(SettingsPath.ObjectValidationRuleEdit, {
-                      objectNamePlural,
-                      validationRuleId: validationRule.id,
-                    })}
+              return (
+                <TableRow
+                  key={validationRule.id}
+                  gridTemplateColumns={
+                    VALIDATION_RULE_TABLE_GRID_TEMPLATE_COLUMNS
+                  }
+                  to={getSettingsPath(SettingsPath.ObjectValidationRuleEdit, {
+                    objectNamePlural,
+                    validationRuleId: validationRule.id,
+                  })}
+                >
+                  <TableCell
+                    color={themeCssVariables.font.color.primary}
+                    minWidth="0"
+                    overflow="hidden"
                   >
-                    <TableCell
-                      color={themeCssVariables.font.color.primary}
-                      minWidth="0"
-                      overflow="hidden"
-                    >
-                      <StyledNameCell>
-                        <RuleIcon size={theme.icon.size.md} />
-                        <StyledName>{validationRule.name}</StyledName>
-                      </StyledNameCell>
-                    </TableCell>
-                    <TableCell>
-                      {validationRule.isActive ? (
-                        <Status color="green">{t`Active`}</Status>
-                      ) : (
-                        <Status color="gray">{t`Inactive`}</Status>
-                      )}
-                    </TableCell>
-                    <TableCell
-                      align="center"
-                      padding={`0 ${themeCssVariables.spacing[1]} 0 0`}
-                    >
-                      <StyledIconChevronRightContainer>
-                        <IconChevronRight
-                          size={theme.icon.size.md}
-                          stroke={theme.icon.stroke.sm}
-                        />
-                      </StyledIconChevronRightContainer>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-      </StyledTableContainer>
-      {!isReadOnly && (
-        <StyledButtonContainer>
+                    <StyledNameCell>
+                      <RuleIcon size={theme.icon.size.md} />
+                      <StyledName>{validationRule.name}</StyledName>
+                    </StyledNameCell>
+                  </TableCell>
+                  <TableCell>
+                    {validationRule.isActive ? (
+                      <Status color="green">{t`Active`}</Status>
+                    ) : (
+                      <Status color="gray">{t`Inactive`}</Status>
+                    )}
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    padding={`0 ${themeCssVariables.spacing[1]} 0 0`}
+                  >
+                    <StyledIconChevronRightContainer>
+                      <IconChevronRight
+                        size={theme.icon.size.md}
+                        stroke={theme.icon.stroke.sm}
+                      />
+                    </StyledIconChevronRightContainer>
+                  </TableCell>
+                </TableRow>
+              );
+            })
+          )}
+        </TableBody>
+      </Table>
+      <TableFooter>
+        {!isReadOnly && (
           <NavigationButton
-            to={getSettingsPath(SettingsPath.ObjectNewValidationRule, {
+            to={getSettingsPath(SettingsPath.ObjectValidationRuleNew, {
               objectNamePlural,
             })}
             startIcon={<IconPlus />}
             size="sm"
             variant="outline"
           >{t`Add rule`}</NavigationButton>
-        </StyledButtonContainer>
-      )}
-    </StyledContent>
+        )}
+      </TableFooter>
+    </>
   );
 };

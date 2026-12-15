@@ -10,6 +10,7 @@ export const SEARCH_FIELDS_BY_STANDARD_OBJECT_NAME = {
   agentTurn: [],
   agentMessage: [],
   agentMessagePart: [],
+  agentMessageReaction: [],
   attachment: [{ name: 'name', type: FieldMetadataType.TEXT }],
   blocklist: [{ name: 'handle', type: FieldMetadataType.TEXT }],
   calendarChannelEventAssociation: [
@@ -18,6 +19,9 @@ export const SEARCH_FIELDS_BY_STANDARD_OBJECT_NAME = {
   calendarEvent: [{ name: 'title', type: FieldMetadataType.TEXT }],
   calendarEventTarget: [{ name: 'id', type: FieldMetadataType.UUID }],
   calendarEventParticipant: [{ name: 'handle', type: FieldMetadataType.TEXT }],
+  call: [{ name: 'title', type: FieldMetadataType.TEXT }],
+  callParticipant: [{ name: 'handle', type: FieldMetadataType.TEXT }],
+  callTarget: [{ name: 'id', type: FieldMetadataType.UUID }],
   callRecording: [{ name: 'title', type: FieldMetadataType.TEXT }],
   campaignDelivery: [],
   company: [
@@ -52,6 +56,7 @@ export const SEARCH_FIELDS_BY_STANDARD_OBJECT_NAME = {
     { name: 'phones', type: FieldMetadataType.PHONES },
     { name: 'jobTitle', type: FieldMetadataType.TEXT },
   ],
+  accessGroup: [],
   recordShare: [],
   shortLink: [],
   task: [
@@ -62,10 +67,7 @@ export const SEARCH_FIELDS_BY_STANDARD_OBJECT_NAME = {
   timelineActivity: [
     { name: 'linkedRecordCachedName', type: FieldMetadataType.TEXT },
   ],
-  workflow: [{ name: 'name', type: FieldMetadataType.TEXT }],
-  workflowAutomatedTrigger: [{ name: 'id', type: FieldMetadataType.UUID }],
   workflowRun: [{ name: 'name', type: FieldMetadataType.TEXT }],
-  workflowVersion: [{ name: 'name', type: FieldMetadataType.TEXT }],
   workspaceMember: [
     { name: 'name', type: FieldMetadataType.FULL_NAME },
     { name: 'userEmail', type: FieldMetadataType.TEXT },

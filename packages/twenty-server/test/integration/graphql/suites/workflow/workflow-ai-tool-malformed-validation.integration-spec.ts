@@ -50,13 +50,14 @@ const buildCreateRecordStep = (objectRecord: Record<string, unknown>) => ({
   },
 });
 
-const createCompleteWorkflow = (
+const saveWorkflow = (
   step: ReturnType<typeof buildCreateRecordStep>,
+  name = `AI malformed test ${randomUUID().slice(0, 8)}`,
 ) =>
   callMcpTool('execute_tool', {
-    toolName: 'create_complete_workflow',
+    toolName: 'save_workflow',
     arguments: {
-      name: `AI malformed test ${randomUUID().slice(0, 8)}`,
+      name,
       trigger: {
         name: 'Manual Trigger',
         type: 'MANUAL',
@@ -90,9 +91,12 @@ describe('Workflow AI tool validation (e2e)', () => {
     }
   });
 
-  it('reports a failure (does not crash) when create_complete_workflow carries a bare-string rich text', async () => {
-    const result = await createCompleteWorkflow(
+  it('reports a failure (does not crash) when save_workflow carries a bare-string rich text', async () => {
+    const name = `AI malformed test ${randomUUID().slice(0, 8)}`;
+
+    const result = await saveWorkflow(
       buildCreateRecordStep({ bodyV2: 'a plain string' }),
+      name,
     );
 
     expect(result.isError).toBe(true);
@@ -101,10 +105,52 @@ describe('Workflow AI tool validation (e2e)', () => {
 
     expect(payload.success).toBe(false);
     expect(payload.error).toMatch(/rich text/i);
+
+    const leftoverCoreWorkflows = await global.testDataSource.query(
+      `SELECT id FROM core."workflow" WHERE name = $1`,
+      [name],
+    );
+
+    expect(leftoverCoreWorkflows).toEqual([]);
+  });
+
+  it('creates nothing when an edge points to an unknown step', async () => {
+    const name = `AI dangling edge test ${randomUUID().slice(0, 8)}`;
+    const step = buildCreateRecordStep({});
+
+    const result = await callMcpTool('execute_tool', {
+      toolName: 'save_workflow',
+      arguments: {
+        name,
+        trigger: {
+          name: 'Manual Trigger',
+          type: 'MANUAL',
+          settings: { outputSchema: {} },
+          nextStepIds: [],
+        },
+        steps: [step],
+        edges: [
+          { source: 'trigger', target: step.id },
+          { source: step.id, target: randomUUID() },
+        ],
+      },
+    });
+
+    const payload = parsePayload(result);
+
+    expect(payload.success).toBe(false);
+    expect(payload.error).toMatch(/not found/i);
+
+    const leftoverCoreWorkflows = await global.testDataSource.query(
+      `SELECT id FROM core."workflow" WHERE name = $1`,
+      [name],
+    );
+
+    expect(leftoverCoreWorkflows).toEqual([]);
   });
 
   it('creates the workflow when the rich text is a valid object', async () => {
-    const result = await createCompleteWorkflow(
+    const result = await saveWorkflow(
       buildCreateRecordStep({ bodyV2: { markdown: 'hello', blocknote: null } }),
     );
 
@@ -119,7 +165,7 @@ describe('Workflow AI tool validation (e2e)', () => {
   });
 
   it('creates the workflow when a record step is incomplete (fields not filled in)', async () => {
-    const result = await createCompleteWorkflow(buildCreateRecordStep({}));
+    const result = await saveWorkflow(buildCreateRecordStep({}));
 
     const payload = parsePayload(result);
 

@@ -73,14 +73,29 @@ const EXTERNAL_LINK_OWNERS = new Set([
 // src/icons/twenty-logo.tsx for the mockup's brand-image-by-URL path).
 const PUBLIC_SVG_BRAND_FILES = new Set([
   'public/images/logo-bar/otiima.svg',
-  'public/images/logo-bar/civicactions.svg',
-  'public/images/logo-bar/fora.svg',
+  'public/images/logo-bar/zabka.svg',
+  'public/images/logo-bar/faz.svg',
   'public/images/logo-bar/wazoku.svg',
+  'public/images/pricing/plans/apps/call-recorder.svg',
+  'public/images/shared/companies/logos/anthropic-ivory.svg',
+  'public/images/shared/companies/logos/google.svg',
   'public/images/shared/companies/logos/linear.svg',
+  'public/images/shared/companies/logos/microsoft.svg',
+  'public/images/shared/companies/logos/openai-white.svg',
   'public/images/shared/companies/logos/twenty.svg',
   // The halftone studio's default image input: fetched at runtime as an
   // <img> and fed through the halftone shader, not rendered as an icon glyph.
   'public/images/shared/halftone/twenty-logo.svg',
+  // Mock brand marks of the creator payout visual's made-up teams.
+  'public/images/partners/creator-referrals/aperture.svg',
+  'public/images/partners/creator-referrals/archway.svg',
+  'public/images/partners/creator-referrals/daybreak.svg',
+  'public/images/partners/creator-referrals/fieldwork.svg',
+  'public/images/partners/creator-referrals/folio.svg',
+  'public/images/partners/creator-referrals/margin-press.svg',
+  'public/images/partners/creator-referrals/northline.svg',
+  'public/images/partners/creator-referrals/parcel-studio.svg',
+  'public/images/partners/creator-referrals/switchyard.svg',
 ]);
 // Root README documentation assets: the repo's top-level README.md embeds
 // these SVGs by URL. They are not site UI (so not src/icons components) nor
@@ -96,9 +111,12 @@ const PUBLIC_SVG_README_DOC_PATHS = [
 // where layout is genuinely multi-axis (wrapping rows, multi-column
 // tracks) — listed here explicitly.
 const ROW_GAP_MULTI_AXIS_FILES = new Set([
+  'sections/affiliate-program/AffiliateIntegratorStrip.tsx',
+  'sections/affiliate-program/AffiliateProgramTerms.tsx',
   'sections/case-study-detail/CaseStudyHero.tsx',
   'sections/faq/Faq.tsx',
   'sections/faq/FaqItems.tsx',
+  'sections/partner-programs/IntegratorLedger.tsx',
   'sections/pricing-plans/PricingBoard.tsx',
   'sections/problem/Problem.tsx',
   'sections/releases-feed/ReleasesFeed.tsx',
@@ -106,7 +124,7 @@ const ROW_GAP_MULTI_AXIS_FILES = new Set([
   'sections/home-stepper/HomeStepper.tsx',
   'sections/partner-lead/PartnerBecomeStrip.tsx',
   'sections/partner-lead/PartnerServicesExplainer.tsx',
-  'sections/testimonials/PartnerTestimonialsCarousel.tsx',
+  'sections/partner-programs/ProgramStrip.tsx',
   'sections/testimonials/TestimonialsCarousel.tsx',
   'sections/trusted-by/TrustedBy.tsx',
   'sections/why-twenty-editorial/Editorial.tsx',

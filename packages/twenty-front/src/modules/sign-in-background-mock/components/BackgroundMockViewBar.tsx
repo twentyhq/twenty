@@ -1,9 +1,9 @@
 import { styled } from '@linaria/react';
-
 import { TopBar } from '@/ui/layout/top-bar/components/TopBar';
-import { TintedIconTile } from 'twenty-ui/components/data-display';
+import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { IconBuildingSkyscraper, IconChevronDown } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
+import { useLingui } from '@lingui/react/macro';
 
 const StyledViewPicker = styled.div`
   align-items: center;
@@ -30,17 +30,15 @@ const StyledRightAction = styled.div`
 `;
 
 export const BackgroundMockViewBar = () => {
+  const { t } = useLingui();
   const theme = useTheme();
 
   return (
     <TopBar
       leftComponent={
         <StyledViewPicker>
-          <TintedIconTile
-            icon={<IconBuildingSkyscraper size={theme.icon.size.md} />}
-            color="blue"
-          />
-          <span>All Companies</span>
+          <ColoredIcon Icon={IconBuildingSkyscraper} color="blue" />
+          <span>{t`All Companies`}</span>
           <StyledViewPickerCount>· 599</StyledViewPickerCount>
           <IconChevronDown
             size={theme.icon.size.sm}
@@ -50,9 +48,9 @@ export const BackgroundMockViewBar = () => {
       }
       rightComponent={
         <>
-          <StyledRightAction>Filter</StyledRightAction>
-          <StyledRightAction>Sort</StyledRightAction>
-          <StyledRightAction>Options</StyledRightAction>
+          <StyledRightAction>{t`Filter`}</StyledRightAction>
+          <StyledRightAction>{t`Sort`}</StyledRightAction>
+          <StyledRightAction>{t`Options`}</StyledRightAction>
         </>
       }
     />

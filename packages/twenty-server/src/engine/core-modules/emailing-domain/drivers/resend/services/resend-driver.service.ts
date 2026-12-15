@@ -39,6 +39,10 @@ export class ResendDriver implements EmailingDomainDriverInterface {
     private readonly unsubscribeContentService: UnsubscribeContentService,
   ) {}
 
+  async assertDomainIsAvailableOrThrow(
+    _input: EmailingDomainResourceInput,
+  ): Promise<void> {}
+
   // Resend domains are account-level; workspace attribution travels on each send as a tag.
   async provisionWorkspace(workspaceId: string): Promise<void> {
     this.logger.log(
@@ -54,6 +58,12 @@ export class ResendDriver implements EmailingDomainDriverInterface {
 
   async registerDomain(_input: EmailingDomainResourceInput): Promise<void> {
     // the return-path subdomain is configured by Resend at domain creation
+  }
+
+  async retryVerification(input: EmailingDomainResourceInput): Promise<void> {
+    this.logger.log(
+      `Resend re-verifies ${input.domain} on every verifyDomain call, nothing to retry`,
+    );
   }
 
   async verifyDomain(
@@ -100,21 +110,9 @@ export class ResendDriver implements EmailingDomainDriverInterface {
   }
 
   async cleanupDomain(input: EmailingDomainResourceInput): Promise<void> {
-    const domain = await this.findDomainByName(input.domain);
-
-    if (!isDefined(domain)) {
-      return;
-    }
-
-    await this.resendApiClientService.deleteDomain(domain.id).catch((error) => {
-      if (
-        error instanceof EmailingDomainDriverException &&
-        error.code === EmailingDomainDriverExceptionCode.NOT_FOUND
-      ) {
-        return;
-      }
-      throw error;
-    });
+    this.logger.log(
+      `Keeping Resend domain ${input.domain}: Resend domains are account-level and may be used by other applications`,
+    );
   }
 
   async sendEmail(

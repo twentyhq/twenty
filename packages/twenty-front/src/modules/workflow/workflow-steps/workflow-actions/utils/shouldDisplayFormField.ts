@@ -1,10 +1,12 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { isHiddenSystemField } from '@/object-metadata/utils/isHiddenSystemField';
+import { isConfiguredJunctionRelationField } from '@/object-record/record-field/ui/utils/junction/isConfiguredJunctionRelationField';
 import {
   type WorkflowActionType,
   type WorkflowTriggerType,
 } from '@/workflow/types/Workflow';
 import { CustomError } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 const SUPPORTED_FORM_FIELD_TYPES = [
@@ -51,7 +53,8 @@ export const shouldDisplayFormField = ({
     case 'CREATE_RECORD':
     case 'UPDATE_RECORD':
       return (
-        !isNotSupportedRelation &&
+        (!isNotSupportedRelation ||
+          isConfiguredJunctionRelationField(fieldMetadataItem)) &&
         (fieldMetadataItem.isUIEditable ?? true) &&
         !isHiddenSystemField(fieldMetadataItem) &&
         fieldMetadataItem.isActive
@@ -78,7 +81,7 @@ export const shouldDisplayFormField = ({
       );
     default:
       throw new CustomError(
-        `Action "${actionType}" is not supported`,
+        doNotTranslate(`Action "${actionType}" is not supported`),
         'UNSUPPORTED_ACTION_TYPE',
       );
   }

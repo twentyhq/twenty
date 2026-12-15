@@ -4,6 +4,7 @@ import { computeAiAgentOutputSchema } from 'src/modules/workflow/workflow-builde
 import { isDefined } from 'twenty-shared/utils';
 
 import {
+  type WorkflowManifestEventReference,
   type WorkflowManifestReferences,
   type WorkflowManifestObjectReference,
   type WorkflowManifestFieldReference,
@@ -16,11 +17,13 @@ export const prepareWorkflowManifestReferences = ({
   existingAllFlatEntityMaps,
   ownerApplicationId,
   idByUniversalIdentifierByMetadataName,
+  canReferenceOtherApplicationsWorkflowActions = false,
 }: {
   toAllUniversalFlatEntityMaps: AllFlatEntityMaps;
   existingAllFlatEntityMaps: AllFlatEntityMaps;
   ownerApplicationId: string;
   idByUniversalIdentifierByMetadataName: IdByUniversalIdentifierByMetadataName;
+  canReferenceOtherApplicationsWorkflowActions?: boolean;
 }): WorkflowManifestReferences => {
   const logicFunctionOutputSchemaByUniversalIdentifier = new Map<
     string,
@@ -40,7 +43,45 @@ export const prepareWorkflowManifestReferences = ({
     string,
     WorkflowManifestFieldReference
   >();
+  const eventByUniversalIdentifier = new Map<
+    string,
+    WorkflowManifestEventReference
+  >();
 
+  for (const event of Object.values(
+    toAllUniversalFlatEntityMaps.flatEventMetadataMaps.byUniversalIdentifier,
+  )) {
+    if (isDefined(event)) {
+      eventByUniversalIdentifier.set(event.universalIdentifier, event);
+    }
+  }
+
+  if (canReferenceOtherApplicationsWorkflowActions) {
+    for (const logicFunction of Object.values(
+      existingAllFlatEntityMaps.flatLogicFunctionMaps.byUniversalIdentifier,
+    )) {
+      if (
+        !isDefined(logicFunction) ||
+        logicFunction.applicationId === ownerApplicationId ||
+        isDefined(logicFunction.deletedAt) ||
+        !isDefined(logicFunction.workflowActionTriggerSettings)
+      ) {
+        continue;
+      }
+      const declaredOutputSchema =
+        logicFunction.workflowActionTriggerSettings.outputSchema;
+      if (isDefined(declaredOutputSchema)) {
+        logicFunctionOutputSchemaByUniversalIdentifier.set(
+          logicFunction.universalIdentifier,
+          inputSchemaToOutputSchema(declaredOutputSchema),
+        );
+      }
+      logicFunctionIdByUniversalIdentifier.set(
+        logicFunction.universalIdentifier,
+        logicFunction.id,
+      );
+    }
+  }
   for (const logicFunction of Object.values(
     toAllUniversalFlatEntityMaps.flatLogicFunctionMaps.byUniversalIdentifier,
   )) {
@@ -135,5 +176,6 @@ export const prepareWorkflowManifestReferences = ({
     agentIdByUniversalIdentifier,
     objectByUniversalIdentifier,
     fieldByUniversalIdentifier,
+    eventByUniversalIdentifier,
   };
 };

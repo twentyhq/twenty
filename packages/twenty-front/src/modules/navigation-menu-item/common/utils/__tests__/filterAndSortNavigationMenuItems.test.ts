@@ -31,41 +31,57 @@ describe('filterAndSortNavigationMenuItems', () => {
     isActive: true,
   } as EnrichedObjectMetadataItem;
 
-  const workflowRecordItem = {
+  const workflowRecordItem: NavigationMenuItem = {
     id: 'workflow-favorite-id',
     type: NavigationMenuItemType.RECORD,
     position: 0,
     targetRecordId: 'workflow-record-id',
+    isActive: true,
+    createdAt: '2021-01-01',
+    updatedAt: '2021-01-01',
     targetObjectMetadataId: 'workflow-metadata-id',
-    targetRecordIdentifier: { id: 'workflow-record-id', name: 'My workflow' },
-  } as unknown as NavigationMenuItem;
+    targetRecordIdentifier: {
+      id: 'workflow-record-id',
+      labelIdentifier: 'My workflow',
+    },
+  };
 
-  it('hides workflow record items when the workflow core index page is enabled', () => {
+  it('keeps native page items with a known key only', () => {
+    const workflowsNativePageItem = {
+      id: 'workflows-native-page-id',
+      type: NavigationMenuItemType.NATIVE_PAGE,
+      position: 0,
+      nativePageKey: 'workflows',
+    } as NavigationMenuItem;
+    const unknownNativePageItem = {
+      ...workflowsNativePageItem,
+      id: 'unknown-native-page-id',
+      nativePageKey: 'unknown',
+    } as NavigationMenuItem;
+
     expect(
       filterAndSortNavigationMenuItems(
-        [workflowRecordItem],
+        [workflowsNativePageItem, unknownNativePageItem],
         [],
-        [mockWorkflowObjectMetadataItem],
-        true,
+        [],
       ),
-    ).toEqual([]);
+    ).toEqual([workflowsNativePageItem]);
   });
 
-  it('keeps workflow record items when the workflow core index page is disabled', () => {
+  it('hides workflow record items', () => {
     expect(
       filterAndSortNavigationMenuItems(
         [workflowRecordItem],
         [],
         [mockWorkflowObjectMetadataItem],
-        false,
       ),
-    ).toEqual([workflowRecordItem]);
+    ).toEqual([]);
   });
 
   it('hides chat record items, which the chat menu lists', () => {
     const chatObjectMetadataItem = {
       id: 'chat-metadata-id',
-      nameSingular: 'agentChatThread',
+      nameSingular: 'inboxThread',
       isActive: true,
     } as EnrichedObjectMetadataItem;
     const chatRecordItem = {
@@ -81,33 +97,37 @@ describe('filterAndSortNavigationMenuItems', () => {
         [chatRecordItem],
         [],
         [chatObjectMetadataItem],
-        false,
       ),
     ).toEqual([]);
   });
 
-  it('keeps other objects record items when the workflow core index page is enabled', () => {
-    const personRecordItem = {
+  it('keeps other objects record items', () => {
+    const personRecordItem: NavigationMenuItem = {
       id: 'person-favorite-id',
       type: NavigationMenuItemType.RECORD,
       position: 0,
       targetRecordId: 'person-record-id',
+      isActive: true,
+      createdAt: '2021-01-01',
+      updatedAt: '2021-01-01',
       targetObjectMetadataId: 'metadata-id',
-      targetRecordIdentifier: { id: 'person-record-id', name: 'Jane' },
-    } as unknown as NavigationMenuItem;
+      targetRecordIdentifier: {
+        id: 'person-record-id',
+        labelIdentifier: 'Jane',
+      },
+    };
 
     expect(
       filterAndSortNavigationMenuItems(
         [personRecordItem],
         [],
         [mockObjectMetadataItem],
-        true,
       ),
     ).toEqual([personRecordItem]);
   });
 
   it('should return empty array when navigationMenuItems is empty', () => {
-    const result = filterAndSortNavigationMenuItems([], [], [], false);
+    const result = filterAndSortNavigationMenuItems([], [], []);
     expect(result).toEqual([]);
   });
 
@@ -123,7 +143,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       [navigationMenuItem],
       [mockView],
       [mockObjectMetadataItem],
-      false,
     );
 
     expect(result).toHaveLength(1);
@@ -142,7 +161,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       [navigationMenuItem],
       [],
       [mockObjectMetadataItem],
-      false,
     );
 
     expect(result).toEqual([]);
@@ -165,7 +183,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       [navigationMenuItem],
       [],
       [mockObjectMetadataItem],
-      false,
     );
 
     expect(result).toHaveLength(1);
@@ -184,7 +201,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       [navigationMenuItem],
       [],
       [mockObjectMetadataItem],
-      false,
     );
 
     expect(result).toEqual([]);
@@ -207,7 +223,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       [navigationMenuItem],
       [],
       [mockObjectMetadataItem],
-      false,
     );
 
     expect(result).toEqual([]);
@@ -254,7 +269,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       navigationMenuItems,
       [],
       [mockObjectMetadataItem],
-      false,
     );
 
     expect(result).toHaveLength(3);
@@ -276,7 +290,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       ],
       [],
       [],
-      false,
     );
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe('link-1');
@@ -294,7 +307,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       ],
       [],
       [mockObjectMetadataItem],
-      false,
     );
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe('obj-1');
@@ -312,7 +324,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       ],
       [],
       [mockObjectMetadataItem],
-      false,
     );
     expect(result).toEqual([]);
   });
@@ -335,7 +346,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       ],
       [],
       [inactiveObjectMetadataItem],
-      false,
     );
     expect(result).toEqual([]);
   });
@@ -365,7 +375,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       ],
       [viewForInactiveObject],
       [inactiveObjectMetadataItem],
-      false,
     );
     expect(result).toEqual([]);
   });
@@ -382,7 +391,6 @@ describe('filterAndSortNavigationMenuItems', () => {
       ],
       [],
       [],
-      false,
     );
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe('folder-1');

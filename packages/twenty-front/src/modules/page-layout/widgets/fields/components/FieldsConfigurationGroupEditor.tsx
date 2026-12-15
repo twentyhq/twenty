@@ -1,9 +1,11 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { Fragment, useRef } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { type DropdownDismissEvent } from 'twenty-ui/components/navigation';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { FieldsConfigurationEmptyGroupDropZone } from '@/page-layout/widgets/fields/components/FieldsConfigurationEmptyGroupDropZone';
 import { FieldsConfigurationFieldEditor } from '@/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor';
 import { FieldsConfigurationGroupDropdown } from '@/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown';
@@ -34,7 +36,7 @@ const StyledGroupContainer = styled.div<{ isDragging: boolean }>`
     isDragging ? themeCssVariables.background.primary : 'transparent'};
   border: 1px solid
     ${({ isDragging }) =>
-      isDragging ? themeCssVariables.color.blue : 'transparent'};
+      isDragging ? themeCssVariables.accent.accent9 : 'transparent'};
   border-radius: ${themeCssVariables.border.radius.md};
   display: flex;
   flex-direction: column;
@@ -48,7 +50,7 @@ const StyledGroupHeaderRow = styled.div`
   width: 100%;
 `;
 
-const StyledMenuItemDraggableWrapper = styled.div`
+const StyledGroupHeaderContent = styled.div`
   flex: 1;
   min-width: 0;
 `;
@@ -66,9 +68,14 @@ type FieldsConfigurationGroupEditorProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   isDragging: boolean;
   onAddGroup?: () => void;
-  onToggleFieldVisibility: (fieldMetadataId: string) => void;
+  onOpenFieldVisibility: (fieldMetadataItem: FieldMetadataItem) => void;
   onRenameGroup: (params: { groupId: string; newName: string }) => void;
   onDeleteGroup: (params: { groupId: string }) => void;
+  canCollapseGroupByDefault: boolean;
+  onToggleGroupCollapsedByDefault: (params: {
+    groupId: string;
+    isCollapsedByDefault: boolean;
+  }) => void;
   renamingGroupValue: string;
   onRenamingGroupValueChange: (value: string) => void;
   onStartRename: (params: { groupId: string; groupName: string }) => void;
@@ -78,9 +85,11 @@ export const FieldsConfigurationGroupEditor = ({
   group,
   isDragging,
   onAddGroup,
-  onToggleFieldVisibility,
+  onOpenFieldVisibility,
   onRenameGroup,
   onDeleteGroup,
+  canCollapseGroupByDefault,
+  onToggleGroupCollapsedByDefault,
   renamingGroupValue,
   onRenamingGroupValueChange,
   onStartRename,
@@ -119,11 +128,11 @@ export const FieldsConfigurationGroupEditor = ({
   return (
     <StyledGroupContainer isDragging={isDragging}>
       <StyledGroupHeaderRow>
-        <StyledMenuItemDraggableWrapper ref={groupHeaderRef}>
+        <StyledGroupHeaderContent ref={groupHeaderRef}>
           <DragDropItemSortableHandle fill>
             <FieldsConfigurationGroupDraggableHeader text={group.name} />
           </DragDropItemSortableHandle>
-        </StyledMenuItemDraggableWrapper>
+        </StyledGroupHeaderContent>
         <DropdownRoot
           dropdownId={renameDropdownId}
           type="panel"
@@ -148,6 +157,14 @@ export const FieldsConfigurationGroupEditor = ({
         <StyledDropdownContainer>
           <FieldsConfigurationGroupDropdown
             groupId={group.id}
+            canCollapseByDefault={canCollapseGroupByDefault}
+            isCollapsedByDefault={group.isCollapsedByDefault}
+            onToggleCollapsedByDefault={() =>
+              onToggleGroupCollapsedByDefault({
+                groupId: group.id,
+                isCollapsedByDefault: !group.isCollapsedByDefault,
+              })
+            }
             onStartRename={handleStartRename}
             onDelete={() => onDeleteGroup({ groupId: group.id })}
             onAddGroup={onAddGroup}
@@ -189,14 +206,13 @@ export const FieldsConfigurationGroupEditor = ({
                     orientation="horizontal"
                   >
                     <FieldsConfigurationFieldEditor
-                      field={{
-                        fieldMetadataId: field.fieldMetadataItem.id,
-                        position: field.position,
-                        isVisible: field.isVisible,
-                      }}
                       fieldMetadata={field.fieldMetadataItem}
-                      onToggleVisibility={() => {
-                        onToggleFieldVisibility(field.fieldMetadataItem.id);
+                      isVisible={field.isVisible}
+                      hasConditionalAvailability={isDefined(
+                        field.conditionalAvailability,
+                      )}
+                      onOpenVisibility={() => {
+                        onOpenFieldVisibility(field.fieldMetadataItem);
                       }}
                     />
                   </DragDropItemSortableCell>

@@ -9,6 +9,7 @@ import {
 import { buildDefaultFieldsWidgetGroups } from '@/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useViewById } from '@/views/hooks/useViewById';
+import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import {
   isDefined,
@@ -32,7 +33,7 @@ export const useFieldsWidgetEditorGroupsData = ({
   viewId,
   objectNameSingular,
 }: UseFieldsWidgetEditorGroupsDataParams) => {
-  const { view } = useViewById(viewId);
+  const { view, isViewLoading } = useViewById(viewId);
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
@@ -44,6 +45,7 @@ export const useFieldsWidgetEditorGroupsData = ({
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const workspaceCustomApplicationId =
     currentWorkspace?.workspaceCustomApplication?.id;
+  const { i18n } = useLingui();
 
   const result = useMemo<
     Pick<
@@ -51,7 +53,7 @@ export const useFieldsWidgetEditorGroupsData = ({
       'groups' | 'ungroupedFields' | 'editorMode'
     >
   >(() => {
-    if (!isDefined(objectMetadataItem)) {
+    if (!isDefined(objectMetadataItem) || isViewLoading) {
       return { groups: [], ungroupedFields: [], editorMode: 'ungrouped' };
     }
 
@@ -131,6 +133,7 @@ export const useFieldsWidgetEditorGroupsData = ({
               isVisible: viewField.isVisible,
               globalIndex: globalIndex++,
               viewFieldId: viewField.id,
+              conditionalAvailability: viewField.conditionalAvailability,
             };
           })
           .filter(isDefined);
@@ -140,6 +143,7 @@ export const useFieldsWidgetEditorGroupsData = ({
           name: group.name,
           position: group.position,
           isVisible: group.isVisible,
+          isCollapsedByDefault: group.isCollapsedByDefault,
           fields,
         };
       });
@@ -186,6 +190,7 @@ export const useFieldsWidgetEditorGroupsData = ({
             isVisible: viewField.isVisible,
             globalIndex: globalIndex++,
             viewFieldId: viewField.id,
+            conditionalAvailability: viewField.conditionalAvailability,
           };
         })
         .filter(isDefined);
@@ -223,8 +228,11 @@ export const useFieldsWidgetEditorGroupsData = ({
   }, [
     objectMetadataItem,
     view,
+    isViewLoading,
     labelIdentifierFieldMetadataItem,
     workspaceCustomApplicationId,
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    i18n.locale,
   ]);
 
   return {

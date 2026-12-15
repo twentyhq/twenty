@@ -1,4 +1,9 @@
-import { UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
+import {
+  UseFilters,
+  UseGuards,
+  UseInterceptors,
+  UsePipes,
+} from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
@@ -7,6 +12,7 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { BillingGraphqlApiExceptionFilter } from 'src/engine/core-modules/billing/filters/billing-graphql-api-exception.filter';
+import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { UsageLimitGraphqlApiExceptionFilter } from 'src/engine/core-modules/usage-limit/filters/usage-limit-graphql-api-exception.filter';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { AuthApiKey } from 'src/engine/decorators/auth/auth-api-key.decorator';
@@ -14,40 +20,48 @@ import { AuthApplication } from 'src/engine/decorators/auth/auth-application.dec
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
-import { SettingsPermissionGuard } from 'src/engine/guards/settings-permission.guard';
-import { AuthPrincipalGuard } from 'src/engine/guards/auth-principal.guard';
+import { GenerateInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/generate.input';
+import { GenerateResultDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/generate-result.dto';
 import { RunAgentInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/run-agent.input';
 import { RunAgentResultDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/run-agent-result.dto';
+import { StopGenerateInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/stop-generate.input';
 import { AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
+import { AiGenerateService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/ai-generate.service';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
+import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
 @UseGuards(
-  AuthPrincipalGuard({
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
+  AccessPolicyGuard({
+    authPrincipals: {
+      userSession: {
+        standard: true,
+        impersonated: true,
+        playground: true,
+        workspaceAgnostic: false,
+      },
+      apiKey: true,
+      oauthClient: true,
+      application: true,
     },
-    apiKey: true,
-    oauthClient: true,
-    application: true,
+    requiredPermissionFlags: [PermissionFlagType.AI],
   }),
-  SettingsPermissionGuard(PermissionFlagType.AI),
 )
 @UseInterceptors(AiGraphqlApiExceptionInterceptor)
 @UseFilters(
   UsageLimitGraphqlApiExceptionFilter,
   BillingGraphqlApiExceptionFilter,
   AuthGraphqlApiExceptionFilter,
+  ApplicationExceptionFilter,
 )
-// TODO(@abdulrahmancodes): install ResolverValidationPipe here; without it every
-// class-validator decorator on RunAgentInputDTO is inert. Enabling it rejects the
-// empty assistant turns the Slack app replays, so those callers go first.
+@UsePipes(ResolverValidationPipe)
 @MetadataResolver()
 export class AgentRunResolver {
-  constructor(private readonly agentRunService: AgentRunService) {}
+  constructor(
+    private readonly agentRunService: AgentRunService,
+    private readonly aiGenerateService: AiGenerateService,
+  ) {}
 
   @Mutation(() => RunAgentResultDTO)
   async runAgent(
@@ -69,5 +83,46 @@ export class AgentRunResolver {
       callerApiKey,
       input,
     });
+  }
+
+  @Mutation(() => GenerateResultDTO)
+  async generate(
+    @Args('input') input: GenerateInputDTO,
+    @AuthWorkspace() workspace: FlatWorkspace,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
+    @AuthApplication({ allowUndefined: true })
+    callerApplication: FlatApplication | undefined,
+    @AuthApiKey() callerApiKey: FlatApiKey | undefined,
+    @AuthWorkspaceMemberId()
+    workspaceMemberId: string | undefined,
+  ): Promise<GenerateResultDTO> {
+    return this.aiGenerateService.generate({
+      workspace,
+      requestUserWorkspaceId: userWorkspaceId ?? null,
+      requestWorkspaceMemberId: workspaceMemberId ?? null,
+      callerApplication,
+      callerApiKey,
+      input,
+    });
+  }
+
+  @Mutation(() => Boolean)
+  async stopGenerate(
+    @Args('input') input: StopGenerateInputDTO,
+    @AuthWorkspace() workspace: FlatWorkspace,
+    @AuthApplication({ allowUndefined: true })
+    callerApplication: FlatApplication | undefined,
+    @AuthWorkspaceMemberId()
+    workspaceMemberId: string | undefined,
+  ): Promise<boolean> {
+    await this.aiGenerateService.stop({
+      workspace,
+      callerApplication,
+      requestWorkspaceMemberId: workspaceMemberId ?? null,
+      runId: input.runId,
+    });
+
+    return true;
   }
 }

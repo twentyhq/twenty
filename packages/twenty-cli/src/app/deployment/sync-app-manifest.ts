@@ -1,6 +1,7 @@
 import { isString } from '@sniptt/guards';
-import { isPlainObject } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
 import { isSameUniversalIdentifier } from '@/app/is-same-universal-identifier';
 import { parseAppPlan } from '@/app/deployment/parse-app-plan';
 import { type ToolingBuild } from '@/app/types/tooling-result.type';
@@ -49,16 +50,25 @@ export const syncAppManifest = async ({
   signal,
 }: {
   build: ToolingBuild;
-  inferDeletionFromMissingEntities: boolean;
+  inferDeletionFromMissingEntities: boolean | undefined;
   target: ResolvedTarget;
   signal: AbortSignal;
 }) => {
   const applicationUniversalIdentifier = build.application.universalIdentifier;
-  const data = await createMetadataClient({ target, signal })
+  const data = await createMetadataClient({
+    target,
+    signal,
+    timeoutMilliseconds: APP_APPLY.SYNC_TIMEOUT_MILLISECONDS,
+  })
     .mutation({
       __name: 'SyncApplication',
       syncApplication: {
-        __args: { manifest: build.manifest, inferDeletionFromMissingEntities },
+        __args: {
+          manifest: build.manifest,
+          ...(isDefined(inferDeletionFromMissingEntities) && {
+            inferDeletionFromMissingEntities,
+          }),
+        },
         applicationUniversalIdentifier: true,
         actions: true,
       },

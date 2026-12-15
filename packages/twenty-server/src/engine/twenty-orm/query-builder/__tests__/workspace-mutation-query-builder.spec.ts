@@ -2,9 +2,10 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { TwentyOrmException } from 'src/engine/twenty-orm/exceptions/twenty-orm.exception';
-import { type CompiledStatement } from 'src/engine/twenty-orm/sql/utils/compile-named-parameters.util';
+import { type CompiledStatement } from 'src/engine/workspace-query-executor/utils/compile-named-parameters.util';
 import { WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { type WorkspaceTableShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
+import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
 
 const SCHEMA_NAME = 'workspace_1wgvd1injqtife6y4rvfbu3h5';
 
@@ -44,6 +45,10 @@ const personTableShape: WorkspaceTableShape = {
     id: buildColumn('id'),
     nameFirstName: buildColumn('nameFirstName', 'name'),
     jobTitle: buildColumn('jobTitle'),
+    data: {
+      ...buildColumn('data'),
+      fieldMetadataType: FieldMetadataType.RAW_JSON,
+    },
     companyId: buildColumn('companyId'),
     updatedAt: buildColumn('updatedAt'),
     deletedAt: buildColumn('deletedAt'),
@@ -52,6 +57,7 @@ const personTableShape: WorkspaceTableShape = {
     'id',
     'nameFirstName',
     'jobTitle',
+    'data',
     'companyId',
     'updatedAt',
     'deletedAt',
@@ -83,7 +89,7 @@ const buildBuilders = ({
         return rows;
       },
     },
-    objectRecordsPermissions: {},
+    recordReadRestrictions: NO_RECORD_READ_RESTRICTIONS,
     tableShapeByObjectMetadataId: () => companyTableShape,
     onBeforeExecute: () => undefined,
     formatResult: (records) => records as never,
@@ -209,6 +215,95 @@ describe('WorkspaceMutationQueryBuilder', () => {
     expect(values).toEqual(['Tech Lead', null, 'id-1']);
   });
 
+  it('should bind per-record values using the physical column types', () => {
+    const { selectQueryBuilder } = buildBuilders();
+
+    const [sql, values] = WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+      selectQueryBuilder.where('"person"."id" IN (:...ids)', {
+        ids: ['id-1', 'id-2'],
+      }),
+      'update',
+    )
+      .set([
+        { id: 'id-1', setColumns: { jobTitle: 'Tech Lead' } },
+        { id: 'id-2', setColumns: { jobTitle: null } },
+      ])
+      .returning(['id'])
+      .getQueryAndParameters();
+
+    expect(sql).toBe(
+      `UPDATE "${SCHEMA_NAME}"."person" AS "person" ` +
+        'SET "jobTitle" = "_recordValues"."jobTitle", "updatedAt" = CURRENT_TIMESTAMP ' +
+        `FROM (SELECT "_recordValues".* FROM (VALUES (COALESCE($1, (NULL::"${SCHEMA_NAME}"."person")."id"), COALESCE($2, (NULL::"${SCHEMA_NAME}"."person")."jobTitle")), ($3, $4)) AS "_recordValues" ("id", "jobTitle") ` +
+        `JOIN "${SCHEMA_NAME}"."person" AS "person" ON "person"."id" = "_recordValues"."id" ` +
+        'WHERE ("person"."id" IN ($5, $6)) ' +
+        'ORDER BY "person"."id" FOR NO KEY UPDATE OF "person") AS "_recordValues" ' +
+        'WHERE "person"."id" = "_recordValues"."id" ' +
+        'RETURNING "person"."id" AS "person_id"',
+    );
+    expect(values).toEqual(['id-1', 'Tech Lead', 'id-2', null, 'id-1', 'id-2']);
+  });
+
+  it('should preserve JSON null and SQL NULL across different key orders', () => {
+    const { selectQueryBuilder } = buildBuilders();
+    const [, values] = WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+      selectQueryBuilder,
+      'update',
+    )
+      .set([
+        { id: 'id-1', setColumns: { data: Infinity, jobTitle: 'A' } },
+        { id: 'id-2', setColumns: { jobTitle: 'B', data: null } },
+      ])
+      .getQueryAndParameters();
+
+    expect(values).toEqual(['id-1', 'null', 'A', 'id-2', null, 'B']);
+  });
+
+  it('should use the last set operation when a builder is reused', () => {
+    const { selectQueryBuilder } = buildBuilders();
+    const update = WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+      selectQueryBuilder.where('"person"."id" = :id', { id: 'id-1' }),
+      'update',
+    );
+    update.set([{ id: 'id-1', setColumns: { jobTitle: 'Old' } }]);
+
+    const [sql, values] = update
+      .set({ jobTitle: 'New' })
+      .getQueryAndParameters();
+
+    expect(sql).not.toContain('VALUES');
+    expect(values).toEqual(['New', 'id-1']);
+  });
+
+  it('should reject a per-record update when a later row sets different columns', () => {
+    const { selectQueryBuilder } = buildBuilders();
+
+    expect(() =>
+      WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+        selectQueryBuilder,
+        'update',
+      )
+        .set([
+          { id: 'id-1', setColumns: { jobTitle: null } },
+          { id: 'id-2', setColumns: { companyId: null } },
+        ])
+        .getQuery(),
+    ).toThrow('must set the same columns');
+  });
+
+  it('should reject a per-record update carrying no records', () => {
+    const { selectQueryBuilder } = buildBuilders();
+
+    expect(() =>
+      WorkspaceSelectQueryBuilder.toMutationQueryBuilder(
+        selectQueryBuilder.where('"person"."id" = :id', { id: 'id-1' }),
+        'update',
+      )
+        .set([])
+        .getQueryAndParameters(),
+    ).toThrow(TwentyOrmException);
+  });
+
   it('should return formatted rows from execute', async () => {
     const { selectQueryBuilder, executedStatements } = buildBuilders({
       rows: [{ person_id: 'id-1' }, { person_id: 'id-2' }],
@@ -259,7 +354,7 @@ describe('WorkspaceMutationQueryBuilder', () => {
     const selectQueryBuilder = new WorkspaceSelectQueryBuilder('person', {
       tableShape: shapeWithoutDeletedAt,
       executor: { execute: async () => [] },
-      objectRecordsPermissions: {},
+      recordReadRestrictions: NO_RECORD_READ_RESTRICTIONS,
       tableShapeByObjectMetadataId: () => companyTableShape,
       onBeforeExecute: () => undefined,
       formatResult: (records) => records as never,
@@ -320,7 +415,7 @@ describe('WorkspaceMutationQueryBuilder', () => {
     const selectQueryBuilder = new WorkspaceSelectQueryBuilder('person', {
       tableShape: shapeWithoutUpdatedAt,
       executor: { execute: async () => [] },
-      objectRecordsPermissions: {},
+      recordReadRestrictions: NO_RECORD_READ_RESTRICTIONS,
       tableShapeByObjectMetadataId: () => companyTableShape,
       onBeforeExecute: () => undefined,
       formatResult: (records) => records as never,

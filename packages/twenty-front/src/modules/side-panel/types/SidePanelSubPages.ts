@@ -4,4 +4,6 @@ export enum SidePanelSubPages {
   PageLayoutRecordTableFilter = 'page-layout-record-table-filter',
   PageLayoutRecordTableSort = 'page-layout-record-table-sort',
   PageLayoutFieldRelationTableFields = 'page-layout-field-relation-table-fields',
+  PageLayoutWidgetVisibility = 'page-layout-widget-visibility',
+  PageLayoutFieldVisibility = 'page-layout-field-visibility',
 }

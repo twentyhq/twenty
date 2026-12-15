@@ -1,17 +1,9 @@
-import {
-  FeatureFlagKey,
-  FieldMetadataType,
-  RelationType,
-} from 'twenty-shared/types';
+import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 import { getDeferredForeignKeyValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/get-deferred-foreign-key-validation.util';
-
-const FEATURE_FLAGS_ON = {
-  [FeatureFlagKey.IS_DEFERRED_WORKSPACE_MIGRATION_ACTIONS_ENABLED]: true,
-};
 
 const buildField = (
   overrides: Partial<FlatFieldMetadata> = {},
@@ -26,13 +18,11 @@ const buildField = (
   });
 
 const buildAction = (
-  flatEntity: FlatFieldMetadata,
-  relatedFlatFieldMetadata?: FlatFieldMetadata,
+  flatEntities: FlatFieldMetadata[],
 ): FlatCreateFieldAction => ({
   type: 'create',
   metadataName: 'fieldMetadata',
-  flatEntity,
-  relatedFlatFieldMetadata,
+  flatEntities,
 });
 
 describe('getDeferredForeignKeyValidation', () => {
@@ -41,8 +31,8 @@ describe('getDeferredForeignKeyValidation', () => {
 
     expect(
       getDeferredForeignKeyValidation({
-        flatAction: buildAction(flatEntity),
-        featureFlagsMap: FEATURE_FLAGS_ON,
+        flatAction: buildAction([flatEntity]),
+        shouldDeferActions: true,
       }),
     ).toEqual({
       name: 'validate_foreignKey',
@@ -60,17 +50,17 @@ describe('getDeferredForeignKeyValidation', () => {
 
     expect(
       getDeferredForeignKeyValidation({
-        flatAction: buildAction(oneToManySide, manyToOneSide),
-        featureFlagsMap: FEATURE_FLAGS_ON,
+        flatAction: buildAction([oneToManySide, manyToOneSide]),
+        shouldDeferActions: true,
       })?.payload.fieldMetadataId,
     ).toBe(manyToOneSide.id);
   });
 
-  it('should defer nothing when the flag is off', () => {
+  it('should defer nothing when actions run in process', () => {
     expect(
       getDeferredForeignKeyValidation({
-        flatAction: buildAction(buildField()),
-        featureFlagsMap: {},
+        flatAction: buildAction([buildField()]),
+        shouldDeferActions: false,
       }),
     ).toBeUndefined();
   });
@@ -78,15 +68,15 @@ describe('getDeferredForeignKeyValidation', () => {
   it('should defer nothing for a field without a join column', () => {
     expect(
       getDeferredForeignKeyValidation({
-        flatAction: buildAction(
+        flatAction: buildAction([
           buildField({
             universalIdentifier: 'name-field',
             name: 'name',
             type: FieldMetadataType.TEXT,
             settings: null,
           }),
-        ),
-        featureFlagsMap: FEATURE_FLAGS_ON,
+        ]),
+        shouldDeferActions: true,
       }),
     ).toBeUndefined();
   });

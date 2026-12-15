@@ -28,6 +28,7 @@ export const JsonObjectNode = ({
       }))}
       renderElementsCount={(count) => `{${count}}`}
       label={label}
+      value={value}
       Icon={IconCube}
       depth={depth}
       emptyElementsText={emptyObjectLabel}

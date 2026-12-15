@@ -1,4 +1,5 @@
 import { useKeyboardShortcutMenu } from '@/keyboard-shortcut-menu/hooks/useKeyboardShortcutMenu';
+import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { useHandleSidePanelEscape } from '@/side-panel/hooks/useHandleSidePanelEscape';
 import { useOpenAskAiPageInSidePanel } from '@/side-panel/hooks/useOpenAskAiPageInSidePanel';
@@ -19,6 +20,14 @@ export const useCommandMenuHotKeys = () => {
 
   const { closeKeyboardShortcutMenu } = useKeyboardShortcutMenu();
 
+  const isSettingsPage = useIsSettingsPage();
+
+  const searchAndAskAiHotkeysOptions = {
+    ignoreModifiers: true,
+    enableOnFormTags: !isSettingsPage,
+    enableOnContentEditable: !isSettingsPage,
+  };
+
   useGlobalHotkeys({
     keys: ['ctrl+k', 'meta+k'],
     callback: () => {
@@ -26,6 +35,7 @@ export const useCommandMenuHotKeys = () => {
       toggleSidePanelMenu();
     },
     containsModifier: true,
+    enableOnSettingsPage: true,
     dependencies: [closeKeyboardShortcutMenu, toggleSidePanelMenu],
   });
 
@@ -35,10 +45,9 @@ export const useCommandMenuHotKeys = () => {
       openRecordsSearchPage();
     },
     containsModifier: false,
+    enableOnSettingsPage: true,
     dependencies: [openRecordsSearchPage],
-    options: {
-      ignoreModifiers: true,
-    },
+    options: searchAndAskAiHotkeysOptions,
   });
 
   useGlobalHotkeys({
@@ -47,10 +56,9 @@ export const useCommandMenuHotKeys = () => {
       openAskAiPage({ resetNavigationStack: true });
     },
     containsModifier: false,
+    enableOnSettingsPage: true,
     dependencies: [openAskAiPage],
-    options: {
-      ignoreModifiers: true,
-    },
+    options: searchAndAskAiHotkeysOptions,
   });
 
   useHotkeysOnFocusedElement({

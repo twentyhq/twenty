@@ -2,6 +2,8 @@
 
 import type Stripe from 'stripe';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { transformStripeSubscriptionScheduleEventToDatabaseSubscriptionPhase } from 'src/engine/core-modules/billing-webhook/utils/transform-stripe-subscription-schedule-event-to-database-subscription-phase.util';
 import {
   type AutomaticTaxJson,
@@ -81,21 +83,21 @@ export const transformStripeSubscriptionEventToDatabaseSubscription = (
     cancellationDetails: toCancellationDetailsJson(
       subscription.cancellation_details,
     ),
-    endedAt: subscription.ended_at
+    endedAt: isDefined(subscription.ended_at)
       ? getDateFromTimestamp(subscription.ended_at)
-      : undefined,
-    trialStart: subscription.trial_start
+      : null,
+    trialStart: isDefined(subscription.trial_start)
       ? getDateFromTimestamp(subscription.trial_start)
-      : undefined,
-    trialEnd: subscription.trial_end
+      : null,
+    trialEnd: isDefined(subscription.trial_end)
       ? getDateFromTimestamp(subscription.trial_end)
-      : undefined,
-    cancelAt: subscription.cancel_at
+      : null,
+    cancelAt: isDefined(subscription.cancel_at)
       ? getDateFromTimestamp(subscription.cancel_at)
-      : undefined,
-    canceledAt: subscription.canceled_at
+      : null,
+    canceledAt: isDefined(subscription.canceled_at)
       ? getDateFromTimestamp(subscription.canceled_at)
-      : undefined,
+      : null,
   };
 };
 

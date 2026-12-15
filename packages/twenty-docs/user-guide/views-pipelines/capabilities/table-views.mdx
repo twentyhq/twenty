@@ -3,6 +3,8 @@ title: Table Views
 description: Display your data in a spreadsheet-like list format.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## About Table Views
 
 Table views display records in rows with customizable columns—like a spreadsheet. This is the default view type for most objects.
@@ -17,15 +19,15 @@ Table views display records in rows with customizable columns—like a spreadshe
 
 ### Group By a Select Field
 
-Organize records into collapsible groups based on a field of select type.
+Organize records into collapsible groups based on a field of select type. Grouping is not available on the default "All [Object Name]" view, so create a custom view first.
 <img src="/images/user-guide/table-views/table-group-by.png" style={{width:'100%'}}/>
 
 1. Click **Options**
 2. Select **Group**
 3. Choose a Select field
 4. Configure group order under **Options → Group → Sort**:
-   - **Alphabetical** or **Reverse alphabetical**
-   - **Manual order**: Drag groups under "Visible groups" to reorder
+   - **Alphabetical** or **Reverse Alphabetical**
+   - **Manual**: Drag groups under "Visible groups" to reorder
    - Click the **eye icon** next to a group to hide it
 
 **Use cases:**
@@ -57,3 +59,4 @@ Table views work best for:
 - [Fields and Columns](/user-guide/views-pipelines/capabilities/fields-and-columns) — configuring which fields to display
 - [Filters and Sorting](/user-guide/views-pipelines/capabilities/filters-and-sorting) — narrowing down records
 
+<PageBanner illustration="card-page-views" />

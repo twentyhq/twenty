@@ -11,7 +11,6 @@ import { validateJunctionTargetSettings } from 'src/engine/metadata-modules/flat
 import { validateMorphOrRelationFlatFieldJoinColumName } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-join-column-name.util';
 import { validateMorphOrRelationFlatFieldOnDelete } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util';
 import { type UniversalFlatEntityUpdate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-update.type';
-import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 
 type ValidateMorphOrRelationFlatFieldMetadataUpdatesArgs = Omit<
   FlatFieldMetadataTypeValidationArgs<MorphOrRelationFieldMetadataType>,
@@ -56,17 +55,10 @@ export const validateMorphOrRelationFlatFieldMetadataUpdates = ({
     ];
   }
 
-  const toSettings = update.universalSettings as
-    | UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>['universalSettings']
-    | undefined;
-  const fromSettings = fromFlatFieldMetadata.universalSettings;
+  const isNameUpdated =
+    isDefined(update.name) && update.name !== fromFlatFieldMetadata.name;
 
-  const isJoinColumnNameUpdated =
-    isDefined(toSettings?.joinColumnName) &&
-    isDefined(fromSettings.joinColumnName) &&
-    toSettings.joinColumnName !== fromSettings.joinColumnName;
-
-  if (isJoinColumnNameUpdated) {
+  if (isNameUpdated) {
     errors.push(
       ...validateMorphOrRelationFlatFieldJoinColumName({
         buildOptions,

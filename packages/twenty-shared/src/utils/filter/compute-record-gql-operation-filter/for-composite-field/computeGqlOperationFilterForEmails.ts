@@ -2,7 +2,7 @@ import {
   type CompositeFieldSubFieldName,
   type EmailsFilter,
   type PartialFieldMetadataItem,
-  ViewFilterOperand as RecordFilterOperand,
+  RecordFilterOperand,
   type RecordGqlOperationFilter,
 } from '@/types';
 import { CustomError } from '@/utils/errors';
@@ -58,7 +58,7 @@ export const computeGqlOperationFilterForEmails = ({
             return {
               [correspondingFieldMetadataItem.name]: {
                 additionalEmails: {
-                  like: `%${recordFilter.value}%`,
+                  ilike: `%${recordFilter.value}%`,
                 },
               } satisfies EmailsFilter,
             };
@@ -69,7 +69,7 @@ export const computeGqlOperationFilterForEmails = ({
                   not: {
                     [correspondingFieldMetadataItem.name]: {
                       additionalEmails: {
-                        like: `%${recordFilter.value}%`,
+                        ilike: `%${recordFilter.value}%`,
                       },
                     } satisfies EmailsFilter,
                   },
@@ -113,7 +113,7 @@ export const computeGqlOperationFilterForEmails = ({
           {
             [correspondingFieldMetadataItem.name]: {
               additionalEmails: {
-                like: `%${recordFilter.value}%`,
+                ilike: `%${recordFilter.value}%`,
               },
             } satisfies EmailsFilter,
           },
@@ -137,7 +137,7 @@ export const computeGqlOperationFilterForEmails = ({
                 not: {
                   [correspondingFieldMetadataItem.name]: {
                     additionalEmails: {
-                      like: `%${recordFilter.value}%`,
+                      ilike: `%${recordFilter.value}%`,
                     },
                   } satisfies EmailsFilter,
                 },

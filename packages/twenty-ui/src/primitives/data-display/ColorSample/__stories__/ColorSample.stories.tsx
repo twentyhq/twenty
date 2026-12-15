@@ -15,28 +15,35 @@ const meta: Meta<typeof ColorSample> = {
 export default meta;
 type Story = StoryObj<typeof ColorSample>;
 
-export const Default: Story = {
-  args: { 'aria-hidden': true },
-};
-
-export const Circle: Story = {
-  args: { variant: 'circle', role: 'img', 'aria-label': 'Green' },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('img', { name: 'Green' })).toHaveStyle({
-      width: '16px',
-      height: '16px',
-      borderRadius: '50%',
-    });
-  },
-};
-
-export const WithLabel: Story = {
+export const Display: Story = {
+  args: { colorName: 'red' },
   render: (args) => (
     <Text style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <ColorSample {...args} render={<span />} aria-hidden="true" />
       High priority
     </Text>
   ),
+};
+
+export const Default: Story = {
+  args: { role: 'img', 'aria-label': 'Green' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'Green' })).toHaveStyle({
+      width: '14px',
+      height: '14px',
+      borderRadius: '50%',
+    });
+  },
+};
+
+export const Medium: Story = {
+  args: { size: 'md', role: 'img', 'aria-label': 'Green' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'Green' })).toHaveStyle({
+      width: '16px',
+      height: '16px',
+    });
+  },
 };
 
 export const CustomColor: Story = {
@@ -55,7 +62,7 @@ export const CustomColor: Story = {
     await expect(swatch).toHaveStyle({
       backgroundColor: 'rgb(18, 52, 86)',
       width: '24px',
-      height: '16px',
+      height: '14px',
       borderWidth: '1px',
     });
   },

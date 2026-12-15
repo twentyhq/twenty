@@ -1,30 +1,25 @@
-import { Navigate, useParams } from 'react-router-dom';
-import {
-  AppPath,
-  CoreObjectNameSingular,
-  FeatureFlagKey,
-} from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { useContext } from 'react';
+import { useParams } from 'react-router-dom';
+import { isDefined } from 'twenty-shared/utils';
 
-import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { findCoreObjectShowPage } from '@/object-core/utils/findCoreObjectShowPage';
-import { isWorkspaceWorkflowVersionRouteHidden } from '@/object-core/workflows/utils/isWorkspaceWorkflowVersionRouteHidden';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { AiChatThreadPageContent } from '~/pages/ai-chat/AiChatThreadPageContent';
 import {
   type RecordShowPageParameters,
   RecordShowPageContent,
-} from '~/pages/object-record/RecordShowPageContent';
+} from '@/object-record/record-show/components/RecordShowPageContent';
+import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const RecordShowPage = () => {
   const parameters = useParams<RecordShowPageParameters>();
   const workspaceSurface = useWorkspaceSurface();
+  const pane = useContext(PaneContext);
+  const isSplitViewOpen = useAtomStateValue(isSplitViewOpenSelector);
   const { objectMetadataItems } = useObjectMetadataItems();
-  const isWorkflowCoreIndexPageEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_WORKFLOW_CORE_INDEX_PAGE_ENABLED,
-  );
 
   const isInSidePanel = workspaceSurface.type === 'side-panel';
   const isRouteObjectMetadataAvailable =
@@ -34,41 +29,16 @@ export const RecordShowPage = () => {
         objectMetadataItem.nameSingular === parameters.objectNameSingular,
     );
 
-  if (isInSidePanel && !isRouteObjectMetadataAvailable) {
-    return <WorkspaceRouteUnavailable />;
-  }
-
   if (
-    parameters.objectNameSingular === CoreObjectNameSingular.AgentChatThread &&
-    isDefined(parameters.objectRecordId)
+    !isRouteObjectMetadataAvailable &&
+    (isInSidePanel || (isDefined(pane) && isSplitViewOpen))
   ) {
-    // A chat's record page is the chat page, on its own route
-    if (!isInSidePanel) {
-      return (
-        <Navigate
-          replace
-          to={getAppPath(AppPath.AiChat, {
-            threadId: parameters.objectRecordId,
-          })}
-        />
-      );
-    }
-
-    return <AiChatThreadPageContent threadId={parameters.objectRecordId} />;
+    return <PanePageUnavailable />;
   }
 
-  if (
-    isWorkspaceWorkflowVersionRouteHidden({
-      objectNameSingular: parameters.objectNameSingular,
-      isWorkflowCoreIndexPageEnabled,
-    })
-  ) {
-    return <WorkspaceRouteUnavailable />;
-  }
-
-  const CoreObjectShowPage = isWorkflowCoreIndexPageEnabled
-    ? findCoreObjectShowPage(parameters.objectNameSingular)
-    : undefined;
+  const CoreObjectShowPage = findCoreObjectShowPage(
+    parameters.objectNameSingular,
+  );
 
   if (isDefined(CoreObjectShowPage) && isDefined(parameters.objectRecordId)) {
     return <CoreObjectShowPage objectRecordId={parameters.objectRecordId} />;

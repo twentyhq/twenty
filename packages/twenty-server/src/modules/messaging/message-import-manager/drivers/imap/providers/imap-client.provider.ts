@@ -7,7 +7,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { buildImapTlsOptions } from 'src/engine/core-modules/imap-smtp-caldav-connection/utils/build-imap-tls-options.util';
+import { buildMailServerCertificateOptions } from 'src/engine/core-modules/imap-smtp-caldav-connection/utils/build-mail-server-certificate-options.util';
 import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { ConnectedAccountTokenEncryptionService } from 'src/engine/metadata-modules/connected-account/services/connected-account-token-encryption.service';
 import {
@@ -25,6 +27,7 @@ export class ImapClientProvider {
 
   constructor(
     private readonly secureHttpClientService: SecureHttpClientService,
+    private readonly twentyConfigService: TwentyConfigService,
     private readonly connectedAccountTokenEncryptionService: ConnectedAccountTokenEncryptionService,
     @InjectRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
@@ -38,7 +41,7 @@ export class ImapClientProvider {
       return await this.createConnection(connectedAccount);
     } catch (error) {
       this.logger.error(
-        `Failed to establish IMAP connection for ${connectedAccount.handle}: ${error.message}`,
+        `Failed to establish IMAP connection for connected account ${connectedAccount.id}: ${error.message}`,
         error.stack,
       );
 
@@ -104,9 +107,12 @@ export class ImapClientProvider {
       },
       logger: false,
       disableIMAP4rev2: true,
-      tls: {
-        rejectUnauthorized: false,
-      },
+      tls: buildMailServerCertificateOptions({
+        host: imapParams.host,
+        isSelfSignedCertificateAllowed: this.twentyConfigService.get(
+          'IMAP_SMTP_ALLOW_SELF_SIGNED',
+        ),
+      }),
       connectionTimeout: ImapClientProvider.CONNECTION_TIMEOUT_MS,
       greetingTimeout: ImapClientProvider.GREETING_TIMEOUT_MS,
     });
@@ -114,7 +120,7 @@ export class ImapClientProvider {
     // ImapFlow is long-lived EventEmitter — missing 'error' listener crashes process on socket timeout.
     client.on('error', (error) => {
       this.logger.error(
-        `IMAP client error for ${connectedAccount.handle}: ${error.message}`,
+        `IMAP client error for connected account ${connectedAccount.id}: ${error.message}`,
         error.stack,
       );
     });
@@ -123,7 +129,7 @@ export class ImapClientProvider {
       await client.connect();
 
       this.logger.log(
-        `Connected to IMAP server for ${connectedAccount.handle}`,
+        `Connected to IMAP server for connected account ${connectedAccount.id}`,
       );
 
       return client;

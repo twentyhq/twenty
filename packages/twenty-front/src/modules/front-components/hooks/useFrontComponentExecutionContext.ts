@@ -1,12 +1,16 @@
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   buildFrontComponentStorageNamespace,
   clearFrontComponentStorage,
@@ -27,16 +31,15 @@ import {
 } from 'twenty-shared/types';
 
 import { serializePlainTextAsAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/serializePlainTextAsAdvancedTextEditorDocument';
-import { useOpenAskAiPageWithPreprompt } from '@/ai/hooks/useOpenAskAiPageWithPreprompt';
+import { useOpenAskAiPageWithPreprompt } from '@/ai-chat/composer/hooks/useOpenAskAiPageWithPreprompt';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { useCommandMenuConfirmationModal } from '@/command-menu-item/confirmation-modal/hooks/useCommandMenuConfirmationModal';
 import { useUnmountCommand } from '@/command-menu-item/engine-command/hooks/useUnmountEngineCommand';
 import { commandMenuItemProgressFamilyState } from '@/command-menu-item/states/commandMenuItemProgressFamilyState';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 import { getMediaFileExtension } from '@/front-components/media-session/utils/getMediaFileExtension';
+import { isNonEmptyBlob } from '@/front-components/utils/isNonEmptyBlob';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { useOpenComposeEmailInSidePanel } from '@/side-panel/hooks/useOpenComposeEmailInSidePanel';
@@ -47,13 +50,20 @@ import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isPageLayoutSidePanelPage } from '@/side-panel/pages/page-layout/utils/isPageLayoutSidePanelPage';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
+import { openRecordInPreferenceState } from '@/workspace-member/states/openRecordInPreferenceState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { useStore } from 'jotai';
-import { CustomError, getAppPath, isDefined } from 'twenty-shared/utils';
+import {
+  CustomError,
+  getAppPath,
+  isDefined,
+  isPlainObject,
+} from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { useToast } from 'twenty-ui/components/feedback';
-import { useIcons } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { FileFolder } from '~/generated-metadata/graphql';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
@@ -128,6 +138,7 @@ export const useFrontComponentExecutionContext = ({
   objectNameSingular,
   timelineActivityId,
   toolCall,
+  onToolCallApprovalAnswer,
   colorScheme,
 }: {
   frontComponentId: string;
@@ -138,6 +149,7 @@ export const useFrontComponentExecutionContext = ({
   objectNameSingular?: string;
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
+  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
   colorScheme: 'light' | 'dark';
 }): {
   executionContext: FrontComponentExecutionContext;
@@ -146,7 +158,9 @@ export const useFrontComponentExecutionContext = ({
 } => {
   const currentUser = useAtomStateValue(currentUserState);
   const navigateApp = useNavigateApp();
+  const location = useLocation();
   const store = useStore();
+  const contextStoreInstanceId = useContextStoreInstanceId();
   const { requestApplicationAccessTokenRefresh } =
     useFrontComponentApplicationTokenPair();
   const { openConfirmationModal } = useCommandMenuConfirmationModal();
@@ -188,32 +202,47 @@ export const useFrontComponentExecutionContext = ({
     queryParams,
     options,
   ) => {
-    if (to === AppPath.RecordShowPage) {
-      const targetObjectNameSingular = (
-        params as { objectNameSingular?: string | null } | undefined
-      )?.objectNameSingular;
+    const parentView = store.get(
+      contextStoreRecordShowParentViewComponentState.atomFamily({
+        instanceId: contextStoreInstanceId,
+      }),
+    );
 
-      const parentViewAtom =
-        contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
-        });
+    const destinationObjectNameSingular =
+      isDefined(params) && 'objectNameSingular' in params
+        ? params.objectNameSingular
+        : undefined;
 
-      const parentView = store.get(parentViewAtom);
+    const isDestinationInParentView =
+      to === AppPath.RecordShowPage &&
+      isDefined(parentView) &&
+      parentView.parentViewObjectNameSingular === destinationObjectNameSingular;
 
-      if (
-        isDefined(parentView) &&
-        isDefined(targetObjectNameSingular) &&
-        parentView.parentViewObjectNameSingular !== targetObjectNameSingular
-      ) {
-        store.set(parentViewAtom, undefined);
-      }
+    if (!isDestinationInParentView) {
+      navigateApp(
+        to as AppPath,
+        params as Parameters<typeof navigateApp>[1],
+        queryParams,
+        options,
+      );
+
+      return;
     }
 
     navigateApp(
       to as AppPath,
       params as Parameters<typeof navigateApp>[1],
       queryParams,
-      options,
+      {
+        ...options,
+        onDestinationPageInitialization: (destinationPageId) =>
+          store.set(
+            contextStoreRecordShowParentViewComponentState.atomFamily({
+              instanceId: destinationPageId,
+            }),
+            parentView,
+          ),
+      },
     );
   };
 
@@ -222,7 +251,7 @@ export const useFrontComponentExecutionContext = ({
       if ('to' in params) {
         if (params.to.includes(':') && !isDefined(params.params)) {
           throw new CustomError(
-            `Missing params for side-panel route: ${params.to}`,
+            doNotTranslate(`Missing params for side-panel route: ${params.to}`),
             'FRONT_COMPONENT_SIDE_PANEL_ROUTE_PARAMS_REQUIRED',
           );
         }
@@ -244,7 +273,7 @@ export const useFrontComponentExecutionContext = ({
 
         if (!isDefined(pageId)) {
           throw new CustomError(
-            `Unsupported side-panel route: ${pathWithHash}`,
+            doNotTranslate(`Unsupported side-panel route: ${pathWithHash}`),
             'FRONT_COMPONENT_UNSUPPORTED_SIDE_PANEL_ROUTE',
           );
         }
@@ -261,7 +290,7 @@ export const useFrontComponentExecutionContext = ({
 
         if (!isDefined(pageId)) {
           throw new CustomError(
-            `Unsupported side-panel route: ${params.path}`,
+            doNotTranslate(`Unsupported side-panel route: ${params.path}`),
             'FRONT_COMPONENT_UNSUPPORTED_SIDE_PANEL_ROUTE',
           );
         }
@@ -271,7 +300,9 @@ export const useFrontComponentExecutionContext = ({
 
       if (params.page === SidePanelPages.ViewRecords) {
         throw new CustomError(
-          'ViewRecords is no longer supported. Open AppPath.RecordIndexPage with typed params instead.',
+          doNotTranslate(
+            'ViewRecords is no longer supported. Open AppPath.RecordIndexPage with typed params instead.',
+          ),
           'FRONT_COMPONENT_VIEW_RECORDS_UNSUPPORTED',
         );
       }
@@ -294,11 +325,11 @@ export const useFrontComponentExecutionContext = ({
         const resolvedOpenRecordIn = resolveOpenRecordIn({
           objectOpenRecordIn:
             objectMetadataItem?.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
-          openRecordInPreference: OpenRecordIn.SIDE_PANEL,
-          canDisplaySidePanel: !isMobile,
+          openRecordInPreference: store.get(openRecordInPreferenceState.atom),
+          isMobile,
         });
 
-        if (resolvedOpenRecordIn === OpenRecordIn.RECORD_PAGE) {
+        if (resolvedOpenRecordIn !== OpenRecordIn.SIDE_PANEL) {
           if (isDefined(tab)) {
             setRecordPageActiveTabId({
               recordId,
@@ -398,7 +429,9 @@ export const useFrontComponentExecutionContext = ({
 
       if (isPageLayoutSidePanelPage(params.page)) {
         throw new CustomError(
-          `${params.page} edits the page layout it was opened from and cannot be opened by a front component`,
+          doNotTranslate(
+            `${params.page} edits the page layout it was opened from and cannot be opened by a front component`,
+          ),
           'FRONT_COMPONENT_PAGE_LAYOUT_SIDE_PANEL_PAGE_UNSUPPORTED',
         );
       }
@@ -440,7 +473,7 @@ export const useFrontComponentExecutionContext = ({
     }: EnqueueSnackbarParams) => {
       enqueueToast({
         children: message,
-        variant,
+        status: variant,
         duration,
         description: detailedMessage,
         dedupeKey,
@@ -465,6 +498,12 @@ export const useFrontComponentExecutionContext = ({
     colorScheme,
     // The host is always configured with APP_LOCALES, so this is a valid AppLocale.
     locale: i18n.locale as AppLocale,
+    location: {
+      pathname: location.pathname,
+      search: location.search,
+      hash: location.hash,
+      origin: window.location.origin,
+    },
   };
 
   const unmountFrontComponent: FrontComponentHostCommunicationApi['unmountFrontComponent'] =
@@ -486,6 +525,27 @@ export const useFrontComponentExecutionContext = ({
       }
 
       setCommandMenuItemProgress(Math.max(0, Math.min(100, progress)));
+    };
+
+  const answerToolCallApproval: FrontComponentHostCommunicationApi['answerToolCallApproval'] =
+    async (response) => {
+      if (
+        toolCall?.status !== 'approval-requested' ||
+        !isDefined(onToolCallApprovalAnswer) ||
+        !isPlainObject(response)
+      ) {
+        return;
+      }
+
+      const isValidAnswer =
+        response.decision === 'reject' ||
+        (response.decision === 'approve' &&
+          (!isDefined(response.arguments) ||
+            isPlainObject(response.arguments)));
+
+      if (isValidAnswer) {
+        onToolCallApprovalAnswer(response);
+      }
     };
 
   const copyToClipboard: FrontComponentHostCommunicationApi['copyToClipboard'] =
@@ -515,8 +575,7 @@ export const useFrontComponentExecutionContext = ({
     async (file, params) => {
       // Sandboxed input; fieldMetadataId is mandatory since a file uploaded outside a FILES field could never be attached and would leak.
       if (
-        !(file instanceof Blob) ||
-        file.size === 0 ||
+        !isNonEmptyBlob(file) ||
         !isDefined(params) ||
         !isNonEmptyString(params.fieldMetadataId)
       ) {
@@ -574,7 +633,7 @@ export const useFrontComponentExecutionContext = ({
   const requireStorageNamespace = (): string => {
     if (!isDefined(storageNamespace)) {
       throw new CustomError(
-        'Device storage requires a signed-in user',
+        doNotTranslate('Device storage requires a signed-in user'),
         'FRONT_COMPONENT_STORAGE_REQUIRES_SIGNED_IN_USER',
       );
     }
@@ -626,6 +685,7 @@ export const useFrontComponentExecutionContext = ({
       closeSidePanel,
       updateProgress,
       copyToClipboard,
+      answerToolCallApproval,
       uploadFile: hostUploadFile,
       storageSet,
       storageDelete,

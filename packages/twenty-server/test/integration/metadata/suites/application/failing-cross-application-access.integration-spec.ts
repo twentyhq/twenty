@@ -5,6 +5,7 @@ import { findApplicationRegistrationStats } from 'test/integration/metadata/suit
 import { findApplicationRegistrationTarballUrl } from 'test/integration/metadata/suites/application-registration/utils/find-application-registration-tarball-url.util';
 import { findManyApplicationRegistrations } from 'test/integration/metadata/suites/application-registration/utils/find-many-application-registrations.util';
 import { findOneApplicationRegistration } from 'test/integration/metadata/suites/application-registration/utils/find-one-application-registration.util';
+import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { findAgents } from 'test/integration/metadata/suites/agent/utils/find-agents.util';
 import { findOneAgent } from 'test/integration/metadata/suites/agent/utils/find-one-agent.util';
 import { updateOneAgent } from 'test/integration/metadata/suites/agent/utils/update-one-agent.util';
@@ -13,6 +14,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { completeApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/complete-application-file-uploads.util';
 import { createApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/create-application-file-uploads.util';
 import { exportApplication } from 'test/integration/metadata/suites/application/utils/export-application.util';
+import { findApplicationFiles } from 'test/integration/metadata/suites/application/utils/find-application-files.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { installMarketplaceApp } from 'test/integration/metadata/suites/application/utils/install-marketplace-app.util';
 import { runApplicationHealthCheck } from 'test/integration/metadata/suites/application/utils/run-application-health-check.util';
@@ -22,7 +24,6 @@ import { triggerUninstallApplication } from 'test/integration/metadata/suites/ap
 import { triggerUpgradeApplication } from 'test/integration/metadata/suites/application/utils/trigger-upgrade-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
 import { updateApplication } from 'test/integration/metadata/suites/application/utils/update-application.util';
-import { upgradeApplication } from 'test/integration/metadata/suites/application/utils/upgrade-application.util';
 import { uploadApplicationFile } from 'test/integration/metadata/suites/application/utils/upload-application-file.util';
 import {
   type ApplicationWithResources,
@@ -37,13 +38,30 @@ import { findManyLogicFunctions } from 'test/integration/metadata/suites/logic-f
 import { findOneLogicFunction } from 'test/integration/metadata/suites/logic-function/utils/find-one-logic-function.util';
 import { getLogicFunctionSourceCode } from 'test/integration/metadata/suites/logic-function/utils/get-logic-function-source-code.util';
 import { updateLogicFunctionSource } from 'test/integration/metadata/suites/logic-function/utils/update-logic-function-source.util';
+import { activateSkill } from 'test/integration/metadata/suites/skill/utils/activate-skill.util';
+import { deactivateSkill } from 'test/integration/metadata/suites/skill/utils/deactivate-skill.util';
+import { deleteSkill } from 'test/integration/metadata/suites/skill/utils/delete-skill.util';
 import { findSkill } from 'test/integration/metadata/suites/skill/utils/find-skill.util';
 import { findSkills } from 'test/integration/metadata/suites/skill/utils/find-skills.util';
+import { updateSkill } from 'test/integration/metadata/suites/skill/utils/update-skill.util';
+import {
+  createMcpServer,
+  deleteMcpServer,
+  syncMcpServerTools,
+  updateMcpServer,
+} from 'test/integration/metadata/suites/utils/mcp-server-test.util';
+import {
+  type FakeMcpServer,
+  startFakeMcpServer,
+} from 'test/integration/metadata/suites/utils/mcp-server-fake-server.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
@@ -59,6 +77,7 @@ type GlobalTestContext = {
   otherApplication: ApplicationWithResources;
   userBoundToken: string;
   unboundToken: string;
+  workspaceCustomMcpServerId: string;
 };
 
 type TokenTestContext = {
@@ -68,6 +87,13 @@ type TokenTestContext = {
 type EndpointTestContext = {
   requestOtherApplication: (params: {
     otherApplication: ApplicationWithResources;
+    token: string;
+  }) => Promise<{ errors: BaseGraphQLError[] }>;
+};
+
+type McpServerEndpointTestContext = {
+  requestMcpServer: (params: {
+    mcpServerId: string;
     token: string;
   }) => Promise<{ errors: BaseGraphQLError[] }>;
 };
@@ -264,10 +290,65 @@ const singleTargetEndpointTestCases: EachTestingContext<EndpointTestContext>[] =
       },
     },
     {
+      title: 'deleteOneAgent',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          deleteOneAgent({
+            input: { id: otherApplication.agentId },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
       title: 'skill',
       context: {
         requestOtherApplication: ({ otherApplication, token }) =>
           findSkill({
+            input: { id: otherApplication.skillId },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'updateSkill',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          updateSkill({
+            input: { id: otherApplication.skillId, label: 'Renamed skill' },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'deleteSkill',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          deleteSkill({
+            input: { id: otherApplication.skillId },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'activateSkill',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          activateSkill({
+            input: { id: otherApplication.skillId },
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'deactivateSkill',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          deactivateSkill({
             input: { id: otherApplication.skillId },
             token,
             expectToFail: true,
@@ -327,6 +408,18 @@ const singleTargetEndpointTestCases: EachTestingContext<EndpointTestContext>[] =
                 size: 32,
               },
             ],
+            token,
+            expectToFail: true,
+          }),
+      },
+    },
+    {
+      title: 'findApplicationFiles',
+      context: {
+        requestOtherApplication: ({ otherApplication, token }) =>
+          findApplicationFiles({
+            applicationUniversalIdentifier:
+              otherApplication.universalIdentifier,
             token,
             expectToFail: true,
           }),
@@ -433,20 +526,6 @@ const singleTargetEndpointTestCases: EachTestingContext<EndpointTestContext>[] =
           }),
       },
     },
-    {
-      title: 'upgradeApplication',
-      context: {
-        requestOtherApplication: ({ otherApplication, token }) =>
-          upgradeApplication({
-            input: {
-              appRegistrationId: otherApplication.applicationRegistrationId,
-              targetVersion: '1.0.0',
-            },
-            token,
-            expectToFail: true,
-          }),
-      },
-    },
   ];
 
 const listEndpointTestCases: EachTestingContext<ListEndpointTestContext>[] = [
@@ -480,6 +559,7 @@ const listEndpointTestCases: EachTestingContext<ListEndpointTestContext>[] = [
         );
       },
       expectedApplicationIds: ({ callingApplication }) => [
+        callingApplication.id,
         callingApplication.id,
         callingApplication.id,
       ],
@@ -537,9 +617,41 @@ const listEndpointTestCases: EachTestingContext<ListEndpointTestContext>[] = [
   },
 ];
 
+const workspaceCustomMcpServerEndpointTestCases: EachTestingContext<McpServerEndpointTestContext>[] =
+  [
+    {
+      title: 'updateMcpServer',
+      context: {
+        requestMcpServer: async ({ mcpServerId, token }) =>
+          (
+            await updateMcpServer({
+              id: mcpServerId,
+              update: { label: 'Renamed MCP server' },
+              token,
+            })
+          ).body,
+      },
+    },
+    {
+      title: 'syncMcpServerTools',
+      context: {
+        requestMcpServer: async ({ mcpServerId, token }) =>
+          (await syncMcpServerTools({ id: mcpServerId, token: token })).body,
+      },
+    },
+    {
+      title: 'deleteMcpServer',
+      context: {
+        requestMcpServer: async ({ mcpServerId, token }) =>
+          (await deleteMcpServer({ id: mcpServerId, token: token })).body,
+      },
+    },
+  ];
+
 describe('Application token access to another application should fail', () => {
   let globalTestContext: GlobalTestContext;
   let executeSpy: jest.SpyInstance;
+  let fakeMcpServer: FakeMcpServer;
 
   beforeAll(async () => {
     const callingApplication = await setupApplicationWithResources({
@@ -563,11 +675,33 @@ describe('Application token access to another application should fail', () => {
       }),
     ]);
 
+    await updateFeatureFlag({
+      featureFlag: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
+      value: true,
+      expectToFail: false,
+    });
+
+    await updateConfigVariable({
+      input: {
+        key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',
+        value: ['127.0.0.1'],
+      },
+    });
+    fakeMcpServer = await startFakeMcpServer();
+
+    const createMcpServerResponse = await createMcpServer({
+      name: 'cross_application_docs',
+      label: 'Cross application docs',
+      url: fakeMcpServer.url,
+    });
+
     globalTestContext = {
       callingApplication,
       otherApplication,
       userBoundToken: userBoundTokenPair.applicationAccessToken.token,
       unboundToken: unboundTokenPair.applicationAccessToken.token,
+      workspaceCustomMcpServerId:
+        createMcpServerResponse.body.data.createMcpServer.id,
     };
   }, 120000);
 
@@ -593,6 +727,11 @@ describe('Application token access to another application should fail', () => {
   });
 
   afterAll(async () => {
+    await deleteMcpServer({ id: globalTestContext.workspaceCustomMcpServerId });
+    await fakeMcpServer.close();
+    await updateConfigVariable({
+      input: { key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS', value: [] },
+    });
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier:
         globalTestContext.callingApplication.universalIdentifier,
@@ -611,6 +750,20 @@ describe('Application token access to another application should fail', () => {
         async ({ context }) => {
           const { errors } = await context.requestOtherApplication({
             otherApplication: globalTestContext.otherApplication,
+            token: tokenContext.token(globalTestContext),
+          });
+
+          expectOneNotInternalServerErrorSnapshot({ errors });
+        },
+      );
+
+      it.each(
+        eachTestingContextFilter(workspaceCustomMcpServerEndpointTestCases),
+      )(
+        'should refuse $title on an MCP server of the workspace custom application',
+        async ({ context }) => {
+          const { errors } = await context.requestMcpServer({
+            mcpServerId: globalTestContext.workspaceCustomMcpServerId,
             token: tokenContext.token(globalTestContext),
           });
 

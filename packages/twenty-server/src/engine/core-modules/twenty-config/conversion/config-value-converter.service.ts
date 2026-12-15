@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import { ConfigVariables } from 'src/engine/core-modules/twenty-config/config-variables';
-import { CONFIG_VARIABLES_INSTANCE_TOKEN } from 'src/engine/core-modules/twenty-config/constants/config-variables-instance-tokens.constants';
+import { CONFIG_VARIABLES_INSTANCE_TOKEN } from 'src/engine/core-modules/twenty-config/constants/config-variables-instance-tokens.constant';
 import { type ConfigVariablesMetadataMap } from 'src/engine/core-modules/twenty-config/decorators/config-variables-metadata.decorator';
 import { ConfigVariableType } from 'src/engine/core-modules/twenty-config/enums/config-variable-type.enum';
 import {
@@ -76,8 +76,7 @@ export class ConfigValueConverterService {
         return appValue;
       }
 
-      // oxlint-disable-next-line typescript/no-explicit-any
-      return transformer.toStorage(appValue as any, options);
+      return transformer.toStorage(appValue, options);
     } catch (error) {
       if (error instanceof ConfigVariableException) {
         throw error;
@@ -104,9 +103,15 @@ export class ConfigValueConverterService {
   ): ConfigVariableType {
     const defaultValue = this.configVariables[key];
 
-    if (typeof defaultValue === 'boolean') return ConfigVariableType.BOOLEAN;
-    if (typeof defaultValue === 'number') return ConfigVariableType.NUMBER;
-    if (Array.isArray(defaultValue)) return ConfigVariableType.ARRAY;
+    if (typeof defaultValue === 'boolean') {
+      return ConfigVariableType.BOOLEAN;
+    }
+    if (typeof defaultValue === 'number') {
+      return ConfigVariableType.NUMBER;
+    }
+    if (Array.isArray(defaultValue)) {
+      return ConfigVariableType.ARRAY;
+    }
     if (
       typeof defaultValue === 'object' &&
       defaultValue !== null &&

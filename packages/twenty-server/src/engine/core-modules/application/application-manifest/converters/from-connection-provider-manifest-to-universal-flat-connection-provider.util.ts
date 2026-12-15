@@ -1,9 +1,39 @@
 import {
   type ConnectionProviderManifest,
+  DEFAULT_CONNECTION_PROVIDER_SCOPE,
+  normalizeConnectionProviderManifest,
+  type StoredCustomConnectionProviderConfig,
   type StoredOAuthConnectionProviderConfig,
 } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type UniversalFlatConnectionProvider } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-connection-provider.type';
+
+// A custom provider missing either logic function gets no config, which the connection provider validator refuses.
+const toStoredCustomConfig = (
+  connectionProviderManifest: ConnectionProviderManifest,
+): StoredCustomConnectionProviderConfig | null => {
+  if (connectionProviderManifest.type !== 'custom') {
+    return null;
+  }
+
+  const {
+    authorizeLogicFunctionUniversalIdentifier,
+    callbackLogicFunctionUniversalIdentifier,
+  } = connectionProviderManifest.custom;
+
+  if (
+    !isDefined(authorizeLogicFunctionUniversalIdentifier) ||
+    !isDefined(callbackLogicFunctionUniversalIdentifier)
+  ) {
+    return null;
+  }
+
+  return {
+    authorizeLogicFunctionUniversalIdentifier,
+    callbackLogicFunctionUniversalIdentifier,
+  };
+};
 
 export const fromConnectionProviderManifestToUniversalFlatConnectionProvider =
   ({
@@ -15,6 +45,9 @@ export const fromConnectionProviderManifestToUniversalFlatConnectionProvider =
     applicationUniversalIdentifier: string;
     now: string;
   }): UniversalFlatConnectionProvider => {
+    const normalizedManifest = normalizeConnectionProviderManifest(
+      connectionProviderManifest,
+    );
     const oauthConfig: StoredOAuthConnectionProviderConfig | null =
       connectionProviderManifest.type === 'oauth'
         ? {
@@ -43,13 +76,27 @@ export const fromConnectionProviderManifestToUniversalFlatConnectionProvider =
       displayName: connectionProviderManifest.displayName,
       logo: connectionProviderManifest.logo ?? null,
       type: connectionProviderManifest.type,
+      scope:
+        connectionProviderManifest.scope ?? DEFAULT_CONNECTION_PROVIDER_SCOPE,
       oauthConfig,
+      customConfig: toStoredCustomConfig(normalizedManifest),
+      oauthDiscoveryConfig:
+        connectionProviderManifest.type === 'oauth-discovery'
+          ? {
+              resourceUrl:
+                connectionProviderManifest.oauthDiscovery.resourceUrl,
+            }
+          : null,
+      identifyAccountLogicFunctionUniversalIdentifier:
+        normalizedManifest.identifyAccountLogicFunctionUniversalIdentifier ??
+        null,
       onConnectLogicFunctionUniversalIdentifier:
-        connectionProviderManifest.onConnectLogicFunction
-          ?.universalIdentifier ?? null,
+        normalizedManifest.onConnectLogicFunctionUniversalIdentifier ?? null,
       onDisconnectLogicFunctionUniversalIdentifier:
-        connectionProviderManifest.onDisconnectLogicFunction
-          ?.universalIdentifier ?? null,
+        normalizedManifest.onDisconnectLogicFunctionUniversalIdentifier ?? null,
+      checkConnectionLogicFunctionUniversalIdentifier:
+        normalizedManifest.checkConnectionLogicFunctionUniversalIdentifier ??
+        null,
       createdAt: now,
       updatedAt: now,
     };

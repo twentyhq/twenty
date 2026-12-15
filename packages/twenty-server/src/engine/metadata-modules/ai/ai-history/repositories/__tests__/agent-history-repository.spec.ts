@@ -18,7 +18,9 @@ it('reads native workspace fields and precision from workspace storage', async (
     executeInWorkspaceContext: jest
       .fn()
       .mockImplementation(async (work: () => Promise<unknown>) => work()),
-    getRepository: jest.fn().mockReturnValue({ find, count }),
+    getRepositoryWithoutPermissionChecks: jest
+      .fn()
+      .mockReturnValue({ find, count }),
   };
   const repository = new AgentHistoryRepository<AgentChatThreadWorkspaceEntity>(
     'agentChatThread',
@@ -39,4 +41,30 @@ it('reads native workspace fields and precision from workspace storage', async (
   );
   expect(storage.getContext).toHaveBeenCalledWith('workspace');
   expect(storage.getContext).toHaveBeenCalledTimes(2);
+});
+
+it('reads the object under its inbox name', async () => {
+  const orm = {
+    executeInWorkspaceContext: jest
+      .fn()
+      .mockImplementation(async (work: () => Promise<unknown>) => work()),
+    getRepositoryWithoutPermissionChecks: jest
+      .fn()
+      .mockReturnValue({ count: jest.fn().mockResolvedValue(0) }),
+  };
+  const repository = new AgentHistoryRepository<AgentChatThreadWorkspaceEntity>(
+    'agentChatThread',
+    {
+      run: jest.fn(),
+      getContext: jest.fn().mockReturnValue({}),
+    },
+    orm,
+  );
+
+  await repository.count('workspace');
+
+  expect(orm.getRepositoryWithoutPermissionChecks).toHaveBeenCalledWith(
+    'inboxThread',
+    { shouldSkipEventEmission: true },
+  );
 });

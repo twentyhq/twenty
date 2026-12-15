@@ -9,11 +9,13 @@ import {
   CalendarEventImportException,
   CalendarEventImportExceptionCode,
 } from 'src/modules/calendar/calendar-event-import-manager/exceptions/calendar-event-import.exception';
+import { type CalendarRecurringEventInstances } from 'src/modules/calendar/calendar-event-import-manager/types/calendar-recurring-event-instances.type';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
 export type GetCalendarEventsResponse = {
   calendarEventIds: string[];
   calendarEventIdsToDelete: string[];
+  recurringEventExternalIdsBeyondHorizon: string[];
   nextSyncCursor: string;
 };
 
@@ -25,7 +27,11 @@ export class CalendarGetCalendarEventsService {
     private readonly caldavCalendarGetEventsService: CalDavGetEventsService,
   ) {}
 
-  public async getCalendarEvents(
+  public async getCalendarEvents({
+    connectedAccount,
+    syncCursor,
+    recurringEventHorizon,
+  }: {
     connectedAccount: Pick<
       ConnectedAccountEntity,
       | 'provider'
@@ -35,20 +41,23 @@ export class CalendarGetCalendarEventsService {
       | 'connectionParameters'
       | 'handle'
       | 'workspaceId'
-    >,
-    syncCursor?: string,
-  ): Promise<GetCalendarEventsResponse> {
+    >;
+    syncCursor?: string;
+    recurringEventHorizon: Date;
+  }): Promise<GetCalendarEventsResponse> {
     switch (connectedAccount.provider) {
       case ConnectedAccountProvider.GOOGLE:
-        return this.googleCalendarGetEventsService.getCalendarEvents(
+        return this.googleCalendarGetEventsService.getCalendarEvents({
           connectedAccount,
           syncCursor,
-        );
+          recurringEventHorizon,
+        });
       case ConnectedAccountProvider.MICROSOFT:
-        return this.microsoftCalendarGetEventsService.getCalendarEvents(
+        return this.microsoftCalendarGetEventsService.getCalendarEvents({
           connectedAccount,
           syncCursor,
-        );
+          recurringEventHorizon,
+        });
       case ConnectedAccountProvider.IMAP_SMTP_CALDAV:
         return this.caldavCalendarGetEventsService.getCalendarEvents(
           connectedAccount.id,
@@ -57,6 +66,32 @@ export class CalendarGetCalendarEventsService {
       default:
         throw new CalendarEventImportException(
           `Provider ${connectedAccount.provider} is not supported`,
+          CalendarEventImportExceptionCode.PROVIDER_NOT_SUPPORTED,
+        );
+    }
+  }
+
+  public async getUpcomingRecurringEventInstances({
+    connectedAccount,
+    recurringEventExternalId,
+    recurringEventHorizon,
+  }: {
+    connectedAccount: Pick<ConnectedAccountEntity, 'provider' | 'id'>;
+    recurringEventExternalId: string;
+    recurringEventHorizon: Date;
+  }): Promise<CalendarRecurringEventInstances> {
+    switch (connectedAccount.provider) {
+      case ConnectedAccountProvider.GOOGLE:
+        return this.googleCalendarGetEventsService.getUpcomingRecurringEventInstances(
+          { connectedAccount, recurringEventExternalId, recurringEventHorizon },
+        );
+      case ConnectedAccountProvider.MICROSOFT:
+        return this.microsoftCalendarGetEventsService.getUpcomingRecurringEventInstances(
+          { connectedAccount, recurringEventExternalId, recurringEventHorizon },
+        );
+      default:
+        throw new CalendarEventImportException(
+          `Provider ${connectedAccount.provider} does not support recurring event instances`,
           CalendarEventImportExceptionCode.PROVIDER_NOT_SUPPORTED,
         );
     }

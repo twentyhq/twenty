@@ -1,20 +1,20 @@
 ---
 title: الذكاء الاصطناعي
 description: كيف يستخدم Twenty الذكاء الاصطناعي لتحسين تجربة الـ CRM لديك.
-icon: robot
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { CardTitle } from "/snippets/card-title.mdx"
 
-يقوم Twenty بدمج الذكاء الاصطناعي مباشرة في نظام الـ CRM الخاص بك — ليس كحيلة دعائية، بل كأداة تعمل ضمن نموذج البيانات لديك ونظام الصلاحيات لديك.
-
-## روبوت محادثة بالذكاء الاصطناعي
+## روبوت محادثة بالذكاء الاصطناعي {#ai-chatbot}
 
 اطرح أسئلة حول بياناتك باللغة الطبيعية. يمكن لروبوت المحادثة بالذكاء الاصطناعي الاستعلام عن سجلات الـ CRM لديك، وتلخيص المعلومات، ومساعدتك في العثور على ما تبحث عنه دون إنشاء عوامل تصفية معقدة.
 
 <VimeoEmbed videoId="1185511734" title="روبوت محادثة بالذكاء الاصطناعي" />
 
-## وكلاء الذكاء الاصطناعي
+## وكلاء الذكاء الاصطناعي {#ai-agents}
 
 وكلاء الذكاء الاصطناعي يتجاوزون حدود المحادثة — بإمكانهم تنفيذ مهام متعددة الخطوات بشكل مستقل:
 
@@ -29,6 +29,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 يحترم الذكاء الاصطناعي في Twenty نموذج الصلاحيات لديك. يمكن للوكلاء الوصول فقط إلى الكائنات والحقول التي يمتلك المستخدم (أو الدور) صلاحية عرضها. تظل البيانات الحساسة محمية حتى عندما يكون الذكاء الاصطناعي مُستخدمًا.
 
-<Card title="دليل الذكاء الاصطناعي الكامل" icon="arrow-right" href="/ar/user-guide/ai/overview">
-  مرجع تفصيلي حول روبوت المحادثة، والوكلاء، وضوابط الصلاحيات.
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/ar/user-guide/ai/overview" img="/images/documentation/banner-icons-v2/ai.svg">
+  <CardTitle>دليل AI الكامل</CardTitle>
+  مرجع مفصل على روبوت الدردشة والوكلاء والتحكم في الأذونات.
 </Card>
+</CardGroup>
+
+<PageBanner illustration="getting-started-ai" />

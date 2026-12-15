@@ -1,4 +1,4 @@
-import { TEST_IFRAME_CONFIG } from 'test/integration/constants/widget-configuration-test-data.constants';
+import { TEST_IFRAME_CONFIG } from 'test/integration/constants/widget-configuration-test-data.constant';
 import {
   createTestDashboardWithGraphQL,
   destroyDashboardWithGraphQL,

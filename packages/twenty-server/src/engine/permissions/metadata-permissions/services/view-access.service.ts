@@ -1,0 +1,218 @@
+import { Injectable } from '@nestjs/common';
+
+import { PermissionFlagType } from 'twenty-shared/constants';
+import { isDefined } from 'twenty-shared/utils';
+
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { ViewEntityLookupService } from 'src/engine/metadata-modules/view/services/view-entity-lookup.service';
+import { type ViewChildEntityKind } from 'src/engine/metadata-modules/view/types/view-permissions.type';
+import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
+import {
+  ViewException,
+  ViewExceptionCode,
+  ViewExceptionMessageKey,
+  generateViewExceptionMessage,
+  generateViewUserFriendlyExceptionMessage,
+} from 'src/engine/metadata-modules/view/exceptions/view.exception';
+import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
+import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
+
+@Injectable()
+export class ViewAccessService {
+  constructor(
+    private readonly viewService: ViewService,
+    private readonly viewEntityLookupService: ViewEntityLookupService,
+    private readonly settingPermissionsService: SettingPermissionsService,
+  ) {}
+
+  async canUserModifyView({
+    viewId,
+    authContext,
+    nextIsPrivate,
+  }: {
+    viewId: string | null;
+    authContext: WorkspaceAuthContext;
+    nextIsPrivate?: boolean;
+  }): Promise<boolean> {
+    // A missing view or child entity is let through so the service throws
+    // its entity-specific NOT_FOUND error instead of a generic one
+    if (!viewId) {
+      return true;
+    }
+
+    const view = await this.viewService.findById(
+      viewId,
+      authContext.workspace.id,
+    );
+
+    if (
+      !isDefined(view) ||
+      !isPrivatableEntityVisibleToCaller({
+        privatableEntity: view,
+        authContext,
+      })
+    ) {
+      return true;
+    }
+
+    await this.assertCanModifyViewOrThrow({
+      view,
+      authContext,
+      nextIsPrivate,
+    });
+
+    return true;
+  }
+
+  async canUserCreateView({
+    isPrivate,
+    authContext,
+  }: {
+    isPrivate: boolean;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<boolean> {
+    // Only a user can own a private view; API keys and applications cannot
+    if (isPrivate) {
+      if (!isDefined(getUserWorkspaceIdFromAuthContext(authContext))) {
+        this.throwCreatePermissionDenied();
+      }
+
+      return true;
+    }
+
+    const hasPermission = await this.hasViewsPermission(authContext);
+
+    if (!hasPermission) {
+      this.throwCreatePermissionDenied();
+    }
+
+    return true;
+  }
+
+  async findModifiableViewOrThrow({
+    viewId,
+    authContext,
+  }: {
+    viewId: string;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<ViewDTO> {
+    if (!isDefined(authContext)) {
+      this.throwModifyPermissionDenied();
+    }
+
+    const view = await this.viewService.findById(
+      viewId,
+      authContext.workspace.id,
+    );
+
+    if (
+      !isDefined(view) ||
+      !isPrivatableEntityVisibleToCaller({
+        privatableEntity: view,
+        authContext,
+      })
+    ) {
+      throw new ViewException(
+        `View with id ${viewId} not found`,
+        ViewExceptionCode.VIEW_NOT_FOUND,
+      );
+    }
+
+    await this.assertCanModifyViewOrThrow({ view, authContext });
+
+    return view;
+  }
+
+  async findModifiableParentViewOrThrow({
+    kind,
+    entityId,
+    authContext,
+  }: {
+    kind: ViewChildEntityKind;
+    entityId: string;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<ViewDTO | null> {
+    if (!isDefined(authContext)) {
+      this.throwModifyPermissionDenied();
+    }
+
+    const viewId =
+      await this.viewEntityLookupService.findViewIdByEntityIdAndKind(
+        kind,
+        entityId,
+        authContext.workspace.id,
+      );
+
+    if (!isDefined(viewId)) {
+      return null;
+    }
+
+    return this.findModifiableViewOrThrow({ viewId, authContext });
+  }
+
+  private async assertCanModifyViewOrThrow({
+    view,
+    authContext,
+    nextIsPrivate,
+  }: {
+    view: Pick<ViewDTO, 'isPrivate' | 'createdByUserWorkspaceId'>;
+    authContext: WorkspaceAuthContext;
+    nextIsPrivate?: boolean;
+  }): Promise<void> {
+    const userWorkspaceId = getUserWorkspaceIdFromAuthContext(authContext);
+    const isOwnUnlistedView =
+      view.isPrivate &&
+      isDefined(userWorkspaceId) &&
+      view.createdByUserWorkspaceId === userWorkspaceId;
+
+    // Publishing an unlisted view creates a workspace view, so it needs VIEWS
+    const isStayingUnlisted = !isDefined(nextIsPrivate) || nextIsPrivate;
+
+    if (isOwnUnlistedView && isStayingUnlisted) {
+      return;
+    }
+
+    if (!(await this.hasViewsPermission(authContext))) {
+      this.throwModifyPermissionDenied();
+    }
+  }
+
+  private async hasViewsPermission(
+    authContext: WorkspaceAuthContext | undefined,
+  ): Promise<boolean> {
+    return this.settingPermissionsService.hasPermissionFlag({
+      authContext,
+      permissionFlag: PermissionFlagType.VIEWS,
+    });
+  }
+
+  private throwCreatePermissionDenied(): never {
+    throw new ViewException(
+      generateViewExceptionMessage(
+        ViewExceptionMessageKey.VIEW_CREATE_PERMISSION_DENIED,
+      ),
+      ViewExceptionCode.VIEW_CREATE_PERMISSION_DENIED,
+      {
+        userFriendlyMessage: generateViewUserFriendlyExceptionMessage(
+          ViewExceptionMessageKey.VIEW_CREATE_PERMISSION_DENIED,
+        ),
+      },
+    );
+  }
+
+  private throwModifyPermissionDenied(): never {
+    throw new ViewException(
+      generateViewExceptionMessage(
+        ViewExceptionMessageKey.VIEW_MODIFY_PERMISSION_DENIED,
+      ),
+      ViewExceptionCode.VIEW_MODIFY_PERMISSION_DENIED,
+      {
+        userFriendlyMessage: generateViewUserFriendlyExceptionMessage(
+          ViewExceptionMessageKey.VIEW_MODIFY_PERMISSION_DENIED,
+        ),
+      },
+    );
+  }
+}

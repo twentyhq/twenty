@@ -4,7 +4,7 @@ import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/r
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { mapRecordFilterGroupToViewFilterGroup } from '@/views/utils/mapRecordFilterGroupToViewFilterGroup';
 import { useStore } from 'jotai';
-import { isDefined } from 'twenty-shared/utils';
+import { isCurrentRecordViewFilter, isDefined } from 'twenty-shared/utils';
 
 type UseRecordTableWidgetFilterCallbacksParams = {
   pageLayoutId: string;
@@ -51,19 +51,22 @@ export const useRecordTableWidgetFilterCallbacks = ({
         ...prev,
         [widgetId]: {
           ...widgetViewDraft,
-          viewFilters: currentRecordFilters.map((recordFilter) => ({
-            id: recordFilter.id,
-            fieldMetadataId: recordFilter.fieldMetadataId,
-            operand: recordFilter.operand,
-            value: recordFilter.value,
-            viewId,
-            viewFilterGroupId: recordFilter.recordFilterGroupId ?? null,
-            positionInViewFilterGroup:
-              recordFilter.positionInRecordFilterGroup ?? null,
-            subFieldName: recordFilter.subFieldName ?? null,
-            relationTargetFieldMetadataId:
-              recordFilter.relationTargetFieldMetadataId ?? null,
-          })),
+          viewFilters: [
+            ...widgetViewDraft.viewFilters.filter(isCurrentRecordViewFilter),
+            ...currentRecordFilters.map((recordFilter) => ({
+              id: recordFilter.id,
+              fieldMetadataId: recordFilter.fieldMetadataId,
+              operand: recordFilter.operand,
+              value: recordFilter.value,
+              viewId,
+              viewFilterGroupId: recordFilter.recordFilterGroupId ?? null,
+              positionInViewFilterGroup:
+                recordFilter.positionInRecordFilterGroup ?? null,
+              subFieldName: recordFilter.subFieldName ?? null,
+              relationTargetFieldMetadataId:
+                recordFilter.relationTargetFieldMetadataId ?? null,
+            })),
+          ],
           viewFilterGroups: currentRecordFilterGroups.map((recordFilterGroup) =>
             mapRecordFilterGroupToViewFilterGroup({
               recordFilterGroup,

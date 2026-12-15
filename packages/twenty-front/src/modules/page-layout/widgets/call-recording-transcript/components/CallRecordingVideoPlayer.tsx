@@ -1,9 +1,9 @@
 import { styled } from '@linaria/react';
-import { t } from '@lingui/core/macro';
 import { useState, type Ref } from 'react';
 import { Loader } from 'twenty-ui/primitives/feedback';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { useLingui } from '@lingui/react/macro';
 
 // Forces Safari to decode the first frame under preload="metadata".
 const FIRST_FRAME_SEEK_FRAGMENT = '#t=0.001';
@@ -14,6 +14,7 @@ const StyledVideoViewport = styled.div`
   aspect-ratio: 16 / 9;
   background: ${themeCssVariables.background.primary};
   border-radius: ${themeCssVariables.border.radius.sm};
+  max-height: 100%;
   overflow: hidden;
   position: relative;
   width: 100%;
@@ -90,6 +91,7 @@ export const CallRecordingVideoPlayer = ({
   src,
   onRetry,
 }: CallRecordingVideoPlayerProps) => {
+  const { t } = useLingui();
   const [loadState, setLoadState] = useState<CallRecordingVideoLoadState>(
     'awaiting-first-frame',
   );

@@ -14,6 +14,7 @@ export type SelectProps<TValue extends SelectValue> = {
   emptyOption?: SelectOption<TValue>;
   fullWidth?: boolean;
   label?: string;
+  ariaLabel?: string;
   description?: string;
   onChange?: (value: TValue) => void;
   onBlur?: () => void;

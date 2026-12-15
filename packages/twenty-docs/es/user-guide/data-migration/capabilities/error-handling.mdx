@@ -3,13 +3,14 @@ title: Manejo de errores y validación
 description: Revisa y corrige los errores de importación directamente en la interfaz antes de confirmar.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Validación previa a la importación
+## Validación previa a la importación {#pre-import-validation}
 
 Después de cargar tu archivo y asignar los campos, Twenty valida tus datos **antes** de importar. Esto te permite detectar y corregir errores sin afectar tus datos existentes.
 
-## Cómo Funciona
+## Cómo Funciona {#how-it-works}
 
 1. **Carga** tu archivo CSV
 2. **Asigna** tus columnas a los campos de Twenty
@@ -19,7 +20,7 @@ Después de cargar tu archivo y asignar los campos, Twenty valida tus datos **an
 
 <VimeoEmbed videoId="1145273857" title="Demostración en video" />
 
-## Visualización de errores
+## Visualización de errores {#error-display}
 
 Las filas con problemas se resaltan en **amarillo**. Puedes:
 
@@ -28,9 +29,9 @@ Las filas con problemas se resaltan en **amarillo**. Puedes:
 
 Esta edición en línea ahorra tiempo: no necesitas volver a tu hoja de cálculo, corregir los errores y volver a cargar.
 
-## Tipos de errores comunes
+## Tipos de errores comunes {#common-error-types}
 
-### Valores duplicados
+### Valores duplicados {#duplicate-values}
 
 **Causa**: Un campo único (correo electrónico, dominio) ya existe en Twenty o aparece dos veces en tu archivo.
 
@@ -41,7 +42,7 @@ Esta edición en línea ahorra tiempo: no necesitas volver a tu hoja de cálculo
 
 Consulta [Restricciones de unicidad](/es/user-guide/data-migration/capabilities/uniqueness-constraints) para más detalles sobre cómo se aplica la unicidad.
 
-### Formato no válido
+### Formato no válido {#invalid-format}
 
 **Causa**: Los datos no coinciden con el formato esperado (p. ej., correo electrónico no válido, formato de fecha incorrecto).
 
@@ -49,13 +50,13 @@ Consulta [Restricciones de unicidad](/es/user-guide/data-migration/capabilities/
 
 Consulta [Asignación de campos](/es/user-guide/data-migration/capabilities/field-mapping) para conocer el formato esperado de cada tipo de campo.
 
-### Faltan campos obligatorios
+### Faltan campos obligatorios {#missing-required-fields}
 
 **Causa**: Un campo obligatorio está vacío.
 
 **Solución**: Introduce un valor en el campo obligatorio o elimina la fila.
 
-### Relación no encontrada
+### Relación no encontrada {#relation-not-found}
 
 **Causa**: El registro de referencia no existe (p. ej., un dominio de Empresa que no se importó).
 
@@ -66,7 +67,7 @@ Consulta [Asignación de campos](/es/user-guide/data-migration/capabilities/fiel
 
 Consulta [Importar relaciones](/es/user-guide/data-migration/capabilities/import-relations) para conocer el orden correcto de importación y cómo vincular registros.
 
-## Consejos para reducir errores
+## Consejos para reducir errores {#tips-for-fewer-errors}
 
 1. **Descarga la plantilla** para ver el formato esperado antes de importar tu archivo
 2. **Limpia tus datos** primero en la hoja de cálculo
@@ -74,3 +75,5 @@ Consulta [Importar relaciones](/es/user-guide/data-migration/capabilities/import
 4. **Haz pruebas con lotes pequeños** antes de la importación completa
 5. **Verifica duplicados** antes de cargar
 6. **Limita cada archivo a 10.000 registros**
+
+<PageBanner illustration="card-page-testing" />

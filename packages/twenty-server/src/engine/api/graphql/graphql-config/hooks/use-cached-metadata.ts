@@ -9,14 +9,12 @@ import { type WorkspaceCacheOrDerivedCacheKeyName } from 'src/engine/workspace-c
 
 export type CachedOperationConfig = {
   dependencies: WorkspaceCacheOrDerivedCacheKeyName[];
-  scope: 'workspace' | 'userWorkspace';
 };
 
 export type CacheMetadataPluginConfig = {
   // oxlint-disable-next-line typescript/no-explicit-any
   cacheGetter: (key: string) => any;
-  // oxlint-disable-next-line typescript/no-explicit-any
-  cacheSetter: (key: string, value: any) => void;
+  cacheSetter: (key: string, value: unknown) => void;
   operationsToCache: Record<string, CachedOperationConfig>;
   dependencyHashGetter: (
     workspaceId: string,
@@ -24,7 +22,9 @@ export type CacheMetadataPluginConfig = {
   ) => Promise<string>;
 };
 
-export function useCachedMetadata(config: CacheMetadataPluginConfig): Plugin {
+export function useCachedMetadata(
+  config: CacheMetadataPluginConfig,
+): Plugin<object, { req: Request }> {
   const computeCacheKey = async ({
     operationName,
     operationConfig,
@@ -34,7 +34,7 @@ export function useCachedMetadata(config: CacheMetadataPluginConfig): Plugin {
     operationName: string;
     operationConfig: CachedOperationConfig;
     workspaceId: string;
-    request: Pick<Request, 'locale' | 'body' | 'userWorkspaceId'>;
+    request: Pick<Request, 'locale' | 'body'>;
   }): Promise<string> => {
     const dependencyHash = await config.dependencyHashGetter(
       workspaceId,
@@ -44,16 +44,10 @@ export function useCachedMetadata(config: CacheMetadataPluginConfig): Plugin {
       .update(request.body.query)
       .update(JSON.stringify(request.body.variables ?? null))
       .digest('hex');
-    const userScopeSegment =
-      operationConfig.scope === 'userWorkspace'
-        ? `:${request.userWorkspaceId}`
-        : '';
-
-    return `graphql:operations:${operationName}:${workspaceId}:${dependencyHash}${userScopeSegment}:${request.locale}:${queryHash}`;
+    return `graphql:operations:${operationName}:${workspaceId}:${dependencyHash}:${request.locale}:${queryHash}`;
   };
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  const getOperationName = (serverContext: any) =>
+  const getOperationName = (serverContext: { req?: Pick<Request, 'body'> }) =>
     serverContext?.req?.body?.operationName;
 
   const getOperationCacheConfig = (
@@ -132,7 +126,7 @@ export function useCachedMetadata(config: CacheMetadataPluginConfig): Plugin {
   return {
     onRequest: async ({ endResponse, serverContext }) => {
       // TODO: we should probably override the graphql-yoga request type to include the workspace and locale
-      const request = (serverContext as unknown as { req: Request }).req;
+      const request = serverContext.req;
       const workspaceId = request.workspace?.id;
 
       if (!workspaceId) {
@@ -175,7 +169,7 @@ export function useCachedMetadata(config: CacheMetadataPluginConfig): Plugin {
       }
     },
     onResponse: async ({ response, serverContext }) => {
-      const request = (serverContext as unknown as { req: Request }).req;
+      const request = serverContext.req;
 
       if (!request.workspace?.id) {
         return;

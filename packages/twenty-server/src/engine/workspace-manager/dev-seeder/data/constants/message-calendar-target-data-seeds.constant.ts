@@ -8,7 +8,7 @@ import { PERSON_DATA_SEEDS } from 'src/engine/workspace-manager/dev-seeder/data/
 
 // Raw seeds bypass participant reconciliation, so the targets it would create are seeded here
 
-type TargetColumnsDataSeed = {
+export type TargetColumnsDataSeed = {
   targetPersonId: string | null;
   targetCompanyId: string | null;
   targetOpportunityId: string | null;
@@ -118,7 +118,7 @@ const BUILD_TARGET_COLUMN_SETS = (
   return TARGET_COLUMN_SETS;
 };
 
-const GROUP_PERSON_IDS_BY_PARENT_ID = <Participant>({
+export const GROUP_PERSON_IDS_BY_PARENT_ID = <Participant>({
   participants,
   getParentId,
   getPersonId,
@@ -146,7 +146,7 @@ const GROUP_PERSON_IDS_BY_PARENT_ID = <Participant>({
   return PERSON_IDS_BY_PARENT_ID;
 };
 
-const BUILD_TARGET_SEEDS = <TargetSeed>({
+export const BUILD_TARGET_SEEDS = <TargetSeed>({
   personIdsByParentId,
   createTargetSeed,
 }: {
@@ -176,7 +176,7 @@ const BUILD_TARGET_SEEDS = <TargetSeed>({
   return TARGET_SEEDS;
 };
 
-const BUILD_TARGET_SEED_ID = ({
+export const BUILD_TARGET_SEED_ID = ({
   index,
   nodeSuffix,
 }: {

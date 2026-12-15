@@ -7,15 +7,16 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
 import { enqueueSnackbar, useColorScheme } from 'twenty-sdk/front-component';
 import { isDefined } from 'twenty-sdk/utils';
-import { Callout } from 'twenty-ui/feedback';
-import { Button } from 'twenty-ui/input';
-import { Section } from 'twenty-ui/layout';
-import { ThemeProvider, themeCssVariables } from 'twenty-ui/theme-constants';
-import { H2Title } from 'twenty-ui/typography';
+import { Callout } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
+import { Section } from 'twenty-ui/components/layout';
+import { ThemeProvider, themeCssVariables } from 'twenty-ui/theme';
 
+import { SlackSettingsCenteredState } from 'src/front-components/components/SlackSettingsCenteredState';
 import { SlackUserLinkForm } from 'src/front-components/components/SlackUserLinkForm';
 import { SlackUserLinksList } from 'src/front-components/components/SlackUserLinksList';
-import { UnlinkedSlackUsersList } from 'src/front-components/components/UnlinkedSlackUsersList';
+import { SlackUserLinksSettingsSkeleton } from 'src/front-components/components/SlackUserLinksSettingsSkeleton';
+import { UnlinkedSlackUsersSectionContent } from 'src/front-components/components/UnlinkedSlackUsersSectionContent';
 import { useCanManageSlackUserLinks } from 'src/front-components/hooks/use-can-manage-slack-user-links';
 import { useMatchSlackUserLinks } from 'src/front-components/hooks/use-match-slack-user-links';
 import { useSlackConnectionStatus } from 'src/front-components/hooks/use-slack-connection-status';
@@ -24,7 +25,6 @@ import { useResendSlackUserLinkConsent } from 'src/front-components/hooks/use-re
 import { useSlackUserLinks } from 'src/front-components/hooks/use-slack-user-links';
 import { useUnlinkedSlackUsers } from 'src/front-components/hooks/use-unlinked-slack-users';
 import { type SlackUserLinkRecord } from 'src/front-components/types/slack-user-link-record.type';
-import { SLACK_CONNECTION_HEALTH } from 'src/logic-functions/constants/slack-connection-health';
 
 const StyledContainer = styled.div`
   box-sizing: border-box;
@@ -52,31 +52,20 @@ const StyledDisclosure = styled.div`
   align-self: flex-start;
 `;
 
-const StyledCenteredState = styled.div`
-  align-items: center;
-  box-sizing: border-box;
-  color: ${() => themeCssVariables.font.color.tertiary};
-  display: flex;
-  font-family: ${() => themeCssVariables.font.family};
-  font-size: ${() => themeCssVariables.font.size.sm};
-  height: 100%;
-  justify-content: center;
-  padding: ${() => themeCssVariables.spacing[4]};
-  width: 100%;
-`;
-
 const SlackUserLinksSettingsContent = () => {
   const { canManage, isPermissionLoading } = useCanManageSlackUserLinks();
   const {
     isSlackConnected,
     installedSlackTeamId,
-    connectionHealth,
+    isConnectionBroken,
     hasRosterMatchFailed,
     isConnectionStatusLoading,
+    hasConnectionStatusFailed,
   } = useSlackConnectionStatus();
   const {
     slackUserLinks,
     isSlackUserLinksLoading,
+    hasLoadedSlackUserLinks,
     errorMessage,
     hasMoreSlackUserLinks,
     refetchSlackUserLinks,
@@ -89,7 +78,7 @@ const SlackUserLinksSettingsContent = () => {
     isUnlinkedSlackUsersLoading,
     unlinkedErrorMessage,
     refetchUnlinkedSlackUsers,
-  } = useUnlinkedSlackUsers({ isEnabled: canManage && isSlackConnected });
+  } = useUnlinkedSlackUsers({ isEnabled: canManage });
   const { matchSlackUserLinks, isMatching } = useMatchSlackUserLinks();
   const [matchSummary, setMatchSummary] = useState<string | undefined>(
     undefined,
@@ -170,18 +159,33 @@ const SlackUserLinksSettingsContent = () => {
     }
   };
 
-  const isConnectionBroken =
-    isDefined(connectionHealth) &&
-    connectionHealth !== SLACK_CONNECTION_HEALTH.OK;
+  if (isConnectionStatusLoading || isPermissionLoading) {
+    return <SlackUserLinksSettingsSkeleton />;
+  }
 
-  // A broken connection is reported by the app health banner, which stays
-  // visible next to the connection itself; the tools below need a working one.
-  if (isConnectionStatusLoading || !isSlackConnected || isConnectionBroken) {
+  if (hasConnectionStatusFailed) {
+    return (
+      <SlackSettingsCenteredState>
+        Could not check the Slack connection. Reload the page to try again.
+      </SlackSettingsCenteredState>
+    );
+  }
+
+  if (!isSlackConnected) {
+    return (
+      <SlackSettingsCenteredState>
+        Slack is not connected yet. Add a connection from the General tab to
+        manage Slack user links.
+      </SlackSettingsCenteredState>
+    );
+  }
+
+  if (isConnectionBroken) {
     return null;
   }
 
-  if (isPermissionLoading) {
-    return <StyledCenteredState>Loading Slack user links…</StyledCenteredState>;
+  if (!hasLoadedSlackUserLinks) {
+    return <SlackUserLinksSettingsSkeleton />;
   }
 
   const shouldWarnAboutRosterMatch =
@@ -191,61 +195,60 @@ const SlackUserLinksSettingsContent = () => {
     <StyledContainer>
       {!canManage && (
         <Callout
-          variant="warning"
+          status="warning"
           title="You need the roles permission"
           description="Only members with the roles permission can create or change Slack user links. You can review the existing links below."
         />
       )}
       {shouldWarnAboutRosterMatch && (
         <Callout
-          variant="warning"
+          status="warning"
           title="Email auto-link did not finish"
           description="The last automatic email match failed before linking everyone. Press Auto-link by email below to run it again."
         />
       )}
       {canManage && (
-        <Section>
-          <H2Title
+        <Section.Root>
+          <Section.Header
             title="Unlinked Slack users"
             description="Only Slack users linked to a workspace member can use the assistant. Pick a workspace member on a row to link them in place, or auto-link everyone whose Slack email matches a workspace member."
           />
-          {isUnlinkedSlackUsersLoading && unlinkedSlackUsers.length === 0 ? (
-            <StyledCenteredState>
-              Loading unlinked Slack users…
-            </StyledCenteredState>
-          ) : isDefined(unlinkedErrorMessage) ? (
-            <StyledCenteredState>{unlinkedErrorMessage}</StyledCenteredState>
-          ) : (
-            <UnlinkedSlackUsersList
-              unlinkedSlackUsers={unlinkedSlackUsers}
-              hasMore={hasMoreUnlinkedSlackUsers}
-              onLinkSaved={handleLinkSaved}
-            />
-          )}
+          <UnlinkedSlackUsersSectionContent
+            unlinkedSlackUsers={unlinkedSlackUsers}
+            hasMore={hasMoreUnlinkedSlackUsers}
+            isLoading={isUnlinkedSlackUsersLoading}
+            errorMessage={unlinkedErrorMessage}
+            onLinkSaved={handleLinkSaved}
+          />
           <StyledMatchAction>
             {isDefined(matchSummary) && (
               <StyledMatchSummary>{matchSummary}</StyledMatchSummary>
             )}
             <Button
               type="button"
-              title={isMatching ? 'Auto-linking…' : 'Auto-link by email'}
-              size="small"
-              variant="secondary"
+              size="sm"
+              variant="outline"
               disabled={isMatching}
               onClick={handleMatchByEmail}
-            />
+            >
+              {isMatching ? 'Auto-linking…' : 'Auto-link by email'}
+            </Button>
           </StyledMatchAction>
-        </Section>
+        </Section.Root>
       )}
-      <Section>
-        <H2Title
+      <Section.Root>
+        <Section.Header
           title="Slack user links"
           description="Each link maps a Slack account to the workspace member whose permissions the assistant borrows."
         />
         {isSlackUserLinksLoading && slackUserLinks.length === 0 ? (
-          <StyledCenteredState>Loading links…</StyledCenteredState>
+          <SlackSettingsCenteredState>
+            Loading links…
+          </SlackSettingsCenteredState>
         ) : isDefined(errorMessage) ? (
-          <StyledCenteredState>{errorMessage}</StyledCenteredState>
+          <SlackSettingsCenteredState>
+            {errorMessage}
+          </SlackSettingsCenteredState>
         ) : (
           <SlackUserLinksList
             slackUserLinks={slackUserLinks}
@@ -258,7 +261,7 @@ const SlackUserLinksSettingsContent = () => {
             resendingLinkId={resendingLinkId}
           />
         )}
-      </Section>
+      </Section.Root>
       {canManage &&
         (isManualFormOpen ? (
           <SlackUserLinkForm
@@ -269,11 +272,12 @@ const SlackUserLinksSettingsContent = () => {
           <StyledDisclosure>
             <Button
               type="button"
-              title="Link someone not listed above"
-              size="small"
-              variant="secondary"
+              size="sm"
+              variant="outline"
               onClick={() => setIsManualFormOpen(true)}
-            />
+            >
+              Link someone not listed above
+            </Button>
           </StyledDisclosure>
         ))}
     </StyledContainer>

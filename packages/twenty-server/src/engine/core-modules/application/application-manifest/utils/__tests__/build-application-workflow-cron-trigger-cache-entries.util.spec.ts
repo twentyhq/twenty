@@ -6,7 +6,23 @@ import {
 
 const WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 
-const applicationWorkflow = (id: string, trigger: WorkflowTrigger) => ({
+const SCHEDULE_TRIGGER: WorkflowTrigger = {
+  name: 'On a schedule',
+  type: WorkflowTriggerType.CRON,
+  settings: {
+    type: 'HOURS',
+    schedule: { hour: 2, minute: 30 },
+    outputSchema: {},
+  },
+};
+
+const applicationWorkflow = ({
+  id,
+  trigger,
+}: {
+  id: string;
+  trigger: WorkflowTrigger;
+}) => ({
   id,
   flatUniversalWorkflowVersion: {
     id: `${id.slice(0, -1)}9`,
@@ -19,19 +35,17 @@ describe('buildApplicationWorkflowCronTriggerCacheEntries', () => {
     const entries = buildApplicationWorkflowCronTriggerCacheEntries({
       workspaceId: WORKSPACE_ID,
       workflows: [
-        applicationWorkflow('11111111-1111-4111-8111-111111111111', {
-          name: 'On a schedule',
-          type: WorkflowTriggerType.CRON,
-          settings: {
-            type: 'HOURS',
-            schedule: { hour: 2, minute: 30 },
-            outputSchema: {},
-          },
+        applicationWorkflow({
+          id: '11111111-1111-4111-8111-111111111111',
+          trigger: SCHEDULE_TRIGGER,
         }),
-        applicationWorkflow('22222222-2222-4222-8222-222222222222', {
-          name: 'Manual trigger',
-          type: WorkflowTriggerType.MANUAL,
-          settings: { outputSchema: {} },
+        applicationWorkflow({
+          id: '22222222-2222-4222-8222-222222222222',
+          trigger: {
+            name: 'Manual trigger',
+            type: WorkflowTriggerType.MANUAL,
+            settings: { outputSchema: {} },
+          },
         }),
       ],
     });

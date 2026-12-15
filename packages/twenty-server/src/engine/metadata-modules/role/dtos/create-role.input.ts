@@ -1,6 +1,12 @@
 import { Field, HideField, InputType } from '@nestjs/graphql';
 
-import { IsBoolean, IsOptional, IsString, IsUUID } from 'class-validator';
+import {
+  IsBoolean,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 @InputType()
 export class CreateRoleInput {
@@ -13,6 +19,7 @@ export class CreateRoleInput {
   universalIdentifier?: string;
 
   @IsString()
+  @IsNotEmpty()
   @Field({ nullable: false })
   label: string;
 
@@ -35,6 +42,11 @@ export class CreateRoleInput {
   @IsOptional()
   @Field({ nullable: true })
   canAccessAllTools?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  @Field({ nullable: true })
+  canAccessAllAgentChatChannels?: boolean;
 
   @IsBoolean()
   @IsOptional()

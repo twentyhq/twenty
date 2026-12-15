@@ -1,4 +1,5 @@
 import { type TimelineActivityTypeSnapshot } from 'twenty-shared/timeline';
+import { type ActorMetadata } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { type WorkspaceMember } from '~/generated-metadata/graphql';
 
@@ -10,6 +11,7 @@ export type TimelineActivity = {
   deletedAt: string | null;
   workspaceMemberId: string;
   workspaceMember: WorkspaceMember;
+  createdBy?: ActorMetadata | null;
   properties: Record<string, unknown> & {
     diff?: Record<string, { before: unknown; after: unknown }>;
   };

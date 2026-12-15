@@ -1,20 +1,21 @@
 ---
 title: Команды бекэнда
-icon: terminal
 ---
 
-## Полезные команды
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Полезные команды {#useful-commands}
 
 Эти команды следует выполнять из папки packages/twenty-server.
 Из любой другой папки можно запускать `npx nx {command} twenty-server` (или `npx nx run twenty-server:{command}`).
 
-### Первоначальная настройка
+### Первоначальная настройка {#first-time-setup}
 
 ```
 npx nx database:reset twenty-server # setup the database with dev seeds
 ```
 
-### Запуск сервера
+### Запуск сервера {#starting-the-server}
 
 ```
 npx nx run twenty-server:start
@@ -26,7 +27,7 @@ npx nx run twenty-server:start
 npx nx run twenty-server:lint # pass --fix to fix lint errors
 ```
 
-### Тест
+### Тест {#test}
 
 ```
 npx nx run twenty-server:test:unit          # run unit tests
@@ -35,7 +36,7 @@ npx nx run twenty-server:test:integration   # run integration tests
 
 Примечание: вы можете использовать `npx nx run twenty-server:test:integration:with-db-reset`, если необходимо сбросить базу данных перед выполнением интеграционных тестов.
 
-### Сброс базы данных
+### Сброс базы данных {#resetting-the-database}
 
 Если вы хотите сбросить и заполнить базу данных начальными данными, выполните следующую команду:
 
@@ -43,15 +44,15 @@ npx nx run twenty-server:test:integration   # run integration tests
 npx nx run twenty-server:database:reset
 ```
 
-### Миграции
+### Миграции {#migrations}
 
-#### Для объектов в схемах Core/Metadata (TypeORM)
+#### Для объектов в схемах Core/Metadata (TypeORM) {#for-objects-in-core/metadata-schemas-typeorm}
 
 ```bash
 npx nx run twenty-server:database:migrate:generate
 ```
 
-## Технологический стек
+## Технологический стек {#tech-stack}
 
 Для работы с серверной частью Twenty в основном использует NestJS.
 
@@ -85,3 +86,5 @@ Prisma был первым ORM, который мы использовали. Н
 **Разработка**
 
 * [AWS EKS](https://aws.amazon.com/eks/)
+
+<PageBanner illustration="card-page-cli" />

@@ -4,7 +4,7 @@
       "label": "Getting Started",
       "groups": {
         "welcome": {
-          "label": "Welcome"
+          "label": "Getting Started"
         },
         "coreConcepts": {
           "label": "Core Concepts"
@@ -15,7 +15,7 @@
       "label": "User Guide",
       "groups": {
         "userGuideOverview": {
-          "label": "Overview"
+          "label": "User Guide"
         },
         "dataModel": {
           "label": "Data Model",
@@ -168,13 +168,16 @@
       "label": "Developers",
       "groups": {
         "developersOverview": {
-          "label": "Overview"
+          "label": "Developers"
         },
         "apps": {
           "label": "Apps",
           "groups": {
             "appsGettingStarted": {
               "label": "Getting Started"
+            },
+            "appsGuides": {
+              "label": "Building great apps"
             },
             "appsTutorial": {
               "label": "Tutorial"
@@ -261,8 +264,14 @@
                 "uiComponentsSettings": {
                   "label": "Settings"
                 },
+                "uiComponentsAssistantAvatar": {
+                  "label": "Assistant avatar"
+                },
                 "uiComponentsCodeEditor": {
                   "label": "Code editor"
+                },
+                "uiComponentsCharts": {
+                  "label": "Charts"
                 }
               }
             }

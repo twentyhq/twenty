@@ -1,3 +1,5 @@
+/* @license Enterprise */
+
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { buildDefaultObjectManifest } from 'test/integration/metadata/suites/application/utils/build-default-object-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
@@ -5,14 +7,13 @@ import { setupApplicationForSync } from 'test/integration/metadata/suites/applic
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
 import { findManyObjectMetadataWithIndexes } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata-with-indexes.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import {
   createValidationRule,
   findValidationRules,
 } from 'test/integration/metadata/suites/validation-rule/utils/validation-rule-api.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import { type FieldManifest } from 'twenty-shared/application';
-import { FeatureFlagKey, FieldMetadataType } from 'twenty-shared/types';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
 const TEST_APP_ID = uuidv4();
@@ -78,12 +79,6 @@ describe('Validation rules across application syncs', () => {
   let validationRuleId: string;
 
   beforeAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_VALIDATION_RULES_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
-
     await setupApplicationForSync({
       applicationUniversalIdentifier: TEST_APP_ID,
       name: 'Validation Rule Sync App',
@@ -184,8 +179,11 @@ describe('Validation rules across application syncs', () => {
       ]),
     );
 
+    // The tree keeps the deleted field by identifier, which no name prints back to
     expect(validationRuleById.get(twoFieldValidationRuleId)).toMatchObject({
-      expression: 'isNonEmptyString(ticketCode) or isNonEmptyString(priority)',
+      expression: expect.stringMatching(
+        /^isNonEmptyString\(ticketCode\) or isNonEmptyString\(missingField_\w+\)$/,
+      ),
       isActive: false,
     });
     expect(validationRuleById.get(validationRuleId)).toMatchObject({

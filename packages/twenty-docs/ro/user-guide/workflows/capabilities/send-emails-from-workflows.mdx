@@ -3,24 +3,24 @@ title: Trimiterea e-mailurilor prin fluxuri de lucru
 description: Trimiteți automat e-mailuri personalizate folosind acțiunile fluxurilor de lucru.
 ---
 
-Trimiteți automat e-mailuri atunci când au loc evenimente specifice în CRM—întâmpinați noile contacte, urmăriți oportunitățile sau notificați membrii echipei.
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Cerințe
+## Cerințe {#prerequisites}
 
 Înainte de a putea trimite e-mailuri din fluxuri de lucru:
 
-1. Conectați un cont de e-mail în **Settings → Accounts**
+1. Conectați un cont de e-mail sub **Setări → Preferințe aplicații**
 2. Asigurați-vă că contul are activate permisiunile de trimitere
 
-## Flux de lucru de bază pentru e-mail
+## Flux de lucru de bază pentru e-mail {#basic-email-workflow}
 
-### Exemplu: E-mail de bun venit pentru contacte noi
+### Exemplu: E-mail de bun venit pentru contacte noi {#example-welcome-email-for-new-contacts}
 
 **Obiectiv**: Trimiteți un e-mail de bun venit atunci când o persoană nouă este adăugată în CRM.
 
 **Configurare**:
 
-1. **Creați fluxul de lucru**: Accesați **Settings → Workflows** și faceți clic pe **+ New Workflow**
+1. **Creați flux de lucru**: Mergeți la **Fluxuri de lucru** în bara laterală și faceți clic pe **New Workflow**
 
 2. **Adăugați declanșator**: Selectați **Record is Created** → **People**
 
@@ -29,40 +29,41 @@ Trimiteți automat e-mailuri atunci când au loc evenimente specifice în CRM—
    * Selectați **Send Email**
    * Configurați e-mailul:
 
-| Câmp        | Valoare                                |
-| ----------- | -------------------------------------- |
-| **Către**   | `{{trigger.object.email}}`             |
-| **Subiect** | `Bun venit la {{Your Company Name}}`   |
-| **Corp**    | `Hi {{trigger.object.firstName}}, ...` |
+| Câmp        | Valoare                                               |
+| ----------- | ----------------------------------------------------- |
+| **Către**   | `{{trigger.properties.after.emails.primaryEmail}}`    |
+| **Subiect** | `Bun venit la {{Your Company Name}}`                  |
+| **Corp**    | `Hi {{trigger.properties.after.name.firstName}}, ...` |
 
-4. **Testați și activați**: Testați cu o înregistrare de probă, apoi activați
+4. **Activeaza si testeaza**: Activeaza fluxul de lucru, apoi creeaza o persoana de test pentru a verifica adresa de e-mail (butonul **Test** nu este disponibil pentru inregistrari triggers)
 
-## Utilizarea variabilelor în e-mailuri
+## Utilizarea variabilelor în e-mailuri {#using-variables-in-emails}
 
 Faceți referire la date din pașii anteriori folosind sintaxa `{{variable}}`:
 
 ```text
-Hi {{trigger.object.firstName}},
+Hi {{trigger.properties.after.name.firstName}},
 
 Thank you for connecting with us!
-
-Your company, {{trigger.object.company.name}}, is now in our system.
 
 Best regards,
 The Team
 ```
 
-### Variabile disponibile din declanșatoare
+### Variabile disponibile din declanșatoare {#available-variables-from-triggers}
 
-| Tipul Trigger-ului                  | Variabile comune                       |
-| ----------------------------------- | -------------------------------------- |
-| **Înregistrare creată/actualizată** | `{{trigger.object.fieldName}}`         |
-| **Manual**                          | `{{trigger.selectedRecord.fieldName}}` |
-| **Webhook**                         | `{{trigger.body.fieldName}}`           |
+| Tipul Trigger-ului                           | Variabile comune                          |
+| -------------------------------------------- | ----------------------------------------- |
+| **Înregistrare creată/actualizată**          | `{{trigger.properties.after.fieldName}}`  |
+| **Înregistrare ștearsă**                     | `{{trigger.properties.before.fieldName}}` |
+| **Manual** (pentru o înregistrare selectată) | `{{trigger.payload.fieldName}}`           |
+| **Webhook**                                  | `{{trigger.fieldName}}`                   |
 
-## Avansat: e-mailuri condiționale
+Câmpurile de relație expun doar ID-ul înregistrării asociate, de exemplu `{{trigger.properties.after.companyId}}`. Pentru a utiliza alte câmpuri ale înregistrării asociate, adăugați mai întâi un pas **Căutare înregistrări**. Cea mai ușoară modalitate de a obține calea corectă este să inserați variabila din selector.
 
-### Exemplu: E-mailuri diferite în funcție de sursa lead-ului
+## Avansat: e-mailuri condiționale {#advanced-conditional-emails}
+
+### Exemplu: E-mailuri diferite în funcție de sursa lead-ului {#example-different-emails-based-on-lead-source}
 
 **Obiectiv**: Trimiteți e-mailuri de bun venit diferite în funcție de sursa lead-ului.
 
@@ -71,16 +72,16 @@ The Team
 1. **Declanșator**: Record is Created (People)
 
 2. **Adăugați acțiunea de filtrare**:
-   * Condiție: `{{trigger.object.source}}` este egal cu `"Website"`
+   * Condiție: `{{trigger.properties.after.source}}` este egal cu `"Website"`
    * Dacă este adevărat → continuați către e-mailul de bun venit pentru website
 
 3. **Ramificație pentru alte surse**:
    * Creați ramificații paralele pentru surse diferite
    * Fiecare ramificație are propria acțiune Send Email
 
-## Trimiterea e-mailurilor către mai mulți destinatari
+## Trimiterea e-mailurilor către mai mulți destinatari {#sending-emails-to-multiple-recipients}
 
-### Exemplu: Notificați echipa când se finalizează tranzacția
+### Exemplu: Notificați echipa când se finalizează tranzacția {#example-notify-team-when-deal-closes}
 
 **Obiectiv**: Trimiteți un e-mail reprezentantului de vânzări și managerului său atunci când o oportunitate este câștigată.
 
@@ -88,19 +89,23 @@ The Team
 
 1. **Declanșator**: Record is Updated (Opportunities, Stage = "Closed Won")
 
-2. **Search Records**: Găsiți managerul proprietarului oportunității
+2. **Căutare înregistrări** (denumiți-l "Găsește proprietarul"): găsiți proprietarul oportunității
+   * Obiect: Membrii spațiului de lucru
+   * Filtru: ID egal cu `{{trigger.properties.after.ownerId}}`
 
-3. **Send Email #1**: Către proprietarul oportunității
-   * Către: `{{trigger.object.owner.email}}`
-   * Subiect: `Felicitări pentru închiderea {{trigger.object.name}}!`
+3. **Search Records**: Găsiți managerul proprietarului oportunității
 
-4. **Send Email #2**: Către manager
+4. **Send Email #1**: Către proprietarul oportunității
+   * Către: `{{Find Owner.first.userEmail}}` (selectați-o din selectorul de variabile; introducerea numelui pasului nu funcționează)
+   * Subiect: `Felicitări pentru închiderea {{trigger.properties.after.name}}!`
+
+5. **Send Email #2**: Către manager
    * Către: `{{searchRecords.manager.email}}`
-   * Subiect: `Tranzacție câștigată: {{trigger.object.name}}`
+   * Subiect: `Tranzacție câștigată: {{trigger.properties.after.name}}`
 
-## E-mailuri de urmărire programate
+## E-mailuri de urmărire programate {#scheduled-follow-up-emails}
 
-### Exemplu: Urmărire la 3 zile după întâlnire
+### Exemplu: Urmărire la 3 zile după întâlnire {#example-follow-up-3-days-after-meeting}
 
 **Obiectiv**: Trimiteți un e-mail de urmărire la 3 zile după ce o întâlnire este înregistrată.
 
@@ -115,17 +120,17 @@ The Team
    * Subiect: Revenire la discuția noastră
    * Conținut: Faceți referire la detaliile întâlnirii din declanșator
 
-## Atașamente pentru e-mailuri
+## Atașamente pentru e-mailuri {#email-attachments}
 
 Puteți atașa fișiere la e-mailurile trimise din fluxuri de lucru. Atașamentul este un fișier static pe care îl încărcați atunci când configurați fluxul de lucru.
 
-### Cum să adăugați un atașament
+### Cum să adăugați un atașament {#how-to-add-an-attachment}
 
 1. În acțiunea **Trimite e-mail**, faceți clic pe butonul **Atașamente**
 2. Faceți clic pentru a încărca un fișier de pe computerul dvs.
 3. Fișierul va fi atașat tuturor e-mailurilor trimise de această acțiune
 
-### Cazuri de Utilizare Comune
+### Cazuri de Utilizare Comune {#common-use-cases}
 
 | Caz de utilizare                      | Exemplu de fișier                       |
 | ------------------------------------- | --------------------------------------- |
@@ -138,30 +143,32 @@ Puteți atașa fișiere la e-mailurile trimise din fluxuri de lucru. Atașamentu
 Atașamentele sunt statice — același fișier este trimis tuturor destinatarilor. Pentru documente dinamice (cum ar fi ofertele personalizate), generați și atașați fișiere folosind o [Funcție logică](/ro/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty).
 </Note>
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
-### Conținutul emailului
+### Conținutul emailului {#email-content}
 
 * Păstrați liniile de subiect concise și relevante
 * Personalizați cu numele destinatarului
 * Includeți un apel clar la acțiune
 * Testați emailurile înainte de activare
 
-### Livrabilitate
+### Livrabilitate {#deliverability}
 
 * Nu trimiteți prea multe emailuri prea repede
 * Folosiți semnături de email profesionale
 * Evitați cuvintele care declanșează filtrele de spam
 * Asigurați opțiuni de dezabonare pentru emailurile de marketing
 
-### Depanare
+### Depanare {#troubleshooting}
 
 * Verificați că contul de email este conectat și activ
 * Verificați că adresa de email a destinatarului este validă
 * Revizuiți rulările fluxului de lucru pentru mesaje de eroare
 * Testați mai întâi cu propria dvs. adresă de email
 
-## Conexe
+## Conexe {#related}
 
 * [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)
+
+<PageBanner illustration="page-cover-email" />

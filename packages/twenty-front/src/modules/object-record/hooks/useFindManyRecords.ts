@@ -1,7 +1,10 @@
 import { type WatchQueryFetchPolicy } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
 import { useEffect } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  canAccessThroughAllRecordsOrRlsPermission,
+  isDefined,
+} from 'twenty-shared/utils';
 
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
@@ -30,6 +33,7 @@ export type UseFindManyRecordsParams<T> = ObjectMetadataItemIdentifier &
     skip?: boolean;
     recordGqlFields?: RecordGqlFields;
     fetchPolicy?: WatchQueryFetchPolicy;
+    shouldIncludeTotalCount?: boolean;
     withSoftDeleted?: boolean;
   };
 
@@ -44,17 +48,20 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
   onCompleted,
   cursorFilter,
   limit = QUERY_DEFAULT_LIMIT_RECORDS,
+  shouldIncludeTotalCount,
   withSoftDeleted = false,
 }: UseFindManyRecordsParams<T>) => {
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
   const apolloCoreClient = useApolloCoreClient();
-  const { findManyRecordsQuery } = useFindManyRecordsQuery({
-    objectNameSingular,
-    recordGqlFields,
-    cursorDirection: cursorFilter?.cursorDirection,
-  });
+  const { findManyRecordsQuery, relationsWithArgumentsVariables } =
+    useFindManyRecordsQuery({
+      objectNameSingular,
+      recordGqlFields,
+      cursorDirection: cursorFilter?.cursorDirection,
+      shouldIncludeTotalCount,
+    });
 
   const { handleFindManyRecordsError } = useHandleFindManyRecordsError({
     objectMetadataItem,
@@ -88,7 +95,10 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
     objectMetadataItem.id,
   );
 
-  const hasReadPermission = objectPermissions.canReadObjectRecords;
+  const hasReadPermission = canAccessThroughAllRecordsOrRlsPermission({
+    objectRecordsPermissions: objectPermissions,
+    operationType: 'read',
+  });
 
   const { data, loading, error, fetchMore, refetch } =
     useQuery<RecordGqlOperationFindManyResult>(findManyRecordsQuery, {
@@ -98,6 +108,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
         orderBy,
         lastCursor: cursorFilter?.cursor ?? undefined,
         limit,
+        ...relationsWithArgumentsVariables,
       },
       fetchPolicy: fetchPolicy,
       client: apolloCoreClient,

@@ -1,41 +1,39 @@
 ---
 title: Custom Objects
+description: How custom objects are stored and served by the backend.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Overview
 
 Objects are structures that allow you to store data (records, attributes, and values) specific to an organization. Twenty provides both standard and custom objects.
 
-Standard objects are in-built objects with a set of attributes available for all users. Examples of standard objects in Twenty include Company and Person. Standard objects have standard fields that are also available for all Twenty users, like Company.displayName.
+Standard objects are in-built objects with a set of attributes available for all users. Examples of standard objects in Twenty include Company and Person. Standard objects have standard fields that are also available for all Twenty users, like Company.name.
 
-Custom objects are objects that you can create to store information that is unique to your organization. They are not built-in; members of your workspace can create and customize custom objects to hold information that standard objects aren't suitable for.
+Custom objects are objects that you can create to store information that is unique to your organization. They are not built-in; members of your workspace can create and customize custom objects to hold information that standard objects aren't suitable for. Apps can also define their own objects.
 
+## Metadata and data
 
-## High-level schema
+Twenty keeps the description of objects separate from their records:
 
-<div style={{textAlign: 'center'}}>
-    <img src="/images/docs/server/custom-object-schema.png" alt="High level schema" />
-</div>
+- **Metadata** lives in the `core` schema, shared by all workspaces. The main tables are `objectMetadata` and `fieldMetadata`, alongside views, indexes, roles and the other metadata entities. Every metadata row belongs to a workspace and to an application: the standard application, the workspace's custom application, or an installed app.
+- **Records** live in a dedicated Postgres schema per workspace (`workspace_<id>`). Each object has its own table, with one column per field (composite fields such as `ADDRESS` use several columns). Custom object tables are prefixed with `_`, for example `_rocket`.
 
-<br/>
+## Creating an object
 
-## How it works
+When a user creates an object in Settings, or calls the `createOneObject` mutation on the `/metadata` API:
 
-Custom objects come from metadata tables that determine the shape, name, and type of the objects. All this information is present in the metadata schema database, consisting of tables:
+1. `ObjectMetadataService` turns the input into flat entities: the object, its default fields, and for workspace objects an initial view and a navigation menu item.
+2. The workspace migration system (`engine/workspace-manager/workspace-migration`) validates these changes against the existing metadata, builds migration actions, and runs them. This writes the metadata rows and creates the table, columns and indexes in the workspace schema.
+3. The runner invalidates the cached flat entity maps and bumps the workspace metadata version, so the GraphQL schema is regenerated on the next request.
 
-- **DataSource**: Details where the data is present.
-- **Object**: Describes the object and links to a DataSource.
-- **Field**: Outlines an Object's fields and connects to the Object.
+Adding, updating or deleting fields follows the same path.
 
-To add a custom object, the workspaceMember will query the /metadata API. This updates the metadata accordingly and computes a GraphQL schema based on the metadata, storing it in a GQL cache for later use.
-<div style={{textAlign: 'center'}}>
-    <img src="/images/docs/server/add-custom-objects.jpeg" alt="Query the /metadata API to add custom objects" />
-</div>
+## Querying records
 
-<br/>
+Records are read and written through the `/graphql` and `/rest` endpoints. The workspace GraphQL schema is generated from the cached metadata, and every request goes through the common query runners in `engine/api/common`, which use the workspace ORM (`engine/twenty-orm`) to apply permissions and run the SQL.
 
-To fetch data, the process involves making queries through the /graphql endpoint and passing them through the Query Resolver.
-<div style={{textAlign: 'center'}}>
-    <img src="/images/docs/server/custom-object-schema.png" alt="Query the /graphql endpoint to fetch data" />
-</div>
+See [Folder Architecture](/developers/contribute/capabilities/backend-development/folder-architecture-server) for where each part lives.
 
-
+<PageBanner illustration="card-page-objects" />

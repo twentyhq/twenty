@@ -12,6 +12,7 @@ import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLo
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsEmailingDomainDnsRecords } from '@/settings/emailing-domains/components/SettingsEmailingDomainDnsRecords';
 import { SettingsEmailingDomainVerifyButton } from '@/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton';
+import { SETTINGS_COMMUNICATION_PAGE } from '@/settings/workspace/constants/SettingsCommunicationPage';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -118,7 +119,7 @@ export const SettingsWorkspaceCommunicationGroupChannelDetail = () => {
       );
     } catch {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children: t`Failed to update sender name.`,
       });
     } finally {
@@ -132,7 +133,7 @@ export const SettingsWorkspaceCommunicationGroupChannelDetail = () => {
       navigateSettings(SettingsPath.WorkspaceCommunications);
     } catch {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children: t`Failed to delete email channel.`,
       });
     }
@@ -160,7 +161,7 @@ export const SettingsWorkspaceCommunicationGroupChannelDetail = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`Communication`,
+          children: t(SETTINGS_COMMUNICATION_PAGE.label),
           href: getSettingsPath(SettingsPath.WorkspaceCommunications),
         },
         { children: sourceHandle },
@@ -187,7 +188,7 @@ export const SettingsWorkspaceCommunicationGroupChannelDetail = () => {
               <SettingsDiscoveryHeroCardFooter
                 Icon={IconMail}
                 title={t`Set up forwarding and DNS`}
-                description={t`Follow the guide for your email provider.`}
+                description={t`See which parts you need and how to set each one up.`}
                 action={
                   <Button
                     size="sm"
@@ -196,7 +197,7 @@ export const SettingsWorkspaceCommunicationGroupChannelDetail = () => {
                       openUrlInNewTab(
                         getDocumentationUrl({
                           locale: currentWorkspaceMember?.locale,
-                          path: '/user-guide/calendar-emails/how-tos/forward-a-shared-inbox-from-any-mail-provider',
+                          path: '/user-guide/calendar-emails/capabilities/email-channels',
                         }),
                       )
                     }

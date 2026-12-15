@@ -24,6 +24,7 @@ import { IconHierarchy } from 'twenty-ui/icon';
 | --- | --- | --- | --- | --- | --- |
 | Data Model | `IconHierarchy` | `hierarchy` | Representing the data model or schema as a whole. | Representing one object, one field, or an organization chart. | schema, data model, objects and fields |
 | Object | `IconBox` | `box` | Representing an individual data-model object. | Representing a record instance or the complete data model. | object metadata, entity, data object |
+| All Objects | `IconDatabase` | `database` | Representing a setting that applies to every object at once. | Representing one object or the data model schema. | all objects, every object, object defaults |
 | Field | `IconListSearch` | `list-search` | Representing a field or field metadata. | Representing a list of records or a generic menu. | field metadata, property, attribute, column |
 | Record | `IconAddressBook` | `address-book` | Representing a record or record-oriented content. | Representing the object definition that records belong to. | record, record instance, CRM entry |
 
@@ -58,6 +59,7 @@ import { IconHierarchy } from 'twenty-ui/icon';
 | Transcript | `IconBlockquote` | `blockquote` | Representing a transcript tab or widget. | Representing recording controls or audio and video playback. | transcript, transcription, spoken words |
 | Record Page | `IconAddressBook` | `address-book` | Representing a page dedicated to one record. | Representing a generic layout page or object definition. | record page, record layout, record detail |
 | Side Panel | `IconLayoutSidebarRight` | `layout-sidebar-right` | Representing a side panel that shows contextual content alongside a page. | Representing the main navigation sidebar, a modal, or an open or close panel action. | side panel, right panel, context panel, drawer |
+| Split View | `IconLayoutColumns` | `layout-columns` | Representing a split view that keeps a list beside the open record. | Representing table columns, a side panel, or a dashboard grid. | split view, list and record, two panes, master detail |
 | Command Menu Item | `IconCommand` | `command` | Representing an item or action in the command menu. | Representing a navigation item or keyboard shortcut alone. | command menu, command item, keyboard command |
 | Navigation menu item | `IconCompass` | `compass` | Representing a destination in a navigation menu. | Representing the navigation sidebar container itself. | navigation item, menu destination, navigation menu |
 | Dashboard | `IconLayoutDashboard` | `layout-dashboard` | Representing a dashboard or dashboard page. | Representing an individual widget or a Kanban board. | dashboard, analytics page, dashboard layout |
@@ -99,7 +101,8 @@ import { IconHierarchy } from 'twenty-ui/icon';
 | Concept | React component | Tabler name | Use when | Avoid when | Search keywords |
 | --- | --- | --- | --- | --- | --- |
 | API | `IconApi` | `api` | Representing APIs, API access, or API configuration. | Representing MCP, webhooks, or external-service integrations. | API, REST, GraphQL, API key |
-| MCP & APIs | `IconPlug` | `plug` | Representing the combined MCP, API keys, and webhooks settings area. | Representing an API, MCP server, webhook, or integration individually. | MCP and APIs, developer connections, API keys and webhooks, platform connections |
+| Developers | `IconCode` | `code` | Representing the Developers settings area for API keys, webhooks, and apps. | Representing an API, webhook, or app individually, or generic source code. | developers, developer settings, API keys and webhooks, app development |
+| CLI | `IconTerminal2` | `terminal-2` | Representing the Twenty command line tool or its commands. | Representing execution logs, runtime output, or the command menu. | CLI, command line, terminal, twenty command |
 | API Key | `IconKey` | `key` | Representing an API key or API credential. | Representing APIs generally, security settings, or permissions. | API key, API credential, access token, secret key |
 | Webhook | `IconWebhook` | `webhook` | Representing webhooks, webhook endpoints, or webhook events. | Representing a generic API, integration, or workflow action. | webhook, event callback, HTTP event, webhook endpoint |
 | Integration / Connection | `IconPlug` | `plug` | Representing an integration or connection to an external service. | Representing an app, API, MCP, or connected email account. | integration, connection, external service, provider |

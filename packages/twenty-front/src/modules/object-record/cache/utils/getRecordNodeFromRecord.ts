@@ -9,6 +9,7 @@ import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename
 import { getRecordConnectionFromRecords } from '@/object-record/cache/utils/getRecordConnectionFromRecords';
 import { getRefName } from '@/object-record/cache/utils/getRefName';
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
+import { isRecordGqlFieldsNode } from '@/object-record/graphql/utils/isRecordGraphlFieldsNode';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import {
   computeRelationGqlFieldJoinColumnName,
@@ -16,6 +17,7 @@ import {
   isDefined,
   pascalCase,
 } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { FieldMetadataType, RelationType } from '~/generated-metadata/graphql';
 
 export const getRecordNodeFromRecord = <T extends ObjectRecord>({
@@ -63,6 +65,13 @@ export const getRecordNodeFromRecord = <T extends ObjectRecord>({
           gqlField: gqlField,
         });
 
+        const currentRecordGqlFields = recordGqlFields?.[gqlField];
+        const relationRecordGqlFields = isRecordGqlFieldsNode(
+          currentRecordGqlFields,
+        )
+          ? currentRecordGqlFields
+          : undefined;
+
         if (isUndefined(field)) {
           return undefined;
         }
@@ -91,11 +100,7 @@ export const getRecordNodeFromRecord = <T extends ObjectRecord>({
               objectMetadataItems,
               objectMetadataItem: oneToManyObjectMetadataItem,
               records: value as ObjectRecord[],
-              recordGqlFields:
-                recordGqlFields?.[gqlField] === true ||
-                isUndefined(recordGqlFields?.[gqlField])
-                  ? undefined
-                  : recordGqlFields?.[gqlField],
+              recordGqlFields: relationRecordGqlFields,
               withPageInfo: false,
               isRootLevel: false,
               computeReferences,
@@ -135,11 +140,7 @@ export const getRecordNodeFromRecord = <T extends ObjectRecord>({
               objectMetadataItems,
               objectMetadataItem: morphRelation?.targetObjectMetadata,
               records: value as ObjectRecord[],
-              recordGqlFields:
-                recordGqlFields?.[gqlField] === true ||
-                isUndefined(recordGqlFields?.[gqlField])
-                  ? undefined
-                  : recordGqlFields?.[gqlField],
+              recordGqlFields: relationRecordGqlFields,
               withPageInfo: false,
               isRootLevel: false,
               computeReferences,
@@ -198,8 +199,8 @@ export const getRecordNodeFromRecord = <T extends ObjectRecord>({
                   morphRelations: field.morphRelations ?? [],
                   fieldName: field.name,
                 },
-              }).map(
-                (possibleMorphRelationName) => `${possibleMorphRelationName}Id`,
+              }).map((possibleMorphRelationName) =>
+                doNotTranslate(`${possibleMorphRelationName}Id`),
               );
 
             const isJoinColumn =

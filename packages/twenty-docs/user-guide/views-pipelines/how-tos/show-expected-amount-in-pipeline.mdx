@@ -3,6 +3,10 @@ title: Show Expected Amount in Your Pipeline
 description: Calculate and display weighted deal values based on stage probability.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Overview
+
 The Expected Amount is a calculated value: **Amount × Probability**. This helps you forecast revenue by weighting deals based on how likely they are to close.
 
 <Tip>
@@ -57,7 +61,7 @@ This workflow automatically sets the Probability when an opportunity moves to a 
 
 ### Configure the Trigger
 
-1. Add a **Record Created or Updated** trigger
+1. Add a **Record is created or updated** trigger
 2. Select **Opportunities** as the object
 3. Filter on: **Stage** field is updated
 
@@ -76,7 +80,7 @@ Create a branch for each stage with its probability:
 | Closed Lost | 0% |
 
 <Note>
-To create a new branch, right click on the workflow canvas and click **New action**. Then, link this action to the previous node by dragging the arrow from the previous node to this new action.
+To create a new branch, right click on the workflow canvas and click **Add node**. Then, link this node to the previous one by dragging the arrow from the previous node to the new one.
 </Note>
 
 For each stage:
@@ -107,7 +111,7 @@ This workflow updates the Expected Amount when the deal Amount changes.
 
 ### Configure the Trigger
 
-1. Add a **Record Created or Updated** trigger
+1. Add a **Record is created or updated** trigger
 2. Select **Opportunities** as the object
 3. Filter on: **Amount** field is updated
 
@@ -145,3 +149,5 @@ Each column now shows the total weighted pipeline value for that stage.
 - [Formula Fields](/user-guide/workflows/how-tos/crm-automations/formula-fields) — create calculated fields using workflows
 - [Kanban Views](/user-guide/views-pipelines/capabilities/kanban-views) — column aggregations
 - [How to Create Custom Fields](/user-guide/data-model/how-tos/create-custom-fields) — field configuration
+
+<PageBanner illustration="section-views-pipelines" />

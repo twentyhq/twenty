@@ -17,11 +17,20 @@ export const toTeamsMeetingOccurrence = (
     event.isCancelled ||
     event.onlineMeetingProvider !== 'teamsForBusiness' ||
     !isNonEmptyString(joinWebUrl) ||
+    !isNonEmptyString(event.id) ||
     !isDefined(startDateTime) ||
     !isDefined(endDateTime)
   ) {
     return undefined;
   }
 
-  return { joinWebUrl, startDateTime, endDateTime };
+  const calendarReference = {
+    eventExternalId: event.id,
+    ...(isNonEmptyString(event.iCalUId) ? { iCalUId: event.iCalUId } : {}),
+    ...(isNonEmptyString(event.seriesMasterId)
+      ? { seriesMasterEventExternalId: event.seriesMasterId }
+      : {}),
+  };
+
+  return { joinWebUrl, startDateTime, endDateTime, calendarReference };
 };

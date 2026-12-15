@@ -1,38 +1,41 @@
+import { SETTINGS_GENERAL_TAB_ID } from 'twenty-shared/application';
 import { SettingsAccountsCalendarChannelDetails } from '@/settings/accounts/components/SettingsAccountsCalendarChannelDetails';
-import { SettingsConnectedAccountIcon } from '@/settings/accounts/components/SettingsConnectedAccountIcon';
+import { SettingsMyApplicationVariablesSaveButton } from '@/settings/app-preferences/components/SettingsMyApplicationVariablesSaveButton';
+import { SettingsMyApplicationVariablesTab } from '@/settings/app-preferences/components/SettingsMyApplicationVariablesTab';
+import { MY_APPLICATION_HEALTH_CHECK_RUNNER } from '@/settings/app-preferences/constants/MyApplicationHealthCheckRunner';
+import { SETTINGS_APP_PREFERENCES_TAB_IDS } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabIds';
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SETTINGS_ACCOUNT_GROUP_TAB_LIST_COMPONENT_ID } from '@/settings/app-preferences/constants/SettingsAccountGroupTabListComponentId';
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
+import { useAccountGroupApplicationSettingsTabs } from '@/settings/app-preferences/hooks/useAccountGroupApplicationSettingsTabs';
 import { useMyAccountGroups } from '@/settings/app-preferences/hooks/useMyAccountGroups';
 import { getConnectedAccountSettingsChannels } from '@/settings/app-preferences/utils/getConnectedAccountSettingsChannels';
+import { SettingsApplicationCustomSettingsSection } from '@/settings/applications/components/SettingsApplicationCustomSettingsSection';
+import { SettingsApplicationHealthCheckBanner } from '@/settings/applications/components/SettingsApplicationHealthCheckBanner';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
+import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLoader';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { Navigate, useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { IconCalendarEvent, IconMail } from 'twenty-ui/icon';
-import { useTheme } from 'twenty-ui/theme';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { SettingsAppPreferencesSelectedMessageChannelDetails } from '~/pages/settings/accounts/SettingsAppPreferencesSelectedMessageChannelDetails';
 
 export const SettingsAccountDetail = () => {
   const { t } = useLingui();
-  const theme = useTheme();
-  const isAppPreferencesEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_APP_PREFERENCES_ENABLED,
-  );
   const { connectedAccountId } = useParams<{ connectedAccountId: string }>();
   const { groups, loading } = useMyAccountGroups();
   const tabListComponentInstanceId = `${SETTINGS_ACCOUNT_GROUP_TAB_LIST_COMPONENT_ID}-${connectedAccountId}`;
 
-  const nativeAccount = groups.find(
-    (group) => group.nativeAccount?.id === connectedAccountId,
-  )?.nativeAccount;
+  const group = groups.find((candidate) => candidate.id === connectedAccountId);
   const { messageChannel, calendarChannel } =
-    getConnectedAccountSettingsChannels(nativeAccount);
+    getConnectedAccountSettingsChannels(group?.builtInAccount);
+  const { applicationSettingsTabs, loading: applicationSettingsTabsLoading } =
+    useAccountGroupApplicationSettingsTabs(group);
 
   const tabs = [
     isDefined(messageChannel)
@@ -41,6 +44,7 @@ export const SettingsAccountDetail = () => {
     isDefined(calendarChannel)
       ? { id: 'calendar', title: t`Calendar`, Icon: IconCalendarEvent }
       : undefined,
+    ...applicationSettingsTabs.map(({ tab }) => tab),
   ].filter(isDefined);
 
   const activeTabId = useSettingsActiveTabId(
@@ -48,13 +52,19 @@ export const SettingsAccountDetail = () => {
     tabs.map((tab) => tab.id),
   );
 
-  if (!isAppPreferencesEnabled || (!loading && tabs.length === 0)) {
-    return <Navigate to={getSettingsPath(SettingsPath.Accounts)} replace />;
+  const activeApplicationSettingsTab = applicationSettingsTabs.find(
+    ({ tab }) => tab.id === activeTabId,
+  );
+
+  if (!loading && !applicationSettingsTabsLoading && tabs.length === 0) {
+    return (
+      <Navigate to={getSettingsPath(SettingsPath.AppPreferences)} replace />
+    );
   }
 
-  const ProviderIcon = isDefined(nativeAccount)
-    ? SettingsConnectedAccountIcon({ account: nativeAccount })
-    : undefined;
+  if (!isDefined(group)) {
+    return <SettingsSkeletonLoader />;
+  }
 
   const renderContent = () => {
     if (activeTabId === 'emails' && isDefined(messageChannel)) {
@@ -73,16 +83,68 @@ export const SettingsAccountDetail = () => {
       );
     }
 
+    if (activeApplicationSettingsTab?.kind === 'customSettings') {
+      return (
+        <SettingsApplicationCustomSettingsSection
+          frontComponentId={activeApplicationSettingsTab.frontComponentId}
+        />
+      );
+    }
+
+    if (activeApplicationSettingsTab?.kind === 'variables') {
+      const { application, variables } =
+        activeApplicationSettingsTab.applicationWithPreferences;
+      const applicationId = application.id;
+
+      return (
+        <>
+          <SettingsApplicationHealthCheckBanner
+            applicationId={applicationId}
+            healthCheckFamilyState={
+              MY_APPLICATION_HEALTH_CHECK_RUNNER.healthCheckFamilyState
+            }
+            fallbackLocation={getSettingsPath(
+              SettingsPath.AppPreferencesApp,
+              { applicationId },
+              undefined,
+              SETTINGS_GENERAL_TAB_ID,
+            )}
+          />
+          <SettingsMyApplicationVariablesTab
+            application={application}
+            variables={variables}
+          />
+        </>
+      );
+    }
+
     return <SettingsSectionSkeletonLoader />;
+  };
+
+  const renderActionButton = () => {
+    if (activeApplicationSettingsTab?.kind !== 'variables') {
+      return undefined;
+    }
+
+    const { application, variables } =
+      activeApplicationSettingsTab.applicationWithPreferences;
+
+    return (
+      <SettingsMyApplicationVariablesSaveButton
+        application={application}
+        variables={variables}
+      />
+    );
   };
 
   return (
     <SettingsPageLayout
-      title={nativeAccount?.handle}
-      icon={
-        isDefined(ProviderIcon) ? (
-          <ProviderIcon size={theme.icon.size.md} />
-        ) : undefined
+      title={
+        <SettingsConnectedAccountName
+          connectedAccount={
+            group.builtInAccount ?? group.appAccounts[0] ?? group
+          }
+        />
       }
       links={[
         {
@@ -90,11 +152,17 @@ export const SettingsAccountDetail = () => {
           href: getSettingsPath(SettingsPath.ProfilePage),
         },
         {
-          children: t`App preferences`,
-          href: getSettingsPath(SettingsPath.Accounts),
+          children: t(SETTINGS_APP_PREFERENCES_PAGE.label),
+          href: getSettingsPath(
+            SettingsPath.AppPreferences,
+            undefined,
+            undefined,
+            SETTINGS_APP_PREFERENCES_TAB_IDS.ACCOUNTS,
+          ),
         },
-        { children: nativeAccount?.handle },
+        { children: group.handle },
       ]}
+      actionButton={renderActionButton()}
       secondaryBar={
         tabs.length > 0 ? (
           <SettingsTabBar

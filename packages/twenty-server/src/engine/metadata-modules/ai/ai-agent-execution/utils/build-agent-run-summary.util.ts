@@ -16,7 +16,8 @@ export const buildAgentRunSummary = ({
     outputTokens: execution.usage.outputTokens ?? 0,
     reasoningTokens: execution.usage.outputTokenDetails?.reasoningTokens,
     cacheReadTokens: execution.usage.inputTokenDetails?.cacheReadTokens,
-    cacheCreationTokens: execution.cacheCreationTokens,
+    cacheCreationTokens:
+      execution.usage.inputTokenDetails?.cacheWriteTokens ?? 0,
     totalTokens: execution.usage.totalTokens ?? 0,
   },
   cost: {

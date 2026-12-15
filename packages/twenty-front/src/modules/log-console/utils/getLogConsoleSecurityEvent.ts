@@ -50,6 +50,12 @@ export const getLogConsoleSecurityEvent = (
       };
     case 'User Signup':
       return { label: msg`Signed up`, color: 'green' };
+    case 'UserEmailChanged':
+      return {
+        label: msg`Email changed`,
+        color: 'orange',
+        severity: 'warning',
+      };
     case 'Custom Domain Activated':
       return {
         label: msg`Custom domain activated`,
@@ -63,6 +69,12 @@ export const getLogConsoleSecurityEvent = (
     case 'ServerAdminAccessChanged':
       return {
         label: msg`Server administrator access updated`,
+        color: 'orange',
+        severity: 'warning',
+      };
+    case 'ApplicationRegistrationVariableUpdated':
+      return {
+        label: msg`App server variable updated`,
         color: 'orange',
         severity: 'warning',
       };

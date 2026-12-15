@@ -5,6 +5,7 @@ import { PinnedCommandMenuItemsInlineMeasurements } from '@/command-menu-item/di
 import { PINNED_COMMAND_MENU_ITEMS_GAP } from '@/command-menu-item/display/constants/PinnedCommandMenuItemsGap';
 import { usePinnedCommandMenuItemsInlineLayout } from '@/command-menu-item/display/hooks/usePinnedCommandMenuItemsInlineLayout';
 import { getLabelledPinnedCommandMenuItemId } from '@/command-menu-item/display/utils/getLabelledPinnedCommandMenuItemId';
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { NodeDimension } from '@/ui/utilities/dimensions/components/NodeDimension';
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
@@ -48,13 +49,16 @@ const StyledItemsContainer = styled.div<{ shouldReverse: boolean }>`
 
 export const PinnedCommandMenuItemButtons = ({
   containerWidth,
+  hiddenEngineComponentKey,
 }: {
   // When set, the row shrinks to fit instead of stretching to measure free space, keeping sibling actions adjacent.
   containerWidth?: number;
+  hiddenEngineComponentKey?: EngineComponentKey;
 }) => {
   const theme = useTheme();
   const { commandMenuItems, containerType } = useContext(CommandMenuContext);
   const isMobile = useIsMobile();
+  const contextStoreInstanceId = useContextStoreInstanceId();
 
   const isSidePanelFooter =
     containerType === CommandMenuItemContainerType.SidePanelFooter;
@@ -63,8 +67,13 @@ export const PinnedCommandMenuItemButtons = ({
   const shouldLabelSingleCommandMenuItem = isSidePanelFooter;
 
   const pinnedCommandMenuItems = useMemo(
-    () => commandMenuItems.filter((item) => item.isPinned === true),
-    [commandMenuItems],
+    () =>
+      commandMenuItems.filter(
+        (item) =>
+          item.isPinned === true &&
+          item.engineComponentKey !== hiddenEngineComponentKey,
+      ),
+    [commandMenuItems, hiddenEngineComponentKey],
   );
 
   const labelledCommandMenuItemId = shouldLabelSingleCommandMenuItem
@@ -79,12 +88,13 @@ export const PinnedCommandMenuItemButtons = ({
   const {
     pinnedInlineCommandMenuItems,
     pinnedOverflowCommandMenuItems,
-    shouldShowHotKeys,
     onContainerDimensionChange,
     onCommandMenuItemDimensionChange,
   } = usePinnedCommandMenuItemsInlineLayout({
     pinnedCommandMenuItems,
-    layoutKey: isSidePanelFooter ? 'side-panel-footer' : 'page-header',
+    layoutKey: isSidePanelFooter
+      ? 'side-panel-footer'
+      : `page-header-${contextStoreInstanceId}`,
     containerWidth,
   });
 
@@ -118,7 +128,6 @@ export const PinnedCommandMenuItemButtons = ({
           <CommandMenuItemRenderer
             item={item}
             shouldHideLabel={shouldHideCommandMenuItemLabel(item.id)}
-            shouldShowHotKey={shouldShowHotKeys}
             isPrimaryAction={
               item.engineComponentKey ===
                 EngineComponentKey.CREATE_NEW_RECORD ||

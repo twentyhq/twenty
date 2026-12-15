@@ -1,24 +1,25 @@
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import {
+  DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
+  getAgentChatPreviewPlainText,
+} from 'twenty-shared/ai';
 
 import { AGENT_CHAT_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-last-message-text-max-length.constant';
-import { buildAgentChatThreadParticipantOwnerShareInsert } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-owner-share-insert.util';
-import { getAgentChatThreadParticipantTable } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-chat-thread-participant-table.util';
 import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 
 // Seeded chats are inserted directly, so they get the last activity, last
 // message and owner read state a chat created through the app starts with
 export const seedAgentChatThreadInboxState = async ({
   context: { manager, table },
-  workspaceId,
 }: {
-  context: AgentHistoryStorageContext;
-  workspaceId: string;
+  context: Pick<AgentHistoryStorageContext, 'manager' | 'table'>;
 }): Promise<void> => {
-  await manager.query(
+  const seededThreads = await manager.query<
+    { id: string; lastMessageText: string | null }[]
+  >(
     `WITH activity AS (
        SELECT thread.id,
          COALESCE(last_message."createdAt", thread."createdAt") AS "lastActivityAt",
-         left(last_text."textContent", ${AGENT_CHAT_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH}) AS "lastMessageText",
+         last_text."textContent" AS "lastMessageText",
          last_message."senderWorkspaceMemberId",
          writer."workspaceMemberIds"
        FROM ${table('agentChatThread')} thread
@@ -53,34 +54,39 @@ export const seedAgentChatThreadInboxState = async ({
            AND message.role = 'user'
        ) writer ON true
        WHERE thread."lastActivityAt" IS NULL
+     ), seeded AS (
+       UPDATE ${table('agentChatThread')} thread
+       SET "lastActivityAt" = activity."lastActivityAt",
+         "lastMessageSenderWorkspaceMemberId" = activity."senderWorkspaceMemberId",
+         "writerWorkspaceMemberIds" = activity."workspaceMemberIds"
+       FROM activity
+       WHERE thread.id = activity.id
+       RETURNING thread.id, activity."lastMessageText"
      )
-     UPDATE ${table('agentChatThread')} thread
-     SET "lastActivityAt" = activity."lastActivityAt",
-       "lastMessageText" = activity."lastMessageText",
-       "lastMessageSenderWorkspaceMemberId" = activity."senderWorkspaceMemberId",
-       "writerWorkspaceMemberIds" = activity."workspaceMemberIds"
-     FROM activity
-     WHERE thread.id = activity.id`,
+     SELECT id, "lastMessageText" FROM seeded`,
   );
 
   await manager.query(
-    `INSERT INTO ${getAgentChatThreadParticipantTable(workspaceId)} ("threadId", "workspaceMemberId", "lastReadAt")
+    `UPDATE ${table('agentChatThread')} thread
+     SET "lastMessageText" = left(NULLIF(btrim(preview."plainText"), ''), ${AGENT_CHAT_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH})
+     FROM unnest($1::uuid[], $2::text[]) AS preview(id, "plainText")
+     WHERE thread.id = preview.id`,
+    [
+      seededThreads.map(({ id }) => id),
+      seededThreads.map(({ lastMessageText }) =>
+        getAgentChatPreviewPlainText({
+          markdown: lastMessageText ?? '',
+          assistantDisplayName: DEFAULT_AI_CHAT_ASSISTANT_PROFILE.displayName,
+        }),
+      ),
+    ],
+  );
+
+  await manager.query(
+    `INSERT INTO ${table('agentChatThreadParticipant')} ("threadId", "workspaceMemberId", "lastReadAt")
      SELECT thread.id, thread."workspaceMemberId", thread."lastActivityAt"
      FROM ${table('agentChatThread')} thread
      WHERE thread."workspaceMemberId" IS NOT NULL
      ON CONFLICT ("threadId", "workspaceMemberId") DO NOTHING`,
-  );
-
-  // Every row, so ones seeded by an earlier run are granted too
-  await manager.query(
-    buildAgentChatThreadParticipantOwnerShareInsert({
-      workspaceId,
-      participantSource: getAgentChatThreadParticipantTable(workspaceId),
-      objectMetadataIdParameter: `(SELECT id FROM core."objectMetadata" WHERE "workspaceId" = $1 AND "universalIdentifier" = $2)`,
-    }),
-    [
-      workspaceId,
-      STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
-    ],
   );
 };

@@ -26,6 +26,8 @@ export const getOperandLabel = (
       return t`Is before`;
     case ViewFilterOperand.IS_AFTER:
       return t`Is after or equal`;
+    case ViewFilterOperand.IS_BETWEEN:
+      return t`Is between`;
     case ViewFilterOperand.IS:
       return t`Is`;
     case ViewFilterOperand.IS_NOT:

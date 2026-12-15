@@ -2,14 +2,15 @@ import { PageLayoutComponentInstanceContext } from '@/page-layout/states/context
 import { pageLayoutCurrentLayoutsComponentState } from '@/page-layout/states/pageLayoutCurrentLayoutsComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
-import { getDefaultTabLayoutMode } from '@/page-layout/utils/getDefaultTabLayoutMode';
 import { getEmptyTabLayout } from '@/page-layout/utils/getEmptyTabLayout';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { t } from '@lingui/core/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { getDefaultTabLayoutMode } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 
@@ -58,7 +59,7 @@ export const useCreatePageLayoutTab = ({
         universalIdentifier: newTabId,
         isSystemSideEffect: false,
         isActive: true,
-        title: title || `Tab ${tabsLength + 1}`,
+        title: title || t`Tab ${tabsLength + 1}`,
         position: maxPosition + 1,
         pageLayoutId: pageLayoutId,
         icon:

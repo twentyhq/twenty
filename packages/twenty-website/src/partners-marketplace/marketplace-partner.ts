@@ -41,12 +41,8 @@ export type MarketplacePartner = {
   clients: readonly PartnerClient[];
 };
 
-export const PARTNER_TIERS = ['ADVANCED', 'INTERMEDIATE', 'NEW'] as const;
-
-export type PartnerTier = (typeof PARTNER_TIERS)[number];
-
 export type RankedMarketplacePartner = MarketplacePartner & {
-  partnerTier: PartnerTier | null;
+  directoryPriority: number;
   serviceCount: number;
   approvedCaseStudyCount: number;
   approvedCaseStudyWithCoverCount: number;

@@ -1,8 +1,11 @@
 ---
 title: OAuth
-icon: "key"
 description: Authorization code flow with PKCE and client credentials for server-to-server access.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Overview
 
 Twenty implements OAuth 2.0 with authorization code + PKCE for user-facing apps and client credentials for server-to-server access. Clients are registered dynamically via [RFC 7591](https://datatracker.ietf.org/doc/html/rfc7591) — no manual setup in a dashboard.
 
@@ -27,7 +30,7 @@ Content-Type: application/json
   "client_name": "My Integration",
   "redirect_uris": ["https://myapp.com/callback"],
   "grant_types": ["authorization_code"],
-  "token_endpoint_auth_method": "client_secret_post"
+  "token_endpoint_auth_method": "none"
 }
 ```
 
@@ -36,21 +39,24 @@ Content-Type: application/json
 ```json
 {
   "client_id": "abc123",
-  "client_secret": "secret456",
   "client_name": "My Integration",
-  "redirect_uris": ["https://myapp.com/callback"]
+  "redirect_uris": ["https://myapp.com/callback"],
+  "grant_types": ["authorization_code"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "api profile"
 }
 ```
 
 <Warning>
-Store the `client_secret` securely — it cannot be retrieved later.
+Dynamic registration creates a public client: no `client_secret` is issued. The accepted `token_endpoint_auth_method` values are `none`, `client_secret_post` and `client_secret_basic`, and all of them are registered as `none`; any other method is rejected. Only the `authorization_code` and `refresh_token` grant types are accepted. These clients must use PKCE.
 </Warning>
 
 ## Scopes
 
 | Scope | Access |
 |-------|--------|
-| `api` | Full read/write access to the Core and Metadata APIs |
+| `api` | Access workspace data according to the role assigned to the application |
 | `profile` | Read the authenticated user's profile information |
 
 Request scopes as a space-separated string: `scope=api profile`
@@ -62,7 +68,7 @@ Use this flow when your app acts on behalf of a Twenty user.
 ### 1. Redirect the user to authorize
 
 ```
-GET /oauth/authorize?
+GET /authorize?
   client_id=YOUR_CLIENT_ID&
   response_type=code&
   redirect_uri=https://myapp.com/callback&
@@ -81,6 +87,8 @@ GET /oauth/authorize?
 | `state` | Recommended | Random string to prevent CSRF attacks |
 | `code_challenge` | Recommended | PKCE challenge (SHA-256 hash of verifier, base64url-encoded) |
 | `code_challenge_method` | Recommended | Must be `S256` when using PKCE |
+
+Take the exact URL from `authorization_endpoint` in [Server Discovery](#server-discovery): when the API and the app are served from different hosts, `/authorize` lives on the app host.
 
 The user sees a consent screen and approves or denies access.
 
@@ -108,14 +116,17 @@ client_secret=YOUR_CLIENT_SECRET&
 code_verifier=YOUR_PKCE_VERIFIER
 ```
 
+Confidential clients must send `client_secret`. If you used PKCE in the authorization request, also send `code_verifier`. Public clients, including dynamically registered ones, have no secret: omit `client_secret` and send `code_verifier`.
+
 **Response:**
 
 ```json
 {
   "access_token": "eyJhbG...",
   "token_type": "Bearer",
-  "expires_in": 3600,
-  "refresh_token": "dGhpcyBpcyBh..."
+  "expires_in": 1800,
+  "refresh_token": "dGhpcyBpcyBh...",
+  "scope": "api"
 }
 ```
 
@@ -138,9 +149,11 @@ client_id=YOUR_CLIENT_ID&
 client_secret=YOUR_CLIENT_SECRET
 ```
 
+Public clients omit `client_secret`.
+
 ## Client Credentials Flow
 
-For server-to-server integrations with no user interaction:
+For server-to-server integrations with no user interaction. This grant needs a confidential client: an app registration with a client secret (**Settings → Developers → Apps**, then the app's **OAuth** tab), installed in exactly one workspace.
 
 ```bash
 POST /oauth/token
@@ -170,8 +183,10 @@ This returns all endpoints, supported grant types, scopes, and capabilities — 
 |----------|---------|
 | `/.well-known/oauth-authorization-server` | Server metadata discovery |
 | `/oauth/register` | Dynamic client registration |
-| `/oauth/authorize` | User authorization |
+| `/authorize` | User authorization |
 | `/oauth/token` | Token exchange and refresh |
+| `/oauth/revoke` | Token revocation |
+| `/oauth/introspect` | Token introspection |
 
 | Environment | Base URL |
 |-------------|----------|
@@ -187,3 +202,5 @@ This returns all endpoints, supported grant types, scopes, and capabilities — 
 | **Best for** | Scripts, internal tools | External apps, multi-user integrations |
 | **Token rotation** | Manual | Automatic via refresh tokens |
 | **Scoped access** | Full API access | Granular via scopes |
+
+<PageBanner illustration="card-page-sso" />

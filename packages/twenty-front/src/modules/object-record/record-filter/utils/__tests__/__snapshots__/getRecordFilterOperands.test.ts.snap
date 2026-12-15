@@ -91,6 +91,7 @@ exports[`getRecordFilterOperands returns the expected operands for filterType=DA
   "IS_TODAY",
   "IS_BEFORE",
   "IS_AFTER",
+  "IS_BETWEEN",
   "IS_EMPTY",
   "IS_NOT_EMPTY",
 ]
@@ -105,6 +106,7 @@ exports[`getRecordFilterOperands returns the expected operands for filterType=DA
   "IS_TODAY",
   "IS_BEFORE",
   "IS_AFTER",
+  "IS_BETWEEN",
   "IS_EMPTY",
   "IS_NOT_EMPTY",
 ]
@@ -217,6 +219,8 @@ exports[`getRecordFilterOperands returns the expected operands for filterType=TE
 [
   "CONTAINS",
   "DOES_NOT_CONTAIN",
+  "IS",
+  "IS_NOT",
   "IS_EMPTY",
   "IS_NOT_EMPTY",
 ]

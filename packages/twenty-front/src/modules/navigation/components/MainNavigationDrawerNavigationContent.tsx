@@ -1,18 +1,20 @@
 import { NavigationMenuItemFolderContentDispatcherEffect } from '@/navigation-menu-item/edit/components/NavigationMenuItemFolderContentDispatcher';
 import { useNavigationMenuItemsByFolder } from '@/navigation-menu-item/display/folder/hooks/useNavigationMenuItemsByFolder';
 import { MainNavigationDrawerScrollableItems } from '@/navigation/components/MainNavigationDrawerScrollableItems';
-import { currentNavigationMenuItemFolderIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuItemFolderIdState';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useCurrentNavigationMenuItemFolderId } from '@/navigation-menu-item/common/hooks/useCurrentNavigationMenuItemFolderId';
+import { useIsEveryNavigationMenuTabHidden } from '@/navigation-menu-item/display/hooks/useIsEveryNavigationMenuTabHidden';
 
 export const MainNavigationDrawerNavigationContent = () => {
-  const currentNavigationMenuItemFolderId = useAtomStateValue(
-    currentNavigationMenuItemFolderIdState,
-  );
+  const [currentNavigationMenuItemFolderId] =
+    useCurrentNavigationMenuItemFolderId();
   const { navigationMenuItemsByFolder } = useNavigationMenuItemsByFolder();
+  const isEveryTabHidden = useIsEveryNavigationMenuTabHidden();
 
-  const openedNavigationMenuItemFolder = navigationMenuItemsByFolder.find(
-    (folder) => folder.id === currentNavigationMenuItemFolderId,
-  );
+  const openedNavigationMenuItemFolder = isEveryTabHidden
+    ? undefined
+    : navigationMenuItemsByFolder.find(
+        (folder) => folder.id === currentNavigationMenuItemFolderId,
+      );
 
   return (
     <>

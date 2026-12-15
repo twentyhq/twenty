@@ -3,11 +3,10 @@ import { useLingui } from '@lingui/react/macro';
 import { useMemo, useState } from 'react';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { billingState } from '@/client-config/states/billingState';
 import { isClickHouseConfiguredState } from '@/client-config/states/isClickHouseConfiguredState';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { SettingsEmptyPlaceholder } from '@/settings/components/SettingsEmptyPlaceholder';
-import { SettingsOptionCardContentButton } from '@/settings/components/SettingsOptions/SettingsOptionCardContentButton';
+import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { EventLogFilters } from '@/settings/event-logs/components/EventLogFilters';
 import { EventLogResultsTable } from '@/settings/event-logs/components/EventLogResultsTable';
 import { EventLogTableSelector } from '@/settings/event-logs/components/EventLogTableSelector';
@@ -16,15 +15,8 @@ import { useEventLogs } from '@/settings/event-logs/hooks/useQueryEventLogs';
 import { type EventLogFiltersState } from '@/settings/event-logs/types/EventLogFiltersState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { checkIfBillingEntitlementIsEnabledOnWorkspace } from '@/workspace/utils/checkIfBillingEntitlementIsEnabledOnWorkspace';
-import { SettingsPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import {
-  IconArrowUp,
-  IconLock,
-  IconPlayerPause,
-  IconPlayerPlay,
-} from 'twenty-ui/icon';
-import { Button } from 'twenty-ui/primitives/input';
+import { IconPlayerPause, IconPlayerPlay } from 'twenty-ui/icon';
 import { IconButton } from 'twenty-ui/components/input';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -33,7 +25,6 @@ import {
   BillingEntitlementKey,
   EventLogTable,
 } from '~/generated-metadata/graphql';
-import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 
 const StyledRoot = styled.div`
@@ -50,11 +41,10 @@ const StyledRoot = styled.div`
   width: 100%;
 `;
 
-const StyledCardContent = styled.div`
+const StyledCardContent = styled(Card.Content)`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[4]};
-  padding: ${themeCssVariables.spacing[4]};
 `;
 
 const StyledSelectorRow = styled.div`
@@ -96,10 +86,7 @@ export const SettingsLogs = () => {
 
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const isClickHouseConfigured = useAtomStateValue(isClickHouseConfiguredState);
-  const billing = useAtomStateValue(billingState);
-  const navigateSettings = useNavigateSettings();
 
-  const isBillingEnabled = billing?.isBillingEnabled ?? false;
   const hasAuditLogsEntitlement = checkIfBillingEntitlementIsEnabledOnWorkspace(
     BillingEntitlementKey.AUDIT_LOGS,
     currentWorkspace,
@@ -167,28 +154,9 @@ export const SettingsLogs = () => {
   };
 
   const renderUpgradeCard = () => (
-    <Card.Root rounded backgroundColor={themeCssVariables.background.secondary}>
-      <SettingsOptionCardContentButton
-        Icon={IconLock}
-        title={t`Upgrade to access audit logs`}
-        description={t`Record changes and app logs are available on your current plan. Other log types require an Organization subscription.`}
-        Button={
-          <Button
-            size="sm"
-            startIcon={<IconArrowUp />}
-            onClick={() =>
-              navigateSettings(
-                isBillingEnabled
-                  ? SettingsPath.BillingPlans
-                  : SettingsPath.AdminPanelOrganization,
-              )
-            }
-            variant="solid"
-            color="accent"
-          >{t`Upgrade`}</Button>
-        }
-      />
-    </Card.Root>
+    <SettingsEnterpriseFeatureGateCard
+      description={t`Upgrade to Organization to see these logs.`}
+    />
   );
 
   const renderResults = () => {
@@ -235,7 +203,6 @@ export const SettingsLogs = () => {
   return (
     <StyledRoot>
       <Card.Root
-        rounded
         fullWidth
         backgroundColor={themeCssVariables.background.secondary}
       >

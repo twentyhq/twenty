@@ -1,12 +1,20 @@
 ---
 title: Background Jobs
 description: Hand long or rate-limited work to the Twenty workers by enqueuing another logic function run instead of doing everything inline.
-icon: "layer-group"
 ---
 
-A logic function run is capped by its `timeoutSeconds` (900 seconds maximum). Anything that can't finish in that window — a full re-sync, a per-record fan-out, a third-party API that rate-limits you — has to be split into smaller runs.
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-`enqueueJobs` does exactly that: it asks the Twenty workers to run one of your app's logic functions later, once per payload, each run in its own process with its own timeout budget. The caller returns immediately.
+## Overview
+
+Queue work when a caller can continue without the result and the operation
+could keep them waiting. Split long tasks into runs that fit comfortably
+within `timeoutSeconds` (900 seconds maximum). See [Logic and performance](/developers/extend/apps/guides/logic-and-performance)
+for help choosing between a bulk request and separate jobs.
+
+Await `enqueueJobs` to confirm that Twenty accepted the work. Workers run
+one of your app's logic functions once per payload, each in its own process
+with its own timeout budget.
 
 ```text
   ┌─────────────────┐  enqueueJobs(...)  ┌──────────────┐   ┌────────────────────┐
@@ -28,29 +36,32 @@ await enqueueJobs({
 });
 ```
 
-Each run receives its payload as the handler argument, exactly like any other trigger. The target must belong to the **same application** as the caller — enqueuing another app's function is rejected with `Logic function not found` and nothing is enqueued. A single call accepts up to `200` jobs.
+Each run receives its payload as the handler argument. The target must belong
+to the **same application** as the caller. Enqueuing another app's function
+fails with `Logic function not found` and nothing is enqueued. A single call
+accepts **1–200 jobs**. Skip empty batches and [page through longer lists](#fan-out-per-record).
 
 <Note>
 `enqueueJobs` returns as soon as the jobs are accepted, not when they have run. It does not return the targets' results — have each target write what it produces to the [key-value store](/developers/extend/apps/logic/key-value-store) or to a workspace record if you need to read it back. To find out whether a run finished, poll its [job status](#poll-jobs).
 </Note>
 
 <Note>
-The older `enqueueJob` helper, which enqueues a single job per call, is deprecated. Use `enqueueJobs` with a one-element `jobs` list instead. The `payloads` argument is deprecated too — pass `jobs` instead, which takes the same payload per run and lets you name each one.
+The older `enqueueJob` helper, which enqueues a single job per call, is deprecated. Use `enqueueJobs` with a one-element `jobs` list instead. The `payloads` argument is deprecated too — pass `jobs` instead, which takes the same payload per run and lets you name each one. The `jobIds` field of the result is deprecated as well: read each id from `jobs` instead.
 </Note>
 
 ## Poll jobs
 
-`enqueueJobs` returns one `jobId` per enqueued run, in the same order as the jobs you passed. `getJobs` reads back where those runs got to, in one call.
+`enqueueJobs` returns one entry per enqueued run in `jobs`, each with its `jobId`, in the same order as the jobs you passed. `getJobs` reads back where those runs got to, in one call.
 
 ```ts
 import { enqueueJobs, getJobs } from 'twenty-sdk/logic-function';
 
-const { jobIds } = await enqueueJobs({
+const { jobs } = await enqueueJobs({
   logicFunctionUniversalIdentifier: ENRICH_COMPANY,
   jobs: [{ payload: { companyId: 'abc' } }],
 });
 
-const statuses = await getJobs(jobIds);
+const statuses = await getJobs(jobs.map(({ jobId }) => jobId));
 ```
 
 A single `getJobs` call reads at most `200` ids, the same ceiling `enqueueJobs` applies to a batch.
@@ -64,6 +75,7 @@ Each entry carries the id you asked for:
 | `attemptsMade` | Queue attempts made so far, including the current one. |
 | `failedReason` | The error message of the last failed attempt, otherwise `null`. |
 | `enqueuedAt` | When the job was accepted, in epoch milliseconds. |
+| `scheduledAt` | When the job first became eligible to run, in epoch milliseconds. See [When a job is scheduled](#when-a-job-is-scheduled). |
 | `startedAt` | When a worker picked it up, `null` while it is still waiting. |
 | `finishedAt` | When it completed or failed, `null` while it is still running. |
 
@@ -96,6 +108,7 @@ Options apply to every run in the batch.
 |--------|---------|-------|--------------|
 | `retryLimit` | `0` | `0`–`10` | Overall extra queue attempts. Application-requested retries are capped at `3`. Only raise this for handlers that are safe to run twice. |
 | `delayMs` | `0` | `0`–`604800000` (7 days) | Wait this long before the runs become eligible. |
+| `limiter` | none | `durationMs / max` between `100` ms and 1 hour | Space the runs evenly, at most `max` per `durationMs`. See [Pace runs with a limiter](#pace-runs-with-a-limiter). Cannot be combined with `delayMs`. |
 
 ```ts
 await enqueueJobs({
@@ -106,15 +119,88 @@ await enqueueJobs({
 });
 ```
 
+To set the retry limit once for every queued run of a function, declare `retryLimit` on the function itself. It applies to runs started by `enqueueJobs`, cron, database events and server routes, and a `retryLimit` passed to `enqueueJobs` overrides it for that call. Without it, the defaults are `0` for `enqueueJobs`, `10` for cron and `3` for database events and server routes.
+
+```ts
+export default defineLogicFunction({
+  universalIdentifier: '9f1c3d7e-51b8-4a29-8f0d-7c4e2a6b1d33',
+  retryLimit: 3,
+  handler,
+});
+```
+
+## Pace runs with a limiter
+
+Pass `limiter: { max, durationMs }` to space the runs of a call one interval of `durationMs / max` apart, for example to stay under a third-party rate limit.
+
+```ts
+await enqueueJobs({
+  logicFunctionUniversalIdentifier: ENRICH_COMPANY,
+  jobs: [
+    { payload: { companyId: 'abc' } },
+    { payload: { companyId: 'def' } },
+  ],
+  limiter: { max: 10, durationMs: 60_000 },
+});
+```
+
+Here a run becomes eligible every 6 seconds. How it works:
+
+- Calls for the same function in the same workspace with the same `max` and `durationMs` share one schedule, so a second call continues after the runs the first one reserved. Changing either value starts a separate schedule.
+- Each run is given the next free slot, or now if the schedule is idle, and the next slot moves one interval later. Runs are spaced evenly, never in bursts.
+- There is no horizon: a large batch can be scheduled days ahead. The usual [queue memory](#queue-memory) limits still apply, and a long backlog holds its memory until it drains.
+- `max` and `durationMs` must be positive integers with an interval between `100` ms and 1 hour. Combining `limiter` with `delayMs`, even `delayMs: 0`, is rejected with `INVALID_INPUT` and nothing is enqueued.
+- Only the runs of calls that pass `limiter` are paced. Retries keep their own backoff, and runs started by cron, database events, `onConnect` or server routes are not paced.
+- Re-enqueuing a `jobId` the queue still holds does not take another slot.
+- The limiter spaces when runs become eligible. It does not cap how many run at the same time, and a run can start later than its slot when workers are busy.
+- If pacing is unavailable because of a technical failure, the runs are enqueued without pacing rather than refused.
+
+## When a job is scheduled
+
+Each entry of `jobs` returned by `enqueueJobs`, and each status returned by `getJobs`, carries `scheduledAt`: when the job first became eligible to run, in epoch milliseconds.
+
+| The job was enqueued | `scheduledAt` |
+|----------------------|---------------|
+| With a `limiter` | The slot it was given. |
+| With `delayMs` | When it was accepted, plus the delay. |
+| Otherwise | When it was accepted. |
+
+It is set once, when the job is accepted, and never changes afterwards, including across retries. Enqueuing a `jobId` the queue still holds reports the existing job's `scheduledAt`. Once the job has been evicted, a new job with the same id gets a new one.
+
+`scheduledAt` is not a prediction of when the job starts: compare it with `startedAt` to see how long it waited for a worker.
+
 <Note>
 **Priority is not configurable yet.** Enqueued jobs always run at the lowest priority, so platform work is never delayed behind application jobs. Control over priority is coming soon.
 </Note>
 
 The queued run inherits the acting user of the function that enqueued it, so it acts with the same permissions.
 
+## Queue memory
+
+Queued jobs live in memory until they finish, so each workspace and each application may only hold a share of the queue memory that others leave free. A single job is also capped at 20 MB of serialized payload.
+
+`enqueueJobs` reports what each call used. These fields need Twenty 2.57.0 or later, which is also the minimum server version of the SDK:
+
+| Field | What it holds |
+|-------|---------------|
+| `jobs` | Each enqueued job's `jobId`, `sizeBytes` and [`scheduledAt`](#when-a-job-is-scheduled). |
+| `availableBytes` | Memory your application and workspace can still enqueue, as of this call. `null` when the server does not limit queue memory. It is a snapshot, not a reservation. |
+
+When a limit is reached, the whole call is refused and nothing is enqueued:
+
+| Error `subCode` | When | Details |
+|-----------------|------|---------|
+| `JOB_TOO_LARGE` | A job is over the size cap. | `index`, `sizeBytes`, `maxBytes` |
+| `JOB_QUEUE_MEMORY_LIMIT_REACHED` | The batch does not fit in your share. Retry later. | `requestedBytes`, `availableBytes`, `refusedGroupKeys` |
+
+Keep payloads small: pass record ids and fetch the records inside the run instead of embedding them. If `availableBytes` runs low, enqueue fewer jobs at once or chain them with `delayMs`.
+
 ## Retry a transient failure
 
-Twenty does not retry every exception from application code. An ordinary thrown error is treated as a permanent failure. For a transient failure, a queued logic function can request up to three retries by throwing `RetryableLogicFunctionError`.
+An ordinary thrown error is treated as a permanent failure. For a transient
+failure, a queued logic function can request up to three retries by throwing
+`RetryableLogicFunctionError`. Give the worker a positive [`retryLimit`](#job-options)
+on the function or the enqueue call. The default for `enqueueJobs` is zero.
 
 ```ts
 import {
@@ -130,9 +216,15 @@ export const handler = async (
 
   if (response.status === 429 || response.status >= 500) {
     throw new RetryableLogicFunctionError(
-      `The contacts API is temporarily unavailable (${response.status}); retry ${retryCount} of ${maxRetries}`,
+      `The contacts API is temporarily unavailable (${response.status}), retry ${retryCount} of ${maxRetries}`,
     );
   }
+
+  if (!response.ok) {
+    throw new Error(`The contacts API rejected the request (${response.status})`);
+  }
+
+  return response.json();
 };
 ```
 
@@ -144,6 +236,60 @@ The queue delays retry attempts with exponential backoff and jitter. The exact d
 
 <Warning>
 Retries re-run the whole handler and may happen after some side effects succeeded. Make the handler idempotent before requesting retries.
+</Warning>
+
+## React when a job fails for good
+
+A queued run can end without your code reaching its own error handling, for example when it hits `timeoutSeconds`. Add `onJobFailure` next to `handler`, and Twenty calls it once a queued run of the function fails and will not be retried.
+
+```ts src/logic-functions/answer-request.ts
+import { defineLogicFunction } from 'twenty-sdk/define';
+import { type LogicFunctionJobFailure } from 'twenty-sdk/logic-function';
+
+type AnswerRequestPayload = { requestId: string };
+
+export default defineLogicFunction({
+  universalIdentifier: 'b4d7e0f1-5c2a-4e8b-9a3d-6f1e2c7b8a90',
+  name: 'answer-request',
+  timeoutSeconds: 240,
+  handler: async (payload: AnswerRequestPayload) => {
+    // ...
+  },
+  onJobFailure: async ({
+    payload,
+    error,
+  }: LogicFunctionJobFailure<AnswerRequestPayload>) => {
+    await markRequestFailed(payload.requestId, error.message);
+  },
+});
+```
+
+`onJobFailure` receives the failure as its first argument and the same execution context as `handler` as its second:
+
+| Field | Description |
+|-------|-------------|
+| `payload` | The payload of the failed run. |
+| `error.type` | `TimeoutError` for a timeout, the error's `name` for a thrown error or a platform error, `UnrecoverableError` when the job stalled too many times. |
+| `error.message` | The error message. |
+| `job.id` | The queued job that failed. For a job you enqueued with `enqueueJobs`, the `jobId` it returned. |
+| `job.attemptsMade` | How many queue attempts the job made before failing for good. |
+
+It runs as its own queued job, in a fresh process, with the function's `timeoutSeconds`. Its job id is the failed job's id followed by `.on-failure`, so you can poll it with `getJobs`, and one failure never starts it twice.
+
+It runs after:
+
+- an error thrown by your code that is not retried, including a `RetryableLogicFunctionError` once `maxRetries` is reached;
+- a timeout;
+- a platform error once the queued job has no attempts left;
+- the worker process running the job crashing twice. The queue runs the job again after the first crash, and after the second it fails the job with `job stalled more than allowable limit`. `onJobFailure` then runs once a worker picks the job up, so after a full outage it runs when workers are back.
+
+It does not run:
+
+- for executions that do not go through the job queue, such as tool calls, workflow steps and the resolver of a server route (a target function the resolver queues is covered);
+- when `onJobFailure` itself fails, so it cannot loop.
+
+<Warning>
+The failed run may have completed some side effects before it stopped. Do not re-run the same work blindly from `onJobFailure`; record the failure or tell the user instead. Make it idempotent, because the queue retries it up to three times on a platform error. Delivery is best effort: if a worker dies in the instant between a job failing and `onJobFailure` being queued, it does not run.
 </Warning>
 
 ## Use it: page through a long sync
@@ -182,66 +328,127 @@ export default defineLogicFunction({
 
 ## Fan out per record
 
-When the work is naturally per-item, enqueue one job per item in a single call and let the workers process them in parallel instead of looping inline.
+When a provider accepts bulk lookups, send one request per page. When each
+company needs its own lookup, enqueue one job per company from a bounded page.
 
-```ts
-const companies = await listCompaniesToEnrich();
+For an [Enrich companies command](/developers/extend/apps/guides/user-interface#show-the-outcome-of-a-bulk-action),
+have an authenticated route validate the Company selection filter, generate
+a UUID for the run and enqueue the first page with `{ runId, filter }`. Keep
+the default client's permissions. Carry the filter through every page so
+unchecked rows stay excluded. Retries of the same page reuse the
+[job IDs](#choose-your-own-job-id).
 
-await enqueueJobs({
-  logicFunctionUniversalIdentifier: ENRICH_COMPANY,
-  jobs: companies.map((company) => ({ payload: { companyId: company.id } })),
-  retryLimit: 2,
-});
-```
-
-## Good practice for long-running work
-
-Two rules cover almost every long job: **recurse instead of looping**, and **process a bounded chunk per run**.
-
-A run that tries to do everything is the failure mode — it hits the timeout, and with a retry it starts the whole thing again from zero. Instead, size one chunk so it comfortably finishes inside `timeoutSeconds`, persist your position, and enqueue the next run.
-
-```ts src/logic-functions/enrich-companies-batch.ts
+```ts src/logic-functions/queue-company-page.ts
+import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { enqueueJobs, kv } from 'twenty-sdk/logic-function';
+import { enqueueJobs } from 'twenty-sdk/logic-function';
 
-const ENRICH_COMPANIES_BATCH = '3f9d1c02-8a44-4f0e-b1d7-9c2e5a7b4f10';
-const CHUNK_SIZE = 50;
+const ENRICH_COMPANY = '21fa87fe-0688-4547-bf49-fab30be9d374';
+const QUEUE_COMPANY_PAGE = 'd6581042-0ae9-4bf1-b2bf-195bbd32bcf0';
+const LOOKUPS_PER_MINUTE = 10;
 
-const handler = async (params: { offset?: number }) => {
-  const offset = params.offset ?? 0;
-  const companies = await listCompaniesToEnrich({
-    offset,
-    limit: CHUNK_SIZE,
-  });
+type Page = {
+  runId: string;
+  filter: Record<string, unknown>;
+  cursor?: string;
+};
 
-  for (const company of companies) {
-    await enrichCompany(company);
+const handler = async ({ runId, filter, cursor }: Page) => {
+  if (!filter) {
+    throw new Error('Missing company selection');
   }
 
-  await kv.set('enrich:progress', { offset: offset + companies.length });
+  const { companies } = await new CoreApiClient().query({
+    companies: {
+      __args: {
+        filter,
+        first: LOOKUPS_PER_MINUTE,
+        after: cursor,
+        orderBy: [{ id: 'AscNullsLast' }],
+      },
+      edges: { node: { id: true } },
+      pageInfo: { hasNextPage: true, endCursor: true },
+    },
+  });
 
-  if (companies.length === CHUNK_SIZE) {
+  if (!companies) {
+    throw new Error('Could not read the company page');
+  }
+
+  if (companies.edges.length > 0) {
     await enqueueJobs({
-      logicFunctionUniversalIdentifier: ENRICH_COMPANIES_BATCH,
-      jobs: [{ payload: { offset: offset + CHUNK_SIZE } }],
+      logicFunctionUniversalIdentifier: ENRICH_COMPANY,
+      jobs: companies.edges.map(({ node }) => ({
+        jobId: `enrich-${runId}-${node.id}`,
+        payload: { companyId: node.id, runId },
+      })),
+      limiter: { max: LOOKUPS_PER_MINUTE, durationMs: 60_000 },
+      retryLimit: 2,
     });
   }
 
-  return { processed: companies.length, done: companies.length < CHUNK_SIZE };
+  const { hasNextPage, endCursor } = companies.pageInfo;
+
+  if (hasNextPage) {
+    const lastCompanyId = companies.edges.at(-1)?.node.id;
+
+    if (!lastCompanyId || !endCursor || endCursor === cursor) {
+      throw new Error('Company cursor failed to advance');
+    }
+
+    await enqueueJobs({
+      logicFunctionUniversalIdentifier: QUEUE_COMPANY_PAGE,
+      jobs: [
+        {
+          jobId: `enrich-page-${runId}-${lastCompanyId}`,
+          payload: { runId, filter, cursor: endCursor },
+        },
+      ],
+      delayMs: 60_000,
+    });
+  }
 };
 
 export default defineLogicFunction({
-  universalIdentifier: ENRICH_COMPANIES_BATCH,
-  name: 'enrich-companies-batch',
-  timeoutSeconds: 300,
+  universalIdentifier: QUEUE_COMPANY_PAGE,
+  name: 'queue-company-page',
+  timeoutSeconds: 30,
   handler,
 });
 ```
 
-What makes this hold up:
+Replace `ENRICH_COMPANY` with the universal identifier of your worker.
+Keep `LOOKUPS_PER_MINUTE` at or below 200 to fit each page in a single call.
+The `limiter` spaces out its runs. The separate `delayMs` on the next page
+keeps the app from filling the queue with hours of work at once.
 
-- **Size the chunk from the slowest item, not the average.** `CHUNK_SIZE × worst-case item time` has to fit in `timeoutSeconds` with room to spare, or the tail of a chunk is lost when the run is cut off.
-- **Make the terminating condition explicit.** Recurse only while a full chunk came back. A chain that stops on "no results" alone will keep going forever if the source ever returns a short page mid-way.
-- **Persist progress before enqueuing the next run,** so a failed link restarts from the last completed chunk instead of the beginning.
-- **Keep each chunk idempotent.** Reprocessing one chunk after a retry must not double-write — key writes on the record or external id you are processing.
-- **Prefer a chunked chain over one giant fan-out** when the work hits a rate-limited third party: a chain with `delayMs` paces itself, whereas thousands of jobs enqueued at once all become eligible immediately.
+The filter is evaluated on each page. If the task must use the exact membership
+at submission time, capture the matching IDs before processing and page over
+that snapshot.
+
+Finishing the last page means all lookups have been queued. Track the
+[outcome of each lookup](/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action)
+before reporting completion.
+
+## Good practice for long-running work
+
+Use one bounded page per run. A single loop over the whole source can time out
+and repeat every successful write on retry.
+
+- **Leave time for slow responses.** Size a page using the slowest expected call
+  and reserve time to save progress and enqueue the next page.
+- **Advance a stable cursor.** Stop when the source reports no next page. If
+  enrichment removes records from the list, a numeric offset can skip the
+  remaining records.
+- **Keep a checkpoint per run.** After a successful batch, store its next cursor
+  in the [key-value store](/developers/extend/apps/logic/key-value-store) or a
+  run record before scheduling the next page. If scheduling fails, use that
+  checkpoint to resume. A single shared key lets concurrent runs overwrite
+  each other's progress.
+- **Make replay safe.** Key writes by record or external ID. A failure can
+  happen after a provider accepted a request but before your handler received
+  the response.
+- **Pace requests.** Use a [limiter](#pace-runs-with-a-limiter) for independent
+  jobs or a delay between pages. Handle throttling even when pacing is enabled.
+
+<PageBanner illustration="card-page-background-jobs" />

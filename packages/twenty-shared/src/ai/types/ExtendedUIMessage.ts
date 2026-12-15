@@ -20,6 +20,11 @@ type Metadata = {
   startedAt?: string;
   finishedAt?: string;
   senderWorkspaceMemberId?: string | null;
+  senderApplicationId?: string | null;
+  agentId?: string | null;
+  isBuiltInAssistant?: boolean;
+  turnId?: string | null;
+  isStructuredRequestAnswer?: boolean;
   usage?: AiChatUsageMetadata;
   model?: AiChatModelMetadata;
 };

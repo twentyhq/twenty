@@ -3,68 +3,85 @@ import { Args, Context, Subscription } from '@nestjs/graphql';
 
 import { type Request } from 'express';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 
+import { workspaceQueryRunnerGraphqlApiExceptionHandler } from 'src/engine/api/graphql/workspace-query-runner/utils/workspace-query-runner-graphql-api-exception-handler.util';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
-import { ForbiddenError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { CreateRecordExportInput } from 'src/engine/core-modules/record-export/dtos/create-record-export.input';
+import { ExportQueryResultsInput } from 'src/engine/core-modules/record-export/dtos/export-query-results.input';
 import { RecordExportDTO } from 'src/engine/core-modules/record-export/dtos/record-export.dto';
+import { RecordExportExceptionFilter } from 'src/engine/core-modules/record-export/record-export-exception-filter';
 import { RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
-import { SettingsPermissionGuard } from 'src/engine/guards/settings-permission.guard';
-import { AuthPrincipalGuard } from 'src/engine/guards/auth-principal.guard';
+import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
 @MetadataResolver()
 @UseGuards(
-  AuthPrincipalGuard({
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
+  AccessPolicyGuard({
+    authPrincipals: {
+      userSession: {
+        standard: true,
+        impersonated: true,
+        playground: true,
+        workspaceAgnostic: false,
+      },
+      apiKey: true,
+      oauthClient: { withUser: true, withoutUser: false },
+      application: { withUser: true, withoutUser: false },
     },
-    apiKey: false,
-    oauthClient: { withUser: true, withoutUser: false },
-    application: { withUser: true, withoutUser: false },
+    requiredPermissionFlags: [PermissionFlagType.EXPORT_CSV],
   }),
-  SettingsPermissionGuard(PermissionFlagType.EXPORT_CSV),
 )
 @UsePipes(ResolverValidationPipe)
-@UseFilters(PreventNestToAutoLogGraphqlErrorsFilter)
+@UseFilters(
+  PreventNestToAutoLogGraphqlErrorsFilter,
+  RecordExportExceptionFilter,
+)
 export class RecordExportResolver {
   constructor(
     private readonly recordExportWorkspaceService: RecordExportWorkspaceService,
-    private readonly featureFlagService: FeatureFlagService,
   ) {}
 
   @Subscription(() => RecordExportDTO, {
     resolve: (payload: RecordExportDTO) => payload,
+    deprecationReason:
+      'Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records.',
   })
   async exportRecords(
     @Args('input') input: CreateRecordExportInput,
     @Context() context: { req: Request },
   ): Promise<AsyncIterableIterator<RecordExportDTO>> {
-    const authContext = getWorkspaceAuthContext();
-    if (
-      !(await this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_ASYNC_CSV_EXPORT_ENABLED,
-        authContext.workspace.id,
-      ))
-    ) {
-      throw new ForbiddenError(
-        'Asynchronous CSV export is not enabled for this workspace',
-      );
+    return this.stream({ parameters: input, request: context.req });
+  }
+
+  @Subscription(() => RecordExportDTO, {
+    resolve: (payload: RecordExportDTO) => payload,
+  })
+  async exportQueryResults(
+    @Args('input') input: ExportQueryResultsInput,
+    @Context() context: { req: Request },
+  ): Promise<AsyncIterableIterator<RecordExportDTO>> {
+    return this.stream({ parameters: input, request: context.req });
+  }
+
+  // The first page is read before the stream starts, so query runner errors surface here
+  private async stream({
+    parameters,
+    request,
+  }: {
+    parameters: CreateRecordExportInput | ExportQueryResultsInput;
+    request: Request;
+  }): Promise<AsyncIterableIterator<RecordExportDTO>> {
+    try {
+      return await this.recordExportWorkspaceService.stream({
+        parameters,
+        authContext: getWorkspaceAuthContext(),
+        requestTokenHash:
+          this.recordExportWorkspaceService.getRequestTokenHashOrThrow(request),
+      });
+    } catch (error) {
+      return workspaceQueryRunnerGraphqlApiExceptionHandler(error);
     }
-    return this.recordExportWorkspaceService.stream({
-      parameters: input,
-      authContext,
-      requestTokenHash:
-        this.recordExportWorkspaceService.getRequestTokenHashOrThrow(
-          context.req,
-        ),
-    });
   }
 }

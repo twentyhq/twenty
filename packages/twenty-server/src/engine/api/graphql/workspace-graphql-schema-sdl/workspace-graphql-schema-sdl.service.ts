@@ -4,10 +4,10 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { printSchema } from 'graphql';
 import { isDefined } from 'twenty-shared/utils';
 
-import { ScalarsExplorerService } from 'src/engine/api/graphql/services/scalars-explorer.service';
 import { CORE_WORKFLOW_APP_OPERATIONS_SDL_APPENDER } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/core-workflow-app-operations-sdl.constants';
 import { type CoreWorkflowAppOperationsSdlAppender } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/types/core-workflow-app-operations-sdl-appender.type';
 import { computeApplicationSchemaScopeFlatEntityIds } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/utils/compute-application-schema-scope-flat-entity-ids.util';
+import { getSchemaScopeApplicationId } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/utils/get-schema-scope-application-id.util';
 import { type SchemaGenerationContext } from 'src/engine/api/graphql/workspace-schema-builder/types/schema-generation-context.type';
 import { WorkspaceGraphQLSchemaGenerator } from 'src/engine/api/graphql/workspace-schema-builder/workspace-graphql-schema.factory';
 import { FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
@@ -28,7 +28,6 @@ import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty
 
 export type WorkspaceGraphqlSchemaSDLResult = {
   sdl: string;
-  usedScalarNames: string[];
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   flatIndexMaps: FlatEntityMaps<FlatIndexMetadata>;
@@ -37,7 +36,6 @@ export type WorkspaceGraphqlSchemaSDLResult = {
 @Injectable()
 export class WorkspaceGraphqlSchemaSDLService {
   constructor(
-    private readonly scalarsExplorerService: ScalarsExplorerService,
     private readonly workspaceGraphQLSchemaGenerator: WorkspaceGraphQLSchemaGenerator,
     private readonly workspaceCacheStorageService: WorkspaceCacheStorageService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
@@ -58,6 +56,7 @@ export class WorkspaceGraphqlSchemaSDLService {
         flatObjectMetadataMaps: allFlatObjectMetadataMaps,
         flatFieldMetadataMaps: allFlatFieldMetadataMaps,
         flatIndexMaps: allFlatIndexMaps,
+        flatFieldMetadataOptionMaps,
         flatApplicationMaps,
       },
       hashes,
@@ -83,11 +82,24 @@ export class WorkspaceGraphqlSchemaSDLService {
       );
     }
 
+    if (!isDefined(flatFieldMetadataOptionMaps)) {
+      throw new FlatEntityMapsException(
+        'Field metadata option collection not found',
+        FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND,
+      );
+    }
+
     let flatObjectMetadataMaps = allFlatObjectMetadataMaps;
     let flatFieldMetadataMaps = allFlatFieldMetadataMaps;
     let flatIndexMaps = allFlatIndexMaps;
 
-    if (isDefined(applicationId)) {
+    const scopeApplicationId = getSchemaScopeApplicationId({
+      applicationId,
+      flatApplicationMaps,
+      workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
+    });
+
+    if (isDefined(scopeApplicationId)) {
       const twentyStandardApplicationId =
         flatApplicationMaps?.idByUniversalIdentifier[
           TWENTY_STANDARD_APPLICATION.universalIdentifier
@@ -98,7 +110,7 @@ export class WorkspaceGraphqlSchemaSDLService {
         flatFieldMetadataIds,
         flatIndexMetadataIds,
       } = computeApplicationSchemaScopeFlatEntityIds({
-        applicationId,
+        applicationId: scopeApplicationId,
         twentyStandardApplicationId,
         flatObjectMetadataMaps: allFlatObjectMetadataMaps,
         flatFieldMetadataMaps: allFlatFieldMetadataMaps,
@@ -133,38 +145,31 @@ export class WorkspaceGraphqlSchemaSDLService {
       SCHEMA_SDL_CACHE_DEPENDENCIES,
     );
 
-    const [cachedSdl, cachedUsedScalarNames] = await Promise.all([
-      this.workspaceCacheStorageService.getGraphQLTypeDefs(
+    const cachedSdl =
+      await this.workspaceCacheStorageService.getGraphQLTypeDefs(
         workspace.id,
         metadataCacheHash,
-        applicationId,
-      ),
-      this.workspaceCacheStorageService.getGraphQLUsedScalarNames(
-        workspace.id,
-        metadataCacheHash,
-        applicationId,
-      ),
-    ]);
+        scopeApplicationId,
+      );
 
-    const { sdl, usedScalarNames } =
-      isNonEmptyString(cachedSdl) && isDefined(cachedUsedScalarNames)
-        ? { sdl: cachedSdl, usedScalarNames: cachedUsedScalarNames }
-        : await this.computeAndCacheSchemaSDL({
-            workspaceId: workspace.id,
-            metadataCacheHash,
-            applicationId,
-            schemaGenerationContext: {
-              flatObjectMetadataMaps,
-              flatFieldMetadataMaps,
-              flatIndexMaps,
-            },
-          });
+    const sdl = isNonEmptyString(cachedSdl)
+      ? cachedSdl
+      : await this.computeAndCacheSchemaSDL({
+          workspaceId: workspace.id,
+          metadataCacheHash,
+          applicationId: scopeApplicationId,
+          schemaGenerationContext: {
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+            flatFieldMetadataOptionMaps,
+            flatIndexMaps,
+          },
+        });
 
     return {
       sdl: isDefined(applicationId)
         ? await this.appendCoreWorkflowAppOperationsToSdl(sdl)
         : sdl,
-      usedScalarNames,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
       flatIndexMaps,
@@ -181,32 +186,22 @@ export class WorkspaceGraphqlSchemaSDLService {
     metadataCacheHash: string;
     applicationId?: string;
     schemaGenerationContext: SchemaGenerationContext;
-  }): Promise<{ sdl: string; usedScalarNames: string[] }> {
+  }): Promise<string> {
     const autoGeneratedSchema =
       await this.workspaceGraphQLSchemaGenerator.generateSchema(
         schemaGenerationContext,
       );
 
-    const usedScalarNames =
-      this.scalarsExplorerService.getUsedScalarNames(autoGeneratedSchema);
     const sdl = printSchema(autoGeneratedSchema);
 
-    await Promise.all([
-      this.workspaceCacheStorageService.setGraphQLTypeDefs(
-        workspaceId,
-        metadataCacheHash,
-        sdl,
-        applicationId,
-      ),
-      this.workspaceCacheStorageService.setGraphQLUsedScalarNames(
-        workspaceId,
-        metadataCacheHash,
-        usedScalarNames,
-        applicationId,
-      ),
-    ]);
+    await this.workspaceCacheStorageService.setGraphQLTypeDefs(
+      workspaceId,
+      metadataCacheHash,
+      sdl,
+      applicationId,
+    );
 
-    return { sdl, usedScalarNames };
+    return sdl;
   }
 
   private reconcileObjectFieldIdsWithFilteredFieldMaps(
@@ -224,7 +219,9 @@ export class WorkspaceGraphqlSchemaSDLService {
     for (const [universalId, object] of Object.entries(
       flatObjectMetadataMaps.byUniversalIdentifier,
     )) {
-      if (!isDefined(object)) continue;
+      if (!isDefined(object)) {
+        continue;
+      }
 
       reconciledByUniversalIdentifier[universalId] = {
         ...object,

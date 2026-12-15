@@ -1,33 +1,66 @@
 import { z } from 'zod';
 
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { canCallerReachSkill } from 'src/engine/metadata-modules/skill/tools/utils/can-caller-reach-skill.util';
 
 export const LIST_SKILLS_TOOL_NAME = 'list_skills';
 
-export const listSkillsInputSchema = z.object({});
+const listSkillsInputSchema = z.object({
+  includeInactive: z
+    .boolean()
+    .optional()
+    .describe(
+      'Also list deactivated skills, which agents cannot load, e.g. to reactivate one with update_skill. Needs the AI permission; ignored without it.',
+    ),
+});
 
-export type ListSkillsResult = {
-  skillNames: string[];
+type ListSkillsResult = {
+  skills: {
+    id: string;
+    name: string;
+    label: string;
+    description: string | null;
+    isActive: boolean;
+  }[];
   message: string;
 };
 
-export const createListSkillsTool = (
-  skillService: SkillService,
-  workspaceId: string,
-) => ({
+export const createListSkillsTool = ({
+  skillService,
+  context,
+  canReadInactiveSkills,
+}: {
+  skillService: SkillService;
+  context: Pick<ToolContext, 'workspaceId' | 'application' | 'authContext'>;
+  canReadInactiveSkills: () => Promise<boolean>;
+}) => ({
   description:
-    'List all available skill names in the workspace. Use this to get a fresh list of skills when the initial instructions may be outdated.',
+    'List the active skills in the workspace with what each is for. Use it to pick skills for load_skills, or to get the id of one to edit.',
   inputSchema: listSkillsInputSchema,
-  execute: async (): Promise<ListSkillsResult> => {
-    const allSkills = await skillService.findAllFlatSkills(workspaceId);
+  execute: async ({
+    includeInactive = false,
+  }: z.infer<typeof listSkillsInputSchema> = {}): Promise<ListSkillsResult> => {
+    const workspaceSkills =
+      includeInactive && (await canReadInactiveSkills())
+        ? await skillService.findAll(context.workspaceId)
+        : await skillService.findAllFlatSkills(context.workspaceId);
 
-    const skillNames = allSkills.map((skill) => skill.name);
+    const skills = workspaceSkills.filter((skill) =>
+      canCallerReachSkill({ skill, context, operation: 'read' }),
+    );
 
     return {
-      skillNames,
+      skills: skills.map(({ id, name, label, description, isActive }) => ({
+        id,
+        name,
+        label,
+        description: description ?? null,
+        isActive,
+      })),
       message:
-        skillNames.length > 0
-          ? `Found ${skillNames.length} skill(s): ${skillNames.join(', ')}.`
+        skills.length > 0
+          ? `Found ${skills.length} skill(s).`
           : 'No skills are currently available in this workspace.',
     };
   },

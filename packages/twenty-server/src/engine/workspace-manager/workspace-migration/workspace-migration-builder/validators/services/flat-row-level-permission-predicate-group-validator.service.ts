@@ -12,12 +12,16 @@ import { FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspa
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
+import { getNestedPredicateGroupOperationErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util';
+import { getMarketplaceApplicationRoleRestrictionErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-marketplace-application-role-restriction-errors.util';
+import { getRoleNotEditableErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util';
 
 @Injectable()
 export class FlatRowLevelPermissionPredicateGroupValidatorService {
   validateFlatRowLevelPermissionPredicateGroupCreation({
     flatEntityToValidate: flatPredicateGroupToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+    buildOptions,
   }: UniversalFlatEntityValidationArgs<
     typeof ALL_METADATA_NAME.rowLevelPermissionPredicateGroup
   >): FailedFlatEntityValidation<'rowLevelPermissionPredicateGroup', 'create'> {
@@ -34,6 +38,10 @@ export class FlatRowLevelPermissionPredicateGroupValidatorService {
       metadataName: 'rowLevelPermissionPredicateGroup',
       type: 'create',
     });
+
+    validationResult.errors.push(
+      ...getMarketplaceApplicationRoleRestrictionErrors({ buildOptions }),
+    );
 
     const existingPredicateGroup = findFlatEntityByUniversalIdentifier({
       universalIdentifier: flatPredicateGroupToValidate.universalIdentifier,
@@ -68,6 +76,12 @@ export class FlatRowLevelPermissionPredicateGroupValidatorService {
       }
     }
 
+    validationResult.errors.push(
+      ...getNestedPredicateGroupOperationErrors({
+        flatPredicateGroup: flatPredicateGroupToValidate,
+      }),
+    );
+
     const role = flatRoleMaps
       ? findFlatEntityByUniversalIdentifier({
           universalIdentifier:
@@ -82,6 +96,15 @@ export class FlatRowLevelPermissionPredicateGroupValidatorService {
         message: t`Role not found`,
         userFriendlyMessage: msg`Role not found`,
       });
+    } else {
+      validationResult.errors.push(
+        ...getRoleNotEditableErrors({
+          flatRole: role,
+          buildOptions,
+          // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
+          isRecordPermissionsChange: true,
+        }),
+      );
     }
 
     const objectMetadata = flatObjectMetadataMaps
@@ -142,6 +165,7 @@ export class FlatRowLevelPermissionPredicateGroupValidatorService {
     universalIdentifier,
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+    buildOptions,
   }: FlatEntityUpdateValidationArgs<
     typeof ALL_METADATA_NAME.rowLevelPermissionPredicateGroup
   >): FailedFlatEntityValidation<'rowLevelPermissionPredicateGroup', 'update'> {
@@ -164,6 +188,10 @@ export class FlatRowLevelPermissionPredicateGroupValidatorService {
       metadataName: 'rowLevelPermissionPredicateGroup',
       type: 'update',
     });
+
+    validationResult.errors.push(
+      ...getMarketplaceApplicationRoleRestrictionErrors({ buildOptions }),
+    );
 
     if (!isDefined(existingPredicateGroup)) {
       validationResult.errors.push({
@@ -232,6 +260,12 @@ export class FlatRowLevelPermissionPredicateGroupValidatorService {
       }
     }
 
+    validationResult.errors.push(
+      ...getNestedPredicateGroupOperationErrors({
+        flatPredicateGroup: updatedPredicateGroup,
+      }),
+    );
+
     const role = flatRoleMaps
       ? findFlatEntityByUniversalIdentifier({
           universalIdentifier: updatedPredicateGroup.roleUniversalIdentifier,
@@ -245,6 +279,15 @@ export class FlatRowLevelPermissionPredicateGroupValidatorService {
         message: t`Role not found`,
         userFriendlyMessage: msg`Role not found`,
       });
+    } else {
+      validationResult.errors.push(
+        ...getRoleNotEditableErrors({
+          flatRole: role,
+          buildOptions,
+          // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
+          isRecordPermissionsChange: true,
+        }),
+      );
     }
 
     const objectMetadata = flatObjectMetadataMaps

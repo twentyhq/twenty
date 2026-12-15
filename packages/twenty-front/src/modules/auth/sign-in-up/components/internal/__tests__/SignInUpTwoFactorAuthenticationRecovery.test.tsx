@@ -7,9 +7,9 @@ import { Provider as JotaiProvider } from 'jotai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { ThemeProvider } from 'twenty-ui/theme';
 
-import { SignInUpTwoFactorAuthenticationRecovery } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery';
+import { SignInUpTwoFactorAuthentication } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthentication';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -30,12 +30,8 @@ jest.mock('@/auth/hooks/useAuth', () => ({
   }),
 }));
 
-jest.mock('@/captcha/hooks/useReadCaptchaToken', () => ({
-  useReadCaptchaToken: () => ({ readCaptchaToken: () => 'captcha-token' }),
-}));
-
-jest.mock('@/client-config/hooks/useCaptcha', () => ({
-  useCaptcha: () => ({ isCaptchaReady: true }),
+jest.mock('@/captcha/hooks/useGetCaptchaToken', () => ({
+  useGetCaptchaToken: () => ({ getCaptchaToken: async () => 'captcha-token' }),
 }));
 
 jest.mock('~/hooks/useNavigateApp', () => ({
@@ -67,7 +63,7 @@ const renderRecoveryStep = () =>
     <JotaiProvider store={jotaiStore}>
       <ThemeProvider colorScheme="light">
         <I18nProvider i18n={i18n}>
-          <SignInUpTwoFactorAuthenticationRecovery />
+          <SignInUpTwoFactorAuthentication />
         </I18nProvider>
       </ThemeProvider>
     </JotaiProvider>,
@@ -97,6 +93,7 @@ describe('SignInUpTwoFactorAuthenticationRecovery', () => {
   it('signs in with the recovery code and reminds the member to set up two-factor authentication again', async () => {
     mockGetAuthTokensFromTwoFactorAuthenticationRecoveryCode.mockResolvedValue({
       provisioningUri: null,
+      isTwoFactorAuthenticationReset: true,
     });
 
     renderRecoveryStep();
@@ -110,7 +107,7 @@ describe('SignInUpTwoFactorAuthenticationRecovery', () => {
       'captcha-token',
     );
     expect(mockEnqueueToast).toHaveBeenCalledWith(
-      expect.objectContaining({ variant: 'info' }),
+      expect.objectContaining({ status: 'info' }),
     );
   });
 
@@ -120,6 +117,7 @@ describe('SignInUpTwoFactorAuthenticationRecovery', () => {
 
     mockGetAuthTokensFromTwoFactorAuthenticationRecoveryCode.mockResolvedValue({
       provisioningUri,
+      isTwoFactorAuthenticationReset: true,
     });
 
     renderRecoveryStep();
@@ -128,9 +126,33 @@ describe('SignInUpTwoFactorAuthenticationRecovery', () => {
     expect(jotaiStore.get(signInUpStepState.atom)).toBe(
       SignInUpStep.TwoFactorAuthenticationProvision,
     );
-    expect(jotaiStore.get(qrCodeState.atom)).toBe(provisioningUri);
+    expect(
+      jotaiStore.get(
+        twoFactorAuthenticationProvisioningUriComponentState.atomFamily({
+          instanceId: 'login-token',
+        }),
+      ),
+    ).toBe(provisioningUri);
     expect(jotaiStore.get(loginTokenState.atom)).toBe('login-token');
     expect(mockEnqueueToast).not.toHaveBeenCalled();
+  });
+
+  it('signs in with a backup code without asking to set up two-factor authentication again', async () => {
+    mockGetAuthTokensFromTwoFactorAuthenticationRecoveryCode.mockResolvedValue({
+      provisioningUri: null,
+      isTwoFactorAuthenticationReset: false,
+    });
+
+    renderRecoveryStep();
+    await submitRecoveryCode('ABCDE-FGHJK-MNPQR-STVWX');
+
+    expect(
+      mockGetAuthTokensFromTwoFactorAuthenticationRecoveryCode,
+    ).toHaveBeenCalledTimes(1);
+    expect(mockEnqueueToast).not.toHaveBeenCalled();
+    expect(jotaiStore.get(signInUpStepState.atom)).toBe(
+      SignInUpStep.TwoFactorAuthenticationRecovery,
+    );
   });
 
   it('shows the server message when the code is rejected', async () => {
@@ -146,7 +168,7 @@ describe('SignInUpTwoFactorAuthenticationRecovery', () => {
 
     expect(mockEnqueueToast).toHaveBeenCalledWith(
       expect.objectContaining({
-        variant: 'error',
+        status: 'error',
         children: 'Invalid or expired recovery code.',
       }),
     );

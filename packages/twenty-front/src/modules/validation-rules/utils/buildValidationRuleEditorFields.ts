@@ -1,13 +1,16 @@
+import { type MessageDescriptor } from '@lingui/core';
+import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { COMPOSITE_FIELD_SUB_FIELD_LABELS } from 'twenty-shared/constants';
 import {
   compositeTypeDefinitions,
   FieldMetadataType,
 } from 'twenty-shared/types';
+import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES } from '@/settings/data-model/constants/CompositeFieldSubFieldLabelMessages';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 import { RelationType } from '~/generated-metadata/graphql';
 
@@ -24,14 +27,18 @@ const isRelationType = (type: FieldMetadataType) =>
   type === FieldMetadataType.MORPH_RELATION;
 
 const COMPOSITE_SUBFIELD_LABELS_BY_FIELD_TYPE: Partial<
-  Record<FieldMetadataType, Record<string, string>>
-> = COMPOSITE_FIELD_SUB_FIELD_LABELS;
+  Record<FieldMetadataType, Record<string, MessageDescriptor>>
+> = COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES;
 
 const getCompositeSubfieldLabel = (
   type: FieldMetadataType,
   subfieldName: string,
-): string =>
-  COMPOSITE_SUBFIELD_LABELS_BY_FIELD_TYPE[type]?.[subfieldName] ?? subfieldName;
+): string => {
+  const subfieldLabel =
+    COMPOSITE_SUBFIELD_LABELS_BY_FIELD_TYPE[type]?.[subfieldName];
+
+  return isDefined(subfieldLabel) ? t(subfieldLabel) : subfieldName;
+};
 
 const buildScalarEditorFields = ({
   fieldMetadataItem,
@@ -86,12 +93,14 @@ const buildScalarEditorFields = ({
   return [field, ...subfields];
 };
 
-export const buildValidationRuleEditorFields = ({
+const buildCurrentValueEditorFields = ({
   objectMetadataItem,
   objectMetadataItems,
+  readableRelationTypes,
 }: {
   objectMetadataItem: ValidationRuleEditorObject;
   objectMetadataItems: ValidationRuleEditorObject[];
+  readableRelationTypes: RelationType[];
 }): ValidationRuleEditorField[] =>
   objectMetadataItem.fields
     .filter((fieldMetadataItem) => fieldMetadataItem.isActive)
@@ -110,7 +119,8 @@ export const buildValidationRuleEditorFields = ({
 
       if (
         fieldMetadataItem.type !== FieldMetadataType.RELATION ||
-        relation?.type !== RelationType.MANY_TO_ONE
+        !isDefined(relation) ||
+        !readableRelationTypes.includes(relation.type)
       ) {
         return [];
       }
@@ -159,3 +169,39 @@ export const buildValidationRuleEditorFields = ({
 
       return [relationField, ...targetFields];
     });
+
+const buildPreviousValueEditorField = (
+  field: ValidationRuleEditorField,
+): ValidationRuleEditorField => {
+  const previousLabel = t`Previous`;
+
+  return {
+    ...field,
+    path: `${EXPRESSION_PREVIOUS_VARIABLE_NAME}.${field.path}`,
+    parentLabel: isDefined(field.parentLabel)
+      ? `${previousLabel} › ${field.parentLabel}`
+      : previousLabel,
+  };
+};
+
+export const buildValidationRuleEditorFields = ({
+  objectMetadataItem,
+  objectMetadataItems,
+  readableRelationTypes = [RelationType.MANY_TO_ONE],
+}: {
+  objectMetadataItem: ValidationRuleEditorObject;
+  objectMetadataItems: ValidationRuleEditorObject[];
+  readableRelationTypes?: RelationType[];
+}): ValidationRuleEditorField[] => {
+  const currentValueFields = buildCurrentValueEditorFields({
+    objectMetadataItem,
+    objectMetadataItems,
+    readableRelationTypes,
+  });
+
+  const previousValueFields = currentValueFields
+    .filter((field) => !field.readsRelatedRecord)
+    .map(buildPreviousValueEditorField);
+
+  return [...currentValueFields, ...previousValueFields];
+};

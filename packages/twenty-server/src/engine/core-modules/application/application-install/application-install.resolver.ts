@@ -4,7 +4,7 @@ import {
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
-import { Args, Mutation, Query } from '@nestjs/graphql';
+import { Args, Int, Mutation, Query } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
@@ -29,32 +29,29 @@ import { ApplicationRegistrationExceptionFilter } from 'src/engine/core-modules/
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
 import { UpdateApplicationInput } from 'src/engine/core-modules/application/dtos/update-application.input';
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
+import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
 import { resolveTargetApplicationOrThrow } from 'src/engine/core-modules/application/utils/resolve-target-application-or-throw.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { JobStatusDTO } from 'src/engine/core-modules/message-queue/dtos/job-status.dto';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { ApplicationTargetArgs } from 'src/engine/decorators/auth/application-target-args.decorator';
-import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
-import { SettingsPermissionGuard } from 'src/engine/guards/settings-permission.guard';
-import { AuthPrincipalGuard } from 'src/engine/guards/auth-principal.guard';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
+import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
+import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
+import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
-@UsePipes(ResolverValidationPipe)
-@MetadataResolver()
-@UseFilters(
-  ApplicationExceptionFilter,
-  ApplicationRegistrationExceptionFilter,
-  AuthGraphqlApiExceptionFilter,
-)
-@UseInterceptors(WorkspaceMigrationGraphqlApiExceptionInterceptor)
-@UseGuards(
-  AuthPrincipalGuard({
+const APPLICATION_INSTALL_READ_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
     userSession: {
       standard: true,
       impersonated: true,
@@ -64,8 +61,48 @@ import { ApplicationTargetGuard } from 'src/engine/guards/application-target.gua
     apiKey: true,
     oauthClient: true,
     application: true,
-  }),
+  },
+  requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
+};
+
+const APPLICATION_INSTALL_READ_ONE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: true,
+      workspaceAgnostic: false,
+    },
+    apiKey: true,
+    oauthClient: true,
+    application: true,
+  },
+  requiredPermissionFlags: [],
+};
+
+const APPLICATION_INSTALL_WRITE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: true,
+      workspaceAgnostic: false,
+    },
+    apiKey: true,
+    oauthClient: true,
+    application: false,
+  },
+  requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
+};
+
+@UsePipes(ResolverValidationPipe)
+@MetadataResolver()
+@UseFilters(
+  ApplicationExceptionFilter,
+  ApplicationRegistrationExceptionFilter,
+  AuthGraphqlApiExceptionFilter,
 )
+@UseInterceptors(WorkspaceMigrationGraphqlApiExceptionInterceptor)
 export class ApplicationInstallResolver {
   constructor(
     private readonly applicationService: ApplicationService,
@@ -73,10 +110,12 @@ export class ApplicationInstallResolver {
     private readonly marketplaceQueryService: MarketplaceQueryService,
     private readonly applicationLifecycleJobService: ApplicationLifecycleJobService,
     private readonly applicationUninstallRunnerService: ApplicationUninstallRunnerService,
+    private readonly inFlightDeferredWorkspaceOperationsService: InFlightDeferredWorkspaceOperationsService,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   @Query(() => [ApplicationDTO])
-  @UseGuards(SettingsPermissionGuard(PermissionFlagType.APPLICATIONS))
+  @UseGuards(AccessPolicyGuard(APPLICATION_INSTALL_READ_ACCESS_POLICY))
   @AllowSuspendedWorkspace()
   async findManyApplications(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
@@ -85,11 +124,9 @@ export class ApplicationInstallResolver {
   }
 
   @Query(() => ApplicationDTO)
-  @UseGuards(SettingsPermissionGuard(PermissionFlagType.APPLICATIONS))
+  @UseGuards(AccessPolicyGuard(APPLICATION_INSTALL_READ_ONE_ACCESS_POLICY))
   async findOneApplication(
-    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthApplication({ allowUndefined: true })
-    callingApplication: FlatApplication | undefined,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Args('id', { type: () => UUIDScalarType, nullable: true }) id?: string,
     @Args('universalIdentifier', {
       type: () => UUIDScalarType,
@@ -97,6 +134,19 @@ export class ApplicationInstallResolver {
     })
     universalIdentifier?: string,
   ) {
+    const callingApplication =
+      getCallingApplicationFromAuthContext(authContext);
+
+    if (
+      !isDefined(getScopedCallingApplication(callingApplication)) &&
+      !(await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.APPLICATIONS,
+      }))
+    ) {
+      throw buildPermissionFlagDeniedException();
+    }
+
     const { targetApplicationId, targetApplicationUniversalIdentifier } =
       resolveTargetApplicationOrThrow({
         callingApplication,
@@ -104,31 +154,18 @@ export class ApplicationInstallResolver {
         applicationUniversalIdentifier: universalIdentifier,
       });
 
-    return await this.applicationService.findOneApplicationWithRelationsOrThrow(
-      {
-        id: targetApplicationId,
-        universalIdentifier: targetApplicationUniversalIdentifier,
-        workspaceId,
-      },
-    );
+    return await this.applicationService.findOneApplicationOrThrow({
+      id: targetApplicationId,
+      universalIdentifier: targetApplicationUniversalIdentifier,
+      workspaceId: authContext.workspace.id,
+    });
   }
 
   @Mutation(() => Boolean, {
     deprecationReason: 'Use installApplication instead',
   })
   @UseGuards(
-    AuthPrincipalGuard({
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: true,
-      oauthClient: true,
-      application: false,
-    }),
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
+    AccessPolicyGuard(APPLICATION_INSTALL_WRITE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async installMarketplaceApp(
@@ -152,18 +189,7 @@ export class ApplicationInstallResolver {
 
   @Mutation(() => ApplicationDTO)
   @UseGuards(
-    AuthPrincipalGuard({
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: true,
-      oauthClient: true,
-      application: false,
-    }),
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
+    AccessPolicyGuard(APPLICATION_INSTALL_WRITE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async installApplication(
@@ -182,7 +208,7 @@ export class ApplicationInstallResolver {
       workspaceId: workspace.id,
     });
 
-    return this.applicationService.findOneApplicationWithRelationsOrThrow({
+    return this.applicationService.findOneApplicationOrThrow({
       universalIdentifier,
       workspaceId: workspace.id,
     });
@@ -190,18 +216,7 @@ export class ApplicationInstallResolver {
 
   @Mutation(() => TriggerInstallApplicationResultDTO)
   @UseGuards(
-    AuthPrincipalGuard({
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: true,
-      oauthClient: true,
-      application: false,
-    }),
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
+    AccessPolicyGuard(APPLICATION_INSTALL_WRITE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async triggerInstallApplication(
@@ -221,18 +236,7 @@ export class ApplicationInstallResolver {
 
   @Mutation(() => TriggerUninstallApplicationResultDTO)
   @UseGuards(
-    AuthPrincipalGuard({
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: true,
-      oauthClient: true,
-      application: false,
-    }),
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
+    AccessPolicyGuard(APPLICATION_INSTALL_WRITE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async triggerUninstallApplication(
@@ -254,18 +258,7 @@ export class ApplicationInstallResolver {
     deprecationReason: 'Use triggerInstallApplication instead',
   })
   @UseGuards(
-    AuthPrincipalGuard({
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: true,
-      oauthClient: true,
-      application: false,
-    }),
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
+    AccessPolicyGuard(APPLICATION_INSTALL_WRITE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async triggerInstallApplicationJob(
@@ -287,18 +280,7 @@ export class ApplicationInstallResolver {
     deprecationReason: 'Use triggerUninstallApplication instead',
   })
   @UseGuards(
-    AuthPrincipalGuard({
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: true,
-      oauthClient: true,
-      application: false,
-    }),
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
+    AccessPolicyGuard(APPLICATION_INSTALL_WRITE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async triggerUninstallApplicationJob(
@@ -318,7 +300,7 @@ export class ApplicationInstallResolver {
 
   @Query(() => JobStatusDTO, { nullable: true })
   @UseGuards(
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
+    AccessPolicyGuard(APPLICATION_INSTALL_READ_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async findInstallApplicationJobStatus(
@@ -327,17 +309,20 @@ export class ApplicationInstallResolver {
       requireApplicationRegistrationOwnership: false,
     })
     universalIdentifier: string,
+    @Args('jobId', { type: () => String, nullable: true })
+    jobId: string | undefined,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<JobStatusDTO | null> {
     return this.applicationLifecycleJobService.findInstallApplicationJobStatus({
       universalIdentifier,
       workspaceId: workspace.id,
+      jobId,
     });
   }
 
   @Query(() => JobStatusDTO, { nullable: true })
   @UseGuards(
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
+    AccessPolicyGuard(APPLICATION_INSTALL_READ_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async findUninstallApplicationJobStatus(
@@ -346,10 +331,33 @@ export class ApplicationInstallResolver {
       requireApplicationRegistrationOwnership: false,
     })
     universalIdentifier: string,
+    @Args('jobId', { type: () => String, nullable: true })
+    jobId: string | undefined,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<JobStatusDTO | null> {
     return this.applicationLifecycleJobService.findUninstallApplicationJobStatus(
-      { universalIdentifier, workspaceId: workspace.id },
+      { universalIdentifier, workspaceId: workspace.id, jobId },
+    );
+  }
+
+  @Query(() => Int)
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_INSTALL_READ_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  async findApplicationPendingDeferredOperationCount(
+    @ApplicationTargetArg('universalIdentifier', {
+      kind: 'applicationUniversalIdentifier',
+      requireApplicationRegistrationOwnership: false,
+    })
+    universalIdentifier: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<number> {
+    return this.inFlightDeferredWorkspaceOperationsService.countApplicationOperationsInProgress(
+      {
+        workspaceId: workspace.id,
+        applicationUniversalIdentifier: universalIdentifier,
+      },
     );
   }
 
@@ -373,18 +381,7 @@ export class ApplicationInstallResolver {
 
   @Mutation(() => ApplicationDTO)
   @UseGuards(
-    AuthPrincipalGuard({
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: true,
-      oauthClient: true,
-      application: false,
-    }),
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
+    AccessPolicyGuard(APPLICATION_INSTALL_WRITE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async updateApplication(
@@ -412,18 +409,7 @@ export class ApplicationInstallResolver {
 
   @Mutation(() => Boolean)
   @UseGuards(
-    AuthPrincipalGuard({
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: true,
-      oauthClient: true,
-      application: false,
-    }),
-    SettingsPermissionGuard(PermissionFlagType.APPLICATIONS),
+    AccessPolicyGuard(APPLICATION_INSTALL_WRITE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   async uninstallApplication(

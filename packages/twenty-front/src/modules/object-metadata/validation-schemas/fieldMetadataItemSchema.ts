@@ -2,11 +2,7 @@ import { z } from 'zod';
 
 import { metadataLabelSchema } from '@/object-metadata/validation-schemas/metadataLabelSchema';
 import { themeColorSchema } from 'twenty-ui/utilities';
-import {
-  FieldMetadataType,
-  MetadataWritability,
-  RelationType,
-} from '~/generated-metadata/graphql';
+import { FieldMetadataType, RelationType } from '~/generated-metadata/graphql';
 import { camelCaseStringSchema } from '~/utils/validation-schemas/camelCaseStringSchema';
 
 export const fieldMetadataItemSchema = (existingLabels?: string[]) => {
@@ -55,7 +51,6 @@ export const fieldMetadataItemSchema = (existingLabels?: string[]) => {
     isSearchable: z.boolean(),
     isSystem: z.boolean(),
     isUIEditable: z.boolean(),
-    writability: z.enum(MetadataWritability).nullable().optional(),
     label: metadataLabelSchema(existingLabels),
     isLabelSyncedWithName: z.boolean(),
     morphId: z.string().nullable().optional(),
@@ -69,6 +64,7 @@ export const fieldMetadataItemSchema = (existingLabels?: string[]) => {
           label: z.string().trim().min(1),
           position: z.number(),
           value: z.string().trim().min(1),
+          description: z.string().nullable().optional(),
         }),
       )
       .nullable()

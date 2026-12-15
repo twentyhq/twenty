@@ -4,7 +4,8 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useCallback, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { IconPlus, useIcons } from 'twenty-ui/icon';
+import { IconPlus } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { Dropdown, TabButton } from 'twenty-ui/components/navigation';
 
 import { isPageLayoutTabDraggingComponentState } from '@/page-layout/states/isPageLayoutTabDraggingComponentState';
@@ -51,6 +52,7 @@ import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
 } from '~/generated-metadata/graphql';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 const StyledNodeDimension = styled(NodeDimension)`
   min-width: 0;
@@ -169,8 +171,10 @@ export const PageLayoutTabList = ({
     PageLayoutComponentInstanceContext,
   );
 
-  const dropdownId = `tab-overflow-${componentInstanceId}`;
-  const addTabDropdownId = `tab-add-${componentInstanceId}`;
+  const dropdownId = usePanePageScopedId(`tab-overflow-${componentInstanceId}`);
+  const addTabDropdownId = usePanePageScopedId(
+    `tab-add-${componentInstanceId}`,
+  );
   const tabListContainerRef = useRef<HTMLDivElement>(null);
   const { closeDropdown } = useCloseDropdown();
   const { openDropdown } = useOpenDropdown();
@@ -181,7 +185,9 @@ export const PageLayoutTabList = ({
   );
 
   const isActiveTabHidden = useMemo(() => {
-    if (!hasHiddenTabs) return false;
+    if (!hasHiddenTabs) {
+      return false;
+    }
     return hiddenTabs.some((tab) => tab.id === activeTabId);
   }, [hasHiddenTabs, hiddenTabs, activeTabId]);
 

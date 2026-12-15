@@ -1,4 +1,5 @@
 import { type PageLayoutManifest } from 'twenty-shared/application';
+import { PageLayoutWidth } from 'twenty-shared/types';
 
 import { type UniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout.type';
 
@@ -23,8 +24,10 @@ export const fromPageLayoutManifestToUniversalFlatPageLayout = ({
       null,
     navigationMenuItemUniversalIdentifiers: [],
     tabUniversalIdentifiers: [],
+    filterUniversalIdentifiers: [],
     isSystemSideEffect: false,
     isFirstTabPinned: pageLayoutManifest.isFirstTabPinned ?? true,
+    width: pageLayoutManifest.width ?? PageLayoutWidth.WIDE,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,

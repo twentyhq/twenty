@@ -1,14 +1,15 @@
 ---
 title: Docker Compose
-icon: "docker"
+description: Run Twenty in production with Docker Compose.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Overview
 
 <Warning>
 Docker containers are for production hosting or self-hosting. For contributing, please check the [Local Setup](/developers/contribute/capabilities/local-setup).
 </Warning>
-
-## Overview
 
 This guide provides step-by-step instructions to install and configure the Twenty application using Docker Compose. The aim is to make the process straightforward and prevent common pitfalls that could break your setup.
 
@@ -64,7 +65,7 @@ Follow these steps for a manual setup.
 
 3. **Update the `.env`**
 
-    Replace the placeholder value in your .env file with the generated token:
+    Uncomment the `ENCRYPTION_KEY` line in your .env file and replace the placeholder value with the generated token:
 
     ```ini
     ENCRYPTION_KEY=random_string
@@ -74,7 +75,7 @@ Follow these steps for a manual setup.
 
 4. **Set the Postgres Password**
 
-    Update the `PG_DATABASE_PASSWORD` value in the .env file with a strong password without special characters. The password is inserted unencoded into the Postgres connection URL, so characters such as `@`, `/`, `#` or `%` break the connection string. Generate one with:
+    Uncomment the `PG_DATABASE_PASSWORD` line in the .env file and set it to a strong password without special characters. The password is inserted unencoded into the Postgres connection URL, so characters such as `@`, `/`, `#` or `%` break the connection string. Generate one with:
 
     ```bash
     openssl rand -hex 32
@@ -133,6 +134,8 @@ SSL (HTTPS) is required for certain browser features to work properly. While the
 For example, the clipboard API might require a secure context - some features like copy buttons throughout the application might not work without HTTPS enabled.
 
 We strongly recommend setting up Twenty behind a reverse proxy with SSL termination for optimal security and functionality.
+
+<Tip>Before exposing Twenty to the internet, read [Securing your instance](/developers/self-host/capabilities/security). Most teams can keep the app private and open only a few paths.</Tip>
 
 #### Configuring `SERVER_URL`
 
@@ -216,7 +219,7 @@ Regular backups protect your CRM data from loss.
 ### Create a Database Backup
 
 ```bash
-docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).sql
+docker exec twenty-db-1 pg_dump -U postgres default > backup_$(date +%Y%m%d).sql
 ```
 
 ### Automate Daily Backups
@@ -224,7 +227,7 @@ docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).
 Add to your crontab (`crontab -e`):
 
 ```bash
-0 2 * * * docker exec twenty-postgres pg_dump -U postgres twenty > /backups/twenty_$(date +\%Y\%m\%d).sql
+0 2 * * * docker exec twenty-db-1 pg_dump -U postgres default > /backups/twenty_$(date +\%Y\%m\%d).sql
 ```
 
 ### Restore from Backup
@@ -236,7 +239,7 @@ docker compose stop server worker
 
 2. Restore the database:
 ```bash
-docker exec -i twenty-postgres psql -U postgres twenty < backup_20240115.sql
+docker exec -i twenty-db-1 psql -U postgres default < backup_20240115.sql
 ```
 
 3. Restart services:
@@ -261,3 +264,4 @@ If you encounter any problem, check [Troubleshooting](/developers/self-host/capa
   Prefer not to run and maintain Twenty yourself? [Find a certified Twenty hosting partner](https://twenty.com/partners/list?categories=HOSTING&ref=docs-docker-compose) to deploy, host, and manage your instance end-to-end. *(Or reach our team: [contact@twenty.com](mailto:contact@twenty.com).)*
 </Tip>
 
+<PageBanner illustration="dev-self-host" />

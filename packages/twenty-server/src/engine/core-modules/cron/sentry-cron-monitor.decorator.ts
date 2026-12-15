@@ -2,23 +2,23 @@ import * as Sentry from '@sentry/node';
 
 const DEFAULT_MAX_RUNTIME_IN_MINUTES = 5;
 
-export function SentryCronMonitor(
+// A schedule function receives the job's arguments, for schedules chosen at
+// registration time.
+export function SentryCronMonitor<TArgs extends unknown[] = unknown[]>(
   monitorSlug: string,
-  schedule: string,
+  schedule: string | ((...args: TArgs) => string),
   {
     maxRuntimeInMinutes = DEFAULT_MAX_RUNTIME_IN_MINUTES,
   }: { maxRuntimeInMinutes?: number } = {},
 ) {
   return function (
-    // oxlint-disable-next-line typescript/no-explicit-any
-    _target: any,
+    _target: object,
     _propertyKey: string,
     descriptor: PropertyDescriptor,
   ) {
     const originalMethod = descriptor.value;
 
-    // oxlint-disable-next-line typescript/no-explicit-any
-    descriptor.value = async function (...args: any[]) {
+    descriptor.value = async function (...args: TArgs) {
       if (!Sentry.isInitialized()) {
         return await originalMethod.apply(this, args);
       }
@@ -34,7 +34,8 @@ export function SentryCronMonitor(
           {
             schedule: {
               type: 'crontab',
-              value: schedule,
+              value:
+                typeof schedule === 'function' ? schedule(...args) : schedule,
             },
             checkinMargin: 1,
             maxRuntime: maxRuntimeInMinutes,

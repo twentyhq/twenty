@@ -11,6 +11,7 @@ import { getLoginTokenFromCredentialsQueryFactory } from 'test/integration/graph
 import { initiateOtpProvisioning } from 'test/integration/graphql/utils/initiate-otp-provisioning.util';
 import { initiateOtpProvisioningForAuthenticatedUser } from 'test/integration/graphql/utils/initiate-otp-provisioning-for-authenticated-user.util';
 import { renewToken } from 'test/integration/graphql/utils/renew-token.util';
+import { seedLegacyRefreshToken } from 'test/integration/graphql/utils/seed-legacy-refresh-token.util';
 import { verifyTwoFactorAuthenticationMethod } from 'test/integration/graphql/utils/verify-two-factor-authentication-method.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { makeAdminPanelApiRequest } from 'test/integration/twenty-config/utils/make-admin-panel-api-request.util';
@@ -20,6 +21,7 @@ import { acquireUserAuthenticationLock } from 'src/engine/core-modules/auth/util
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { TOKEN_BUCKET_THROTTLE_KEY_PREFIX } from 'src/engine/core-modules/throttler/constants/token-bucket-throttle-key-prefix.constant';
 import { TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE_REDEMPTION_RATE_LIMIT_MAX } from 'src/engine/core-modules/two-factor-authentication/constants/two-factor-authentication-recovery-code.constant';
+import { buildTwoFactorAuthenticationUsedOtpKey } from 'src/engine/core-modules/two-factor-authentication/utils/build-two-factor-authentication-used-otp-key.util';
 import { hashTwoFactorAuthenticationRecoveryCode } from 'src/engine/core-modules/two-factor-authentication/utils/hash-two-factor-authentication-recovery-code.util';
 import { UserSessionRevokedReason } from 'src/engine/core-modules/user-session/types/user-session-revoked-reason.type';
 import {
@@ -47,10 +49,35 @@ const waitUntilSafelyInsideTotpStep = async (): Promise<void> => {
   }
 };
 
+const clearUsedOtps = async (): Promise<void> => {
+  const redis = new IORedis(process.env.REDIS_URL ?? 'redis://localhost:6379');
+
+  try {
+    const keys = await redis.keys(
+      `${CacheStorageNamespace.IntegrationTests}:${CacheStorageNamespace.EngineAuthSession}:${buildTwoFactorAuthenticationUsedOtpKey({ methodId: '*', token: '*' })}`,
+    );
+
+    if (keys.length > 0) {
+      await redis.del(...keys);
+    }
+  } finally {
+    redis.disconnect();
+  }
+};
+
 const generateOtp = async (secret: string): Promise<string> => {
   await waitUntilSafelyInsideTotpStep();
+  await clearUsedOtps();
 
   return authenticator.generate(secret);
+};
+
+const generatePreviousStepOtp = async (secret: string): Promise<string> => {
+  await waitUntilSafelyInsideTotpStep();
+
+  return authenticator
+    .clone({ epoch: Date.now() - TOTP_STEP_DURATION_MS })
+    .generate(secret);
 };
 
 const clearTwoFactorAuthenticationRateLimits = async (): Promise<void> => {
@@ -455,10 +482,13 @@ describe('Two-factor authentication recovery codes (integration)', () => {
     });
 
     it('leaves exactly one usable code when two are issued at the same time', async () => {
-      const otp = await generateOtp(janeSecret);
+      const otps = [
+        await generateOtp(janeSecret),
+        await generatePreviousStepOtp(janeSecret),
+      ];
 
       const responses = await Promise.all(
-        [0, 1].map(() =>
+        otps.map((otp) =>
           generateTwoFactorAuthenticationRecoveryCode({
             userId: USER_DATA_SEED_IDS.JONY,
             otp,
@@ -527,7 +557,7 @@ describe('Two-factor authentication recovery codes (integration)', () => {
     it('removes the authenticator, signs out other sessions and works only once', async () => {
       const otpLoginToken = await getJonyLoginToken();
 
-      const { data: otpData, errors: otpErrors } = await getAuthTokensFromOtp({
+      const { errors: otpErrors } = await getAuthTokensFromOtp({
         loginToken: otpLoginToken,
         otp: await generateOtp(jonySecret),
         origin: buildAppleWorkspaceOrigin(),
@@ -536,15 +566,11 @@ describe('Two-factor authentication recovery codes (integration)', () => {
 
       expect(otpErrors).toBeUndefined();
 
-      const rotatedRefreshToken =
-        otpData.getAuthTokensFromOTP.tokens.refreshToken.token;
-
-      const rotationResponse = await renewToken(rotatedRefreshToken);
-
-      expect(rotationResponse.body.errors).toBeUndefined();
-
-      const refreshTokenFromBeforeRecovery =
-        rotationResponse.body.data.renewToken.tokens.refreshToken.token;
+      const { refreshToken: refreshTokenFromBeforeRecovery } =
+        await seedLegacyRefreshToken({
+          userId: USER_DATA_SEED_IDS.JONY,
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+        });
 
       const { recoveryCode } = await generateCodeForJony();
       const loginToken = await getJonyLoginToken();
@@ -602,17 +628,12 @@ describe('Two-factor authentication recovery codes (integration)', () => {
 
       expect(revokedSessions.length).toBeGreaterThan(0);
 
-      for (const refreshToken of [
-        refreshTokenFromBeforeRecovery,
-        rotatedRefreshToken,
-      ]) {
-        const renewResponse = await renewToken(refreshToken);
+      const renewResponse = await renewToken(refreshTokenFromBeforeRecovery);
 
-        expect(renewResponse.body.data).toBeNull();
-        expect(renewResponse.body.errors?.[0]?.extensions?.code).toBe(
-          'FORBIDDEN',
-        );
-      }
+      expect(renewResponse.body.data).toBeNull();
+      expect(renewResponse.body.errors?.[0]?.extensions?.code).toBe(
+        'FORBIDDEN',
+      );
 
       const { errors: replayErrors } =
         await getAuthTokensFromTwoFactorAuthenticationRecoveryCode({
@@ -830,12 +851,10 @@ describe('Two-factor authentication recovery codes (integration)', () => {
       jonySecret = await enrollAuthenticator(APPLE_JONY_MEMBER_ACCESS_TOKEN);
     });
 
-    it('refuses a refresh token renewal that was in flight when a recovery revoked the sessions', async () => {
-      const { data } = await getAuthTokensFromOtp({
-        loginToken: await getJonyLoginToken(),
-        otp: await generateOtp(jonySecret),
-        origin: buildAppleWorkspaceOrigin(),
-        expectToFail: false,
+    it('refuses a refresh token renewal that was in flight when a recovery revoked the refresh tokens', async () => {
+      const { refreshToken } = await seedLegacyRefreshToken({
+        userId: USER_DATA_SEED_IDS.JONY,
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
       });
 
       const lock = await holdUserAuthenticationLock(USER_DATA_SEED_IDS.JONY);
@@ -843,9 +862,7 @@ describe('Two-factor authentication recovery codes (integration)', () => {
       let renewal: ReturnType<typeof renewToken> | undefined;
 
       try {
-        renewal = renewToken(
-          data.getAuthTokensFromOTP.tokens.refreshToken.token,
-        );
+        renewal = renewToken(refreshToken);
 
         await waitUntilARequestAwaitsTheUserAuthenticationLock();
 

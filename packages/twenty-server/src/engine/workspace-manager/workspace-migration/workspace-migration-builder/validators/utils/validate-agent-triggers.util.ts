@@ -31,10 +31,22 @@ const isValidCronPattern = (pattern: string): boolean => {
   }
 };
 
+const validateAppEventTriggerSettings = (
+  settings: Record<string, unknown>,
+): AgentTriggerValidationError[] =>
+  isString(settings.eventUniversalIdentifier) &&
+  isValidUuid(settings.eventUniversalIdentifier)
+    ? []
+    : [
+        buildInvalidTriggerError(
+          t`Agent app event trigger eventUniversalIdentifier must be a UUID`,
+        ),
+      ];
+
 const validateDatabaseEventTriggerSettings = (
   settings: Record<string, unknown>,
 ): AgentTriggerValidationError[] => {
-  const { eventName, updatedFields, batchMode } = settings;
+  const { eventName, updatedFields, condition, batchMode } = settings;
 
   if (
     !isString(eventName) ||
@@ -59,13 +71,24 @@ const validateDatabaseEventTriggerSettings = (
           t`Watched fields of a database event trigger must be field names`,
         ),
       );
-    } else if (!eventName.endsWith('.updated')) {
+    } else if (
+      !eventName.endsWith('.updated') &&
+      !eventName.endsWith('.upserted')
+    ) {
       errors.push(
         buildInvalidTriggerError(
-          t`Watched fields only apply to "updated" database event triggers`,
+          t`Watched fields only apply to "updated" and "upserted" database event triggers`,
         ),
       );
     }
+  }
+
+  if (isDefined(condition) && !isString(condition)) {
+    errors.push(
+      buildInvalidTriggerError(
+        t`The condition of a database event trigger must be text`,
+      ),
+    );
   }
 
   if (isDefined(batchMode) && !isBoolean(batchMode)) {
@@ -149,6 +172,8 @@ const validateAgentTrigger = (
       return [...errors, ...validateDatabaseEventTriggerSettings(settings)];
     case 'CRON':
       return [...errors, ...validateCronTriggerSettings(settings)];
+    case 'APP_EVENT':
+      return [...errors, ...validateAppEventTriggerSettings(settings)];
     default: {
       const supportedTypes = AGENT_TRIGGER_TYPES.join(', ');
 

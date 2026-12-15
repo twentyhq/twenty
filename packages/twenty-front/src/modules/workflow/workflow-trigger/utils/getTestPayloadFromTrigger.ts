@@ -1,13 +1,39 @@
 import { type WorkflowTrigger } from '@/workflow/types/Workflow';
-import { assertUnreachable } from 'twenty-shared/utils';
+import {
+  type AppEventTestPayloadSource,
+  getAppEventTestPayload,
+} from '@/workflow/workflow-trigger/utils/getAppEventTestPayload';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
-export const getTestPayloadFromTrigger = (
-  trigger: WorkflowTrigger,
-): Record<string, unknown> | undefined => {
+export const getTestPayloadFromTrigger = ({
+  trigger,
+  appEvents,
+}: {
+  trigger: WorkflowTrigger;
+  appEvents: AppEventTestPayloadSource[];
+}): Record<string, unknown> | undefined => {
   switch (trigger.type) {
     case 'MANUAL':
     case 'CRON': {
       return undefined;
+    }
+    case 'APP_EVENT': {
+      const appEvent = appEvents.find(
+        (candidate) =>
+          candidate.universalIdentifier ===
+          trigger.settings.eventUniversalIdentifier,
+      );
+
+      if (!isDefined(appEvent)) {
+        throw new Error(
+          doNotTranslate(
+            'The app event of this trigger is no longer installed',
+          ),
+        );
+      }
+
+      return getAppEventTestPayload(appEvent);
     }
     case 'WEBHOOK': {
       if (trigger.settings.httpMethod === 'POST') {
@@ -18,7 +44,9 @@ export const getTestPayloadFromTrigger = (
     }
     case 'DATABASE_EVENT': {
       throw new Error(
-        'Test workflow is not supported for database event triggers',
+        doNotTranslate(
+          'Test workflow is not supported for database event triggers',
+        ),
       );
     }
     default: {

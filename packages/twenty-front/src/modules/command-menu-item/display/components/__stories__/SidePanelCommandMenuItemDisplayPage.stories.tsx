@@ -13,6 +13,7 @@ import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
@@ -44,11 +45,15 @@ import {
 } from '~/generated-metadata/graphql';
 import { ToastStoryContainer } from '~/testing/components/ToastStoryContainer';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
+import { ChatObjectMetadataDecorator } from '~/testing/decorators/ChatObjectMetadataDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
 import { mockedViews } from '~/testing/mock-data/generated/metadata/views/mock-views-data';
-import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
+import {
+  mockCurrentWorkspace,
+  mockedWorkspaceMemberData,
+} from '~/testing/mock-data/users';
 import { setTestViewsInMetadataStore } from '~/testing/utils/setTestViewsInMetadataStore';
 import { type ColorScheme } from '@/ui/theme/types/ColorScheme';
 
@@ -59,6 +64,14 @@ const createCommandMenuItem = (
     Pick<CommandMenuItemFieldsFragment, 'id' | 'label'>,
 ): CommandMenuItemFieldsFragment => ({
   __typename: 'CommandMenuItem',
+  universalIdentifier: null,
+  applicationId: null,
+  coreWorkflowVersionId: null,
+  conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
+  navigationTargetObjectMetadataId: null,
+  pageLayoutId: null,
   isActive: true,
   workflowVersionId: null,
   frontComponentId: null,
@@ -72,6 +85,7 @@ const createCommandMenuItem = (
   conditionalAvailabilityExpression: null,
   availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
   availabilityObjectMetadataId: null,
+  availabilityNativePageKey: null,
   payload: null,
   ...overrides,
 });
@@ -103,6 +117,20 @@ const OTHER_ITEM = createCommandMenuItem({
 const NAVIGATION_ITEM = createCommandMenuItem({
   id: 'story-go-to-people',
   label: 'Go to People',
+});
+
+const SEARCH_RECORDS_ITEM = createCommandMenuItem({
+  id: 'story-search-records',
+  label: 'Search records',
+  icon: 'IconSearch',
+  engineComponentKey: EngineComponentKey.SEARCH_RECORDS,
+});
+
+const NEW_AI_CHAT_ITEM = createCommandMenuItem({
+  id: 'story-new-ai-chat',
+  label: 'New chat',
+  icon: 'IconMessageCirclePlus',
+  engineComponentKey: EngineComponentKey.NEW_AI_CHAT,
 });
 
 const SELECTION_ITEM = createCommandMenuItem({
@@ -187,13 +215,14 @@ const createDecorator = ({
   permissionFlags,
 }: CreateDecoratorParams): Decorator => {
   const currentUserWorkspace = isDefined(permissionFlags)
-    ? { permissionFlags, objectsPermissions: [] }
+    ? { permissionFlags, objectRecordsPermissions: [] }
     : null;
 
   return (Story) => {
     jotaiStore.set(sidePanelSearchState.atom, sidePanelSearch);
     jotaiStore.set(isSidePanelOpenedState.atom, true);
     jotaiStore.set(currentUserWorkspaceState.atom, currentUserWorkspace);
+    jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
     jotaiStore.set(currentWorkspaceMemberState.atom, {
       ...mockedWorkspaceMemberData,
       colorScheme,
@@ -221,7 +250,9 @@ const createDecorator = ({
       NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
     );
     jotaiStore.set(
-      commandMenuPinnedInlineLayoutFamilyState.atomFamily('page-header'),
+      commandMenuPinnedInlineLayoutFamilyState.atomFamily(
+        `page-header-${MAIN_CONTEXT_STORE_INSTANCE_ID}`,
+      ),
       {
         containerWidth: pinnedItemsContainerWidth,
         commandMenuItemWidthsByKey: Object.fromEntries(
@@ -267,6 +298,7 @@ const meta: Meta<typeof SidePanelCommandMenuItemDisplayPage> = {
     }),
   decorators: [
     ContextStoreDecorator,
+    ChatObjectMetadataDecorator,
     ObjectMetadataItemsDecorator,
     ToastDecorator,
   ],
@@ -363,7 +395,7 @@ export const SearchWithoutMatchingItemsAndWithoutFallback: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByText('No results found')).toBeVisible();
+    expect(await canvas.findByText('No records found')).toBeVisible();
     expect(canvas.queryByText('Collapse sidebar')).not.toBeInTheDocument();
     expect(canvas.queryByText('Expand sidebar')).not.toBeInTheDocument();
   },
@@ -380,10 +412,8 @@ export const SearchWithoutMatchingItemsAndWithFallback: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByText('Search records')).toBeVisible();
-    await waitFor(() => {
-      expect(canvas.queryByText('No results found')).not.toBeInTheDocument();
-    });
+    expect(await canvas.findByText('No records found')).toBeVisible();
+    expect(canvas.queryByText('Search records')).not.toBeInTheDocument();
   },
 };
 
@@ -399,9 +429,40 @@ export const SearchWithoutMatchingItemsOffersAskAi: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByText('Use ‘mike’ with...')).toBeVisible();
-    expect(canvas.getByText('Search records')).toBeVisible();
-    expect(canvas.getByText('Ask AI')).toBeVisible();
+    expect(await canvas.findByText('“mike”')).toBeVisible();
+    expect(canvas.getAllByText('Ask AI')).toHaveLength(2);
+    expect(await canvas.findByText('No records found')).toBeVisible();
+    expect(canvas.queryByText('Search records')).not.toBeInTheDocument();
+  },
+};
+
+export const SearchKeepsMatchingSearchCommand: Story = {
+  decorators: [
+    createDecorator({
+      commandMenuItems: [OTHER_ITEM, SEARCH_RECORDS_ITEM],
+      sidePanelSearch: 'search',
+    }),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Search records')).toBeVisible();
+  },
+};
+
+export const SearchKeepsMatchingAiCommands: Story = {
+  decorators: [
+    createDecorator({
+      commandMenuItems: [OTHER_ITEM, NEW_AI_CHAT_ITEM],
+      sidePanelSearch: 'new chat',
+      permissionFlags: [PermissionFlagType.AI],
+    }),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('“new chat”')).toBeVisible();
+    expect(canvas.getByText('New chat')).toBeVisible();
   },
 };
 
@@ -417,7 +478,6 @@ export const NavigationSitsLastAtRest: Story = {
     const canvas = within(canvasElement);
 
     expect(await canvas.findByText('Import records')).toBeVisible();
-    expect(await canvas.findByText('Go to People')).toBeVisible();
 
     const headings = canvas.getAllByText(
       /^(Selection|Object: Companies|Workspace|Go to)$/,
@@ -429,6 +489,19 @@ export const NavigationSitsLastAtRest: Story = {
       'Workspace',
       'Go to',
     ]);
+
+    expect(
+      canvas.queryByRole('button', { name: 'Go to People' }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Expand Go to' }));
+
+    expect(
+      await canvas.findByRole('button', { name: 'Go to People' }),
+    ).toBeVisible();
+    expect(
+      canvas.getByRole('button', { name: 'Collapse Go to' }),
+    ).toBeVisible();
   },
 };
 
@@ -750,5 +823,42 @@ export const AppActionsHiddenInLayoutPreview: Story = {
     expect(canvas.queryByText('Copy link to page')).not.toBeInTheDocument();
     expect(canvas.queryByText(/Change theme to/)).not.toBeInTheDocument();
     expect(canvas.queryByText('Collapse sidebar')).not.toBeInTheDocument();
+  },
+};
+
+export const SettingsSubPageCommandsInSettingsSection: Story = {
+  decorators: [
+    createDecorator({
+      commandMenuItems: [
+        createCommandMenuItem({
+          id: 'story-go-to-settings',
+          label: 'Go to Settings',
+          icon: 'IconSettings',
+          engineComponentKey: EngineComponentKey.NAVIGATION,
+          payload: {
+            __typename: 'PathCommandMenuItemPayload',
+            path: '/settings/profile',
+          },
+        }),
+        createCommandMenuItem({
+          id: 'story-go-to-settings-experience',
+          label: 'Go to Experience',
+          icon: 'IconColorSwatch',
+          engineComponentKey: EngineComponentKey.NAVIGATION,
+          payload: {
+            __typename: 'PathCommandMenuItemPayload',
+            path: '/settings/experience',
+          },
+        }),
+      ],
+      sidePanelSearch: 'go to',
+    }),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Go to Experience')).toBeVisible();
+    expect(canvas.getByText('Go to Settings')).toBeVisible();
+    expect(canvas.getAllByText('Settings')).toHaveLength(1);
   },
 };

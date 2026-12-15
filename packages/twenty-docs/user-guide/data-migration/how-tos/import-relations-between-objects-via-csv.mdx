@@ -3,6 +3,8 @@ title: Import Relations Between Objects via CSV
 description: Complete step-by-step guide to linking records during CSV import.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Overview
 
 This guide walks you through importing relations between objects—for example, linking People to Companies, or Opportunities to People.
@@ -107,26 +109,24 @@ The `companyDomain` column references the Company's domain.
 
 | Identifier | Format | Example |
 |------------|--------|---------|
-| Domain | URL format | `https://acme.com` |
+| Domain | Domain, with or without `https://` | `acme.com` |
 | Email | Standard email | `john@acme.com` |
 | ID | UUID | `c776ee49-f608-4a77-8cc8-6fe96ae1e43f` |
 
-<Warning>
-**Domain format matters!**
-
-Use `https://domain.com` (not just `domain.com`). This matches how Twenty stores Company domains and prevents matching errors.
-</Warning>
+<Note>
+Domains are normalized before matching: `https://www.acme.com`, `www.acme.com` and `acme.com` all match the Company whose domain is `acme.com`.
+</Note>
 
 ### Important Rules
 
 1. **Exact match required** — the value must exactly match the parent record
 2. **Map only ONE unique identifier** — don't include both `companyId` AND `companyDomain`
-3. **Case sensitive** — `Acme.com` ≠ `acme.com`
+3. **Case sensitive** — except for domains and emails, `Acme` ≠ `acme`
 
 ## Step 6: Upload and Map the Relation
 
 1. Navigate to the child object (e.g., People)
-2. Click **⋮** → **Import records**
+2. Click **⋮** → **Import [Object]** (for example, **Import People**)
 3. Upload your CSV file
 4. In the field mapping step:
    - Find your relation column (e.g., `companyDomain`)
@@ -148,11 +148,10 @@ After importing:
 | Mistake | Problem | Solution |
 |---------|---------|----------|
 | **Wrong import order** | Importing People before Companies | Always import parents first, then children |
-| **Wrong domain format** | Using `acme.com` instead of `https://acme.com` | Use full URL format with `https://` |
 | **Multiple unique fields** | Mapping both `companyId` AND `companyDomain` | Map only ONE unique identifier |
 | **Missing relation field** | The relation field doesn't exist in the data model | Create it in **Settings → Data Model** before importing |
 | **Non-existent records** | The parent record doesn't exist in Twenty | Import parent records first, or check for typos |
-| **Case mismatch** | `Acme.com` in file but `acme.com` in Twenty | Ensure exact case matching |
+| **Case mismatch** | `ACME-01` in file but `acme-01` in Twenty (for a custom unique field) | Ensure exact case matching |
 
 ## Linking to Workspace Members
 
@@ -197,7 +196,6 @@ Review proposal,jane@yourcompany.com
 
   <Accordion title="Why is my relation not linking correctly?">
     Common causes:
-    - Wrong format (use `https://domain.com` for domains)
     - Case mismatch (check exact spelling)
     - Parent doesn't exist (import parents first)
     - Mapping multiple identifiers (use only one)
@@ -207,7 +205,7 @@ Review proposal,jane@yourcompany.com
 <Warning>
 **Remember: Soft-deleted records count toward uniqueness.**
 
-If you're getting "not found" errors but the record seems to exist, check Command Menu → See deleted records. The parent may have been soft-deleted.
+If you're getting "not found" errors but the record seems to exist, check Command Menu → See deleted [Object]. The parent may have been soft-deleted.
 </Warning>
 
 ## Troubleshooting
@@ -216,3 +214,5 @@ Having issues? Check:
 - [How to Fix Import Errors](/user-guide/data-migration/how-tos/fix-import-errors)
 - [Import Relations Capabilities](/user-guide/data-migration/capabilities/import-relations)
 - [Uniqueness Constraints](/user-guide/data-migration/capabilities/uniqueness-constraints)
+
+<PageBanner illustration="card-page-relations" />

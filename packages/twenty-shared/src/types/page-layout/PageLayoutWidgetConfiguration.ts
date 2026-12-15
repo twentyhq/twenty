@@ -1,4 +1,5 @@
 import { type AggregateOperations } from '../AggregateOperations';
+import { type FieldDisplayMode } from '../FieldDisplayMode';
 import { type ObjectRecordGroupByDateGranularity } from '../ObjectRecordGroupByDateGranularity';
 import { type SerializedRelation } from '../SerializedRelation';
 
@@ -34,6 +35,7 @@ export type PieChartConfiguration = BaseChartConfiguration & {
   manualSortOrder?: string[];
   showCenterMetric?: boolean;
   displayLegend?: boolean;
+  displayCategoryLabel?: boolean;
   hideEmptyCategory?: boolean;
   numberFormat?: string;
   splitMultiValueFields?: boolean;
@@ -100,7 +102,7 @@ export type RecordTableConfiguration = {
 export type FieldConfiguration = {
   configurationType: 'FIELD';
   fieldMetadataId: string;
-  fieldDisplayMode: 'CARD' | 'EDITOR' | 'FIELD' | 'VIEW' | 'TABLE';
+  fieldDisplayMode: `${FieldDisplayMode}`;
   viewId?: string;
   // One-to-many relation field on the target object, for records two hops away (e.g. Company -> People -> Owned opportunities).
   nestedRelationFieldMetadataId?: string | null;
@@ -126,8 +128,9 @@ export type FieldRichTextConfiguration = {
 export type StandaloneRichTextConfiguration = {
   configurationType: 'STANDALONE_RICH_TEXT';
   body: {
+    tiptap?: string | null;
+    markdown?: string | null;
     blocknote?: string | null;
-    markdown: string | null;
   };
 };
 

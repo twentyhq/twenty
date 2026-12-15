@@ -5,9 +5,10 @@ import {
   realpathSync,
   type Stats,
 } from 'fs';
+import { createHash } from 'crypto';
 import * as fs from 'fs/promises';
 import path, { dirname, join } from 'path';
-import { type Readable } from 'stream';
+import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
 
 import { Logger } from '@nestjs/common';
@@ -169,11 +170,11 @@ export class LocalDriver implements StorageDriver {
     sourceFile: Buffer | Uint8Array | string;
     mimeType: string | undefined;
   }): Promise<void> {
-    const realFilePath = await this.resolveWritableRealPathOrThrow(
-      params.filePath,
-    );
-
-    await fs.writeFile(realFilePath, params.sourceFile);
+    await this.writeFileStream({
+      filePath: params.filePath,
+      stream: Readable.from([params.sourceFile]),
+      mimeType: params.mimeType,
+    });
   }
 
   async writeFileStream(params: {
@@ -254,6 +255,27 @@ export class LocalDriver implements StorageDriver {
 
       throw error;
     }
+  }
+
+  async getContentSha256(params: { filePath: string }): Promise<string | null> {
+    const joinedPath = join(this.options.storagePath, params.filePath);
+    let filePath: string;
+
+    try {
+      filePath = realpathSync(path.resolve(joinedPath));
+    } catch {
+      return null;
+    }
+
+    this.assertRealPathIsWithinStorage(filePath);
+
+    const contentHash = createHash('sha256');
+
+    for await (const chunk of createReadStream(filePath)) {
+      contentHash.update(chunk);
+    }
+
+    return contentHash.digest('hex');
   }
 
   async downloadFile(params: {
@@ -430,6 +452,10 @@ export class LocalDriver implements StorageDriver {
   }
 
   async getPresignedUploadUrl(): Promise<string | null> {
+    return null;
+  }
+
+  async getPresignedUrlHostname(): Promise<string | null> {
     return null;
   }
 

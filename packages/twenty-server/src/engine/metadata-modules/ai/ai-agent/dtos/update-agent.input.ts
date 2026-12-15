@@ -3,6 +3,8 @@ import { Field, InputType } from '@nestjs/graphql';
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
+  IsIn,
   IsNotEmpty,
   IsObject,
   IsOptional,
@@ -10,6 +12,14 @@ import {
   IsUUID,
   ValidateNested,
 } from 'class-validator';
+import {
+  AI_CHAT_ASSISTANT_AVATAR_COLORS,
+  AI_CHAT_ASSISTANT_AVATAR_SHAPES,
+  AI_CHAT_ASSISTANT_AVATAR_FACES,
+  type AiChatAssistantAvatarColor,
+  type AiChatAssistantAvatarShape,
+  type AiChatAssistantAvatarFace,
+} from 'twenty-shared/ai';
 import { type AgentTrigger } from 'twenty-shared/application';
 import GraphQLJSON from 'graphql-type-json';
 
@@ -41,6 +51,21 @@ export class UpdateAgentInput {
   @IsOptional()
   @Field({ nullable: true })
   icon?: string;
+
+  @IsIn(AI_CHAT_ASSISTANT_AVATAR_COLORS)
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  avatarColor?: AiChatAssistantAvatarColor | null;
+
+  @IsIn(AI_CHAT_ASSISTANT_AVATAR_SHAPES)
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  avatarShape?: AiChatAssistantAvatarShape | null;
+
+  @IsIn(AI_CHAT_ASSISTANT_AVATAR_FACES)
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  avatarFace?: AiChatAssistantAvatarFace | null;
 
   @IsString()
   @IsOptional()
@@ -81,6 +106,16 @@ export class UpdateAgentInput {
   @IsOptional()
   @Field(() => GraphQLJSON, { nullable: true })
   modelConfiguration?: ModelConfiguration;
+
+  @IsBoolean()
+  @IsOptional()
+  @Field(() => Boolean, { nullable: true })
+  isActive?: boolean | null;
+
+  @IsBoolean()
+  @IsOptional()
+  @Field(() => Boolean, { nullable: true })
+  isPrivate?: boolean | null;
 
   @IsArray()
   @IsObject({ each: true })

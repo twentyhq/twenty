@@ -1,7 +1,12 @@
 declare const classNames: {
   readonly header: 'header';
+  readonly trigger: 'trigger';
   readonly content: 'content';
+  readonly inactivePositioner: 'inactivePositioner';
   readonly page: 'page';
+  readonly selectionGroup: 'selectionGroup';
+  readonly group: 'group';
+  readonly groupLabel: 'groupLabel';
   readonly section: 'section';
   readonly separator: 'separator';
   readonly back: 'back';

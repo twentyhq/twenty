@@ -52,15 +52,12 @@ export type WorkflowDiagramStepNodeData =
       triggerType: WorkflowTriggerType;
       name: string;
       icon?: string;
+      eventUniversalIdentifier?: string;
       runStatus?: WorkflowRunStepStatus;
       hasNextStepIds: boolean;
       stepId: string;
       defaultHandleOptions?: WorkflowDiagramNodeDefaultHandleOptions;
       rightHandleOptions?: WorkflowDiagramNodeRightHandleOptions;
-      position: {
-        x: number;
-        y: number;
-      };
     }
   | {
       nodeType: 'action';
@@ -73,10 +70,6 @@ export type WorkflowDiagramStepNodeData =
       stepId: string;
       defaultHandleOptions?: WorkflowDiagramNodeDefaultHandleOptions;
       rightHandleOptions?: WorkflowDiagramNodeRightHandleOptions;
-      position: {
-        x: number;
-        y: number;
-      };
     };
 
 export type WorkflowRunDiagramStepNodeData = Exclude<
@@ -88,10 +81,6 @@ export type WorkflowRunDiagramStepNodeData = Exclude<
 
 export type WorkflowDiagramEmptyTriggerNodeData = {
   nodeType: 'empty-trigger';
-  position: {
-    x: number;
-    y: number;
-  };
 };
 
 export type WorkflowDiagramNodeData =

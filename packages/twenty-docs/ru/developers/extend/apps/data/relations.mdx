@@ -1,8 +1,11 @@
 ---
 title: Связи
 description: Связывайте объекты между собой двунаправленными связями MANY_TO_ONE / ONE_TO_MANY.
-icon: diagram-project
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Как работают отношения {#how-relations-work}
 
 Отношения связывают два объекта между собой. В Twenty отношения всегда **двунаправленные** — у каждого отношения есть две стороны, и каждая сторона объявляется как поле, ссылающееся на другую.
 
@@ -11,8 +14,6 @@ icon: diagram-project
 | `MANY_TO_ONE` | Многие записи этого объекта указывают на одну запись целевого объекта | Да (`joinColumnName`)  |
 | `ONE_TO_MANY` | Одна запись этого объекта имеет много записей целевого объекта        | Нет (обратная сторона) |
 
-## Как работают отношения
-
 Каждое отношение требует **двух полей**, которые ссылаются друг на друга:
 
 1. Сторона **MANY_TO_ONE** — находится в объекте, который содержит внешний ключ.
@@ -20,7 +21,7 @@ icon: diagram-project
 
 Оба поля используют `FieldType.RELATION` и ссылаются друг на друга через `relationTargetFieldMetadataUniversalIdentifier`.
 
-## Пример: Почтовая открытка имеет много получателей
+## Пример: Почтовая открытка имеет много получателей {#example-post-card-has-many-recipients}
 
 `PostCard` может быть отправлен множеству записей `PostCardRecipient`. Каждый получатель относится ровно к одной открытке.
 
@@ -84,7 +85,7 @@ export default defineField({
 **Циклические импорты:** оба поля отношений ссылаются на `universalIdentifier` друг друга. Чтобы избежать проблем с циклическими импортами, экспортируйте идентификаторы полей как именованные константы из каждого файла и импортируйте их в другом. Система сборки разрешает это на этапе компиляции.
 </Note>
 
-## Связи через промежуточный объект
+## Связи через промежуточный объект {#junction-relations}
 
 Промежуточный объект связывает одну исходную запись с одной или несколькими целевыми записями. Например, `PostCardRecipient` может содержать связь `postCard` и связь `recipient`. В поле `ONE_TO_MANY` исходного объекта задайте для `junctionTargetFieldUniversalIdentifier` поле связи в промежуточном объекте, указывающее на цель:
 
@@ -107,9 +108,11 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID` должен идентифицировать связь `MANY_TO_ONE` или морфную связь в промежуточном объекте. Это сообщает Twenty, какая связанная запись является целевой, когда функция, например [распределение действий временной шкалы](/ru/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events), проходит через промежуточный объект.
 
-## Связывание со стандартными объектами
+## Связывание со стандартными объектами {#relating-to-standard-objects}
 
-Чтобы создать отношение со встроенным объектом Twenty (Person, Company и т. д.), используйте `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`:
+Чтобы создать отношение со встроенным объектом Twenty (Person, Company и т. д.), используйте `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`.
+
+Связь всегда объявляется для обоих объектов, и это не меняется, когда одна из сторон является стандартным объектом: манифест также должен определять обратное поле в стандартном объекте, используя `universalIdentifier` стандартного объекта в качестве `objectUniversalIdentifier`. Если обратное поле отсутствует, приложению не удается синхронизироваться с ошибкой `Relation field target metadata not found`.
 
 ```ts src/fields/person-on-self-hosting-user.field.ts
 import {
@@ -143,7 +146,36 @@ export default defineField({
 });
 ```
 
-## Свойства поля отношения
+```ts src/fields/self-hosting-users-on-person.field.ts
+import {
+  defineField,
+  FieldType,
+  RelationType,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+import { SELF_HOSTING_USER_UNIVERSAL_IDENTIFIER } from '../objects/self-hosting-user.object';
+import {
+  PERSON_FIELD_ID,
+  SELF_HOSTING_USER_REVERSE_FIELD_ID,
+} from './person-on-self-hosting-user.field';
+
+export default defineField({
+  universalIdentifier: SELF_HOSTING_USER_REVERSE_FIELD_ID,
+  objectUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
+  type: FieldType.RELATION,
+  name: 'selfHostingUsers',
+  label: 'Self hosting users',
+  relationTargetObjectMetadataUniversalIdentifier:
+    SELF_HOSTING_USER_UNIVERSAL_IDENTIFIER,
+  relationTargetFieldMetadataUniversalIdentifier: PERSON_FIELD_ID,
+  universalSettings: {
+    relationType: RelationType.ONE_TO_MANY,
+  },
+});
+```
+
+## Свойства поля отношения {#relation-field-properties}
 
 | Свойство                                                   | Обязательно                                   | Описание                                                                                        |
 | ---------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -155,7 +187,7 @@ export default defineField({
 | `universalSettings.joinColumnName`                         | Только для MANY_TO_ONE                        | Имя столбца базы данных для внешнего ключа (например, `postCardId`)                             |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Только для промежуточного объекта ONE_TO_MANY | Поле связи в промежуточном объекте, указывающее на цель распределения                           |
 
-## Встроенные поля связей
+## Встроенные поля связей {#inline-relation-fields}
 
 Вы также можете объявить связь напрямую внутри [`defineObject`](/ru/developers/extend/apps/data/objects). При встроенном объявлении опустите `objectUniversalIdentifier` — он наследуется от родительского объекта:
 
@@ -182,3 +214,5 @@ export default defineObject({
   ],
 });
 ```
+
+<PageBanner illustration="card-page-relations" />

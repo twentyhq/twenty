@@ -1,3 +1,7 @@
+/* @license Enterprise */
+
+import { HttpStatus } from '@nestjs/common';
+
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { assertUnreachable } from 'twenty-shared/utils';
@@ -32,6 +36,19 @@ const getRecordValidationRuleUserFriendlyMessage = ({
   }
 };
 
+const getRecordValidationRuleExceptionStatusCode = (
+  code: RecordValidationRuleExceptionCode,
+): number => {
+  switch (code) {
+    case RecordValidationRuleExceptionCode.VALIDATION_RULE_VIOLATION:
+      return HttpStatus.BAD_REQUEST;
+    case RecordValidationRuleExceptionCode.VALIDATION_RULE_EVALUATION_FAILED:
+      return HttpStatus.INTERNAL_SERVER_ERROR;
+    default:
+      return assertUnreachable(code);
+  }
+};
+
 export class RecordValidationRuleException extends CustomException<RecordValidationRuleExceptionCode> {
   readonly violations: RecordValidationRuleViolation[];
 
@@ -45,6 +62,7 @@ export class RecordValidationRuleException extends CustomException<RecordValidat
         code,
         message,
       }),
+      statusCode: getRecordValidationRuleExceptionStatusCode(code),
     });
 
     this.violations = violations;

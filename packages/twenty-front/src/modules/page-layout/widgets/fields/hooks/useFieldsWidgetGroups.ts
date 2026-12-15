@@ -11,6 +11,7 @@ import { useFieldsWidgetFields } from '@/page-layout/widgets/fields/hooks/useFie
 import { buildDefaultFieldsWidgetGroups } from '@/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups';
 import { filterDraftGroupsForDisplay } from '@/page-layout/widgets/fields/utils/filterDraftGroupsForDisplay';
 import { useViewById } from '@/views/hooks/useViewById';
+import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -23,7 +24,7 @@ export const useFieldsWidgetGroups = ({
   viewId,
   objectNameSingular,
 }: UseFieldsWidgetGroupsParams) => {
-  const { view } = useViewById(viewId);
+  const { view, isViewLoading } = useViewById(viewId);
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
@@ -37,12 +38,13 @@ export const useFieldsWidgetGroups = ({
     currentWorkspace?.workspaceCustomApplication?.id;
 
   const visibleFields = useFieldsWidgetFields(objectMetadataItem);
+  const { i18n } = useLingui();
 
   const { groups, displayMode } = useMemo<{
     groups: FieldsWidgetGroup[];
     displayMode: FieldsWidgetDisplayMode;
   }>(() => {
-    if (!isDefined(objectMetadataItem)) {
+    if (!isDefined(objectMetadataItem) || isViewLoading) {
       return { groups: [], displayMode: 'grouped' };
     }
 
@@ -78,6 +80,7 @@ export const useFieldsWidgetGroups = ({
                 position: viewField.position,
                 isVisible: viewField.isVisible,
                 globalIndex: globalIndex++,
+                conditionalAvailability: viewField.conditionalAvailability,
               };
 
               return field;
@@ -89,6 +92,7 @@ export const useFieldsWidgetGroups = ({
             name: group.name,
             position: group.position,
             isVisible: group.isVisible,
+            isCollapsedByDefault: group.isCollapsedByDefault,
             fields,
           };
         })
@@ -117,6 +121,7 @@ export const useFieldsWidgetGroups = ({
             position: viewField.position,
             isVisible: viewField.isVisible,
             globalIndex: globalIndex++,
+            conditionalAvailability: viewField.conditionalAvailability,
           };
         })
         .filter(isDefined);
@@ -130,6 +135,7 @@ export const useFieldsWidgetGroups = ({
                   name: '',
                   position: 0,
                   isVisible: true,
+                  isCollapsedByDefault: false,
                   fields,
                 },
               ]
@@ -154,8 +160,11 @@ export const useFieldsWidgetGroups = ({
     visibleFields,
     labelIdentifierFieldMetadataItem,
     view,
+    isViewLoading,
     viewId,
     workspaceCustomApplicationId,
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    i18n.locale,
   ]);
 
   return {

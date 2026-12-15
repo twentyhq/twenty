@@ -1,12 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
 
+import { PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
-import {
-  toCoreWorkflowVersionStatus,
-  toWorkspaceWorkflowVersionStatus,
-} from 'src/engine/core-modules/workflow/utils/workflow-version-status.util';
-import { AutomatedTriggerType } from 'src/engine/core-modules/workflow/enums/automated-trigger-type.enum';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -14,11 +10,9 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 import { msg } from '@lingui/core/macro';
-import {
-  CommandMenuItemAvailabilityType,
-  type ActorMetadata,
-} from 'twenty-shared/types';
+import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { DataSource } from 'typeorm';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
@@ -29,33 +23,15 @@ import {
 } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
-import { CoreWorkflowIdResolutionService } from 'src/engine/core-modules/workflow/services/core-workflow-id-resolution.service';
-import { assertExactlyOneMirrorRowWasWritten } from 'src/engine/core-modules/workflow/utils/assert-exactly-one-mirror-row-was-written.util';
-import { WorkflowVersionCoreSyncService } from 'src/engine/core-modules/workflow/services/workflow-version-core-sync.service';
-import { buildCoreDispatchIds } from 'src/engine/core-modules/workflow/utils/build-core-dispatch-ids.util';
+import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
+import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
+import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
+import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workflow/utils/get-core-workflow-version-edit-lock-key.util';
 import { CommandMenuItemService } from 'src/engine/metadata-modules/command-menu-item/command-menu-item.service';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
-import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
-import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
-import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
-import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
-import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
-import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
-import {
-  WorkflowVersionStatus,
-  type WorkflowVersionWorkspaceEntity,
-} from 'src/modules/workflow/common/standard-objects/workflow-version.workspace-entity';
-import { type WorkflowWorkspaceEntity } from 'src/modules/workflow/common/standard-objects/workflow.workspace-entity';
-import { WorkflowCommonWorkspaceService } from 'src/modules/workflow/common/workspace-services/workflow-common.workspace-service';
+import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowVersionValidationWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-validation/workflow-version-validation.workspace-service';
-import { CodeStepBuildService } from 'src/modules/workflow/workflow-builder/workflow-version-step/code-step/services/code-step-build.service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-import { WorkflowRunnerWorkspaceService } from 'src/modules/workflow/workflow-runner/workspace-services/workflow-runner.workspace-service';
-import { WORKFLOW_VERSION_STATUS_UPDATED } from 'src/modules/workflow/workflow-status/constants/workflow-version-status-updated.constants';
-import { type WorkflowVersionStatusUpdate } from 'src/modules/workflow/workflow-status/jobs/workflow-statuses-update.job';
-import { AutomatedTriggerWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/automated-trigger.workspace-service';
-import { type DatabaseEventTriggerSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 import { WORKFLOW_CRON_TRIGGER_CACHE_KEY } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/constants/workflow-cron-trigger-cache-key.constant';
 import { type CachedCronTrigger } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/types/cached-cron-trigger.type';
 import { publishCronTriggerCacheEntry } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/utils/publish-cron-trigger-cache-entry.util';
@@ -69,23 +45,16 @@ import {
   type WorkflowTrigger,
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { assertPickRecordLoadBalanceConfigIsValid } from 'src/modules/workflow/workflow-trigger/utils/assert-pick-record-load-balance-config-is-valid.util';
+import { isAppEventTriggerMissingConnectedAccount } from 'src/modules/workflow/workflow-trigger/utils/is-app-event-trigger-missing-connected-account.util';
 import { assertVersionCanBeActivated } from 'src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util';
 import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 import { getWorkflowCommandMenuItemLabel } from 'src/modules/workflow/workflow-trigger/utils/get-workflow-command-menu-item-label.util';
-import { assertNever } from 'src/utils/assert';
 
 type ResolvedCoreVersion = {
   coreWorkflowVersion: WorkflowVersionEntity;
   coreWorkflow: WorkflowEntity;
   trigger: WorkflowTrigger | null;
   steps: WorkflowAction[] | null;
-  workspaceWorkflowVersionId: string;
-  workspaceWorkflowId: string;
-};
-
-type TriggerToRestore = {
-  resolved: ResolvedCoreVersion;
-  action: 'enable' | 'disable';
 };
 
 @Injectable()
@@ -95,48 +64,32 @@ export class CoreWorkflowLifecycleWorkspaceService {
   );
 
   constructor(
-    @InjectWorkspaceScopedRepository(WorkflowVersionEntity)
-    private readonly coreWorkflowVersionRepository: WorkspaceScopedRepository<WorkflowVersionEntity>,
-    private readonly coreWorkflowIdResolutionService: CoreWorkflowIdResolutionService,
+    @InjectDataSource()
+    private readonly coreDataSource: DataSource,
+    private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
-    private readonly workflowVersionCoreSyncService: WorkflowVersionCoreSyncService,
-    private readonly workflowCommonWorkspaceService: WorkflowCommonWorkspaceService,
+    private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
+    private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly workflowVersionValidationWorkspaceService: WorkflowVersionValidationWorkspaceService,
-    private readonly codeStepBuildService: CodeStepBuildService,
-    private readonly automatedTriggerWorkspaceService: AutomatedTriggerWorkspaceService,
     private readonly commandMenuItemService: CommandMenuItemService,
-    private readonly workflowRunnerWorkspaceService: WorkflowRunnerWorkspaceService,
-    private readonly workspaceEventEmitter: WorkspaceEventEmitter,
-    private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectCacheStorage(CacheStorageNamespace.ModuleWorkflow)
     private readonly cacheStorageService: CacheStorageService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
-    private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
   async validateCoreWorkflowVersion({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
   }): Promise<boolean> {
-    // Reads the version from the repository, not the id resolver, so the rule is applied by hand.
-    await this.coreWorkflowAccessService.assertCoreWorkflowVersionsAreAccessibleOrThrow(
-      {
-        workspaceId,
-        userWorkspaceId,
-        coreWorkflowVersionIds: [coreWorkflowVersionId],
-      },
-    );
-
     const coreWorkflowVersion =
-      await this.coreWorkflowVersionRepository.findOne(workspaceId, {
-        where: { id: coreWorkflowVersionId },
+      await this.coreWorkflowAccessService.findReadableCoreWorkflowVersion({
+        workspaceId,
+        coreWorkflowVersionId,
       });
 
     if (!isDefined(coreWorkflowVersion)) {
@@ -162,16 +115,13 @@ export class CoreWorkflowLifecycleWorkspaceService {
 
   async activateCoreWorkflowVersion({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
   }): Promise<boolean> {
     const resolved = await this.resolveCoreVersionWithWorkflowOrThrow({
       workspaceId,
-      userWorkspaceId,
       coreWorkflowVersionId,
     });
 
@@ -185,28 +135,26 @@ export class CoreWorkflowLifecycleWorkspaceService {
       },
     );
 
-    const isLastPublishedVersion =
-      coreWorkflow.lastPublishedCoreWorkflowVersionId ===
-        coreWorkflowVersion.id ||
-      coreWorkflow.lastPublishedVersionId ===
-        resolved.workspaceWorkflowVersionId;
-
-    assertVersionCanBeActivated(
-      {
+    assertVersionCanBeActivated({
+      workflowVersion: {
         id: coreWorkflowVersion.id,
-        status: this.toWorkspaceVersionStatus(coreWorkflowVersion.status),
+        status: coreWorkflowVersion.status,
         trigger,
         steps,
       },
-      {
-        lastPublishedVersionId: isLastPublishedVersion
-          ? coreWorkflowVersion.id
-          : null,
-      },
-    );
+      isLastPublishedVersion:
+        coreWorkflow.lastPublishedCoreWorkflowVersionId ===
+        coreWorkflowVersion.id,
+    });
+
+    await this.assertAppEventTriggerHasConnectedAccountOrThrow({
+      workspaceId,
+      workflowApplicationId: coreWorkflow.applicationId,
+      trigger,
+    });
 
     const { objectIdByNameSingular, flatFieldMetadataMaps } =
-      await this.workflowCommonWorkspaceService.getFlatEntityMaps(workspaceId);
+      await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
 
     assertPickRecordLoadBalanceConfigIsValid({
       steps: steps ?? [],
@@ -214,230 +162,124 @@ export class CoreWorkflowLifecycleWorkspaceService {
       flatFieldMetadataMaps,
     });
 
-    await this.codeStepBuildService.buildCodeStepsFromSourceForSteps({
-      workspaceId,
-      steps: steps ?? [],
-    });
+    await this.withCoreWorkflowLifecycleLock({
+      coreWorkflowId: coreWorkflow.id,
+      coreWorkflowVersionId: coreWorkflowVersion.id,
+      run: async () => {
+        const unchangedVersion = await this.coreDataSource.query(
+          `SELECT id FROM core."workflowVersion" WHERE id = $1 AND "workspaceId" = $2
+           AND status = $3 AND triggers IS NOT DISTINCT FROM $4::jsonb AND steps IS NOT DISTINCT FROM $5::jsonb`,
+          [
+            coreWorkflowVersion.id,
+            workspaceId,
+            coreWorkflowVersion.status,
+            JSON.stringify(coreWorkflowVersion.triggers),
+            JSON.stringify(coreWorkflowVersion.steps),
+          ],
+        );
 
-    await this.codeStepBuildService.switchCodeStepLogicFunctionsToPrebuilt({
-      workspaceId,
-      steps: steps ?? [],
-    });
-
-    let previousResolved: ResolvedCoreVersion | undefined;
-
-    // The core side is applied by the migration runner after this transaction commits, and reverted if it does not.
-    const pendingCoreStatuses = new Map<string, WorkflowVersionStatus>();
-    const triggersToRestore: TriggerToRestore[] = [];
-    const statusesToRestore = new Map<string, WorkflowVersionStatus>();
-    let pendingCoreWorkflowUpdate:
-      | {
-          coreWorkflowId: string;
-          lastPublishedCoreWorkflowVersionId: string | null;
-          lastPublishedVersionId: string | null;
+        if (unchangedVersion.length !== 1) {
+          throw new WorkflowTriggerException(
+            'Workflow version changed during activation',
+            WorkflowTriggerExceptionCode.INVALID_INPUT,
+            {
+              userFriendlyMessage: msg`Workflow version changed, please reload and retry`,
+            },
+          );
         }
-      | undefined;
-    let coreWorkflowUpdateToRestore: typeof pendingCoreWorkflowUpdate;
 
-    await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-      await this.workspaceOrmManager.runInWorkspaceTransaction(
-        async (transactionScope) => {
-          await transactionScope.executeRawQuery(
-            `SELECT id FROM "${getWorkspaceSchemaName(workspaceId)}".workflow WHERE id = $1 FOR NO KEY UPDATE`,
-            [resolved.workspaceWorkflowId],
-          );
-          await transactionScope.executeRawQuery(
-            `SELECT id FROM "${getWorkspaceSchemaName(workspaceId)}"."workflowVersion" WHERE "workflowId" = $1 ORDER BY id FOR NO KEY UPDATE`,
-            [resolved.workspaceWorkflowId],
-          );
-          const [lockedCoreWorkflow] = await transactionScope.executeRawQuery(
-            `SELECT "lastPublishedCoreWorkflowVersionId" FROM core."workflow"
-               WHERE "id" = $1 AND "workspaceId" = $2 FOR NO KEY UPDATE`,
-            [coreWorkflow.id, workspaceId],
-          );
+        const [lockedCoreWorkflow] = await this.coreDataSource.query(
+          `SELECT "lastPublishedCoreWorkflowVersionId" FROM core."workflow"
+             WHERE "id" = $1 AND "workspaceId" = $2`,
+          [coreWorkflow.id, workspaceId],
+        );
 
-          const unchangedVersion = await transactionScope.executeRawQuery(
-            `SELECT id FROM core."workflowVersion" WHERE id = $1 AND "workspaceId" = $2
-             AND status = $3 AND triggers IS NOT DISTINCT FROM $4::jsonb AND steps IS NOT DISTINCT FROM $5::jsonb`,
-            [
-              coreWorkflowVersion.id,
+        const activeVersions = await this.coreDataSource.query(
+          `SELECT id FROM core."workflowVersion" WHERE "coreWorkflowId" = $1 AND "workspaceId" = $2 AND status = 'ACTIVE'`,
+          [coreWorkflow.id, workspaceId],
+        );
+
+        if (
+          activeVersions.length > 1 ||
+          activeVersions[0]?.id === coreWorkflowVersion.id
+        ) {
+          throw new WorkflowTriggerException(
+            'Cannot have more than one active workflow version',
+            WorkflowTriggerExceptionCode.FORBIDDEN,
+            {
+              userFriendlyMessage: msg`Cannot have more than one active workflow version`,
+            },
+          );
+        }
+
+        const previousCoreWorkflowVersionId =
+          typeof activeVersions[0]?.id === 'string'
+            ? activeVersions[0].id
+            : typeof lockedCoreWorkflow?.lastPublishedCoreWorkflowVersionId ===
+                  'string' &&
+                lockedCoreWorkflow.lastPublishedCoreWorkflowVersionId !==
+                  coreWorkflowVersion.id
+              ? lockedCoreWorkflow.lastPublishedCoreWorkflowVersionId
+              : null;
+
+        const previous = isDefined(previousCoreWorkflowVersionId)
+          ? await this.resolveCoreVersionWithWorkflowOrThrow({
               workspaceId,
-              coreWorkflowVersion.status,
-              JSON.stringify(coreWorkflowVersion.triggers),
-              JSON.stringify(coreWorkflowVersion.steps),
-            ],
-          );
-
-          if (unchangedVersion.length !== 1) {
-            throw new WorkflowTriggerException(
-              'Workflow version changed during activation',
-              WorkflowTriggerExceptionCode.INVALID_INPUT,
-              {
-                userFriendlyMessage: msg`Workflow version changed, please reload and retry`,
-              },
-            );
-          }
-
-          const activeVersions = await transactionScope.executeRawQuery(
-            `SELECT id FROM core."workflowVersion" WHERE "coreWorkflowId" = $1 AND "workspaceId" = $2 AND status = 'ACTIVE'`,
-            [coreWorkflow.id, workspaceId],
-          );
-
-          if (
-            activeVersions.length > 1 ||
-            activeVersions[0]?.id === coreWorkflowVersion.id
-          ) {
-            throw new WorkflowTriggerException(
-              'Cannot have more than one active workflow version',
-              WorkflowTriggerExceptionCode.FORBIDDEN,
-              {
-                userFriendlyMessage: msg`Cannot have more than one active workflow version`,
-              },
-            );
-          }
-
-          const previousCoreWorkflowVersionId =
-            typeof activeVersions[0]?.id === 'string'
-              ? activeVersions[0].id
-              : typeof lockedCoreWorkflow?.lastPublishedCoreWorkflowVersionId ===
-                    'string' &&
-                  lockedCoreWorkflow.lastPublishedCoreWorkflowVersionId !==
-                    coreWorkflowVersion.id
-                ? lockedCoreWorkflow.lastPublishedCoreWorkflowVersionId
-                : null;
-
-          if (isDefined(previousCoreWorkflowVersionId)) {
-            previousResolved = await this.resolveCoreVersionWithWorkflowOrThrow(
-              {
-                workspaceId,
-                userWorkspaceId,
-                coreWorkflowVersionId: previousCoreWorkflowVersionId,
-              },
-            );
-
-            if (
-              previousResolved.coreWorkflowVersion.status ===
-              CoreWorkflowVersionStatus.ACTIVE
-            ) {
-              await this.disableAutomatedTrigger({
-                resolved: previousResolved,
-                transactionScope,
-              });
-
-              triggersToRestore.push({
-                resolved: previousResolved,
-                action: 'enable',
-              });
-            }
-            await this.writeVersionStatusInTransaction({
-              transactionScope,
-              workspaceId,
-              coreWorkflowVersionId: previousResolved.coreWorkflowVersion.id,
-              status: WorkflowVersionStatus.ARCHIVED,
-              pendingCoreStatuses,
-            });
-
-            statusesToRestore.set(
-              previousResolved.coreWorkflowVersion.id,
-              toWorkspaceWorkflowVersionStatus(
-                previousResolved.coreWorkflowVersion.status,
-              ),
-            );
-          }
-
-          await transactionScope
-            .getRepository<WorkflowWorkspaceEntity>('workflow', {
-              shouldBypassPermissionChecks: true,
+              coreWorkflowVersionId: previousCoreWorkflowVersionId,
             })
-            .update(
-              { id: resolved.workspaceWorkflowId },
-              {
-                lastPublishedVersionId: resolved.workspaceWorkflowVersionId,
-              },
-            );
+          : undefined;
 
-          pendingCoreWorkflowUpdate = {
+        const statusByCoreWorkflowVersionId = new Map<
+          string,
+          CoreWorkflowVersionStatus
+        >();
+
+        if (isDefined(previous)) {
+          statusByCoreWorkflowVersionId.set(
+            previous.coreWorkflowVersion.id,
+            CoreWorkflowVersionStatus.ARCHIVED,
+          );
+        }
+
+        statusByCoreWorkflowVersionId.set(
+          coreWorkflowVersion.id,
+          CoreWorkflowVersionStatus.ACTIVE,
+        );
+
+        await this.applyCoreVersionStatuses({
+          workspaceId,
+          statusByCoreWorkflowVersionId,
+          coreWorkflowUpdate: {
             coreWorkflowId: coreWorkflow.id,
             lastPublishedCoreWorkflowVersionId: coreWorkflowVersion.id,
-            lastPublishedVersionId: resolved.workspaceWorkflowVersionId,
-          };
+          },
+        });
 
-          coreWorkflowUpdateToRestore = {
-            coreWorkflowId: coreWorkflow.id,
-            lastPublishedCoreWorkflowVersionId:
-              coreWorkflow.lastPublishedCoreWorkflowVersionId,
-            lastPublishedVersionId: coreWorkflow.lastPublishedVersionId,
-          };
+        if (isDefined(previous)) {
+          if (
+            previous.coreWorkflowVersion.status ===
+            CoreWorkflowVersionStatus.ACTIVE
+          ) {
+            await this.deleteCronTriggerCacheEntry(previous);
+          }
 
-          await this.writeVersionStatusInTransaction({
-            transactionScope,
+          await this.deleteCommandMenuItem({
             workspaceId,
-            coreWorkflowVersionId: coreWorkflowVersion.id,
-            status: WorkflowVersionStatus.ACTIVE,
-            pendingCoreStatuses,
+            resolved: previous,
           });
+        }
 
-          statusesToRestore.set(
-            coreWorkflowVersion.id,
-            toWorkspaceWorkflowVersionStatus(coreWorkflowVersion.status),
-          );
+        await this.writeCronTriggerCacheEntry(resolved);
 
-          await this.enableAutomatedTrigger({
-            resolved,
-            transactionScope,
-          });
+        await this.createOrUpdateCommandMenuItem({
+          workspaceId,
+          resolved,
+        });
 
-          triggersToRestore.push({ resolved, action: 'disable' });
-        },
-      );
-    }, buildSystemAuthContext(workspaceId));
-
-    try {
-      await this.applyCoreVersionStatuses({
-        workspaceId,
-        statusByCoreWorkflowVersionId: pendingCoreStatuses,
-        coreWorkflowUpdate: pendingCoreWorkflowUpdate,
-      });
-    } catch (error) {
-      await this.revertMirrorStatusesAfterCoreFailure({
-        workspaceId,
-        statusByCoreWorkflowVersionId: statusesToRestore,
-        workspaceWorkflowId: resolved.workspaceWorkflowId,
-        lastPublishedVersionId:
-          coreWorkflowUpdateToRestore?.lastPublishedVersionId ?? null,
-        triggersToRestore,
-      });
-
-      throw error;
-    }
-
-    if (isDefined(previousResolved)) {
-      await this.deleteCommandMenuItem({
-        workspaceId,
-        resolved: previousResolved,
-      });
-      this.emitStatusUpdateEvent({
-        workspaceId,
-        resolved: previousResolved,
-        newStatus: WorkflowVersionStatus.ARCHIVED,
-      });
-    }
-
-    await this.writeCronTriggerCacheEntryAfterCommit({ resolved });
-
-    await this.createOrUpdateCommandMenuItem({
-      workspaceId,
-      resolved,
-    });
-
-    await this.workflowVersionCoreSyncService.invalidateAutomatedTriggerMaps(
-      workspaceId,
-    );
-
-    this.emitStatusUpdateEvent({
-      workspaceId,
-      resolved,
-      newStatus: WorkflowVersionStatus.ACTIVE,
+        await this.coreWorkflowTriggerService.invalidateAutomatedTriggerMaps(
+          workspaceId,
+        );
+      },
     });
 
     return true;
@@ -445,16 +287,13 @@ export class CoreWorkflowLifecycleWorkspaceService {
 
   async deactivateCoreWorkflowVersion({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
   }): Promise<boolean> {
     const resolved = await this.resolveCoreVersionWithWorkflowOrThrow({
       workspaceId,
-      userWorkspaceId,
       coreWorkflowVersionId,
     });
 
@@ -464,103 +303,52 @@ export class CoreWorkflowLifecycleWorkspaceService {
       return true;
     }
 
-    const pendingCoreStatuses = new Map<string, WorkflowVersionStatus>();
-    const triggersToRestore: TriggerToRestore[] = [];
+    await this.withCoreWorkflowLifecycleLock({
+      coreWorkflowId: resolved.coreWorkflow.id,
+      coreWorkflowVersionId: resolved.coreWorkflowVersion.id,
+      run: async () => {
+        const activeVersion = await this.coreDataSource.query(
+          `SELECT id FROM core."workflowVersion" WHERE id = $1 AND "workspaceId" = $2 AND status = 'ACTIVE'`,
+          [resolved.coreWorkflowVersion.id, workspaceId],
+        );
 
-    await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-      await this.workspaceOrmManager.runInWorkspaceTransaction(
-        async (transactionScope) => {
-          await this.writeVersionStatusInTransaction({
-            transactionScope,
-            workspaceId,
-            coreWorkflowVersionId: resolved.coreWorkflowVersion.id,
-            status: WorkflowVersionStatus.DEACTIVATED,
-            pendingCoreStatuses,
-          });
+        if (activeVersion.length !== 1) {
+          return;
+        }
 
-          await this.disableAutomatedTrigger({
-            resolved,
-            transactionScope,
-          });
+        await this.applyCoreVersionStatuses({
+          workspaceId,
+          statusByCoreWorkflowVersionId: new Map([
+            [
+              resolved.coreWorkflowVersion.id,
+              CoreWorkflowVersionStatus.DEACTIVATED,
+            ],
+          ]),
+        });
 
-          triggersToRestore.push({ resolved, action: 'enable' });
-        },
-      );
-    }, buildSystemAuthContext(workspaceId));
+        await this.deleteCronTriggerCacheEntry(resolved);
 
-    try {
-      await this.applyCoreVersionStatuses({
-        workspaceId,
-        statusByCoreWorkflowVersionId: pendingCoreStatuses,
-      });
-    } catch (error) {
-      await this.revertMirrorStatusesAfterCoreFailure({
-        workspaceId,
-        statusByCoreWorkflowVersionId: new Map([
-          [resolved.coreWorkflowVersion.id, WorkflowVersionStatus.ACTIVE],
-        ]),
-        triggersToRestore,
-      });
+        await this.deleteCommandMenuItem({ workspaceId, resolved });
 
-      throw error;
-    }
-
-    await this.deleteCommandMenuItem({ workspaceId, resolved });
-
-    await this.workflowVersionCoreSyncService.invalidateAutomatedTriggerMaps(
-      workspaceId,
-    );
-
-    this.emitStatusUpdateEvent({
-      workspaceId,
-      resolved,
-      newStatus: WorkflowVersionStatus.DEACTIVATED,
+        await this.coreWorkflowTriggerService.invalidateAutomatedTriggerMaps(
+          workspaceId,
+        );
+      },
     });
 
     return true;
   }
 
-  async runCoreWorkflowVersion({
-    workspaceId,
-    userWorkspaceId,
-    coreWorkflowVersionId,
-    payload,
-    createdBy,
-    workflowRunId,
-  }: {
-    workspaceId: string;
-    userWorkspaceId: string | undefined;
-    coreWorkflowVersionId: string;
-    payload: object;
-    createdBy: ActorMetadata;
-    workflowRunId?: string;
-  }): Promise<{ workflowRunId: string }> {
-    const { workspaceWorkflowVersionId } =
-      await this.coreWorkflowIdResolutionService.resolveWorkspaceVersionIdOrThrow(
-        { workspaceId, userWorkspaceId, coreWorkflowVersionId },
-      );
-
-    return this.workflowRunnerWorkspaceService.run({
-      workspaceId,
-      workflowRunId,
-      workflowVersionId: workspaceWorkflowVersionId,
-      payload,
-      source: createdBy,
-    });
-  }
-
   private async resolveCoreVersionWithWorkflowOrThrow({
     workspaceId,
-    userWorkspaceId,
     coreWorkflowVersionId,
   }: {
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     coreWorkflowVersionId: string;
   }): Promise<ResolvedCoreVersion> {
-    const { coreWorkflowVersion, workspaceWorkflowVersionId } =
-      await this.coreWorkflowIdResolutionService.resolveWorkspaceVersionIdOrThrow(
-        { workspaceId, userWorkspaceId, coreWorkflowVersionId },
+    const { coreWorkflowVersion, coreWorkflow } =
+      await this.coreWorkflowAccessService.findEditableCoreWorkflowVersionOrThrow(
+        { workspaceId, coreWorkflowVersionId },
       );
 
     if (!isDefined(coreWorkflowVersion.coreWorkflowId)) {
@@ -573,88 +361,59 @@ export class CoreWorkflowLifecycleWorkspaceService {
       );
     }
 
-    const { coreWorkflow, workspaceWorkflowId } =
-      await this.coreWorkflowIdResolutionService.resolveWorkspaceWorkflowIdOrThrow(
-        {
-          workspaceId,
-          userWorkspaceId,
-          coreWorkflowId: coreWorkflowVersion.coreWorkflowId,
-        },
+    if (!isDefined(coreWorkflow)) {
+      throw buildCoreWorkflowNotFoundException(
+        coreWorkflowVersion.coreWorkflowId,
       );
+    }
 
     return {
       coreWorkflowVersion,
       coreWorkflow,
       trigger: coreWorkflowVersion.triggers?.[0] ?? null,
       steps: coreWorkflowVersion.steps,
-      workspaceWorkflowVersionId,
-      workspaceWorkflowId,
     };
   }
 
-  private async findPreviousPublishedCoreVersionId({
-    workspaceId,
-    coreWorkflow,
+  private async withCoreWorkflowLifecycleLock<T>({
+    coreWorkflowId,
+    coreWorkflowVersionId,
+    run,
   }: {
-    workspaceId: string;
-    coreWorkflow: WorkflowEntity;
-  }): Promise<string | null> {
-    const publishedVersionWhere = isDefined(
-      coreWorkflow.lastPublishedCoreWorkflowVersionId,
-    )
-      ? { id: coreWorkflow.lastPublishedCoreWorkflowVersionId }
-      : isDefined(coreWorkflow.lastPublishedVersionId)
-        ? {
-            workspaceWorkflowVersionId: coreWorkflow.lastPublishedVersionId,
-          }
-        : null;
+    coreWorkflowId: string;
+    coreWorkflowVersionId: string;
+    run: () => Promise<T>;
+  }): Promise<T> {
+    const buildLockBusyException = () =>
+      new WorkflowTriggerException(
+        `Core workflow '${coreWorkflowId}' is being updated concurrently`,
+        WorkflowTriggerExceptionCode.INVALID_INPUT,
+        {
+          userFriendlyMessage: msg`Workflow is being updated, please retry`,
+        },
+      );
 
-    const previousPublishedCoreVersion = isDefined(publishedVersionWhere)
-      ? await this.coreWorkflowVersionRepository.findOne(workspaceId, {
-          where: { ...publishedVersionWhere, coreWorkflowId: coreWorkflow.id },
-        })
-      : null;
+    const workflowLockResult =
+      await this.postgresAdvisoryLockService.tryWithLock(
+        `core-workflow-lifecycle-${coreWorkflowId}`,
+        () =>
+          this.postgresAdvisoryLockService.tryWithLock(
+            getCoreWorkflowVersionEditLockKey(coreWorkflowVersionId),
+            run,
+          ),
+      );
 
-    if (isDefined(previousPublishedCoreVersion)) {
-      return previousPublishedCoreVersion.id;
+    if (!workflowLockResult.acquired) {
+      throw buildLockBusyException();
     }
 
-    const currentlyActiveCoreVersion =
-      await this.coreWorkflowVersionRepository.findOne(workspaceId, {
-        where: {
-          coreWorkflowId: coreWorkflow.id,
-          status: CoreWorkflowVersionStatus.ACTIVE,
-        },
-      });
+    const versionLockResult = workflowLockResult.value;
 
-    return currentlyActiveCoreVersion?.id ?? null;
-  }
+    if (!versionLockResult.acquired) {
+      throw buildLockBusyException();
+    }
 
-  // Applied after the transaction: the runner owns its own, and the surfaces' events derive from its actions.
-  private async writeVersionStatusInTransaction({
-    transactionScope,
-    coreWorkflowVersionId,
-    status,
-    pendingCoreStatuses,
-  }: {
-    transactionScope: WorkspaceTransactionScope;
-    workspaceId: string;
-    coreWorkflowVersionId: string;
-    status: WorkflowVersionStatus;
-    pendingCoreStatuses: Map<string, WorkflowVersionStatus>;
-  }): Promise<void> {
-    const mirrorUpdateResult = await transactionScope
-      .getRepository<WorkflowVersionWorkspaceEntity>('workflowVersion', {
-        shouldBypassPermissionChecks: true,
-      })
-      .update({ coreWorkflowVersionId }, { status });
-
-    assertExactlyOneMirrorRowWasWritten({
-      affected: mirrorUpdateResult.affected,
-      coreWorkflowVersionId,
-    });
-
-    pendingCoreStatuses.set(coreWorkflowVersionId, status);
+    return versionLockResult.value;
   }
 
   private async applyCoreVersionStatuses({
@@ -663,20 +422,12 @@ export class CoreWorkflowLifecycleWorkspaceService {
     coreWorkflowUpdate,
   }: {
     workspaceId: string;
-    statusByCoreWorkflowVersionId: Map<string, WorkflowVersionStatus>;
+    statusByCoreWorkflowVersionId: Map<string, CoreWorkflowVersionStatus>;
     coreWorkflowUpdate?: {
       coreWorkflowId: string;
       lastPublishedCoreWorkflowVersionId: string | null;
-      lastPublishedVersionId: string | null;
     };
   }): Promise<void> {
-    if (
-      statusByCoreWorkflowVersionId.size === 0 &&
-      !isDefined(coreWorkflowUpdate)
-    ) {
-      return;
-    }
-
     const { flatWorkflowVersionMaps, flatWorkflowMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -692,7 +443,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
         flatEntityId: coreWorkflowVersionId,
         flatEntityMaps: flatWorkflowVersionMaps,
       }),
-      status: toCoreWorkflowVersionStatus(status),
+      status,
     }));
 
     const flatWorkflowsToUpdate = isDefined(coreWorkflowUpdate)
@@ -704,7 +455,6 @@ export class CoreWorkflowLifecycleWorkspaceService {
             }),
             lastPublishedCoreWorkflowVersionId:
               coreWorkflowUpdate.lastPublishedCoreWorkflowVersionId,
-            lastPublishedVersionId: coreWorkflowUpdate.lastPublishedVersionId,
           },
         ]
       : [];
@@ -714,15 +464,11 @@ export class CoreWorkflowLifecycleWorkspaceService {
       failureMessage:
         'Multiple validation errors occurred while writing workflow version status',
       operations: {
-        ...(flatWorkflowVersionsToUpdate.length > 0
-          ? {
-              workflowVersion: {
-                flatEntityToCreate: [],
-                flatEntityToDelete: [],
-                flatEntityToUpdate: flatWorkflowVersionsToUpdate,
-              },
-            }
-          : {}),
+        workflowVersion: {
+          flatEntityToCreate: [],
+          flatEntityToDelete: [],
+          flatEntityToUpdate: flatWorkflowVersionsToUpdate,
+        },
         ...(flatWorkflowsToUpdate.length > 0
           ? {
               workflow: {
@@ -734,85 +480,6 @@ export class CoreWorkflowLifecycleWorkspaceService {
           : {}),
       },
     });
-  }
-
-  private async revertMirrorStatusesAfterCoreFailure({
-    workspaceId,
-    statusByCoreWorkflowVersionId,
-    workspaceWorkflowId,
-    lastPublishedVersionId,
-    triggersToRestore = [],
-  }: {
-    workspaceId: string;
-    statusByCoreWorkflowVersionId: Map<string, WorkflowVersionStatus>;
-    workspaceWorkflowId?: string;
-    lastPublishedVersionId?: string | null;
-    triggersToRestore?: TriggerToRestore[];
-  }): Promise<void> {
-    try {
-      await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-        await this.workspaceOrmManager.runInWorkspaceTransaction(
-          async (transactionScope) => {
-            for (const [
-              coreWorkflowVersionId,
-              status,
-            ] of statusByCoreWorkflowVersionId.entries()) {
-              await transactionScope
-                .getRepository<WorkflowVersionWorkspaceEntity>(
-                  'workflowVersion',
-                  { shouldBypassPermissionChecks: true },
-                )
-                .update({ coreWorkflowVersionId }, { status });
-            }
-
-            if (isDefined(workspaceWorkflowId)) {
-              await transactionScope
-                .getRepository<WorkflowWorkspaceEntity>('workflow', {
-                  shouldBypassPermissionChecks: true,
-                })
-                .update(
-                  { id: workspaceWorkflowId },
-                  { lastPublishedVersionId: lastPublishedVersionId ?? null },
-                );
-            }
-
-            // The trigger work committed with the mirror transaction, so leaving it would arm an inactive version.
-            for (const { resolved, action } of [
-              ...triggersToRestore,
-            ].reverse()) {
-              if (action === 'enable') {
-                await this.enableAutomatedTrigger({
-                  resolved,
-                  transactionScope,
-                });
-              } else {
-                await this.disableAutomatedTrigger({
-                  resolved,
-                  transactionScope,
-                });
-              }
-            }
-          },
-        );
-      }, buildSystemAuthContext(workspaceId));
-
-      // The forward disable dropped the cron cache entry after commit, so a re-armed version needs it rewritten.
-      for (const { resolved, action } of triggersToRestore) {
-        if (action === 'enable') {
-          await this.writeCronTriggerCacheEntryAfterCommit({ resolved });
-        }
-      }
-    } catch (revertError) {
-      this.exceptionHandlerService.captureExceptions([revertError], {
-        additionalData: {
-          workspaceId,
-          coreWorkflowVersionIds: [...statusByCoreWorkflowVersionId.keys()],
-        },
-      });
-      this.logger.error(
-        `Failed to revert mirror statuses after a core write failure in workspace ${workspaceId}`,
-      );
-    }
   }
 
   private async runCoreWorkflowMigration({
@@ -852,74 +519,23 @@ export class CoreWorkflowLifecycleWorkspaceService {
     }
   }
 
-  private async enableAutomatedTrigger({
-    resolved,
-    transactionScope,
-  }: {
-    resolved: ResolvedCoreVersion;
-    transactionScope: WorkspaceTransactionScope;
-  }): Promise<void> {
-    const { trigger, workspaceWorkflowId } = resolved;
-    const workspaceId = resolved.coreWorkflowVersion.workspaceId;
-
-    if (!isDefined(trigger)) {
-      return;
-    }
-
-    switch (trigger.type) {
-      case WorkflowTriggerType.MANUAL:
-      case WorkflowTriggerType.WEBHOOK:
-        return;
-      case WorkflowTriggerType.DATABASE_EVENT: {
-        await this.automatedTriggerWorkspaceService.addAutomatedTrigger({
-          workflowId: workspaceWorkflowId,
-          type: AutomatedTriggerType.DATABASE_EVENT,
-          settings: trigger.settings as DatabaseEventTriggerSettings,
-          workspaceId,
-          transactionScope,
-        });
-
-        return;
-      }
-      case WorkflowTriggerType.CRON: {
-        const pattern = computeCronPatternFromSchedule(trigger);
-
-        await this.automatedTriggerWorkspaceService.addAutomatedTrigger({
-          workflowId: workspaceWorkflowId,
-          type: AutomatedTriggerType.CRON,
-          settings: { pattern },
-          workspaceId,
-          transactionScope,
-        });
-
-        return;
-      }
-      default:
-        assertNever(trigger);
-    }
-  }
-
-  private async writeCronTriggerCacheEntryAfterCommit({
-    resolved,
-  }: {
-    resolved: ResolvedCoreVersion;
-  }): Promise<void> {
-    const { trigger, workspaceWorkflowId, workspaceWorkflowVersionId } =
-      resolved;
+  private async writeCronTriggerCacheEntry(
+    resolved: ResolvedCoreVersion,
+  ): Promise<void> {
+    const { trigger, coreWorkflow, coreWorkflowVersion } = resolved;
 
     if (!isDefined(trigger) || trigger.type !== WorkflowTriggerType.CRON) {
       return;
     }
 
     const cachedTrigger: CachedCronTrigger = {
-      workspaceId: resolved.coreWorkflowVersion.workspaceId,
-      workflowId: resolved.coreWorkflow.id,
-      legacyWorkflowId: workspaceWorkflowId,
+      workspaceId: coreWorkflowVersion.workspaceId,
+      workflowId: coreWorkflow.id,
+      ...(isDefined(coreWorkflow.workspaceWorkflowId)
+        ? { legacyWorkflowId: coreWorkflow.workspaceWorkflowId }
+        : {}),
       pattern: computeCronPatternFromSchedule(trigger),
-      ...buildCoreDispatchIds({
-        coreWorkflowVersionId: resolved.coreWorkflowVersion.id,
-        workspaceWorkflowVersionId,
-      }),
+      coreWorkflowVersionId: coreWorkflowVersion.id,
     };
 
     await publishCronTriggerCacheEntry({
@@ -929,50 +545,17 @@ export class CoreWorkflowLifecycleWorkspaceService {
     });
   }
 
-  private async disableAutomatedTrigger({
-    resolved,
-    transactionScope,
-  }: {
-    resolved: ResolvedCoreVersion;
-    transactionScope: WorkspaceTransactionScope;
-  }): Promise<void> {
-    const { trigger, workspaceWorkflowId } = resolved;
-    const workspaceId = resolved.coreWorkflowVersion.workspaceId;
-
-    if (!isDefined(trigger)) {
+  private async deleteCronTriggerCacheEntry(
+    resolved: ResolvedCoreVersion,
+  ): Promise<void> {
+    if (resolved.trigger?.type !== WorkflowTriggerType.CRON) {
       return;
     }
 
-    switch (trigger.type) {
-      case WorkflowTriggerType.DATABASE_EVENT:
-        await this.automatedTriggerWorkspaceService.deleteAutomatedTrigger({
-          workflowId: workspaceWorkflowId,
-          workspaceId,
-          transactionScope,
-        });
-
-        return;
-      case WorkflowTriggerType.CRON:
-        await this.automatedTriggerWorkspaceService.deleteAutomatedTrigger({
-          workflowId: workspaceWorkflowId,
-          workspaceId,
-          transactionScope,
-        });
-
-        transactionScope.afterCommit(async () => {
-          await this.cacheStorageService.hashDelete({
-            key: WORKFLOW_CRON_TRIGGER_CACHE_KEY,
-            field: resolved.coreWorkflow.id,
-          });
-        });
-
-        return;
-      case WorkflowTriggerType.MANUAL:
-      case WorkflowTriggerType.WEBHOOK:
-        return;
-      default:
-        assertNever(trigger);
-    }
+    await this.cacheStorageService.hashDelete({
+      key: WORKFLOW_CRON_TRIGGER_CACHE_KEY,
+      field: resolved.coreWorkflow.id,
+    });
   }
 
   private async createOrUpdateCommandMenuItem({
@@ -996,14 +579,10 @@ export class CoreWorkflowLifecycleWorkspaceService {
     });
 
     const existingCommandMenuItem =
-      (await this.commandMenuItemService.findByCoreWorkflowVersionId(
+      await this.commandMenuItemService.findByCoreWorkflowVersionId(
         resolved.coreWorkflowVersion.id,
         workspaceId,
-      )) ??
-      (await this.commandMenuItemService.findByWorkflowVersionId(
-        resolved.workspaceWorkflowVersionId,
-        workspaceId,
-      ));
+      );
 
     if (isDefined(existingCommandMenuItem)) {
       await this.commandMenuItemService.update(
@@ -1018,10 +597,17 @@ export class CoreWorkflowLifecycleWorkspaceService {
         },
         workspaceId,
       );
+
+      // Deactivation hides an engine-managed command behind an override instead of deleting it
+      if (!existingCommandMenuItem.isActive) {
+        await this.commandMenuItemService.activate(
+          existingCommandMenuItem.id,
+          workspaceId,
+        );
+      }
     } else {
       await this.commandMenuItemService.create(
         {
-          workflowVersionId: resolved.workspaceWorkflowVersionId,
           coreWorkflowVersionId: resolved.coreWorkflowVersion.id,
           engineComponentKey: EngineComponentKey.TRIGGER_WORKFLOW_VERSION,
           label,
@@ -1050,14 +636,10 @@ export class CoreWorkflowLifecycleWorkspaceService {
     }
 
     const existingCommandMenuItem =
-      (await this.commandMenuItemService.findByCoreWorkflowVersionId(
+      await this.commandMenuItemService.findByCoreWorkflowVersionId(
         resolved.coreWorkflowVersion.id,
         workspaceId,
-      )) ??
-      (await this.commandMenuItemService.findByWorkflowVersionId(
-        resolved.workspaceWorkflowVersionId,
-        workspaceId,
-      ));
+      );
 
     if (isDefined(existingCommandMenuItem)) {
       await this.commandMenuItemService.delete(
@@ -1092,7 +674,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
           availabilityType = CommandMenuItemAvailabilityType.RECORD_SELECTION;
 
           const { objectIdByNameSingular } =
-            await this.workflowCommonWorkspaceService.getFlatEntityMaps(
+            await this.workflowMetadataReadService.getFlatEntityMaps(
               workspaceId,
             );
 
@@ -1115,34 +697,47 @@ export class CoreWorkflowLifecycleWorkspaceService {
     return { availabilityType, availabilityObjectMetadataId };
   }
 
-  private toWorkspaceVersionStatus(
-    status: CoreWorkflowVersionStatus,
-  ): WorkflowVersionStatus {
-    return WorkflowVersionStatus[status];
-  }
-
-  private emitStatusUpdateEvent({
+  private async assertAppEventTriggerHasConnectedAccountOrThrow({
     workspaceId,
-    resolved,
-    newStatus,
+    workflowApplicationId,
+    trigger,
   }: {
     workspaceId: string;
-    resolved: ResolvedCoreVersion;
-    newStatus: WorkflowVersionStatus;
-  }): void {
-    this.workspaceEventEmitter.emitCustomBatchEvent<WorkflowVersionStatusUpdate>(
-      WORKFLOW_VERSION_STATUS_UPDATED,
-      [
-        {
-          workflowId: resolved.workspaceWorkflowId,
-          workflowVersionId: resolved.workspaceWorkflowVersionId,
-          previousStatus: this.toWorkspaceVersionStatus(
-            resolved.coreWorkflowVersion.status,
-          ),
-          newStatus,
-        },
-      ],
-      workspaceId,
+    workflowApplicationId: string;
+    trigger: WorkflowTrigger | null;
+  }): Promise<void> {
+    if (
+      trigger?.type !== WorkflowTriggerType.APP_EVENT ||
+      isDefined(trigger.settings.connectedAccountId)
+    ) {
+      return;
+    }
+
+    const { flatEventMetadataMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatEventMetadataMaps'] },
+      );
+    const event = findFlatEntityByUniversalIdentifier({
+      flatEntityMaps: flatEventMetadataMaps,
+      universalIdentifier: trigger.settings.eventUniversalIdentifier,
+    });
+
+    if (
+      !isAppEventTriggerMissingConnectedAccount({
+        connectedAccountId: trigger.settings.connectedAccountId,
+        workflowApplicationId,
+        event,
+      })
+    ) {
+      return;
+    }
+
+    throw new WorkflowTriggerException(
+      'App event trigger has no connected account',
+      WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER,
+      {
+        userFriendlyMessage: msg`Choose the account whose events start the workflow`,
+      },
     );
   }
 }

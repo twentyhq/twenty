@@ -3,6 +3,8 @@ title: Import Data via API
 description: When and how to use Twenty's APIs for large-scale data imports.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Overview
 
 Twenty provides both **GraphQL** and **REST APIs** for programmatic data import. Use the API when CSV import isn't practical for your data volume or when you need automated, recurring imports.
@@ -27,25 +29,31 @@ Twenty enforces rate limits to ensure system stability:
 
 | Limit | Value |
 |-------|-------|
-| **Requests per minute** | 100 |
-| **Records per batch call** | 60 |
-| **Maximum throughput** | ~6,000 records/minute |
+| **Requests per minute** | 100 per workspace |
+| **Records per batch create/upsert call** | 200 |
+| **Maximum throughput** | ~20,000 records/minute |
 
 <Warning>
 **Plan your import around these limits.**
 
-For 100,000 records at maximum throughput, expect approximately 17 minutes of import time. Add buffer time for error handling and retries.
+For 100,000 records at maximum throughput, expect at least 5 minutes of import time. Add buffer time for error handling and retries. The request limit is shared by all API keys in the workspace.
 </Warning>
 
 ## Getting Started
 
 ### Step 1: Get Your API Key
 
-1. Go to **Settings → Developers**
-2. Click **+ Create API key**
-3. Give your key a descriptive name
+1. Go to **Settings → Developers** (API tab)
+2. Under **API Keys**, click **Create API key**
+3. Give your key a descriptive name, pick a **Role** and an expiration date
 4. Copy the API key immediately (it won't be shown again)
 5. Store it securely
+
+<Note>
+**Don't see Developers in your settings?** Only roles with the **Developers** permission can see it — Admins have it, the default Member role doesn't. Ask a workspace admin to create the key or update your role. API access is available on every plan.
+</Note>
+
+The key can only do what its role allows. To create objects or fields (for example, recreating your old CRM's custom fields), the role needs the **Data model** permission — the built-in **Admin** role has it. See [Pick the right role for the key](/developers/extend/api#pick-the-right-role-for-the-key).
 
 <Warning>
 **Keep your API key secret.**
@@ -64,11 +72,15 @@ Twenty supports two API types:
 
 Both APIs support:
 - Creating, reading, updating, and deleting records
-- **Batch operations** — create or update up to 60 records per call
+- **Batch operations** — create or upsert up to 200 records per call
 
 **For imports, use batch operations** to maximize throughput within rate limits.
 
-### Step 3: Plan Your Import Order
+### Step 3: Create Your Custom Fields
+
+If your old CRM has custom properties, recreate them in Twenty before importing records. For more than a handful, script it with the Metadata API instead of adding them by hand — see [Create fields with the Metadata API](/developers/extend/api#create-fields-with-the-metadata-api).
+
+### Step 4: Plan Your Import Order
 
 Just like CSV imports, **order matters** for relations:
 
@@ -82,7 +94,7 @@ Just like CSV imports, **order matters** for relations:
 
 ### Batch Your Requests
 - Don't send records one at a time
-- Group up to **60 records per API call**
+- Group up to **200 records per API call**
 - This maximizes throughput within rate limits
 
 ### Handle Rate Limits
@@ -106,14 +118,14 @@ Just like CSV imports, **order matters** for relations:
 - Then run the full import
 
 ### Upsert to Avoid Duplicates
-The GraphQL API supports **batch upsert** — update if the record exists, create if not. This prevents duplicates when re-running imports.
+Both APIs support **batch upsert** — update if the record exists, create if not. Use `POST /rest/batch/{objects}?upsert=true` (REST) or `create{Objects}(data: [...], upsert: true)` (GraphQL). This prevents duplicates when re-running imports.
 
 ## Finding Object and Field Names
 
 To see available objects and fields:
 
-1. Go to **Settings → API and Webhooks**
-2. Browse the **Metadata API**
+1. Go to **Settings → Developers → API**
+2. Under **Documentation**, select the **Metadata** schema and click **Launch**
 3. View all standard and custom objects with their fields
 
 The documentation shows all standard and custom objects, their fields, and the expected data types.
@@ -149,7 +161,7 @@ Contact us at [contact@twenty.com](mailto:contact@twenty.com) or explore our [Im
   </Accordion>
 
   <Accordion title="How do I handle duplicates?">
-    Query for existing records first using unique identifiers (email, domain). Update if exists, create if not.
+    Use batch upsert (`?upsert=true` on REST, `upsert: true` on GraphQL). Alternatively, query for existing records first using unique identifiers (email, domain), then update or create.
   </Accordion>
 
   <Accordion title="Can I delete records via API?">
@@ -166,3 +178,5 @@ Contact us at [contact@twenty.com](mailto:contact@twenty.com) or explore our [Im
 For full implementation details, code examples, and schema reference:
 
 - [API Documentation](/developers/extend/api)
+
+<PageBanner illustration="dev-api" />

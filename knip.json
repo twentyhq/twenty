@@ -2,7 +2,6 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreWorkspaces": [
     "packages/twenty-docs",
-    "packages/twenty-apps/**",
     "packages/twenty-front-component-renderer"
   ],
   "rules": {
@@ -19,6 +18,9 @@
     "unresolved": "warn"
   },
   "workspaces": {
+    ".": {
+      "ignoreDependencies": ["eslint-plugin-lingui"]
+    },
     "packages/twenty-server": {
       "entry": [
         "src/main.ts",
@@ -28,13 +30,14 @@
         "src/database/clickhouse/migrations/run-migrations.ts",
         "src/database/clickhouse/seeds/run-seeds.ts",
         "src/instrument.ts",
-        "lingui.config.ts",
+        "src/engine/metadata-modules/ai/ai-front-component/utils/execute-front-component-builder-request.util.ts",
+        "src/engine/metadata-modules/ai/ai-front-component/front-component-compiler.service.ts",
+        "src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/http-egress/http-egress-lambda.handler.ts",
+        "src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/sdk-client-generation/sdk-client-generation-lambda.handler.ts",
         "scripts/**/*.ts",
         "**/*.spec.ts",
         "**/*.integration-spec.ts",
         "test/integration/graphql/codegen/index.ts",
-        "test/integration/utils/setup-test.ts",
-        "test/integration/utils/teardown-test.ts",
         "src/database/typeorm/core/legacy-typeorm-migrations-do-not-add/**/*.ts"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"],
@@ -56,11 +59,10 @@
     },
     "packages/twenty-front": {
       "entry": [
-        "src/index.tsx",
+        "public/service-worker.js",
         "src/**/graphql/**/*.{ts,tsx}",
         "src/modules/geo-map/graphql-query/*.{ts,tsx}",
         "vitest.config.ts",
-        "lingui.config.ts",
         "nyc.config.cjs",
         "jest-failures-only-reporter.cjs"
       ],
@@ -72,16 +74,40 @@
       "ignore": ["src/locales/generated/**", ".eloqnt/config.ts"],
       "ignoreDependencies": [
         "@babel/preset-typescript",
-        "buffer",
-        "esbuild",
-        "playwright",
+        "@storybook/addon-coverage",
+        "emojibase-data",
         "rollup-plugin-node-polyfills"
       ]
     },
+    "packages/twenty-oxlint-rules": {
+      "entry": ["scripts/**/*.mjs"],
+      "ignoreDependencies": ["eslint", "eslint-plugin-lingui", "oxlint"]
+    },
     "packages/twenty-ui": {
-      "entry": ["scripts/**/*.ts", "docs/**/*.ts"],
+      "entry": [
+        "scripts/**/*.ts",
+        "docs/**/*.ts",
+        "src/components/assistant-avatar/AssistantAvatar/internal/loadStandaloneAssistantAvatarPoseUrl.ts"
+      ],
       "ignore": ["src/styles/abstracts/**"],
-      "ignoreDependencies": ["@swc/core"]
+      "ignoreDependencies": ["@storybook/addon-coverage", "@swc/core"]
+    },
+    "packages/twenty-cli": {
+      "entry": ["scripts/**/*.mjs"]
+    },
+    "packages/twenty-e2e-testing": {
+      "entry": ["playwright.config.ts", "tests/**/*.ts", "reporters/**/*.ts"],
+      "playwright": false
+    },
+    "packages/twenty-emails": {
+      "ignoreDependencies": ["@lingui/swc-plugin"]
+    },
+    "packages/twenty-sdk": {
+      "ignoreDependencies": ["preact"]
+    },
+    "packages/twenty-website": {
+      "entry": ["wyw-in-js.config.cjs"],
+      "ignoreDependencies": ["@lingui/swc-plugin"]
     }
   }
 }

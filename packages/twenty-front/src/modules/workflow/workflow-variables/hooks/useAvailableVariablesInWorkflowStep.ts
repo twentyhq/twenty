@@ -10,16 +10,19 @@ import { workflowSelectedNodeComponentState } from '@/workflow/workflow-diagram/
 import { getPreviousSteps } from '@/workflow/workflow-steps/utils/getWorkflowPreviousSteps';
 import { type StepOutputSchemaV2 } from '@/workflow/workflow-variables/types/StepOutputSchemaV2';
 import { filterOutputSchema } from '@/workflow/workflow-variables/utils/filterOutputSchema';
+import { shouldSuggestTestingStep } from '@/workflow/workflow-variables/utils/shouldSuggestTestingStep';
 import { isDefined, isEmptyObject } from 'twenty-shared/utils';
 
 export const useAvailableVariablesInWorkflowStep = ({
   shouldDisplayRecordFields,
   shouldDisplayRecordObjects,
   fieldTypesToExclude,
+  recordListObjectMetadataIds,
 }: {
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
   fieldTypesToExclude?: InputSchemaPropertyType[];
+  recordListObjectMetadataIds?: string[];
 }): StepOutputSchemaV2[] => {
   const workflowSelectedNode = useAtomComponentStateValue(
     workflowSelectedNodeComponentState,
@@ -45,9 +48,17 @@ export const useAvailableVariablesInWorkflowStep = ({
         shouldDisplayRecordObjects,
         outputSchema: stepOutputSchema.outputSchema,
         fieldTypesToExclude,
+        recordListObjectMetadataIds,
       });
 
-      if (!isDefined(outputSchema) || isEmptyObject(outputSchema)) {
+      if (
+        !isDefined(outputSchema) ||
+        (isEmptyObject(outputSchema) &&
+          !shouldSuggestTestingStep({
+            step: stepOutputSchema,
+            currentPath: [],
+          }))
+      ) {
         return undefined;
       }
 

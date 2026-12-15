@@ -1,9 +1,11 @@
 import { type ReactNode, useCallback, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { useSelectableListHotKeys } from '@/ui/layout/selectable-list/hooks/internal/useSelectableListHotKeys';
 import { useSyncSelectableListItems } from '@/ui/layout/selectable-list/hooks/internal/useSyncSelectableListItems';
 import { SelectableListNativeItemRefsContext } from '@/ui/layout/selectable-list/states/contexts/SelectableListNativeItemRefsContext';
 import { SelectableListComponentInstanceContext } from '@/ui/layout/selectable-list/states/contexts/SelectableListComponentInstanceContext';
+import { type SelectableListPreselection } from '@/ui/layout/selectable-list/types/SelectableListPreselection';
 import { SelectableListContextProvider } from '@/ui/layout/selectable-list/states/contexts/SelectableListContext';
 
 type SelectableListProps = {
@@ -13,7 +15,7 @@ type SelectableListProps = {
   onSelect?: (selected: string) => void;
   selectableListInstanceId: string;
   focusId: string;
-  shouldPreselectFirstItem?: boolean;
+  preselection?: SelectableListPreselection;
 };
 
 export const SelectableList = ({
@@ -23,7 +25,7 @@ export const SelectableList = ({
   selectableListInstanceId,
   onSelect,
   focusId,
-  shouldPreselectFirstItem = true,
+  preselection = 'first-item',
 }: SelectableListProps) => {
   const [nativeItemRefs] = useState(() => new Map<string, HTMLElement>());
 
@@ -34,8 +36,15 @@ export const SelectableList = ({
           continue;
         }
 
-        nativeItemRefs.get(itemId)?.focus();
-        break;
+        const nextNativeItem = nativeItemRefs.get(itemId);
+
+        if (!isDefined(nextNativeItem)) {
+          nativeItem.blur();
+          return;
+        }
+
+        nextNativeItem.focus();
+        return;
       }
     },
     [nativeItemRefs],
@@ -52,7 +61,7 @@ export const SelectableList = ({
     selectableListInstanceId,
     selectableItemIdArray,
     selectableItemIdMatrix,
-    shouldPreselectFirstItem,
+    preselection,
   });
 
   return (

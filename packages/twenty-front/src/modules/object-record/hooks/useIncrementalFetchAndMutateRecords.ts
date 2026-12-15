@@ -113,14 +113,16 @@ export const useIncrementalFetchAndMutateRecords = <T>({
           });
         }
 
-        if (fetchMoreResult?.pageInfo.hasNextPage === false) {
+        const hasNextPage = fetchMoreResult?.pageInfo.hasNextPage;
+
+        if (isDefined(hasNextPage) && !hasNextPage) {
           break;
         }
 
         lastCursor = fetchMoreResult?.pageInfo.endCursor ?? null;
       }
     } catch (error) {
-      if ((error as any).name === 'AbortError') {
+      if (error instanceof Error && error.name === 'AbortError') {
         return;
       }
 

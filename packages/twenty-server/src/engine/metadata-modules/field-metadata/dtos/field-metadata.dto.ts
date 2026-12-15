@@ -18,12 +18,13 @@ import {
 import { GraphQLJSON } from 'graphql-type-json';
 import {
   type FieldMetadataDefaultOption,
+  type FieldMetadataFormula,
   type FieldMetadataOptions,
   type FieldMetadataSettings,
   FieldMetadataType,
   type FieldMetadataDefaultValue,
-  MetadataWritability,
 } from 'twenty-shared/types';
+import { type FieldPermissionAction } from 'twenty-shared/application';
 
 import { type AuthoredOverrides } from 'src/engine/metadata-modules/overrides/types/authored-overrides.type';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -92,10 +93,13 @@ export class FieldMetadataDTO<T extends FieldMetadataType = FieldMetadataType> {
   @Field({ nullable: true })
   isUIEditable?: boolean;
 
-  @IsEnum(MetadataWritability)
+  @IsBoolean()
   @IsOptional()
-  @Field(() => MetadataWritability, { nullable: true })
-  writability?: MetadataWritability;
+  @Field({ nullable: true })
+  isSystemSideEffect?: boolean;
+
+  @Field(() => [String], { nullable: true })
+  disabledFieldPermissionActions?: FieldPermissionAction[] | null;
 
   // deprecated alias kept for one release so external API consumers do not break
   @IsBoolean()
@@ -140,6 +144,10 @@ export class FieldMetadataDTO<T extends FieldMetadataType = FieldMetadataType> {
   @IsOptional()
   @Field(() => GraphQLJSON, { nullable: true })
   settings?: FieldMetadataSettings<T>;
+
+  @IsOptional()
+  @Field(() => GraphQLJSON, { nullable: true })
+  formula?: FieldMetadataFormula | null;
 
   @HideField()
   workspaceId: string;

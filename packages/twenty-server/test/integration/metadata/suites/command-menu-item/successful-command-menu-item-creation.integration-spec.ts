@@ -11,7 +11,7 @@ import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 
 describe('CommandMenuItem creation should succeed', () => {
-  let createdCommandMenuItemId: string;
+  let createdCommandMenuItemId: string | undefined;
   let createdFrontComponentId: string | undefined;
   let cleanupBuiltFile: (() => void) | undefined;
   let companyObjectMetadataId: string;
@@ -62,7 +62,7 @@ describe('CommandMenuItem creation should succeed', () => {
         expectToFail: false,
         input: { id: createdCommandMenuItemId },
       });
-      createdCommandMenuItemId = undefined as unknown as string;
+      createdCommandMenuItemId = undefined;
     }
     if (createdFrontComponentId) {
       await deleteFrontComponent({
@@ -95,6 +95,35 @@ describe('CommandMenuItem creation should succeed', () => {
       isPinned: false,
       availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
       availabilityObjectMetadataId: null,
+    });
+  });
+
+  it('stores a tree for a readable rule and none for an unreadable one', async () => {
+    const { data } = await createCommandMenuItem({
+      expectToFail: false,
+      input: {
+        workflowVersionId: faker.string.uuid(),
+        engineComponentKey: EngineComponentKey.TRIGGER_WORKFLOW_VERSION,
+        label: 'Command Menu Item With Rules',
+        conditionalAvailabilityExpression: 'numberOfSelectedRecords - 1 == 0',
+        conditionalPinnedExpression: 'isInSidePanel',
+      },
+      gqlFields: `
+        id
+        conditionalAvailabilityExpression
+        conditionalAvailability
+        conditionalPinnedExpression
+        conditionalPinned
+      `,
+    });
+
+    createdCommandMenuItemId = data?.createCommandMenuItem?.id;
+
+    expect(data.createCommandMenuItem).toMatchObject({
+      conditionalAvailabilityExpression: 'numberOfSelectedRecords - 1 == 0',
+      conditionalAvailability: null,
+      conditionalPinnedExpression: 'isInSidePanel',
+      conditionalPinned: { type: 'VARIABLE', path: 'isInSidePanel' },
     });
   });
 

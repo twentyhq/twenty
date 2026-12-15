@@ -1,5 +1,5 @@
-import { ASK_AI_THREAD_ID_QUERY_PARAM } from '@/ai/constants/AskAiThreadIdQueryParam';
-import { useOpenAskAiThread } from '@/ai/hooks/useOpenAskAiThread';
+import { ASK_AI_THREAD_ID_QUERY_PARAM } from '@/ai-chat/constants/AskAiThreadIdQueryParam';
+import { useOpenAskAiThread } from '@/ai-chat/threads/hooks/useOpenAskAiThread';
 import { START_SUBSCRIPTION_AFTER_PAYMENT_METHOD_QUERY_PARAM } from '@/settings/billing/constants/StartSubscriptionAfterPaymentMethodQueryParam';
 import { useEndSubscriptionTrialPeriod } from '@/settings/billing/hooks/useEndSubscriptionTrialPeriod';
 import { isEndingSubscriptionTrialPeriodState } from '@/settings/billing/states/isEndingSubscriptionTrialPeriodState';
@@ -44,7 +44,7 @@ export const EndTrialAfterPaymentMethodEffect = () => {
       return;
     }
 
-    if (jotaiStore.get(isEndingSubscriptionTrialPeriodState.atom) === true) {
+    if (jotaiStore.get(isEndingSubscriptionTrialPeriodState.atom)) {
       return;
     }
     jotaiStore.set(isEndingSubscriptionTrialPeriodState.atom, true);
@@ -58,9 +58,9 @@ export const EndTrialAfterPaymentMethodEffect = () => {
         if (isNonEmptyString(askAiThreadId)) {
           openAskAiThread(askAiThreadId);
         }
-      } else if (hasPaymentMethod === false) {
+      } else if (isDefined(hasPaymentMethod) && !hasPaymentMethod) {
         enqueueToast({
-          variant: 'error',
+          status: 'error',
           children: t`No payment method found. Please update your billing details.`,
         });
       }

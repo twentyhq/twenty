@@ -12,9 +12,11 @@ import {
   spacing,
   DURATION,
   REDUCED_MOTION,
+  FOCUS_RING,
 } from '@/tokens';
 
 import { ButtonShape } from './ButtonShape';
+import { ExternalLink } from './ExternalLink';
 
 const BUTTON_HEIGHT_PX: Record<ButtonSize, number> = {
   regular: 40,
@@ -106,8 +108,7 @@ const buttonClassName = css`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 
   &:disabled {
@@ -247,15 +248,9 @@ export function Button({
 
   if (isExternal) {
     return (
-      <a
-        {...sharedAttributes}
-        href={href}
-        onClick={onClick}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
+      <ExternalLink {...sharedAttributes} href={href} onClick={onClick}>
         {inner}
-      </a>
+      </ExternalLink>
     );
   }
 

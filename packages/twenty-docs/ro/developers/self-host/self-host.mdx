@@ -3,24 +3,27 @@ title: Găzduire proprie
 description: Implementați și gestionați Twenty pe propria infrastructură.
 ---
 
-<Frame>
-  <img src="/images/user-guide/what-is-twenty/20.png" alt="AI" />
-</Frame>
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+import { CardTitle } from "/snippets/card-title.mdx"
 
-Twenty poate fi găzduit în regim propriu pe propria infrastructură, oferindu-vă control complet asupra datelor și a implementării.
+## Prezentare generală {#overview}
 
-## De ce găzduire proprie?
+Douăzeci de persoane se pot găzdui singuri pe propria infrastructură, oferindu-vă control total asupra datelor și implementării.
 
-* **Proprietatea asupra datelor**: Păstrați toate datele CRM pe serverele proprii
-* **Conformitate**: Respectați cerințele de reglementare privind rezidența datelor
+## De ce auto-gazda? {#why-self-host}
+
+* **Proprietate date**: Păstrați toate datele CRM pe propriile servere
+* **Conformitate**: Îndeplinește cerințele de reglementare pentru șederea datelor
 * **Personalizare**: Acces complet pentru a modifica și extinde platforma
 
-## Începeți
+## Noțiuni de bază {#getting-started}
 
-<CardGroup cols={2}>
-  <Card title="Docker Compose" icon="docker" href="/ro/developers/self-host/capabilities/docker-compose">
+<CardGroup cols={2} className="documentation-card-group">
+  <Card href="/ro/developers/self-host/capabilities/docker-compose" img="/images/documentation/banner-icons-v2/dev-self-host.svg">
+    <CardTitle>Docker compune</CardTitle>
     Configurare rapidă cu Docker
   </Card>
 </CardGroup>
+
+<PageBanner illustration="card-page-self-host-guide" />

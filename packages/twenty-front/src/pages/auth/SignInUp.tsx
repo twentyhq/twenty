@@ -29,9 +29,7 @@ import { useMemo } from 'react';
 
 import { SignInUpGlobalScopeFormEffect } from '@/auth/sign-in-up/components/internal/SignInUpGlobalScopeFormEffect';
 import { SignInUpSsoExchangeTokenEffect } from '@/auth/sign-in-up/components/internal/SignInUpSsoExchangeTokenEffect';
-import { SignInUpTwoFactorAuthenticationProvision } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision';
-import { SignInUpTwoFactorAuthenticationRecovery } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery';
-import { SignInUpTOTPVerification } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationVerification';
+import { SignInUpTwoFactorAuthentication } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthentication';
 import { useWorkspaceFromInviteHash } from '@/auth/sign-in-up/hooks/useWorkspaceFromInviteHash';
 import { clientConfigApiStatusState } from '@/client-config/states/clientConfigApiStatusState';
 import { useLingui } from '@lingui/react/macro';
@@ -94,10 +92,16 @@ export const SignInUp = () => {
   };
 
   const isGlobalScope = isDefaultDomain && isMultiWorkspaceEnabled;
+  const hasPersonalInviteToken = searchParams.has('inviteToken');
 
   const title = useMemo(() => {
     if (isDefined(workspaceInviteHash)) {
       const workspaceName = workspaceFromInviteHash?.displayName ?? '';
+      return t`Join ${workspaceName} team`;
+    }
+
+    if (hasPersonalInviteToken) {
+      const workspaceName = workspacePublicData?.displayName ?? '';
       return t`Join ${workspaceName} team`;
     }
 
@@ -118,7 +122,7 @@ export const SignInUp = () => {
     }
 
     if (signInUpStep === SignInUpStep.TwoFactorAuthenticationRecovery) {
-      return t`Use a recovery code`;
+      return t`Use a backup or recovery code`;
     }
 
     if (isGlobalScope) {
@@ -134,6 +138,7 @@ export const SignInUp = () => {
     return t`Welcome, ${workspaceName}.`;
   }, [
     workspaceInviteHash,
+    hasPersonalInviteToken,
     signInUpStep,
     workspacePublicData?.displayName,
     isGlobalScope,
@@ -172,16 +177,12 @@ export const SignInUp = () => {
       return <SignInUpSsoIdentityProviderSelection />;
     }
 
-    if (signInUpStep === SignInUpStep.TwoFactorAuthenticationProvision) {
-      return <SignInUpTwoFactorAuthenticationProvision />;
-    }
-
-    if (signInUpStep === SignInUpStep.TwoFactorAuthenticationVerification) {
-      return <SignInUpTOTPVerification />;
-    }
-
-    if (signInUpStep === SignInUpStep.TwoFactorAuthenticationRecovery) {
-      return <SignInUpTwoFactorAuthenticationRecovery />;
+    if (
+      signInUpStep === SignInUpStep.TwoFactorAuthenticationProvision ||
+      signInUpStep === SignInUpStep.TwoFactorAuthenticationVerification ||
+      signInUpStep === SignInUpStep.TwoFactorAuthenticationRecovery
+    ) {
+      return <SignInUpTwoFactorAuthentication />;
     }
 
     if (isDefined(workspacePublicData) && isOnAWorkspace) {

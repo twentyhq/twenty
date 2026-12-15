@@ -28,10 +28,10 @@ const COMPANY_FIELDS = [
   }),
 ];
 
-const generateSchema = (restrictedFields = {}) =>
+const generateSchema = (unreadableFieldMetadataIds: string[] = []) =>
   generateFindToolInputSchema({
     objectMetadata: { fields: COMPANY_FIELDS },
-    restrictedFields,
+    unreadableFieldMetadataIds: new Set(unreadableFieldMetadataIds),
   });
 
 const DIRECTION_REFERENCE = { $ref: '#/$defs/OrderByDirection' };
@@ -62,9 +62,7 @@ describe('generateFindToolInputSchema', () => {
   });
 
   it('should not offer sorting on one-to-many, deleted-at or unreadable fields', () => {
-    expect(
-      generateSchema({ 'field-id-name': { canRead: false } }),
-    ).toMatchObject({
+    expect(generateSchema(['field-id-name'])).toMatchObject({
       properties: {
         orderBy: {
           items: {
@@ -79,21 +77,33 @@ describe('generateFindToolInputSchema', () => {
     });
   });
 
-  it('should expose field filters and logical operators as arguments', () => {
+  it('should take field filters and logical operators in a single filter argument', () => {
     expect(generateSchema()).toMatchObject({
-      properties: {
-        name: { $ref: '#/$defs/TextFilter' },
-        accountOwnerId: { $ref: '#/$defs/UuidFilter' },
-        or: { items: { $ref: '#/$defs/RecordFilter' } },
-        not: { $ref: '#/$defs/RecordFilter' },
-      },
+      properties: { filter: { $ref: '#/$defs/RecordFilter' } },
       required: ['select'],
+      $defs: {
+        RecordFilter: {
+          properties: {
+            name: { $ref: '#/$defs/TextFilter' },
+            accountOwnerId: { $ref: '#/$defs/UuidFilter' },
+            or: { items: { $ref: '#/$defs/RecordFilter' } },
+            not: { $ref: '#/$defs/RecordFilter' },
+          },
+        },
+      },
     });
+    expect(generateSchema().properties?.name).toBeUndefined();
   });
 
   it('should not offer filtering on unreadable fields', () => {
-    expect(
-      generateSchema({ 'field-id-name': { canRead: false } }).properties?.name,
-    ).toBeUndefined();
+    expect(generateSchema(['field-id-name'])).toMatchObject({
+      $defs: {
+        RecordFilter: {
+          properties: expect.not.objectContaining({
+            name: expect.anything(),
+          }),
+        },
+      },
+    });
   });
 });

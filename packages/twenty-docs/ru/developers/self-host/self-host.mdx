@@ -3,24 +3,27 @@ title: Самостоятельный хостинг
 description: Развертывайте и управляйте Twenty в собственной инфраструктуре.
 ---
 
-<Frame>
-  <img src="/images/user-guide/what-is-twenty/20.png" alt="ИИ" />
-</Frame>
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Обзор
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Обзор {#overview}
 
 Twenty можно развернуть в собственной инфраструктуре, что дает вам полный контроль над данными и процессом развертывания.
 
-## Почему самостоятельный хостинг?
+## Почему самостоятельный хостинг? {#why-self-host}
 
 * **Владение данными**: Храните все данные CRM на собственных серверах
 * **Соответствие требованиям**: Соблюдайте регуляторные требования к локализации данных
 * **Настройка**: Полный доступ для изменения и расширения платформы
 
-## Начало работы
+## Начало работы {#getting-started}
 
-<CardGroup cols={2}>
-  <Card title="Docker Compose" icon="docker" href="/ru/developers/self-host/capabilities/docker-compose">
-    Быстрая настройка с Docker
+<CardGroup cols={2} className="documentation-card-group">
+  <Card href="/ru/developers/self-host/capabilities/docker-compose" img="/images/documentation/banner-icons-v2/dev-self-host.svg">
+    <CardTitle>Docker Написать</CardTitle>
+    Быстрая установка с Docker
   </Card>
 </CardGroup>
+
+<PageBanner illustration="card-page-self-host-guide" />

@@ -3,7 +3,7 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import {
   FieldMetadataType,
   RelationType as SharedRelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -11,7 +11,7 @@ import { RelationType } from '~/generated-metadata/graphql';
 
 const toScalarFieldDescriptor = (
   fieldMetadataItem: FieldMetadataItem,
-): ValidationRuleFieldDescriptor => ({
+): ExpressionFieldDescriptor => ({
   name: fieldMetadataItem.name,
   type: fieldMetadataItem.type,
   universalIdentifier:
@@ -21,10 +21,12 @@ const toScalarFieldDescriptor = (
 export const buildValidationRuleFieldDescriptors = ({
   objectMetadataItem,
   objectMetadataItems,
+  readableRelationTypes = [RelationType.MANY_TO_ONE],
 }: {
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
   objectMetadataItems: Pick<EnrichedObjectMetadataItem, 'id' | 'fields'>[];
-}): ValidationRuleFieldDescriptor[] =>
+  readableRelationTypes?: RelationType[];
+}): ExpressionFieldDescriptor[] =>
   objectMetadataItem.fields
     .filter((fieldMetadataItem) => fieldMetadataItem.isActive)
     .map((fieldMetadataItem) => {
@@ -49,7 +51,8 @@ export const buildValidationRuleFieldDescriptors = ({
           ? SharedRelationType.MANY_TO_ONE
           : SharedRelationType.ONE_TO_MANY,
         relationTargetFields:
-          isManyToOne && isDefined(targetObjectMetadataItem)
+          readableRelationTypes.includes(relation.type) &&
+          isDefined(targetObjectMetadataItem)
             ? targetObjectMetadataItem.fields
                 .filter((targetField) => targetField.isActive)
                 .map(toScalarFieldDescriptor)

@@ -1,8 +1,8 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 
-import { SkeletonLine } from '@/ui/feedback/skeleton/components/SkeletonLine';
-import { LEGACY_SKELETON_COLORS } from '@/ui/feedback/skeleton/constants/LEGACY_SKELETON_COLORS';
+import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
+import { TableSkeletonRows } from '@/ui/layout/table/components/TableSkeletonRows';
 import { SortableTableHeader } from '@/ui/layout/table/components/SortableTableHeader';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -15,7 +15,10 @@ import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { SettingsSkillInactiveMenuDropDown } from '~/pages/settings/ai/components/SettingsSkillInactiveMenuDropDown';
 import { SETTINGS_SKILL_TABLE_METADATA } from '~/pages/settings/ai/constants/SettingsSkillTableMetadata';
 import { type SettingsSkillTableItem } from '~/pages/settings/ai/types/SettingsSkillTableItem';
-import { SettingsSkillTableRow } from './SettingsSkillTableRow';
+import {
+  SettingsSkillTableRow,
+  SKILL_TABLE_ROW_GRID_TEMPLATE_COLUMNS,
+} from './SettingsSkillTableRow';
 
 type SettingsAgentSkillsTableProps = {
   skills: SettingsSkillTableItem[];
@@ -36,13 +39,14 @@ export const SettingsAgentSkillsTable = ({
 }: SettingsAgentSkillsTableProps) => {
   const theme = useTheme();
   const { t } = useLingui();
+  const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
 
   const showSkeleton = loading && skills.length === 0;
 
   return (
     <Table>
       <StyledTableHeaderRowContainer>
-        <TableRow gridTemplateColumns="1fr 120px 36px">
+        <TableRow gridTemplateColumns={SKILL_TABLE_ROW_GRID_TEMPLATE_COLUMNS}>
           {SETTINGS_SKILL_TABLE_METADATA.fields.map(
             (settingsSkillTableMetadataField) => (
               <SortableTableHeader
@@ -58,44 +62,41 @@ export const SettingsAgentSkillsTable = ({
           <TableHeader />
         </TableRow>
       </StyledTableHeaderRowContainer>
-      {showSkeleton
-        ? Array.from({ length: 3 }).map((_, index) => (
-            <SkeletonLine
-              baseColor={LEGACY_SKELETON_COLORS.base}
-              highlightColor={LEGACY_SKELETON_COLORS.highlight}
-              height={32}
-              borderRadius={4}
-              key={index}
-            />
-          ))
-        : skills.map((skill) => (
-            <SettingsSkillTableRow
-              key={skill.id}
-              skill={skill}
-              action={
-                skill.isActive ? (
-                  <IconChevronRight
-                    size={theme.icon.size.md}
-                    stroke={theme.icon.stroke.sm}
-                  />
-                ) : (
-                  <SettingsSkillInactiveMenuDropDown
-                    isCustomSkill={skill.isCustom}
-                    skillId={skill.id}
-                    onActivate={() => onActivate(skill.id)}
-                    onDelete={() => onDelete(skill.id)}
-                  />
-                )
-              }
-              link={
-                skill.isActive
-                  ? getSettingsPath(SettingsPath.AiSkillDetail, {
-                      skillId: skill.id,
-                    })
-                  : undefined
-              }
-            />
-          ))}
+      {showSkeleton ? (
+        <TableSkeletonRows
+          gridTemplateColumns={SKILL_TABLE_ROW_GRID_TEMPLATE_COLUMNS}
+          columnCount={2}
+        />
+      ) : (
+        skills.map((skill) => (
+          <SettingsSkillTableRow
+            key={skill.id}
+            skill={skill}
+            action={
+              skill.isActive ? (
+                <IconChevronRight
+                  size={theme.icon.size.md}
+                  stroke={theme.icon.stroke.sm}
+                />
+              ) : (
+                <SettingsSkillInactiveMenuDropDown
+                  isCustomSkill={getIsMetadataItemCustom(skill)}
+                  skillId={skill.id}
+                  onActivate={() => onActivate(skill.id)}
+                  onDelete={() => onDelete(skill.id)}
+                />
+              )
+            }
+            link={
+              skill.isActive
+                ? getSettingsPath(SettingsPath.AiSkillDetail, {
+                    skillId: skill.id,
+                  })
+                : undefined
+            }
+          />
+        ))
+      )}
     </Table>
   );
 };

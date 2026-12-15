@@ -1,3 +1,4 @@
+import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { verifyEmailRedirectPathState } from '@/auth/states/verifyEmailRedirectPathState';
 import { ONBOARDING_PATHS } from '@/auth/constants/OnboardingPaths';
 import { ONGOING_USER_CREATION_PATHS } from '@/auth/constants/OngoingUserCreationPaths';
@@ -6,9 +7,13 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { returnToPathState } from '@/auth/states/returnToPathState';
 import { billingState } from '@/client-config/states/billingState';
 import { useIsCurrentLocationOnAWorkspace } from '@/domain-manager/hooks/useIsCurrentLocationOnAWorkspace';
+import { useShouldOpenGettingStarted } from '@/getting-started/hooks/useShouldOpenGettingStarted';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
+import { getDisplayedPaneRoutes } from '@/app/routing/split-view/utils/getDisplayedPaneRoutes';
+import { resolvePaneRoutes } from '@/app/routing/split-view/utils/resolvePaneRoutes';
+import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
 import { useOnboardingStatus } from '@/onboarding/hooks/useOnboardingStatus';
 import { isOnboardingCheckoutPendingState } from '@/onboarding/states/isOnboardingCheckoutPendingState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -43,18 +48,32 @@ export const usePageChangeEffectNavigateLocation = () => {
   );
   const { defaultHomePagePath } = useDefaultHomePagePath();
   const location = useLocation();
+  const { shouldOpenGettingStarted, isLoading: isGettingStartedLoading } =
+    useShouldOpenGettingStarted({
+      isEnabled:
+        isLogged &&
+        isOnAWorkspace &&
+        onboardingStatus === OnboardingStatus.COMPLETED &&
+        !isWorkspaceSuspended,
+    });
   const billing = useAtomStateValue(billingState);
   const isBillingEnabled = billing?.isBillingEnabled ?? false;
 
   const someMatchingLocationOf = (appPaths: AppPath[]): boolean =>
     appPaths.some((appPath) => isMatchingLocation(location, appPath));
 
-  const objectNamePlural =
-    matchPath(AppPath.RecordIndexPage, location.pathname)?.params
-      .objectNamePlural ?? '';
+  const routeObjects = useWorkspaceRouteObjects();
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
-  const objectMetadataItem = objectMetadataItems?.find(
-    (objectMetadataItem) => objectMetadataItem.namePlural === objectNamePlural,
+  const canDisplaySplitView = useCanDisplaySplitView();
+  const isSomePaneOnRecordIndexPageOfUnknownObject = getDisplayedPaneRoutes(
+    resolvePaneRoutes({ routeObjects, location, canDisplaySplitView }),
+  ).some(
+    ({ routePath, params: { objectNamePlural } }) =>
+      routePath === AppPath.RecordIndexPage &&
+      !objectMetadataItems?.some(
+        (objectMetadataItem) =>
+          objectMetadataItem.namePlural === objectNamePlural,
+      ),
   );
   const isMinimalMetadataReady = useAtomStateValue(isMinimalMetadataReadyState);
 
@@ -80,6 +99,11 @@ export const usePageChangeEffectNavigateLocation = () => {
   const resolvedReturnToPath = isNonEmptyString(returnToPath)
     ? returnToPath
     : readReturnToPathFromUrlSearchParams();
+  const homePath = shouldOpenGettingStarted
+    ? AppPath.GettingStarted
+    : defaultHomePagePath;
+  const landingPath =
+    resolvedReturnToPath ?? (isGettingStartedLoading ? undefined : homePath);
 
   const isOnboardingCheckoutPending = useAtomStateValue(
     isOnboardingCheckoutPendingState,
@@ -156,13 +180,6 @@ export const usePageChangeEffectNavigateLocation = () => {
     return AppPath.InviteTeam;
   }
 
-  if (
-    onboardingStatus === OnboardingStatus.BOOK_CALL &&
-    !isMatchingLocation(location, AppPath.BookCall)
-  ) {
-    return AppPath.BookCall;
-  }
-
   if (isBillingEnabled && onboardingStatus === OnboardingStatus.COMPLETED) {
     if (isMatchingLocation(location, AppPath.InviteTeam)) {
       return AppPath.PlanRequired;
@@ -189,22 +206,18 @@ export const usePageChangeEffectNavigateLocation = () => {
       return;
     }
 
-    return resolvedReturnToPath ?? defaultHomePagePath;
+    return landingPath;
   }
 
   if (isMatchingLocation(location, AppPath.Index) && isLogged) {
-    return resolvedReturnToPath ?? defaultHomePagePath;
+    return landingPath;
   }
 
   if (isMatchingLocation(location, AppPath.Dpa)) {
     return getSettingsPath(SettingsPath.LegalDpa);
   }
 
-  if (
-    isMinimalMetadataReady &&
-    isMatchingLocation(location, AppPath.RecordIndexPage) &&
-    !isDefined(objectMetadataItem)
-  ) {
+  if (isMinimalMetadataReady && isSomePaneOnRecordIndexPageOfUnknownObject) {
     return AppPath.NotFound;
   }
 

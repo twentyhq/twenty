@@ -1,10 +1,14 @@
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { createClient, type RedisClientType } from 'redis';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type BillingCreditGrantType } from 'src/engine/core-modules/billing/enums/billing-credit-grant-type.enum';
 import { type SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
-import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
-import { buildAllowanceCounterKey } from 'src/engine/core-modules/usage-limit/utils/build-allowance-counter-key.util';
+import { type UsageLimitQuotaService } from 'src/engine/core-modules/usage-limit/services/usage-limit-quota.service';
+import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
+import { UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
+import { UsageUnit } from 'src/engine/core-modules/usage/enums/usage-unit.enum';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 // The dev seeder creates no subscription item or period; rollover needs subscription -> item -> product -> price
 export const TEST_STRIPE_CUSTOMER_ID = 'cus_default0';
@@ -53,6 +57,7 @@ export const setupResourceCreditSubscription = async ({
   status = 'active',
   trialStart = null,
   trialEnd = null,
+  collectionMethod = 'CHARGE_AUTOMATICALLY',
 }: {
   workspaceId: string;
   periodStart: Date;
@@ -61,11 +66,13 @@ export const setupResourceCreditSubscription = async ({
   status?: string;
   trialStart?: Date | null;
   trialEnd?: Date | null;
+  collectionMethod?: string;
 }): Promise<{ subscriptionId: string }> => {
   await query(
     `UPDATE core."billingSubscription"
      SET "currentPeriodStart" = $2, "currentPeriodEnd" = $3, status = $4,
-         "trialStart" = $5, "trialEnd" = $6, interval = 'month'
+         "trialStart" = $5, "trialEnd" = $6, interval = 'month',
+         "collectionMethod" = $8
      WHERE "workspaceId" = $1 AND "stripeSubscriptionId" = $7`,
     [
       workspaceId,
@@ -75,6 +82,7 @@ export const setupResourceCreditSubscription = async ({
       trialStart,
       trialEnd,
       TEST_STRIPE_SUBSCRIPTION_ID,
+      collectionMethod,
     ],
   );
 
@@ -182,35 +190,57 @@ export const quitBillingFixtureRedis = async (): Promise<void> => {
   }
 };
 
-const buildTestAllowanceCounterKey = (
-  workspaceId: string,
-  periodStart: Date,
-): string =>
-  `${CacheStorageNamespace.IntegrationTests}:${CacheStorageNamespace.EngineUsageLimit}:${buildAllowanceCounterKey({ workspaceId, periodStart })}`;
+const getUsageLimitQuotaService = () =>
+  getAppProviderByClassName<UsageLimitQuotaService>('UsageLimitQuotaService');
 
-export const warmAllowanceCounter = async (
+export const refreshCurrentBillingSubscription = (
   workspaceId: string,
-  periodStart: Date,
-  valueMicro: number,
+): Promise<void> =>
+  getAppProviderByClassName<WorkspaceCacheService>(
+    'WorkspaceCacheService',
+  ).invalidateAndRecompute(workspaceId, ['currentBillingSubscription']);
+
+export const debitInFlightCredits = async (
+  workspaceId: string,
+  creditsUsedMicro: number,
 ): Promise<void> => {
-  const redis = await getRedisClient();
-
-  await redis.set(
-    buildTestAllowanceCounterKey(workspaceId, periodStart),
-    String(valueMicro),
-  );
+  await getUsageLimitQuotaService().debitAheadOfRecord({
+    workspaceId,
+    event: {
+      resourceType: UsageResourceType.AI,
+      operationType: UsageOperationType.AI_CHAT_TOKEN,
+      unit: UsageUnit.TOKEN,
+      quantity: 1,
+      creditsUsedMicro,
+      spenders: {},
+    },
+  });
 };
 
-export const readAllowanceCounter = async (
+export const readAllowanceConsumedMicro = async (
   workspaceId: string,
-  periodStart: Date,
-): Promise<number | null> => {
-  const redis = await getRedisClient();
-  const value = await redis.get(
-    buildTestAllowanceCounterKey(workspaceId, periodStart),
-  );
+): Promise<number> => {
+  const allowanceUsage =
+    await getUsageLimitQuotaService().getWorkspaceAllowanceUsage(workspaceId);
 
-  return isDefined(value) ? Number(value) : null;
+  if (!isDefined(allowanceUsage?.consumedValue)) {
+    throw new Error(`No allowance consumption for workspace ${workspaceId}`);
+  }
+
+  return allowanceUsage.consumedValue;
+};
+
+export const readAllowanceLimitMicro = async (
+  workspaceId: string,
+): Promise<number> => {
+  const allowanceUsage =
+    await getUsageLimitQuotaService().getWorkspaceAllowanceUsage(workspaceId);
+
+  if (!isDefined(allowanceUsage)) {
+    throw new Error(`No allowance for workspace ${workspaceId}`);
+  }
+
+  return allowanceUsage.limitValue;
 };
 
 export const resetBillingCreditState = async (
@@ -223,7 +253,7 @@ export const resetBillingCreditState = async (
 
   const redis = await getRedisClient();
   const staleKeys = [
-    ...(await redis.keys(`*{${workspaceId}}:quota:allowance:*`)),
+    ...(await redis.keys(`*{${workspaceId}}:quota*`)),
     ...(await redis.keys(`*currentBillingSubscription:${workspaceId}*`)),
   ];
 

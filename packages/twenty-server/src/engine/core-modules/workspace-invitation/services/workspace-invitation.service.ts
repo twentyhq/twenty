@@ -7,8 +7,9 @@ import { msg } from '@lingui/core/macro';
 import { addMilliseconds } from 'date-fns';
 import ms from 'ms';
 import { SendInviteLinkEmail, renderEmail } from 'twenty-emails';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { AppPath, FileFolder } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import {
   In,
   IsNull,
@@ -23,26 +24,41 @@ import {
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
 import { INVITATION_APP_TOKEN_TYPES } from 'src/engine/core-modules/workspace-invitation/constants/invitation-app-token-types';
+import { INVITATION_SENDING_BY_SENDER_THROTTLE } from 'src/engine/core-modules/workspace-invitation/constants/invitation-sending-by-sender-throttle.constant';
 import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { EmailService } from 'src/engine/core-modules/email/email.service';
+import { EnterprisePlanService } from 'src/engine/core-modules/enterprise/services/enterprise-plan.service';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
+import { GettingStartedStepActionKey } from 'src/engine/core-modules/getting-started/enums/getting-started-step-action-key.enum';
+import { GettingStartedService } from 'src/engine/core-modules/getting-started/services/getting-started.service';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { OnboardingService } from 'src/engine/core-modules/onboarding/onboarding.service';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { truncateFullName } from 'src/engine/core-modules/user/utils/truncate-full-name.util';
 import { type SendInvitationsDTO } from 'src/engine/core-modules/workspace-invitation/dtos/send-invitations.dto';
+import { buildInvitationSendingThrottleKey } from 'src/engine/core-modules/workspace-invitation/utils/build-invitation-sending-throttle-key.util';
 import { castAppTokenToWorkspaceInvitationUtil } from 'src/engine/core-modules/workspace-invitation/utils/cast-app-token-to-workspace-invitation.util';
+import { isSameWorkDomainInvitation } from 'src/engine/core-modules/workspace-invitation/utils/is-same-work-domain-invitation.util';
 import {
   WorkspaceInvitationException,
   WorkspaceInvitationExceptionCode,
 } from 'src/engine/core-modules/workspace-invitation/workspace-invitation.exception';
+import { truncateWorkspaceDisplayName } from 'src/engine/core-modules/workspace/utils/truncate-workspace-display-name.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { RoleValidationService } from 'src/engine/metadata-modules/role-validation/services/role-validation.service';
+import {
+  PermissionsException,
+  PermissionsExceptionCode,
+  PermissionsExceptionMessage,
+} from 'src/engine/permissions/permissions.exception';
+import { RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 import { CustomException } from 'src/utils/custom-exception';
 
@@ -53,7 +69,7 @@ export class WorkspaceInvitationService {
     private readonly appTokenRepository: Repository<AppTokenEntity>,
     @InjectRepository(UserWorkspaceEntity)
     private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
-    private readonly roleValidationService: RoleValidationService,
+    private readonly roleAssignmentWriteService: RoleAssignmentWriteService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly emailService: EmailService,
     private readonly onboardingService: OnboardingService,
@@ -61,6 +77,9 @@ export class WorkspaceInvitationService {
     private readonly i18nService: I18nService,
     private readonly throttlerService: ThrottlerService,
     private readonly fileUrlService: FileUrlService,
+    private readonly gettingStartedService: GettingStartedService,
+    private readonly enterprisePlanService: EnterprisePlanService,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   async validatePersonalInvitation({
@@ -153,7 +172,7 @@ export class WorkspaceInvitationService {
     return appToken;
   }
 
-  async loadWorkspaceInvitations(workspace: WorkspaceEntity) {
+  async loadWorkspaceInvitations(workspace: Pick<WorkspaceEntity, 'id'>) {
     const appTokens = await this.appTokenRepository.find({
       where: {
         workspaceId: workspace.id,
@@ -281,8 +300,29 @@ export class WorkspaceInvitationService {
     });
   }
 
+  // Resending keeps the role already chosen, so only a newly chosen role is checked.
+  async assertCanChooseInvitationRoleOrThrow(
+    authContext: WorkspaceAuthContext | undefined,
+  ): Promise<void> {
+    const canAssignRoles =
+      await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.ROLES,
+      });
+
+    if (!canAssignRoles) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+        PermissionsExceptionCode.PERMISSION_DENIED,
+        {
+          userFriendlyMessage: msg`Choosing the role of an invitation needs the Roles permission.`,
+        },
+      );
+    }
+  }
+
   async sendInvitations({
-    emails,
+    emails: requestedEmails,
     workspace,
     sender,
     roleId,
@@ -296,19 +336,16 @@ export class WorkspaceInvitationService {
     isOnboardingInviteRewardOverride?: boolean;
     appTokenIdToInvalidate?: string;
   }): Promise<SendInvitationsDTO> {
-    if (!workspace?.inviteHash) {
-      return {
-        success: false,
-        errors: ['Workspace invite hash not found'],
-        result: [],
-      };
-    }
+    // invitations are stored lowercase, so mixed-case duplicates would each get an email
+    const emails = [
+      ...new Set(requestedEmails.map((email) => email.toLowerCase())),
+    ];
 
     if (isDefined(roleId)) {
-      await this.roleValidationService.validateRoleAssignableToUsersOrThrow(
+      await this.roleAssignmentWriteService.assertRoleAssignableToUsersOrThrow({
         roleId,
-        workspace.id,
-      );
+        workspaceId: workspace.id,
+      });
     }
 
     const isOnboardingInviteReward =
@@ -319,7 +356,7 @@ export class WorkspaceInvitationService {
           workspaceId: workspace.id,
         })));
 
-    await this.throttleInvitationSending(workspace.id, emails);
+    await this.throttleInvitationSending(workspace.id, emails, sender);
 
     if (isDefined(appTokenIdToInvalidate)) {
       await this.appTokenRepository.delete(appTokenIdToInvalidate);
@@ -345,13 +382,14 @@ export class WorkspaceInvitationService {
       }),
     );
 
+    const senderName = truncateFullName(sender.name);
+    const workspaceName = truncateWorkspaceDisplayName(workspace.displayName);
+
     for (const invitation of invitationResults) {
       if (invitation.status === 'fulfilled') {
         const link = this.workspaceDomainsService.buildWorkspaceURL({
           workspace,
-          pathname: getAppPath(AppPath.Invite, {
-            workspaceInviteHash: workspace?.inviteHash,
-          }),
+          pathname: AppPath.SignInUp,
           searchParams: {
             inviteToken: invitation.value.appToken.value,
             email: invitation.value.email,
@@ -376,13 +414,13 @@ export class WorkspaceInvitationService {
         const emailData = {
           link: link.toString(),
           workspace: {
-            name: workspace.displayName,
+            name: workspaceName,
             logo,
           },
           sender: {
             email: sender.userEmail,
-            firstName: sender.name.firstName,
-            lastName: sender.name.lastName,
+            firstName: senderName.firstName,
+            lastName: senderName.lastName,
           },
           serverUrl: this.twentyConfigService.get('SERVER_URL'),
           locale: sender.locale,
@@ -399,7 +437,10 @@ export class WorkspaceInvitationService {
         const subject = i18n._(joinTeamMsg);
 
         await this.emailService.send({
-          from: `${sender.name.firstName} ${sender.name.lastName} (via Twenty) <${this.twentyConfigService.get('EMAIL_FROM_ADDRESS')}>`,
+          from: {
+            name: `${senderName.firstName} ${senderName.lastName} (via Twenty)`,
+            address: this.twentyConfigService.get('EMAIL_FROM_ADDRESS'),
+          },
           to: invitation.value.email,
           subject,
           text,
@@ -408,13 +449,23 @@ export class WorkspaceInvitationService {
       }
     }
 
+    const hasSentInvitations = invitationResults.some(
+      (invitationResult) => invitationResult.status === 'fulfilled',
+    );
+
     await this.onboardingService.completeOnboardingInviteTeamStep({
       userId: sender.userId,
       workspaceId: workspace.id,
-      hasSentInvitations: invitationResults.some(
-        (invitationResult) => invitationResult.status === 'fulfilled',
-      ),
+      hasSentInvitations,
     });
+
+    if (hasSentInvitations && this.twentyConfigService.isBillingEnabled()) {
+      await this.gettingStartedService.completeStep({
+        userId: sender.userId,
+        workspaceId: workspace.id,
+        stepActionKey: GettingStartedStepActionKey.INVITE_TEAM,
+      });
+    }
 
     const i18n = this.i18nService.getI18nInstance(sender.locale);
 
@@ -486,12 +537,13 @@ export class WorkspaceInvitationService {
   private async throttleInvitationSending(
     workspaceId: string,
     emails: string[],
+    sender: WorkspaceMemberWorkspaceEntity,
   ) {
     try {
       await Promise.all(
         emails.map(async (email) => {
           await this.throttlerService.tokenBucketThrottleOrThrow(
-            `invitation-resending-workspace:throttler:${email}`,
+            buildInvitationSendingThrottleKey(email),
             1,
             this.twentyConfigService.get(
               'INVITATION_SENDING_BY_EMAIL_THROTTLE_LIMIT',
@@ -503,8 +555,10 @@ export class WorkspaceInvitationService {
         }),
       );
 
+      await this.throttleInvitationSendingBySender(emails, sender);
+
       await this.throttlerService.tokenBucketThrottleOrThrow(
-        `invitation-resending-workspace:throttler:${workspaceId}`,
+        buildInvitationSendingThrottleKey(workspaceId),
         emails.length,
         this.twentyConfigService.get(
           'INVITATION_SENDING_BY_WORKSPACE_THROTTLE_LIMIT',
@@ -522,5 +576,40 @@ export class WorkspaceInvitationService {
         },
       );
     }
+  }
+
+  private async throttleInvitationSendingBySender(
+    emails: string[],
+    sender: WorkspaceMemberWorkspaceEntity,
+  ) {
+    const isSelfHostedEnterprise =
+      this.enterprisePlanService.isValid() &&
+      !this.twentyConfigService.isBillingEnabled();
+
+    if (isSelfHostedEnterprise) {
+      return;
+    }
+
+    const senderEmail = sender.userEmail;
+
+    const sameWorkDomainEmailsCount = isDefined(senderEmail)
+      ? emails.filter((inviteeEmail) =>
+          isSameWorkDomainInvitation({ senderEmail, inviteeEmail }),
+        ).length
+      : 0;
+
+    await this.throttlerService.tokenBucketThrottleOrThrow(
+      buildInvitationSendingThrottleKey(`${sender.userId}:same-work-domain`),
+      sameWorkDomainEmailsCount,
+      INVITATION_SENDING_BY_SENDER_THROTTLE.sameWorkDomainLimit,
+      INVITATION_SENDING_BY_SENDER_THROTTLE.ttlInMs,
+    );
+
+    await this.throttlerService.tokenBucketThrottleOrThrow(
+      buildInvitationSendingThrottleKey(sender.userId),
+      emails.length - sameWorkDomainEmailsCount,
+      INVITATION_SENDING_BY_SENDER_THROTTLE.limit,
+      INVITATION_SENDING_BY_SENDER_THROTTLE.ttlInMs,
+    );
   }
 }

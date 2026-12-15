@@ -3,6 +3,8 @@ title: Export Your Data
 description: Complete step-by-step guide to exporting data from Twenty.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 ## Overview
@@ -18,11 +20,11 @@ Export your workspace data to CSV for backups, reporting, or migration.
 ## What You Need to Know
 
 ### Export Limits
-- **Maximum 20,000 records** per export
+- An export stops if the file exceeds **1 GB** or takes more than **one hour** to generate
 - Only **visible columns** are exported
 - Only **filtered records** are exported (based on your current view)
 
-<Note>For larger exports (20,000+ records), use filters to export in batches or use the [API](/developers/extend/api).</Note>
+<Note>For very large exports, use filters to export in batches or use the [API](/developers/extend/api).</Note>
 
 ### Permissions
 You need the **"Export CSV"** permission to export data. Contact your workspace admin if you don't have this option.
@@ -59,7 +61,7 @@ If you only need a subset of data:
 ## Step 3: Export the Data
 
 1. Click the **⋮** icon on the top right of the table
-2. Select **Export view**
+2. Select **Export View**
 3. Choose where to save the CSV file
 4. Wait for the download to complete
 
@@ -108,9 +110,9 @@ If you're exporting to migrate to another system:
 2. **Include ID fields** — these help maintain relationships
 3. **Document field mappings** — note how Twenty fields map to your target system
 
-## Handling Large Datasets (20,000+ Records)
+## Handling Large Datasets
 
-The export limit is 20,000 records. For larger datasets:
+An export stops if the file exceeds 1 GB or takes more than one hour. For larger datasets:
 
 ### Option 1: Export in Batches
 1. Add a filter (e.g., "Created date" ranges)
@@ -137,7 +139,7 @@ See: [API Documentation](/developers/extend/api)
 ### Create Export Views
 Save views configured specifically for exports:
 1. Configure columns and filters
-2. Click **View options** → **Save as new view**
+2. Click **Save as new view** (it appears once you change filters or sorts)
 3. Name it "Export - [Purpose]"
 
 ### Secure Your Exports
@@ -162,8 +164,8 @@ Exported files may contain sensitive data:
     Check your filters. The export only includes records matching your current view filters. Remove filters to export all records.
   </Accordion>
 
-  <Accordion title="Can I export more than 20,000 records?">
-    Not in a single export. Use filters to export in batches, or use the API for larger datasets.
+  <Accordion title="Is there a limit on export size?">
+    An export stops if the file exceeds 1 GB or takes more than one hour to generate. Use filters to export in batches, or use the API for larger datasets.
   </Accordion>
 
   <Accordion title="What format is the export file?">
@@ -184,3 +186,5 @@ Exported files may contain sensitive data:
 - [How to Update Existing Records](/user-guide/data-migration/how-tos/update-existing-records-via-import) — edit and re-import your export
 - [How to Import Data via API](/user-guide/data-migration/how-tos/import-data-via-api) — for large datasets
 - [API Documentation](/developers/extend/api) — build custom export workflows
+
+<PageBanner illustration="card-page-export-data" />

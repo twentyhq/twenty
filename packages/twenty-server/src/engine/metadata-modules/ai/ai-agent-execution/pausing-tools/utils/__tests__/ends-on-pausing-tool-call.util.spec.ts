@@ -8,6 +8,8 @@ const stepWithResults = (
 
 const awaiting = (toolName: string) => ({ toolName, output: PENDING_OUTPUT });
 
+const OFFERED_TOOL_NAMES = ['ask_question', 'propose_tool_call'];
+
 describe('endsOnPausingToolCall', () => {
   it('pauses when the last step has a pausing call awaiting an answer', () => {
     expect(
@@ -16,6 +18,7 @@ describe('endsOnPausingToolCall', () => {
           stepWithResults({ toolName: 'search', output: {} }),
           stepWithResults(awaiting('ask_question')),
         ],
+        offeredToolNames: OFFERED_TOOL_NAMES,
       }),
     ).toBe(true);
   });
@@ -27,13 +30,8 @@ describe('endsOnPausingToolCall', () => {
           stepWithResults(awaiting('ask_question')),
           stepWithResults({ toolName: 'search', output: {} }),
         ],
+        offeredToolNames: OFFERED_TOOL_NAMES,
       }),
-    ).toBe(false);
-  });
-
-  it('does not pause on a tool that is not declared as pausing', () => {
-    expect(
-      endsOnPausingToolCall({ steps: [stepWithResults(awaiting('search'))] }),
     ).toBe(false);
   });
 
@@ -64,15 +62,26 @@ describe('endsOnPausingToolCall', () => {
             output: { success: false, error: 'Tool is not available' },
           }),
         ],
+        offeredToolNames: OFFERED_TOOL_NAMES,
       }),
     ).toBe(false);
   });
 
   it('does not pause on a pausing call that failed with no result', () => {
-    expect(endsOnPausingToolCall({ steps: [stepWithResults()] })).toBe(false);
+    expect(
+      endsOnPausingToolCall({
+        steps: [stepWithResults()],
+        offeredToolNames: OFFERED_TOOL_NAMES,
+      }),
+    ).toBe(false);
   });
 
   it('never pauses without steps', () => {
-    expect(endsOnPausingToolCall({ steps: [] })).toBe(false);
+    expect(
+      endsOnPausingToolCall({
+        steps: [],
+        offeredToolNames: OFFERED_TOOL_NAMES,
+      }),
+    ).toBe(false);
   });
 });

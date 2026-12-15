@@ -1,49 +1,22 @@
-import { ChartColorGradientOption } from '@/side-panel/pages/page-layout/components/dropdown-content/ChartColorGradientOption';
-import { ChartColorPaletteOption } from '@/side-panel/pages/page-layout/components/dropdown-content/ChartColorPaletteOption';
+import { MulticolorSample } from '@/side-panel/pages/page-layout/components/dropdown-content/MulticolorSample';
+import { parseGraphColor } from '@/page-layout/widgets/graph/utils/parseGraphColor';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { useUpdateCurrentWidgetConfig } from '@/side-panel/pages/page-layout/hooks/useUpdateCurrentWidgetConfig';
 import { useWidgetInEditMode } from '@/side-panel/pages/page-layout/hooks/useWidgetInEditMode';
 import { type ChartConfiguration } from '@/side-panel/pages/page-layout/types/ChartConfiguration';
 import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
-import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
-import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
-import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
-import { DropdownComponentInstanceContext } from '@/ui/layout/dropdown/contexts/DropdownComponentInstanceContext';
-import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
-import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
-import { selectedItemIdComponentState } from '@/ui/layout/selectable-list/states/selectedItemIdComponentState';
-import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { t } from '@lingui/core/macro';
-import { useState } from 'react';
-import { capitalize, isDefined } from 'twenty-shared/utils';
-import { type ThemeColor, MAIN_COLOR_NAMES } from 'twenty-ui/theme';
-import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
-
-type ColorOption = {
-  id: string;
-  name: string;
-  colorName: ThemeColor | 'auto';
-};
+import { ThemeColorPickerMenu } from '@/ui/input/components/ThemeColorPickerMenu';
+import { isDefined } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
+import { useLingui } from '@lingui/react/macro';
 
 export const ChartColorSelectionDropdownContent = () => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const { widgetInEditMode } = useWidgetInEditMode(pageLayoutId);
 
-  const dropdownId = useAvailableComponentInstanceIdOrThrow(
-    DropdownComponentInstanceContext,
-  );
-
-  const selectedItemId = useAtomComponentStateValue(
-    selectedItemIdComponentState,
-    dropdownId,
-  );
-
   const { updateCurrentWidgetConfig } =
     useUpdateCurrentWidgetConfig(pageLayoutId);
-
-  const { closeDropdown } = useCloseDropdown();
 
   if (!isDefined(widgetInEditMode)) {
     return null;
@@ -55,7 +28,7 @@ export const ChartColorSelectionDropdownContent = () => {
       'IframeConfiguration',
     )
   ) {
-    throw new Error('Invalid configuration type');
+    throw new Error(doNotTranslate('Invalid configuration type'));
   }
 
   const configuration = widgetInEditMode.configuration as ChartConfiguration;
@@ -72,81 +45,20 @@ export const ChartColorSelectionDropdownContent = () => {
     return null;
   }
 
-  const currentColor = configuration.color;
-
-  const colorOptions: ColorOption[] = [
-    {
-      id: 'auto',
-      name: 'Default palette',
-      colorName: 'auto',
-    },
-    ...MAIN_COLOR_NAMES.map((colorName) => ({
-      id: colorName,
-      name: capitalize(colorName),
-      colorName: colorName,
-    })),
-  ];
-
-  const filteredColorOptions = filterBySearchQuery({
-    items: colorOptions,
-    searchQuery,
-    getSearchableValues: (item) => [item.name],
-  });
-
-  const handleSelectColor = (colorName: ThemeColor | 'auto') => {
-    updateCurrentWidgetConfig({
-      configToUpdate: {
-        color: colorName,
-      },
-    });
-    closeDropdown();
-  };
-
-  const regularColorOptions = filteredColorOptions.filter(
-    (option) => option.colorName !== 'auto',
-  );
+  const currentColor = parseGraphColor(configuration.color) ?? 'auto';
 
   return (
-    <>
-      <DropdownMenuSearchInput
-        autoFocus
-        type="text"
-        placeholder={t`Search colors`}
-        onChange={(event) => setSearchQuery(event.target.value)}
-        value={searchQuery}
-      />
-      <DropdownMenuSeparator />
-      <DropdownMenuItemsContainer>
-        <SelectableList
-          selectableListInstanceId={dropdownId}
-          focusId={dropdownId}
-          selectableItemIdArray={filteredColorOptions.map(
-            (colorOption) => colorOption.id,
-          )}
-        >
-          <ChartColorPaletteOption
-            selectedItemId={selectedItemId}
-            currentColor={currentColor}
-            onSelectColor={handleSelectColor}
-          />
-
-          {regularColorOptions.length > 0 && (
-            <>
-              <DropdownMenuSeparator />
-
-              {regularColorOptions.map((colorOption) => (
-                <ChartColorGradientOption
-                  key={colorOption.id}
-                  colorOption={colorOption}
-                  selectedItemId={selectedItemId}
-                  currentColor={currentColor}
-                  onSelectColor={handleSelectColor}
-                />
-              ))}
-            </>
-          )}
-        </SelectableList>
-      </DropdownMenuItemsContainer>
-    </>
+    <ThemeColorPickerMenu
+      selectedColor={currentColor === 'auto' ? undefined : currentColor}
+      onSelectColor={(color) =>
+        updateCurrentWidgetConfig({ configToUpdate: { color } })
+      }
+      pinnedOptionLabel={t`Default palette`}
+      pinnedOptionStartIcon={<MulticolorSample />}
+      isPinnedOptionSelected={currentColor === 'auto'}
+      onSelectPinnedOption={() =>
+        updateCurrentWidgetConfig({ configToUpdate: { color: 'auto' } })
+      }
+    />
   );
 };

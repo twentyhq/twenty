@@ -1,0 +1,17 @@
+import { gql } from '@apollo/client';
+
+export const GET_INBOX_CHANNEL_SUMMARIES = gql`
+  query GetAgentChatChannelSummaries {
+    agentChatChannelSummaries {
+      channelId
+      openCount
+      needsInputCount
+      mentionedCount
+      assignedToMeCount
+      assignedCount
+      unassignedCount
+      snoozedCount
+      doneCount
+    }
+  }
+`;

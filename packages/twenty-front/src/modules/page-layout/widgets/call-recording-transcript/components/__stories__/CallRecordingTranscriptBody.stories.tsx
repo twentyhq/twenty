@@ -29,6 +29,7 @@ import {
   PageLayoutType,
   WidgetConfigurationType,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { CallRecordingStatus } from '~/generated/graphql';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -73,6 +74,7 @@ const pageLayoutWithTranscriptWidget: PageLayout = {
   name: 'Calendar Event Layout',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
+  width: PageLayoutWidth.WIDE,
   applicationId: '',
   isSystemSideEffect: false,
   objectMetadataId: null,
@@ -259,6 +261,11 @@ const audioCallRecording: WidgetCallRecordingCandidate = {
       url: MOCK_CALL_RECORDING_AUDIO_DATA_URI,
     },
   ],
+};
+
+const recordedPendingTranscriptCallRecording: WidgetCallRecordingCandidate = {
+  ...recordedCallRecording,
+  transcript: { status: 'PENDING' },
 };
 
 const unplayableRecordedCallRecording: WidgetCallRecordingCandidate = {
@@ -471,6 +478,42 @@ export const WithVideo: Story = {
         canvasElement.querySelector('[aria-current="true"]'),
       ).not.toBeInTheDocument(),
     );
+  },
+};
+
+export const WithVideoInWideWidget: Story = {
+  args: {
+    callRecording: recordedCallRecording,
+    loading: false,
+    error: undefined,
+    restriction: undefined,
+  },
+  parameters: {
+    callRecordingWidgetWidth: 1200,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const transcriptRegion = await canvas.findByRole('region', {
+      name: 'Transcript',
+    });
+
+    expect(transcriptRegion.getBoundingClientRect().height).toBeGreaterThan(0);
+  },
+};
+
+export const WithVideoPendingTranscript: Story = {
+  args: {
+    callRecording: recordedPendingTranscriptCallRecording,
+    loading: false,
+    error: undefined,
+    restriction: undefined,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('Preparing Transcript');
+
+    expect(canvasElement.querySelector('video')).toBeInTheDocument();
   },
 };
 
@@ -813,7 +856,7 @@ export const Loading: Story = {
   },
   play: async ({ canvasElement }) => {
     await waitFor(() => {
-      expect(canvasElement.querySelector('[data-skeleton]')).toBeVisible();
+      expect(canvasElement.querySelector('[aria-busy="true"]')).toBeVisible();
     });
   },
 };

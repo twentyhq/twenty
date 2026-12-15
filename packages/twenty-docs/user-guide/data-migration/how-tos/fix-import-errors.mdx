@@ -3,6 +3,8 @@ title: Fix Import Errors
 description: Complete troubleshooting guide for resolving CSV import errors.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## Overview
 
 Import not working? This guide helps you identify and fix common import errors step by step.
@@ -26,7 +28,7 @@ Click on a highlighted row to see the specific error message. Common error types
 
 | Error Message | What It Means |
 |---------------|---------------|
-| Duplicate values highlighted in yellow | Value already exists in Twenty or appears twice in your file |
+| `This {column} value already exists in your import data` | A unique value appears twice in your file |
 | `{field} is not a valid {type}` (hover on yellow cell) | Data doesn't match expected format |
 | Required field highlighted | A required field is empty |
 | `Can't connect to {object}. No unique record found...` (import fails) | Referenced record doesn't exist |
@@ -44,9 +46,7 @@ Follow the specific instructions below for each error type.
 Rows with duplicate values are **highlighted in yellow** in the import UI before the import starts.
 
 ### What It Means
-A unique field (email, domain) either:
-- Already exists in Twenty
-- Appears twice in your file
+A unique field (email, domain) appears twice in your file. A value that already exists in Twenty is not flagged: the import updates the existing record instead.
 
 ### How to Fix
 
@@ -83,7 +83,7 @@ Before importing:
 <Warning>
 **Soft-deleted records count toward uniqueness.**
 
-Check Command Menu → See deleted records. Records there still enforce uniqueness. Permanently delete them or restore and update.
+Check Command Menu → See deleted [Object]. If a row has the same unique value as a deleted record, the import restores that record with the new data. Permanently delete it first if you don't want it back.
 </Warning>
 
 For more details: [Uniqueness Constraints](/user-guide/data-migration/capabilities/uniqueness-constraints)
@@ -114,16 +114,14 @@ The data doesn't match the expected format for that field type.
 ```
 
 #### Domain
-**Problem:** Inconsistent format may cause duplicates
-**Solution:** Use `https://domain.com` format (recommended)
+**Problem:** None for the format itself
+**Solution:** Any of these work. The Companies **Domain Name** field stores only the domain, so all of them are imported as `acme.com`
 
 ```
-⚠️ acme.com         (valid, but not recommended)
-⚠️ www.acme.com     (valid, but not recommended)
-✅ https://acme.com  (recommended)
+✓ acme.com
+✓ www.acme.com
+✓ https://acme.com
 ```
-
-<Note>All formats are valid, but `https://domain.com` is recommended because it matches the format used by email/calendar sync. Using other formats may create duplicate companies.</Note>
 
 #### Date
 **Problem:** Unrecognized date format
@@ -131,7 +129,7 @@ The data doesn't match the expected format for that field type.
 
 ```
 ✓ 2024-03-15        (YYYY-MM-DD)
-❌ 03/15/2024        (MM/DD/YYYY)
+✓ 03/15/2024        (MM/DD/YYYY)
 ❌ 15/03/2024        (DD/MM/YYYY)
 ```
 
@@ -147,30 +145,24 @@ The data doesn't match the expected format for that field type.
 
 #### Boolean
 **Problem:** Wrong boolean value
-**Solution:** Use uppercase `TRUE` or `FALSE`
+**Solution:** Use `true` or `false` (`yes` and `no` also work, in any case). Any other value is imported as `false`
 
 ```
-❌ true
-❌ yes
 ❌ 1
-✓ TRUE
+✓ true
 ✓ FALSE
+✓ yes
 ```
 
 #### Select / Multi-Select
 **Problem:** Value doesn't match existing options
-**Solution:** Use **API names**, not display labels
+**Solution:** Use the option **API name** or its exact display label, or match the value to an option by hand in the column mapping step
 
 How to find API names:
 1. Go to **Settings → Data Model**
 2. Select the object and field
-3. Enable **Advanced mode** (toggle at bottom right)
-4. Use the API name (e.g., `OPTION_1`, not "Option 1")
-
-```
-❌ High Priority
-✓ HIGH_PRIORITY
-```
+3. Open the **⋮** menu next to **Options** and choose **Show API values**
+4. Use the API name (e.g., `OPTION_1`)
 
 #### Currency
 **Problem:** Missing amount or currency code
@@ -247,7 +239,7 @@ You're trying to link to a record that doesn't exist in Twenty.
 **Option 2: Fix the reference value**
 1. Check the reference value in your file
 2. Ensure it exactly matches an existing record
-3. Verify format: domains should be `https://domain.com`
+3. For Companies, reference the **Domain Name** (not its label)
 
 **Option 3: Remove the relation**
 1. Clear the cell to import without the relation
@@ -262,7 +254,6 @@ You're trying to link to a record that doesn't exist in Twenty.
 
 2. **Verify reference values:**
    - Export parent records to get exact identifiers
-   - Use domain format `https://domain.com`
    - Check for typos and case sensitivity
 
 <Warning>
@@ -356,11 +347,10 @@ Avoid errors by checking these before importing:
 <Check>No duplicate emails (for People)</Check>
 <Check>No duplicate domains (for Companies)</Check>
 <Check>All dates use consistent format</Check>
-<Check>All domains use `https://domain.com` format</Check>
 
 ### Field Formats
-<Check>Boolean fields use `TRUE` or `FALSE` (uppercase)</Check>
-<Check>Select fields use API names, not display labels</Check>
+<Check>Boolean fields use `true` or `false`</Check>
+<Check>Select fields use API names or exact display labels</Check>
 <Check>Phone fields have all required columns</Check>
 <Check>Currency fields have both Amount and Currency Code</Check>
 
@@ -387,3 +377,5 @@ If you've tried the above solutions:
    - [Uniqueness Constraints](/user-guide/data-migration/capabilities/uniqueness-constraints)
    - [Import Relations](/user-guide/data-migration/capabilities/import-relations)
    - [Error Handling](/user-guide/data-migration/capabilities/error-handling)
+
+<PageBanner illustration="card-page-bug-requests" />

@@ -1,11 +1,11 @@
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
-import { isDefined } from 'twenty-shared/utils';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
-import { isNavigationMenuItemFolder } from '@/navigation-menu-item/common/utils/isNavigationMenuItemFolder';
+import { filterReadableNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterReadableNavigationMenuItems';
 import { isNavigationMenuItemReadable } from '@/navigation-menu-item/common/utils/isNavigationMenuItemReadable';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
+import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 
@@ -24,26 +24,23 @@ export const useReadableNavigationMenuItems = ({
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const views = useAtomStateValue(viewsSelector);
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
+  const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
 
   const isItemReadable = (item: NavigationMenuItem) =>
     isNavigationMenuItemReadable({
       item,
+      permissionFlagMap,
       objectMetadataItems,
       views,
       objectPermissionsByObjectMetadataId,
     });
 
-  const filteredFolderChildrenById = new Map<string, NavigationMenuItem[]>();
-  for (const [folderId, children] of folderChildrenById) {
-    filteredFolderChildrenById.set(folderId, children.filter(isItemReadable));
-  }
-
-  const filteredTopLevelItems = topLevelItems.filter((item) =>
-    isNavigationMenuItemFolder(item)
-      ? isDefined(item.userWorkspaceId) ||
-        (filteredFolderChildrenById.get(item.id) ?? []).length > 0
-      : isItemReadable(item),
-  );
+  const { filteredTopLevelItems, filteredFolderChildrenById } =
+    filterReadableNavigationMenuItems({
+      topLevelItems,
+      folderChildrenById,
+      isItemReadable,
+    });
 
   const displayTopLevelItems = isLayoutCustomizationModeEnabled
     ? topLevelItems

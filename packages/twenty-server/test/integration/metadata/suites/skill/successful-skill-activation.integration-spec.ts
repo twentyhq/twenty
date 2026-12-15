@@ -10,7 +10,7 @@ describe('Skill activation should succeed', () => {
     const { data } = await createSkill({
       expectToFail: false,
       input: {
-        name: 'testSkillForActivation',
+        name: 'test-skill-for-activation',
         label: 'Test Skill For Activation',
         content: 'Test content',
       },
@@ -30,7 +30,7 @@ describe('Skill activation should succeed', () => {
     const { data } = await createSkill({
       expectToFail: false,
       input: {
-        name: 'activeByDefaultSkill',
+        name: 'active-by-default-skill',
         label: 'Active By Default Skill',
         content: 'Test content',
       },
@@ -41,7 +41,6 @@ describe('Skill activation should succeed', () => {
     expect(data.createSkill).toMatchObject({
       id: skillId,
       isActive: true,
-      isCustom: true,
     });
 
     await deleteSkill({

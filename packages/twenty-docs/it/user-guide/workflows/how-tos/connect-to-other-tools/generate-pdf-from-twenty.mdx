@@ -3,9 +3,11 @@ title: Genera un PDF da Twenty
 description: Crea un flusso di lavoro per generare e allegare un PDF (ad esempio un preventivo) a un record.
 ---
 
-Genera o recupera automaticamente un PDF e allegalo a un record in Twenty. Questo viene comunemente utilizzato per creare preventivi, fatture o report collegati ad Aziende, Opportunità o altri oggetti.
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
+
+Genera o recupera automaticamente un PDF e allegalo a un record in Twenty. Questo viene comunemente utilizzato per creare preventivi, fatture o report collegati ad Aziende, Opportunità o altri oggetti.
 
 Questo flusso di lavoro usa un **Attivatore manuale** così gli utenti possono generare un PDF su richiesta per qualsiasi record selezionato. Una **Funzione logica** gestisce:
 
@@ -13,42 +15,42 @@ Questo flusso di lavoro usa un **Attivatore manuale** così gli utenti possono g
 2. Caricare il file su Twenty
 3. Creare un allegato collegato al record
 
-## Prerequisiti
+## Prerequisiti {#prerequisites}
 
 Prima di configurare il flusso di lavoro:
 
-1. **Crea una chiave API**: vai su **Impostazioni → API** e crea una nuova chiave API. Avrai bisogno di questo token per la Funzione Logica.
+1. **Crea una chiave API**: vai su **Impostazioni → Sviluppatori → API** e crea una nuova chiave API. Avrai bisogno di questo token per la Funzione Logica.
 2. **Configura un servizio di generazione PDF** (opzionale): se vuoi generare dinamicamente PDF (ad es. preventivi), usa un servizio come Carbone, PDFMonkey o DocuSeal per creare il PDF e ottenere un URL di download.
 
-## Configurazione passo-passo
+## Configurazione passo-passo {#step-by-step-setup}
 
-### Passaggio 1: Configura il trigger
+### Passaggio 1: Configura il trigger {#step-1-configure-the-trigger}
 
 1. Vai su **Flussi di lavoro** e crea un nuovo flusso di lavoro
-2. Seleziona **Attivatore manuale**
+2. Seleziona **Lancia manualmente** come trigger, con **Single** disponibilità
 3. Scegli l'oggetto a cui vuoi allegare i PDF (ad es. **Company** o **Opportunity**)
 
 <Tip>
 Con un Trigger manuale, gli utenti possono eseguire questo flusso di lavoro utilizzando un pulsante che appare in alto a destra una volta selezionato un record: questo esegue il flusso di lavoro per generare e allegare un PDF.
 </Tip>
 
-### Passaggio 2: aggiungi una Funzione logica
+### Passaggio 2: aggiungi una Funzione logica {#step-2-add-a-logic-function}
 
 1. Aggiungi un'azione **Codice** (Funzione logica)
 2. Crea una nuova funzione con il codice seguente
 3. Configura i parametri di input
 
-#### Parametri di input
+#### Parametri di input {#input-parameters}
 
-| Parametro   | Valore                  |
-| ----------- | ----------------------- |
-| `companyId` | `{{trigger.object.id}}` |
+| Parametro   | Valore                   |
+| ----------- | ------------------------ |
+| `companyId` | `{{trigger.payload.id}}` |
 
 <Note>
 Se alleghi a un oggetto diverso (Person, Opportunity, ecc.), rinomina di conseguenza il parametro (ad es. `personId`, `opportunityId`) e aggiorna la funzione logica.
 </Note>
 
-#### Codice della Funzione logica
+#### Codice della Funzione logica {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -62,7 +64,7 @@ export const main = async (
   const metadataGraphqlEndpoint = 'https://api.twenty.com/metadata';
   const dataGraphqlEndpoint = 'https://api.twenty.com/graphql';
 
-  // Replace with your API key from Settings → APIs
+  // Replace with your API key from Settings → Developers → API
   const authToken = 'YOUR_API_KEY';
 
   // Replace with your PDF URL
@@ -100,51 +102,109 @@ export const main = async (
   const response = await fetch(metadataGraphqlEndpoint, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${authToken}`
+        Authorization: `Bearer ${authToken}`,
+        'Content-Type': 'application/json',
       },
-      body: {
+      body: JSON.stringify({
         query: fieldMetadataIdQuery,
-      }
+      }),
     });
   const result = await response.json();
   const uploadFileFieldMetadataId = result.data.objects.edges.find(object => object.node.nameSingular === 'attachment').node.fieldsList.find(field => field.name === 'file').id;
 
-  // Step 3: Upload the file via GraphQL multipart upload
-  const uploadMutation = `
-    mutation UploadFilesFieldFile($file: Upload!, $fieldMetadataId: String!) {
-      uploadFilesFieldFile(file: $file, fieldMetadataId: $fieldMetadataId) {
+  // Step 3: Request an upload URL for the file
+  const createFileUploadMutation = `
+    mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) {
+      createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) {
+        fileId
+        uploadUrl
+        contentType
+      }
+    }
+  `;
+
+  const createFileUploadResponse = await fetch(metadataGraphqlEndpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${authToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      query: createFileUploadMutation,
+      variables: {
+        filename,
+        size: pdfFile.size,
+        fileFolder: 'FilesField',
+        fieldMetadataId: uploadFileFieldMetadataId,
+      },
+    }),
+  });
+
+  if (!createFileUploadResponse.ok) {
+    throw new Error(`Upload failed with status ${createFileUploadResponse.status}`);
+  }
+
+  const createFileUploadResult = await createFileUploadResponse.json();
+
+  if (createFileUploadResult.errors?.length) {
+    throw new Error(`Upload failed: ${createFileUploadResult.errors[0].message}`);
+  }
+
+  const uploadTarget = createFileUploadResult.data?.createFileUpload;
+
+  if (!uploadTarget) {
+    throw new Error('No upload target returned from createFileUpload');
+  }
+
+  const { fileId, uploadUrl, contentType } = uploadTarget;
+
+  // Step 4: Send the file bytes to the upload URL
+  const putResponse = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': contentType },
+    body: pdfFile,
+  });
+
+  if (!putResponse.ok) {
+    throw new Error(`Upload failed with status ${putResponse.status}`);
+  }
+
+  // Step 5: Confirm the upload so the file becomes usable
+  const completeFileUploadMutation = `
+    mutation CompleteFileUpload($fileId: String!) {
+      completeFileUpload(fileId: $fileId) {
         id
       }
     }
   `;
 
-  const uploadForm = new FormData();
-  uploadForm.append('operations', JSON.stringify({
-    query: uploadMutation,
-    variables: { file: null, fieldMetadataId: uploadFileFieldMetadataId },
-  }));
-  uploadForm.append('map', JSON.stringify({ '0': ['variables.file'] }));
-  uploadForm.append('0', pdfFile);
-
-  const uploadResponse = await fetch(metadataGraphqlEndpoint, {
+  const completeFileUploadResponse = await fetch(metadataGraphqlEndpoint, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${authToken}` },
-    body: uploadForm,
+    headers: {
+      Authorization: `Bearer ${authToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      query: completeFileUploadMutation,
+      variables: { fileId },
+    }),
   });
 
-  const uploadResult = await uploadResponse.json();
-
-  if (uploadResult.errors?.length) {
-    throw new Error(`Upload failed: ${uploadResult.errors[0].message}`);
+  if (!completeFileUploadResponse.ok) {
+    throw new Error(`Upload failed with status ${completeFileUploadResponse.status}`);
   }
 
-  const fileId = uploadResult.data?.uploadFilesFieldFile?.id;
+  const completeFileUploadResult = await completeFileUploadResponse.json();
 
-  if (!fileId) {
-    throw new Error('No file id returned from upload');
+  if (completeFileUploadResult.errors?.length) {
+    throw new Error(`Upload failed: ${completeFileUploadResult.errors[0].message}`);
   }
 
-  // Step 4: Create the attachment linked to the company
+  if (!completeFileUploadResult.data?.completeFileUpload?.id) {
+    throw new Error('No file id returned from completeFileUpload');
+  }
+
+  // Step 6: Create the attachment linked to the company
   const attachmentMutation = `
     mutation CreateOneAttachment($data: AttachmentCreateInput!) {
       createAttachment(data: $data) {
@@ -187,9 +247,9 @@ export const main = async (
 };
 ```
 
-### Passaggio 3: personalizza per il tuo caso d'uso
+### Passaggio 3: personalizza per il tuo caso d'uso {#step-3-customize-for-your-use-case}
 
-#### Per allegare a un oggetto diverso
+#### Per allegare a un oggetto diverso {#to-attach-to-a-different-object}
 
 Sostituisci `targetCompanyId` con il campo appropriato:
 
@@ -202,7 +262,7 @@ Sostituisci `targetCompanyId` con il campo appropriato:
 
 Aggiorna sia il parametro della funzione sia l'oggetto `variables.data` nella mutation dell'allegato.
 
-#### Per usare un URL PDF dinamico
+#### Per usare un URL PDF dinamico {#to-use-a-dynamic-pdf-url}
 
 Se usi un servizio di generazione PDF, puoi:
 
@@ -218,28 +278,27 @@ export const main = async (
 };
 ```
 
-### Passaggio 4: Testa e attiva
+### Passaggio 4: Testa e attiva {#step-4-test-and-activate}
 
-1. Salva il flusso di lavoro
+1. Attivare il flusso di lavoro (i flussi di lavoro manuali appaiono solo sui record una volta attivati)
 2. Vai a un record di Company
-3. Fai clic sul menu **⋮** e seleziona il tuo flusso di lavoro
+3. Esegui il flusso di lavoro dal menu dei comandi (`Cmd+K`), o dal suo pulsante nella barra superiore se la **Navbar del trigger** è impostata su Pinned
 4. Controlla la sezione **Attachments** nel record per verificare che il PDF sia stato allegato
-5. Attiva il flusso di lavoro
 
-## Integrazione con servizi di generazione PDF
+## Integrazione con servizi di generazione PDF {#combining-with-pdf-generation-services}
 
 Per creare preventivi o fatture dinamici:
 
-### Esempio: Genera preventivo → Allega PDF
+### Esempio: Genera preventivo → Allega PDF {#example-generate-quote-→-attach-pdf}
 
 | Passaggio | Azione                       | Scopo                                                    |
 | --------- | ---------------------------- | -------------------------------------------------------- |
 | 1         | Attivatore manuale (Company) | L'utente avvia l'operazione su un record                 |
-| 2         | Cerca record                 | Ottieni i dettagli di Opportunity o delle righe articolo |
+| 2         | Cerca Record                 | Ottieni i dettagli di Opportunity o delle righe articolo |
 | 3         | Richiesta HTTP               | Chiama l'API di generazione PDF con i dati del record    |
 | 4         | Funzione logica              | Scarica e allega il PDF generato                         |
 
-### Servizi di generazione PDF più diffusi
+### Servizi di generazione PDF più diffusi {#popular-pdf-generation-services}
 
 * **Carbone** - Generazione di documenti basata su modelli
 * **PDFMonkey** - Creazione dinamica di PDF da modelli
@@ -248,7 +307,7 @@ Per creare preventivi o fatture dinamici:
 
 Ogni servizio fornisce un'API che restituisce un URL PDF, che puoi poi passare alla Funzione Logica.
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 | Problema                               | Soluzione                                                                                |
 | -------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -256,8 +315,10 @@ Ogni servizio fornisce un'API che restituisce un URL PDF, che puoi poi passare a
 | "Caricamento non riuscito"             | Verifica che la tua chiave API sia valida e abbia i permessi di scrittura                |
 | "Creazione dell'allegato non riuscita" | Assicurati che il nome del campo ID dell'oggetto corrisponda all'oggetto di destinazione |
 
-## Correlati
+## Correlati {#related}
 
 * [Trigger dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-triggers)
 * [Funzioni logiche](/it/user-guide/workflows/capabilities/workflow-actions#code)
 * [Genera un preventivo o una fattura da Twenty](/it/user-guide/workflows/how-tos/connect-to-other-tools/generate-quote-or-invoice-from-twenty)
+
+<PageBanner illustration="card-page-tutorial-documents" />

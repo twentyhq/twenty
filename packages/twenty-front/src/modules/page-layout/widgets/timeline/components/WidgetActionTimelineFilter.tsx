@@ -11,12 +11,15 @@ import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconFilter, IconFilterOff, useIcons } from 'twenty-ui/icon';
+import { IconFilter, IconFilterOff } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { normalizeSearchText } from 'twenty-ui/utilities';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 export const WidgetActionTimelineFilter = () => {
   const { t } = useLingui();
   const targetRecord = useTargetRecord();
+  const dropdownId = usePanePageScopedId(`timeline-filter-${targetRecord.id}`);
   const { getIcon } = useIcons();
   const [searchInputValue, setSearchInputValue] = useState('');
 
@@ -65,7 +68,7 @@ export const WidgetActionTimelineFilter = () => {
 
   return (
     <DropdownRoot
-      dropdownId={`timeline-filter-${targetRecord.id}`}
+      dropdownId={dropdownId}
       type="picker"
       multiple
       onOpenChange={(open) => {

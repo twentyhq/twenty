@@ -1,0 +1,1 @@
+export const LEGACY_AGENT_CHAT_THREAD_OBJECT_NAME_SINGULAR = 'agentChatThread';

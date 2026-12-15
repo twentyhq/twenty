@@ -30,9 +30,9 @@ type SlackTeamClaimLookup =
   | { isReadable: true; claimedWorkspaceId: string | null }
   | { isReadable: false };
 
-const probeSlackAuth = async (
-  slackClient: WebClient,
-): Promise<SlackAuthProbe> => {
+const probeSlackAuth = async (slackClient: {
+  auth: Pick<WebClient['auth'], 'test'>;
+}): Promise<SlackAuthProbe> => {
   try {
     const authResult = await slackClient.auth.test();
 
@@ -80,9 +80,10 @@ export const resolveSlackConnectionHealth = async ({
   slackClient,
   connectionId,
 }: {
-  slackClient: WebClient;
+  slackClient: { auth: Pick<WebClient['auth'], 'test'> };
   connectionId: string;
 }): Promise<SlackConnectionHealthReport> => {
+  const currentWorkspaceIdPromise = fetchCurrentWorkspaceId();
   const authProbe = await probeSlackAuth(slackClient);
 
   if (!authProbe.isAuthenticated) {
@@ -109,7 +110,7 @@ export const resolveSlackConnectionHealth = async ({
 
   const [teamClaim, currentWorkspaceId] = await Promise.all([
     readSlackTeamClaim(installedSlackTeamId),
-    fetchCurrentWorkspaceId(),
+    currentWorkspaceIdPromise,
   ]);
 
   if (!teamClaim.isReadable) {

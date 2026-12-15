@@ -1,7 +1,11 @@
 ---
 title: Key rotation
-icon: "rotate"
+description: Rotate the JWT signing keys and the at-rest encryption key.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Overview
 
 Twenty has two independent key families:
 
@@ -22,7 +26,7 @@ Set `SIGNING_KEY_ROTATION_DAYS` to opt in: a daily cron then issues a new curren
 
 ### Revoke a key (leak / emergency only)
 
-**Settings → Admin Panel → Signing keys → Revoke** on a non-current row. Wipes the encrypted private material, sets `revokedAt`, and rejects every existing token signed under that `kid`.
+**Settings → Admin Panel → Health → Signing Keys → Revoke** on the key's row. Wipes the encrypted private material, sets `revokedAt`, and rejects every existing token signed under that `kid`. If you revoke the current key, a new one is generated automatically on the next request and users may need to sign in again.
 
 ## Rotate `ENCRYPTION_KEY`
 
@@ -41,7 +45,7 @@ Every encrypted value is wrapped as `enc:v2:<keyId>:<payload>`, where `<keyId>` 
    ```bash
    docker exec -it {server_container} yarn command:prod secret-encryption:rotate
    ```
-   The command walks six sites (`connected-account-tokens`, `application-variable`, `application-registration-variable`, `signing-key-private-keys`, `sensitive-config-storage`, `totp-secrets`). A SQL filter skips rows already on the new `<keyId>`, so the command is idempotent: interrupt and re-run as needed. Exits non-zero if any row fails — re-run to retry.
+   The command walks nine sites (`application-registration-variable`, `application-variable`, `connected-account-access-token`, `connected-account-refresh-token`, `connected-account-connection-parameters`, `signing-key-private-key`, `totp-secret`, `user-application-variable-value`, `sensitive-config-storage`). A SQL filter skips rows already on the new `<keyId>`, so the command is idempotent: interrupt and re-run as needed. Exits non-zero if any row fails — re-run to retry.
 
    | Flag | Description |
    | --- | --- |
@@ -54,3 +58,5 @@ Every encrypted value is wrapped as `enc:v2:<keyId>:<payload>`, where `<keyId>` 
 ## Legacy `APP_SECRET` support
 
 Older instances that never set `ENCRYPTION_KEY` use `APP_SECRET` as the at-rest encryption key (and as the session-cookie secret, derived from it). This path is preserved for backward compatibility but is **deprecated** — set a dedicated `ENCRYPTION_KEY` and follow the rotation procedure above to migrate off it. `APP_SECRET` itself stays in use to verify legacy HS256 access tokens.
+
+<PageBanner illustration="card-page-sso" />

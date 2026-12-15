@@ -45,7 +45,7 @@ const getStatusTag = (
     return { text: t`Revoked`, color: 'red' };
   }
 
-  if (signingKey.isCurrent === true) {
+  if (signingKey.isCurrent) {
     return { text: t`Current`, color: 'green' };
   }
 
@@ -187,7 +187,7 @@ export const SettingsAdminSigningKeysTable = () => {
       </Table>
       <SettingsAdminRevokeSigningKeyConfirmationModal
         modalInstanceId={REVOKE_MODAL_ID}
-        isCurrent={selectedSigningKey?.isCurrent === true}
+        isCurrent={selectedSigningKey?.isCurrent ?? false}
         onConfirm={handleConfirmRevoke}
         onClose={() => setSelectedSigningKey(null)}
       />

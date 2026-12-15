@@ -1,3 +1,4 @@
+import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
 import { Tabs } from 'twenty-ui/primitives/navigation';
 import { Text } from 'twenty-ui/primitives/typography';
@@ -32,7 +33,7 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 
 const StyledContainer = styled.div<{ containerWidth: number }>`
@@ -66,8 +67,8 @@ const createInitialTabs = (): PageLayoutTab[] => [
     icon: 'IconPlus',
     pageLayoutId: 'test-layout',
     widgets: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: MOCKED_DATE,
+    updatedAt: MOCKED_DATE,
     deletedAt: null,
   },
   {
@@ -81,8 +82,8 @@ const createInitialTabs = (): PageLayoutTab[] => [
     position: 1,
     pageLayoutId: 'test-layout',
     widgets: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: MOCKED_DATE,
+    updatedAt: MOCKED_DATE,
     deletedAt: null,
   },
   {
@@ -96,8 +97,8 @@ const createInitialTabs = (): PageLayoutTab[] => [
     position: 2,
     pageLayoutId: 'test-layout',
     widgets: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: MOCKED_DATE,
+    updatedAt: MOCKED_DATE,
     deletedAt: null,
   },
 ];
@@ -156,8 +157,8 @@ const PageLayoutTabListPlayground = ({
             position: nextIndex,
             pageLayoutId: 'test-layout',
             widgets: [],
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
+            createdAt: MOCKED_DATE,
+            updatedAt: MOCKED_DATE,
             deletedAt: null,
           },
         ],
@@ -255,6 +256,7 @@ const meta: Meta<typeof PageLayoutTabListPlayground> = {
       {
         ...draft,
         applicationId: '',
+        width: PageLayoutWidth.WIDE,
         universalIdentifier: 'instance-id',
         isSystemSideEffect: false,
         createdAt: '2026-08-01T00:00:00.000Z',
@@ -328,7 +330,9 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     const tabList = await canvas.findByRole('tablist');
 
-    expect(getComputedStyle(tabList, '::after').display).toBe('none');
+    expect(tabList.getBoundingClientRect().bottom).toBe(
+      tabList.parentElement!.getBoundingClientRect().bottom,
+    );
     expect(getComputedStyle(tabList.parentElement!, '::after').display).toBe(
       args.presentation === 'identifier-bar' ? 'none' : 'block',
     );

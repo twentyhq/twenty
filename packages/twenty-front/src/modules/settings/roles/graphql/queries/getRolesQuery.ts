@@ -49,11 +49,23 @@ export const GET_ROLES = gql`
       fieldPermissions {
         ...FieldPermissionFragment
       }
+      rowLevelPermissionFieldPermissions {
+        ...FieldPermissionFragment
+      }
       rowLevelPermissionPredicates {
         ...RowLevelPermissionPredicateFragment
       }
       rowLevelPermissionPredicateGroups {
         ...RowLevelPermissionPredicateGroupFragment
+      }
+      rowLevelPermissionRules {
+        id
+        objectMetadataId
+        canCreateRecords
+        canReadRecords
+        canUpdateRecords
+        canSoftDeleteRecords
+        canDestroyRecords
       }
     }
   }

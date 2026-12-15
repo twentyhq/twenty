@@ -1,15 +1,15 @@
-import { LinkifiedText } from '@/ui/field/display/components/LinkifiedText/LinkifiedText';
+import { AutoLinkText } from 'twenty-ui/components/data-display';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableBody } from '@/ui/layout/table/components/TableBody';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { styled } from '@linaria/react';
-import { t } from '@lingui/core/macro';
 import { IconButton } from 'twenty-ui/components/input';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { IconX } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { useLingui } from '@lingui/react/macro';
 
 type SettingsApplicationRegistrationRedirectURIsTableProps = {
   redirectUris: string[];
@@ -28,6 +28,7 @@ export const SettingsApplicationRegistrationRedirectURIsTable = ({
   redirectUris,
   updateRedirectUris,
 }: SettingsApplicationRegistrationRedirectURIsTableProps) => {
+  const { t } = useLingui();
   return (
     <>
       {redirectUris.length > 0 && (
@@ -50,7 +51,7 @@ export const SettingsApplicationRegistrationRedirectURIsTable = ({
                   >
                     <TableCell color={themeCssVariables.font.color.primary}>
                       <OverflowingTextWithTooltip
-                        text={<LinkifiedText text={redirectUri} />}
+                        text={<AutoLinkText>{redirectUri}</AutoLinkText>}
                         tooltipContent={redirectUri}
                       />
                     </TableCell>

@@ -1,5 +1,8 @@
 import { askQuestionInputSchema } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/ask-question.pausing-tool';
-import { createAskQuestionTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/ask-question.tool';
+import {
+  createAskQuestionTool,
+  createWorkspaceSetupAskQuestionTool,
+} from 'src/engine/metadata-modules/ai/ai-chat/tools/ask-question.tool';
 
 const QUESTION = {
   header: 'Email type',
@@ -9,10 +12,8 @@ const QUESTION = {
 
 describe('ask_question tool', () => {
   it('drops the obvious-default guidance on workspace setup threads', () => {
-    const standardTool = createAskQuestionTool({
-      isWorkspaceSetupThread: false,
-    });
-    const setupTool = createAskQuestionTool({ isWorkspaceSetupThread: true });
+    const standardTool = createAskQuestionTool();
+    const setupTool = createWorkspaceSetupAskQuestionTool();
 
     expect(standardTool.description).toContain(
       'trivial choices with an obvious default',
@@ -24,13 +25,13 @@ describe('ask_question tool', () => {
   });
 
   it('tells the model to ask several questions as several calls', () => {
-    const tool = createAskQuestionTool({ isWorkspaceSetupThread: false });
+    const tool = createAskQuestionTool();
 
     expect(tool.description).toContain('call it once per question');
   });
 
   it('execute echoes the question with a pending status', async () => {
-    const tool = createAskQuestionTool({ isWorkspaceSetupThread: false });
+    const tool = createAskQuestionTool();
 
     expect(await tool.execute(QUESTION)).toEqual({
       success: true,

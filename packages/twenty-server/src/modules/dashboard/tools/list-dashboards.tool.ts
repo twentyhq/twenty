@@ -1,10 +1,12 @@
+import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
-import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
-import {
-  type DashboardToolContextWithPermissions,
-  type DashboardToolDependencies,
-} from 'src/modules/dashboard/tools/types/dashboard-tool-dependencies.type';
+import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
+import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 const listDashboardsSchema = z.object({
   limit: z
@@ -16,27 +18,35 @@ const listDashboardsSchema = z.object({
     .describe('Maximum number of dashboards to return (default: 20, max: 100)'),
 });
 
-export const createListDashboardsTool = (
-  deps: Pick<DashboardToolDependencies, 'workspaceOrmManager'>,
-  context: DashboardToolContextWithPermissions,
-) => ({
-  name: 'list_dashboards' as const,
+@DefineTool({
+  name: 'list_dashboards',
   description: `List all dashboards in the workspace. Use get_dashboard to retrieve full layout structure.`,
-  inputSchema: listDashboardsSchema,
-  execute: async (parameters: { limit?: number }) => {
+  category: ToolCategory.PAGE_LAYOUT,
+  accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
+  icon: 'IconAppWindow',
+  isReadOnly: true,
+})
+export class ListDashboardsTool extends BaseTool<typeof listDashboardsSchema> {
+  readonly inputSchema = listDashboardsSchema;
+
+  constructor(private readonly workspaceOrmManager: WorkspaceOrmManager) {
+    super();
+  }
+
+  async execute({
+    input: parameters,
+    context,
+  }: ToolExecuteArgs<typeof listDashboardsSchema>): Promise<ToolOutput> {
     try {
       const limit = parameters.limit ?? 20;
-      const authContext = buildSystemAuthContext(context.workspaceId);
 
       const dashboards =
-        await deps.workspaceOrmManager.executeInWorkspaceContext(async () => {
-          const repo = deps.workspaceOrmManager.getRepository(
-            'dashboard',
-            context.rolePermissionConfig,
-          );
+        await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+          const repository =
+            this.workspaceOrmManager.getRepository('dashboard');
 
-          return repo.find({ take: limit, order: { position: 'ASC' } });
-        }, authContext);
+          return repository.find({ take: limit, order: { position: 'ASC' } });
+        }, context.authContext);
 
       const dashboardList = dashboards.map((d) => ({
         id: d.id,
@@ -58,5 +68,5 @@ export const createListDashboardsTool = (
         error: error.message,
       };
     }
-  },
-});
+  }
+}

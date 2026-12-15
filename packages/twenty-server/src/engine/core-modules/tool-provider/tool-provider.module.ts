@@ -1,124 +1,115 @@
 import { Module } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
+import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { FilesFieldModule } from 'src/engine/core-modules/file/files-field/files-field.module';
 import { RecordCrudModule } from 'src/engine/core-modules/record-crud/record-crud.module';
 import { TOOL_PROVIDERS } from 'src/engine/core-modules/tool-provider/constants/tool-providers.token';
 import { ActionToolProvider } from 'src/engine/core-modules/tool-provider/providers/action-tool.provider';
-import { DashboardToolProvider } from 'src/engine/core-modules/tool-provider/providers/dashboard-tool.provider';
 import { DatabaseToolProvider } from 'src/engine/core-modules/tool-provider/providers/database-tool.provider';
 import { LogicFunctionToolProvider } from 'src/engine/core-modules/tool-provider/providers/logic-function-tool.provider';
-import { MetadataToolProvider } from 'src/engine/core-modules/tool-provider/providers/metadata-tool.provider';
-import { NavigationMenuItemToolProvider } from 'src/engine/core-modules/tool-provider/providers/navigation-menu-item-tool.provider';
-import { RoleToolProvider } from 'src/engine/core-modules/tool-provider/providers/role-tool.provider';
-import { ViewToolProvider } from 'src/engine/core-modules/tool-provider/providers/view-tool.provider';
-import { WebhookToolProvider } from 'src/engine/core-modules/tool-provider/providers/webhook-tool.provider';
-import { WorkflowToolProvider } from 'src/engine/core-modules/tool-provider/providers/workflow-tool.provider';
+import { McpToolProvider } from 'src/engine/core-modules/tool-provider/providers/mcp-tool.provider';
+import { DefinedToolRegistryService } from 'src/engine/core-modules/tool-provider/services/defined-tool-registry.service';
 import { RecordFilesResolverService } from 'src/engine/core-modules/tool-provider/services/record-files-resolver.service';
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
 import { ToolModule } from 'src/engine/core-modules/tool/tool.module';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
+import { McpServerToolsModule } from 'src/engine/metadata-modules/mcp-server/tools/mcp-server-tools.module';
+import { ApplicationToolsModule } from 'src/engine/core-modules/application/application-tools/application-tools.module';
+import { SkillToolsModule } from 'src/engine/metadata-modules/skill/tools/skill-tools.module';
+import { AgentToolsModule } from 'src/engine/metadata-modules/ai/ai-agent/tools/agent-tools.module';
+import { AgentChatToolsModule } from 'src/engine/metadata-modules/ai/ai-chat/tools/agent-chat-tools.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
-import { FieldMetadataModule } from 'src/engine/metadata-modules/field-metadata/field-metadata.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
-import { NavigationMenuItemModule } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.module';
-import { ObjectMetadataModule } from 'src/engine/metadata-modules/object-metadata/object-metadata.module';
-import { PermissionsModule } from 'src/engine/metadata-modules/permissions/permissions.module';
-import { RoleModule } from 'src/engine/metadata-modules/role/role.module';
-import { UserRoleModule } from 'src/engine/metadata-modules/user-role/user-role.module';
-import { ViewFieldModule } from 'src/engine/metadata-modules/view-field/view-field.module';
-import { ViewFilterModule } from 'src/engine/metadata-modules/view-filter/view-filter.module';
-import { ViewSortModule } from 'src/engine/metadata-modules/view-sort/view-sort.module';
-import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
-import { WebhookModule } from 'src/engine/metadata-modules/webhook/webhook.module';
+import { McpServerClientModule } from 'src/engine/metadata-modules/mcp-server/mcp-server-client.module';
+import { NavigationMenuItemToolsModule } from 'src/engine/metadata-modules/navigation-menu-item/tools/navigation-menu-item-tools.module';
+import { MetadataToolsModule } from 'src/engine/metadata-modules/object-metadata/tools/metadata-tools.module';
+import { PermissionsModule } from 'src/engine/permissions/permissions.module';
+import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
+import { RecordSharingToolsModule } from 'src/engine/permissions/record-share/tools/record-sharing-tools.module';
+import { SearchToolsModule } from 'src/engine/core-modules/search/tools/search-tools.module';
+import { RelatedRecordPathToolsModule } from 'src/engine/metadata-modules/related-record-path/tools/related-record-path-tools.module';
+import { RoleToolsModule } from 'src/engine/metadata-modules/role/tools/role-tools.module';
+import { WorkspaceMemberToolsModule } from 'src/modules/workspace-member/tools/workspace-member-tools.module';
+import { FrontComponentToolsModule } from 'src/engine/metadata-modules/front-component/tools/front-component-tools.module';
+import { ViewToolsModule } from 'src/engine/metadata-modules/view/tools/view-tools.module';
+import { WebhookToolsModule } from 'src/engine/metadata-modules/webhook/tools/webhook-tools.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { DashboardToolsModule } from 'src/modules/dashboard/tools/dashboard-tools.module';
 import { EmailingModule } from 'src/modules/emailing/emailing.module';
 
 import { ToolIndexResolver } from './resolvers/tool-index.resolver';
 import { ToolRegistryService } from './services/tool-registry.service';
 
-// Workflow and Dashboard tools modules reach AiAgentExecutionModule, which imports this module,
-// so their @Global() modules provide tokens consumed via @Optional() @Inject instead of being imported.
+// Global tokens avoid circular imports through AiAgentExecutionModule.
 
 @Module({
   imports: [
+    DiscoveryModule,
     ApplicationTranslationCatalogModule,
     ToolModule,
     RecordCrudModule,
+    FeatureFlagModule,
     FilesFieldModule,
-    ObjectMetadataModule,
-    FieldMetadataModule,
     PermissionsModule,
-    ViewModule,
-    ViewFieldModule,
-    ViewFilterModule,
-    ViewSortModule,
+    RecordSharingToolsModule,
+    ViewToolsModule,
+    FrontComponentToolsModule,
     WorkspaceCacheModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
-    NavigationMenuItemModule,
-    WebhookModule,
-    RoleModule,
-    UserRoleModule,
+    McpServerClientModule,
+    NavigationMenuItemToolsModule,
+    WebhookToolsModule,
+    RoleToolsModule,
+    WorkspaceMemberToolsModule,
+    RelatedRecordPathToolsModule,
+    AgentToolsModule,
+    McpServerToolsModule,
+    ApplicationToolsModule,
+    SkillToolsModule,
+    AgentChatToolsModule,
+    MetadataToolsModule,
+    SearchToolsModule,
+    DashboardToolsModule,
     EmailingModule,
     TypeOrmModule.forFeature([UserEntity, FileEntity]),
   ],
   providers: [
+    WorkspaceSchemaCardService,
     ToolIndexResolver,
+    DefinedToolRegistryService,
     ToolExecutorService,
     RecordFilesResolverService,
     provideWorkspaceScopedRepository(FileEntity),
     ActionToolProvider,
-    DashboardToolProvider,
     DatabaseToolProvider,
-    MetadataToolProvider,
-    NavigationMenuItemToolProvider,
     LogicFunctionToolProvider,
-    RoleToolProvider,
-    ViewToolProvider,
-    WebhookToolProvider,
-    WorkflowToolProvider,
+    McpToolProvider,
     {
       provide: TOOL_PROVIDERS,
       useFactory: (
         actionProvider: ActionToolProvider,
         databaseProvider: DatabaseToolProvider,
-        metadataProvider: MetadataToolProvider,
         logicFunctionProvider: LogicFunctionToolProvider,
-        navigationMenuItemProvider: NavigationMenuItemToolProvider,
-        roleProvider: RoleToolProvider,
-        viewProvider: ViewToolProvider,
-        webhookProvider: WebhookToolProvider,
-        workflowProvider: WorkflowToolProvider,
-        dashboardProvider: DashboardToolProvider,
+        mcpProvider: McpToolProvider,
       ) => [
         actionProvider,
         databaseProvider,
-        metadataProvider,
         logicFunctionProvider,
-        navigationMenuItemProvider,
-        roleProvider,
-        viewProvider,
-        webhookProvider,
-        workflowProvider,
-        dashboardProvider,
+        mcpProvider,
       ],
       inject: [
         ActionToolProvider,
         DatabaseToolProvider,
-        MetadataToolProvider,
         LogicFunctionToolProvider,
-        NavigationMenuItemToolProvider,
-        RoleToolProvider,
-        ViewToolProvider,
-        WebhookToolProvider,
-        WorkflowToolProvider,
-        DashboardToolProvider,
+        McpToolProvider,
       ],
     },
     ToolRegistryService,
   ],
-  exports: [ToolRegistryService],
+  exports: [ToolRegistryService, WorkspaceSchemaCardService],
 })
 export class ToolProviderModule {}

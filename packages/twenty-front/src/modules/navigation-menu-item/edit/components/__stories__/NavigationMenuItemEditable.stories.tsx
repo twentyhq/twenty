@@ -31,6 +31,16 @@ import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadat
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 
+const SECTION: NavigationMenuItem = {
+  id: 'section',
+  type: NavigationMenuItemType.SECTION,
+  name: 'Workspace',
+  position: 0,
+  isActive: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+};
+
 const ITEMS: NavigationMenuItem[] = ['Docs', 'Status'].map(
   (name, position) => ({
     id: name.toLowerCase(),
@@ -38,13 +48,17 @@ const ITEMS: NavigationMenuItem[] = ['Docs', 'Status'].map(
     name,
     link: 'https://example.com',
     position,
+    parentId: SECTION.id,
+    isActive: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }),
 );
 
 const EditableNavigation = () => {
-  const items = useAtomStateValue(navigationMenuItemsDraftState) ?? [];
+  const items = (useAtomStateValue(navigationMenuItemsDraftState) ?? []).filter(
+    (item) => item.parentId === SECTION.id,
+  );
   return (
     <>
       {[...items]
@@ -52,7 +66,7 @@ const EditableNavigation = () => {
         .map((item, index) => (
           <Fragment key={item.id}>
             <NavigationItemDropTarget
-              folderId={null}
+              parentId={SECTION.id}
               index={index}
               sectionId={NavigationSections.WORKSPACE}
               compact
@@ -63,7 +77,7 @@ const EditableNavigation = () => {
           </Fragment>
         ))}
       <NavigationItemDropTarget
-        folderId={null}
+        parentId={SECTION.id}
         index={items.length}
         sectionId={NavigationSections.WORKSPACE}
         compact
@@ -87,7 +101,7 @@ const meta: Meta<typeof NavigationMenuItemEditable> = {
     jotaiStore.set(selectedNavigationMenuItemIdInEditModeState.atom, null);
     jotaiStore.set(navigationMenuItemIdToRenameState.atom, null);
     jotaiStore.set(isLayoutCustomizationModeEnabledState.atom, true);
-    jotaiStore.set(navigationMenuItemsDraftState.atom, ITEMS);
+    jotaiStore.set(navigationMenuItemsDraftState.atom, [SECTION, ...ITEMS]);
     jotaiStore.set(isNavigationDrawerExpandedState.atom, true);
     jotaiStore.set(objectColorsDraftState.atom, {});
   },
@@ -145,9 +159,9 @@ export const OrganizeFromBothMenus: Story = {
       ),
     ).toEqual(['Status', 'Docs']);
     await userEvent.pointer({ target: docs, keys: '[MouseRight]' });
-    await expect(await body.findByText('Add menu item before')).toBeVisible();
-    await expect(await body.findByText('Add menu item after')).toBeVisible();
-    await expect(await body.findByText('Move to folder')).toBeVisible();
+    await expect(await body.findByText('Add item before')).toBeVisible();
+    await expect(await body.findByText('Add item after')).toBeVisible();
+    await expect(await body.findByText('Move to')).toBeVisible();
     await userEvent.click(await body.findByText('Remove from sidebar'));
     await expect(canvas.queryByText('Docs')).not.toBeInTheDocument();
     await expect(await canvas.findByText('Status')).toBeVisible();
@@ -162,7 +176,7 @@ export const PreviewInsertion: Story = {
       target: await canvas.findByText('Docs'),
       keys: '[MouseRight]',
     });
-    await userEvent.click(await body.findByText('Add menu item after'));
+    await userEvent.click(await body.findByText('Add item after'));
     await expect(
       await canvas.findByRole('button', { name: 'Select a menu item' }),
     ).toBeDisabled();
@@ -181,7 +195,7 @@ export const PreviewInsertion: Story = {
       target: await canvas.findByText('Docs'),
       keys: '[MouseRight]',
     });
-    await userEvent.click(await body.findByText('Add menu item before'));
+    await userEvent.click(await body.findByText('Add item before'));
     await expect(
       (await canvas.findAllByText(/^(Docs|Status|Select a menu item)$/)).map(
         (element) => element.textContent,
@@ -199,6 +213,7 @@ export const PreviewInsertion: Story = {
 export const EditFolderInPlace: Story = {
   beforeEach: () => {
     jotaiStore.set(navigationMenuItemsDraftState.atom, [
+      SECTION,
       {
         ...ITEMS[0],
         id: 'folder',
@@ -226,7 +241,7 @@ export const EditFolderInPlace: Story = {
       await canvas.findByRole('button', { name: 'Choose icon and color' }),
     );
     await expect(
-      await body.findByRole('button', { name: 'Icon123' }),
+      await body.findByRole('option', { name: 'Icon123' }),
     ).toBeVisible();
     await userEvent.keyboard('{Escape}');
   },
@@ -275,7 +290,7 @@ export const ReturnsToActionsFromAddPages: Story = {
     const docs = await canvas.findByText('Docs');
 
     await userEvent.pointer({ target: docs, keys: '[MouseRight]' });
-    await userEvent.click(await body.findByText('Add menu item after'));
+    await userEvent.click(await body.findByText('Add item after'));
     await userEvent.click(await body.findByRole('button', { name: 'Object' }));
     await userEvent.type(
       await body.findByPlaceholderText('Search...'),
@@ -377,6 +392,7 @@ export const ObjectColorDraftReturnsToPersistedValue: Story = {
     }
 
     jotaiStore.set(navigationMenuItemsDraftState.atom, [
+      SECTION,
       {
         ...ITEMS[0],
         id: 'company',
@@ -404,7 +420,7 @@ export const ObjectColorDraftReturnsToPersistedValue: Story = {
     const changedColor = persistedColor === 'red' ? 'blue' : 'red';
     await userEvent.click(colorTrigger);
     await userEvent.click(
-      await body.findByRole('button', {
+      await body.findByRole('option', {
         name: DEFAULT_COLOR_LABELS[changedColor],
       }),
     );
@@ -413,12 +429,12 @@ export const ObjectColorDraftReturnsToPersistedValue: Story = {
     );
     await waitFor(() =>
       expect(
-        body.queryByPlaceholderText('Search colors...'),
+        body.queryByPlaceholderText('Search colors'),
       ).not.toBeInTheDocument(),
     );
     await userEvent.click(colorTrigger);
     await userEvent.click(
-      await body.findByRole('button', {
+      await body.findByRole('option', {
         name: DEFAULT_COLOR_LABELS[persistedColor],
       }),
     );
@@ -437,8 +453,8 @@ export const AddPickerFocusesSearch: Story = {
       target: await canvas.findByText('Docs'),
       keys: '[MouseRight]',
     });
-    await userEvent.click(await body.findByText('Add menu item after'));
-    const picker = await body.findByRole('dialog', { name: 'Add menu item' });
+    await userEvent.click(await body.findByText('Add item after'));
+    const picker = await body.findByRole('dialog', { name: 'Add item' });
     const search = within(picker).getByPlaceholderText('Search...');
 
     await waitFor(() => expect(search).toHaveFocus());

@@ -15,20 +15,22 @@ import { OnboardingService } from 'src/engine/core-modules/onboarding/onboarding
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
-import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
-import { AuthPrincipalGuard } from 'src/engine/guards/auth-principal.guard';
+import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
 @UseGuards(
-  AuthPrincipalGuard({
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
+  AccessPolicyGuard({
+    authPrincipals: {
+      userSession: {
+        standard: true,
+        impersonated: true,
+        playground: true,
+        workspaceAgnostic: false,
+      },
+      apiKey: false,
+      oauthClient: false,
+      application: false,
     },
-    apiKey: false,
-    oauthClient: false,
-    application: false,
+    requiredPermissionFlags: [],
   }),
 )
 @UsePipes(ResolverValidationPipe)
@@ -45,7 +47,6 @@ export class CompanyEnrichmentResolver {
   ) {}
 
   @Mutation(() => WorkspaceCompanyEnrichmentResultDTO)
-  @UseGuards(NoPermissionGuard)
   async enrichWorkspaceCompany(
     @AuthUser() user: AuthContextUser,
     @AuthWorkspace() workspace: WorkspaceEntity,
@@ -64,23 +65,11 @@ export class CompanyEnrichmentResolver {
     ]);
 
     if (enrichmentResult.outcome === 'matched') {
-      await this.onboardingService.setOnboardingBookCallPendingIfQualified({
-        userId: user.id,
-        workspaceId: workspace.id,
-        employeeCount: enrichmentResult.enrichment.employeeCount,
-      });
-
       await this.onboardingService.creditEnrichmentQualificationReward({
         workspaceId: workspace.id,
         employeeCount: enrichmentResult.enrichment.employeeCount,
       });
     }
-
-    const isBookCallOnboardingStepPending =
-      await this.onboardingService.isOnboardingBookCallPending({
-        userId: user.id,
-        workspaceId: workspace.id,
-      });
 
     return {
       ...enrichmentResult,
@@ -88,7 +77,6 @@ export class CompanyEnrichmentResolver {
       personOutcome:
         WorkspacePersonEnrichmentOutcome[personEnrichmentResult.outcome],
       personEnrichment: personEnrichmentResult.enrichment,
-      isBookCallOnboardingStepPending,
     };
   }
 }

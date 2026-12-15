@@ -17,9 +17,14 @@ jest.mock('@/object-record/hooks/useObjectRecordSearchRecords', () => ({
 describe('navigation record search empty state', () => {
   beforeEach(() => {
     jest.useFakeTimers();
-    jest
-      .mocked(useObjectRecordSearchRecords)
-      .mockReturnValue({ loading: false, searchRecords: [], error: undefined });
+    jest.mocked(useObjectRecordSearchRecords).mockReturnValue({
+      loading: false,
+      searchRecords: [],
+      error: undefined,
+      hasNextPage: false,
+      fetchMoreRecords: jest.fn(),
+      isFetchingMoreRecords: false,
+    });
   });
   afterEach(() => jest.useRealTimers());
 
@@ -56,17 +61,27 @@ describe('navigation record search duplicates', () => {
     };
     jest.mocked(useObjectRecordSearchRecords).mockReturnValue({
       loading: false,
+      hasNextPage: false,
       searchRecords: [
-        { ...record, objectLabelSingular: 'Person', tsRankCD: 1, tsRank: 1 },
+        {
+          ...record,
+          objectLabelSingular: 'Person',
+          tsRankCD: 1,
+          tsRank: 1,
+          __typename: 'SearchRecord',
+        },
       ],
       error: undefined,
+      fetchMoreRecords: jest.fn(),
+      isFetchingMoreRecords: false,
     });
     const existingItem: NavigationMenuItem = {
       id: 'navigation-ivan',
       type: NavigationMenuItemType.RECORD,
       targetRecordId: record.recordId,
-      folderId: 'folder',
+      parentId: 'folder',
       position: 0,
+      isActive: true,
       createdAt: '',
       updatedAt: '',
     };

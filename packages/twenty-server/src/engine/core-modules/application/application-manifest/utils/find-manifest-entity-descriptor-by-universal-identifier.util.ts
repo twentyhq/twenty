@@ -1,6 +1,10 @@
 import {
   getRoleTargetUniversalIdentifier,
+  getRecordsPermissionsFromRoleManifest,
+  getRowLevelPermissionPredicatesFromRoleManifest,
   type Manifest,
+  type RoleManifest,
+  normalizeLegacyCompliantRoleManifest,
 } from 'twenty-shared/application';
 import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
@@ -21,6 +25,14 @@ type ManifestEntityRegistryEntry = {
 };
 
 const NO_MANIFEST_CANDIDATES: ManifestEntityCandidate[] = [];
+
+const getNormalizedRoles = (manifest: Manifest): RoleManifest[] =>
+  (manifest.roles ?? []).map((role) =>
+    normalizeLegacyCompliantRoleManifest({
+      role,
+      applicationUniversalIdentifier: manifest.application.universalIdentifier,
+    }),
+  );
 
 const toCandidates = <T extends { universalIdentifier?: string }>(
   entities: T[] | undefined,
@@ -84,6 +96,19 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
         (connectionProvider) => connectionProvider.displayName,
       ),
   },
+  eventMetadata: {
+    entityKind: 'event',
+    getCandidates: (manifest) =>
+      toCandidates(manifest.events, (event) => event.label),
+  },
+  messagingProvider: {
+    entityKind: 'messaging provider',
+    getCandidates: (manifest) =>
+      toCandidates(
+        manifest.messagingProviders,
+        (messagingProvider) => messagingProvider.displayName,
+      ),
+  },
   timelineActivityType: {
     entityKind: 'timeline activity type',
     getCandidates: (manifest) =>
@@ -121,6 +146,14 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
         toCandidates(pageLayout.tabs, (pageLayoutTab) => pageLayoutTab.title),
       ),
     ],
+  },
+  pageLayoutFilter: {
+    entityKind: 'page layout filter',
+    getCandidates: () => NO_MANIFEST_CANDIDATES,
+  },
+  pageLayoutFilterBinding: {
+    entityKind: 'page layout filter binding',
+    getCandidates: () => NO_MANIFEST_CANDIDATES,
   },
   pageLayoutWidget: {
     entityKind: 'page layout widget',
@@ -220,29 +253,42 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
   objectPermission: {
     entityKind: 'object permission',
     getCandidates: (manifest) =>
-      (manifest.roles ?? []).flatMap((role) =>
-        toCandidates(role.objectPermissions, () => undefined),
+      getNormalizedRoles(manifest).flatMap((role) =>
+        toCandidates(
+          getRecordsPermissionsFromRoleManifest({ role }).objectPermissions,
+          () => undefined,
+        ),
       ),
   },
   fieldPermission: {
     entityKind: 'field permission',
     getCandidates: (manifest) =>
-      (manifest.roles ?? []).flatMap((role) =>
-        toCandidates(role.fieldPermissions, () => undefined),
+      getNormalizedRoles(manifest).flatMap((role) =>
+        toCandidates(
+          getRecordsPermissionsFromRoleManifest({ role }).fieldPermissions,
+          () => undefined,
+        ),
       ),
   },
   rowLevelPermissionPredicate: {
     entityKind: 'row-level permission predicate',
     getCandidates: (manifest) =>
-      (manifest.roles ?? []).flatMap((role) =>
-        toCandidates(role.rowLevelPermissionPredicates, () => undefined),
+      getNormalizedRoles(manifest).flatMap((role) =>
+        toCandidates(
+          getRowLevelPermissionPredicatesFromRoleManifest({ role }).predicates,
+          () => undefined,
+        ),
       ),
   },
   rowLevelPermissionPredicateGroup: {
     entityKind: 'row-level permission predicate group',
     getCandidates: (manifest) =>
-      (manifest.roles ?? []).flatMap((role) =>
-        toCandidates(role.rowLevelPermissionPredicateGroups, () => undefined),
+      getNormalizedRoles(manifest).flatMap((role) =>
+        toCandidates(
+          getRowLevelPermissionPredicatesFromRoleManifest({ role })
+            .predicateGroups,
+          () => undefined,
+        ),
       ),
   },
   roleTarget: {
@@ -267,6 +313,11 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
     entityKind: 'webhook',
     getCandidates: () => NO_MANIFEST_CANDIDATES,
   },
+  mcpServer: {
+    entityKind: 'MCP server',
+    getCandidates: (manifest) =>
+      toCandidates(manifest.mcpServers, (mcpServer) => mcpServer.label),
+  },
   applicationVariable: {
     entityKind: 'application variable',
     getCandidates: () => NO_MANIFEST_CANDIDATES,
@@ -283,8 +334,38 @@ export const MANIFEST_ENTITY_REGISTRY: Record<
     entityKind: 'workflow version',
     getCandidates: () => NO_MANIFEST_CANDIDATES,
   },
+  rowLevelPermissionRule: {
+    entityKind: 'row-level permission rule',
+    getCandidates: (manifest) =>
+      getNormalizedRoles(manifest).flatMap((role) =>
+        toCandidates(
+          getRecordsPermissionsFromRoleManifest({ role })
+            .rowLevelPermissionRules,
+          () => undefined,
+        ),
+      ),
+  },
+  fieldMetadataOption: {
+    entityKind: 'field option',
+    getCandidates: () => NO_MANIFEST_CANDIDATES,
+  },
+  relatedRecordPath: {
+    entityKind: 'related record path',
+    getCandidates: (manifest) =>
+      toCandidates(manifest.relatedRecordPaths, () => undefined),
+  },
   validationRule: {
     entityKind: 'validation rule',
+    getCandidates: (manifest) =>
+      toCandidates(manifest.validationRules, (rule) => rule.name),
+  },
+  agentChatChannel: {
+    entityKind: 'inbox channel',
+    getCandidates: (manifest) =>
+      toCandidates(manifest.inboxChannels, (channel) => channel.name),
+  },
+  agentChatChannelRole: {
+    entityKind: 'chat channel role',
     getCandidates: () => NO_MANIFEST_CANDIDATES,
   },
 };

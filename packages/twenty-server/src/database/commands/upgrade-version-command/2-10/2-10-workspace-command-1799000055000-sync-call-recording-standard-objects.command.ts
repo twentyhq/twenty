@@ -4,7 +4,7 @@ import {
   STANDARD_OBJECTS,
   STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-shared/metadata';
-import { FieldMetadataType, MetadataWritability } from 'twenty-shared/types';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -48,14 +48,25 @@ const CALL_RECORDING_OBJECT_METADATA_UNIVERSAL_IDENTIFIERS = [
   STANDARD_OBJECTS.callRecording.universalIdentifier,
 ];
 
+// The call relation targets the call object, which a later command creates
+const CALL_RELATION_UNIVERSAL_IDENTIFIERS_ADDED_AFTER_2_10: string[] = [
+  STANDARD_OBJECTS.callRecording.fields.call.universalIdentifier,
+  STANDARD_OBJECTS.callRecording.indexes.callIdIndex.universalIdentifier,
+];
+
+const isAvailableIn210 = (universalIdentifier: string): boolean =>
+  !CALL_RELATION_UNIVERSAL_IDENTIFIERS_ADDED_AFTER_2_10.includes(
+    universalIdentifier,
+  );
+
 const CALL_RECORDING_FIELD_METADATA_UNIVERSAL_IDENTIFIERS = [
   ...getUniversalIdentifiers(STANDARD_OBJECTS.callRecording.fields),
   STANDARD_OBJECTS.calendarEvent.fields.callRecordings.universalIdentifier,
-];
+].filter(isAvailableIn210);
 
 const CALL_RECORDING_INDEX_UNIVERSAL_IDENTIFIERS = getUniversalIdentifiers(
   STANDARD_OBJECTS.callRecording.indexes,
-);
+).filter(isAvailableIn210);
 
 const CALL_RECORDING_VIEW_UNIVERSAL_IDENTIFIERS = [
   STANDARD_OBJECTS.callRecording.views.allCallRecordings.universalIdentifier,
@@ -143,7 +154,7 @@ const buildLegacyCalendarEventRecordingPreferenceFieldMetadata = ({
   isSearchable: false,
   isAuditLogged: true,
   isUIEditable: true,
-  writability: MetadataWritability.OPEN,
+  disabledFieldPermissionActions: null,
   isLabelSyncedWithName: false,
   overrides: null,
   defaultValue: "'AUTO'",
@@ -200,7 +211,16 @@ const buildLegacyCalendarEventRecordingPreferenceFieldMetadata = ({
   viewSortUniversalIdentifiers: [],
   searchFieldMetadataIds: [],
   searchFieldMetadataUniversalIdentifiers: [],
+  fieldMetadataOptionIds: [],
+  rowLevelPermissionPredicateIds: [],
+  relationRowLevelPermissionPredicateIds: [],
+  workspaceMemberRowLevelPermissionPredicateIds: [],
+  fieldMetadataOptionUniversalIdentifiers: [],
+  rowLevelPermissionPredicateUniversalIdentifiers: [],
+  relationRowLevelPermissionPredicateUniversalIdentifiers: [],
+  workspaceMemberRowLevelPermissionPredicateUniversalIdentifiers: [],
   universalSettings: null,
+  formula: null,
 });
 
 @RegisteredWorkspaceCommand('2.10.0', 1799000055000)
@@ -510,6 +530,7 @@ export class SyncCallRecordingStandardObjectsCommand extends ProvisionedWorkspac
       const renameResult =
         await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
           {
+            shouldDeferActions: false,
             isSystemBuild: true,
             applicationUniversalIdentifier,
             workspaceId,
@@ -531,6 +552,7 @@ export class SyncCallRecordingStandardObjectsCommand extends ProvisionedWorkspac
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
         {
+          shouldDeferActions: false,
           isSystemBuild: true,
           applicationUniversalIdentifier:
             twentyStandardFlatApplication.universalIdentifier,

@@ -1,19 +1,28 @@
 import { Injectable } from '@nestjs/common';
 
-import { fromNodeProviderChain } from '@aws-sdk/credential-providers';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 
 import {
   type LogicFunctionDriver,
   LogicFunctionDriverType,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 
+import { ApplicationDependencyFilesService } from 'src/engine/core-modules/application/application-package/application-dependency-files.service';
+import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
+import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { DisabledDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/disabled.driver';
-import { LambdaDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
+import {
+  LambdaDriver,
+  type LambdaDriverOptions,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
 import { LocalDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local.driver';
-import { getLambdaResourceNamespace } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-resource-namespace.util';
+import { getLambdaConnectionOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-connection-options.util';
 import { LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import { SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
+import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
 import { DriverFactoryBase } from 'src/engine/core-modules/twenty-config/dynamic-factory.base';
 import { ConfigVariablesGroup } from 'src/engine/core-modules/twenty-config/enums/config-variables-group.enum';
 import { ConfigGroupHashService } from 'src/engine/core-modules/twenty-config/services/config-group-hash.service';
@@ -26,9 +35,14 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
     twentyConfigService: TwentyConfigService,
     configGroupHashService: ConfigGroupHashService,
     private readonly logicFunctionResourceService: LogicFunctionResourceService,
+    private readonly applicationDependencyFilesService: ApplicationDependencyFilesService,
     private readonly sdkClientArchiveService: SdkClientArchiveService,
     private readonly cacheLockService: CacheLockService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly coreEntityCacheService: CoreEntityCacheService,
+    @InjectCacheStorage(CacheStorageNamespace.ModuleApplications)
+    private readonly cacheStorageService: CacheStorageService,
+    private readonly secureHttpClientService: SecureHttpClientService,
   ) {
     super(twentyConfigService, configGroupHashService);
   }
@@ -48,7 +62,7 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
 
     switch (driverType) {
       case LogicFunctionDriverType.DISABLED:
-        return new DisabledDriver();
+        return new DisabledDriver(this.secureHttpClientService);
 
       case LogicFunctionDriverType.LOCAL:
         return new LocalDriver({
@@ -56,51 +70,28 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
           sdkClientArchiveService: this.sdkClientArchiveService,
           cacheLockService: this.cacheLockService,
           workspaceCacheService: this.workspaceCacheService,
+          secureHttpClientService: this.secureHttpClientService,
+          maxConcurrentExecutions: this.twentyConfigService.get(
+            'LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS',
+          ),
+          maxOldSpaceSizeMb: this.twentyConfigService.get(
+            'LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB',
+          ),
         });
 
       case LogicFunctionDriverType.LAMBDA: {
-        const region = this.twentyConfigService.get(
-          'LOGIC_FUNCTION_LAMBDA_REGION',
-        );
-        const accessKeyId = this.twentyConfigService.get(
-          'LOGIC_FUNCTION_LAMBDA_ACCESS_KEY_ID',
-        );
-        const secretAccessKey = this.twentyConfigService.get(
-          'LOGIC_FUNCTION_LAMBDA_SECRET_ACCESS_KEY',
-        );
-        const lambdaRole = this.twentyConfigService.get(
-          'LOGIC_FUNCTION_LAMBDA_ROLE',
-        );
-        const subhostingRole = this.twentyConfigService.get(
-          'LOGIC_FUNCTION_LAMBDA_SUBHOSTING_ROLE',
-        );
-        const s3BucketName = this.twentyConfigService.get('STORAGE_S3_NAME');
-        const layerBucket =
-          this.twentyConfigService.get('LOGIC_FUNCTION_LAMBDA_LAYER_BUCKET') ??
-          s3BucketName ??
-          'twenty-lambda-layer';
-        const layerBucketRegion =
-          this.twentyConfigService.get(
-            'LOGIC_FUNCTION_LAMBDA_LAYER_BUCKET_REGION',
-          ) ?? region;
-        const resourceNamespace = getLambdaResourceNamespace({
-          lambdaRoleArn: lambdaRole,
-        });
-
         return new LambdaDriver({
           logicFunctionResourceService: this.logicFunctionResourceService,
+          applicationDependencyFilesService:
+            this.applicationDependencyFilesService,
           cacheLockService: this.cacheLockService,
+          cacheStorageService: this.cacheStorageService,
           workspaceCacheService: this.workspaceCacheService,
-          credentials: accessKeyId
-            ? { accessKeyId, secretAccessKey }
-            : fromNodeProviderChain({ clientConfig: { region } }),
-          region,
-          lambdaRole,
-          subhostingRole,
-          layerBucket,
-          layerBucketRegion,
-          resourceNamespace,
+          coreEntityCacheService: this.coreEntityCacheService,
+          ...getLambdaConnectionOptions(this.twentyConfigService),
           sdkClientArchiveService: this.sdkClientArchiveService,
+          egressProxyConfig: this.getEgressProxyConfig(),
+          vpcConfig: this.getLambdaVpcConfig(),
         });
       }
 
@@ -109,5 +100,29 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
           `Invalid logic function driver type (${driverType}), check your .env file`,
         );
     }
+  }
+
+  private getEgressProxyConfig(): LambdaDriverOptions['egressProxyConfig'] {
+    const url = this.twentyConfigService.get('LOGIC_FUNCTION_EGRESS_PROXY_URL');
+    const tokenPrivateKey = this.twentyConfigService.get(
+      'LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY',
+    );
+
+    return isNonEmptyString(url) && isNonEmptyString(tokenPrivateKey)
+      ? { url, tokenPrivateKey }
+      : undefined;
+  }
+
+  private getLambdaVpcConfig(): LambdaDriverOptions['vpcConfig'] {
+    const subnetIds = this.twentyConfigService.get(
+      'LOGIC_FUNCTION_LAMBDA_SUBNET_IDS',
+    );
+    const securityGroupIds = this.twentyConfigService.get(
+      'LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS',
+    );
+
+    return isNonEmptyArray(subnetIds) && isNonEmptyArray(securityGroupIds)
+      ? { subnetIds, securityGroupIds }
+      : undefined;
   }
 }

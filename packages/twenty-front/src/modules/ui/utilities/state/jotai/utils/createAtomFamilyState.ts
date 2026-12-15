@@ -1,15 +1,17 @@
 import { atom } from 'jotai';
-import { atomWithStorage } from 'jotai/utils';
+import { atomWithStorage, createJSONStorage } from 'jotai/utils';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FamilyState } from '@/ui/utilities/state/jotai/types/FamilyState';
 import { type JotaiSyncStorage } from '@/ui/utilities/state/jotai/types/JotaiSyncStorage';
 import { registerRoutedFlowStateScopeRelease } from '@/ui/utilities/state/jotai/utils/routedFlowStateScopeRegistry';
+import { serializeFamilyKey } from '@/ui/utilities/state/jotai/utils/serializeFamilyKey';
 
 export const createAtomFamilyState = <ValueType, FamilyKey>({
   key,
   defaultValue,
   useLocalStorage = false,
+  useSessionStorage = false,
   localStorageOptions,
   storage,
   scope,
@@ -17,6 +19,7 @@ export const createAtomFamilyState = <ValueType, FamilyKey>({
   key: string;
   defaultValue: ValueType;
   useLocalStorage?: boolean;
+  useSessionStorage?: boolean;
   localStorageOptions?: { getOnInit?: boolean };
   storage?: JotaiSyncStorage<ValueType>;
   scope?: 'routed-flow';
@@ -42,8 +45,7 @@ export const createAtomFamilyState = <ValueType, FamilyKey>({
     familyKey: FamilyKey,
     scopeId?: string,
   ): ReturnType<FamilyState<ValueType, FamilyKey>['atomFamily']> => {
-    const familyCacheKey =
-      typeof familyKey === 'string' ? familyKey : JSON.stringify(familyKey);
+    const familyCacheKey = serializeFamilyKey(familyKey);
     const cacheKey = isDefined(scopeId)
       ? `${scopeId}__${familyCacheKey}`
       : familyCacheKey;
@@ -63,6 +65,15 @@ export const createAtomFamilyState = <ValueType, FamilyKey>({
           defaultValue,
           storage,
           localStorageOptions ?? { getOnInit: true },
+        );
+      }
+
+      if (useSessionStorage) {
+        return atomWithStorage<ValueType>(
+          atomKey,
+          defaultValue,
+          createJSONStorage<ValueType>(() => sessionStorage),
+          { getOnInit: true },
         );
       }
 

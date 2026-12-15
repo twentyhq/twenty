@@ -16,10 +16,10 @@ import { useSplitPhaseItemsInPrices } from '@/settings/billing/hooks/useSplitPha
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { isSubscriptionPaymentOverdue } from '@/settings/billing/utils/isSubscriptionPaymentOverdue';
 import { useSubscriptionStatus } from '@/workspace/hooks/useSubscriptionStatus';
 import { styled } from '@linaria/react';
-import { t } from '@lingui/core/macro';
 import { DOCUMENTATION_PATHS } from 'twenty-shared/constants';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
@@ -32,14 +32,14 @@ import {
 } from 'twenty-ui/icon';
 import { ProgressBar } from 'twenty-ui/primitives/feedback';
 import { Button } from 'twenty-ui/primitives/input';
+import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import {
   PermissionFlagType,
   SubscriptionStatus,
 } from '~/generated-metadata/graphql';
 import { openUrlInNewTab } from '~/utils/openUrlInNewTab';
-
-const MIN_VISIBLE_EMPTY_CREDIT_PROGRESS_PERCENTAGE = 4;
+import { useLingui } from '@lingui/react/macro';
 
 const StyledSettingsBillingCardBody = styled.div`
   display: flex;
@@ -53,6 +53,10 @@ const StyledCreditsHeading = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
+`;
+
+const StyledCreditsHeadingTrigger = styled(StyledCreditsHeading)`
+  align-items: center;
 `;
 
 const StyledCreditsHeadingLeft = styled.div`
@@ -98,6 +102,11 @@ const StyledRolloverText = styled.div`
   min-width: 0;
 `;
 
+const StyledCreditsTooltipRows = styled.div`
+  display: flex;
+  flex-direction: column;
+`;
+
 const StyledUsageMetrics = styled.div`
   align-items: center;
   display: flex;
@@ -133,6 +142,7 @@ export const SettingsBillingCreditsSection = ({
   onUpdatePayment: () => void;
   isUpdatePaymentDisabled: boolean;
 }) => {
+  const { t } = useLingui();
   const theme = useTheme();
   const subscriptionStatus = useSubscriptionStatus();
   const { openDialog } = useDialog();
@@ -157,18 +167,30 @@ export const SettingsBillingCreditsSection = ({
   const isTrialing = subscriptionStatus === SubscriptionStatus.Trialing;
   const shouldUpdatePayment = isSubscriptionPaymentOverdue(subscriptionStatus);
   const hasPermissionToEndTrialPeriod = useHasPermissionFlag(
+    PermissionFlagType.BILLING,
+  );
+  const hasPermissionToViewUsage = useHasPermissionFlag(
     PermissionFlagType.WORKSPACE,
   );
 
   const { getResourceCreditUsage } = useGetResourceCreditUsage();
 
-  const { usedCredits, grantedCredits, totalGrantedCredits, rolloverCredits } =
-    getResourceCreditUsage();
+  const {
+    workspaceCreditsUsed,
+    workspaceCreditsGranted,
+    workspaceCreditsTotalGranted,
+    workspaceCreditsExtraGranted,
+    workspaceCreditsGrantedForSeats,
+  } = getResourceCreditUsage();
 
   const intervalLabel = getIntervalLabel(isMonthlyPlan);
   const packageCredits = currentResourceCreditBillingPrice?.creditAmount;
   const nextCreditsByPeriod = nextResourceCreditPrice?.creditAmount;
-  const displayedGrantedCredits = packageCredits ?? grantedCredits;
+  const hasSeatCredits = workspaceCreditsGrantedForSeats > 0;
+  const displayedPackageCredits =
+    packageCredits ?? workspaceCreditsGranted - workspaceCreditsGrantedForSeats;
+  const displayedGrantedCredits =
+    displayedPackageCredits + workspaceCreditsGrantedForSeats;
   const canCancelCreditPackSwitch =
     !isCancellationScheduled &&
     !shouldUpdatePayment &&
@@ -176,35 +198,45 @@ export const SettingsBillingCreditsSection = ({
     packageCredits !== nextCreditsByPeriod;
 
   const remainingCreditsPercentage =
-    totalGrantedCredits > 0
-      ? ((totalGrantedCredits - usedCredits) / totalGrantedCredits) * 100
+    workspaceCreditsTotalGranted > 0
+      ? ((workspaceCreditsTotalGranted - workspaceCreditsUsed) /
+          workspaceCreditsTotalGranted) *
+        100
       : 0;
   const clampedRemainingCreditsPercentage = Math.min(
     100,
     Math.max(0, remainingCreditsPercentage),
   );
-  const isCreditsEmpty = clampedRemainingCreditsPercentage === 0;
-  const displayedProgressBarValue = isCreditsEmpty
-    ? MIN_VISIBLE_EMPTY_CREDIT_PROGRESS_PERCENTAGE
-    : clampedRemainingCreditsPercentage;
 
-  // rolloverCredits sums every active grant, not just the rolled-over ones
-  const extraCredits = rolloverCredits;
-  const hasExtraCredits = extraCredits > 0;
+  const hasExtraCredits = workspaceCreditsExtraGranted > 0;
 
-  const usedCreditsDisplay = formatNumber(usedCredits, { decimals: 2 });
+  const workspaceCreditsUsedDisplay = formatNumber(workspaceCreditsUsed, {
+    decimals: 2,
+  });
   const grantedCreditsDisplay = formatNumber(displayedGrantedCredits, {
     decimals: 2,
   });
-  const totalGrantedCreditsDisplay = formatNumber(totalGrantedCredits, {
+  const workspaceCreditsTotalGrantedDisplay = formatNumber(
+    workspaceCreditsTotalGranted,
+    {
+      decimals: 2,
+    },
+  );
+  const extraCreditsDisplay = formatNumber(workspaceCreditsExtraGranted, {
     decimals: 2,
   });
-  const extraCreditsDisplay = formatNumber(extraCredits, {
+  const rolloverCapDisplay = formatNumber(displayedPackageCredits * 2, {
     decimals: 2,
   });
-  const rolloverCapDisplay = formatNumber(displayedGrantedCredits * 2, {
+  const seatCreditsDisplay = formatNumber(workspaceCreditsGrantedForSeats, {
     decimals: 2,
   });
+  const packageCreditsDisplay = formatNumber(displayedPackageCredits, {
+    decimals: 2,
+  });
+  const seatCreditsLabel = isMonthlyPlan
+    ? t`${seatCreditsDisplay} from seats, reset each month`
+    : t`${seatCreditsDisplay} from seats, reset each year`;
   const remainingCreditsPercentageDisplay = formatNumber(
     clampedRemainingCreditsPercentage,
     { decimals: 0 },
@@ -230,16 +262,42 @@ export const SettingsBillingCreditsSection = ({
               size={theme.icon.size.md}
               color={themeCssVariables.color.green9}
             />
-            <StyledCreditsHeading>
-              <StyledCreditsAmount>
-                {t`${grantedCreditsDisplay} credits`}
-              </StyledCreditsAmount>
-              <StyledCreditsInterval>
-                {isTrialing
-                  ? t`/${intervalLabel} after trial`
-                  : t`/${intervalLabel}`}
-              </StyledCreditsInterval>
-            </StyledCreditsHeading>
+            <Tooltip
+              content={t`Where your credits come from`}
+              description={
+                <StyledCreditsTooltipRows>
+                  <span>{seatCreditsLabel}</span>
+                  {displayedPackageCredits > 0 && (
+                    <span>
+                      {t`${packageCreditsDisplay} from your credit pack, roll over`}
+                    </span>
+                  )}
+                </StyledCreditsTooltipRows>
+              }
+              side="top"
+              delay={TooltipDelay.shortDelay}
+              positionMethod="fixed"
+              disabled={!hasSeatCredits}
+            >
+              <StyledCreditsHeadingTrigger>
+                <StyledCreditsHeading>
+                  <StyledCreditsAmount>
+                    {t`${grantedCreditsDisplay} credits`}
+                  </StyledCreditsAmount>
+                  <StyledCreditsInterval>
+                    {isTrialing
+                      ? t`/${intervalLabel} after trial`
+                      : t`/${intervalLabel}`}
+                  </StyledCreditsInterval>
+                </StyledCreditsHeading>
+                {hasSeatCredits && (
+                  <IconInfoCircle
+                    size={theme.icon.size.sm}
+                    color={themeCssVariables.font.color.light}
+                  />
+                )}
+              </StyledCreditsHeadingTrigger>
+            </Tooltip>
           </StyledCreditsHeadingLeft>
           <ResourceCreditPriceSelector
             resourceCreditPrices={resourceCreditPrices}
@@ -259,39 +317,40 @@ export const SettingsBillingCreditsSection = ({
         </StyledSettingsBillingCardHeader>
         <StyledCreditsCardBody>
           <ProgressBar
-            value={displayedProgressBarValue}
+            value={clampedRemainingCreditsPercentage}
+            aria-label={t`Remaining credits`}
             backgroundColor={themeCssVariables.background.tertiary}
-            barColor={
-              isCreditsEmpty
-                ? themeCssVariables.color.red9
-                : themeCssVariables.color.green9
-            }
+            barColor={themeCssVariables.color.green9}
             withBorderRadius
           />
           <StyledCreditsFooter>
             {isTrialing ? (
               <StyledRolloverText>
                 <StyledMetricValue>
-                  {totalGrantedCreditsDisplay}
+                  {workspaceCreditsTotalGrantedDisplay}
                 </StyledMetricValue>
                 {t`credits available during the trial period`}
               </StyledRolloverText>
             ) : hasExtraCredits ? (
               <StyledRolloverText>
                 <StyledMetricValue>
-                  {totalGrantedCreditsDisplay}
+                  {workspaceCreditsTotalGrantedDisplay}
                 </StyledMetricValue>
                 {t`credits available (including ${extraCreditsDisplay} on top of your plan)`}
               </StyledRolloverText>
             ) : (
               <StyledRolloverText>
                 <IconInfoCircle size={theme.icon.size.sm} />
-                {t`Unused credits roll over, up to 2× your plan's credits (max ${rolloverCapDisplay}).`}
+                {hasSeatCredits
+                  ? t`Unused credits from your credit pack roll over, up to 2× the pack (max ${rolloverCapDisplay}).`
+                  : t`Unused credits roll over, up to 2× your plan's credits (max ${rolloverCapDisplay}).`}
               </StyledRolloverText>
             )}
             <StyledUsageMetrics>
               <span>
-                <StyledMetricValue>{usedCreditsDisplay}</StyledMetricValue>{' '}
+                <StyledMetricValue>
+                  {workspaceCreditsUsedDisplay}
+                </StyledMetricValue>{' '}
                 {t`credits used`}
               </span>
               <span>·</span>
@@ -306,12 +365,14 @@ export const SettingsBillingCreditsSection = ({
         </StyledCreditsCardBody>
       </StyledSettingsBillingCard>
       <StyledCreditUsageFooterActions>
-        <NavigationButton
-          to={getSettingsPath(SettingsPath.Usage)}
-          startIcon={<IconChartBar />}
-          size="sm"
-          variant="outline"
-        >{t`View usage`}</NavigationButton>
+        {hasPermissionToViewUsage && (
+          <NavigationButton
+            to={getSettingsPath(SettingsPath.Usage)}
+            startIcon={<IconChartBar />}
+            size="sm"
+            variant="outline"
+          >{t`View usage`}</NavigationButton>
+        )}
         <Button
           startIcon={<IconExternalLink />}
           size="sm"

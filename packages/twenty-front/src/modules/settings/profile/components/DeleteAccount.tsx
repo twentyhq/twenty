@@ -3,6 +3,9 @@ import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { countAvailableWorkspaces } from '@/auth/utils/availableWorkspacesUtils';
+import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
+import { SETTINGS_PROFILE_SECTION_IDS } from '@/settings/profile/constants/SettingsProfileSectionIds';
+import { SETTINGS_PROFILE_TAB_ID } from '@/settings/profile/constants/SettingsProfileTabId';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -21,6 +24,11 @@ import {
 
 const DELETE_ACCOUNT_MODAL_ID = 'delete-account-modal';
 const LEAVE_WORKSPACE_MODAL_ID = 'leave-workspace-modal';
+
+const DANGER_ZONE_SECTION =
+  SETTINGS_PROFILE_PAGE.tabs[SETTINGS_PROFILE_TAB_ID].sections[
+    SETTINGS_PROFILE_SECTION_IDS.DANGER_ZONE
+  ];
 
 const StyledDangerActions = styled.div`
   display: flex;
@@ -54,7 +62,7 @@ export const DeleteAccount = () => {
   const leaveWorkspace = async () => {
     if (!isDefined(currentWorkspaceMemberId)) {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children: t`Current workspace member not found.`,
       });
       return;
@@ -71,7 +79,7 @@ export const DeleteAccount = () => {
   return (
     <>
       <Section.Header
-        title={t`Danger zone`}
+        title={t(DANGER_ZONE_SECTION.label)}
         description={
           userHasMultipleWorkspaces
             ? t`Delete account and all the associated data or leave workspace`

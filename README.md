@@ -39,7 +39,10 @@ The fastest way to get started. Sign up at [twenty.com](https://twenty.com) and 
 Scaffold a new app with the Twenty CLI:
 
 ```bash
-npx create-twenty-app my-app
+npm install -g twenty
+twenty app init my-app
+cd my-app
+yarn install
 ```
 
 Define objects, fields, and views as code:
@@ -63,7 +66,8 @@ export default defineObject({
 Then ship it to your workspace:
 
 ```bash
-npx twenty app:publish --private
+twenty auth login --url https://your-workspace.twenty.com
+twenty app publish --private
 ```
 
 See the [app development guide](https://docs.twenty.com/developers/extend/apps/getting-started) for objects, views, agents, and logic functions.
@@ -74,7 +78,7 @@ Building with a coding agent? Install the official [Twenty app skills](./package
 npx skills add https://github.com/twentyhq/twenty/tree/agent-skills --list
 ```
 
-The `agent-skills` branch is created by the first successful publish from `main`. Until then, use the [local build instructions](./packages/twenty-agent-skills#local-development). [`SKILLS.md`](./SKILLS.md) explains the other skill families in this repository and who they are for.
+[`SKILLS.md`](./SKILLS.md) explains the other skill families in this repository and who they are for.
 
 ### <img src="./packages/twenty-website/public/images/readme/rocket-icon.svg" width="14" height="14"/> Self-hosting
 

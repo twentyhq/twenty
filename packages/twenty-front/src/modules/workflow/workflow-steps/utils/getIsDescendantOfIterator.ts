@@ -1,6 +1,7 @@
 import { type WorkflowStep } from '@/workflow/types/Workflow';
 import { isLastStepOfLoop } from '@/workflow/workflow-diagram/utils/isLastStepOfLoop';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 const isParentStep = ({
   currentStep,
@@ -15,13 +16,13 @@ const isParentStep = ({
     return (
       potentialParentStep.settings.input.initialLoopStepIds?.includes(
         currentStep.id,
-      ) === true
+      ) ?? false
     );
   }
 
   if (currentStep.type === 'ITERATOR') {
     return (
-      potentialParentStep.nextStepIds?.includes(currentStep.id) === true &&
+      (potentialParentStep.nextStepIds?.includes(currentStep.id) ?? false) &&
       !isLastStepOfLoop({
         iterator: currentStep,
         stepId: potentialParentStep.id,
@@ -30,7 +31,7 @@ const isParentStep = ({
     );
   }
 
-  return potentialParentStep.nextStepIds?.includes(currentStep.id) === true;
+  return potentialParentStep.nextStepIds?.includes(currentStep.id) ?? false;
 };
 
 export const getIsDescendantOfIterator = ({
@@ -50,7 +51,9 @@ export const getIsDescendantOfIterator = ({
 
     const currentStep = steps.find((step) => step.id === currentStepId);
     if (!currentStep) {
-      throw new Error(`Step with ID ${currentStepId} not found`);
+      throw new Error(
+        doNotTranslate(`Step with ID ${currentStepId} not found`),
+      );
     }
 
     const parentSteps = steps

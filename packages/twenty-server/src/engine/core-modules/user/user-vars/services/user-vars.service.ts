@@ -2,9 +2,17 @@ import { Injectable } from '@nestjs/common';
 
 import { type QueryRunner } from 'typeorm';
 
-import { KeyValuePairType } from 'src/engine/core-modules/key-value-pair/key-value-pair.entity';
+import {
+  type KeyValuePairEntity,
+  KeyValuePairType,
+} from 'src/engine/core-modules/key-value-pair/key-value-pair.entity';
 import { KeyValuePairService } from 'src/engine/core-modules/key-value-pair/key-value-pair.service';
 import { mergeUserVars } from 'src/engine/core-modules/user/user-vars/utils/merge-user-vars.util';
+
+type UserVar = Pick<
+  KeyValuePairEntity,
+  'key' | 'value' | 'userId' | 'workspaceId'
+>;
 
 @Injectable()
 export class UserVarsService<
@@ -22,8 +30,7 @@ export class UserVarsService<
     workspaceId?: string;
     key: Extract<K, string>;
   }): Promise<KeyValueTypesMap[K]> {
-    // oxlint-disable-next-line typescript/no-explicit-any
-    let userVarWorkspaceLevel: any[] = [];
+    let userVarWorkspaceLevel: UserVar[] = [];
 
     if (workspaceId) {
       userVarWorkspaceLevel = await this.keyValuePairService.get({
@@ -40,8 +47,7 @@ export class UserVarsService<
       );
     }
 
-    // oxlint-disable-next-line typescript/no-explicit-any
-    let userVarUserLevel: any[] = [];
+    let userVarUserLevel: UserVar[] = [];
 
     if (userId) {
       userVarUserLevel = await this.keyValuePairService.get({
@@ -56,8 +62,7 @@ export class UserVarsService<
       throw new Error(`Multiple values found for key ${key} at user level`);
     }
 
-    // oxlint-disable-next-line typescript/no-explicit-any
-    let userVarWorkspaceAndUserLevel: any[] = [];
+    let userVarWorkspaceAndUserLevel: UserVar[] = [];
 
     if (userId && workspaceId) {
       userVarWorkspaceAndUserLevel = await this.keyValuePairService.get({
@@ -89,8 +94,7 @@ export class UserVarsService<
     workspaceId?: string;
     // oxlint-disable-next-line typescript/no-explicit-any
   }): Promise<Map<Extract<keyof KeyValueTypesMap, string>, any>> {
-    // oxlint-disable-next-line typescript/no-explicit-any
-    let result: any[] = [];
+    let result: UserVar[] = [];
 
     if (userId) {
       result = [

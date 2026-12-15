@@ -1,3 +1,4 @@
+import { EMPTY_ADDRESS } from '@/object-record/constants/EmptyAddress';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldInputDraftValue } from '@/object-record/record-field/ui/types/FieldInputDraftValue';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
@@ -12,6 +13,7 @@ import { isFieldRelation } from '@/object-record/record-field/ui/types/guards/is
 import { isFieldText } from '@/object-record/record-field/ui/types/guards/isFieldText';
 import { isFieldUuid } from '@/object-record/record-field/ui/types/guards/isFieldUuid';
 import { CustomError } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 
 type computeEmptyDraftValueParams = {
   fieldDefinition: Pick<FieldDefinition<FieldMetadata>, 'type'>;
@@ -40,16 +42,7 @@ export const computeEmptyDraftValue = <FieldValue>({
   }
 
   if (isFieldAddress(fieldDefinition)) {
-    return {
-      addressStreet1: '',
-      addressStreet2: '',
-      addressCity: '',
-      addressState: '',
-      addressCountry: '',
-      addressPostcode: '',
-      addressLat: null,
-      addressLng: null,
-    } as unknown as FieldInputDraftValue<FieldValue>;
+    return { ...EMPTY_ADDRESS } as unknown as FieldInputDraftValue<FieldValue>;
   }
 
   if (isFieldCurrency(fieldDefinition)) {
@@ -67,7 +60,9 @@ export const computeEmptyDraftValue = <FieldValue>({
   }
 
   throw new CustomError(
-    `Record field type not supported : ${fieldDefinition.type}}`,
+    doNotTranslate(
+      `Record field type not supported : ${fieldDefinition.type}}`,
+    ),
     'RECORD_FIELD_TYPE_NOT_SUPPORTED',
   );
 };

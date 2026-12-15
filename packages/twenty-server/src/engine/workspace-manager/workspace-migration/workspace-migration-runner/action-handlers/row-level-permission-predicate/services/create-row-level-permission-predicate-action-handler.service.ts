@@ -28,37 +28,53 @@ export class CreateRowLevelPermissionPredicateActionHandlerService extends Works
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRowLevelPermissionPredicateAction>): Promise<FlatCreateRowLevelPermissionPredicateAction> {
-    const {
-      roleId,
-      fieldMetadataId,
-      workspaceMemberFieldMetadataId,
-      objectMetadataId,
-      rowLevelPermissionPredicateGroupId,
-    } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
-    });
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'rowLevelPermissionPredicate',
-      });
-
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        roleId,
-        fieldMetadataId,
-        workspaceMemberFieldMetadataId,
-        objectMetadataId,
-        rowLevelPermissionPredicateGroupId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const {
+            roleId,
+            fieldMetadataId,
+            relationFieldMetadataId,
+            workspaceMemberFieldMetadataId,
+            workspaceMemberRelationFieldMetadataId,
+            workspaceMemberRelationFilterFieldMetadataId,
+            objectMetadataId,
+            rowLevelPermissionPredicateGroupId,
+            rowLevelPermissionRuleId,
+          } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'rowLevelPermissionPredicate',
+            });
+
+          return {
+            ...universalFlatEntity,
+            roleId,
+            fieldMetadataId,
+            relationFieldMetadataId,
+            workspaceMemberFieldMetadataId,
+            workspaceMemberRelationFieldMetadataId,
+            workspaceMemberRelationFilterFieldMetadataId,
+            objectMetadataId,
+            rowLevelPermissionPredicateGroupId,
+            rowLevelPermissionRuleId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
+        },
+      }),
     };
   }
 
@@ -66,11 +82,11 @@ export class CreateRowLevelPermissionPredicateActionHandlerService extends Works
     context: WorkspaceMigrationActionRunnerContext<FlatCreateRowLevelPermissionPredicateAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

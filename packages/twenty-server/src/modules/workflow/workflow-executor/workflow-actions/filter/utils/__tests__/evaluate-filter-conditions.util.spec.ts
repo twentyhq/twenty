@@ -5,6 +5,7 @@ import {
   ViewFilterOperand,
 } from 'twenty-shared/types';
 
+import { WorkflowStepExecutorExceptionCode } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { evaluateFilterConditions } from 'src/modules/workflow/workflow-executor/workflow-actions/filter/utils/evaluate-filter-conditions.util';
 
 describe('evaluateFilterConditions', () => {
@@ -1249,6 +1250,62 @@ describe('evaluateFilterConditions', () => {
         );
       });
 
+      it('should include both days of an IsBetween range', () => {
+        const dateRange = '{"start":"2023-01-10","end":"2023-01-15"}';
+
+        expect(
+          evaluateFilterConditions({
+            filters: [
+              createFilter(
+                ViewFilterOperand.IS_BETWEEN,
+                new Date('2023-01-10T00:00:00.000Z'),
+                dateRange,
+                'DATE_TIME',
+              ),
+            ],
+          }),
+        ).toBe(true);
+        expect(
+          evaluateFilterConditions({
+            filters: [
+              createFilter(
+                ViewFilterOperand.IS_BETWEEN,
+                '2023-01-15',
+                dateRange,
+                'DATE',
+              ),
+            ],
+          }),
+        ).toBe(true);
+        expect(
+          evaluateFilterConditions({
+            filters: [
+              createFilter(
+                ViewFilterOperand.IS_BETWEEN,
+                '2023-01-16',
+                dateRange,
+                'DATE',
+              ),
+            ],
+          }),
+        ).toBe(false);
+      });
+
+      it('should not match an IsBetween filter whose value is not a date range', () => {
+        expect(
+          evaluateFilterConditions({
+            filters: [
+              createFilter(
+                ViewFilterOperand.IS_BETWEEN,
+                '2023-01-12',
+                '2023-01-10',
+                'DATE',
+              ),
+            ],
+          }),
+        ).toBe(false);
+      });
+
       it('should handle IsAfter operand correctly', () => {
         const filter = createFilter(
           ViewFilterOperand.IS_AFTER,
@@ -1538,6 +1595,43 @@ describe('evaluateFilterConditions', () => {
 
         expect(() => evaluateFilterConditions({ filters: [filter] })).toThrow();
       });
+
+      it.each([
+        { type: 'TEXT', leftOperand: 'value' },
+        { type: 'RAW_JSON', leftOperand: 'value' },
+        { type: 'BOOLEAN', leftOperand: 'true' },
+        { type: 'DATE', leftOperand: '2026-01-01T00:00:00Z' },
+        { type: 'UUID', leftOperand: 'value' },
+        { type: 'RATING', leftOperand: 'RATING_1' },
+        { type: 'RELATION', leftOperand: 'value' },
+        {
+          type: 'CURRENCY',
+          leftOperand: 'EUR',
+          compositeFieldSubFieldName: 'currencyCode',
+        },
+        { type: 'NUMBER', leftOperand: '1' },
+        { type: 'SELECT', leftOperand: 'value' },
+        { type: 'STRING', leftOperand: 'value' },
+      ])(
+        'should reject an unsupported operand on a $type filter as invalid step input',
+        ({ type, leftOperand, compositeFieldSubFieldName }) => {
+          const filter = {
+            ...createFilter(
+              ViewFilterOperand.IS_NOT_NULL,
+              leftOperand,
+              '',
+              type,
+            ),
+            compositeFieldSubFieldName,
+          };
+
+          expect(() => evaluateFilterConditions({ filters: [filter] })).toThrow(
+            expect.objectContaining({
+              code: WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
+            }),
+          );
+        },
+      );
 
       it('should handle unsupported filter type with default filter logic', () => {
         const filter = createFilter(
@@ -2198,6 +2292,65 @@ describe('evaluateFilterConditions', () => {
       });
     });
 
+    describe('repeated group ids', () => {
+      const LEVEL_COUNT = 20;
+      const COPIES_PER_LEVEL = 10;
+
+      const repeatedGroupsPerLevel: StepFilterGroup[] = [
+        { id: 'level-0', logicalOperator: StepLogicalOperator.AND },
+        ...Array.from({ length: LEVEL_COUNT }, (_, levelIndex) =>
+          Array.from({ length: COPIES_PER_LEVEL }, () => ({
+            id: `level-${levelIndex + 1}`,
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: `level-${levelIndex}`,
+          })),
+        ).flat(),
+      ];
+
+      const deepestFilter = (leftOperand: string): ResolvedFilter => ({
+        id: 'deepest-filter',
+        type: 'TEXT',
+        rightOperand: 'open',
+        operand: ViewFilterOperand.IS,
+        stepFilterGroupId: `level-${LEVEL_COUNT}`,
+        leftOperand,
+      });
+
+      it('should reject ids repeated at every level before evaluating them', () => {
+        expect(() =>
+          evaluateFilterConditions({
+            filterGroups: repeatedGroupsPerLevel,
+            filters: [deepestFilter('open')],
+          }),
+        ).toThrow('Filter group ids must be unique');
+      });
+
+      it('should reject a repeated id that would nest a group in itself', () => {
+        const filterGroups: StepFilterGroup[] = [
+          { id: 'root', logicalOperator: StepLogicalOperator.AND },
+          {
+            id: 'looping',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'root',
+          },
+          {
+            id: 'inner',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'looping',
+          },
+          {
+            id: 'looping',
+            logicalOperator: StepLogicalOperator.AND,
+            parentStepFilterGroupId: 'inner',
+          },
+        ];
+
+        expect(() =>
+          evaluateFilterConditions({ filterGroups, filters: [] }),
+        ).toThrow('Filter group ids must be unique');
+      });
+    });
+
     describe('empty groups', () => {
       it('should return true for empty filter groups', () => {
         const filterGroups: StepFilterGroup[] = [
@@ -2236,6 +2389,57 @@ describe('evaluateFilterConditions', () => {
         expect(() =>
           evaluateFilterConditions({ filterGroups, filters }),
         ).toThrow('Filter group with id nonexistent not found');
+      });
+
+      it('should throw error when filter group ids are duplicated', () => {
+        const filterGroups: StepFilterGroup[] = [
+          {
+            id: 'group1',
+            logicalOperator: StepLogicalOperator.AND,
+          },
+          {
+            id: 'group1',
+            logicalOperator: StepLogicalOperator.OR,
+          },
+        ];
+
+        expect(() =>
+          evaluateFilterConditions({ filterGroups, filters: [] }),
+        ).toThrow('Filter group ids must be unique');
+      });
+
+      it('should reject deeply nested duplicated groups without evaluating them', () => {
+        const depth = 10;
+        const duplicatesPerLevel = 10;
+
+        const filterGroups: StepFilterGroup[] = Array.from(
+          { length: depth },
+          (_, level) =>
+            Array.from({ length: duplicatesPerLevel }, () => ({
+              id: `group${level}`,
+              logicalOperator: StepLogicalOperator.AND,
+              parentStepFilterGroupId:
+                level === 0 ? undefined : `group${level - 1}`,
+            })),
+        ).flat();
+
+        const filters: ResolvedFilter[] = [
+          {
+            id: 'filter1',
+            type: 'RELATION',
+            rightOperand: 'John',
+            operand: ViewFilterOperand.IS,
+            stepFilterGroupId: `group${depth - 1}`,
+            leftOperand: 'John',
+          },
+        ];
+
+        const startTime = Date.now();
+
+        expect(() =>
+          evaluateFilterConditions({ filterGroups, filters }),
+        ).toThrow('Filter group ids must be unique');
+        expect(Date.now() - startTime).toBeLessThan(1000);
       });
     });
   });

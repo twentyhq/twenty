@@ -1,4 +1,4 @@
-import { DatabaseEventAction } from 'src/engine/api/graphql/graphql-query-runner/enums/database-event-action';
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { mockCompanyObjectMetadataInfo } from 'src/engine/core-modules/__mocks__/mockObjectMetadataItemsWithFieldMaps';
 import { generateFakeObjectRecordEvent } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/generate-fake-object-record-event';
 import { generateObjectRecordFields } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/generate-object-record-fields';
@@ -182,6 +182,19 @@ describe('generateFakeObjectRecordEvent', () => {
       },
       _outputSchemaType: 'RECORD',
     });
+  });
+
+  it('should generate record with "after" prefix for RESTORED action', () => {
+    const result = generateFakeObjectRecordEvent(
+      mockCompanyObjectMetadataInfo,
+      DatabaseEventAction.RESTORED,
+    );
+
+    expect(result.object.fieldIdName).toBe('properties.after.id');
+    expect(Object.keys(result.fields)).toEqual([
+      'properties.after.field1',
+      'properties.after.field2',
+    ]);
   });
 
   it('should throw error for unknown action', () => {

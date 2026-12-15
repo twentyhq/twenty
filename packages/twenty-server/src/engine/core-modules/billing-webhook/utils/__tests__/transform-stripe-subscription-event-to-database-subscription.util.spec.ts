@@ -59,11 +59,11 @@ describe('transformStripeSubscriptionEventToDatabaseSubscription', () => {
         BillingSubscriptionCollectionMethod.CHARGE_AUTOMATICALLY,
       automaticTax: undefined,
       cancellationDetails: undefined,
-      endedAt: undefined,
-      trialStart: undefined,
-      trialEnd: undefined,
-      cancelAt: undefined,
-      canceledAt: undefined,
+      endedAt: null,
+      trialStart: null,
+      trialEnd: null,
+      cancelAt: null,
+      canceledAt: null,
       phases: [],
     });
   });

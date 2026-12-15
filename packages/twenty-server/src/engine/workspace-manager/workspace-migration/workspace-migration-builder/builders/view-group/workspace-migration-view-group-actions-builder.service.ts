@@ -42,7 +42,7 @@ export class WorkspaceMigrationViewGroupActionsBuilderService extends WorkspaceE
       action: {
         type: 'create',
         metadataName: 'viewGroup',
-        flatEntity: flatViewGroupToValidate,
+        flatEntities: [flatViewGroupToValidate],
       },
     };
   }

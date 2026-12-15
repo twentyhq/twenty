@@ -1,14 +1,19 @@
 ---
 title: 5. An AI agent
-icon: robot
 description: Lascia che un agente generi documenti da una chat, usando il tuo strumento.
 ---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Panoramica {#overview}
 
 Poiché `generate-document` è esposto come **strumento**, un agente AI può chiamarlo.
 Aggiungiamo un agente e un'abilità in modo che gli utenti possano solo dire *"generare una proposta per
 Jeffery Griffin"*.
 
-## L'abilità
+## L'abilità {#the-skill}
 
 A [skill](/it/developers/extend/apps/logic/skills-and-agents) è riutilizzabile
 istruzioni — conoscenza che si lega agli agenti. Il nostro insegna al modello come usare
@@ -33,7 +38,7 @@ export default defineSkill({
 });
 ```
 
-## L'agente
+## L'agente {#the-agent}
 
 Un [agent](/it/developers/extend/apps/logic/skills-and-agents) coppia un prompt con un modello
 . Imposta esplicitamente `responseFormat` per evitare un avviso di generazione.
@@ -63,10 +68,10 @@ L'agente può chiamare lo strumento solo se il suo ruolo lo permette. Abbiamo gi
 [Capitolo 2](/it/developers/extend/apps/tutorials/document-generator/generating-documents#grant-it-access).
 </Note>
 
-## Provalo
+## Provalo {#try-it}
 
 Apri una chat con **Document Assistant** e chiedi di redigere un documento per una persona
-nel tuo CRM. Trova il record, chiama `documento generato`, e riporta
+nel tuo CRM. Trova il record, chiama `generate-document`, e riporta
 indietro il documento che ha creato — che ora appare nella tua vista **Documenti**,
 esattamente come il menu di comando e i percorsi del flusso di lavoro.
 
@@ -76,6 +81,11 @@ menu di comando, HTTP, passo del flusso di lavoro, e ora il linguaggio naturale.
 **Dopo questo passaggio:** l'app è completa e genuinamente utile. Tempo per
 spedirlo.
 
-<Card title="Successivo: pubblicazione →" icon="rocket" href="/it/developers/extend/apps/tutorials/document-generator/publishing">
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/it/developers/extend/apps/tutorials/document-generator/publishing" img="/images/user-guide/halftone/card-page-publishing.svg">
+  <CardTitle>Avanti: pubblicazione →</CardTitle>
   Aggiungi metadati di mercato e pubblica.
 </Card>
+</CardGroup>
+
+<PageBanner illustration="card-page-tutorial-agent" />

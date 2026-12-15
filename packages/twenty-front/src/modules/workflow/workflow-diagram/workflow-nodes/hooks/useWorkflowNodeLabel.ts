@@ -1,32 +1,27 @@
 import { useApplicationChipData } from '@/applications/hooks/useApplicationChipData';
 import { useIsThirdPartyApplication } from '@/applications/hooks/useIsThirdPartyApplication';
-import { logicFunctionsSelector } from '@/logic-functions/states/logicFunctionsSelector';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type WorkflowDiagramStepNodeData } from '@/workflow/workflow-diagram/types/WorkflowDiagram';
-import { isDefined } from 'twenty-shared/utils';
-import { t } from '@lingui/core/macro';
+import { useWorkflowNodeApplicationId } from '@/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeApplicationId';
 import { getActionHeaderTypeOrThrow } from '@/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow';
+import { useLingui } from '@lingui/react/macro';
 
 export const useWorkflowNodeLabel = (
   data: WorkflowDiagramStepNodeData,
 ): string => {
-  const logicFunctions = useAtomStateValue(logicFunctionsSelector);
+  const { t } = useLingui();
 
-  const logicFunctionId =
-    data.nodeType === 'action' ? data.logicFunctionId : undefined;
-
-  const applicationId = isDefined(logicFunctionId)
-    ? logicFunctions.find(
-        (logicFunction) => logicFunction.id === logicFunctionId,
-      )?.applicationId
-    : undefined;
+  const applicationId = useWorkflowNodeApplicationId(data);
 
   const isThirdPartyApplication = useIsThirdPartyApplication(applicationId);
 
   const { applicationChipData } = useApplicationChipData({ applicationId });
 
   if (isThirdPartyApplication) {
-    return applicationChipData.name;
+    const applicationName = applicationChipData.name;
+
+    return data.nodeType === 'trigger'
+      ? t`${applicationName} trigger`
+      : applicationName;
   }
 
   return data.nodeType === 'action'

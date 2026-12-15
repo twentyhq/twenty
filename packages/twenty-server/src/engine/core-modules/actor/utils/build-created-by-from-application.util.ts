@@ -3,7 +3,7 @@ import { type ActorMetadata, FieldActorSource } from 'twenty-shared/types';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 
 type BuildCreatedByFromApplicationArgs = {
-  application: FlatApplication;
+  application: Pick<FlatApplication, 'id' | 'name'>;
 };
 export const buildCreatedByFromApplication = ({
   application,
@@ -11,5 +11,5 @@ export const buildCreatedByFromApplication = ({
   source: FieldActorSource.APPLICATION,
   name: application.name,
   workspaceMemberId: null,
-  context: {},
+  context: { applicationId: application.id },
 });

@@ -12,6 +12,7 @@ import { SIDE_PANEL_TOP_BAR_HEIGHT_MOBILE } from '@/side-panel/constants/SidePan
 import { useHandleSidePanelBackspace } from '@/side-panel/hooks/useHandleSidePanelBackspace';
 import { useHandleSidePanelEscape } from '@/side-panel/hooks/useHandleSidePanelEscape';
 import { useSidePanelContextChips } from '@/side-panel/hooks/useSidePanelContextChips';
+import { hasUserSelectedSidePanelListItemState } from '@/side-panel/states/hasUserSelectedSidePanelListItemState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
@@ -22,10 +23,12 @@ import { useLingui } from '@lingui/react/macro';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useRef } from 'react';
 import { Key } from 'ts-key-enum';
 import { SidePanelPages } from 'twenty-shared/types';
 import { useIsMobile } from 'twenty-ui/utilities';
+import { Input } from 'twenty-ui/primitives/input';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 const StyledInputContainer = styled.div<{ isMobile: boolean }>`
@@ -49,24 +52,6 @@ const StyledInputContainer = styled.div<{ isMobile: boolean }>`
   overflow: hidden;
   padding: 0 ${themeCssVariables.spacing[2]};
   position: relative;
-`;
-
-const StyledInput = styled.input`
-  background-color: transparent;
-  border: none;
-  border-radius: 0;
-  color: ${themeCssVariables.font.color.primary};
-  flex: 1;
-  font-size: ${themeCssVariables.font.size.md};
-  height: 24px;
-  margin: 0;
-  outline: none;
-  padding: 0;
-
-  &::placeholder {
-    color: ${themeCssVariables.font.color.light};
-    font-weight: ${themeCssVariables.font.weight.medium};
-  }
 `;
 
 const StyledContentContainer = styled.div`
@@ -122,12 +107,16 @@ export const SidePanelTopBar = ({
 }) => {
   const [sidePanelSearch, setSidePanelSearch] =
     useAtomState(sidePanelSearchState);
+  const setHasUserSelectedSidePanelListItem = useSetAtomState(
+    hasUserSelectedSidePanelListItemState,
+  );
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { t } = useLingui();
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSidePanelSearch(event.target.value);
+    setHasUserSelectedSidePanelListItem(false);
   };
 
   const isMobile = useIsMobile();
@@ -243,11 +232,19 @@ export const SidePanelTopBar = ({
         )}
         {COMMAND_MENU_SIDE_PANEL_PAGES.includes(sidePanelPage) && (
           <>
-            <StyledInput
+            <Input
+              variant="plain"
+              hasFocusRing={false}
+              size="sm"
+              aria-label={t`Search`}
               data-testid={SIDE_PANEL_FOCUS_ID}
               ref={inputRef}
               value={sidePanelSearch}
-              placeholder={t`Type anything...`}
+              placeholder={
+                sidePanelPage === SidePanelPages.SearchAiChats
+                  ? t`Search chat titles...`
+                  : t`Type anything...`
+              }
               onChange={handleSearchChange}
               onKeyDownCapture={handleInputKeyDownCapture}
               onFocus={handleInputFocus}

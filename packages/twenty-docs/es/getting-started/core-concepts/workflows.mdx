@@ -1,16 +1,20 @@
 ---
 title: Flujos de trabajo
 description: Automatiza tus procesos empresariales con el creador visual de flujos de trabajo de Twenty.
-icon: bolt
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Resumen {#overview}
 
 Los flujos de trabajo te permiten automatizar tareas repetitivas y conectar Twenty con herramientas externas, sin escribir código (aunque puedes hacerlo si quieres).
 
 <VimeoEmbed videoId="1185511711" title="Flujo de trabajo" />
 
-## Cómo funcionan los flujos de trabajo
+## Cómo funcionan los flujos de trabajo {#how-workflows-work}
 
 Cada flujo de trabajo tiene tres partes:
 
@@ -18,7 +22,7 @@ Cada flujo de trabajo tiene tres partes:
 2. **Pasos** — Lo que ocurre a continuación (una o más acciones en secuencia)
 3. **Variables** — Datos que fluyen entre los pasos
 
-## Disparadores
+## Disparadores {#triggers}
 
 | Disparador             | Cuándo se activa                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------- |
@@ -27,7 +31,7 @@ Cada flujo de trabajo tiene tres partes:
 | **Programación**       | En un intervalo recurrente (sintaxis cron)                                                        |
 | **Webhook**            | Un sistema externo envía un HTTP POST                                                             |
 
-## Acciones
+## Acciones {#actions}
 
 Los flujos de trabajo pueden encadenar cualquier combinación de:
 
@@ -41,7 +45,7 @@ Los flujos de trabajo pueden encadenar cualquier combinación de:
 * **Espera** — Pausar antes de continuar
 * **Formulario** — Recoger la información del usuario en mitad del flujo de trabajo
 
-## Lo que puedes crear
+## Lo que puedes crear {#what-you-can-build}
 
 * Enviar alertas de Slack cuando una oportunidad alcance una determinada etapa
 * Enriquecer automáticamente los nuevos contactos con datos de APIs externas
@@ -50,6 +54,11 @@ Los flujos de trabajo pueden encadenar cualquier combinación de:
 * Generar archivos PDF o facturas a partir de los datos de los registros
 * Responder automáticamente a los correos electrónicos entrantes que cumplan determinados criterios
 
-<Card title="Guía completa de flujos de trabajo" icon="arrow-right" href="/es/user-guide/workflows/overview">
-  Referencia detallada sobre disparadores, acciones, variables y recetas de automatización del mundo real.
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/es/user-guide/workflows/overview" img="/images/user-guide/halftone/workflows-belt-v1.svg">
+  <CardTitle>Completo Workflows guía</CardTitle>
+  Referencia detallada sobre disparadores, acciones, variables y recetas de automatización en el mundo real.
 </Card>
+</CardGroup>
+
+<PageBanner illustration="getting-started-workflows" />

@@ -3,6 +3,8 @@ title: Workflow Versions
 description: Manage workflow versions and drafts.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 ## About Versions
 
 Every time you activate a workflow, a new version is created. This allows you to track changes over time and revert to previous configurations if needed.
@@ -22,19 +24,19 @@ When you edit an active workflow, your changes are saved as a **draft**. The act
 
 Once you're done editing, you can:
 - **Activate**: Publish the draft as the new active version (the previous version is archived)
-- **Discard**: Delete the draft and keep the current active version
+- **Discard Draft**: Delete the draft and keep the current active version
 
 ## Version History
 
 ### Viewing Past Versions
 1. Open the workflow
-2. Click the **Versions** tab
+2. Click **See Versions** to open the version list in the side panel
 3. See all previous versions with timestamps
 
 ### Restoring a Version
 1. Find the version you want to restore
-2. Click **Use as draft**
-3. The version is copied to a new draft
+2. Click **Restore**
+3. The version is copied to a new draft (if a draft already exists, confirm with **Override Draft**)
 4. Make any necessary updates
 5. Activate when ready
 
@@ -67,10 +69,12 @@ Once you're done editing, you can:
 ### Rollback
 1. Identify the issue with the current version
 2. Find the last working version in history
-3. Click **Use as draft**
+3. Click **Restore**
 4. Activate to restore the old behavior
 
 ## Related
 
 - [Getting Started with Workflows](/user-guide/workflows/overview)
 - [Workflow Runs](/user-guide/workflows/capabilities/workflow-runs)
+
+<PageBanner illustration="card-page-workflow-history" />

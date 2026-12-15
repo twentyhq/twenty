@@ -3,38 +3,53 @@ import { CHECKBOX_PROP_DESCRIPTIONS } from './checkboxPropDescriptions';
 import { SWITCH_PROP_DESCRIPTIONS } from './switchPropDescriptions';
 import { TEXTAREA_PROP_DESCRIPTIONS } from './textareaPropDescriptions';
 import { INPUT_GROUP_PROP_DESCRIPTIONS } from './inputGroupPropDescriptions';
+import { FORM_FIELD_ROW_PROP_DESCRIPTIONS } from './formFieldRowPropDescriptions';
 import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
+import { CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS } from './chipsComboboxPartPropDescriptions';
 import { COUNTRY_SELECT_PROP_DESCRIPTIONS } from './countrySelectPropDescriptions';
+import { COUNTRY_SELECT_PART_PROP_DESCRIPTIONS } from './countrySelectPartPropDescriptions';
 import { CURRENCY_PICKER_PART_PROP_DESCRIPTIONS } from './currencyPickerPartPropDescriptions';
+import { CURRENCY_PICKER_PROP_DESCRIPTIONS } from './currencyPickerPropDescriptions';
+import { COUNT_PAGER_PROP_DESCRIPTIONS } from './countPagerPropDescriptions';
 import { OVERFLOWING_LIST_PROP_DESCRIPTIONS } from './overflowingListPropDescriptions';
 import { METRIC_ROW_PROP_DESCRIPTIONS } from './metricRowPropDescriptions';
+import { CHIP_LINK_PROP_DESCRIPTIONS } from './chipLinkPropDescriptions';
+import { TEXT_LINK_PROP_DESCRIPTIONS } from './textLinkPropDescriptions';
+import { AUTO_LINK_TEXT_PROP_DESCRIPTIONS } from './autoLinkTextPropDescriptions';
+import { BOOLEAN_VALUE_PROP_DESCRIPTIONS } from './booleanValuePropDescriptions';
+import { DETAILS_ROW_PROP_DESCRIPTIONS } from './detailsRowPropDescriptions';
+import { PROGRESS_PART_PROP_DESCRIPTIONS } from './progressPartPropDescriptions';
 import { PROGRESS_RING_PROP_DESCRIPTIONS } from './progressRingPropDescriptions';
 import { AVATAR_GROUP_PROP_DESCRIPTIONS } from './avatarGroupPropDescriptions';
+import { ASSISTANT_AVATAR_PROP_DESCRIPTIONS } from './assistantAvatarPropDescriptions';
 import { COMMAND_BLOCK_PROP_DESCRIPTIONS } from './commandBlockPropDescriptions';
 import { JSON_TREE_PROP_DESCRIPTIONS } from './jsonTreePropDescriptions';
+import { STACK_ICON_PROP_DESCRIPTIONS } from './stackIconPropDescriptions';
 import { TINTED_ICON_TILE_PROP_DESCRIPTIONS } from './tintedIconTilePropDescriptions';
+import { APPROVAL_CARD_PROP_DESCRIPTIONS } from './approvalCardPropDescriptions';
 import { CALLOUT_PROP_DESCRIPTIONS } from './calloutPropDescriptions';
 import { INLINE_BANNER_PROP_DESCRIPTIONS } from './inlineBannerPropDescriptions';
+import { TOAST_PROP_DESCRIPTIONS } from './toastPropDescriptions';
 import { TOAST_PROVIDER_PROP_DESCRIPTIONS } from './toastProviderPropDescriptions';
 import { TOASTER_PROP_DESCRIPTIONS } from './toasterPropDescriptions';
 import { RADIO_PROP_DESCRIPTIONS } from './radioPropDescriptions';
+import { RADIO_GROUP_PROP_DESCRIPTIONS } from './radioGroupPropDescriptions';
 import { PHONE_COUNTRY_PICKER_PART_PROP_DESCRIPTIONS } from './phoneCountryPickerPartPropDescriptions';
+import { PHONE_COUNTRY_PICKER_PROP_DESCRIPTIONS } from './phoneCountryPickerPropDescriptions';
 import { SEARCH_INPUT_PROP_DESCRIPTIONS } from './searchInputPropDescriptions';
+import { TEXT_INPUT_PROP_DESCRIPTIONS } from './textInputPropDescriptions';
+import { DATE_PICKER_PROP_DESCRIPTIONS } from './datePickerPropDescriptions';
 import { NUMBER_STEPPER_PROP_DESCRIPTIONS } from './numberStepperPropDescriptions';
 import { NUMBER_FIELD_PART_PROP_DESCRIPTIONS } from './numberFieldPartPropDescriptions';
 import { IMAGE_INPUT_PROP_DESCRIPTIONS } from './imageInputPropDescriptions';
 import { ANIMATED_ICON_CROSSFADE_PROP_DESCRIPTIONS } from './animatedIconCrossfadePropDescriptions';
-import { MENU_ITEM_PROP_DESCRIPTIONS } from './menuItemPropDescriptions';
-import { MENU_ITEM_AVATAR_PROP_DESCRIPTIONS } from './menuItemAvatarPropDescriptions';
-import { MENU_ITEM_DRAGGABLE_PROP_DESCRIPTIONS } from './menuItemDraggablePropDescriptions';
-import { MENU_ITEM_SUGGESTION_PROP_DESCRIPTIONS } from './menuItemSuggestionPropDescriptions';
-import { MENU_PICKER_PROP_DESCRIPTIONS } from './menuPickerPropDescriptions';
 import { THEME_PROVIDER_PROP_DESCRIPTIONS } from './themeProviderPropDescriptions';
 import { ICON_PROP_DESCRIPTIONS } from './iconPropDescriptions';
 import { ICONS_PROVIDER_PROP_DESCRIPTIONS } from './iconsProviderPropDescriptions';
 import { ILLUSTRATION_ICON_WRAPPER_PROP_DESCRIPTIONS } from './illustrationIconWrapperPropDescriptions';
 import { THINKING_ORBIT_LOADER_ICON_PROP_DESCRIPTIONS } from './thinkingOrbitLoaderIconPropDescriptions';
 import { COMPONENT_STORYBOOK_LAYOUT_PROP_DESCRIPTIONS } from './componentStorybookLayoutPropDescriptions';
+import { GROUPED_CATALOG_PROP_DESCRIPTIONS } from './groupedCatalogPropDescriptions';
 import { COLLAPSIBLE_PART_PROP_DESCRIPTIONS } from './collapsiblePropDescriptions';
 import { AVATAR_PROP_DESCRIPTIONS } from './avatarPropDescriptions';
 import { AVATAR_PART_PROP_DESCRIPTIONS } from './avatarPartPropDescriptions';
@@ -42,11 +57,18 @@ import { BANNER_PROP_DESCRIPTIONS } from './bannerPropDescriptions';
 import { BREADCRUMB_PROP_DESCRIPTIONS } from './breadcrumbPropDescriptions';
 import { BUTTON_GROUP_PROP_DESCRIPTIONS } from './buttonGroupPropDescriptions';
 import { BUTTON_PROP_DESCRIPTIONS } from './buttonPropDescriptions';
+import { CARD_ACTION_PROP_DESCRIPTIONS } from './cardActionPropDescriptions';
+import { CARD_CONTROL_PROP_DESCRIPTIONS } from './cardControlPropDescriptions';
 import { CARD_CONTENT_PROP_DESCRIPTIONS } from './cardContentPropDescriptions';
 import { CARD_FOOTER_PROP_DESCRIPTIONS } from './cardFooterPropDescriptions';
 import { CARD_HEADER_PROP_DESCRIPTIONS } from './cardHeaderPropDescriptions';
 import { CARD_PROP_DESCRIPTIONS } from './cardPropDescriptions';
 import { CHIP_PROP_DESCRIPTIONS } from './chipPropDescriptions';
+import {
+  BAR_CHART_PROP_DESCRIPTIONS,
+  LINE_CHART_PROP_DESCRIPTIONS,
+  PIE_CHART_PROP_DESCRIPTIONS,
+} from './chartPropDescriptions';
 import { CODE_EDITOR_HEADER_PROP_DESCRIPTIONS } from './codeEditorHeaderPropDescriptions';
 import { CODE_EDITOR_PROP_DESCRIPTIONS } from './codeEditorPropDescriptions';
 import { COLOR_SAMPLE_PROP_DESCRIPTIONS } from './colorSamplePropDescriptions';
@@ -60,9 +82,12 @@ import { HEADING_PROP_DESCRIPTIONS } from './headingPropDescriptions';
 import { SEPARATOR_PROP_DESCRIPTIONS } from './separatorPropDescriptions';
 import { ICON_BUTTON_PROP_DESCRIPTIONS } from './iconButtonPropDescriptions';
 import { LIGHT_BUTTON_PROP_DESCRIPTIONS } from './lightButtonPropDescriptions';
+import { REACTION_BUTTON_PROP_DESCRIPTIONS } from './reactionButtonPropDescriptions';
+import { EMOJI_PICKER_PROP_DESCRIPTIONS } from './emojiPickerPropDescriptions';
 import { LIGHT_ICON_BUTTON_PROP_DESCRIPTIONS } from './lightIconButtonPropDescriptions';
 import { LOADER_PROP_DESCRIPTIONS } from './loaderPropDescriptions';
 import { SKELETON_PROP_DESCRIPTIONS } from './skeletonPropDescriptions';
+import { OVERFLOWING_TEXT_TOOLTIP_MODE_PROVIDER_PROP_DESCRIPTIONS } from './overflowingTextTooltipModeProviderPropDescriptions';
 import { OVERFLOWING_TEXT_WITH_TOOLTIP_PROP_DESCRIPTIONS } from './overflowingTextWithTooltipPropDescriptions';
 import { BADGE_PROP_DESCRIPTIONS } from './badgePropDescriptions';
 import { PROGRESS_BAR_PROP_DESCRIPTIONS } from './progressBarPropDescriptions';
@@ -96,14 +121,30 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/input',
     slug: 'components/input/country-select',
     propDescriptions: COUNTRY_SELECT_PROP_DESCRIPTIONS,
+    parts: ['Root', 'Trigger', 'Options'],
+    partPropDescriptions: COUNTRY_SELECT_PART_PROP_DESCRIPTIONS,
   },
   {
     name: 'CurrencyPicker',
     source: 'components/input/CurrencyPicker/CurrencyPicker.tsx',
     entryPoint: 'twenty-ui/components/input',
     slug: 'components/input/currency-picker',
-    parts: ['Trigger', 'Options'],
+    propDescriptions: CURRENCY_PICKER_PROP_DESCRIPTIONS,
+    propDefaults: {
+      defaultValue: 'null',
+      disabled: 'false',
+      selectedFirst: 'false',
+      getOptionLabel: 'Name (CODE)',
+      getSearchText: 'Name (CODE) and symbol',
+    },
+    parts: ['Root', 'Trigger', 'Options'],
     partPropDescriptions: CURRENCY_PICKER_PART_PROP_DESCRIPTIONS,
+    partPropDefaults: {
+      Root: {
+        getOptionLabel: 'Name (CODE)',
+        getSearchText: 'Name (CODE) and symbol',
+      },
+    },
   },
   {
     name: 'ProgressRing',
@@ -113,11 +154,55 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: PROGRESS_RING_PROP_DESCRIPTIONS,
   },
   {
+    name: 'DetailsRow',
+    source: 'components/data-display/DetailsRow/DetailsRow.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/details-row',
+    propDescriptions: DETAILS_ROW_PROP_DESCRIPTIONS,
+    propDefaults: { labelWidth: '7rem' },
+  },
+  {
     name: 'MetricRow',
     source: 'components/data-display/MetricRow/MetricRow.tsx',
     entryPoint: 'twenty-ui/components/data-display',
     slug: 'components/data-display/metric-row',
     propDescriptions: METRIC_ROW_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'ChipLink',
+    source: 'components/data-display/ChipLink/ChipLink.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/chip-link',
+    propDescriptions: CHIP_LINK_PROP_DESCRIPTIONS,
+    propDefaults: {
+      color: 'primary',
+      dir: 'auto',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    },
+  },
+  {
+    name: 'TextLink',
+    source: 'components/data-display/TextLink/TextLink.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/text-link',
+    propDescriptions: TEXT_LINK_PROP_DESCRIPTIONS,
+    propDefaults: { target: '_blank', rel: 'noopener noreferrer' },
+  },
+  {
+    name: 'AutoLinkText',
+    source: 'components/data-display/AutoLinkText/AutoLinkText.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/auto-link-text',
+    propDescriptions: AUTO_LINK_TEXT_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'BooleanValue',
+    source: 'components/data-display/BooleanValue/BooleanValue.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/boolean-value',
+    propDescriptions: BOOLEAN_VALUE_PROP_DESCRIPTIONS,
+    propDefaults: { trueLabel: 'True', falseLabel: 'False' },
   },
   {
     name: 'Shortcut',
@@ -132,6 +217,8 @@ export const DOCUMENTED_COMPONENTS = [
       sequenceJoinLabel: 'Text between sequence steps. Defaults to then.',
       combinationSeparator:
         'Optional separator between simultaneous keys. Defaults to no separator on Apple devices and a space elsewhere.',
+      accessibleKeyLabels:
+        'Optional localized names for individual keys in screen reader output.',
       variant: 'Keycaps, inline text, or a separated button hint.',
       visibility:
         'Always visible by default. Desktop hints hide on mobile viewports.',
@@ -166,7 +253,12 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/primitives/feedback',
     slug: 'feedback/banner',
     propDescriptions: BANNER_PROP_DESCRIPTIONS,
-    propDefaults: { color: 'status palette', status: 'info', variant: 'solid' },
+    propDefaults: {
+      color: 'status palette',
+      status: 'info',
+      variant: 'solid',
+      closeLabel: 'Close',
+    },
     parts: ['Action'],
     partPropDescriptions: { Action: BUTTON_PROP_DESCRIPTIONS },
   },
@@ -185,6 +277,14 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: SKELETON_PROP_DESCRIPTIONS,
   },
   {
+    name: 'Progress',
+    source: 'primitives/feedback/Progress/Progress.tsx',
+    entryPoint: 'twenty-ui/primitives/feedback',
+    slug: 'feedback/progress',
+    parts: ['Root', 'Track', 'Indicator', 'Label', 'Value'],
+    partPropDescriptions: PROGRESS_PART_PROP_DESCRIPTIONS,
+  },
+  {
     name: 'ProgressBar',
     source: 'primitives/feedback/ProgressBar/ProgressBar.tsx',
     entryPoint: 'twenty-ui/primitives/feedback',
@@ -193,9 +293,9 @@ export const DOCUMENTED_COMPONENTS = [
   },
   {
     name: 'SegmentedControl',
-    source: 'primitives/input/SegmentedControl/SegmentedControl.tsx',
-    entryPoint: 'twenty-ui/primitives/input',
-    slug: 'input/segmented-control',
+    source: 'components/input/SegmentedControl/SegmentedControl.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/segmented-control',
     propDescriptions: SEGMENTED_CONTROL_PROP_DESCRIPTIONS,
   },
   {
@@ -251,6 +351,14 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: OVERFLOWING_TEXT_WITH_TOOLTIP_PROP_DESCRIPTIONS,
   },
   {
+    name: 'OverflowingTextTooltipModeProvider',
+    source:
+      'primitives/typography/OverflowingTextWithTooltip/OverflowingTextTooltipModeProvider.tsx',
+    entryPoint: 'twenty-ui/primitives/typography',
+    slug: 'typography/overflowing-text-tooltip-mode-provider',
+    propDescriptions: OVERFLOWING_TEXT_TOOLTIP_MODE_PROVIDER_PROP_DESCRIPTIONS,
+  },
+  {
     name: 'LightIconButton',
     source: 'components/input/LightIconButton/LightIconButton.tsx',
     entryPoint: 'twenty-ui/components/input',
@@ -286,6 +394,26 @@ export const DOCUMENTED_COMPONENTS = [
     slug: 'components/input/light-button',
     propDescriptions: LIGHT_BUTTON_PROP_DESCRIPTIONS,
     propDefaults: { variant: 'ghost', size: 'sm' },
+  },
+  {
+    name: 'EmojiPicker',
+    source: 'components/input/EmojiPicker/EmojiPicker.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/emoji-picker',
+    propDescriptions: EMOJI_PICKER_PROP_DESCRIPTIONS,
+    propDefaults: {
+      locale: 'en',
+      searchPlaceholder: 'searchLabel',
+      autoFocus: 'false',
+    },
+  },
+  {
+    name: 'ReactionButton',
+    source: 'components/input/ReactionButton/ReactionButton.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/reaction-button',
+    propDescriptions: REACTION_BUTTON_PROP_DESCRIPTIONS,
+    propDefaults: { loading: 'false', disabled: 'false' },
   },
   {
     name: 'Button',
@@ -402,33 +530,93 @@ export const DOCUMENTED_COMPONENTS = [
     source: 'primitives/input/Radio/Radio.tsx',
     entryPoint: 'twenty-ui/primitives/input',
     slug: 'input/radio',
+    parts: ['Root', 'Indicator'],
     propDescriptions: RADIO_PROP_DESCRIPTIONS,
+    propDefaults: { size: 'sm', variant: 'default' },
   },
   {
     name: 'RadioGroup',
     source: 'primitives/input/RadioGroup/RadioGroup.tsx',
     entryPoint: 'twenty-ui/primitives/input',
     slug: 'input/radio-group',
+    propDescriptions: RADIO_GROUP_PROP_DESCRIPTIONS,
+    propDefaults: { orientation: 'vertical' },
   },
   {
     name: 'Autocomplete',
     source: 'primitives/input/Autocomplete/Autocomplete.tsx',
     entryPoint: 'twenty-ui/primitives/input',
     slug: 'input/autocomplete',
-    partPropDescriptions: {
+    partPropOverrides: {
       Root: {
-        items:
-          'Items to display in the list. Nullish entries are not supported.',
+        items: {
+          type: 'readonly TItem[] | readonly { items: readonly TItem[] }[]',
+          required: false,
+        },
+        filteredItems: {
+          type: 'readonly TItem[] | readonly { items: readonly TItem[] }[]',
+        },
+        filter: {
+          type: 'AutocompleteRootProps<TItem>["filter"]',
+        },
+        itemToStringValue: {
+          type: '(itemValue: TItem) => string',
+        },
+        onItemHighlighted: {
+          type: '(highlightedValue: TItem | undefined, eventDetails: AutocompleteRootHighlightEventDetails) => void',
+        },
       },
       Input: {
-        size: 'Visual size of the input. Inside an InputGroup, the group size applies.',
+        render: {
+          type: 'ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, ComboboxInputState>',
+        },
+      },
+    },
+    partPropDescriptions: {
+      Item: {
+        descriptionPlacement:
+          'Where the description renders: inline after the content or at the end of the row.',
+      },
+      Root: {
+        items:
+          'Flat items or groups with an items array. Preserves the upstream item type; nullish entries are not supported.',
+      },
+      Value: {
+        children:
+          'Content or render function receiving the current input text.',
+      },
+      Collection: {
+        children: 'Render function receiving each filtered item and its index.',
+      },
+      Input: {
+        size: 'Visual size of the input. Inside an InputGroup, the group size applies. Not accepted with render.',
       },
       Popup: {
         width:
           'Width of the popup. Overrides its default minimum anchor width.',
-        container:
-          'Element the popup is portaled into. Defaults to the theme portal container.',
       },
+      Portal: {
+        container:
+          'Portal destination. Omitted uses the scoped theme container; explicit null waits without rendering. Element, ShadowRoot and ref targets pass through to Base UI.',
+      },
+      Positioner: {
+        ref: 'Ref to the positioning div, separate from Popup and Portal.',
+        sideOffset:
+          'Distance from the anchor. Defaults to 8; supports functional offsets.',
+        align: 'Alignment relative to the anchor. Defaults to start.',
+      },
+    },
+  },
+  {
+    name: 'ChipsCombobox',
+    source: 'primitives/input/ChipsCombobox/ChipsCombobox.tsx',
+    entryPoint: 'twenty-ui/primitives/input',
+    slug: 'input/chips-combobox',
+    parts: ['Root', 'Chip', 'Input'],
+    partPropDescriptions: CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS,
+    partPropDefaults: {
+      Root: { disabled: 'false', readOnly: 'false' },
+      Chip: { isInvalid: 'false', selectOnClick: 'true', maxWidth: '240' },
     },
   },
   {
@@ -470,6 +658,12 @@ export const DOCUMENTED_COMPONENTS = [
     slug: 'navigation/list-item',
     propDescriptions: {
       ref: 'Ref to the actual DOM root, including a composed native button or link.',
+      selectionAppearance:
+        'Selection styling independent of description placement. `default` preserves indicator-based styling; `accent` fills selected rows with the accent background.',
+      active:
+        'Marks the open or current item independently of selection and focus. Does not add accessible state or activate the item.',
+      descriptionPlacement:
+        'Places supporting content inline after the label, at the end, or below it with wrapping. Inline is the default.',
       selected:
         'Applies selected styling and the configured decorative indicator. Selection state and accessible semantics belong to the owner.',
       focused:
@@ -482,6 +676,8 @@ export const DOCUMENTED_COMPONENTS = [
         'Text between sequential shortcut steps. Defaults to `then`; pass an empty string to omit it.',
       actionsVisibility:
         'When trailing actions are visible: on hover and focus, or always.',
+      actionsPlacement:
+        'Keeps actions beside the content at every width when set to `end`. The default `auto` preserves responsive wrapping. Hidden end actions do not reserve width on devices without touch.',
     },
   },
   {
@@ -493,6 +689,7 @@ export const DOCUMENTED_COMPONENTS = [
       Tab: {
         endIcon: 'Decorative content after the label and before the badge.',
         highlighted: 'Emphasizes the tab content without changing selection.',
+        size: 'Visual tab size. Compact uses a 24px minimum height, small text, and 4px content padding; sm and md keep a 40px minimum height.',
       },
     },
   },
@@ -503,11 +700,16 @@ export const DOCUMENTED_COMPONENTS = [
     slug: 'surfaces/card',
     partPropDescriptions: {
       Root: CARD_PROP_DESCRIPTIONS,
+      Action: CARD_ACTION_PROP_DESCRIPTIONS,
+      Control: CARD_CONTROL_PROP_DESCRIPTIONS,
       Header: CARD_HEADER_PROP_DESCRIPTIONS,
       Content: CARD_CONTENT_PROP_DESCRIPTIONS,
       Footer: CARD_FOOTER_PROP_DESCRIPTIONS,
     },
-    partPropDefaults: { Footer: { divider: 'true' } },
+    partPropDefaults: {
+      Action: { disabled: 'false' },
+      Footer: { divider: 'true' },
+    },
   },
   {
     name: 'Dialog',
@@ -582,31 +784,6 @@ export const DOCUMENTED_COMPONENTS = [
     partPropDefaults: { Popup: { size: 'md' } },
   },
   {
-    name: 'Menu',
-    source: 'primitives/surfaces/Menu/Menu.tsx',
-    entryPoint: 'twenty-ui/primitives/surfaces',
-    slug: 'surfaces/menu',
-    partPropDescriptions: {
-      Item: {
-        shortcutJoinLabel:
-          'Text between sequential shortcut steps. Defaults to `then`.',
-      },
-      CheckboxItem: {
-        shortcutJoinLabel:
-          'Text between sequential shortcut steps. Defaults to `then`.',
-      },
-      RadioItem: {
-        shortcutJoinLabel:
-          'Text between sequential shortcut steps. Defaults to `then`.',
-      },
-      SubmenuTrigger: {
-        shortcutJoinLabel:
-          'Text between sequential shortcut steps. Defaults to `then`.',
-        onClick: 'The click handler for the submenu trigger.',
-      },
-    },
-  },
-  {
     name: 'Popover',
     source: 'primitives/surfaces/Popover/Popover.tsx',
     entryPoint: 'twenty-ui/primitives/surfaces',
@@ -638,6 +815,7 @@ export const DOCUMENTED_COMPONENTS = [
       'Portal',
       'Positioner',
       'Popup',
+      'Body',
       'Arrow',
       'Viewport',
       'Provider',
@@ -651,6 +829,7 @@ export const DOCUMENTED_COMPONENTS = [
     source: 'components/feedback/Toast/Toast.tsx',
     entryPoint: 'twenty-ui/components/feedback',
     slug: 'components/feedback/toast',
+    propDescriptions: TOAST_PROP_DESCRIPTIONS,
   },
   {
     name: 'Text',
@@ -716,7 +895,8 @@ export const DOCUMENTED_COMPONENTS = [
     source: 'components/input/PhoneCountryPicker/PhoneCountryPicker.tsx',
     entryPoint: 'twenty-ui/components/input',
     slug: 'components/input/phone-country-picker',
-    parts: ['Trigger', 'Options'],
+    propDescriptions: PHONE_COUNTRY_PICKER_PROP_DESCRIPTIONS,
+    parts: ['Root', 'Trigger', 'Options'],
     partPropDescriptions: PHONE_COUNTRY_PICKER_PART_PROP_DESCRIPTIONS,
   },
   {
@@ -729,6 +909,7 @@ export const DOCUMENTED_COMPONENTS = [
       'Trigger',
       'Content',
       'ActionItem',
+      'SelectionGroup',
       'OptionItem',
       'Search',
       'Header',
@@ -767,6 +948,25 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: OVERFLOWING_LIST_PROP_DESCRIPTIONS,
   },
   {
+    name: 'LabeledSeparator',
+    source: 'components/layout/LabeledSeparator/LabeledSeparator.tsx',
+    entryPoint: 'twenty-ui/components/layout',
+    slug: 'components/layout/labeled-separator',
+    propDescriptions: {
+      children:
+        'Text naming the separator. Supplied and localized by the caller.',
+      labelPosition:
+        'Place the label between two lines or at the end of one line.',
+      tone: 'Neutral divider, accent marker, or red marker with a thicker rule.',
+      hasStartMarker: 'Show a decorative cap at the beginning of the rule.',
+    },
+    propDefaults: {
+      labelPosition: 'center',
+      tone: 'neutral',
+      hasStartMarker: 'false',
+    },
+  },
+  {
     name: 'Section',
     source: 'components/layout/Section/Section.tsx',
     entryPoint: 'twenty-ui/components/layout',
@@ -782,6 +982,7 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/code-editor',
     slug: 'components/code-editor/code-editor',
     propDescriptions: CODE_EDITOR_PROP_DESCRIPTIONS,
+    propDefaults: { theme: 'Twenty theme', saveViewState: 'true' },
   },
   {
     name: 'CodeEditorHeader',
@@ -789,6 +990,27 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/code-editor',
     slug: 'components/code-editor/code-editor-header',
     propDescriptions: CODE_EDITOR_HEADER_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'BarChart',
+    source: 'components/charts/BarChart/BarChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/bar-chart',
+    propDescriptions: BAR_CHART_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'LineChart',
+    source: 'components/charts/LineChart/LineChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/line-chart',
+    propDescriptions: LINE_CHART_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'PieChart',
+    source: 'components/charts/PieChart/PieChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/pie-chart',
+    propDescriptions: PIE_CHART_PROP_DESCRIPTIONS,
   },
   {
     name: 'ListItemButton',
@@ -800,6 +1022,12 @@ export const DOCUMENTED_COMPONENTS = [
       disabled: 'Disables activation and applies the matching row appearance.',
       focusableWhenDisabled:
         'Keeps a disabled button focusable with aria-disabled while preventing activation.',
+      selectionAppearance:
+        'Selection styling independent of description placement. `default` preserves indicator-based styling; `accent` fills selected rows with the accent background.',
+      active:
+        'Marks the open or current item independently of selection and focus. The caller supplies accessible state.',
+      descriptionPlacement:
+        'Places supporting content inline after the label, at the end, or below it with wrapping. Inline is the default.',
       selected:
         'Applies selected styling and a decorative indicator. The caller supplies selection state and accessible semantics.',
       focused: 'Highlights the row without moving DOM focus.',
@@ -810,6 +1038,18 @@ export const DOCUMENTED_COMPONENTS = [
       hasSubmenu: 'Displays a decorative submenu indicator.',
     },
     propDefaults: { type: 'button', disabled: 'false' },
+  },
+  {
+    name: 'CountPager',
+    source: 'components/navigation/CountPager/CountPager.tsx',
+    entryPoint: 'twenty-ui/components/navigation',
+    slug: 'components/navigation/count-pager',
+    propDescriptions: COUNT_PAGER_PROP_DESCRIPTIONS,
+    propDefaults: {
+      disabled: 'false',
+      positionPlacement: 'between',
+      role: 'group',
+    },
   },
   {
     name: 'TabButton',
@@ -824,6 +1064,23 @@ export const DOCUMENTED_COMPONENTS = [
       size: 'Padding of the tab content: sm or md. Explicit size takes precedence over the ButtonGroup size, then sm applies.',
     },
     propDefaults: { size: 'sm' },
+  },
+  {
+    name: 'AssistantAvatar',
+    nativeProps: 'span',
+    source: 'components/assistant-avatar/AssistantAvatar/AssistantAvatar.tsx',
+    entryPoint: 'twenty-ui/components/assistant-avatar',
+    slug: 'components/assistant-avatar/assistant-avatar',
+    propDescriptions: ASSISTANT_AVATAR_PROP_DESCRIPTIONS,
+    propDefaults: {
+      shape: 'circle',
+      color: 'blue',
+      face: 'default',
+      size: '24',
+      activity: 'static',
+      followsPointer: 'false',
+      isAnimated: 'false',
+    },
   },
   {
     name: 'AvatarGroup',
@@ -852,6 +1109,24 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/data-display',
     slug: 'components/data-display/tinted-icon-tile',
     propDescriptions: TINTED_ICON_TILE_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'StackIcon',
+    source: 'components/data-display/StackIcon/StackIcon.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/stack-icon',
+    propDescriptions: STACK_ICON_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'ApprovalCard',
+    nativeProps: 'div',
+    source: 'components/feedback/ApprovalCard/ApprovalCard.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/approval-card',
+    propDescriptions: APPROVAL_CARD_PROP_DESCRIPTIONS,
+    propDefaults: {
+      contentVariant: 'boxed',
+    },
   },
   {
     name: 'Callout',
@@ -885,6 +1160,7 @@ export const DOCUMENTED_COMPONENTS = [
       variant: 'soft',
       layout: 'standard',
       embedded: 'false',
+      fullWidth: 'false',
       icon: 'decorative information icon',
     },
   },
@@ -903,11 +1179,39 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: TOASTER_PROP_DESCRIPTIONS,
   },
   {
+    name: 'FormFieldRow',
+    source: 'components/input/FormFieldRow/FormFieldRow.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/form-field-row',
+    propDescriptions: FORM_FIELD_ROW_PROP_DESCRIPTIONS,
+    propDefaults: {
+      labelWidth: '80',
+      contentPaddingInline: 'var(--t-spacing-2)',
+      isHoverable: 'false',
+      hasDivider: 'true',
+    },
+  },
+  {
     name: 'ImageInput',
     source: 'components/input/ImageInput/ImageInput.tsx',
     entryPoint: 'twenty-ui/components/input',
     slug: 'components/input/image-input',
     propDescriptions: IMAGE_INPUT_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'DatePicker',
+    source: 'components/input/DatePicker/DatePicker.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/date-picker',
+    propDescriptions: DATE_PICKER_PROP_DESCRIPTIONS,
+    propDefaults: {
+      isKeyboardNavigationDisabled: 'false',
+      loadingFallback: '300px-high Skeleton',
+      disabled: 'false',
+      readOnly: 'false',
+      isGridHidden: 'false',
+      role: 'group',
+    },
   },
   {
     name: 'SearchInput',
@@ -917,46 +1221,18 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: SEARCH_INPUT_PROP_DESCRIPTIONS,
   },
   {
+    name: 'TextInput',
+    source: 'components/input/TextInput/TextInput.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/text-input',
+    propDescriptions: TEXT_INPUT_PROP_DESCRIPTIONS,
+  },
+  {
     name: 'AnimatedIconCrossfade',
     source: 'components/layout/AnimatedIconCrossfade/AnimatedIconCrossfade.tsx',
     entryPoint: 'twenty-ui/components/layout',
     slug: 'components/layout/animated-icon-crossfade',
     propDescriptions: ANIMATED_ICON_CROSSFADE_PROP_DESCRIPTIONS,
-  },
-  {
-    name: 'MenuItem',
-    source: 'components/navigation/MenuItem/MenuItem.tsx',
-    entryPoint: 'twenty-ui/components/navigation',
-    slug: 'components/navigation/menu-item',
-    propDescriptions: MENU_ITEM_PROP_DESCRIPTIONS,
-  },
-  {
-    name: 'MenuItemAvatar',
-    source: 'components/navigation/MenuItemAvatar/MenuItemAvatar.tsx',
-    entryPoint: 'twenty-ui/components/navigation',
-    slug: 'components/navigation/menu-item-avatar',
-    propDescriptions: MENU_ITEM_AVATAR_PROP_DESCRIPTIONS,
-  },
-  {
-    name: 'MenuItemDraggable',
-    source: 'components/navigation/MenuItemDraggable/MenuItemDraggable.tsx',
-    entryPoint: 'twenty-ui/components/navigation',
-    slug: 'components/navigation/menu-item-draggable',
-    propDescriptions: MENU_ITEM_DRAGGABLE_PROP_DESCRIPTIONS,
-  },
-  {
-    name: 'MenuItemSuggestion',
-    source: 'components/navigation/MenuItemSuggestion/MenuItemSuggestion.tsx',
-    entryPoint: 'twenty-ui/components/navigation',
-    slug: 'components/navigation/menu-item-suggestion',
-    propDescriptions: MENU_ITEM_SUGGESTION_PROP_DESCRIPTIONS,
-  },
-  {
-    name: 'MenuPicker',
-    source: 'components/navigation/MenuPicker/MenuPicker.tsx',
-    entryPoint: 'twenty-ui/components/navigation',
-    slug: 'components/navigation/menu-picker',
-    propDescriptions: MENU_PICKER_PROP_DESCRIPTIONS,
   },
   {
     name: 'ThemeProvider',
@@ -967,15 +1243,15 @@ export const DOCUMENTED_COMPONENTS = [
   },
   {
     name: 'Icon',
-    source: 'icon/components/Icon.tsx',
-    entryPoint: 'twenty-ui/icon',
+    source: 'icon/provider/components/Icon.tsx',
+    entryPoint: 'twenty-ui/icon/provider',
     slug: 'icon/icon',
     propDescriptions: ICON_PROP_DESCRIPTIONS,
   },
   {
     name: 'IconsProvider',
-    source: 'icon/providers/IconsProvider.tsx',
-    entryPoint: 'twenty-ui/icon',
+    source: 'icon/provider/IconsProvider.tsx',
+    entryPoint: 'twenty-ui/icon/provider',
     slug: 'icon/icons-provider',
     propDescriptions: ICONS_PROVIDER_PROP_DESCRIPTIONS,
   },
@@ -999,5 +1275,12 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/testing',
     slug: 'testing/component-storybook-layout',
     propDescriptions: COMPONENT_STORYBOOK_LAYOUT_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'GroupedCatalog',
+    source: 'testing/GroupedCatalog.tsx',
+    entryPoint: 'twenty-ui/testing',
+    slug: 'testing/grouped-catalog',
+    propDescriptions: GROUPED_CATALOG_PROP_DESCRIPTIONS,
   },
 ] as const;

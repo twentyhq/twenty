@@ -1,16 +1,19 @@
 ---
 title: Webhooks
-icon: satellite-dish
 description: Recibe notificaciones cuando los registros cambien — HTTP POST a tu endpoint en cada creación, actualización o eliminación.
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+
+## Resumen {#overview}
 
 Twenty envía un HTTP POST a tu URL cada vez que se crea, actualiza o elimina un registro. Todos los tipos de objetos están cubiertos, incluidos los objetos personalizados.
 
-## Crear un webhook
+## Crear un webhook {#create-a-webhook}
 
-1. Ve a **Configuración → APIs y Webhooks → Webhooks**
+1. Ve a **Configuración → Desarrolladores → Webhooks**
 2. Haz clic en **+ Crear webhook**
 3. Introduce la URL de tu webhook (debe ser públicamente accesible)
 4. Haz clic en **Guardar**
@@ -19,13 +22,13 @@ El webhook se activa de inmediato y comienza a enviar notificaciones.
 
 <VimeoEmbed videoId="928786708" title="Crear un webhook" />
 
-### Gestionar webhooks
+### Gestionar webhooks {#manage-webhooks}
 
 **Editar**: Haz clic en el webhook → Actualizar la URL → **Guardar**
 
 **Eliminar**: Haz clic en el webhook → **Eliminar** → Confirmar
 
-## Eventos
+## Eventos {#events}
 
 Twenty envía webhooks para estos tipos de eventos:
 
@@ -37,7 +40,7 @@ Twenty envía webhooks para estos tipos de eventos:
 
 Todos los tipos de eventos se envían a la URL de tu webhook. Es posible que se agregue el filtrado de eventos en versiones futuras.
 
-## Formato de la carga útil
+## Formato de la carga útil {#payload-format}
 
 Cada webhook envía una solicitud HTTP POST con un cuerpo JSON:
 
@@ -66,25 +69,25 @@ Cada webhook envía una solicitud HTTP POST con un cuerpo JSON:
 Responde con un **estado HTTP 2xx** (200-299) para confirmar la recepción. Las respuestas que no sean 2xx se registran como errores de entrega.
 </Note>
 
-## Validación de webhook
+## Validación de webhook {#webhook-validation}
 
 Twenty firma cada solicitud de webhook por seguridad. Valida las firmas para garantizar que las solicitudes sean auténticas.
 
-### Encabezados
+### Encabezados {#headers}
 
 | Encabezado                   | Descripción                     |
 | ---------------------------- | ------------------------------- |
 | `X-Twenty-Webhook-Signature` | Firma HMAC SHA256               |
 | `X-Twenty-Webhook-Timestamp` | Marca de tiempo de la solicitud |
 
-### Pasos de validación
+### Pasos de validación {#validation-steps}
 
 1. Obtén la marca de tiempo de `X-Twenty-Webhook-Timestamp`
 2. Crea la cadena: `{timestamp}:{JSON payload}`
 3. Calcula HMAC SHA256 usando tu secreto de webhook
 4. Compara con `X-Twenty-Webhook-Signature`
 
-### Ejemplo (Node.js)
+### Ejemplo (Node.js) {#example-node-js}
 
 ```javascript
 const crypto = require("crypto");
@@ -106,7 +109,7 @@ const isValid = crypto.timingSafeEqual(
 );
 ```
 
-## Webhooks vs flujos de trabajo
+## Webhooks vs flujos de trabajo {#webhooks-vs-workflows}
 
 | Método                                        | Dirección | Caso de uso                                                                       |
 | --------------------------------------------- | --------- | --------------------------------------------------------------------------------- |
@@ -115,3 +118,5 @@ const isValid = crypto.timingSafeEqual(
 | **Disparador de webhook de flujo de trabajo** | ENTRADA   | Recibir datos en Twenty desde sistemas externos                                   |
 
 Para recibir datos externos, consulta [Configurar un disparador de webhook](/es/user-guide/workflows/how-tos/connect-to-other-tools/set-up-a-webhook-trigger).
+
+<PageBanner illustration="card-page-webhooks" />

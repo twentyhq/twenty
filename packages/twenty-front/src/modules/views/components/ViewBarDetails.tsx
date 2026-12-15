@@ -12,10 +12,12 @@ import { EditableSortChip } from '@/views/editable-chip/components/EditableSortC
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { SoftDeleteFilterChip } from '@/views/components/SoftDeleteFilterChip';
+import { ViewPresetFilterChip } from '@/views/components/ViewPresetFilterChip';
 import { useApplyCurrentViewFiltersToCurrentRecordFilters } from '@/views/hooks/useApplyCurrentViewFiltersToCurrentRecordFilters';
 import { useApplyCurrentViewSortsToCurrentRecordSorts } from '@/views/hooks/useApplyCurrentViewSortsToCurrentRecordSorts';
 import { useAreViewFiltersDifferentFromRecordFilters } from '@/views/hooks/useAreViewFiltersDifferentFromRecordFilters';
 import { useAreViewSortsDifferentFromRecordSorts } from '@/views/hooks/useAreViewSortsDifferentFromRecordSorts';
+import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { useCheckIsSoftDeleteFilter } from '@/object-record/record-filter/hooks/useCheckIsSoftDeleteFilter';
@@ -33,11 +35,11 @@ import { useApplyCurrentViewFilterGroupsToCurrentRecordFilterGroups } from '@/vi
 import { useAreViewFilterGroupsDifferentFromRecordFilterGroups } from '@/views/hooks/useAreViewFilterGroupsDifferentFromRecordFilterGroups';
 import { useIsViewAnyFieldFilterDifferentFromCurrentAnyFieldFilter } from '@/views/hooks/useIsViewAnyFieldFilterDifferentFromCurrentAnyFieldFilter';
 import { isViewBarExpandedComponentState } from '@/views/states/isViewBarExpandedComponentState';
-import { t } from '@lingui/core/macro';
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { LightButton } from 'twenty-ui/components/input';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { useLingui } from '@lingui/react/macro';
 
 export type ViewBarDetailsProps = {
   hasFilterButton?: boolean;
@@ -106,6 +108,7 @@ export const ViewBarDetails = ({
   viewBarId,
   objectNamePlural,
 }: ViewBarDetailsProps) => {
+  const { t } = useLingui();
   const { recordIndexId } = useRecordIndexContextOrThrow();
 
   const isViewBarExpanded = useAtomComponentStateValue(
@@ -206,7 +209,12 @@ export const ViewBarDetails = ({
   const shouldShowAnyFieldSearchChip =
     isNonEmptyString(anyFieldFilterValue) || isDropdownOpen;
 
+  const { currentView } = useGetCurrentViewOnly();
+
+  const currentViewPresetFilter = currentView?.presetFilter;
+
   const shouldExpandViewBar =
+    isDefined(currentViewPresetFilter) ||
     shouldShowAnyFieldSearchChip ||
     viewFiltersAreDifferentFromRecordFilters ||
     viewSortsAreDifferentFromRecordSorts ||
@@ -247,12 +255,16 @@ export const ViewBarDetails = ({
                 recordSort={recordSort}
               />
             ))}
-            {isNonEmptyArray(recordFilters) &&
+            {(isDefined(currentViewPresetFilter) ||
+              isNonEmptyArray(recordFilters)) &&
               isNonEmptyArray(currentRecordSorts) && (
                 <StyledSeparatorContainer>
                   <StyledSeparator />
                 </StyledSeparatorContainer>
               )}
+            {isDefined(currentViewPresetFilter) && (
+              <ViewPresetFilterChip presetFilter={currentViewPresetFilter} />
+            )}
             {shouldShowAnyFieldSearchChip && <AnyFieldSearchDropdownButton />}
             {shouldShowAdvancedFilterDropdownButton && (
               <AdvancedFilterDropdownButton />

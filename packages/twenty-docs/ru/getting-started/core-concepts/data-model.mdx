@@ -1,14 +1,14 @@
 ---
 title: Модель данных
 description: Разберитесь, как Twenty структурирует ваши данные с помощью объектов, полей и связей.
-icon: database
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
+
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { CardTitle } from "/snippets/card-title.mdx"
 
-В Twenty всё построено вокруг **объектов** и **полей** — строительных блоков вашей модели данных.
-
-## Объекты
+## Объекты {#objects}
 
 Объекты — это таблицы, в которых хранятся ваши данные. В Twenty предусмотрены стандартные объекты:
 
@@ -20,7 +20,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Вы также можете создавать **пользовательские объекты** под любые нужды вашего бизнеса — проекты, заявки в поддержку, продукты, контракты и что угодно ещё.
 
-## Поля
+## Поля {#fields}
 
 Поля — это свойства каждого объекта. Twenty поддерживает широкий набор типов полей:
 
@@ -32,16 +32,21 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Каждый объект также получает автоматические системные поля: `id`, `createdAt`, `updatedAt`, `createdBy` и `position`.
 
-## Связи
+## Связи {#relations}
 
 Объекты соединяются друг с другом с помощью связей. У компании может быть много контактов, а сделка принадлежит компании и т. д. Вы можете создавать пользовательские связи между любыми объектами, включая связи «многие ко многим».
 
-## Почему это мощно
+## Почему это мощно {#what-makes-this-powerful}
 
 В отличие от традиционных CRM-систем, в которых вы ограничены предопределёнными полями на предопределённых объектах, Twenty позволяет моделировать данные именно так, как устроен ваш бизнес. Пользовательские объекты получают такой же статус, как и встроенные, — включая конечные точки API, представления, права доступа и триггеры рабочих процессов.
 
-<Card title="Подробно о модели данных" icon="arrow-right" href="/ru/user-guide/data-model/overview">
+<CardGroup cols={2} className="documentation-card-group">
+<Card href="/ru/user-guide/data-model/overview" img="/images/documentation/topic-icons-v1/schema.svg">
+  <CardTitle>Подробное изучение модели данных</CardTitle>
   Полная справка по объектам, полям, связям и их настройке.
 </Card>
+</CardGroup>
 
 <VimeoEmbed videoId="1185511827" title="Модель данных" />
+
+<PageBanner illustration="getting-started-data-model" />

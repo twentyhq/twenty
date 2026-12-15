@@ -12,19 +12,23 @@ import { getFieldLabelWithSubField } from '@/side-panel/pages/page-layout/utils/
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { getAggregateOperationLabel } from '@/object-record/record-board/record-board-column/utils/getAggregateOperationLabel';
 import { convertAggregateOperationToExtendedAggregateOperation } from '@/object-record/utils/convertAggregateOperationToExtendedAggregateOperation';
-import { plural, t } from '@lingui/core/macro';
+import { plural } from '@lingui/core/macro';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type CompositeFieldSubFieldName } from 'twenty-shared/types';
 import { capitalize, isDefined } from 'twenty-shared/utils';
 import { type GraphOrderBy } from '~/generated-metadata/graphql';
+import { useLingui } from '@lingui/react/macro';
 
 export const useChartSettingsValues = ({
   objectMetadataId,
   configuration,
+  connectedDashboardFilterCount = 0,
 }: {
   objectMetadataId: string;
   configuration?: ChartConfiguration;
+  connectedDashboardFilterCount?: number;
 }) => {
+  const { t } = useLingui();
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
 
   const objectMetadataItem = objectMetadataItems.find(
@@ -238,8 +242,14 @@ export const useChartSettingsValues = ({
         return groupByOrderByLabel;
       case CHART_CONFIGURATION_SETTING_IDS.DATA_LABELS:
         return configuration.displayDataLabel ?? undefined;
+      case CHART_CONFIGURATION_SETTING_IDS.CATEGORY_LABELS:
+        return isPieChart
+          ? (configuration.displayCategoryLabel ?? undefined)
+          : undefined;
       case CHART_CONFIGURATION_SETTING_IDS.FILTER: {
-        const filterRulesCount = getChartFilterRulesCount(configuration.filter);
+        const filterRulesCount =
+          getChartFilterRulesCount(configuration.filter) +
+          connectedDashboardFilterCount;
         return filterRulesCount > 0
           ? plural(filterRulesCount, {
               one: `${filterRulesCount} rule`,

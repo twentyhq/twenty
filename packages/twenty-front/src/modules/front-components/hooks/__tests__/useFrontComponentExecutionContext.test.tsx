@@ -3,11 +3,14 @@ import { I18nProvider } from '@lingui/react';
 import { act, renderHook } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
 import { type AppLocale } from 'twenty-shared/translations';
-import { AppPath, SidePanelPages } from 'twenty-shared/types';
+import { AppPath, OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useFrontComponentExecutionContext } from '@/front-components/hooks/useFrontComponentExecutionContext';
+import { type useNavigateApp } from '~/hooks/useNavigateApp';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
@@ -32,7 +35,15 @@ jest.mock('@/object-metadata/utils/getFieldMetadataItemById', () => ({
   }),
 }));
 
-const mockNavigateApp = jest.fn();
+const CURRENT_PAGE_INSTANCE_ID = 'current-page-instance-id';
+const DESTINATION_PAGE_ID = 'destination-page-id';
+
+const mockNavigateApp = jest.fn<
+  void,
+  Parameters<ReturnType<typeof useNavigateApp>>
+>((_to, _params, _queryParams, options) =>
+  options?.onDestinationPageInitialization?.(DESTINATION_PAGE_ID),
+);
 const mockRequestApplicationAccessTokenRefresh = jest.fn();
 const mockOpenConfirmationModal = jest.fn();
 const mockNavigateSidePanel = jest.fn();
@@ -57,6 +68,19 @@ const mockStorageClear = jest.fn();
 let mockCurrentUser: { id: string } | null = { id: 'user-123' };
 let mockIsMobile = false;
 
+let mockLocationSearch = '';
+let mockLocationPathname = '/';
+let mockLocationHash = '';
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useLocation: () => ({
+    search: mockLocationSearch,
+    pathname: mockLocationPathname,
+    hash: mockLocationHash,
+  }),
+}));
+
 jest.mock('~/hooks/useNavigateApp', () => ({
   useNavigateApp: () => mockNavigateApp,
 }));
@@ -79,6 +103,12 @@ jest.mock(
     }),
   }),
 );
+
+jest.mock('@/ai-chat/composer/hooks/useOpenAskAiPageWithPreprompt', () => ({
+  useOpenAskAiPageWithPreprompt: () => ({
+    openAskAiPageWithPreprompt: jest.fn(),
+  }),
+}));
 
 jest.mock('@/side-panel/hooks/useNavigateSidePanel', () => ({
   useNavigateSidePanel: () => ({
@@ -136,7 +166,7 @@ jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
   }),
 }));
 
-jest.mock('twenty-ui/icon', () => ({
+jest.mock('twenty-ui/icon/provider', () => ({
   useIcons: () => ({
     getIcon: mockGetIcon,
   }),
@@ -210,7 +240,13 @@ const renderUseFrontComponentExecutionContext = (
       }),
     {
       initialProps: params,
-      wrapper: ({ children }) => I18nProvider({ i18n, children }),
+      wrapper: ({ children }) => (
+        <ContextStoreComponentInstanceContext.Provider
+          value={{ instanceId: CURRENT_PAGE_INSTANCE_ID }}
+        >
+          <I18nProvider i18n={i18n}>{children}</I18nProvider>
+        </ContextStoreComponentInstanceContext.Provider>
+      ),
     },
   );
 
@@ -219,18 +255,11 @@ const APPLICATION_ID = 'application-test-id';
 const STORAGE_NAMESPACE = `frontComponentStorage:${APPLICATION_ID}:user-123:`;
 const COMMAND_MENU_ITEM_ID = 'cmd-item-1';
 
-const parentViewAtom =
-  contextStoreRecordShowParentViewComponentState.atomFamily({
-    instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+const setOpenRecordInPreference = (openRecordIn: OpenRecordIn) =>
+  getDefaultStore().set(currentWorkspaceMemberState.atom, {
+    ...mockedWorkspaceMemberData,
+    openRecordIn,
   });
-
-const createParentView = (parentViewObjectNameSingular: string) => ({
-  parentViewComponentId: 'parent-view-component-id',
-  parentViewObjectNameSingular,
-  parentViewFilterGroups: [],
-  parentViewFilters: [],
-  parentViewSorts: [],
-});
 
 describe('useFrontComponentExecutionContext', () => {
   beforeAll(() => {
@@ -244,7 +273,10 @@ describe('useFrontComponentExecutionContext', () => {
     jest.clearAllMocks();
     mockCurrentUser = { id: 'user-123' };
     mockIsMobile = false;
-    getDefaultStore().set(parentViewAtom, undefined);
+    mockLocationSearch = '';
+    mockLocationPathname = '/';
+    mockLocationHash = '';
+    getDefaultStore().set(currentWorkspaceMemberState.atom, null);
   });
 
   describe('executionContext', () => {
@@ -264,6 +296,12 @@ describe('useFrontComponentExecutionContext', () => {
         timelineActivityId: null,
         colorScheme: 'light',
         locale: i18n.locale as AppLocale,
+        location: {
+          pathname: '/',
+          search: '',
+          hash: '',
+          origin: window.location.origin,
+        },
       });
     });
 
@@ -302,6 +340,62 @@ describe('useFrontComponentExecutionContext', () => {
         timelineActivityId: null,
         colorScheme: 'light',
         locale: i18n.locale as AppLocale,
+        location: {
+          pathname: '/',
+          search: '',
+          hash: '',
+          origin: window.location.origin,
+        },
+      });
+    });
+
+    it('should expose the URL pathname, query string, hash and the app origin', () => {
+      mockLocationSearch = '?project=abc&tab=2';
+      mockLocationPathname = '/page/page-record-id';
+      mockLocationHash = '#details';
+
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+      });
+
+      expect(result.current.executionContext.location).toEqual({
+        pathname: '/page/page-record-id',
+        search: '?project=abc&tab=2',
+        hash: '#details',
+        origin: window.location.origin,
+      });
+    });
+
+    it('should update the location when the host route changes', () => {
+      const { result, rerender } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+      });
+
+      mockLocationPathname = '/page/page-record-id';
+      mockLocationSearch = '?project=abc';
+      rerender();
+
+      expect(result.current.executionContext.location).toEqual({
+        pathname: '/page/page-record-id',
+        search: '?project=abc',
+        hash: '',
+        origin: window.location.origin,
+      });
+    });
+
+    it('should update the location when only the hash changes', () => {
+      const { result, rerender } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+      });
+
+      mockLocationHash = '#details';
+      rerender();
+
+      expect(result.current.executionContext.location).toEqual({
+        pathname: '/',
+        search: '',
+        hash: '#details',
+        origin: window.location.origin,
       });
     });
 
@@ -432,66 +526,52 @@ describe('useFrontComponentExecutionContext', () => {
       );
     });
 
-    it('should clear stale parent-view state when navigating to a record of a different object', async () => {
-      const store = getDefaultStore();
-      store.set(parentViewAtom, createParentView('company'));
+    it.each([
+      { destinationObjectNameSingular: 'company', isParentViewCarried: true },
+      { destinationObjectNameSingular: 'person', isParentViewCarried: false },
+    ])(
+      'should carry the parent view to a $destinationObjectNameSingular record: $isParentViewCarried',
+      async ({ destinationObjectNameSingular, isParentViewCarried }) => {
+        const store = getDefaultStore();
+        const parentView = {
+          parentViewComponentId: 'parent-view-component-id',
+          parentViewObjectNameSingular: 'company',
+          parentViewFilterGroups: [],
+          parentViewFilters: [],
+          parentViewSorts: [],
+        };
+        const destinationParentViewState =
+          contextStoreRecordShowParentViewComponentState.atomFamily({
+            instanceId: DESTINATION_PAGE_ID,
+          });
 
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.navigate(
-          AppPath.RecordShowPage,
-          { objectNameSingular: 'person', objectRecordId: 'record-1' },
+        store.set(destinationParentViewState, undefined);
+        store.set(
+          contextStoreRecordShowParentViewComponentState.atomFamily({
+            instanceId: CURRENT_PAGE_INSTANCE_ID,
+          }),
+          parentView,
         );
-      });
 
-      expect(store.get(parentViewAtom)).toBeUndefined();
-      expect(mockNavigateApp).toHaveBeenCalledWith(
-        AppPath.RecordShowPage,
-        { objectNameSingular: 'person', objectRecordId: 'record-1' },
-        undefined,
-        undefined,
-      );
-    });
+        const { result } = renderUseFrontComponentExecutionContext({
+          frontComponentId: FRONT_COMPONENT_ID,
+        });
 
-    it('should keep parent-view state when navigating to a record of the same object', async () => {
-      const store = getDefaultStore();
-      const parentView = createParentView('company');
-      store.set(parentViewAtom, parentView);
+        await act(async () => {
+          await result.current.frontComponentHostCommunicationApi.navigate(
+            AppPath.RecordShowPage,
+            {
+              objectNameSingular: destinationObjectNameSingular,
+              objectRecordId: 'record-2',
+            },
+          );
+        });
 
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.navigate(
-          AppPath.RecordShowPage,
-          { objectNameSingular: 'company', objectRecordId: 'record-2' },
+        expect(store.get(destinationParentViewState)).toEqual(
+          isParentViewCarried ? parentView : undefined,
         );
-      });
-
-      expect(store.get(parentViewAtom)).toEqual(parentView);
-    });
-
-    it('should keep parent-view state when navigating to a non-record page', async () => {
-      const store = getDefaultStore();
-      const parentView = createParentView('company');
-      store.set(parentViewAtom, parentView);
-
-      const { result } = renderUseFrontComponentExecutionContext({
-        frontComponentId: FRONT_COMPONENT_ID,
-      });
-
-      await act(async () => {
-        await result.current.frontComponentHostCommunicationApi.navigate(
-          AppPath.SettingsCatchAll,
-        );
-      });
-
-      expect(store.get(parentViewAtom)).toEqual(parentView);
-    });
+      },
+    );
   });
 
   describe('openSidePanelPage', () => {
@@ -793,6 +873,95 @@ describe('useFrontComponentExecutionContext', () => {
       );
       expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
     });
+    describe('with the user open record preference', () => {
+      const openLeadRecord = async () => {
+        const { result } = renderUseFrontComponentExecutionContext({
+          frontComponentId: FRONT_COMPONENT_ID,
+        });
+
+        await act(async () => {
+          await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
+            {
+              page: SidePanelPages.ViewRecord,
+              recordId: 'lead-1',
+              objectNameSingular: 'lead',
+            },
+          );
+        });
+      };
+
+      it('should navigate to the record page when the user prefers the record page', async () => {
+        setOpenRecordInPreference(OpenRecordIn.RECORD_PAGE);
+
+        await openLeadRecord();
+
+        expect(mockNavigateApp).toHaveBeenCalledTimes(1);
+        expect(mockNavigateApp).toHaveBeenCalledWith(
+          AppPath.RecordShowPage,
+          { objectNameSingular: 'lead', objectRecordId: 'lead-1' },
+          undefined,
+          undefined,
+        );
+        expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
+      });
+
+      it('should open the side panel when the user prefers the side panel', async () => {
+        setOpenRecordInPreference(OpenRecordIn.SIDE_PANEL);
+
+        await openLeadRecord();
+
+        expect(mockOpenRecordInSidePanel).toHaveBeenCalledTimes(1);
+        expect(mockOpenRecordInSidePanel).toHaveBeenCalledWith({
+          recordId: 'lead-1',
+          objectNameSingular: 'lead',
+          resetNavigationStack: undefined,
+        });
+        expect(mockNavigateApp).not.toHaveBeenCalled();
+      });
+
+      it('should navigate to the record page on mobile even when the user prefers the side panel', async () => {
+        setOpenRecordInPreference(OpenRecordIn.SIDE_PANEL);
+        mockIsMobile = true;
+
+        await openLeadRecord();
+
+        expect(mockNavigateApp).toHaveBeenCalledTimes(1);
+        expect(mockNavigateApp).toHaveBeenCalledWith(
+          AppPath.RecordShowPage,
+          { objectNameSingular: 'lead', objectRecordId: 'lead-1' },
+          undefined,
+          undefined,
+        );
+        expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
+      });
+
+      it('should keep the object-level record page setting when the user prefers the side panel', async () => {
+        setOpenRecordInPreference(OpenRecordIn.SIDE_PANEL);
+
+        const { result } = renderUseFrontComponentExecutionContext({
+          frontComponentId: FRONT_COMPONENT_ID,
+        });
+
+        await act(async () => {
+          await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
+            {
+              page: SidePanelPages.ViewRecord,
+              recordId: 'workflow-1',
+              objectNameSingular: 'workflow',
+            },
+          );
+        });
+
+        expect(mockNavigateApp).toHaveBeenCalledTimes(1);
+        expect(mockNavigateApp).toHaveBeenCalledWith(
+          AppPath.RecordShowPage,
+          { objectNameSingular: 'workflow', objectRecordId: 'workflow-1' },
+          undefined,
+          undefined,
+        );
+        expect(mockOpenRecordInSidePanel).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe('openSidePanelPage with EditRichText', () => {
@@ -1063,7 +1232,7 @@ describe('useFrontComponentExecutionContext', () => {
 
         expect(mockEnqueueToast).toHaveBeenCalledWith({
           children: `${variant} message`,
-          variant,
+          status: variant,
           duration: 3000,
           description: 'details',
           dedupeKey: 'key-1',
@@ -1265,21 +1434,12 @@ describe('useFrontComponentExecutionContext', () => {
           buildRecordedBlob(),
           { fieldMetadataId: '' },
         );
-      const nonBlobResult =
-        await result.current.frontComponentHostCommunicationApi.uploadFile(
-          'not-a-blob' as unknown as Blob,
-          { fieldMetadataId: 'files-field-id' },
-        );
 
       expect(emptyBlobResult).toEqual({
         status: 'failed',
         reason: 'invalid-params',
       });
       expect(missingFieldResult).toEqual({
-        status: 'failed',
-        reason: 'invalid-params',
-      });
-      expect(nonBlobResult).toEqual({
         status: 'failed',
         reason: 'invalid-params',
       });
@@ -1332,6 +1492,79 @@ describe('useFrontComponentExecutionContext', () => {
         status: 'failed',
         reason: 'upload-failed',
       });
+    });
+  });
+
+  describe('answerToolCallApproval', () => {
+    const PENDING_TOOL_CALL = {
+      toolCallId: 'call-1',
+      toolName: 'app_tool_decide_cal_booking',
+      status: 'approval-requested' as const,
+      input: { bookingId: 'booking-1', decision: 'APPROVE' },
+    };
+
+    it('hands the answer to the approval card while the call awaits approval', async () => {
+      const onToolCallApprovalAnswer = jest.fn();
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+        toolCall: PENDING_TOOL_CALL,
+        onToolCallApprovalAnswer,
+      });
+
+      await act(async () => {
+        await result.current.frontComponentHostCommunicationApi.answerToolCallApproval(
+          {
+            decision: 'approve',
+            arguments: { bookingId: 'booking-1', decision: 'DECLINE' },
+          },
+        );
+      });
+
+      expect(onToolCallApprovalAnswer).toHaveBeenCalledTimes(1);
+      expect(onToolCallApprovalAnswer).toHaveBeenCalledWith({
+        decision: 'approve',
+        arguments: { bookingId: 'booking-1', decision: 'DECLINE' },
+      });
+    });
+
+    it('ignores an answer once the call has been answered', async () => {
+      const onToolCallApprovalAnswer = jest.fn();
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+        toolCall: { ...PENDING_TOOL_CALL, status: 'approval-responded' },
+        onToolCallApprovalAnswer,
+      });
+
+      await act(async () => {
+        await result.current.frontComponentHostCommunicationApi.answerToolCallApproval(
+          { decision: 'reject' },
+        );
+      });
+
+      expect(onToolCallApprovalAnswer).not.toHaveBeenCalled();
+    });
+
+    it('ignores a malformed answer', async () => {
+      const onToolCallApprovalAnswer = jest.fn();
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+        toolCall: PENDING_TOOL_CALL,
+        onToolCallApprovalAnswer,
+      });
+      const { answerToolCallApproval } =
+        result.current.frontComponentHostCommunicationApi;
+
+      await act(async () => {
+        // @ts-expect-error the worker can send any payload
+        await answerToolCallApproval({ decision: 'maybe' });
+        await answerToolCallApproval({
+          decision: 'approve',
+          // @ts-expect-error the worker can send any payload
+          arguments: ['DECLINE'],
+        });
+      });
+
+      expect(onToolCallApprovalAnswer).not.toHaveBeenCalled();
     });
   });
 

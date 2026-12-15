@@ -8,10 +8,10 @@ import { type ToolExecutorService } from 'src/engine/core-modules/tool-provider/
 
 export const captureCodeInterpreterSandboxToken = async ({
   authContext,
-  roleId,
+  agentId,
 }: {
   authContext: WorkspaceAuthContext;
-  roleId: string;
+  agentId?: string;
 }): Promise<string | undefined> => {
   const executeSpy = jest
     .spyOn(
@@ -36,9 +36,8 @@ export const captureCodeInterpreterSandboxToken = async ({
       { code: 'pass' },
       {
         workspaceId: authContext.workspace.id,
-        roleId,
-        rolePermissionConfig: { intersectionOf: [roleId] },
         authContext,
+        agentId,
         ...(isUserAuthContext(authContext)
           ? {
               userId: authContext.user.id,

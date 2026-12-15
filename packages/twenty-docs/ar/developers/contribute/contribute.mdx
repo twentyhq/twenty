@@ -3,15 +3,15 @@ title: المساهمة
 description: ساهم في تطوير Twenty المفتوح المصدر.
 ---
 
-<Frame>
-  <img src="/images/user-guide/github/github-header.png" alt="الذكاء الاصطناعي" />
-</Frame>
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## نظرة عامة {#overview}
 
 Twenty مفتوح المصدر ويرحب بمساهمات المجتمع. سواء كنت تقوم بإصلاح الأخطاء، أو إضافة الميزات، أو تحسين التوثيق، فإن مساهماتك تساعد في جعل Twenty أفضل للجميع.
 
-## طرق المساهمة
+## طرق المساهمة {#ways-to-contribute}
 
 * **الإبلاغ عن الأخطاء**: ساعد في تحديد المشكلات وتوثيقها
 * **تقديم الميزات**: اقترح ونفّذ وظائف جديدة
@@ -19,13 +19,17 @@ Twenty مفتوح المصدر ويرحب بمساهمات المجتمع. سو�
 * **تطوير الواجهة الأمامية**: اعمل على واجهة المستخدم المبنية على React
 * **تطوير الواجهة الخلفية**: ساهم في خادم NestJS
 
-## البدء
+## البدء {#getting-started}
 
-<CardGroup cols={2}>
-  <Card title="تقارير الأخطاء والطلبات" icon="bug" href="/ar/developers/contribute/capabilities/bug-and-requests">
-    أبلغ عن المشكلات أو اطلب ميزات
+<CardGroup cols={2} className="documentation-card-group">
+  <Card href="/ar/developers/contribute/capabilities/bug-and-requests" img="/images/user-guide/halftone/card-page-bug-requests.svg">
+    <CardTitle>تقارير الأخطاء والطلبات</CardTitle>
+    الابلاغ عن المشكلات أو طلب الميزات
   </Card>
-  <Card title="تطوير الواجهة الأمامية" icon="browser" href="/ar/developers/contribute/capabilities/frontend-development/folder-architecture-front">
+  <Card href="/ar/developers/contribute/capabilities/frontend-development/folder-architecture-front" img="/images/user-guide/halftone/card-page-frontend-architecture.svg">
+    <CardTitle>تطوير الواجهة الأمامية</CardTitle>
     ساهم في واجهة المستخدم
   </Card>
 </CardGroup>
+
+<PageBanner illustration="dev-contribute" />

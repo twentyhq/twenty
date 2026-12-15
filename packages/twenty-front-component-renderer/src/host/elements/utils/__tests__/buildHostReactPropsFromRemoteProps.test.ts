@@ -179,6 +179,26 @@ describe('buildHostReactPropsFromRemoteProps', () => {
     expect('href' in result).toBe(false);
   });
 
+  it.each([
+    { htmlTag: 'a', remoteProps: { href: ['javascript:alert(1)'] } },
+    { htmlTag: 'a', remoteProps: { HREF: 'javascript:alert(1)' } },
+    { htmlTag: 'a', remoteProps: { HREF: ['javascript:alert(1)'] } },
+    { htmlTag: 'a', remoteProps: { 'xlink:href': { toString: () => 'x' } } },
+    { htmlTag: 'button', remoteProps: { formaction: ['javascript:alert(1)'] } },
+    { htmlTag: 'input', remoteProps: { formAction: ['javascript:alert(1)'] } },
+    { htmlTag: 'form', remoteProps: { ACTION: ['javascript:alert(1)'] } },
+  ])(
+    'should drop a non-string or wrongly cased navigation attribute on $htmlTag',
+    ({ htmlTag, remoteProps }) => {
+      const result = buildHostReactPropsFromRemoteProps({
+        remoteProps,
+        htmlTag,
+      });
+
+      expect(result).toEqual({});
+    },
+  );
+
   it('should keep a dangerous scheme on a non-navigation attribute', () => {
     const dataImage = 'data:image/png;base64,iVBOR';
     const result = buildHostReactPropsFromRemoteProps({
@@ -197,6 +217,32 @@ describe('buildHostReactPropsFromRemoteProps', () => {
 
     expect(result.href).toBe('https://twenty.com');
   });
+
+  it.each(['form', 'Form', 'FORM'])(
+    'should block %s attributes from assigning host form ownership',
+    (formAttributeName) => {
+      for (const htmlTag of [
+        'input',
+        'button',
+        'select',
+        'textarea',
+        'fieldset',
+        'output',
+        'div',
+      ]) {
+        const result = buildHostReactPropsFromRemoteProps({
+          remoteProps: {
+            [formAttributeName]: 'host-preferences',
+            name: 'guest-choice',
+            required: true,
+          },
+          htmlTag,
+        });
+
+        expect(result).toEqual({ name: 'guest-choice', required: true });
+      }
+    },
+  );
 
   it('should forward arbitrary aria-* and data-* attributes', () => {
     const result = buildHostReactPropsFromRemoteProps({
@@ -238,5 +284,35 @@ describe('buildHostReactPropsFromRemoteProps', () => {
 
     expect('onClick' in result).toBe(false);
     expect(result['data-state']).toBe('open');
+  });
+
+  it('should route any casing of sandbox to the sandbox key', () => {
+    const result = buildHostReactPropsFromRemoteProps({
+      remoteProps: { sandbox: 'allow-forms', SANDBOX: 'allow-same-origin' },
+      htmlTag: 'iframe',
+    });
+
+    expect(result).toEqual({ sandbox: 'allow-same-origin' });
+  });
+
+  it('should parse a differently cased style string', () => {
+    const result = buildHostReactPropsFromRemoteProps({
+      remoteProps: { STYLE: 'color: red' },
+      htmlTag: 'div',
+    });
+
+    expect(result).toEqual({ style: { color: 'red' } });
+  });
+
+  it('should drop dangerouslySetInnerHTML', () => {
+    const result = buildHostReactPropsFromRemoteProps({
+      remoteProps: {
+        dangerouslySetInnerHTML: { __html: '<b>x</b>' },
+        id: 'keep',
+      },
+      htmlTag: 'div',
+    });
+
+    expect(result).toEqual({ id: 'keep' });
   });
 });

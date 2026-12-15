@@ -1,127 +1,108 @@
 ---
 title: Folder Architecture
+description: How the backend code is organized.
 info: A detailed look into our server folder architecture
 ---
 
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-The backend directory structure is as follows:
+## Overview
+
+The backend lives in `packages/twenty-server/src`:
 
 ```
-server
-  └───ability
+src
+  └───command
   └───constants
-  └───core
   └───database
-  └───decorators
+  └───engine
   └───filters
-  └───guards
-  └───health
-  └───integrations
-  └───metadata
-  └───workspace
+  └───modules
+  └───queue-worker
   └───utils
+  └───app.module.ts
+  └───main.ts
 ```
 
-## Ability
+- `main.ts` boots the API server, `queue-worker/` boots the background worker and `command/` boots the CLI used for `yarn command:prod ...`.
+- `database/` holds TypeORM configuration, core schema migrations, and commands, including upgrade commands.
+- `engine/` is the platform: APIs, metadata, permissions, the workspace ORM and shared infrastructure.
+- `modules/` holds business features built on the engine, such as `messaging`, `calendar`, `workflow`, `company` and `person`.
 
-Defines permissions and includes handlers for each entity.
-
-## Decorators
-
-Defines custom decorators in NestJS for added functionality.
-
-See [custom decorators](https://docs.nestjs.com/custom-decorators) for more details.
-
-## Filters
-
-Includes exception filters to handle exceptions that might occur in GraphQL endpoints.
-
-## Guards
-
-See [guards](https://docs.nestjs.com/guards) for more details.
-
-## Health
-
-Includes a publicly available REST API (healthz) that returns a JSON to confirm whether the database is working as expected.
-
-## Metadata
-
-Defines custom objects and makes available a GraphQL API (graphql/metadata).
-
-## Workspace
-
-Generates and serves custom GraphQL schema based on the metadata.
-
-### Workspace Directory Structure
+## Engine
 
 ```
-workspace
-
-  └───workspace-schema-builder
-    └───factories
-    └───graphql-types
-    └───database
-    └───interfaces
-    └───object-definitions
-    └───services
-    └───storage
-    └───utils
-  └───workspace-resolver-builder
-    └───factories
-    └───interfaces
-  └───workspace-query-builder
-    └───factories
-    └───interfaces
-  └───workspace-query-runner
-    └───interfaces
-    └───utils
-  └───workspace-datasource
+engine
+  └───api
+  └───core-modules
+  └───metadata-modules
+  └───twenty-orm
   └───workspace-manager
-  └───workspace-migration-runner
-  └───utils
-  └───workspace.module.ts
-  └───workspace.factory.spec.ts
-  └───workspace.factory.ts
+  └───workspace-cache
+  └───workspace-datasource
+  └───decorators
+  └───guards
+  └───...
 ```
 
+### API
 
-The root of the workspace directory includes the `workspace.factory.ts`, a file containing the `createGraphQLSchema` function. This function generates workspace-specific schema by using the metadata to tailor a schema for individual workspaces. By separating the schema and resolver construction, we use the `makeExecutableSchema` function, which combines these discrete elements.
+`engine/api` exposes data through several protocols that share one execution layer:
 
-This strategy is not just about organization, but also helps with optimization, such as caching generated type definitions to enhance performance and scalability.
+- `common/`: query runners (`findMany`, `createOne`, `groupBy`, ...), argument parsers and result formatting shared by every API.
+- `graphql/`: the workspace GraphQL API (`/graphql`) and the metadata API (`/metadata`).
+- `rest/`: the REST API, for both records and metadata.
+- `mcp/`: the MCP server used by AI clients.
 
-### Workspace Schema builder
+### Core modules
 
-Generates the GraphQL schema, and includes:
+`engine/core-modules` contains instance-level services: authentication, billing, users and workspaces, file storage, email, message queue, cache, feature flags, health checks (`/healthz`), the server config (`twenty-config`) and more.
 
-#### Factories:
+### Metadata modules
 
-Specialised constructors to generate GraphQL-related constructs.
-- The type.factory translates field metadata into GraphQL types using `TypeMapperService`.
-- The type-definition.factory creates GraphQL input or output objects derived from `objectMetadata`.
+`engine/metadata-modules` defines the metadata that describes each workspace: objects, fields, views, roles and permissions, page layouts, logic functions, and so on. Each entity has a `flat-*` counterpart, the cached representation used at runtime.
 
-#### GraphQL Types
+### Twenty ORM
 
-Includes enumerations, inputs, objects, and scalars, and serves as the building blocks for the schema construction.
+`engine/twenty-orm` is the workspace-aware ORM on top of TypeORM. Use its repositories to read and write workspace records. They apply permissions and emit database events.
 
-#### Interfaces and Object Definitions
+### Workspace manager
 
-Contains the blueprints for GraphQL entities, and includes both predefined and custom types like `MONEY` or `URL`.
+`engine/workspace-manager` creates and seeds workspaces, and contains the workspace migration system (`workspace-migration/`): metadata changes are validated, turned into migration actions by a builder, then applied to the workspace schema by a runner.
 
-#### Services
+## Workspace GraphQL API
 
-Contains the service responsible for associating FieldMetadataType with its appropriate GraphQL scalar or query modifiers.
+Each workspace gets a GraphQL schema generated from its metadata. The schema is kept as SDL, and requests are run through direct execution, which parses the document and calls the query runners without building an executable schema.
 
-#### Storage
+```
+engine/api/graphql
+  └───workspace-schema-builder
+  └───workspace-graphql-schema-sdl
+  └───workspace-resolver-builder
+  └───direct-execution
+  └───workspace-query-runner
+  └───workspace-query-builder
+  └───metadata-graphql-api.module.ts
+```
 
-Includes the `TypeDefinitionsStorage` class that contains reusable type definitions, preventing duplication of GraphQL types.
+### Workspace Schema Builder
 
-### Workspace Resolver Builder
+Generates the GraphQL types for a workspace:
 
-Creates resolver functions for querying and mutating the GraphQL schema.
+- `graphql-type-generators/` turns object and field metadata into GraphQL object, input, enum and root types.
+- `services/type-mapper.service.ts` maps each `FieldMetadataType` to its GraphQL scalar or composite type.
+- `storages/gql-types.storage.ts` keeps generated types so they aren't built twice.
 
-Each factory in this directory is responsible for producing a distinct resolver type, such as the `FindManyResolverFactory`, designed for adaptable application across various tables.
+`workspace-graphql-schema-sdl/` caches the resulting SDL per workspace.
+
+### Workspace Resolver Builder and Direct Execution
+
+`workspace-resolver-builder/` maps each resolver method (`findMany`, `createOne`, ...) to its arguments and selected fields.
+
+`WorkspaceResolverRunnerService` (in `direct-execution/services`) runs the matching common query runner for a method, and `graphQLFormatResultFromSelectedFields` projects its result into the response in one pass.
 
 ### Workspace Query Runner
 
-Runs the generated queries on the database and parses the result.
+`workspace-query-runner/` holds the GraphQL-specific side of query execution: query hooks that modules register to run before or after a query, and listeners for database events.
 
+<PageBanner illustration="card-page-frontend-architecture" />

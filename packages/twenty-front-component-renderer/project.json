@@ -15,7 +15,8 @@
         "cwd": "{projectRoot}",
         "commands": [
           "npx rimraf dist && npx vite build -c vite.config.ts",
-          "tsgo -p tsconfig.lib.json --declaration --emitDeclarationOnly --noEmit false --outDir dist --rootDir src && npx tsc-alias -p tsconfig.lib.json --outDir dist"
+          "tsgo -p tsconfig.lib.json --declaration --emitDeclarationOnly --noEmit false --outDir dist --rootDir src && npx tsc-alias -p tsconfig.lib.json --outDir dist",
+          "tsx scripts/front-component-mcp-app/build-front-component-mcp-app-runtime.ts"
         ],
         "parallel": false
       }
@@ -62,7 +63,7 @@
           "projects": "twenty-ui"
         },
         {
-          "target": "build:individual",
+          "target": "build",
           "projects": "twenty-shared"
         }
       ],
@@ -70,17 +71,25 @@
         "{projectRoot}/scripts/front-component-sandbox/**/*",
         "{projectRoot}/src/remote/**/*",
         "!{projectRoot}/src/remote/sandbox/generated/**/*",
+        "!{projectRoot}/src/remote/iframe/generated/**/*",
+        "{projectRoot}/scripts/front-component-iframe/**/*",
+        "{projectRoot}/scripts/front-component-document/**/*",
         "{projectRoot}/src/constants/**/*",
         "{projectRoot}/src/polyfills/**/*",
         "{projectRoot}/src/types/**/*",
         "{projectRoot}/src/utils/**/*"
       ],
       "outputs": [
-        "{projectRoot}/src/remote/sandbox/generated/frontComponentSandboxDocument.ts"
+        "{projectRoot}/src/remote/sandbox/generated/frontComponentSandboxDocument.ts",
+        "{projectRoot}/src/remote/iframe/generated/frontComponentIframeDocument.ts"
       ],
       "options": {
         "cwd": "packages/twenty-front-component-renderer",
-        "command": "tsx -r tsconfig-paths/register scripts/front-component-sandbox/build-sandbox-document.ts"
+        "commands": [
+          "tsx -r tsconfig-paths/register scripts/front-component-sandbox/build-sandbox-document.ts",
+          "tsx scripts/front-component-iframe/build-iframe-document.ts"
+        ],
+        "parallel": false
       }
     },
     "storybook:prebuild": {
@@ -94,20 +103,22 @@
           "projects": "twenty-ui"
         },
         {
-          "target": "build:individual",
+          "target": "build",
           "projects": "twenty-shared"
         }
       ],
       "inputs": [
         "{projectRoot}/scripts/front-component-stories/**/*",
         "!{projectRoot}/scripts/front-component-stories/__tests__/**/*",
+        "!{projectRoot}/scripts/front-component-stories/native-tests/**/*",
         "{projectRoot}/src/__stories__/html-tag/**/*",
         "{projectRoot}/src/__stories__/host-api/**/*",
         "{projectRoot}/src/__stories__/showcase/**/*",
         "{projectRoot}/src/__stories__/twenty-ui-gallery/**/*",
         "{projectRoot}/src/__stories__/shared/front-components/**/*",
-        "{workspaceRoot}/packages/twenty-sdk/src/cli/utilities/build/**/*",
-        "{workspaceRoot}/packages/twenty-sdk/vite.bundled-source-plugin.ts"
+        "{workspaceRoot}/packages/twenty-sdk/src/front-component-renderer/build/**/*",
+        "{workspaceRoot}/packages/twenty-shared/src/front-component-build/**/*",
+        "{workspaceRoot}/packages/twenty-shared/vite.bundled-source-plugin.ts"
       ],
       "outputs": [
         "{projectRoot}/src/__stories__/example-sources-built/*",
@@ -156,6 +167,14 @@
       "options": {
         "cwd": "{projectRoot}",
         "command": "node --import tsx --test scripts/front-component-stories/__tests__/image-input.browser.test.ts"
+      }
+    },
+    "storybook:test:layout": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "playwright test --config playwright.layout.config.ts"
       }
     },
     "storybook:coverage": {}

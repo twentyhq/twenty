@@ -1,7 +1,27 @@
+import { Test } from '@nestjs/testing';
+
 import { isDefined } from 'twenty-shared/utils';
 
+import {
+  coreWorkflowGraphqlRequest,
+  createCoreWorkflow,
+  deleteCoreWorkflows,
+  linkCoreWorkflowToLegacyWorkspaceIds,
+} from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { pollWorkflowGraphqlRequest } from 'test/integration/graphql/suites/workflow/utils/poll-workflow-graphql-request.util';
 import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow/utils/workflow-graphql-request.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+
+import {
+  CoreWorkflowOrderByDirection,
+  CoreWorkflowOrderByField,
+} from 'src/engine/core-modules/workflow/dtos/core-workflows.input';
+import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
+import { WorkspaceCoreWorkflowVersionsByCoreWorkflowIdCacheService } from 'src/engine/metadata-modules/flat-workflow-version/services/workspace-core-workflow-versions-by-core-workflow-id-cache.service';
+import { WorkspaceFlatWorkflowVersionMapCacheService } from 'src/engine/metadata-modules/flat-workflow-version/services/workspace-flat-workflow-version-map-cache.service';
+import { WorkspaceFlatWorkflowMapCacheService } from 'src/engine/metadata-modules/flat-workflow/services/workspace-flat-workflow-map-cache.service';
+import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const CORE_WORKFLOW_QUERY = `
   query CoreWorkflow($workspaceWorkflowId: UUID!) {
@@ -9,7 +29,6 @@ const CORE_WORKFLOW_QUERY = `
       id
       name
       statuses
-      lastPublishedVersionId
       workspaceWorkflowId
       updatedAt
     }
@@ -22,7 +41,6 @@ const CORE_WORKFLOW_BY_ID_QUERY = `
       id
       name
       statuses
-      lastPublishedVersionId
       workspaceWorkflowId
       updatedAt
     }
@@ -35,22 +53,18 @@ const CORE_WORKFLOW_VERSIONS_QUERY = `
       id
       label
       status
-      workspaceWorkflowVersionId
       createdAt
       updatedAt
     }
   }
 `;
 
-const CORE_WORKFLOW_VERSION_QUERY = `
-  query CoreWorkflowVersion($workspaceWorkflowVersionId: UUID!) {
-    coreWorkflowVersion(
-      workspaceWorkflowVersionId: $workspaceWorkflowVersionId
-    ) {
+const CORE_WORKFLOW_VERSION_BY_ID_QUERY = `
+  query CoreWorkflowVersionById($coreWorkflowVersionId: UUID!) {
+    coreWorkflowVersionById(coreWorkflowVersionId: $coreWorkflowVersionId) {
       id
       label
       status
-      workspaceWorkflowVersionId
       trigger
       steps
       createdAt
@@ -63,7 +77,6 @@ type CoreWorkflowResult = {
   id: string;
   name: string | null;
   statuses: string[];
-  lastPublishedVersionId: string | null;
   workspaceWorkflowId: string | null;
   updatedAt: string;
 };
@@ -72,43 +85,31 @@ type CoreWorkflowVersionResult = {
   id: string;
   label: string;
   status: string;
-  workspaceWorkflowVersionId: string | null;
   createdAt: string;
   updatedAt: string;
 };
 
 describe('coreWorkflow (e2e)', () => {
-  let workspaceWorkflowId: string;
+  let coreWorkflowId: string;
+  let workspaceWorkflowId: string | null;
 
   beforeAll(async () => {
-    const createResponse = await workflowGraphqlRequest(`
-      mutation {
-        createWorkflow(data: { name: "Core Workflow Read" }) {
-          id
-        }
-      }
-    `);
+    const createdCoreWorkflow = await createCoreWorkflow({
+      name: 'Core Workflow Read',
+    });
 
-    expect(createResponse.body.errors).toBeUndefined();
-
-    workspaceWorkflowId = createResponse.body.data.createWorkflow.id;
+    coreWorkflowId = createdCoreWorkflow.coreWorkflowId;
+    ({ workspaceWorkflowId } = await linkCoreWorkflowToLegacyWorkspaceIds({
+      coreWorkflowId,
+    }));
   });
 
   afterAll(async () => {
-    if (!isDefined(workspaceWorkflowId)) {
+    if (!isDefined(coreWorkflowId)) {
       return;
     }
 
-    await workflowGraphqlRequest(
-      `
-        mutation DestroyWorkflow($id: UUID!) {
-          destroyWorkflow(id: $id) {
-            id
-          }
-        }
-      `,
-      { id: workspaceWorkflowId },
-    );
+    await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
   });
 
   it('should read one workflow by its workspace id', async () => {
@@ -126,7 +127,6 @@ describe('coreWorkflow (e2e)', () => {
       id: expect.any(String),
       name: 'Core Workflow Read',
       statuses: ['DRAFT'],
-      lastPublishedVersionId: null,
       workspaceWorkflowId,
       updatedAt: expect.any(String),
     });
@@ -161,10 +161,68 @@ describe('coreWorkflow (e2e)', () => {
       id: coreWorkflow?.id,
       name: 'Core Workflow Read',
       statuses: ['DRAFT'],
-      lastPublishedVersionId: null,
       workspaceWorkflowId,
       updatedAt: expect.any(String),
     });
+  });
+
+  it('should open a workflow immediately after another server creates it', async () => {
+    const reader = await Test.createTestingModule({
+      imports: [WorkspaceCacheModule],
+      providers: [
+        CoreWorkflowListService,
+        WorkspaceFlatWorkflowMapCacheService,
+        WorkspaceFlatWorkflowVersionMapCacheService,
+        WorkspaceCoreWorkflowVersionsByCoreWorkflowIdCacheService,
+      ],
+    })
+      .useMocker((token) => {
+        if (typeof token === 'function') {
+          return getAppProviderByClassName(token.name);
+        }
+        if (typeof token === 'string') {
+          return global.app.get(token);
+        }
+      })
+      .compile();
+    const workflows = reader.get(CoreWorkflowListService);
+    const caller = {
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      callerApplication: undefined,
+    };
+    const readerClock = jest.spyOn(Date, 'now').mockReturnValue(Date.now());
+    let createdId: string | undefined;
+
+    try {
+      await reader.init();
+      await workflows.findManyByWorkspaceId({
+        ...caller,
+        first: 60,
+        orderBy: CoreWorkflowOrderByField.UPDATED_AT,
+        orderByDirection: CoreWorkflowOrderByDirection.DESC,
+      });
+
+      const { createCoreWorkflow: workflow } =
+        await coreWorkflowGraphqlRequest<{
+          createCoreWorkflow: { id: string };
+        }>({
+          query: 'mutation { createCoreWorkflow(input: {}) { id } }',
+        });
+      createdId = workflow.id;
+
+      await expect(
+        workflows.findOneById({ ...caller, coreWorkflowId: createdId }),
+      ).resolves.toMatchObject({
+        id: createdId,
+        statuses: ['DRAFT'],
+      });
+    } finally {
+      readerClock.mockRestore();
+      await reader.close();
+      if (isDefined(createdId)) {
+        await deleteCoreWorkflows({ coreWorkflowIds: [createdId] });
+      }
+    }
   });
 
   it('should return null for a core id that does not exist', async () => {
@@ -184,9 +242,7 @@ describe('coreWorkflow (e2e)', () => {
       query: CORE_WORKFLOW_VERSIONS_QUERY,
       variables: { workspaceWorkflowId },
       extract: (data) => data?.coreWorkflowVersions ?? [],
-      until: (polledVersions) =>
-        polledVersions.length === 1 &&
-        isDefined(polledVersions[0].workspaceWorkflowVersionId),
+      until: (polledVersions) => polledVersions.length === 1,
     });
 
     expect(versions).toEqual([
@@ -194,23 +250,20 @@ describe('coreWorkflow (e2e)', () => {
         id: expect.any(String),
         label: 'v1',
         status: 'DRAFT',
-        workspaceWorkflowVersionId: expect.any(String),
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
       },
     ]);
 
     const versionResponse = await workflowGraphqlRequest(
-      CORE_WORKFLOW_VERSION_QUERY,
-      {
-        workspaceWorkflowVersionId: versions[0].workspaceWorkflowVersionId,
-      },
+      CORE_WORKFLOW_VERSION_BY_ID_QUERY,
+      { coreWorkflowVersionId: versions[0].id },
     );
 
     expect(versionResponse.body.errors).toBeUndefined();
-    expect(versionResponse.body.data.coreWorkflowVersion).toEqual(
+    expect(versionResponse.body.data.coreWorkflowVersionById).toEqual(
       expect.objectContaining({
-        workspaceWorkflowVersionId: versions[0].workspaceWorkflowVersionId,
+        id: versions[0].id,
         status: 'DRAFT',
         updatedAt: expect.any(String),
       }),

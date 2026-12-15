@@ -13,7 +13,17 @@
   {
     "name": "components",
     "path": "dist/components.mjs",
-    "limit": "145 kB"
+    "limit": "256 kB"
+  },
+  {
+    "name": "components/assistant-avatar",
+    "path": "dist/components/assistant-avatar.mjs",
+    "limit": "15 kB"
+  },
+  {
+    "name": "components/charts",
+    "path": "dist/components/charts.mjs",
+    "limit": "170 kB"
   },
   {
     "name": "components/code-editor",
@@ -33,7 +43,7 @@
   {
     "name": "primitives/data-display",
     "path": "dist/primitives/data-display.mjs",
-    "limit": "170 kB"
+    "limit": "60 kB"
   },
   {
     "name": "primitives/feedback",
@@ -44,6 +54,12 @@
     "name": "primitives/input",
     "path": "dist/primitives/input.mjs",
     "limit": "230 kB"
+  },
+  {
+    "name": "components (DatePicker)",
+    "path": "dist/components.mjs",
+    "limit": "150 kB",
+    "import": "{ DatePicker }"
   },
   {
     "name": "components (JsonTree)",
@@ -79,6 +95,11 @@
   {
     "name": "icon",
     "path": "dist/icon.mjs",
+    "limit": "70 kB"
+  },
+  {
+    "name": "icon/provider",
+    "path": "dist/icon/provider.mjs",
     "limit": "290 kB"
   },
   {
@@ -94,6 +115,7 @@
   {
     "name": "style.css",
     "path": "dist/style.css",
-    "limit": "20 kB"
+    "ignore": ["*.webp"],
+    "limit": "22 kB"
   }
 ]

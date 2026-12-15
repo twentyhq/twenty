@@ -1,7 +1,8 @@
+import { NATIVE_PAGE_KEY_DISPLAY_RANKS } from '@/navigation-menu-item/common/constants/NativePageKeyDisplayRanks';
 import { type NavigationMenuItemAddStep } from '@/navigation-menu-item/edit/types/NavigationMenuItemAddStep';
 import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import { NATIVE_PAGE_KEYS, NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { TintedIconTile } from 'twenty-ui/components/data-display';
 import {
@@ -9,9 +10,10 @@ import {
   IconFolder,
   IconLink,
   IconPerspective,
+  IconSettingsAutomation,
   IconTable,
-  useIcons,
 } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { useTheme } from 'twenty-ui/theme';
 import {
@@ -22,9 +24,14 @@ import {
 import { DEFAULT_NAVIGATION_MENU_ITEM_COLOR_FOLDER } from '@/navigation-menu-item/common/constants/NavigationMenuItemDefaultColorFolder';
 import { DEFAULT_NAVIGATION_MENU_ITEM_COLOR_LINK } from '@/navigation-menu-item/common/constants/NavigationMenuItemDefaultColorLink';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
+import { getNavigationMenuItemColor } from '@/navigation-menu-item/common/utils/getNavigationMenuItemColor';
 import { NavigationMenuItemIcon } from '@/navigation-menu-item/display/components/NavigationMenuItemIcon';
+import { NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS } from '@/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs';
+import { hasNativePagePermission } from '@/navigation-menu-item/display/native-page/utils/hasNativePagePermission';
+import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
 import { type NewNavigationMenuItemInput } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
+import { useNavigationMenuItemAutomationOptions } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemAutomationOptions';
 import { useNavigationMenuItemSearchRecords } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemSearchRecords';
 import { useNavigationMenuObjectMetadataForSection } from '@/navigation-menu-item/edit/hooks/useNavigationMenuObjectMetadataForSection';
 import { getAvailableObjectMetadataForNewSidebarItem } from '@/navigation-menu-item/edit/utils/getAvailableObjectMetadataForNewSidebarItem';
@@ -35,15 +42,17 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { getAvatarShape } from '@/object-metadata/utils/getAvatarShape';
 import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectColorWithFallback';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
+import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { ViewKey } from '@/views/types/ViewKey';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type UseNavigationMenuItemAddOptionsParams = {
+  section: NavigationMenuItemSection;
   step: NavigationMenuItemAddStep;
   search: string;
   objectId: string | null;
-  folderId?: string;
+  parentId?: string;
   currentItems: NavigationMenuItem[];
   isSearchingAllItems: boolean;
   addItem: (input: NewNavigationMenuItemInput) => void;
@@ -52,10 +61,11 @@ type UseNavigationMenuItemAddOptionsParams = {
 };
 
 export const useNavigationMenuItemAddOptions = ({
+  section,
   step,
   search,
   objectId,
-  folderId,
+  parentId,
   currentItems,
   isSearchingAllItems,
   addItem,
@@ -64,6 +74,9 @@ export const useNavigationMenuItemAddOptions = ({
 }: UseNavigationMenuItemAddOptionsParams) => {
   const { t } = useLingui();
   const theme = useTheme();
+  const isParentFolder =
+    currentItems.find((item) => item.id === parentId)?.type ===
+    NavigationMenuItemType.FOLDER;
   const { getIcon } = useIcons();
 
   const {
@@ -75,6 +88,7 @@ export const useNavigationMenuItemAddOptions = ({
   });
 
   const navigationMenuItems = useAtomStateValue(navigationMenuItemsSelector);
+  const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
   const { objectMetadataItems } = useObjectMetadataItems();
   const { activeNonSystemObjectMetadataItems } =
     useFilteredObjectMetadataItems();
@@ -108,6 +122,60 @@ export const useNavigationMenuItemAddOptions = ({
         .map((view) => view.objectMetadataId),
     ),
   });
+  const isAddingToFavorites = section === 'favorite';
+  const { hasAutomationAccess, automationItemGroups, automationLoading } =
+    useNavigationMenuItemAutomationOptions({
+      search,
+      skip:
+        isAddingToFavorites || (step !== 'automation' && !isSearchingAllItems),
+      currentItems,
+      addItem,
+    });
+
+  const nativePageKeysAlreadyAdded = new Set(
+    currentItems.map((item) => item.nativePageKey),
+  );
+  const nativePageItems: NavigationMenuItemOption[] = NATIVE_PAGE_KEYS.filter(
+    (nativePageKey) =>
+      hasNativePagePermission({
+        item: { nativePageKey },
+        permissionFlagMap,
+      }),
+  )
+    .toSorted(
+      (keyA, keyB) =>
+        NATIVE_PAGE_KEY_DISPLAY_RANKS[keyA] -
+        NATIVE_PAGE_KEY_DISPLAY_RANKS[keyB],
+    )
+    .map((nativePageKey) => {
+      const { label, Icon } =
+        NATIVE_PAGE_NAVIGATION_MENU_ITEM_CONFIGS[nativePageKey];
+      const isAlreadyInSidebar = nativePageKeysAlreadyAdded.has(nativePageKey);
+
+      return {
+        id: nativePageKey,
+        label: t(label),
+        icon: (
+          <ColoredIcon
+            Icon={Icon}
+            color={getNavigationMenuItemColor({
+              type: NavigationMenuItemType.NATIVE_PAGE,
+            })}
+          />
+        ),
+        isDisabled: isAlreadyInSidebar,
+        isAlreadyInSidebar,
+        onClick: () =>
+          addItem({
+            type: NavigationMenuItemType.NATIVE_PAGE,
+            nativePageKey,
+          }),
+      };
+    });
+  const automationStepItemGroups = [
+    { label: '', items: nativePageItems },
+    ...(isAddingToFavorites ? [] : automationItemGroups),
+  ];
 
   const getItems = (
     targetStep: NavigationMenuItemAddStep = step,
@@ -117,16 +185,14 @@ export const useNavigationMenuItemAddOptions = ({
         {
           id: 'object',
           label: t`Object`,
-          icon: <TintedIconTile icon={<IconBox size={theme.icon.size.md} />} />,
+          Icon: IconBox,
           onClick: () => navigateToStep('object'),
           hasSubMenu: true,
         },
         {
           id: 'view',
           label: t`View`,
-          icon: (
-            <TintedIconTile icon={<IconTable size={theme.icon.size.md} />} />
-          ),
+          Icon: IconTable,
           onClick: () => navigateToStep('view'),
           hasSubMenu: true,
         },
@@ -140,11 +206,11 @@ export const useNavigationMenuItemAddOptions = ({
         {
           id: 'folder',
           label: t`Folder`,
-          contextualText: isDefined(folderId)
+          contextualText: isParentFolder
             ? t`Cannot nest folders into folders`
             : undefined,
-          Icon: isDefined(folderId) ? IconFolder : undefined,
-          icon: isDefined(folderId) ? undefined : (
+          Icon: isParentFolder ? IconFolder : undefined,
+          icon: isParentFolder ? undefined : (
             <ColoredIcon
               Icon={IconFolder}
               color={DEFAULT_NAVIGATION_MENU_ITEM_COLOR_FOLDER}
@@ -157,7 +223,7 @@ export const useNavigationMenuItemAddOptions = ({
               color: DEFAULT_NAVIGATION_MENU_ITEM_COLOR_FOLDER,
             });
           },
-          isDisabled: isDefined(folderId),
+          isDisabled: isParentFolder,
         },
         {
           id: 'link',
@@ -177,14 +243,21 @@ export const useNavigationMenuItemAddOptions = ({
             });
           },
         },
+        ...(hasAutomationAccess
+          ? [
+              {
+                id: 'automation',
+                label: t`Automations`,
+                Icon: IconSettingsAutomation,
+                onClick: () => navigateToStep('automation'),
+                hasSubMenu: true,
+              },
+            ]
+          : []),
         {
           id: 'page',
           label: t`Page`,
-          icon: (
-            <TintedIconTile
-              icon={<IconPerspective size={theme.icon.size.md} />}
-            />
-          ),
+          Icon: IconPerspective,
           onClick: () => navigateToStep('page'),
           hasSubMenu: true,
         },
@@ -322,6 +395,9 @@ export const useNavigationMenuItemAddOptions = ({
             firstPage.label.localeCompare(secondPage.label),
         );
     }
+    if (targetStep === 'automation') {
+      return automationStepItemGroups.flatMap((group) => group.items);
+    }
     if (targetStep === 'record') {
       return navigationMenuItemSearchRecords.flatMap((record) => {
         const object = objectMetadataItems.find(
@@ -365,6 +441,8 @@ export const useNavigationMenuItemAddOptions = ({
 
   return {
     getItems,
+    automationStepItemGroups,
+    automationLoading,
     standalonePagesLoading,
     standalonePagesError,
     recordSearchLoading,

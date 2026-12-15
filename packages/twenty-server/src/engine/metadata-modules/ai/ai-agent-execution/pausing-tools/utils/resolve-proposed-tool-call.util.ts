@@ -3,9 +3,10 @@ import {
   type ProposeToolCallToolInput,
   type ProposedToolCall,
 } from 'twenty-shared/ai';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
+import { buildApplicationProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/build-application-proposal.util';
 import { buildEmailProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/build-email-proposal.util';
 import { type ProposedToolCallResolution } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/proposed-tool-call-resolution.type';
 import { type PausingToolCompletionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/pausing-tool-completion-context.type';
@@ -103,8 +104,47 @@ export const resolveProposedToolCall = async ({
   };
 
   switch (template) {
+    case 'frontComponent': {
+      const { draftId, checksum } = baseProposal.arguments;
+
+      if (!isNonEmptyString(draftId) || !isNonEmptyString(checksum)) {
+        return {
+          error:
+            'arguments.draftId and arguments.checksum must identify the component draft.',
+        };
+      }
+
+      const toolOutput = await executeTool({
+        toolName: 'get_front_component_draft',
+        args: { draftId },
+      });
+
+      if (!toolOutput.success) {
+        return { error: toolOutput.error ?? toolOutput.message };
+      }
+
+      const draft = toolOutput.result;
+
+      if (!isPlainObject(draft) || draft.draftId !== draftId) {
+        return {
+          error:
+            'Could not read the component draft. Use the draftId returned by preview_front_component.',
+        };
+      }
+
+      if (draft.isCurrent !== true || draft.checksum !== checksum) {
+        return {
+          error:
+            'This preview changed. Propose the draftId and checksum of the latest revision.',
+        };
+      }
+
+      return { proposal: { ...baseProposal, template } };
+    }
     case 'email':
       return buildEmailProposal(baseProposal);
+    case 'application':
+      return buildApplicationProposal({ baseProposal, executeTool });
     case 'recordCreate':
     case 'recordUpdate':
     case 'recordDelete':

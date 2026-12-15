@@ -3,15 +3,15 @@ title: Contribuire
 description: Contribuisci allo sviluppo open source di Twenty.
 ---
 
-<Frame>
-  <img src="/images/user-guide/github/github-header.png" alt="AI" />
-</Frame>
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Panoramica {#overview}
 
 Twenty è open source e accoglie i contributi della comunità. Che tu stia risolvendo bug, aggiungendo funzionalità o migliorando la documentazione, i tuoi contributi aiutano a rendere Twenty migliore per tutti.
 
-## Come contribuire
+## Come contribuire {#ways-to-contribute}
 
 * **Segnala bug**: Aiuta a identificare e documentare i problemi
 * **Proponi funzionalità**: Proponi e implementa nuove funzionalità
@@ -19,13 +19,17 @@ Twenty è open source e accoglie i contributi della comunità. Che tu stia risol
 * **Sviluppo frontend**: Lavora sull'interfaccia utente basata su React
 * **Sviluppo backend**: Contribuisci al server NestJS
 
-## Per iniziare
+## Per iniziare {#getting-started}
 
-<CardGroup cols={2}>
-  <Card title="Segnalazioni di bug e richieste" icon="bug" href="/it/developers/contribute/capabilities/bug-and-requests">
+<CardGroup cols={2} className="documentation-card-group">
+  <Card href="/it/developers/contribute/capabilities/bug-and-requests" img="/images/user-guide/halftone/card-page-bug-requests.svg">
+    <CardTitle>Bug Reports & Requests</CardTitle>
     Segnala problemi o richiedi funzionalità
   </Card>
-  <Card title="Sviluppo Frontend" icon="browser" href="/it/developers/contribute/capacities/frontend-development/folder-architecture-front">
+  <Card href="/it/developers/contribute/capabilities/frontend-development/folder-architecture-front" img="/images/user-guide/halftone/card-page-frontend-architecture.svg">
+    <CardTitle>Sviluppo Frontend</CardTitle>
     Contribuisci all'interfaccia utente
   </Card>
 </CardGroup>
+
+<PageBanner illustration="dev-contribute" />

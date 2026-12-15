@@ -18,7 +18,6 @@ import {
   ViewOpenRecordIn,
   ViewSortDirection,
   ViewType,
-  ViewVisibility,
 } from 'twenty-shared/types';
 
 import { fromViewFieldGroupManifestToUniversalFlatViewFieldGroup } from 'src/engine/core-modules/application/application-manifest/converters/from-view-field-group-manifest-to-universal-flat-view-field-group.util';
@@ -190,6 +189,7 @@ const buildFlatView = ({
   kanbanAggregateOperationFieldMetadataId: null,
   calendarFieldMetadataId: null,
   calendarEndFieldMetadataId: null,
+  listPinnedFieldMetadataId: null,
   mainGroupByFieldMetadataId: null,
   overrides: null,
   viewFieldIds: [],
@@ -222,6 +222,8 @@ const buildFlatViewField = ({
   fieldMetadataId: `${viewFieldManifest.fieldMetadataUniversalIdentifier}-id`,
   viewId: `${viewUniversalIdentifier}-id`,
   viewFieldGroupId: null,
+  relationTargetFieldMetadataId: null,
+  relationScope: null,
   overrides: null,
   ...flatViewFieldProperties,
 });
@@ -330,6 +332,7 @@ const buildFlatViewSort = ({
   workspaceId: WORKSPACE_ID,
   applicationId: APP_ID,
   fieldMetadataId: `${viewSortManifest.fieldMetadataUniversalIdentifier}-id`,
+  relationTargetFieldMetadataId: null,
   viewId: `${viewUniversalIdentifier}-id`,
 });
 
@@ -341,9 +344,9 @@ const ALL_PETS_VIEW_MANIFEST: ViewManifest = {
   icon: 'IconPaw',
   position: 0,
   isCompact: false,
-  visibility: ViewVisibility.WORKSPACE,
   openRecordIn: ViewOpenRecordIn.SIDE_PANEL,
   shouldHideEmptyGroups: false,
+  shouldDisplayGroupsAsTabs: false,
   groupLoadLimit: DEFAULT_VIEW_GROUP_LOAD_LIMIT,
 };
 
@@ -355,9 +358,9 @@ const ZOO_PETS_VIEW_MANIFEST: ViewManifest = {
   icon: 'IconLayoutKanban',
   position: 1,
   isCompact: true,
-  visibility: ViewVisibility.WORKSPACE,
   openRecordIn: ViewOpenRecordIn.RECORD_PAGE,
   shouldHideEmptyGroups: true,
+  shouldDisplayGroupsAsTabs: false,
   groupLoadLimit: DEFAULT_VIEW_GROUP_LOAD_LIMIT,
   mainGroupByFieldMetadataUniversalIdentifier: SPECIES_FIELD_UID,
 };
@@ -443,6 +446,7 @@ const DETAILS_FIELD_GROUP_MANIFEST: ViewFieldGroupManifest = {
   name: 'Details',
   position: 0,
   isVisible: true,
+  isCollapsedByDefault: false,
 };
 
 const NAME_SORT_MANIFEST: ViewSortManifest = {

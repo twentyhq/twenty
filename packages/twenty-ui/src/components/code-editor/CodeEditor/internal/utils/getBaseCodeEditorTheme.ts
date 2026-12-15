@@ -38,10 +38,13 @@ const convertColorToHex = (color: string): string => {
   return color;
 };
 
-export const getBaseCodeEditorTheme = (
-  theme: ThemeType,
-  colorScheme: 'light' | 'dark',
-): editor.IStandaloneThemeData => {
+export const getBaseCodeEditorTheme = ({
+  theme,
+  colorScheme,
+}: {
+  theme: ThemeType;
+  colorScheme: 'light' | 'dark';
+}): editor.IStandaloneThemeData => {
   return {
     base: colorScheme === 'dark' ? 'vs-dark' : 'vs',
     inherit: true,
@@ -125,9 +128,7 @@ export const getBaseCodeEditorTheme = (
       'editor.lineHighlightBackground': convertColorToHex(
         theme.background.tertiary,
       ),
-      'editor.selectionBackground': convertColorToHex(
-        theme.background.transparent.blue,
-      ),
+      'editor.selectionBackground': convertColorToHex(theme.accent.transparent),
       'editor.inactiveSelectionBackground': convertColorToHex(
         theme.background.transparent.light,
       ),

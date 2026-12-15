@@ -1,13 +1,18 @@
+import { attachUngroupedRecordFiltersToRootRecordFilterGroup } from '@/object-record/record-filter-group/utils/attachUngroupedRecordFiltersToRootRecordFilterGroup';
+import { findChartGroupByFieldMetadataItem } from '@/page-layout/widgets/graph/utils/findChartGroupByFieldMetadataItem';
 import { type BuildChartDrilldownQueryParamsInput } from '@/page-layout/widgets/graph/types/BuildChartDrilldownQueryParamsInput';
 import { buildFilterFromChartBucket } from '@/page-layout/widgets/graph/utils/buildFilterFromChartBucket';
 import { buildFilterQueryParams } from '@/page-layout/widgets/graph/utils/buildFilterQueryParams';
 import { buildSortsFromChartConfig } from '@/page-layout/widgets/graph/utils/buildSortsFromChartConfig';
+import { getStricterDateFilterValue } from '@/page-layout/widgets/graph/utils/getStricterDateFilterValue';
 import { normalizeChartConfigurationFields } from '@/page-layout/widgets/graph/utils/normalizeChartConfigurationFields';
+import { sanitizeChartRecordFilters } from '@/side-panel/pages/page-layout/utils/sanitizeChartRecordFilters';
 import { isDefined } from 'twenty-shared/utils';
 
 export const buildChartDrilldownQueryParams = ({
   objectMetadataItem,
   configuration,
+  dashboardRecordFilters = [],
   clickedData,
   viewId,
   timezone,
@@ -15,25 +20,38 @@ export const buildChartDrilldownQueryParams = ({
 }: BuildChartDrilldownQueryParamsInput): URLSearchParams => {
   const drilldownQueryParams = new URLSearchParams();
 
-  if (isDefined(configuration.filter)) {
-    const chartFilterParams = buildFilterQueryParams({
-      recordFilters: configuration.filter.recordFilters ?? [],
-      recordFilterGroups: configuration.filter.recordFilterGroups ?? [],
-      objectMetadataItem,
+  const chartRecordFilters = isDefined(configuration.filter)
+    ? sanitizeChartRecordFilters({
+        chartFilters: configuration.filter,
+        fieldMetadataItems: objectMetadataItem.fields,
+      })
+    : undefined;
+
+  const { recordFilters, recordFilterGroups } =
+    attachUngroupedRecordFiltersToRootRecordFilterGroup({
+      recordFilters: [
+        ...(chartRecordFilters?.recordFilters ?? []),
+        ...dashboardRecordFilters,
+      ],
+      recordFilterGroups: chartRecordFilters?.recordFilterGroups ?? [],
     });
 
-    chartFilterParams.forEach((value, key) => {
-      drilldownQueryParams.append(key, value);
-    });
-  }
+  buildFilterQueryParams({
+    recordFilters,
+    recordFilterGroups,
+    objectMetadataItem,
+  }).forEach((value, key) => {
+    drilldownQueryParams.append(key, value);
+  });
 
   const { groupByFieldMetadataId, dateGranularity, groupBySubFieldName } =
     normalizeChartConfigurationFields(configuration);
 
   const primaryField = isDefined(groupByFieldMetadataId)
-    ? objectMetadataItem.fields.find(
-        (field) => field.id === groupByFieldMetadataId,
-      )
+    ? findChartGroupByFieldMetadataItem({
+        fieldMetadataItems: objectMetadataItem.fields,
+        groupByFieldMetadataId,
+      })
     : undefined;
 
   if (isDefined(primaryField)) {
@@ -46,10 +64,21 @@ export const buildChartDrilldownQueryParams = ({
       firstDayOfTheWeek,
     });
 
-    primaryFilters.forEach((filter) => {
-      drilldownQueryParams.append(
-        `filter[${filter.fieldName}][${filter.operand}]`,
-        filter.value,
+    primaryFilters.forEach(({ fieldName, operand, value }) => {
+      const filterQueryParamKey = `filter[${fieldName}][${operand}]`;
+      // Set when dashboard filters cannot join an OR root group with child groups
+      const dashboardFilterValue =
+        drilldownQueryParams.get(filterQueryParamKey);
+
+      drilldownQueryParams.set(
+        filterQueryParamKey,
+        isDefined(dashboardFilterValue)
+          ? getStricterDateFilterValue({
+              operand,
+              currentValue: dashboardFilterValue,
+              nextValue: value,
+            })
+          : value,
       );
     });
   }

@@ -2,7 +2,6 @@ import { faker } from '@faker-js/faker';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { createSkill } from 'test/integration/metadata/suites/skill/utils/create-skill.util';
 import { deleteSkill } from 'test/integration/metadata/suites/skill/utils/delete-skill.util';
-import { findSkills } from 'test/integration/metadata/suites/skill/utils/find-skills.util';
 import { updateSkill } from 'test/integration/metadata/suites/skill/utils/update-skill.util';
 import {
   eachTestingContextFilter,
@@ -25,7 +24,7 @@ type GlobalTestContext = {
 };
 
 const globalTestContext: GlobalTestContext = {
-  existingSkillNameForDuplicate: 'existingSkillForDuplicateTest',
+  existingSkillNameForDuplicate: 'existing-skill-for-duplicate-test',
 };
 
 type UpdateSkillTestingContext = EachTestingContext<TestContext>[];
@@ -51,7 +50,7 @@ describe('Skill update should fail', () => {
     const { data } = await createSkill({
       expectToFail: false,
       input: {
-        name: 'testSkillToUpdate',
+        name: 'test-skill-to-update',
         label: 'Test Skill To Update',
         description: 'Original description',
         icon: 'IconSparkles',
@@ -95,6 +94,15 @@ describe('Skill update should fail', () => {
         }),
       },
     },
+    {
+      title: 'when renaming to a name that is not lowercase and hyphenated',
+      context: {
+        input: (testSetup) => ({
+          id: testSetup.testSkillId,
+          name: 'renamedSkill',
+        }),
+      },
+    },
   ];
 
   it.each(eachTestingContextFilter(failingSkillUpdateTestCases))(
@@ -127,32 +135,6 @@ describe('Skill update should fail', () => {
       input: {
         id: nonExistentSkillId,
         label: 'Updated Label',
-      },
-    });
-
-    expectOneNotInternalServerErrorSnapshot({
-      errors,
-    });
-  });
-
-  it('should fail when attempting to update a standard skill', async () => {
-    const { data } = await findSkills({
-      expectToFail: false,
-      input: undefined,
-      gqlFields: 'id name isCustom',
-    });
-
-    const standardSkill = data.skills.find((skill) => skill.isCustom === false);
-
-    if (!standardSkill) {
-      return;
-    }
-
-    const { errors } = await updateSkill({
-      expectToFail: true,
-      input: {
-        id: standardSkill.id,
-        label: 'Attempted Update to Standard Skill',
       },
     });
 

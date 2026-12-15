@@ -1,4 +1,11 @@
+/* @license Enterprise */
+
 import { FieldMetadataType, type ObjectRecord } from 'twenty-shared/types';
+import {
+  isDefined,
+  parseExpressionNode,
+  resolveExpressionFieldReferences,
+} from 'twenty-shared/utils';
 
 import { computeRecordValidationRuleViolations } from 'src/engine/metadata-modules/validation-rule/utils/compute-record-validation-rule-violations.util';
 
@@ -15,16 +22,29 @@ const FIELDS = [
   },
 ];
 
+const toTree = (expression: string) => {
+  const parsing = parseExpressionNode(expression);
+
+  if (!parsing.isValid) {
+    throw new Error(parsing.errorMessage);
+  }
+
+  return resolveExpressionFieldReferences({
+    node: parsing.node,
+    fields: FIELDS,
+  });
+};
+
 const WON_WITHOUT_AMOUNT_RULE = {
   id: 'rule-won-without-amount',
-  expression: 'stage != "WON" or not isEmpty(amount)',
+  tree: toTree('stage != "WON" or not isEmpty(amount)'),
   message: 'A won opportunity needs an amount',
   errorFieldMetadataId: 'amount-field-metadata-id',
 };
 
 const BROKEN_RULE = {
   id: 'rule-broken',
-  expression: 'stage',
+  tree: toTree('stage'),
   message: 'Never shown',
   errorFieldMetadataId: null,
 };
@@ -104,11 +124,14 @@ describe('computeRecordValidationRuleViolations', () => {
     ).toBeNull();
   });
 
-  it('should report a rule that cannot be evaluated as an evaluation error', () => {
+  it.each([
+    ['does not return a boolean', BROKEN_RULE],
+    ['has no tree', { ...BROKEN_RULE, tree: null }],
+  ])('should report a rule that %s as an evaluation error', (_, rule) => {
     expect(
       computeRecordValidationRuleViolations({
         records: [{ id: 'record', stage: 'WON' }],
-        validationRules: [BROKEN_RULE],
+        validationRules: [rule],
         fields: FIELDS,
         now: '2026-09-23T10:00:00.000Z',
         inputIndexByRecordId: new Map(),
@@ -126,5 +149,53 @@ describe('computeRecordValidationRuleViolations', () => {
         },
       ],
     });
+  });
+});
+
+describe('computeRecordValidationRuleViolations with previous values', () => {
+  const NO_SKIPPED_STAGE_RULE = {
+    id: 'rule-no-skipped-stage',
+    tree: toTree(
+      'stage == previous.stage or isEmpty(previous.stage) or (previous.stage == "NEW" and stage == "MEETING") or (previous.stage == "MEETING" and stage == "WON")',
+    ),
+    message: 'Move one stage at a time',
+    errorFieldMetadataId: 'stage-field-metadata-id',
+  };
+
+  const computeTransition = ({
+    previousStage,
+    stage,
+  }: {
+    previousStage?: string;
+    stage: string;
+  }) =>
+    computeRecordValidationRuleViolations({
+      records: [{ id: 'deal', stage }],
+      validationRules: [NO_SKIPPED_STAGE_RULE],
+      fields: FIELDS,
+      now: '2026-09-23T10:00:00.000Z',
+      inputIndexByRecordId: new Map(),
+      previousRecordById: new Map(
+        isDefined(previousStage)
+          ? [['deal', { id: 'deal', stage: previousStage }]]
+          : [],
+      ),
+      maxViolations: 100,
+    }).violations.map((violation) => violation.ruleId);
+
+  it('should reject a record that skips a stage since its stored version', () => {
+    expect(computeTransition({ previousStage: 'NEW', stage: 'WON' })).toEqual([
+      'rule-no-skipped-stage',
+    ]);
+  });
+
+  it('should accept a record that moves to the next stage', () => {
+    expect(
+      computeTransition({ previousStage: 'NEW', stage: 'MEETING' }),
+    ).toEqual([]);
+  });
+
+  it('should read every previous value as empty for a created record', () => {
+    expect(computeTransition({ stage: 'WON' })).toEqual([]);
   });
 });

@@ -2,10 +2,18 @@
 
 exports[`ALL_UNIVERSAL_FLAT_ENTITY_FOREIGN_KEY_AGGREGATOR_PROPERTIES should match snapshot 1`] = `
 {
-  "agent": [],
+  "agent": [
+    "navigationMenuItemUniversalIdentifiers",
+  ],
+  "agentChatChannel": [
+    "channelRoleUniversalIdentifiers",
+    "navigationMenuItemUniversalIdentifiers",
+  ],
+  "agentChatChannelRole": [],
   "applicationVariable": [],
   "commandMenuItem": [],
   "connectionProvider": [],
+  "eventMetadata": [],
   "fieldMetadata": [
     "viewSortUniversalIdentifiers",
     "fieldPermissionUniversalIdentifiers",
@@ -16,17 +24,25 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_FOREIGN_KEY_AGGREGATOR_PROPERTIES should matc
     "calendarEndViewUniversalIdentifiers",
     "mainGroupByFieldMetadataViewUniversalIdentifiers",
     "searchFieldMetadataUniversalIdentifiers",
+    "fieldMetadataOptionUniversalIdentifiers",
+    "rowLevelPermissionPredicateUniversalIdentifiers",
+    "relationRowLevelPermissionPredicateUniversalIdentifiers",
+    "workspaceMemberRowLevelPermissionPredicateUniversalIdentifiers",
   ],
+  "fieldMetadataOption": [],
   "fieldPermission": [],
   "frontComponent": [],
   "index": [],
   "logicFunction": [],
+  "mcpServer": [],
+  "messagingProvider": [],
   "navigationMenuItem": [],
   "objectMetadata": [
     "fieldUniversalIdentifiers",
     "indexMetadataUniversalIdentifiers",
     "objectPermissionUniversalIdentifiers",
     "fieldPermissionUniversalIdentifiers",
+    "rowLevelPermissionRuleUniversalIdentifiers",
     "viewUniversalIdentifiers",
     "searchFieldMetadataUniversalIdentifiers",
     "pageLayoutUniversalIdentifiers",
@@ -36,8 +52,11 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_FOREIGN_KEY_AGGREGATOR_PROPERTIES should matc
   "objectPermission": [],
   "pageLayout": [
     "tabUniversalIdentifiers",
+    "filterUniversalIdentifiers",
     "navigationMenuItemUniversalIdentifiers",
   ],
+  "pageLayoutFilter": [],
+  "pageLayoutFilterBinding": [],
   "pageLayoutTab": [
     "widgetUniversalIdentifiers",
   ],
@@ -45,6 +64,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_FOREIGN_KEY_AGGREGATOR_PROPERTIES should matc
   "permissionFlag": [
     "rolePermissionFlagUniversalIdentifiers",
   ],
+  "relatedRecordPath": [],
   "role": [
     "roleTargetUniversalIdentifiers",
     "objectPermissionUniversalIdentifiers",
@@ -52,6 +72,8 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_FOREIGN_KEY_AGGREGATOR_PROPERTIES should matc
     "fieldPermissionUniversalIdentifiers",
     "rowLevelPermissionPredicateUniversalIdentifiers",
     "rowLevelPermissionPredicateGroupUniversalIdentifiers",
+    "rowLevelPermissionRuleUniversalIdentifiers",
+    "agentChatChannelRoleUniversalIdentifiers",
   ],
   "rolePermissionFlag": [],
   "roleTarget": [],
@@ -60,6 +82,7 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_FOREIGN_KEY_AGGREGATOR_PROPERTIES should matc
     "childRowLevelPermissionPredicateGroupUniversalIdentifiers",
     "rowLevelPermissionPredicateUniversalIdentifiers",
   ],
+  "rowLevelPermissionRule": [],
   "searchFieldMetadata": [],
   "settingsMenuItem": [],
   "skill": [],
@@ -86,7 +109,9 @@ exports[`ALL_UNIVERSAL_FLAT_ENTITY_FOREIGN_KEY_AGGREGATOR_PROPERTIES should matc
   "viewGroup": [],
   "viewSort": [],
   "webhook": [],
-  "workflow": [],
+  "workflow": [
+    "navigationMenuItemUniversalIdentifiers",
+  ],
   "workflowVersion": [],
 }
 `;

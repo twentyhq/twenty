@@ -18,6 +18,7 @@ export enum CoreWorkflowFilterFieldKey {
   NAME = 'NAME',
   STATUSES = 'STATUSES',
   UPDATED_AT = 'UPDATED_AT',
+  IS_SYSTEM = 'IS_SYSTEM',
 }
 
 export enum CoreWorkflowFilterOperand {
@@ -29,6 +30,7 @@ export enum CoreWorkflowFilterOperand {
   IS_NOT_EMPTY = 'IS_NOT_EMPTY',
   IS_BEFORE = 'IS_BEFORE',
   IS_AFTER = 'IS_AFTER',
+  IS_BETWEEN = 'IS_BETWEEN',
   IS_IN_PAST = 'IS_IN_PAST',
   IS_IN_FUTURE = 'IS_IN_FUTURE',
   IS_TODAY = 'IS_TODAY',

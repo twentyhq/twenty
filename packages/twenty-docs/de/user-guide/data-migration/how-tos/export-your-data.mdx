@@ -5,7 +5,7 @@ description: Vollständige Schritt-für-Schritt-Anleitung zum Exportieren von Da
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Überblick
+## Überblick {#overview}
 
 Exportieren Sie die Daten Ihres Arbeitsbereichs als CSV für Backups, Berichte oder Migrationen.
 
@@ -16,9 +16,9 @@ Exportieren Sie die Daten Ihres Arbeitsbereichs als CSV für Backups, Berichte o
 * **Migration** — übertragen Sie Daten in ein anderes System
 * **Massenaktualisierungen** — exportieren, bearbeiten und erneut importieren, um Datensätze zu aktualisieren
 
-## Was Sie wissen müssen
+## Was Sie wissen müssen {#what-you-need-to-know}
 
-### Exportbeschränkungen
+### Exportbeschränkungen {#export-limits}
 
 * **Maximal 20.000 Datensätze** pro Export
 * Nur **sichtbare Spalten** werden exportiert
@@ -26,11 +26,11 @@ Exportieren Sie die Daten Ihres Arbeitsbereichs als CSV für Backups, Berichte o
 
 <Note>Für größere Exporte (mehr als 20.000 Datensätze) verwenden Sie Filter, um stapelweise zu exportieren, oder nutzen Sie die [API](/de/developers/extend/api).</Note>
 
-### Berechtigungen
+### Berechtigungen {#permissions}
 
 Sie benötigen die Berechtigung **"Export CSV"**, um Daten zu exportieren. Kontaktieren Sie Ihren Workspace-Admin, wenn Sie diese Option nicht haben.
 
-## Schritt 1: Zum Objekt navigieren
+## Schritt 1: Zum Objekt navigieren {#step-1-navigate-to-the-object}
 
 Gehen Sie zu dem Objekt, das Sie exportieren möchten:
 
@@ -39,17 +39,17 @@ Gehen Sie zu dem Objekt, das Sie exportieren möchten:
 * **Opportunities** — für Deals
 * **Benutzerdefinierte Objekte** — jedes Objekt, das Sie erstellt haben
 
-## Schritt 2: Ansicht konfigurieren
+## Schritt 2: Ansicht konfigurieren {#step-2-configure-your-view}
 
 **Wichtig:** Der Export enthält nur das, was in Ihrer aktuellen Ansicht sichtbar ist.
 
-### Spalten hinzufügen/entfernen
+### Spalten hinzufügen/entfernen {#add/remove-columns}
 
 1. Klicken Sie auf **Optionen → Felder** (oder auf das **+** am Ende der Spalten)
 2. Wählen Sie die Felder aus, die Sie exportieren möchten
 3. Deaktivieren Sie Felder, die Sie nicht benötigen
 
-### Datensätze filtern (optional)
+### Datensätze filtern (optional) {#filter-records-optional}
 
 Wenn Sie nur einen Teil der Daten benötigen:
 
@@ -57,21 +57,21 @@ Wenn Sie nur einen Teil der Daten benötigen:
 2. Fügen Sie Filterbedingungen hinzu (z. B. "Erstellungsdatum > 1. Januar 2024")
 3. Es werden nur übereinstimmende Datensätze exportiert
 
-### Datensätze sortieren (optional)
+### Datensätze sortieren (optional) {#sort-records-optional}
 
 1. Klicken Sie auf eine Spaltenüberschrift, um zu sortieren
 2. Der Export übernimmt Ihre Sortierreihenfolge
 
 <Note>**Erstellen Sie eine dedizierte Exportansicht.** Speichern Sie eine Ansicht, die speziell für Exporte konfiguriert ist, damit Sie sie nicht jedes Mal neu konfigurieren müssen.</Note>
 
-## Schritt 3: Daten exportieren
+## Schritt 3: Daten exportieren {#step-3-export-the-data}
 
 1. Klicken Sie auf das Symbol **⋮** oben rechts in der Tabelle
 2. Wählen Sie **Ansicht exportieren**
 3. Wählen Sie den Speicherort für die CSV-Datei
 4. Warten Sie, bis der Download abgeschlossen ist
 
-## Was exportiert wird
+## Was exportiert wird {#what-gets-exported}
 
 | Enthalten                                         | Nicht enthalten                       |
 | ------------------------------------------------- | ------------------------------------- |
@@ -81,7 +81,7 @@ Wenn Sie nur einen Teil der Daten benötigen:
 | Datensatz-IDs                                     | Dateianhänge                          |
 | Beziehungs-IDs                                    | Bilder                                |
 
-### Relationsfelder
+### Relationsfelder {#relation-fields}
 
 Beziehungs-IDs werden nur auf der **"Many"-Seite** einer Beziehung exportiert:
 
@@ -90,9 +90,9 @@ Beziehungs-IDs werden nur auf der **"Many"-Seite** einer Beziehung exportiert:
 
 Das bedeutet, Sie können den People-Export zum Re-Import verwenden und die Verknüpfung zur Company beibehalten, müssen jedoch People nach Companies erneut importieren, um die Beziehungen wiederherzustellen.
 
-## Exportieren für bestimmte Zwecke
+## Exportieren für bestimmte Zwecke {#exporting-for-specific-purposes}
 
-### Für Backups
+### Für Backups {#for-backups}
 
 1. Erstellen Sie eine Ansicht, in der **alle Felder** sichtbar sind
 2. Entfernen Sie alle Filter, um alle Datensätze einzubeziehen
@@ -100,13 +100,13 @@ Das bedeutet, Sie können den People-Export zum Re-Import verwenden und die Verk
 4. Speichern Sie Exporte an einem sicheren Ort
 5. Richten Sie eine wiederkehrende Erinnerung ein (wöchentlich/monatlich)
 
-### Für externe Berichterstattung
+### Für externe Berichterstattung {#for-external-reporting}
 
 1. Nehmen Sie nur die Felder auf, die Sie für die Analyse benötigen
 2. Wenden Sie Filter an, um sich auf relevante Daten zu konzentrieren
 3. Erwägen Sie, nach dem Feld zu sortieren, das Sie analysieren werden
 
-### Für Massenaktualisierungen
+### Für Massenaktualisierungen {#for-bulk-updates}
 
 1. Exportieren Sie die Datensätze, die Sie aktualisieren möchten
 2. Fügen Sie den eindeutigen Bezeichner ein (`email`, `domain` oder `id`)
@@ -114,7 +114,7 @@ Das bedeutet, Sie können den People-Export zum Re-Import verwenden und die Verk
 4. Erneut importieren, um Datensätze zu aktualisieren
    Siehe: [So aktualisieren Sie vorhandene Datensätze](/de/user-guide/data-migration/how-tos/update-existing-records-via-import)
 
-### Für Migration
+### Für Migration {#for-migration}
 
 Wenn Sie zum Zweck der Migration in ein anderes System exportieren:
 
@@ -122,11 +122,11 @@ Wenn Sie zum Zweck der Migration in ein anderes System exportieren:
 2. **ID-Felder einbeziehen** — diese helfen, Beziehungen beizubehalten
 3. **Feldzuordnungen dokumentieren** — notieren Sie, wie Twenty-Felder Ihrem Zielsystem zugeordnet werden
 
-## Umgang mit großen Datensätzen (mehr als 20.000 Datensätze)
+## Umgang mit großen Datensätzen (mehr als 20.000 Datensätze) {#handling-large-datasets}
 
 Das Exportlimit beträgt 20.000 Datensätze. Für größere Datensätze:
 
-### Option 1: Stapelweiser Export
+### Option 1: Stapelweiser Export {#option-1-export-in-batches}
 
 1. Fügen Sie einen Filter hinzu (z. B. "Erstellungsdatum"-Bereiche)
 2. Exportieren Sie den ersten Stapel
@@ -140,7 +140,7 @@ Das Exportlimit beträgt 20.000 Datensätze. Für größere Datensätze:
 * Nach Eigentümer/in (Teammitglied A, Teammitglied B ...)
 * Nach Status (Aktiv, Inaktiv ...)
 
-### Option 2: Verwenden Sie die API
+### Option 2: Verwenden Sie die API {#option-2-use-the-api}
 
 Die API hat kein Datensatzlimit:
 
@@ -150,9 +150,9 @@ Die API hat kein Datensatzlimit:
 
 Siehe: [API-Dokumentation](/de/developers/extend/api)
 
-## Tipps und Best Practices
+## Tipps und Best Practices {#tips-and-best-practices}
 
-### Exportansichten erstellen
+### Exportansichten erstellen {#create-export-views}
 
 Speichern Sie Ansichten, die speziell für Exporte konfiguriert sind:
 
@@ -160,7 +160,7 @@ Speichern Sie Ansichten, die speziell für Exporte konfiguriert sind:
 2. Klicken Sie auf **Ansichtsoptionen** → **Als neue Ansicht speichern**
 3. Benennen Sie sie "Export - [Zweck]"
 
-### Sichern Sie Ihre Exporte
+### Sichern Sie Ihre Exporte {#secure-your-exports}
 
 Exportierte Dateien können sensible Daten enthalten:
 
@@ -168,7 +168,7 @@ Exportierte Dateien können sensible Daten enthalten:
 * Löschen Sie alte Exporte, wenn sie nicht mehr benötigt werden
 * Seien Sie vorsichtig beim Teilen von Exportdateien
 
-### Vor dem Export prüfen
+### Vor dem Export prüfen {#check-before-exporting}
 
 <Check>Die richtigen Spalten sind sichtbar</Check>
 <Check>Filter sind korrekt gesetzt (oder für den Vollexport entfernt)</Check>
@@ -202,7 +202,7 @@ Exportierte Dateien können sensible Daten enthalten:
   </Accordion>
 </AccordionGroup>
 
-## Nächste Schritte
+## Nächste Schritte {#next-steps}
 
 * [So aktualisieren Sie vorhandene Datensätze](/de/user-guide/data-migration/how-tos/update-existing-records-via-import) — bearbeiten Sie Ihren Export und importieren Sie ihn erneut
 * [So importieren Sie Daten über die API](/de/user-guide/data-migration/how-tos/import-data-via-api) — für große Datensätze

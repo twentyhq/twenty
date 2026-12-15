@@ -1,27 +1,25 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
 import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
-import { IconArchive, IconArchiveOff, IconTrash } from 'twenty-ui/icon';
+import { IconArchive, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { SettingsValidationRuleForm } from '@/validation-rules/components/SettingsValidationRuleForm';
 import { SettingsValidationRulePageLayout } from '@/validation-rules/components/SettingsValidationRulePageLayout';
 import { useNavigateToObjectValidationRules } from '@/validation-rules/hooks/useNavigateToObjectValidationRules';
+import { useValidationRuleFields } from '@/validation-rules/hooks/useValidationRuleFields';
+import { useValidationRuleFormState } from '@/validation-rules/hooks/useValidationRuleFormState';
 import { useValidationRuleMutations } from '@/validation-rules/hooks/useValidationRuleMutations';
 import { type ValidationRule } from '@/validation-rules/types/ValidationRule';
-import { type ValidationRuleFormValues } from '@/validation-rules/types/ValidationRuleFormValues';
-import { buildValidationRuleEditorFields } from '@/validation-rules/utils/buildValidationRuleEditorFields';
-import { buildValidationRuleFieldDescriptors } from '@/validation-rules/utils/buildValidationRuleFieldDescriptors';
+import { buildValidationRuleSettingsFormAiIntegration } from '@/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration';
 import { getValidationRuleFormValues } from '@/validation-rules/utils/getValidationRuleFormValues';
 import { getValidationRuleSaveErrorMessage } from '@/validation-rules/utils/getValidationRuleSaveErrorMessage';
-import { isValidationRuleFormSubmittable } from '@/validation-rules/utils/isValidationRuleFormSubmittable';
 
 const DELETE_VALIDATION_RULE_MODAL_ID = 'validation-rule-edit-delete';
 
@@ -42,36 +40,46 @@ export const SettingsValidationRuleEditForm = ({
   const { t } = useLingui();
   const { enqueueToast } = useToast();
   const { openDialog, closeDialog } = useDialog();
-  const { objectMetadataItems } = useObjectMetadataItems();
+  const { fields, editorFields } = useValidationRuleFields({
+    objectMetadataItem,
+  });
   const navigateToObjectValidationRules = useNavigateToObjectValidationRules({
     objectNamePlural: objectMetadataItem.namePlural,
   });
   const { updateValidationRule, deleteValidationRule, isSaving, isDeleting } =
     useValidationRuleMutations({ objectMetadataId: objectMetadataItem.id });
 
-  const [values, setValues] = useState<ValidationRuleFormValues>(() =>
-    getValidationRuleFormValues(validationRule),
-  );
-
-  const fields = buildValidationRuleFieldDescriptors({
-    objectMetadataItem,
-    objectMetadataItems,
-  });
-  const editorFields = buildValidationRuleEditorFields({
-    objectMetadataItem,
-    objectMetadataItems,
+  const {
+    values,
+    formErrors,
+    expressionEditorKey,
+    handleChange,
+    handleSettingsFormAiUpdate,
+  } = useValidationRuleFormState({
+    savedValues: getValidationRuleFormValues(validationRule),
+    fields,
   });
 
   const handleSave = async () => {
     try {
       await updateValidationRule({
-        variables: { input: { id: validationRule.id, update: values } },
+        variables: {
+          input: {
+            id: validationRule.id,
+            update: { ...values, isActive: true },
+          },
+        },
       });
-      enqueueToast({ variant: 'success', children: t`Rule updated.` });
+      enqueueToast({
+        status: 'success',
+        children: validationRule.isActive
+          ? t`Rule updated.`
+          : t`Rule activated.`,
+      });
       navigateToObjectValidationRules();
     } catch (error) {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children:
           getValidationRuleSaveErrorMessage(error) ??
           t`Failed to update the rule.`,
@@ -79,21 +87,18 @@ export const SettingsValidationRuleEditForm = ({
     }
   };
 
-  const handleToggleActive = async () => {
-    const isActive = !validationRule.isActive;
-
+  const handleDisable = async () => {
     try {
       await updateValidationRule({
-        variables: { input: { id: validationRule.id, update: { isActive } } },
+        variables: {
+          input: { id: validationRule.id, update: { isActive: false } },
+        },
       });
-      enqueueToast({
-        variant: 'success',
-        children: isActive ? t`Rule enabled.` : t`Rule disabled.`,
-      });
+      enqueueToast({ status: 'success', children: t`Rule disabled.` });
       navigateToObjectValidationRules();
     } catch (error) {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children:
           getValidationRuleSaveErrorMessage(error) ??
           t`Failed to update the rule.`,
@@ -104,11 +109,11 @@ export const SettingsValidationRuleEditForm = ({
   const handleDelete = async () => {
     try {
       await deleteValidationRule({ variables: { id: validationRule.id } });
-      enqueueToast({ variant: 'success', children: t`Rule deleted.` });
+      enqueueToast({ status: 'success', children: t`Rule deleted.` });
       navigateToObjectValidationRules();
     } catch {
       enqueueToast({
-        variant: 'error',
+        status: 'error',
         children: t`Failed to delete the rule.`,
       });
     } finally {
@@ -121,17 +126,27 @@ export const SettingsValidationRuleEditForm = ({
       objectMetadataItem={objectMetadataItem}
       breadcrumbLabel={validationRule.name}
       stepLabel={t`Edit rule`}
-      isSaveDisabled={
-        isSaving || !isValidationRuleFormSubmittable({ values, fields })
-      }
+      saveLabel={validationRule.isActive ? t`Save` : t`Activate`}
+      isSaveDisabled={isSaving || formErrors.length > 0}
       onSave={handleSave}
+      floatingContent={
+        <SettingsFormAi
+          integration={buildValidationRuleSettingsFormAiIntegration({
+            objectMetadataItem,
+            values,
+            validationErrors: formErrors,
+            onUpdate: handleSettingsFormAiUpdate,
+          })}
+        />
+      }
     >
       <SettingsValidationRuleForm
+        expressionEditorKey={expressionEditorKey}
         objectMetadataItem={objectMetadataItem}
         fields={fields}
         editorFields={editorFields}
         values={values}
-        onChange={setValues}
+        onChange={handleChange}
       />
       <Section.Root>
         <Section.Header
@@ -143,17 +158,15 @@ export const SettingsValidationRuleEditForm = ({
           }
         />
         <StyledDangerButtons>
-          <Button
-            startIcon={
-              validationRule.isActive ? <IconArchive /> : <IconArchiveOff />
-            }
-            size="sm"
-            variant="outline"
-            disabled={isSaving}
-            onClick={handleToggleActive}
-          >
-            {validationRule.isActive ? t`Disable` : t`Enable`}
-          </Button>
+          {validationRule.isActive && (
+            <Button
+              startIcon={<IconArchive />}
+              size="sm"
+              variant="outline"
+              disabled={isSaving}
+              onClick={handleDisable}
+            >{t`Disable`}</Button>
+          )}
           <Button
             startIcon={<IconTrash />}
             size="sm"

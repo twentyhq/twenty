@@ -1,0 +1,2 @@
+export const ADD_IS_COLLAPSED_BY_DEFAULT_TO_VIEW_FIELD_GROUP_UPGRADE_COMMAND_NAME =
+  '2.67.0_AddIsCollapsedByDefaultToViewFieldGroupFastInstanceCommand_1796241784506';

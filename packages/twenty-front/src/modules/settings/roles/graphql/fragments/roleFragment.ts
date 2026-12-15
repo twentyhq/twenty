@@ -8,7 +8,10 @@ export const ROLE_FRAGMENT = gql`
     icon
     canUpdateAllSettings
     canAccessAllTools
+    canAccessAllAgentChatChannels
     isEditable
+    # TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
+    areRecordPermissionsEditable
     canReadAllObjectRecords
     canUpdateAllObjectRecords
     canSoftDeleteAllObjectRecords
@@ -16,5 +19,7 @@ export const ROLE_FRAGMENT = gql`
     canBeAssignedToUsers
     canBeAssignedToAgents
     canBeAssignedToApiKeys
+    applicationId
+    universalIdentifier
   }
 `;

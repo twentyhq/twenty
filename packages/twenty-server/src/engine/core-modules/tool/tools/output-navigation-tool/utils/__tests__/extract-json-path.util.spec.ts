@@ -1,3 +1,4 @@
+import { EXTRACT_JSON_PATHS_MAX_LISTED_KEYS_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-listed-keys-length.constant';
 import {
   boundValue,
   extractJsonPath,
@@ -50,6 +51,10 @@ describe('parseJsonPath', () => {
 
   it('throws when path does not start with $', () => {
     expect(() => parseJsonPath('steps.error')).toThrow(JsonPathError);
+  });
+
+  it('throws when the path has too many segments', () => {
+    expect(() => parseJsonPath('$' + '[0]'.repeat(33))).toThrow(JsonPathError);
   });
 
   it('throws on unexpected token', () => {
@@ -109,10 +114,87 @@ describe('extractJsonPath', () => {
     ).toEqual([{ code: 'BOOM' }]);
   });
 
+  it('skips wildcard children that do not match the rest of the path', () => {
+    expect(
+      extractJsonPath({
+        data: {
+          people: [
+            { name: 'Ada', email: 'ada@example.com' },
+            { name: 'Bob' },
+            { name: 'Cy', email: 'cy@example.com' },
+          ],
+        },
+        path: '$.people[*].email',
+        maxItems: 20,
+        maxDepth: 5,
+      }),
+    ).toEqual(['ada@example.com', 'cy@example.com']);
+
+    expect(
+      extractJsonPath({
+        data: {
+          failedStepLogs: {
+            s1: { status: 'SKIPPED' },
+            s2: { details: { code: 'BOOM' } },
+          },
+        },
+        path: '$.failedStepLogs[*].details.code',
+        maxItems: 20,
+        maxDepth: 5,
+      }),
+    ).toEqual(['BOOM']);
+  });
+
+  it('returns an empty array for a wildcard over an empty array', () => {
+    expect(
+      extractJsonPath({
+        data: { people: [] },
+        path: '$.people[*].email',
+        maxItems: 20,
+        maxDepth: 5,
+      }),
+    ).toEqual([]);
+  });
+
+  it('throws when no wildcard child matches the rest of the path', () => {
+    expect(() =>
+      extractJsonPath({
+        data,
+        path: '$.steps[*].nope',
+        maxItems: 20,
+        maxDepth: 5,
+      }),
+    ).toThrow('Key "nope" not found');
+  });
+
   it('throws on missing key', () => {
     expect(() =>
       extractJsonPath({ data, path: '$.nope', maxItems: 20, maxDepth: 5 }),
     ).toThrow(JsonPathError);
+  });
+
+  it('names the available keys when a key is not found', () => {
+    expect(() =>
+      extractJsonPath({
+        data: { success: true, result: { records: [] } },
+        path: '$.records',
+        maxItems: 20,
+        maxDepth: 5,
+      }),
+    ).toThrow('Key "records" not found. Available keys: success, result.');
+  });
+
+  it('stops naming available keys once the list would grow past the maximum length', () => {
+    const keyLength = EXTRACT_JSON_PATHS_MAX_LISTED_KEYS_LENGTH / 2;
+    const data = {
+      [`a${'x'.repeat(keyLength)}`]: 1,
+      [`b${'x'.repeat(keyLength)}`]: 2,
+      [`c${'x'.repeat(keyLength)}`]: 3,
+    };
+
+    expect(() =>
+      extractJsonPath({ data, path: '$.missing', maxItems: 20, maxDepth: 5 }),
+    ).toThrow(`Available keys: a${'x'.repeat(keyLength)}, ... (2 more).`);
   });
 
   it('throws on out-of-range index', () => {
@@ -124,7 +206,7 @@ describe('extractJsonPath', () => {
 
 describe('boundValue', () => {
   it('truncates arrays beyond maxItems with a marker', () => {
-    const result = boundValue([1, 2, 3, 4, 5], 2, 5) as unknown[];
+    const result = boundValue([1, 2, 3, 4, 5], 2, 5);
 
     expect(result).toEqual([1, 2, '... (3 more items)']);
   });

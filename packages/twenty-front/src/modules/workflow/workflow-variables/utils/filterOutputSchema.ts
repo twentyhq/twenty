@@ -1,6 +1,7 @@
 import {
   type InputSchemaPropertyType,
   type BaseOutputSchemaV2,
+  type Leaf,
   type Node,
 } from 'twenty-shared/workflow';
 import {
@@ -9,11 +10,23 @@ import {
 } from '@/workflow/workflow-variables/types/RecordOutputSchemaV2';
 import { type OutputSchemaV2 } from '@/workflow/workflow-variables/types/StepOutputSchemaV2';
 import { isBaseOutputSchemaV2 } from '@/workflow/workflow-variables/types/guards/isBaseOutputSchemaV2';
-import { isLinkOutputSchema } from '@/workflow/workflow-variables/types/guards/isLinkOutputSchema';
 import { isRecordOutputSchemaV2 } from '@/workflow/workflow-variables/types/guards/isRecordOutputSchemaV2';
 import { isFieldTypeCompatibleWithRecordId } from '@/workflow/workflow-variables/utils/isFieldTypeCompatibleWithRecordId';
 import { isObject } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
+
+const isLeafSelectableAsRecord = ({
+  leaf,
+  recordListObjectMetadataIds = [],
+}: {
+  leaf: Pick<Leaf, 'objectMetadataId'> & {
+    type?: InputSchemaPropertyType;
+  };
+  recordListObjectMetadataIds?: string[];
+}) =>
+  isFieldTypeCompatibleWithRecordId(leaf.type) ||
+  (isDefined(leaf.objectMetadataId) &&
+    recordListObjectMetadataIds.includes(leaf.objectMetadataId));
 
 const isValidRecordOutputSchema = ({
   shouldDisplayRecordFields,
@@ -35,10 +48,12 @@ const filterRecordOutputSchema = ({
   outputSchema,
   shouldDisplayRecordFields,
   shouldDisplayRecordObjects,
+  recordListObjectMetadataIds,
 }: {
   outputSchema: RecordOutputSchemaV2;
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
+  recordListObjectMetadataIds?: string[];
 }): RecordOutputSchemaV2 | undefined => {
   const filteredFields: Record<string, FieldOutputSchemaV2> = {};
   let hasValidFields = false;
@@ -47,7 +62,9 @@ const filterRecordOutputSchema = ({
     const field = outputSchema.fields[key];
 
     if (field.isLeaf) {
-      if (isFieldTypeCompatibleWithRecordId(field.type)) {
+      if (
+        isLeafSelectableAsRecord({ leaf: field, recordListObjectMetadataIds })
+      ) {
         filteredFields[key] = field;
         hasValidFields = true;
       }
@@ -55,6 +72,7 @@ const filterRecordOutputSchema = ({
     }
 
     const validSubSchema = filterOutputSchema({
+      recordListObjectMetadataIds,
       outputSchema: field.value,
       shouldDisplayRecordFields,
       shouldDisplayRecordObjects,
@@ -94,10 +112,12 @@ const filterBaseOutputSchema = ({
   outputSchema,
   shouldDisplayRecordFields,
   shouldDisplayRecordObjects,
+  recordListObjectMetadataIds,
 }: {
   outputSchema: BaseOutputSchemaV2;
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
+  recordListObjectMetadataIds?: string[];
 }): BaseOutputSchemaV2 | undefined => {
   const filteredSchema: BaseOutputSchemaV2 = {};
   let hasValidFields = false;
@@ -109,8 +129,10 @@ const filterBaseOutputSchema = ({
       continue;
     }
 
-    if (field.isLeaf === true) {
-      if (isFieldTypeCompatibleWithRecordId(field.type)) {
+    if (field.isLeaf) {
+      if (
+        isLeafSelectableAsRecord({ leaf: field, recordListObjectMetadataIds })
+      ) {
         filteredSchema[key] = field;
         hasValidFields = true;
       }
@@ -118,6 +140,7 @@ const filterBaseOutputSchema = ({
     }
 
     const validSubSchema = filterOutputSchema({
+      recordListObjectMetadataIds,
       shouldDisplayRecordFields,
       shouldDisplayRecordObjects,
       outputSchema: field.value,
@@ -212,7 +235,7 @@ function filterNonRecordOutputSchemaFieldsByType({
 
       if (
         'isLeaf' in field &&
-        field.isLeaf === false &&
+        !field.isLeaf &&
         'value' in field &&
         isObject(field.value)
       ) {
@@ -254,10 +277,6 @@ const filterOutputSchemaFieldsByType = ({
     });
   }
 
-  if (isLinkOutputSchema(outputSchema)) {
-    return outputSchema;
-  }
-
   return filterNonRecordOutputSchemaFieldsByType({
     outputSchema,
     fieldTypesToExclude,
@@ -269,11 +288,13 @@ export const filterOutputSchema = ({
   shouldDisplayRecordObjects,
   outputSchema,
   fieldTypesToExclude,
+  recordListObjectMetadataIds,
 }: {
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
   outputSchema?: OutputSchemaV2;
   fieldTypesToExclude?: InputSchemaPropertyType[];
+  recordListObjectMetadataIds?: string[];
 }): OutputSchemaV2 | undefined => {
   if (!isDefined(outputSchema)) {
     return undefined;
@@ -290,16 +311,16 @@ export const filterOutputSchema = ({
     return filteredOutputSchema;
   }
 
-  if (isLinkOutputSchema(filteredOutputSchema)) {
-    return filteredOutputSchema;
-  } else if (isRecordOutputSchemaV2(filteredOutputSchema)) {
+  if (isRecordOutputSchemaV2(filteredOutputSchema)) {
     return filterRecordOutputSchema({
+      recordListObjectMetadataIds,
       outputSchema: filteredOutputSchema,
       shouldDisplayRecordFields,
       shouldDisplayRecordObjects,
     });
   } else if (isBaseOutputSchemaV2(filteredOutputSchema)) {
     return filterBaseOutputSchema({
+      recordListObjectMetadataIds,
       outputSchema: filteredOutputSchema,
       shouldDisplayRecordFields,
       shouldDisplayRecordObjects,

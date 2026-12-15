@@ -14,7 +14,13 @@ import { getIsFirstTabPinned } from '@/page-layout/utils/getIsFirstTabPinned';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
 import { getTabsByDisplayMode } from '@/page-layout/utils/getTabsByDisplayMode';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
+import { SIDE_PANEL_SELECTABLE_LIST_ID } from '@/side-panel/constants/SidePanelSelectableListId';
 import { SidePanelPageLayoutTabSettingsContent } from '@/side-panel/pages/page-layout/components/SidePanelPageLayoutTabSettingsContent';
+import { TAB_SETTINGS_SELECTABLE_ITEM_IDS } from '@/side-panel/pages/page-layout/constants/settings/TabSettingsSelectableItemIds';
+import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
+import { sidePanelSubPageStackComponentState } from '@/side-panel/states/sidePanelSubPageStackComponentState';
+import { SidePanelSubPages } from '@/side-panel/types/SidePanelSubPages';
+import { selectedItemIdComponentState } from '@/ui/layout/selectable-list/states/selectedItemIdComponentState';
 import { LayoutRenderingProvider } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { TabListComponentInstanceContext } from '@/ui/layout/tab-list/states/contexts/TabListComponentInstanceContext';
@@ -27,11 +33,12 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 
 const PAGE_LAYOUT_ID = 'tab-settings-story';
 const RECORD_ID = 'record-id';
+const SIDE_PANEL_ID = 'tab-settings-side-panel';
 const TAB_LIST_INSTANCE_ID = getTabListInstanceIdFromPageLayoutAndRecord({
   pageLayoutId: PAGE_LAYOUT_ID,
   layoutType: PageLayoutType.RECORD_PAGE,
@@ -56,6 +63,7 @@ const TabSelectionPreview = () => {
     pageLayoutType: pageLayoutDraft.type,
     isMobile,
     isInSidePanel: false,
+    isInSplitView: false,
     isFirstTabPinned: getIsFirstTabPinned(pageLayoutDraft),
   });
 
@@ -102,6 +110,7 @@ const meta: Meta<typeof SidePanelPageLayoutTabSettingsContent> = {
       {
         ...pageLayoutDraft,
         isFirstTabPinned: true,
+        width: PageLayoutWidth.WIDE,
         applicationId: '',
         universalIdentifier: PAGE_LAYOUT_ID,
         isSystemSideEffect: false,
@@ -124,6 +133,12 @@ const meta: Meta<typeof SidePanelPageLayoutTabSettingsContent> = {
         instanceId: PAGE_LAYOUT_ID,
       }),
       'home',
+    );
+    jotaiStore.set(
+      sidePanelSubPageStackComponentState.atomFamily({
+        instanceId: SIDE_PANEL_ID,
+      }),
+      [],
     );
     jotaiStore.set(focusStackState.atom, [
       {
@@ -159,7 +174,11 @@ const meta: Meta<typeof SidePanelPageLayoutTabSettingsContent> = {
           <TabListComponentInstanceContext.Provider
             value={{ instanceId: TAB_LIST_INSTANCE_ID }}
           >
-            <Story />
+            <SidePanelPageComponentInstanceContext.Provider
+              value={{ instanceId: SIDE_PANEL_ID }}
+            >
+              <Story />
+            </SidePanelPageComponentInstanceContext.Provider>
             <TabSelectionPreview />
           </TabListComponentInstanceContext.Provider>
         </LayoutRenderingProvider>
@@ -238,5 +257,36 @@ export const SingleWidgetUnpinThenCancel: Story = {
     singleWidget: true,
     cancelAfterUnpin: true,
     initialHash: '#timeline',
+  },
+};
+
+export const SingleWidgetVisibility: Story = {
+  parameters: { singleWidget: true },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    const trigger = await body.findByRole('button', { name: /^Visibility/ });
+
+    expect(trigger).toHaveTextContent('Everyone');
+
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(
+      jotaiStore.get(
+        selectedItemIdComponentState.atomFamily({
+          instanceId: SIDE_PANEL_SELECTABLE_LIST_ID,
+        }),
+      ),
+    ).toBe(TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION);
+    expect(
+      jotaiStore
+        .get(
+          sidePanelSubPageStackComponentState.atomFamily({
+            instanceId: SIDE_PANEL_ID,
+          }),
+        )
+        .map(({ subPage }) => subPage),
+    ).toEqual([SidePanelSubPages.PageLayoutWidgetVisibility]);
   },
 };

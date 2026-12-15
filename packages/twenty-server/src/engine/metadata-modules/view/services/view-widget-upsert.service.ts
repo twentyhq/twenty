@@ -2,15 +2,15 @@ import { Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
 import {
+  FieldMetadataType,
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
   ViewSortDirection,
-  ViewType,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
-import { IsNull } from 'typeorm';
+import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -18,7 +18,6 @@ import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-module
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
-import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
@@ -31,6 +30,7 @@ import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filte
 import { getDefaultViewFilterOperand } from 'src/engine/metadata-modules/flat-view-filter/utils/get-default-view-filter-operand.util';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
+import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
@@ -45,10 +45,12 @@ import {
   ViewException,
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
+import { sortViewFilterGroupInputsParentsFirst } from 'src/engine/metadata-modules/view/utils/sort-view-filter-group-inputs-parents-first.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { mergeUpdateInExistingRecord } from 'src/utils/merge-update-in-existing-record.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 
 const EMPTY_FIELD_OPS = {
@@ -73,13 +75,6 @@ const EMPTY_SORT_OPS = {
   sortsToUpdate: [] as FlatViewSort[],
   sortsToRemove: [] as FlatViewSort[],
 };
-
-const ALLOWED_WIDGET_VIEW_TYPES: ViewType[] = [
-  ViewType.TABLE_WIDGET,
-  ViewType.KANBAN_WIDGET,
-  ViewType.LIST_WIDGET,
-  ViewType.CALENDAR_WIDGET,
-];
 
 @Injectable()
 export class ViewWidgetUpsertService {
@@ -108,6 +103,7 @@ export class ViewWidgetUpsertService {
     const {
       flatPageLayoutWidgetMaps,
       flatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps,
       flatViewFieldMaps,
       flatViewFilterMaps,
       flatViewFilterGroupMaps,
@@ -121,6 +117,7 @@ export class ViewWidgetUpsertService {
           flatMapsKeys: [
             'flatPageLayoutWidgetMaps',
             'flatFieldMetadataMaps',
+            'flatFieldMetadataOptionMaps',
             'flatViewFieldMaps',
             'flatViewFilterMaps',
             'flatViewFilterGroupMaps',
@@ -173,10 +170,7 @@ export class ViewWidgetUpsertService {
       );
     }
 
-    const flatView = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: viewId,
-      flatEntityMaps: flatViewMaps,
-    });
+    const flatView = findFlatViewVisibleToCaller({ viewId, flatViewMaps });
 
     if (!isDefined(flatView)) {
       throw new ViewException(
@@ -197,12 +191,39 @@ export class ViewWidgetUpsertService {
     if (isDefined(input.view)) {
       if (
         isDefined(input.view.type) &&
-        !ALLOWED_WIDGET_VIEW_TYPES.includes(input.view.type)
+        !isRecordTableWidgetViewType(input.view.type)
       ) {
         throw new ViewException(
           t`Widget views must use a widget view type`,
           ViewExceptionCode.INVALID_VIEW_DATA,
         );
+      }
+
+      const groupByFieldMetadataId = input.view.mainGroupByFieldMetadataId;
+
+      if (
+        isDefined(groupByFieldMetadataId) &&
+        groupByFieldMetadataId !==
+          resolveEffectiveFlatEntityProperty({
+            metadataName: 'view',
+            flatEntity: flatView,
+            property: 'mainGroupByFieldMetadataId',
+          })
+      ) {
+        const groupByField = findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: groupByFieldMetadataId,
+          flatEntityMaps: flatFieldMetadataMaps,
+        });
+
+        if (
+          isDefined(groupByField) &&
+          groupByField.type !== FieldMetadataType.SELECT
+        ) {
+          throw new ViewException(
+            t`Widget group by field must be a select field`,
+            ViewExceptionCode.INVALID_VIEW_DATA,
+          );
+        }
       }
     }
 
@@ -215,12 +236,7 @@ export class ViewWidgetUpsertService {
     ) {
       const view = await this.viewRepository.findOne(
         upsertContext.workspaceId,
-        {
-          where: {
-            id: upsertContext.viewId,
-            deletedAt: IsNull(),
-          },
-        },
+        { where: { id: upsertContext.viewId } },
       );
 
       if (!isDefined(view)) {
@@ -282,17 +298,10 @@ export class ViewWidgetUpsertService {
           flatViewMaps,
           flatViewFilterGroupMaps,
         })
-      : EMPTY_FILTER_GROUP_OPS;
-
-    const optimisticFilterGroupMaps =
-      viewFilterGroupOperations.filterGroupsToCreate.reduce(
-        (maps, group) =>
-          addFlatEntityToFlatEntityMapsOrThrow({
-            flatEntity: group,
-            flatEntityMaps: maps,
-          }),
-        flatViewFilterGroupMaps,
-      );
+      : {
+          ...EMPTY_FILTER_GROUP_OPS,
+          optimisticFlatViewFilterGroupMaps: flatViewFilterGroupMaps,
+        };
 
     const viewFilterOperations = isDefined(input.viewFilters)
       ? this.computeViewFilterOperations({
@@ -301,7 +310,13 @@ export class ViewWidgetUpsertService {
           ...upsertContext,
           flatFieldMetadataMaps,
           flatViewMaps,
-          flatViewFilterGroupMaps: optimisticFilterGroupMaps,
+          flatViewFilterGroupMaps:
+            viewFilterGroupOperations.optimisticFlatViewFilterGroupMaps,
+          removedViewFilterGroupIds: new Set(
+            viewFilterGroupOperations.filterGroupsToRemove.map(
+              (filterGroup) => filterGroup.id,
+            ),
+          ),
         })
       : EMPTY_FILTER_OPS;
 
@@ -324,41 +339,13 @@ export class ViewWidgetUpsertService {
           flatViewMaps,
           flatViewGroupMaps,
           flatFieldMetadataMaps,
+          flatFieldMetadataOptionMaps,
           callerApplicationUniversalIdentifier:
             upsertContext.applicationUniversalIdentifier,
           workspaceCustomApplicationUniversalIdentifier:
             upsertContext.applicationUniversalIdentifier,
         })
       : undefined;
-
-    const {
-      toHardDelete: filterGroupsToDelete,
-      toDeactivate: filterGroupsToDeactivate,
-    } = splitEntitiesByRemovalStrategy({
-      metadataName: 'viewFilterGroup',
-      entitiesToRemove: viewFilterGroupOperations.filterGroupsToRemove,
-      workspaceCustomApplicationUniversalIdentifier:
-        upsertContext.applicationUniversalIdentifier,
-      now: upsertContext.now,
-    });
-
-    const { toHardDelete: filtersToDelete, toDeactivate: filtersToDeactivate } =
-      splitEntitiesByRemovalStrategy({
-        metadataName: 'viewFilter',
-        entitiesToRemove: viewFilterOperations.filtersToRemove,
-        workspaceCustomApplicationUniversalIdentifier:
-          upsertContext.applicationUniversalIdentifier,
-        now: upsertContext.now,
-      });
-
-    const { toHardDelete: sortsToDelete, toDeactivate: sortsToDeactivate } =
-      splitEntitiesByRemovalStrategy({
-        metadataName: 'viewSort',
-        entitiesToRemove: viewSortOperations.sortsToRemove,
-        workspaceCustomApplicationUniversalIdentifier:
-          upsertContext.applicationUniversalIdentifier,
-        now: upsertContext.now,
-      });
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -388,31 +375,25 @@ export class ViewWidgetUpsertService {
             viewFilterGroup: {
               flatEntityToCreate:
                 viewFilterGroupOperations.filterGroupsToCreate,
-              flatEntityToDelete: filterGroupsToDelete,
-              flatEntityToUpdate: [
-                ...viewFilterGroupOperations.filterGroupsToUpdate,
-                ...filterGroupsToDeactivate,
-              ],
+              flatEntityToDelete:
+                viewFilterGroupOperations.filterGroupsToRemove,
+              flatEntityToUpdate:
+                viewFilterGroupOperations.filterGroupsToUpdate,
             },
             viewFilter: {
               flatEntityToCreate: viewFilterOperations.filtersToCreate,
-              flatEntityToDelete: filtersToDelete,
-              flatEntityToUpdate: [
-                ...viewFilterOperations.filtersToUpdate,
-                ...filtersToDeactivate,
-              ],
+              flatEntityToDelete: viewFilterOperations.filtersToRemove,
+              flatEntityToUpdate: viewFilterOperations.filtersToUpdate,
             },
             viewSort: {
               flatEntityToCreate: viewSortOperations.sortsToCreate,
-              flatEntityToDelete: sortsToDelete,
-              flatEntityToUpdate: [
-                ...viewSortOperations.sortsToUpdate,
-                ...sortsToDeactivate,
-              ],
+              flatEntityToDelete: viewSortOperations.sortsToRemove,
+              flatEntityToUpdate: viewSortOperations.sortsToUpdate,
             },
           },
           workspaceId: upsertContext.workspaceId,
           isSystemBuild: false,
+          authContext: workspaceAuthContextStorage.getStore(),
           applicationUniversalIdentifier:
             upsertContext.applicationUniversalIdentifier,
         },
@@ -426,10 +407,7 @@ export class ViewWidgetUpsertService {
     }
 
     const view = await this.viewRepository.findOne(upsertContext.workspaceId, {
-      where: {
-        id: upsertContext.viewId,
-        deletedAt: IsNull(),
-      },
+      where: { id: upsertContext.viewId },
     });
 
     if (!isDefined(view)) {
@@ -478,7 +456,8 @@ export class ViewWidgetUpsertService {
         inputField.fieldMetadataId,
       )
         ? existingViewFields.find(
-            (f) => f.fieldMetadataId === inputField.fieldMetadataId,
+            (f) =>
+              f.isCanonical && f.fieldMetadataId === inputField.fieldMetadataId,
           )
         : undefined;
 
@@ -595,10 +574,17 @@ export class ViewWidgetUpsertService {
         size: inputField.size ?? DEFAULT_VIEW_FIELD_SIZE,
         position: inputField.position,
         aggregateOperation: inputField.aggregateOperation ?? null,
+        relationTargetFieldMetadataId: null,
+        relationScope: null,
+        relationTargetFieldMetadataUniversalIdentifier: null,
+        universalRelationScope: null,
+        label: null,
+        conditionalAvailability: null,
         overrides: null,
         universalOverrides: null,
         isActive: true,
         isSystemSideEffect: false,
+        isCanonical: true,
         createdAt: now,
         updatedAt: now,
         deletedAt: null,
@@ -632,14 +618,25 @@ export class ViewWidgetUpsertService {
     filterGroupsToCreate: FlatViewFilterGroup[];
     filterGroupsToUpdate: FlatViewFilterGroup[];
     filterGroupsToRemove: FlatViewFilterGroup[];
+    optimisticFlatViewFilterGroupMaps: FlatViewFilterGroupMaps;
   } {
     const filterGroupsToCreate: FlatViewFilterGroup[] = [];
     const filterGroupsToUpdate: FlatViewFilterGroup[] = [];
     const inputFilterGroupIds = new Set(
       inputFilterGroups.map((g) => g.id).filter(isDefined),
     );
+    const filterGroupsToRemove = existingViewFilterGroups.filter(
+      (g) => !inputFilterGroupIds.has(g.id),
+    );
+    const removedFilterGroupIds = new Set(
+      filterGroupsToRemove.map((g) => g.id),
+    );
 
-    for (const inputGroup of inputFilterGroups) {
+    let optimisticFlatViewFilterGroupMaps = flatViewFilterGroupMaps;
+
+    for (const inputGroup of sortViewFilterGroupInputsParentsFirst(
+      inputFilterGroups,
+    )) {
       const existingGroup = isDefined(inputGroup.id)
         ? existingViewFilterGroups.find((g) => g.id === inputGroup.id)
         : undefined;
@@ -656,10 +653,13 @@ export class ViewWidgetUpsertService {
             viewId,
             parentViewFilterGroupId: inputGroup.parentViewFilterGroupId,
           },
-          flatEntityMaps: { flatViewMaps, flatViewFilterGroupMaps },
+          flatEntityMaps: {
+            flatViewMaps,
+            flatViewFilterGroupMaps: optimisticFlatViewFilterGroupMaps,
+          },
         });
 
-        filterGroupsToCreate.push({
+        const filterGroupToCreate: FlatViewFilterGroup = {
           id: filterGroupId,
           workspaceId,
           applicationId,
@@ -680,37 +680,63 @@ export class ViewWidgetUpsertService {
           createdAt: now,
           updatedAt: now,
           deletedAt: null,
-        });
+        };
+
+        filterGroupsToCreate.push(filterGroupToCreate);
+
+        optimisticFlatViewFilterGroupMaps =
+          addFlatEntityToFlatEntityMapsOrThrow({
+            flatEntity: filterGroupToCreate,
+            flatEntityMaps: optimisticFlatViewFilterGroupMaps,
+          });
       } else {
+        const { parentViewFilterGroupId, positionInViewFilterGroup } =
+          mergeUpdateInExistingRecord({
+            existing: existingGroup,
+            properties: [
+              'parentViewFilterGroupId',
+              'positionInViewFilterGroup',
+            ],
+            update: inputGroup,
+          });
+
+        // Removing the parent would cascade-delete this group although the input keeps it
+        if (
+          isDefined(parentViewFilterGroupId) &&
+          removedFilterGroupIds.has(parentViewFilterGroupId)
+        ) {
+          throw new ViewException(
+            t`A view filter group cannot stay under a parent group that is being removed`,
+            ViewExceptionCode.INVALID_VIEW_DATA,
+          );
+        }
+
+        const logicalOperator =
+          inputGroup.logicalOperator ?? existingGroup.logicalOperator;
+
         const hasChanged =
-          existingGroup.logicalOperator !== inputGroup.logicalOperator ||
+          existingGroup.logicalOperator !== logicalOperator ||
           existingGroup.positionInViewFilterGroup !==
-            inputGroup.positionInViewFilterGroup ||
-          existingGroup.parentViewFilterGroupId !==
-            inputGroup.parentViewFilterGroupId;
+            positionInViewFilterGroup ||
+          existingGroup.parentViewFilterGroupId !== parentViewFilterGroupId;
 
         if (hasChanged) {
-          const resolvedParentId =
-            inputGroup.parentViewFilterGroupId ??
-            existingGroup.parentViewFilterGroupId;
-
           const { parentViewFilterGroupUniversalIdentifier } =
             resolveEntityRelationUniversalIdentifiers({
               metadataName: 'viewFilterGroup',
               foreignKeyValues: {
-                parentViewFilterGroupId: resolvedParentId,
+                parentViewFilterGroupId,
               },
-              flatEntityMaps: { flatViewFilterGroupMaps },
+              flatEntityMaps: {
+                flatViewFilterGroupMaps: optimisticFlatViewFilterGroupMaps,
+              },
             });
 
           filterGroupsToUpdate.push({
             ...existingGroup,
-            logicalOperator:
-              inputGroup.logicalOperator ?? existingGroup.logicalOperator,
-            positionInViewFilterGroup:
-              inputGroup.positionInViewFilterGroup ??
-              existingGroup.positionInViewFilterGroup,
-            parentViewFilterGroupId: resolvedParentId,
+            logicalOperator,
+            positionInViewFilterGroup,
+            parentViewFilterGroupId,
             parentViewFilterGroupUniversalIdentifier,
             updatedAt: now,
           });
@@ -718,11 +744,12 @@ export class ViewWidgetUpsertService {
       }
     }
 
-    const filterGroupsToRemove = existingViewFilterGroups.filter(
-      (g) => !inputFilterGroupIds.has(g.id),
-    );
-
-    return { filterGroupsToCreate, filterGroupsToUpdate, filterGroupsToRemove };
+    return {
+      filterGroupsToCreate,
+      filterGroupsToUpdate,
+      filterGroupsToRemove,
+      optimisticFlatViewFilterGroupMaps,
+    };
   }
 
   private computeViewFilterOperations({
@@ -736,6 +763,7 @@ export class ViewWidgetUpsertService {
     flatFieldMetadataMaps,
     flatViewMaps,
     flatViewFilterGroupMaps,
+    removedViewFilterGroupIds,
   }: {
     inputFilters: UpsertViewWidgetViewFilterInput[];
     existingViewFilters: FlatViewFilter[];
@@ -747,6 +775,7 @@ export class ViewWidgetUpsertService {
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     flatViewMaps: FlatViewMaps;
     flatViewFilterGroupMaps: FlatViewFilterGroupMaps;
+    removedViewFilterGroupIds: Set<string>;
   }): {
     filtersToCreate: FlatViewFilter[];
     filtersToUpdate: FlatViewFilter[];
@@ -834,17 +863,46 @@ export class ViewWidgetUpsertService {
           deletedAt: null,
         });
       } else {
+        const {
+          viewFilterGroupId,
+          positionInViewFilterGroup,
+          subFieldName,
+          relationTargetFieldMetadataId,
+        } = mergeUpdateInExistingRecord({
+          existing: existingFilter,
+          properties: [
+            'viewFilterGroupId',
+            'positionInViewFilterGroup',
+            'subFieldName',
+            'relationTargetFieldMetadataId',
+          ],
+          update: inputFilter,
+        });
+
+        // Removing the group would cascade-delete this filter although the input keeps it
+        if (
+          isDefined(viewFilterGroupId) &&
+          removedViewFilterGroupIds.has(viewFilterGroupId)
+        ) {
+          throw new ViewException(
+            t`A view filter cannot stay in a view filter group that is being removed`,
+            ViewExceptionCode.INVALID_VIEW_DATA,
+          );
+        }
+
+        const operand = inputFilter.operand ?? existingFilter.operand;
+
         const hasChanged =
           existingFilter.fieldMetadataId !== inputFilter.fieldMetadataId ||
-          existingFilter.operand !== inputFilter.operand ||
+          existingFilter.operand !== operand ||
           JSON.stringify(existingFilter.value) !==
             JSON.stringify(inputFilter.value) ||
-          existingFilter.viewFilterGroupId !== inputFilter.viewFilterGroupId ||
+          existingFilter.viewFilterGroupId !== viewFilterGroupId ||
           existingFilter.positionInViewFilterGroup !==
-            inputFilter.positionInViewFilterGroup ||
-          existingFilter.subFieldName !== inputFilter.subFieldName ||
+            positionInViewFilterGroup ||
+          existingFilter.subFieldName !== subFieldName ||
           existingFilter.relationTargetFieldMetadataId !==
-            (inputFilter.relationTargetFieldMetadataId ?? null);
+            relationTargetFieldMetadataId;
 
         if (hasChanged) {
           const {
@@ -855,9 +913,8 @@ export class ViewWidgetUpsertService {
             metadataName: 'viewFilter',
             foreignKeyValues: {
               fieldMetadataId: inputFilter.fieldMetadataId,
-              viewFilterGroupId: inputFilter.viewFilterGroupId,
-              relationTargetFieldMetadataId:
-                inputFilter.relationTargetFieldMetadataId,
+              viewFilterGroupId,
+              relationTargetFieldMetadataId,
             },
             flatEntityMaps: {
               flatFieldMetadataMaps,
@@ -869,18 +926,13 @@ export class ViewWidgetUpsertService {
             ...existingFilter,
             fieldMetadataId: inputFilter.fieldMetadataId,
             fieldMetadataUniversalIdentifier,
-            operand: inputFilter.operand ?? existingFilter.operand,
+            operand,
             value: inputFilter.value,
-            viewFilterGroupId:
-              inputFilter.viewFilterGroupId ?? existingFilter.viewFilterGroupId,
+            viewFilterGroupId,
             viewFilterGroupUniversalIdentifier,
-            positionInViewFilterGroup:
-              inputFilter.positionInViewFilterGroup ??
-              existingFilter.positionInViewFilterGroup,
-            subFieldName:
-              inputFilter.subFieldName ?? existingFilter.subFieldName,
-            relationTargetFieldMetadataId:
-              inputFilter.relationTargetFieldMetadataId ?? null,
+            positionInViewFilterGroup,
+            subFieldName,
+            relationTargetFieldMetadataId,
             relationTargetFieldMetadataUniversalIdentifier,
             updatedAt: now,
           });
@@ -945,6 +997,10 @@ export class ViewWidgetUpsertService {
             },
           });
 
+        const createdAt = new Date(
+          new Date(now).getTime() + sortsToCreate.length,
+        ).toISOString();
+
         sortsToCreate.push({
           id: sortId,
           workspaceId,
@@ -956,8 +1012,10 @@ export class ViewWidgetUpsertService {
           viewId,
           viewUniversalIdentifier,
           direction: inputSort.direction ?? ViewSortDirection.ASC,
-          createdAt: now,
-          updatedAt: now,
+          relationTargetFieldMetadataId: null,
+          relationTargetFieldMetadataUniversalIdentifier: null,
+          createdAt,
+          updatedAt: createdAt,
           deletedAt: null,
         });
       } else {

@@ -1,40 +1,42 @@
 ---
 title: Guida rapida
 description: Metti Twenty in funzione in meno di 5 minuti — sul cloud o in modalità self-hosted.
-icon: play
 ---
 
-import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Registrati
+import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
+import { CardTitle } from "/snippets/card-title.mdx"
+
+## Registrati {#signup}
 
 <Steps>
   <Step title="Crea il tuo account">
     Vai su [app.twenty.com](https://app.twenty.com) e registrati con Google, Microsoft o email.
   </Step>
-  <Step title="Scegli la tua prova">
-    Scegli **30 giorni** (con carta) o **7 giorni** (senza carta). Entrambe includono accesso completo — contatti illimitati, integrazione email, oggetti personalizzati, API. Puoi cambiare piano o intervallo di fatturazione in qualsiasi momento.
+  <Step title="Configura il tuo spazio di lavoro">
+    Twenty crea il tuo spazio di lavoro, poi ti guida nella connessione del tuo account Google o Microsoft (puoi saltare questo passaggio), nella creazione del tuo profilo e nell'invito del tuo team.
   </Step>
-  <Step title="Crea il tuo spazio di lavoro">
-    Dopo la conferma del pagamento tramite Stripe, imposterai il nome del tuo spazio di lavoro e il profilo utente. Puoi annullare in qualsiasi momento.
+  <Step title="Scegli la tua prova">
+    Scegli **30 giorni** (con carta) o **7 giorni** (senza carta). Entrambe includono accesso completo: contatti illimitati, integrazione email, oggetti personalizzati, API. Puoi cambiare piano o intervallo di fatturazione e annullare in qualsiasi momento.
   </Step>
 </Steps>
 
 <VimeoEmbed videoId="1185227242" title="Creare uno spazio di lavoro" />
 
-## Configura il tuo spazio di lavoro
+## Configura il tuo spazio di lavoro {#configure-your-workspace}
 
 Una volta dentro, tre passaggi per rendere Twenty tuo:
 
-### 1. Collega la tua casella di posta
+### 1. Collega la tua casella di posta {#1-connect-your-mailbox}
 
-Vai a **Impostazioni → Account** e collega il tuo account Google o Microsoft. Twenty importerà le tue email e gli eventi del calendario e creerà automaticamente contatti dalle interazioni. Stai usando un altro provider? Puoi aggiungere caselle di posta tramite SMTP o calendari tramite CalDAV dalla stessa pagina.
+Vai a **Impostazioni → Preferenze delle app**, apri la scheda **Account** e collega il tuo account Google o Microsoft. Twenty importerà le tue email e gli eventi del calendario e creerà automaticamente contatti dalle interazioni. Stai usando un altro provider? Puoi aggiungere caselle di posta tramite IMAP/SMTP o calendari tramite CalDAV dalla stessa pagina.
 
 <Note>Inizia da qui — collegare una casella di posta offre al tuo team un valore immediato con dati reali prima che tu personalizzi qualsiasi altra cosa.</Note>
 
 <VimeoEmbed videoId="1185416821" title="Collega la tua casella di posta" />
 
-### 2. Definisci il tuo modello di dati
+### 2. Definisci il tuo modello di dati {#2-shape-your-data-model}
 
 Vai a **Settings → Data Model** per creare oggetti e campi personalizzati. Alcune cose da sapere:
 
@@ -47,7 +49,7 @@ Vai a **Settings → Data Model** per creare oggetti e campi personalizzati. Alc
 
 <VimeoEmbed videoId="1185416793" title="Definisci il tuo modello di dati" />
 
-### 3. Importa i tuoi dati
+### 3. Importa i tuoi dati {#3-import-your-data}
 
 Usa il menu Comando (`Cmd+K` / `Ctrl+K`) per importare Persone, Aziende, Opportunità o qualsiasi oggetto personalizzato tramite CSV. Scarica prima il file di esempio per vedere il formato previsto. Limita i file a 10.000 record e rimuovi i duplicati di email/domini prima di importarli.
 
@@ -55,19 +57,25 @@ Usa il menu Comando (`Cmd+K` / `Ctrl+K`) per importare Persone, Aziende, Opportu
 
 <VimeoEmbed videoId="1185416775" title="Importa i tuoi dati" />
 
-## Prossimi passaggi
+## Prossimi passaggi {#next-steps}
 
-<CardGroup cols={2}>
-  <Card title="Scopri il layout" icon="table-columns" href="/it/getting-started/core-concepts/layout">
-    Navigazione, viste, menu comandi, pannello laterale.
+<CardGroup cols={2} className="documentation-card-group">
+  <Card href="/it/getting-started/core-concepts/layout" img="/images/user-guide/halftone/layout-window-v1.svg">
+    <CardTitle>Scopri il layout</CardTitle>
+    Barra laterale, visualizzazioni, menu dei comandi, pannello laterale.
   </Card>
-  <Card title="Crea workflow" icon="bolt" href="/it/user-guide/workflows/overview">
+  <Card href="/it/user-guide/workflows/overview" img="/images/user-guide/halftone/workflows-belt-v1.svg">
+    <CardTitle>Crea Workflows</CardTitle>
     Automatizza i tuoi processi aziendali.
   </Card>
-  <Card title="Crea viste" icon="table" href="/it/user-guide/layout/overview">
+  <Card href="/it/user-guide/views-pipelines/overview" img="/images/documentation/section-overview-icons-v1/views-pipelines.svg">
+    <CardTitle>Crea visualizzazioni</CardTitle>
     Tabella, kanban, calendario — filtra e ordina i tuoi dati.
   </Card>
-  <Card title="Esplora le API" icon="plug" href="/it/developers/extend/api">
-    Schema-per-tenant REST e GraphQL.
+  <Card href="/it/developers/extend/api" img="/images/documentation/topic-icons-v1/api.svg">
+    <CardTitle>Esplora l'API</CardTitle>
+    Schema per tenant REST e GraphQL.
   </Card>
 </CardGroup>
+
+<PageBanner illustration="getting-started-quickstart" />

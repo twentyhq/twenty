@@ -1,6 +1,5 @@
 import { GraphWidgetLineChart } from '@/page-layout/widgets/graph/graph-widget-line-chart/components/GraphWidgetLineChart';
 import { type LineChartSeriesWithColor } from '@/page-layout/widgets/graph/graph-widget-line-chart/types/LineChartSeriesWithColor';
-import { WidgetComponentInstanceContext } from '@/page-layout/widgets/states/contexts/WidgetComponentInstanceContext';
 import { SubscriptionInfoContainer } from '@/settings/billing/components/SubscriptionInfoContainer';
 import { UsageSectionSkeleton } from '@/settings/usage/components/UsageSectionSkeleton';
 import { useUsageAnalyticsData } from '@/settings/usage/hooks/useUsageAnalyticsData';
@@ -66,7 +65,7 @@ export const UsageDailyChartSection = ({
       label: chartLabel,
       data: timeSeries.map((point) => ({
         x: formatDate(point.date, 'MMM d'),
-        y: point.creditsUsed,
+        y: point.workspaceCreditsUsed,
       })),
     },
   ];
@@ -89,19 +88,15 @@ export const UsageDailyChartSection = ({
       />
       <SubscriptionInfoContainer>
         <StyledLineChartContainer>
-          <WidgetComponentInstanceContext.Provider
-            value={{ instanceId: `${chartId}-line-chart` }}
-          >
-            <GraphWidgetLineChart
-              id={`${chartId}-line-chart`}
-              data={lineData}
-              colorMode="automaticPalette"
-              showLegend={false}
-              enableArea
-              displayType="custom"
-              customFormatter={formatUsageValue}
-            />
-          </WidgetComponentInstanceContext.Provider>
+          <GraphWidgetLineChart
+            id={`${chartId}-line-chart`}
+            data={lineData}
+            colorMode="automaticPalette"
+            showLegend={false}
+            enableArea
+            displayType="custom"
+            customFormatter={formatUsageValue}
+          />
         </StyledLineChartContainer>
       </SubscriptionInfoContainer>
     </Section.Root>

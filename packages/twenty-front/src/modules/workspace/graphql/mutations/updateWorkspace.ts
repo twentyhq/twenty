@@ -6,19 +6,31 @@ export const UPDATE_WORKSPACE = gql`
   mutation UpdateWorkspace($input: UpdateWorkspaceInput!) {
     updateWorkspace(data: $input) {
       id
+      aiChatAssistantProfile {
+        displayName
+        avatarShape
+        avatarColor
+        avatarFace
+        isAvatarAnimated
+      }
+      aiChatDirectMessageAssistantMode
+      aiChatInboxAssistantMode
       customDomain
       subdomain
       displayName
       logo
+      accentColor
+      uiScale
       allowImpersonation
       isPublicInviteLinkEnabled
       isCampaignClickTrackingEnabled
+      isCampaignOpenTrackingEnabled
       workspaceDiscoverability
       isGoogleAuthEnabled
       isMicrosoftAuthEnabled
       isPasswordAuthEnabled
       isTwoFactorAuthenticationEnforced
-      isInternalMessagesImportEnabled
+      isInternalImportEnabled
       defaultRole {
         ...RoleFragment
       }

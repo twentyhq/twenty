@@ -1,7 +1,7 @@
 import { compositeTypeDefinitions } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/api/graphql/workspace-schema-builder/utils/get-flat-fields-for-flat-object-metadata.util';
+import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { computeCompositeColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-column-name.util';
 import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
@@ -10,6 +10,8 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { PERMISSION_STORAGE_COLUMN_NAMES } from 'src/engine/permissions/constants/permission-storage-column-names.constant';
+import { temporaryExcludePermissionStorageObject } from 'src/engine/permissions/utils/temporary-exclude-permission-storage-object.util';
 import {
   TwentyOrmException,
   TwentyOrmExceptionCode,
@@ -124,5 +126,10 @@ export const buildWorkspaceTableShape = ({
     columnNames: Object.keys(columnShapeByColumnName),
     relationShapeByFieldName,
     hasDeletedAtColumn: isDefined(columnShapeByColumnName['deletedAt']),
+    permissionStorageColumnNames: temporaryExcludePermissionStorageObject(
+      flatObjectMetadata,
+    )
+      ? []
+      : PERMISSION_STORAGE_COLUMN_NAMES,
   };
 };

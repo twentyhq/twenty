@@ -19,6 +19,25 @@ export type WorkspaceRelationShape = {
   joinColumnName?: string;
 };
 
+export type WorkspaceComputedLookupShape = {
+  alias: string;
+  relationFieldName: string;
+};
+
+export type WorkspaceComputedColumnShape = {
+  columnName: string;
+  sqlType: string;
+  // Undefined when the value cannot be computed, so the column reads as NULL
+  expression?: string;
+  dependencies: { alias: string; fieldMetadataId: string }[];
+};
+
+// Stored formulas one statement can compute together: a pass reads the columns the passes before it wrote
+export type WorkspaceStoredComputedColumnPass = {
+  computedColumnShapes: WorkspaceComputedColumnShape[];
+  computedLookupShapes: WorkspaceComputedLookupShape[];
+};
+
 export type WorkspaceTableShape = {
   objectMetadataId: string;
   nameSingular: string;
@@ -28,4 +47,10 @@ export type WorkspaceTableShape = {
   columnNames: string[];
   relationShapeByFieldName: Record<string, WorkspaceRelationShape>;
   hasDeletedAtColumn: boolean;
+  permissionStorageColumnNames?: string[];
+  computedColumnShapes?: WorkspaceComputedColumnShape[];
+  computedLookupShapes?: WorkspaceComputedLookupShape[];
+  storedComputedColumnPasses?: WorkspaceStoredComputedColumnPass[];
+  // The ones the write of a record computes itself, as they read that record only
+  writeTimeComputedColumnPasses?: WorkspaceStoredComputedColumnPass[];
 };

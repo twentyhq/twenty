@@ -1,5 +1,3 @@
-import { type QueryRunner } from 'typeorm';
-
 import {
   SEED_APPLE_WORKSPACE_ID,
   SEED_YCOMBINATOR_WORKSPACE_ID,
@@ -47,8 +45,10 @@ describe('seedAgents', () => {
         return queryBuilder;
       });
       const queryRunner = {
-        manager: { createQueryBuilder: () => queryBuilder },
-      } as unknown as QueryRunner;
+        manager: {
+          createQueryBuilder: jest.fn().mockReturnValue(queryBuilder),
+        },
+      };
 
       await seedAgents({
         queryRunner,
@@ -62,10 +62,10 @@ describe('seedAgents', () => {
         },
       });
 
-      const threads = tables.get(`${SCHEMA_NAME}.agentChatThread`) ?? [];
+      const threads = tables.get(`${SCHEMA_NAME}.inboxThread`) ?? [];
       const turns = tables.get(`${SCHEMA_NAME}.agentTurn`) ?? [];
-      const messages = tables.get(`${SCHEMA_NAME}.agentMessage`) ?? [];
-      const parts = tables.get(`${SCHEMA_NAME}.agentMessagePart`) ?? [];
+      const messages = tables.get(`${SCHEMA_NAME}.inboxMessage`) ?? [];
+      const parts = tables.get(`${SCHEMA_NAME}.inboxMessagePart`) ?? [];
 
       expect(threads).toHaveLength(threadCount);
       expect(messages).toHaveLength(messageCount);

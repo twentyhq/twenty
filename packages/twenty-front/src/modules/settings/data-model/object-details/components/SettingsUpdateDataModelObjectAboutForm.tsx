@@ -1,12 +1,10 @@
 import { Button } from 'twenty-ui/primitives/input';
-import { styled } from '@linaria/react';
-import { themeCssVariables } from 'twenty-ui/theme';
 import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObjectMetadataReadOnly';
 import {
   TRANSLATION_INTENT_MODAL_ID,
-  useSaveUpdateDataModelObjectAboutForm,
+  type useSaveUpdateDataModelObjectAboutForm,
 } from '@/settings/data-model/object-details/hooks/useSaveUpdateDataModelObjectAboutForm';
 import { SettingsDataModelObjectAboutForm } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm';
 import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-model/validation-schemas/settingsDataModelObjectAboutFormSchema';
@@ -15,19 +13,16 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useLingui } from '@lingui/react/macro';
 import { FormProvider, type UseFormReturn } from 'react-hook-form';
 
-const StyledCenteredButton = styled(Button)`
-  box-sizing: border-box;
-  margin-top: ${themeCssVariables.spacing[2]};
-`;
-
 type SettingsUpdateDataModelObjectAboutFormProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   formConfig: UseFormReturn<SettingsDataModelObjectAboutFormValues>;
+  saveForm: ReturnType<typeof useSaveUpdateDataModelObjectAboutForm>;
 };
 
 export const SettingsUpdateDataModelObjectAboutForm = ({
   objectMetadataItem,
   formConfig,
+  saveForm,
 }: SettingsUpdateDataModelObjectAboutFormProps) => {
   const { t } = useLingui();
   const isDDLLocked = useAtomStateValue(isDDLLockedState);
@@ -42,11 +37,7 @@ export const SettingsUpdateDataModelObjectAboutForm = ({
     handleRenameForAllLanguages,
     cancelPendingSave,
     currentLanguageLabel,
-  } = useSaveUpdateDataModelObjectAboutForm({
-    objectMetadataItem,
-    formConfig,
-    readonly,
-  });
+  } = saveForm;
 
   return (
     // oxlint-disable-next-line react/jsx-props-no-spreading
@@ -66,11 +57,11 @@ export const SettingsUpdateDataModelObjectAboutForm = ({
         onConfirmClick={saveAsTranslation}
         onClose={cancelPendingSave}
         AdditionalButtons={
-          <StyledCenteredButton
+          <Button
             fullWidth
             onClick={handleRenameForAllLanguages}
             variant="outline"
-          >{t`Rename for all languages`}</StyledCenteredButton>
+          >{t`Rename for all languages`}</Button>
         }
       />
     </FormProvider>

@@ -9,6 +9,9 @@ export const DATABASE_CRUD_OPERATIONS = [
   'upsert_many',
   'delete_one',
   'delete_many',
+  'restore_many',
+  'destroy_many',
+  'merge_many',
 ] as const;
 
 export type DatabaseCrudOperation = (typeof DATABASE_CRUD_OPERATIONS)[number];

@@ -24,7 +24,12 @@ import {
   MessageChannelExceptionCode,
 } from 'src/engine/metadata-modules/message-channel/message-channel.exception';
 import { type MessageChannelDeletedEvent } from 'src/engine/metadata-modules/message-channel/types/message-channel-deleted.type';
+import { findMessagingProviderOnConnectionProvider } from 'src/engine/metadata-modules/messaging-provider/utils/find-messaging-provider-on-connection-provider.util';
+import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
+import { PersonHandleFieldService } from 'src/modules/match-participant/person-handle-field/person-handle-field.service';
+import { canonicalizePersonHandle } from 'src/modules/match-participant/person-handle-field/utils/canonicalize-person-handle.util';
 
 type ApplicationScope = {
   applicationId: string;
@@ -39,6 +44,8 @@ type CreateArgs = ApplicationScope & {
   handle: string;
   displayName?: string;
   visibility: MessageChannelVisibility;
+  participantHandleFieldUniversalIdentifier?: string;
+  messagingProviderUniversalIdentifier?: string;
 };
 
 type UpdateArgs = ApplicationScope & {
@@ -46,11 +53,18 @@ type UpdateArgs = ApplicationScope & {
   displayName?: string | null;
   visibility?: MessageChannelVisibility;
   isSyncEnabled?: boolean;
+  messagingProviderUniversalIdentifier?: string | null;
 };
 
 // TypeORM's update() cannot take the relations Partial<MessageChannelEntity> carries
 type UpdatableChannelFields = Partial<
-  Pick<MessageChannelEntity, 'displayName' | 'visibility' | 'isSyncEnabled'>
+  Pick<
+    MessageChannelEntity,
+    | 'displayName'
+    | 'visibility'
+    | 'isSyncEnabled'
+    | 'messagingProviderUniversalIdentifier'
+  >
 >;
 
 export type OwnedMessageChannel = {
@@ -73,6 +87,9 @@ export class ApplicationMessageChannelsService {
     @InjectRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
+    private readonly personHandleFieldService: PersonHandleFieldService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly channelVisibilityRuleSyncSchedulerService: ChannelVisibilityRuleSyncSchedulerService,
   ) {}
 
   async list({
@@ -116,16 +133,33 @@ export class ApplicationMessageChannelsService {
     workspaceId,
     requestUserWorkspaceId,
     connectedAccountId,
-    handle,
+    handle: requestedHandle,
     displayName,
     visibility,
+    participantHandleFieldUniversalIdentifier,
+    messagingProviderUniversalIdentifier,
   }: CreateArgs): Promise<MessageChannelDTO> {
-    await this.assertOwnsConnectedAccount({
+    const connectedAccount = await this.findOwnedConnectedAccountOrThrow({
       applicationId,
       workspaceId,
       requestUserWorkspaceId,
       connectedAccountId,
     });
+
+    const handle = await this.resolveChannelHandleOrThrow({
+      workspaceId,
+      handle: requestedHandle,
+      participantHandleFieldUniversalIdentifier,
+    });
+
+    if (isDefined(messagingProviderUniversalIdentifier)) {
+      await this.assertMessagingProviderFitsConnectionOrThrow({
+        applicationId,
+        workspaceId,
+        connectedAccount,
+        messagingProviderUniversalIdentifier,
+      });
+    }
 
     const existingChannel = await this.messageChannelRepository.findOne({
       where: { connectedAccountId, handle, workspaceId },
@@ -145,6 +179,10 @@ export class ApplicationMessageChannelsService {
       displayName: normalizeDisplayName(displayName),
       type: MessageChannelType.APP,
       visibility,
+      participantHandleFieldUniversalIdentifier:
+        participantHandleFieldUniversalIdentifier ?? null,
+      messagingProviderUniversalIdentifier:
+        messagingProviderUniversalIdentifier ?? null,
       isSyncEnabled: true,
       // inert since app channels skip the polling crons; mirrors EMAIL_GROUP so the UI reads healthy
       syncStage: MessageChannelSyncStage.MESSAGE_LIST_FETCH_PENDING,
@@ -156,7 +194,55 @@ export class ApplicationMessageChannelsService {
       pendingGroupEmailsAction: MessageChannelPendingGroupEmailsAction.NONE,
     });
 
-    return this.messageChannelRepository.save(entity);
+    const savedMessageChannel =
+      await this.messageChannelRepository.save(entity);
+
+    await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
+      workspaceId,
+    );
+
+    return savedMessageChannel;
+  }
+
+  // the channel's own handle shares its participants' namespace, so direction still compares like with like
+  private async resolveChannelHandleOrThrow({
+    workspaceId,
+    handle,
+    participantHandleFieldUniversalIdentifier,
+  }: Pick<
+    CreateArgs,
+    'workspaceId' | 'handle' | 'participantHandleFieldUniversalIdentifier'
+  >): Promise<string> {
+    if (!isDefined(participantHandleFieldUniversalIdentifier)) {
+      return handle;
+    }
+
+    const personHandleField =
+      await this.personHandleFieldService.findByUniversalIdentifier({
+        workspaceId,
+        fieldUniversalIdentifier: participantHandleFieldUniversalIdentifier,
+      });
+
+    if (!isDefined(personHandleField)) {
+      throw new MessageChannelException(
+        `Field ${participantHandleFieldUniversalIdentifier} is not an active person field of type EMAILS, PHONES, LINKS or TEXT`,
+        MessageChannelExceptionCode.INVALID_MESSAGE_CHANNEL_INPUT,
+      );
+    }
+
+    const canonicalHandle = canonicalizePersonHandle({
+      type: personHandleField.type,
+      value: handle,
+    });
+
+    if (!isDefined(canonicalHandle)) {
+      throw new MessageChannelException(
+        `Handle ${handle} is not a valid ${personHandleField.type} value`,
+        MessageChannelExceptionCode.INVALID_MESSAGE_CHANNEL_INPUT,
+      );
+    }
+
+    return canonicalHandle;
   }
 
   async update({
@@ -167,8 +253,9 @@ export class ApplicationMessageChannelsService {
     displayName,
     visibility,
     isSyncEnabled,
+    messagingProviderUniversalIdentifier,
   }: UpdateArgs): Promise<MessageChannelDTO> {
-    const { messageChannel } = await this.findOwnedOrThrow({
+    const { messageChannel, connectedAccount } = await this.findOwnedOrThrow({
       applicationId,
       workspaceId,
       requestUserWorkspaceId,
@@ -189,11 +276,31 @@ export class ApplicationMessageChannelsService {
       data.isSyncEnabled = isSyncEnabled;
     }
 
+    if (isDefined(messagingProviderUniversalIdentifier)) {
+      await this.assertMessagingProviderFitsConnectionOrThrow({
+        applicationId,
+        workspaceId,
+        connectedAccount,
+        messagingProviderUniversalIdentifier,
+      });
+    }
+
+    if (messagingProviderUniversalIdentifier !== undefined) {
+      data.messagingProviderUniversalIdentifier =
+        messagingProviderUniversalIdentifier;
+    }
+
     if (Object.keys(data).length === 0) {
       return messageChannel;
     }
 
     await this.messageChannelRepository.update({ id, workspaceId }, data);
+
+    if (isDefined(data.visibility)) {
+      await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
+        workspaceId,
+      );
+    }
 
     return this.messageChannelRepository.findOneOrFail({
       where: { id, workspaceId },
@@ -214,6 +321,10 @@ export class ApplicationMessageChannelsService {
     });
 
     await this.messageChannelRepository.delete({ id, workspaceId });
+
+    await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
+      workspaceId,
+    );
 
     this.workspaceEventEmitter.emitCustomBatchEvent<MessageChannelDeletedEvent>(
       MESSAGE_CHANNEL_DELETED_EVENT,
@@ -256,11 +367,48 @@ export class ApplicationMessageChannelsService {
   }
 
   // ownership alone would let any app user flip another member's private channel to SHARE_EVERYTHING
-  private async assertOwnsConnectedAccount(
+  private async findOwnedConnectedAccountOrThrow(
     args: ApplicationScope & { connectedAccountId: string },
-  ): Promise<void> {
-    if (!isDefined(await this.findReachableConnectedAccount(args))) {
+  ): Promise<ConnectedAccountEntity> {
+    const connectedAccount = await this.findReachableConnectedAccount(args);
+
+    if (!isDefined(connectedAccount)) {
       throw this.ownershipViolation(args.connectedAccountId);
+    }
+
+    return connectedAccount;
+  }
+
+  private async assertMessagingProviderFitsConnectionOrThrow({
+    applicationId,
+    workspaceId,
+    connectedAccount,
+    messagingProviderUniversalIdentifier,
+  }: Pick<ApplicationScope, 'applicationId' | 'workspaceId'> & {
+    connectedAccount: Pick<ConnectedAccountEntity, 'connectionProviderId'>;
+    messagingProviderUniversalIdentifier: string;
+  }): Promise<void> {
+    const { flatMessagingProviderMaps, flatConnectionProviderMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatMessagingProviderMaps',
+        'flatConnectionProviderMaps',
+      ]);
+
+    const messagingProvider = findMessagingProviderOnConnectionProvider({
+      flatMessagingProviderMaps,
+      flatConnectionProviderMaps,
+      messagingProviderUniversalIdentifier,
+      connectionProviderId: connectedAccount.connectionProviderId,
+    });
+
+    if (
+      !isDefined(messagingProvider) ||
+      messagingProvider.applicationId !== applicationId
+    ) {
+      throw new MessageChannelException(
+        `Messaging provider ${messagingProviderUniversalIdentifier} is not one of this application's providers on this connection's provider`,
+        MessageChannelExceptionCode.INVALID_MESSAGE_CHANNEL_INPUT,
+      );
     }
   }
 
@@ -306,7 +454,7 @@ export class ApplicationMessageChannelsService {
         workspaceId,
         provider: ConnectedAccountProvider.APP,
       },
-      select: { id: true, visibility: true, userWorkspaceId: true },
+      select: { id: true, scope: true, userWorkspaceId: true },
     });
 
     return connectedAccounts

@@ -1,22 +1,20 @@
 import { getChipLabel } from '@/ui/field/display/utils/getChipLabel';
 import { getLinkToShowPage } from '@/object-metadata/utils/getLinkToShowPage';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 import { useRecordChipData } from '@/object-record/hooks/useRecordChipData';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
-import { AvatarOrIcon } from '@/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon';
 import { LinkChip } from '@/ui/navigation/link/components/LinkChip/LinkChip';
 import { type TriggerEventType } from '@/ui/navigation/types/TriggerEventType';
 import { type MouseEvent } from 'react';
-import { CoreObjectNameSingular, OpenRecordIn } from 'twenty-shared/types';
+import { StandardObjectNameSingular, OpenRecordIn } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Chip, type ChipSize } from 'twenty-ui/primitives/data-display';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type RecordChipProps = {
   objectNameSingular: string;
   record: ObjectRecord;
-  className?: string;
   variant?: 'soft' | 'ghost';
   forceDisableClick?: boolean;
   isBold?: boolean;
@@ -32,7 +30,6 @@ type RecordChipProps = {
 export const RecordChip = ({
   objectNameSingular,
   record,
-  className,
   variant,
   isBold = false,
   maxWidth,
@@ -70,26 +67,17 @@ export const RecordChip = ({
 
   if (
     forceDisableClick ||
-    objectNameSingular === CoreObjectNameSingular.WorkspaceMember
+    objectNameSingular === StandardObjectNameSingular.WorkspaceMember
   ) {
     return (
       <Chip
         weight={isBold ? 'medium' : 'regular'}
         size={size}
         maxWidth={maxWidth}
-        className={className}
-        variant="ghost"
+        variant="plain"
         startElement={
-          isIconHidden ? null : (
-            <AvatarOrIcon
-              name={recordChipData.name}
-              colorSeed={record.id}
-              shape={recordChipData.avatarShape}
-              src={getAbsoluteImageUrl(recordChipData.avatarUrl ?? '')}
-            />
-          )
+          isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
         }
-        style={{ paddingInlineStart: 0 }}
       >
         {isLabelHidden ? undefined : content}
       </Chip>
@@ -103,19 +91,10 @@ export const RecordChip = ({
       weight={isBold ? 'medium' : 'regular'}
       aria-label={isLabelHidden ? label : undefined}
       startElement={
-        isIconHidden ? null : (
-          <AvatarOrIcon
-            name={recordChipData.name}
-            colorSeed={record.id}
-            shape={recordChipData.avatarShape}
-            src={getAbsoluteImageUrl(recordChipData.avatarUrl ?? '')}
-          />
-        )
+        isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
       }
-      className={className}
-      variant={variant ?? 'soft'}
+      variant={variant === 'ghost' ? 'plain' : (variant ?? 'soft')}
       clickable={variant !== 'ghost'}
-      style={variant === 'ghost' ? { paddingInlineStart: 0 } : undefined}
       to={to ?? getLinkToShowPage(objectNameSingular, record)}
       onClick={handleCustomClick}
       triggerEvent={triggerEvent}

@@ -15,6 +15,7 @@ describe('getWorkflowCodeFieldsLeafKind', () => {
     expect(
       getWorkflowCodeFieldsLeafKind({ type: FieldMetadataType.NUMERIC }),
     ).toBe('number');
+    expect(getWorkflowCodeFieldsLeafKind({ type: 'files' })).toBe('files');
     expect(getWorkflowCodeFieldsLeafKind({ type: 'string' })).toBe('text');
     expect(
       getWorkflowCodeFieldsLeafKind({
@@ -31,7 +32,28 @@ describe('getWorkflowCodeFieldsLeafKind', () => {
     expect(getWorkflowCodeFieldsLeafKind({ type: 'string', enum: [] })).toBe(
       'text',
     );
+    expect(
+      getWorkflowCodeFieldsLeafKind({
+        type: 'string',
+        optionsLogicFunctionUniversalIdentifier: 'list-channels',
+      }),
+    ).toBe('enum');
+    expect(
+      getWorkflowCodeFieldsLeafKind({
+        type: 'array',
+        items: {
+          type: 'string',
+          optionsLogicFunctionUniversalIdentifier: 'list-channels',
+        },
+      }),
+    ).toBe('enum-array');
     expect(getWorkflowCodeFieldsLeafKind(undefined)).toBe('text');
+  });
+
+  it('should map a connection string to the connection kind', () => {
+    expect(
+      getWorkflowCodeFieldsLeafKind({ type: 'string', format: 'connection' }),
+    ).toBe('connection');
   });
 
   it('should map record/records types to record kinds', () => {
@@ -70,6 +92,33 @@ describe('getWorkflowCodeFieldsLeafKind', () => {
     ).toBe('array');
     expect(
       getWorkflowCodeFieldsLeafKind({ type: FieldMetadataType.ARRAY }),
+    ).toBe('array');
+  });
+
+  it('should map arrays of string enums to the enum-array kind', () => {
+    expect(
+      getWorkflowCodeFieldsLeafKind({
+        type: 'array',
+        items: { type: 'string', enum: ['email', 'sms'] },
+      }),
+    ).toBe('enum-array');
+    expect(
+      getWorkflowCodeFieldsLeafKind({
+        type: FieldMetadataType.ARRAY,
+        items: { type: FieldMetadataType.TEXT, enum: ['email'] },
+      }),
+    ).toBe('enum-array');
+    expect(
+      getWorkflowCodeFieldsLeafKind({
+        type: 'array',
+        items: { type: 'string', enum: [] },
+      }),
+    ).toBe('array');
+    expect(
+      getWorkflowCodeFieldsLeafKind({
+        type: 'array',
+        items: { type: 'number', enum: ['1', '2'] },
+      }),
     ).toBe('array');
   });
 

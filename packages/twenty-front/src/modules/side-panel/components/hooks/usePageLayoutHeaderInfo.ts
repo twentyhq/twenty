@@ -1,10 +1,13 @@
+import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
+import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
+import { getFieldWidgetEffectiveDisplayMode } from '@/page-layout/widgets/field/utils/getFieldWidgetEffectiveDisplayMode';
+import { isFieldWidget } from '@/page-layout/widgets/field/utils/isFieldWidget';
 import { isViewportFillingWidget } from '@/page-layout/widgets/utils/isViewportFillingWidget';
 import { GRAPH_TYPE_INFORMATION } from '@/side-panel/pages/page-layout/constants/GraphTypeInformation';
 import { getCurrentGraphTypeFromConfig } from '@/side-panel/pages/page-layout/utils/getCurrentGraphTypeFromConfig';
 import { isWidgetConfigurationOfTypeGraph } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfTypeGraph';
-import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -16,9 +19,11 @@ import {
   IconPlus,
   IconTable,
   type IconComponent,
-  useIcons,
 } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { useTheme } from 'twenty-ui/theme';
+import { useLingui } from '@lingui/react/macro';
+import { FieldDisplayMode } from '~/generated-metadata/graphql';
 
 type PageLayoutHeaderInfo = {
   headerIcon: IconComponent | undefined;
@@ -36,9 +41,11 @@ type UsePageLayoutHeaderInfoParams = {
   sidePanelPage: SidePanelPages;
   draftPageLayout: {
     tabs: PageLayoutTab[];
+    filters?: DraftPageLayout['filters'];
   };
   pageLayoutEditingWidgetId: string | null | undefined;
   openTabId: string | null | undefined;
+  dashboardFilterEditingId: string | null | undefined;
   editedTitle: string | null | undefined;
 };
 
@@ -77,8 +84,10 @@ export const usePageLayoutHeaderInfo = ({
   draftPageLayout,
   pageLayoutEditingWidgetId,
   openTabId,
+  dashboardFilterEditingId,
   editedTitle,
 }: UsePageLayoutHeaderInfoParams): PageLayoutHeaderInfo | null => {
+  const { t } = useLingui();
   const theme = useTheme();
   const { getIcon } = useIcons();
   const iconColor = theme.font.color.tertiary;
@@ -121,6 +130,30 @@ export const usePageLayoutHeaderInfo = ({
         widgetInEditMode: undefined,
         isIconEditable: true,
         selectedIconKey: tab.icon ?? null,
+      };
+    }
+
+    case SidePanelPages.DashboardFilterSettings: {
+      const filter = draftPageLayout.filters?.find(
+        ({ id }) => id === dashboardFilterEditingId,
+      );
+
+      if (!isDefined(filter)) {
+        return null;
+      }
+
+      return {
+        headerIcon: isDefined(filter.icon)
+          ? getIcon(filter.icon)
+          : DASHBOARD_FILTER_TYPE_ICONS[filter.type],
+        headerIconColor: iconColor,
+        headerType: t`Dashboard filter`,
+        title: isDefined(editedTitle) ? editedTitle : filter.label,
+        isReadonly: false,
+        tab: undefined,
+        widgetInEditMode: undefined,
+        isIconEditable: false,
+        selectedIconKey: null,
       };
     }
 
@@ -196,11 +229,18 @@ export const usePageLayoutHeaderInfo = ({
         return null;
       }
 
+      const isRelatedRecordsWidget =
+        isFieldWidget(widgetInEditMode) &&
+        getFieldWidgetEffectiveDisplayMode(widgetInEditMode.configuration) ===
+          FieldDisplayMode.TABLE;
+
       return getPageLayoutWidgetHeaderInfo({
         editedTitle,
         headerIcon: IconListDetails,
         headerIconColor: iconColor,
-        headerType: t`Field Widget`,
+        headerType: isRelatedRecordsWidget
+          ? t`Related Records Widget`
+          : t`Field Widget`,
         widgetInEditMode,
       });
     }

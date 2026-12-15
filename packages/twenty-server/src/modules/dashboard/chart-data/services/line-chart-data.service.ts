@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
 import { CalendarStartDay } from 'twenty-shared/constants';
+import { type APP_LOCALES } from 'twenty-shared/translations';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -19,6 +21,7 @@ import {
   ChartDataExceptionCode,
   generateChartDataExceptionMessage,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
+import { type ChartDataInput } from 'src/modules/dashboard/chart-data/dtos/inputs/chart-data.input';
 import { ChartDataQueryService } from 'src/modules/dashboard/chart-data/services/chart-data-query.service';
 import { ChartRelationLabelService } from 'src/modules/dashboard/chart-data/services/chart-relation-label.service';
 import { filterOutEmptyChartBuckets } from 'src/modules/dashboard/chart-data/utils/filter-out-empty-chart-buckets.util';
@@ -29,11 +32,15 @@ import { wrapChartDataQueryError } from 'src/modules/dashboard/chart-data/utils/
 import { transformToOneDimensionalLineChartData } from 'src/modules/dashboard/chart-data/utils/transform-to-one-dimensional-line-chart-data.util';
 import { transformToTwoDimensionalLineChartData } from 'src/modules/dashboard/chart-data/utils/transform-to-two-dimensional-line-chart-data.util';
 
-type GetLineChartDataParams = {
+type GetLineChartDataParams = Pick<
+  ChartDataInput,
+  'widgetId' | 'pageFilterValues'
+> & {
   workspaceId: string;
   objectMetadataId: string;
   configuration: LineChartConfigurationDTO;
   authContext: WorkspaceAuthContext;
+  locale: keyof typeof APP_LOCALES;
 };
 
 @Injectable()
@@ -42,20 +49,32 @@ export class LineChartDataService {
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly chartDataQueryService: ChartDataQueryService,
     private readonly chartRelationLabelService: ChartRelationLabelService,
+    private readonly i18nService: I18nService,
   ) {}
 
   async getLineChartData({
     workspaceId,
     objectMetadataId,
     configuration,
+    widgetId,
+    pageFilterValues,
     authContext,
+    locale,
   }: GetLineChartDataParams): Promise<LineChartDataDTO> {
     try {
-      const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      const {
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
+      } =
         await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
+            flatMapsKeys: [
+              'flatObjectMetadataMaps',
+              'flatFieldMetadataMaps',
+              'flatFieldMetadataOptionMaps',
+            ],
           },
         );
 
@@ -87,6 +106,7 @@ export class LineChartDataService {
       const primaryAxisGroupByField = getFieldMetadata(
         configuration.primaryAxisGroupByFieldMetadataId,
         flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
       );
 
       const aggregateField = getFieldMetadata(
@@ -104,6 +124,7 @@ export class LineChartDataService {
         secondaryAxisGroupByField = getFieldMetadata(
           configuration.secondaryAxisGroupByFieldMetadataId!,
           flatFieldMetadataMaps,
+          flatFieldMetadataOptionMaps,
         );
       }
 
@@ -128,7 +149,7 @@ export class LineChartDataService {
       const { idByNameSingular: objectIdByNameSingular } =
         buildObjectIdByNameMaps(flatObjectMetadataMaps);
 
-      const rawResults = await this.chartDataQueryService.executeGroupByQuery({
+      const chartData = await this.chartDataQueryService.executeGroupByQuery({
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
@@ -139,6 +160,9 @@ export class LineChartDataService {
         aggregateFieldMetadataId: configuration.aggregateFieldMetadataId,
         aggregateOperation: configuration.aggregateOperation,
         filter: configuration.filter,
+        configurationType: configuration.configurationType,
+        widgetId,
+        pageFilterValues,
         dateGranularity: configuration.primaryAxisDateGranularity,
         userTimezone,
         firstDayOfTheWeek,
@@ -153,6 +177,7 @@ export class LineChartDataService {
         secondaryAxisOrderBy: configuration.secondaryAxisOrderBy,
         splitMultiValueFields: configuration.splitMultiValueFields,
       });
+      const { rawResults } = chartData;
 
       const seriesIdPrefix = buildLineChartSeriesIdPrefix(
         objectMetadataId,
@@ -189,6 +214,8 @@ export class LineChartDataService {
         secondaryRelationLabelResolution: relationLabelResolutions.secondary,
       });
 
+      const i18n = this.i18nService.getI18nInstance(locale);
+
       if (isTwoDimensional && isDefined(secondaryAxisGroupByField)) {
         return transformToTwoDimensionalLineChartData({
           filteredRawResults: resolvedResults,
@@ -201,6 +228,7 @@ export class LineChartDataService {
           seriesIdPrefix,
           primaryRelationLabelResolution: relationLabelResolutions.primary,
           secondaryRelationLabelResolution: relationLabelResolutions.secondary,
+          i18n,
         });
       }
 
@@ -213,6 +241,7 @@ export class LineChartDataService {
         firstDayOfTheWeek,
         seriesIdPrefix,
         relationLabelResolution: relationLabelResolutions.primary,
+        i18n,
       });
     } catch (error) {
       throw wrapChartDataQueryError(error, 'Line chart data retrieval failed');

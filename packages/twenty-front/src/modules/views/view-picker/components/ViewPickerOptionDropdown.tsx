@@ -1,6 +1,8 @@
 import { Dropdown } from 'twenty-ui/components/navigation';
+import { ApplicationStackIcon } from '@/applications/components/ApplicationStackIcon';
 import { useCreateManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useCreateManyNavigationMenuItems';
 import { useDeleteManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useDeleteManyNavigationMenuItems';
+import { getNextUserFavoritePosition } from '@/navigation-menu-item/common/utils/getNextUserFavoritePosition';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { MenuItemWithOptionDropdown } from '@/ui/navigation/menu-item/components/MenuItemWithOptionDropdown';
@@ -18,19 +20,21 @@ import {
   IconLock,
   IconPencil,
   IconTrash,
-  useIcons,
 } from 'twenty-ui/icon';
-import {
-  PermissionFlagType,
-  ViewVisibility,
-} from '~/generated-metadata/graphql';
+import { useIcons } from 'twenty-ui/icon/provider';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 type ViewPickerOptionDropdownProps = {
   isIndexView: boolean;
   isLastView: boolean;
   view: Pick<
     View,
-    'id' | 'name' | 'icon' | 'visibility' | 'createdByUserWorkspaceId'
+    | 'id'
+    | 'name'
+    | 'icon'
+    | 'isPrivate'
+    | 'createdByUserWorkspaceId'
+    | 'applicationId'
   >;
   onEdit: (event: React.MouseEvent<HTMLElement>, viewId: string) => void;
   handleViewSelect: (viewId: string) => void;
@@ -62,8 +66,7 @@ export const ViewPickerOptionDropdown = ({
   const { deleteManyNavigationMenuItems } = useDeleteManyNavigationMenuItems();
 
   // Users without VIEWS permission can only edit unlisted views (which are always their own, filtered by backend)
-  const canEditView =
-    hasViewsPermission || view.visibility === ViewVisibility.UNLISTED;
+  const canEditView = hasViewsPermission || view.isPrivate;
 
   const currentNavigationMenuItem = navigationMenuItems.find(
     (item) =>
@@ -83,22 +86,13 @@ export const ViewPickerOptionDropdown = ({
       return;
     }
 
-    const relevantItems = navigationMenuItems.filter(
-      (item) => !isDefined(item.folderId) && isDefined(item.userWorkspaceId),
-    );
-
-    const maxPosition = Math.max(
-      ...relevantItems.map((item) => item.position),
-      0,
-    );
-
     createManyNavigationMenuItems([
       {
         id: uuidv4(),
         type: NavigationMenuItemType.VIEW,
         viewId: view.id,
         userWorkspaceId: currentUserWorkspaceId,
-        position: maxPosition + 1,
+        position: getNextUserFavoritePosition(navigationMenuItems),
       },
     ]);
   };
@@ -117,7 +111,12 @@ export const ViewPickerOptionDropdown = ({
     <>
       <MenuItemWithOptionDropdown
         text={view.name}
-        LeftIcon={getIcon(view.icon)}
+        LeftComponent={
+          <ApplicationStackIcon
+            Icon={getIcon(view.icon)}
+            applicationId={view.applicationId}
+          />
+        }
         onClick={() => handleViewSelect(view.id)}
         isIconDisplayedOnHoverOnly={!shouldShowIconAlways}
         RightIcon={getVisibilityIcon()}

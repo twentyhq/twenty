@@ -11,7 +11,10 @@ import { PRE_2_31_STANDARD_RECORD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER_BY_OBJECT_UNI
 const POST_2_28_RECORD_PAGE_KEYS: string[] = [
   'agentChatThreadRecordPage',
   'attachmentRecordPage',
+  'callParticipantRecordPage',
+  'callRecordPage',
   'messageRecordPage',
+  'workspaceMemberRecordPage',
 ];
 
 describe('PRE_2_31_STANDARD_RECORD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER_BY_OBJECT_UNIVERSAL_IDENTIFIER', () => {

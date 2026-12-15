@@ -26,11 +26,7 @@ describe('validateAndTransformOperatorAndValue', () => {
     const fieldMetadata = createFieldMetadata(FieldMetadataType.TEXT);
 
     expect(() =>
-      validateAndTransformOperatorAndValue(
-        'testField',
-        null as unknown as Record<string, unknown>,
-        fieldMetadata,
-      ),
+      validateAndTransformOperatorAndValue('testField', null, fieldMetadata),
     ).toThrow(CommonQueryRunnerException);
   });
 
@@ -40,5 +36,17 @@ describe('validateAndTransformOperatorAndValue', () => {
     expect(() =>
       validateAndTransformOperatorAndValue('testField', {}, fieldMetadata),
     ).toThrow(CommonQueryRunnerException);
+  });
+
+  it('should point a range written in one object to the and form', () => {
+    const fieldMetadata = createFieldMetadata(FieldMetadataType.NUMBER);
+
+    expect(() =>
+      validateAndTransformOperatorAndValue(
+        'testField',
+        { gte: 1, lt: 10 },
+        fieldMetadata,
+      ),
+    ).toThrow('and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }]');
   });
 });
