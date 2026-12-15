@@ -47,7 +47,7 @@ export const NotFound = () => {
         <ErrorState.Root>
           <AnimatedPlaceholder type="error404" />
           <EmptyState.Content>
-            <ErrorState.Title>
+            <ErrorState.Title level={1}>
               <Trans>Off the beaten path</Trans>
             </ErrorState.Title>
             <ErrorState.Description>
