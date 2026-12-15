@@ -147,9 +147,11 @@ const Seed = ({
 const renderValueInput = ({
   recordFilter,
   dropdownFieldMetadataId,
+  shouldOfferRecordEntryForEveryRelation,
 }: {
   recordFilter: RecordFilter;
   dropdownFieldMetadataId: string;
+  shouldOfferRecordEntryForEveryRelation?: boolean;
 }) => {
   return render(
     <BaseWrapper>
@@ -157,6 +159,7 @@ const renderValueInput = ({
         value={{
           objectMetadataItem: opportunity,
           isWorkflowFindRecords: false,
+          shouldOfferRecordEntryForEveryRelation,
         }}
       >
         <RecordFiltersComponentInstanceContext.Provider
@@ -212,10 +215,23 @@ describe('AdvancedFilterSidePanelValueFormInput', () => {
     });
   });
 
-  it('renders the relation picker of the target object for a direct relation to another object', async () => {
+  it('falls through to the generic field input for a direct relation to a non-workspaceMember object', async () => {
     const { getByTestId, queryByTestId } = renderValueInput({
       recordFilter: nonWorkspaceMemberRelationFilter,
       dropdownFieldMetadataId: nonWorkspaceMemberRelationField.id,
+    });
+
+    await waitFor(() => {
+      expect(getByTestId('form-field-input')).toBeInTheDocument();
+    });
+    expect(queryByTestId('relation-filter-input')).not.toBeInTheDocument();
+  });
+
+  it('renders the relation picker of the target object for a direct relation to another object on dashboard chart filters', async () => {
+    const { getByTestId, queryByTestId } = renderValueInput({
+      recordFilter: nonWorkspaceMemberRelationFilter,
+      dropdownFieldMetadataId: nonWorkspaceMemberRelationField.id,
+      shouldOfferRecordEntryForEveryRelation: true,
     });
 
     await waitFor(() => {

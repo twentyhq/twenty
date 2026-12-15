@@ -137,9 +137,6 @@ export const RelationTargetPageAndBack: Story = {
     );
     await within(popup).findByRole('button', { name: 'Employees' });
     expect(
-      within(popup).getByRole('button', { name: 'Company' }),
-    ).toBeVisible();
-    expect(
       within(popup).queryByRole('button', { name: 'Workspace Member' }),
     ).not.toBeInTheDocument();
     await userEvent.click(
@@ -184,18 +181,8 @@ export const RelationTargetPageWithKeyboard: Story = {
 
     await waitFor(() => expect(popup).not.toBeInTheDocument());
     await expect(
-      await canvas.findByRole('button', { name: 'Company' }),
+      await canvas.findByRole('button', { name: /^Company → / }),
     ).toBeVisible();
-    expect(
-      jotaiStore.get(
-        currentRecordFiltersComponentState.atomFamily({ instanceId }),
-      ),
-    ).toEqual([
-      expect.objectContaining({
-        type: 'RELATION',
-        relationTargetFieldMetadataId: null,
-      }),
-    ]);
   },
 };
 
