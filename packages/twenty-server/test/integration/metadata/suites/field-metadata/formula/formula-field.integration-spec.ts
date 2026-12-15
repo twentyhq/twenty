@@ -283,6 +283,34 @@ describe('Formula fields', () => {
     });
   });
 
+  it.each([
+    { fields: 'id total', phases: ['record'] },
+    { fields: 'id supplier { name }', phases: ['record', 'relations'] },
+  ])('times findOne reads for $fields', async ({ fields, phases }) => {
+    const histogram = jest.spyOn(
+      getAppProviderByClassName<MetricsService>('MetricsService'),
+      'recordHistogram',
+    );
+
+    try {
+      expect(await findGadget(fields)).toMatchObject({ id: gadgetId });
+
+      const readPhases = histogram.mock.calls
+        .map(([observation]) => observation)
+        .filter(
+          ({ key, attributes }) =>
+            key === MetricsKeys.RecordQueryPhaseDurationMs &&
+            attributes?.actionType === 'findOne' &&
+            (attributes.phase === 'record' || attributes.phase === 'relations'),
+        )
+        .map(({ attributes }) => attributes?.phase);
+
+      expect(readPhases).toEqual(phases);
+    } finally {
+      histogram.mockRestore();
+    }
+  });
+
   it('should compute formulas of records read through a relation', async () => {
     const response = await makeGraphqlApiRequest({
       query: gql`
@@ -564,6 +592,59 @@ describe('Formula fields', () => {
     ).toEqual(['Widget', 'Orphan']);
   });
 
+  const getQueryBuilderPrototype = () => {
+    const workspaceOrmManager = getAppProviderByClassName<WorkspaceOrmManager>(
+      'WorkspaceOrmManager',
+    );
+
+    return workspaceOrmManager.executeInWorkspaceContext<WorkspaceSelectQueryBuilder>(
+      () =>
+        Object.getPrototypeOf(
+          workspaceOrmManager
+            .getRepositoryWithoutPermissionChecks(GADGET_NAME_SINGULAR)
+            .createQueryBuilder(),
+        ),
+      buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
+    );
+  };
+
+  it('summarizes filtered relations without selecting or hydrating child rows', async () => {
+    const builder = await getQueryBuilderPrototype();
+    const getQuerySpy = jest.spyOn(builder, 'getQuery');
+    const getManySpy = jest.spyOn(builder, 'getMany');
+
+    try {
+      const response = await makeGraphqlApiRequest({
+        query: gql`
+          query FormulaSupplier($id: UUID!) {
+            formulaSupplier(filter: { id: { eq: $id } }) {
+              gadgets(filter: { total: { gt: 0 } }, first: 1) {
+                totalCount
+                sumPrice
+              }
+              empty: gadgets(filter: { total: { lt: 0 } }) {
+                totalCount
+                sumPrice
+              }
+            }
+          }
+        `,
+        variables: { id: supplierId },
+      });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.formulaSupplier).toEqual({
+        gadgets: { totalCount: 1, sumPrice: 12.5 },
+        empty: { totalCount: 0, sumPrice: null },
+      });
+      expect(getQuerySpy).not.toHaveBeenCalled();
+      expect(getManySpy).not.toHaveBeenCalled();
+    } finally {
+      getQuerySpy.mockRestore();
+      getManySpy.mockRestore();
+    }
+  });
+
   it.each([
     {
       label: 'the next page of a formula sort',
@@ -579,6 +660,32 @@ describe('Formula fields', () => {
       args: 'orderBy: [{ total: AscNullsLast }], filter: { price: { ltField: "total" } }',
       kind: 'sort_query_time_filter_query_time',
       phases: ['page', 'total_count'],
+      expectedResult: {
+        totalCount: 1,
+        edges: [{ node: { id: expect.any(String) } }],
+      },
+    },
+    {
+      label: 'a count with page info but no edges',
+      selection: 'totalCount pageInfo { hasNextPage endCursor }',
+      args: 'first: 1, orderBy: [{ total: AscNullsLast }]',
+      kind: 'sort_query_time_filter_none',
+      phases: ['page', 'total_count'],
+      expectedResult: {
+        totalCount: 2,
+        pageInfo: { hasNextPage: true, endCursor: expect.any(String) },
+      },
+    },
+    {
+      label: 'a count with edge cursors but no nodes',
+      selection: 'totalCount items: edges { cursor }',
+      args: 'first: 1, orderBy: [{ total: AscNullsLast }]',
+      kind: 'sort_query_time_filter_none',
+      phases: ['page', 'total_count'],
+      expectedResult: {
+        totalCount: 2,
+        items: [{ cursor: expect.any(String) }],
+      },
     },
     {
       label: 'a formula filter from a saved view',
@@ -599,7 +706,8 @@ describe('Formula fields', () => {
       selection: 'totalCount sumTotal',
       args: 'filter: { total: { gt: 0 } }',
       kind: 'sort_none_filter_query_time',
-      phases: ['page', 'total_count_with_aggregates'],
+      phases: ['total_count_with_aggregates'],
+      expectedResult: { totalCount: 2, sumTotal: 126 },
     },
     {
       label: 'a formula filter on a to-many relation',
@@ -607,28 +715,30 @@ describe('Formula fields', () => {
       list: 'formulaSuppliers',
       args: 'filter: { or: [{ not: { gadgets: { total: { gt: 0 } } } }] }',
       kind: 'sort_none_filter_query_time',
-      phases: ['page', 'total_count'],
+      phases: ['total_count'],
     },
     {
       label: 'a related field compared to a parent formula',
       selection: 'totalCount',
       args: 'filter: { supplier: { position: { ltField: "gadgets.total" } } }',
       kind: 'sort_none_filter_query_time',
-      phases: ['page', 'total_count'],
+      phases: ['total_count'],
     },
     {
       label: 'a sum without a count',
       selection: 'sumTotal',
       args: 'orderBy: [{ price: AscNullsLast }]',
       kind: 'sort_ordinary_filter_none',
-      phases: ['page', 'aggregates'],
+      phases: ['aggregates'],
+      expectedResult: { sumTotal: 126 },
     },
     {
       label: 'an empty sort and filter',
       selection: 'totalCount',
       args: 'orderBy: [{}], filter: {}',
       kind: 'sort_none_filter_none',
-      phases: ['page', 'total_count'],
+      phases: ['total_count'],
+      expectedResult: { totalCount: 2 },
     },
     {
       label: 'an explicit id sort and ordinary filter',
@@ -646,6 +756,7 @@ describe('Formula fields', () => {
       phases,
       list = 'formulaGadgets',
       afterFirstPage,
+      expectedResult,
     }) => {
       let pagination = '';
 
@@ -659,6 +770,10 @@ describe('Formula fields', () => {
         pagination = `, after: ${JSON.stringify(cursor)}`;
       }
 
+      const pageRead = jest.spyOn(
+        await getQueryBuilderPrototype(),
+        'getRawAndEntities',
+      );
       const histogram = jest.spyOn(
         getAppProviderByClassName<MetricsService>('MetricsService'),
         'recordHistogram',
@@ -670,6 +785,12 @@ describe('Formula fields', () => {
         });
 
         expect(response.body.errors).toBeUndefined();
+        expect(pageRead).toHaveBeenCalledTimes(phases.includes('page') ? 1 : 0);
+
+        if (isDefined(expectedResult)) {
+          expect(response.body.data[list]).toEqual(expectedResult);
+        }
+
         const measuredPhases = histogram.mock.calls
           .map(([observation]) => observation)
           .filter(
@@ -691,6 +812,7 @@ describe('Formula fields', () => {
           ),
         );
       } finally {
+        pageRead.mockRestore();
         histogram.mockRestore();
       }
     },
@@ -762,18 +884,7 @@ describe('Formula fields', () => {
   ])(
     'records a page $outcome without timing the skipped count',
     async ({ outcome, error }) => {
-      const workspaceOrmManager =
-        getAppProviderByClassName<WorkspaceOrmManager>('WorkspaceOrmManager');
-      const builderPrototype: WorkspaceSelectQueryBuilder =
-        await workspaceOrmManager.executeInWorkspaceContext(
-          () =>
-            Object.getPrototypeOf(
-              workspaceOrmManager
-                .getRepositoryWithoutPermissionChecks(GADGET_NAME_SINGULAR)
-                .createQueryBuilder(),
-            ),
-          buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
-        );
+      const builderPrototype = await getQueryBuilderPrototype();
       const histogram = jest.spyOn(
         getAppProviderByClassName<MetricsService>('MetricsService'),
         'recordHistogram',

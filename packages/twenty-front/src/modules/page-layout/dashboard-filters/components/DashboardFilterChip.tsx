@@ -1,4 +1,5 @@
 import { DashboardDateFilterChip } from '@/page-layout/dashboard-filters/components/DashboardDateFilterChip';
+import { DashboardNumberFilterChip } from '@/page-layout/dashboard-filters/components/DashboardNumberFilterChip';
 import { DashboardRelationFilterChip } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterChip';
 import { DashboardSelectFilterChip } from '@/page-layout/dashboard-filters/components/DashboardSelectFilterChip';
 import {
@@ -28,6 +29,8 @@ export const DashboardFilterChip = ({ filter }: DashboardFilterChipProps) => {
       return <DashboardSelectFilterChip selectFilter={filter} />;
     case PageLayoutFilterType.RELATION:
       return <DashboardRelationFilterChip relationFilter={filter} />;
+    case PageLayoutFilterType.NUMBER:
+      return <DashboardNumberFilterChip numberFilter={filter} />;
     default:
       return null;
   }

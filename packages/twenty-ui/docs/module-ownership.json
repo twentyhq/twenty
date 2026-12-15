@@ -88,6 +88,7 @@
     "Section",
     "SegmentedControl",
     "SettingsRow",
+    "SkeletonLine",
     "StackIcon",
     "TabButton",
     "TextArea",

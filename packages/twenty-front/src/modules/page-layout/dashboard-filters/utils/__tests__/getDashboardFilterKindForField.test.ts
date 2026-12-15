@@ -31,6 +31,9 @@ describe('getDashboardFilterKindForField', () => {
     [FieldMetadataType.DATE_TIME, PageLayoutFilterType.DATE],
     [FieldMetadataType.SELECT, PageLayoutFilterType.SELECT],
     [FieldMetadataType.MULTI_SELECT, PageLayoutFilterType.SELECT],
+    [FieldMetadataType.NUMBER, PageLayoutFilterType.NUMBER],
+    [FieldMetadataType.CURRENCY, PageLayoutFilterType.NUMBER],
+    [FieldMetadataType.RATING, PageLayoutFilterType.NUMBER],
   ])('should map a %s field to a %s filter', (fieldType, filterType) => {
     expect(getDashboardFilterKindForField({ type: fieldType })).toEqual({
       type: filterType,

@@ -9,7 +9,10 @@ import { ApplicationMonitoring } from '@/settings/application-monitoring/compone
 import { type ApplicationMonitoringData } from '@/settings/application-monitoring/types/ApplicationMonitoringData';
 import { SETTINGS_CONTENT_MAX_WIDTH } from '@/settings/constants/SettingsContentMaxWidth';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import { UsageOperationType } from '~/generated-metadata/graphql';
+import {
+  ApplicationBillingPriceUnit,
+  UsageOperationType,
+} from '~/generated-metadata/graphql';
 import { mockedClientConfig } from '~/testing/mock-data/config';
 
 const StyledSettingsContent = styled.div`
@@ -88,6 +91,7 @@ const MONITORING: ApplicationMonitoringData = {
     operationLabel,
     creditsUsed,
   })),
+  subscriptions: null,
   issues: [
     {
       level: 'ERROR',
@@ -296,5 +300,55 @@ export const CreditsUnavailable: Story = {
       canvas.queryByText('No credits used in this period'),
     ).not.toBeInTheDocument();
     expect(canvas.getByText('AUTHENTICATION_FAILED')).toBeVisible();
+  },
+};
+
+export const PaidApp: Story = {
+  args: {
+    monitoring: {
+      ...MONITORING,
+      subscriptions: {
+        activeSubscriptionCount: 128,
+        trialingSubscriptionCount: 11,
+        monthlyRecurringRevenueCents: 487200,
+        prices: [
+          {
+            priceUniversalIdentifier: 'pro-seat',
+            label: 'Pro seat',
+            amountCents: 600,
+            per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
+            activeSubscriptionCount: 96,
+            trialingSubscriptionCount: 6,
+            billedQuantity: 574,
+            monthlyRecurringRevenueCents: 344400,
+            __typename: 'ApplicationMonitoringSubscriptionPrice',
+          },
+          {
+            priceUniversalIdentifier: 'recorder-account',
+            label: 'Recorder account',
+            amountCents: 600,
+            per: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+            activeSubscriptionCount: 71,
+            trialingSubscriptionCount: 5,
+            billedQuantity: 238,
+            monthlyRecurringRevenueCents: 142800,
+            __typename: 'ApplicationMonitoringSubscriptionPrice',
+          },
+        ],
+        __typename: 'ApplicationMonitoringSubscriptions',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByRole('heading', { name: 'Subscriptions' }),
+    ).toBeVisible();
+    expect(canvas.getByText('$4,872.00')).toBeVisible();
+    expect(canvas.getByText('Recorder account')).toBeVisible();
+    expect(canvas.getByText('$6.00 / member')).toBeVisible();
+    expect(canvas.getByText('Code Execution (94)')).toBeVisible();
+    expect(canvas.getByRole('heading', { name: 'Credits used' })).toBeVisible();
   },
 };

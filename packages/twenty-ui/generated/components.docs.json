@@ -16179,6 +16179,20 @@
     ]
   },
   {
+    "name": "SkeletonLine",
+    "entryPoint": "twenty-ui/components/feedback",
+    "slug": "components/feedback/skeleton-line",
+    "props": [
+      {
+        "name": "isAnimated",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Show the shimmer unless the user prefers reduced motion. The region stays busy while the line is mounted."
+      }
+    ]
+  },
+  {
     "name": "ToastProvider",
     "entryPoint": "twenty-ui/components/feedback",
     "slug": "components/feedback/toast-provider",
