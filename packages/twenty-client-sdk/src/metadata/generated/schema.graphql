@@ -809,6 +809,7 @@ type ApplicationMonitoring {
   periodStart: DateTime!
   rateLimitEventCount: Int!
   runCount: Int!
+  subscriptions: ApplicationMonitoringSubscriptions
   versions: [ApplicationMonitoringVersion!]!
 }
 
@@ -850,6 +851,24 @@ type ApplicationMonitoringLifecycleBucket {
   installCount: Int!
   uninstallCount: Int!
   upgradeCount: Int!
+}
+
+type ApplicationMonitoringSubscriptionPrice {
+  activeSubscriptionCount: Int!
+  amountCents: Int!
+  billedQuantity: Int!
+  label: String!
+  monthlyRecurringRevenueCents: Int!
+  per: ApplicationBillingPriceUnit
+  priceUniversalIdentifier: String!
+  trialingSubscriptionCount: Int!
+}
+
+type ApplicationMonitoringSubscriptions {
+  activeSubscriptionCount: Int!
+  monthlyRecurringRevenueCents: Int!
+  prices: [ApplicationMonitoringSubscriptionPrice!]!
+  trialingSubscriptionCount: Int!
 }
 
 type ApplicationMonitoringVersion {
