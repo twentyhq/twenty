@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { RedisClientService } from 'src/engine/core-modules/redis-client/redis-client.service';
-import { AgentChatCancelSubscriberService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-cancel-subscriber.service';
+import { InboxCancelSubscriberService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-cancel-subscriber.service';
 
 const STOP_REQUEST_TTL_SECONDS = 3600;
 
@@ -15,7 +15,7 @@ type AgentRunStopTarget = {
 export class AgentRunStopService {
   constructor(
     private readonly redisClientService: RedisClientService,
-    private readonly cancelSubscriberService: AgentChatCancelSubscriberService,
+    private readonly cancelSubscriberService: InboxCancelSubscriberService,
   ) {}
 
   private getStopRequestKey({

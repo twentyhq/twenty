@@ -239,7 +239,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     { objectNameSingular, recordId },
   );
   const isInboxThreadRow =
-    objectNameSingular === StandardObjectNameSingular.AgentChatThread;
+    objectNameSingular === StandardObjectNameSingular.InboxThread;
   const [isRowHovered, setIsRowHovered] = useState(false);
   const [isRowFocusedWithKeyboard, setIsRowFocusedWithKeyboard] =
     useState(false);

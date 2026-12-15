@@ -109,7 +109,7 @@ export const CommandMenuContextProviderContent = ({
     const isInboxHeader =
       containerType === CommandMenuItemContainerType.ShowPageHeader &&
       commandMenuContextApi.objectMetadataItem.nameSingular ===
-        StandardObjectNameSingular.AgentChatThread &&
+        StandardObjectNameSingular.InboxThread &&
       (commandMenuContextApi.featureFlags.IS_AI_CHAT_INBOX_ENABLED ?? false);
 
     const contextCommandMenuItems = commandMenuItemsToDisplay

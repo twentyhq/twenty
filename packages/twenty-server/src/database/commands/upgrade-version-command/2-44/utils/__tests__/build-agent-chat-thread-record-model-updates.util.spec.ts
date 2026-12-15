@@ -9,7 +9,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 
 const NOW = '2026-09-29T12:00:00.000Z';
-const CHAT_FIELDS = STANDARD_OBJECTS.agentChatThread.fields;
+const CHAT_FIELDS = STANDARD_OBJECTS.inboxThread.fields;
 
 const { allFlatEntityMaps } = computeTwentyStandardApplicationAllFlatEntityMaps(
   {
@@ -34,7 +34,7 @@ const getStandard = <TEntity extends SyncableFlatEntity>(
 
 const chatObject = getStandard<FlatObjectMetadata>(
   allFlatEntityMaps.flatObjectMetadataMaps,
-  STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.universalIdentifier,
 );
 const idField = getStandard<FlatFieldMetadata>(
   allFlatEntityMaps.flatFieldMetadataMaps,
