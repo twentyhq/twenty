@@ -35,7 +35,7 @@
   },
   "harness_paths": [
     ".claude/hillclimb/custom-agents/cases.json",
-    ".claude/hillclimb/custom-agents/merge-rubric-grades.mjs",
+    ".claude/hillclimb/_shared/merge-rubric-grades.mjs",
     ".claude/hillclimb/custom-agents/judge/JUDGE.md",
     ".claude/hillclimb/_shared/twenty.mjs",
     ".claude/hillclimb/_shared/app.sh",

@@ -23,7 +23,8 @@ export const sqlOn = (database, query) => execFileSync('psql', ['-h', 'localhost
   query.replaceAll('{S}', SCHEMA).replaceAll('{W}', WORKSPACE_ID)], { env: PG_ENV, maxBuffer: 64 << 20 }).toString();
 export const sql = (query) => sqlOn(DB, query);
 export const rows = (query) => sql(query).split('\x1e').map(r => r.replace(/^\n|\n$/g, '')).filter(r => r.length).map(r => r.split('\x1f'));
-export const json = (value) => { try { return JSON.parse(value); } catch { return value || null; } };
+// jsonb columns read as text hold JSON or, for some tool outputs, plain text: keep the text when it isn't JSON
+export const parseJsonOrText = (value) => { try { return JSON.parse(value); } catch { return value || null; } };
 export const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 export const harnessError = (message, extra = {}) => Object.assign(new Error(message), { failure_class: 'harness', ...extra });
 
@@ -172,11 +173,11 @@ export async function gql(query, variables, endpoint = '/metadata') {
 }
 
 async function login() {
-  const a = await postGraphql({ query: 'mutation($e:String!,$p:String!,$o:String!){getLoginTokenFromCredentials(email:$e,password:$p,origin:$o){loginToken{token}}}',
+  const loginTokenResponse = await postGraphql({ query: 'mutation($e:String!,$p:String!,$o:String!){getLoginTokenFromCredentials(email:$e,password:$p,origin:$o){loginToken{token}}}',
     variables: { e: 'tim@apple.dev', p: 'tim@apple.dev', o: ORIGIN } });
-  const b = await postGraphql({ query: 'mutation($t:String!,$o:String!){getAuthTokensFromLoginToken(loginToken:$t,origin:$o){tokens{accessOrWorkspaceAgnosticToken{token}}}}',
-    variables: { t: a.data.getLoginTokenFromCredentials.loginToken.token, o: ORIGIN } });
-  return b.data.getAuthTokensFromLoginToken.tokens.accessOrWorkspaceAgnosticToken.token;
+  const authTokensResponse = await postGraphql({ query: 'mutation($t:String!,$o:String!){getAuthTokensFromLoginToken(loginToken:$t,origin:$o){tokens{accessOrWorkspaceAgnosticToken{token}}}}',
+    variables: { t: loginTokenResponse.data.getLoginTokenFromCredentials.loginToken.token, o: ORIGIN } });
+  return authTokensResponse.data.getAuthTokensFromLoginToken.tokens.accessOrWorkspaceAgnosticToken.token;
 }
 
 // the server failed the request itself (an HTTP 5xx, or a GraphQL INTERNAL_SERVER_ERROR)
@@ -188,10 +189,10 @@ export const isServerError = (error) => error?.status >= 500 || Boolean(error?.g
 export function numbersIn(text) {
   const found = [];
   // a space only groups thousands (1 350 000), so "2, 3,65 M" stays two numbers
-  const re = /(\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|\d[\d,.]*\d|\d)\s*(k|K|m|M|million|millions|bn|B|billion)?(?![A-Za-z])/g;
-  for (const m of String(text).matchAll(re)) {
-    const raw = m[1].replace(/[   ]/g, '');
-    const scale = { k: 1e3, K: 1e3, m: 1e6, M: 1e6, million: 1e6, millions: 1e6, bn: 1e9, B: 1e9, billion: 1e9 }[m[2]] ?? 1;
+  const numberPattern = /(\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|\d[\d,.]*\d|\d)\s*(k|K|m|M|million|millions|bn|B|billion)?(?![A-Za-z])/g;
+  for (const numberMatch of String(text).matchAll(numberPattern)) {
+    const raw = numberMatch[1].replace(/[   ]/g, '');
+    const scale = { k: 1e3, K: 1e3, m: 1e6, M: 1e6, million: 1e6, millions: 1e6, bn: 1e9, B: 1e9, billion: 1e9 }[numberMatch[2]] ?? 1;
     for (const candidate of new Set([raw.replace(/,/g, ''), raw.replace(/\./g, '').replace(',', '.'), raw.replace(/,(\d{3})/g, '$1')])) {
       const n = Number(candidate);
       if (Number.isFinite(n)) { found.push(n * scale); }
@@ -199,8 +200,14 @@ export function numbersIn(text) {
   }
   return found;
 }
-const closeTo = (n, gold, tolerance) => Number.isInteger(gold) && gold < 1000 && !tolerance ? n === gold : Math.abs(n - gold) / Math.max(1, Math.abs(gold)) <= (tolerance || 0.02);
-export const matchesNumber = (text, gold, tolerance) => numbersIn(text).some(n => closeTo(n, gold, tolerance));
+const closeTo = (value, gold, tolerance) => {
+  // a small integer (a count) must match exactly unless the case sets a tolerance
+  if (Number.isInteger(gold) && gold < 1000 && !tolerance) {
+    return value === gold;
+  }
+  return Math.abs(value - gold) / Math.max(1, Math.abs(gold)) <= (tolerance || 0.02);
+};
+export const matchesNumber = (text, gold, tolerance) => numbersIn(text).some(found => closeTo(found, gold, tolerance));
 // a JSON field may come back as 4300000 or "4,300,000" or "$4.3M"
 export const fieldMatchesNumber = (value, gold, tolerance) => typeof value === 'number' ? closeTo(value, gold, tolerance) : typeof value === 'string' && matchesNumber(value, gold, tolerance);
 
@@ -209,9 +216,9 @@ export const goldNumber = (gold) => typeof gold === 'string' ? Number(sqlOn(TEMP
 
 // cases write Python-style inline flags ((?i), (?s)); JS takes them as RegExp flags
 export function toRegExp(pattern) {
-  const m = /^\(\?([a-z]+)\)/.exec(pattern);
-  const flags = new Set(['i', ...(m ? m[1].split('') : [])]);
-  return new RegExp(m ? pattern.slice(m[0].length) : pattern, [...flags].filter(f => 'imsu'.includes(f)).join(''));
+  const inlineFlags = /^\(\?([a-z]+)\)/.exec(pattern);
+  const flags = new Set(['i', ...(inlineFlags ? inlineFlags[1].split('') : [])]);
+  return new RegExp(inlineFlags ? pattern.slice(inlineFlags[0].length) : pattern, [...flags].filter(f => 'imsu'.includes(f)).join(''));
 }
 
 // SQL checks: each of the case's `end_state` queries must read 't' after the run, each `forbid_state` 'f'

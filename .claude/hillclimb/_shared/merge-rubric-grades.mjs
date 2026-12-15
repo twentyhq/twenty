@@ -1,6 +1,6 @@
 // Folds judge/JUDGE.md grades (<variant>/rubric-grades.jsonl) into <variant>/results.jsonl and recomputes `pass`.
-import { readFileSync, writeFileSync, renameSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const isDefined = (value) => value !== undefined && value !== null;
 
@@ -12,17 +12,18 @@ const computePass = ({ grade, hasRubric }) => {
   return parts.every((part) => part === 1) ? 1 : 0;
 };
 
-const variantDir = process.argv[2];
-if (!variantDir) {
-  console.error('usage: node merge-rubric-grades.mjs <flow>/<variant>');
+const variantDirectory = process.argv[2];
+if (!variantDirectory) {
+  console.error('usage: node .claude/hillclimb/_shared/merge-rubric-grades.mjs <flow>/<variant>');
   process.exit(2);
 }
-const cases = new Map(JSON.parse(readFileSync(new URL('./cases.json', import.meta.url), 'utf8')).map((testCase) => [testCase.id, testCase]));
+const casesPath = join(dirname(variantDirectory), 'cases.json');
+const cases = new Map(JSON.parse(readFileSync(casesPath, 'utf8')).map((testCase) => [testCase.id, testCase]));
 const readLines = (path) => readFileSync(path, 'utf8').split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line));
-const grades = new Map(readLines(join(variantDir, 'rubric-grades.jsonl')).map((rubricGrade) => [`${rubricGrade.prompt_id}\0${rubricGrade.rep}`, rubricGrade]));
+const grades = new Map(readLines(join(variantDirectory, 'rubric-grades.jsonl')).map((rubricGrade) => [`${rubricGrade.prompt_id}\0${rubricGrade.rep}`, rubricGrade]));
 let merged = 0;
 let missing = 0;
-const rows = readLines(join(variantDir, 'results.jsonl')).map((row) => {
+const rows = readLines(join(variantDirectory, 'results.jsonl')).map((row) => {
   const testCase = cases.get(row.meta?.original_id ?? row.prompt_id);
   const hasRubric = typeof testCase?.rubric === 'string' && testCase.rubric !== '';
   const rubricGrade = grades.get(`${row.prompt_id}\0${row.rep}`);
@@ -39,7 +40,7 @@ const rows = readLines(join(variantDir, 'results.jsonl')).map((row) => {
   row.grade.pass = computePass({ grade: row.grade, hasRubric });
   return row;
 });
-const outputPath = join(variantDir, 'results.jsonl');
+const outputPath = join(variantDirectory, 'results.jsonl');
 writeFileSync(outputPath + '.tmp', rows.map((row) => JSON.stringify(row)).join('\n') + '\n');
 renameSync(outputPath + '.tmp', outputPath);
 console.log(`merged ${merged} rubric grade(s); ${missing} rubric row(s) still ungraded`);

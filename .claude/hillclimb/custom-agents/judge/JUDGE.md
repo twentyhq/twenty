@@ -16,4 +16,4 @@ For every row whose case has a `rubric`:
 4. Write one line of JSON per row to `<variant>/rubric-grades.jsonl`:
    `{"prompt_id": "<id>", "rep": <k>, "rubric": 0 or 1, "explanation": "<one or two sentences naming the rubric claim that decided it>"}`
 
-Then run `node .claude/hillclimb/custom-agents/merge-rubric-grades.mjs .claude/hillclimb/custom-agents/<variant>` from the repo root.
+Then run `node .claude/hillclimb/_shared/merge-rubric-grades.mjs .claude/hillclimb/custom-agents/<variant>` from the repo root.

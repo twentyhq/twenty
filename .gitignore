@@ -9,6 +9,7 @@
 .claude/hillclimb/**/report.html
 .claude/hillclimb/**/trajectory/
 .claude/hillclimb/**/progress.txt
+.claude/hillclimb/**/baseline/ref/
 **/**/node_modules/
 .cache
 
