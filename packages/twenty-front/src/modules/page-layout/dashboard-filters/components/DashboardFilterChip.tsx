@@ -2,6 +2,7 @@ import { DashboardDateFilterChip } from '@/page-layout/dashboard-filters/compone
 import { DashboardNumberFilterChip } from '@/page-layout/dashboard-filters/components/DashboardNumberFilterChip';
 import { DashboardRelationFilterChip } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterChip';
 import { DashboardSelectFilterChip } from '@/page-layout/dashboard-filters/components/DashboardSelectFilterChip';
+import { DashboardTextFilterChip } from '@/page-layout/dashboard-filters/components/DashboardTextFilterChip';
 import {
   type PageLayoutFilter,
   PageLayoutFilterType,
@@ -31,6 +32,8 @@ export const DashboardFilterChip = ({ filter }: DashboardFilterChipProps) => {
       return <DashboardRelationFilterChip relationFilter={filter} />;
     case PageLayoutFilterType.NUMBER:
       return <DashboardNumberFilterChip numberFilter={filter} />;
+    case PageLayoutFilterType.TEXT:
+      return <DashboardTextFilterChip textFilter={filter} />;
     default:
       return null;
   }

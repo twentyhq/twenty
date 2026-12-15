@@ -3638,10 +3638,10 @@ msgstr "Alegeți un câmp de selecție sau cu selecție multiplă."
 msgid "Choose a shared Fields widget view on the record page object."
 msgstr "Alegeți o vizualizare partajată a widgetului Câmpuri pe obiectul paginii de înregistrare."
 
-#. js-lingui-id: lCaBzt
+#. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
-msgid "Choose a valid part of the field."
-msgstr "Alegeți o parte validă a câmpului."
+msgid "Choose a text, emails, phones, links or full name field."
+msgstr ""
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3740,6 +3740,11 @@ msgstr "Alegeți relația utilizată de acest tip de activitate din cronologie."
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Alegeți câmpul de selecție din care provin opțiunile filtrului"
+
+#. js-lingui-id: XXRLNP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose the whole field, not one of its parts."
+msgstr ""
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
