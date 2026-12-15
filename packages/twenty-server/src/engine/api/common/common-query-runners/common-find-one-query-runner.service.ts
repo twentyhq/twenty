@@ -67,7 +67,9 @@ export class CommonFindOneQueryRunnerService extends CommonRecordQueryRunnerServ
     const objectRecord = await measureQueryPhase({
       phase: 'record',
       run: () =>
-        queryBuilder.setFindOptions({ select: columnsToSelect }).getOne(),
+        queryBuilder
+          .setFindOptions({ select: columnsToSelect })
+          .getOne<ObjectRecord>(),
     });
 
     if (!objectRecord) {
@@ -80,23 +82,21 @@ export class CommonFindOneQueryRunnerService extends CommonRecordQueryRunnerServ
       );
     }
 
-    const objectRecords = [objectRecord] as ObjectRecord[];
+    if (isEmptyObject(args.selectedFieldsResult.relations)) {
+      return { result: objectRecord, relationAggregatedValues: {} };
+    }
 
-    const relationAggregatedValues = isEmptyObject(
-      args.selectedFieldsResult.relations,
-    )
-      ? {}
-      : await measureQueryPhase({
-          phase: 'relations',
-          run: () =>
-            this.processNestedRelations({
-              records: objectRecords,
-              selection: args.selectedFieldsResult,
-              queryRunnerContext,
-            }),
-        });
+    const relationAggregatedValues = await measureQueryPhase({
+      phase: 'relations',
+      run: () =>
+        this.processNestedRelations({
+          records: [objectRecord],
+          selection: args.selectedFieldsResult,
+          queryRunnerContext,
+        }),
+    });
 
-    return { result: objectRecords[0], relationAggregatedValues };
+    return { result: objectRecord, relationAggregatedValues };
   }
 
   async computeArgs(
