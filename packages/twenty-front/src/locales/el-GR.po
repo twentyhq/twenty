@@ -21553,10 +21553,10 @@ msgstr "Κανένα ημερολόγιο δεν ταιριάζει με την 
 msgid "No Call Recording"
 msgstr "Χωρίς ηχογράφηση κλήσης"
 
-#. js-lingui-id: 8Qo8A6
+#. js-lingui-id: OIYY7H
 #: src/modules/page-layout/widgets/call-recording-summary/components/CallRecordingSummaryBody.tsx
-msgid "No call recording exists for this calendar event yet."
-msgstr "Δεν υπάρχει ακόμη εγγραφή κλήσης για αυτό το συμβάν ημερολογίου."
+msgid "No call recording exists yet."
+msgstr ""
 
 #. js-lingui-id: c3+z7H
 #: src/modules/object-record/record-field/ui/form-types/components/FormCallingCodeSelectInput.tsx
@@ -22286,11 +22286,6 @@ msgstr "Χωρίς θέμα"
 msgid "No Transcript"
 msgstr "Χωρίς απομαγνητοφώνηση"
 
-#. js-lingui-id: oHPm8v
-#: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingTranscriptBody.tsx
-msgid "No transcript is available for this calendar event yet."
-msgstr "Δεν υπάρχει ακόμη διαθέσιμη απομαγνητοφώνηση για αυτό το συμβάν ημερολογίου."
-
 #. js-lingui-id: g+1H2/
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "No transcript is available for this call recording yet."
@@ -22300,6 +22295,11 @@ msgstr "Δεν υπάρχει ακόμη διαθέσιμη απομαγνητο
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "No transcript is available for this recording."
 msgstr "Δεν υπάρχει διαθέσιμη απομαγνητοφώνηση για αυτήν την εγγραφή."
+
+#. js-lingui-id: AnNDel
+#: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingTranscriptBody.tsx
+msgid "No transcript is available yet."
+msgstr ""
 
 #. js-lingui-id: ZCTuAQ
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
@@ -28346,6 +28346,11 @@ msgstr "Δείτε όλα τα {relationLabelPlural} που συνδέονται
 #: src/modules/page-layout/widgets/call-recording/components/WidgetActionCallRecordingSeeAll.tsx
 msgid "See all call recordings linked to this calendar event"
 msgstr "Δείτε όλες τις εγγραφές κλήσεων που συνδέονται με αυτό το συμβάν ημερολογίου"
+
+#. js-lingui-id: JEdasY
+#: src/modules/page-layout/widgets/call-recording/components/WidgetActionCallRecordingSeeAll.tsx
+msgid "See all call recordings linked to this call"
+msgstr ""
 
 #. js-lingui-id: B5odfQ
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
