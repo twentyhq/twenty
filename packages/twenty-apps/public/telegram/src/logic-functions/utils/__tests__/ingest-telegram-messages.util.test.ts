@@ -8,8 +8,6 @@ import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 const mocks = vi.hoisted(() => ({
   ingestMessages: vi.fn(),
   findPersonIdsByTelegramHandle: vi.fn(),
-  findPersonIdByTelegramUserName: vi.fn(),
-  setPersonTelegramHandle: vi.fn(),
   createTelegramPerson: vi.fn(),
   importTelegramMessageAttachments: vi.fn(),
   setMissingTelegramPersonAvatars: vi.fn(),
@@ -25,17 +23,6 @@ vi.mock(
     findPersonIdsByTelegramHandle: mocks.findPersonIdsByTelegramHandle,
   }),
 );
-
-vi.mock(
-  'src/logic-functions/utils/find-person-id-by-telegram-user-name.util',
-  () => ({
-    findPersonIdByTelegramUserName: mocks.findPersonIdByTelegramUserName,
-  }),
-);
-
-vi.mock('src/logic-functions/utils/set-person-telegram-handle.util', () => ({
-  setPersonTelegramHandle: mocks.setPersonTelegramHandle,
-}));
 
 vi.mock('src/logic-functions/utils/create-telegram-person.util', () => ({
   createTelegramPerson: mocks.createTelegramPerson,
@@ -160,7 +147,6 @@ describe('ingestTelegramMessages', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     setPeopleInTwenty({});
-    mocks.findPersonIdByTelegramUserName.mockResolvedValue(undefined);
     mocks.createTelegramPerson.mockResolvedValue('created-person-id');
     mocks.importTelegramMessageAttachments.mockResolvedValue(0);
     mocks.ingestMessages.mockImplementation(
@@ -191,21 +177,6 @@ describe('ingestTelegramMessages', () => {
         personId: 'priya-person-id',
       },
     ]);
-    expect(mocks.createTelegramPerson).not.toHaveBeenCalled();
-  });
-
-  it('links a person already in Twenty by their name and saves their Telegram handle on them', async () => {
-    mocks.findPersonIdByTelegramUserName.mockResolvedValue('priya-person-id');
-
-    await expect(ingest()).resolves.toMatchObject({
-      matchedPersonCount: 1,
-      createdPersonCount: 0,
-    });
-    expect(mocks.setPersonTelegramHandle).toHaveBeenCalledExactlyOnceWith({
-      personId: 'priya-person-id',
-      handle: PRIYA_HANDLE,
-    });
-    expect(ingestedParticipants()[1].personId).toBe('priya-person-id');
     expect(mocks.createTelegramPerson).not.toHaveBeenCalled();
   });
 
