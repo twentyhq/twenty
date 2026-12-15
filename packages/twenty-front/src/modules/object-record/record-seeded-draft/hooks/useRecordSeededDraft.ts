@@ -1,17 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
-import { useEffect, useRef, useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { useEffect, useState } from 'react';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { useListenToBrowserEvent } from '@/browser-event/hooks/useListenToBrowserEvent';
-import { isRetryableSaveError } from '@/object-record/record-seeded-draft/utils/isRetryableSaveError';
+import { createSaveQueue } from '@/object-record/record-seeded-draft/utils/createSaveQueue';
 
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 const PERSIST_DEBOUNCE_MS = 500;
-const MAX_SAVE_RETRY_DELAY_MS = 30_000;
-const MAX_FAILED_SAVE_ATTEMPTS = 10;
 const SAVE_FAILED_TOAST_DEDUPE_KEY = 'record-seeded-draft-save-failed';
 
 type UseRecordSeededDraftArgs<TDraft extends object> = {
@@ -20,24 +17,6 @@ type UseRecordSeededDraftArgs<TDraft extends object> = {
   persistDebounceMs?: number;
   // Changing it reseeds the draft and drops any pending persist of the previous record.
   resetKey?: string;
-};
-
-type Save = () => void | Promise<unknown>;
-
-type SaveQueue = {
-  isSaving: boolean;
-  nextSave?: Save;
-  failedSave?: Save;
-  failedAttempts: number;
-  retryTimeoutId?: ReturnType<typeof setTimeout>;
-};
-
-const startSave = (save: Save): Promise<unknown> => {
-  try {
-    return Promise.resolve(save());
-  } catch (error) {
-    return Promise.reject(error);
-  }
 };
 
 type ScheduledPersist<TDraft> = {
@@ -64,98 +43,23 @@ export const useRecordSeededDraft = <TDraft extends object>({
   const [resetGeneration, setResetGeneration] = useState(0);
   const [hasUncommittedEdit, setHasUncommittedEdit] = useState(false);
   const [isSavePending, setIsSavePending] = useState(false);
-  // oxlint-disable-next-line twenty/no-state-useref
-  const saveQueueRef = useRef<SaveQueue>({
-    isSaving: false,
-    failedAttempts: 0,
-  });
-
-  const runSaveInOrder = (save: Save) => {
-    const saveQueue = saveQueueRef.current;
-
-    if (saveQueue.isSaving) {
-      saveQueue.nextSave = save;
-      return;
-    }
-
-    if (save !== saveQueue.failedSave) {
-      saveQueue.failedAttempts = 0;
-    }
-
-    clearTimeout(saveQueue.retryTimeoutId);
-    saveQueue.retryTimeoutId = undefined;
-    saveQueue.failedSave = undefined;
-    saveQueue.isSaving = true;
-    setIsSavePending(true);
-
-    const runNextSave = () => {
-      const nextSave = saveQueue.nextSave;
-
-      saveQueue.isSaving = false;
-      saveQueue.nextSave = undefined;
-
-      if (!isDefined(nextSave)) {
-        return false;
-      }
-
-      runSaveInOrder(nextSave);
-      return true;
-    };
-
-    const handleSaveSucceeded = () => {
-      if (!runNextSave()) {
-        setIsSavePending(false);
-      }
-    };
-
-    const handleSaveFailed = (error: unknown) => {
-      saveQueue.failedAttempts += 1;
-
-      if (runNextSave()) {
-        return;
-      }
-
-      const shouldRetry =
-        isRetryableSaveError(error) &&
-        saveQueue.failedAttempts < MAX_FAILED_SAVE_ATTEMPTS;
-
-      enqueueToast({
-        status: shouldRetry ? 'warning' : 'error',
-        dedupeKey: SAVE_FAILED_TOAST_DEDUPE_KEY,
-        children: shouldRetry
-          ? t`Your latest changes are not saved yet. Retrying automatically.`
-          : t`Your latest changes could not be saved.`,
-      });
-
-      if (!shouldRetry) {
-        setIsSavePending(false);
-        return;
-      }
-
-      saveQueue.failedSave = save;
-      saveQueue.retryTimeoutId = setTimeout(
-        retryFailedSave,
-        Math.min(
-          1000 * 2 ** (saveQueue.failedAttempts - 1),
-          MAX_SAVE_RETRY_DELAY_MS,
-        ),
-      );
-    };
-
-    startSave(save).then(handleSaveSucceeded, handleSaveFailed);
-  };
-
-  const retryFailedSave = () => {
-    const { failedSave, isSaving } = saveQueueRef.current;
-
-    if (isDefined(failedSave) && !isSaving) {
-      runSaveInOrder(failedSave);
-    }
-  };
+  const [saveQueue] = useState(() =>
+    createSaveQueue({
+      onPendingChange: setIsSavePending,
+      onSaveFailed: ({ willRetry }) =>
+        enqueueToast({
+          status: willRetry ? 'warning' : 'error',
+          dedupeKey: SAVE_FAILED_TOAST_DEDUPE_KEY,
+          children: willRetry
+            ? t`Your latest changes are not saved yet. Retrying automatically.`
+            : t`Your latest changes could not be saved.`,
+        }),
+    }),
+  );
 
   useListenToBrowserEvent({
     eventName: 'online',
-    onBrowserEvent: retryFailedSave,
+    onBrowserEvent: saveQueue.retryFailedSave,
   });
 
   // Cancelling the timer during render is unsafe, so each persist carries its reset generation and is dropped once stale.
@@ -169,7 +73,7 @@ export const useRecordSeededDraft = <TDraft extends object>({
         return;
       }
 
-      runSaveInOrder(() => onPersist(draftToPersist));
+      saveQueue.run(() => onPersist(draftToPersist));
     },
     persistDebounceMs,
   );
