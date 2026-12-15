@@ -116,7 +116,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
     });
     const orderByWithIdCondition = buildOrderByFromLeaves(orderByLeaves);
     const formulaMetricKind = getFindManyFormulaMetricKind({
-      args,
+      args: { filter: appliedFilters, orderBy: args.orderBy },
       orderByLeaves,
       queryRunnerContext,
     });
