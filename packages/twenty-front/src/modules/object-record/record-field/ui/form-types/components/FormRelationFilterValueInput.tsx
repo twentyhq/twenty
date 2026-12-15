@@ -183,7 +183,7 @@ export const FormRelationFilterValueInput = ({
     }
 
     if (selectedItemNames.length > MAX_RECORDS_TO_DISPLAY) {
-      return `${selectedItemNames.length} ${targetObjectLabelPlural}`;
+      return t`${selectedItemNames.length} ${targetObjectLabelPlural}`;
     }
 
     return selectedItemNames.join(', ');

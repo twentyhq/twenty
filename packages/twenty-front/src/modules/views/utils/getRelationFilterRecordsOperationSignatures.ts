@@ -15,11 +15,14 @@ export const getRelationFilterRecordsOperationSignatures = ({
     | 'imageIdentifierFieldMetadataId'
   >[];
   selectedRecordIds: string[];
-}): RecordGqlOperationSignature[] =>
-  isNonEmptyArray(selectedRecordIds)
-    ? targetObjectMetadataItems.map((targetObjectMetadataItem) => ({
-        objectNameSingular: targetObjectMetadataItem.nameSingular,
-        variables: { filter: { id: { in: selectedRecordIds } } },
-        fields: buildIdentifierGqlFields(targetObjectMetadataItem),
-      }))
-    : [];
+}): RecordGqlOperationSignature[] => {
+  if (!isNonEmptyArray(selectedRecordIds)) {
+    return [];
+  }
+
+  return targetObjectMetadataItems.map((targetObjectMetadataItem) => ({
+    objectNameSingular: targetObjectMetadataItem.nameSingular,
+    variables: { filter: { id: { in: selectedRecordIds } } },
+    fields: buildIdentifierGqlFields(targetObjectMetadataItem),
+  }));
+};
