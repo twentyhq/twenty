@@ -1,48 +1,49 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getRecordsFromRecordConnection } from '@/object-record/cache/utils/getRecordsFromRecordConnection';
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
-import { cursorFamilyState } from '@/object-record/states/cursorFamilyState';
-import { hasNextPageFamilyState } from '@/object-record/states/hasNextPageFamilyState';
+import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type OnFindManyRecordsCompleted } from '@/object-record/types/OnFindManyRecordsCompleted';
+import { syncFindManyRecordsPagination } from '@/object-record/utils/syncFindManyRecordsPagination';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useStore } from 'jotai';
 
-export const useHandleFindManyRecordsCompleted = <T>({
+export const useHandleFindManyRecordsCompleted = <
+  TRecord extends ObjectRecord,
+>({
+  limit,
   queryIdentifier,
   onCompleted,
   objectMetadataItem,
 }: {
+  limit: number;
   queryIdentifier: string;
-  objectMetadataItem: EnrichedObjectMetadataItem;
-  onCompleted?: OnFindManyRecordsCompleted<T>;
+  objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'namePlural'>;
+  onCompleted?: OnFindManyRecordsCompleted<TRecord>;
 }) => {
   const store = useStore();
   const handleFindManyRecordsCompleted = useCallback(
     (data: RecordGqlOperationFindManyResult) => {
-      const pageInfo = data?.[objectMetadataItem.namePlural]?.pageInfo;
+      const recordConnection = data[objectMetadataItem.namePlural];
 
-      const records = getRecordsFromRecordConnection({
-        recordConnection: data?.[objectMetadataItem.namePlural],
-      }) as T[];
+      onCompleted?.(
+        getRecordsFromRecordConnection<TRecord>({ recordConnection }),
+        {
+          pageInfo: recordConnection?.pageInfo,
+          totalCount: recordConnection?.totalCount,
+        },
+      );
 
-      onCompleted?.(records, {
-        pageInfo,
-        totalCount: data?.[objectMetadataItem.namePlural]?.totalCount,
-      });
-
-      if (isDefined(data?.[objectMetadataItem.namePlural])) {
-        store.set(
-          cursorFamilyState.atomFamily(queryIdentifier),
-          pageInfo.endCursor ?? '',
-        );
-        store.set(
-          hasNextPageFamilyState.atomFamily(queryIdentifier),
-          pageInfo.hasNextPage ?? false,
-        );
+      if (isDefined(recordConnection)) {
+        syncFindManyRecordsPagination({
+          store,
+          queryIdentifier,
+          recordConnection,
+          limit,
+        });
       }
     },
-    [objectMetadataItem.namePlural, onCompleted, queryIdentifier, store],
+    [limit, objectMetadataItem.namePlural, onCompleted, queryIdentifier, store],
   );
 
   return {

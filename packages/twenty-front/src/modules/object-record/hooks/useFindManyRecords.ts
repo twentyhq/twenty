@@ -84,6 +84,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
 
   const { handleFindManyRecordsCompleted } = useHandleFindManyRecordsCompleted({
     objectMetadataItem,
+    limit,
     queryIdentifier,
     onCompleted,
   });
