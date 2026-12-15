@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In, IsNull, Not } from 'typeorm';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
@@ -18,13 +18,13 @@ import { AgentChatThreadParticipantService } from 'src/engine/metadata-modules/a
 import { AgentChatThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-record-event.service';
 import { type AgentChatThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-access-args.type';
 import { type AgentChatThreadTriageChange } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-triage-change.type';
-import { type AgentChatThreadWriteStep } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-write-step.type';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
 import { buildAgentChatThreadTriageChange } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-triage-change.util';
 import { computeInboxThreadArchivedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/compute-inbox-thread-archived-at.util';
 import { computeInboxThreadSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/compute-inbox-thread-snooze-remaining-delay.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
+import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import {
@@ -73,18 +73,18 @@ export class AgentChatThreadTriageService {
       });
     }
 
-    for (const thread of assignedChannelThreads) {
-      await this.prepareChannelCopyWriteOrThrow({
-        ...memberArgs,
-        threadId: thread.id,
-        change,
-      });
-    }
+    const assignedChannelThreadIds = assignedChannelThreads.map(({ id }) => id);
+
+    await this.prepareChannelCopyWritesOrThrow({
+      workspaceId: memberArgs.workspaceId,
+      threadIds: assignedChannelThreadIds,
+      change,
+    });
 
     const channelCopyWrite = this.buildChannelCopyWrite({
       change,
       workspaceMemberId: memberArgs.workspaceMemberId,
-      threadIds: assignedChannelThreads.map(({ id }) => id),
+      threadIds: assignedChannelThreadIds,
       isAssigneeOnly: true,
     });
 
@@ -93,7 +93,7 @@ export class AgentChatThreadTriageService {
       threadIds,
       action,
       snoozedUntil,
-      writeThread: channelCopyWrite.write,
+      writeChannelCopies: channelCopyWrite.write,
       isArchivedOnlyIfFollowing,
     });
 
@@ -140,14 +140,14 @@ export class AgentChatThreadTriageService {
     }
   }
 
-  async applyToChannelCopy({
+  async applyToChannelCopies({
     change,
     authContext,
-    threadId,
+    threadIds,
     isCallerInboxKept = false,
   }: {
     authContext: AgentInboxCallerAuthContext;
-    threadId: string;
+    threadIds: string[];
     change: AgentChatThreadTriageChange;
     isCallerInboxKept?: boolean;
   }): Promise<void> {
@@ -155,61 +155,63 @@ export class AgentChatThreadTriageService {
     const workspaceMemberId = isUserAuthContext(authContext)
       ? authContext.workspaceMemberId
       : null;
-    const threadBefore =
-      await this.sharingService.getCallerWritableThreadOrThrow({
+    const uniqueThreadIds = [...new Set(threadIds)].sort();
+    const threadsBefore =
+      await this.sharingService.getCallerWritableThreadsOrThrow({
         authContext,
-        threadId,
+        threadIds: uniqueThreadIds,
       });
 
-    if (!isDefined(threadBefore.channelId)) {
+    if (threadsBefore.some(({ channelId }) => !isDefined(channelId))) {
       throw new AiException(
         'The chat is not in a channel',
         AiExceptionCode.CHAT_THREAD_NOT_IN_CHANNEL,
       );
     }
 
-    await this.prepareChannelCopyWriteOrThrow({
+    const followedThreadIds =
+      !isCallerInboxKept && isDefined(workspaceMemberId)
+        ? await this.participantService.findFollowedThreadIds({
+            workspaceId,
+            workspaceMemberId,
+            threadIds: uniqueThreadIds,
+          })
+        : new Set<string>();
+
+    await this.prepareChannelCopyWritesOrThrow({
       workspaceId,
-      threadId,
+      threadIds: uniqueThreadIds,
       change,
     });
 
     const channelCopyWrite = this.buildChannelCopyWrite({
       change,
       workspaceMemberId,
-      threadIds: [threadId],
+      threadIds: uniqueThreadIds,
       isAssigneeOnly: false,
     });
 
-    if (
-      !isCallerInboxKept &&
-      isDefined(workspaceMemberId) &&
-      (await this.participantService.isFollowing({
-        workspaceId,
-        workspaceMemberId,
-        threadId,
-      }))
-    ) {
+    if (isDefined(workspaceMemberId) && followedThreadIds.size > 0) {
       await this.participantService.updateInboxState({
         workspaceId,
         workspaceMemberId,
-        threadIds: [threadId],
+        threadIds: uniqueThreadIds.filter((threadId) =>
+          followedThreadIds.has(threadId),
+        ),
         action: change.action,
         snoozedUntil:
           change.action === AgentChatInboxAction.SNOOZE
             ? change.snoozedUntil
             : null,
-        writeThread: channelCopyWrite.write,
+        writeChannelCopies: channelCopyWrite.write,
       });
     } else {
-      await this.threadRepository.query(workspaceId, (context) =>
-        channelCopyWrite.write({ ...context, threadId }),
-      );
+      await this.threadRepository.query(workspaceId, channelCopyWrite.write);
     }
 
     await this.emitChannelCopiesUpdated({
       workspaceId,
-      threadsBefore: [threadBefore],
+      threadsBefore,
       threadsAfter: channelCopyWrite.threadsAfter,
     });
   }
@@ -287,10 +289,12 @@ export class AgentChatThreadTriageService {
     });
   }
 
-  private async prepareChannelCopyWriteOrThrow({
+  private async prepareChannelCopyWritesOrThrow({
     change,
-    ...args
-  }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
+    workspaceId,
+    threadIds,
+  }: Pick<AgentChatThreadAccessArgs, 'workspaceId'> & {
+    threadIds: string[];
     change: AgentChatThreadTriageChange;
   }): Promise<void> {
     if (change.action !== AgentChatInboxAction.SNOOZE) {
@@ -304,12 +308,14 @@ export class AgentChatThreadTriageService {
       );
     }
 
-    await this.scheduleChannelSnoozeEnd({
-      workspaceId: args.workspaceId,
-      threadId: args.threadId,
-      snoozedUntil: change.snoozedUntil.toISOString(),
-      delay: Math.max(change.snoozedUntil.getTime() - Date.now(), 0),
-    });
+    for (const threadId of threadIds) {
+      await this.scheduleChannelSnoozeEnd({
+        workspaceId,
+        threadId,
+        snoozedUntil: change.snoozedUntil.toISOString(),
+        delay: Math.max(change.snoozedUntil.getTime() - Date.now(), 0),
+      });
+    }
   }
 
   private buildChannelCopyWrite({
@@ -323,40 +329,42 @@ export class AgentChatThreadTriageService {
     threadIds: string[];
     isAssigneeOnly: boolean;
   }): {
-    write: AgentChatThreadWriteStep;
+    write: (context: AgentHistoryStorageContext) => Promise<void>;
     threadsAfter: Map<string, AgentChatThreadWorkspaceEntity>;
   } {
-    const channelThreadIds = new Set(threadIds);
     const threadsAfter = new Map<string, AgentChatThreadWorkspaceEntity>();
     const channelSnoozedUntil =
       change.action === AgentChatInboxAction.SNOOZE
         ? change.snoozedUntil
         : null;
 
-    const write: AgentChatThreadWriteStep = async ({
-      manager,
-      table,
-      threadId,
-    }) => {
-      if (!channelThreadIds.has(threadId)) {
+    const write = async ({ manager, table }: AgentHistoryStorageContext) => {
+      if (!isNonEmptyArray(threadIds)) {
         return;
       }
 
-      const [threadAfter] = await manager.query<
+      const filedThreads = await manager.query<
         AgentChatThreadWorkspaceEntity[]
       >(
-        `WITH filed_thread AS (
-           UPDATE ${table('agentChatThread')}
+        `WITH locked_thread AS MATERIALIZED (
+           SELECT id FROM ${table('agentChatThread')}
+           WHERE id = ANY($1::uuid[]) AND "channelId" IS NOT NULL
+             AND (NOT $5::boolean OR "assigneeId" = $4::uuid)
+           ORDER BY id
+           FOR UPDATE
+         ),
+         filed_thread AS (
+           UPDATE ${table('agentChatThread')} AS thread
            SET "channelArchivedAt" = $2::timestamptz,
              "channelSnoozedUntil" = $3,
              "updatedAt" = now()
-           WHERE id = $1 AND "channelId" IS NOT NULL
-             AND (NOT $5::boolean OR "assigneeId" = $4::uuid)
-           RETURNING *
+           FROM locked_thread
+           WHERE thread.id = locked_thread.id
+           RETURNING thread.*
          )
          SELECT * FROM filed_thread`,
         [
-          threadId,
+          threadIds,
           change.action === AgentChatInboxAction.MOVE_TO_INBOX
             ? null
             : computeInboxThreadArchivedAt({
@@ -369,8 +377,8 @@ export class AgentChatThreadTriageService {
         ],
       );
 
-      if (isDefined(threadAfter)) {
-        threadsAfter.set(threadId, threadAfter);
+      for (const filedThread of filedThreads) {
+        threadsAfter.set(filedThread.id, filedThread);
       }
     };
 

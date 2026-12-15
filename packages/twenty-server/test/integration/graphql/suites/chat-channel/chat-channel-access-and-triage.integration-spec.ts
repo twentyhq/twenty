@@ -23,6 +23,7 @@ import {
   ASSIGN,
   CHANNEL_THREAD_IDS,
   buildFutureSnoozedUntil,
+  runChannelInboxAction,
   runThreadMutation,
   runInboxAction,
   findChannelThreadIds,
@@ -404,6 +405,45 @@ describe('Chat channel access and triage through the authenticated API', () => {
     expect(
       (await findChannelThreadIds(channelId, { status: 'OPEN' })).threadIds,
     ).toEqual([threadId]);
+  });
+
+  it('updates all channel copies and only the personal copies the caller follows', async () => {
+    const channelId = await createChannel();
+    const followedThreadId = await createThreadInChannel(channelId);
+    const unfollowedThreadId = await createThreadInChannel(channelId);
+    const threadIds = [followedThreadId, unfollowedThreadId];
+
+    assertGraphQLSuccessfulResponse(
+      await runInboxAction(
+        'SUBSCRIBE',
+        followedThreadId,
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      ),
+    );
+    assertGraphQLSuccessfulResponse(
+      await runChannelInboxAction({
+        action: 'ARCHIVE',
+        threadIds,
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      }),
+    );
+
+    expect(
+      (await findChannelThreadIds(channelId, { status: 'DONE' })).threadIds,
+    ).toEqual(expect.arrayContaining(threadIds));
+    expect(await readMemberCopy(followedThreadId, JONY)).toMatchObject({
+      archivedAt: expect.anything(),
+    });
+    expect(
+      (await readMemberCopy(unfollowedThreadId, JONY))?.archivedAt ?? null,
+    ).toBeNull();
+
+    const readResponse = await runChannelInboxAction({
+      action: 'READ',
+      threadIds,
+    });
+
+    expect(readResponse.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
   });
 
   it('refuses channel triage on a chat outside any channel', async () => {
