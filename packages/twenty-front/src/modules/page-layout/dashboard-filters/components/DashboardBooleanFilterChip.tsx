@@ -18,12 +18,11 @@ export const DashboardBooleanFilterChip = ({
 }: DashboardBooleanFilterChipProps) => {
   const { t } = useLingui();
   const { defaultValue } = booleanFilter;
-  const valueLabel =
-    defaultValue?.value === 'true'
-      ? t`Yes`
-      : defaultValue?.value === 'false'
-        ? t`No`
-        : undefined;
+  const valueLabels: Partial<Record<string, string>> = {
+    true: t`Yes`,
+    false: t`No`,
+  };
+  const valueLabel = valueLabels[defaultValue?.value ?? ''];
 
   return (
     <DashboardFilterChipDropdown
