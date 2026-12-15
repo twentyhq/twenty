@@ -72,7 +72,6 @@ export const mapUIMessagePartsToDBParts = (
           // Thread title is a transient notification for the client
           return null;
         case 'custom':
-          // provider bookkeeping such as anthropic.message_start, not part of the reply
           return null;
         default: {
           if (isToolUIPart(part)) {
