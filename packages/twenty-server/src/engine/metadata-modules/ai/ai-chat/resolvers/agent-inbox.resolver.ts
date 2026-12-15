@@ -12,6 +12,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
@@ -75,6 +76,9 @@ export class AgentInboxResolver {
     return this.agentInboxService.sendMessage({
       workspaceId: workspace.id,
       sender: { type: 'application', application },
+      assignerWorkspaceMemberId: isUserAuthContext(authContext)
+        ? authContext.workspaceMemberId
+        : undefined,
       input,
       fileThreadInChannel: isDefined(channel)
         ? (threadId) =>
@@ -101,9 +105,9 @@ export class AgentInboxResolver {
 
     // Without members, the conversation is marked done in its channel
     if (!isDefined(input.workspaceMemberIds)) {
-      await this.triageService.applyToChannelCopy({
-        threadId: input.threadId,
-        change: { action: AgentChatInboxAction.ARCHIVE },
+      await this.triageService.applyToChannelCopies({
+        threadIds: [input.threadId],
+        action: AgentChatInboxAction.ARCHIVE,
         authContext,
         isCallerInboxKept: true,
       });

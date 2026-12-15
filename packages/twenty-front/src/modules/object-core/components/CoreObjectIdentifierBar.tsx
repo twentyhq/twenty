@@ -4,18 +4,13 @@ import { type ReactNode, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { allowRequestsToTwentyIconsState } from '@/client-config/states/allowRequestsToTwentyIcons';
 import { RecordIdentifierBarCreatedAt } from '@/object-record/record-show/components/RecordIdentifierBarCreatedAt';
-import { recordStoreIdentifierFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreIdentifierFamilySelector';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { PAGE_LAYOUT_RECORD_IDENTIFIER_BAR_HEIGHT } from '@/page-layout/constants/PageLayoutRecordIdentifierBarHeight';
 import { PAGE_LAYOUT_RECORD_IDENTIFIER_BAR_SIDE_TRACK } from '@/page-layout/constants/PageLayoutRecordIdentifierBarSideTrack';
 import { TitleInput } from '@/ui/input/components/TitleInput';
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const StyledBar = styled.div<{ hasTabList: boolean }>`
   align-items: center;
@@ -73,13 +68,6 @@ export const CoreObjectIdentifierBar = ({
   tabList,
 }: CoreObjectIdentifierBarProps) => {
   const [editedName, setEditedName] = useState<string>();
-  const allowRequestsToTwentyIcons = useAtomStateValue(
-    allowRequestsToTwentyIconsState,
-  );
-  const recordIdentifier = useAtomFamilySelectorValue(
-    recordStoreIdentifierFamilySelector,
-    { recordId, allowRequestsToTwentyIcons },
-  );
   const [newRecordTitleCellToOpen, setNewRecordTitleCellToOpen] = useAtomState(
     newRecordTitleCellToOpenState,
   );
@@ -101,10 +89,9 @@ export const CoreObjectIdentifierBar = ({
   const recordAvatar = isDefined(avatar)
     ? undefined
     : {
-        src: getAbsoluteImageUrl(recordIdentifier?.avatarUrl ?? ''),
         colorSeed: recordId,
-        name: recordIdentifier?.name ?? '',
-        shape: recordIdentifier?.avatarShape ?? 'circle',
+        name: name ?? undefined,
+        shape: 'circle' as const,
       };
 
   return (

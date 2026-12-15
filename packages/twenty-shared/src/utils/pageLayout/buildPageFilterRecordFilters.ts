@@ -1,10 +1,18 @@
+import { RATING_VALUES } from '@/constants/RatingValues';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
+import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
 import { isRecordFilterValueValid } from '@/utils/filter/isRecordFilterValueValid';
 import { type RecordFilter } from '@/utils/filter/turnRecordFilterGroupIntoGqlOperationFilter';
+import {
+  convertGreaterThanOrEqualRatingToArrayOfRatingValues,
+  convertLessThanOrEqualRatingToArrayOfRatingValues,
+  convertRatingToRatingValue,
+} from '@/utils/filter/utils/fieldRatingConvertors';
 import { arrayOfStringsOrVariablesSchema } from '@/utils/filter/utils/validation-schemas/arrayOfStringsOrVariablesSchema';
 import {
   instantFilterValueSchema,
+  numericFilterValueSchema,
   plainDateFilterValueSchema,
 } from '@/utils/filter/utils/validation-schemas/filterValueScalarSchemas';
 import { isDefined } from '@/utils/validation/isDefined';
@@ -29,6 +37,45 @@ type PageFilterValue = {
   pageLayoutFilterId: string;
   operand: ViewFilterOperand;
   value: string;
+};
+
+const buildMatchNothingRecordFilters = (
+  field: Pick<
+    RecordFilter,
+    'fieldMetadataId' | 'relationTargetFieldMetadataId'
+  >,
+): Omit<RecordFilter, 'id'>[] => [
+  { ...field, operand: ViewFilterOperand.IS_EMPTY, value: '' },
+  { ...field, operand: ViewFilterOperand.IS_NOT_EMPTY, value: '' },
+];
+
+// A rating column is an enum, so a number outside its scores cannot be compared.
+const hasMatchingRatingScore = ({
+  operand,
+  value,
+}: Pick<PageFilterValue, 'operand' | 'value'>) => {
+  const rating = numericFilterValueSchema.safeParse(value).data;
+
+  if (!isDefined(rating)) {
+    return false;
+  }
+
+  switch (operand) {
+    case ViewFilterOperand.GREATER_THAN_OR_EQUAL:
+      return isNonEmptyArray(
+        convertGreaterThanOrEqualRatingToArrayOfRatingValues(rating),
+      );
+    case ViewFilterOperand.LESS_THAN_OR_EQUAL:
+      return isNonEmptyArray(
+        convertLessThanOrEqualRatingToArrayOfRatingValues(rating),
+      );
+    case ViewFilterOperand.IS:
+      return RATING_VALUES.some(
+        (ratingValue) => ratingValue === convertRatingToRatingValue(rating),
+      );
+    default:
+      return true;
+  }
 };
 
 const buildSelectPageFilterRecordFilters = ({
@@ -70,10 +117,7 @@ const buildSelectPageFilterRecordFilters = ({
   }
 
   // No record holds an option its field lacks: empty and not empty together match nothing.
-  return [
-    { ...field, operand: ViewFilterOperand.IS_EMPTY, value: '' },
-    { ...field, operand: ViewFilterOperand.IS_NOT_EMPTY, value: '' },
-  ];
+  return buildMatchNothingRecordFilters(field);
 };
 
 export const buildPageFilterRecordFilters = ({
@@ -118,6 +162,16 @@ export const buildPageFilterRecordFilters = ({
           optionValues,
           operand,
           value,
+        });
+      }
+
+      if (
+        fieldType === FieldMetadataType.RATING &&
+        !hasMatchingRatingScore({ operand, value })
+      ) {
+        return buildMatchNothingRecordFilters({
+          fieldMetadataId,
+          relationTargetFieldMetadataId,
         });
       }
 

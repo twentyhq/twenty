@@ -2,6 +2,7 @@ import { isNonEmptyArray, isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
+import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-profile-tool-input-schema-property.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_RECIPIENT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-recipient-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
@@ -63,6 +64,16 @@ export default defineLogicFunction({
   description:
     'Sends a LinkedIn message, with optional attachments, to an existing conversation with a profile from a connected LinkedIn account.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
+  toolTriggerSettings: {
+    inputSchema: {
+      type: 'object',
+      properties: {
+        recipientProfileUrl: LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY,
+        messageText: { type: 'string', description: 'Message text.' },
+      },
+      required: ['recipientProfileUrl', 'messageText'],
+    },
+  },
   workflowActionTriggerSettings: {
     label: 'Send Message',
     icon: 'IconBrandLinkedin',

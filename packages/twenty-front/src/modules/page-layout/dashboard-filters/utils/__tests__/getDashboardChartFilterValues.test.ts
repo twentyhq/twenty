@@ -1,8 +1,5 @@
 import { getDashboardChartFilterValues } from '@/page-layout/dashboard-filters/utils/getDashboardChartFilterValues';
-import {
-  PageLayoutFilterType,
-  ViewFilterOperand,
-} from '~/generated-metadata/graphql';
+import { ViewFilterOperand } from '~/generated-metadata/graphql';
 
 const IS_TODAY = { operand: ViewFilterOperand.IS_TODAY, value: '' };
 
@@ -10,15 +7,12 @@ const buildFilter = ({
   id,
   pageLayoutWidgetId,
   defaultValue = IS_TODAY,
-  type = PageLayoutFilterType.DATE,
 }: {
   id: string;
   pageLayoutWidgetId: string;
   defaultValue?: typeof IS_TODAY | null;
-  type?: PageLayoutFilterType;
 }) => ({
   id,
-  type,
   bindings: [
     {
       id: `${id}-binding`,
@@ -44,11 +38,6 @@ describe('getDashboardChartFilterValues', () => {
             id: 'no-default',
             pageLayoutWidgetId: 'bar-chart',
             defaultValue: null,
-          }),
-          buildFilter({
-            id: 'relation-not-shown-yet',
-            pageLayoutWidgetId: 'bar-chart',
-            type: PageLayoutFilterType.RELATION,
           }),
         ],
       }),

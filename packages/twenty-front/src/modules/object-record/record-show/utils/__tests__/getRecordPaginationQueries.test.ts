@@ -34,7 +34,7 @@ const getQueries = (
 
 describe('getRecordPaginationQueries', () => {
   it('should ask for the record after the cursor and wrap to the first record of the list', () => {
-    const { adjacentQuery, listQuery } = getQueries({ direction: 'next' });
+    const { adjacentQuery, boundaryQuery } = getQueries({ direction: 'next' });
 
     expect(adjacentQuery).toMatchObject({
       skip: false,
@@ -42,11 +42,13 @@ describe('getRecordPaginationQueries', () => {
       orderBy,
       cursorFilter: { cursor: 'opaque-cursor', cursorDirection: 'after' },
     });
-    expect(listQuery).toMatchObject({ filter, orderBy });
+    expect(boundaryQuery).toMatchObject({ filter, orderBy });
   });
 
   it('should ask for the record before the cursor and wrap to the last record of the list', () => {
-    const { adjacentQuery, listQuery } = getQueries({ direction: 'previous' });
+    const { adjacentQuery, boundaryQuery } = getQueries({
+      direction: 'previous',
+    });
 
     expect(adjacentQuery).toMatchObject({
       skip: false,
@@ -54,10 +56,36 @@ describe('getRecordPaginationQueries', () => {
       orderBy,
       cursorFilter: { cursor: 'opaque-cursor', cursorDirection: 'before' },
     });
-    expect(listQuery).toMatchObject({
+    expect(boundaryQuery).toMatchObject({
       filter,
       orderBy: [{ name: 'DescNullsFirst' }, { position: 'DescNullsLast' }],
     });
+  });
+
+  it('requests counts only for the position and total displayed in the breadcrumb', () => {
+    const { adjacentQuery, boundaryQuery, countBeforeQuery, totalCountQuery } =
+      getQueries({ direction: 'previous' });
+
+    expect(adjacentQuery.shouldIncludeTotalCount).toBe(false);
+    expect(boundaryQuery.shouldIncludeTotalCount).toBe(false);
+    expect(countBeforeQuery).toMatchObject({
+      shouldIncludeTotalCount: true,
+      skip: false,
+    });
+    expect(totalCountQuery).toMatchObject({
+      shouldIncludeTotalCount: true,
+      skip: false,
+      filter,
+    });
+  });
+
+  it('skips both hidden breadcrumb counts even with a cached record and cursor', () => {
+    const { countBeforeQuery, totalCountQuery } = getQueries({
+      shouldSkip: true,
+    });
+
+    expect(countBeforeQuery.skip).toBe(true);
+    expect(totalCountQuery.skip).toBe(true);
   });
 
   it('should skip the adjacent query until the current record and its cursor are known', () => {

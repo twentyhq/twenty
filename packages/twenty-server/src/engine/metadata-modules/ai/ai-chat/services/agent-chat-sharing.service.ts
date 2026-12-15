@@ -121,20 +121,28 @@ export class AgentChatSharingService {
     );
   }
 
-  private doesApplicationParticipateInThread({
+  private async findThreadIdsApplicationParticipatesIn({
     workspaceId,
     applicationId,
-    threadId,
+    threadIds,
   }: {
     workspaceId: string;
     applicationId: string;
-    threadId: string;
-  }): Promise<boolean> {
-    return this.agentMessageRepository.existsBy(workspaceId, {
-      threadId,
-      senderApplicationId: applicationId,
-      senderWorkspaceMemberId: IsNull(),
-    });
+    threadIds: string[];
+  }): Promise<Set<string>> {
+    const applicationMessages = await this.agentMessageRepository.find(
+      workspaceId,
+      {
+        select: { threadId: true },
+        where: {
+          threadId: In(threadIds),
+          senderApplicationId: applicationId,
+          senderWorkspaceMemberId: IsNull(),
+        },
+      },
+    );
+
+    return new Set(applicationMessages.map(({ threadId }) => threadId));
   }
 
   getReadableThread(args: AgentChatThreadAccessArgs) {
@@ -166,28 +174,70 @@ export class AgentChatSharingService {
     authContext: AgentInboxCallerAuthContext;
     threadId: string;
   }): Promise<AgentChatThreadWorkspaceEntity> {
-    await this.assertCallerHasAiPermissionOrThrow(authContext);
-
-    const workspaceId = authContext.workspace.id;
-    const [thread, isApplicationParticipant] = await Promise.all([
-      this.findThreadOrThrow({ workspaceId, threadId }),
-      isApplicationAuthContext(authContext) &&
-        this.doesApplicationParticipateInThread({
-          workspaceId,
-          applicationId: authContext.application.id,
-          threadId,
-        }),
-    ]);
-
-    if (!isApplicationParticipant) {
-      await this.assertOperationAllowedForCallerOrThrow({
-        authContext,
-        threadId,
-        operationType: 'update',
-      });
-    }
+    const [thread] = await this.getCallerWritableThreadsOrThrow({
+      authContext,
+      threadIds: [threadId],
+    });
 
     return thread;
+  }
+
+  async getCallerWritableThreadsOrThrow({
+    authContext,
+    threadIds,
+  }: {
+    authContext: AgentInboxCallerAuthContext;
+    threadIds: string[];
+  }): Promise<AgentChatThreadWorkspaceEntity[]> {
+    await this.assertCallerHasAiPermissionOrThrow(authContext);
+
+    const uniqueThreadIds = [...new Set(threadIds)];
+
+    if (!isNonEmptyArray(uniqueThreadIds)) {
+      return [];
+    }
+
+    const workspaceId = authContext.workspace.id;
+    const [threads, applicationParticipantThreadIds] = await Promise.all([
+      this.threadRepository.find(workspaceId, {
+        where: { id: In(uniqueThreadIds) },
+      }),
+      isApplicationAuthContext(authContext)
+        ? this.findThreadIdsApplicationParticipatesIn({
+            workspaceId,
+            applicationId: authContext.application.id,
+            threadIds: uniqueThreadIds,
+          })
+        : new Set<string>(),
+    ]);
+
+    if (threads.length !== uniqueThreadIds.length) {
+      throwAgentChatThreadNotFound();
+    }
+
+    const threadIdsToCheck = uniqueThreadIds.filter(
+      (threadId) => !applicationParticipantThreadIds.has(threadId),
+    );
+
+    if (!isNonEmptyArray(threadIdsToCheck)) {
+      return threads;
+    }
+
+    const grantedThreadIds =
+      await this.workspaceOrmManager.executeInWorkspaceContext(
+        () =>
+          this.findThreadIdsGrantedForOperation({
+            threadIds: threadIdsToCheck,
+            operationType: 'update',
+          }),
+        authContext,
+      );
+
+    if (grantedThreadIds.size !== threadIdsToCheck.length) {
+      throwAgentChatThreadNotFound();
+    }
+
+    return threads;
   }
 
   private async findThreadOrThrow({
@@ -291,9 +341,27 @@ export class AgentChatSharingService {
       workspaceMemberId,
       applicationId,
     });
+
+    return this.findMembersWhoCanReply({
+      workspaceId,
+      threadId,
+      memberIds: candidateMemberIds,
+      transactionScope,
+    });
+  }
+
+  async findMembersWhoCanReply({
+    workspaceId,
+    threadId,
+    memberIds,
+    transactionScope,
+  }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
+    memberIds: string[];
+    transactionScope?: WorkspaceTransactionScope;
+  }): Promise<string[]> {
     const memberIdsWithAiAccess = await this.findParticipantIdsWithAiAccess({
       workspaceId,
-      memberIds: candidateMemberIds,
+      memberIds,
     });
 
     if (memberIdsWithAiAccess.size === 0) {
@@ -306,7 +374,7 @@ export class AgentChatSharingService {
       transactionScope,
     });
 
-    return candidateMemberIds.filter(
+    return memberIds.filter(
       (memberId) =>
         memberIdsWithAiAccess.has(memberId) &&
         (!isDefined(directMessageMemberIds) ||
@@ -717,7 +785,7 @@ export class AgentChatSharingService {
     });
   }
 
-  private async findParticipantIdsWithAiAccess({
+  async findParticipantIdsWithAiAccess({
     workspaceId,
     memberIds,
   }: {

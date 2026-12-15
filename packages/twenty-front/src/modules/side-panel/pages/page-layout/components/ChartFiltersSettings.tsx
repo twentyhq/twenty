@@ -126,6 +126,7 @@ export const ChartFiltersSettings = ({
               onUpdate={handleFiltersUpdate}
               objectMetadataItem={objectMetadataItem}
               isWorkflowFindRecords={false}
+              shouldOfferRecordEntryForEveryRelation={isDashboardFiltersEnabled}
               RootRecordFilterColumn={
                 isDashboardFiltersEnabled
                   ? ChartDashboardRecordFilterColumn

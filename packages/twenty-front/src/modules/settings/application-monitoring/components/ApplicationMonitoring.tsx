@@ -8,7 +8,7 @@ import { IconRefresh } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { billingState } from '@/client-config/states/billingState';
-import { ApplicationMonitoringCreditsSection } from '@/settings/application-monitoring/components/ApplicationMonitoringCreditsSection';
+import { ApplicationMonitoringBillingSection } from '@/settings/application-monitoring/components/ApplicationMonitoringBillingSection';
 import { ApplicationMonitoringLineChart } from '@/settings/application-monitoring/components/ApplicationMonitoringLineChart';
 import { ApplicationMonitoringFunctionsTable } from '@/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable';
 import { ApplicationMonitoringIssuesTable } from '@/settings/application-monitoring/components/ApplicationMonitoringIssuesTable';
@@ -154,7 +154,7 @@ export const ApplicationMonitoring = ({
         )}
       </Section.Root>
       {isBillingEnabled && (
-        <ApplicationMonitoringCreditsSection
+        <ApplicationMonitoringBillingSection
           monitoring={monitoring}
           axisLabel={chartAxisLabel}
           isAdminView={isAdminView}
