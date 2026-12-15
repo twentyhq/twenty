@@ -84,12 +84,14 @@ const StyledEditorActionButtonContainer = styled.div<{
   z-index: 1;
 `;
 
+const FULL_SCREEN_EDITOR_MAX_WIDTH = 768;
+
 const StyledFullScreenEditorContainer = styled.div`
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding-block: ${themeCssVariables.spacing[5]};
-  padding-inline: max(0px, (100% - 768px) / 2);
+  padding-inline: max(0px, (100% - ${FULL_SCREEN_EDITOR_MAX_WIDTH}px) / 2);
 `;
 
 type FormAdvancedTextFieldInputProps = {
