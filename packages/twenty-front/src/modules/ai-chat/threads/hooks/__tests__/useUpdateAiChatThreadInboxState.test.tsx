@@ -38,6 +38,14 @@ jest.mock('twenty-ui/components/feedback', () => ({
   useToast: () => ({ enqueueToast }),
 }));
 
+const buildAcceptedResponse = (writtenThreadIds: string[]) => ({
+  data: {
+    updateAgentChatThreadInboxState: writtenThreadIds.map((threadId) => ({
+      threadId,
+    })),
+  },
+});
+
 const renderUpdateInboxState = () => {
   const store = createStore();
 
@@ -90,7 +98,9 @@ describe('useUpdateAiChatThreadInboxState', () => {
   });
 
   it('archives every selected thread in one request the server accepted', async () => {
-    mutate.mockResolvedValue({ data: {} });
+    mutate.mockResolvedValue(
+      buildAcceptedResponse([THREAD_ID, OTHER_THREAD_ID]),
+    );
     const { result, store } = renderUpdateInboxState();
 
     await act(async () => {
@@ -114,8 +124,35 @@ describe('useUpdateAiChatThreadInboxState', () => {
     expect(mutate).toHaveBeenCalledTimes(1);
   });
 
+  it('puts back the member state of a thread the server skipped', async () => {
+    mutate.mockResolvedValue(buildAcceptedResponse([OTHER_THREAD_ID]));
+    const { result, store } = renderUpdateInboxState();
+
+    store.set(aiChatThreadParticipantsState.atom, {
+      isLoaded: true,
+      rowsByThreadId: { [THREAD_ID]: READ_PARTICIPANT },
+    });
+
+    await act(async () => {
+      await result.current.updateAiChatThreadInboxState({
+        threadIds: [THREAD_ID, OTHER_THREAD_ID],
+        action: AgentChatInboxAction.UNSUBSCRIBE,
+      });
+    });
+
+    const participants = store.get(
+      aiChatThreadParticipantsState.atom,
+    ).rowsByThreadId;
+
+    expect(participants[THREAD_ID]).toEqual(READ_PARTICIPANT);
+    expect(participants[OTHER_THREAD_ID]?.isSubscribed).toBe(false);
+    expect(enqueueToast).not.toHaveBeenCalled();
+  });
+
   it('remembers the activity of each thread the member reopens', async () => {
-    mutate.mockResolvedValue({ data: {} });
+    mutate.mockResolvedValue(
+      buildAcceptedResponse([THREAD_ID, OTHER_THREAD_ID]),
+    );
     const { result, store } = renderUpdateInboxState();
 
     await act(async () => {

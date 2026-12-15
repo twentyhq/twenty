@@ -29,6 +29,7 @@ import { buildAgentChatThreadParticipantLockKey } from 'src/engine/metadata-modu
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { buildInboxActionStampParameters } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-action-stamp-parameters.util';
 import { computeInboxThreadSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/compute-inbox-thread-snooze-remaining-delay.util';
+import { isAgentChatInboxActionApplicableToThread } from 'src/engine/metadata-modules/ai/ai-chat/utils/is-agent-chat-inbox-action-applicable-to-thread.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import {
@@ -200,10 +201,20 @@ export class AgentChatThreadParticipantService {
       threadIds: uniqueThreadIds,
     });
 
+    const applicableThreadIds = await this.findThreadIdsTheActionAppliesTo({
+      ...memberArgs,
+      threadIds: uniqueThreadIds,
+      action,
+    });
+
+    if (!isNonEmptyArray(applicableThreadIds)) {
+      return [];
+    }
+
     // Queued before the write, so no saved snooze lacks its end; the end of
     // a snooze that was never saved finds nothing to end
     if (isDefined(snoozeEnd)) {
-      for (const threadId of uniqueThreadIds) {
+      for (const threadId of applicableThreadIds) {
         await this.scheduleSnoozeEnd({
           ...memberArgs,
           threadId,
@@ -235,7 +246,7 @@ export class AgentChatThreadParticipantService {
 
     return this.write({
       ...memberArgs,
-      threadIds: uniqueThreadIds,
+      threadIds: applicableThreadIds,
       isEveryRowRequired: !isArchiveIfFollowing,
       buildQuery: isArchiveIfFollowing
         ? buildArchiveIfFollowingQuery
@@ -595,6 +606,41 @@ export class AgentChatThreadParticipantService {
     );
 
     return participant ?? null;
+  }
+
+  private async findThreadIdsTheActionAppliesTo({
+    workspaceId,
+    workspaceMemberId,
+    threadIds,
+    action,
+  }: Omit<AgentChatThreadAccessArgs, 'threadId'> & {
+    threadIds: string[];
+    action: AgentChatInboxAction;
+  }): Promise<string[]> {
+    if (
+      action !== AgentChatInboxAction.SUBSCRIBE &&
+      action !== AgentChatInboxAction.UNSUBSCRIBE
+    ) {
+      return threadIds;
+    }
+
+    const threads = await this.threadRepository.find(workspaceId, {
+      select: { id: true, conversationType: true, assigneeId: true },
+      where: { id: In(threadIds) },
+    });
+    const applicableThreadIds = new Set(
+      threads
+        .filter((thread) =>
+          isAgentChatInboxActionApplicableToThread({
+            action,
+            thread,
+            workspaceMemberId,
+          }),
+        )
+        .map(({ id }) => id),
+    );
+
+    return threadIds.filter((threadId) => applicableThreadIds.has(threadId));
   }
 
   private async assertCanWriteInboxState({
