@@ -150,6 +150,7 @@
       "ReactionButton": "components/input/ReactionButton/ReactionButton",
       "SearchInput": "components/input/SearchInput/SearchInput",
       "SegmentedControl": "components/input/SegmentedControl/SegmentedControl",
+      "TextArea": "components/input/TextArea/TextArea",
       "TextInput": "components/input/TextInput/TextInput"
     },
     "types": {
@@ -187,6 +188,7 @@
       "SegmentedControlProps": "components/input/SegmentedControl/types/SegmentedControlProps",
       "SegmentedControlSize": "components/input/SegmentedControl/types/SegmentedControlSize",
       "SegmentedControlVariant": "components/input/SegmentedControl/types/SegmentedControlVariant",
+      "TextAreaProps": "components/input/TextArea/types/TextAreaProps",
       "TextInputProps": "components/input/TextInput/types/TextInputProps"
     }
   },
