@@ -116,7 +116,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
     });
     const orderByWithIdCondition = buildOrderByFromLeaves(orderByLeaves);
     const formulaMetricKind = getFindManyFormulaMetricKind({
-      args,
+      args: { filter: appliedFilters, orderBy: args.orderBy },
       orderByLeaves,
       queryRunnerContext,
     });
@@ -213,17 +213,20 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       columnsToSelect,
     });
 
+    const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
+    const shouldFetchPage =
+      args.shouldIncludePage !== false || aggregateNames.length === 0;
+
     const fetchPageWithRelations = async () => {
       // Raw rows carry the ordered join columns, so cursors get relation values whatever the client selected
       const { entities: fetchedObjectRecords, raw: fetchedRawRows } =
-        (await measureQueryPhase({
-          phase: 'page',
-          run: () => queryBuilder.getRawAndEntities(),
-          kind: formulaMetricKind,
-        })) as {
-          entities: ObjectRecord[];
-          raw: Record<string, unknown>[];
-        };
+        shouldFetchPage
+          ? await measureQueryPhase({
+              phase: 'page',
+              run: () => queryBuilder.getRawAndEntities<ObjectRecord>(),
+              kind: formulaMetricKind,
+            })
+          : { entities: [], raw: [] };
       const orderByValuesByRecordId = buildOrderByValuesByRecordId({
         orderByLeaves,
         records: fetchedObjectRecords,
@@ -272,7 +275,6 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       };
     };
 
-    const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
     const fetchAggregatedValues = async () =>
       aggregateNames.length > 0
         ? await measureQueryPhase({

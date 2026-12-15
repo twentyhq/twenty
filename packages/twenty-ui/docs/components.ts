@@ -36,6 +36,7 @@ import { RADIO_PROP_DESCRIPTIONS } from './radioPropDescriptions';
 import { RADIO_GROUP_PROP_DESCRIPTIONS } from './radioGroupPropDescriptions';
 import { PHONE_COUNTRY_PICKER_PART_PROP_DESCRIPTIONS } from './phoneCountryPickerPartPropDescriptions';
 import { PHONE_COUNTRY_PICKER_PROP_DESCRIPTIONS } from './phoneCountryPickerPropDescriptions';
+import { TEXT_AREA_FIELD_PROP_DESCRIPTIONS } from './textAreaFieldPropDescriptions';
 import { SEARCH_INPUT_PROP_DESCRIPTIONS } from './searchInputPropDescriptions';
 import { TEXT_INPUT_PROP_DESCRIPTIONS } from './textInputPropDescriptions';
 import { DATE_PICKER_PROP_DESCRIPTIONS } from './datePickerPropDescriptions';
@@ -625,7 +626,10 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/primitives/input',
     slug: 'input/select',
     partPropDescriptions: SELECT_PART_PROP_DESCRIPTIONS,
-    partPropDefaults: { Trigger: { size: 'md' } },
+    partPropDefaults: {
+      Trigger: { size: 'md' },
+      Icon: { children: '<IconChevronDown />' },
+    },
   },
   {
     name: 'Slider',
@@ -1212,6 +1216,13 @@ export const DOCUMENTED_COMPONENTS = [
       isGridHidden: 'false',
       role: 'group',
     },
+  },
+  {
+    name: 'TextArea',
+    source: 'components/input/TextArea/TextArea.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/text-area',
+    propDescriptions: TEXT_AREA_FIELD_PROP_DESCRIPTIONS,
   },
   {
     name: 'SearchInput',
