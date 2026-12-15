@@ -10,7 +10,7 @@ import {
   type UIMessageStreamWriter,
 } from 'ai';
 import {
-  type InboxSubscriptionEvent,
+  type AgentStreamEvent,
   type ExtendedUIMessage,
   type ExtendedUIMessagePart,
   isSilentInboxMessageParts,
@@ -149,7 +149,7 @@ const getTurnEndEvent = ({
   assistantMessageId: string;
   stopReason: StepDebitResult['stopReason'];
   outcome: InboxTurnOutcome | undefined;
-}): InboxSubscriptionEvent => {
+}): AgentStreamEvent => {
   if (stopReason === 'workspaceAllowance') {
     return { type: 'credits-exhausted', turnId };
   }

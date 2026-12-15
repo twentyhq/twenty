@@ -2,7 +2,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 
 import GraphQLJSON from 'graphql-type-json';
 
-// Typed as JSON because the payload is InboxSubscriptionEvent
+// Typed as JSON because the payload is AgentStreamEvent
 // (a discriminated union defined in twenty-shared).
 @ObjectType('AgentChatEvent')
 export class InboxEventDTO {

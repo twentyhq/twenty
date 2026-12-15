@@ -1,12 +1,14 @@
-import { type InboxSubscriptionEvent } from 'twenty-shared/ai';
+import { type AgentStreamEvent } from 'twenty-shared/ai';
 
 import { createInboxLiveEventFilter } from 'src/engine/metadata-modules/ai/ai-chat/utils/create-inbox-live-event-filter.util';
 
 const EMPTY_CHUNK = { type: 'message-metadata', messageMetadata: {} };
 
-const toChunkEvent = (
-  chunk: Record<string, unknown>,
-): InboxSubscriptionEvent => ({ type: 'stream-chunk', chunk, seq: 1 });
+const toChunkEvent = (chunk: Record<string, unknown>): AgentStreamEvent => ({
+  type: 'stream-chunk',
+  chunk,
+  seq: 1,
+});
 
 describe('createInboxLiveEventFilter', () => {
   it('shows only the text of a reply streamed for another member', async () => {

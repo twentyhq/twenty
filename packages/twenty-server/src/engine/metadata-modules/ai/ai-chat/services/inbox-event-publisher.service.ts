@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { type InboxSubscriptionEvent } from 'twenty-shared/ai';
+import { type AgentStreamEvent } from 'twenty-shared/ai';
 
 import { RedisClientService } from 'src/engine/core-modules/redis-client/redis-client.service';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
@@ -35,7 +35,7 @@ export class InboxEventPublisherService {
   }: {
     threadId: string;
     workspaceId: string;
-    event: InboxSubscriptionEvent;
+    event: AgentStreamEvent;
     // a run channel is followed from before its run starts, so nothing reads catch-up chunks for it
     shouldKeepCatchup?: boolean;
   }): Promise<void> {
@@ -60,8 +60,8 @@ export class InboxEventPublisherService {
     event,
   }: {
     threadId: string;
-    event: InboxSubscriptionEvent;
-  }): Promise<InboxSubscriptionEvent> {
+    event: AgentStreamEvent;
+  }): Promise<AgentStreamEvent> {
     const redis = this.redisClientService.getClient();
     const key = this.getStreamChunksKey(threadId);
 

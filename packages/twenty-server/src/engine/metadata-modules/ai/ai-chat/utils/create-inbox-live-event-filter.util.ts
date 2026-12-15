@@ -1,4 +1,4 @@
-import { type InboxSubscriptionEvent } from 'twenty-shared/ai';
+import { type AgentStreamEvent } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { maskStreamChunkOfTurnActedByOthers } from 'src/engine/metadata-modules/ai/ai-history/utils/mask-stream-chunk-of-turn-acted-by-others.util';
@@ -7,7 +7,7 @@ export const createInboxLiveEventFilter = ({
   isStreamingTurnHidden,
 }: {
   isStreamingTurnHidden: () => Promise<boolean>;
-}): ((event: InboxSubscriptionEvent) => Promise<InboxSubscriptionEvent>) => {
+}): ((event: AgentStreamEvent) => Promise<AgentStreamEvent>) => {
   let isHidden: Promise<boolean> | undefined;
 
   return async (event) => {

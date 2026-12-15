@@ -100,6 +100,7 @@ export type {
 } from './types/AgentResponseSchema';
 export type { AgentRunSummary } from './types/AgentRunSummary';
 export type { AgentRunToolCallLog } from './types/AgentRunToolCallLog';
+export type { AgentStreamEvent } from './types/AgentStreamEvent';
 export type { AgentTriggerPromptDetails } from './types/AgentTriggerPromptDetails';
 export type { AgentTriggerRecordChange } from './types/AgentTriggerRecordChange';
 export type { AiChatAssistantAvatarColor } from './types/AiChatAssistantAvatarColor';
@@ -151,7 +152,6 @@ export type { InboxPreferenceDefinition } from './types/InboxPreferenceDefinitio
 export type { InboxPreferenceScope } from './types/InboxPreferenceScope';
 export type { InboxPushEvent } from './types/InboxPushEvent';
 export type { InboxState } from './types/InboxState';
-export type { InboxSubscriptionEvent } from './types/InboxSubscriptionEvent';
 export type { InboxThreadAttention } from './types/InboxThreadAttention';
 export type { InboxThreadChannelStatus } from './types/InboxThreadChannelStatus';
 export { InboxThreadConversationType } from './types/InboxThreadConversationType';
@@ -210,6 +210,7 @@ export { getInboxWebPushNotificationTag } from './utils/get-inbox-web-push-notif
 export { getLoudestInboxAttentionLevel } from './utils/get-loudest-inbox-attention-level.util';
 export { hasAiRunScopeRepeatedEntries } from './utils/has-ai-run-scope-repeated-entries.util';
 export { inferAiSdkPackage } from './utils/infer-ai-sdk-package.util';
+export { isAgentTurnEndEvent } from './utils/is-agent-turn-end-event.util';
 export { isAiContentRecordingAllowed } from './utils/is-ai-content-recording-allowed.util';
 export { isAiDataPolicyActive } from './utils/is-ai-data-policy-active.util';
 export { isAiEvaluationQuestionType } from './utils/is-ai-evaluation-question-type.util';
@@ -230,7 +231,6 @@ export { isInboxThreadInInbox } from './utils/is-inbox-thread-in-inbox.util';
 export { isInboxThreadInPresetFilter } from './utils/is-inbox-thread-in-preset-filter.util';
 export { isInboxThreadInputNeeded } from './utils/is-inbox-thread-input-needed.util';
 export { isInboxThreadUnread } from './utils/is-inbox-thread-unread.util';
-export { isInboxTurnEndEvent } from './utils/is-inbox-turn-end-event.util';
 export { isNoReplyToolPart } from './utils/is-no-reply-tool-part.util';
 export { isPausingToolPart } from './utils/is-pausing-tool-part.util';
 export { isSilentInboxMessageParts } from './utils/is-silent-inbox-message-parts.util';

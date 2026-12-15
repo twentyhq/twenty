@@ -114,12 +114,12 @@ export type {
   AgentConversationMessage,
 } from '@/sdk/logic-function/agents/types/agent-conversation.type';
 export type {
-  InboxSubscriptionEvent,
-  InboxSubscriptionEvent as AgentChatSubscriptionEvent,
+  AgentStreamEvent,
+  AgentStreamEvent as AgentChatSubscriptionEvent,
 } from 'twenty-shared/ai';
 export {
-  isInboxTurnEndEvent,
-  isInboxTurnEndEvent as isAgentChatTurnEndEvent,
+  isAgentTurnEndEvent,
+  isAgentTurnEndEvent as isAgentChatTurnEndEvent,
 } from 'twenty-shared/ai';
 
 export { ai, type GenerateInput } from '@/sdk/logic-function/ai/ai';

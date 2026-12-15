@@ -380,7 +380,7 @@ can start following it before the first run reaches it.
 
 ```ts src/logic-functions/follow-conversation.ts
 import {
-  isInboxTurnEndEvent,
+  isAgentTurnEndEvent,
   listConversationMessages,
   streamConversation,
 } from 'twenty-sdk/logic-function';
@@ -415,13 +415,13 @@ for await (const event of streamConversation({
   }
 
   // the reply's save, or why it stopped, such as credits-exhausted
-  if (isInboxTurnEndEvent(event)) {
+  if (isAgentTurnEndEvent(event)) {
     abortController.abort();
   }
 }
 ```
 
-- `streamConversation()` yields events of type `InboxSubscriptionEvent`.
+- `streamConversation()` yields events of type `AgentStreamEvent`.
   A `stream-chunk` event carries an AI SDK
   `UIMessageChunk` and a `seq`, and notifications such as `message-persisted`
   (a message was saved: a member's, or the reply, which carries its run's

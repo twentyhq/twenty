@@ -1,4 +1,4 @@
-import { type InboxSubscriptionEvent } from 'twenty-shared/ai';
+import { type AgentStreamEvent } from 'twenty-shared/ai';
 
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import {
@@ -24,7 +24,7 @@ const APPLICATION = {
 type InboxEventPayload = {
   onAgentChatEvent: {
     threadId: string | null;
-    event: InboxSubscriptionEvent;
+    event: AgentStreamEvent;
   };
 };
 
@@ -70,7 +70,7 @@ const buildResolver = () => {
       .mockResolvedValue({ kind: 'thread', channelId: THREAD_ID }),
     createLiveEventFilter: jest
       .fn()
-      .mockReturnValue(async (event: InboxSubscriptionEvent) => event),
+      .mockReturnValue(async (event: AgentStreamEvent) => event),
   };
   const subscriptionService = {
     subscribeToInbox: jest.fn().mockResolvedValue(iterator),
@@ -171,7 +171,7 @@ describe('Shared conversation subscriptions', () => {
     const maskedChunk = { type: 'message-metadata', messageMetadata: {} };
 
     context.conversationAccessService.createLiveEventFilter.mockReturnValue(
-      async (event: InboxSubscriptionEvent) =>
+      async (event: AgentStreamEvent) =>
         event.type === 'stream-chunk'
           ? { ...event, chunk: maskedChunk }
           : event,

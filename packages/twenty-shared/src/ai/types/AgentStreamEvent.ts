@@ -1,7 +1,7 @@
 import { type InboxMessageReactionSummary } from '@/ai/types/InboxMessageReactionSummary';
 
 // Not UIMessageChunk, to keep the `ai` package out of twenty-shared.
-export type InboxSubscriptionEvent =
+export type AgentStreamEvent =
   | { type: 'stream-chunk'; chunk: Record<string, unknown>; seq?: number }
   // turnId is set on the reply that ends a turn, not on a member's message
   | { type: 'message-persisted'; messageId: string; turnId?: string }

@@ -8,7 +8,7 @@ import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-histor
 import { UseGuards, UseInterceptors } from '@nestjs/common';
 import { Args, Subscription } from '@nestjs/graphql';
 
-import { type InboxSubscriptionEvent } from 'twenty-shared/ai';
+import { type AgentStreamEvent } from 'twenty-shared/ai';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -33,7 +33,7 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 type InboxEventPayload = {
   onAgentChatEvent: {
     threadId: string | null;
-    event: InboxSubscriptionEvent;
+    event: AgentStreamEvent;
   };
 };
 

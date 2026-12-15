@@ -1,10 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { isUndefined } from '@sniptt/guards';
-import {
-  type InboxSubscriptionEvent,
-  type AgentRunSummary,
-} from 'twenty-shared/ai';
+import { type AgentStreamEvent, type AgentRunSummary } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
@@ -433,7 +430,7 @@ export class AgentRunContinuationService {
   }: {
     workspaceId: string;
     threadId: string;
-    event: InboxSubscriptionEvent;
+    event: AgentStreamEvent;
   }): Promise<void> {
     await this.eventPublisherService
       .publish({ workspaceId, threadId, event })

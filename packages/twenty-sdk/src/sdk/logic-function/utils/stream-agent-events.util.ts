@@ -1,5 +1,5 @@
 import { isArray, isNonEmptyString, isObject, isString } from '@sniptt/guards';
-import { type InboxSubscriptionEvent } from 'twenty-shared/ai';
+import { type AgentStreamEvent } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getApplicationApiConfigOrThrow } from '@/sdk/logic-function/utils/get-application-api-config-or-throw.util';
@@ -7,7 +7,7 @@ import { getApplicationApiConfigOrThrow } from '@/sdk/logic-function/utils/get-a
 type ServerSentEvent =
   | { type: 'complete' }
   | { type: 'errors'; messages: string[] }
-  | { type: 'event'; event: InboxSubscriptionEvent }
+  | { type: 'event'; event: AgentStreamEvent }
   | null;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -21,9 +21,8 @@ const toErrorMessages = (errors: unknown[]): string[] =>
   );
 
 // only the type is checked, so a field a newer server adds never fails an older SDK
-const isInboxSubscriptionEvent = (
-  event: unknown,
-): event is InboxSubscriptionEvent => isRecord(event) && isString(event.type);
+const isAgentStreamEvent = (event: unknown): event is AgentStreamEvent =>
+  isRecord(event) && isString(event.type);
 
 // GraphQL over server-sent events: one `next` event per result, then `complete`
 const parseServerSentEventOrThrow = ({
@@ -64,7 +63,7 @@ const parseServerSentEventOrThrow = ({
       ? result.data.onAgentChatEvent.event
       : undefined;
 
-  if (!isInboxSubscriptionEvent(event)) {
+  if (!isAgentStreamEvent(event)) {
     throw new Error(`${caller}() failed: unexpected result ${data}`);
   }
 
@@ -82,7 +81,7 @@ const readFailedResponseMessage = async (response: Response) => {
 };
 
 // yields the events of an onAgentChatEvent subscription; an abort ends it quietly, a dropped connection throws
-export async function* streamInboxEvents({
+export async function* streamAgentEvents({
   query,
   variables,
   caller,
@@ -97,7 +96,7 @@ export async function* streamInboxEvents({
   isActingAsCaller?: boolean;
   // appended to the error a dropped connection throws, for callers that can resume
   closedEarlyAdvice?: string;
-}): AsyncGenerator<InboxSubscriptionEvent> {
+}): AsyncGenerator<AgentStreamEvent> {
   const { apiUrl, accessToken } = getApplicationApiConfigOrThrow({
     caller,
     isActingAsCaller,

@@ -1,7 +1,7 @@
-import { type InboxSubscriptionEvent } from '@/ai/types/InboxSubscriptionEvent';
-import { isInboxTurnEndEvent } from '@/ai/utils/is-inbox-turn-end-event.util';
+import { type AgentStreamEvent } from '@/ai/types/AgentStreamEvent';
+import { isAgentTurnEndEvent } from '@/ai/utils/is-agent-turn-end-event.util';
 
-const TURN_END_EVENTS: InboxSubscriptionEvent[] = [
+const TURN_END_EVENTS: AgentStreamEvent[] = [
   { type: 'message-persisted', messageId: 'message-id', turnId: 'turn-id' },
   { type: 'stream-ended' },
   { type: 'run-finished', turnId: 'turn-id' },
@@ -9,14 +9,14 @@ const TURN_END_EVENTS: InboxSubscriptionEvent[] = [
   { type: 'stream-error', code: 'STREAM_ERROR', message: 'Failed' },
 ];
 
-describe('isInboxTurnEndEvent', () => {
+describe('isAgentTurnEndEvent', () => {
   it.each(TURN_END_EVENTS)('ends the turn on $type', (event) => {
-    expect(isInboxTurnEndEvent(event)).toBe(true);
+    expect(isAgentTurnEndEvent(event)).toBe(true);
   });
 
   it('does not end a turn on a message a member saved, which has no turn', () => {
     expect(
-      isInboxTurnEndEvent({
+      isAgentTurnEndEvent({
         type: 'message-persisted',
         messageId: 'message-id',
       }),
@@ -24,9 +24,9 @@ describe('isInboxTurnEndEvent', () => {
   });
 
   it('does not end a turn on a chunk or a keepalive', () => {
-    expect(isInboxTurnEndEvent({ type: 'keepalive' })).toBe(false);
+    expect(isAgentTurnEndEvent({ type: 'keepalive' })).toBe(false);
     expect(
-      isInboxTurnEndEvent({
+      isAgentTurnEndEvent({
         type: 'stream-chunk',
         chunk: { type: 'text-delta' },
       }),
