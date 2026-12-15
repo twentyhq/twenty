@@ -3503,6 +3503,7 @@ export interface Query {
     billingPortalSession: BillingSession
     calendarChannels: PublicCalendarChannel[]
     callRecordingIdForCalendarEvent?: Scalars['UUID']
+    callRecordingIdForCall?: Scalars['UUID']
     chatMessages: AgentMessage[]
     chatStreamCatchupChunks: ChatStreamCatchupChunks
     chatThread: AgentChatThread
@@ -8780,6 +8781,7 @@ export interface QueryGenqlSelection{
     billingPortalSession?: (BillingSessionGenqlSelection & { __args?: {forPaymentMethodUpdate?: (Scalars['Boolean'] | null), returnUrlPath?: (Scalars['String'] | null)} })
     calendarChannels?: PublicCalendarChannelGenqlSelection
     callRecordingIdForCalendarEvent?: { __args: {calendarEventId: Scalars['UUID']} }
+    callRecordingIdForCall?: { __args: {callId: Scalars['UUID']} }
     chatMessages?: (AgentMessageGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatStreamCatchupChunks?: (ChatStreamCatchupChunksGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatThread?: (AgentChatThreadGenqlSelection & { __args: {id: Scalars['UUID']} })
@@ -9296,7 +9298,7 @@ export interface SendEmailViaDomainOutputGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface SendInboxMessageInput {idempotencyKey: Scalars['String'],inboxChannelUniversalIdentifier?: (Scalars['UUID'] | null),text: Scalars['String'],threadKey: Scalars['String'],title: Scalars['String'],toolCall?: (Scalars['JSON'] | null),toolCalls?: (Scalars['JSON'][] | null),workspaceMemberIds?: (Scalars['UUID'][] | null)}
+export interface SendInboxMessageInput {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null),idempotencyKey: Scalars['String'],inboxChannelUniversalIdentifier?: (Scalars['UUID'] | null),text: Scalars['String'],threadKey: Scalars['String'],title: Scalars['String'],toolCall?: (Scalars['JSON'] | null),toolCalls?: (Scalars['JSON'][] | null),workspaceMemberIds?: (Scalars['UUID'][] | null)}
 
 export interface SendInboxMessageResultGenqlSelection{
     threadId?: boolean | number

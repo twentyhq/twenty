@@ -5,7 +5,7 @@ WhatsApp accounts are connected through [Unipile](https://www.unipile.com) (API 
 ## Prerequisites
 
 - Node.js (version in `.nvmrc`) and Yarn 4
-- A Twenty server on 2.64 or later
+- A Twenty server on 2.72 or later
 - A Unipile application on [dashboardv2.unipile.com](https://dashboardv2.unipile.com)
 - A public HTTPS URL reaching the Twenty server, so Unipile can deliver webhooks (a tunnel such as `cloudflared tunnel --url http://localhost:3000` in development)
 
@@ -34,11 +34,13 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 | Connect | `whatsapp-authorize`, `whatsapp-callback` | Sends the member to Unipile's hosted page, restricted to the QR code they scan from WhatsApp → Linked devices, then confirms the account it returns |
 | On connect | `whatsapp-on-connect` | Creates a private message channel on the member's phone number, matched on the Person **Phones** field and bound to the `whatsapp-messaging` provider, and routes the Unipile account's webhooks to this workspace |
 | Webhook | `whatsapp-webhook-resolver` | Checks the `unipile-signature` header and dispatches the event to the workspace that connected the account |
-| New message, read receipt | `whatsapp-handle-webhook-event` | Ingests the message into the member's channel and emits the **WhatsApp Message Received** and **WhatsApp Message Read** triggers; flags the connection when the device is unlinked from the phone; imports the history again once WhatsApp has handed it over |
+| New message, read receipt | `whatsapp-handle-webhook-event` | Ingests the message into the member's channel and emits the **WhatsApp Message Received** and **WhatsApp Message Read** triggers; flags the connection when the device is unlinked from the phone (a transient Unipile error only shows the interrupted banner); imports the history again once WhatsApp has handed it over |
 | Connection check | `whatsapp-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `whatsapp-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
 | Upgrade | `whatsapp-post-install` | Keeps connections that never saved an import policy on the default they had: **All chats** before 0.2.0, **Contacts only** before 1.2.0 |
 | Disconnect, uninstall | `whatsapp-on-disconnect`, `whatsapp-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
+| Failed removal | `whatsapp-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day |
+| History import | `whatsapp-refresh-history-import` | Checks a running import every 10 minutes while nobody has the settings open: queues lost conversations again and records the run as finished |
 
 Participants are identified by their phone number, read from the `public_identifier` Unipile exposes or from a `…@s.whatsapp.net` id. Participants WhatsApp only identifies by a `…@lid` id have no known number and are left out.
 

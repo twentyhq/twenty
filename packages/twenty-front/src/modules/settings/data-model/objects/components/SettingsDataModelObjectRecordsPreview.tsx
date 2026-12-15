@@ -53,7 +53,7 @@ export const SettingsDataModelObjectRecordsPreview = ({
     labelIdentifierFieldMetadataItem,
   });
 
-  const { records } = useFindManyRecords({
+  const { records, loading } = useFindManyRecords({
     objectNameSingular: objectMetadataItem.nameSingular,
     limit: PREVIEW_RECORD_COUNT,
     recordGqlFields: {
@@ -71,7 +71,7 @@ export const SettingsDataModelObjectRecordsPreview = ({
     },
   });
 
-  if (records.length === 0) {
+  if (!loading && records.length === 0) {
     return fallback;
   }
 

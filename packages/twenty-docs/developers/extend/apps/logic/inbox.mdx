@@ -151,6 +151,26 @@ await sendInboxMessage({
 - A conversation started with no member has no owner. Later sends cannot add members to it (they fail with `THREAD_NOT_FOUND`), and its mentions notify no one, so name the members on the first send if they should hear about it.
 - The caller needs access to the channel, through one of its roles or a role that can access every channel; otherwise the call fails with `CHAT_CHANNEL_NOT_FOUND` and writes nothing.
 
+## Assigning a conversation
+
+Pass `assigneeWorkspaceMemberId` to assign a new conversation to a member, as a teammate would from the inbox.
+
+```ts src/logic-functions/notify-review.ts
+await sendInboxMessage({
+  inboxChannelUniversalIdentifier: FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER,
+  assigneeWorkspaceMemberId: reviewer.id,
+  threadKey: `pull-request-${pullRequest.number}`,
+  idempotencyKey: `pull-request-${pullRequest.number}-ready`,
+  title: pullRequest.title,
+  text: 'Ready for review.',
+});
+```
+
+- A send assigns the conversation only while it has no assignee. Once someone is assigned, later sends under the same key leave the assignee as it is, so they never undo a member's reassignment. If a member unassigns it, the next send that passes an assignee assigns it again.
+- The assignee does not need to be in `workspaceMemberIds`. The conversation comes to their inbox unread, and they follow it without being able to unsubscribe while it is assigned to them.
+- An assignee who cannot reply, for example without the `AI` permission, fails the call with `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY`, and nothing is written.
+- When the assignee marks a channel conversation done in their own inbox, it is marked done in the channel too.
+
 ## Mentions and record references
 
 The inbox renders reference tokens in `text` as chips. Write them with these helpers rather than by hand:

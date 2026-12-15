@@ -14,7 +14,7 @@ export type CallSyncFields = {
   direction: CallDirection;
   status: CallStatus;
   startedAt: string | null;
-  answeredAt: string | null;
+  answeredAt?: string;
   endedAt: string | null;
   externalId: string;
   applicationId: string;
