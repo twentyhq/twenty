@@ -700,10 +700,11 @@ msgstr "選取篩選器需要有效的來源欄位"
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "選取篩選器的來源欄位必須是選取或多重選取欄位"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "需要已登入的聊天。"
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr ""
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -1933,7 +1934,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "再次套用或發佈應用程式，以還原其應用程式來源。"
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "在其原始聊天中核准此草稿。"
 
@@ -3605,6 +3606,11 @@ msgstr "選擇日期或日期時間欄位。"
 msgid "Choose a many-to-one relation field."
 msgstr "選擇一個多對一關聯欄位。"
 
+#. js-lingui-id: iRjTN5
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a number, currency or rating field."
+msgstr ""
+
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a relation field pointing to the filter's object."
@@ -3961,7 +3967,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "元件建置超過 {maximumOutputMegabytes} MB 的輸出限制。"
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "找不到元件草稿或草稿已過期。"
 
@@ -6921,7 +6927,7 @@ msgid "Filter value is not valid for this operand"
 msgstr "此運算元的篩選值無效"
 
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "不支援透過此關聯進行篩選或排序。"
 
@@ -11163,6 +11169,11 @@ msgstr "只有從本機來源同步的應用程式可以匯出。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "Only count, sum, average, min and max can aggregate related records"
 msgstr "只有計數、總和、平均、最小值和最大值可以彙總相關記錄"
+
+#. js-lingui-id: zs/Ozz
+#: src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service.ts
+msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
+msgstr ""
 
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
@@ -16502,7 +16513,7 @@ msgid "This draft is being updated. Try again."
 msgstr "此草稿正在更新。請再試一次。"
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "此草稿已被取代、儲存，或屬於另一個聊天。請開始新的草稿。"
 

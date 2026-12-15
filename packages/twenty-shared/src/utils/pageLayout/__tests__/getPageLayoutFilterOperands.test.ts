@@ -25,4 +25,12 @@ describe('getPageLayoutFilterOperands', () => {
       ViewFilterOperand.IS_NOT_EMPTY,
     ]);
   });
+
+  it('should offer is, at least and at most on number filters', () => {
+    expect(getPageLayoutFilterOperands('NUMBER')).toEqual([
+      ViewFilterOperand.IS,
+      ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+      ViewFilterOperand.LESS_THAN_OR_EQUAL,
+    ]);
+  });
 });

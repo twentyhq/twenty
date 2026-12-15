@@ -105,6 +105,13 @@ const buildDateFilter = () => ({
   type: PageLayoutFilterType.DATE,
 });
 
+const buildNumberFilter = () => ({
+  id: v4(),
+  label: 'Amount',
+  position: 0,
+  type: PageLayoutFilterType.NUMBER,
+});
+
 const buildSelectFilter = (fieldMetadataId: string) => ({
   id: v4(),
   label: 'Stage',
@@ -231,6 +238,7 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
     buildDateFilter,
     buildSelectFilter,
     buildRelationFilter,
+    buildNumberFilter,
     buildLayoutInput,
     createTestDashboardLayout,
     getLayoutInput,
