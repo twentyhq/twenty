@@ -9,6 +9,7 @@ import { LINKEDIN_SETTINGS_ROUTE_PATHS } from 'src/constants/linkedin-settings-r
 import { LINKEDIN_LIST_CHATS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { buildLinkedinChatOption } from 'src/logic-functions/utils/build-linkedin-chat-option.util';
 import { findOwnLinkedinConnections } from 'src/logic-functions/utils/find-own-linkedin-connections.util';
+import { withLinkedinChatCounterpart } from 'src/logic-functions/utils/with-linkedin-chat-counterpart.util';
 import { type LinkedinChatOptionsPage } from 'src/types/linkedin-chat-options-page.type';
 import { listMostRecentUnipileChats } from 'src/unipile/utils/list-most-recent-unipile-chats.util';
 import { listUnipileInboxIds } from 'src/unipile/utils/list-unipile-inbox-ids.util';
@@ -37,18 +38,42 @@ export const linkedinListChatsHandler = async (
   }
 
   const limit = getRequestedChatCount(routePayload.body?.limit);
+  const deadlineAtMs =
+    Date.now() +
+    LINKEDIN_LIST_CHATS_TIMEOUT_SECONDS * 1000 -
+    LINKEDIN_LIST_CHATS_DEADLINE_MARGIN_MILLISECONDS;
   const chats = await listMostRecentUnipileChats({
     accountId: unipileAccountId,
     inboxIds: await listUnipileInboxIds(unipileAccountId),
     limit,
-    deadlineAtMs:
-      Date.now() +
-      LINKEDIN_LIST_CHATS_TIMEOUT_SECONDS * 1000 -
-      LINKEDIN_LIST_CHATS_DEADLINE_MARGIN_MILLISECONDS,
+    deadlineAtMs,
   });
+  const deadlineTimer = new AbortController();
+  const deadlineReached = new Promise<undefined>((resolve) => {
+    const deadlineTimeoutId = setTimeout(
+      () => resolve(undefined),
+      Math.max(deadlineAtMs - Date.now(), 0),
+    );
+
+    deadlineTimer.signal.addEventListener('abort', () =>
+      clearTimeout(deadlineTimeoutId),
+    );
+  });
+  // A name lookup still running at the deadline must not cost the whole list
+  const chatsWithCounterpart = await Promise.all(
+    chats.map(
+      async (chat) =>
+        (await Promise.race([
+          withLinkedinChatCounterpart({ chat, unipileAccountId, deadlineAtMs }),
+          deadlineReached,
+        ])) ?? chat,
+    ),
+  );
+
+  deadlineTimer.abort();
 
   return {
-    chats: chats.map(buildLinkedinChatOption),
+    chats: chatsWithCounterpart.map(buildLinkedinChatOption),
     hasMore: chats.length === limit && limit < LINKEDIN_CHAT_OPTIONS_MAX_COUNT,
   };
 };

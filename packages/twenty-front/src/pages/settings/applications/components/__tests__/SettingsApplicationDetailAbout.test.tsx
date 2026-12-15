@@ -7,16 +7,8 @@ import { type DeveloperLinks } from '@/settings/applications/components/Settings
 import { SettingsApplicationDetailAbout } from '~/pages/settings/applications/components/SettingsApplicationDetailAbout';
 
 jest.mock('@/ai-chat/message-content/components/LazyMarkdownRenderer', () => ({
-  LazyMarkdownRenderer: ({
-    text,
-    noImage,
-  }: {
-    text: string;
-    noImage?: boolean;
-  }) => (
-    <div data-testid="markdown-renderer" data-no-image={noImage}>
-      {text}
-    </div>
+  LazyMarkdownRenderer: ({ text }: { text: string }) => (
+    <div data-testid="markdown-renderer">{text}</div>
   ),
 }));
 
@@ -141,10 +133,6 @@ describe('SettingsApplicationDetailAbout', () => {
 
     expect(screen.getByTestId('markdown-renderer')).toHaveTextContent(
       'Enhance your workspace with automated data intelligence.',
-    );
-    expect(screen.getByTestId('markdown-renderer')).toHaveAttribute(
-      'data-no-image',
-      'true',
     );
   });
 

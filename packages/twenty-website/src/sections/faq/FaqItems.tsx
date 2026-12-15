@@ -16,6 +16,7 @@ import {
   radius,
   spacing,
   DURATION,
+  FOCUS_RING,
 } from '@/tokens';
 
 import { type FaqQuestion } from './faq.data';
@@ -121,8 +122,7 @@ const RowTrigger = styled.button`
   width: 100%;
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 
   &:hover [data-question] {
