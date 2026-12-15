@@ -79,6 +79,7 @@ export type ValidatableWorkflowTrigger = {
   settings?: {
     input?: unknown;
     outputSchema?: unknown;
+    eventName?: unknown;
     filter?: unknown;
   } | null;
   nextStepIds?: string[] | null;

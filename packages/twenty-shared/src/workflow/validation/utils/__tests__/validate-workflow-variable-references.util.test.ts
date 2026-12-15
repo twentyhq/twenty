@@ -291,45 +291,46 @@ describe('validateWorkflowVariableReferences', () => {
       },
     );
 
-    const RECORD_EVENT_OUTPUT_SCHEMA = {
-      properties: {
-        isLeaf: false,
-        value: {
-          after: {
-            isLeaf: false,
-            value: {
-              city: { isLeaf: true, type: 'string', label: 'City' },
-            },
-          },
-        },
-      },
-    };
-
     const triggerFilterWorkflow = ({
       type,
+      eventName,
       stepOutputKey,
-      outputSchema = {},
     }: {
       type: 'DATABASE_EVENT' | 'APP_EVENT';
+      eventName?: string;
       stepOutputKey: string;
-      outputSchema?: unknown;
     }): ValidatableWorkflow => ({
       trigger: {
         type,
         nextStepIds: [],
-        settings: { outputSchema, filter: filterWith(stepOutputKey) },
+        settings: {
+          eventName,
+          outputSchema: {},
+          filter: filterWith(stepOutputKey),
+        },
       },
       steps: [],
     });
 
     it.each([
-      ['DATABASE_EVENT', '"{{trigger.properties.after.city}}"'],
-      ['APP_EVENT', '"{{trigger.properties.city}}"'],
+      [
+        'DATABASE_EVENT',
+        'company.created',
+        '"{{trigger.properties.after.city}}"',
+      ],
+      [
+        'DATABASE_EVENT',
+        'company.deleted',
+        '"{{trigger.properties.before.city}}"',
+      ],
+      ['APP_EVENT', undefined, '"{{trigger.properties.city}}"'],
     ] as const)(
-      'should point a literal %s trigger filter to where its fields live',
-      (type, expectedVariable) => {
+      'should point a literal %s %s trigger filter to where its fields live',
+      (type, eventName, expectedVariable) => {
         expect(
-          getIssues(triggerFilterWorkflow({ type, stepOutputKey: 'city' })),
+          getIssues(
+            triggerFilterWorkflow({ type, eventName, stepOutputKey: 'city' }),
+          ),
         ).toEqual([
           expect.objectContaining({
             code: 'STEP_FILTER_NOT_A_VARIABLE',
@@ -338,22 +339,68 @@ describe('validateWorkflowVariableReferences', () => {
         ]);
       },
     );
+  });
 
-    it('should check trigger filter variables against the trigger output', () => {
-      const issueCodes = (stepOutputKey: string) =>
-        getIssues(
-          triggerFilterWorkflow({
-            type: 'DATABASE_EVENT',
-            stepOutputKey,
-            outputSchema: RECORD_EVENT_OUTPUT_SCHEMA,
-          }),
-        ).map((issue) => issue.code);
+  describe('trigger filter', () => {
+    const buildWorkflowWithTriggerFilter = (
+      stepOutputKey: string,
+    ): ValidatableWorkflow => ({
+      trigger: {
+        type: 'DATABASE_EVENT',
+        name: 'Record is created',
+        nextStepIds: ['s1'],
+        settings: {
+          outputSchema: OUTPUT_SCHEMA,
+          filter: {
+            stepFilterGroups: [{ id: 'g1', logicalOperator: 'AND' }],
+            stepFilters: [
+              {
+                id: 'f1',
+                type: 'TEXT',
+                stepOutputKey,
+                operand: 'IS',
+                value: 'John',
+                stepFilterGroupId: 'g1',
+              },
+            ],
+          },
+        },
+      },
+      steps: [
+        {
+          id: 's1',
+          type: 'HTTP_REQUEST',
+          settings: { outputSchema: OUTPUT_SCHEMA },
+        },
+      ],
+    });
 
-      expect(issueCodes('{{trigger.properties.after.city}}')).toEqual([]);
-      expect(issueCodes('{{trigger.city}}')).toEqual([
-        'VARIABLE_PATH_NOT_FOUND',
-      ]);
-      expect(issueCodes('{{code.isGoogle}}')).toEqual([
+    it('should accept a path found in the trigger output schema', () => {
+      expect(
+        getCodes(buildWorkflowWithTriggerFilter('{{trigger.name}}')),
+      ).toEqual([]);
+    });
+
+    it('should flag a path missing from the trigger output schema', () => {
+      const workflow = buildWorkflowWithTriggerFilter('{{trigger.isGoogle}}');
+      const [issue] = validateWorkflowVariableReferences({
+        workflow,
+        graph: buildWorkflowGraph(workflow),
+        stepsById: new Map(
+          (workflow.steps ?? []).map((step) => [step.id, step]),
+        ),
+      });
+
+      expect(issue).toMatchObject({
+        code: 'VARIABLE_PATH_NOT_FOUND',
+        stepId: 'trigger',
+        path: 'trigger.isGoogle',
+      });
+      expect(issue?.message).toContain('Record is created');
+    });
+
+    it('should flag a reference to a step, which runs after the trigger', () => {
+      expect(getCodes(buildWorkflowWithTriggerFilter('{{s1.name}}'))).toEqual([
         'VARIABLE_NOT_UPSTREAM',
       ]);
     });

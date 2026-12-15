@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **`response` on the dispatch a server route resolver returns.** Set it to a `Response` and Twenty sends it to the caller in place of `{ queued: true }` once the target is queued, for providers that reject an acknowledgement body they do not recognize. Give it a `2xx` status. Requires Twenty 2.73.
+
 - **`logoUrl` on the connections returned by `listConnections` and `getConnection`.** The absolute URL of the connection provider's `logo`, or `null` when the provider declares none. Both calls now always request it, so from this SDK version `listConnections` and `getConnection` require Twenty 2.72.
 
 - **`useToolCallApproval()` in `twenty-sdk/front-component`.** A tool's front component now draws the whole approval card, buttons included, and answers with `approve(arguments?)` or `reject()`. `canAnswer` and `pendingDecision` drive the buttons' disabled and loading states. Use `ApprovalCard` from `twenty-ui/components/feedback` to match the built-in cards. Once the call is decided, the chat shows the decision, the arguments and any feedback or error instead of the component, and the tool's result stays in the agent's reply. Requires Twenty 2.67.

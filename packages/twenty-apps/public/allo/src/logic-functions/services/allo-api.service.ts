@@ -16,7 +16,7 @@ import {
 } from 'src/logic-functions/utils/is-json-record.util';
 
 type AlloRequest = {
-  method: 'GET' | 'POST' | 'DELETE';
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
   path: string;
   body?: JsonRecord;
 };
@@ -194,6 +194,20 @@ export class AlloApiService {
     }
 
     return { id: data.id, signingSecret: data.signing_secret };
+  }
+
+  async updateWebhookTopicsOrThrow({
+    webhookId,
+    topics,
+  }: {
+    webhookId: string;
+    topics: string[];
+  }): Promise<void> {
+    await this.requestDataOrThrow({
+      method: 'PUT',
+      path: getWebhookPath(webhookId),
+      body: { topics },
+    });
   }
 
   async deleteWebhooksOrThrow(webhookIds: string[]): Promise<void> {

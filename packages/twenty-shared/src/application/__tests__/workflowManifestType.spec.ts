@@ -700,6 +700,31 @@ describe('workflow manifest database event trigger', () => {
     );
   });
 
+  it('points a literal filter on a deleted record to the record before deletion', () => {
+    const result = workflowManifestSchema.safeParse(
+      withDatabaseEvent({
+        objectUniversalIdentifier: OBJECT_ID,
+        action: 'deleted',
+        filter: {
+          stepFilterGroups: [{ id: 'group', logicalOperator: 'AND' }],
+          stepFilters: [
+            {
+              id: 'filter',
+              type: 'TEXT',
+              stepOutputKey: 'status',
+              operand: 'IS',
+              value: 'open',
+              stepFilterGroupId: 'group',
+            },
+          ],
+        },
+      }),
+    );
+    expect(result.error?.issues[0]?.message).toContain(
+      '"{{trigger.properties.before.status}}"',
+    );
+  });
+
   it('only watches fields on update events', () => {
     const result = workflowManifestSchema.safeParse(
       withDatabaseEvent({

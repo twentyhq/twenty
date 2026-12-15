@@ -41,6 +41,11 @@ export const workflowManifestSchema = z
         type: trigger.type,
         nextStepIds: trigger.nextStepIds,
         settings: {
+          // only the action suffix is read, to tell before from after
+          eventName:
+            trigger.type === 'DATABASE_EVENT'
+              ? `${trigger.settings.objectUniversalIdentifier}.${trigger.settings.action}`
+              : undefined,
           filter:
             trigger.type === 'DATABASE_EVENT' || trigger.type === 'APP_EVENT'
               ? trigger.settings.filter

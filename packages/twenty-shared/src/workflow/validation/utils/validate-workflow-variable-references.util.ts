@@ -1,4 +1,9 @@
-import { isNonEmptyArray, isNonEmptyString, isObject } from '@sniptt/guards';
+import {
+  isNonEmptyArray,
+  isNonEmptyString,
+  isObject,
+  isString,
+} from '@sniptt/guards';
 
 import { isDefined } from '@/utils';
 import { TRIGGER_STEP_ID } from '@/workflow/constants/TriggerStepId';
@@ -31,103 +36,81 @@ const getStepVariableInput = (step: ValidatableWorkflowStep): unknown => {
   return step.settings.input.logicFunctionInput;
 };
 
-const getStepFilterOutputKey = (stepFilter: unknown): unknown => {
-  if (!isObject(stepFilter) || !('stepOutputKey' in stepFilter)) {
-    return undefined;
+const getStepsReferencingVariables = (
+  workflow: ValidatableWorkflow,
+): ValidatableWorkflowStep[] => {
+  const triggerFilter = workflow.trigger?.settings?.filter;
+
+  if (!isDefined(triggerFilter)) {
+    return workflow.steps ?? [];
   }
 
-  return stepFilter.stepOutputKey;
+  return [
+    {
+      id: TRIGGER_STEP_ID,
+      name: workflow.trigger?.name ?? 'Trigger',
+      type: workflow.trigger?.type ?? TRIGGER_STEP_ID,
+      settings: { input: triggerFilter },
+    },
+    ...(workflow.steps ?? []),
+  ];
 };
 
-const getStepFilterOutputKeys = (filter: unknown): unknown[] => {
+// a filter reads stepOutputKey only from a lone {{ }} reference; anything else is compared as that text
+const findLiteralStepOutputKeys = (input: unknown): string[] => {
   if (
-    !isObject(filter) ||
-    !('stepFilters' in filter) ||
-    !Array.isArray(filter.stepFilters)
+    !isObject(input) ||
+    !('stepFilters' in input) ||
+    !Array.isArray(input.stepFilters)
   ) {
     return [];
   }
 
-  return filter.stepFilters.map(getStepFilterOutputKey);
+  return input.stepFilters
+    .map((stepFilter: unknown) =>
+      isObject(stepFilter) && 'stepOutputKey' in stepFilter
+        ? stepFilter.stepOutputKey
+        : undefined,
+    )
+    .filter(
+      (stepOutputKey): stepOutputKey is string =>
+        isNonEmptyString(stepOutputKey) &&
+        !isStandaloneVariableString(stepOutputKey),
+    );
 };
 
-// a filter reads stepOutputKey only from a lone {{ }} reference; anything else is compared as that text
-const findLiteralStepOutputKeys = (filter: unknown): string[] =>
-  getStepFilterOutputKeys(filter).filter(
-    (stepOutputKey): stepOutputKey is string =>
-      isNonEmptyString(stepOutputKey) &&
-      !isStandaloneVariableString(stepOutputKey),
-  );
+const getTriggerFilterVariablePrefix = (
+  trigger: ValidatableWorkflowTrigger | null | undefined,
+): string => {
+  if (trigger?.type === 'APP_EVENT') {
+    return `${TRIGGER_STEP_ID}.properties`;
+  }
 
-const TRIGGER_FILTER_VARIABLE_PREFIX_BY_TYPE: Record<string, string> = {
-  DATABASE_EVENT: `${TRIGGER_STEP_ID}.properties.after`,
-  APP_EVENT: `${TRIGGER_STEP_ID}.properties`,
+  if (trigger?.type !== 'DATABASE_EVENT') {
+    return TRIGGER_STEP_ID;
+  }
+
+  const eventName = trigger.settings?.eventName;
+  const isRecordGone =
+    isString(eventName) && /\.(deleted|destroyed)$/.test(eventName);
+
+  return `${TRIGGER_STEP_ID}.properties.${isRecordGone ? 'before' : 'after'}`;
 };
 
 const buildLiteralStepOutputKeyIssue = ({
-  owner,
+  step,
   stepOutputKey,
   variablePrefix,
-  stepId,
 }: {
-  owner: string;
+  step: ValidatableWorkflowStep;
   stepOutputKey: string;
   variablePrefix: string;
-  stepId?: string;
 }): WorkflowValidationIssue => ({
   severity: 'error',
   code: 'STEP_FILTER_NOT_A_VARIABLE',
-  message: `${owner} has a condition on "${stepOutputKey}", which is compared as the literal text "${stepOutputKey}", not read from a variable: set stepOutputKey to a variable such as "{{${variablePrefix}.${stepOutputKey}}}".`,
-  ...(isDefined(stepId) ? { stepId } : {}),
+  message: `Step "${step.name ?? step.id}" has a condition on "${stepOutputKey}", which is compared as the literal text "${stepOutputKey}", not read from a variable: set stepOutputKey to a variable such as "{{${variablePrefix}.${stepOutputKey}}}".`,
+  stepId: step.id,
 });
-
-const validateTriggerFilterReferences = (
-  trigger: ValidatableWorkflowTrigger,
-): WorkflowValidationIssue[] => {
-  const filter = trigger.settings?.filter;
-  const issues: WorkflowValidationIssue[] = findLiteralStepOutputKeys(
-    filter,
-  ).map((stepOutputKey) =>
-    buildLiteralStepOutputKeyIssue({
-      owner: 'The trigger filter',
-      stepOutputKey,
-      variablePrefix:
-        TRIGGER_FILTER_VARIABLE_PREFIX_BY_TYPE[trigger.type ?? ''] ??
-        TRIGGER_STEP_ID,
-    }),
-  );
-
-  for (const variable of extractVariablesFromInput(filter)) {
-    const pathSegments = parseVariablePath(variable);
-    const referencedStepId = pathSegments[0];
-
-    if (referencedStepId !== TRIGGER_STEP_ID) {
-      issues.push({
-        severity: 'error',
-        code: isDefined(referencedStepId)
-          ? 'VARIABLE_NOT_UPSTREAM'
-          : 'VARIABLE_INVALID_PATH',
-        message: `The trigger filter references variable "{{${variable}}}", but a trigger filter can only read the trigger's own output, e.g. "{{${TRIGGER_STEP_ID}.property}}".`,
-        path: variable,
-      });
-      continue;
-    }
-
-    issues.push(
-      ...validateVariablePathAgainstOutputSchema({
-        owner: 'The trigger filter',
-        variable,
-        pathSegments,
-        referencedStepId,
-        isTriggerReference: true,
-        trigger,
-        stepsById: new Map(),
-      }),
-    );
-  }
-
-  return issues;
-};
 
 export const validateWorkflowVariableReferences = ({
   workflow,
@@ -141,19 +124,15 @@ export const validateWorkflowVariableReferences = ({
   const issues: WorkflowValidationIssue[] = [];
   const stepIds = new Set(workflow.steps?.map((step) => step.id) ?? []);
 
-  if (isDefined(workflow.trigger)) {
-    issues.push(...validateTriggerFilterReferences(workflow.trigger));
-  }
+  for (const step of getStepsReferencingVariables(workflow)) {
+    const variablePrefix =
+      step.id === TRIGGER_STEP_ID
+        ? getTriggerFilterVariablePrefix(workflow.trigger)
+        : '<step-id>';
 
-  for (const step of workflow.steps ?? []) {
     issues.push(
       ...findLiteralStepOutputKeys(step.settings?.input).map((stepOutputKey) =>
-        buildLiteralStepOutputKeyIssue({
-          owner: `Step "${step.name ?? step.id}"`,
-          stepOutputKey,
-          variablePrefix: 'stepId',
-          stepId: step.id,
-        }),
+        buildLiteralStepOutputKeyIssue({ step, stepOutputKey, variablePrefix }),
       ),
     );
 
@@ -212,8 +191,7 @@ export const validateWorkflowVariableReferences = ({
 
       issues.push(
         ...validateVariablePathAgainstOutputSchema({
-          owner: `Step "${step.name ?? step.id}"`,
-          stepId: step.id,
+          step,
           variable,
           pathSegments,
           referencedStepId,
@@ -229,8 +207,7 @@ export const validateWorkflowVariableReferences = ({
 };
 
 const validateVariablePathAgainstOutputSchema = ({
-  owner,
-  stepId,
+  step,
   variable,
   pathSegments,
   referencedStepId,
@@ -238,8 +215,7 @@ const validateVariablePathAgainstOutputSchema = ({
   trigger,
   stepsById,
 }: {
-  owner: string;
-  stepId?: string;
+  step: ValidatableWorkflowStep;
   variable: string;
   pathSegments: string[];
   referencedStepId: string;
@@ -301,8 +277,8 @@ const validateVariablePathAgainstOutputSchema = ({
       {
         severity: 'error',
         code: 'VARIABLE_PATH_NOT_FOUND',
-        message: `${owner} references variable "{{${variable}}}" but the path "${propertyPath.join('.')}" was not found in the output of step "${referencedStepId}".`,
-        ...(isDefined(stepId) ? { stepId } : {}),
+        message: `Step "${step.name ?? step.id}" references variable "{{${variable}}}" but the path "${propertyPath.join('.')}" was not found in the output of step "${referencedStepId}".`,
+        stepId: step.id,
         path: variable,
         ...(isDefined(hint) ? { hint } : {}),
         ...(isNonEmptyArray(suggestions) ? { suggestions } : {}),
