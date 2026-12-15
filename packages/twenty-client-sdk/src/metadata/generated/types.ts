@@ -14807,6 +14807,9 @@ export default {
         },
         "ShareableMetadataName": {},
         "SignUp": {
+            "isEmailVerified": [
+                1
+            ],
             "loginToken": [
                 110
             ],

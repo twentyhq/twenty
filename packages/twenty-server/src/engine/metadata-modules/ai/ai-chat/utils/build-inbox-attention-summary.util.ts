@@ -1,6 +1,6 @@
 import groupBy from 'lodash.groupby';
 import {
-  AgentChatThreadConversationType,
+  InboxThreadConversationType,
   computeInboxThreadAttention,
   getInboxThreadChannelStatus,
   getLoudestInboxAttentionLevel,
@@ -23,7 +23,7 @@ const countThreadLevels = (threadLevels: InboxAttentionThreadLevel[]) => ({
 });
 
 const isDirectMessage = ({ conversationType }: InboxAttentionThreadLevel) =>
-  conversationType === AgentChatThreadConversationType.DIRECT_MESSAGE;
+  conversationType === InboxThreadConversationType.DIRECT_MESSAGE;
 
 export const buildInboxAttentionSummary = ({
   threads,

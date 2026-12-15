@@ -1,9 +1,11 @@
+import { countEmailVerificationTokens } from 'test/integration/graphql/utils/count-email-verification-tokens.util';
 import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
 import { getAuthTokensFromLoginToken } from 'test/integration/graphql/utils/get-auth-tokens-from-login-token.util';
 import {
   deleteWorkspaceInvitationsByEmail,
   seedWorkspaceInvitation,
 } from 'test/integration/graphql/utils/seed-workspace-invitation.util';
+import { setEmailVerificationRequired } from 'test/integration/graphql/utils/set-email-verification-required.util';
 import { signUpInWorkspaceOperationFactory } from 'test/integration/graphql/utils/sign-up-in-workspace-operation-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 
@@ -17,13 +19,15 @@ describe('signUpInWorkspace with a valid personal invitation (integration)', () 
 
   let accessToken: string | undefined;
 
-  beforeAll(() =>
-    seedWorkspaceInvitation({
+  beforeAll(async () => {
+    await setEmailVerificationRequired(true);
+
+    await seedWorkspaceInvitation({
       email,
       value: token,
       expiresAt: new Date(Date.now() + ONE_HOUR_IN_MS),
-    }),
-  );
+    });
+  });
 
   afterAll(async () => {
     if (accessToken) {
@@ -31,9 +35,10 @@ describe('signUpInWorkspace with a valid personal invitation (integration)', () 
     }
 
     await deleteWorkspaceInvitationsByEmail({ email });
+    await setEmailVerificationRequired(false);
   });
 
-  it('grants access when the personal invitation is still valid', async () => {
+  it('grants access without an email verification when the personal invitation is still valid', async () => {
     const response = await makeMetadataApiRequest(
       signUpInWorkspaceOperationFactory({
         email,
@@ -49,11 +54,9 @@ describe('signUpInWorkspace with a valid personal invitation (integration)', () 
 
     expect(signUpPayload.workspace.id).toBe(SEED_APPLE_WORKSPACE_ID);
     expect(signUpPayload.loginToken.token).toBeDefined();
+    expect(signUpPayload.isEmailVerified).toBe(true);
 
-    await testDataSource.query(
-      'UPDATE core."user" SET "isEmailVerified" = true WHERE email = $1',
-      [email],
-    );
+    expect(await countEmailVerificationTokens(email)).toBe(0);
 
     const {
       data: { getAuthTokensFromLoginToken: authTokensData },

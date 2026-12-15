@@ -8,5 +8,5 @@ export const buildEndWaitingAgentTurnQuery = ({
   table: (name: AgentHistoryObjectName) => string;
 }): string =>
   `UPDATE ${table('agentTurn')} turn SET "status" = $2, "endedAt" = now(), "updatedAt" = now()
-   FROM ${table('agentMessage')} message
+   FROM ${table('inboxMessage')} message
    WHERE message.id = $1 AND turn.id = message."turnId" AND turn."status" = '${AgentTurnStatus.WAITING_FOR_INPUT}'`;

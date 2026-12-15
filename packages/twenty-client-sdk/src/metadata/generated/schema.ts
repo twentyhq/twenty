@@ -3255,7 +3255,7 @@ export interface PageLayoutFilterDefaultValue {
     __typename: 'PageLayoutFilterDefaultValue'
 }
 
-export type PageLayoutFilterType = 'DATE' | 'NUMBER' | 'RELATION' | 'SELECT'
+export type PageLayoutFilterType = 'DATE' | 'NUMBER' | 'RELATION' | 'SELECT' | 'TEXT'
 
 export interface PageLayoutTab {
     applicationId: Scalars['UUID']
@@ -4046,6 +4046,7 @@ export interface SetupSso {
 export type ShareableMetadataName = 'WORKFLOW'
 
 export interface SignUp {
+    isEmailVerified: Scalars['Boolean']
     loginToken: AuthToken
     workspace: WorkspaceUrlsAndId
     __typename: 'SignUp'
@@ -9424,6 +9425,7 @@ export interface SetupSsoGenqlSelection{
 export interface ShareableMetadataInput {metadataId: Scalars['UUID'],metadataName: ShareableMetadataName}
 
 export interface SignUpGenqlSelection{
+    isEmailVerified?: boolean | number
     loginToken?: AuthTokenGenqlSelection
     workspace?: WorkspaceUrlsAndIdGenqlSelection
     __typename?: boolean | number
@@ -14601,7 +14603,8 @@ export const enumPageLayoutFilterType = {
    DATE: 'DATE' as const,
    NUMBER: 'NUMBER' as const,
    RELATION: 'RELATION' as const,
-   SELECT: 'SELECT' as const
+   SELECT: 'SELECT' as const,
+   TEXT: 'TEXT' as const
 }
 
 export const enumPageLayoutTabLayoutMode = {

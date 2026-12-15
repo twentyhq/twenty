@@ -53,8 +53,7 @@ describe('resolveOperationTypesAccessibleThroughRecordShare', () => {
       resolveOperationTypesAccessibleThroughRecordShare({
         flatObjectMetadata: {
           ...OBJECT,
-          universalIdentifier:
-            STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+          universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
         },
         featureFlagsMap: {},
       }),

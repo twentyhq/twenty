@@ -8755,6 +8755,11 @@ msgstr "Δεν ήταν δυνατή η διεκδίκηση αυτής της �
 msgid "Could not complete the claim. Please try again."
 msgstr "Δεν ήταν δυνατή η ολοκλήρωση της διεκδίκησης. Δοκιμάστε ξανά."
 
+#. js-lingui-id: FbccpN
+#: src/modules/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState.ts
+msgid "Could not confirm the inbox update."
+msgstr ""
+
 #. js-lingui-id: VVRHmR
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
 msgid "Could not delete approved access domain"

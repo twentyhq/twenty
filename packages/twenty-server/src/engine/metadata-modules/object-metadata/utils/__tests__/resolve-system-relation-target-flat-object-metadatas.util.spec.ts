@@ -37,7 +37,7 @@ describe('resolveSystemRelationTargetFlatObjectMetadatas', () => {
         'attachment',
         'noteTarget',
         'taskTarget',
-        'agentChatThreadTarget',
+        'inboxThreadTarget',
       ],
     );
     expect(missingDefaultRelationObjectNameSingulars).toEqual([]);
@@ -48,7 +48,7 @@ describe('resolveSystemRelationTargetFlatObjectMetadatas', () => {
       standardTargetFlatObjectMetadataByNameSingular,
       missingDefaultRelationObjectNameSingulars,
     } = resolveSystemRelationTargetFlatObjectMetadatas({
-      flatObjectMetadataMaps: withoutObject('agentChatThreadTarget'),
+      flatObjectMetadataMaps: withoutObject('inboxThreadTarget'),
     });
 
     expect(Object.keys(standardTargetFlatObjectMetadataByNameSingular)).toEqual(

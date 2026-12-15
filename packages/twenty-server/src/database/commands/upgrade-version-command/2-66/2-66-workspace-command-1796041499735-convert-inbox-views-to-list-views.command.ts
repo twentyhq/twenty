@@ -45,7 +45,7 @@ export class ConvertInboxViewsToListViewsCommand extends ProvisionedWorkspaceCom
       findFlatEntityByUniversalIdentifier<FlatObjectMetadata>({
         flatEntityMaps: flatObjectMetadataMaps,
         universalIdentifier:
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+          STANDARD_OBJECTS.inboxThread.universalIdentifier,
       }),
     );
 

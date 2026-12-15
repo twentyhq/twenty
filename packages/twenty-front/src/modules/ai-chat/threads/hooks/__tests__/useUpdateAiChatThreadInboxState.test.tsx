@@ -50,7 +50,7 @@ const renderUpdateInboxState = () => {
   const store = createStore();
 
   store.set(recordStoreFamilyState.atomFamily(THREAD_ID), {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: THREAD_ID,
     lastActivityAt: LAST_ACTIVITY_AT,
   } as never);

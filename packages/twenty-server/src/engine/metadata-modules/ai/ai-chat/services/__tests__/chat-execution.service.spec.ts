@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
 
 import {
-  AgentChatThreadConversationType,
+  InboxThreadConversationType,
   ASK_QUESTION_TOOL_NAME,
   COMPLETE_WORKSPACE_SETUP_TOOL_NAME,
   type ExtendedUIMessage,
@@ -17,8 +17,8 @@ import { AgentTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execut
 import { AI_CHAT_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-stream-function-id.constant';
 import { AI_CHAT_WORKSPACE_SETUP_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-workspace-setup-stream-function-id.constant';
 import { CHAT_SYSTEM_PROMPTS } from 'src/engine/metadata-modules/ai/ai-chat/constants/chat-system-prompts.constant';
-import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
-import { AgentChatMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-message-reaction.service';
+import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
+import { InboxMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-message-reaction.service';
 import { ChatExecutionService } from 'src/engine/metadata-modules/ai/ai-chat/services/chat-execution.service';
 import { MessagePruningService } from 'src/engine/metadata-modules/ai/ai-chat/services/message-pruning.service';
 import {
@@ -81,11 +81,11 @@ type StartInput = Parameters<AgentTurnService['start']>[0];
 
 const streamChatAndCaptureTurn = async ({
   threadId,
-  conversationType = AgentChatThreadConversationType.STANDARD,
+  conversationType = InboxThreadConversationType.STANDARD,
   messages,
 }: {
   threadId: string;
-  conversationType?: AgentChatThreadConversationType;
+  conversationType?: InboxThreadConversationType;
   messages: ExtendedUIMessage[];
 }) => {
   const start = jest.fn().mockResolvedValue({});
@@ -130,8 +130,8 @@ const streamChatAndCaptureTurn = async ({
           }),
         },
       },
-      { provide: AgentChatActorService, useValue: {} },
-      { provide: AgentChatMessageReactionService, useValue: {} },
+      { provide: InboxActorService, useValue: {} },
+      { provide: InboxMessageReactionService, useValue: {} },
       {
         provide: FeatureFlagService,
         useValue: { isFeatureEnabled: jest.fn().mockResolvedValue(false) },
@@ -198,7 +198,7 @@ describe('ChatExecutionService execution profile', () => {
   it('should give a direct message the standard prompt and no tools', async () => {
     const { input, systemPrompt, stopsAfter } = await streamChatAndCaptureTurn({
       threadId: 'direct-message-thread',
-      conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+      conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
       messages: [USER_MESSAGE],
     });
 

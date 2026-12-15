@@ -13,4 +13,11 @@ export const PAGE_LAYOUT_FILTER_FIELD_TYPES: Record<
     FieldMetadataType.CURRENCY,
     FieldMetadataType.RATING,
   ],
+  TEXT: [
+    FieldMetadataType.TEXT,
+    FieldMetadataType.EMAILS,
+    FieldMetadataType.PHONES,
+    FieldMetadataType.LINKS,
+    FieldMetadataType.FULL_NAME,
+  ],
 };
