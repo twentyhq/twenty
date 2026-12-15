@@ -229,6 +229,7 @@ export { isDataResidency } from './utils/is-data-residency.util';
 export { isDatabaseCrudOperation } from './utils/is-database-crud-operation.util';
 export type { McpServerToolAnnotationsHints } from './utils/is-destructive-mcp-server-tool.util';
 export { isDestructiveMcpServerTool } from './utils/is-destructive-mcp-server-tool.util';
+export { isEmptyAgentChatMessagePart } from './utils/is-empty-agent-chat-message-part.util';
 export { isFrontComponentProposedToolCall } from './utils/is-front-component-proposed-tool-call.util';
 export { isInboxThreadInInbox } from './utils/is-inbox-thread-in-inbox.util';
 export { isInboxThreadInputNeeded } from './utils/is-inbox-thread-input-needed.util';
