@@ -5771,6 +5771,7 @@ export type MutationUpdateUserCreditsFallbackArgs = {
 
 export type MutationUpdateUserEmailArgs = {
   newEmail: Scalars['String']['input'];
+  otp?: InputMaybe<Scalars['String']['input']>;
   verifyEmailRedirectPath?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -6271,6 +6272,7 @@ export type PageLayoutFilter = {
   id: Scalars['UUID']['output'];
   label: Scalars['String']['output'];
   position: Scalars['Float']['output'];
+  targetObjectMetadataId?: Maybe<Scalars['UUID']['output']>;
   type: PageLayoutFilterType;
 };
 
@@ -6294,6 +6296,7 @@ export type PageLayoutFilterDefaultValueInput = {
 
 export enum PageLayoutFilterType {
   DATE = 'DATE',
+  RELATION = 'RELATION',
   SELECT = 'SELECT'
 }
 
@@ -6627,6 +6630,7 @@ export type Query = {
   billingPortalSession: BillingSession;
   calendarChannels: Array<PublicCalendarChannel>;
   callRecordingIdForCalendarEvent?: Maybe<Scalars['UUID']['output']>;
+  callRecordingIdForCall?: Maybe<Scalars['UUID']['output']>;
   chatMessages: Array<AgentMessage>;
   chatStreamCatchupChunks: ChatStreamCatchupChunks;
   chatThread: AgentChatThread;
@@ -6864,6 +6868,11 @@ export type QueryBillingPortalSessionArgs = {
 
 export type QueryCallRecordingIdForCalendarEventArgs = {
   calendarEventId: Scalars['UUID']['input'];
+};
+
+
+export type QueryCallRecordingIdForCallArgs = {
+  callId: Scalars['UUID']['input'];
 };
 
 
@@ -7843,6 +7852,7 @@ export type SendEmailViaDomainOutput = {
 };
 
 export type SendInboxMessageInput = {
+  assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
   idempotencyKey: Scalars['String']['input'];
   inboxChannelUniversalIdentifier?: InputMaybe<Scalars['UUID']['input']>;
   text: Scalars['String']['input'];
@@ -8599,6 +8609,7 @@ export type UpdatePageLayoutFilterInput = {
   id: Scalars['UUID']['input'];
   label: Scalars['String']['input'];
   position: Scalars['Float']['input'];
+  targetObjectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type: PageLayoutFilterType;
 };
 

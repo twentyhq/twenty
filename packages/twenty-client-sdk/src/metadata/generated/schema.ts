@@ -3212,6 +3212,7 @@ export interface PageLayoutFilter {
     id: Scalars['UUID']
     label: Scalars['String']
     position: Scalars['Float']
+    targetObjectMetadataId?: Scalars['UUID']
     type: PageLayoutFilterType
     __typename: 'PageLayoutFilter'
 }
@@ -3229,7 +3230,7 @@ export interface PageLayoutFilterDefaultValue {
     __typename: 'PageLayoutFilterDefaultValue'
 }
 
-export type PageLayoutFilterType = 'DATE' | 'SELECT'
+export type PageLayoutFilterType = 'DATE' | 'RELATION' | 'SELECT'
 
 export interface PageLayoutTab {
     applicationId: Scalars['UUID']
@@ -3497,6 +3498,7 @@ export interface Query {
     billingPortalSession: BillingSession
     calendarChannels: PublicCalendarChannel[]
     callRecordingIdForCalendarEvent?: Scalars['UUID']
+    callRecordingIdForCall?: Scalars['UUID']
     chatMessages: AgentMessage[]
     chatStreamCatchupChunks: ChatStreamCatchupChunks
     chatThread: AgentChatThread
@@ -8146,7 +8148,7 @@ export interface MutationGenqlSelection{
     updateUnsubscribeTopic?: (UnsubscribeTopicGenqlSelection & { __args: {input: UpdateUnsubscribeTopicInput} })
     updateUsageLimit?: (UsageLimitGenqlSelection & { __args: {input: UpdateUsageLimitInput} })
     updateUserCreditsFallback?: (BillingCustomerGenqlSelection & { __args: {userCreditsFallback: UserCreditsFallback} })
-    updateUserEmail?: { __args: {newEmail: Scalars['String'], verifyEmailRedirectPath?: (Scalars['String'] | null)} }
+    updateUserEmail?: { __args: {newEmail: Scalars['String'], otp?: (Scalars['String'] | null), verifyEmailRedirectPath?: (Scalars['String'] | null)} }
     updateValidationRule?: (ValidationRuleGenqlSelection & { __args: {input: UpdateValidationRuleInput} })
     updateView?: (ViewGenqlSelection & { __args: {id: Scalars['String'], input: UpdateViewInput} })
     updateViewField?: (ViewFieldGenqlSelection & { __args: {input: UpdateViewFieldInput} })
@@ -8454,6 +8456,7 @@ export interface PageLayoutFilterGenqlSelection{
     id?: boolean | number
     label?: boolean | number
     position?: boolean | number
+    targetObjectMetadataId?: boolean | number
     type?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -8766,6 +8769,7 @@ export interface QueryGenqlSelection{
     billingPortalSession?: (BillingSessionGenqlSelection & { __args?: {forPaymentMethodUpdate?: (Scalars['Boolean'] | null), returnUrlPath?: (Scalars['String'] | null)} })
     calendarChannels?: PublicCalendarChannelGenqlSelection
     callRecordingIdForCalendarEvent?: { __args: {calendarEventId: Scalars['UUID']} }
+    callRecordingIdForCall?: { __args: {callId: Scalars['UUID']} }
     chatMessages?: (AgentMessageGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatStreamCatchupChunks?: (ChatStreamCatchupChunksGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatThread?: (AgentChatThreadGenqlSelection & { __args: {id: Scalars['UUID']} })
@@ -9281,7 +9285,7 @@ export interface SendEmailViaDomainOutputGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface SendInboxMessageInput {idempotencyKey: Scalars['String'],inboxChannelUniversalIdentifier?: (Scalars['UUID'] | null),text: Scalars['String'],threadKey: Scalars['String'],title: Scalars['String'],toolCall?: (Scalars['JSON'] | null),toolCalls?: (Scalars['JSON'][] | null),workspaceMemberIds?: (Scalars['UUID'][] | null)}
+export interface SendInboxMessageInput {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null),idempotencyKey: Scalars['String'],inboxChannelUniversalIdentifier?: (Scalars['UUID'] | null),text: Scalars['String'],threadKey: Scalars['String'],title: Scalars['String'],toolCall?: (Scalars['JSON'] | null),toolCalls?: (Scalars['JSON'][] | null),workspaceMemberIds?: (Scalars['UUID'][] | null)}
 
 export interface SendInboxMessageResultGenqlSelection{
     threadId?: boolean | number
@@ -9710,7 +9714,7 @@ id: Scalars['UUID'],update: UpdateObjectPayload}
 
 export interface UpdatePageLayoutFilterBindingInput {fieldMetadataId: Scalars['UUID'],pageLayoutWidgetId: Scalars['UUID']}
 
-export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),fieldMetadataId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
+export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),fieldMetadataId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],targetObjectMetadataId?: (Scalars['UUID'] | null),type: PageLayoutFilterType}
 
 export interface UpdatePageLayoutInput {name?: (Scalars['String'] | null),objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
@@ -14528,6 +14532,7 @@ export const enumOpenRecordIn = {
 
 export const enumPageLayoutFilterType = {
    DATE: 'DATE' as const,
+   RELATION: 'RELATION' as const,
    SELECT: 'SELECT' as const
 }
 

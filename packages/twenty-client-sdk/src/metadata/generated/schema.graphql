@@ -4071,7 +4071,7 @@ type Mutation {
   updateUnsubscribeTopic(input: UpdateUnsubscribeTopicInput!): UnsubscribeTopic!
   updateUsageLimit(input: UpdateUsageLimitInput!): UsageLimit!
   updateUserCreditsFallback(userCreditsFallback: UserCreditsFallback!): BillingCustomer!
-  updateUserEmail(newEmail: String!, verifyEmailRedirectPath: String): Boolean!
+  updateUserEmail(newEmail: String!, otp: String, verifyEmailRedirectPath: String): Boolean!
   updateValidationRule(input: UpdateValidationRuleInput!): ValidationRule!
   updateView(id: String!, input: UpdateViewInput!): View!
   updateViewField(input: UpdateViewFieldInput!): ViewField!
@@ -4415,6 +4415,7 @@ type PageLayoutFilter {
   id: UUID!
   label: String!
   position: Float!
+  targetObjectMetadataId: UUID
   type: PageLayoutFilterType!
 }
 
@@ -4436,6 +4437,7 @@ input PageLayoutFilterDefaultValueInput {
 
 enum PageLayoutFilterType {
   DATE
+  RELATION
   SELECT
 }
 
@@ -4746,6 +4748,7 @@ type Query {
   billingPortalSession(forPaymentMethodUpdate: Boolean, returnUrlPath: String): BillingSession!
   calendarChannels: [PublicCalendarChannel!]!
   callRecordingIdForCalendarEvent(calendarEventId: UUID!): UUID
+  callRecordingIdForCall(callId: UUID!): UUID
   chatMessages(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): [AgentMessage!]!
   chatStreamCatchupChunks(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): ChatStreamCatchupChunks!
   chatThread(id: UUID!): AgentChatThread!
@@ -5369,6 +5372,7 @@ type SendEmailViaDomainOutput {
 }
 
 input SendInboxMessageInput {
+  assigneeWorkspaceMemberId: UUID
   idempotencyKey: String!
   inboxChannelUniversalIdentifier: UUID
   text: String!
@@ -6061,6 +6065,7 @@ input UpdatePageLayoutFilterInput {
   id: UUID!
   label: String!
   position: Float!
+  targetObjectMetadataId: UUID
   type: PageLayoutFilterType!
 }
 

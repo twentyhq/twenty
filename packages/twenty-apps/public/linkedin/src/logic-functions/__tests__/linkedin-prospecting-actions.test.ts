@@ -231,7 +231,7 @@ describe('Enrich Company from LinkedIn', () => {
   });
 });
 
-describe('Unfollow LinkedIn Person', () => {
+describe('Unfollow Person', () => {
   beforeEach(() => {
     mocks.kvGet.mockResolvedValue('ACoGRACE');
   });
@@ -287,7 +287,7 @@ describe('Unfollow LinkedIn Person', () => {
   });
 });
 
-describe('Remove LinkedIn Connection', () => {
+describe('Remove Connection', () => {
   it('removes the relation', async () => {
     mocks.kvGet.mockResolvedValue('ACoGRACE');
     mocks.deleteRelation.mockResolvedValue({ data: {} });
@@ -305,7 +305,7 @@ describe('Remove LinkedIn Connection', () => {
   });
 });
 
-describe('Withdraw LinkedIn Connection Request', () => {
+describe('Withdraw Connection Request', () => {
   it('cancels the pending sent request', async () => {
     mockProfile({ relation_request: { type: 'sent', id: 'request-1' } });
     mocks.cancelRelationRequest.mockResolvedValue({ data: {} });
@@ -338,7 +338,7 @@ describe('Withdraw LinkedIn Connection Request', () => {
   );
 });
 
-describe('Send LinkedIn InMail', () => {
+describe('Send InMail', () => {
   it('starts an InMail conversation', async () => {
     mocks.kvGet.mockResolvedValue('ACoGRACE');
 
@@ -360,7 +360,7 @@ describe('Send LinkedIn InMail', () => {
   });
 });
 
-describe('Search LinkedIn People', () => {
+describe('Search People', () => {
   it('collects pages up to the requested number of results', async () => {
     mocks.performClassicPeopleSearch
       .mockResolvedValueOnce({
@@ -469,7 +469,7 @@ describe('Search LinkedIn People', () => {
   );
 });
 
-describe('Search LinkedIn Companies', () => {
+describe('Search Companies', () => {
   it('stops at the last page', async () => {
     mocks.performClassicCompaniesSearch.mockResolvedValue({
       data: { data: [{ id: '1234', display_name: 'Twenty' }] },

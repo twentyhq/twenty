@@ -10619,6 +10619,9 @@ export default {
                         4,
                         "String!"
                     ],
+                    "otp": [
+                        4
+                    ],
                     "verifyEmailRedirectPath": [
                         4
                     ]
@@ -11567,6 +11570,9 @@ export default {
             "position": [
                 9
             ],
+            "targetObjectMetadataId": [
+                612
+            ],
             "type": [
                 464
             ],
@@ -12389,6 +12395,15 @@ export default {
                 612,
                 {
                     "calendarEventId": [
+                        612,
+                        "UUID!"
+                    ]
+                }
+            ],
+            "callRecordingIdForCall": [
+                612,
+                {
+                    "callId": [
                         612,
                         "UUID!"
                     ]
@@ -14451,6 +14466,9 @@ export default {
             ]
         },
         "SendInboxMessageInput": {
+            "assigneeWorkspaceMemberId": [
+                612
+            ],
             "idempotencyKey": [
                 4
             ],
@@ -16025,6 +16043,9 @@ export default {
             ],
             "position": [
                 9
+            ],
+            "targetObjectMetadataId": [
+                612
             ],
             "type": [
                 464
