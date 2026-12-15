@@ -165,8 +165,18 @@ describe('useUpdateOneRecord', () => {
       expect(mockUpsertRecordsInStore).toHaveBeenCalledWith({
         partialRecords: [expect.objectContaining({ name: newerInput.name })],
       });
-      expect(dispatchObjectRecordOperationBrowserEvent).toHaveBeenCalledTimes(
-        1,
+      expect(
+        dispatchObjectRecordOperationBrowserEvent,
+      ).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          operation: expect.objectContaining({
+            result: {
+              updateInput: expect.objectContaining({
+                updatedFields: [{ name: updateInput.name }],
+              }),
+            },
+          }),
+        }),
       );
     });
 

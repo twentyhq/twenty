@@ -321,6 +321,24 @@ export const useUpdateOneRecord = () => {
 
     if (!recordUpdate.isSuperseded()) {
       dispatchUpdateOneRecordOperation(updateOneRecordInput);
+    } else {
+      const currentRecord = getRecordFromCache({
+        cache: apolloCoreClient.cache,
+        objectMetadataItem,
+        objectMetadataItems,
+        recordId: idToUpdate,
+        recordGqlFields: computedRecordGqlFields,
+        objectPermissionsByObjectMetadataId,
+      });
+
+      dispatchUpdateOneRecordOperation(
+        Object.fromEntries(
+          Object.keys(updateOneRecordInput).map((fieldName) => [
+            fieldName,
+            currentRecord?.[fieldName] ?? null,
+          ]),
+        ),
+      );
     }
 
     return resultRecord;
