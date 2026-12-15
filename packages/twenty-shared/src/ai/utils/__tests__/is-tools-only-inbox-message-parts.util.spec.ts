@@ -47,7 +47,7 @@ describe('isToolsOnlyInboxMessageParts', () => {
         { type: 'step-start' },
         { type: 'reasoning', text: 'Creating the company' },
         createCompanyPart,
-        { type: 'text', text: '' },
+        { type: 'text', text: '  ' },
       ]),
     ).toBe(true);
   });

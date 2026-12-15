@@ -87,7 +87,7 @@ describe('Assistant reply selection with stored conversation participants', () =
       decision,
       thread,
       senderWorkspaceMemberId: context.workspaceMemberId,
-      addressedWorkspaceMemberIds: mentionedWorkspaceMemberIds,
+      mentionedWorkspaceMemberIds,
       workspaceId: context.workspaceId,
       userWorkspaceId: context.userWorkspaceId,
       text,
@@ -437,6 +437,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     await expect(
       shouldReply({ threadId, isAssistantMentioned: true }),
     ).resolves.toBe(true);
+    await expect(shouldReply({ threadId })).resolves.toBe(false);
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
@@ -496,6 +497,22 @@ describe('Assistant reply selection with stored conversation participants', () =
     });
 
     await expect(shouldReply({ threadId })).resolves.toBe(false);
+  });
+
+  it('evaluates a plain automatic DM even though it has a recipient', async () => {
+    const threadId = await createDirectMessage();
+
+    await context.setAssistantModes({
+      aiChatDirectMessageAssistantMode: AiChatAssistantMode.AUTOMATIC,
+    });
+    models.enableEvaluation();
+    models.setReplyProbability(0);
+
+    const response = await sendChatParticipationMessage({ threadId });
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.sendChatMessage.streamId).toBeNull();
+    expect(models.evaluate).toHaveBeenCalledTimes(1);
   });
 
   it('skips JEV when the workspace data policy excludes it', async () => {
@@ -640,6 +657,65 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
+  it('skips automatic replies to a teammate unless the new message mentions the assistant', async () => {
+    models.enableEvaluation();
+    const threadId = await createGroup();
+    const { id: quotedMessageId } = await context.chatService.addMessage({
+      threadId,
+      workspaceId: context.workspaceId,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      turnStatus: AgentTurnStatus.COMPLETED,
+      uiMessage: {
+        role: InboxMessageRole.USER,
+        parts: [{ type: 'text', text: 'We could import these conversations.' }],
+      },
+    });
+    const reply = {
+      threadId,
+      quotedMessageId,
+      text: '> **Jony:** We could import these conversations.\n\nShould we select them first?',
+    };
+
+    const toTeammate = await sendChatParticipationMessage(reply);
+
+    expect(toTeammate.body.errors).toBeUndefined();
+    expect(toTeammate.body.data.sendChatMessage).toMatchObject({
+      queued: false,
+      streamId: null,
+    });
+    expect(models.evaluate).not.toHaveBeenCalled();
+
+    const toAssistant = await sendChatParticipationMessage({
+      ...reply,
+      isAssistantMentioned: true,
+    });
+
+    expect(toAssistant.body.errors).toBeUndefined();
+    expect(toAssistant.body.data.sendChatMessage.streamId).toEqual(
+      expect.any(String),
+    );
+    expect(models.evaluate).not.toHaveBeenCalled();
+    await waitForAllJobsToFinish();
+  });
+
+  it('skips automatic replies to a message mentioning only another member', async () => {
+    models.enableEvaluation();
+    const threadId = await createGroup();
+
+    const response = await sendChatParticipationMessage({
+      threadId,
+      mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      text: 'Jony, should we select the conversations first?',
+    });
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.sendChatMessage).toMatchObject({
+      queued: false,
+      streamId: null,
+    });
+    expect(models.evaluate).not.toHaveBeenCalled();
+  });
+
   it('ignores a quoted message that is not an Ada message of the chat', async () => {
     const threadId = await createGroup();
     const otherThreadAdaMessageId = await addAdaMessage(await createGroup());
@@ -747,6 +823,13 @@ describe('Assistant reply selection with stored conversation participants', () =
     models.enableEvaluation();
     models.setReplyProbability(0);
 
+    await expect(
+      shouldReply({
+        threadId,
+        text: 'Which plan do you recommend?',
+        mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      }),
+    ).resolves.toBe(false);
     await expect(shouldReply({ threadId, text: 'Pro' })).resolves.toBe(true);
     expect(models.evaluate).not.toHaveBeenCalled();
   });

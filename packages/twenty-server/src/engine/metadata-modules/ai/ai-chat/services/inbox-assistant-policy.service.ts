@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { InboxThreadConversationType } from 'twenty-shared/ai';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
@@ -36,6 +37,8 @@ type AssistantPolicyThread = Pick<
 
 @Injectable()
 export class InboxAssistantPolicyService {
+  private readonly logger = new Logger(InboxAssistantPolicyService.name);
+
   constructor(
     private readonly participantService: InboxThreadParticipantService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
@@ -196,6 +199,16 @@ export class InboxAssistantPolicyService {
     );
 
     if (!featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]) {
+      return AiChatAssistantMode.NEVER;
+    }
+
+    if (!isDefined(configuredMode)) {
+      this.logger.warn(
+        doNotTranslate(
+          `Skipping assistant replies because the direct message mode is missing for workspace ${workspaceId}`,
+        ),
+      );
+
       return AiChatAssistantMode.NEVER;
     }
 

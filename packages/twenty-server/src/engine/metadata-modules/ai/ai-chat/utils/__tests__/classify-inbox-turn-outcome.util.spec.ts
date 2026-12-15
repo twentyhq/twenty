@@ -1,8 +1,14 @@
+import {
+  type ExtendedUIMessagePart,
+  isSilentInboxMessageParts,
+} from 'twenty-shared/ai';
+
 import { InboxTurnCancellationReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-turn-cancellation-reason.enum';
 import {
   classifyInboxTurnOutcome,
   resolveSupersededTurnOutcome,
 } from 'src/engine/metadata-modules/ai/ai-chat/utils/classify-inbox-turn-outcome.util';
+import { hasReplyText } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-reply-text.util';
 
 const baseTurn = {
   hasText: true,
@@ -100,10 +106,19 @@ describe('classifyInboxTurnOutcome', () => {
   });
 
   it('counts an empty reply as a no_text failure', () => {
-    expect(classifyInboxTurnOutcome({ ...baseTurn, hasText: false })).toEqual({
-      kind: 'failed',
-      failurePhase: 'no_text',
-    });
+    const parts: ExtendedUIMessagePart[] = [
+      { type: 'step-start' },
+      { type: 'reasoning', text: '', state: 'done' },
+      { type: 'text', text: '  ' },
+    ];
+
+    expect(
+      classifyInboxTurnOutcome({
+        ...baseTurn,
+        hasText: hasReplyText(parts),
+        isSilent: isSilentInboxMessageParts(parts),
+      }),
+    ).toEqual({ kind: 'failed', failurePhase: 'no_text' });
   });
 
   it('completes a turn that only ran tools rather than failing it', () => {

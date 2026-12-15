@@ -127,14 +127,15 @@ export class InboxMemberMessageSenderService {
         workspaceId: actor.workspaceId,
         message,
       });
+    const quotedMessageRecipient =
+      !assistant.isMentioned && isDefined(message.quotedMessageId)
+        ? await this.inboxService.getQuotedMessageRecipient({
+            ...threadAccess,
+            messageId: message.quotedMessageId,
+          })
+        : null;
     const isAssistantMentioned =
-      assistant.isMentioned ||
-      (isDefined(message.quotedMessageId) &&
-        (await this.inboxService.isBuiltInAssistantMessageInThread({
-          workspaceId: actor.workspaceId,
-          threadId: target.threadId,
-          messageId: message.quotedMessageId,
-        })));
+      assistant.isMentioned || quotedMessageRecipient === 'assistant';
 
     const shouldValidateRecipients =
       !assistant.isInitiallyIncluded &&
@@ -234,10 +235,8 @@ export class InboxMemberMessageSenderService {
       participation,
       isInboxEnabled,
       isDirectMessage,
-      addressedWorkspaceMemberIds: [
-        ...messageAddressing.mentionedWorkspaceMemberIds,
-        ...messageAddressing.initialRecipientWorkspaceMemberIds,
-      ],
+      ...messageAddressing,
+      isReplyToTeammate: quotedMessageRecipient === 'teammate',
       text: message.text,
     };
 

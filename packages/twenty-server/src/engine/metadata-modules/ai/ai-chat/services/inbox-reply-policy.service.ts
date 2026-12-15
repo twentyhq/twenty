@@ -33,25 +33,21 @@ export class InboxReplyPolicyService {
 
   async shouldGenerateAssistantReply({
     actor,
-    thread,
     participation,
     isInboxEnabled,
     isDirectMessage,
-    addressedWorkspaceMemberIds,
-    text,
+    ...message
   }: InboxAssistantReplyPolicyArgs): Promise<boolean> {
     if (!isInboxEnabled && !isDirectMessage) {
       return true;
     }
 
     return this.shouldReply({
+      ...message,
       decision: participation.replyDecision,
-      thread,
       senderWorkspaceMemberId: actor.workspaceMemberId,
-      addressedWorkspaceMemberIds,
       workspaceId: actor.workspaceId,
       userWorkspaceId: actor.userWorkspaceId,
-      text,
     });
   }
 
@@ -59,7 +55,9 @@ export class InboxReplyPolicyService {
     decision,
     thread,
     senderWorkspaceMemberId,
-    addressedWorkspaceMemberIds,
+    mentionedWorkspaceMemberIds,
+    initialRecipientWorkspaceMemberIds = [],
+    isReplyToTeammate = false,
     workspaceId,
     userWorkspaceId,
     text,
@@ -67,7 +65,9 @@ export class InboxReplyPolicyService {
     decision: InboxReplyDecision;
     thread: ReplyPolicyThread;
     senderWorkspaceMemberId: string | null;
-    addressedWorkspaceMemberIds: string[];
+    mentionedWorkspaceMemberIds: string[];
+    initialRecipientWorkspaceMemberIds?: string[];
+    isReplyToTeammate?: boolean;
     workspaceId: string;
     userWorkspaceId: string;
     text: string;
@@ -83,6 +83,13 @@ export class InboxReplyPolicyService {
       return false;
     }
 
+    const isOtherMember = (memberId: string) =>
+      memberId !== senderWorkspaceMemberId;
+
+    if (isReplyToTeammate || mentionedWorkspaceMemberIds.some(isOtherMember)) {
+      return false;
+    }
+
     if (isDefined(thread.pendingQuestionMessageId)) {
       return true;
     }
@@ -91,7 +98,8 @@ export class InboxReplyPolicyService {
       workspaceId,
       thread,
       senderWorkspaceMemberId,
-      addressedWorkspaceMemberIds,
+      hasOtherRecipients:
+        initialRecipientWorkspaceMemberIds.some(isOtherMember),
     };
 
     try {
@@ -155,19 +163,14 @@ export class InboxReplyPolicyService {
     workspaceId,
     thread,
     senderWorkspaceMemberId,
-    addressedWorkspaceMemberIds,
+    hasOtherRecipients,
   }: {
     workspaceId: string;
     thread: ReplyPolicyThread;
     senderWorkspaceMemberId: string | null;
-    addressedWorkspaceMemberIds: string[];
+    hasOtherRecipients: boolean;
   }): Promise<boolean> {
-    if (
-      !isDefined(senderWorkspaceMemberId) ||
-      addressedWorkspaceMemberIds.some(
-        (workspaceMemberId) => workspaceMemberId !== senderWorkspaceMemberId,
-      )
-    ) {
+    if (!isDefined(senderWorkspaceMemberId) || hasOtherRecipients) {
       return false;
     }
 

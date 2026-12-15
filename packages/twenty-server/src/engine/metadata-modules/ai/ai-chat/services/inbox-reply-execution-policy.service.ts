@@ -87,7 +87,7 @@ export class InboxReplyExecutionPolicyService {
       decision: InboxReplyDecision.EVALUATE,
       thread,
       senderWorkspaceMemberId: message?.senderWorkspaceMemberId ?? null,
-      addressedWorkspaceMemberIds:
+      mentionedWorkspaceMemberIds:
         extractInboxMessageMentionedWorkspaceMemberIds(text),
       workspaceId,
       userWorkspaceId,
