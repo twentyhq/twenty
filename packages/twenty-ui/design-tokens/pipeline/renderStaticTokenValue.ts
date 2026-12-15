@@ -8,9 +8,6 @@ export const renderStaticTokenValue = ({
   leaf: CollectedTokenLeaf;
   scheme: 'light' | 'dark';
 }): string => {
-  if (leaf.jsValue === 'cssVariable') {
-    return quoteSingle(`var(${leaf.varName})`);
-  }
   const value = scheme === 'light' ? leaf.light : leaf.dark;
   return leaf.unit === 'number' ? String(Number(value)) : quoteSingle(value);
 };

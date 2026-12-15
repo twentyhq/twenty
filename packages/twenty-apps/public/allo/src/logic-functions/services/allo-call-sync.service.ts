@@ -58,16 +58,23 @@ export class AlloCallSyncService {
     this.applicationId = applicationId;
   }
 
-  async syncCallOrThrow(
-    call: AlloCallCompletedEvent,
-  ): Promise<AlloCallSyncResult> {
+  async syncCallOrThrow({
+    call,
+    answeredAt,
+  }: {
+    call: AlloCallCompletedEvent;
+    answeredAt?: string;
+  }): Promise<AlloCallSyncResult> {
     const callId = computeAlloRecordId(`call:${call.id}`);
     const outcome = await this.upsertCallOrThrow({
       callId,
-      fields: buildAlloCallSyncFields({
-        call,
-        applicationId: this.applicationId,
-      }),
+      fields: {
+        ...buildAlloCallSyncFields({
+          call,
+          applicationId: this.applicationId,
+        }),
+        ...(isNonEmptyString(answeredAt) && { answeredAt }),
+      },
     });
 
     if (outcome === 'SKIPPED_DELETED') {

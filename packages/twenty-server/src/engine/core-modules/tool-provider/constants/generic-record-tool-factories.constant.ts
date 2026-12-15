@@ -17,7 +17,7 @@ const FIELD_NAMES_HINT =
   'Call list_fields({ objectName }) for the field names and types of an object.';
 
 const FIELD_VALUES_HINT =
-  'Composite fields take an object of sub-fields: FULL_NAME { firstName, lastName }, EMAILS { primaryEmail, additionalEmails }, PHONES { primaryPhoneNumber, primaryPhoneCallingCode }, LINKS { primaryLinkUrl }, CURRENCY { amountMicros, currencyCode } (amount × 1,000,000), ADDRESS { addressStreet1, addressCity, addressCountry }, RICH_TEXT { markdown }. Relations take <name>Id.';
+  'Composite fields take an object of sub-fields: FULL_NAME { firstName, lastName }, EMAILS { primaryEmail, additionalEmails }, PHONES { primaryPhoneNumber, primaryPhoneCallingCode }, LINKS { primaryLinkUrl }, CURRENCY { amountMicros, currencyCode } (amount × 1,000,000), ADDRESS { addressStreet1, addressCity, addressCountry }, RICH_TEXT { markdown }. A many-to-one relation takes <name>Id, or the relation name with { connect: { where: <unique field> } }, { disconnect: true } or, when creating, { create: { ...fields } } to create the related record in the same call.';
 
 const objectName = z
   .string()
