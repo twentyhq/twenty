@@ -7,7 +7,10 @@ import { UploadFailedError } from '@/sdk/logic-function/files/errors/upload-fail
 
 async function* readChunks(
   reader: ReadableStreamDefaultReader<Uint8Array>,
+  onProgress?: (uploadedBytes: number) => void,
 ): AsyncGenerator<Uint8Array> {
+  let uploadedBytes = 0;
+
   for (;;) {
     const { done, value } = await reader.read();
 
@@ -16,6 +19,9 @@ async function* readChunks(
     }
 
     yield value;
+
+    uploadedBytes += value.byteLength;
+    onProgress?.(uploadedBytes);
   }
 }
 
@@ -26,12 +32,14 @@ export const putStreamToUploadUrlOrThrow = async ({
   uploadUrl,
   contentType,
   signal,
+  onProgress,
 }: {
   body: ReadableStream<Uint8Array>;
   sizeBytes: number;
   uploadUrl: string;
   contentType: string;
   signal?: AbortSignal;
+  onProgress?: (uploadedBytes: number) => void;
 }): Promise<void> => {
   const url = new URL(uploadUrl);
   const request = (
@@ -52,7 +60,10 @@ export const putStreamToUploadUrlOrThrow = async ({
   signal?.addEventListener('abort', stopReading, { once: true });
 
   try {
-    const source = Readable.from(readChunks(reader));
+    // A one-chunk buffer keeps progress close to what the request has sent
+    const source = Readable.from(readChunks(reader, onProgress), {
+      highWaterMark: 1,
+    });
     const uploadPromise = pipeline(source, request, { signal });
 
     const response = await Promise.race([

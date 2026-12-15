@@ -73,6 +73,28 @@ describe('putStreamToUploadUrlOrThrow', () => {
     expect(received).toEqual({ body: 'file-bytes', contentType: 'audio/mpeg' });
   });
 
+  it('should report the bytes uploaded so far', async () => {
+    const { uploadUrl } = await startUploadServer(200);
+    const onProgress = vi.fn();
+    const encoder = new TextEncoder();
+
+    await putStreamToUploadUrlOrThrow({
+      body: new ReadableStream<Uint8Array>({
+        start: (controller) => {
+          controller.enqueue(encoder.encode('file-'));
+          controller.enqueue(encoder.encode('bytes'));
+          controller.close();
+        },
+      }),
+      sizeBytes: 10,
+      uploadUrl,
+      contentType: 'audio/mpeg',
+      onProgress,
+    });
+
+    expect(onProgress.mock.calls).toEqual([[5], [10]]);
+  });
+
   it('should throw an UploadFailedError when the upload is refused', async () => {
     const { uploadUrl } = await startUploadServer(403);
 
