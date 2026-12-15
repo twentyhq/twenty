@@ -62,6 +62,7 @@ import { isOAuthResourceServedByOrigins } from 'src/engine/core-modules/applicat
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { WorkspaceDomainConfig } from 'src/engine/core-modules/domain/workspace-domains/types/workspace-domain-config.type';
+import { EmailVerificationService } from 'src/engine/core-modules/email-verification/services/email-verification.service';
 import { EmailService } from 'src/engine/core-modules/email/email.service';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { IMPERSONATION_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/impersonation/impersonation';
@@ -106,6 +107,7 @@ export class AuthService {
     private readonly userRepository: Repository<UserEntity>,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly emailService: EmailService,
+    private readonly emailVerificationService: EmailVerificationService,
     @InjectRepository(AppTokenEntity)
     private readonly appTokenRepository: Repository<AppTokenEntity>,
     private readonly i18nService: I18nService,
@@ -185,8 +187,18 @@ export class AuthService {
   private async validatePasswordCredentialsOrThrow(
     user: UserEntity,
     password: string,
+    workspace?: WorkspaceEntity,
   ) {
     await assertUserPasswordIsValidOrThrow({ user, password });
+
+    if (
+      this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED') &&
+      !user.isEmailVerified
+    ) {
+      await this.emailVerificationService.resendEmailVerificationTokenUnlessRateLimited(
+        { email: user.email, workspace, locale: user.locale },
+      );
+    }
 
     await this.checkIsEmailVerified(user.isEmailVerified);
   }
@@ -215,7 +227,11 @@ export class AuthService {
       );
 
     if (isWorkspaceMember) {
-      await this.validatePasswordCredentialsOrThrow(user, input.password);
+      await this.validatePasswordCredentialsOrThrow(
+        user,
+        input.password,
+        workspace,
+      );
 
       return user;
     }
@@ -225,9 +241,11 @@ export class AuthService {
       user,
     );
 
-    await assertUserPasswordIsValidOrThrow({ user, password: input.password });
-
-    await this.checkIsEmailVerified(user.isEmailVerified);
+    await this.validatePasswordCredentialsOrThrow(
+      user,
+      input.password,
+      workspace,
+    );
 
     await this.userWorkspaceService.addUserToWorkspaceIfUserNotInWorkspace(
       user,
@@ -967,7 +985,6 @@ export class AuthService {
     };
   }
 
-  // An address match proves nothing about who signs up, so it only counts where the email gets verified
   async isInvitedByEmailOnly({
     email,
     invitation,
@@ -996,7 +1013,6 @@ export class AuthService {
     return isDefined(pendingInvitation);
   }
 
-  // verifyEmailAndGetLoginToken joins the invited workspace once the email is verified
   async signUpWithoutJoiningWorkspace({
     newUserPayload,
     workspace,

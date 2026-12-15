@@ -656,7 +656,6 @@ export class AuthResolver {
       existingUser,
     );
 
-    // An existing account joins through sign-in, which checks its password and email first
     if (
       isDefined(currentWorkspace) &&
       !isDefined(existingUser) &&
