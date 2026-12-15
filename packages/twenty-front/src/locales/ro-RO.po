@@ -8755,6 +8755,11 @@ msgstr "Nu s-a putut revendica această aplicație"
 msgid "Could not complete the claim. Please try again."
 msgstr "Nu s-a putut finaliza revendicarea. Vă rugăm să încercați din nou."
 
+#. js-lingui-id: FbccpN
+#: src/modules/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState.ts
+msgid "Could not confirm the inbox update."
+msgstr ""
+
 #. js-lingui-id: VVRHmR
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
 msgid "Could not delete approved access domain"
