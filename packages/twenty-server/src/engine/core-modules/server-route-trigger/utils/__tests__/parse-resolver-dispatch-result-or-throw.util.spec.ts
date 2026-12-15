@@ -44,23 +44,23 @@ describe('parseResolverDispatchResultOrThrow', () => {
     ).toEqual([{ event: 'invoice.paid' }]);
   });
 
-  it('should keep the acknowledgement the resolver wants sent to the caller', () => {
-    const acknowledgement = { __twentyHttpResponse: true, body: {} };
+  it('should keep the response the resolver wants sent to the caller', () => {
+    const response = { __twentyHttpResponse: true, body: {} };
 
     expect(
       parseResolverDispatchResultOrThrow({
         workspaceId: WORKSPACE_ID,
         targetLogicFunctionUniversalIdentifier: TARGET_UNIVERSAL_IDENTIFIER,
-        acknowledgement,
-      }).acknowledgement,
-    ).toEqual(acknowledgement);
+        response,
+      }).response,
+    ).toEqual(response);
   });
 
-  it('should throw RESOLVER_INVALID_RESULT when the acknowledgement is not a Response', () => {
+  it('should throw RESOLVER_INVALID_RESULT when the response is not a Response', () => {
     expectInvalidResult({
       workspaceId: WORKSPACE_ID,
       targetLogicFunctionUniversalIdentifier: TARGET_UNIVERSAL_IDENTIFIER,
-      acknowledgement: { body: {} },
+      response: { body: {} },
     });
   });
 
