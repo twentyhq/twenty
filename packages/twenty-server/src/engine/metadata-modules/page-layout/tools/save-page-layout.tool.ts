@@ -1,5 +1,7 @@
 import { Logger } from '@nestjs/common';
 
+import { isUndefined } from '@sniptt/guards';
+
 import { ToolCategory } from 'twenty-shared/ai';
 import {
   PageLayoutTabLayoutMode,
@@ -499,7 +501,7 @@ export class SavePageLayoutTool extends BaseTool<typeof savePageLayoutSchema> {
         id: tabId,
         title,
         position,
-        icon: tab.icon !== undefined ? tab.icon : (storedTab?.icon ?? null),
+        icon: isUndefined(tab.icon) ? (storedTab?.icon ?? null) : tab.icon,
         layoutMode,
         widgets:
           layoutMode === PageLayoutTabLayoutMode.VERTICAL_LIST
