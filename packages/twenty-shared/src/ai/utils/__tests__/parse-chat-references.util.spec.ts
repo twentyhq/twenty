@@ -1,5 +1,5 @@
 import { parseChatReferences } from '@/ai/utils/parse-chat-references.util';
-import { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from '@/ai/constants/agent-chat-assistant-mention-object-name-singular.const';
+import { INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from '@/ai/constants/inbox-assistant-mention-object-name-singular.const';
 import { formatRecordReference } from '@/ai/utils/format-record-reference.util';
 
 describe('parseChatReferences', () => {
@@ -11,8 +11,8 @@ describe('parseChatReferences', () => {
     const references = ['Marcel', 'Nova'].map((displayName) =>
       parseChatReferences(
         formatRecordReference({
-          objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-          recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+          objectNameSingular: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+          recordId: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
           displayName,
         }),
       ),
@@ -22,8 +22,8 @@ describe('parseChatReferences', () => {
       ['Marcel', 'Nova'].map((displayName) => [
         expect.objectContaining({
           kind: 'record',
-          objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-          recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+          objectNameSingular: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+          recordId: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
           displayName,
         }),
       ]),
@@ -37,16 +37,16 @@ describe('parseChatReferences', () => {
     'Équipe 🤖',
   ])('round-trips the assistant label %j', (displayName) => {
     const reference = formatRecordReference({
-      objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-      recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+      objectNameSingular: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+      recordId: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
       displayName,
     });
 
     expect(parseChatReferences(`Ask ${reference} next`)).toEqual([
       {
         kind: 'record',
-        objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-        recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+        objectNameSingular: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+        recordId: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
         displayName,
         fullMatch: reference,
         index: 4,

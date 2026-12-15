@@ -1,7 +1,7 @@
 export enum StandardObjectNameSingular {
-  AgentChatThread = 'inboxThread',
-  AgentChatThreadParticipant = 'inboxThreadParticipant',
-  AgentChatThreadTarget = 'inboxThreadTarget',
+  InboxThread = 'inboxThread',
+  InboxThreadParticipant = 'inboxThreadParticipant',
+  InboxThreadTarget = 'inboxThreadTarget',
   Attachment = 'attachment',
   Blocklist = 'blocklist',
   CalendarEvent = 'calendarEvent',

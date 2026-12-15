@@ -5,7 +5,7 @@ import { type PausingToolCall } from 'src/engine/metadata-modules/ai/ai-agent-ex
 import { buildToolCallStatusCondition } from 'src/engine/metadata-modules/ai/ai-history/utils/build-tool-call-status-condition.util';
 import { readToolCallStatus } from 'src/engine/metadata-modules/ai/ai-history/utils/read-tool-call-status.util';
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
-import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
+import { type InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
 
 type OpenToolCallStatus = 'pending' | 'queued' | 'running';
 
@@ -34,7 +34,7 @@ export const closeOpenToolParts = async ({
   workspaceId,
 }: {
   messagePartRepository: Pick<
-    AgentHistoryRepository<AgentMessagePartWorkspaceEntity>,
+    AgentHistoryRepository<InboxMessagePartWorkspaceEntity>,
     'find' | 'update'
   >;
   messageId: string;

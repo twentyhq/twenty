@@ -1,10 +1,10 @@
 import {
   type ExtendedUIMessage,
-  isEmptyAgentChatMessagePart,
+  isEmptyInboxMessagePart,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 import { isSilentAiChatMessage } from '@/ai-chat/messages/utils/isSilentAiChatMessage';
 import { isStructuredRequestAnswerAiChatMessage } from '@/ai-chat/messages/utils/isStructuredRequestAnswerAiChatMessage';
 import { isHiddenReasoningPart } from '@/ai-chat/thinking-steps/utils/isHiddenReasoningPart';
@@ -12,9 +12,8 @@ import { isHiddenReasoningPart } from '@/ai-chat/thinking-steps/utils/isHiddenRe
 export const isHiddenAiChatMessage = (message: ExtendedUIMessage): boolean =>
   isSilentAiChatMessage(message) ||
   isStructuredRequestAnswerAiChatMessage(message) ||
-  (message.role === AGENT_MESSAGE_ROLE.ASSISTANT &&
+  (message.role === INBOX_MESSAGE_ROLE.ASSISTANT &&
     isDefined(message.metadata?.finishedAt) &&
     message.parts.every(
-      (part) =>
-        isEmptyAgentChatMessagePart(part) || isHiddenReasoningPart(part),
+      (part) => isEmptyInboxMessagePart(part) || isHiddenReasoningPart(part),
     ));

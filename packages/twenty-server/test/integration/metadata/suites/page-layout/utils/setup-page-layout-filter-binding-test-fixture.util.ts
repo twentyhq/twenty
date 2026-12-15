@@ -112,6 +112,13 @@ const buildNumberFilter = () => ({
   type: PageLayoutFilterType.NUMBER,
 });
 
+const buildTextFilter = () => ({
+  id: v4(),
+  label: 'Name',
+  position: 0,
+  type: PageLayoutFilterType.TEXT,
+});
+
 const buildSelectFilter = (fieldMetadataId: string) => ({
   id: v4(),
   label: 'Stage',
@@ -239,6 +246,7 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
     buildSelectFilter,
     buildRelationFilter,
     buildNumberFilter,
+    buildTextFilter,
     buildLayoutInput,
     createTestDashboardLayout,
     getLayoutInput,
