@@ -32,6 +32,8 @@ import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/to
 import { type FrontComponentQuery } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-query.type';
 import { buildFrontComponentPreviewContext } from 'src/engine/metadata-modules/ai/ai-front-component/utils/build-front-component-preview-context.util';
 import { PUBLISH_FRONT_COMPONENT_TOOL } from 'src/engine/metadata-modules/ai/ai-front-component/constants/publish-front-component-tool.constant';
+import { type FrontComponentDraftOrigin } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-draft-origin.type';
+import { getFrontComponentDraftOriginOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util';
 
 const DRAFT_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
@@ -129,10 +131,12 @@ export class AiFrontComponentService {
     workspaceId,
     userWorkspaceId,
     draftId,
+    origin,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     draftId: string;
+    origin?: FrontComponentDraftOrigin;
   }): Promise<FrontComponentDraft> {
     await this.assertCanAuthorOrThrow({ workspaceId, userWorkspaceId });
     const { workspaceCustomFlatApplication: application } =
@@ -158,7 +162,10 @@ export class AiFrontComponentService {
     if (
       !isDefined(draft) ||
       draft.expiresAt <= Date.now() ||
-      draft.userWorkspaceId !== userWorkspaceId
+      draft.userWorkspaceId !== userWorkspaceId ||
+      (isDefined(origin) &&
+        (draft.threadId !== origin.threadId ||
+          draft.mcpApplicationId !== origin.mcpApplicationId))
     ) {
       throw new ApplicationException(
         doNotTranslate('Component draft not found or expired.'),
@@ -177,10 +184,15 @@ export class AiFrontComponentService {
     draftInput: FrontComponentDraftInput;
     context: Pick<
       ToolContext,
-      'workspaceId' | 'userWorkspaceId' | 'threadId' | 'authContext'
+      | 'workspaceId'
+      | 'userWorkspaceId'
+      | 'threadId'
+      | 'authContext'
+      | 'isMcpClientCall'
     >;
   }) {
-    const { userWorkspaceId, threadId } = context;
+    const { userWorkspaceId } = context;
+    const origin = getFrontComponentDraftOriginOrThrow(context);
     const validation = frontComponentDraftSchema.safeParse(draftInput);
 
     if (!validation.success) {
@@ -193,15 +205,13 @@ export class AiFrontComponentService {
 
     const input = validation.data;
 
-    if (
-      !isDefined(userWorkspaceId) ||
-      !isDefined(threadId) ||
-      !isDefined(context.authContext)
-    ) {
+    if (!isDefined(userWorkspaceId) || !isDefined(context.authContext)) {
       throw new ApplicationException(
-        doNotTranslate('A signed-in chat is required.'),
+        doNotTranslate('A signed-in chat or MCP session is required.'),
         ApplicationExceptionCode.FORBIDDEN,
-        { userFriendlyMessage: msg`A signed-in chat is required.` },
+        {
+          userFriendlyMessage: msg`A signed-in chat or MCP session is required.`,
+        },
       );
     }
     await this.assertCanAuthorOrThrow({
@@ -221,6 +231,7 @@ export class AiFrontComponentService {
           workspaceId: context.workspaceId,
           userWorkspaceId,
           draftId: input.previousDraftId,
+          origin,
         })
       : undefined;
     const id = v4();
@@ -244,20 +255,17 @@ export class AiFrontComponentService {
           workspaceId: context.workspaceId,
           userWorkspaceId,
           draftId: previous.id,
+          origin,
         });
 
-        if (
-          previous.isSuperseded ||
-          previous.isPublicationStarted ||
-          previous.threadId !== threadId
-        ) {
+        if (previous.isSuperseded || previous.isPublicationStarted) {
           throw new ApplicationException(
             doNotTranslate(
-              'This draft was superseded, saved or belongs to another chat. Start a new draft.',
+              'This draft was superseded or saved. Start a new draft.',
             ),
             ApplicationExceptionCode.INVALID_INPUT,
             {
-              userFriendlyMessage: msg`This draft was superseded, saved or belongs to another chat. Start a new draft.`,
+              userFriendlyMessage: msg`This draft was superseded or saved. Start a new draft.`,
             },
           );
         }
@@ -276,7 +284,7 @@ export class AiFrontComponentService {
         applicationId: application.id,
         expiresAt: Date.now() + DRAFT_TIME_TO_LIVE_IN_MILLISECONDS,
         userWorkspaceId,
-        threadId,
+        ...origin,
       };
 
       await this.saveDraft({ workspaceId: context.workspaceId, draft });
@@ -396,6 +404,7 @@ export class AiFrontComponentService {
 
     if (
       context.approvedToolName !== PUBLISH_FRONT_COMPONENT_TOOL.name ||
+      !isDefined(context.threadId) ||
       !isDefined(userWorkspaceId) ||
       !isDefined(authContext)
     ) {
