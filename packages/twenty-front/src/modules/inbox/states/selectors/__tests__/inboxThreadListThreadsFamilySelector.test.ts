@@ -1,5 +1,5 @@
 import { createStore } from 'jotai';
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
@@ -41,7 +41,7 @@ const buildThread = ({
   deletedAt?: string | null;
   lastActivityAt?: string;
 }): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title: id,
   deletedAt,
@@ -108,8 +108,8 @@ describe('inboxThreadListThreadsFamilySelector', () => {
   });
 
   it.each([
-    [AGENT_CHAT_THREAD_PRESET_FILTER.OPEN, ['open']],
-    [AGENT_CHAT_THREAD_PRESET_FILTER.DONE, ['archived']],
+    [INBOX_THREAD_PRESET_FILTER.OPEN, ['open']],
+    [INBOX_THREAD_PRESET_FILTER.DONE, ['archived']],
   ])(
     'lists the %s chats, leaving out deleted ones',
     (presetFilter, expectedThreadIds) => {

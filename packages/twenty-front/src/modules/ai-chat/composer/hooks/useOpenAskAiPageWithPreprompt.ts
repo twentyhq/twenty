@@ -1,34 +1,22 @@
 import { useStore } from 'jotai';
-import { type AiModelTier } from 'twenty-shared/ai';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { useAiChatFileUpload } from '@/ai-chat/composer/hooks/useAiChatFileUpload';
+import { useApplyAiChatModelPreselection } from '@/ai-chat/composer/hooks/useApplyAiChatModelPreselection';
 import { useApplyAiChatPreprompt } from '@/ai-chat/composer/hooks/useApplyAiChatPreprompt';
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
+import { type AiChatModelPreselection } from '@/ai-chat/types/AiChatModelPreselection';
 import { type AiChatPrepromptMode } from '@/ai-chat/types/AiChatPrepromptMode';
-import { useWorkspaceAiModelTiers } from '@/ai/hooks/useWorkspaceAiModelTiers';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
 import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
 import { hasAiChatComposerLocalFileWithStatus } from '@/ai-chat/composer/utils/hasAiChatComposerLocalFileWithStatus';
 import { aiChatRequiredThreadListenersState } from '@/ai-chat/states/aiChatRequiredThreadListenersState';
-import { aiChatUserSelectedModelTierState } from '@/ai-chat/states/aiChatUserSelectedModelTierState';
-import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
-
-type AiChatModelPreselection = 'FAST' | 'SMART';
-
-const TIER_BY_PRESELECTION: Record<AiChatModelPreselection, AiModelTier> = {
-  FAST: 'fast',
-  SMART: 'smart',
-};
 
 export const useOpenAskAiPageWithPreprompt = () => {
   const store = useStore();
   const { switchToNewAiChat } = useSwitchToNewAiChat();
   const { applyAiChatPreprompt } = useApplyAiChatPreprompt();
-  const setAiChatUserSelectedModelTier = useSetAtomState(
-    aiChatUserSelectedModelTierState,
-  );
-  const { chatTier } = useWorkspaceAiModelTiers();
+  const { applyAiChatModelPreselection } = useApplyAiChatModelPreselection();
   const { uploadFiles } = useAiChatFileUpload();
 
   const openAskAiPageWithPreprompt = async ({
@@ -44,11 +32,7 @@ export const useOpenAskAiPageWithPreprompt = () => {
   }): Promise<string | null> => {
     const newAiChatThreadId = switchToNewAiChat();
 
-    if (isDefined(model)) {
-      const tier = TIER_BY_PRESELECTION[model];
-
-      setAiChatUserSelectedModelTier(tier === chatTier ? null : tier);
-    }
+    applyAiChatModelPreselection(model);
 
     if (!isNonEmptyArray(files)) {
       await applyAiChatPreprompt({

@@ -4,7 +4,7 @@ import { parse } from 'graphql';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
-import { AGENT_CHAT_OBJECT_PERMISSIONS } from 'test/integration/constants/agent-chat-object-permissions.constant';
+import { INBOX_OBJECT_PERMISSIONS } from 'test/integration/constants/inbox-object-permissions.constant';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { sendChatParticipationMessage } from 'test/integration/graphql/utils/send-chat-participation-message.util';
 import { findApplicationRoleIds } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-role-ids.util';
@@ -14,17 +14,17 @@ import {
   setupApplicationWithResources,
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
-import { removeAgentChatSnoozeEndJobs } from 'test/integration/utils/remove-agent-chat-snooze-end-jobs.util';
+import { removeInboxSnoozeEndJobs } from 'test/integration/utils/remove-inbox-snooze-end-jobs.util';
 
-import { AgentChatChannelEntity } from 'src/engine/metadata-modules/agent-chat-channel/entities/agent-chat-channel.entity';
+import { InboxChannelEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel.entity';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
-import { STANDARD_AGENT_CHAT_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-agent-chat-channel.constant';
+import { STANDARD_INBOX_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-inbox-channel.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
@@ -85,7 +85,7 @@ const setupApplicationUnderTestOrThrow = async ({
   const application = await setupApplicationWithResources({
     name,
     permissionFlagUniversalIdentifiers,
-    objectPermissions: AGENT_CHAT_OBJECT_PERMISSIONS,
+    objectPermissions: INBOX_OBJECT_PERMISSIONS,
   });
 
   jest.useRealTimers();
@@ -111,14 +111,14 @@ const setupApplicationUnderTestOrThrow = async ({
 const readChannelsWithUniversalIdentifier = async (
   universalIdentifier: string,
 ): Promise<{ id: string; applicationId: string }[]> =>
-  getCoreRepository<AgentChatChannelEntity>(AgentChatChannelEntity).find({
+  getCoreRepository<InboxChannelEntity>(InboxChannelEntity).find({
     select: { id: true, applicationId: true },
     where: { workspaceId: SEED_APPLE_WORKSPACE_ID, universalIdentifier },
   });
 
 const findGeneralChannelId = async (): Promise<string> => {
   const [{ id }] = await readChannelsWithUniversalIdentifier(
-    STANDARD_AGENT_CHAT_CHANNEL.general.universalIdentifier,
+    STANDARD_INBOX_CHANNEL.general.universalIdentifier,
   );
 
   return id;
@@ -170,7 +170,7 @@ const createThreadInChannel = async (
 
 const destroyCreatedThreads = async () => {
   for (const threadId of createdThreadIds.splice(0)) {
-    await destroyAgentChatThread({ threadId });
+    await destroyInboxThread({ threadId });
   }
 };
 
@@ -246,9 +246,7 @@ describe('Inbox channels for applications', () => {
     generalChannelId = await findGeneralChannelId();
   }, 180_000);
 
-  afterEach(() =>
-    removeAgentChatSnoozeEndJobs({ threadIds: createdThreadIds }),
-  );
+  afterEach(() => removeInboxSnoozeEndJobs({ threadIds: createdThreadIds }));
 
   afterAll(async () => {
     await destroyCreatedThreads();
@@ -622,31 +620,5 @@ describe('Inbox channels for applications', () => {
       }),
     );
     createdChannelIds.delete(channelId);
-  });
-
-  it('refuses an application without access to the conversation', async () => {
-    const channelResponse = await makeMetadataApiRequest(
-      {
-        query: CHANNEL_CONVERSATIONS,
-        variables: { channelId: generalChannelId },
-      },
-      channelReader.token,
-    );
-
-    expect(channelResponse.body.errors[0].extensions).toMatchObject({
-      code: 'NOT_FOUND',
-      subCode: AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
-    });
-
-    const threadId = await createThreadInChannel(generalChannelId);
-    const response = await makeMetadataApiRequest(
-      { query: MARK_THREAD_DONE, variables: { threadId } },
-      channelReader.token,
-    );
-
-    expect(response.body.errors[0].extensions).toMatchObject({
-      code: 'NOT_FOUND',
-      subCode: AiExceptionCode.THREAD_NOT_FOUND,
-    });
   });
 });

@@ -71,7 +71,7 @@ const StyledItem = styled.button<StyledItemProps>`
     if (variant === 'tertiary') {
       return themeCssVariables.font.color.tertiary;
     }
-    if (active === true) {
+    if (active) {
       return themeCssVariables.font.color.primary;
     }
     if (isSoon) {

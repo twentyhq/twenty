@@ -28,6 +28,19 @@ describe('hasLinkedinImportSettingChanged', () => {
     },
   );
 
+  it('ignores the selection while every conversation or every contact is imported', () => {
+    expect(
+      hasLinkedinImportSettingChanged({
+        previous: { ...DEFAULT_LINKEDIN_SETTINGS, importPolicy: 'ALL' },
+        next: {
+          ...DEFAULT_LINKEDIN_SETTINGS,
+          importPolicy: 'ALL',
+          selectedChats: [{ id: 'chat-1', name: 'Ada' }],
+        },
+      }),
+    ).toBe(false);
+  });
+
   it('ignores the order and the names of the selected conversations', () => {
     expect(
       hasLinkedinImportSettingChanged({

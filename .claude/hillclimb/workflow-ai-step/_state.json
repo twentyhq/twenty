@@ -1,0 +1,44 @@
+{
+  "flow": "workflow-ai-step",
+  "description": "Workflow AI step (AI_AGENT node, Generate and agent steps) on the seeded Apple workspace, local dev server",
+  "metrics": [
+    {
+      "id": "pass",
+      "label": "Pass",
+      "kind": "binary"
+    },
+    {
+      "id": "checks",
+      "label": "Checks",
+      "kind": "binary"
+    },
+    {
+      "id": "rubric",
+      "label": "Rubric",
+      "kind": "binary"
+    }
+  ],
+  "perf_fields": [
+    "platform_error",
+    "latency_s",
+    "tool_calls",
+    "tool_errors",
+    "cost_usd",
+    "step_ms"
+  ],
+  "prices": {
+    "openai/gpt-6-luna": {
+      "in": 0.1,
+      "out": 0.5,
+      "cache_read": 0.01
+    }
+  },
+  "harness_paths": [
+    ".claude/hillclimb/workflow-ai-step/cases.json",
+    ".claude/hillclimb/_shared/merge-rubric-grades.mjs",
+    ".claude/hillclimb/workflow-ai-step/judge/JUDGE.md",
+    ".claude/hillclimb/_shared/twenty.mjs",
+    ".claude/hillclimb/_shared/app.sh",
+    ".claude/hillclimb/_shared/reset-workspace.sh"
+  ]
+}

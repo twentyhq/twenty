@@ -1,5 +1,7 @@
 import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState';
 import { returnToPathState } from '@/auth/states/returnToPathState';
+import { signInUpModeState } from '@/auth/states/signInUpModeState';
+import { SignInUpMode } from '@/auth/types/SignInUpMode';
 import { useBuildWorkspaceUrl } from '@/domain-manager/hooks/useBuildWorkspaceUrl';
 import { UndecoratedLink } from '@/ui/navigation/link/components/UndecoratedLink/UndecoratedLink';
 import { useQuery } from '@apollo/client/react';
@@ -131,6 +133,7 @@ export const SignInUpGlobalScopeForm = () => {
   const authProviders = useAtomStateValue(authProvidersState);
   const isDDLLocked = useAtomStateValue(isDDLLockedState);
   const signInUpStep = useAtomStateValue(signInUpStepState);
+  const signInUpMode = useAtomStateValue(signInUpModeState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
   const { buildWorkspaceUrl } = useBuildWorkspaceUrl();
   const availableWorkspaces = useAtomStateValue(availableWorkspacesState);
@@ -256,16 +259,17 @@ export const SignInUpGlobalScopeForm = () => {
           <FormProvider {...form}>
             <SignInUpWithCredentials isGlobalScope />
           </FormProvider>
-          {signInUpStep === SignInUpStep.Password && (
-            <StyledForgotPasswordLinkContainer>
-              <Button
-                variant="link"
-                onClick={handleResetPassword(form.getValues('email'))}
-              >
-                <Trans>Forgot your password?</Trans>
-              </Button>
-            </StyledForgotPasswordLinkContainer>
-          )}
+          {signInUpStep === SignInUpStep.Password &&
+            signInUpMode === SignInUpMode.SignIn && (
+              <StyledForgotPasswordLinkContainer>
+                <Button
+                  variant="link"
+                  onClick={handleResetPassword(form.getValues('email'))}
+                >
+                  <Trans>Forgot your password?</Trans>
+                </Button>
+              </StyledForgotPasswordLinkContainer>
+            )}
         </StyledOnboardingContentContainer>
       )}
     </>

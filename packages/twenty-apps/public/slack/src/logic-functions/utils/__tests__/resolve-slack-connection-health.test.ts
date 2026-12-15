@@ -180,4 +180,15 @@ describe('resolveSlackConnectionHealth', () => {
       installedSlackTeamId: 'T1',
     });
   });
+
+  it('should read the current workspace id while auth.test is in flight', async () => {
+    authTest.mockReturnValue(new Promise(() => undefined));
+
+    void resolveHealth();
+
+    await vi.waitFor(() =>
+      expect(fetchCurrentWorkspaceId).toHaveBeenCalledTimes(1),
+    );
+    expect(fetchCurrentWorkspaceId).toHaveBeenCalledWith();
+  });
 });

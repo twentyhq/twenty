@@ -3,7 +3,7 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconDotsVertical, IconLayoutDashboard } from '@tabler/icons-react';
+import { IconDotsVertical, IconLayoutDashboard } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
 import { previewFontSize } from '@/app-preview/preview-font-size';

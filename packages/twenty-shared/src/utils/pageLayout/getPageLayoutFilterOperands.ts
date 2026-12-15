@@ -9,6 +9,20 @@ const EXCLUDED_OPERANDS_BY_PAGE_LAYOUT_FILTER_TYPE: Record<
 > = {
   DATE: [ViewFilterOperand.IS_RELATIVE],
   SELECT: [ViewFilterOperand.IS_EMPTY, ViewFilterOperand.IS_NOT_EMPTY],
+  RELATION: [],
+  NUMBER: [
+    ViewFilterOperand.IS_NOT,
+    ViewFilterOperand.IS_EMPTY,
+    ViewFilterOperand.IS_NOT_EMPTY,
+  ],
+  TEXT: [
+    ViewFilterOperand.DOES_NOT_CONTAIN,
+    ViewFilterOperand.IS,
+    ViewFilterOperand.IS_NOT,
+    ViewFilterOperand.IS_EMPTY,
+    ViewFilterOperand.IS_NOT_EMPTY,
+  ],
+  BOOLEAN: [],
 };
 
 export const getPageLayoutFilterOperands = (

@@ -4,7 +4,6 @@ const JANE = { workspaceMemberId: 'jane', label: 'Jane' };
 const BOB = { workspaceMemberId: 'bob', label: 'Bob' };
 
 const ONE_PERSON_WITHOUT_ADA = {
-  isDirectMessageIdentityEnabled: true,
   newThreadRecipients: {
     channelId: null,
     isAssistantParticipant: false,
@@ -43,7 +42,6 @@ describe('getAiChatNewThreadDirectMessageWorkspaceMemberId', () => {
   });
 
   it.each([
-    ['direct messages are disabled', { isDirectMessageIdentityEnabled: false }],
     ['the chat is not a new inbox chat', { newThreadRecipients: undefined }],
     [
       'Marcel is a recipient',

@@ -37,6 +37,22 @@ describe('serializeJsonbWriteValue', () => {
     ).toBe('{"a":1}');
   });
 
+  it('replaces lone UTF-16 surrogates so Postgres accepts the JSON', () => {
+    const value = { text: 'cut emoji \ud835', nested: ['\udc00 tail'] };
+
+    expect(
+      serializeJsonbWriteValue(columnShape(FieldMetadataType.RAW_JSON), value),
+    ).toBe('{"text":"cut emoji \ufffd","nested":["\ufffd tail"]}');
+  });
+
+  it('keeps well-formed surrogate pairs intact', () => {
+    expect(
+      serializeJsonbWriteValue(columnShape(FieldMetadataType.RAW_JSON), {
+        text: 'launch 🚀',
+      }),
+    ).toBe('{"text":"launch 🚀"}');
+  });
+
   it('passes null through for a jsonb column so it binds SQL NULL', () => {
     expect(
       serializeJsonbWriteValue(columnShape(FieldMetadataType.RAW_JSON), null),

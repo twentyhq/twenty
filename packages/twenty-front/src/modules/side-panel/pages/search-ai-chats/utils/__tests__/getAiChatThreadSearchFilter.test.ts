@@ -1,4 +1,4 @@
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 
 import { getAiChatThreadSearchFilter } from '@/side-panel/pages/search-ai-chats/utils/getAiChatThreadSearchFilter';
 
@@ -22,7 +22,6 @@ describe('getAiChatThreadSearchFilter', () => {
         searchTerm: 'Robert',
         workspaceMembers,
         currentWorkspaceMemberId: 'alice',
-        isDirectMessageEnabled: true,
       }),
     ).toMatchObject({
       or: [
@@ -31,7 +30,7 @@ describe('getAiChatThreadSearchFilter', () => {
             {
               not: {
                 conversationType: {
-                  eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+                  eq: InboxThreadConversationType.DIRECT_MESSAGE,
                 },
               },
             },
@@ -42,7 +41,7 @@ describe('getAiChatThreadSearchFilter', () => {
           and: [
             {
               conversationType: {
-                eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+                eq: InboxThreadConversationType.DIRECT_MESSAGE,
               },
             },
             {
@@ -63,14 +62,13 @@ describe('getAiChatThreadSearchFilter', () => {
         searchTerm: '100%_complete',
         workspaceMembers,
         currentWorkspaceMemberId: 'alice',
-        isDirectMessageEnabled: true,
       }),
     ).toMatchObject({
       and: [
         {
           not: {
             conversationType: {
-              eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+              eq: InboxThreadConversationType.DIRECT_MESSAGE,
             },
           },
         },
@@ -85,30 +83,18 @@ describe('getAiChatThreadSearchFilter', () => {
         searchTerm: 'Alice',
         workspaceMembers,
         currentWorkspaceMemberId: 'alice',
-        isDirectMessageEnabled: true,
       }),
     ).toMatchObject({
       and: [
         {
           not: {
             conversationType: {
-              eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+              eq: InboxThreadConversationType.DIRECT_MESSAGE,
             },
           },
         },
         { title: { ilike: '%Alice%' } },
       ],
     });
-  });
-
-  it('keeps member-name searches on existing fields until direct-message identity is enabled', () => {
-    expect(
-      getAiChatThreadSearchFilter({
-        searchTerm: 'Robert',
-        workspaceMembers,
-        currentWorkspaceMemberId: 'alice',
-        isDirectMessageEnabled: false,
-      }),
-    ).toEqual({ title: { ilike: '%Robert%' } });
   });
 });

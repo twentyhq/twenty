@@ -30,9 +30,9 @@ member a direct message comes from.
 2. Telegram's sign-in page opens. Confirm there, and the bot sends a welcome
    message in Telegram.
 3. If the bot stays silent, open its chat in Telegram and press **Start**.
-4. Sending `/disconnect` to the bot, blocking the bot, or disconnecting from the
-   app settings removes it. Members with the roles permission can disconnect
-   any account there.
+4. Sending `/disconnect` to the bot or blocking the bot removes it. Admins can
+   also disconnect an account from the app's **Settings** tab, and members
+   with the roles permission can disconnect any account there.
 
 A Telegram account connects to one member at a time: to move it to another
 member, send `/disconnect` first.

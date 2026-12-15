@@ -12,8 +12,8 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
 import { WorkspaceNotFoundDefaultError } from 'src/engine/core-modules/workspace/workspace.exception';
-import { detachAgentChatChannelThreadsFromWorkspaceMember } from 'src/engine/metadata-modules/ai/ai-chat/utils/detach-agent-chat-channel-threads-from-workspace-member.util';
-import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
+import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import {
@@ -35,9 +35,10 @@ export class WorkspaceMemberDeleteOnePostQueryHook implements WorkspacePostQuery
     private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
     private readonly userWorkspaceService: UserWorkspaceService,
     private readonly userWorkspaceSuccessorTransferService: UserWorkspaceSuccessorTransferService,
-    @InjectAgentHistoryRepository('agentChatThread')
-    private readonly agentChatThreadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
+    @InjectAgentHistoryRepository('inboxThread')
+    private readonly inboxThreadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly inboxChannelThreadDetachService: InboxChannelThreadDetachService,
   ) {}
 
   async execute(
@@ -110,20 +111,13 @@ export class WorkspaceMemberDeleteOnePostQueryHook implements WorkspacePostQuery
       'flatWorkspaceMemberMaps',
     ]);
 
-    const { flatFieldMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspace.id, [
-        'flatFieldMetadataMaps',
-      ]);
-
-    await detachAgentChatChannelThreadsFromWorkspaceMember({
-      threadRepository: this.agentChatThreadRepository,
-      flatFieldMetadataMaps,
+    await this.inboxChannelThreadDetachService.detachFromWorkspaceMember({
       workspaceId: workspace.id,
       workspaceMemberId: workspaceMember.id,
     });
 
     // After the membership is gone, so a failed removal keeps the history and racing threads are cleaned too
-    await this.agentChatThreadRepository.delete(workspace.id, {
+    await this.inboxThreadRepository.delete(workspace.id, {
       workspaceMemberId: workspaceMember.id,
     });
   }

@@ -12,6 +12,22 @@ const buildUserMessage = (
 });
 
 describe('isHiddenAiChatMessage', () => {
+  it('keeps an empty assistant reply visible until it finishes', () => {
+    const message: ExtendedUIMessage = {
+      id: 'reply',
+      role: 'assistant',
+      parts: [{ type: 'text', text: '  ' }],
+    };
+
+    expect(isHiddenAiChatMessage(message)).toBe(false);
+    expect(
+      isHiddenAiChatMessage({
+        ...message,
+        metadata: { finishedAt: '2026-10-15T08:03:01.000Z' },
+      }),
+    ).toBe(true);
+  });
+
   it('hides a member answer to a form or question', () => {
     expect(
       isHiddenAiChatMessage(

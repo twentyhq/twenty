@@ -8,7 +8,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationWithResources } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
 import { setupApplicationWithVariable } from 'test/integration/metadata/suites/application/utils/setup-application-with-variable.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CALENDAR_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/calendar-channel-seed-ids.constant';
@@ -226,7 +226,7 @@ describe('Field resolvers of a resolver class whose root operations require a st
     }
   });
 
-  it('should resolve the AgentChatThread fields through their own root, the only one returning the type', async () => {
+  it('should resolve chat thread fields through their own root, the only one returning the type', async () => {
     const response = await makeMetadataApiRequest({
       query: gql`
         mutation CreateChatThread {
@@ -256,7 +256,7 @@ describe('Field resolvers of a resolver class whose root operations require a st
       const threadId = response.body.data?.createChatThread?.id;
 
       if (isDefined(threadId)) {
-        await destroyAgentChatThread({ threadId });
+        await destroyInboxThread({ threadId });
       }
     }
   });

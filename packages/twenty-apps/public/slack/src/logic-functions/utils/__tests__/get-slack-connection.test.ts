@@ -19,7 +19,7 @@ describe('getSlackConnection', () => {
     listConnectionsMock.mockResolvedValue([
       {
         id: 'conn-ws',
-        visibility: 'workspace',
+        scope: 'WORKSPACE',
         accessToken: 'workspace-token',
       },
     ]);
@@ -29,16 +29,16 @@ describe('getSlackConnection', () => {
     expect(listConnectionsMock).toHaveBeenCalledWith({ providerName: 'slack' });
   });
 
-  it('should prefer a workspace-visibility connection over a personal one', async () => {
+  it('should prefer a workspace-scoped connection over a personal one', async () => {
     listConnectionsMock.mockResolvedValue([
       {
         id: 'conn-personal',
-        visibility: 'personal',
+        scope: 'USER',
         accessToken: 'personal-token',
       },
       {
         id: 'conn-ws',
-        visibility: 'workspace',
+        scope: 'WORKSPACE',
         accessToken: 'workspace-token',
       },
     ]);
@@ -54,10 +54,10 @@ describe('getSlackConnection', () => {
 
   it('should fall back to the first connection when none are workspace-visible', async () => {
     listConnectionsMock.mockResolvedValue([
-      { id: 'conn-first', visibility: 'personal', accessToken: 'first-token' },
+      { id: 'conn-first', scope: 'USER', accessToken: 'first-token' },
       {
         id: 'conn-second',
-        visibility: 'personal',
+        scope: 'USER',
         accessToken: 'second-token',
       },
     ]);

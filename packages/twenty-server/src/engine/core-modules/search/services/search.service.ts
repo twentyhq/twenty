@@ -389,9 +389,16 @@ export class SearchService {
       ...imageIdentifierColumns,
     ];
 
-    const tsRankCDExpr = `ts_rank_cd("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTerms)))`;
+    const isRanked = isNonEmptyString(searchTerms);
 
-    const tsRankExpr = `ts_rank("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`;
+    // Without search terms every rank is 0, so skip them to keep the primary key index walk
+    const tsRankCDExpr = isRanked
+      ? `ts_rank_cd("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTerms)))`
+      : '0';
+
+    const tsRankExpr = isRanked
+      ? `ts_rank("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`
+      : '0';
 
     const cursorWhereCondition =
       isDefined(cursor) &&
@@ -402,6 +409,7 @@ export class SearchService {
             objectNameSingular: flatObjectMetadata.nameSingular,
             objectPriorityRank: objectRank.priorityRank,
             cursorObjectPriorityRank: cursorObjectRank.priorityRank,
+            isRanked,
             tsRankExpr,
             tsRankCDExpr,
           })
@@ -425,7 +433,7 @@ export class SearchService {
       .addSelect(tsRankCDExpr, 'tsRankCD')
       .addSelect(tsRankExpr, 'tsRank');
 
-    if (isNonEmptyString(searchTerms)) {
+    if (isRanked) {
       queryBuilder.andWhere(
         new Brackets((qb) => {
           qb.where(
@@ -449,10 +457,12 @@ export class SearchService {
       queryBuilder.andWhere(cursorWhereCondition);
     }
 
+    if (isRanked) {
+      queryBuilder.orderBy(tsRankCDExpr, 'DESC').addOrderBy(tsRankExpr, 'DESC');
+    }
+
     return await queryBuilder
-      .orderBy(tsRankCDExpr, 'DESC')
-      .addOrderBy(tsRankExpr, 'DESC')
-      .addOrderBy('id', 'ASC', 'NULLS FIRST')
+      .addOrderBy('id', 'ASC')
       .setParameter('searchTerms', searchTerms)
       .setParameter('searchTermsOr', searchTermsOr)
       .take(limit + 1)
@@ -590,6 +600,7 @@ export class SearchService {
     objectNameSingular,
     objectPriorityRank,
     cursorObjectPriorityRank,
+    isRanked,
     tsRankExpr,
     tsRankCDExpr,
   }: {
@@ -597,6 +608,7 @@ export class SearchService {
     objectNameSingular: string;
     objectPriorityRank: number;
     cursorObjectPriorityRank: number;
+    isRanked: boolean;
     tsRankExpr: string;
     tsRankCDExpr: string;
   }) {
@@ -609,6 +621,21 @@ export class SearchService {
       objectPriorityRank < cursorObjectPriorityRank ||
       (objectPriorityRank === cursorObjectPriorityRank &&
         objectNameSingular > lastObjectNameSingular);
+
+    if (!isRanked) {
+      // Every record ties at rank 0, so the id alone can keep the index scan.
+      return new Brackets((qb) => {
+        if (!shouldIncludeRankTies) {
+          qb.where('FALSE');
+
+          return;
+        }
+
+        qb.where(isCursorObject ? 'id > :lastRecordId' : 'TRUE', {
+          lastRecordId,
+        });
+      });
+    }
 
     return new Brackets((qb) => {
       qb.where(`${tsRankCDExpr} < :tsRankCDLt`, {

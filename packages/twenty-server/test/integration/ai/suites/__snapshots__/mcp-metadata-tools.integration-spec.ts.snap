@@ -236,7 +236,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "list_fields",
   },
   {
-    "description": "Create fields on one or more objects, all in one migration: if one is invalid, none is created. A RELATION field needs relationCreationPayload, and its inverse field on the target object is created with it.",
+    "description": "Create fields on one or more objects, all in one migration: if one is invalid, none is created. A RELATION field needs relationCreationPayload and a MORPH_RELATION field (one field pointing to several objects) needs morphRelationsCreationPayload; their inverse fields on the target objects are created with them.",
     "inputSchema": {
       "properties": {
         "fields": {
@@ -343,6 +343,45 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               "label": {
                 "description": "Display label",
                 "type": "string",
+              },
+              "morphRelationsCreationPayload": {
+                "description": "Required when type is MORPH_RELATION: one entry per target object, all with the same type. Each target gets its own field, named after the field and the target (name "owner" to person and company gives ownerPerson and ownerCompany), and an inverse field on the target object.",
+                "items": {
+                  "properties": {
+                    "targetFieldIcon": {
+                      "description": "Tabler icon name for the inverse field (e.g. IconBuildingSkyscraper). Falls back to the relation default.",
+                      "type": "string",
+                    },
+                    "targetFieldLabel": {
+                      "description": "Display label of the inverse relation field created on the target object",
+                      "type": "string",
+                    },
+                    "targetObjectMetadataId": {
+                      "description": "Id of the object, instead of targetObjectName",
+                      "format": "uuid",
+                      "type": "string",
+                    },
+                    "targetObjectName": {
+                      "description": "Object the relation points to, singular or plural (e.g. "company")",
+                      "type": "string",
+                    },
+                    "type": {
+                      "description": "Relation direction from the perspective of the object the field is created on. MANY_TO_ONE: the field points to a single target record; this object owns the foreign key and gets a writable '<fieldName>Id' on its create/update inputs. Use it for 'belongs to one' fields. ONE_TO_MANY: the field is a read-only collection of target records; records are linked by writing the inverse '<fieldName>Id' on the target object.",
+                      "enum": [
+                        "MANY_TO_ONE",
+                        "ONE_TO_MANY",
+                      ],
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "type",
+                    "targetFieldLabel",
+                  ],
+                  "type": "object",
+                },
+                "minItems": 1,
+                "type": "array",
               },
               "name": {
                 "description": "Field name (camelCase)",

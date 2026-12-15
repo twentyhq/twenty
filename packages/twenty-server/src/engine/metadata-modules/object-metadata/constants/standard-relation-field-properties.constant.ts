@@ -25,7 +25,7 @@ export const STANDARD_RELATION_FIELD_PROPERTIES_BY_RELATION_OBJECT = {
     }),
     icon: 'IconTimelineEvent',
   },
-  agentChatThreadTarget: {
+  inboxThreadTarget: {
     label: msg({ message: `Chats`, context: 'fieldMetadata.label' }),
     icon: 'IconMessage',
   },

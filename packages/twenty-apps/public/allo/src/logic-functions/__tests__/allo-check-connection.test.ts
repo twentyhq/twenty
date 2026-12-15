@@ -55,6 +55,13 @@ const failListingWebhooks = (status: number) =>
     respond: () => Response.json({ error: { code: 'X' } }, { status }),
   });
 
+const failUpdatingWebhook = (status: number) =>
+  allo.fake.answer({
+    method: 'PUT',
+    path: `${WEBHOOKS_PATH}/${STORED_WEBHOOK.id}`,
+    respond: () => Response.json({ error: { code: 'X' } }, { status }),
+  });
+
 describe('alloCheckConnectionHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
@@ -79,6 +86,54 @@ describe('alloCheckConnectionHandler', () => {
 
   it('should report nothing when Allo still sends calls to Twenty', async () => {
     await expect(checkConnectionOrThrow()).resolves.toEqual({ status: 'OK' });
+  });
+
+  it('should add the answer topic to a webhook made before answers were sent', async () => {
+    useAlloWebhooks([{ ...STORED_WEBHOOK, topics: ['call.completed'] }]);
+
+    await expect(checkConnectionOrThrow()).resolves.toEqual({ status: 'OK' });
+    expect(allo.fake.listWebhooks()).toEqual([
+      expect.objectContaining({
+        id: STORED_WEBHOOK.id,
+        topics: ['call.completed', 'call.answered', 'summary.updated'],
+      }),
+    ]);
+  });
+
+  it('should add the summary topic to a webhook made before summary edits were sent', async () => {
+    useAlloWebhooks([
+      { ...STORED_WEBHOOK, topics: ['call.completed', 'call.answered'] },
+    ]);
+
+    await expect(checkConnectionOrThrow()).resolves.toEqual({ status: 'OK' });
+    expect(allo.fake.listWebhooks()).toEqual([
+      expect.objectContaining({
+        topics: ['call.completed', 'call.answered', 'summary.updated'],
+      }),
+    ]);
+  });
+
+  it('should warn when Allo cannot add the missing topics', async () => {
+    useAlloWebhooks([{ ...STORED_WEBHOOK, topics: ['call.completed'] }]);
+    failUpdatingWebhook(UNAVAILABLE_STATUS);
+
+    await expect(checkConnectionOrThrow()).resolves.toMatchObject({
+      status: 'WARNING',
+      title: 'Calls arrive from Allo without answer times or summary edits',
+    });
+  });
+
+  it('should flag the connection when Allo rejects the key while adding the missing topics', async () => {
+    useAlloWebhooks([{ ...STORED_WEBHOOK, topics: ['call.completed'] }]);
+    failUpdatingWebhook(UNAUTHORIZED_STATUS);
+
+    await expect(checkConnectionOrThrow()).resolves.toMatchObject({
+      status: 'ERROR',
+      title: 'Allo rejected the API key',
+    });
+    expect(fakeLogicFunctionSdk.authFailureReports).toEqual([
+      expect.objectContaining({ connectionId: CONNECTION_ID }),
+    ]);
   });
 
   it.each([
