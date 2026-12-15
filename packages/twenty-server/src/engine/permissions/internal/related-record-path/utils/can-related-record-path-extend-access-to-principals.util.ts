@@ -10,7 +10,7 @@ import { canRelatedRecordPathExtendAccessToObject } from 'src/engine/permissions
 import { findRelatedRecordPathsExtendingAccess } from 'src/engine/permissions/internal/related-record-path/utils/find-related-record-paths-extending-access.util';
 import { areRecordIdsReadableByPrincipals } from 'src/engine/permissions/internal/role/utils/are-record-ids-readable-by-principals.util';
 
-const canMainRolesAccessSomeRecords = ({
+const areMainRolesGrantingDirectAccess = ({
   principals,
   metadataMaps,
   flatObjectMetadata,
@@ -61,7 +61,7 @@ export const canRelatedRecordPathExtendAccessToPrincipals = ({
 
       return (
         (areRecordIdsReadableByPrincipals(sourceRequest) &&
-          canMainRolesAccessSomeRecords(sourceRequest)) ||
+          areMainRolesGrantingDirectAccess(sourceRequest)) ||
         (isInherent &&
           !nextVisitedObjectMetadataIds.includes(sourceFlatObjectMetadata.id) &&
           canRelatedRecordPathExtendAccessToPrincipals({
