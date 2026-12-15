@@ -12,6 +12,7 @@ import { pickRestResponseFields } from 'src/engine/api/rest/core/utils/pick-rest
 import { parseDepthRestRequest } from 'src/engine/api/rest/input-request-parsers/depth-parser-utils/parse-depth-rest-request.util';
 import { parseEndingBeforeRestRequest } from 'src/engine/api/rest/input-request-parsers/ending-before-parser-utils/parse-ending-before-rest-request.util';
 import { parseFilterRestRequest } from 'src/engine/api/rest/input-request-parsers/filter-parser-utils/parse-filter-rest-request.util';
+import { parseIncludeTotalCountRestRequest } from 'src/engine/api/rest/input-request-parsers/include-total-count-parser-utils/parse-include-total-count-rest-request.util';
 import { parseLimitRestRequest } from 'src/engine/api/rest/input-request-parsers/limit-parser-utils/parse-limit-rest-request.util';
 import { parseOrderByRestRequest } from 'src/engine/api/rest/input-request-parsers/order-by-parser-utils/parse-order-by-rest-request.util';
 import { parseStartingAfterRestRequest } from 'src/engine/api/rest/input-request-parsers/starting-after-parser-utils/parse-starting-after-rest-request.util';
@@ -29,7 +30,7 @@ export class RestApiFindManyHandler extends RestApiBaseHandler {
 
   async handle(request: AuthenticatedRequest) {
     try {
-      const { depth, requestedFields, ...queryArgs } =
+      const { depth, requestedFields, includeTotalCount, ...queryArgs } =
         this.parseRequestArgs(request);
       const {
         authContext,
@@ -53,7 +54,10 @@ export class RestApiFindManyHandler extends RestApiBaseHandler {
       } = await this.commonFindManyQueryRunnerService.execute(
         {
           ...queryArgs,
-          selectedFields: { ...selectedFields, aggregates: ['totalCount'] },
+          selectedFields: {
+            ...selectedFields,
+            aggregates: includeTotalCount ? ['totalCount'] : [],
+          },
         },
         {
           authContext,
@@ -67,6 +71,7 @@ export class RestApiFindManyHandler extends RestApiBaseHandler {
       return this.formatRestResponse({
         records,
         aggregatedValues,
+        includeTotalCount,
         objectNamePlural: flatObjectMetadata.namePlural,
         pageInfo,
         selectedFields,
@@ -79,12 +84,14 @@ export class RestApiFindManyHandler extends RestApiBaseHandler {
   private formatRestResponse({
     records,
     aggregatedValues,
+    includeTotalCount,
     objectNamePlural,
     pageInfo,
     selectedFields,
   }: {
     records: ObjectRecord[];
     aggregatedValues: Record<string, number> | undefined;
+    includeTotalCount: boolean;
     objectNamePlural: string;
     pageInfo: PageInfo;
     selectedFields: CommonSelectedFields;
@@ -95,7 +102,9 @@ export class RestApiFindManyHandler extends RestApiBaseHandler {
           pickRestResponseFields({ record, selectedFields }),
         ),
       },
-      totalCount: Number(aggregatedValues?.totalCount ?? 0),
+      ...(includeTotalCount
+        ? { totalCount: Number(aggregatedValues?.totalCount ?? 0) }
+        : {}),
       pageInfo,
     };
   }
@@ -110,6 +119,7 @@ export class RestApiFindManyHandler extends RestApiBaseHandler {
 
     return {
       requestedFields: parseFieldsRestRequest(request),
+      includeTotalCount: parseIncludeTotalCountRestRequest(request),
       filter,
       orderBy,
       first: !endingBefore ? limit : undefined,

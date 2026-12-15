@@ -22,6 +22,21 @@ export const computeLimitParameters = (): OpenAPIV3_1.ParameterObject => {
   };
 };
 
+export const computeIncludeTotalCountParameters =
+  (): OpenAPIV3_1.ParameterObject => {
+    return {
+      name: 'include_total_count',
+      in: 'query',
+      description:
+        'Set to false to skip counting matching records and omit totalCount. Use pageInfo to paginate.',
+      required: false,
+      schema: {
+        type: 'boolean',
+        default: true,
+      },
+    };
+  };
+
 export const computeOrderByParameters = (): OpenAPIV3_1.ParameterObject => {
   return {
     name: 'order_by',

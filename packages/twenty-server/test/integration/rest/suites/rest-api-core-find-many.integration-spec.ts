@@ -108,6 +108,28 @@ describe('Core REST API Find Many endpoint', () => {
     expect(response.body.pageInfo.hasNextPage).toBe(true);
   });
 
+  it('should omit totalCount on request and preserve cursor pagination', async () => {
+    const firstPage = await makeRestApiRequest({
+      method: 'get',
+      path: '/people?limit=2',
+    }).expect(200);
+
+    const secondPage = await makeRestApiRequest({
+      method: 'get',
+      path: `/people?limit=2&starting_after=${firstPage.body.pageInfo.endCursor}&include_total_count=false`,
+    }).expect(200);
+
+    expect(firstPage.body.totalCount).toBe(testPersonIds.length);
+    expect(secondPage.body).not.toHaveProperty('totalCount');
+    expect(secondPage.body.data.people).toHaveLength(2);
+    expect(secondPage.body.pageInfo).toMatchObject({
+      hasPreviousPage: true,
+      hasNextPage: false,
+      startCursor: expect.any(String),
+      endCursor: expect.any(String),
+    });
+  });
+
   it('should return filtered totalCount', async () => {
     const response = await makeRestApiRequest({
       method: 'get',
