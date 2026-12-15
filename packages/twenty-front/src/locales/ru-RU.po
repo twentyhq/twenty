@@ -5498,7 +5498,6 @@ msgstr "фон"
 #. js-lingui-id: GtJbUa
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorContainerAppearanceSettings.ts
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailBodyThemeFields.ts
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailPageThemeFields.ts
 msgid "Background"
@@ -7336,6 +7335,7 @@ msgstr "Буфер обмена требует защищённого соеди
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
@@ -9089,7 +9089,7 @@ msgstr "Создать новую запись в этом представле�
 #. js-lingui-id: yIRev4
 #: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
 msgid "Create a password"
-msgstr ""
+msgstr "Создать пароль"
 
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
@@ -11112,6 +11112,11 @@ msgstr "Описание, предоставленное приложением"
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 msgid "Desktop"
 msgstr "Компьютер"
+
+#. js-lingui-id: rZHq1P
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+msgid "Destination object"
+msgstr "Объект назначения"
 
 #. js-lingui-id: +ow7t4
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -13145,11 +13150,6 @@ msgstr "Ошибка удаления провайдера идентифика�
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 msgid "Error editing SSO Identity Provider"
 msgstr "Ошибка редактирования провайдера идентификации SSO"
-
-#. js-lingui-id: GdBN5t
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
-msgid "Error illustration"
-msgstr "Иллюстрация ошибки"
 
 #. js-lingui-id: 9e/9KK
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
@@ -16630,6 +16630,11 @@ msgstr "Иконка и цвет"
 msgid "Icon and Name"
 msgstr "Иконка и название"
 
+#. js-lingui-id: PHl3wn
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+msgid "Icon on destination"
+msgstr "Значок назначения"
+
 #. js-lingui-id: mcmuCe
 #: src/modules/ui/input/components/IconPicker.tsx
 #: src/modules/ui/input/components/IconPicker.tsx
@@ -19164,9 +19169,10 @@ msgstr "Загрузка вашего прогресса"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminVersionDisplay.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentEntityPickerDropdown.tsx
-#: src/modules/views/hooks/useComputeRecordRelationFilterDisplayValue.tsx
+#: src/modules/views/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/pages/settings/ai/components/SettingsAiBehaviorModeSelect.tsx
 msgid "Loading..."
 msgstr "Загрузка..."
@@ -19815,6 +19821,8 @@ msgstr "я"
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 #: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "Me"
@@ -20806,6 +20814,11 @@ msgstr "Название в {destinationObjectLabelPlural}"
 msgid "Name on {sourceObjectLabelPlural}"
 msgstr "Название в {sourceObjectLabelPlural}"
 
+#. js-lingui-id: 1Ec5/z
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+msgid "Name on destination"
+msgstr "Название в месте назначения"
+
 #. js-lingui-id: fyYEe5
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on destination objects"
@@ -21540,10 +21553,10 @@ msgstr "Нет календарей, соответствующих вашему
 msgid "No Call Recording"
 msgstr "Нет записи звонка"
 
-#. js-lingui-id: 8Qo8A6
+#. js-lingui-id: OIYY7H
 #: src/modules/page-layout/widgets/call-recording-summary/components/CallRecordingSummaryBody.tsx
-msgid "No call recording exists for this calendar event yet."
-msgstr "Для этого события календаря еще нет записи звонка."
+msgid "No call recording exists yet."
+msgstr ""
 
 #. js-lingui-id: c3+z7H
 #: src/modules/object-record/record-field/ui/form-types/components/FormCallingCodeSelectInput.tsx
@@ -22131,6 +22144,7 @@ msgstr "Нет ответа от сервера"
 #: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
 #: src/modules/object-record/select/components/MultipleSelectDropdown.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnShowSelect.tsx
 #: src/modules/ui/input/components/internal/country/components/CountrySelect.tsx
@@ -22272,11 +22286,6 @@ msgstr "Нет темы"
 msgid "No Transcript"
 msgstr "Нет транскрипции"
 
-#. js-lingui-id: oHPm8v
-#: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingTranscriptBody.tsx
-msgid "No transcript is available for this calendar event yet."
-msgstr "Для этого события календаря пока нет расшифровки."
-
 #. js-lingui-id: g+1H2/
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "No transcript is available for this call recording yet."
@@ -22286,6 +22295,11 @@ msgstr "Для этой записи звонка расшифровка пок�
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "No transcript is available for this recording."
 msgstr "Для этой записи недоступна расшифровка."
+
+#. js-lingui-id: AnNDel
+#: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingTranscriptBody.tsx
+msgid "No transcript is available yet."
+msgstr ""
 
 #. js-lingui-id: ZCTuAQ
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
@@ -23514,6 +23528,7 @@ msgstr "Только открытия и клики"
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Operand"
@@ -24715,7 +24730,6 @@ msgid "Please reconnect your mailbox {mailboxHandle} to update your email aliase
 msgstr "Пожалуйста, переподключите почтовый ящик {mailboxHandle}, чтобы обновить псевдонимы электронной почты:"
 
 #. js-lingui-id: CjNkdJ
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 msgid "Please refresh the page."
 msgstr "Пожалуйста, обновите страницу."
@@ -26179,6 +26193,11 @@ msgstr "Связь"
 msgid "Relation between this object and other objects"
 msgstr "Связь между этим объектом и другими объектами"
 
+#. js-lingui-id: UiAJoB
+#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+msgid "Relation type"
+msgstr "Тип отношения"
+
 #. js-lingui-id: g87L9j
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
@@ -26211,7 +26230,6 @@ msgid "Release & transfer to this server"
 msgstr "Освободить и передать на этот сервер"
 
 #. js-lingui-id: HpK/8d
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
@@ -27145,6 +27163,7 @@ msgstr "роль"
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
+#: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "Role"
 msgstr "Роль"
 
@@ -27701,6 +27720,7 @@ msgstr "SDK"
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerSearchInput.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
@@ -27738,6 +27758,11 @@ msgstr "Поиск"
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
 msgid "Search {lowerCaseTypeLabel}..."
 msgstr "Поиск: {lowerCaseTypeLabel}..."
+
+#. js-lingui-id: ZBqc3v
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+msgid "Search {targetObjectLabelPlural}"
+msgstr ""
 
 #. js-lingui-id: g2dQp/
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
@@ -27855,6 +27880,11 @@ msgstr "Поиск календарей доступности"
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribersList.tsx
 msgid "Search by email address"
 msgstr "Поиск по адресу электронной почты"
+
+#. js-lingui-id: ZVWXox
+#: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
+msgid "Search by name, email or role..."
+msgstr "Поиск по имени, email или роли..."
 
 #. js-lingui-id: iRegw9
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
@@ -28316,6 +28346,11 @@ msgstr "Посмотреть все {relationLabelPlural}, связанные с
 #: src/modules/page-layout/widgets/call-recording/components/WidgetActionCallRecordingSeeAll.tsx
 msgid "See all call recordings linked to this calendar event"
 msgstr "Посмотреть все записи звонков, связанные с этим событием календаря"
+
+#. js-lingui-id: JEdasY
+#: src/modules/page-layout/widgets/call-recording/components/WidgetActionCallRecordingSeeAll.tsx
+msgid "See all call recordings linked to this call"
+msgstr ""
 
 #. js-lingui-id: B5odfQ
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -30055,7 +30090,6 @@ msgstr "Скоро"
 #. js-lingui-id: wTrpxV
 #: src/modules/error-handler/components/AppFullScreenErrorFallback.tsx
 #: src/modules/error-handler/components/AppPageErrorFallback.tsx
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 msgid "Sorry, something went wrong"
 msgstr "Извините, что-то пошло не так"
@@ -33845,6 +33879,14 @@ msgstr "Неизвестный объект"
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
 msgid "Unknown parsing error"
 msgstr "Неизвестная ошибка синтаксического анализа"
+
+#. js-lingui-id: O732R1
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+msgid "Unknown record"
+msgstr ""
 
 #. js-lingui-id: lZSo+Q
 #: src/modules/activities/emails/components/EmailThreadMessageSender.tsx

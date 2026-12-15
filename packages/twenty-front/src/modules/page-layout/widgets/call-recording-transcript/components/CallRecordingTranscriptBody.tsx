@@ -102,7 +102,7 @@ export const CallRecordingTranscriptBody = ({
       <CallRecordingWidgetEmptyStateDisplay
         animatedPlaceholderType="noCallRecording"
         title={t`No Transcript`}
-        subTitle={t`No transcript is available for this calendar event yet.`}
+        subTitle={t`No transcript is available yet.`}
       />
     );
   }

@@ -23,6 +23,10 @@ const TRIGGER_PAYLOAD = {
   recordId: 'refused-record-id',
   properties: { after: { name: 'Refused record' } },
 };
+type RefusedRun = {
+  status: string;
+  state: { stepInfos: { trigger: { result: { recordId: string } } } };
+};
 const SIZE_LIMIT_CONFIG: Record<string, number> = {
   JOB_QUEUE_MAX_JOB_SIZE_BYTES: 1,
 };
@@ -58,21 +62,27 @@ describe('Workflow trigger queue refusal (e2e)', () => {
     await activateCoreWorkflowVersion({ coreWorkflowVersionId });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     jest.restoreAllMocks();
+    await global.testDataSource.query(
+      `DELETE FROM "${schema}"."workflowRun" WHERE "coreWorkflowId" = $1`,
+      [coreWorkflowId],
+    );
   });
 
   afterAll(async () => {
     if (coreWorkflowId) {
-      await global.testDataSource.query(
-        `DELETE FROM "${schema}"."workflowRun" WHERE "coreWorkflowId" = $1`,
-        [coreWorkflowId],
-      );
       await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
     }
   });
 
-  it('records one failed run per refusal without re-triggering itself', async () => {
+  const findRuns = () =>
+    global.testDataSource.query(
+      `SELECT status, state FROM "${schema}"."workflowRun" WHERE "coreWorkflowId" = $1`,
+      [coreWorkflowId],
+    );
+
+  const refuseTriggerJobsAboveOneByte = () => {
     const queue = global.app.get<MessageQueueService>(
       getQueueToken(MessageQueue.workflowQueue),
     );
@@ -92,27 +102,56 @@ describe('Workflow trigger queue refusal (e2e)', () => {
       return getConfig(key as never);
     }) as never);
 
+    const limitTriggerJobSize = async <TResult>({
+      jobName,
+      enqueue,
+    }: {
+      jobName: string;
+      enqueue: () => Promise<TResult>;
+    }) => {
+      isEnqueuingTriggerJob = jobName === WORKFLOW_TRIGGER_JOB_NAME;
+
+      try {
+        return await enqueue();
+      } finally {
+        isEnqueuingTriggerJob = false;
+      }
+    };
+
     const add = queue.add.bind(queue);
+    const bulkAdd = queue.bulkAdd.bind(queue);
     const queueAdd = jest
       .spyOn(queue, 'add')
-      .mockImplementation(async (jobName, data, options) => {
-        isEnqueuingTriggerJob = jobName === WORKFLOW_TRIGGER_JOB_NAME;
-
-        try {
-          return await add(jobName, data, options);
-        } finally {
-          isEnqueuingTriggerJob = false;
-        }
-      });
-    const countTriggerEnqueueAttempts = () =>
-      queueAdd.mock.calls.filter(
-        ([jobName]) => jobName === WORKFLOW_TRIGGER_JOB_NAME,
-      ).length;
-    const findRuns = () =>
-      global.testDataSource.query(
-        `SELECT status, state FROM "${schema}"."workflowRun" WHERE "coreWorkflowId" = $1`,
-        [coreWorkflowId],
+      .mockImplementation((jobName, data, options) =>
+        limitTriggerJobSize({
+          jobName,
+          enqueue: () => add(jobName, data, options),
+        }),
       );
+    const queueBulkAdd = jest
+      .spyOn(queue, 'bulkAdd')
+      .mockImplementation((jobName, jobs, options) =>
+        limitTriggerJobSize({
+          jobName,
+          enqueue: () => bulkAdd(jobName, jobs, options),
+        }),
+      );
+
+    return {
+      countTriggerAdds: () =>
+        queueAdd.mock.calls.filter(
+          ([jobName]) => jobName === WORKFLOW_TRIGGER_JOB_NAME,
+        ).length,
+      countTriggerBulkAdds: () =>
+        queueBulkAdd.mock.calls.filter(
+          ([jobName]) => jobName === WORKFLOW_TRIGGER_JOB_NAME,
+        ).length,
+    };
+  };
+
+  it('records one failed run per refusal without re-triggering itself', async () => {
+    const { countTriggerAdds, countTriggerBulkAdds } =
+      refuseTriggerJobsAboveOneByte();
 
     await getAppProviderByClassName<WorkflowTriggerDispatchWorkspaceService>(
       'WorkflowTriggerDispatchWorkspaceService',
@@ -142,6 +181,42 @@ describe('Workflow trigger queue refusal (e2e)', () => {
         'Workflow could not start: trigger job exceeds the 0 MiB queue size limit',
       ),
     );
-    expect(countTriggerEnqueueAttempts()).toBe(1);
+    expect(countTriggerAdds() + countTriggerBulkAdds()).toBe(1);
+  });
+
+  it('fails a run for each trigger of a refused bulk once retried one by one', async () => {
+    const { countTriggerAdds, countTriggerBulkAdds } =
+      refuseTriggerJobsAboveOneByte();
+    const recordIds = ['first-refused-record-id', 'second-refused-record-id'];
+
+    await getAppProviderByClassName<WorkflowTriggerDispatchWorkspaceService>(
+      'WorkflowTriggerDispatchWorkspaceService',
+    ).enqueueTriggersOrFailRuns({
+      jobs: recordIds.map((recordId) => ({
+        jobData: {
+          workspaceId,
+          workflowId: coreWorkflowId,
+          coreWorkflowVersionId,
+          payload: { ...TRIGGER_PAYLOAD, recordId },
+        },
+        jobScope: { workspaceId, isWorkspaceJob: true },
+      })),
+      jobSettings: { retryLimit: 3 },
+    });
+
+    await expectEventually(async () => {
+      expect(await findRuns()).toHaveLength(recordIds.length);
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+
+    const runs: RefusedRun[] = await findRuns();
+
+    expect(runs.map(({ status }) => status)).toEqual(['FAILED', 'FAILED']);
+    expect(
+      runs.map(({ state }) => state.stepInfos.trigger.result.recordId).sort(),
+    ).toEqual(recordIds);
+    expect(countTriggerBulkAdds()).toBe(1);
+    expect(countTriggerAdds()).toBe(recordIds.length);
   });
 });
