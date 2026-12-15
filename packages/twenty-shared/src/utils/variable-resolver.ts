@@ -69,6 +69,10 @@ export const resolveStringTemplate = (
   return input.replace(VARIABLE_PATTERN, (matchedToken, _) => {
     const processedToken = evalFromContext(matchedToken, context);
 
+    if (!isDefined(processedToken)) {
+      return '';
+    }
+
     if (isObject(processedToken)) {
       return JSON.stringify(processedToken);
     }

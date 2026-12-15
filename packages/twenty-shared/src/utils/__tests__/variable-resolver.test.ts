@@ -53,6 +53,24 @@ describe('resolveInput', () => {
     expect(resolveInput('{{user.email}}', context)).toBe(undefined);
   });
 
+  it('should render missing, null and undefined values as empty text inside a string', () => {
+    expect(
+      resolveInput(
+        'To {{user.email}} ({{specialValues.nullValue}}{{specialValues.undefinedValue}}) from {{user.name}}',
+        context,
+      ),
+    ).toBe('To  () from John Doe');
+  });
+
+  it('should keep falsy values that are defined inside a string', () => {
+    expect(
+      resolveInput(
+        '{{specialValues.zero}} {{specialValues.booleanFalse}} [{{specialValues.emptyString}}]',
+        context,
+      ),
+    ).toBe('0 false []');
+  });
+
   it('should resolve variables in an array', () => {
     const input = ['{{user.name}}', '{{settings.theme}}', 'static'];
     const expected = ['John Doe', 'dark', 'static'];
