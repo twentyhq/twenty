@@ -2,13 +2,17 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { ClickHouseService } from 'src/database/clickhouse/clickhouse.service';
 import { formatDateTimeForClickHouse } from 'src/database/clickhouse/utils/format-date-time-for-clickhouse.util';
 import { APPLICATION_MONITORING_QUERIES } from 'src/engine/core-modules/application/application-monitoring/constants/application-monitoring-queries.constant';
 import { type AdminApplicationMonitoringDTO } from 'src/engine/core-modules/application/application-monitoring/dtos/admin-application-monitoring.dto';
-import { type ApplicationMonitoringDTO } from 'src/engine/core-modules/application/application-monitoring/dtos/application-monitoring.dto';
+import {
+  type ApplicationMonitoringDTO,
+  type ApplicationMonitoringSubscriptionsDTO,
+} from 'src/engine/core-modules/application/application-monitoring/dtos/application-monitoring.dto';
 import {
   type ApplicationMonitoringActiveWorkspaceCountRow,
   type ApplicationMonitoringActivityRow,
@@ -16,18 +20,24 @@ import {
   type ApplicationMonitoringFunctionRow,
   type ApplicationMonitoringIssueRow,
   type ApplicationMonitoringLifecycleRow,
+  type ApplicationMonitoringSubscriptionRow,
   type ApplicationMonitoringTotalsRow,
   type ApplicationMonitoringVersionRow,
   type ApplicationMonitoringWorkspaceRow,
 } from 'src/engine/core-modules/application/application-monitoring/types/application-monitoring-rows.type';
 import { getApplicationMonitoringLookbackInHours } from 'src/engine/core-modules/application/application-monitoring/utils/get-application-monitoring-lookback-in-hours.util';
 import { mapApplicationMonitoringRows } from 'src/engine/core-modules/application/application-monitoring/utils/map-application-monitoring-rows.util';
+import { mapApplicationMonitoringSubscriptionRows } from 'src/engine/core-modules/application/application-monitoring/utils/map-application-monitoring-subscription-rows.util';
 import { mapApplicationMonitoringWorkspaceRows } from 'src/engine/core-modules/application/application-monitoring/utils/map-application-monitoring-workspace-rows.util';
 import {
   type ApplicationMonitoringPeriod,
   resolveApplicationMonitoringPeriod,
 } from 'src/engine/core-modules/application/application-monitoring/utils/resolve-application-monitoring-period.util';
+import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
+import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
+import { BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
+import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { EventLogRetentionService } from 'src/engine/core-modules/event-logs/retention/services/event-log-retention.service';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { UsageAnalyticsService } from 'src/engine/core-modules/usage/services/usage-analytics.service';
@@ -61,6 +71,8 @@ export class ApplicationMonitoringService {
     private readonly fileUrlService: FileUrlService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
+    @InjectRepository(BillingSubscriptionItemEntity)
+    private readonly billingSubscriptionItemRepository: Repository<BillingSubscriptionItemEntity>,
   ) {}
 
   async getMonitoring(
@@ -175,6 +187,7 @@ export class ApplicationMonitoringService {
       versions,
       functions,
       creditUsage,
+      subscriptions,
     ] = await Promise.all([
       this.clickHouseService.selectOrThrow<ApplicationMonitoringTotalsRow>(
         APPLICATION_MONITORING_QUERIES.totals,
@@ -201,14 +214,93 @@ export class ApplicationMonitoringService {
         params,
       ),
       this.queryCreditUsage({ params, period }),
+      this.querySubscriptions(params),
     ]);
 
-    return mapApplicationMonitoringRows({
-      period,
-      lookbackInHours,
-      rows: { totals, activity, lifecycle, issues, versions, functions },
-      creditUsage,
-    });
+    return {
+      ...mapApplicationMonitoringRows({
+        period,
+        lookbackInHours,
+        rows: { totals, activity, lifecycle, issues, versions, functions },
+        creditUsage,
+      }),
+      subscriptions,
+    };
+  }
+
+  // Current state only: subscription items are not historized, so these ignore the selected period
+  private async querySubscriptions({
+    applicationRegistrationId,
+    workspaceId,
+  }: Pick<
+    ApplicationMonitoringQueryParams,
+    'applicationRegistrationId' | 'workspaceId'
+  >): Promise<ApplicationMonitoringSubscriptionsDTO | null> {
+    try {
+      const prices =
+        (
+          await this.applicationRegistrationService.findBilling(
+            applicationRegistrationId,
+          )
+        )?.prices ?? [];
+
+      if (!isNonEmptyArray(prices)) {
+        return null;
+      }
+
+      const queryBuilder = this.billingSubscriptionItemRepository
+        .createQueryBuilder('item')
+        .select('subscription.workspaceId', 'workspaceId')
+        .addSelect('subscription.status', 'status')
+        .addSelect(
+          "product.metadata ->> 'applicationPriceUniversalIdentifier'",
+          'priceUniversalIdentifier',
+        )
+        .addSelect('product.name', 'productName')
+        .addSelect('item.quantity', 'quantity')
+        .addSelect('price.unitAmountDecimal', 'unitAmountDecimal')
+        .addSelect("price.recurring ->> 'interval'", 'interval')
+        .innerJoin('item.billingSubscription', 'subscription')
+        .innerJoin('item.billingProduct', 'product')
+        .innerJoin(
+          ApplicationRegistrationEntity,
+          'registration',
+          "registration.universalIdentifier = product.metadata ->> 'applicationUniversalIdentifier'",
+        )
+        .leftJoin(
+          BillingPriceEntity,
+          'price',
+          'price.stripePriceId = item.stripePriceId',
+        )
+        .where('registration.id = :applicationRegistrationId', {
+          applicationRegistrationId,
+        })
+        .andWhere('subscription.status IN (:...statuses)', {
+          statuses: [
+            SubscriptionStatus.Active,
+            SubscriptionStatus.PastDue,
+            SubscriptionStatus.Trialing,
+          ],
+        });
+
+      if (isNonEmptyString(workspaceId)) {
+        queryBuilder.andWhere('subscription.workspaceId = :workspaceId', {
+          workspaceId,
+        });
+      }
+
+      return mapApplicationMonitoringSubscriptionRows({
+        rows: await queryBuilder.getRawMany<ApplicationMonitoringSubscriptionRow>(),
+        prices,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Failed to load subscriptions for registration ${applicationRegistrationId}`,
+        error,
+      );
+
+      return null;
+    }
   }
 
   private async queryCreditUsage({

@@ -12,13 +12,14 @@ import { EventLogRetentionModule } from 'src/engine/core-modules/event-logs/rete
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
 import { UsageAnalyticsModule } from 'src/engine/core-modules/usage/usage-analytics.module';
+import { BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([WorkspaceEntity]),
+    TypeOrmModule.forFeature([WorkspaceEntity, BillingSubscriptionItemEntity]),
     ApplicationLookupModule,
     ApplicationRegistrationLookupModule,
     ApplicationRegistrationModule,

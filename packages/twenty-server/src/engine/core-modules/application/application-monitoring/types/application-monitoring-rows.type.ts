@@ -77,3 +77,13 @@ export type ApplicationMonitoringCreditUsage = {
   rows: CreditsUsedTimeSeriesRow[];
   billing: ApplicationBilling | null;
 };
+
+export type ApplicationMonitoringSubscriptionRow = {
+  workspaceId: string;
+  status: string;
+  priceUniversalIdentifier: string | null;
+  productName: string;
+  quantity: number | null;
+  unitAmountDecimal: string | null;
+  interval: string | null;
+};

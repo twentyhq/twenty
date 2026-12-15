@@ -41,6 +41,21 @@ export const FIND_ADMIN_APPLICATION_REGISTRATION_MONITORING = gql`
         operationLabel
         creditsUsed
       }
+      subscriptions {
+        activeSubscriptionCount
+        trialingSubscriptionCount
+        monthlyRecurringRevenueCents
+        prices {
+          priceUniversalIdentifier
+          label
+          amountCents
+          per
+          activeSubscriptionCount
+          trialingSubscriptionCount
+          billedQuantity
+          monthlyRecurringRevenueCents
+        }
+      }
       issues {
         level
         source

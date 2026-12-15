@@ -64,6 +64,7 @@ export type AdminApplicationMonitoring = {
   periodStart: Scalars['DateTime']['output'];
   rateLimitEventCount: Scalars['Int']['output'];
   runCount: Scalars['Int']['output'];
+  subscriptions?: Maybe<ApplicationMonitoringSubscriptions>;
   versions: Array<ApplicationMonitoringVersion>;
   workspaces: Array<ApplicationMonitoringWorkspace>;
 };
@@ -310,6 +311,11 @@ export enum AiModelTier {
   smart = 'smart'
 }
 
+export enum ApplicationBillingPriceUnit {
+  CONNECTED_ACCOUNT = 'CONNECTED_ACCOUNT',
+  WORKSPACE_MEMBER = 'WORKSPACE_MEMBER'
+}
+
 export type ApplicationMonitoringActivityBucket = {
   __typename?: 'ApplicationMonitoringActivityBucket';
   bucketStart: Scalars['DateTime']['output'];
@@ -353,6 +359,26 @@ export type ApplicationMonitoringLifecycleBucket = {
   installCount: Scalars['Int']['output'];
   uninstallCount: Scalars['Int']['output'];
   upgradeCount: Scalars['Int']['output'];
+};
+
+export type ApplicationMonitoringSubscriptionPrice = {
+  __typename?: 'ApplicationMonitoringSubscriptionPrice';
+  activeSubscriptionCount: Scalars['Int']['output'];
+  amountCents: Scalars['Int']['output'];
+  billedQuantity: Scalars['Int']['output'];
+  label: Scalars['String']['output'];
+  monthlyRecurringRevenueCents: Scalars['Int']['output'];
+  per?: Maybe<ApplicationBillingPriceUnit>;
+  priceUniversalIdentifier: Scalars['String']['output'];
+  trialingSubscriptionCount: Scalars['Int']['output'];
+};
+
+export type ApplicationMonitoringSubscriptions = {
+  __typename?: 'ApplicationMonitoringSubscriptions';
+  activeSubscriptionCount: Scalars['Int']['output'];
+  monthlyRecurringRevenueCents: Scalars['Int']['output'];
+  prices: Array<ApplicationMonitoringSubscriptionPrice>;
+  trialingSubscriptionCount: Scalars['Int']['output'];
 };
 
 export type ApplicationMonitoringVersion = {
