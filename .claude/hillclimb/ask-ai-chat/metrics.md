@@ -7,4 +7,4 @@
 
 A turn that failed or did not end before the ceiling scores pass 0 on every part, rubric included; the judge does not grade it.
 
-Side columns: `platform_error` (1 when the turn failed or timed out; its mean is the error rate), `latency_s` (send to turn end, approvals included), `tool_calls`, `tool_errors` (tool parts that errored or returned success:false), `credits` (Twenty credits billed), `turns` (agent turns in the scored exchange), `approvals`, and `outcome` (asked / proposed / acted / answered / no_text / failed / timeout).
+Side columns: `platform_error` (1 when the turn failed, timed out or was refused with a 5xx; its mean is the error rate), `latency_s` (send to turn end, approvals included), `tool_calls`, `tool_errors` (tool parts that errored or returned success:false), `credits` (Twenty credits billed), `turns` (agent turns in the scored exchange), `approvals`, and `outcome` (asked / proposed / acted / answered / no_text / failed / timeout / server_error).

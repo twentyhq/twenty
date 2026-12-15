@@ -42,7 +42,8 @@
     ".claude/hillclimb/ask-ai-chat/cases.json",
     ".claude/hillclimb/ask-ai-chat/merge-rubric-grades.mjs",
     ".claude/hillclimb/ask-ai-chat/judge/JUDGE.md",
-    ".claude/hillclimb/ask-ai-chat/app.sh",
-    ".claude/hillclimb/ask-ai-chat/reset-workspace.sh"
+    ".claude/hillclimb/_shared/twenty.mjs",
+    ".claude/hillclimb/_shared/app.sh",
+    ".claude/hillclimb/_shared/reset-workspace.sh"
   ]
 }

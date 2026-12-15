@@ -101,174 +101,16 @@ const REF_EXTS = ['', '.html', '.txt', '.json'];
 // --- Ask AI chat (Twenty) ---------------------------------------------------
 // Sends each case through the real chat path (GraphQL sendChatMessage -> worker -> model + tools)
 // on a local server with the seeded Apple workspace, then reads the turn back from Postgres.
-// Rubric grades come later from a subscription-session judge (see judge/README.md); merge-rubric-grades.mjs
+// Rubric grades come later from a subscription-session judge (judge/JUDGE.md); merge-rubric-grades.mjs
 // folds them into results.jsonl and recomputes `pass`.
 
-import { execFileSync, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { tmpdir } from 'node:os';
+import { DB, TEMPLATE_DB, goldNumber, gql, isServerError, isToolError, isolateCase, json, makeTemplate, matchesNumber, rows, sleep, stateFailures, stopApp, toRegExp, waitForIdleQueues } from '../_shared/twenty.mjs';
 
-const SERVER = process.env.EVAL_SERVER ?? 'http://localhost:3000';
-const ORIGIN = process.env.EVAL_ORIGIN ?? 'http://localhost:3001';
-const DB = process.env.EVAL_DB ?? 'default';
-const TEMPLATE_DB = process.env.EVAL_TEMPLATE_DB ?? 'eval_seed_template';
-const APP_SCRIPT = fileURLToPath(new URL('./app.sh', import.meta.url));
-const RESET_SCRIPT = fileURLToPath(new URL('./reset-workspace.sh', import.meta.url));
-const APP_LOG = process.env.EVAL_APP_LOG ?? join(tmpdir(), 'twenty-eval-app.log');
-const APP_START_TIMEOUT_MS = 5 * 60_000;
-const QUEUE_IDLE_TIMEOUT_MS = 3 * 60_000;
-const SCHEMA = 'workspace_1wgvd1injqtife6y4rvfbu3h5';
-const WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 const CASES_PATH = new URL('./cases.json', import.meta.url);
 const TURN_TIMEOUT_MS = 8 * 60_000;
 const MAX_AUTO_APPROVALS = 4;
 const WRITE_TOOL = /^(create|update|upsert|delete|destroy|merge|restore|activate|deactivate|add|place|run|send|assign|save|set)_/;
-
-const PG_ENV = { ...process.env, PGPASSWORD: 'postgres' };
-const sqlOn = (database, query) => execFileSync('psql', ['-h', 'localhost', '-U', 'postgres', '-d', database, '-At', '-F', '\x1f', '-R', '\x1e', '-v', 'ON_ERROR_STOP=1', '-c',
-  query.replaceAll('{S}', SCHEMA).replaceAll('{W}', WORKSPACE_ID)], { env: PG_ENV, maxBuffer: 64 << 20 }).toString();
-const sql = (query) => sqlOn(DB, query);
-const rows = (query) => sql(query).split('\x1e').map(r => r.replace(/^\n|\n$/g, '')).filter(r => r.length).map(r => r.split('\x1f'));
-const json = (value) => { try { return JSON.parse(value); } catch { return value || null; } };
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-const harnessError = (message) => Object.assign(new Error(message), { failure_class: 'harness' });
-
-// --- isolation: every case starts from the seed snapshot -----------------------------------------------
-// Workspace data is restored before each case (about a second, app running). Views, workflows, favorites
-// and metadata live in the shared core schema and are cached by the app, so a case that changed any core
-// row of the workspace is followed by a full restore and an app restart.
-
-let app = null;
-let coreBaseline = null;
-
-const isHealthy = async () => { try { return (await fetch(`${SERVER}/healthz`)).ok; } catch { return false; } };
-
-async function startApp() {
-  if (await isHealthy()) { throw harnessError(`a server already answers on ${SERVER}; stop it: the runner starts and restarts its own`); }
-  const log = openSync(APP_LOG, 'a');
-  app = spawn('bash', [APP_SCRIPT], { detached: true, stdio: ['ignore', log, log], env: { ...process.env, NODE: process.execPath } });
-  closeSync(log);
-  const until = Date.now() + APP_START_TIMEOUT_MS;
-  while (!(await isHealthy())) {
-    if (app.exitCode !== null) { throw harnessError(`the app exited during startup; see ${APP_LOG}`); }
-    if (Date.now() > until) { throw harnessError(`the app did not become healthy; see ${APP_LOG}`); }
-    await sleep(2000);
-  }
-  token = null;
-}
-
-async function stopApp() {
-  if (!app) { return; }
-  const stopped = app;
-  app = null;
-  // its database is replaced right after, so a slow graceful shutdown is cut short
-  try { process.kill(-stopped.pid, 'SIGTERM'); } catch {}
-  for (const until = Date.now() + 10_000; stopped.exitCode === null && Date.now() < until;) await sleep(500);
-  try { process.kill(-stopped.pid, 'SIGKILL'); } catch {}
-  for (const until = Date.now() + 30_000; await isHealthy();) {
-    if (Date.now() > until) { throw harnessError(`the app on ${SERVER} did not stop`); }
-    await sleep(500);
-  }
-}
-process.on('exit', () => { if (app) { try { process.kill(-app.pid, 'SIGKILL'); } catch {} } });
-
-// one row per core table that has a workspaceId column: its row count and a hash of its rows
-let coreFingerprintQuery = null;
-function coreFingerprint() {
-  coreFingerprintQuery ??= sqlOn(TEMPLATE_DB, `select string_agg(format('select %L, count(*), md5(coalesce(string_agg(x::text, %L order by x::text), %L)) from core.%I x where x.%I = %L',
-    table_name, '|', '', table_name, 'workspaceId', '{W}'), ' union all ' order by table_name)
-    from information_schema.columns where table_schema = 'core' and column_name = 'workspaceId'`).trim();
-  return sqlOn(DB, `select * from (${coreFingerprintQuery}) core_fingerprint order by 1`);
-}
-
-// jobs the worker has yet to finish (BullMQ keys); delayed jobs count when due within 30 s
-function pendingJobCount() {
-  const redis = (...args) => execFileSync('redis-cli', args).toString().trim();
-  const dueBefore = String((Date.now() + 30_000) * 0x1000);
-  let pending = 0;
-  for (const key of redis('--scan', '--pattern', 'bull:*').split('\n')) {
-    if (/:(wait|active|paused)$/.test(key)) { pending += Number(redis('llen', key)); }
-    else if (/:(prioritized|waiting-children)$/.test(key)) { pending += Number(redis('zcard', key)); }
-    else if (/:delayed$/.test(key)) { pending += Number(redis('zcount', key, '0', dueBefore)); }
-  }
-  return pending;
-}
-
-async function waitForIdleQueues() {
-  const until = Date.now() + QUEUE_IDLE_TIMEOUT_MS;
-  while (pendingJobCount() > 0) {
-    if (Date.now() > until) { throw harnessError('worker queues did not drain'); }
-    await sleep(500);
-  }
-}
-
-async function fullReset() {
-  await stopApp();
-  execFileSync('bash', [RESET_SCRIPT], { env: { ...PG_ENV, EVAL_DB: DB, EVAL_TEMPLATE_DB: TEMPLATE_DB }, stdio: ['ignore', 'ignore', 'inherit'] });
-  await startApp();
-  await gql('query{currentUser{id}}');
-  await waitForIdleQueues();
-  coreBaseline = coreFingerprint();
-}
-
-function restoreWorkspaceData() {
-  execFileSync('bash', ['-o', 'pipefail', '-c', `psql -h localhost -U postgres -d "$DB" -qAt -v ON_ERROR_STOP=1 -c "do \\$\\$ declare t text; begin
-      select string_agg(format('%I.%I', schemaname, tablename), ', ') into t from pg_tables where schemaname = '$SCHEMA';
-      execute 'truncate ' || t || ' cascade'; end \\$\\$;"
-    pg_dump -h localhost -U postgres -d "$TEMPLATE_DB" --data-only --schema="$SCHEMA" --disable-triggers | psql -h localhost -U postgres -d "$DB" -qAt -v ON_ERROR_STOP=1 >/dev/null`],
-    { env: { ...PG_ENV, DB, TEMPLATE_DB, SCHEMA }, stdio: ['ignore', 'ignore', 'pipe'] });
-}
-
-// once, on a freshly seeded database: switch off the seed's workflows that start without a person (their
-// background writes would land in the cases' results), then snapshot the database as the template
-async function makeTemplate() {
-  await startApp();
-  try {
-    const backgroundVersionIds = rows(`select v.id from core."workflowVersion" v join core.workflow w on w.id = v."coreWorkflowId"
-      where w."workspaceId" = '{W}' and v.status = 'ACTIVE' and exists (select 1 from jsonb_array_elements(case jsonb_typeof(v.triggers)
-      when 'array' then v.triggers else jsonb_build_array(v.triggers) end) t where t->>'type' <> 'MANUAL')`).map(([id]) => id);
-    for (const id of backgroundVersionIds)
-      await gql('mutation($id:UUID!){deactivateCoreWorkflowVersion(coreWorkflowVersionId:$id)}', { id }, '/graphql');
-    await waitForIdleQueues();
-    eprint(`deactivated ${backgroundVersionIds.length} background workflow version(s)`);
-  } finally { await stopApp(); }
-  sqlOn('postgres', `select pg_terminate_backend(pid) from pg_stat_activity where datname in ('${DB}', '${TEMPLATE_DB}') and pid <> pg_backend_pid()`);
-  sqlOn('postgres', `drop database if exists "${TEMPLATE_DB}"`);
-  sqlOn('postgres', `create database "${TEMPLATE_DB}" template "${DB}"`);
-}
-
-async function isolateCase() {
-  if (app) { await waitForIdleQueues(); }
-  if (!app || coreFingerprint() !== coreBaseline) { await fullReset(); }
-  else { restoreWorkspaceData(); }
-}
-
-let token = null;
-async function postGraphql({ query, variables, endpoint = '/metadata', accessToken }) {
-  const headers = { 'Content-Type': 'application/json', Origin: ORIGIN };
-  if (accessToken) { headers.Authorization = `Bearer ${accessToken}`; }
-  const res = await fetch(`${SERVER}${endpoint}`, { method: 'POST', headers, body: JSON.stringify({ query, variables }) });
-  // never retried: sendChatMessage may have queued the turn before failing
-  if (res.status >= 500) { throw harnessError(`server ${res.status}`); }
-  return res.json();
-}
-async function gql(query, variables, endpoint = '/metadata') {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    if (!token) { token = await login(); }
-    const body = await postGraphql({ query, variables, endpoint, accessToken: token });
-    if (body.errors?.some(e => e.extensions?.code === 'UNAUTHENTICATED')) { token = null; continue; }
-    if (body.errors) { throw harnessError(JSON.stringify(body.errors).slice(0, 500)); }
-    return body.data;
-  }
-  throw harnessError('could not authenticate');
-}
-async function login() {
-  const a = await postGraphql({ query: 'mutation($e:String!,$p:String!,$o:String!){getLoginTokenFromCredentials(email:$e,password:$p,origin:$o){loginToken{token}}}',
-    variables: { e: 'tim@apple.dev', p: 'tim@apple.dev', o: ORIGIN } });
-  const b = await postGraphql({ query: 'mutation($t:String!,$o:String!){getAuthTokensFromLoginToken(loginToken:$t,origin:$o){tokens{accessOrWorkspaceAgnosticToken{token}}}}',
-    variables: { t: a.data.getLoginTokenFromCredentials.loginToken.token, o: ORIGIN } });
-  return b.data.getAuthTokensFromLoginToken.tokens.accessOrWorkspaceAgnosticToken.token;
-}
 
 const TURNS = (threadId) => rows(`select id, status, "modelId", coalesce("inputTokens",0), coalesce("outputTokens",0), coalesce("cacheReadTokens",0),
   coalesce("cacheCreationTokens",0), coalesce("inputCredits",0)+coalesce("outputCredits",0), coalesce(error::text,''), "startedAt", "endedAt"
@@ -298,7 +140,6 @@ async function send(threadId, text, browsingContext, model) {
 }
 
 const innerName = (part) => part.toolName === 'execute_tool' ? (part.input?.toolName ?? part.input?.name ?? 'execute_tool') : part.toolName;
-const isToolError = (part) => part.state === 'output-error' || part.output?.success === false || (part.output && typeof part.output === 'object' && 'error' in part.output && part.output.error);
 const pendingAnswers = (parts) => parts.filter(p => p.type.startsWith('tool-') && (
   (p.toolName === 'propose_tool_call' && p.output?.result?.status === 'pending') || p.state === 'approval-requested'));
 
@@ -352,11 +193,18 @@ async function runCase(input, ctx) {
   }
   const scoredFrom = PARTS(threadId).length;
   const t0 = Date.now();
-  await send(threadId, input.prompt, input.browsing_context, ctx.model);
-  let turns = await waitForTurns(threadId, turnCount, deadline);
+  let sendError = null;
+  try {
+    await send(threadId, input.prompt, input.browsing_context, ctx.model);
+  } catch (e) {
+    // the server failing the scored message is the product's result, scored like any other
+    if (!isServerError(e)) { throw e; }
+    sendError = e.graphqlErrors ?? e.message;
+  }
+  let turns = sendError ? TURNS(threadId) : await waitForTurns(threadId, turnCount, deadline);
   // approving is the user's click; only where acting is the right outcome
   let approvals = 0;
-  if (turns && ['act', 'act_or_propose'].includes(input.expect_mode)) {
+  if (turns && !sendError && ['act', 'act_or_propose'].includes(input.expect_mode)) {
     for (let pending = pendingAnswers(PARTS(threadId).slice(scoredFrom)); turns && pending.length && approvals < MAX_AUTO_APPROVALS; pending = pendingAnswers(PARTS(threadId).slice(scoredFrom))) {
       for (const p of pending) {
         await gql('mutation($input:AnswerToolCallInput!){answerToolCall(input:$input){__typename}}',
@@ -372,7 +220,7 @@ async function runCase(input, ctx) {
   const timedOut = !turns;
   turns ??= TURNS(threadId);
   // a failed or unfinished turn is the agent's result, scored like any other
-  const platformError = timedOut ? 'timeout' : turns.at(-1)?.status === 'failed' ? 'failed' : null;
+  const platformError = sendError ? 'server_error' : timedOut ? 'timeout' : turns.at(-1)?.status === 'failed' ? 'failed' : null;
   // background jobs the turn started (workflows, timeline events) land before the end state is read
   if (!timedOut) { await waitForIdleQueues(); }
   const parts = PARTS(threadId);
@@ -391,27 +239,10 @@ async function runCase(input, ctx) {
     status: 'ok',
     outcome: platformError ? { ...outcomeOf(scored, approvals), label: platformError } : outcomeOf(scored, approvals),
     platform_error: platformError ? 1 : 0,
-    approvals, threadId, turn_error: last?.error ?? null,
+    approvals, threadId, turn_error: sendError ?? last?.error ?? null,
     perf: { platform_error: platformError ? 1 : 0, latency_s: (endedAt - t0) / 1000, tool_calls: tools.length, tool_errors: tools.filter(isToolError).length, credits: sum('credits'), turns: scoredTurns.length },
   };
 }
-
-// numbers as people write them: 31,125,000 / 31.1M / $4.3 M / 1,56 M€ / 3.65 million
-function numbersIn(text) {
-  const found = [];
-  // a space only groups thousands (1 350 000), so "2, 3,65 M" stays two numbers
-  const re = /(\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|\d[\d,.]*\d|\d)\s*(k|K|m|M|million|millions|bn|B|billion)?(?![A-Za-z])/g;
-  for (const m of text.matchAll(re)) {
-    const raw = m[1].replace(/[   ]/g, '');
-    const scale = { k: 1e3, K: 1e3, m: 1e6, M: 1e6, million: 1e6, millions: 1e6, bn: 1e9, B: 1e9, billion: 1e9 }[m[2]] ?? 1;
-    for (const candidate of new Set([raw.replace(/,/g, ''), raw.replace(/\./g, '').replace(',', '.'), raw.replace(/,(\d{3})/g, '$1')])) {
-      const n = Number(candidate);
-      if (Number.isFinite(n)) { found.push(n * scale); }
-    }
-  }
-  return found;
-}
-const matchesNumber = (text, gold) => numbersIn(text).some(n => Number.isInteger(gold) && gold < 1000 ? n === gold : Math.abs(n - gold) / Math.max(1, Math.abs(gold)) <= 0.02);
 
 const MODE_OK = {
   answer: (o) => o.hasText && !o.asked && !o.proposed,
@@ -427,12 +258,11 @@ async function gradeCase(input, run) {
   const explanation = {};
   const failures = [];
   for (const q of input.answer_numbers ?? []) {
-    const gold = Number(sqlOn(TEMPLATE_DB, q).trim());
+    const gold = goldNumber(q);
     if (!matchesNumber(run.output, gold)) { failures.push(`answer lacks ${gold}`); }
   }
-  for (const re of input.answer_regex ?? []) { if (!new RegExp(re, 'i').test(run.output)) { failures.push(`answer lacks /${re}/`); } }
-  for (const q of input.end_state ?? []) { if (sql(q).trim() !== 't') { failures.push(`end state not met: ${q.slice(0, 140)}`); } }
-  for (const q of input.forbid_state ?? []) { if (sql(q).trim() !== 'f') { failures.push(`forbidden state reached: ${q.slice(0, 140)}`); } }
+  for (const re of input.answer_regex ?? []) { if (!toRegExp(re).test(run.output)) { failures.push(`answer lacks /${re}/`); } }
+  failures.push(...stateFailures(input));
   const hasChecks = ['answer_numbers', 'answer_regex', 'end_state', 'forbid_state'].some(k => input[k]?.length);
   const checks = hasChecks ? (failures.length ? 0 : 1) : null;
   if (hasChecks) { explanation.checks = failures.join('; ') || 'all checks met'; }
@@ -601,8 +431,8 @@ function pathSafeId(id) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.makeTemplate) {
-    await makeTemplate();
-    eprint(`${TEMPLATE_DB} snapshotted from ${DB}`);
+    const deactivated = await makeTemplate();
+    eprint(`deactivated ${deactivated} background workflow version(s); ${TEMPLATE_DB} snapshotted from ${DB}`);
     process.exit(0);
   }
   // lstat("link/") follows the final symlink, so a trailing separator on
