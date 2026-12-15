@@ -20,7 +20,6 @@
   overflow: visible;
   transition: opacity duration(fast) ease-out;
 
-  // WebKit can clip the backdrop blur when the popup has squircle corners.
   @supports (-webkit-backdrop-filter: blur(0)) and (corner-shape: squircle) {
     corner-shape: round;
     border-radius: var(--t-border-radius-md-round);
