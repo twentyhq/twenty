@@ -1,0 +1,83 @@
+import { type IncomingMessage, request as requestOverHttp } from 'node:http';
+import { request as requestOverHttps } from 'node:https';
+import { Readable } from 'node:stream';
+import { finished, pipeline } from 'node:stream/promises';
+
+import { UploadFailedError } from '@/sdk/logic-function/files/errors/upload-failed.error';
+
+async function* readChunks(
+  body: ReadableStream<Uint8Array>,
+): AsyncGenerator<Uint8Array> {
+  const reader = body.getReader();
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+
+      if (done) {
+        return;
+      }
+
+      yield value;
+    }
+  } finally {
+    await reader.cancel();
+  }
+}
+
+// node:http streams the body; fetch may buffer a whole file in memory before sending it
+export const putStreamToUploadUrlOrThrow = async ({
+  body,
+  sizeBytes,
+  uploadUrl,
+  contentType,
+  signal,
+}: {
+  body: ReadableStream<Uint8Array>;
+  sizeBytes: number;
+  uploadUrl: string;
+  contentType: string;
+  signal?: AbortSignal;
+}): Promise<void> => {
+  const url = new URL(uploadUrl);
+  const request = (
+    url.protocol === 'http:' ? requestOverHttp : requestOverHttps
+  )(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': contentType, 'Content-Length': sizeBytes },
+    signal,
+  });
+  const responsePromise = new Promise<IncomingMessage>((resolve, reject) => {
+    request.once('response', resolve);
+    request.once('error', reject);
+  });
+  const source = Readable.from(readChunks(body));
+  const uploadPromise = pipeline(source, request, { signal });
+
+  const response = await Promise.race([
+    responsePromise,
+    uploadPromise.then(() => responsePromise),
+  ]).catch(async (error: unknown) => {
+    source.destroy();
+    request.destroy();
+    await uploadPromise.catch(() => undefined);
+
+    throw error;
+  });
+
+  response.resume();
+
+  const statusCode = response.statusCode ?? 0;
+
+  if (statusCode < 200 || statusCode >= 300) {
+    const error = new UploadFailedError({ statusCode });
+
+    source.destroy(error);
+    request.destroy(error);
+    await Promise.allSettled([uploadPromise, finished(response)]);
+
+    throw error;
+  }
+
+  await Promise.all([uploadPromise, finished(response)]);
+};
