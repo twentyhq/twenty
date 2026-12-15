@@ -1,15 +1,9 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { isRetryableSaveError } from '@/object-record/record-seeded-draft/utils/isRetryableSaveError';
-
-const MAX_SAVE_RETRY_DELAY_MS = 30_000;
-const MAX_FAILED_SAVE_ATTEMPTS = 10;
-
 type Save = () => void | Promise<unknown>;
 
 type CreateSaveQueueArgs = {
   onPendingChange: (isPending: boolean) => void;
-  onSaveFailed: ({ shouldRetry }: { shouldRetry: boolean }) => void;
 };
 
 const startSave = (save: Save): Promise<unknown> => {
@@ -20,29 +14,9 @@ const startSave = (save: Save): Promise<unknown> => {
   }
 };
 
-export const createSaveQueue = ({
-  onPendingChange,
-  onSaveFailed,
-}: CreateSaveQueueArgs) => {
+export const createSaveQueue = ({ onPendingChange }: CreateSaveQueueArgs) => {
   let isSaving = false;
   let nextSave: Save | undefined;
-  let failedSave: Save | undefined;
-  let failedAttempts = 0;
-  let retryTimeoutId: ReturnType<typeof setTimeout> | undefined;
-
-  const runNextSave = () => {
-    const saveToRun = nextSave;
-
-    isSaving = false;
-    nextSave = undefined;
-
-    if (!isDefined(saveToRun)) {
-      return false;
-    }
-
-    run(saveToRun);
-    return true;
-  };
 
   const run = (save: Save) => {
     if (isSaving) {
@@ -50,55 +24,28 @@ export const createSaveQueue = ({
       return;
     }
 
-    if (save !== failedSave) {
-      failedAttempts = 0;
-    }
-
-    clearTimeout(retryTimeoutId);
-    retryTimeoutId = undefined;
-    failedSave = undefined;
     isSaving = true;
     onPendingChange(true);
 
-    const handleSaveSucceeded = () => {
-      if (!runNextSave()) {
-        onPendingChange(false);
-      }
-    };
+    const runNextSave = () => {
+      const saveToRun = nextSave;
 
-    const handleSaveFailed = (error: unknown) => {
-      failedAttempts += 1;
+      isSaving = false;
+      nextSave = undefined;
 
-      if (runNextSave()) {
+      if (isDefined(saveToRun)) {
+        run(saveToRun);
         return;
       }
 
-      const shouldRetry =
-        isRetryableSaveError(error) &&
-        failedAttempts < MAX_FAILED_SAVE_ATTEMPTS;
-
-      onSaveFailed({ shouldRetry });
-
-      if (!shouldRetry) {
-        onPendingChange(false);
-        return;
-      }
-
-      failedSave = save;
-      retryTimeoutId = setTimeout(
-        retryFailedSave,
-        Math.min(1000 * 2 ** (failedAttempts - 1), MAX_SAVE_RETRY_DELAY_MS),
-      );
+      onPendingChange(false);
     };
 
-    startSave(save).then(handleSaveSucceeded, handleSaveFailed);
+    startSave(save).then(runNextSave, (error: unknown) => {
+      runNextSave();
+      throw error;
+    });
   };
 
-  const retryFailedSave = () => {
-    if (isDefined(failedSave) && !isSaving) {
-      run(failedSave);
-    }
-  };
-
-  return { run, retryFailedSave };
+  return { run };
 };

@@ -42,11 +42,9 @@ export const useUpsertActivity = ({
   const upsertActivity = async ({
     activity,
     input,
-    shouldSkipNetworkRetry,
   }: {
     activity: Task | Note;
     input: Partial<Task | Note>;
-    shouldSkipNetworkRetry?: boolean;
   }) => {
     setIsUpsertingActivityInDB(true);
     if (isActivityInCreateMode) {
@@ -65,7 +63,6 @@ export const useUpsertActivity = ({
         objectNameSingular: activityObjectNameSingular,
         idToUpdate: activity.id,
         updateOneRecordInput: input,
-        shouldSkipNetworkRetry,
       });
     }
 

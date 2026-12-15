@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
-import { ToastProvider } from 'twenty-ui/components/feedback';
 
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
@@ -74,9 +73,7 @@ const renderEditor = (initialFieldValue = 'Initial use case') => {
   );
 
   const Wrapper = ({ children }: { children: ReactNode }) => (
-    <JotaiProvider store={store}>
-      <ToastProvider>{children}</ToastProvider>
-    </JotaiProvider>
+    <JotaiProvider store={store}>{children}</JotaiProvider>
   );
 
   render(
@@ -128,7 +125,6 @@ describe('FieldWidgetTextEditor', () => {
       updateOneRecordInput: {
         [FIELD_NAME]: 'Final edited use case',
       },
-      shouldSkipNetworkRetry: true,
     });
     expect(
       store.get(recordStoreFamilyState.atomFamily(RECORD_ID))?.[FIELD_NAME],

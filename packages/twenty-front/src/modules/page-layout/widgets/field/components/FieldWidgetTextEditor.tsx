@@ -69,7 +69,6 @@ export const FieldWidgetTextEditor = ({
         updateOneRecordInput: {
           [fieldName]: text,
         },
-        shouldSkipNetworkRetry: true,
       });
     },
   });

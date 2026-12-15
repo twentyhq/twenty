@@ -33,7 +33,6 @@ export const usePersistedCampaignDraft = <TDraft extends object>({
         objectNameSingular: StandardObjectNameSingular.MessageCampaign,
         idToUpdate: campaignId,
         updateOneRecordInput: toUpdateOneRecordInput(nextDraft),
-        shouldSkipNetworkRetry: true,
       }).then(
         () =>
           apolloClient

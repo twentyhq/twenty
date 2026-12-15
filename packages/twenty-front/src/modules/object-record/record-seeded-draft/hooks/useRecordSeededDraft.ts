@@ -1,15 +1,11 @@
-import { useLingui } from '@lingui/react/macro';
 import { useEffect, useState } from 'react';
-import { useToast } from 'twenty-ui/components/feedback';
 import { useDebouncedCallback } from 'use-debounce';
 
-import { useListenToBrowserEvent } from '@/browser-event/hooks/useListenToBrowserEvent';
 import { createSaveQueue } from '@/object-record/record-seeded-draft/utils/createSaveQueue';
 
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 const PERSIST_DEBOUNCE_MS = 500;
-const SAVE_FAILED_TOAST_DEDUPE_KEY = 'record-seeded-draft-save-failed';
 
 type UseRecordSeededDraftArgs<TDraft extends object> = {
   upstreamDraft: TDraft;
@@ -33,8 +29,6 @@ export const useRecordSeededDraft = <TDraft extends object>({
   persistDebounceMs = PERSIST_DEBOUNCE_MS,
   resetKey,
 }: UseRecordSeededDraftArgs<TDraft>) => {
-  const { t } = useLingui();
-  const { enqueueToast } = useToast();
   const [draft, setDraft] = useState<TDraft>(upstreamDraft);
   const [lastUpstreamDraft, setLastUpstreamDraft] =
     useState<TDraft>(upstreamDraft);
@@ -44,23 +38,8 @@ export const useRecordSeededDraft = <TDraft extends object>({
   const [hasUncommittedEdit, setHasUncommittedEdit] = useState(false);
   const [isSavePending, setIsSavePending] = useState(false);
   const [saveQueue] = useState(() =>
-    createSaveQueue({
-      onPendingChange: setIsSavePending,
-      onSaveFailed: ({ shouldRetry }) =>
-        enqueueToast({
-          status: shouldRetry ? 'warning' : 'error',
-          dedupeKey: SAVE_FAILED_TOAST_DEDUPE_KEY,
-          children: shouldRetry
-            ? t`Your latest changes are not saved yet. Retrying automatically.`
-            : t`Your latest changes could not be saved.`,
-        }),
-    }),
+    createSaveQueue({ onPendingChange: setIsSavePending }),
   );
-
-  useListenToBrowserEvent({
-    eventName: 'online',
-    onBrowserEvent: saveQueue.retryFailedSave,
-  });
 
   // Cancelling the timer during render is unsafe, so each persist carries its reset generation and is dropped once stale.
   // A counter rather than the key, so going A to B back to A still drops A's first pending persist.

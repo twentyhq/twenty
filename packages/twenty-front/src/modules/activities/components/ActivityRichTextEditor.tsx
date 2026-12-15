@@ -74,7 +74,6 @@ export const ActivityRichTextEditor = ({
         return upsertActivity({
           activity,
           input: { bodyV2: richTextValue },
-          shouldSkipNetworkRetry: true,
         });
       }
     },

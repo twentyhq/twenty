@@ -32,7 +32,6 @@ type UpdateOneRecordArgs<UpdatedObjectRecord> = {
   updateOneRecordInput: Partial<Omit<UpdatedObjectRecord, 'id'>>;
   optimisticRecord?: Partial<ObjectRecord>;
   recordGqlFields?: RecordGqlFields;
-  shouldSkipNetworkRetry?: boolean;
 };
 
 export const useUpdateOneRecord = () => {
@@ -53,7 +52,6 @@ export const useUpdateOneRecord = () => {
     updateOneRecordInput,
     optimisticRecord,
     recordGqlFields,
-    shouldSkipNetworkRetry,
   }: UpdateOneRecordArgs<UpdatedObjectRecord>) => {
     const objectMetadataItem = objectMetadataItems.find(
       (item) => item.nameSingular === objectNameSingular,
@@ -194,7 +192,6 @@ export const useUpdateOneRecord = () => {
           idToUpdate,
           input: sanitizedInput,
         },
-        context: { shouldSkipNetworkRetry },
         update: (cache, { data }) => {
           const record = (data as Record<string, any>)?.[mutationResponseField];
           if (!isDefined(record)) {

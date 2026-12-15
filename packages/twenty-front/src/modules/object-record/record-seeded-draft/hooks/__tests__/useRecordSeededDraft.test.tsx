@@ -1,4 +1,3 @@
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { act, renderHook } from '@testing-library/react';
 
 import { useRecordSeededDraft } from '@/object-record/record-seeded-draft/hooks/useRecordSeededDraft';
@@ -9,12 +8,6 @@ type DraftProps = {
 };
 
 const mockPersist = jest.fn();
-const mockEnqueueToast = jest.fn();
-
-jest.mock('twenty-ui/components/feedback', () => ({
-  ...jest.requireActual('twenty-ui/components/feedback'),
-  useToast: () => ({ enqueueToast: mockEnqueueToast }),
-}));
 
 const renderDraftHook = (initialProps: DraftProps) =>
   renderHook(
@@ -131,44 +124,6 @@ describe('useRecordSeededDraft', () => {
     await act(async () => finishFirstSave());
 
     expect(mockPersist).toHaveBeenLastCalledWith({ subject: 'First, second' });
-  });
-
-  it('should retry a save that failed on the network and warn meanwhile', async () => {
-    mockPersist.mockRejectedValueOnce(new Error('Offline'));
-
-    const { result } = renderDraftHook({ subject: '' });
-
-    act(() => {
-      result.current.updateDraft({ subject: 'Typed offline' });
-    });
-    await act(async () => jest.runOnlyPendingTimers());
-
-    expect(mockEnqueueToast).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'warning' }),
-    );
-
-    await act(async () => jest.runOnlyPendingTimers());
-
-    expect(mockPersist).toHaveBeenCalledTimes(2);
-    expect(mockPersist).toHaveBeenLastCalledWith({ subject: 'Typed offline' });
-  });
-
-  it('should not retry a save the server rejected', async () => {
-    mockPersist.mockRejectedValueOnce(
-      new CombinedGraphQLErrors({ errors: [{ message: 'Forbidden' }] }),
-    );
-
-    const { result } = renderDraftHook({ subject: '' });
-
-    act(() => {
-      result.current.updateDraft({ subject: 'Not allowed' });
-    });
-    await act(async () => jest.runAllTimers());
-
-    expect(mockPersist).toHaveBeenCalledTimes(1);
-    expect(mockEnqueueToast).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'error' }),
-    );
   });
 
   it('should flush the pending persist on unmount', () => {
