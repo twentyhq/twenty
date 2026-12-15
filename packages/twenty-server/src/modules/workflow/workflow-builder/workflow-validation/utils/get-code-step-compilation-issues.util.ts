@@ -11,7 +11,6 @@ import { type WorkflowCodeAction } from 'src/modules/workflow/workflow-executor/
 
 const logger = new Logger('CodeStepCompilationCheck');
 
-// Only the build's verdict on the source is an issue: when the build cannot run, activation is not blocked on it
 export const getCodeStepCompilationIssues = async ({
   step,
   build,
