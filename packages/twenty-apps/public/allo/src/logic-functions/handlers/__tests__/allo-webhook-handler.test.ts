@@ -563,6 +563,30 @@ describe('alloWebhookHandler', () => {
       expect(twenty.fake.list('callRecordings')).toHaveLength(1);
     });
 
+    it('should fill in a recording a concurrent delivery created first', async () => {
+      twenty.fake.runBeforeNextMutation({
+        mutationName: 'createCallRecording',
+        run: () =>
+          twenty.fake.seed({
+            collection: 'callRecordings',
+            records: [{ id: CALL_RECORDING_ID }],
+          }),
+      });
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
+      ).resolves.toMatchObject({ recordingOutcome: 'UPDATED' });
+      expect(twenty.fake.list('callRecordings')).toEqual([
+        expect.objectContaining({
+          id: CALL_RECORDING_ID,
+          summary: {
+            blocknote: null,
+            markdown: 'Marie asked about her invoice.',
+          },
+        }),
+      ]);
+    });
+
     it('should leave a recording in the trash alone', async () => {
       twenty.fake.seed({
         collection: 'callRecordings',

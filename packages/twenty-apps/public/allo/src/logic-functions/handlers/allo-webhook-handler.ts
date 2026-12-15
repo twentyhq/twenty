@@ -64,8 +64,11 @@ const syncRecordingOrThrow = async ({
   registrationService,
 }: {
   call: AlloCallCompletedEvent;
-  callSyncResult: AlloCallSyncResult;
-  registrationService: AlloWebhookRegistrationService;
+  callSyncResult: Pick<AlloCallSyncResult, 'outcome'>;
+  registrationService: Pick<
+    AlloWebhookRegistrationService,
+    'getAlloApiServiceOrThrow'
+  >;
 }): Promise<AlloCallRecordingSyncResult> => {
   if (callSyncResult.outcome === 'SKIPPED_DELETED') {
     return { recordingOutcome: 'SKIPPED_DELETED', hasAudio: false };

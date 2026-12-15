@@ -74,13 +74,11 @@ export class AlloCallRecordingSyncService {
       ...(isNonEmptyString(summary) && { summary: toRichText(summary) }),
     };
     const existingRecording = await this.findRecordingOrThrow({ recordingId });
-    const recordingOutcome = isDefined(existingRecording)
-      ? 'UPDATED'
-      : await this.createRecordingOrThrow({ recordingId, fields });
-
-    if (recordingOutcome === 'UPDATED') {
-      await this.updateRecordingOrThrow({ recordingId, fields });
-    }
+    const recordingOutcome = await this.upsertRecordingOrThrow({
+      recordingId,
+      fields,
+      exists: isDefined(existingRecording),
+    });
 
     if (isNonEmptyArray(existingRecording?.audio)) {
       return { recordingOutcome, hasAudio: true };
@@ -163,13 +161,21 @@ export class AlloCallRecordingSyncService {
     return callRecordings.edges[0]?.node ?? null;
   }
 
-  private async createRecordingOrThrow({
+  private async upsertRecordingOrThrow({
     recordingId,
     fields,
+    exists,
   }: {
     recordingId: string;
     fields: CallRecordingSyncFields;
+    exists: boolean;
   }): Promise<'CREATED' | 'UPDATED'> {
+    if (exists) {
+      await this.updateRecordingOrThrow({ recordingId, fields });
+
+      return 'UPDATED';
+    }
+
     try {
       await this.coreApiClient.mutation({
         createCallRecording: {
@@ -183,6 +189,8 @@ export class AlloCallRecordingSyncService {
       if (!isDefined(await this.findRecordingOrThrow({ recordingId }))) {
         throw error;
       }
+
+      await this.updateRecordingOrThrow({ recordingId, fields });
 
       return 'UPDATED';
     }
