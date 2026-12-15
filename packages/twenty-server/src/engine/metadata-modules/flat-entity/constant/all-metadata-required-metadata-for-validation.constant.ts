@@ -119,6 +119,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     pageLayout: true,
     fieldMetadata: true,
     fieldMetadataOption: true,
+    objectMetadata: true,
   },
   pageLayoutWidget: {
     view: true,

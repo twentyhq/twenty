@@ -426,6 +426,15 @@
                     ]
                   },
                   {
+                    "group": "Building great apps",
+                    "pages": [
+                      "developers/extend/apps/guides/designing-your-app",
+                      "developers/extend/apps/guides/user-interface",
+                      "developers/extend/apps/guides/logic-and-performance",
+                      "developers/extend/apps/guides/checklist"
+                    ]
+                  },
+                  {
                     "group": "Tutorial",
                     "root": "developers/extend/apps/tutorials/document-generator/overview",
                     "pages": [
@@ -659,6 +668,7 @@
                           "ui/components/feedback/approval-card",
                           "ui/components/feedback/callout",
                           "ui/components/feedback/inline-banner",
+                          "ui/components/feedback/skeleton-line",
                           "ui/components/feedback/toast"
                         ]
                       },
@@ -676,6 +686,8 @@
                           "ui/components/input/form-field-row",
                           "ui/components/input/image-input",
                           "ui/components/input/search-input",
+                          "ui/components/input/text-area",
+                          "ui/components/input/text-input",
                           "ui/components/input/number-stepper",
                           "ui/components/input/segmented-control"
                         ]
@@ -3687,7 +3699,8 @@
                       "it/user-guide/views-pipelines/how-tos/restrict-access-to-your-view",
                       "it/user-guide/views-pipelines/how-tos/set-up-a-sales-pipeline",
                       "it/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline",
-                      "it/user-guide/views-pipelines/how-tos/track-time-in-stage"
+                      "it/user-guide/views-pipelines/how-tos/track-time-in-stage",
+                      "it/user-guide/layout/how-tos/records-faq"
                     ]
                   }
                 ]
@@ -5743,7 +5756,8 @@
                       "ro/user-guide/views-pipelines/how-tos/restrict-access-to-your-view",
                       "ro/user-guide/views-pipelines/how-tos/set-up-a-sales-pipeline",
                       "ro/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline",
-                      "ro/user-guide/views-pipelines/how-tos/track-time-in-stage"
+                      "ro/user-guide/views-pipelines/how-tos/track-time-in-stage",
+                      "ro/user-guide/layout/how-tos/records-faq"
                     ]
                   }
                 ]

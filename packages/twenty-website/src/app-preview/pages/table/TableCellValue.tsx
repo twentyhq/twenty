@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { IconCheck, IconCopy, IconPencil, IconX } from '@tabler/icons-react';
+import { IconCheck, IconCopy, IconPencil, IconX } from '@/icons';
 import { type ReactNode } from 'react';
 
 import { THEME_LIGHT } from 'twenty-ui/theme';

@@ -28,14 +28,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`AI chat inbox`,
     description: msg`Turn the AI tab into an inbox to triage, assign, snooze and follow chats, let workflows send messages and agent questions to a member's inbox, and show a Conversations tab on record pages.`,
   },
-  [FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED]: {
-    label: msg`Direct message pair identity`,
-    description: msg`Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes.`,
-  },
-  [FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED]: {
-    label: msg`Chat access rules`,
-    description: msg`Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated.`,
-  },
   [FeatureFlagKey.IS_MCP_SERVERS_ENABLED]: {
     label: msg`MCP servers`,
     description: msg`Register external MCP servers in Developers settings and expose their tools to AI chat.`,
@@ -66,10 +58,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Front components in iframes`,
     description: msg`Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet.`,
   },
-  [FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED]: {
-    label: msg`Widget visibility rule tree`,
-    description: msg`Read the visibility rule of page layout widgets from its tree form only. Enabled after the workspace upgrade copies the stored rules.`,
-  },
   [FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED]: {
     label: msg`Command menu rule trees`,
     description: msg`Read the availability and pinning rules of command menu items from their tree form only. Enabled after the workspace upgrade copies the stored rules.`,
@@ -81,10 +69,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   [FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED]: {
     label: msg`Logic function egress proxy`,
     description: msg`Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts.`,
-  },
-  [FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED]: {
-    label: msg`App permission approval`,
-    description: msg`Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it.`,
   },
   [FeatureFlagKey.IS_MCP_APPS_ENABLED]: {
     label: msg`MCP Apps`,

@@ -422,6 +422,7 @@ export class UpgradeSequenceRunnerService {
     return this.workspaceIteratorService.iterate({
       workspaceIds,
       dryRun: options.dryRun,
+      maxWorkers: options.maxWorkers,
       callback: async (context) => {
         const workspaceCursor = workspaceCursors.get(context.workspaceId);
 

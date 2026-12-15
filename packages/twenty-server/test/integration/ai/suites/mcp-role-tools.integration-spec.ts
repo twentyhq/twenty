@@ -16,10 +16,10 @@ const ROLE_TOOL_NAMES = [
   'update_role',
   'delete_role',
   'assign_role_to_workspace_member',
-  'upsert_object_permissions',
+  'set_object_permissions',
   'upsert_field_permissions',
-  'upsert_permission_flags',
-  'upsert_row_level_permission_rules',
+  'set_permission_flags',
+  'set_row_level_permission_rules',
 ];
 
 const ROLE_LABEL = 'MCP role tools integration role';
@@ -102,9 +102,7 @@ describe('MCP role tools (integration)', () => {
     jestExpectToBeDefined(roleId);
     expect((await listRolesThroughMcp()).map(({ id }) => id)).toContain(roleId);
 
-    const companyObjectMetadataId = await findObjectMetadataIdByName('company');
-    const companyReadOnlyPermission = {
-      objectMetadataId: companyObjectMetadataId,
+    const readOnlyFlags = {
       canReadObjectRecords: true,
       canUpdateObjectRecords: false,
       canSoftDeleteObjectRecords: false,
@@ -112,15 +110,83 @@ describe('MCP role tools (integration)', () => {
     };
 
     const restricted = await executeToolThroughMcp({
-      toolName: 'upsert_object_permissions',
-      toolArguments: { roleId, objectPermissions: [companyReadOnlyPermission] },
+      toolName: 'set_object_permissions',
+      toolArguments: {
+        roleId,
+        objectPermissions: [{ objectName: 'company', ...readOnlyFlags }],
+      },
     });
 
     expect(restricted).toMatchObject({
       success: true,
       message: 'Object permissions updated',
-      result: { roleId, objectPermissions: [companyReadOnlyPermission] },
+      result: {
+        roleId,
+        objectPermissions: [
+          {
+            objectMetadataId: await findObjectMetadataIdByName('company'),
+            ...readOnlyFlags,
+          },
+        ],
+      },
     });
+
+    const flagsSetUnderOldName = await executeToolThroughMcp({
+      toolName: 'upsert_permission_flags',
+      toolArguments: { roleId, permissionFlagKeys: ['WORKFLOWS'] },
+    });
+
+    expect(flagsSetUnderOldName).toMatchObject({
+      success: true,
+      result: { roleId, permissionFlags: ['WORKFLOWS'] },
+    });
+
+    const fieldRestricted = await executeToolThroughMcp({
+      toolName: 'upsert_field_permissions',
+      toolArguments: {
+        roleId,
+        fieldPermissions: [
+          {
+            objectName: 'company',
+            fieldName: 'employees',
+            canReadFieldValue: false,
+          },
+        ],
+      },
+    });
+
+    expect(fieldRestricted).toMatchObject({
+      success: true,
+      result: {
+        roleId,
+        fieldPermissions: [
+          {
+            objectMetadataId: await findObjectMetadataIdByName('company'),
+            fieldMetadataId: expect.any(String),
+            canReadFieldValue: false,
+          },
+        ],
+      },
+    });
+
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'set_object_permissions',
+        toolArguments: { roleId, objectPermissions: [] },
+      }),
+    ).toMatchObject({
+      success: true,
+      result: { roleId, objectPermissions: [] },
+    });
+
+    const rolesAfterClearing = await executeToolThroughMcp<{
+      roles: (RoleSummary & { objectPermissions: unknown[] })[];
+    }>({ toolName: 'list_roles', toolArguments: {} });
+
+    expect(
+      rolesAfterClearing.result?.roles.find(({ id }) => id === roleId)
+        ?.objectPermissions,
+    ).toEqual([]);
 
     const renamed = await executeToolThroughMcp<RoleSummary>({
       toolName: 'update_role',
@@ -156,10 +222,10 @@ describe('MCP role tools (integration)', () => {
     jestExpectToBeDefined(nonEditableRole);
 
     const refused = await executeToolThroughMcp({
-      toolName: 'upsert_row_level_permission_rules',
+      toolName: 'set_row_level_permission_rules',
       toolArguments: {
         roleId: nonEditableRole.id,
-        objectMetadataId: await findObjectMetadataIdByName('company'),
+        objectName: 'company',
         rules: [{ predicateGroups: [{ logicalOperator: 'AND' }] }],
       },
     });

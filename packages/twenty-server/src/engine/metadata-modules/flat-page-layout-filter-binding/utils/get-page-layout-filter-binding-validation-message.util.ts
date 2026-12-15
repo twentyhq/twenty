@@ -1,29 +1,21 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { PAGE_LAYOUT_FILTER_FIELD_TYPES } from 'twenty-shared/constants';
 import {
   compositeTypeDefinitions,
-  FieldMetadataType,
+  type FieldMetadataType,
   WidgetType,
+  type PageLayoutFilterType,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type PageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
-
-const COMPATIBLE_FIELDS_BY_FILTER_TYPE: Record<
+const INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE: Record<
   PageLayoutFilterType,
-  {
-    fieldTypes: readonly FieldMetadataType[];
-    incompatibleFieldMessage: MessageDescriptor;
-  }
+  MessageDescriptor
 > = {
-  DATE: {
-    fieldTypes: [FieldMetadataType.DATE, FieldMetadataType.DATE_TIME],
-    incompatibleFieldMessage: msg`Choose a date or date-time field.`,
-  },
-  SELECT: {
-    fieldTypes: [FieldMetadataType.SELECT, FieldMetadataType.MULTI_SELECT],
-    incompatibleFieldMessage: msg`Choose a select or multi-select field.`,
-  },
+  DATE: msg`Choose a date or date-time field.`,
+  SELECT: msg`Choose a select or multi-select field.`,
+  RELATION: msg`Choose a many-to-one relation field.`,
 };
 
 export const getPageLayoutFilterBindingValidationMessage = ({
@@ -34,7 +26,11 @@ export const getPageLayoutFilterBindingValidationMessage = ({
   subFieldName,
   shouldIgnoreUnavailableTargets = false,
 }: {
-  filter: { pageLayoutId: string; type: PageLayoutFilterType };
+  filter: {
+    pageLayoutId: string;
+    type: PageLayoutFilterType;
+    targetObjectMetadataId: string | null;
+  };
   widget:
     | {
         type: WidgetType;
@@ -51,6 +47,8 @@ export const getPageLayoutFilterBindingValidationMessage = ({
         objectMetadataId: string;
         type: FieldMetadataType;
         isActive: boolean;
+        isManyToOneRelation: boolean;
+        relationTargetObjectMetadataId: string | null;
       }
     | undefined;
   subFieldName?: string | null;
@@ -100,11 +98,27 @@ export const getPageLayoutFilterBindingValidationMessage = ({
     return msg`Choose a valid part of the field.`;
   }
 
-  const { fieldTypes, incompatibleFieldMessage } =
-    COMPATIBLE_FIELDS_BY_FILTER_TYPE[filter.type];
+  if (
+    !PAGE_LAYOUT_FILTER_FIELD_TYPES[filter.type].includes(
+      subField?.type ?? field.type,
+    )
+  ) {
+    return INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE[filter.type];
+  }
 
-  if (!fieldTypes.includes(subField?.type ?? field.type)) {
-    return incompatibleFieldMessage;
+  if (filter.type !== 'RELATION') {
+    return undefined;
+  }
+
+  if (!field.isManyToOneRelation) {
+    return INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE.RELATION;
+  }
+
+  if (
+    isDefined(filter.targetObjectMetadataId) &&
+    field.relationTargetObjectMetadataId !== filter.targetObjectMetadataId
+  ) {
+    return msg`Choose a relation field pointing to the filter's object.`;
   }
 
   return undefined;

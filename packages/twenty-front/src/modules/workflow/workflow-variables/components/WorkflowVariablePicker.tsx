@@ -9,6 +9,7 @@ export const WorkflowVariablePicker: VariablePickerComponent = ({
   onVariableSelect,
   shouldDisplayRecordObjects = false,
   shouldDisplayRecordFields = true,
+  shouldDisplayRecordLists = false,
   objectNameSingularsToSelect,
 }) => {
   return (
@@ -19,6 +20,7 @@ export const WorkflowVariablePicker: VariablePickerComponent = ({
         disabled={disabled}
         shouldDisplayRecordObjects={shouldDisplayRecordObjects}
         shouldDisplayRecordFields={shouldDisplayRecordFields}
+        shouldDisplayRecordLists={shouldDisplayRecordLists}
         objectNameSingularsToSelect={objectNameSingularsToSelect}
       />
     </VariablePickerContainer>

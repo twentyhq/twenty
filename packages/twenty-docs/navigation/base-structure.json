@@ -418,6 +418,16 @@
               ]
             },
             {
+              "key": "appsGuides",
+              "label": "Building great apps",
+              "pages": [
+                "developers/extend/apps/guides/designing-your-app",
+                "developers/extend/apps/guides/user-interface",
+                "developers/extend/apps/guides/logic-and-performance",
+                "developers/extend/apps/guides/checklist"
+              ]
+            },
+            {
               "key": "appsTutorial",
               "label": "Tutorial",
               "root": "developers/extend/apps/tutorials/document-generator/overview",
@@ -672,6 +682,7 @@
                     "ui/components/feedback/approval-card",
                     "ui/components/feedback/callout",
                     "ui/components/feedback/inline-banner",
+                    "ui/components/feedback/skeleton-line",
                     "ui/components/feedback/toast"
                   ]
                 },
@@ -690,6 +701,8 @@
                     "ui/components/input/form-field-row",
                     "ui/components/input/image-input",
                     "ui/components/input/search-input",
+                    "ui/components/input/text-area",
+                    "ui/components/input/text-input",
                     "ui/components/input/number-stepper",
                     "ui/components/input/segmented-control"
                   ]

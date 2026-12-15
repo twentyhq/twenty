@@ -5,6 +5,8 @@ import { type AiChatApprovalReviewSummary } from '@/ai-chat/tool-calls/types/AiC
 
 export type AiChatApprovalReviewCard = AiChatApprovalReviewSummary & {
   icon: ReactNode;
+  titleAccessory?: ReactNode;
+  ariaLabel?: string;
   content: ReactNode;
   approveLabel: string;
   denyLabel?: string;

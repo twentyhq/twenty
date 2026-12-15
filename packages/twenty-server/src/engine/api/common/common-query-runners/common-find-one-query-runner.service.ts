@@ -2,8 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 import { ObjectRecord } from 'twenty-shared/types';
-
-import { ObjectRecordFilter } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
+import { isEmptyObject } from 'twenty-shared/utils';
 
 import { CommonRecordQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-record-query-runner.service';
 import {
@@ -38,6 +37,7 @@ export class CommonFindOneQueryRunnerService extends CommonRecordQueryRunnerServ
       flatFieldMetadataMaps,
       flatObjectMetadata,
       commonQueryParser,
+      measureQueryPhase,
     } = queryRunnerContext;
 
     const readRepository = this.getReadRepository(queryRunnerContext);
@@ -64,11 +64,13 @@ export class CommonFindOneQueryRunnerService extends CommonRecordQueryRunnerServ
       flatFieldMetadataMaps,
     });
 
-    const objectRecord = await queryBuilder
-      .setFindOptions({
-        select: columnsToSelect,
-      })
-      .getOne();
+    const objectRecord = await measureQueryPhase({
+      phase: 'record',
+      run: () =>
+        queryBuilder
+          .setFindOptions({ select: columnsToSelect })
+          .getOne<ObjectRecord>(),
+    });
 
     if (!objectRecord) {
       throw new CommonQueryRunnerException(
@@ -80,15 +82,21 @@ export class CommonFindOneQueryRunnerService extends CommonRecordQueryRunnerServ
       );
     }
 
-    const objectRecords = [objectRecord] as ObjectRecord[];
+    if (isEmptyObject(args.selectedFieldsResult.relations)) {
+      return { result: objectRecord, relationAggregatedValues: {} };
+    }
 
-    const relationAggregatedValues = await this.processNestedRelations({
-      records: objectRecords,
-      selection: args.selectedFieldsResult,
-      queryRunnerContext,
+    const relationAggregatedValues = await measureQueryPhase({
+      phase: 'relations',
+      run: () =>
+        this.processNestedRelations({
+          records: [objectRecord],
+          selection: args.selectedFieldsResult,
+          queryRunnerContext,
+        }),
     });
 
-    return { result: objectRecords[0], relationAggregatedValues };
+    return { result: objectRecord, relationAggregatedValues };
   }
 
   async computeArgs(

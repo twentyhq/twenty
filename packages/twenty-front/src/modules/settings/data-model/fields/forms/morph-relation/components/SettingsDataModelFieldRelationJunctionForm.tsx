@@ -1,3 +1,4 @@
+import { Card } from 'twenty-ui/primitives/surfaces';
 import { useLingui } from '@lingui/react/macro';
 import { useFormContext } from 'react-hook-form';
 import { FieldMetadataType } from 'twenty-shared/types';
@@ -157,7 +158,7 @@ export const SettingsDataModelFieldRelationJunctionForm = ({
   };
 
   return (
-    <>
+    <Card.Root>
       <SettingsOptionCardContentSwitch
         Icon={IconLink}
         title={t`This is a relation to a Junction Object`}
@@ -192,6 +193,6 @@ export const SettingsDataModelFieldRelationJunctionForm = ({
           />
         </SettingsOptionCardContentSelect>
       )}
-    </>
+    </Card.Root>
   );
 };

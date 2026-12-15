@@ -4,6 +4,7 @@ import { type WhatsappHistoryImportState } from 'src/types/whatsapp-history-impo
 import { getWhatsappChatJobIdSegment } from 'src/logic-functions/utils/get-whatsapp-history-import-job-id.util';
 
 const mocks = vi.hoisted(() => ({
+  scheduleWhatsappHistoryImportRefresh: vi.fn(),
   getConnection: vi.fn(),
   listMessageChannels: vi.fn(),
   enqueueJobs: vi.fn(),
@@ -40,6 +41,14 @@ vi.mock('src/unipile/utils/get-unipile-account.util', () => ({
 
 const { UnipileRateLimitError } =
   await import('src/unipile/utils/request-unipile.util');
+
+vi.mock(
+  'src/logic-functions/utils/schedule-whatsapp-history-import-refresh.util',
+  () => ({
+    scheduleWhatsappHistoryImportRefresh:
+      mocks.scheduleWhatsappHistoryImportRefresh,
+  }),
+);
 
 const { whatsappPlanHistoryImportHandler } =
   await import('src/logic-functions/whatsapp-plan-history-import');
@@ -175,6 +184,16 @@ describe('whatsappPlanHistoryImportHandler', () => {
     expect(mocks.kvStore.get(PLANNING_KEY)).toEqual(
       expect.objectContaining({ chatIds: ['chat-1', 'chat-3', 'chat-old'] }),
     );
+  });
+
+  it('keeps moving the run on while nobody has its settings open', async () => {
+    mockChatPages([0]);
+
+    await whatsappPlanHistoryImportHandler(PAYLOAD);
+
+    expect(
+      mocks.scheduleWhatsappHistoryImportRefresh,
+    ).toHaveBeenCalledExactlyOnceWith(PAYLOAD);
   });
 
   it('records a run with no conversations as fully listed', async () => {

@@ -1,0 +1,32 @@
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { getDashboardFilterKindForField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
+import { isDefined } from 'twenty-shared/utils';
+
+export const isRecordFilterConnectableToDashboardFilter = ({
+  recordFilter,
+  fieldMetadataItems,
+}: {
+  recordFilter: Pick<
+    RecordFilter,
+    'fieldMetadataId' | 'relationTargetFieldMetadataId' | 'subFieldName'
+  >;
+  fieldMetadataItems: Pick<
+    FieldMetadataItem,
+    'id' | 'type' | 'relation' | 'isActive'
+  >[];
+}) => {
+  const fieldMetadataItem = fieldMetadataItems.find(
+    ({ id }) => id === recordFilter.fieldMetadataId,
+  );
+
+  if (!isDefined(fieldMetadataItem) || !fieldMetadataItem.isActive) {
+    return false;
+  }
+
+  return (
+    isDefined(getDashboardFilterKindForField(fieldMetadataItem)) &&
+    !isDefined(recordFilter.relationTargetFieldMetadataId) &&
+    !isDefined(recordFilter.subFieldName)
+  );
+};

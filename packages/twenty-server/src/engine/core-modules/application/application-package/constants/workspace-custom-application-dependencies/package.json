@@ -37,7 +37,7 @@
     "lodash.pickby": "^4.6.0",
     "lodash.snakecase": "^4.1.1",
     "lodash.upperfirst": "^4.3.1",
-    "nodemailer": "^10.1.4",
+    "nodemailer": "^10.4.1",
     "psl": "^1.15.0",
     "sharp": "^0.35.5",
     "uuid": "^11.1.1",
@@ -46,7 +46,7 @@
   "devDependencies": {
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "twenty-ui": "~2.70.0"
+    "twenty-ui": "~2.71.0"
   },
   "frontComponentSharedDependencies": [
     "react",

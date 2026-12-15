@@ -1,4 +1,5 @@
 import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState';
+import { countAvailableWorkspaces } from '@/auth/utils/availableWorkspacesUtils';
 import { buildInboxAttentionPreferences } from '@/settings/experience/utils/buildInboxAttentionPreferences';
 import { currentUserState } from '@/auth/states/currentUserState';
 import {
@@ -143,6 +144,9 @@ export const useLoadCurrentUser = () => {
       setLastAuthenticateWorkspaceDomain({
         workspaceId: workspace.id,
         workspaceUrl: getWorkspaceUrl(workspace.workspaceUrls),
+        hasMultipleWorkspaces:
+          isDefined(user.availableWorkspaces) &&
+          countAvailableWorkspaces(user.availableWorkspaces) > 1,
       });
     }
 
