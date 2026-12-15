@@ -119,12 +119,12 @@ describe('alloRegisterConnectionHandler', () => {
     vi.restoreAllMocks();
   });
 
-  it('should create a call.completed webhook that names the connection and store its secret', async () => {
+  it('should create a webhook for calls and answers that names the connection and store its secret', async () => {
     await expect(runRegisterHandlerOrThrow()).resolves.toBeUndefined();
     expect(allo.fake.listWebhooks()).toEqual([
       expect.objectContaining({
         url: WEBHOOK_URL,
-        topics: ['call.completed'],
+        topics: ['call.completed', 'call.answered', 'summary.updated'],
       }),
     ]);
     expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual(
@@ -595,6 +595,25 @@ describe('alloRegisterConnectionHandler', () => {
         topics: ['sms.received'],
         enabled: true,
         signing_secret: 'whsec_unsubscribed',
+      },
+    ]);
+
+    await runRegisterHandlerOrThrow();
+
+    expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual(
+      CREATED_REGISTRATION,
+    );
+    expect(listWebhookIds()).toEqual([CREATED_REGISTRATION.webhookId]);
+  });
+
+  it('should replace a webhook made before answers were sent', async () => {
+    allo.fake.addWebhooks([
+      {
+        id: 'ep_calls_only',
+        url: WEBHOOK_URL,
+        topics: ['call.completed'],
+        enabled: true,
+        signing_secret: 'whsec_calls_only',
       },
     ]);
 

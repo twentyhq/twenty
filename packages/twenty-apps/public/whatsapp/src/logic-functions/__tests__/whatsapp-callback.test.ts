@@ -167,6 +167,15 @@ describe('whatsappCallbackHandler', () => {
     expect(mocks.getUnipileUser).not.toHaveBeenCalled();
   });
 
+  it('refuses a new account another workspace claimed', async () => {
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount('Ada'));
+    mocks.kvGet.mockResolvedValueOnce('other-workspace-id');
+
+    await expect(whatsappCallbackHandler(payload, context)).rejects.toThrow(
+      'Unipile account acc_1 is connected in another workspace',
+    );
+  });
+
   it('records the workspace on the Unipile account it just linked', async () => {
     mocks.getUnipileAccount.mockResolvedValue(buildAccount('Ada Lovelace'));
 

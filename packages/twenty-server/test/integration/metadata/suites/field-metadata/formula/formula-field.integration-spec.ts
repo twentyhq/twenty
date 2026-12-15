@@ -634,9 +634,13 @@ describe('Formula fields', () => {
           )
           .map(({ attributes }) => attributes);
 
+        // The page and its aggregates run concurrently, so their phases finish in either order
+        expect(measuredPhases).toHaveLength(phases.length);
         expect(measuredPhases).toEqual(
-          phases.map((phase) =>
-            expect.objectContaining({ phase, kind, outcome: 'success' }),
+          expect.arrayContaining(
+            phases.map((phase) =>
+              expect.objectContaining({ phase, kind, outcome: 'success' }),
+            ),
           ),
         );
       } finally {
