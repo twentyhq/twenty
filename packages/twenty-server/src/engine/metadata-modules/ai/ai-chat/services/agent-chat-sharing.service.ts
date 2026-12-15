@@ -291,9 +291,27 @@ export class AgentChatSharingService {
       workspaceMemberId,
       applicationId,
     });
+
+    return this.findMembersWhoCanReply({
+      workspaceId,
+      threadId,
+      memberIds: candidateMemberIds,
+      transactionScope,
+    });
+  }
+
+  async findMembersWhoCanReply({
+    workspaceId,
+    threadId,
+    memberIds,
+    transactionScope,
+  }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
+    memberIds: string[];
+    transactionScope?: WorkspaceTransactionScope;
+  }): Promise<string[]> {
     const memberIdsWithAiAccess = await this.findParticipantIdsWithAiAccess({
       workspaceId,
-      memberIds: candidateMemberIds,
+      memberIds,
     });
 
     if (memberIdsWithAiAccess.size === 0) {
@@ -306,7 +324,7 @@ export class AgentChatSharingService {
       transactionScope,
     });
 
-    return candidateMemberIds.filter(
+    return memberIds.filter(
       (memberId) =>
         memberIdsWithAiAccess.has(memberId) &&
         (!isDefined(directMessageMemberIds) ||
@@ -717,7 +735,7 @@ export class AgentChatSharingService {
     });
   }
 
-  private async findParticipantIdsWithAiAccess({
+  async findParticipantIdsWithAiAccess({
     workspaceId,
     memberIds,
   }: {
