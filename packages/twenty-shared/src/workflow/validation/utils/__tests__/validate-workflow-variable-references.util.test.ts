@@ -209,4 +209,69 @@ describe('validateWorkflowVariableReferences', () => {
 
     expect(getCodes(workflow)).toEqual([]);
   });
+
+  describe('trigger filter', () => {
+    const buildWorkflowWithTriggerFilter = (
+      stepOutputKey: string,
+    ): ValidatableWorkflow => ({
+      trigger: {
+        type: 'DATABASE_EVENT',
+        name: 'Record is created',
+        nextStepIds: ['s1'],
+        settings: {
+          outputSchema: OUTPUT_SCHEMA,
+          filter: {
+            stepFilterGroups: [{ id: 'g1', logicalOperator: 'AND' }],
+            stepFilters: [
+              {
+                id: 'f1',
+                type: 'TEXT',
+                stepOutputKey,
+                operand: 'IS',
+                value: 'John',
+                stepFilterGroupId: 'g1',
+              },
+            ],
+          },
+        },
+      },
+      steps: [
+        {
+          id: 's1',
+          type: 'HTTP_REQUEST',
+          settings: { outputSchema: OUTPUT_SCHEMA },
+        },
+      ],
+    });
+
+    it('should accept a path found in the trigger output schema', () => {
+      expect(
+        getCodes(buildWorkflowWithTriggerFilter('{{trigger.name}}')),
+      ).toEqual([]);
+    });
+
+    it('should flag a path missing from the trigger output schema', () => {
+      const workflow = buildWorkflowWithTriggerFilter('{{trigger.isGoogle}}');
+      const [issue] = validateWorkflowVariableReferences({
+        workflow,
+        graph: buildWorkflowGraph(workflow),
+        stepsById: new Map(
+          (workflow.steps ?? []).map((step) => [step.id, step]),
+        ),
+      });
+
+      expect(issue).toMatchObject({
+        code: 'VARIABLE_PATH_NOT_FOUND',
+        stepId: 'trigger',
+        path: 'trigger.isGoogle',
+      });
+      expect(issue?.message).toContain('Record is created');
+    });
+
+    it('should flag a reference to a step, which runs after the trigger', () => {
+      expect(getCodes(buildWorkflowWithTriggerFilter('{{s1.name}}'))).toEqual([
+        'VARIABLE_NOT_UPSTREAM',
+      ]);
+    });
+  });
 });

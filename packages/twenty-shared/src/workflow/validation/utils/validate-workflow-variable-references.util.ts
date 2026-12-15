@@ -29,6 +29,27 @@ const getStepVariableInput = (step: ValidatableWorkflowStep): unknown => {
   return step.settings.input.logicFunctionInput;
 };
 
+// a trigger filter resolves variables like a step input does, against the trigger's own output
+const getStepsReferencingVariables = (
+  workflow: ValidatableWorkflow,
+): ValidatableWorkflowStep[] => {
+  const triggerFilter = workflow.trigger?.settings?.filter;
+
+  if (!isDefined(triggerFilter)) {
+    return workflow.steps ?? [];
+  }
+
+  return [
+    {
+      id: TRIGGER_STEP_ID,
+      name: workflow.trigger?.name ?? 'Trigger',
+      type: workflow.trigger?.type ?? TRIGGER_STEP_ID,
+      settings: { input: triggerFilter },
+    },
+    ...(workflow.steps ?? []),
+  ];
+};
+
 export const validateWorkflowVariableReferences = ({
   workflow,
   graph,
@@ -41,7 +62,7 @@ export const validateWorkflowVariableReferences = ({
   const issues: WorkflowValidationIssue[] = [];
   const stepIds = new Set(workflow.steps?.map((step) => step.id) ?? []);
 
-  for (const step of workflow.steps ?? []) {
+  for (const step of getStepsReferencingVariables(workflow)) {
     const variables = extractVariablesFromInput(getStepVariableInput(step));
     const ancestors = graph.ancestorsByStepId.get(step.id) ?? new Set<string>();
 
