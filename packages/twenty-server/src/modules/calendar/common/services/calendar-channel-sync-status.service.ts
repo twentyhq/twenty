@@ -102,12 +102,9 @@ export class CalendarChannelSyncStatusService {
     }
 
     for (const calendarChannelId of calendarChannelIds) {
-      await this.cacheStorage.mdel([
+      await this.cacheStorage.del(
         `calendar-events-to-import:${workspaceId}:${calendarChannelId}`,
-        `calendar-events-to-import-sync-cursor:${workspaceId}:${calendarChannelId}`,
-        `calendar-events-to-import-total:${workspaceId}:${calendarChannelId}`,
-        `calendar-events-imported:${workspaceId}:${calendarChannelId}`,
-      ]);
+      );
     }
 
     const authContext = buildSystemAuthContext(workspaceId);
@@ -263,12 +260,9 @@ export class CalendarChannelSyncStatusService {
     );
 
     for (const calendarChannelId of calendarChannelIds) {
-      await this.cacheStorage.mdel([
+      await this.cacheStorage.del(
         `calendar-events-to-import:${workspaceId}:${calendarChannelId}`,
-        `calendar-events-to-import-sync-cursor:${workspaceId}:${calendarChannelId}`,
-        `calendar-events-to-import-total:${workspaceId}:${calendarChannelId}`,
-        `calendar-events-imported:${workspaceId}:${calendarChannelId}`,
-      ]);
+      );
     }
 
     const authContext = buildSystemAuthContext(workspaceId);
@@ -306,12 +300,9 @@ export class CalendarChannelSyncStatusService {
     );
 
     for (const calendarChannelId of calendarChannelIds) {
-      await this.cacheStorage.mdel([
+      await this.cacheStorage.del(
         `calendar-events-to-import:${workspaceId}:${calendarChannelId}`,
-        `calendar-events-to-import-sync-cursor:${workspaceId}:${calendarChannelId}`,
-        `calendar-events-to-import-total:${workspaceId}:${calendarChannelId}`,
-        `calendar-events-imported:${workspaceId}:${calendarChannelId}`,
-      ]);
+      );
     }
 
     const authContext = buildSystemAuthContext(workspaceId);

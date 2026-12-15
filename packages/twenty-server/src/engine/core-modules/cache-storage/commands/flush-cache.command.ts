@@ -16,7 +16,7 @@ const NAMESPACE_VALUES = Object.values(
 @Command({
   name: 'cache:flush',
   description:
-    'Flush cache Redis (REDIS_URL) for namespaces and a pattern. Omit --namespace to flush all namespaces. Run: npx nx run twenty-server:command cache:flush',
+    'Flush cache Redis (REDIS_URL) for a namespace and pattern. Omit --namespace to flush all namespaces. Run: npx nx run twenty-server:command cache:flush',
 })
 export class FlushCacheCommand extends CommandRunner {
   private readonly logger = new Logger(FlushCacheCommand.name);
@@ -39,9 +39,9 @@ export class FlushCacheCommand extends CommandRunner {
       const pattern = options?.pattern ?? '*';
 
       this.logger.log(
-        namespacesToFlush.length === NAMESPACE_VALUES.length
-          ? `Flushing all namespaces for pattern: ${pattern}...`
-          : `Flushing namespaces ${namespacesToFlush.join(', ')} for pattern: ${pattern}...`,
+        namespacesToFlush.length === 1
+          ? `Flushing namespace ${namespacesToFlush[0]} for pattern: ${pattern}...`
+          : `Flushing all namespaces for pattern: ${pattern}...`,
       );
 
       for (const namespace of namespacesToFlush) {
@@ -73,9 +73,7 @@ export class FlushCacheCommand extends CommandRunner {
       );
     }
 
-    return value
-      .split(',')
-      .map((namespace) => this.parseNamespaceOrThrow(namespace.trim()));
+    return [this.parseNamespaceOrThrow(value)];
   }
 
   private parseNamespaceOrThrow(value: string): CacheStorageNamespace {
@@ -90,7 +88,7 @@ export class FlushCacheCommand extends CommandRunner {
 
   @Option({
     flags: '-n, --namespace <namespace>',
-    description: `Comma-separated cache namespaces to flush. Omit to flush all. Among: ${NAMESPACE_VALUES.join(', ')}`,
+    description: `Cache namespace to flush. Omit to flush all. One of: ${NAMESPACE_VALUES.join(', ')}`,
   })
   parseNamespaceOption(val: string): string {
     return val;

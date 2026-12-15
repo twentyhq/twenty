@@ -1,6 +1,13 @@
 #!/bin/sh
 set -e
 
+# Only metadata caches: other namespaces hold sync and job state that a restart must keep
+flush_metadata_cache() {
+    for namespace in engine:workspace engine:core-entity; do
+        yarn command:prod cache:flush --namespace "$namespace" || return 1
+    done
+}
+
 setup_and_migrate_db() {
     if [ "${DISABLE_DB_MIGRATIONS}" = "true" ]; then
         echo "Database setup and migrations are disabled, skipping..."
@@ -16,8 +23,7 @@ setup_and_migrate_db() {
         yarn database:init:prod
     fi
 
-    # Only metadata caches: other namespaces hold sync and job state that a restart must keep
-    if ! yarn command:prod cache:flush --namespace engine:workspace,engine:core-entity; then
+    if ! flush_metadata_cache; then
         echo "Warning: Failed to flush cache before upgrade, but continuing startup..."
     fi
 
@@ -25,7 +31,7 @@ setup_and_migrate_db() {
         echo "Warning: Upgrade completed with errors. Some workspaces may not be fully migrated. Check logs for details."
     fi
 
-    if ! yarn command:prod cache:flush --namespace engine:workspace,engine:core-entity; then
+    if ! flush_metadata_cache; then
         echo "Warning: Failed to flush cache after upgrade, but continuing startup..."
     fi
 

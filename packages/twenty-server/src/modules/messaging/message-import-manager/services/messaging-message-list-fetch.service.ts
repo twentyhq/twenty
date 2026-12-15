@@ -126,7 +126,6 @@ export class MessagingMessageListFetchService {
             `messages-to-import:${workspaceId}:${freshMessageChannel.id}`,
             `messages-to-import-total:${workspaceId}:${freshMessageChannel.id}`,
             `messages-imported:${workspaceId}:${freshMessageChannel.id}`,
-            `messages-to-import-sync-cursors:${workspaceId}:${freshMessageChannel.id}`,
           ]);
 
           const messageExternalIds = [
@@ -203,9 +202,16 @@ export class MessagingMessageListFetchService {
             }
           }
 
-          const syncCursors = messageLists.map(
-            ({ nextSyncCursor, folderId }) => ({ nextSyncCursor, folderId }),
-          );
+          for (const messageList of messageLists) {
+            const { nextSyncCursor, folderId } = messageList;
+
+            await this.messagingCursorService.updateCursor(
+              freshMessageChannel,
+              nextSyncCursor,
+              workspaceId,
+              folderId,
+            );
+          }
 
           // Under SELECTED_FOLDERS the list misses messages still in the mailbox, e.g. archived in Gmail
           const shouldDeleteMessagesMissingFromList =
@@ -260,12 +266,6 @@ export class MessagingMessageListFetchService {
           );
 
           if (totalMessagesToImportCount === 0) {
-            await this.messagingCursorService.updateCursors(
-              freshMessageChannel,
-              syncCursors,
-              workspaceId,
-            );
-
             await this.messageChannelSyncStatusService.markAsMessageSyncCompleted(
               [freshMessageChannel.id],
               workspaceId,
@@ -285,17 +285,6 @@ export class MessagingMessageListFetchService {
             `messages-imported:${workspaceId}:${freshMessageChannel.id}`,
             0,
             ONE_WEEK_IN_MILLISECONDS,
-          );
-
-          await this.messagingCursorService.stageCursors({
-            messageChannelId: freshMessageChannel.id,
-            workspaceId,
-            syncCursors,
-          });
-
-          await this.messageChannelRepository.update(
-            { id: freshMessageChannel.id, workspaceId },
-            { throttleFailureCount: 0, throttleRetryAfter: null },
           );
 
           this.logger.debug(

@@ -15,7 +15,6 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { BlocklistRepository } from 'src/modules/blocklist/repositories/blocklist.repository';
 import { CalendarEventCleanerService } from 'src/modules/calendar/calendar-event-cleaner/services/calendar-event-cleaner.service';
-import { CalendarCursorService } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-cursor.service';
 import { CALENDAR_EVENT_IMPORT_BATCH_SIZE } from 'src/modules/calendar/calendar-event-import-manager/constants/calendar-event-import-batch-size';
 import {
   CalendarEventImportDriverException,
@@ -49,7 +48,6 @@ export class CalendarEventsImportService {
     @InjectRepository(UserWorkspaceEntity)
     private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
     private readonly workspaceInternalImportService: WorkspaceInternalImportService,
-    private readonly calendarCursorService: CalendarCursorService,
   ) {}
 
   public async processCalendarEventsImport(
@@ -74,10 +72,6 @@ export class CalendarEventsImportService {
 
         try {
           if (!eventIdsToFetch || eventIdsToFetch.length === 0) {
-            await this.calendarCursorService.commitStagedCursorIfAllEventsImported(
-              { calendarChannelId: calendarChannel.id, workspaceId },
-            );
-
             await this.calendarChannelSyncStatusService.markAsCalendarEventSyncCompleted(
               [calendarChannel.id],
               workspaceId,
@@ -198,17 +192,7 @@ export class CalendarEventsImportService {
             );
           }
 
-          await this.calendarCursorService.countImportedEvents({
-            calendarChannelId: calendarChannel.id,
-            workspaceId,
-            importedEventsCount: eventIdsToFetch.length,
-          });
-
           if (eventIdsToFetch.length < CALENDAR_EVENT_IMPORT_BATCH_SIZE) {
-            await this.calendarCursorService.commitStagedCursorIfAllEventsImported(
-              { calendarChannelId: calendarChannel.id, workspaceId },
-            );
-
             await this.calendarChannelSyncStatusService.markAsCalendarEventSyncCompleted(
               [calendarChannel.id],
               workspaceId,
