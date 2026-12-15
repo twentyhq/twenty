@@ -50,14 +50,8 @@ if [ "$has_schema" = "f" ]; then
   step_done
 fi
 
-flush_metadata_cache() {
-  for namespace in engine:workspace engine:core-entity; do
-    yarn command:prod cache:flush --namespace "$namespace" || return 1
-  done
-}
-
 step_start "Flushing cache"
-if ! flush_metadata_cache; then
+if ! yarn command:prod cache:flush --namespace engine:workspace,engine:core-entity; then
   echo "Warning: Failed to flush cache before upgrade, but continuing startup..."
 fi
 step_done
@@ -69,7 +63,7 @@ fi
 step_done
 
 step_start "Flushing cache"
-if ! flush_metadata_cache; then
+if ! yarn command:prod cache:flush --namespace engine:workspace,engine:core-entity; then
   echo "Warning: Failed to flush cache after upgrade, but continuing startup..."
 fi
 step_done
