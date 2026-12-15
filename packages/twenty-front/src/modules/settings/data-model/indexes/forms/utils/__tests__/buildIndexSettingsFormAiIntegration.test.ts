@@ -1,22 +1,19 @@
 import { buildIndexSettingsFormAiIntegration } from '@/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration';
 import { encodeIndexableOptionValue } from '@/settings/data-model/indexes/utils/encodeIndexableOptionValue';
 import { IndexType } from '~/generated-metadata/graphql';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const company = getMockObjectMetadataItemOrThrow('company');
 
-const findFieldOrThrow = (fieldName: string) => {
-  const field = company.fields.find(({ name }) => name === fieldName);
-
-  if (field === undefined) {
-    throw new Error(`Field ${fieldName} not found`);
-  }
-
-  return field;
-};
-
-const name = findFieldOrThrow('name');
-const address = findFieldOrThrow('address');
+const name = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: company,
+  fieldName: 'name',
+});
+const address = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: company,
+  fieldName: 'address',
+});
 const cityOptionValue = encodeIndexableOptionValue(address.id, 'addressCity');
 
 const buildIntegration = (onUpdate = jest.fn()) =>
