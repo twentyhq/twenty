@@ -8,8 +8,12 @@ import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadat
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { WorkspaceDecorator } from '~/testing/decorators/WorkspaceDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedUserData } from '~/testing/mock-data/users';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const CREATED_COMPANY_ID = '6c3f0c2e-7a4f-4b8e-9d0a-1f2e3d4c5b6a';
+
+const companyObjectMetadataItem = getMockObjectMetadataItemOrThrow('company');
 
 const requestRecordCreation = fn(async () => ({
   __typename: 'Company',
@@ -75,5 +79,34 @@ export const AddNew: Story = {
       ),
     );
     await expect(args.onChange).toHaveBeenCalledWith(CREATED_COMPANY_ID);
+  },
+};
+
+export const WithoutCreatePermission: Story = {
+  parameters: {
+    currentUserWorkspace: {
+      ...mockedUserData.currentUserWorkspace,
+      objectRecordsPermissions:
+        mockedUserData.currentUserWorkspace.objectRecordsPermissions.map(
+          (permission) => ({
+            ...permission,
+            canCreateAllRecords:
+              permission.objectMetadataId === companyObjectMetadataItem.id
+                ? false
+                : permission.canCreateAllRecords,
+          }),
+        ),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await canvas.findByRole('button'));
+
+    expect(await body.findByPlaceholderText('Search')).toBeVisible();
+    expect(
+      body.queryByRole('button', { name: 'Add New' }),
+    ).not.toBeInTheDocument();
   },
 };
