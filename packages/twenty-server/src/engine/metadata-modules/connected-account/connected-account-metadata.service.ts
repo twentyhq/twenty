@@ -697,11 +697,11 @@ export class ConnectedAccountMetadataService {
     const [messageChannels, calendarChannels] = await Promise.all([
       this.messageChannelRepository.find({
         where: { connectedAccountId: In(connectedAccountIds), workspaceId },
-        select: { id: true },
+        select: { id: true, connectedAccountId: true },
       }),
       this.calendarChannelRepository.find({
         where: { connectedAccountId: In(connectedAccountIds), workspaceId },
-        select: { id: true },
+        select: { id: true, connectedAccountId: true },
       }),
     ]);
 
@@ -714,9 +714,22 @@ export class ConnectedAccountMetadataService {
       workspaceId,
     });
 
+    const connectedAccountIdsWithTokens = new Set(
+      latestConnectedAccounts
+        .filter(
+          ({ accessToken, refreshToken }) =>
+            isDefined(accessToken) || isDefined(refreshToken),
+        )
+        .map(({ id }) => id),
+    );
+
     await this.stopWebhookSubscriptions({
-      messageChannels,
-      calendarChannels,
+      messageChannels: messageChannels.filter(({ connectedAccountId }) =>
+        connectedAccountIdsWithTokens.has(connectedAccountId),
+      ),
+      calendarChannels: calendarChannels.filter(({ connectedAccountId }) =>
+        connectedAccountIdsWithTokens.has(connectedAccountId),
+      ),
       workspaceId,
     });
 
