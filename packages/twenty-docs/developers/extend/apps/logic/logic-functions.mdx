@@ -1476,6 +1476,54 @@ Key points:
 - The MIME type is detected from the file contents once uploaded, so there is nothing to declare.
 - The returned `url` is a signed URL you can use to access the uploaded file.
 
+For a file too large to hold in memory, such as a call recording, stream it instead. Ask the metadata API for an upload target with the `createFileUpload` mutation, send the body with `uploadOrThrow` from `twenty-sdk/logic-function`, then confirm it with the `completeFileUpload` mutation:
+
+```ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { uploadOrThrow } from 'twenty-sdk/logic-function';
+
+const download = await fetch(recordingUrl);
+const sizeBytes = Number(download.headers.get('content-length') ?? Number.NaN);
+
+// The upload declares its size up front, so refuse a download of unknown length
+if (!download.ok || !download.body || !Number.isSafeInteger(sizeBytes)) {
+  throw new Error(`Cannot stream ${recordingUrl}: no body or no known length`);
+}
+
+const metadataApiClient = new MetadataApiClient({ runAs: 'application' });
+const { createFileUpload: uploadTarget } = await metadataApiClient.mutation({
+  createFileUpload: {
+    __args: {
+      filename: 'recording.mp3',
+      size: sizeBytes,
+      fileFolder: 'FilesField',
+      fieldMetadataUniversalIdentifier: 'your-file-field-universal-identifier',
+    },
+    fileId: true,
+    uploadUrl: true,
+    contentType: true,
+  },
+});
+
+if (!uploadTarget) {
+  throw new Error('createFileUpload returned no upload target');
+}
+
+await uploadOrThrow({
+  body: download.body,
+  sizeBytes,
+  uploadUrl: uploadTarget.uploadUrl,
+  contentType: uploadTarget.contentType,
+  signal: AbortSignal.timeout(100_000),
+});
+
+await metadataApiClient.mutation({
+  completeFileUpload: { __args: { fileId: uploadTarget.fileId }, id: true },
+});
+```
+
+It sends the body over `node:http` without buffering it, and throws `UploadFailedError` (with `statusCode`) when the upload answers a non-2xx status. Pass `onProgress: (uploadedBytes) => ...` to follow the upload; it is called after each chunk with the bytes sent so far.
+
 </Accordion>
 </AccordionGroup>
 

@@ -1,5 +1,6 @@
 import {
   STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+  SystemPermissionFlag,
   defineApplicationRole,
 } from 'twenty-sdk/define';
 
@@ -14,7 +15,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Allo sync role',
   description:
-    'Saves Allo calls and their participants, linked to People and workspace members.',
+    'Saves Allo calls, their participants and recordings, linked to People and workspace members.',
   recordsPermissions: {
     canReadAllRecords: false,
     canCreateAllRecords: false,
@@ -40,10 +41,23 @@ export default defineApplicationRole({
       },
       {
         objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording
+            .universalIdentifier,
+        canReadAllRecords: true,
+        canCreateAllRecords: true,
+        canUpdateAllRecords: true,
+      },
+      {
+        objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
         canReadAllRecords: true,
         canCreateAllRecords: true,
         canUpdateAllRecords: true,
+      },
+      {
+        objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.universalIdentifier,
+        canReadAllRecords: true,
       },
       {
         objectUniversalIdentifier:
@@ -58,7 +72,7 @@ export default defineApplicationRole({
       },
     ],
   },
-  permissionFlagUniversalIdentifiers: [],
+  permissionFlagUniversalIdentifiers: [SystemPermissionFlag.UPLOAD_FILE],
   canUpdateAllSettings: false,
   canBeAssignedToAgents: false,
   canBeAssignedToUsers: false,

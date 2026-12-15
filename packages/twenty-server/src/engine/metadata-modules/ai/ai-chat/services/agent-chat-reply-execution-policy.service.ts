@@ -88,7 +88,7 @@ export class AgentChatReplyExecutionPolicyService {
       decision: AgentChatReplyDecision.EVALUATE,
       thread,
       senderWorkspaceMemberId: message?.senderWorkspaceMemberId ?? null,
-      addressedWorkspaceMemberIds:
+      mentionedWorkspaceMemberIds:
         extractInboxMessageMentionedWorkspaceMemberIds(text),
       workspaceId,
       userWorkspaceId,

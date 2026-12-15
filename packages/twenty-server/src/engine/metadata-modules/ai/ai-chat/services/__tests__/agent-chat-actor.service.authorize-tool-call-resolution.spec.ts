@@ -92,7 +92,7 @@ describe('AgentChatActorService authorizeToolCallResolution', () => {
   it('lets a person in Twenty answer a turn no application started', async () => {
     await expect(
       authorize({ turnPrompt: null, request: buildRequest({}) }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('lets the application that started a turn answer it', async () => {
@@ -101,7 +101,34 @@ describe('AgentChatActorService authorizeToolCallResolution', () => {
         turnPrompt: { senderApplicationId: INSTALLED_APP.id },
         request: buildRequest({ application: INSTALLED_APP }),
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe(INSTALLED_APP.id);
+  });
+
+  it('lets a person in Twenty answer a turn an application started, within that application', async () => {
+    await expect(
+      authorize({
+        turnPrompt: { senderApplicationId: INSTALLED_APP.id },
+        request: buildRequest({}),
+      }),
+    ).resolves.toBe(INSTALLED_APP.id);
+  });
+
+  it('refuses a person narrowed to an agent answering a turn an application started', async () => {
+    await expect(
+      authorize({
+        turnPrompt: { senderApplicationId: INSTALLED_APP.id },
+        request: buildRequest({ agentId: 'agent-id' }),
+      }),
+    ).rejects.toEqual(forbidden);
+  });
+
+  it('refuses another application answering a turn an application started', async () => {
+    await expect(
+      authorize({
+        turnPrompt: { senderApplicationId: 'other-app-id' },
+        request: buildRequest({ application: INSTALLED_APP }),
+      }),
+    ).rejects.toEqual(forbidden);
   });
 
   it('lets a person signed in through an OAuth client answer a turn no application started', async () => {
@@ -110,7 +137,7 @@ describe('AgentChatActorService authorizeToolCallResolution', () => {
         turnPrompt: null,
         request: buildRequest({ application: OAUTH_CLIENT }),
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('refuses an installed application acting for the person', async () => {

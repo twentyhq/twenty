@@ -4,6 +4,10 @@ import { findManyOperationFactory } from 'test/integration/graphql/utils/find-ma
 import { findOneOperationFactory } from 'test/integration/graphql/utils/find-one-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { deleteAllRecords } from 'test/integration/utils/delete-all-records';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+
+import { type MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
+import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 
 describe('people resolvers (integration)', () => {
   let person2Id: string;
@@ -163,4 +167,52 @@ describe('people resolvers (integration)', () => {
     ).toEqual('jane.smith@updated.com');
     expect(response.body.errors).toBeUndefined();
   });
+
+  it.each([
+    { upsert: false, fields: 'id', phases: ['insert', 'readback'] },
+    {
+      upsert: true,
+      fields: 'id company { id }',
+      phases: ['upsert', 'readback', 'relations'],
+    },
+  ])(
+    'times createMany with upsert=$upsert',
+    async ({ upsert, fields, phases }) => {
+      const histogram = jest.spyOn(
+        getAppProviderByClassName<MetricsService>('MetricsService'),
+        'recordHistogram',
+      );
+
+      try {
+        const response = await makeGraphqlApiRequest(
+          createManyOperationFactory({
+            objectMetadataSingularName: 'person',
+            objectMetadataPluralName: 'people',
+            gqlFields: fields,
+            data: [1, 2].map((index) => ({
+              emails: { primaryEmail: `timing-${index}@example.com` },
+            })),
+            upsert,
+          }),
+        );
+
+        expect(response.body.errors).toBeUndefined();
+        expect(response.body.data.createPeople).toHaveLength(2);
+
+        const measuredPhases = histogram.mock.calls
+          .map(([observation]) => observation)
+          .filter(
+            ({ key, attributes }) =>
+              key === MetricsKeys.RecordQueryPhaseDurationMs &&
+              attributes?.actionType === 'createMany' &&
+              attributes.kind === 'batch_2_10',
+          )
+          .map(({ attributes }) => attributes?.phase);
+
+        expect(measuredPhases).toEqual(phases);
+      } finally {
+        histogram.mockRestore();
+      }
+    },
+  );
 });

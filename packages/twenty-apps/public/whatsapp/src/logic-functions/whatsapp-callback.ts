@@ -57,9 +57,13 @@ const getAlreadyLinkedWhatsappAccountOrThrow = async ({
   throw new Error(`${errorTitle}: ${errorDetail}`);
 };
 
-const getNewlyLinkedWhatsappAccountOrThrow = async (
-  accountId: string | undefined,
-): Promise<UnipileAccount> => {
+const getNewlyLinkedWhatsappAccountOrThrow = async ({
+  accountId,
+  workspaceId,
+}: {
+  accountId: string | undefined;
+  workspaceId: string;
+}): Promise<UnipileAccount> => {
   if (!isNonEmptyString(accountId)) {
     throw new Error('WhatsApp linking returned no account');
   }
@@ -76,6 +80,20 @@ const getNewlyLinkedWhatsappAccountOrThrow = async (
   ) {
     throw new Error(
       `Unipile account ${accountId} was not created by this QR code`,
+    );
+  }
+
+  const claimingWorkspaceId = await getUnipileAccountClaimingWorkspaceId(
+    account.id,
+  );
+
+  // The account id comes from the redirect query string, which anyone can forge
+  if (
+    isNonEmptyString(claimingWorkspaceId) &&
+    claimingWorkspaceId !== workspaceId
+  ) {
+    throw new Error(
+      `Unipile account ${account.id} is connected in another workspace`,
     );
   }
 
@@ -101,7 +119,7 @@ const getLinkedWhatsappAccountOrThrow = async ({
     });
   }
 
-  return getNewlyLinkedWhatsappAccountOrThrow(accountId);
+  return getNewlyLinkedWhatsappAccountOrThrow({ accountId, workspaceId });
 };
 
 export const whatsappCallbackHandler = async (

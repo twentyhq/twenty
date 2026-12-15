@@ -1,7 +1,9 @@
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 
+import { LINKEDIN_CONNECTION_REQUEST_NOTE_MAX_LENGTH } from 'src/constants/linkedin-connection-request-note-max-length.constant';
 import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-profile-tool-input-schema-property.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
@@ -26,6 +28,16 @@ export const linkedinSendConnectionRequestActionHandler = async (
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<{ invitationId: string }> => {
   const deadlineAtMs = getLinkedinSendDeadlineAtMs();
+  const trimmedNote = isString(note) ? note.trim() : undefined;
+
+  if (
+    isDefined(trimmedNote) &&
+    trimmedNote.length > LINKEDIN_CONNECTION_REQUEST_NOTE_MAX_LENGTH
+  ) {
+    throw new Error(
+      `The note is ${trimmedNote.length} characters long; LinkedIn accepts at most ${LINKEDIN_CONNECTION_REQUEST_NOTE_MAX_LENGTH}.`,
+    );
+  }
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
     connectedAccountId,
@@ -38,7 +50,6 @@ export const linkedinSendConnectionRequestActionHandler = async (
     deadlineAtMs,
   });
 
-  const trimmedNote = isString(note) ? note.trim() : undefined;
   const invitationId = await createUnipileRelationRequest({
     accountId: unipileAccountId,
     userId: providerId,
@@ -62,7 +73,7 @@ export default defineLogicFunction({
         recipientProfileUrl: LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY,
         note: {
           type: 'string',
-          description: 'Optional note sent with the invitation.',
+          description: `Optional note sent with the invitation, at most ${LINKEDIN_CONNECTION_REQUEST_NOTE_MAX_LENGTH} characters.`,
         },
       },
       required: ['recipientProfileUrl'],

@@ -13,7 +13,8 @@ import {
 export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: 'Allo',
-  description: 'Log every Allo phone call in Twenty as a Call.',
+  description:
+    'Log every Allo phone call in Twenty as a Call, with its recording, transcript and summary.',
   author: 'Twenty',
   category: 'Communication',
   websiteUrl:
@@ -21,7 +22,11 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
-  allowedOutboundHosts: ['api.withallo.com'],
+  allowedOutboundHosts: [
+    'api.withallo.com',
+    'storage.withallo.com',
+    'xnqvjxlmomfcdnkluulj.supabase.co',
+  ],
   applicationVariables: {
     [ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled]: {
       universalIdentifier: NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
