@@ -7,7 +7,7 @@ import {
 import { getNonToOneJoinAliases } from 'src/engine/api/common/utils/get-non-to-one-join-aliases.util';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 
-export const assertNoToManyJoins = (
+export const assertNoToManyJoinsOrThrow = (
   queryBuilder: Pick<WorkspaceSelectQueryBuilder, 'getJoinAliases'>,
 ) => {
   const nonToOneJoinAliases = getNonToOneJoinAliases(queryBuilder);

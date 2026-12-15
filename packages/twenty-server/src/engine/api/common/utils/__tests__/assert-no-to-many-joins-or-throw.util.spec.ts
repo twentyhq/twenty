@@ -1,9 +1,9 @@
-import { assertNoToManyJoins } from 'src/engine/api/common/utils/assert-no-to-many-joins.util';
+import { assertNoToManyJoinsOrThrow } from 'src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util';
 
-describe('assertNoToManyJoins', () => {
+describe('assertNoToManyJoinsOrThrow', () => {
   it('allows joins that preserve one row per record', () => {
     expect(() =>
-      assertNoToManyJoins({
+      assertNoToManyJoinsOrThrow({
         getJoinAliases: () => [{ name: 'company', isToMany: false }],
       }),
     ).not.toThrow();
@@ -11,7 +11,7 @@ describe('assertNoToManyJoins', () => {
 
   it('reports only joins that can duplicate rows before the limit', () => {
     expect(() =>
-      assertNoToManyJoins({
+      assertNoToManyJoinsOrThrow({
         getJoinAliases: () => [
           { name: 'company', isToMany: false },
           { name: 'people', isToMany: true },

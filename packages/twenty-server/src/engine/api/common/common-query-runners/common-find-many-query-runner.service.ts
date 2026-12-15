@@ -38,7 +38,7 @@ import {
 } from 'src/engine/api/common/types/common-query-args.type';
 import { CommonSelectedFieldsResult } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { buildCursorPage } from 'src/engine/api/utils/build-cursor-page.util';
-import { assertNoToManyJoins } from 'src/engine/api/common/utils/assert-no-to-many-joins.util';
+import { assertNoToManyJoinsOrThrow } from 'src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util';
 import { getPageInfo } from 'src/engine/api/common/utils/get-page-info.util';
 import { ProcessAggregateHelper } from 'src/engine/api/common/utils/process-aggregate.helper';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
@@ -185,7 +185,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     queryBuilder.setFindOptions({ select: columnsToSelect });
 
-    assertNoToManyJoins(queryBuilder);
+    assertNoToManyJoinsOrThrow(queryBuilder);
 
     if (isDefined(args.offset)) {
       queryBuilder.offset(args.offset);

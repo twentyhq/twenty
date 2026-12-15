@@ -13,7 +13,7 @@ import {
 import { assignManyToOneRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-many-to-one-relation-records.util';
 import { assignOneToManyRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-one-to-many-relation-records.util';
 import { getUniqueRelationIds } from 'src/engine/api/common/common-nested-relations-processor/utils/get-unique-relation-ids.util';
-import { assertNoToManyJoins } from 'src/engine/api/common/utils/assert-no-to-many-joins.util';
+import { assertNoToManyJoinsOrThrow } from 'src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util';
 import { getRelationSelectionEntries } from 'src/engine/api/common/utils/get-relation-selection-entries.util';
 import {
   type CommonAggregatedValues,
@@ -613,7 +613,7 @@ export class ProcessNestedRelationsHelper {
       });
     }
 
-    assertNoToManyJoins(perParentRecordIdsQueryBuilder);
+    assertNoToManyJoinsOrThrow(perParentRecordIdsQueryBuilder);
     await perParentRecordIdsQueryBuilder.applyRowLevelPermissions();
 
     if (!shouldFetchPage) {
