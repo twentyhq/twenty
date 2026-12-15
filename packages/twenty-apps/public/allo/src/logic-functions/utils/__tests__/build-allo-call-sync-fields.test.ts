@@ -14,12 +14,23 @@ const INBOUND_CALL: AlloCallCompletedEvent = {
   toName: 'Acme',
   lengthInMinutes: 5.5,
   userEmail: null,
+  hasRecording: false,
+  recordingDownloadUrl: null,
+  summary: null,
+  transcriptions: [],
 };
 
-const build = (call: Partial<AlloCallCompletedEvent> = {}) =>
+const build = ({
+  call = {},
+  personName = null,
+}: {
+  call?: Partial<AlloCallCompletedEvent>;
+  personName?: string | null;
+} = {}) =>
   buildAlloCallSyncFields({
     call: { ...INBOUND_CALL, ...call },
     applicationId: 'application-1',
+    personName,
   });
 
 describe('buildAlloCallSyncFields', () => {
@@ -29,7 +40,6 @@ describe('buildAlloCallSyncFields', () => {
       direction: 'INBOUND',
       status: 'ANSWERED',
       startedAt: '2026-12-09T09:00:00.000Z',
-      answeredAt: null,
       endedAt: '2026-12-09T09:05:30.000Z',
       externalId: 'cll_1',
       applicationId: 'application-1',
@@ -39,15 +49,26 @@ describe('buildAlloCallSyncFields', () => {
   it('should name an outbound call after the person called', () => {
     expect(
       build({
-        type: 'OUTBOUND',
-        fromName: 'Acme',
-        toName: null,
-        toNumber: '+447700900000',
+        call: {
+          type: 'OUTBOUND',
+          fromName: 'Acme',
+          toName: null,
+          toNumber: '+447700900000',
+        },
       }),
     ).toMatchObject({
       direction: 'OUTBOUND',
       title: 'Call with +447700900000',
     });
+  });
+
+  it('should name the call after the linked person over the name Allo sent', () => {
+    expect(build({ personName: 'Marie Curie' }).title).toBe(
+      'Call with Marie Curie',
+    );
+    expect(
+      build({ call: { fromName: null }, personName: 'Marie Curie' }).title,
+    ).toBe('Call with Marie Curie');
   });
 
   it.each([
@@ -58,19 +79,21 @@ describe('buildAlloCallSyncFields', () => {
     { result: 'BLOCKED', status: 'FAILED' },
     { result: 'FAILED_EXTERNAL', status: 'FAILED' },
   ])('should map the $result result to $status', ({ result, status }) => {
-    expect(build({ result }).status).toBe(status);
+    expect(build({ call: { result } }).status).toBe(status);
   });
 
   it('should fall back on the call length for a result Allo adds later', () => {
-    expect(build({ result: 'SOMETHING_NEW' }).status).toBe('ANSWERED');
-    expect(build({ result: 'SOMETHING_NEW', lengthInMinutes: 0 }).status).toBe(
-      'NO_ANSWER',
+    expect(build({ call: { result: 'SOMETHING_NEW' } }).status).toBe(
+      'ANSWERED',
     );
+    expect(
+      build({ call: { result: 'SOMETHING_NEW', lengthInMinutes: 0 } }).status,
+    ).toBe('NO_ANSWER');
   });
 
   it('should leave the end time empty without a start or a length', () => {
-    expect(build({ lengthInMinutes: null }).endedAt).toBeNull();
-    expect(build({ startDate: 'not a date' })).toMatchObject({
+    expect(build({ call: { lengthInMinutes: null } }).endedAt).toBeNull();
+    expect(build({ call: { startDate: null } })).toMatchObject({
       startedAt: null,
       endedAt: null,
     });

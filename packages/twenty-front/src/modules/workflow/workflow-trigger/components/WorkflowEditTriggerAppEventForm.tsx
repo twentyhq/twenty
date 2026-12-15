@@ -1,3 +1,4 @@
+import { useApplicationConnectedAccountSelectOptions } from '@/accounts/hooks/useApplicationConnectedAccountSelectOptions';
 import { AppMenuItemIcon } from '@/applications/components/AppMenuItemIcon';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { Select } from '@/ui/input/components/Select';
@@ -9,10 +10,11 @@ import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/Workflo
 import { WorkflowStepFilterBuilder } from '@/workflow/workflow-steps/filters/components/WorkflowStepFilterBuilder';
 import { type FilterSettings } from '@/workflow/workflow-steps/filters/types/FilterSettings';
 import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useAppEventsForWorkflowTrigger';
-import { buildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/utils/buildAppEventWorkflowTrigger';
+import { useBuildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useBuildAppEventWorkflowTrigger';
 import { getAppEventSelectOptions } from '@/workflow/workflow-trigger/utils/getAppEventSelectOptions';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { getEventSchemaConnectionPropertyName } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 
@@ -36,7 +38,30 @@ export const WorkflowEditTriggerAppEventForm = ({
   const { t } = useLingui();
   const { appEvents } = useAppEventsForWorkflowTrigger();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const { eventUniversalIdentifier } = trigger.settings;
+  const buildAppEventWorkflowTrigger = useBuildAppEventWorkflowTrigger();
+  const { eventUniversalIdentifier, connectedAccountId } = trigger.settings;
+
+  const selectedAppEvent = appEvents.find(
+    (event) => event.universalIdentifier === eventUniversalIdentifier,
+  );
+
+  const isConnectionEvent =
+    isDefined(selectedAppEvent) &&
+    isDefined(getEventSchemaConnectionPropertyName(selectedAppEvent.schema));
+
+  const { options: connectedAccountOptions, addAccountCallToAction } =
+    useApplicationConnectedAccountSelectOptions(
+      selectedAppEvent?.applicationId,
+    );
+
+  // A workflow can hold another member's personal account, which this member does not list
+  const isConnectedAccountListed = connectedAccountOptions.some(
+    (option) => option.value === connectedAccountId,
+  );
+  const selectedConnectedAccountOptions =
+    isNonEmptyString(connectedAccountId) && !isConnectedAccountListed
+      ? [{ label: t`Another member's account`, value: connectedAccountId }]
+      : [];
 
   const eventOptions = getAppEventSelectOptions({
     appEvents,
@@ -73,6 +98,22 @@ export const WorkflowEditTriggerAppEventForm = ({
     });
   };
 
+  const handleConnectedAccountChange = (selectedConnectedAccountId: string) => {
+    if (triggerOptions.readonly) {
+      return;
+    }
+
+    triggerOptions.onTriggerUpdate({
+      ...trigger,
+      settings: {
+        ...trigger.settings,
+        connectedAccountId: isNonEmptyString(selectedConnectedAccountId)
+          ? selectedConnectedAccountId
+          : undefined,
+      },
+    });
+  };
+
   const handleFilterSettingsUpdate = (filterSettings: FilterSettings) => {
     if (triggerOptions.readonly) {
       return;
@@ -106,6 +147,24 @@ export const WorkflowEditTriggerAppEventForm = ({
           dropdownSideOffset={4}
           dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
         />
+        {isConnectionEvent && (
+          <Select
+            dropdownId="workflow-edit-trigger-app-event-connected-account"
+            label={t`Account`}
+            fullWidth
+            disabled={triggerOptions.readonly}
+            value={connectedAccountId ?? ''}
+            emptyOption={{ label: t`Select an account`, value: '' }}
+            options={[
+              ...connectedAccountOptions,
+              ...selectedConnectedAccountOptions,
+            ]}
+            onChange={handleConnectedAccountChange}
+            callToActionButton={addAccountCallToAction}
+            dropdownSideOffset={4}
+            dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
+          />
+        )}
         {isNonEmptyString(eventUniversalIdentifier) && (
           <WorkflowStepFilterBuilder
             instanceId={TRIGGER_STEP_ID}

@@ -1,6 +1,5 @@
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { seedAgentChatThreadInboxState } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-agent-chat-thread-inbox-state.util';
-import { backfillWorkspaceChatThreadOwnerGrants } from 'src/engine/metadata-modules/ai/ai-chat/utils/backfill-workspace-chat-thread-owner-grants.util';
 import { AgentHistoryWorkspaceStorageService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { Injectable } from '@nestjs/common';
@@ -117,6 +116,7 @@ export class DevSeederWorkspaceService {
       seedBilling: isBillingEnabled,
       appVersion,
       initialCursor,
+      light,
     });
 
     await this.applicationRegistrationService.findOrCreateBuiltInRegistrationOrThrow(
@@ -281,14 +281,8 @@ export class DevSeederWorkspaceService {
           workspaceId,
           chatReferenceIds,
         });
-        await backfillWorkspaceChatThreadOwnerGrants({
-          manager,
-          workspaceId,
-          threadTableExpression: table('agentChatThread'),
-        });
         await seedAgentChatThreadInboxState({
           context: { manager, table },
-          workspaceId,
         });
       },
     );
@@ -299,11 +293,13 @@ export class DevSeederWorkspaceService {
     appVersion,
     initialCursor,
     seedBilling = true,
+    light = false,
   }: {
     workspaceId: SeededWorkspacesIds;
     appVersion: string;
     initialCursor: { name: string; status: UpgradeMigrationStatus };
     seedBilling?: boolean;
+    light?: boolean;
   }): Promise<void> {
     const schemaName = 'core';
     const createWorkspaceStaticInput =
@@ -334,8 +330,13 @@ export class DevSeederWorkspaceService {
       );
 
       await seedServerId({ queryRunner, schemaName });
-      await seedUsers({ queryRunner, schemaName });
-      await seedUserWorkspaces({ queryRunner, schemaName, workspaceId });
+      await seedUsers({ queryRunner, schemaName, light });
+      await seedUserWorkspaces({
+        queryRunner,
+        schemaName,
+        workspaceId,
+        light,
+      });
       await seedTwoFactorAuthenticationMethods({
         queryRunner,
         schemaName,

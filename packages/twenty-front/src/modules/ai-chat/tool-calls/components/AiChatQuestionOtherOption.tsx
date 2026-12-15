@@ -4,7 +4,7 @@ import { type KeyboardEvent } from 'react';
 import { IconPencil } from 'twenty-ui/icon';
 import { Input } from 'twenty-ui/primitives/input';
 import { ListItem } from 'twenty-ui/primitives/navigation';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useAiChatAskCardFieldFocus } from '@/ai-chat/tool-calls/hooks/useAiChatAskCardFieldFocus';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
@@ -13,12 +13,7 @@ const StyledSection = styled.div`
   padding: ${themeCssVariables.spacing[1]};
 `;
 
-const StyledPencilIcon = styled.span`
-  display: inline-flex;
-`;
-
 type AiChatQuestionOtherOptionProps = {
-  isMultiSelect: boolean;
   isSelected: boolean;
   value: string;
   onChange: (value: string) => void;
@@ -27,7 +22,6 @@ type AiChatQuestionOtherOptionProps = {
 };
 
 export const AiChatQuestionOtherOption = ({
-  isMultiSelect,
   isSelected,
   value,
   onChange,
@@ -35,7 +29,6 @@ export const AiChatQuestionOtherOption = ({
   onKeyDown,
 }: AiChatQuestionOtherOptionProps) => {
   const { t } = useLingui();
-  const theme = useTheme();
   const { handleFieldFocus, handleFieldBlur } = useAiChatAskCardFieldFocus();
 
   return (
@@ -48,11 +41,10 @@ export const AiChatQuestionOtherOption = ({
           selected={isSelected}
           indicator="check"
           startIcon={
-            <StyledPencilIcon aria-hidden="true">
-              <IconPencil
-                size={isMultiSelect ? theme.icon.size.sm : theme.icon.size.md}
-              />
-            </StyledPencilIcon>
+            <IconPencil
+              aria-hidden="true"
+              color={themeCssVariables.font.color.light}
+            />
           }
         >
           <Input

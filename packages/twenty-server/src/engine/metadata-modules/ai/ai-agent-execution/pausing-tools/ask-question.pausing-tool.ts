@@ -17,7 +17,9 @@ export const askQuestionInputSchema = z.object({
     ),
   question: z
     .string()
-    .describe('The full question to ask the user. Be clear and specific.'),
+    .describe(
+      'The question itself, in one or two short sentences of plain text: markdown is not rendered here. Put any context, recap or draft the user should read in your message before the call.',
+    ),
   options: z
     .array(
       z.object({

@@ -126,6 +126,11 @@ msgstr "Поля {fieldType} не можуть мати значення за з
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
 
+#. js-lingui-id: O/Z2Ci
+#: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
+msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
+msgstr "{handle} вже підключено користувачем {ownerName}. Попросіть його повторно підключити це в Налаштуваннях > Облікові записи."
+
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
 msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
@@ -141,6 +146,11 @@ msgstr "{operationLabel} для {aggregateFieldLabel}"
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "{senderName} in {threadLabel}"
 msgstr "{senderName} у {threadLabel}"
+
+#. js-lingui-id: ZSfmYl
+#: src/modules/emailing/services/campaign-sender.service.ts
+msgid "{toAddress} has unsubscribed."
+msgstr "{toAddress} скасував(-ла) підписку."
 
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -296,11 +306,6 @@ msgstr "Інформаційна панель"
 msgid "A database event trigger in this application is invalid."
 msgstr "Тригер події бази даних у цій програмі недійсний."
 
-#. js-lingui-id: ePuBKW
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "A date filter cannot have a source field"
-msgstr "Фільтр дати не може мати вихідне поле"
-
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -336,6 +341,11 @@ msgstr "Прив’язку фільтра не можна перемістит�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Фільтр не можна перемістити до іншого макета сторінки"
+
+#. js-lingui-id: +xlrfF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's object cannot be changed"
+msgstr "Об'єкт фільтра не можна змінити"
 
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -582,6 +592,11 @@ msgctxt "objectMetadata.description"
 msgid "A person's membership in a list"
 msgstr "Членство людини у списку"
 
+#. js-lingui-id: DnsBgN
+#: src/modules/emailing/services/campaign-inbox-send-allowance.service.ts
+msgid "A personal inbox can send {emailsPerDay} campaign emails a day. {handle} has {remainingEmailCount} left and this campaign has {recipientCount}. Use a shared inbox instead."
+msgstr "Особиста скринька може надсилати {emailsPerDay} електронних листів кампанії на день. У {handle} залишилося {remainingEmailCount}, а в цій кампанії — {recipientCount}. Натомість використайте спільну скриньку."
+
 #. js-lingui-id: 0keAOg
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -633,6 +648,11 @@ msgstr "Зв’язок пов’язаного запису не можна в�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "A related record's relation cannot be used to filter or sort"
 msgstr "Зв’язок пов’язаного запису не можна використовувати для фільтрування або сортування"
+
+#. js-lingui-id: w+HOMy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "A relation filter requires an active target object"
+msgstr "Фільтр зв'язку потребує активного цільового об'єкта"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -746,6 +766,11 @@ msgstr "Тип активності хронології з такою назв�
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "A title is required to create a calendar event"
 msgstr "Для створення події календаря потрібна назва"
+
+#. js-lingui-id: pHg7Hm
+#: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
+msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
+msgstr "Картка інструмента цього застосунку не може відповідати на запити на схвалення, тому застосунок неможливо встановити."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -3167,11 +3192,6 @@ msgstr "Скасовано"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Не вдається активувати нечернеткову або останню опубліковану версію"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Не можна додавати дозволи на поля для системних об'єктів."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3580,6 +3600,16 @@ msgstr "Виберіть діаграму або таблицю записів."
 msgid "Choose a date or date-time field."
 msgstr "Виберіть поле дати або дати й часу."
 
+#. js-lingui-id: FK6j7B
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a many-to-one relation field."
+msgstr "Виберіть поле зв'язку «багато-до-одного»."
+
+#. js-lingui-id: ZcvUBO
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a relation field pointing to the filter's object."
+msgstr "Виберіть поле зв'язку, що вказує на об'єкт фільтра."
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3634,25 +3664,41 @@ msgstr "Виберіть активний віджет у цьому макет�
 msgid "Choose an existing timeline activity type to override"
 msgstr "Виберіть наявний тип активності хронології для перевизначення"
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Виберіть від {minimum} до {maximum} кредитів."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Виберіть одну особу або одну роль, з якою хочете поділитися."
+
+#. js-lingui-id: ChvOxq
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Choose records or Me"
+msgstr "Виберіть записи або Мене"
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Виберіть обліковий запис, події якого запускають робочий процес"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
 msgid "Choose the app event that starts the workflow"
 msgstr "Виберіть подію застосунку, яка запускає робочий процес"
 
-#. js-lingui-id: 3amuX+
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "Choose the date field on each widget binding"
-msgstr "Виберіть поле дати в кожній прив'язці віджета"
-
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
 msgstr "Виберіть поле та значення, які потрібно зберегти в пов’язаних записах"
+
+#. js-lingui-id: IQRP/K
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the field on each widget binding"
+msgstr "Виберіть поле для кожної прив'язки віджета"
 
 #. js-lingui-id: IkeRn2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3663,6 +3709,11 @@ msgstr "Виберіть поле для читання в пов’язаних
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the object that emits this timeline activity type"
 msgstr "Виберіть об'єкт, який генерує цей тип активності хронології"
+
+#. js-lingui-id: iuSwdc
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Choose the object the filter's records come from"
+msgstr "Виберіть об'єкт, з якого надходять записи фільтра"
 
 #. js-lingui-id: fr9dvq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3678,6 +3729,11 @@ msgstr "Виберіть зв'язок, який використовуєтьс�
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Виберіть поле вибору, з якого надходять параметри фільтра"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Для вибору ролі для запрошення потрібен дозвіл «Ролі»."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -4329,7 +4385,6 @@ msgstr "Не вдалося знайти {targetMetadataName} для вказа�
 
 #. js-lingui-id: LZf/L8
 #: src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util.ts
-#: src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util.ts
 msgid "Could not find flat entity in maps"
 msgstr "Не вдалося знайти плоску сутність на картах"
 
@@ -4665,6 +4720,11 @@ msgstr "Строк дії наданого кредиту має завершу�
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Наданий кредит не знайдено."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Кредити можна придбати лише за активної підписки в USD, що оплачується за допомогою збереженого способу оплати."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -5864,6 +5924,11 @@ msgstr "Введіть ключ API."
 msgid "Enter an HTTPS origin without a path or wildcard"
 msgstr "Введіть HTTPS-джерело без шляху чи символу узагальнення"
 
+#. js-lingui-id: XUmz86
+#: src/engine/core-modules/user/user.resolver.ts
+msgid "Enter your two-factor authentication code to change your email."
+msgstr "Введіть свій код двофакторної автентифікації, щоб змінити свою електронну адресу."
+
 #. js-lingui-id: q1jHuq
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Enter your two-factor authentication code to continue."
@@ -6748,6 +6813,11 @@ msgctxt "fieldMetadata.label"
 msgid "File ID"
 msgstr "ID файлу"
 
+#. js-lingui-id: VgkaSW
+#: src/engine/core-modules/file/file.exception.ts
+msgid "File is too large."
+msgstr "Файл надто великий."
+
 #. js-lingui-id: OR7oBd
 #: src/engine/core-modules/sdk-client/exceptions/sdk-client.exception.ts
 msgid "File not found in SDK client archive."
@@ -6845,6 +6915,7 @@ msgid "Filter uses a select option that does not exist"
 msgstr "Фільтр використовує параметр вибору, якого не існує"
 
 #. js-lingui-id: NCkLG1
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Значення фільтра є недійсним для цього операнда"
@@ -6863,11 +6934,6 @@ msgstr "Фільтри можна додавати лише до дашборд�
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "Знайти"
-
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Знайти під’єднані облікові записи"
 
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -8666,6 +8732,11 @@ msgstr "Недійсна версія робочого процесу."
 msgid "Invitation not found"
 msgstr "Запрошення не знайдено"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Запрошення може надсилати лише учасник робочого простору."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9166,6 +9237,11 @@ msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Список"
 
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Список під'єднаних облікових записів"
+
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
@@ -9444,6 +9520,16 @@ msgstr "MCP-сервер не знайдено"
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "MCP server not found."
 msgstr "MCP-сервер не знайдено."
+
+#. js-lingui-id: cI28Ms
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me can only be selected on relation filters targeting workspace members."
+msgstr "Мене можна вибрати лише у фільтрах зв'язків, націлених на учасників робочого простору."
+
+#. js-lingui-id: NScu6+
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me is only available for workspace members"
+msgstr "Мене доступно лише для учасників робочого простору"
 
 #. js-lingui-id: DICk6O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -9954,6 +10040,12 @@ msgstr "Повідомлення"
 msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "Повідомлення"
+
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr "Повідомлення, доставлені учаснику з часу, коли він востаннє прочитав гілку"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -11002,6 +11094,16 @@ msgstr "Лише поле, пов’язане з одним записом, м�
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Лише поле, що посилається на один запис, може використовувати поле цього запису"
 
+#. js-lingui-id: vyABRy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter can have a target object"
+msgstr "Лише фільтр зв'язків може мати цільовий об'єкт"
+
+#. js-lingui-id: ZiKEf4
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter picks records from an object"
+msgstr "Лише фільтр зв'язків вибирає записи з об'єкта"
+
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
 msgid "Only a root row level permission predicate group can grant operations"
@@ -11011,6 +11113,11 @@ msgstr "Лише коренева група предикатів дозволі
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Only a scheduled or sending campaign can be canceled."
 msgstr "Скасувати можна лише заплановану кампанію або кампанію, що надсилається."
+
+#. js-lingui-id: keshiB
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Only a select filter can have a source field"
+msgstr "Лише фільтр вибору може мати вихідне поле"
 
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -11066,6 +11173,11 @@ msgstr "Єдина помилка"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Only field restrictions are allowed."
 msgstr "Дозволені лише обмеження для полів."
+
+#. js-lingui-id: vsJS8K
+#: src/modules/emailing/services/campaign-sender-validation.service.ts
+msgid "Only its owner can send from the personal inbox {fromAddress}. Pick another sender."
+msgstr "Лише власник може надсилати листи з особистої скриньки {fromAddress}. Виберіть іншого відправника."
 
 #. js-lingui-id: KmZMUH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -11158,6 +11270,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Відкрити записи у"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "Операнд \"{operand}\" не підтримується у фільтрах макета сторінки {type}. Підтримувані операнди: {supportedOperandList}."
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11168,11 +11285,6 @@ msgstr "Операнд \"{operand}\" не підтримується для по
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "Операнд \"{operand}\" не підтримується для типу поля \"{filterType}\". Підтримувані операнди: {0}."
-
-#. js-lingui-id: Sq5/Pl
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr "Операнд \"{operand}\" не підтримується у фільтрах макета сторінки за полем вибору. Підтримувані операнди: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -11523,6 +11635,11 @@ msgstr "Фільтр макета сторінки не знайдено."
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "Макет сторінки фільтра макета сторінки не можна змінити після створення"
 
+#. js-lingui-id: FK8ivJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter target object cannot be changed after creation"
+msgstr "Цільовий об'єкт фільтра макета сторінки не можна змінити після створення"
+
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter type cannot be changed after creation"
@@ -11556,6 +11673,16 @@ msgstr "Макет сторінки не знайдено"
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
 msgid "Page layout not found."
 msgstr "Макет сторінки не знайдено."
+
+#. js-lingui-id: dMAgsM
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters checking emptiness take no value."
+msgstr "Фільтри зв'язків макета сторінки, що перевіряють порожнечу, не приймають значення."
+
+#. js-lingui-id: NedkxI
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters only accept record ids."
+msgstr "Фільтри зв'язків макета сторінки приймають лише ідентифікатори записів."
 
 #. js-lingui-id: qJ9V6q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
@@ -12497,6 +12624,11 @@ msgctxt "pageLayoutWidget.title"
 msgid "Recipients"
 msgstr "Одержувачі"
 
+#. js-lingui-id: 4HLkJQ
+#: src/modules/emailing/services/campaign-sender-validation.service.ts
+msgid "Reconnect {handle} in Settings to send from it."
+msgstr "Повторно підключіть {handle} у Налаштуваннях, щоб надсилати листи з неї."
+
 #. js-lingui-id: Ba9XCy
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -12573,6 +12705,12 @@ msgstr "Запис, до якого прикріплено чат"
 msgctxt "fieldMetadata.label"
 msgid "Recording"
 msgstr "Запис"
+
+#. js-lingui-id: 0xTXZK
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
+msgctxt "pageLayoutTab.title"
+msgid "Recording"
+msgstr ""
 
 #. js-lingui-id: lTGIDF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -12917,16 +13055,6 @@ msgstr "Зв'язки"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Зв'язки"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Відносні дати не підтримуються у фільтрах інформаційної панелі"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Відносні дати не підтримуються у фільтрах макета сторінки."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -14665,12 +14793,14 @@ msgstr "Підсумок"
 
 #. js-lingui-id: 2n/OzT
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Summary"
 msgstr "Підсумок"
 
 #. js-lingui-id: f6BBGv
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Summary"
 msgstr "Підсумок"
@@ -15289,6 +15419,11 @@ msgctxt "fieldMetadata.description"
 msgid "The creator of the record"
 msgstr "Творець запису"
 
+#. js-lingui-id: KDOcJK
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "The current record cannot be selected on page layout filters."
+msgstr "Поточний запис не можна вибрати у фільтрах макета сторінки."
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -15866,6 +16001,12 @@ msgstr "Підписка більше недоступна у постачаль
 msgid "The target relation used by this timeline activity type is not available"
 msgstr "Цільовий зв'язок, який використовується цим типом активності хронології, недоступний"
 
+#. js-lingui-id: p+sdIP
+#. placeholder {0}: connectedAccount.handle
+#: src/modules/emailing/services/campaign-sender.service.ts
+msgid "The test email could not be sent from {0}."
+msgstr "Не вдалося надіслати тестовий електронний лист із {0}."
+
 #. js-lingui-id: PLlXuR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The timeline activity type override is not compatible with this event"
@@ -16035,6 +16176,11 @@ msgstr "Ці записи містять дані в полях, які ваша
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "These two relation fields do not point to the same object"
 msgstr "Ці два поля зв’язку не посилаються на той самий об’єкт"
+
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Цей обліковий запис уже підключено іншим учасником цього робочого простору."
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
@@ -16547,6 +16693,11 @@ msgstr "Цей фільтр журналу недійсний."
 msgid "This log table is not valid."
 msgstr "Ця таблиця журналу недійсна."
 
+#. js-lingui-id: HG8thj
+#: src/engine/core-modules/auth/auth.exception.ts
+msgid "This mailbox is already connected by another workspace member."
+msgstr "Цю поштову скриньку вже підключив інший учасник робочого простору."
+
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -16806,6 +16957,17 @@ msgstr "Цю роль не можна редагувати."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util.ts
 msgid "This role cannot be modified because it is a system role. Only custom roles can be edited."
 msgstr "Цю роль неможливо змінити, оскільки вона є системною. Тільки користувацькі ролі можуть бути змінені."
+
+#. js-lingui-id: FdQKsX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace"
+msgstr ""
+
+#. js-lingui-id: muNXSW
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace."
+msgstr ""
 
 #. js-lingui-id: ujHiJC
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -17491,6 +17653,7 @@ msgstr "Транскрипт"
 
 #. js-lingui-id: TX9XHL
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Transcript"
 msgstr "Транскрипт"
@@ -17704,6 +17867,12 @@ msgstr "скасовано зв’язок із пов’язаною нотат
 msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "скасовано зв’язок із пов’язаним завданням"
+
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr "Кількість непрочитаних повідомлень"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19095,6 +19264,11 @@ msgstr "Тип віджета VIEW ще не підтримується."
 msgid "Widget views must use a widget view type"
 msgstr "Перегляди віджетів мають використовувати тип перегляду віджета"
 
+#. js-lingui-id: TWXyY2
+#: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
+msgid "Widgets can only move to a tab of the same page layout."
+msgstr "Віджети можна переміщувати лише на вкладку з таким самим макетом сторінки."
+
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.label"
@@ -19759,6 +19933,11 @@ msgstr "Ви можете дозволити до {MAX_ALLOWED_IFRAME_ORIGINS} �
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Ви можете мати не більше ніж {MAX_CUSTOM_INDEXES_PER_OBJECT} користувацьких індексів на об’єкт. Видаліть один, перш ніж створювати новий."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Ви можете залишити робочий простір у власних налаштуваннях, а не через інструмент."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19826,11 +20005,6 @@ msgstr "Ви не можете вибрати цей запис у цій фор
 msgid "You cannot send from this address."
 msgstr "Ви не можете надсилати з цієї адреси."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Ви не можете встановити дозволи на поле у системних об'єктах, оскільки вони керуються платформою."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19857,7 +20031,6 @@ msgid "You do not have access to this message folder."
 msgstr "Ви не маєте доступу до цієї папки повідомлень."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Ви не маєте дозволу на доступ до цієї функції. Зверніться до адміністратора робочого простору для отримання доступу."
@@ -19883,7 +20056,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Ви не маєте дозволу створювати пункти навігаційного меню на рівні робочого простору. Зверніться до адміністратора робочого простору для отримання доступу."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Ви не маєте дозволу на видалення цього користувача з робочого простору. Будь ласка, зверніться до адміністратора вашого робочого простору для отримання доступу."
 

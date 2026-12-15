@@ -1,0 +1,6 @@
+export type AlloWebhookState =
+  | 'DELIVERING'
+  | 'DELIVERING_WITHOUT_ALL_TOPICS'
+  | 'SETUP_INCOMPLETE'
+  | 'KEY_REJECTED'
+  | 'NOT_DELIVERING';

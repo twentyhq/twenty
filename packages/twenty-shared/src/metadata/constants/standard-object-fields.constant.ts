@@ -124,6 +124,9 @@ export const STANDARD_OBJECT_FIELDS = {
     mentionsResolvedAt: {
       universalIdentifier: '12c0b0c8-86b2-48e5-8e2f-56a9eb9162c4',
     },
+    unreadMessageCount: {
+      universalIdentifier: '37905988-844c-4e88-958f-2b54fb16b070',
+    },
   },
   agentChatThreadTarget: {
     target: { universalIdentifier: '2c4cc537-39a2-4df9-81a1-dda26eb19658' },

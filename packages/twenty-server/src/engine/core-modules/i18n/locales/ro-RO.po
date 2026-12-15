@@ -126,6 +126,11 @@ msgstr "Câmpurile de tip {fieldType} nu pot avea o valoare implicită."
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
 
+#. js-lingui-id: O/Z2Ci
+#: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
+msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
+msgstr "{handle} a fost deja conectat de către {ownerName}. Rugați-i să îl reconecteze din Setări > Conturi."
+
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
 msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
@@ -141,6 +146,11 @@ msgstr "{operationLabel} din {aggregateFieldLabel}"
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "{senderName} in {threadLabel}"
 msgstr "{senderName} în {threadLabel}"
+
+#. js-lingui-id: ZSfmYl
+#: src/modules/emailing/services/campaign-sender.service.ts
+msgid "{toAddress} has unsubscribed."
+msgstr "{toAddress} s-a dezabonat."
 
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -296,11 +306,6 @@ msgstr "Un tablou de bord"
 msgid "A database event trigger in this application is invalid."
 msgstr "Un declanșator de eveniment al bazei de date din această aplicație nu este valid."
 
-#. js-lingui-id: ePuBKW
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "A date filter cannot have a source field"
-msgstr "Un filtru de dată nu poate avea un câmp sursă"
-
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -336,6 +341,11 @@ msgstr "O asociere de filtru nu poate fi mutată la alt filtru sau widget"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Un filtru nu poate fi mutat într-un alt layout de pagină"
+
+#. js-lingui-id: +xlrfF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's object cannot be changed"
+msgstr "Obiectul unui filtru nu poate fi modificat"
 
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -582,6 +592,11 @@ msgctxt "objectMetadata.description"
 msgid "A person's membership in a list"
 msgstr "Apartenența unei persoane la o listă"
 
+#. js-lingui-id: DnsBgN
+#: src/modules/emailing/services/campaign-inbox-send-allowance.service.ts
+msgid "A personal inbox can send {emailsPerDay} campaign emails a day. {handle} has {remainingEmailCount} left and this campaign has {recipientCount}. Use a shared inbox instead."
+msgstr "O căsuță de e-mail personală poate trimite {emailsPerDay} e-mailuri de campanie pe zi. {handle} mai are {remainingEmailCount}, iar această campanie are {recipientCount}. Folosește în schimb o căsuță de e-mail partajată."
+
 #. js-lingui-id: 0keAOg
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -633,6 +648,11 @@ msgstr "Relația unei înregistrări asociate nu poate fi afișată într-o colo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "A related record's relation cannot be used to filter or sort"
 msgstr "Relația unei înregistrări asociate nu poate fi utilizată pentru filtrare sau sortare"
+
+#. js-lingui-id: w+HOMy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "A relation filter requires an active target object"
+msgstr "Un filtru de relație necesită un obiect țintă activ"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -746,6 +766,11 @@ msgstr "Există deja un tip de activitate din cronologie cu acest nume pentru ac
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "A title is required to create a calendar event"
 msgstr "Este necesar un titlu pentru a crea un eveniment de calendar"
+
+#. js-lingui-id: pHg7Hm
+#: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
+msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
+msgstr "Un card de instrument al acestei aplicații nu poate răspunde la aprobări, astfel că aplicația nu poate fi instalată."
 
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -3167,11 +3192,6 @@ msgstr "Anulat"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Nu se poate activa o versiune care nu este schiță sau ultima publicată"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Nu se pot adăuga permisiuni de câmp pe obiectele de sistem."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3580,6 +3600,16 @@ msgstr "Alegeți o diagramă sau un tabel de înregistrări."
 msgid "Choose a date or date-time field."
 msgstr "Alegeți un câmp de dată sau dată-oră."
 
+#. js-lingui-id: FK6j7B
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a many-to-one relation field."
+msgstr "Alegeți un câmp de relație de tip many-to-one."
+
+#. js-lingui-id: ZcvUBO
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a relation field pointing to the filter's object."
+msgstr "Alegeți un câmp de relație care indică spre obiectul filtrului."
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3634,25 +3664,41 @@ msgstr "Alegeți un widget activ din acest aspect."
 msgid "Choose an existing timeline activity type to override"
 msgstr "Alegeți un tip existent de activitate din cronologie pe care să îl suprascrieți."
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Alegeți între {minimum} și {maximum} credite."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Alegeți o persoană sau un rol cu care să partajați."
+
+#. js-lingui-id: ChvOxq
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Choose records or Me"
+msgstr "Alegeți înregistrări sau Eu"
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Alege contul ale cărui evenimente pornesc fluxul de lucru"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
 msgid "Choose the app event that starts the workflow"
 msgstr "Alegeți evenimentul aplicației care pornește fluxul de lucru"
 
-#. js-lingui-id: 3amuX+
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "Choose the date field on each widget binding"
-msgstr "Alegeți câmpul de dată pentru fiecare asociere de widget"
-
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
 msgstr "Alegeți câmpul și valorile de păstrat în înregistrările asociate"
+
+#. js-lingui-id: IQRP/K
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the field on each widget binding"
+msgstr "Alegeți câmpul pentru fiecare asociere de widget"
 
 #. js-lingui-id: IkeRn2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3663,6 +3709,11 @@ msgstr "Alegeți câmpul de citit din înregistrările asociate"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the object that emits this timeline activity type"
 msgstr "Alegeți obiectul care emite acest tip de activitate din cronologie."
+
+#. js-lingui-id: iuSwdc
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Choose the object the filter's records come from"
+msgstr "Alegeți obiectul din care provin înregistrările filtrului"
 
 #. js-lingui-id: fr9dvq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3678,6 +3729,11 @@ msgstr "Alegeți relația utilizată de acest tip de activitate din cronologie."
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Alegeți câmpul de selecție din care provin opțiunile filtrului"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Alegerea rolului pentru o invitație necesită permisiunea Roluri."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -4329,7 +4385,6 @@ msgstr "Nu s-a putut găsi {targetMetadataName} pentru {universalForeignKey} spe
 
 #. js-lingui-id: LZf/L8
 #: src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util.ts
-#: src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util.ts
 msgid "Could not find flat entity in maps"
 msgstr "Nu s-a găsit entitatea plată în hărți"
 
@@ -4665,6 +4720,11 @@ msgstr "Acordarea de credit trebuie să expire după ce intră în vigoare."
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Acordarea de credit nu a fost găsită."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Creditele pot fi cumpărate numai pentru un abonament activ în USD, facturat printr-o metodă de plată salvată."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -5864,6 +5924,11 @@ msgstr "Introduceți o cheie API."
 msgid "Enter an HTTPS origin without a path or wildcard"
 msgstr "Introduceți o origine HTTPS fără cale sau caracter wildcard"
 
+#. js-lingui-id: XUmz86
+#: src/engine/core-modules/user/user.resolver.ts
+msgid "Enter your two-factor authentication code to change your email."
+msgstr "Introduceți codul de autentificare în doi pași pentru a vă schimba adresa de e-mail."
+
 #. js-lingui-id: q1jHuq
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Enter your two-factor authentication code to continue."
@@ -6748,6 +6813,11 @@ msgctxt "fieldMetadata.label"
 msgid "File ID"
 msgstr "ID fișier"
 
+#. js-lingui-id: VgkaSW
+#: src/engine/core-modules/file/file.exception.ts
+msgid "File is too large."
+msgstr "Fișierul este prea mare."
+
 #. js-lingui-id: OR7oBd
 #: src/engine/core-modules/sdk-client/exceptions/sdk-client.exception.ts
 msgid "File not found in SDK client archive."
@@ -6845,6 +6915,7 @@ msgid "Filter uses a select option that does not exist"
 msgstr "Filtrul utilizează o opțiune de selectare care nu există"
 
 #. js-lingui-id: NCkLG1
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Valoarea filtrului nu este validă pentru acest operand"
@@ -6863,11 +6934,6 @@ msgstr "Filtrele pot fi adăugate numai la tablouri de bord și pagini independe
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "Găsește"
-
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Găsește conturi conectate"
 
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -8666,6 +8732,11 @@ msgstr "Versiune invalidă a fluxului de lucru."
 msgid "Invitation not found"
 msgstr "Invitația nu a fost găsită"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Invitațiile pot fi trimise numai de un membru al spațiului de lucru."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9166,6 +9237,11 @@ msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Listă"
 
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Listează conturile conectate"
+
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
@@ -9444,6 +9520,16 @@ msgstr "Serverul MCP nu a fost găsit"
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "MCP server not found."
 msgstr "Serverul MCP nu a fost găsit."
+
+#. js-lingui-id: cI28Ms
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me can only be selected on relation filters targeting workspace members."
+msgstr "Eu poate fi selectat numai în filtrele de relație care vizează membrii spațiului de lucru."
+
+#. js-lingui-id: NScu6+
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me is only available for workspace members"
+msgstr "Eu este disponibil numai pentru membrii spațiului de lucru"
 
 #. js-lingui-id: DICk6O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -9954,6 +10040,12 @@ msgstr "Mesaje"
 msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "Mesaje"
+
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr "Mesaje livrate membrului de când a citit ultima dată firul de discuție"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -11002,6 +11094,16 @@ msgstr "Numai un câmp care face legătura cu o singură înregistrare poate fi 
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Numai un câmp care face legătura cu o înregistrare poate utiliza un câmp al acelei înregistrări"
 
+#. js-lingui-id: vyABRy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter can have a target object"
+msgstr "Numai un filtru de relație poate avea un obiect țintă"
+
+#. js-lingui-id: ZiKEf4
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter picks records from an object"
+msgstr "Numai un filtru de relație selectează înregistrări dintr-un obiect"
+
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
 msgid "Only a root row level permission predicate group can grant operations"
@@ -11011,6 +11113,11 @@ msgstr "Doar un grup rădăcină de predicate de permisiune la nivel de rând po
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Only a scheduled or sending campaign can be canceled."
 msgstr "Doar o campanie programată sau în curs de trimitere poate fi anulată."
+
+#. js-lingui-id: keshiB
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Only a select filter can have a source field"
+msgstr "Numai un filtru de selecție poate avea un câmp sursă"
 
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -11066,6 +11173,11 @@ msgstr "Singura eroare"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Only field restrictions are allowed."
 msgstr "Sunt permise doar restricțiile de câmp."
+
+#. js-lingui-id: vsJS8K
+#: src/modules/emailing/services/campaign-sender-validation.service.ts
+msgid "Only its owner can send from the personal inbox {fromAddress}. Pick another sender."
+msgstr "Doar proprietarul său poate trimite din căsuța de e-mail personală {fromAddress}. Alege alt expeditor."
 
 #. js-lingui-id: KmZMUH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -11158,6 +11270,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Deschide înregistrările în"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "Operandul \"{operand}\" nu este acceptat pentru filtrele de aspect de pagină {type}. Operanzi acceptați: {supportedOperandList}."
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11168,11 +11285,6 @@ msgstr "Operandul \"{operand}\" nu este acceptat pentru un câmp de relație, ut
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "Operandul \"{operand}\" nu este acceptat pentru tipul de câmp \"{filterType}\". Operanzi acceptați: {0}."
-
-#. js-lingui-id: Sq5/Pl
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr "Operandul \"{operand}\" nu este acceptat pentru filtrele de aspect al paginii cu selecție. Operanzi acceptați: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -11523,6 +11635,11 @@ msgstr "Filtrul layout-ului paginii nu a fost găsit."
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "Layout-ul de pagină al filtrului layout-ului paginii nu poate fi modificat după creare"
 
+#. js-lingui-id: FK8ivJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter target object cannot be changed after creation"
+msgstr "Obiectul țintă al filtrului de aspect al paginii nu poate fi modificat după creare"
+
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter type cannot be changed after creation"
@@ -11556,6 +11673,16 @@ msgstr "Aspectul paginii nu a fost găsit"
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
 msgid "Page layout not found."
 msgstr "Aspectul paginii nu a fost găsit."
+
+#. js-lingui-id: dMAgsM
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters checking emptiness take no value."
+msgstr "Filtrele de relație pentru aspectul paginii care verifică dacă sunt goale nu acceptă nicio valoare."
+
+#. js-lingui-id: NedkxI
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters only accept record ids."
+msgstr "Filtrele de relație pentru aspectul paginii acceptă numai ID-uri de înregistrări."
 
 #. js-lingui-id: qJ9V6q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
@@ -12497,6 +12624,11 @@ msgctxt "pageLayoutWidget.title"
 msgid "Recipients"
 msgstr "Destinatari"
 
+#. js-lingui-id: 4HLkJQ
+#: src/modules/emailing/services/campaign-sender-validation.service.ts
+msgid "Reconnect {handle} in Settings to send from it."
+msgstr "Reconectează {handle} în Setări pentru a trimite de pe acesta."
+
 #. js-lingui-id: Ba9XCy
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -12573,6 +12705,12 @@ msgstr "Înregistrare la care este atașată conversația"
 msgctxt "fieldMetadata.label"
 msgid "Recording"
 msgstr "Înregistrare"
+
+#. js-lingui-id: 0xTXZK
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
+msgctxt "pageLayoutTab.title"
+msgid "Recording"
+msgstr ""
 
 #. js-lingui-id: lTGIDF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -12917,16 +13055,6 @@ msgstr "Relații"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Relații"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Datele relative nu sunt acceptate în filtrele tabloului de bord"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Datele relative nu sunt acceptate în filtrele de aspect ale paginii."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -14665,12 +14793,14 @@ msgstr "Rezumat"
 
 #. js-lingui-id: 2n/OzT
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Summary"
 msgstr "Rezumat"
 
 #. js-lingui-id: f6BBGv
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Summary"
 msgstr "Rezumat"
@@ -15289,6 +15419,11 @@ msgctxt "fieldMetadata.description"
 msgid "The creator of the record"
 msgstr "Creatorul înregistrării"
 
+#. js-lingui-id: KDOcJK
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "The current record cannot be selected on page layout filters."
+msgstr "Înregistrarea curentă nu poate fi selectată în filtrele de aspect al paginii."
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -15866,6 +16001,12 @@ msgstr "Abonamentul nu mai este disponibil la furnizor."
 msgid "The target relation used by this timeline activity type is not available"
 msgstr "Relația-țintă utilizată de acest tip de activitate din cronologie nu este disponibilă."
 
+#. js-lingui-id: p+sdIP
+#. placeholder {0}: connectedAccount.handle
+#: src/modules/emailing/services/campaign-sender.service.ts
+msgid "The test email could not be sent from {0}."
+msgstr "E-mailul de test nu a putut fi trimis de la {0}."
+
 #. js-lingui-id: PLlXuR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The timeline activity type override is not compatible with this event"
@@ -16035,6 +16176,11 @@ msgstr "Aceste înregistrări conțin date în câmpuri pe care rolul dumneavoas
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "These two relation fields do not point to the same object"
 msgstr "Aceste două câmpuri de relație nu indică spre același obiect"
+
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Acest cont este deja conectat de un alt membru al acestui spațiu de lucru."
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
@@ -16547,6 +16693,11 @@ msgstr "Acest filtru de jurnal nu este valid."
 msgid "This log table is not valid."
 msgstr "Acest tabel de jurnal nu este valid."
 
+#. js-lingui-id: HG8thj
+#: src/engine/core-modules/auth/auth.exception.ts
+msgid "This mailbox is already connected by another workspace member."
+msgstr "Această căsuță poștală este deja conectată de un alt membru al spațiului de lucru."
+
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -16805,6 +16956,17 @@ msgstr "Acest rol nu poate fi editat."
 #. js-lingui-id: KoDdqN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util.ts
 msgid "This role cannot be modified because it is a system role. Only custom roles can be edited."
+msgstr ""
+
+#. js-lingui-id: FdQKsX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace"
+msgstr ""
+
+#. js-lingui-id: muNXSW
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace."
 msgstr ""
 
 #. js-lingui-id: ujHiJC
@@ -17491,6 +17653,7 @@ msgstr "Transcriere"
 
 #. js-lingui-id: TX9XHL
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Transcript"
 msgstr "Transcriere"
@@ -17704,6 +17867,12 @@ msgstr "a disociat o notă asociată"
 msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "a disociat o sarcină asociată"
+
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr "Numărul de mesaje necitite"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19095,6 +19264,11 @@ msgstr "Tipul de widget VIEW nu este încă suportat."
 msgid "Widget views must use a widget view type"
 msgstr "Vizualizările de widget trebuie să folosească un tip de vizualizare de widget"
 
+#. js-lingui-id: TWXyY2
+#: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
+msgid "Widgets can only move to a tab of the same page layout."
+msgstr "Widgeturile se pot muta doar într-o filă cu aceeași structură de pagină."
+
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.label"
@@ -19759,6 +19933,11 @@ msgstr "Puteți permite până la {MAX_ALLOWED_IFRAME_ORIGINS} origini."
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Puteți avea cel mult {MAX_CUSTOM_INDEXES_PER_OBJECT} indexuri personalizate per obiect. Ștergeți unul înainte de a crea unul nou."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Poți părăsi un spațiu de lucru din propriile setări, nu prin intermediul unui instrument."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19826,11 +20005,6 @@ msgstr "Nu puteți selecta această înregistrare în acest formular."
 msgid "You cannot send from this address."
 msgstr "Nu puteți trimite de la această adresă."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr ""
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19857,7 +20031,6 @@ msgid "You do not have access to this message folder."
 msgstr "Nu aveți acces la acest folder de mesaje."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Nu aveți permisiunea de a accesa această funcție. Vă rugăm să contactați administratorul spațiului de lucru pentru acces."
@@ -19883,7 +20056,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Nu aveți permisiunea de a crea elemente de meniu de navigare la nivelul spațiului de lucru. Vă rugăm să contactați administratorul spațiului de lucru pentru acces."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Nu aveți permisiunea de a șterge acest utilizator din spațiul de lucru. Vă rugăm să contactați administratorul spațiului de lucru pentru acces."
 

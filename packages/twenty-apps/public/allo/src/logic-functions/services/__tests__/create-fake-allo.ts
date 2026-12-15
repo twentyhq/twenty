@@ -1,7 +1,7 @@
 import { isArray, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
+import { ALLO_WEBHOOK_TOPICS } from 'src/constants/allo-webhook-topics.constant';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 
 type FakeAlloApiKey = {
@@ -17,6 +17,8 @@ export type FakeAlloWebhook = {
   signing_secret: string | null;
   created_at?: string | null;
 };
+
+type FakeAlloCreation = Pick<FakeAlloWebhook, 'id' | 'created_at'>;
 
 type FakeAlloAnswer = () =>
   Response | undefined | Promise<Response | undefined>;
@@ -56,17 +58,30 @@ const parseWebhookRequestOrNull = (
   return { url: request.url, topics: request.topics.filter(isString) };
 };
 
+const parseWebhookUpdateOrNull = (
+  body: RequestInit['body'],
+): { topics: string[] } | null => {
+  const update: unknown = JSON.parse(String(body));
+
+  if (!isJsonRecord(update) || !isArray(update.topics)) {
+    return null;
+  }
+
+  return { topics: update.topics.filter(isString) };
+};
+
 export const createFakeAllo = () => {
   const apiKeys = new Map<string, FakeAlloApiKey>();
   const answers = new Map<string, FakeAlloAnswer>();
   const webhooks = new Map<string, FakeAlloWebhook>();
   const created = { count: 0 };
+  const nextCreations: FakeAlloCreation[] = [];
   const clock = { tick: 0 };
 
   const storeWebhook = (webhook: FakeAlloWebhook) => {
     clock.tick += 1;
     webhooks.set(webhook.id, {
-      topics: [ALLO_CALL_COMPLETED_TOPIC],
+      topics: ALLO_WEBHOOK_TOPICS,
       created_at: new Date(CLOCK_START + clock.tick * 1_000).toISOString(),
       ...webhook,
     });
@@ -101,17 +116,19 @@ export const createFakeAllo = () => {
 
     created.count += 1;
 
-    const webhookId = `ep_created_${created.count}`;
+    const creation = nextCreations.shift() ?? {
+      id: `ep_created_${created.count}`,
+    };
 
     storeWebhook({
       ...webhookRequest,
-      id: webhookId,
+      ...creation,
       enabled: true,
       signing_secret: `whsec_created_${created.count}`,
     });
 
     return jsonResponse({
-      body: { data: webhooks.get(webhookId) },
+      body: { data: webhooks.get(creation.id) },
       status: 201,
     });
   };
@@ -151,6 +168,18 @@ export const createFakeAllo = () => {
 
     if (!isDefined(webhook)) {
       return errorResponse({ status: 404, code: 'NOT_FOUND' });
+    }
+
+    if (route.startsWith('PUT ')) {
+      const update = parseWebhookUpdateOrNull(body);
+
+      if (!isDefined(update)) {
+        return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+      }
+
+      webhooks.set(webhook.id, { ...webhook, ...update });
+
+      return jsonResponse({ body: { data: webhooks.get(webhook.id) } });
     }
 
     if (route.startsWith('DELETE ')) {
@@ -199,6 +228,9 @@ export const createFakeAllo = () => {
       }
     },
     listWebhooks: () => [...webhooks.values()],
+    createNextWebhooksAs: (creations: FakeAlloCreation[]) => {
+      nextCreations.push(...creations);
+    },
     answer: ({
       method,
       path,

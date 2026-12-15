@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as LogicFunctionRuntime from 'twenty-sdk/logic-function';
 
-import {
-  LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER,
-  LINKEDIN_LIST_RECIPIENT_OPTIONS_UNIVERSAL_IDENTIFIER,
-} from 'src/constants/universal-identifiers';
+import { LINKEDIN_LIST_RECIPIENT_OPTIONS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
 const mocks = vi.hoisted(() => ({
   kvGet: vi.fn(),
@@ -15,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   getUserChat: vi.fn(),
   sendMessage: vi.fn(),
   createRelationRequest: vi.fn(),
+  downloadSendMessageAttachmentOrThrow: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
@@ -49,6 +47,14 @@ vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
   getUnipileUser: mocks.getUnipileUser,
 }));
 
+vi.mock(
+  'src/logic-functions/utils/download-send-message-attachment.util',
+  () => ({
+    downloadSendMessageAttachmentOrThrow:
+      mocks.downloadSendMessageAttachmentOrThrow,
+  }),
+);
+
 const { linkedinSendMessageActionHandler, default: messageAction } =
   await import('src/logic-functions/linkedin-send-message-action');
 const {
@@ -74,6 +80,13 @@ const INPUT = {
   connectedAccountId: CONNECTION.id,
   recipientProfileUrl: 'https://www.linkedin.com/in/Grace-Hopper/',
   messageText: 'Hello Grace',
+};
+
+const ATTACHMENT = {
+  filename: 'deck.pdf',
+  contentType: 'application/pdf',
+  size: 1024,
+  downloadUrl: 'https://twenty.example/file/email-attachment/file-1?token=t',
 };
 
 beforeEach(() => {
@@ -110,15 +123,26 @@ describe.each([
   });
 
   it.each([undefined, null, '', '  ', 42, [CONNECTION.id]])(
-    'rejects a missing or invalid account ID (%j)',
+    'falls back to the member own account without an account ID (%j)',
     async (connectedAccountId) => {
-      await expect(
-        runAction({ ...INPUT, connectedAccountId }, CONTEXT),
-      ).rejects.toThrow('connectedAccountId is required.');
-      expect(mocks.listConnections).not.toHaveBeenCalled();
-      expect(mocks.getUnipileUser).not.toHaveBeenCalled();
+      await runAction({ ...INPUT, connectedAccountId }, CONTEXT);
+
+      expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith({
+        accountId: 'acc_ada',
+        userId: 'Grace-Hopper',
+        deadlineAtMs: expect.any(Number),
+      });
     },
   );
+
+  it('rejects a missing account ID when the member has no account', async () => {
+    mocks.listConnections.mockResolvedValue([OTHER_CONNECTION]);
+
+    await expect(
+      runAction({ ...INPUT, connectedAccountId: undefined }, CONTEXT),
+    ).rejects.toThrow('No LinkedIn account is available to this run.');
+    expect(mocks.getUnipileUser).not.toHaveBeenCalled();
+  });
 
   it.each(['unknown-account', OTHER_CONNECTION.id, CONNECTION.name])(
     'does not fall back when the account ID is unavailable (%s)',
@@ -271,6 +295,67 @@ describe('LinkedIn message action', () => {
     expect(mocks.sendMessage).not.toHaveBeenCalled();
   });
 
+  it('sends the attachments with the message once the conversation is found', async () => {
+    mocks.downloadSendMessageAttachmentOrThrow.mockResolvedValue({
+      content: Buffer.from('report'),
+      contentType: 'application/pdf',
+      filename: 'deck.pdf',
+    });
+
+    await linkedinSendMessageActionHandler(
+      { ...INPUT, messageText: '', attachments: [ATTACHMENT] },
+      CONTEXT,
+    );
+
+    expect(
+      mocks.downloadSendMessageAttachmentOrThrow,
+    ).toHaveBeenCalledExactlyOnceWith({
+      attachment: ATTACHMENT,
+      maxSizeBytes: 25 * 1024 * 1024,
+      deadlineAtMs: expect.any(Number),
+    });
+    expect(mocks.sendMessage).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path: { account_id: 'acc_ada', chat_id: 'chat-1' },
+        body: { text: '' },
+        bodySerializer: expect.any(Function),
+      }),
+    );
+
+    const [{ bodySerializer }] = mocks.sendMessage.mock.calls[0];
+    const formData: FormData = bodySerializer();
+    const deck = formData.get('attachments[0]');
+
+    if (!(deck instanceof File)) {
+      throw new Error('Attachment was not sent as a file');
+    }
+
+    expect(formData.get('text')).toBe('');
+    expect(deck.name).toBe('deck.pdf');
+  });
+
+  it('does not download attachments when there is no conversation', async () => {
+    mocks.getUserChat.mockResolvedValue({ data: { data: [] } });
+
+    await expect(
+      linkedinSendMessageActionHandler(
+        { ...INPUT, attachments: [ATTACHMENT] },
+        CONTEXT,
+      ),
+    ).rejects.toThrow('No existing LinkedIn conversation with this profile.');
+    expect(mocks.downloadSendMessageAttachmentOrThrow).not.toHaveBeenCalled();
+  });
+
+  it.each([null, 'deck.pdf', [{ filename: 'deck.pdf' }]])(
+    'rejects attachments that are not files (%j)',
+    async (attachments) => {
+      await expect(
+        linkedinSendMessageActionHandler({ ...INPUT, attachments }, CONTEXT),
+      ).rejects.toThrow('attachments must be a list of files.');
+      expect(mocks.listConnections).not.toHaveBeenCalled();
+    },
+  );
+
   it('fails on a failed send without retrying it', async () => {
     mocks.sendMessage.mockRejectedValue({
       status: 429,
@@ -307,6 +392,18 @@ describe('LinkedIn connection request action', () => {
     },
   );
 
+  it('refuses a note longer than LinkedIn accepts before sending anything', async () => {
+    await expect(
+      linkedinSendConnectionRequestActionHandler(
+        { ...INPUT, note: 'a'.repeat(301) },
+        CONTEXT,
+      ),
+    ).rejects.toThrow(
+      'The note is 301 characters long; LinkedIn accepts at most 300.',
+    );
+    expect(mocks.createRelationRequest).not.toHaveBeenCalled();
+  });
+
   it('fails on a failed invitation without retrying it', async () => {
     mocks.createRelationRequest.mockRejectedValue({
       status: 429,
@@ -326,7 +423,7 @@ describe.each([
   ['message', messageAction],
   ['connection request', connectionRequestAction],
 ])('LinkedIn %s dropdown configuration', (_name, definition) => {
-  it('keeps the account option source through SDK validation', () => {
+  it('takes the sending account as a connection input', () => {
     expect(definition.success).toBe(true);
     expect(
       definition.config.workflowActionTriggerSettings?.inputSchema?.[0]
@@ -334,8 +431,7 @@ describe.each([
     ).toEqual({
       type: 'string',
       label: 'Send from',
-      optionsLogicFunctionUniversalIdentifier:
-        LINKEDIN_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER,
+      format: 'connection',
     });
   });
 });

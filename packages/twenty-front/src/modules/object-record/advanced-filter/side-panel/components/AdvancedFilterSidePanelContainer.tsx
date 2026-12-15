@@ -42,6 +42,7 @@ export type AdvancedFilterSidePanelContainerProps = {
   >;
   isWorkflowFindRecords?: boolean;
   shouldHideRelationFields?: boolean;
+  shouldOfferRecordEntryForEveryRelation?: boolean;
 };
 
 export const AdvancedFilterSidePanelContainer = ({
@@ -53,6 +54,7 @@ export const AdvancedFilterSidePanelContainer = ({
   RootRecordFilterColumn = AdvancedFilterSidePanelRecordFilterColumn,
   isWorkflowFindRecords,
   shouldHideRelationFields,
+  shouldOfferRecordEntryForEveryRelation,
 }: AdvancedFilterSidePanelContainerProps) => {
   const rootRecordFilterGroup = useAtomComponentSelectorValue(
     rootLevelRecordFilterGroupComponentSelector,
@@ -72,6 +74,7 @@ export const AdvancedFilterSidePanelContainer = ({
         VariablePicker,
         objectMetadataItem,
         shouldHideRelationFields,
+        shouldOfferRecordEntryForEveryRelation,
       }}
     >
       {isDefined(rootRecordFilterGroup) ? (

@@ -7,6 +7,8 @@ export const PAGE_LAYOUT_FILTER_FRAGMENT = gql`
     label
     icon
     position
+    fieldMetadataId
+    targetObjectMetadataId
     defaultValue {
       operand
       value

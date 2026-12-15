@@ -119,8 +119,28 @@ export default defineLogicFunction({
   description:
     'Searches LinkedIn people from a connected LinkedIn account by keywords, name, title, company and network distance.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
+  toolTriggerSettings: {
+    inputSchema: {
+      type: 'object',
+      properties: {
+        keywords: { type: 'string', description: 'Search keywords.' },
+        firstName: { type: 'string' },
+        lastName: { type: 'string' },
+        title: { type: 'string', description: 'Job title.' },
+        company: { type: 'string', description: 'Current company name.' },
+        networkDistance: {
+          type: 'string',
+          enum: Object.keys(NETWORK_DISTANCE_BY_OPTION),
+        },
+        maxResults: {
+          type: 'number',
+          description: 'Maximum number of results, up to 50.',
+        },
+      },
+    },
+  },
   workflowActionTriggerSettings: {
-    label: 'Search LinkedIn People',
+    label: 'Search People',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

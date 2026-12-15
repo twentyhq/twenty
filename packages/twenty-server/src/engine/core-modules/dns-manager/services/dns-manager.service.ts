@@ -171,13 +171,23 @@ export class DnsManagerService {
     dnsManagerValidator.isCloudflareInstanceDefined(this.cloudflareClient);
 
     try {
-      const customHostnameId = await this.getHostnameId(hostname, options);
-
-      if (customHostnameId) {
-        await this.deleteHostname(customHostnameId, options);
-      }
+      await this.deleteHostnameIfExists({ hostname, options });
     } catch {
       return;
+    }
+  }
+
+  async deleteHostnameIfExists({
+    hostname,
+    options,
+  }: {
+    hostname: string;
+    options?: DnsManagerOptions;
+  }) {
+    const customHostnameId = await this.getHostnameId(hostname, options);
+
+    if (isDefined(customHostnameId)) {
+      await this.deleteHostname(customHostnameId, options);
     }
   }
 

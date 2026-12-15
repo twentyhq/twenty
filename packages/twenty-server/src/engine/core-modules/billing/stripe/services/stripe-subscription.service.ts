@@ -83,6 +83,17 @@ export class StripeSubscriptionService {
     }
   }
 
+  async getDefaultPaymentMethodId(
+    stripeSubscriptionId: string,
+  ): Promise<string | undefined> {
+    const { default_payment_method: defaultPaymentMethod } =
+      await this.stripe.subscriptions.retrieve(stripeSubscriptionId);
+
+    return typeof defaultPaymentMethod === 'string'
+      ? defaultPaymentMethod
+      : defaultPaymentMethod?.id;
+  }
+
   async updateSubscription(
     stripeSubscriptionId: string,
     updateData: Stripe.SubscriptionUpdateParams,

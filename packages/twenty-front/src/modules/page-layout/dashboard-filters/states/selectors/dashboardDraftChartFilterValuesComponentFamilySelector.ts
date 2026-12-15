@@ -1,4 +1,4 @@
-import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftDateFiltersComponentSelector';
+import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
 import { type DashboardChartFilterValue } from '@/page-layout/dashboard-filters/types/DashboardChartFilterValue';
 import { getDashboardChartFilterValues } from '@/page-layout/dashboard-filters/utils/getDashboardChartFilterValues';
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
@@ -13,7 +13,7 @@ export const dashboardDraftChartFilterValuesComponentFamilySelector =
       ({ instanceId, familyKey }) =>
       ({ get }) =>
         getDashboardChartFilterValues({
-          filters: get(dashboardDraftDateFiltersComponentSelector, {
+          filters: get(dashboardDraftFiltersComponentSelector, {
             instanceId,
           }),
           widgetId: familyKey,

@@ -10,11 +10,9 @@ import { filterFieldsWidgetGroupsByConditionalAvailability } from '@/page-layout
 import { useWidgetVisibilityContext } from '@/page-layout/hooks/useWidgetVisibilityContext';
 import { useWidgetVisibilityFields } from '@/page-layout/hooks/useWidgetVisibilityFields';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type UseFieldsWidgetGroupsForDisplayParams = {
   widgetId: string;
@@ -48,9 +46,6 @@ export const useFieldsWidgetGroupsForDisplay = ({
     objectNameSingular,
   });
 
-  const isConditionalAvailabilityEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
-  );
   const widgetVisibilityContext = useWidgetVisibilityContext();
   const widgetVisibilityFields = useWidgetVisibilityFields();
 
@@ -98,7 +93,7 @@ export const useFieldsWidgetGroupsForDisplay = ({
       return filterDraftGroupsForDisplay(draftGroupsForWidget);
     }
 
-    if (isPageLayoutInEditMode || !isConditionalAvailabilityEnabled) {
+    if (isPageLayoutInEditMode) {
       return viewGroups.groups;
     }
 
@@ -109,7 +104,6 @@ export const useFieldsWidgetGroupsForDisplay = ({
     });
   }, [
     isPageLayoutInEditMode,
-    isConditionalAvailabilityEnabled,
     widgetVisibilityContext,
     widgetVisibilityFields,
     draftEditorMode,

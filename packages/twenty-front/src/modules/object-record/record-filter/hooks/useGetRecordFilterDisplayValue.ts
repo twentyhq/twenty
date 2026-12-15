@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Temporal } from 'temporal-polyfill';
 
@@ -33,6 +34,7 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 
 // TODO: finish the implementation of this hook to obtain filter display value and remove deprecated display value property
 export const useGetRecordFilterDisplayValue = () => {
+  const { t } = useLingui();
   const { isSystemTimezone, userTimezone } = useUserTimezone();
 
   const { getDateTimeFilterDisplayValue } = useGetDateTimeFilterDisplayValue();
@@ -190,10 +192,11 @@ export const useGetRecordFilterDisplayValue = () => {
 
       const fieldMetadataItemOptions = fieldMetadataItem.options;
 
-      const optionLabels = valueArray.map(
-        (value) =>
-          fieldMetadataItemOptions?.find((option) => option.value === value)
-            ?.label,
+      const optionLabels = valueArray.map((value) =>
+        value === ''
+          ? t`No value`
+          : fieldMetadataItemOptions?.find((option) => option.value === value)
+              ?.label,
       );
 
       return `${optionLabels.join(', ')}`;

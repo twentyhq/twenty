@@ -800,15 +800,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@isaacs/fs-minipass@npm:^4.0.0":
-  version: 4.0.1
-  resolution: "@isaacs/fs-minipass@npm:4.0.1"
-  dependencies:
-    minipass: "npm:^7.0.4"
-  checksum: 10c0/c25b6dc1598790d5b55c0947a9b7d111cfa92594db5296c3b907e2f533c033666f692a3939eadac17b1c7c40d362d0b0635dc874cbfe3e70db7c2b07cc97a5d2
-  languageName: node
-  linkType: hard
-
 "@jridgewell/gen-mapping@npm:^0.3.12":
   version: 0.3.13
   resolution: "@jridgewell/gen-mapping@npm:0.3.13"
@@ -1071,9 +1062,9 @@ __metadata:
     react: "npm:^19.0.0"
     react-dom: "npm:^19.0.0"
     sharp: "npm:^0.35.5"
-    twenty-client-sdk: "npm:2.66.0"
-    twenty-sdk: "npm:2.66.0"
-    twenty-ui: "npm:^2.60.0"
+    twenty-client-sdk: "npm:2.67.0"
+    twenty-sdk: "npm:2.67.0"
+    twenty-ui: "npm:2.67.0"
     typescript: "npm:^5.9.3"
     use-debounce: "npm:^10.0.0"
     vite-tsconfig-paths: "npm:^4.2.1"
@@ -1330,13 +1321,6 @@ __metadata:
   version: 6.2.2
   resolution: "chai@npm:6.2.2"
   checksum: 10c0/e6c69e5f0c11dffe6ea13d0290936ebb68fcc1ad688b8e952e131df6a6d5797d5e860bc55cef1aca2e950c3e1f96daf79e9d5a70fb7dbaab4e46355e2635ed53
-  languageName: node
-  linkType: hard
-
-"chownr@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "chownr@npm:3.0.0"
-  checksum: 10c0/43925b87700f7e3893296c8e9c56cc58f926411cce3a6e5898136daaf08f08b9a8eb76d37d3267e707d0dcc17aed2e2ebdf5848c0c3ce95cf910a919935c1b10
   languageName: node
   linkType: hard
 
@@ -1839,22 +1823,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minipass@npm:^7.0.4, minipass@npm:^7.1.2":
-  version: 7.1.3
-  resolution: "minipass@npm:7.1.3"
-  checksum: 10c0/539da88daca16533211ea5a9ee98dc62ff5742f531f54640dd34429e621955e91cc280a91a776026264b7f9f6735947629f920944e9c1558369e8bf22eb33fbb
-  languageName: node
-  linkType: hard
-
-"minizlib@npm:^3.1.0":
-  version: 3.1.0
-  resolution: "minizlib@npm:3.1.0"
-  dependencies:
-    minipass: "npm:^7.1.2"
-  checksum: 10c0/5aad75ab0090b8266069c9aabe582c021ae53eb33c6c691054a13a45db3b4f91a7fb1bd79151e6b4e9e9a86727b522527c0a06ec7d45206b745d54cd3097bcec
-  languageName: node
-  linkType: hard
-
 "ms@npm:^2.1.3":
   version: 2.1.3
   resolution: "ms@npm:2.1.3"
@@ -1872,8 +1840,8 @@ __metadata:
   linkType: hard
 
 "node-gyp@npm:latest":
-  version: 13.1.0
-  resolution: "node-gyp@npm:13.1.0"
+  version: 13.2.0
+  resolution: "node-gyp@npm:13.2.0"
   dependencies:
     env-paths: "npm:^2.2.0"
     exponential-backoff: "npm:^3.1.1"
@@ -1881,13 +1849,13 @@ __metadata:
     nopt: "npm:^10.0.0"
     proc-log: "npm:^7.0.0"
     semver: "npm:^7.3.5"
-    tar: "npm:^7.5.7"
+    tar: "npm:^8.0.2"
     tinyglobby: "npm:^0.2.12"
     undici: "npm:^8.4.1"
     which: "npm:^7.0.0"
   bin:
     node-gyp: bin/node-gyp.js
-  checksum: 10c0/c6693e52e0e111b21f5cd8ff303b41b51f40338adcc79ac5c6a02399eba7039d50dc816dcafcc485870291a641f7cb75db8887a9bdd0de537fe635a3a81cba5b
+  checksum: 10c0/b5fdf5faab02d40a058ebbcf42e50bb11f51a82353ac23d13c4ad80d188f003988d05887816043c2b1d269d67ab78c2ce772cd716a20bf64eebc04e9bb51176d
   languageName: node
   linkType: hard
 
@@ -2361,16 +2329,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:^7.5.7":
-  version: 7.5.24
-  resolution: "tar@npm:7.5.24"
-  dependencies:
-    "@isaacs/fs-minipass": "npm:^4.0.0"
-    chownr: "npm:^3.0.0"
-    minipass: "npm:^7.1.2"
-    minizlib: "npm:^3.1.0"
-    yallist: "npm:^5.0.0"
-  checksum: 10c0/6e9b955e6af05fdabf0400cd166f45795c7595657906a9afb1a86fe94a491936e1a7c1d068ec9ab8145db0fea66f0294db0a23f2e0183124d110df450f154275
+"tar@npm:^8.0.2":
+  version: 8.1.4
+  resolution: "tar@npm:8.1.4"
+  checksum: 10c0/742611a44fe46338d9f13e82b260db0171fc262ffbac794b62ae3d0d61ece925687e7c93a7bafbb2680f28d3537d5ca2ca8981879e61161568496942bde948f7
   languageName: node
   linkType: hard
 
@@ -2426,36 +2388,36 @@ __metadata:
   languageName: node
   linkType: hard
 
-"twenty-client-sdk@npm:2.66.0":
-  version: 2.66.0
-  resolution: "twenty-client-sdk@npm:2.66.0"
+"twenty-client-sdk@npm:2.67.0":
+  version: 2.67.0
+  resolution: "twenty-client-sdk@npm:2.67.0"
   dependencies:
     esbuild: "npm:^0.28.1"
     graphql: "npm:^16.8.1"
     lodash: "npm:^4.17.21"
     prettier: "npm:^3.8.3"
-  checksum: 10c0/123d813f14497a99140ca6ab9ac0a8cc3f240bfaef2b13aaafe0054348063fba4ee7c08f462c42169023b8c5680d7b02b8b18c51d93fd0ca1713068eed77c9b6
+  checksum: 10c0/499967c192147b448cd0218f9040f7c841619ae14bd7deb547349985c7f464f99a8297dbce9ea1c7ef36161c6ddfe302cbff9b385c7366083d7eb3f3710cea7c
   languageName: node
   linkType: hard
 
-"twenty-sdk@npm:2.66.0":
-  version: 2.66.0
-  resolution: "twenty-sdk@npm:2.66.0"
+"twenty-sdk@npm:2.67.0":
+  version: 2.67.0
+  resolution: "twenty-sdk@npm:2.67.0"
   dependencies:
     "@sniptt/guards": "npm:^0.2.0"
     esbuild: "npm:^0.28.1"
     preact: "npm:^11.0.0"
     react: "npm:^19.2.0"
     react-dom: "npm:^19.2.0"
-    twenty-client-sdk: "npm:2.66.0"
+    twenty-client-sdk: "npm:2.67.0"
     uuid: "npm:^13.0.2"
-  checksum: 10c0/a03633dce4127cdbdbe34a41f3bca4a52b119e57c9e4d1a10d5b7d16f230023d2ff6c6c3c8ca39178baa13860c2d9f1b86baca6cc8f778e67c3f259b0ad5e6f8
+  checksum: 10c0/37d71c19ad100b1071694a52af5c56c5692de9a372e27f7f38c40db7438dcb18d1825becaaf2209e40812ed8890031ba8db4aab419fa79f9abe0826a3b70bcbf
   languageName: node
   linkType: hard
 
-"twenty-ui@npm:^2.60.0":
-  version: 2.60.0
-  resolution: "twenty-ui@npm:2.60.0"
+"twenty-ui@npm:2.67.0":
+  version: 2.67.0
+  resolution: "twenty-ui@npm:2.67.0"
   dependencies:
     "@base-ui/react": "npm:^1.9.0"
     "@base-ui/utils": "npm:0.5.0"
@@ -2475,7 +2437,7 @@ __metadata:
       optional: true
     monaco-editor:
       optional: true
-  checksum: 10c0/5fdedbbd74db59f3551128e0cc8c4f0117a02cbdb38ae485c25510a89b1baca88e4966d71c2a2d23d2776ab42de9322226ddb8f1ba4a9f1768cfe8bee78a1394
+  checksum: 10c0/70046e314932ebadbff53487a8feb1d1fde559fecef0cd625fd5611e11c47b62580a34e1be2bfb71d552db7ab05f303113790cd2ce2c53cb453e5f2f859405e5
   languageName: node
   linkType: hard
 
@@ -2708,13 +2670,6 @@ __metadata:
   bin:
     why-is-node-running: cli.js
   checksum: 10c0/1cde0b01b827d2cf4cb11db962f3958b9175d5d9e7ac7361d1a7b0e2dc6069a263e69118bd974c4f6d0a890ef4eedfe34cf3d5167ec14203dbc9a18620537054
-  languageName: node
-  linkType: hard
-
-"yallist@npm:^5.0.0":
-  version: 5.0.0
-  resolution: "yallist@npm:5.0.0"
-  checksum: 10c0/a499c81ce6d4a1d260d4ea0f6d49ab4da09681e32c3f0472dee16667ed69d01dae63a3b81745a24bd78476ec4fcf856114cb4896ace738e01da34b2c42235416
   languageName: node
   linkType: hard
 

@@ -4,6 +4,7 @@ export const lastAuthenticatedWorkspaceDomainState = createAtomState<
   | {
       workspaceUrl: string;
       workspaceId: string;
+      hasMultipleWorkspaces?: boolean;
       cookieAttributes?: Cookies.CookieAttributes;
     }
   | null

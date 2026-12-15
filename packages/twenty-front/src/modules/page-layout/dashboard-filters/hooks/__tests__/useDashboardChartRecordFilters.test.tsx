@@ -17,6 +17,7 @@ import {
   PageLayoutFilterType,
   PageLayoutType,
   ViewFilterOperand,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 import {
@@ -32,7 +33,7 @@ const pageLayout: PageLayout = {
   id: PAGE_LAYOUT_ID,
   type: PageLayoutType.DASHBOARD,
   applicationId: '',
-  isFullWidth: true,
+  width: PageLayoutWidth.WIDE,
   universalIdentifier: PAGE_LAYOUT_ID,
   isSystemSideEffect: false,
   createdAt: MOCKED_DATE,

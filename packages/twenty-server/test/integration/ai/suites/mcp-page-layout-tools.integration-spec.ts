@@ -243,7 +243,7 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
-  it('places a widget by list index on a new record-page tab', async () => {
+  it('places a widget by list index and moves another into the tab', async () => {
     const tab = await runPageLayoutTool<{
       pageLayoutTabId: string;
       layoutMode: PageLayoutTabLayoutMode;
@@ -252,6 +252,7 @@ describe('MCP page layout tools (integration)', () => {
       toolArguments: { pageLayoutId, title: `${NAME_PREFIX} details` },
     });
     let widgetId: string | undefined;
+    let movedWidgetId: string | undefined;
     try {
       expect(tab.layoutMode).toBe(PageLayoutTabLayoutMode.VERTICAL_LIST);
       const position = { layoutMode: tab.layoutMode, index: 0 };
@@ -278,12 +279,35 @@ describe('MCP page layout tools (integration)', () => {
       ).toMatchObject({
         widget: { pageLayoutTabId: tab.pageLayoutTabId, position },
       });
+
+      movedWidgetId = await createFieldWidget({
+        title: 'Moved',
+        row: 20,
+        fieldMetadataId: await findFieldMetadataIdByName({
+          objectMetadataId: companyObjectMetadataId,
+          fieldName: 'name',
+        }),
+        fieldDisplayMode: FieldDisplayMode.FIELD,
+      });
+      const destination = {
+        pageLayoutTabId: tab.pageLayoutTabId,
+        position: { ...position, index: 1 },
+      };
+
+      expect(
+        await runPageLayoutTool({
+          toolName: 'update_page_layout_widget',
+          toolArguments: { id: movedWidgetId, ...destination },
+        }),
+      ).toMatchObject(destination);
     } finally {
-      if (isDefined(widgetId)) {
-        await destroyOnePageLayoutWidget({
-          expectToFail: false,
-          input: { id: widgetId },
-        });
+      for (const createdWidgetId of [widgetId, movedWidgetId]) {
+        if (isDefined(createdWidgetId)) {
+          await destroyOnePageLayoutWidget({
+            expectToFail: false,
+            input: { id: createdWidgetId },
+          });
+        }
       }
       await destroyOnePageLayoutTab({
         expectToFail: false,
@@ -319,15 +343,21 @@ describe('MCP page layout tools (integration)', () => {
     expect(listedWidgets?.map(({ id }) => id)).not.toContain(inactiveWidgetId);
   });
 
+  const readLayoutTabs = async () => {
+    const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
+      toolName: 'list_record_page_layouts',
+      toolArguments: { objectName: 'company' },
+    });
+    const layout = layouts.find(({ id }) => id === pageLayoutId);
+    jestExpectToBeDefined(layout);
+    return layout.tabs;
+  };
+
   it('renames a populated tab and changes only its icon through MCP', async () => {
     const readTab = async () => {
-      const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
-        toolName: 'list_record_page_layouts',
-        toolArguments: { objectName: 'company' },
-      });
-      const tab = layouts
-        .find(({ id }) => id === pageLayoutId)
-        ?.tabs.find(({ id }) => id === pageLayoutTabId);
+      const tab = (await readLayoutTabs()).find(
+        ({ id }) => id === pageLayoutTabId,
+      );
       jestExpectToBeDefined(tab);
       return tab;
     };
@@ -346,6 +376,48 @@ describe('MCP page layout tools (integration)', () => {
     });
 
     expect(await readTab()).toEqual({ ...before, title, icon });
+  });
+
+  it('moves a tab between two others through MCP', async () => {
+    const createdIds: string[] = [];
+    const createTab = async (position: number) => {
+      const { pageLayoutTabId: id } = await runPageLayoutTool<{
+        pageLayoutTabId: string;
+      }>({
+        toolName: 'create_page_layout_tab',
+        toolArguments: { pageLayoutId, title: `Tab ${position}`, position },
+      });
+      createdIds.push(id);
+      return id;
+    };
+
+    try {
+      const first = await createTab(10);
+      const last = await createTab(30);
+      const before = await readLayoutTabs();
+      expect(before.map(({ id }) => id)).toEqual([
+        pageLayoutTabId,
+        first,
+        last,
+      ]);
+
+      expect(
+        await runPageLayoutTool({
+          toolName: 'update_page_layout_tab',
+          toolArguments: { id: last, position: 5.5 },
+        }),
+      ).toMatchObject({ id: last, position: 5.5 });
+
+      expect(await readLayoutTabs()).toEqual([
+        before[0],
+        { ...before[2], position: 5.5 },
+        before[1],
+      ]);
+    } finally {
+      for (const id of createdIds) {
+        await destroyOnePageLayoutTab({ expectToFail: false, input: { id } });
+      }
+    }
   });
 
   it('reads the widget and returns a view ID the view tools can inspect', async () => {

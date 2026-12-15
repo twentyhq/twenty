@@ -2,6 +2,7 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   CommandMenuItemAvailabilityType,
   PageLayoutType,
+  PageLayoutWidth,
 } from 'twenty-shared/types';
 
 import {
@@ -47,7 +48,7 @@ const PAGE_LAYOUT: FlatPageLayout = {
   filterUniversalIdentifiers: [],
   isSystemSideEffect: false,
   isFirstTabPinned: true,
-  isFullWidth: true,
+  width: PageLayoutWidth.WIDE,
   deletedAt: null,
 };
 

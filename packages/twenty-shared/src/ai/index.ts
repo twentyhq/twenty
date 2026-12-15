@@ -10,6 +10,7 @@
 export { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from './constants/agent-chat-assistant-mention-object-name-singular.const';
 export { AGENT_CHAT_ASSISTANT_NAME } from './constants/agent-chat-assistant-name.const';
 export { AGENT_CHAT_PREVIEW_TEXT_MAX_LENGTH } from './constants/agent-chat-preview-text-max-length.const';
+export { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from './constants/agent-chat-thread-participants-add-max-count.const';
 export type { AgentChatThreadPresetFilter } from './constants/agent-chat-thread-preset-filter.const';
 export { AGENT_CHAT_THREAD_PRESET_FILTER } from './constants/agent-chat-thread-preset-filter.const';
 export { AGENT_MESSAGE_REACTION_EMOJI_MAX_LENGTH } from './constants/agent-message-reaction-emoji-max-length.const';
@@ -83,6 +84,7 @@ export { ToolCategory } from './constants/tool-category.const';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
 export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-values-schema';
+export { applicationProposalSchema } from './schemas/application-proposal-schema';
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
 export { getInboxPreferenceScopeSchema } from './schemas/get-inbox-preference-scope-schema';
 export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
@@ -118,6 +120,7 @@ export type {
   AiRunScopeObjectPermission,
   AiRunScopeFieldPermission,
 } from './types/AiRunScope';
+export type { ApplicationProposal } from './types/ApplicationProposal';
 export type { AskQuestionAnswer } from './types/AskQuestionAnswer';
 export type { AskQuestionItem } from './types/AskQuestionItem';
 export type { AskQuestionOption } from './types/AskQuestionOption';
@@ -175,6 +178,8 @@ export type {
 export type {
   SettingsFormAiForm,
   SettingsFormAiEditableField,
+  SettingsFormAiValue,
+  SettingsFormAiListItem,
   SettingsFormAiValidationError,
 } from './types/SettingsFormAiForm';
 export type { ToolApproval } from './types/ToolApproval';
@@ -224,6 +229,7 @@ export { isDataResidency } from './utils/is-data-residency.util';
 export { isDatabaseCrudOperation } from './utils/is-database-crud-operation.util';
 export type { McpServerToolAnnotationsHints } from './utils/is-destructive-mcp-server-tool.util';
 export { isDestructiveMcpServerTool } from './utils/is-destructive-mcp-server-tool.util';
+export { isEmptyAgentChatMessagePart } from './utils/is-empty-agent-chat-message-part.util';
 export { isFrontComponentProposedToolCall } from './utils/is-front-component-proposed-tool-call.util';
 export { isInboxThreadInInbox } from './utils/is-inbox-thread-in-inbox.util';
 export { isInboxThreadInputNeeded } from './utils/is-inbox-thread-input-needed.util';

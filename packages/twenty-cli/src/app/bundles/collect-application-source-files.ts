@@ -5,9 +5,8 @@ import { isRestorableApplicationSourcePath } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isInsideDirectory } from '@/utils/is-inside-directory';
+import { SCRIPT_EXTENSION } from '@/app/bundles/constants/script-extension';
 import { recordWatchFile } from '@/app/dev/collect-watch-inputs';
-
-const SCRIPT_EXTENSION = /\.[cm]?[jt]sx?$/;
 
 export const collectApplicationSourceFiles = ({
   appPath,

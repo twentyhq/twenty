@@ -15474,7 +15474,7 @@
         "type": "((valueAsString: string) => void)",
         "required": false,
         "defaultValue": null,
-        "description": "Called with the clicked value as displayed: leaf values as strings, and the empty label for empty strings, arrays, and objects."
+        "description": "Called with the clicked value as displayed: leaf values as strings, and the empty label for empty strings, arrays, and objects. Clicking an object or array count passes the whole value as pretty-printed JSON."
       },
       {
         "name": "shouldExpandNodeInitially",
@@ -15607,14 +15607,14 @@
         "type": "\"boxed\" | \"list\" | \"plain\"",
         "required": false,
         "defaultValue": "boxed",
-        "description": "How the content is framed: 'boxed' is a bordered box on the primary background with inner spacing, 'list' the same box without inner spacing for lists that draw their own rows, 'plain' no box. Defaults to 'boxed'."
+        "description": "How much inner spacing the content gets on the card's primary background: 'boxed' the regular spacing, 'list' a tight spacing for lists that draw their own rows, 'plain' a small spacing for content that brings its own layout. Defaults to 'boxed'."
       },
       {
         "name": "hint",
         "type": "ReactNode",
         "required": false,
         "defaultValue": null,
-        "description": "Optional node at the start of the footer, such as supporting text, the outcome of a decision or a pager."
+        "description": "Optional node at the start of the footer, such as supporting text or the outcome of a decision."
       },
       {
         "name": "icon",
@@ -15649,7 +15649,7 @@
         "type": "ReactNode",
         "required": false,
         "defaultValue": null,
-        "description": "What the card asks about. It wraps when it is long and can hold other nodes, such as a record chip. Leave it and icon empty for a card without a header."
+        "description": "What the card asks about. It stays on one line and is cut with an ellipsis when it is long, and can hold other nodes, such as a record chip. Leave it and icon empty for a card without a header."
       }
     ]
   },
@@ -16084,6 +16084,20 @@
             "description": "Style applied to the element, or a function that\nreturns a style object based on the component's state."
           }
         ]
+      }
+    ]
+  },
+  {
+    "name": "SkeletonLine",
+    "entryPoint": "twenty-ui/components/feedback",
+    "slug": "components/feedback/skeleton-line",
+    "props": [
+      {
+        "name": "isAnimated",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Show the shimmer unless the user prefers reduced motion. The region stays busy while the line is mounted."
       }
     ]
   },
@@ -16655,6 +16669,125 @@
     ]
   },
   {
+    "name": "TextArea",
+    "entryPoint": "twenty-ui/components/input",
+    "slug": "components/input/text-area",
+    "props": [
+      {
+        "name": "autoResize",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": null,
+        "description": "Measures committed controlled values or uncontrolled edits, form resets, row, size and variant changes, and width changes. Overrides blockSize while enabled."
+      },
+      {
+        "name": "className",
+        "type": "string | ((state: InputState) => string | undefined)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Class applied to the textarea."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | number | readonly string[]",
+        "required": false,
+        "defaultValue": null,
+        "description": "Initial text for an uncontrolled field."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Help text shown below the textarea until an error is shown."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": null,
+        "description": "Disables the textarea and dims the label."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Marks the field invalid and replaces the help text with this message."
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Label shown above the textarea and linked to it."
+      },
+      {
+        "name": "maxRows",
+        "type": "number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Caps automatic height growth. Content beyond this row limit scrolls."
+      },
+      {
+        "name": "onChange",
+        "type": "ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Native textarea change event handler."
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: string, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; isPropagationAllowed: boolean; trigger: Element | undefined; }) => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Receives the next string value and Base UI details, including the native event, reason and cancellation methods."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Hint shown when the textarea is empty."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLTextAreaElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Ref to the native textarea element."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<DetailedHTMLProps<TextareaHTMLAttributes<HTMLTextAreaElement>, HTMLTextAreaElement>, InputState>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Allows you to replace the component's HTML element\nwith a different tag, or compose it with another component.\n\nAccepts a `ReactElement` or a function that returns the element to render."
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Initial number of visible lines."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\"",
+        "required": false,
+        "defaultValue": null,
+        "description": "Visual size of the textarea."
+      },
+      {
+        "name": "value",
+        "type": "string | number | readonly string[]",
+        "required": false,
+        "defaultValue": null,
+        "description": "Current text for a controlled field."
+      }
+    ]
+  },
+  {
     "name": "SearchInput",
     "entryPoint": "twenty-ui/components/input",
     "slug": "components/input/search-input",
@@ -16784,6 +16917,125 @@
         "required": false,
         "defaultValue": null,
         "description": "Current search text."
+      }
+    ]
+  },
+  {
+    "name": "TextInput",
+    "entryPoint": "twenty-ui/components/input",
+    "slug": "components/input/text-input",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: InputState) => string | undefined)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Class applied to the input."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | number | readonly string[]",
+        "required": false,
+        "defaultValue": null,
+        "description": "The default value of the input. Use when uncontrolled."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Help text shown under the input. Hidden while an error is shown."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": null,
+        "description": "Disables the input and dims the label."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Error message shown under the input. When set, the field is marked invalid."
+      },
+      {
+        "name": "hasFocusRing",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": null,
+        "description": "Shows the focus border. Error styling remains visible."
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Label shown above the input and linked to it."
+      },
+      {
+        "name": "onChange",
+        "type": "((event: BaseUIEvent<ChangeEvent<HTMLInputElement, HTMLInputElement>>) => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Native input change event handler."
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: string, eventDetails: { reason: \"none\"; event: Event; cancel: () => void; allowPropagation: () => void; isCanceled: boolean; isPropagationAllowed: boolean; trigger: Element | undefined; }) => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Called with the new text."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Hint shown when the input is empty."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLInputElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Ref to the native input element."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, InputState>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Allows you to replace the component's HTML element\nwith a different tag, or compose it with another component.\n\nAccepts a `ReactElement` or a function that returns the element to render."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\"",
+        "required": false,
+        "defaultValue": null,
+        "description": "Visual size of the input."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties | ((state: InputState) => CSSProperties | undefined)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Style applied to the element, or a function that\nreturns a style object based on the component's state."
+      },
+      {
+        "name": "textAlign",
+        "type": "\"end\" | \"start\"",
+        "required": false,
+        "defaultValue": null,
+        "description": "Aligns text to the logical start or end of the input. Follows the text direction."
+      },
+      {
+        "name": "value",
+        "type": "string | number | readonly string[]",
+        "required": false,
+        "defaultValue": null,
+        "description": "Current text."
       }
     ]
   },

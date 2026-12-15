@@ -1,4 +1,6 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { ViewFilterOperand } from 'twenty-shared/types';
+import { v4 } from 'uuid';
 
 import { validatePageLayoutFilterValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util';
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
@@ -131,5 +133,157 @@ describe('validatePageLayoutFilterValue', () => {
         code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
       }),
     ]);
+  });
+
+  describe('relation values', () => {
+    const ME_VALUE = JSON.stringify({
+      isCurrentWorkspaceMemberSelected: true,
+      selectedRecordIds: [],
+    });
+    const workspaceMemberObject = {
+      universalIdentifier: STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+    };
+    const companyObject = {
+      universalIdentifier: STANDARD_OBJECTS.company.universalIdentifier,
+    };
+
+    it.each([ViewFilterOperand.IS_EMPTY, ViewFilterOperand.IS_NOT_EMPTY])(
+      'accepts %s without a value',
+      (operand) => {
+        expect(
+          validatePageLayoutFilterValue({
+            type: 'RELATION',
+            filterValue: { operand, value: '' },
+          }),
+        ).toEqual([]);
+      },
+    );
+
+    it.each([
+      { title: 'Me', value: ME_VALUE },
+      {
+        title: 'chosen records',
+        value: JSON.stringify({ selectedRecordIds: [v4()] }),
+      },
+    ])('accepts $title on workspace members', ({ value }) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'RELATION',
+          filterValue: { operand: ViewFilterOperand.IS_NOT, value },
+          targetFlatObjectMetadata: workspaceMemberObject,
+        }),
+      ).toEqual([]);
+    });
+
+    it.each([
+      {
+        title: 'an operand other than is or is not',
+        filterValue: { operand: ViewFilterOperand.CONTAINS, value: ME_VALUE },
+      },
+      {
+        title: 'a value that is not a record selection',
+        filterValue: { operand: ViewFilterOperand.IS, value: '["PROPOSAL"]' },
+      },
+      {
+        title: 'the current record',
+        filterValue: {
+          operand: ViewFilterOperand.IS,
+          value: JSON.stringify({
+            isCurrentRecordSelected: true,
+            selectedRecordIds: [],
+          }),
+        },
+      },
+      {
+        title: 'a workflow variable instead of a record id',
+        filterValue: {
+          operand: ViewFilterOperand.IS,
+          value: JSON.stringify({ selectedRecordIds: ['{{trigger.id}}'] }),
+        },
+        targetFlatObjectMetadata: workspaceMemberObject,
+      },
+      {
+        title: 'a leftover selection on an empty check',
+        filterValue: { operand: ViewFilterOperand.IS_EMPTY, value: ME_VALUE },
+      },
+      {
+        title: 'a workflow variable in the id array form',
+        filterValue: {
+          operand: ViewFilterOperand.IS,
+          value: JSON.stringify(['{{trigger.id}}']),
+        },
+        targetFlatObjectMetadata: workspaceMemberObject,
+      },
+      {
+        title: 'Me on another object',
+        filterValue: { operand: ViewFilterOperand.IS, value: ME_VALUE },
+        targetFlatObjectMetadata: companyObject,
+      },
+    ])('rejects $title', (args) => {
+      expect(
+        validatePageLayoutFilterValue({ type: 'RELATION', ...args }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
+    });
+
+    it('only shape-checks Me without the target object', () => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'RELATION',
+          filterValue: { operand: ViewFilterOperand.IS, value: ME_VALUE },
+        }),
+      ).toEqual([]);
+    });
+  });
+
+  describe('number values', () => {
+    it.each([
+      ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+      ViewFilterOperand.LESS_THAN_OR_EQUAL,
+      ViewFilterOperand.IS,
+    ])('accepts a number for %s', (operand) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'NUMBER',
+          filterValue: { operand, value: '10000' },
+        }),
+      ).toEqual([]);
+    });
+
+    it.each([
+      ViewFilterOperand.IS_NOT,
+      ViewFilterOperand.IS_EMPTY,
+      ViewFilterOperand.IS_NOT_EMPTY,
+    ])('rejects %s', (operand) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'NUMBER',
+          filterValue: { operand, value: '' },
+        }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
+    });
+
+    it('rejects a value that is not a number', () => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'NUMBER',
+          filterValue: {
+            operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+            value: '10K',
+          },
+        }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
+    });
   });
 });
