@@ -150,7 +150,6 @@ describe('createUpdateFormFieldsTool', () => {
           ],
         },
       ],
-      isAutoSaved: false,
       onUpdate: jest.fn(),
     });
 
