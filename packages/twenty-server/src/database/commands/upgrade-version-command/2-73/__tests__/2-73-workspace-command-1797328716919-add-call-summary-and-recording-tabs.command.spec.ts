@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import { STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
 
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
-import { AddCallSummaryAndRecordingTabsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797324330632-add-call-summary-and-recording-tabs.command';
+import { AddCallSummaryAndRecordingTabsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797328716919-add-call-summary-and-recording-tabs.command';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';

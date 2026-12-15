@@ -33,7 +33,7 @@ const APPENDED_WIDGET_UNIVERSAL_IDENTIFIERS = [
   CALL_PAGE_LAYOUT_TABS.recording.widgets.transcript.universalIdentifier,
 ];
 
-@RegisteredWorkspaceCommand('2.73.0', 1797324330632)
+@RegisteredWorkspaceCommand('2.73.0', 1797328716919)
 @Command({
   name: 'upgrade:2-73:add-call-summary-and-recording-tabs',
   description:
