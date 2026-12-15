@@ -52,7 +52,7 @@ export const SettingsDataModelFieldFormAi = ({
 
       if (
         !isDefined(fieldMetadataItem) ||
-        (isCustomField && getValues('isLabelSyncedWithName') === true)
+        (isCustomField && getValues('isLabelSyncedWithName'))
       ) {
         setValue('name', computeMetadataNameFromLabel(truncatedLabel), {
           shouldDirty: true,
