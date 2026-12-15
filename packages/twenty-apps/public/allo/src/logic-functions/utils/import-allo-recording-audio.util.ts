@@ -4,12 +4,12 @@ import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { putStreamToUploadUrlOrThrow } from 'src/logic-functions/utils/put-stream-to-upload-url.util';
+import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 
 export type CallRecordingAudioFile = { fileId: string; label: string };
 
 const RECORDING_FILE_NAME = 'recording.mp3';
 const TRANSFER_TIMEOUT_MILLISECONDS = 100_000;
-// Same cap as the call recorder
 const MAX_RECORDING_SIZE_BYTES = 500 * 1024 * 1024;
 
 const readContentLength = (response: Response): number | null => {
@@ -29,9 +29,9 @@ export const importAlloRecordingAudioOrThrow = async (
   if (!download.ok || !isDefined(download.body) || !isDefined(sizeBytes)) {
     await download.body?.cancel();
 
-    throw new Error(
-      `downloading the Allo recording answered HTTP ${download.status}${isDefined(sizeBytes) ? '' : ' without a content length'}`,
-    );
+    throw new AlloSyncError({
+      message: `downloading the Allo recording answered HTTP ${download.status}${isDefined(sizeBytes) ? '' : ' without a content length'}`,
+    });
   }
 
   if (sizeBytes > MAX_RECORDING_SIZE_BYTES) {
@@ -66,7 +66,9 @@ export const importAlloRecordingAudioOrThrow = async (
   if (!isDefined(uploadTarget)) {
     await download.body.cancel();
 
-    throw new Error('createFileUpload returned no upload target');
+    throw new AlloSyncError({
+      message: 'createFileUpload returned no upload target',
+    });
   }
 
   await putStreamToUploadUrlOrThrow({
@@ -85,7 +87,9 @@ export const importAlloRecordingAudioOrThrow = async (
   });
 
   if (!isDefined(completeFileUpload?.id)) {
-    throw new Error('completeFileUpload returned no file id');
+    throw new AlloSyncError({
+      message: 'completeFileUpload returned no file id',
+    });
   }
 
   return [{ fileId: completeFileUpload.id, label: RECORDING_FILE_NAME }];

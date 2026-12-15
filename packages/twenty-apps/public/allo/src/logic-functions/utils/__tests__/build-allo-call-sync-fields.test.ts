@@ -73,7 +73,7 @@ describe('buildAlloCallSyncFields', () => {
 
   it('should leave the end time empty without a start or a length', () => {
     expect(build({ lengthInMinutes: null }).endedAt).toBeNull();
-    expect(build({ startDate: 'not a date' })).toMatchObject({
+    expect(build({ startDate: null })).toMatchObject({
       startedAt: null,
       endedAt: null,
     });

@@ -38,6 +38,7 @@ type AlloApiKeyInfo = {
 
 const ALLO_API_BASE_URL = 'https://api.withallo.com';
 const ALLO_WEBHOOKS_PATH = '/v2/api/webhooks';
+const RECORDING_UNAVAILABLE_HTTP_STATUSES = [403, 404];
 const JSON_CONTENT_TYPE = 'application/json';
 
 const readJsonOrThrow = async ({
@@ -196,7 +197,6 @@ export class AlloApiService {
     return { id: data.id, signingSecret: data.signing_secret };
   }
 
-  // A call without a recording, or one the key's user may not play, has no link to give
   async findRecordingDownloadUrlOrThrow(
     callId: string,
   ): Promise<string | null> {
@@ -216,7 +216,7 @@ export class AlloApiService {
     } catch (error) {
       if (
         error instanceof AlloApiError &&
-        (error.status === 403 || error.status === 404)
+        RECORDING_UNAVAILABLE_HTTP_STATUSES.includes(error.status)
       ) {
         return null;
       }

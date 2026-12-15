@@ -27,6 +27,9 @@ const readString = ({
   return isNonEmptyString(value) ? value : null;
 };
 
+const isMissingOrValidDate = (value: string | null): boolean =>
+  !isDefined(value) || !Number.isNaN(Date.parse(value));
+
 const parseJsonOrUndefined = (rawBody: string): unknown => {
   try {
     return JSON.parse(rawBody);
@@ -51,20 +54,32 @@ const readTranscription = (entry: JsonRecord): AlloTranscriptionEntry[] => {
   ];
 };
 
-const readTranscriptions = (value: unknown): AlloTranscriptionEntry[] => {
+const readTranscriptions = (
+  value: unknown,
+): AlloTranscriptionEntry[] | null => {
   if (!isArray(value)) {
     return [];
   }
 
-  return value.filter(isJsonRecord).flatMap(readTranscription);
+  const transcriptions = value.filter(isJsonRecord).flatMap(readTranscription);
+
+  return transcriptions.every(({ time }) => isMissingOrValidDate(time))
+    ? transcriptions
+    : null;
 };
 
 const parseCallCompleted = (
   data: JsonRecord,
 ): AlloCallCompletedEvent | null => {
   const id = readString({ data, key: 'id' });
+  const startDate = readString({ data, key: 'start_date' });
+  const transcriptions = readTranscriptions(data.transcriptions);
 
-  if (!isDefined(id)) {
+  if (
+    !isDefined(id) ||
+    !isMissingOrValidDate(startDate) ||
+    !isDefined(transcriptions)
+  ) {
     return null;
   }
 
@@ -75,7 +90,7 @@ const parseCallCompleted = (
 
   return {
     id,
-    startDate: readString({ data, key: 'start_date' }),
+    startDate,
     type: readString({ data, key: 'type' }),
     result: readString({ data, key: 'result' }),
     fromNumber: readString({ data, key: 'from_number' }),
@@ -91,7 +106,7 @@ const parseCallCompleted = (
       isDefined(readString({ data, key: 'recording_url' })),
     recordingDownloadUrl,
     summary: readString({ data, key: 'summary' }),
-    transcriptions: readTranscriptions(data.transcriptions),
+    transcriptions,
   };
 };
 

@@ -25,6 +25,7 @@ import {
 } from 'src/logic-functions/utils/parse-allo-webhook-event.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 import { verifyStandardWebhookSignature } from 'src/logic-functions/utils/verify-standard-webhook-signature.util';
+import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 
 type AlloWebhookResult =
   | ({ success: true; callId: string } & AlloCallSyncResult &
@@ -53,12 +54,18 @@ const findStoredSummaryOrThrow = async (
 ): Promise<StoredSummary | null> => {
   const stored: unknown = await kv.get(getSummaryKey(alloCallId));
 
+  if (!isDefined(stored)) {
+    return null;
+  }
+
   if (
     !isJsonRecord(stored) ||
     !isNumber(stored.version) ||
     !isNonEmptyString(stored.content)
   ) {
-    return null;
+    throw new AlloSyncError({
+      message: `the stored summary of Allo call ${alloCallId} is not a { version, content } record`,
+    });
   }
 
   return { version: stored.version, content: stored.content };
@@ -146,7 +153,6 @@ const syncSummaryOrThrow = async (
   };
 };
 
-// call.answered lands before call.completed and carries no call id, so its time waits in the store for it
 const syncAnswerOrThrow = async (
   answer: AlloCallAnsweredEvent,
 ): Promise<AlloWebhookResult | null> => {
@@ -241,9 +247,9 @@ const handleAlloDeliveryOrThrow = async (
     event,
     registrationService,
   }).catch((error: unknown) => {
-    throw new Error(
-      `handling Allo ${event.topic}${getEventCallIdSuffix(event)} of Allo connection ${connectedAccountId} failed: ${toErrorMessage(error)}`,
-    );
+    throw new AlloSyncError({
+      message: `handling Allo ${event.topic}${getEventCallIdSuffix(event)} of Allo connection ${connectedAccountId} failed: ${toErrorMessage(error)}`,
+    });
   });
 
   return (

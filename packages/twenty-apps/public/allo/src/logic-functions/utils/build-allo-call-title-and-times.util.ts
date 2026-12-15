@@ -12,9 +12,7 @@ const parseDate = (value: string | null): Date | null => {
     return null;
   }
 
-  const date = new Date(value);
-
-  return Number.isNaN(date.getTime()) ? null : date;
+  return new Date(value);
 };
 
 const computeEndedAt = ({

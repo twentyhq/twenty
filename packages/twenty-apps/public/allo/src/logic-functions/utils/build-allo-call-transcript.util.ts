@@ -20,9 +20,7 @@ const getSecondsSinceStart = ({
     return null;
   }
 
-  const seconds = (Date.parse(time) - Date.parse(startDate)) / 1000;
-
-  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+  return (Date.parse(time) - Date.parse(startDate)) / 1000;
 };
 
 // Same entry shape as the call recorder's, which the transcript widget reads; one segment is one word

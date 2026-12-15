@@ -10,6 +10,7 @@ import {
   type CallRecordingAudioFile,
   importAlloRecordingAudioOrThrow,
 } from 'src/logic-functions/utils/import-allo-recording-audio.util';
+import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 
 export type AlloCallRecordingSyncResult = {
   recordingOutcome: 'CREATED' | 'UPDATED' | 'SKIPPED_DELETED' | 'SKIPPED_EMPTY';
@@ -91,7 +92,6 @@ export class AlloCallRecordingSyncService {
     return { recordingOutcome, hasAudio: isDefined(audio) };
   }
 
-  // Returns false when the call has no recording yet: call.completed will bring the edited summary
   async updateSummaryOrThrow({
     alloCallId,
     summary,
@@ -170,7 +170,9 @@ export class AlloCallRecordingSyncService {
     });
 
     if (!isDefined(callRecordings)) {
-      throw new Error('Call recordings query returned no connection');
+      throw new AlloSyncError({
+        message: 'Call recordings query returned no connection',
+      });
     }
 
     return callRecordings.edges[0]?.node ?? null;

@@ -368,6 +368,30 @@ describe('alloWebhookHandler', () => {
     ).resolves.toEqual({ success: false, error: 'Invalid Allo webhook event' });
   });
 
+  it.each([
+    {
+      name: 'a start date',
+      rawBody: buildCallCompletedBody({ start_date: 'not a date' }),
+    },
+    {
+      name: 'a transcript time',
+      rawBody: buildCallCompletedBody({
+        transcriptions: [{ source: 'USER', time: 'soon', text: 'Hello' }],
+      }),
+    },
+  ])(
+    'should refuse a call.completed event with $name that is not a date',
+    async ({ rawBody }) => {
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody })),
+      ).resolves.toEqual({
+        success: false,
+        error: 'Invalid Allo webhook event',
+      });
+      expect(twenty.fake.list('calls')).toEqual([]);
+    },
+  );
+
   it('should acknowledge topics other than call.completed without writing', async () => {
     const rawBody = JSON.stringify({
       topic: 'tag.added',
@@ -592,6 +616,13 @@ describe('alloWebhookHandler', () => {
       expect(twenty.fake.list('callRecordings')[0]?.summary).toMatchObject({
         markdown: 'Edited',
       });
+    });
+    it('should fail a delivery when the stored summary is not one this app wrote', async () => {
+      storedValues.set('allo-summary:cll_1', 'Edited');
+
+      await expect(
+        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
+      ).rejects.toThrow('is not a { version, content } record');
     });
   });
 

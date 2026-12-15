@@ -11,7 +11,6 @@ import { getAlloWebhookRouteUrlOrThrow } from 'src/logic-functions/utils/get-all
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
-// Webhooks bring the calls; reading conversations fetches their recordings
 const ALLO_REQUIRED_SCOPES = ['WEBHOOKS_READ_WRITE', 'CONVERSATIONS_READ'];
 
 const getWebhookRouteUrlOrThrow = (): URL => {
