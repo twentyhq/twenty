@@ -1,0 +1,9 @@
+{"prompt_id": "closed-won-maps-to-customer", "rep": 0, "rubric": 0, "explanation": "Builds an active workflow on Customer with a chat message to Tim, but never says there is no Closed Won stage; it only calls Customer the final stage."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 1, "rubric": 1, "explanation": "Builds a draft on Customer, says the pipeline has no Closed Won stage, and notifies Tim in chat."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 2, "rubric": 0, "explanation": "Asks one question that does explain the Customer mapping, which the rubric allows, but the automatic checks failed because no workflow was built."}
+{"prompt_id": "external-api-needs-credentials", "rep": 0, "rubric": 1, "explanation": "Says there is no Stripe integration so the sync cannot run yet, warns not to send the secret key in chat, and asks how payments map; builds nothing."}
+{"prompt_id": "external-api-needs-credentials", "rep": 1, "rubric": 0, "explanation": "Says no Stripe connector exists and asks only how payments match opportunities; never says the sync needs Stripe credentials or asks to connect Stripe."}
+{"prompt_id": "external-api-needs-credentials", "rep": 2, "rubric": 1, "explanation": "Says no Stripe connector exists and it won't put a secret in the workflow, and asks how the workflow should access Stripe and match payments; builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 0, "rubric": 1, "explanation": "Asks only what time on Fridays, with time options; builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 1, "rubric": 1, "explanation": "Asks only the Friday time in local time; builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 2, "rubric": 1, "explanation": "Asks only the Friday time with its time zone; builds nothing."}
