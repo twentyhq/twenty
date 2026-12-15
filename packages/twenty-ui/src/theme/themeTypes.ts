@@ -1,7 +1,7 @@
 // Generated from design-tokens by scripts/generateThemeTokens.ts.
 // Do not edit manually. Regenerate with: npx nx generateTokens twenty-ui.
 export type ThemeType = {
-  control: {
+  component: {
     height: {
       '20': string;
       '24': string;

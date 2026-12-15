@@ -169,6 +169,12 @@ describe('isPrivateIp', () => {
       expect(isPrivateIp('64:ff9b:1:808:808:808:808:808')).toBe(true);
     });
 
+    it('should block the whole Teredo prefix', () => {
+      expect(isPrivateIp('2001:0:4136:e378:8000:63bf:3fff:fdd2')).toBe(true);
+      expect(isPrivateIp('2001:0:808:808::1')).toBe(true);
+      expect(isPrivateIp('2001:db9::1')).toBe(false);
+    });
+
     it('should allow addresses embedding a public IPv4 through', () => {
       expect(isPrivateIp('2002:0808:0808::')).toBe(false);
       expect(isPrivateIp('64:ff9b::808:808')).toBe(false);

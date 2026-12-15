@@ -5824,6 +5824,34 @@
     "isNumber": false
   },
   {
+    "path": "component.height.20",
+    "cssVariable": "--t-component-height-20",
+    "light": "20px",
+    "dark": "20px",
+    "isNumber": false
+  },
+  {
+    "path": "component.height.24",
+    "cssVariable": "--t-component-height-24",
+    "light": "24px",
+    "dark": "24px",
+    "isNumber": false
+  },
+  {
+    "path": "component.height.28",
+    "cssVariable": "--t-component-height-28",
+    "light": "28px",
+    "dark": "28px",
+    "isNumber": false
+  },
+  {
+    "path": "component.height.32",
+    "cssVariable": "--t-component-height-32",
+    "light": "32px",
+    "dark": "32px",
+    "isNumber": false
+  },
+  {
     "path": "font.color.danger",
     "cssVariable": "--t-font-color-danger",
     "light": "color(display-p3 0.83 0.329 0.324)",

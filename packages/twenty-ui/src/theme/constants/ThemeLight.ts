@@ -3,7 +3,7 @@
 import { themeSpacing } from '../internal/themeSpacing';
 
 export const THEME_LIGHT = {
-  control: {
+  component: {
     height: {
       '20': '20px',
       '24': '24px',

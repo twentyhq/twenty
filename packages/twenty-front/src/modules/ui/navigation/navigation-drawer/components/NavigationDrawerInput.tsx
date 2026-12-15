@@ -14,7 +14,7 @@ import { type IconComponent, type TablerIconsProps } from 'twenty-ui/icon';
 const StyledInputRow = styled.div`
   align-items: center;
   display: flex;
-  height: ${themeCssVariables.control.height[28]};
+  height: ${themeCssVariables.component.height[28]};
 `;
 
 type NavigationDrawerInputProps = {

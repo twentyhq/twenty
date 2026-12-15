@@ -34,7 +34,7 @@
   @include square-button;
 
   --tw-button-color: var(--t-font-color-tertiary);
-  --tw-button-size: var(--t-control-height-20);
+  --tw-button-size: var(--t-component-height-20);
 
   margin-inline-end: calc(-1 * var(--t-spacing-1));
 
