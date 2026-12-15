@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CollapsibleReference from '/snippets/ui/generated/layout/collapsible.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `Collapsible` предоставляет контракты Root, Trigger и Panel из Base UI. Root управляет состоянием раскрытия, Trigger обеспечивает активацию с клавиатуры и связь с панелью, а Panel отвечает за анимацию и время существования содержимого.
 
 <StoryEmbed storyId="ui-layout-collapsible--display" title="Пример сворачиваемого блока" height={160} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -45,7 +45,7 @@ export const ImportDetails = () => (
 
 Триггеры наследуют состояние `disabled` от Root и могут переопределить его с помощью собственного свойства `disabled`. Нативный триггер поддерживает Enter и Space и автоматически предоставляет `aria-expanded` и `aria-controls`. Дайте каждому триггеру осмысленное доступное имя.
 
-## Структура
+## Структура {#anatomy}
 
 ```text
 Collapsible.Root
@@ -54,13 +54,13 @@ Collapsible.Root
     └── Content
 ```
 
-## Нативная настройка
+## Нативная настройка {#native-customization}
 
 Root и Panel отображают `div`; Trigger отображает `button`. Каждая часть принимает нативные атрибуты, обработчики, `className`, `style`, refs и композицию Base UI `render`. Колбэки класса и стиля получают состояние части. Передавайте все предоставленные свойства и ref из пользовательских компонентов рендеринга. Установите `nativeButton={false}`, когда Trigger отображает элемент, не являющийся кнопкой.
 
 Публичные типы включают `CollapsibleRootProps`, `CollapsibleTriggerProps`, `CollapsiblePanelProps`, три типа состояния частей, а также `CollapsibleRootChangeEventDetails` и `CollapsibleRootChangeEventReason`.
 
-## Анимация и время жизни содержимого
+## Анимация и время жизни содержимого {#animation-and-content-lifetime}
 
 Panel по умолчанию использует `dimension="height"`. Используйте `dimension="width"` для горизонтального разворачивания и при необходимости ограничивайте ширину содержимого. Значение `containAnimation` по умолчанию — `true`: оно обрезает переполнение и размещает содержимое в столбец. Установите значение `false`, когда содержимое должно выходить за границы во время перехода.
 
@@ -68,7 +68,7 @@ Panel по умолчанию использует `dimension="height"`. Исп�
 
 По умолчанию панель удаляется из DOM после закрытия. Используйте `keepMounted`, чтобы сохранить локальное состояние содержимого при скрытии закрытой панели. `hiddenUntilFound` позволяет поиску по странице в браузере отображать закрытое содержимое и имеет приоритет над `keepMounted`.
 
-## Свойства
+## Свойства {#props}
 
 <CollapsibleReference />
 

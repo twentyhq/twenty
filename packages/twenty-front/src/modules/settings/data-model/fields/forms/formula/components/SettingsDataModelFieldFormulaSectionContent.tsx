@@ -5,6 +5,7 @@ import { Section } from 'twenty-ui/components/layout';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsDataModelFieldFormulaEvaluationField } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField';
+import { SettingsDataModelFieldFormulaEvaluationEffect } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationEffect';
 import { SettingsDataModelFieldFormulaForm } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
 import { useFormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
 
@@ -40,7 +41,6 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
     fields,
     editorFields,
     compileExpression,
-    isAggregatingExpression,
     hasFormula,
     isAggregating,
     isComputableOnSave,
@@ -52,6 +52,9 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
 
   return (
     <>
+      <SettingsDataModelFieldFormulaEvaluationEffect
+        isAggregating={isAggregating}
+      />
       <Section.Root>
         <Section.Header
           title={t`Formula`}
@@ -61,7 +64,6 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
           fields={fields}
           editorFields={editorFields}
           compileExpression={compileExpression}
-          isAggregatingExpression={isAggregatingExpression}
           name="formula"
           ariaLabel={t`Formula`}
         />
@@ -76,7 +78,6 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
             fields={fields}
             editorFields={editorFields}
             compileExpression={compileExpression}
-            isAggregatingExpression={isAggregatingExpression}
             name="formulaCurrencyCode"
             ariaLabel={t`Formula currency`}
           />

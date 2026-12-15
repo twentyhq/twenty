@@ -3,6 +3,7 @@ import {
   type ProposedToolCall,
 } from 'twenty-shared/ai';
 
+import { AiChatToolCallApprovalApplicationCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard';
 import { AiChatToolCallApprovalArgumentsCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard';
 import { AiChatToolCallApprovalEmailCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard';
 import { AiChatToolCallApprovalFrontComponentCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard';
@@ -24,6 +25,16 @@ export const AiChatToolCallApprovalCard = ({
         toolCallId={toolCallId}
         proposal={proposal}
         isActive={isActive}
+      />
+    );
+  }
+
+  // TODO: consider a registry by template, here and in resolveProposedToolCall, once more tools need a card
+  if (proposal.template === 'application') {
+    return (
+      <AiChatToolCallApprovalApplicationCard
+        toolCallId={toolCallId}
+        proposal={proposal}
       />
     );
   }

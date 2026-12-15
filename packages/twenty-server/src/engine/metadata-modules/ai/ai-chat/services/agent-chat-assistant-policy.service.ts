@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
@@ -36,6 +37,8 @@ type AssistantPolicyThread = Pick<
 
 @Injectable()
 export class AgentChatAssistantPolicyService {
+  private readonly logger = new Logger(AgentChatAssistantPolicyService.name);
+
   constructor(
     private readonly participantService: AgentChatThreadParticipantService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
@@ -134,6 +137,29 @@ export class AgentChatAssistantPolicyService {
     });
   }
 
+  async countChatMembers({
+    workspaceId,
+    thread,
+    candidateWorkspaceMemberIds,
+  }: {
+    workspaceId: string;
+    thread: Pick<
+      AssistantPolicyThread,
+      'id' | 'workspaceMemberId' | 'writerWorkspaceMemberIds'
+    >;
+    candidateWorkspaceMemberIds: string[];
+  }): Promise<number> {
+    return this.participantService.countMembers({
+      workspaceId,
+      threadId: thread.id,
+      additionalWorkspaceMemberIds: [
+        thread.workspaceMemberId,
+        ...(thread.writerWorkspaceMemberIds ?? []),
+        ...candidateWorkspaceMemberIds,
+      ].filter(isDefined),
+    });
+  }
+
   private async resolveWorkspaceAssistantMode({
     workspaceId,
     thread,
@@ -173,6 +199,16 @@ export class AgentChatAssistantPolicyService {
     );
 
     if (!featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]) {
+      return AiChatAssistantMode.NEVER;
+    }
+
+    if (!isDefined(configuredMode)) {
+      this.logger.warn(
+        doNotTranslate(
+          `Skipping assistant replies because the direct message mode is missing for workspace ${workspaceId}`,
+        ),
+      );
+
       return AiChatAssistantMode.NEVER;
     }
 
@@ -236,14 +272,10 @@ export class AgentChatAssistantPolicyService {
         recordId: thread.id,
         workspaceMemberId: thread.workspaceMemberId,
       }),
-      this.participantService.countMembers({
+      this.countChatMembers({
         workspaceId,
-        threadId: thread.id,
-        additionalWorkspaceMemberIds: [
-          thread.workspaceMemberId,
-          ...(thread.writerWorkspaceMemberIds ?? []),
-          ...candidateWorkspaceMemberIds,
-        ],
+        thread,
+        candidateWorkspaceMemberIds,
       }),
     ]);
 

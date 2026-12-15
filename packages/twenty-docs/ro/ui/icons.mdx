@@ -11,7 +11,7 @@ import IllustrationIconWrapperReference from '/snippets/ui/generated/icon/illust
 import ThinkingOrbitLoaderIconReference from '/snippets/ui/generated/icon/thinking-orbit-loader-icon.mdx';
 import IconCatalog from '/snippets/ui/generated/icon/catalog.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Importă pictograme denumite din `twenty-ui/icon`. Folosește controlul înconjurător sau textul vizibil pentru a comunica semnificația. Pictogramele decorative trebuie ascunse de tehnologia de asistență.
 
@@ -26,7 +26,7 @@ export const CompleteButton = () => (
 
 Sloturile de pictograme ale butoanelor dimensionează deja pictograma și o ascund de tehnologia de asistență, astfel încât pictograma nu necesită proprietăți suplimentare acolo.
 
-## Proprietăți acceptate
+## Proprietăți acceptate {#supported-props}
 
 Pictogramele Tabler acceptă `size` (număr sau lungime CSS), `stroke` (grosimea conturului), `color` și atribute și referințe SVG native. Pictogramele personalizate de marcă și pentru ilustrații acceptă numai proprietățile enumerate în catalogul generat de mai jos. Dimensiunile lor implicite variază; transmite `size` pentru un rezultat consecvent. Culorile de marcă pot fi fixate de ilustrație, astfel încât suprascrierea culorii este disponibilă numai unde este indicată.
 
@@ -34,7 +34,7 @@ Pictogramele personalizate care nu acceptă atribute de accesibilitate necesită
 
 Pictogramele exportate își păstrează lățimea solicitată în aspectele flex, inclusiv în butoane. Permite textului adiacent să fie trunchiat sau permite părintelui să încadreze pe rândul următor ori să deruleze când spațiul este limitat. Atunci când o pictogramă acceptă `className` sau `style`, poți suprascrie explicit `flex-shrink` pentru un aspect care are nevoie de acest lucru. Containerele pentru ilustrații își păstrează, de asemenea, lățimea.
 
-## Nume de pictograme dinamice
+## Nume de pictograme dinamice {#dynamic-icon-names}
 
 Utilizați `IconsProvider` și `Icon` din `twenty-ui/icon/provider` când numele sunt alese în timpul rulării. Furnizorul încarcă asincron harta completă a pictogramelor; pachetele construite fără împărțirea codului, precum componentele front-end, includ întreaga hartă. `twenty-ui/icon` nu include providerul, astfel încât importarea pictogramelor denumite nu include niciodată harta. Înainte ca încărcarea să se finalizeze și pentru nume necunoscute, `Icon` redă `Icon123`. Harta dinamică diferă de catalogul de exporturi denumite; nu presupune că fiecare export de marcă sau ilustrație poate fi rezolvat după nume.
 
@@ -51,15 +51,15 @@ export const DynamicAction = ({ iconName }: { iconName: string }) => (
 
 `useIcons()` expune `getIcon(name, customDefaultIcon)` și `getIcons()` în cadrul aceluiași furnizor. `getIcons()` returnează inițial o hartă goală. `getIcon` folosește alternativa denumită când aceasta există, apoi `Icon123`. Furnizorul acceptă un element copil; folosește un fragment pentru mai mulți copii.
 
-### Proprietăți pentru pictograme
+### Proprietăți pentru pictograme {#icon-props}
 
 <IconReference />
 
-### Proprietăți pentru IconsProvider
+### Proprietăți pentru IconsProvider {#iconsprovider-props}
 
 <IconsProviderReference />
 
-## Înveliș pentru ilustrație
+## Înveliș pentru ilustrație {#illustration-wrapper}
 
 `IllustrationIconWrapper` oferă stilizarea containerului pentru ilustrații și redirecționează atributele div native, elementele copil, stilurile și referințele. Fiecare export `IllustrationIcon*` este deja redat în interiorul acestuia, așadar folosește învelișul numai pentru a încadra propriul conținut de ilustrație.
 
@@ -75,13 +75,13 @@ export const CalendarIllustration = () => (
 
 <IllustrationIconWrapperReference />
 
-## Pictogramă de încărcare animată
+## Pictogramă de încărcare animată {#animated-loader-icon}
 
 `ThinkingOrbitLoaderIcon` se animează continuu cât timp este montată. Este decorativă și întotdeauna ascunsă de tehnologia de asistență. Afișează separat textul de încărcare și montează sau elimină pictograma în funcție de starea aplicației.
 
 <ThinkingOrbitLoaderIconReference />
 
-## Catalog de pictograme denumite
+## Catalog de pictograme denumite {#named-icon-catalog}
 
 Acest catalog este generat din exporturile publice `twenty-ui/icon` și grupează pictogramele după proprietățile pe care le acceptă.
 

@@ -27,7 +27,10 @@ import {
   runThreadMutation,
   setUpChatChannelTests,
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
-import { addParticipants } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
+import {
+  addParticipants,
+  assign,
+} from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 
 const { JANE, JONY } = WORKSPACE_MEMBER_DATA_SEED_IDS;
 
@@ -58,6 +61,9 @@ const snoozeInChannel: ThreadStateStep = async (threadId) =>
     }),
   );
 
+const unassign: ThreadStateStep = async (threadId) =>
+  assertGraphQLSuccessfulResponse(await assign(threadId, null));
+
 const mentionJane: ThreadStateStep = (threadId) =>
   addParticipants({
     threadId,
@@ -80,7 +86,7 @@ const PERSONAL_THREAD_STATES: ThreadStateStep[][] = [
   [runPersonalInboxAction('ARCHIVE'), addNewActivity],
   [runPersonalInboxAction('SNOOZE')],
   [runPersonalInboxAction('SNOOZE'), addNewActivity],
-  [runPersonalInboxAction('UNSUBSCRIBE')],
+  [unassign, runPersonalInboxAction('UNSUBSCRIBE')],
   [mentionJane],
   [mentionJane, runPersonalInboxAction('READ')],
 ];

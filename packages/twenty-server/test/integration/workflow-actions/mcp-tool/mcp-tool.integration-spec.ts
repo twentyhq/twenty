@@ -51,7 +51,7 @@ describe('MCP_TOOL workflow action (integration)', () => {
   });
 
   afterAll(async () => {
-    await deleteMcpServer(mcpServerId);
+    await deleteMcpServer({ id: mcpServerId });
     await fakeMcpServer.close();
     await updateConfigVariable({
       input: { key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS', value: [] },

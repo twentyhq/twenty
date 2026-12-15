@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ButtonReference from '/snippets/ui/generated/input/button.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 استخدم `Button` لإجراء ما وقدّم تسميته المرئية كعناصر فرعية. استخدم [IconButton](/ar/ui/components/input/icon-button) لعناصر التحكم التي تحتوي على أيقونة فقط، مع اسم يمكن الوصول إليه من `aria-label` أو `aria-labelledby`.
 
@@ -18,7 +18,7 @@ import ButtonReference from '/snippets/ui/generated/input/button.mdx';
 
 <StoryEmbed title="عرض الزر" storyId="ui-input-button-button--display" height={100} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -26,7 +26,7 @@ import { Button } from 'twenty-ui/primitives/input';
 export const SaveChanges = () => <Button>Save changes</Button>;
 ```
 
-## المظهر
+## المظهر {#appearance}
 
 قارن المتغيرات والألوان الدلالية والأحجام والحالات الشائعة بشكل منفصل. تغيّر كل مجموعة خيارًا واحدًا مع إبقاء الخيارات الأخرى ثابتة.
 
@@ -72,7 +72,7 @@ export const SurfaceActions = () => (
 
 <StoryEmbed title="تحميل الزر في النهاية" storyId="ui-input-button-button--loading-at-end" height={100} />
 
-## ملكية الحالة
+## ملكية الحالة {#state-ownership}
 
 يُشغّل `Button` إجراءً ولا يدير قيمة محددة، لذا ليس له وضع تحديد متحكَّم به أو غير متحكَّم به. توفّر خاصية `value` الأصلية الخاصة به بيانات النموذج، وليس حالة التحديد.
 
@@ -114,7 +114,7 @@ export const SaveRecord = ({ onSave }: SaveRecordProps) => {
 
 يبدأ التطبيق التحميل ويمسحه حول عملية الحفظ. يمنع الزر التفعيل أثناء التحميل ويصبح متاحًا مجددًا عند انتهاء العملية، بما في ذلك بعد حدوث خطأ. يستخدم `MainButton` و`LightButton` نموذج الحالة نفسه.
 
-## مشغلات النوافذ المنبثقة
+## مشغلات النوافذ المنبثقة {#popup-triggers}
 
 أنشئ مشغّل نافذة منبثقة باستخدام `Button` أو `LightButton` أو غلاف Button آخر عبر `render`. يوفّر المشغّل `data-popup-open`، لذا يحتفظ الزر بخلفية التمرير الخاصة به أثناء فتح النافذة المنبثقة ويستخدم خلفيته النشطة عند التمرير أو الضغط. يحتفظ كل متغير ولون بلوحة الألوان الخاصة به. تظل خلفيات الروابط شفافة، وتحافظ الأزرار المعطلة أو قيد التحميل على مظهرها المعطل. تحتفظ الأزرار التي تحتوي على `aria-pressed="true"` بتنسيق التبديل الحالي الخاص بها. لا تضبط حالة النافذة المنبثقة `aria-pressed` ولا تمثل قيمة محددة.
 
@@ -139,7 +139,7 @@ export const DetailsPopup = () => (
 );
 ```
 
-## الميزات القادمة
+## الميزات القادمة {#upcoming-features}
 
 يتحكم تطبيقك في توفر الميزة وتسميتها. أنشئ زرًا معطّلًا يحتوي على `Badge` كعناصر فرعية بحيث يبقى النص جزءًا من الاسم المتاح للزر. وفّر نصًا مترجمًا محليًا من تطبيقك.
 
@@ -167,7 +167,7 @@ export const UpcomingAction = () => (
 
 يعمل هذا التركيب أيضًا مع `MainButton` و`LightButton`. يستبدل الخاصيتين المحذوفتين `soon` و`soonLabel`.
 
-## أيقونات متحركة
+## أيقونات متحركة {#animated-icons}
 
 استخدم `AnimatedIconCrossfade` مع `Button` لتغيير أيقونته عند تغيّر حالة التطبيق. مرّر العنصر المتحرك إلى `startIcon` والتسمية كعناصر فرعية.
 
@@ -203,7 +203,7 @@ export const EditActions = () => {
 
 <StoryEmbed title="زر بأيقونة متحركة" storyId="ui-components-layout-animatediconcrossfade--display" height={100} />
 
-## الروابط والنماذج
+## الروابط والنماذج {#links-and-forms}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -240,11 +240,11 @@ export const RecordsLink = () => (
 
 تكون القيمة الافتراضية للأزرار هي `type="button"`. اضبط `type="submit"` أو `type="reset"` صراحةً للنماذج. تصل السمات الأصلية ومعالجات الأحداث وتفاصيل الأحداث والمراجع إلى الجذر المعروض. يتلقى المرجع عنصر الزر أو رابط الارتساء أو عنصر الجذر المخصص الفعلي. تحتفظ معالجات لوحة المفاتيح بأساليب أحداث Base UI، بما في ذلك `preventBaseUIHandler()` لإلغاء إجراء لوحة المفاتيح المضمّن. يتلقى رد النداء الخاص بالعرض في Base UI كلاً من خصائص الجذر وحالة التعطيل الحالية؛ انشر الخصائص على جذرك للاحتفاظ بسلوك التكوين.
 
-## القيم الافتراضية للمجموعة
+## القيم الافتراضية للمجموعة {#group-defaults}
 
 يوفّر [ButtonGroup](/ar/ui/primitives/input/button-group) متغيرًا ولونًا وحجمًا مشتركًا. تكون للخاصية الصريحة في عنصر فرعي أولوية على القيمة الافتراضية للمجموعة. عندما لا يضبط أيٌّ منهما خاصية، تُطبَّق القيمة الافتراضية للمكوّن.
 
-## الترحيل من ClickToActionLink
+## الترحيل من ClickToActionLink {#migration-from-clicktoactionlink}
 
 استورد `Button` من `twenty-ui/primitives/input` واستبدل `ClickToActionLink` بـ `Button variant="link"`. احتفظ بـ `href` و`target` و`rel` للتنقل. تُعرض الإجراءات من دون `href` الآن كزر أصلي مع التفعيل عبر لوحة المفاتيح. تُمرَّر السمات والأحداث والمراجع الأصلية إلى العنصر الجذر.
 
@@ -260,7 +260,7 @@ export const LogOut = ({ onLogOut }: LogOutProps) => (
 );
 ```
 
-## الإزاحة
+## الإزاحة {#props}
 
 <ButtonReference />
 

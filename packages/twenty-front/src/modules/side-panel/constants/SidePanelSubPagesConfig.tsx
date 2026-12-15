@@ -1,4 +1,5 @@
 import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage';
+import { SidePanelFieldVisibilitySubPage } from '@/side-panel/pages/page-layout/components/SidePanelFieldVisibilitySubPage';
 import { SidePanelFieldRelationTableFieldsSubPage } from '@/side-panel/pages/page-layout/components/SidePanelFieldRelationTableFieldsSubPage';
 import { SidePanelFieldsLayoutSubPage } from '@/side-panel/pages/page-layout/components/SidePanelFieldsLayoutSubPage';
 import { SidePanelWidgetVisibilitySubPage } from '@/side-panel/pages/page-layout/components/SidePanelWidgetVisibilitySubPage';
@@ -28,5 +29,9 @@ export const SIDE_PANEL_SUB_PAGES_CONFIG = new Map<
   [
     SidePanelSubPages.PageLayoutWidgetVisibility,
     <SidePanelWidgetVisibilitySubPage />,
+  ],
+  [
+    SidePanelSubPages.PageLayoutFieldVisibility,
+    <SidePanelFieldVisibilitySubPage />,
   ],
 ]);

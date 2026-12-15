@@ -247,9 +247,9 @@ export const validateFieldMetadataDefaultValueOptionCrossEntity = ({
       .map(unquoteDefaultValue)
       .some(
         (defaultOptionValue) =>
-          inactiveOptionValues?.has(defaultOptionValue) === true &&
+          inactiveOptionValues?.has(defaultOptionValue) &&
           (isDefaultValueSet ||
-            fromInactiveOptionValues?.has(defaultOptionValue) !== true),
+            !fromInactiveOptionValues?.has(defaultOptionValue)),
       );
 
     if (defaultValuesWithoutOption.length === 0 && !hasInactiveDefaultOption) {

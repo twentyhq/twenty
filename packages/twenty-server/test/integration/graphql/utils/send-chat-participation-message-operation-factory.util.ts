@@ -17,6 +17,7 @@ export const sendChatParticipationMessageOperationFactory = ({
   recipientWorkspaceMemberIds = [],
   channelId,
   attachments,
+  quotedMessageId,
 }: {
   threadId: string;
   messageId?: string;
@@ -29,6 +30,7 @@ export const sendChatParticipationMessageOperationFactory = ({
   recipientWorkspaceMemberIds?: string[];
   channelId?: string | null;
   attachments?: AiChatFileAttachment[];
+  quotedMessageId?: string;
 }) => ({
   query: gql`
     mutation SendParticipationMessage(
@@ -43,6 +45,7 @@ export const sendChatParticipationMessageOperationFactory = ({
       $recipientWorkspaceMemberIds: [UUID!]
       $channelId: UUID
       $attachments: [FileAttachmentInput!]
+      $quotedMessageId: UUID
     ) {
       sendChatMessage(
         threadId: $threadId
@@ -56,6 +59,7 @@ export const sendChatParticipationMessageOperationFactory = ({
         recipientWorkspaceMemberIds: $recipientWorkspaceMemberIds
         channelId: $channelId
         fileAttachments: $attachments
+        quotedMessageId: $quotedMessageId
       ) {
         messageId
         queued
@@ -77,5 +81,6 @@ export const sendChatParticipationMessageOperationFactory = ({
     recipientWorkspaceMemberIds,
     channelId,
     attachments,
+    quotedMessageId,
   },
 });

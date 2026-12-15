@@ -1,3 +1,4 @@
+import { EMPTY_ADDRESS } from '@/object-record/constants/EmptyAddress';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldInputDraftValue } from '@/object-record/record-field/ui/types/FieldInputDraftValue';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
@@ -41,16 +42,7 @@ export const computeEmptyDraftValue = <FieldValue>({
   }
 
   if (isFieldAddress(fieldDefinition)) {
-    return {
-      addressStreet1: '',
-      addressStreet2: '',
-      addressCity: '',
-      addressState: '',
-      addressCountry: '',
-      addressPostcode: '',
-      addressLat: null,
-      addressLng: null,
-    } as unknown as FieldInputDraftValue<FieldValue>;
+    return { ...EMPTY_ADDRESS } as unknown as FieldInputDraftValue<FieldValue>;
   }
 
   if (isFieldCurrency(fieldDefinition)) {

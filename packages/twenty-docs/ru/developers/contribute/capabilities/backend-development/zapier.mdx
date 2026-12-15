@@ -5,15 +5,15 @@ description: Синхронизация двадцать с тысячами п�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## О Zapier
+## О Zapier {#about-zapier}
 
 Zapier — это инструмент, который позволяет автоматизировать рабочие процессы, соединяя приложения, которые ваша команда использует каждый день. Основная концепция Zapier — это рабочие процессы автоматизации, называемые Zaps, которые включают триггеры и действия.
 
 Вы можете узнать больше о том, как работает Zapier [здесь](https://zapier.com/how-it-works).
 
-## Настройка
+## Настройка {#setup}
 
-### Шаг 1: Установите пакеты Zapier
+### Шаг 1: Установите пакеты Zapier {#step-1-install-zapier-packages}
 
 ```bash
 cd packages/twenty-zapier
@@ -21,7 +21,7 @@ cd packages/twenty-zapier
 yarn
 ```
 
-### Шаг 2: Войдите через CLI
+### Шаг 2: Войдите через CLI {#step-2-login-with-the-cli}
 
 Используйте свои учетные данные Zapier для входа с помощью CLI:
 
@@ -29,7 +29,7 @@ yarn
 zapier login
 ```
 
-### Шаг 3: Настройка переменных окружения
+### Шаг 3: Настройка переменных окружения {#step-3-set-environment-variables}
 
 В каталоге `packages/twenty-zapier` выполните:
 
@@ -41,7 +41,7 @@ cp .env.example .env
 
 Замените значение **YOUR_API_KEY** в файле `.env` сгенерированным вами API ключом.
 
-## Разработка
+## Разработка {#development}
 
 <Warning>
 
@@ -49,7 +49,7 @@ cp .env.example .env
 
 </Warning>
 
-### Тест
+### Тест {#test}
 
 ```bash
 yarn test
@@ -61,25 +61,25 @@ yarn test
 yarn format
 ```
 
-### Отслеживайте и компилируйте при редактировании кода
+### Отслеживайте и компилируйте при редактировании кода {#watch-and-compile-as-you-edit-code}
 
 ```bash
 yarn watch
 ```
 
-### Проверьте ваше приложение Zapier
+### Проверьте ваше приложение Zapier {#validate-your-zapier-app}
 
 ```bash
 yarn validate
 ```
 
-### Разверните ваше приложение Zapier
+### Разверните ваше приложение Zapier {#deploy-your-zapier-app}
 
 ```bash
 yarn deploy
 ```
 
-### Список всех команд CLI Zapier
+### Список всех команд CLI Zapier {#list-all-zapier-cli-commands}
 
 ```bash
 zapier

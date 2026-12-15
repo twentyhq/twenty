@@ -49,6 +49,7 @@ describe('view visibility permission (integration)', () => {
   afterAll(async () => {
     await makeMetadataApiRequest(
       destroyViewQueryFactory({ viewId: unlistedViewId }),
+      APPLE_PHIL_GUEST_ACCESS_TOKEN,
     );
   });
 

@@ -2,30 +2,30 @@
 title: Příkazy backendu
 ---
 
-## Užitečné příkazy
+## Užitečné příkazy {#useful-commands}
 
 Tyto příkazy by měly být vykonávány z adresáře packages/twenty-server.
 Z jakéhokoli jiného adresáře můžete spustit `npx nx {command} twenty-server` (nebo `npx nx run twenty-server:{command}`).
 
-### První nastavení
+### První nastavení {#first-time-setup}
 
 ```
 npx nx database:reset twenty-server # setup the database with dev seeds
 ```
 
-### Spuštění serveru
+### Spuštění serveru {#starting-the-server}
 
 ```
 npx nx run twenty-server:start
 ```
 
-### Linter
+### Linter {#lint}
 
 ```
 npx nx run twenty-server:lint # pass --fix to fix lint errors
 ```
 
-### Testovat
+### Testovat {#test}
 
 ```
 npx nx run twenty-server:test:unit          # run unit tests
@@ -34,7 +34,7 @@ npx nx run twenty-server:test:integration   # run integration tests
 
 Poznámka: můžete spustit `npx nx run twenty-server:test:integration:with-db-reset`, pokud potřebujete před spuštěním integračních testů obnovit databázi.
 
-### Obnovení databáze
+### Obnovení databáze {#resetting-the-database}
 
 Pokud chcete resetovat a naplnit databázi daty, můžete spustit následující příkaz:
 
@@ -42,15 +42,15 @@ Pokud chcete resetovat a naplnit databázi daty, můžete spustit následující
 npx nx run twenty-server:database:reset
 ```
 
-### Migrace
+### Migrace {#migrations}
 
-#### Pro objekty ve schématech Core/Metadata (TypeORM)
+#### Pro objekty ve schématech Core/Metadata (TypeORM) {#for-objects-in-core/metadata-schemas-typeorm}
 
 ```bash
 npx nx run twenty-server:database:migrate:generate
 ```
 
-## Technologický stack
+## Technologický stack {#tech-stack}
 
 Twenty primárně používá NestJS pro backend.
 

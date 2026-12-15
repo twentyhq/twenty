@@ -19,6 +19,7 @@ import { styled } from '@linaria/react';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { type FieldsConfiguration } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 const StyledPropertyBox = styled.div<{ isInSection: boolean }>`
   align-self: stretch;
@@ -54,7 +55,9 @@ export const FieldsWidget = ({ widget }: FieldsWidgetProps) => {
   const targetRecord = useTargetRecord();
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
 
-  const instanceId = `fields-${widget.id}-${targetRecord.id}${isInSidePanel ? '-side-panel' : ''}`;
+  const instanceId = usePanePageScopedId(
+    `fields-${widget.id}-${targetRecord.id}${isInSidePanel ? '-side-panel' : ''}`,
+  );
 
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular: targetRecord.targetObjectNameSingular,

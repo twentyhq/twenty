@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SearchInputReference from '/snippets/ui/generated/components/input/search-input.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `SearchInput` oferă o pictogramă de căutare și o intrare de text. `onValueChange` primește noul șir; `onChange` primește evenimentul React nativ de modificare. Filtrarea, preluarea și eliminarea revenirilor revin aplicației dvs.
 
 <StoryEmbed storyId="ui-input-searchinput--display" title="Exemplu SearchInput" height={110} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -37,7 +37,7 @@ Folosiți `aria-label` sau `aria-labelledby` pentru un nume accesibil.
 
 Proprietățile native ale intrării, `className`, `style` și `ref` se aplică intrării propriu-zise. `InputGroup` partajat gestionează elementul decorativ de căutare și tratarea focalizării. Învelișul care aranjează câmpul și acțiunile sale nu acceptă props; plasați `SearchInput` în propriul container pentru a-i stabili dimensiunea sau poziția. Folosiți `size="sm"` pentru un câmp de căutare compact.
 
-## Acțiuni
+## Acțiuni {#actions}
 
 `actions` redă controale după câmpul de căutare. Compune o fereastră pop-up de filtrare cu un [Dropdown](/ro/ui/components/navigation/dropdown) al cărui declanșator este un `IconButton` și oferă acelui buton un nume accesibil.
 
@@ -88,7 +88,7 @@ export const FilteredPeopleSearch = () => {
 
 <StoryEmbed storyId="ui-input-searchinput--with-filter" title="SearchInput cu o fereastră pop-up de filtrare" height={320} />
 
-## Proprietăți
+## Proprietăți {#props}
 
 <SearchInputReference />
 

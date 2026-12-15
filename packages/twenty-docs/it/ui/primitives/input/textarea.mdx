@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TextareaReference from '/snippets/ui/generated/input/textarea.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Usa `Textarea` per note, descrizioni e altri valori su più righe. Si integra con [Campo](/it/ui/primitives/input/field) per etichette e convalida.
 
 <StoryEmbed storyId="ui-input-textarea--display" title="Esempio di Textarea" height={190} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
-### Stato non controllato
+### Stato non controllato {#uncontrolled-state}
 
 Usa `defaultValue` per impostare le note iniziali. L'area di testo gestisce le modifiche successive.
 
@@ -34,13 +34,13 @@ export const NotesField = () => (
 
 Sono disponibili attributi textarea nativi quali `rows`, `maxLength`, `required` e `readOnly`. `size` accetta `sm` o `md` e il valore predefinito è `md`.
 
-## Opzioni visive
+## Opzioni visive {#visual-choices}
 
 Confronta le due dimensioni negli stati predefinito, attivo, non valido e disabilitato. Il ridimensionamento automatico è illustrato separatamente di seguito.
 
 <StoryEmbed storyId="ui-input-textarea--catalog" title="Opzioni visive per l'area di testo" height={440} />
 
-## Aspetto semplice
+## Aspetto semplice {#plain-appearance}
 
 Usa `variant="plain"` per il testo su più righe all'interno di una superficie esistente. Rimuove il riempimento, il bordo, gli angoli arrotondati e tutta la spaziatura interna, mantenendo gli stili condivisi per testo, segnaposto e stato disabilitato. Il contorno blu segue il comportamento nativo `:focus-visible` del browser. Per i controlli di testo, ciò può includere lo stato attivo tramite puntatore e autofocus, oltre allo stato attivo tramite tastiera. Lo stato non valido usa un contorno di pericolo senza modificare il layout.
 
@@ -57,7 +57,7 @@ export const InlineNotes = () => (
 
 L'elemento padre fornisce la spaziatura. `rows`, `maxRows` e il dimensionamento automatico controllano ancora l'altezza del contenuto. Il limite di righe esclude la spaziatura interna e i bordi nell'aspetto semplice. La modifica di `variant` mentre il dimensionamento automatico è abilitato misura il nuovo layout.
 
-## Stato controllato
+## Stato controllato {#controlled-state}
 
 Passa `value` e aggiornalo con `onValueChange` per gestire le stesse note nello stato di React. Il callback riceve il valore della stringa successiva e i dettagli dell'evento; è disponibile anche `onChange` nativo.
 
@@ -78,7 +78,7 @@ export const NotesField = () => {
 };
 ```
 
-## Ridimensionamento automatico
+## Ridimensionamento automatico {#automatic-resizing}
 
 Il ridimensionamento automatico funziona in entrambe le modalità di stato. Questo esempio usa anche il valore controllato per un conteggio dei caratteri.
 
@@ -112,7 +112,7 @@ export const DescriptionField = () => {
 
 Il ridimensionamento automatico gestisce `blockSize` inline quando è abilitato. Disabilitandolo viene ripristinato il valore corrente di `style.blockSize` oppure viene cancellata la dimensione automatica se non ne viene fornita una. Con il ridimensionamento automatico disattivato, `rows` e gli stili nativi controllano l'altezza. Il ridimensionamento manuale è disabilitato per impostazione predefinita; imposta `style={{ resize: 'vertical' }}` quando i chiamanti devono ridimensionare autonomamente il controllo.
 
-## Composizione del controllo nativo e del rendering
+## Composizione del controllo nativo e del rendering {#native-control-and-render-composition}
 
 Gli attributi e i gestori nativi della textarea, `className`, `style` e `ref` si applicano alla textarea. Il ref riceve un `HTMLTextAreaElement`. `render` accetta un elemento textarea o una callback che riceve le props della textarea nativa e lo stato di Field. Inoltra le props e il ref forniti alla textarea nativa affinché etichette, convalida, eventi e misurazione automatica continuino a funzionare. Aggiungi un elemento di layout separato quando è necessaria la personalizzazione del wrapper.
 

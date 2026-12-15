@@ -42,4 +42,34 @@ describe('mapAgentMessagesToUIMessages author provenance', () => {
       isBuiltInAssistant: false,
     });
   });
+
+  it('flags a member answer to a form or question', () => {
+    const answerPart = {
+      type: 'text',
+      orderIndex: 0,
+      textContent: 'Which board?: Management Board',
+    };
+    const [answer, regularMessage] = mapAgentMessagesToUIMessages([
+      {
+        ...message,
+        role: 'user',
+        parts: [
+          {
+            ...answerPart,
+            providerMetadata: {
+              twenty: {
+                assistantReplyContext: {
+                  isStructuredRequestContinuation: true,
+                },
+              },
+            },
+          },
+        ],
+      },
+      { ...message, role: 'user', parts: [answerPart] },
+    ]);
+
+    expect(answer?.metadata?.isStructuredRequestAnswer).toBe(true);
+    expect(regularMessage?.metadata?.isStructuredRequestAnswer).toBeUndefined();
+  });
 });

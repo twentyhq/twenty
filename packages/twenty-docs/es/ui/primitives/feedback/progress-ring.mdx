@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ProgressRingReference from '/snippets/ui/generated/feedback/progress-ring.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `ProgressRing` proporciona una apariencia circular para [Progress](/es/ui/primitives/feedback/progress). Comparte el rango personalizado, el valor nulo, el formato, el etiquetado, la propiedad nativa, la referencia y el contrato de renderizado de la raíz. Los elementos secundarios opcionales muestran un valor preformateado junto al anillo.
 
 <StoryEmbed storyId="ui-feedback-progressring-progressring--display" title="Ejemplo de anillo de progreso" height={90} />
 
-## Uso
+## Uso {#usage}
 
 Proporciona el valor controlado sin procesar y un nombre accesible. Use `aria-valuetext` cuando un valor con formato explique el progreso con más claridad que un porcentaje.
 
@@ -35,7 +35,7 @@ export const ImportProgress = () => (
 
 Usa `aria-labelledby` para asociar el anillo con una etiqueta visible existente o compón `Progress.Label` como elemento secundario. Los elementos secundarios preformateados no proporcionan automáticamente el nombre accesible del anillo.
 
-## Progreso y rangos controlados
+## Progreso y rangos controlados {#controlled-progress-and-ranges}
 
 La aplicación calcula `value` y formatea el contenido mostrado. El anillo no obtiene datos, no avanza el progreso ni calcula cuotas. `min` tiene como valor predeterminado `0` y `max` tiene como valor predeterminado `100`. Los valores finitos se limitan al rango para los valores semánticos y la geometría del arco. El arco se rellena según el porcentaje normalizado, incluso cuando el mínimo no es cero.
 
@@ -47,7 +47,7 @@ Usa `locale`, `format` y `getAriaValueText` como se describe en [Progress](/es/u
 
 Usa [ProgressBar](/es/ui/primitives/feedback/progress-bar) para el progreso horizontal o [MetricRow](/es/ui/components/data-display/metric-row) para una etiqueta y un valor alineado.
 
-## Apariencia y composición
+## Apariencia y composición {#appearance-and-composition}
 
 `size="md"` representa un anillo de 16 px; `size="sm"` representa un anillo de 14 px. Ambos usan un trazo de 2 px y se rellenan en el sentido de las agujas del reloj desde la parte superior. `barColor` acepta colores CSS, incluidas las variables de tema. El SVG es decorativo y está oculto para las API de accesibilidad.
 

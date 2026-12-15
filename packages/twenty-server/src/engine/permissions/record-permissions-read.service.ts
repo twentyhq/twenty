@@ -14,8 +14,7 @@ import {
 
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
-import { isSystemAuthContext } from 'src/engine/core-modules/auth/guards/is-system-auth-context.guard';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { assertUpdatedColumnsAreEditableOrThrow } from 'src/engine/permissions/internal/field-access/utils/assert-updated-columns-are-editable-or-throw.util';
 import { isMainRoleRestrictedByRlsRule } from 'src/engine/permissions/internal/rls/utils/is-main-role-restricted-by-rls-rule.util';
 import { validateOperationIsPermittedOrThrow } from 'src/engine/permissions/internal/role/utils/validate-operation-is-permitted-or-throw.util';
@@ -113,7 +112,7 @@ export class RecordPermissionsReadService {
     recordIds,
     transactionScope,
   }: {
-    authContext: WorkspaceAuthContext;
+    authContext: PermissionsAuthContext;
     objectNameSingular: string;
     recordIds: string[];
     transactionScope?: RecordPermissionTransactionScope;
@@ -805,14 +804,14 @@ export class RecordPermissionsReadService {
     operationTypes,
     transactionScope,
   }: {
-    authContext: WorkspaceAuthContext;
+    authContext: PermissionsAuthContext;
     objectNameSingular: string;
     recordIds: string[];
     operationTypes: ObjectRecordsOperationType[];
     transactionScope?: RecordPermissionTransactionScope;
   }): Promise<Map<ObjectRecordsOperationType, Set<string>>> {
     const workspaceId = authContext.workspace.id;
-    const isSystem = isSystemAuthContext(authContext);
+    const isSystem = authContext.type === 'system';
     const principals = isSystem
       ? undefined
       : await this.principalPermissionsReadService.resolvePermissionsPrincipals(

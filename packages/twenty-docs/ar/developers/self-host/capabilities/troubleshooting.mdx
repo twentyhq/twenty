@@ -4,11 +4,11 @@ title: استكشاف الأخطاء وإصلاحها
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## استكشاف الأخطاء وإصلاحها
+## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
 إذا واجهت أي مشكلة أثناء إعداد البيئة للتطوير، أو ترقية النسخة الخاصة بك، أو استضافتها ذاتيًا، إليك بعض الحلول للمشاكل الشائعة.
 
-### استضافة ذاتية
+### استضافة ذاتية {#self-hosting}
 
 #### التثبيت الأولي ينتج عنه فشل المصادقة على كلمة المرور للمستخدم "بوستجريس"
 
@@ -29,7 +29,7 @@ docker compose down --volumes
 docker compose up -d
 ```
 
-#### تم العثور على فواصل الخط CR [نظام Windows]
+#### تم العثور على فواصل الخط CR [نظام Windows] {#cr-line-breaks-found-windows}
 
 يحدث هذا بسبب أحرف Windows التي تنتهي خط مع تكوين Git الخاص بك. حاول تشغيل:
 
@@ -39,7 +39,7 @@ git config --global core.autocrlf false
 
 ثم قم بحذف المستودع واستنساخه مرة أخرى.
 
-#### مخطط البيانات الوصفية مفقود
+#### مخطط البيانات الوصفية مفقود {#missing-metadata-schema}
 
 أثناء تثبيت Twenty، تحتاج إلى توفير قاعدة بيانات بوستجريس الخاصة بك بالمخططات والإضافات والمستخدمين الصحيحة.
 إذا نجح تشغيل هذا التخصيص، يجب أن تحتوي قاعدة البيانات لديك على المخططات `default` و`metadata`.
@@ -49,11 +49,11 @@ git config --global core.autocrlf false
 
 يجب عليك بناء حزمة '20 البريد الإلكتروني' (npx nx run 20 emails:build') قبل تشغيل تهيئة قاعدة البيانات.
 
-#### حزمة twenty-x مفقودة
+#### حزمة twenty-x مفقودة {#missing-twenty-x-package}
 
 تأكد من تشغيل yarn في الدليل الجذر ثم تشغيل `npx nx server:dev twenty-server`. إذا لم يعمل ذلك، حاول بناء الحزمة المفقودة يدوياً.
 
-#### التحقق من العمليات عند الحفظ لا يعمل
+#### التحقق من العمليات عند الحفظ لا يعمل {#lint-on-save-not-working}
 
 هذا يجب أن يعمل تلقائيًا مع تثبيت إضافة Oxc (`oxc.oxc-vscode`). إذا كان هذا لا يعمل، حاول إضافة هذا إلى إعدادات رمز VS الخاص بك (نطاق حاوية dev):
 
@@ -65,7 +65,7 @@ git config --global core.autocrlf false
 }
 ```
 
-#### أثناء تشغيل `npx nx start` أو `npx nx start 20 front`، يتم إلقاء خطأ خارج الذاكرة
+#### أثناء تشغيل `npx nx start` أو `npx nx start 20 front`، يتم إلقاء خطأ خارج الذاكرة {#while-running-npx-nx-start-or-npx-nx-start-twenty-front-an-out-of-memory-error-is-thrown}
 
 تشغيل الخدمات التي تحتاجها فقط، بدلاً من 'npx nx start`. على سبيل المثال، إذا كنت تعمل على الخادم، قم بتشغيل `npx nx worker twenty-server\` فقط
 
@@ -87,11 +87,11 @@ git config --global core.autocrlf false
 **إذا كان لا يعمل:**
 إعادة تشغيل جهازك يساعد على تنظيف عمليات الشبح.
 
-#### أثناء تشغيل `npx nx start` تظهر سجلات غريبة [0] و [1]
+#### أثناء تشغيل `npx nx start` تظهر سجلات غريبة [0] و [1] {#while-running-npx-nx-start-there-are-weird-0-and-1-in-logs}
 
 هذا متوقع حيث أن الأمر `npx nx start` يقوم بتشغيل المزيد من الأوامر خلف الكواليس
 
-#### لا يتم إرسال الرسائل الإلكترونية
+#### لا يتم إرسال الرسائل الإلكترونية {#no-emails-are-sent}
 
 غالبًا، يكون السبب هو أن "العامل" لا يعمل في الخلفية. حاول التشغيل
 
@@ -99,21 +99,21 @@ git config --global core.autocrlf false
 npx nx worker twenty-server
 ```
 
-#### لا يمكن ربط حساب مايكروسوفت 365 بـ 20
+#### لا يمكن ربط حساب مايكروسوفت 365 بـ 20 {#cannot-connect-my-microsoft-365-account-to-twenty}
 
 غالبًا، يكون السبب في ذلك هو أن المسؤول الخاص بك لم يقم بتمكين رخصة Microsoft 365 لحسابك. تحقق من [https://admin.microsoft.com/](https://admin.microsoft.com/Adminportal/Home).
 
 إذا تلقيت رمز الخطأ `AADSTS50020`، فهذا يعني أنه ربما تستخدم حساب Microsoft شخصي. هذا غير مدعوم حتى الآن. المزيد من المعلومات [هنا](https://learn.microsoft.com/fr-fr/troubleshoot/entra/entra-id/app-integration/error-code-aadsts50020-user-account-identity-provider-does-not-exist)
 
-#### أثناء تشغيل "yarn"، تظهر التحذيرات في وحدة التحكم
+#### أثناء تشغيل "yarn"، تظهر التحذيرات في وحدة التحكم {#while-running-yarn-warnings-appear-in-the-console}
 
 التحذيرات تخبر عن سحب تبعيات إضافية ليست مذكورة صراحة في `package.json`، طالما لم تظهر أي أخطاء تكسر العمل، ينبغي أن يعمل كل شيء كما هو متوقع.
 
-#### عندما يصل مستخدم إلى صفحة تسجيل الدخول، يظهر خطأ حول مستخدم غير مصرح له يحاول الوصول إلى مساحة عمل في السجلات
+#### عندما يصل مستخدم إلى صفحة تسجيل الدخول، يظهر خطأ حول مستخدم غير مصرح له يحاول الوصول إلى مساحة عمل في السجلات {#when-a-user-accesses-the-login-page-an-error-about-an-unauthorized-user-trying-to-access-a-workspace-appears-in-the-logs}
 
 هذا متوقع لأن المستخدم غير مصرح به عند تسجيل الخروج، لأنه لم يتم التحقق من هويته.
 
-#### كيف يمكنك التأكد من عمل العامل الخاص بك؟
+#### كيف يمكنك التأكد من عمل العامل الخاص بك؟ {#how-to-check-if-your-worker-is-running}
 
 * اذهب إلى [webhook-test.com](https://webhook-test.com/) ونسخ **عنوان URL الخاص بك**.
 
@@ -164,7 +164,7 @@ plugins: [
     ],
 ```
 
-#### لوحة الإدارة غير قابلة للوصول
+#### لوحة الإدارة غير قابلة للوصول {#admin-panel-not-accessible}
 
 تشغيل 'UPDATE core."user" مجموعة "canAccessFullAdminPanel" = TRUE WHERE البريد الإلكتروني = 'you@yourdomain.com'؛ في حاوية قاعدة البيانات للحصول على الوصول إلى لوحة المسؤول.
 
@@ -194,9 +194,9 @@ add_header X-Accel-Buffering no always;
 }
 ```
 
-### إنشاء Docker بنقرة واحدة
+### إنشاء Docker بنقرة واحدة {#1-click-docker-compose}
 
-#### غير قادر على تسجيل الدخول
+#### غير قادر على تسجيل الدخول {#unable-to-log-in}
 
 إذا كنت لا تستطيع تسجيل الدخول بعد الإعداد:
 
@@ -213,7 +213,7 @@ add_header X-Accel-Buffering no always;
 
 لاحظ أن أمر "قاعدة البيانات: إعادة الضبط" سيمسح قاعدة البيانات الخاصة بك بالكامل وسيعيد إنشاءها من الصفر.
 
-#### مشاكل الاتصال خلف بروكسي عكسي
+#### مشاكل الاتصال خلف بروكسي عكسي {#connection-issues-behind-a-reverse-proxy}
 
 إذا كنت تستخدم Twenty خلف بروكسي عكسي وواجهت مشاكل في الاتصال:
 
@@ -230,7 +230,7 @@ add_header X-Accel-Buffering no always;
 
    بعد إجراء التغييرات، أعد تشغيل كل من البروكسي العكسي وحاويات Twenty.
 
-#### خطأ عند تحميل صورة - تم رفض الإذن
+#### خطأ عند تحميل صورة - تم رفض الإذن {#error-when-uploading-an-image-permission-denied}
 
 تغيير ملكية مجلد البيانات على المضيف من الجذر إلى مستخدم ومجموعة آخرين يحل هذه المشكلة.
 
@@ -238,7 +238,7 @@ add_header X-Accel-Buffering no always;
 
 شغّل الأمر `yarn command:prod application:rebuild-default-deps` في حاوية twenty-server لديك لإصلاح مشكلة التبعيات المفقودة.
 
-## الحصول على المساعدة
+## الحصول على المساعدة {#getting-help}
 
 إذا واجهت مشكلات لم يتم تغطيتها في هذا الدليل:
 

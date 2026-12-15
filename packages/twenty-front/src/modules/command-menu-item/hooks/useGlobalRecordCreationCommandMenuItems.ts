@@ -17,7 +17,7 @@ export const useGlobalRecordCreationCommandMenuItems = (
     (item) =>
       item.engineComponentKey === EngineComponentKey.CREATE_NEW_RECORD &&
       !isDefined(item.availabilityObjectMetadataId) &&
-      !isDefined(item.availabilityCoreObjectName),
+      !isDefined(item.availabilityNativePageKey),
   );
 
   const hasGlobalRecordCreationCommandTemplate = isDefined(createRecordCommand);

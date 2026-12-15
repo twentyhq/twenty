@@ -88,6 +88,7 @@ export const createStandardNavigationMenuItemFlatMetadata = ({
     nativePageKey: null,
     builtInSectionKey: null,
     visibleItemLimit: null,
+    conditionalAvailability: null,
     icon: null,
     color:
       STANDARD_NAVIGATION_MENU_ITEM_DEFAULT_COLORS[navigationMenuItemName] ??

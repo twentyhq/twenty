@@ -6,7 +6,7 @@ description: Definisci i dati che la tua app aggiunge a uno spazio di lavoro —
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Cosa copre il livello dati
+## Cosa copre il livello dati {#what-the-data-layer-covers}
 
 Il **data layer** di un'app Twenty è l'insieme dei dati che la tua app *aggiunge* a uno spazio di lavoro — i nuovi tipi di record che dichiara, le colonne che aggiunge agli oggetti esistenti e come questi record si collegano tra loro.
 
@@ -27,7 +27,7 @@ Il **data layer** di un'app Twenty è l'insieme dei dati che la tua app *aggiung
 └──────────────────────────────────────────────────┘
 ```
 
-## In questa sezione
+## In questa sezione {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/it/developers/extend/apps/data/objects" img="/images/user-guide/halftone/card-page-objects.svg">
@@ -52,7 +52,7 @@ Il **data layer** di un'app Twenty è l'insieme dei dati che la tua app *aggiung
   </Card>
 </CardGroup>
 
-## Entità in sintesi
+## Entità in sintesi {#entities-at-a-glance}
 
 | Entità                              | Scopo                                                                                                                                   | Definito con                             |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -66,7 +66,7 @@ Il **data layer** di un'app Twenty è l'insieme dei dati che la tua app *aggiung
 
 La CLI rileva questi elementi tramite analisi AST in fase di build, quindi l'organizzazione dei file spetta a te — la convenzione è `src/objects/`, `src/validation-rules/`, `src/fields/`, `src/indexes/`, `src/timeline-activity-types/` e `src/related-record-paths/`. Gli UUID `universalIdentifier` stabili collegano tutto tra le varie distribuzioni.
 
-## Indici (facoltativi)
+## Indici (facoltativi) {#indexes-optional}
 
 Le app possono distribuire indici insieme ai loro oggetti per mantenere veloci le query ricorrenti. Il caso più comune è una colonna di stato o di chiave esterna che leggi spesso.
 
@@ -90,7 +90,7 @@ export default defineIndex({
 });
 ```
 
-### Indici univoci
+### Indici univoci {#unique-indexes}
 
 `defineIndex` accetta `isUnique: true` sia per l'univocità a singola colonna sia per quella multi-colonna. Questa è la primitiva consigliata — `defineField({ isUnique: true })` è deprecata e verrà rimossa in una futura release.
 
@@ -103,14 +103,14 @@ defineIndex({
 });
 ```
 
-### Altri vincoli
+### Altri vincoli {#other-constraints}
 
 * Le clausole `WHERE` parziali restano sotto il controllo dell'amministratore — le app non possono dichiararle.
 * Ogni oggetto è limitato a 10 indici personalizzati (gli indici propri del framework non contano).
 
 Ordina l'array `fields` nel modo in cui Postgres dovrebbe usarlo — la colonna più a sinistra per prima, come in un elenco telefonico. Gli indici non sono gratuiti: ogni scrittura sulla tabella li aggiorna. Aggiungine uno solo quando hai una query che ne ha bisogno.
 
-## Percorsi dei record correlati (opzionale)
+## Percorsi dei record correlati (opzionale) {#related-record-paths-optional}
 
 <Warning>
   I percorsi dei record correlati richiedono il **piano Organization o superiore**, come la

@@ -26,6 +26,7 @@ import {
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
@@ -146,27 +147,7 @@ const isThreadFollowed = async ({
   return participant?.isSubscribed ?? null;
 };
 
-const countThreadOwnerGrants = async ({
-  threadId,
-  workspaceMemberId,
-}: {
-  threadId: string;
-  workspaceMemberId: string;
-}) => {
-  const [{ count }] = await globalThis.testDataSource.query(
-    `SELECT count(*)::int AS count FROM "${WORKSPACE_SCHEMA}"."recordShare"
-     WHERE "recordId" = $1 AND "principalId" = $2 AND "rowCause" = 'OWNER'`,
-    [threadId, workspaceMemberId],
-  );
-
-  return count;
-};
-
 const disownThread = async (threadId: string) => {
-  await globalThis.testDataSource.query(
-    `DELETE FROM "${WORKSPACE_SCHEMA}"."recordShare" WHERE "recordId" = $1`,
-    [threadId],
-  );
   await globalThis.testDataSource.query(
     `DELETE FROM "${WORKSPACE_SCHEMA}"."inboxThreadParticipant" WHERE "threadId" = $1`,
     [threadId],
@@ -199,7 +180,11 @@ const attachThroughRegistry = async ({
     'ToolRegistryService',
   ).resolveAndExecute(
     ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
-    { records: [record] },
+    {
+      records: [
+        { objectName: record.objectNameSingular, recordId: record.recordId },
+      ],
+    },
     { workspaceId, threadId, authContext },
   );
 };
@@ -345,10 +330,6 @@ describe('Agent run conversation should be recorded for the caller', () => {
   afterAll(async () => {
     // the application's own threads have no member who could destroy them through the API
     await globalThis.testDataSource.query(
-      `DELETE FROM "${WORKSPACE_SCHEMA}"."recordShare" WHERE "recordId" = ANY($1)`,
-      [threadIds],
-    );
-    await globalThis.testDataSource.query(
       `DELETE FROM "${WORKSPACE_SCHEMA}"."inboxThread" WHERE id = ANY($1)`,
       [threadIds],
     );
@@ -409,6 +390,16 @@ describe('Agent run conversation should be recorded for the caller', () => {
     );
   });
 
+  it('should give a new thread to the member who runs the agent without a thread key', async () => {
+    const { threadId } = await runAgent({
+      token: globalTestContext.janeApplicationToken,
+    });
+
+    expect(await findThreadOwner(threadId)).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    );
+  });
+
   it('should give the thread to the member the application runs it as', async () => {
     const { threadId } = await runAgent({
       token: globalTestContext.applicationToken,
@@ -444,12 +435,9 @@ describe('Agent run conversation should be recorded for the caller', () => {
     expect(await findThreadOwner(threadId)).toBe(
       WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     );
-    expect(
-      await countThreadOwnerGrants({
-        threadId,
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    ).toBe(1);
+    expect(await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
+      threadId,
+    );
     expect(
       await isThreadFollowed({
         threadId,
@@ -473,12 +461,6 @@ describe('Agent run conversation should be recorded for the caller', () => {
     });
 
     expect(await findThreadOwner(threadId)).toBeNull();
-    expect(
-      await countThreadOwnerGrants({
-        threadId,
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    ).toBe(0);
   });
 
   it('should bring back a thread its owner deleted when they run it again', async () => {

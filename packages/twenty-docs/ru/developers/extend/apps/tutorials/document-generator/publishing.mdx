@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Добавить метаданные маркетплейса
+## Добавить метаданные маркетплейса {#add-marketplace-metadata}
 
 [Конфигурация приложения](/ru/developers/extend/apps/config/application) содержит
 сведения, отображаемые в маркетплейсе: автора, категорию, логотип и ссылки
@@ -42,7 +42,7 @@ export default defineApplication({
 { "keywords": ["twenty-app"] }
 ```
 
-## Добавьте скриншоты в галерею
+## Добавьте скриншоты в галерею {#add-gallery-screenshots}
 
 Страница приложения в маркетплейсе говорит сама за себя благодаря скриншотам. Поместите несколько PNG-файлов в
 `public/gallery/` и укажите их в `galleryImages` — они будут отображаться как галерея
@@ -70,7 +70,7 @@ export default defineApplication({
 Начните с описания ценностного предложения и скриншота, перечислите ключевые функции,
 а затем поместите технические детали ниже основной части страницы.
 
-## Проверьте перед выпуском
+## Проверьте перед выпуском {#check-before-you-ship}
 
 Выполните те же проверки, что и CI:
 
@@ -86,7 +86,7 @@ twenty app plan   # preview the metadata diff
 [Тестирование](/ru/developers/extend/apps/operations/testing) и
 [Синхронизация и восстановление](/ru/developers/extend/apps/operations/sync-and-recovery).
 
-## Публикация
+## Публикация {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -103,7 +103,7 @@ tarball в частный реестр сервера Twenty. Чтобы опу�
 Подробности и контрольный список для выпуска:
 [Публикация](/ru/developers/extend/apps/operations/publishing).
 
-## Вы создали приложение 🎉
+## Вы создали приложение 🎉 {#you-built-an-app-}
 
 За шесть глав вы использовали большую часть возможностей SDK:
 
@@ -116,7 +116,7 @@ tarball в частный реестр сервера Twenty. Чтобы опу�
 Готовое приложение находится по адресу
 [`packages/twenty-apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator).
 
-## Что дальше
+## Что дальше {#where-to-go-next}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ru/developers/extend/apps/data/overview" img="/images/documentation/section-overview-icons-v1/apps-data.svg">

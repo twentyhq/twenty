@@ -1,4 +1,5 @@
 import { CommandMenuItemErrorBoundary } from '@/command-menu-item/display/components/CommandMenuItemErrorBoundary';
+import { CommandPaneNavigatorProvider } from '@/command-menu-item/engine-command/components/CommandPaneNavigatorProvider';
 import { ENGINE_COMPONENT_KEY_COMPONENT_MAP } from '@/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap';
 import { useUnmountCommand } from '@/command-menu-item/engine-command/hooks/useUnmountEngineCommand';
 import { CommandComponentInstanceContext } from '@/command-menu-item/engine-command/states/contexts/CommandComponentInstanceContext';
@@ -27,7 +28,15 @@ export const CommandRunner = () => {
                 shouldReportToSentry
                 onError={() => unmountCommand(commandMenuItemId)}
               >
-                {ENGINE_COMPONENT_KEY_COMPONENT_MAP[context.engineComponentKey]}
+                <CommandPaneNavigatorProvider
+                  sourcePanePage={context.sourcePanePage}
+                >
+                  {
+                    ENGINE_COMPONENT_KEY_COMPONENT_MAP[
+                      context.engineComponentKey
+                    ]
+                  }
+                </CommandPaneNavigatorProvider>
               </CommandMenuItemErrorBoundary>
             </CommandComponentInstanceContext.Provider>
           </ContextStoreComponentInstanceContext.Provider>

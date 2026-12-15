@@ -43,6 +43,7 @@ export type Agent = {
   __typename?: 'Agent';
   applicationId?: Maybe<Scalars['UUID']['output']>;
   avatarColor?: Maybe<Scalars['String']['output']>;
+  avatarFace?: Maybe<Scalars['String']['output']>;
   avatarShape?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['DateTime']['output'];
   description?: Maybe<Scalars['String']['output']>;
@@ -100,8 +101,6 @@ export type AgentChatChannelSummary = {
   assignedToMeCount: Scalars['Int']['output'];
   channelId: Scalars['UUID']['output'];
   doneCount: Scalars['Int']['output'];
-  hasUnreadAssignedToMe: Scalars['Boolean']['output'];
-  hasUnreadOpen: Scalars['Boolean']['output'];
   mentionedCount: Scalars['Int']['output'];
   needsInputCount: Scalars['Int']['output'];
   openCount: Scalars['Int']['output'];
@@ -143,20 +142,6 @@ export enum AgentChatInboxAction {
   UNREAD = 'UNREAD',
   UNSUBSCRIBE = 'UNSUBSCRIBE'
 }
-
-export type AgentChatOpenThreadsSummary = {
-  __typename?: 'AgentChatOpenThreadsSummary';
-  assignedThreadCount: Scalars['Int']['output'];
-  assignedToMeThreadCount: Scalars['Int']['output'];
-  hasUnreadAssignedThread: Scalars['Boolean']['output'];
-  hasUnreadMentionThread: Scalars['Boolean']['output'];
-  hasUnreadOpenThread: Scalars['Boolean']['output'];
-  mentionThreadCount: Scalars['Int']['output'];
-  needsInputThreadCount: Scalars['Int']['output'];
-  openThreadCount: Scalars['Int']['output'];
-  unassignedThreadCount: Scalars['Int']['output'];
-  unreadOpenThreadCount: Scalars['Int']['output'];
-};
 
 export type AgentChatThread = {
   __typename?: 'AgentChatThread';
@@ -526,6 +511,7 @@ export type AppConnection = {
   externalAccountId?: Maybe<Scalars['String']['output']>;
   handle: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  logoUrl?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   providerName: Scalars['String']['output'];
   providerType: Scalars['String']['output'];
@@ -806,6 +792,13 @@ export type ApplicationExportFile = {
   path: Scalars['String']['output'];
 };
 
+export type ApplicationFile = {
+  __typename?: 'ApplicationFile';
+  fileFolder: FileFolder;
+  path: Scalars['String']['output'];
+  sha256?: Maybe<Scalars['String']['output']>;
+};
+
 export type ApplicationFileCompletionError = {
   __typename?: 'ApplicationFileCompletionError';
   fileId: Scalars['UUID']['output'];
@@ -875,6 +868,7 @@ export type ApplicationMonitoring = {
   periodStart: Scalars['DateTime']['output'];
   rateLimitEventCount: Scalars['Int']['output'];
   runCount: Scalars['Int']['output'];
+  subscriptions?: Maybe<ApplicationMonitoringSubscriptions>;
   versions: Array<ApplicationMonitoringVersion>;
 };
 
@@ -923,6 +917,26 @@ export type ApplicationMonitoringLifecycleBucket = {
   upgradeCount: Scalars['Int']['output'];
 };
 
+export type ApplicationMonitoringSubscriptionPrice = {
+  __typename?: 'ApplicationMonitoringSubscriptionPrice';
+  activeSubscriptionCount: Scalars['Int']['output'];
+  amountCents: Scalars['Int']['output'];
+  billedQuantity: Scalars['Int']['output'];
+  label: Scalars['String']['output'];
+  monthlyRecurringRevenueCents: Scalars['Int']['output'];
+  per?: Maybe<ApplicationBillingPriceUnit>;
+  priceUniversalIdentifier: Scalars['String']['output'];
+  trialingSubscriptionCount: Scalars['Int']['output'];
+};
+
+export type ApplicationMonitoringSubscriptions = {
+  __typename?: 'ApplicationMonitoringSubscriptions';
+  activeSubscriptionCount: Scalars['Int']['output'];
+  monthlyRecurringRevenueCents: Scalars['Int']['output'];
+  prices: Array<ApplicationMonitoringSubscriptionPrice>;
+  trialingSubscriptionCount: Scalars['Int']['output'];
+};
+
 export type ApplicationMonitoringVersion = {
   __typename?: 'ApplicationMonitoringVersion';
   activeInstallCount: Scalars['Int']['output'];
@@ -933,21 +947,31 @@ export type ApplicationMonitoringVersion = {
 
 export type ApplicationPendingObjectRecordsPermissions = {
   __typename?: 'ApplicationPendingObjectRecordsPermissions';
+  canCreateAllRecords: Scalars['Boolean']['output'];
+  canDestroyAllRecords: Scalars['Boolean']['output'];
+  canReadAllRecords: Scalars['Boolean']['output'];
+  canSoftDeleteAllRecords: Scalars['Boolean']['output'];
+  canUpdateAllRecords: Scalars['Boolean']['output'];
   objectMetadataId: Scalars['UUID']['output'];
   objectUniversalIdentifier: Scalars['String']['output'];
-  recordsPermissions: Array<ApplicationRecordsPermission>;
 };
 
 export type ApplicationPendingPermissions = {
   __typename?: 'ApplicationPendingPermissions';
+  canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllTools: Scalars['Boolean']['output'];
+  canUpdateAllSettings: Scalars['Boolean']['output'];
   permissionFlagUniversalIdentifiers: Array<Scalars['String']['output']>;
   recordsPermissions: ApplicationPendingRecordsPermissions;
-  settings: Array<ApplicationSettingsPermission>;
 };
 
 export type ApplicationPendingRecordsPermissions = {
   __typename?: 'ApplicationPendingRecordsPermissions';
-  allRecords: Array<ApplicationRecordsPermission>;
+  canCreateAllRecords: Scalars['Boolean']['output'];
+  canDestroyAllRecords: Scalars['Boolean']['output'];
+  canReadAllRecords: Scalars['Boolean']['output'];
+  canSoftDeleteAllRecords: Scalars['Boolean']['output'];
+  canUpdateAllRecords: Scalars['Boolean']['output'];
   objects: Array<ApplicationPendingObjectRecordsPermissions>;
 };
 
@@ -958,14 +982,6 @@ export type ApplicationPreferences = {
   settingsMenuItems: Array<SettingsMenuItem>;
   variables: Array<UserApplicationVariableValue>;
 };
-
-export enum ApplicationRecordsPermission {
-  CAN_CREATE_ALL_RECORDS = 'CAN_CREATE_ALL_RECORDS',
-  CAN_DESTROY_ALL_RECORDS = 'CAN_DESTROY_ALL_RECORDS',
-  CAN_READ_ALL_RECORDS = 'CAN_READ_ALL_RECORDS',
-  CAN_SOFT_DELETE_ALL_RECORDS = 'CAN_SOFT_DELETE_ALL_RECORDS',
-  CAN_UPDATE_ALL_RECORDS = 'CAN_UPDATE_ALL_RECORDS'
-}
 
 export type ApplicationRegistration = {
   __typename?: 'ApplicationRegistration';
@@ -1030,12 +1046,6 @@ export type ApplicationRegistrationVariable = {
   updatedAt: Scalars['DateTime']['output'];
   value?: Maybe<Scalars['String']['output']>;
 };
-
-export enum ApplicationSettingsPermission {
-  CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS = 'CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS',
-  CAN_ACCESS_ALL_TOOLS = 'CAN_ACCESS_ALL_TOOLS',
-  CAN_UPDATE_ALL_SETTINGS = 'CAN_UPDATE_ALL_SETTINGS'
-}
 
 export type ApplicationTokenPair = {
   __typename?: 'ApplicationTokenPair';
@@ -1206,6 +1216,8 @@ export type BarChartData = {
 export type BarChartDataInput = {
   configuration: Scalars['JSON']['input'];
   objectMetadataId: Scalars['UUID']['input'];
+  pageFilterValues?: InputMaybe<Array<PageFilterValueInput>>;
+  widgetId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 /** Display mode for bar charts with secondary grouping */
@@ -1240,6 +1252,20 @@ export type BillingApplicationConnectedAccountOwner = {
   connectedAccountCount: Scalars['Int']['output'];
   userWorkspaceId: Scalars['UUID']['output'];
 };
+
+export type BillingCreditOneTimeTopUp = {
+  __typename?: 'BillingCreditOneTimeTopUp';
+  /** Stripe page where the customer completes a payment that needs their action */
+  hostedInvoiceUrl?: Maybe<Scalars['String']['output']>;
+  status: BillingCreditOneTimeTopUpStatus;
+};
+
+/** Where a one-time credit top-up stands */
+export enum BillingCreditOneTimeTopUpStatus {
+  PAID = 'PAID',
+  PROCESSING = 'PROCESSING',
+  REQUIRES_ACTION = 'REQUIRES_ACTION'
+}
 
 export type BillingCustomer = {
   __typename?: 'BillingCustomer';
@@ -1484,6 +1510,7 @@ export enum CalendarChannelSyncStatus {
 
 export enum CalendarChannelVisibility {
   METADATA = 'METADATA',
+  NONE = 'NONE',
   SHARE_EVERYTHING = 'SHARE_EVERYTHING'
 }
 
@@ -1621,6 +1648,7 @@ export type ClaimableApplicationRegistration = {
 
 export type ClientAiEvaluationModelConfig = {
   __typename?: 'ClientAiEvaluationModelConfig';
+  dataResidency?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   inputCostPerMillionTokens?: Maybe<Scalars['Float']['output']>;
   isAvailable: Scalars['Boolean']['output'];
@@ -1633,6 +1661,7 @@ export type ClientAiEvaluationModelConfig = {
   outputCostPerMillionTokens?: Maybe<Scalars['Float']['output']>;
   providerLabel?: Maybe<Scalars['String']['output']>;
   supportedQuestionTypes: Array<Scalars['String']['output']>;
+  zeroDataRetention?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type ClientAiModelConfig = {
@@ -1727,10 +1756,16 @@ export type CollectionHash = {
 export type CommandMenuItem = {
   __typename?: 'CommandMenuItem';
   applicationId?: Maybe<Scalars['UUID']['output']>;
+  /** @deprecated Use availabilityNativePageKey instead. */
   availabilityCoreObjectName?: Maybe<Scalars['String']['output']>;
+  availabilityNativePageKey?: Maybe<Scalars['String']['output']>;
   availabilityObjectMetadataId?: Maybe<Scalars['UUID']['output']>;
   availabilityType: CommandMenuItemAvailabilityType;
+  conditionalAvailability?: Maybe<Scalars['JSON']['output']>;
+  /** @deprecated Use conditionalAvailability instead */
   conditionalAvailabilityExpression?: Maybe<Scalars['String']['output']>;
+  conditionalPinned?: Maybe<Scalars['JSON']['output']>;
+  /** @deprecated Use conditionalPinned instead */
   conditionalPinnedExpression?: Maybe<Scalars['String']['output']>;
   coreWorkflowVersionId?: Maybe<Scalars['UUID']['output']>;
   createdAt: Scalars['DateTime']['output'];
@@ -1841,6 +1876,7 @@ export type CreateAgentChatChannelInput = {
 
 export type CreateAgentInput = {
   avatarColor?: InputMaybe<Scalars['String']['input']>;
+  avatarFace?: InputMaybe<Scalars['String']['input']>;
   avatarShape?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
@@ -1920,7 +1956,7 @@ export type CreateCalendarEventOutput = {
 };
 
 export type CreateCommandMenuItemInput = {
-  availabilityCoreObjectName?: InputMaybe<Scalars['String']['input']>;
+  availabilityNativePageKey?: InputMaybe<Scalars['String']['input']>;
   availabilityObjectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   availabilityType?: InputMaybe<CommandMenuItemAvailabilityType>;
   conditionalAvailabilityExpression?: InputMaybe<Scalars['String']['input']>;
@@ -2036,6 +2072,7 @@ export type CreateNavigationMenuItemInput = {
   agentId?: InputMaybe<Scalars['UUID']['input']>;
   builtInSectionKey?: InputMaybe<Scalars['String']['input']>;
   color?: InputMaybe<Scalars['String']['input']>;
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['UUID']['input']>;
   link?: InputMaybe<Scalars['String']['input']>;
@@ -2190,6 +2227,7 @@ export type CreateViewFieldGroupInput = {
 
 export type CreateViewFieldInput = {
   aggregateOperation?: InputMaybe<AggregateOperations>;
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   fieldMetadataId: Scalars['UUID']['input'];
   id?: InputMaybe<Scalars['UUID']['input']>;
   isCanonical?: InputMaybe<Scalars['Boolean']['input']>;
@@ -2787,26 +2825,23 @@ export type FeatureFlag = {
 
 export enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED',
-  IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED = 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED',
-  IS_AI_CHAT_COMPONENT_BUILDER_ENABLED = 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
-  IS_APPLICATION_GRANT_APPROVAL_ENABLED = 'IS_APPLICATION_GRANT_APPROVAL_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
+  IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
-  IS_CUSTOMIZABLE_SIDEBAR_ENABLED = 'IS_CUSTOMIZABLE_SIDEBAR_ENABLED',
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
-  IS_FORMULA_FIELD_ENABLED = 'IS_FORMULA_FIELD_ENABLED',
-  IS_INBOX_OBJECT_NAMING_ENABLED = 'IS_INBOX_OBJECT_NAMING_ENABLED',
+  IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
-  IS_LOOKUP_COLUMNS_ENABLED = 'IS_LOOKUP_COLUMNS_ENABLED',
+  IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED = 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED',
+  IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
   IS_MCP_SERVERS_ENABLED = 'IS_MCP_SERVERS_ENABLED',
+  IS_METADATA_SHARING_ENABLED = 'IS_METADATA_SHARING_ENABLED',
   IS_PRIVATE_RECORDS_ENABLED = 'IS_PRIVATE_RECORDS_ENABLED',
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
-  IS_SETTINGS_SEARCH_ENABLED = 'IS_SETTINGS_SEARCH_ENABLED',
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+  IS_SETTINGS_FORM_AI_ENABLED = 'IS_SETTINGS_FORM_AI_ENABLED'
 }
 
 export type Field = {
@@ -3254,10 +3289,80 @@ export type Impersonate = {
   workspace: WorkspaceUrlsAndId;
 };
 
+export type InboxAttention = {
+  __typename?: 'InboxAttention';
+  channels: Array<InboxChannelAttention>;
+  directMessages: Array<InboxDirectMessageAttention>;
+  total: InboxAttentionCount;
+  triage: InboxAttentionCount;
+  triageCounts: InboxTriageCounts;
+};
+
+export type InboxAttentionCount = {
+  __typename?: 'InboxAttentionCount';
+  count: Scalars['Int']['output'];
+  level: InboxAttentionLevel;
+};
+
+export enum InboxAttentionLevel {
+  GRAY = 'GRAY',
+  NONE = 'NONE',
+  RED = 'RED'
+}
+
+export type InboxAttentionPreferences = {
+  __typename?: 'InboxAttentionPreferences';
+  member: Array<InboxPreference>;
+};
+
+export type InboxChannelAttention = {
+  __typename?: 'InboxChannelAttention';
+  channelId: Scalars['UUID']['output'];
+  count: Scalars['Int']['output'];
+  level: InboxAttentionLevel;
+};
+
+export type InboxDirectMessageAttention = {
+  __typename?: 'InboxDirectMessageAttention';
+  level: InboxAttentionLevel;
+  threadId: Scalars['UUID']['output'];
+};
+
+export type InboxPreference = {
+  __typename?: 'InboxPreference';
+  badge?: Maybe<InboxAttentionLevel>;
+  key: InboxPreferenceKey;
+  push?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type InboxPreferenceInput = {
+  badge?: InputMaybe<InboxAttentionLevel>;
+  key: InboxPreferenceKey;
+  push?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export enum InboxPreferenceKey {
+  ASSIGNED = 'ASSIGNED',
+  ASSIGNED_INPUT = 'ASSIGNED_INPUT',
+  DIRECT_MESSAGE = 'DIRECT_MESSAGE',
+  FOLLOWED = 'FOLLOWED',
+  MENTION = 'MENTION'
+}
+
 export type InboxThreadRecordInput = {
   objectNameSingular: Scalars['String']['input'];
   recordId: Scalars['UUID']['input'];
   threadId: Scalars['UUID']['input'];
+};
+
+export type InboxTriageCounts = {
+  __typename?: 'InboxTriageCounts';
+  assignedCount: Scalars['Int']['output'];
+  assignedToMeCount: Scalars['Int']['output'];
+  mentionedCount: Scalars['Int']['output'];
+  needsInputCount: Scalars['Int']['output'];
+  openCount: Scalars['Int']['output'];
+  unassignedCount: Scalars['Int']['output'];
 };
 
 export type Index = {
@@ -3411,6 +3516,8 @@ export type LineChartData = {
 export type LineChartDataInput = {
   configuration: Scalars['JSON']['input'];
   objectMetadataId: Scalars['UUID']['input'];
+  pageFilterValues?: InputMaybe<Array<PageFilterValueInput>>;
+  widgetId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 export type LineChartDataPoint = {
@@ -3729,6 +3836,7 @@ export enum MessageChannelType {
 
 export enum MessageChannelVisibility {
   METADATA = 'METADATA',
+  NONE = 'NONE',
   SHARE_EVERYTHING = 'SHARE_EVERYTHING',
   SUBJECT = 'SUBJECT'
 }
@@ -3809,6 +3917,19 @@ export enum MetadataEventAction {
   DELETED = 'DELETED',
   UPDATED = 'UPDATED'
 }
+
+export type MetadataShareDto = {
+  __typename?: 'MetadataShareDTO';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['UUID']['output'];
+  sharedWithRoleId?: Maybe<Scalars['UUID']['output']>;
+  sharedWithUserWorkspaceId?: Maybe<Scalars['UUID']['output']>;
+};
+
+export type MetadataSharingDto = {
+  __typename?: 'MetadataSharingDTO';
+  shares: Array<MetadataShareDto>;
+};
 
 export type MetadataTranslation = {
   __typename?: 'MetadataTranslation';
@@ -4052,20 +4173,24 @@ export type Mutation = {
   installApplication: Application;
   /** @deprecated Use installApplication instead */
   installMarketplaceApp: Scalars['Boolean']['output'];
+  /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   markAgentChatThreadAsDoneInChannel: Scalars['Boolean']['output'];
   markAppChannelThreadAsRead: Scalars['Boolean']['output'];
   moveAgentChatThreadToChannel: Scalars['Boolean']['output'];
   openDirectMessage: Scalars['UUID']['output'];
   prepareGettingStartedWorkflow: GettingStartedWorkflow;
+  purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp;
   refreshEnterpriseValidityToken: Scalars['Boolean']['output'];
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDto;
   removeAgentChatMessageReaction: Array<AgentMessageReactionSummary>;
+  removeMetadataShare: MetadataSharingDto;
   removeQueryFromEventStream: Scalars['Boolean']['output'];
   removeRecordShare: RecordSharingDto;
   removeRoleFromAgent: Scalars['Boolean']['output'];
   renewApplicationToken: ApplicationTokenPair;
   /** @deprecated Refresh tokens are no longer issued; this is removed once the last one expires. */
   renewToken: AuthTokens;
+  /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   reopenAgentChatThreadInChannel: Scalars['Boolean']['output'];
   reportAppConnectionAuthFailure: Scalars['Boolean']['output'];
   resendEmailVerificationToken: ResendEmailVerificationToken;
@@ -4088,6 +4213,7 @@ export type Mutation = {
   runAgent: RunAgentResult;
   runApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
+  runSettingsFormAi: SettingsFormAiResult;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
   sendAppChannelMessage: SendAppChannelMessageOutput;
   sendChatMessage: SendChatMessageResult;
@@ -4100,6 +4226,8 @@ export type Mutation = {
   setApplicationPrimaryPublicDomain: PublicDomain;
   setBillingPartnerCode: BillingPartnerCode;
   setEnterpriseKey: EnterpriseLicenseInfoDto;
+  setInboxAttentionPreferences: UserWorkspace;
+  setMetadataShare: MetadataSharingDto;
   setRecordPrivate: RecordSharingDto;
   setRecordShare: RecordSharingDto;
   setResourceCreditSubscriptionPrice: BillingUpdate;
@@ -4109,6 +4237,7 @@ export type Mutation = {
   signUpInNewWorkspace: SignUp;
   signUpInWorkspace: SignUp;
   skipSyncEmailOnboardingStep: OnboardingStepSuccess;
+  /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   snoozeAgentChatThreadInChannel: Scalars['Boolean']['output'];
   startAppChannelConversation: SendAppChannelMessageOutput;
   startChannelSync: ChannelSyncSuccess;
@@ -4134,6 +4263,7 @@ export type Mutation = {
   triggerUpgradeApplication: TriggerUpgradeApplicationResult;
   uninstallApplication: Scalars['Boolean']['output'];
   updateAgentChatChannel: AgentChatChannel;
+  updateAgentChatThreadChannelInboxState: Scalars['Boolean']['output'];
   updateAgentChatThreadInboxState: Array<AgentChatThreadParticipant>;
   updateApiKey?: Maybe<ApiKey>;
   updateAppMessageChannel: MessageChannel;
@@ -5047,9 +5177,22 @@ export type MutationPrepareGettingStartedWorkflowArgs = {
 };
 
 
+export type MutationPurchaseCreditOneTimeTopUpArgs = {
+  creditAmount: Scalars['Int']['input'];
+  idempotencyKey: Scalars['UUID']['input'];
+};
+
+
 export type MutationRemoveAgentChatMessageReactionArgs = {
   emoji: Scalars['String']['input'];
   messageId: Scalars['UUID']['input'];
+};
+
+
+export type MutationRemoveMetadataShareArgs = {
+  metadata: ShareableMetadataInput;
+  sharedWithRoleId?: InputMaybe<Scalars['UUID']['input']>;
+  sharedWithUserWorkspaceId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 
@@ -5177,6 +5320,11 @@ export type MutationRunMyApplicationHealthCheckArgs = {
 };
 
 
+export type MutationRunSettingsFormAiArgs = {
+  input: RunSettingsFormAiInput;
+};
+
+
 export type MutationSaveImapSmtpCaldavAccountArgs = {
   connectionParameters: EmailAccountConnectionParameters;
   handle: Scalars['String']['input'];
@@ -5198,6 +5346,7 @@ export type MutationSendChatMessageArgs = {
   mentionedWorkspaceMemberIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
   messageId: Scalars['UUID']['input'];
   modelId?: InputMaybe<Scalars['String']['input']>;
+  quotedMessageId?: InputMaybe<Scalars['UUID']['input']>;
   recipientWorkspaceMemberIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
   shouldAssistantReply?: InputMaybe<Scalars['Boolean']['input']>;
   text: Scalars['String']['input'];
@@ -5249,6 +5398,18 @@ export type MutationSetBillingPartnerCodeArgs = {
 
 export type MutationSetEnterpriseKeyArgs = {
   enterpriseKey: Scalars['String']['input'];
+};
+
+
+export type MutationSetInboxAttentionPreferencesArgs = {
+  input: SetInboxAttentionPreferencesInput;
+};
+
+
+export type MutationSetMetadataShareArgs = {
+  metadata: ShareableMetadataInput;
+  sharedWithRoleId?: InputMaybe<Scalars['UUID']['input']>;
+  sharedWithUserWorkspaceId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 
@@ -5417,6 +5578,13 @@ export type MutationUninstallApplicationArgs = {
 export type MutationUpdateAgentChatChannelArgs = {
   channelId: Scalars['UUID']['input'];
   input: UpdateAgentChatChannelInput;
+};
+
+
+export type MutationUpdateAgentChatThreadChannelInboxStateArgs = {
+  action: AgentChatInboxAction;
+  snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
+  threadIds: Array<Scalars['UUID']['input']>;
 };
 
 
@@ -5634,6 +5802,7 @@ export type MutationUpdateUserCreditsFallbackArgs = {
 
 export type MutationUpdateUserEmailArgs = {
   newEmail: Scalars['String']['input'];
+  otp?: InputMaybe<Scalars['String']['input']>;
   verifyEmailRedirectPath?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -5823,6 +5992,7 @@ export type NavigationMenuItem = {
   applicationId?: Maybe<Scalars['UUID']['output']>;
   builtInSectionKey?: Maybe<Scalars['String']['output']>;
   color?: Maybe<Scalars['String']['output']>;
+  conditionalAvailability?: Maybe<Scalars['JSON']['output']>;
   createdAt: Scalars['DateTime']['output'];
   /** @deprecated Use parentId instead. */
   folderId?: Maybe<Scalars['UUID']['output']>;
@@ -6087,6 +6257,12 @@ export enum OpenRecordIn {
   SPLIT_VIEW = 'SPLIT_VIEW'
 }
 
+export type PageFilterValueInput = {
+  operand: ViewFilterOperand;
+  pageLayoutFilterId: Scalars['UUID']['input'];
+  value: Scalars['String']['input'];
+};
+
 export type PageInfo = {
   __typename?: 'PageInfo';
   /** The cursor of the last returned record. */
@@ -6115,16 +6291,19 @@ export type PageLayout = {
   type: PageLayoutType;
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
+  width: PageLayoutWidth;
 };
 
 export type PageLayoutFilter = {
   __typename?: 'PageLayoutFilter';
   bindings: Array<PageLayoutFilterBinding>;
   defaultValue?: Maybe<PageLayoutFilterDefaultValue>;
+  fieldMetadataId?: Maybe<Scalars['UUID']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   label: Scalars['String']['output'];
   position: Scalars['Float']['output'];
+  targetObjectMetadataId?: Maybe<Scalars['UUID']['output']>;
   type: PageLayoutFilterType;
 };
 
@@ -6147,7 +6326,10 @@ export type PageLayoutFilterDefaultValueInput = {
 };
 
 export enum PageLayoutFilterType {
-  DATE = 'DATE'
+  DATE = 'DATE',
+  NUMBER = 'NUMBER',
+  RELATION = 'RELATION',
+  SELECT = 'SELECT'
 }
 
 export type PageLayoutTab = {
@@ -6243,6 +6425,12 @@ export type PageLayoutWidgetVerticalListPosition = {
   layoutMode: PageLayoutTabLayoutMode;
 };
 
+export enum PageLayoutWidth {
+  FULL = 'FULL',
+  NARROW = 'NARROW',
+  WIDE = 'WIDE'
+}
+
 export type PathCommandMenuItemPayload = {
   __typename?: 'PathCommandMenuItemPayload';
   path: Scalars['String']['output'];
@@ -6300,6 +6488,7 @@ export type PieChartConfiguration = {
   configurationType: WidgetConfigurationType;
   dateGranularity?: Maybe<ObjectRecordGroupByDateGranularity>;
   description?: Maybe<Scalars['String']['output']>;
+  displayCategoryLabel?: Maybe<Scalars['Boolean']['output']>;
   displayDataLabel?: Maybe<Scalars['Boolean']['output']>;
   displayLegend?: Maybe<Scalars['Boolean']['output']>;
   filter?: Maybe<Scalars['JSON']['output']>;
@@ -6317,6 +6506,7 @@ export type PieChartConfiguration = {
 
 export type PieChartData = {
   __typename?: 'PieChartData';
+  centerMetricRawValue?: Maybe<Scalars['String']['output']>;
   data: Array<PieChartDataItem>;
   formattedToRawLookup: Scalars['JSON']['output'];
   hasTooManyGroups: Scalars['Boolean']['output'];
@@ -6328,6 +6518,8 @@ export type PieChartData = {
 export type PieChartDataInput = {
   configuration: Scalars['JSON']['input'];
   objectMetadataId: Scalars['UUID']['input'];
+  pageFilterValues?: InputMaybe<Array<PageFilterValueInput>>;
+  widgetId?: InputMaybe<Scalars['UUID']['input']>;
 };
 
 export type PieChartDataItem = {
@@ -6446,7 +6638,6 @@ export type Query = {
   agentChatChannelSummaries: Array<AgentChatChannelSummary>;
   agentChatChannelThreadIds: AgentChatChannelThreadIds;
   agentChatChannels: Array<AgentChatChannel>;
-  agentChatOpenThreadsSummary: AgentChatOpenThreadsSummary;
   agentRunInsights: AgentRunInsights;
   agentRunSummaries: Array<AgentRunSummary>;
   agentRuns: Array<AgentRun>;
@@ -6471,6 +6662,7 @@ export type Query = {
   billingPortalSession: BillingSession;
   calendarChannels: Array<PublicCalendarChannel>;
   callRecordingIdForCalendarEvent?: Maybe<Scalars['UUID']['output']>;
+  callRecordingIdForCall?: Maybe<Scalars['UUID']['output']>;
   chatMessages: Array<AgentMessage>;
   chatStreamCatchupChunks: ChatStreamCatchupChunks;
   chatThread: AgentChatThread;
@@ -6491,6 +6683,7 @@ export type Query = {
   exportApplication: ApplicationExport;
   field: Field;
   fields: FieldConnection;
+  findApplicationFiles: Array<ApplicationFile>;
   findApplicationPendingDeferredOperationCount: Scalars['Int']['output'];
   findApplicationRegistrationByClientId?: Maybe<PublicApplicationRegistration>;
   findApplicationRegistrationByUniversalIdentifier?: Maybe<ApplicationRegistration>;
@@ -6563,6 +6756,7 @@ export type Query = {
   gettingStartedProgress: GettingStartedProgress;
   gettingStartedWorkflowPreviews: Array<GettingStartedWorkflowPreview>;
   githubClaimAuthorizationUrl: Scalars['String']['output'];
+  inboxAttention: InboxAttention;
   isApplicationStopped: Scalars['Boolean']['output'];
   lineChartData: LineChartData;
   /** @deprecated Use billingPlans instead. */
@@ -6570,6 +6764,7 @@ export type Query = {
   mcpServer?: Maybe<McpServer>;
   mcpServers: Array<McpServer>;
   messageSuppressions: MessageSuppressionList;
+  metadataSharing: MetadataSharingDto;
   metadataTranslations: Array<MetadataTranslation>;
   minimalMetadata: MinimalMetadata;
   mostlyEmptyFieldMetadataIds: Array<Scalars['UUID']['output']>;
@@ -6708,6 +6903,11 @@ export type QueryCallRecordingIdForCalendarEventArgs = {
 };
 
 
+export type QueryCallRecordingIdForCallArgs = {
+  callId: Scalars['UUID']['input'];
+};
+
+
 export type QueryChatMessagesArgs = {
   agentUniversalIdentifier?: InputMaybe<Scalars['UUID']['input']>;
   threadId?: InputMaybe<Scalars['UUID']['input']>;
@@ -6786,6 +6986,11 @@ export type QueryFieldArgs = {
 export type QueryFieldsArgs = {
   filter?: FieldFilter;
   paging?: CursorPaging;
+};
+
+
+export type QueryFindApplicationFilesArgs = {
+  applicationUniversalIdentifier: Scalars['String']['input'];
 };
 
 
@@ -7071,6 +7276,11 @@ export type QueryMcpServerArgs = {
 
 export type QueryMessageSuppressionsArgs = {
   input: FindMessageSuppressionsInput;
+};
+
+
+export type QueryMetadataSharingArgs = {
+  metadata: ShareableMetadataInput;
 };
 
 
@@ -7551,6 +7761,14 @@ export type RunAgentThreadInput = {
   title?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type RunSettingsFormAiInput = {
+  form: Scalars['JSON']['input'];
+  formType: SettingsFormAiFormType;
+  messages: Array<RunAgentMessageInput>;
+  modelId?: InputMaybe<Scalars['String']['input']>;
+  runId: Scalars['UUID']['input'];
+};
+
 export type SsoConnection = {
   __typename?: 'SSOConnection';
   id: Scalars['UUID']['output'];
@@ -7666,6 +7884,7 @@ export type SendEmailViaDomainOutput = {
 };
 
 export type SendInboxMessageInput = {
+  assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
   idempotencyKey: Scalars['String']['input'];
   inboxChannelUniversalIdentifier?: InputMaybe<Scalars['UUID']['input']>;
   text: Scalars['String']['input'];
@@ -7722,6 +7941,27 @@ export type SetAppKeyValueInput = {
   value?: InputMaybe<Scalars['JSON']['input']>;
 };
 
+export type SetInboxAttentionPreferencesInput = {
+  preferences: Array<InboxPreferenceInput>;
+};
+
+export enum SettingsFormAiFormType {
+  FIELD = 'FIELD',
+  OBJECT = 'OBJECT',
+  VALIDATION_RULE = 'VALIDATION_RULE'
+}
+
+export type SettingsFormAiResult = {
+  __typename?: 'SettingsFormAiResult';
+  error?: Maybe<Scalars['String']['output']>;
+  formUpdate: Scalars['JSON']['output'];
+  object?: Maybe<Scalars['JSON']['output']>;
+  runId: Scalars['UUID']['output'];
+  success: Scalars['Boolean']['output'];
+  text?: Maybe<Scalars['String']['output']>;
+  usage: AiRunUsage;
+};
+
 export type SettingsMenuItem = {
   __typename?: 'SettingsMenuItem';
   applicationId: Scalars['UUID']['output'];
@@ -7766,6 +8006,15 @@ export type SetupSso = {
   status: SsoIdentityProviderStatus;
   type: IdentityProviderType;
 };
+
+export type ShareableMetadataInput = {
+  metadataId: Scalars['UUID']['input'];
+  metadataName: ShareableMetadataName;
+};
+
+export enum ShareableMetadataName {
+  WORKFLOW = 'WORKFLOW'
+}
 
 export type SignUp = {
   __typename?: 'SignUp';
@@ -8121,6 +8370,7 @@ export type UpdateAgentChatChannelInput = {
 
 export type UpdateAgentInput = {
   avatarColor?: InputMaybe<Scalars['String']['input']>;
+  avatarFace?: InputMaybe<Scalars['String']['input']>;
   avatarShape?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
@@ -8192,7 +8442,7 @@ export type UpdateCalendarChannelInputUpdates = {
 };
 
 export type UpdateCommandMenuItemInput = {
-  availabilityCoreObjectName?: InputMaybe<Scalars['String']['input']>;
+  availabilityNativePageKey?: InputMaybe<Scalars['String']['input']>;
   availabilityObjectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   availabilityType?: InputMaybe<CommandMenuItemAvailabilityType>;
   engineComponentKey?: InputMaybe<EngineComponentKey>;
@@ -8256,7 +8506,6 @@ export type UpdateGettingStartedInput = {
 };
 
 export type UpdateInboxNotificationSettingsInput = {
-  inboxNotificationLevel: Scalars['String']['input'];
   isInboxNotificationPreviewEnabled: Scalars['Boolean']['input'];
 };
 
@@ -8331,6 +8580,7 @@ export type UpdateMessageFoldersInput = {
 
 export type UpdateNavigationMenuItemInput = {
   color?: InputMaybe<Scalars['String']['input']>;
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   link?: InputMaybe<Scalars['String']['input']>;
@@ -8387,10 +8637,12 @@ export type UpdatePageLayoutFilterBindingInput = {
 export type UpdatePageLayoutFilterInput = {
   bindings?: InputMaybe<Array<UpdatePageLayoutFilterBindingInput>>;
   defaultValue?: InputMaybe<PageLayoutFilterDefaultValueInput>;
+  fieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['UUID']['input'];
   label: Scalars['String']['input'];
   position: Scalars['Float']['input'];
+  targetObjectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   type: PageLayoutFilterType;
 };
 
@@ -8420,8 +8672,6 @@ export type UpdatePageLayoutTabWithWidgetsInput = {
 
 export type UpdatePageLayoutWidgetInput = {
   conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
-  conditionalAvailabilityExpression?: InputMaybe<Scalars['String']['input']>;
-  conditionalDisplay?: InputMaybe<Scalars['JSON']['input']>;
   configuration?: InputMaybe<Scalars['JSON']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
@@ -8433,8 +8683,6 @@ export type UpdatePageLayoutWidgetInput = {
 
 export type UpdatePageLayoutWidgetWithIdInput = {
   conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
-  conditionalAvailabilityExpression?: InputMaybe<Scalars['String']['input']>;
-  conditionalDisplay?: InputMaybe<Scalars['JSON']['input']>;
   configuration?: InputMaybe<Scalars['JSON']['input']>;
   id: Scalars['UUID']['input'];
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
@@ -8554,6 +8802,7 @@ export type UpdateViewFieldInput = {
 
 export type UpdateViewFieldInputUpdates = {
   aggregateOperation?: InputMaybe<AggregateOperations>;
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   isVisible?: InputMaybe<Scalars['Boolean']['input']>;
   label?: InputMaybe<Scalars['String']['input']>;
   position?: InputMaybe<Scalars['Float']['input']>;
@@ -8715,6 +8964,7 @@ export type UpsertFieldPermissionsInput = {
 };
 
 export type UpsertFieldsWidgetFieldInput = {
+  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   /** The id of the field metadata. Used to create a new view field when viewFieldId is not provided. */
   fieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   isVisible: Scalars['Boolean']['input'];
@@ -8898,6 +9148,7 @@ export enum UsageOperationType {
   CODE_EXECUTION = 'CODE_EXECUTION',
   EMAIL_SEND = 'EMAIL_SEND',
   MESSAGE_CAMPAIGN_SEND = 'MESSAGE_CAMPAIGN_SEND',
+  MESSAGE_CAMPAIGN_TEST_SEND = 'MESSAGE_CAMPAIGN_TEST_SEND',
   RECORD_WRITE = 'RECORD_WRITE',
   STORAGE_FILE = 'STORAGE_FILE',
   SUBSCRIPTION = 'SUBSCRIPTION',
@@ -9075,6 +9326,8 @@ export type UserWorkspace = {
   createdAt: Scalars['DateTime']['output'];
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['UUID']['output'];
+  inboxAttentionPreferences: InboxAttentionPreferences;
+  /** @deprecated Use inboxAttentionPreferences instead. */
   inboxNotificationLevel?: Maybe<Scalars['String']['output']>;
   isImpersonating?: Maybe<Scalars['Boolean']['output']>;
   isInboxNotificationPreviewEnabled?: Maybe<Scalars['Boolean']['output']>;
@@ -9198,6 +9451,7 @@ export type ViewField = {
   __typename?: 'ViewField';
   aggregateOperation?: Maybe<AggregateOperations>;
   applicationId: Scalars['UUID']['output'];
+  conditionalAvailability?: Maybe<Scalars['JSON']['output']>;
   createdAt: Scalars['DateTime']['output'];
   fieldMetadataId: Scalars['UUID']['output'];
   id: Scalars['UUID']['output'];
@@ -9612,6 +9866,7 @@ export enum WorkspaceActivationStatus {
   INACTIVE = 'INACTIVE',
   ONGOING_CREATION = 'ONGOING_CREATION',
   PENDING_CREATION = 'PENDING_CREATION',
+  PRE_CREATED = 'PRE_CREATED',
   SUSPENDED = 'SUSPENDED'
 }
 

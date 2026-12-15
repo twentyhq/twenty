@@ -14,7 +14,10 @@ import {
   isNonEmptyArray,
 } from 'twenty-shared/utils';
 
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import { withWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
+import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { AgentChatAssistantParticipationService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-assistant-participation.service';
 import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
@@ -35,6 +38,7 @@ import { type AgentChatMemberMessageResult } from 'src/engine/metadata-modules/a
 import { type AgentChatMemberMessageSendArguments } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-member-message-send-arguments.type';
 import { type AgentChatPreparedMemberMessage } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-prepared-member-message.type';
 import { isAgentChatDirectMessageAddressedWithinPair } from 'src/engine/metadata-modules/ai/ai-chat/utils/is-agent-chat-direct-message-addressed-within-pair.util';
+import { isMessageReachingOtherMembers } from 'src/engine/metadata-modules/ai/ai-chat/utils/is-message-reaching-other-members.util';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import {
@@ -62,10 +66,47 @@ export class AgentChatMemberMessageSenderService {
     private readonly replyPolicyService: AgentChatReplyPolicyService,
     private readonly agentChatService: AgentChatService,
     private readonly memberMessageReplayService: AgentChatMemberMessageReplayService,
+    private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
   ) {}
 
-  async sendMemberMessage({
+  async sendMemberMessage(
+    args: AgentChatMemberMessageSendArguments,
+  ): Promise<AgentChatMemberMessageResult> {
+    const { actor, callerAuthContext, target } = args;
+    const application = isUserAuthContext(callerAuthContext)
+      ? callerAuthContext.application
+      : undefined;
+
+    if (
+      !isDefined(application) ||
+      isMessageReachingOtherMembers(args) ||
+      (await this.chatThreadService.hasThread({
+        workspaceId: actor.workspaceId,
+        threadId: target.threadId,
+      }))
+    ) {
+      return this.sendMessage(args);
+    }
+
+    const memberAuthContext =
+      await this.userWorkspaceAuthContextService.resolve({
+        workspaceId: actor.workspaceId,
+        userWorkspaceId: actor.userWorkspaceId,
+        applicationId: null,
+      });
+
+    return withWorkspaceAuthContext(memberAuthContext, () =>
+      this.sendMessage({
+        ...args,
+        actor: { ...actor, applicationId: application.id },
+        callerAuthContext: memberAuthContext,
+      }),
+    );
+  }
+
+  private async sendMessage({
     actor,
+    callerAuthContext,
     target,
     message,
     addressing,
@@ -86,21 +127,31 @@ export class AgentChatMemberMessageSenderService {
         workspaceId: actor.workspaceId,
         message,
       });
+    const quotedMessageRecipient =
+      !assistant.isMentioned && isDefined(message.quotedMessageId)
+        ? await this.agentChatService.getQuotedMessageRecipient({
+            ...threadAccess,
+            messageId: message.quotedMessageId,
+          })
+        : null;
+    const isAssistantMentioned =
+      assistant.isMentioned || quotedMessageRecipient === 'assistant';
 
     const shouldValidateRecipients =
       !assistant.isInitiallyIncluded &&
-      !assistant.isMentioned &&
+      !isAssistantMentioned &&
       !isDefined(target.channelId) &&
       (isNonEmptyArray(addressing.initialRecipientWorkspaceMemberIds) ||
         isNonEmptyArray(addressing.mentionedWorkspaceMemberIds));
     const createdThread = await this.chatThreadService.createThreadIfMissing({
       ...threadAccess,
-      isAssistantMentioned: assistant.isMentioned,
+      isAssistantMentioned,
       isInitialAssistantParticipant: assistant.isInitiallyIncluded,
       mentionedWorkspaceMemberIds: addressing.mentionedWorkspaceMemberIds,
       recipientWorkspaceMemberIds:
         addressing.initialRecipientWorkspaceMemberIds,
       channelId: target.channelId ?? undefined,
+      callerAuthContext,
       shouldApplyAssistantParticipation: false,
       shouldValidateRecipients,
       isReplyRequested: assistant.isReplyRequested,
@@ -125,16 +176,6 @@ export class AgentChatMemberMessageSenderService {
     const messageAddressing = { ...addressing };
 
     if (isDirectMessage) {
-      const isDirectMessageIdentityEnabled =
-        await this.featureFlagService.isFeatureEnabled(
-          FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
-          actor.workspaceId,
-        );
-
-      if (!isDirectMessageIdentityEnabled) {
-        return throwAgentChatThreadNotFound();
-      }
-
       if (
         !isAgentChatDirectMessageAddressedWithinPair({
           thread: writableThread,
@@ -169,6 +210,7 @@ export class AgentChatMemberMessageSenderService {
             ...threadAccess,
             thread: writableThread,
             channelId: target.channelId,
+            callerAuthContext,
           })
         : writableThread;
 
@@ -179,7 +221,7 @@ export class AgentChatMemberMessageSenderService {
         workspaceMemberId: actor.workspaceMemberId,
         thread,
         isInitialMessage,
-        isAssistantMentioned: assistant.isMentioned,
+        isAssistantMentioned,
         isInitialAssistantParticipant: assistant.isInitiallyIncluded,
         mentionedWorkspaceMemberIds:
           messageAddressing.mentionedWorkspaceMemberIds,
@@ -193,6 +235,8 @@ export class AgentChatMemberMessageSenderService {
       participation,
       isInboxEnabled,
       isDirectMessage,
+      ...messageAddressing,
+      isReplyToTeammate: quotedMessageRecipient === 'teammate',
       text: message.text,
     };
 
@@ -252,7 +296,7 @@ export class AgentChatMemberMessageSenderService {
         isInboxEnabled || isDirectMessage ? messageAddressing : undefined,
       participation,
       assistantReplyContext: {
-        isAssistantMentioned: assistant.isMentioned,
+        isAssistantMentioned,
         isDirectAssistantChat:
           replyDecision === AgentChatReplyDecision.ASSISTANT_CHAT_REPLY,
       },

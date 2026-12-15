@@ -90,6 +90,14 @@ const buildLayoutInput = ({
   tabs: [{ id: tabId, title: 'Overview', position: 0, widgets }],
 });
 
+const buildRelationFilter = (targetObjectMetadataId: string) => ({
+  id: v4(),
+  label: 'Owner',
+  position: 0,
+  type: PageLayoutFilterType.RELATION,
+  targetObjectMetadataId,
+});
+
 const buildDateFilter = () => ({
   id: v4(),
   label: 'Reporting period',
@@ -97,16 +105,33 @@ const buildDateFilter = () => ({
   type: PageLayoutFilterType.DATE,
 });
 
+const buildNumberFilter = () => ({
+  id: v4(),
+  label: 'Amount',
+  position: 0,
+  type: PageLayoutFilterType.NUMBER,
+});
+
+const buildSelectFilter = (fieldMetadataId: string) => ({
+  id: v4(),
+  label: 'Stage',
+  position: 0,
+  type: PageLayoutFilterType.SELECT,
+  fieldMetadataId,
+});
+
 const buildDateTarget = ({
   objectMetadata,
   dateFieldName,
   textFieldName,
+  selectFieldName,
 }: {
   objectMetadata:
     | { id: string; fieldsList?: Pick<FieldMetadataDTO, 'id' | 'name'>[] }
     | undefined;
   dateFieldName: string;
   textFieldName: string;
+  selectFieldName: string;
 }) => {
   jestExpectToBeDefined(objectMetadata);
 
@@ -126,6 +151,8 @@ const buildDateTarget = ({
     createdAtFieldMetadataId: findFieldId('createdAt'),
     dateFieldMetadataId: findFieldId(dateFieldName),
     textFieldMetadataId: findFieldId(textFieldName),
+    selectFieldMetadataId: findFieldId(selectFieldName),
+    findFieldId,
   };
 };
 
@@ -134,6 +161,7 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
   let tabId: string;
   let opportunity: ReturnType<typeof buildDateTarget>;
   let task: ReturnType<typeof buildDateTarget>;
+  let objectMetadataIdByNameSingular: Record<string, string>;
 
   const getOpportunityWidget = (pageLayoutTabId = tabId) =>
     buildCountWidget({
@@ -172,12 +200,17 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
       ),
       dateFieldName: 'closeDate',
       textFieldName: 'name',
+      selectFieldName: 'stage',
     });
     task = buildDateTarget({
       objectMetadata: objects.find((object) => object.nameSingular === 'task'),
       dateFieldName: 'dueAt',
       textFieldName: 'title',
+      selectFieldName: 'status',
     });
+    objectMetadataIdByNameSingular = Object.fromEntries(
+      objects.map(({ id, nameSingular }) => [nameSingular, id]),
+    );
   });
 
   beforeEach(async () => {
@@ -198,8 +231,14 @@ export const setupPageLayoutFilterBindingTestFixture = () => {
     get task() {
       return task;
     },
+    get objectMetadataIdByNameSingular() {
+      return objectMetadataIdByNameSingular;
+    },
     buildCountWidget,
     buildDateFilter,
+    buildSelectFilter,
+    buildRelationFilter,
+    buildNumberFilter,
     buildLayoutInput,
     createTestDashboardLayout,
     getLayoutInput,

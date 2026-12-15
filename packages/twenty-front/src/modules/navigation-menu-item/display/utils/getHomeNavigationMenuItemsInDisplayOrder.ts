@@ -8,9 +8,7 @@ import { getWorkspaceSidebarOrphanItemsInDisplayOrder } from '@/navigation-menu-
 
 type GetHomeNavigationMenuItemsInDisplayOrderArgs = Omit<
   Parameters<typeof getWorkspaceSidebarOrphanItemsInDisplayOrder>[0],
-  | 'containerId'
-  | 'includeInaccessibleObjectBackedItems'
-  | 'shouldIncludeTopLevelItems'
+  'containerId' | 'includeInaccessibleObjectBackedItems'
 > & {
   workspaceNavigationMenuItemsByFolder: Parameters<
     typeof flattenNavigationMenuItemsWithFolderChildren

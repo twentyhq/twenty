@@ -12,6 +12,7 @@ export const transformPageLayoutFilterEntityToFlatPageLayoutFilter = ({
   applicationIdToUniversalIdentifierMap,
   pageLayoutIdToUniversalIdentifierMap,
   fieldMetadataIdToUniversalIdentifierMap,
+  objectMetadataIdToUniversalIdentifierMap,
 }: FromEntityToFlatEntityArgs<'pageLayoutFilter'>): FlatPageLayoutFilter => {
   const applicationUniversalIdentifier =
     applicationIdToUniversalIdentifierMap.get(
@@ -55,6 +56,24 @@ export const transformPageLayoutFilterEntityToFlatPageLayoutFilter = ({
     );
   }
 
+  const targetObjectMetadataUniversalIdentifier = isDefined(
+    pageLayoutFilterEntity.targetObjectMetadataId,
+  )
+    ? objectMetadataIdToUniversalIdentifierMap.get(
+        pageLayoutFilterEntity.targetObjectMetadataId,
+      )
+    : null;
+
+  if (
+    isDefined(pageLayoutFilterEntity.targetObjectMetadataId) &&
+    !isDefined(targetObjectMetadataUniversalIdentifier)
+  ) {
+    throw new FlatEntityMapsException(
+      `ObjectMetadata with id ${pageLayoutFilterEntity.targetObjectMetadataId} not found for pageLayoutFilter ${pageLayoutFilterEntity.id}`,
+      FlatEntityMapsExceptionCode.ENTITY_NOT_FOUND,
+    );
+  }
+
   return {
     createdAt: pageLayoutFilterEntity.createdAt.toISOString(),
     deletedAt: pageLayoutFilterEntity.deletedAt?.toISOString() ?? null,
@@ -68,12 +87,15 @@ export const transformPageLayoutFilterEntityToFlatPageLayoutFilter = ({
     isActive: pageLayoutFilterEntity.isActive,
     pageLayoutId: pageLayoutFilterEntity.pageLayoutId,
     fieldMetadataId: pageLayoutFilterEntity.fieldMetadataId,
+    targetObjectMetadataId: pageLayoutFilterEntity.targetObjectMetadataId,
     workspaceId: pageLayoutFilterEntity.workspaceId,
     universalIdentifier: pageLayoutFilterEntity.universalIdentifier,
     applicationId: pageLayoutFilterEntity.applicationId,
     applicationUniversalIdentifier,
     pageLayoutUniversalIdentifier,
     fieldMetadataUniversalIdentifier: fieldMetadataUniversalIdentifier ?? null,
+    targetObjectMetadataUniversalIdentifier:
+      targetObjectMetadataUniversalIdentifier ?? null,
     overrides: pageLayoutFilterEntity.overrides ?? null,
   };
 };

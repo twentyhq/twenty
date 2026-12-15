@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import TextReference from '/snippets/ui/generated/typography/text.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Text` oferă gestionarea tipografiei și a depășirii conținutului. Redă implicit un `div`. Omite `size`, `weight` și `color` pentru a continua să moștenească tipografia din elementele din jur.
 
 <StoryEmbed storyId="ui-typography-text--display" title="Exemplu de text" height={90} />
 
-## Utilizare
+## Utilizare {#usage}
 
 Oferiți textului o lățime constrânsă, apoi setați `truncate` pentru a afișa puncte de suspensie când acesta depășește spațiul disponibil:
 
@@ -29,7 +29,7 @@ export const ContactName = () => (
 );
 ```
 
-## Alege tipografia
+## Alege tipografia {#choose-typography}
 
 `size` utilizează scara de dimensiuni existentă a temei. Schimbă dimensiunea fontului, fără valori implicite pentru înălțime, familia de fonturi sau înălțimea liniei:
 
@@ -61,7 +61,7 @@ export const Caption = () => (
 
 Utilizați `style` nativ pentru culori în timpul execuției și constrângeri de aspect ale părintelui. Clasele apelantului și compunerea randării vizează același element de text. Text nu adaugă valori implicite de tipografie atunci când aceste props sunt omise.
 
-## Limitați numărul de linii
+## Limitați numărul de linii {#limit-the-number-of-lines}
 
 <StoryEmbed storyId="ui-typography-text--catalog" title="Opțiuni de depășire a textului" height={210} />
 
@@ -78,7 +78,7 @@ export const Summary = () => (
 );
 ```
 
-## Alegeți un element
+## Alegeți un element {#choose-an-element}
 
 Utilizați `render` când textul necesită un alt element semantic:
 
@@ -92,13 +92,13 @@ export const Description = () => (
 
 Trunchierea afectează prezentarea vizuală; nu scurtează textul din DOM. Oferiți o modalitate de a citi întregul conținut atunci când porțiunea vizibilă este insuficientă.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Atributele native, elementele copil, referințele, numele claselor și stilurile vizează elementul de text randat. `TextProps` este exportat din `twenty-ui/primitives/typography`. Conținutul textului este randat fără modificări, inclusiv linkurile furnizate de apelant.
 
 <TextReference />
 
-## Migrare
+## Migrare {#migration}
 
 `color` selectează acum o culoare semantică a temei. Mutați valorile arbitrare de culoare CSS dintr-un atribut `color` nativ în `style={{ color: customColor }}`. Stilurile, clasele și compunerea randării existente continuă să vizeze elementul de text.
 

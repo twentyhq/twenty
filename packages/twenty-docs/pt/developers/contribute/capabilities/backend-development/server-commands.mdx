@@ -2,18 +2,18 @@
 title: Comandos de Backend
 ---
 
-## Comandos Úteis
+## Comandos Úteis {#useful-commands}
 
 Esses comandos devem ser executados a partir da pasta packages/twenty-server.
 Em qualquer outra pasta você pode executar o `npx nx {command} twenty-server` (ou o `npx nx run twenty-server:{command}`).
 
-### Configuração inicial
+### Configuração inicial {#first-time-setup}
 
 ```
 npx nx database:reset twenty-server # setup the database with dev seeds
 ```
 
-### Iniciando o servidor
+### Iniciando o servidor {#starting-the-server}
 
 ```
 npx nx run twenty-server:start
@@ -25,7 +25,7 @@ npx nx run twenty-server:start
 npx nx run twenty-server:lint # pass --fix to fix lint errors
 ```
 
-### Teste
+### Teste {#test}
 
 ```
 npx nx run twenty-server:test:unit          # run unit tests
@@ -34,7 +34,7 @@ npx nx run twenty-server:test:integration   # run integration tests
 
 Nota: você pode executar `npx nx run twenty-server:test:integration:with-db-reset` caso precise redefinir o banco de dados antes de executar os testes de integração.
 
-### Redefinindo o banco de dados
+### Redefinindo o banco de dados {#resetting-the-database}
 
 Se você deseja redefinir e semear a base de dados, pode executar o seguinte comando:
 
@@ -42,15 +42,15 @@ Se você deseja redefinir e semear a base de dados, pode executar o seguinte com
 npx nx run twenty-server:database:reset
 ```
 
-### Migrações
+### Migrações {#migrations}
 
-#### Para objetos nos esquemas Core/Metadata (TypeORM)
+#### Para objetos nos esquemas Core/Metadata (TypeORM) {#for-objects-in-core/metadata-schemas-typeorm}
 
 ```bash
 npx nx run twenty-server:database:migrate:generate
 ```
 
-## Pilha de Tecnologias
+## Pilha de Tecnologias {#tech-stack}
 
 O Twenty usa principalmente NestJS para o backend.
 

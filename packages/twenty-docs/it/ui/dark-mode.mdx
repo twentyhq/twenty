@@ -5,7 +5,7 @@ description: Carica entrambe le tavolozze dell'interfaccia utente Twenty e cambi
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Carica entrambi i fogli di stile del tema quando la tua applicazione può cambiare schema. `ThemeProvider` seleziona una tavolozza applicando la classe `light` o `dark`.
 
@@ -34,7 +34,7 @@ export const App = () => {
 
 Il provider accetta uno schema esplicito. La tua applicazione gestisce la persistenza delle preferenze e qualsiasi gestione delle preferenze di sistema. Se esegui il rendering sul server, usa lo stesso schema iniziale sul server e sul client per evitare una discordanza iniziale tra le tavolozze.
 
-## Combina le tavolozze
+## Combina le tavolozze {#mix-palettes}
 
 Imposta `applyToRoot={false}` su un provider annidato per assegnare a un sottoalbero una tavolozza diversa. Entrambi i fogli di stile devono essere caricati:
 

@@ -231,9 +231,6 @@ export class CommonQueryParser {
 
         let columnExpr = quotedColumn;
 
-        if (orderByCondition.castToText) {
-          columnExpr = `${columnExpr}::text`;
-        }
         if (orderByCondition.useLower) {
           columnExpr = `LOWER(${columnExpr})`;
         }

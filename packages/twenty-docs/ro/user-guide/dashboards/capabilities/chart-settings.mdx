@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { ChartIcon } from '/snippets/chart-icon.mdx';
 
-## Accesarea setărilor pentru diagrame
+## Accesarea setărilor pentru diagrame {#accessing-chart-settings}
 
 1. Faceți clic pe butonul **Editează** în colțul din dreapta sus al tabloului de bord (aveți nevoie de permisiunea de a edita înregistrările tablourilor de bord)
 
@@ -30,9 +30,9 @@ Unele setări apar doar când sunt configurate alte setări. De exemplu, **Granu
 
 ---
 
-## Setări date
+## Setări date {#data-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Sursă </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Sursă </span> {#source}
 
 Alegeți din ce obiect să preluați date.
 
@@ -43,7 +43,7 @@ Toate obiectele standard și personalizate sunt disponibile. Schimbarea sursei r
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-source.png" alt="Sursă" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />Filtru </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />Filtru </span> {#filter}
 
 Limitați ce înregistrări sunt incluse în diagramă.
 
@@ -69,11 +69,11 @@ Filtrele avansate sunt acceptate—adăugați mai multe reguli de filtrare și c
 
 ---
 
-## Setări axa X
+## Setări axa X {#x-axis-settings}
 
 Aceste setări controlează axa orizontală a diagramelor cu bare și linii—de obicei modul în care datele sunt grupate în categorii.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Date afișate </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Date afișate </span> {#data-on-display}
 
 Selectați câmpul după care să grupați datele. Aceasta determină categoriile afișate pe axa X.
 
@@ -81,7 +81,7 @@ Selectați câmpul după care să grupați datele. Aceasta determină categoriil
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-x-data-on-display.png" alt="Date afișate" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularitate dată </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularitate dată </span> {#date-granularity}
 
 Când grupați după un câmp de tip dată, alegeți perioada de timp pentru grupare.
 
@@ -98,7 +98,7 @@ Când grupați după un câmp de tip dată, alegeți perioada de timp pentru gru
 
 Opțiunile "din săptămână/an" agregă pe întreaga perioadă de timp. Folosiți **Ziua săptămânii** pentru a vedea în ce zi din săptămână se obțin de obicei cele mai multe tranzacții. Folosiți **Lună** pentru a vedea tendințele lună de lună.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Sortează după </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Sortează după </span> {#sort-by}
 
 Controlați ordinea categoriilor pe axa X.
 
@@ -119,7 +119,7 @@ Opțiunile afișate depind de tipul câmpului. Câmpurile de tip Select au toate
 Cu sortarea **Manual**, trageți categoriile pentru a crea o ordine personalizată—perfect pentru a evidenția segmente specifice sau pentru a spune o poveste cu datele dvs.
 </Tip>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Omite valorile zero </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Omite valorile zero </span> {#omit-zero-values}
 
 Ascundeți categoriile care au valoare zero sau nu au date.
 
@@ -130,11 +130,11 @@ Folosiți această opțiune pentru a curăța diagramele cu date rare.
 
 ---
 
-## Setări axa Y
+## Setări axa Y {#y-axis-settings}
 
 Aceste setări controlează ce măsurați și cum este afișat.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Date afișate </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Date afișate </span> {#data-on-display-2}
 
 Selectați câmpul și operația pentru a calcula metrica.
 
@@ -152,7 +152,7 @@ Câmpurile booleene adaugă Numără adevărat/fals. Diagramele agregate cu câm
 Opțiunile afișate depind de câmpul și tipul de diagramă. Dacă nu vedeți o operație așteptată, verificați tipul câmpului.
 </Note>
 
-### Raport
+### Raport {#ratio}
 
 Pentru câmpuri de tip Select, Multi-select sau Boolean, puteți calcula procentul unei valori specifice.
 
@@ -162,7 +162,7 @@ Pentru câmpuri de tip Select, Multi-select sau Boolean, puteți calcula procent
 
 **Exemplu**: Afișați tranzacțiile "Câștigat" ca procent din toate oportunitățile. Dacă aveți 10 Câștigate dintr-un total de 50, diagrama afișează 20%.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Grupează după </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Grupează după </span> {#group-by}
 
 Adăugați o a doua dimensiune pentru a crea mai multe serii (mai multe bare sau linii).
 
@@ -176,17 +176,17 @@ Adăugați o a doua dimensiune pentru a crea mai multe serii (mai multe bare sau
 
 Când Grupează după este setat, veți vedea mai multe culori în diagramă și apare o legendă.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularitate dată </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularitate dată </span> {#date-granularity-2}
 
 Când Grupează după este un câmp de tip dată, alegeți perioada de timp (aceleași opțiuni ca pentru axa X).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Sortează după </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Sortează după </span> {#sort-by-2}
 
 Când **Grupează după** este setat, controlați ordinea seriilor grupate (de ex., bara cărui proprietar apare prima în fiecare categorie).
 
 Aceleași opțiuni ca sortarea pe axa X—Poziție, Alfabetic și Manual—cu excepția faptului că **sortarea bazată pe valori nu este disponibilă** pentru gruparea secundară.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Cumulativ </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Cumulativ </span> {#cumulative}
 
 Afișați totaluri cumulative în locul valorilor individuale.
 
@@ -202,7 +202,7 @@ Folosiți opțiunea Cumulativ pentru a urmări progresul către un obiectiv în 
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-y-cumulative.png" alt="Cumulativ" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Interval minim / <ChartIcon icon="math-max" />Interval maxim </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Interval minim / <ChartIcon icon="math-max" />Interval maxim </span> {#min-range-/-max-range}
 
 Stabiliți valori minime și maxime fixe pentru axa Y.
 
@@ -217,9 +217,9 @@ Stabiliți valori minime și maxime fixe pentru axa Y.
 
 ---
 
-## Setări de stil
+## Setări de stil {#style-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Culori </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Culori </span> {#colors}
 
 Setați schema de culori pentru diagrama dvs. Alegeți dintr-o varietate de palete de culori.
 
@@ -227,11 +227,11 @@ Setați schema de culori pentru diagrama dvs. Alegeți dintr-o varietate de pale
 Când grupați după un câmp de tip Select, diagrama folosește automat culorile definite pentru fiecare opțiune în setările câmpului.
 </Note>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Numele axei </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Numele axei </span> {#axis-name}
 
 Alegeți ce etichete de axă să afișați: **Niciuna**, **Axa X**, **Axa Y**, sau **Ambele** (numai pentru diagrame cu bare și linii).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Bare stivuite / Linii stivuite </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Bare stivuite / Linii stivuite </span> {#stacked-bars-/-stacked-lines}
 
 Când Grupează după este setat, alegeți cum sunt afișate mai multe serii.
 
@@ -243,14 +243,14 @@ Când Grupează după este setat, alegeți cum sunt afișate mai multe serii.
 * Grupate: Vedeți numerele exacte ale fiecărui proprietar una lângă alta
 * Stivuite: Vedeți totalul tranzacțiilor pe etapă, cu contribuția fiecărui proprietar stivuită
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Etichete de date </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Etichete de date </span> {#data-labels}
 
 Afișați valorile direct pe elementele diagramei (bare, puncte, segmente).
 
 * **Activ**: Valorile apar pe diagramă
 * **Dezactivat**: Nu se afișează valori (aspect mai curat)
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Legendă </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Legendă </span> {#legend}
 
 Afișați sau ascundeți legenda (apare doar când Grupează după este setat).
 
@@ -263,15 +263,15 @@ Afișați sau ascundeți legenda (apare doar când Grupează după este setat).
 
 ---
 
-## Note specifice diagramelor
+## Note specifice diagramelor {#chart-specific-notes}
 
-### Grafice circulare
+### Grafice circulare {#pie-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="chart-pie" size={16} /></span> **Fiecare segment reprezintă** – Definiți cum sunt grupate segmentele
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="eye-off" size={16} /></span> **Ascunde categoria goală** – Elimină segmentele cu valoare zero
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="number-123" size={16} /></span> **Afișează valoarea în centru** – Afișează valoarea agregată (sumă, medie, număr etc.)
 
-### Diagrame agregate
+### Diagrame agregate {#aggregate-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-left" size={16} /></span> **Prefix** – Adăugați text înaintea numărului (de ex., `$`)
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-right" size={16} /></span> **Sufix** – Adăugați text după număr (de ex., `%`)

@@ -5,11 +5,11 @@ description: Etichetați controalele, păstrați comportamentul tastaturii și t
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Componentele interactive migrate folosesc primitive Base UI pentru semantică și comportamentul tastaturii. Aplicația dvs. furnizează în continuare etichete relevante, descrieri, mesaje de eroare și ordinea de focalizare.
 
-## Etichetați fiecare control
+## Etichetați fiecare control {#label-every-control}
 
 Utilizați `Field.Label` cu o intrare pentru a asocia o etichetă vizibilă cu elementul de control. `Field.Description` oferă text de suport:
 
@@ -32,13 +32,13 @@ Folosește [VisuallyHidden](/ro/ui/primitives/accessibility/visually-hidden) atu
 
 Textele substitutive completează etichetele; nu le înlocuiesc. Pentru un element de control fără text vizibil, furnizați un nume accesibil folosind `aria-label` sau `aria-labelledby`.
 
-## Păstrați comportamentul nativ
+## Păstrați comportamentul nativ {#preserve-native-behavior}
 
 Utilizați proprietățile de stare și de schimbare ale componentei, cum ar fi `checked` și `onCheckedChange` pentru `Switch`. Mențineți vizibili indicatorii de focalizare. Când utilizați `render` pentru a înlocui un element, păstrați referința, gestionarii de evenimente și atributele pe care componenta i le transmite.
 
 Un element de control dezactivat nu poate fi modificat și este, în general, exclus din navigarea cu tastatura și din trimiterea formularelor. Un element de control doar în citire își păstrează valoarea și poate rămâne focalizabil; alegeți starea care corespunde interacțiunii intenționate.
 
-## Testați interfața completă
+## Testați interfața completă {#test-the-complete-interface}
 
 Verificați navigarea cu tastatura, etichetele, anunțurile de eroare, deplasarea focalizării în suprapuneri și zoomul în contextul în care este utilizată componenta. Verificați contrastul în ambele palete și după aplicarea suprascrierilor personalizate ale tokenurilor.
 

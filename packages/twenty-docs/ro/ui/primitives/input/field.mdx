@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import FieldReference from '/snippets/ui/generated/input/field.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Utilizați `Field` pentru a grupa un control cu eticheta sa accesibilă și textul ajutător. Componente precum [Input](/ro/ui/primitives/input/input) se integrează direct cu câmpul.
 
 <StoryEmbed storyId="ui-input-field--display" title="Exemplu de câmp" height={180} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Field, Input } from 'twenty-ui/primitives/input';
@@ -34,7 +34,7 @@ export const EmailField = () => (
 
 `Field.Root` gestionează numele controlului, starea de dezactivare și validitatea acestuia. `Field.Label` și `Field.Description` își conectează conținutul la control. Setați momentul validării cu `validationMode`; utilizați `validate` pentru validare personalizată.
 
-## Anatomie internă a componentelor?
+## Anatomie internă a componentelor? {#anatomy}
 
 Plasați un control și componentele sale auxiliare în `Field.Root`. Această structură arată un câmp construit cu componenta stilizată `Input`.
 
@@ -59,7 +59,7 @@ Field.Root
 
 `Input` și `Textarea` se integrează deja cu câmpul. Plasați-le direct în `Root`; acestea furnizează singure comportamentul de control. Controalele compuse, precum [Select](/ro/ui/primitives/input/select#compose-with-a-field), își păstrează propria rădăcină și propriile componente în interiorul câmpului.
 
-## Erori externe
+## Erori externe {#external-errors}
 
 Utilizați `invalid` atunci când aplicația dvs. gestionează starea de eroare. Un `match` explicit face vizibil mesajul de eroare.
 
@@ -79,7 +79,7 @@ export const UsernameField = ({ error }: UsernameFieldProps) => (
 
 Păstrați mesajele de eroare ușor de acționat și oferiți o etichetă vizibilă chiar și atunci când controlul are un substituent.
 
-## Controale grupate
+## Controale grupate {#grouped-controls}
 
 Folosește `Field.Item` într-un grup de butoane radio sau de casete de selectare pentru a asocia fiecare opțiune cu propria etichetă și descriere. Păstrează eticheta grupului în afara elementelor. Un element poate fi dezactivat independent; un `Field.Root` dezactivat dezactivează fiecare element.
 
@@ -124,7 +124,7 @@ export const NotificationsField = () => (
 );
 ```
 
-## Integrare nativă și tipuri
+## Integrare nativă și tipuri {#native-integration-and-types}
 
 Field păstrează momentul validării Base UI, validarea personalizată, valorile controlate și necontrolate ale controalelor și detaliile evenimentului de modificare a valorii. `Validity` expune rezultatul validării prin funcția sa children. Controalele integrate își păstrează comportamentul nativ al formularului.
 
@@ -132,7 +132,7 @@ Field păstrează momentul validării Base UI, validarea personalizată, valoril
 
 Importă `FieldRootProps`, `FieldItemProps`, `FieldLabelProps`, `FieldControlProps`, `FieldDescriptionProps`, `FieldErrorProps` și `FieldValidityProps` din `twenty-ui/primitives/input` pentru contractele corespunzătoare ale componentelor din amonte.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința este generată din tipurile componentei publice. Atributele native, inclusiv numele accesibile și gestionarele de evenimente, sunt acceptate și pe părțile care redau elemente.
 

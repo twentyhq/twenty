@@ -41,6 +41,7 @@ type AddMessageArgs = {
   id?: string;
   workspaceId: string;
   workspaceMemberId?: string;
+  applicationId?: string;
 };
 
 @Injectable()
@@ -62,15 +63,18 @@ export class AgentChatService {
   private getMessageSenderValues({
     workspaceId,
     workspaceMemberId,
+    applicationId,
   }: {
     workspaceId: string;
     workspaceMemberId?: string;
+    applicationId?: string;
   }) {
     return {
       senderWorkspaceMemberId: workspaceMemberId ?? null,
       senderApplicationId: resolveMessageSenderApplicationId({
         workspaceId,
         workspaceMemberId,
+        applicationId,
       }),
     };
   }
@@ -100,6 +104,7 @@ export class AgentChatService {
     id,
     workspaceId,
     workspaceMemberId,
+    applicationId,
     scope,
   }: AddMessageArgs & { scope?: AgentHistoryTransactionScope }) {
     const turnId = await this.conversationWriterService.insertTurn({
@@ -114,6 +119,7 @@ export class AgentChatService {
     const senderValues = this.getMessageSenderValues({
       workspaceId,
       workspaceMemberId,
+      applicationId,
     });
     const processedAt = new Date();
 
@@ -145,16 +151,14 @@ export class AgentChatService {
     threadId,
     workspaceId,
     workspaceMemberId,
+    applicationId,
   }: {
     threadId: string;
     workspaceId: string;
     workspaceMemberId: string;
+    applicationId: string | null;
   }): Promise<string> {
     const actor = this.getMessageSenderActor({
-      workspaceId,
-      workspaceMemberId,
-    });
-    const applicationId = resolveMessageSenderApplicationId({
       workspaceId,
       workspaceMemberId,
     });
@@ -297,6 +301,44 @@ export class AgentChatService {
         senderWorkspaceMemberId: workspaceMemberId,
       },
     });
+  }
+
+  async getQuotedMessageRecipient({
+    messageId,
+    threadId,
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    messageId: string;
+    threadId: string;
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<'assistant' | 'teammate' | null> {
+    const message = await this.messageRepository.findOne(workspaceId, {
+      where: { id: messageId, threadId },
+    });
+
+    if (
+      message?.role === AgentMessageRole.USER &&
+      isDefined(message.senderWorkspaceMemberId) &&
+      message.senderWorkspaceMemberId !== workspaceMemberId &&
+      !isDefined(message.senderApplicationId)
+    ) {
+      return 'teammate';
+    }
+
+    if (
+      message?.role !== AgentMessageRole.ASSISTANT ||
+      !isDefined(message.turnId)
+    ) {
+      return null;
+    }
+
+    const turn = await this.turnRepository.findOne(workspaceId, {
+      where: { id: message.turnId, threadId },
+    });
+
+    return isBuiltInAssistantMessage({ message, turn }) ? 'assistant' : null;
   }
 
   async deleteAssistantMessagesForTurn({

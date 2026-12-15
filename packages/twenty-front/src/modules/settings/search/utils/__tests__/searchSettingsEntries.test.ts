@@ -65,6 +65,77 @@ describe('searchSettingsEntries', () => {
     expect(searchLabels('developers webhooks')).toEqual(['Webhooks']);
   });
 
+  describe('object tabs and sections', () => {
+    const buildObjectEntries = ({
+      labelPlural,
+      labelSingular,
+    }: {
+      labelPlural: string;
+      labelSingular: string;
+    }) => [
+      buildEntry({
+        label: labelPlural,
+        keywords: [labelSingular],
+        breadcrumb: ['Data model'],
+      }),
+      ...[
+        buildEntry({
+          label: 'Fields',
+          breadcrumb: ['Data model', labelPlural],
+        }),
+        buildEntry({
+          label: 'Relations',
+          breadcrumb: ['Data model', labelPlural, 'Fields'],
+        }),
+      ].map((entry) => ({
+        ...entry,
+        objectLabels: [labelPlural, labelSingular],
+      })),
+    ];
+
+    const OBJECT_ENTRIES = [
+      buildEntry({
+        label: 'Other',
+        keywords: ['Editable Profile Fields'],
+        breadcrumb: ['General', 'Security'],
+      }),
+      ...buildObjectEntries({
+        labelPlural: 'Companies',
+        labelSingular: 'Company',
+      }),
+      ...buildObjectEntries({ labelPlural: 'People', labelSingular: 'Person' }),
+    ];
+
+    const searchIds = (search: string) =>
+      searchSettingsEntries({ entries: OBJECT_ENTRIES, search }).map(
+        ({ id }) => id,
+      );
+
+    it('should not match them when the search does not name their object', () => {
+      expect(searchIds('fields')).toEqual(['General/Security/Other']);
+      expect(searchIds('data model relations')).toEqual([]);
+    });
+
+    it('should match them when a search word starts the object plural or singular label', () => {
+      expect(searchIds('company fields')).toEqual([
+        'Data model/Companies/Fields',
+      ]);
+      expect(searchIds('fields people')).toEqual(['Data model/People/Fields']);
+      expect(searchIds('comp relations')).toEqual([
+        'Data model/Companies/Fields/Relations',
+      ]);
+    });
+
+    it('should not match them when the object name only appears inside a word', () => {
+      expect(searchIds('ompany fields')).toEqual([]);
+    });
+
+    it('should list only the object entry for a search naming just the object', () => {
+      expect(searchIds('company')).toEqual(['Data model/Companies']);
+      expect(searchIds('companies')).toEqual(['Data model/Companies']);
+    });
+  });
+
   it('should only match the breadcrumb at the start of a word', () => {
     expect(searchLabels('webhooks lop')).toEqual([]);
   });

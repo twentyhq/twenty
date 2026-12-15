@@ -27,7 +27,7 @@ import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/ai
 import { aiChatThreadReplyStatusFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyStatusFamilyState';
 import { aiChatIsAssistantReplyPendingFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatIsAssistantReplyPendingFamilySelector';
 import { type AiChatNewThreadRecipients } from '@/ai-chat/composer/types/AiChatNewThreadRecipients';
-import { aiChatComposerUploadingFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerUploadingFilesFamilyState';
+import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
@@ -211,7 +211,6 @@ const renderAiChat = ({
   sendChatMessageOutcomes,
   hasAiModels = true,
   isAiChatInboxEnabled = false,
-  isDirectMessageIdentityEnabled = false,
   isDirectMessage = false,
   newThreadChannelId = null,
   newThreadRecipients = AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS,
@@ -222,7 +221,6 @@ const renderAiChat = ({
   sendChatMessageOutcomes: SendChatMessageOutcome[];
   hasAiModels?: boolean;
   isAiChatInboxEnabled?: boolean;
-  isDirectMessageIdentityEnabled?: boolean;
   isDirectMessage?: boolean;
   newThreadChannelId?: string | null;
   newThreadRecipients?: AiChatNewThreadRecipients;
@@ -269,10 +267,6 @@ const renderAiChat = ({
           {
             key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
             value: isAiChatInboxEnabled,
-          },
-          {
-            key: FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
-            value: isDirectMessageIdentityEnabled,
           },
         ],
       });
@@ -382,46 +376,6 @@ describe('useSendAiChatMessage', () => {
     );
   });
 
-  it('finishes sending while recipient verification is still pending', async () => {
-    const result = renderAiChat({
-      persistedDrafts: {
-        [THREAD_ID]: serializePlainTextAsAdvancedTextEditorDocument('Hello'),
-      },
-      sendChatMessageOutcomes: ['sent'],
-      isAiChatInboxEnabled: true,
-      newThreadRecipients: {
-        channelId: null,
-        isAssistantParticipant: false,
-        recipientWorkspaceMemberIds: [RECIPIENT_ID],
-      },
-      objectMetadataItems: [
-        getMockObjectMetadataItemOrThrow('company'),
-        {
-          ...getMockObjectMetadataItemOrThrow('note'),
-          nameSingular: StandardObjectNameSingular.AgentChatThread,
-          namePlural: 'inboxThreads',
-        },
-      ],
-    });
-
-    const query = jest
-      .spyOn(result.current.apolloClient, 'query')
-      .mockReturnValueOnce(new Promise<never>(() => {}));
-
-    await send(result);
-
-    expect(query).toHaveBeenCalledTimes(1);
-    expect(readPersistedDrafts()).toEqual({ [THREAD_ID]: '' });
-    expect(result.current.newAiChatThreadId).not.toBe(THREAD_ID);
-    expect(
-      jotaiStore.get(
-        aiChatThreadReplyIsSendingFamilyState.atomFamily({
-          threadId: THREAD_ID,
-        }),
-      ),
-    ).toBe(false);
-  });
-
   it('files the chat when the retry of a failed first send goes through', async () => {
     const result = renderAiChat({
       persistedDrafts: {
@@ -529,10 +483,16 @@ describe('useSendAiChatMessage', () => {
       restoreEditorContent,
     );
     jotaiStore.set(
-      aiChatComposerUploadingFilesFamilyState.atomFamily({
+      aiChatComposerLocalFilesFamilyState.atomFamily({
         threadId: THREAD_ID,
       }),
-      [new File(['brief'], 'brief.pdf')],
+      [
+        {
+          id: 'brief',
+          file: new File(['brief'], 'brief.pdf'),
+          status: 'uploading',
+        },
+      ],
     );
 
     await send(result);
@@ -540,7 +500,7 @@ describe('useSendAiChatMessage', () => {
     expect(restoreEditorContent).not.toHaveBeenCalled();
 
     jotaiStore.set(
-      aiChatComposerUploadingFilesFamilyState.atomFamily({
+      aiChatComposerLocalFilesFamilyState.atomFamily({
         threadId: THREAD_ID,
       }),
       [],
@@ -575,7 +535,7 @@ describe('useSendAiChatMessage', () => {
     expect(readPersistedDrafts()).toEqual({ [THREAD_ID]: '' });
   });
 
-  it('requests an assistant reply for an Ada mention in a direct message', async () => {
+  it('requests an assistant reply for a Marcel mention in a direct message', async () => {
     const result = renderAiChat({
       persistedDrafts: {
         [DIRECT_MESSAGE_THREAD_ID]:
@@ -619,7 +579,7 @@ describe('useSendAiChatMessage', () => {
     expect(sentShouldAssistantReply).not.toHaveBeenCalled();
   });
 
-  it('creates an inbox chat with Ada selected by default', async () => {
+  it('creates an inbox chat with Marcel selected by default', async () => {
     const result = renderAiChat({
       persistedDrafts: {
         [THREAD_ID]: serializePlainTextAsAdvancedTextEditorDocument('Hello'),
@@ -641,43 +601,7 @@ describe('useSendAiChatMessage', () => {
     );
   });
 
-  it('sends only selected workspace members without mentioning them, then clears them', async () => {
-    const result = renderAiChat({
-      persistedDrafts: {
-        [THREAD_ID]: serializePlainTextAsAdvancedTextEditorDocument('Hello'),
-      },
-      sendChatMessageOutcomes: ['sent'],
-      isAiChatInboxEnabled: true,
-      newThreadRecipients: {
-        channelId: null,
-        isAssistantParticipant: false,
-        recipientWorkspaceMemberIds: [RECIPIENT_ID, FORMER_MEMBER_ID],
-      },
-    });
-
-    await send(result);
-
-    expect(sentMessageVariables).toHaveBeenCalledTimes(1);
-    expect(sentMessageVariables).toHaveBeenCalledWith(
-      expect.objectContaining({
-        channelId: null,
-        isAssistantParticipant: false,
-        isAssistantMentioned: false,
-        recipientWorkspaceMemberIds: [RECIPIENT_ID],
-        shouldAssistantReply: true,
-      }),
-    );
-    expect(sentMessageVariables.mock.lastCall?.[0]).not.toHaveProperty(
-      'mentionedWorkspaceMemberIds',
-    );
-    expect(
-      jotaiStore.get(
-        aiChatComposerNewThreadRecipientsFamilyState.atomFamily(THREAD_ID),
-      ),
-    ).toEqual(AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS);
-  });
-
-  it('keeps the draft without sending when Ada is removed and no recipients remain', async () => {
+  it('keeps the draft without sending when Marcel is removed and no recipients remain', async () => {
     const draft = serializePlainTextAsAdvancedTextEditorDocument('Hello');
     const recipients = {
       channelId: null,
@@ -714,7 +638,6 @@ describe('useSendAiChatMessage', () => {
       },
       sendChatMessageOutcomes: ['sent'],
       isAiChatInboxEnabled: true,
-      isDirectMessageIdentityEnabled: true,
       newThreadRecipients: {
         channelId: null,
         isAssistantParticipant: false,
@@ -755,7 +678,6 @@ describe('useSendAiChatMessage', () => {
       },
       sendChatMessageOutcomes: ['sent'],
       isAiChatInboxEnabled: true,
-      isDirectMessageIdentityEnabled: true,
       newThreadRecipients: {
         channelId: null,
         isAssistantParticipant: false,
@@ -809,7 +731,6 @@ describe('useSendAiChatMessage', () => {
       },
       sendChatMessageOutcomes: ['failed'],
       isAiChatInboxEnabled: true,
-      isDirectMessageIdentityEnabled: true,
       newThreadRecipients: {
         channelId: null,
         isAssistantParticipant: false,
@@ -892,7 +813,6 @@ describe('useSendAiChatMessage', () => {
       },
       sendChatMessageOutcomes: ['sent'],
       isAiChatInboxEnabled: true,
-      isDirectMessageIdentityEnabled: true,
       newThreadRecipients: {
         channelId: null,
         isAssistantParticipant: false,
@@ -934,7 +854,6 @@ describe('useSendAiChatMessage', () => {
       persistedDrafts: { [THREAD_ID]: draft },
       sendChatMessageOutcomes: [],
       isAiChatInboxEnabled: true,
-      isDirectMessageIdentityEnabled: true,
       newThreadRecipients: {
         channelId: null,
         isAssistantParticipant: false,
@@ -942,29 +861,34 @@ describe('useSendAiChatMessage', () => {
       },
     });
     const mutate = jest.spyOn(result.current.apolloClient, 'mutate');
-    const uploadingFilesAtom =
-      aiChatComposerUploadingFilesFamilyState.atomFamily({
-        threadId: THREAD_ID,
-      });
+    const localFilesAtom = aiChatComposerLocalFilesFamilyState.atomFamily({
+      threadId: THREAD_ID,
+    });
 
-    jotaiStore.set(uploadingFilesAtom, [new File(['brief'], 'brief.pdf')]);
+    jotaiStore.set(localFilesAtom, [
+      {
+        id: 'brief',
+        file: new File(['brief'], 'brief.pdf'),
+        status: 'uploading',
+      },
+    ]);
 
     await send(result);
 
-    jotaiStore.set(uploadingFilesAtom, []);
+    jotaiStore.set(localFilesAtom, []);
 
     expect(mutate).not.toHaveBeenCalled();
     expect(readPersistedDrafts()).toEqual({ [THREAD_ID]: draft });
     expect(result.current.currentAiChatThread).toBeNull();
   });
 
-  it('sends a typed Ada mention independently of recipient selection', async () => {
+  it('sends a typed Marcel mention independently of recipient selection', async () => {
     const result = renderAiChat({
       persistedDrafts: {
         [THREAD_ID]: serializeMentionTagAsAdvancedTextEditorDocument({
           objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
           recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-          label: 'Ada',
+          label: 'Marcel',
         }),
       },
       sendChatMessageOutcomes: ['sent'],
@@ -988,42 +912,10 @@ describe('useSendAiChatMessage', () => {
     );
   });
 
-  it('sends a participant mention when the recipient bar is empty', async () => {
-    const result = renderAiChat({
-      persistedDrafts: {
-        [THREAD_ID]: serializeMentionTagAsAdvancedTextEditorDocument({
-          objectNameSingular: StandardObjectNameSingular.WorkspaceMember,
-          recordId: RECIPIENT_ID,
-          label: 'Jane',
-          shouldAddAsParticipant: true,
-        }),
-      },
-      sendChatMessageOutcomes: ['sent'],
-      isAiChatInboxEnabled: true,
-      newThreadRecipients: {
-        channelId: null,
-        isAssistantParticipant: false,
-        recipientWorkspaceMemberIds: [],
-      },
-    });
-
-    await send(result);
-
-    expect(sentMessageVariables).toHaveBeenCalledTimes(1);
-    expect(sentMessageVariables).toHaveBeenCalledWith(
-      expect.objectContaining({
-        channelId: null,
-        isAssistantParticipant: false,
-        isAssistantMentioned: false,
-        mentionedWorkspaceMemberIds: [RECIPIENT_ID],
-      }),
-    );
-  });
-
   it('preserves recipients after failure and uses later edits on retry', async () => {
     const recipients = {
       channelId: null,
-      isAssistantParticipant: false,
+      isAssistantParticipant: true,
       recipientWorkspaceMemberIds: [RECIPIENT_ID],
     };
     const result = renderAiChat({
@@ -1103,7 +995,49 @@ describe('useSendAiChatMessage', () => {
     expect(sentMessageVariables.mock.calls[1][0].text).toContain(
       'Can you take Stripe?',
     );
+    expect(sentMessageVariables.mock.calls[1][0].quotedMessageId).toBe(
+      'quoted-message',
+    );
     expect(jotaiStore.get(quotedMessageIdAtom)).toBeNull();
+  });
+
+  it('tells the server which assistant message a reply quotes', async () => {
+    const result = renderAiChat({
+      persistedDrafts: {
+        [THREAD_ID]:
+          serializePlainTextAsAdvancedTextEditorDocument('Do the same for Q4'),
+      },
+      sendChatMessageOutcomes: ['replying'],
+      isAiChatInboxEnabled: true,
+    });
+    jotaiStore.set(
+      aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+        threadId: THREAD_ID,
+      }),
+      [
+        {
+          id: 'assistant-message',
+          role: 'assistant',
+          parts: [{ type: 'text', text: 'Q3 revenue grew 12%.' }],
+        },
+      ],
+    );
+    jotaiStore.set(
+      aiChatComposerQuotedMessageIdFamilyState.atomFamily({
+        threadId: THREAD_ID,
+      }),
+      'assistant-message',
+    );
+
+    await send(result);
+
+    expect(sentMessageVariables).toHaveBeenCalledTimes(1);
+    expect(sentMessageVariables).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        quotedMessageId: 'assistant-message',
+        text: expect.stringContaining('Q3 revenue grew 12%.'),
+      }),
+    );
   });
 
   it('keeps a quote picked while a failed send was in flight', async () => {
@@ -1167,7 +1101,7 @@ describe('useSendAiChatMessage', () => {
       isAiChatInboxEnabled: true,
       newThreadRecipients: {
         channelId: null,
-        isAssistantParticipant: false,
+        isAssistantParticipant: true,
         recipientWorkspaceMemberIds: [RECIPIENT_ID],
       },
     });
@@ -1207,7 +1141,7 @@ describe('useSendAiChatMessage', () => {
     expect(sentMessageVariables).toHaveBeenLastCalledWith(
       expect.objectContaining({
         channelId: null,
-        isAssistantParticipant: false,
+        isAssistantParticipant: true,
         recipientWorkspaceMemberIds: [RECIPIENT_ID],
       }),
     );

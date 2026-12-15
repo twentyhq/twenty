@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TabsReference from '/snippets/ui/generated/navigation/tabs.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Tabs` collega ogni scheda a un pannello di contenuto correlato usando un `value` condiviso. Mantieni i valori univoci all'interno di una root. Usa [TabButton](/it/ui/components/navigation/tab-button) per i collegamenti alle route e le azioni adiacenti.
 
 <StoryEmbed storyId="ui-navigation-tabs--display" title="Esempio di Tabs" height={160} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 Usa `defaultValue` per impostare la selezione iniziale. La root gestisce le modifiche successive.
 
@@ -38,7 +38,7 @@ export const RecordTabs = () => (
 
 `Tabs.Tab` accetta `startIcon`, `endIcon`, `badge` e una `size` pari a `compact`, `sm` o `md` (il valore predefinito è `sm`). Le restanti props mantengono il contratto di Base UI installato. I valori non sono limitati a stringhe o numeri. I valori di riferimento devono usare la stessa identità nella scheda, nel pannello e nella root. Un valore root pari a `null` non seleziona alcun pannello.
 
-### Schede compatte
+### Schede compatte {#compact-tabs}
 
 Usa `size="compact"` su ciascuna scheda per controlli Input/Output brevi all'interno di una card. Le schede compatte hanno un'altezza minima della riga di 24px, testo piccolo e una spaziatura interna del contenuto di 4px su ciascun lato. Le dimensioni `sm` e `md` esistenti mantengono la loro altezza minima di 40px. Le schede compatte usano lo stesso indicatore, anello di focus e attivazione tramite tastiera delle altre dimensioni.
 
@@ -60,7 +60,7 @@ export const ToolCallTabs = () => (
 
 <StoryEmbed storyId="ui-navigation-tabs--compact" title="Schede di input e output compatte" height={110} />
 
-## Anatomia
+## Anatomia {#anatomy}
 
 Inserisci le schede e un indicatore facoltativo all'interno di `Tabs.List`. Inserisci i relativi pannelli accanto all'elenco, tutti all'interno dello stesso `Tabs.Root`.
 
@@ -88,7 +88,7 @@ Quando fornisci un `id` personalizzato in `Tabs.Panel`, imposta `aria-controls` 
 
 Aggiungi un `Tabs.Indicator` quando desideri la sottolineatura attiva. `List` non inserisce un indicatore.
 
-## Stato controllato e dettagli dell'evento
+## Stato controllato e dettagli dell'evento {#controlled-state-and-event-details}
 
 Passa `value` e aggiornalo con `onValueChange` per gestire la selezione. La callback riceve il valore successivo e i dettagli dell'evento di Base UI, inclusi `event`, `reason`, `activationDirection` e `cancel()` di origine.
 
@@ -142,7 +142,7 @@ export const ProtectedTabs = () => (
 );
 ```
 
-## Attivazione da tastiera, orientamento e direzione
+## Attivazione da tastiera, orientamento e direzione {#keyboard-activation-orientation-and-direction}
 
 `Tabs.List` usa per impostazione predefinita l'attivazione manuale (`activateOnFocus={false}`). I tasti freccia spostano il focus; Invio o Spazio attivano la scheda con focus. Imposta `activateOnFocus` per selezionare una scheda quando il focus da tastiera la raggiunge. Entrambi i criteri funzionano con stato controllato e non controllato.
 
@@ -170,15 +170,15 @@ Gli elenchi orizzontali usano Sinistra e Destra; quelli verticali usano Su e Gi�
 
 Usa [DirectionProvider](/it/ui/primitives/layout/direction-provider) per la direzione della tastiera RTL e `dir="rtl"` sulla root per il layout. Imposta `orientation="vertical"` su `Root` per un elenco e un indicatore verticali.
 
-## Durata del pannello
+## Durata del pannello {#panel-lifetime}
 
 Usa `keepMounted` quando il contenuto dei pannelli deve mantenere il proprio stato mentre è inattivo. I pannelli inattivi montati rimangono nascosti e non occupano spazio nel layout.
 
-## Layout del pannello
+## Layout del pannello {#panel-layout}
 
 `Panel` riempie lo spazio rimanente dell'elenco e può ridursi al di sotto delle dimensioni del proprio contenuto su entrambi gli assi, così rimane all'interno di una radice ad altezza fissa. Per scorrere il relativo contenuto, imposta `overflow: auto` sul pannello o su un elemento figlio che lo riempie, come un elemento figlio `flex: 1` di un pannello flex a colonna.
 
-## Props native, composizione del rendering e ref
+## Props native, composizione del rendering e ref {#native-props-render-composition-and-refs}
 
 Tutte e cinque le parti preservano le props native, i gestori di eventi, le ref e la composizione `render` di Base UI. Anche `className` e `style` possono essere funzioni dello stato della parte. Gli elementi predefiniti sono un `div` per Root, List e Panel, un `button` per Tab e uno `span` per Indicator. Le ref puntano agli elementi effettivamente renderizzati.
 
@@ -213,7 +213,7 @@ export const ComposedTabs = () => {
 
 Mantieni `nativeButton` coerente con l'elemento composto per una scheda. Usa `nativeButton={false}` per un elemento interattivo personalizzato che non sia un pulsante nativo e che inoltri le props e la ref fornite. Un'ancora di route appartiene a `TabButton`, dove la route gestisce la navigazione e `aria-current`.
 
-## Enfasi visiva
+## Enfasi visiva {#visual-emphasis}
 
 Usa `highlighted` su `Tabs.Tab` per evidenziarne il contenuto indipendentemente dalla selezione, ad esempio quando le relative impostazioni sono aperte. La selezione rimane gestita da `Tabs.Root`.
 
@@ -223,7 +223,7 @@ Il riferimento generato include le props pubbliche di ogni parte. I tipi di stat
 
 <TabsReference />
 
-## Migrazione
+## Migrazione {#migration}
 
 Aggiungi un `Tabs.Indicator` esplicito agli elenchi che devono mantenere la sottolineatura attiva. Rimuovi gli indicatori duplicati dalle composizioni che in precedenza si basavano sull'inserimento di uno da parte di `List`. Mantieni i collegamenti alle route, i controlli di creazione e i controlli di overflow al di fuori di `Tabs.List`, i cui elementi figli selezionano pannelli correlati.
 

@@ -1,15 +1,20 @@
 import { Injectable } from '@nestjs/common';
 
+import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
 import {
   type CallToolResult,
+  type ImageContent,
   type JSONObject,
   type ListToolsResult,
+  type TextContent,
   type Tool,
 } from '@modelcontextprotocol/server';
 import { isString } from '@sniptt/guards';
 import { asSchema, type ToolExecuteFunction } from 'ai';
-import { isDefined } from 'twenty-shared/utils';
+import { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from 'twenty-shared/application';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { TOOL_EXECUTION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-execution-duration-ms-bucket-boundaries.constant';
 import { TOOL_OUTPUT_TOKENS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-output-tokens-bucket-boundaries.constant';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -18,27 +23,39 @@ import { estimateToolOutputTokens } from 'src/engine/core-modules/tool-provider/
 import { getToolMetricName } from 'src/engine/core-modules/tool-provider/utils/get-tool-metric-name.util';
 import { isFailedToolOutput } from 'src/engine/core-modules/tool-provider/utils/is-failed-tool-output.util';
 import { resolveToolName } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name.util';
-import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
+import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
+import { getModelInputFile } from 'src/engine/core-modules/tool/utils/get-model-input-file.util';
+import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
+import { MCP_MAX_IMAGE_SIZE_BYTES } from 'src/engine/api/mcp/constants/mcp-max-image-size-bytes.constant';
 import {
   McpException,
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
 import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 
+const VIEW_ONLY_TOOL_RESULT_TEXT = 'Result delivered to the view';
+
 @Injectable()
 export class McpToolExecutorService {
-  constructor(private readonly metricsService: MetricsService) {}
+  constructor(
+    private readonly metricsService: MetricsService,
+    private readonly fileService: FileService,
+  ) {}
 
   async handleToolCall({
     toolSet,
     toolName,
     toolArguments,
+    workspaceId,
+    uiMeta,
     notifyToolCallStarted,
   }: {
     toolSet: McpToolSet;
     toolName: string;
     toolArguments: Record<string, unknown> | undefined;
+    workspaceId: string;
+    uiMeta?: McpUiToolMeta;
     notifyToolCallStarted?: () => Promise<void>;
   }): Promise<CallToolResult> {
     const tool = toolSet[toolName];
@@ -90,8 +107,32 @@ export class McpToolExecutorService {
         bucketBoundaries: TOOL_OUTPUT_TOKENS_BUCKET_BOUNDARIES,
       });
 
+      const viewContent =
+        isDefined(uiMeta) && isPlainObject(result) ? result : undefined;
+
+      // An app-only tool's result can carry credentials, so it goes in _meta, which hosts keep from the model
+      const isViewOnly =
+        !(uiMeta?.visibility?.includes('model') ?? true) &&
+        succeeded &&
+        isDefined(viewContent);
+
+      const image = await this.readModelInputImage({ result, workspaceId });
+
       return {
-        content: [{ type: 'text', text: JSON.stringify(result) }],
+        content: [
+          {
+            type: 'text',
+            text: isViewOnly
+              ? VIEW_ONLY_TOOL_RESULT_TEXT
+              : JSON.stringify(result),
+          },
+          ...(isDefined(image) ? [image] : []),
+        ],
+        ...(isViewOnly
+          ? { _meta: { [MCP_APP_VIEW_ONLY_RESULT_META_KEY]: viewContent } }
+          : isDefined(viewContent)
+            ? { structuredContent: viewContent }
+            : {}),
         isError: !succeeded,
       };
     } catch (executionError) {
@@ -116,6 +157,54 @@ export class McpToolExecutorService {
     }
   }
 
+  private async readModelInputImage({
+    result,
+    workspaceId,
+  }: {
+    result: unknown;
+    workspaceId: string;
+  }): Promise<ImageContent | TextContent | undefined> {
+    const modelInputFile = getModelInputFile(result);
+
+    if (
+      !isDefined(modelInputFile) ||
+      !modelInputFile.mediaType.startsWith('image/')
+    ) {
+      return undefined;
+    }
+
+    const file = await this.fileService.getFileBySignedUrl({
+      fileUrl: modelInputFile.url,
+      workspaceId,
+    });
+
+    if (isDefined(file) && file.size > MCP_MAX_IMAGE_SIZE_BYTES) {
+      return {
+        type: 'text',
+        text: `${modelInputFile.filename} is larger than ${MCP_MAX_IMAGE_SIZE_BYTES / 1024 / 1024}MB, so it could not be attached.`,
+      };
+    }
+
+    const fileStream = isDefined(file)
+      ? await this.fileService.getFileStream({ file, workspaceId })
+      : null;
+
+    if (!isDefined(fileStream)) {
+      return {
+        type: 'text',
+        text: `${modelInputFile.filename} could not be loaded.`,
+      };
+    }
+
+    const buffer = await streamToBuffer(fileStream.stream);
+
+    return {
+      type: 'image',
+      data: buffer.toString('base64'),
+      mimeType: fileStream.mimeType,
+    };
+  }
+
   async handleToolsListing(toolSet: McpToolSet): Promise<ListToolsResult> {
     const tools = await Promise.all(
       Object.entries(toolSet)
@@ -137,6 +226,7 @@ export class McpToolExecutorService {
               type: 'object',
             },
             annotations: { ...tool.annotations, title },
+            _meta: tool._meta,
           };
         }),
     );

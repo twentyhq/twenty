@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ButtonReference from '/snippets/ui/generated/input/button.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Usa `Button` per un'azione e fornisci la relativa etichetta visibile come elementi figli. Usa [IconButton](/it/ui/components/input/icon-button) per controlli costituiti solo da icone, con un nome accessibile da `aria-label` o `aria-labelledby`.
 
@@ -18,7 +18,7 @@ Entrambi condividono le proprietà native, i riferimenti, lo stato e il comporta
 
 <StoryEmbed title="Visualizzazione del pulsante" storyId="ui-input-button-button--display" height={100} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -26,7 +26,7 @@ import { Button } from 'twenty-ui/primitives/input';
 export const SaveChanges = () => <Button>Save changes</Button>;
 ```
 
-## Aspetto
+## Aspetto {#appearance}
 
 Confronta separatamente varianti, colori semantici, dimensioni e stati comuni. Ogni gruppo modifica una scelta mantenendo fisse le altre.
 
@@ -72,7 +72,7 @@ L'applicazione gestisce la formattazione dell'avanzamento e l'etichetta tradotta
 
 <StoryEmbed title="Caricamento del pulsante alla fine" storyId="ui-input-button-button--loading-at-end" height={100} />
 
-## Gestione dello stato
+## Gestione dello stato {#state-ownership}
 
 `Button` attiva un'azione e non gestisce un valore selezionato, pertanto non dispone di una modalità di selezione controllata o non controllata. La relativa proprietà nativa `value` fornisce dati del modulo, non lo stato di selezione.
 
@@ -114,7 +114,7 @@ export const SaveRecord = ({ onSave }: SaveRecordProps) => {
 
 L'applicazione avvia e cancella il caricamento durante l'operazione di salvataggio. Il pulsante impedisce l'attivazione durante il caricamento e torna disponibile al termine dell'operazione, anche dopo un errore. `MainButton` e `LightButton` utilizzano lo stesso modello di stato.
 
-## Attivatori popup
+## Attivatori popup {#popup-triggers}
 
 Crea un attivatore popup con `Button`, `LightButton` o un altro wrapper Button tramite `render`. L'attivatore fornisce `data-popup-open`, quindi il pulsante mantiene lo sfondo al passaggio del mouse mentre il popup è aperto e usa lo sfondo attivo al passaggio del mouse o alla pressione. Ogni variante e colore mantiene la propria tavolozza. Gli sfondi dei collegamenti rimangono trasparenti e i pulsanti disabilitati o in caricamento mantengono il loro aspetto disabilitato. I pulsanti con `aria-pressed="true"` mantengono il loro stile di attivazione esistente. Lo stato popup non imposta `aria-pressed` né rappresenta un valore selezionato.
 
@@ -139,7 +139,7 @@ export const DetailsPopup = () => (
 );
 ```
 
-## Prossime funzionalità
+## Prossime funzionalità {#upcoming-features}
 
 La tua applicazione gestisce la disponibilità della funzionalità e la relativa etichetta. Componi un pulsante disabilitato con `Badge` come contenuto figlio affinché l'etichetta rimanga parte del nome accessibile del pulsante. Fornisci testo localizzato dalla tua applicazione.
 
@@ -167,7 +167,7 @@ export const UpcomingAction = () => (
 
 Questa composizione funziona anche con `MainButton` e `LightButton`. Sostituisce le props `soon` e `soonLabel` rimosse.
 
-## Icone animate
+## Icone animate {#animated-icons}
 
 Combina `Button` con `AnimatedIconCrossfade` per modificare la sua icona quando cambia lo stato dell'applicazione. Passa l'elemento animato a `startIcon` e l'etichetta come elementi figlio.
 
@@ -203,7 +203,7 @@ Quando un'icona è essa stessa un'azione, usa `IconButton` o `LightIconButton` e
 
 <StoryEmbed title="Pulsante con un'icona animata" storyId="ui-components-layout-animatediconcrossfade--display" height={100} />
 
-## Collegamenti e moduli
+## Collegamenti e moduli {#links-and-forms}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -240,11 +240,11 @@ Per un `\<button>` nativo personalizzato, mantieni `nativeButton` su true. Per u
 
 Per impostazione predefinita, i pulsanti hanno `type="button"`. Imposta esplicitamente `type="submit"` o `type="reset"` per i moduli. Gli attributi nativi, i gestori di eventi, i dettagli degli eventi e i ref raggiungono la radice sottoposta a rendering. Un ref riceve il pulsante, l'ancora o l'elemento radice personalizzato effettivo. I gestori della tastiera mantengono i metodi degli eventi di Base UI, incluso `preventBaseUIHandler()` per annullare la relativa azione da tastiera integrata. Il callback di rendering di Base UI riceve sia le props radice sia lo stato di disabilitazione corrente; distribuisci le props sulla tua radice per mantenere il comportamento di composizione.
 
-## Valori predefiniti del gruppo
+## Valori predefiniti del gruppo {#group-defaults}
 
 [ButtonGroup](/it/ui/primitives/input/button-group) fornisce una variante, un colore e una dimensione condivisi. Una prop esplicita in un elemento figlio ha la precedenza sul valore predefinito del gruppo. Quando nessuno dei due imposta una prop, viene applicato il valore predefinito del componente.
 
-## Migrazione da ClickToActionLink
+## Migrazione da ClickToActionLink {#migration-from-clicktoactionlink}
 
 Importa `Button` da `twenty-ui/primitives/input` e sostituisci `ClickToActionLink` con `Button variant="link"`. Mantieni `href`, `target` e `rel` per la navigazione. Le azioni senza `href` ora visualizzano un pulsante nativo con attivazione tramite tastiera. Gli attributi nativi, gli eventi e le refs vengono trasmessi all'elemento radice.
 

@@ -5,7 +5,7 @@ description: Lansează-ți aplicația în mai multe limbi — tradu etichetele d
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Aplicațiile Twenty sunt create în **engleză**: șirurile din sursă și din manifest
 sunt textul sursă în engleză, `en` este localizarea sursă din care traduci *din*, iar
@@ -22,7 +22,7 @@ Marcați șirurile de caractere traductibile, le extrageți în cataloage pentru
 traduceți aceste cataloage, iar compilarea servește limba potrivită pentru
 utilizatorul curent — fără configurare suplimentară.
 
-## Marcarea șirurilor din componentele front-end
+## Marcarea șirurilor din componentele front-end {#marking-front-component-strings}
 
 Importă ajutătoarele de traducere din `twenty-sdk/front-component`:
 
@@ -60,7 +60,7 @@ const Card = ({ count, name }: { count: number; name: string }) => {
 };
 ```
 
-### Când să utilizați ce
+### Când să utilizați ce {#when-to-use-which}
 
 * **`Trans`** — text static în JSX. Folosește proprietățile `message` și `values` pentru
   interpolare, ca în `Trans message="Hi {name}" values={{ name }}`;
@@ -89,7 +89,7 @@ contextuale prin construcție — fiecare poartă rolul de metadată pe care îl
 (`objectMetadata.labelSingular`, `fieldMetadata.label`, `view.name`, …), astfel încât
 același cuvânt poate fi tradus diferit ca nume de obiect și ca nume de vizualizare.
 
-## Extragerea și traducerea
+## Extragerea și traducerea {#extracting-and-translating}
 
 Rulați comanda de extragere din directorul aplicației dvs.:
 
@@ -122,7 +122,7 @@ din sursa front-component în `locales/\<locale>.json`, indexate după
 Substituenți precum `{name}` sunt înlocuiți în timpul execuției — păstrați-i în
 traducere. Orice șir lăsat gol revine la textul sursă.
 
-## Cum rulează
+## Cum rulează {#how-it-runs}
 
 `twenty app build` compilează cataloagele și servește limba potrivită pentru
 utilizatorul curent: etichetele manifestului sunt rezolvate pe partea de server, iar
@@ -137,7 +137,7 @@ sincronizarea sunt suficiente pentru a vedea textul nou. Cataloagele componentel
 fiecare pachet de componente la momentul compilării, astfel încât modificarea unuia dintre acestea înseamnă totuși
 rerularea `twenty app build` (și redeployarea).
 
-## Preluarea traducerilor
+## Preluarea traducerilor {#pulling-translations}
 
 `twenty app pull` scrie traducerile publicate ale unei aplicații înapoi în
 `locales/`. Un catalog publicat este indexat după ID-ul mesajului, astfel încât preluarea recuperează

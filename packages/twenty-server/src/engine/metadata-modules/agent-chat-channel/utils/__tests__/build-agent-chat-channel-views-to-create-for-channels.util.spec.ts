@@ -2,6 +2,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   ViewFilterOperand,
   ViewPresetFilter,
+  ViewSortDirection,
   ViewType,
 } from 'twenty-shared/types';
 
@@ -22,29 +23,33 @@ const EXPECTED_INBOX_THREAD_VIEW_FIELDS = [
 
 describe('buildAgentChatChannelViewsToCreateForChannels', () => {
   it('should create only the views a channel does not have yet', () => {
-    const { viewsToCreate, viewFiltersToCreate, viewFieldsToCreate } =
-      buildAgentChatChannelViewsToCreateForChannels({
-        channelIds: [CHANNEL_WITH_OPEN_VIEW_ID, CHANNEL_WITHOUT_VIEW_ID],
-        flatViewMaps: {
-          byUniversalIdentifier: {
-            openView: { presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
+    const {
+      viewsToCreate,
+      viewFiltersToCreate,
+      viewFieldsToCreate,
+      viewSortsToCreate,
+    } = buildAgentChatChannelViewsToCreateForChannels({
+      channelIds: [CHANNEL_WITH_OPEN_VIEW_ID, CHANNEL_WITHOUT_VIEW_ID],
+      flatViewMaps: {
+        byUniversalIdentifier: {
+          openView: { presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
+        },
+      },
+      flatViewFilterMaps: {
+        byUniversalIdentifier: {
+          openViewFilter: {
+            viewUniversalIdentifier: 'openView',
+            fieldMetadataUniversalIdentifier:
+              STANDARD_OBJECTS.agentChatThread.fields.channelId
+                .universalIdentifier,
+            operand: ViewFilterOperand.IS,
+            value: JSON.stringify([CHANNEL_WITH_OPEN_VIEW_ID]),
+            viewFilterGroupId: null,
           },
         },
-        flatViewFilterMaps: {
-          byUniversalIdentifier: {
-            openViewFilter: {
-              viewUniversalIdentifier: 'openView',
-              fieldMetadataUniversalIdentifier:
-                STANDARD_OBJECTS.agentChatThread.fields.channelId
-                  .universalIdentifier,
-              operand: ViewFilterOperand.IS,
-              value: JSON.stringify([CHANNEL_WITH_OPEN_VIEW_ID]),
-              viewFilterGroupId: null,
-            },
-          },
-        },
-        applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
-      });
+      },
+      applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
+    });
 
     expect(
       viewsToCreate.map(({ universalIdentifier, presetFilter }) => ({
@@ -117,5 +122,26 @@ describe('buildAgentChatChannelViewsToCreateForChannels', () => {
       ),
     );
     expect(viewFieldsToCreate).toHaveLength(viewsToCreate.length * 6);
+    expect(
+      viewSortsToCreate.map(
+        ({
+          viewUniversalIdentifier,
+          fieldMetadataUniversalIdentifier,
+          direction,
+        }) => ({
+          viewUniversalIdentifier,
+          fieldMetadataUniversalIdentifier,
+          direction,
+        }),
+      ),
+    ).toEqual(
+      viewsToCreate.map(({ universalIdentifier }) => ({
+        viewUniversalIdentifier: universalIdentifier,
+        fieldMetadataUniversalIdentifier:
+          STANDARD_OBJECTS.agentChatThread.fields.lastActivityAt
+            .universalIdentifier,
+        direction: ViewSortDirection.DESC,
+      })),
+    );
   });
 });

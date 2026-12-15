@@ -12,7 +12,6 @@ export interface DatabaseConfigDriverInterface {
 
   getCacheInfo(): {
     foundConfigValues: number;
-    knownMissingKeys: number;
     cacheKeys: string[];
   };
 }

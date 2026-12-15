@@ -12,7 +12,7 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 export const CreateNewRecordCommand = () => {
   const {
     objectMetadataItem: contextObjectMetadataItem,
-    coreObjectName,
+    nativePageKey,
     recordIndexId,
     hasAnySoftDeleteFilterOnView,
     creationTargetObjectMetadataId,
@@ -26,7 +26,7 @@ export const CreateNewRecordCommand = () => {
   const { createCoreWorkflow } = useCreateCoreWorkflow();
 
   if (
-    coreObjectName === 'workflow' &&
+    nativePageKey === 'workflows' &&
     !isDefined(creationTargetObjectMetadataId)
   ) {
     return <HeadlessEngineCommandWrapperEffect execute={createCoreWorkflow} />;

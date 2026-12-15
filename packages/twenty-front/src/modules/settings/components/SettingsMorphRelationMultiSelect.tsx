@@ -31,7 +31,7 @@ type SettingsMorphRelationMultiSelectProps = {
   fullWidth?: boolean;
   label?: string;
   description?: string;
-  onChange?: (value: string[]) => void;
+  onChange: (value: string[]) => void;
   onBlur?: () => void;
   selectedObjectMetadataIds: string[];
   withSearchInput?: boolean;
@@ -92,9 +92,6 @@ export const SettingsMorphRelationMultiSelect = ({
     useObjectMetadataSelectHelpers();
   const { activeObjectMetadataItems } = useFilteredObjectMetadataItems();
 
-  const [localSelectedObjectMetadataIds, setLocalSelectedObjectMetadataIds] =
-    useState<string[]>(selectedObjectMetadataIds);
-
   const options = activeObjectMetadataItems
     .filter(isObjectMetadataEligibleAsRelationTarget)
     .sort((item1, item2) =>
@@ -108,7 +105,7 @@ export const SettingsMorphRelationMultiSelect = ({
     }));
 
   const selectedOptions = options.filter((option) =>
-    localSelectedObjectMetadataIds.includes(option.objectMetadataId),
+    selectedObjectMetadataIds.includes(option.objectMetadataId),
   );
 
   const matchingOptions = isNonEmptyString(searchInputValue)
@@ -218,12 +215,9 @@ export const SettingsMorphRelationMultiSelect = ({
               <Dropdown.SelectionGroup
                 aria-label={isNonEmptyString(label) ? label : t`Objects`}
                 multiple
-                value={localSelectedObjectMetadataIds}
+                value={selectedObjectMetadataIds}
                 onValueChange={(nextSelectedObjectMetadataIds) => {
-                  setLocalSelectedObjectMetadataIds(
-                    nextSelectedObjectMetadataIds,
-                  );
-                  onChange?.(nextSelectedObjectMetadataIds);
+                  onChange(nextSelectedObjectMetadataIds);
                   onBlur?.();
                 }}
               >

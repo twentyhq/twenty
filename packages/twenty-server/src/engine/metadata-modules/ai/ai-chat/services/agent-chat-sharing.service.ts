@@ -1,38 +1,24 @@
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
+import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
-import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { randomUUID } from 'node:crypto';
-import { buildAgentChatThreadParticipantOwnerShareInsert } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-owner-share-insert.util';
 import { hasAgentChatThreadChannelField } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-agent-chat-thread-channel-field.util';
-import { backfillWorkspaceChatThreadOwnerGrants } from 'src/engine/metadata-modules/ai/ai-chat/utils/backfill-workspace-chat-thread-owner-grants.util';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Any, In, IsNull, Repository } from 'typeorm';
+import { Any, In, IsNull, Not, Repository } from 'typeorm';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
-import {
-  RecordShareAccessLevel,
-  RecordSharePrincipalType,
-  RecordShareRowCause,
-  type ObjectRecordsOperationType,
-} from 'twenty-shared/types';
+import { type ObjectRecordsOperationType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
-import { buildRecordShareLockKey } from 'src/engine/permissions/record-share/utils/build-record-share-lock-key.util';
-import { RecordShareException } from 'src/engine/permissions/record-share/record-share.exception';
-import { RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
-import { PrivateRecordSystemWriteService } from 'src/engine/permissions/private-record/services/private-record-system-write.service';
-import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { type AgentChatThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-access-args.type';
-import { acquireAgentChatChannelGrantLocksForThreadWriteOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/acquire-agent-chat-channel-grant-locks-for-thread-write-or-throw.util';
 import { type AgentChatThreadParticipantRow } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-participant-row.type';
-import { buildAgentChatThreadParticipantOwnerShares } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-owner-shares.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
 import { AgentChatChannelEntity } from 'src/engine/metadata-modules/agent-chat-channel/entities/agent-chat-channel.entity';
@@ -54,18 +40,11 @@ import {
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
-import { RecordSharingPermissionsService } from 'src/engine/permissions/record-sharing-permissions.service';
-import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-
-const EDIT_ACCESS_LEVELS: (RecordShareAccessLevel | null | undefined)[] = [
-  RecordShareAccessLevel.READ_WRITE,
-  RecordShareAccessLevel.FULL,
-];
 
 @Injectable()
 export class AgentChatSharingService {
@@ -73,17 +52,12 @@ export class AgentChatSharingService {
     @InjectAgentHistoryRepository('agentChatThread')
     private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
     private readonly userAuthContextService: UserWorkspaceAuthContextService,
-    private readonly recordSharingWriteService: RecordSharingWriteService,
-    private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
-    private readonly privateRecordSystemWriteService: PrivateRecordSystemWriteService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordSharingPermissionsService: RecordSharingPermissionsService,
-    private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly rolePermissionsService: RolePermissionsService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
-    private readonly channelGrantService: AgentChatChannelGrantService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
     @InjectWorkspaceScopedRepository(AgentChatChannelEntity)
     private readonly channelRepository: WorkspaceScopedRepository<AgentChatChannelEntity>,
     @InjectRepository(UserWorkspaceEntity)
@@ -147,20 +121,28 @@ export class AgentChatSharingService {
     );
   }
 
-  private doesApplicationParticipateInThread({
+  private async findThreadIdsApplicationParticipatesIn({
     workspaceId,
     applicationId,
-    threadId,
+    threadIds,
   }: {
     workspaceId: string;
     applicationId: string;
-    threadId: string;
-  }): Promise<boolean> {
-    return this.agentMessageRepository.existsBy(workspaceId, {
-      threadId,
-      senderApplicationId: applicationId,
-      senderWorkspaceMemberId: IsNull(),
-    });
+    threadIds: string[];
+  }): Promise<Set<string>> {
+    const applicationMessages = await this.agentMessageRepository.find(
+      workspaceId,
+      {
+        select: { threadId: true },
+        where: {
+          threadId: In(threadIds),
+          senderApplicationId: applicationId,
+          senderWorkspaceMemberId: IsNull(),
+        },
+      },
+    );
+
+    return new Set(applicationMessages.map(({ threadId }) => threadId));
   }
 
   getReadableThread(args: AgentChatThreadAccessArgs) {
@@ -192,28 +174,70 @@ export class AgentChatSharingService {
     authContext: AgentInboxCallerAuthContext;
     threadId: string;
   }): Promise<AgentChatThreadWorkspaceEntity> {
-    await this.assertCallerHasAiPermissionOrThrow(authContext);
-
-    const workspaceId = authContext.workspace.id;
-    const [thread, isApplicationParticipant] = await Promise.all([
-      this.findThreadOrThrow({ workspaceId, threadId }),
-      isApplicationAuthContext(authContext) &&
-        this.doesApplicationParticipateInThread({
-          workspaceId,
-          applicationId: authContext.application.id,
-          threadId,
-        }),
-    ]);
-
-    if (!isApplicationParticipant) {
-      await this.assertOperationAllowedForCallerOrThrow({
-        authContext,
-        threadId,
-        operationType: 'update',
-      });
-    }
+    const [thread] = await this.getCallerWritableThreadsOrThrow({
+      authContext,
+      threadIds: [threadId],
+    });
 
     return thread;
+  }
+
+  async getCallerWritableThreadsOrThrow({
+    authContext,
+    threadIds,
+  }: {
+    authContext: AgentInboxCallerAuthContext;
+    threadIds: string[];
+  }): Promise<AgentChatThreadWorkspaceEntity[]> {
+    await this.assertCallerHasAiPermissionOrThrow(authContext);
+
+    const uniqueThreadIds = [...new Set(threadIds)];
+
+    if (!isNonEmptyArray(uniqueThreadIds)) {
+      return [];
+    }
+
+    const workspaceId = authContext.workspace.id;
+    const [threads, applicationParticipantThreadIds] = await Promise.all([
+      this.threadRepository.find(workspaceId, {
+        where: { id: In(uniqueThreadIds) },
+      }),
+      isApplicationAuthContext(authContext)
+        ? this.findThreadIdsApplicationParticipatesIn({
+            workspaceId,
+            applicationId: authContext.application.id,
+            threadIds: uniqueThreadIds,
+          })
+        : new Set<string>(),
+    ]);
+
+    if (threads.length !== uniqueThreadIds.length) {
+      throwAgentChatThreadNotFound();
+    }
+
+    const threadIdsToCheck = uniqueThreadIds.filter(
+      (threadId) => !applicationParticipantThreadIds.has(threadId),
+    );
+
+    if (!isNonEmptyArray(threadIdsToCheck)) {
+      return threads;
+    }
+
+    const grantedThreadIds =
+      await this.workspaceOrmManager.executeInWorkspaceContext(
+        () =>
+          this.findThreadIdsGrantedForOperation({
+            threadIds: threadIdsToCheck,
+            operationType: 'update',
+          }),
+        authContext,
+      );
+
+    if (grantedThreadIds.size !== threadIdsToCheck.length) {
+      throwAgentChatThreadNotFound();
+    }
+
+    return threads;
   }
 
   private async findThreadOrThrow({
@@ -255,8 +279,19 @@ export class AgentChatSharingService {
       return [];
     }
 
-    const authContext = await this.getAuthContextOrThrow(args);
+    return this.findCallerReadableThreadIds({
+      authContext: await this.getAuthContextOrThrow(args),
+      threadIds,
+    });
+  }
 
+  async findCallerReadableThreadIds({
+    authContext,
+    threadIds,
+  }: {
+    authContext: AgentInboxCallerAuthContext;
+    threadIds: string[];
+  }): Promise<string[]> {
     return this.workspaceOrmManager.executeInWorkspaceContext(
       async () => [
         ...(await this.findThreadIdsGrantedForOperation({
@@ -268,80 +303,29 @@ export class AgentChatSharingService {
     );
   }
 
-  // Members join as editors so they can reply. Sharing is left to whoever may
-  // manage it, so only the members who can reply afterwards are returned
   async shareThreadWithMembers({
     memberIds,
+    applicationId,
     ...args
   }: AgentChatThreadAccessArgs & {
     memberIds: string[];
   }): Promise<string[]> {
-    const chatMemberIds = await this.filterMemberIds(memberIds, (memberId) =>
-      this.getAuthContextOrThrow({
-        workspaceId: args.workspaceId,
-        workspaceMemberId: memberId,
-      }).then(() => true),
-    );
-
-    if (chatMemberIds.length === 0) {
-      return [];
-    }
-
-    const objectMetadata = await this.getThreadObjectMetadata(args.workspaceId);
-    const recordTarget = {
-      objectMetadataId: objectMetadata.id,
-      recordId: args.threadId,
-      authContext: await this.getAuthContextOrThrow(args),
-    };
-    const sharing =
-      await this.recordSharingPermissionsService.findRecordSharingPanel(
-        recordTarget,
-      );
-
-    if (sharing.canManageSharing) {
-      for (const memberId of chatMemberIds) {
-        const memberShare = sharing.shares.find(
-          ({ principalId }) => principalId === memberId,
-        );
-
-        if (EDIT_ACCESS_LEVELS.includes(memberShare?.accessLevel)) {
-          continue;
-        }
-
-        // A member whose role cannot reach chats is refused the share
-        await this.recordSharingWriteService
-          .setShare({
-            ...recordTarget,
-            principal: { workspaceMemberId: memberId },
-            accessLevel: RecordShareAccessLevel.READ_WRITE,
-          })
-          .catch((error: unknown) => {
-            if (!(error instanceof RecordShareException)) {
-              throw error;
-            }
-          });
-      }
-    }
-
-    return this.filterMemberIds(chatMemberIds, (memberId) =>
-      this.getThreadWithAccess({
-        ...args,
-        workspaceMemberId: memberId,
-        operationType: 'update',
-      }).then(() => true),
-    );
+    return this.findEligibleParticipantWorkspaceMemberIds({
+      ...args,
+      applicationId,
+      memberIds,
+    });
   }
 
   async findEligibleParticipantWorkspaceMemberIds({
     memberIds,
     workspaceId,
     workspaceMemberId,
+    applicationId,
     threadId,
-    shouldConsiderNewShares = true,
     transactionScope,
   }: AgentChatThreadAccessArgs & {
     memberIds: string[];
-    shouldConsiderNewShares?: boolean;
     transactionScope?: WorkspaceTransactionScope;
   }): Promise<string[]> {
     const candidateMemberIds = [...new Set(memberIds)].filter(
@@ -352,74 +336,82 @@ export class AgentChatSharingService {
       return [];
     }
 
-    const authContext = await this.getAuthContextOrThrow({
+    await this.getAuthContextOrThrow({
       workspaceId,
       workspaceMemberId,
+      applicationId,
     });
+
+    return this.findMembersWhoCanReply({
+      workspaceId,
+      threadId,
+      memberIds: candidateMemberIds,
+      transactionScope,
+    });
+  }
+
+  async findMembersWhoCanReply({
+    workspaceId,
+    threadId,
+    memberIds,
+    transactionScope,
+  }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
+    memberIds: string[];
+    transactionScope?: WorkspaceTransactionScope;
+  }): Promise<string[]> {
     const memberIdsWithAiAccess = await this.findParticipantIdsWithAiAccess({
       workspaceId,
-      memberIds: candidateMemberIds,
+      memberIds,
     });
 
     if (memberIdsWithAiAccess.size === 0) {
       return [];
     }
 
-    const threadFlatObjectMetadata =
-      await this.getThreadObjectMetadata(workspaceId);
-    const canManageSharing =
-      await this.recordSharingPermissionsService.canManageRecordSharing({
-        objectMetadataId: threadFlatObjectMetadata.id,
-        recordId: threadId,
-        authContext,
-        transactionScope,
-      });
+    const directMessageMemberIds = await this.findDirectMessageMemberIds({
+      workspaceId,
+      threadId,
+      transactionScope,
+    });
 
-    const hypotheticalRecordShareAccessLevel =
-      shouldConsiderNewShares && canManageSharing
-        ? RecordShareAccessLevel.READ_WRITE
-        : undefined;
-    const replyingMemberIds = new Set(
-      (
-        await Promise.all(
-          [...memberIdsWithAiAccess].map(async (memberId) => {
-            const principals =
-              await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-                {
-                  authContext: {
-                    type: 'user',
-                    workspace: { id: workspaceId },
-                    workspaceMemberId: memberId,
-                  },
-                },
-              );
-            const question = {
-              principals,
-              objectMetadataId: threadFlatObjectMetadata.id,
-              recordIds: [threadId],
-              hypotheticalRecordShareAccessLevel,
-              transactionScope,
-            };
-            const [canReadThread, canUpdateThread] = await Promise.all([
-              this.recordPermissionsReadService.canAccessRecords({
-                ...question,
-                operationType: 'read',
-              }),
-              this.recordPermissionsReadService.canAccessRecords({
-                ...question,
-                operationType: 'update',
-              }),
-            ]);
-
-            return canReadThread && canUpdateThread ? memberId : undefined;
-          }),
-        )
-      ).filter(isDefined),
+    return memberIds.filter(
+      (memberId) =>
+        memberIdsWithAiAccess.has(memberId) &&
+        (!isDefined(directMessageMemberIds) ||
+          directMessageMemberIds.includes(memberId)),
     );
+  }
 
-    return candidateMemberIds.filter((memberId) =>
-      replyingMemberIds.has(memberId),
-    );
+  private async findDirectMessageMemberIds({
+    workspaceId,
+    threadId,
+    transactionScope,
+  }: Pick<AgentChatThreadAccessArgs, 'workspaceId' | 'threadId'> & {
+    transactionScope?: WorkspaceTransactionScope;
+  }): Promise<(string | null | undefined)[] | undefined> {
+    const where = { id: threadId };
+    const thread = isDefined(transactionScope)
+      ? await transactionScope
+          .getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+            'inboxThread',
+          )
+          .findOne({ where })
+      : await this.threadRepository.findOne(workspaceId, { where });
+
+    if (!isDefined(thread)) {
+      return throwAgentChatThreadNotFound();
+    }
+
+    if (
+      thread.conversationType !== AgentChatThreadConversationType.DIRECT_MESSAGE
+    ) {
+      return undefined;
+    }
+
+    return [
+      thread.directMessageFirstWorkspaceMemberId,
+      thread.directMessageSecondWorkspaceMemberId,
+    ];
   }
 
   async createThread(args: {
@@ -430,6 +422,7 @@ export class AgentChatSharingService {
     // filed under done for its owner, until activity brings it back to their inbox
     isArchived?: boolean;
     isSubscribed?: boolean;
+    isAssignedToOwner?: boolean;
     // checked by the caller, as the member must be able to reach it
     channelId?: string;
     validateThread?: (args: {
@@ -438,10 +431,6 @@ export class AgentChatSharingService {
     }) => Promise<void>;
   }): Promise<AgentChatThreadWorkspaceEntity> {
     const authContext = await this.getAuthContextOrThrow(args);
-    const objectMetadata = await this.getThreadObjectMetadata(args.workspaceId);
-    const participantObjectMetadata = await this.getParticipantObjectMetadata(
-      args.workspaceId,
-    );
 
     await this.validateThreadCreationIsPermitted({
       authContext,
@@ -458,11 +447,6 @@ export class AgentChatSharingService {
             channelId: args.channelId,
           });
         }
-        await acquireAgentChatChannelGrantLocksForThreadWriteOrThrow({
-          transactionScope,
-          workspaceId: args.workspaceId,
-          channelIds: [args.channelId],
-        });
         const threadRepository =
           transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
             'inboxThread',
@@ -476,49 +460,14 @@ export class AgentChatSharingService {
           workspaceMemberId: authContext.workspaceMemberId,
           ...(isDefined(args.channelId) ? { channelId: args.channelId } : {}),
         });
-        await this.privateRecordSystemWriteService.setRecordsPrivacy({
-          workspaceId: args.workspaceId,
-          objectMetadataId: objectMetadata.id,
-          recordIds: [threadId],
-          isPrivate: true,
-          transactionScope,
-        });
-        await this.recordShareSystemWriteService.deleteRecordSharesByRecordIds({
-          workspaceId: args.workspaceId,
-          objectMetadataId: objectMetadata.id,
-          recordIds: [threadId],
-          transactionScope,
-        });
-        await this.recordShareSystemWriteService.insertRecordShares({
-          workspaceId: args.workspaceId,
-          recordShares: [
-            {
-              objectMetadataId: objectMetadata.id,
-              recordId: threadId,
-              principalId: authContext.workspaceMemberId,
-              principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-              accessLevel: RecordShareAccessLevel.FULL,
-              rowCause: RecordShareRowCause.OWNER,
-              sourceId: threadId,
-            },
-          ],
-          transactionScope,
-        });
-        if (isDefined(args.channelId)) {
-          await this.channelGrantService.replaceRuleGrantsInTransaction({
-            transactionScope,
-            workspaceId: args.workspaceId,
-            scope: { threadIds: [threadId] },
-          });
-        }
         await this.setUpCreatedThreadsInboxState({
           transactionScope,
           workspaceId: args.workspaceId,
           workspaceMemberId: authContext.workspaceMemberId,
           threadIds: [threadId],
-          participantObjectMetadata,
           isArchived: args.isArchived,
           isSubscribed: args.isSubscribed,
+          isAssignedToOwner: args.isAssignedToOwner,
         });
 
         const createdThread =
@@ -560,7 +509,7 @@ export class AgentChatSharingService {
 
   async claimUnownedThreadForRun(
     args: AgentChatThreadAccessArgs,
-  ): Promise<AgentChatThreadWorkspaceEntity | null> {
+  ): Promise<boolean> {
     const authContext = await this.getAuthContextOrThrow(args);
 
     await this.validateThreadCreationIsPermitted({
@@ -568,71 +517,99 @@ export class AgentChatSharingService {
       updatedColumns: [],
     });
 
-    const participantObjectMetadataId =
-      await this.getParticipantObjectMetadataId(args.workspaceId);
+    const { workspaceId, threadId } = args;
+    const { workspaceMemberId } = authContext;
 
-    return this.threadRepository.query(
-      args.workspaceId,
-      async ({ manager, table }) => {
-        const [thread] = await manager.query<AgentChatThreadWorkspaceEntity[]>(
-          `WITH claimed_thread AS (
-             UPDATE ${table('agentChatThread')}
-             SET "workspaceMemberId" = $2,
-                 "lastActivityAt" = COALESCE("lastActivityAt", clock_timestamp())
-             WHERE id = $1
-               AND "workspaceMemberId" IS NULL
-               AND NOT EXISTS (
-                 SELECT 1 FROM ${table('agentMessage')}
-                 WHERE "threadId" = $1
-                   AND role = $3
-                   AND "senderWorkspaceMemberId" IS DISTINCT FROM $2
-               )
-             RETURNING *
-           )
-           SELECT * FROM claimed_thread`,
-          [args.threadId, authContext.workspaceMemberId, AgentMessageRole.USER],
-        );
+    return this.workspaceOrmManager.executeTransactionInWorkspaceContext(
+      async (transactionScope) => {
+        const hasUserMessageFromAnotherSender = () =>
+          transactionScope
+            .getRepositoryWithoutPermissionChecks<AgentMessageWorkspaceEntity>(
+              'inboxMessage',
+              { shouldSkipEventEmission: true },
+            )
+            .exists({
+              where: [
+                {
+                  threadId,
+                  role: AgentMessageRole.USER,
+                  senderWorkspaceMemberId: Not(workspaceMemberId),
+                },
+                {
+                  threadId,
+                  role: AgentMessageRole.USER,
+                  senderWorkspaceMemberId: IsNull(),
+                },
+              ],
+              withDeleted: true,
+            });
 
-        if (!isDefined(thread)) {
-          return null;
+        const hasUserMessageBeforeClaim =
+          await hasUserMessageFromAnotherSender();
+
+        if (hasUserMessageBeforeClaim) {
+          return false;
         }
 
-        const ownerGrantCount = await backfillWorkspaceChatThreadOwnerGrants({
-          manager,
-          workspaceId: args.workspaceId,
-          threadTableExpression: table('agentChatThread'),
-          recordIds: [thread.id],
+        const threadRepository =
+          transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
+            'inboxThread',
+            { shouldSkipEventEmission: true },
+          );
+        const { generatedMaps: claimedThreads } = await threadRepository.update(
+          { id: threadId, workspaceMemberId: IsNull() },
+          { workspaceMemberId },
+        );
+
+        if (!isNonEmptyArray(claimedThreads)) {
+          return false;
+        }
+
+        const hasUserMessageDuringClaim =
+          await hasUserMessageFromAnotherSender();
+
+        if (hasUserMessageDuringClaim) {
+          await threadRepository.update(
+            { id: threadId, workspaceMemberId },
+            { workspaceMemberId: null },
+          );
+
+          return false;
+        }
+
+        const claimedAt = new Date().toISOString();
+
+        await threadRepository.update(
+          { id: threadId, lastActivityAt: IsNull() },
+          { lastActivityAt: claimedAt },
+        );
+
+        await transactionScope
+          .getRepositoryWithoutPermissionChecks<AgentChatThreadParticipantRow>(
+            'inboxThreadParticipant',
+            { shouldSkipEventEmission: true },
+          )
+          .insert(
+            {
+              threadId,
+              workspaceMemberId,
+              lastReadAt: claimedAt,
+              isSubscribed: false,
+            },
+            { onConflictDoNothing: true },
+          );
+
+        await this.threadAccessService.recomputeThreadsAccess({
+          workspaceId,
+          threadIds: [threadId],
+          participantIds: [],
+          transactionScope,
         });
 
-        if (ownerGrantCount !== 1) {
-          throw new AiException(
-            'Thread owner is no longer a workspace member',
-            AiExceptionCode.THREAD_NOT_FOUND,
-          );
-        }
-        await manager.query(
-          `WITH participant AS (
-             INSERT INTO ${table('agentChatThreadParticipant')} ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "lastReadAt", "isSubscribed")
-             VALUES ($1, $2, true, clock_timestamp(), false)
-             ON CONFLICT ("threadId", "workspaceMemberId") DO NOTHING
-             RETURNING id, "workspaceMemberId"
-           ), owner_share AS (
-             ${buildAgentChatThreadParticipantOwnerShareInsert({
-               workspaceId: args.workspaceId,
-               participantSource: 'participant',
-               objectMetadataIdParameter: '$3',
-             })}
-           )
-           SELECT * FROM participant`,
-          [
-            thread.id,
-            authContext.workspaceMemberId,
-            participantObjectMetadataId,
-          ],
-        );
-
-        return thread;
+        return true;
       },
+      buildSystemAuthContext(workspaceId),
+      { lite: true },
     );
   }
 
@@ -644,17 +621,17 @@ export class AgentChatSharingService {
     workspaceId,
     workspaceMemberId,
     threadIds,
-    participantObjectMetadata,
     isArchived = false,
     isSubscribed = true,
+    isAssignedToOwner = true,
   }: {
     transactionScope: WorkspaceTransactionScope;
     workspaceId: string;
     workspaceMemberId: string;
     threadIds: string[];
-    participantObjectMetadata: FlatObjectMetadata;
     isArchived?: boolean;
     isSubscribed?: boolean;
+    isAssignedToOwner?: boolean;
   }): Promise<string[]> {
     const threadRepository =
       transactionScope.getRepositoryWithoutPermissionChecks<AgentChatThreadWorkspaceEntity>(
@@ -678,90 +655,69 @@ export class AgentChatSharingService {
       return [];
     }
 
-    const { identifiers: insertedParticipants } =
-      await participantRepository.insert(
-        setUpThreadIds.map((threadId) => ({
-          threadId,
-          workspaceMemberId,
-          lastReadAt: setUpAt,
-          archivedAt: isArchived ? setUpAt : null,
-          isSubscribed,
-        })),
-        { onConflictDoNothing: true },
+    if (isAssignedToOwner && isSubscribed) {
+      await threadRepository.update(
+        { id: Any(setUpThreadIds), workspaceMemberId, assigneeId: IsNull() },
+        { assigneeId: workspaceMemberId },
       );
-    const insertedParticipantIds: string[] = insertedParticipants.map(
-      ({ id }) => id,
+    }
+
+    await participantRepository.insert(
+      setUpThreadIds.map((threadId) => ({
+        threadId,
+        workspaceMemberId,
+        lastReadAt: setUpAt,
+        archivedAt: isArchived ? setUpAt : null,
+        isSubscribed,
+      })),
+      { onConflictDoNothing: true },
     );
 
-    await this.privateRecordSystemWriteService.setRecordsPrivacy({
+    await this.threadAccessService.recomputeThreadsAccess({
       workspaceId,
-      objectMetadataId: participantObjectMetadata.id,
-      recordIds: insertedParticipantIds,
-      isPrivate: true,
-      transactionScope,
-    });
-
-    await this.recordShareSystemWriteService.insertRecordShares({
-      workspaceId,
-      recordShares: buildAgentChatThreadParticipantOwnerShares({
-        participants: insertedParticipantIds.map((id) => ({
-          id,
-          workspaceMemberId,
-        })),
-        objectMetadataId: participantObjectMetadata.id,
-      }),
+      threadIds: setUpThreadIds,
+      participantIds: [],
       transactionScope,
     });
 
     return setUpThreadIds;
   }
 
-  async restoreThreadWithAccess(
-    args: AgentChatThreadAccessArgs,
-  ): Promise<AgentChatThreadWorkspaceEntity> {
+  async restoreThreadWithAccess({
+    threadBefore,
+    ...args
+  }: AgentChatThreadAccessArgs & {
+    threadBefore: AgentChatThreadWorkspaceEntity | null;
+  }): Promise<AgentChatThreadWorkspaceEntity> {
     const authContext = await this.getAuthContextOrThrow(args);
-    const objectMetadata = await this.getThreadObjectMetadata(args.workspaceId);
-    // preloaded before reserving a core connection; sharing changes and domain writes then serialize on the same grant/record locks
-    return this.workspaceOrmManager.executeInWorkspaceContext(
-      () =>
-        this.threadRepository.query(
-          args.workspaceId,
-          async ({ manager, table }) => {
-            // generic sharing's lock order, so revocations and writes cannot authorize against different snapshots
-            await manager.query(
-              'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
-              [
-                buildRecordShareLockKey({
-                  workspaceId: args.workspaceId,
-                  objectMetadataId: objectMetadata.id,
-                  recordId: args.threadId,
-                }),
-              ],
-            );
-            const [thread] = await manager.query<
-              AgentChatThreadWorkspaceEntity[]
-            >(
-              `SELECT * FROM ${table('agentChatThread')} WHERE id = $1 FOR UPDATE`,
-              [args.threadId],
-            );
-            if (!isDefined(thread)) {
-              return throwAgentChatThreadNotFound();
-            }
-            await this.assertOperationAllowed(args.threadId, 'softDelete');
-            if (!isDefined(thread.deletedAt)) {
-              return thread;
-            }
-            const [restoredThread] = await manager.query<
-              AgentChatThreadWorkspaceEntity[]
-            >(
-              `WITH restored_thread AS (UPDATE ${table('agentChatThread')} SET "deletedAt" = NULL, "updatedAt" = NOW() WHERE id = $1 RETURNING *) SELECT * FROM restored_thread`,
-              [args.threadId],
-            );
-            return restoredThread;
-          },
-        ),
+    const thread = threadBefore ?? (await this.findThreadOrThrow(args));
+
+    await this.assertOperationAllowedForCallerOrThrow({
       authContext,
-    );
+      threadId: args.threadId,
+      operationType: 'softDelete',
+    });
+
+    if (!isDefined(thread.deletedAt)) {
+      return thread;
+    }
+
+    const { affected: restoredThreadCount } =
+      await this.workspaceOrmManager.executeInWorkspaceContext(
+        () =>
+          this.workspaceOrmManager
+            .getRepository<AgentChatThreadWorkspaceEntity>('inboxThread', {
+              shouldSkipEventEmission: true,
+            })
+            .restore({ id: args.threadId }),
+        authContext,
+      );
+
+    if (restoredThreadCount === 0) {
+      return throwAgentChatThreadNotFound();
+    }
+
+    return this.findThreadOrThrow(args);
   }
 
   async getAuthContextOrThrow(
@@ -829,30 +785,7 @@ export class AgentChatSharingService {
     });
   }
 
-  private async filterMemberIds(
-    memberIds: string[],
-    isKept: (memberId: string) => Promise<boolean>,
-  ): Promise<string[]> {
-    const keptMemberIds = await Promise.all(
-      memberIds.map(async (memberId) => {
-        try {
-          return (await isKept(memberId)) ? memberId : null;
-        } catch (error) {
-          if (
-            error instanceof AiException &&
-            error.code === AiExceptionCode.THREAD_NOT_FOUND
-          ) {
-            return null;
-          }
-          throw error;
-        }
-      }),
-    );
-
-    return keptMemberIds.filter(isDefined);
-  }
-
-  private async findParticipantIdsWithAiAccess({
+  async findParticipantIdsWithAiAccess({
     workspaceId,
     memberIds,
   }: {

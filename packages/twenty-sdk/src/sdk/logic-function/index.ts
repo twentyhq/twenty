@@ -12,7 +12,16 @@ export type { ServerRouteDispatchResult } from 'twenty-shared/application';
 export type {
   InstallHandler,
   InstallPayload,
+  PostInstallHandler,
+  PostInstallPayload,
 } from '@/sdk/define/logic-functions/install-payload-type';
+
+export type {
+  ApprovedPermissions,
+  ApprovedRecordsPermissions,
+  PermissionsApprovalHandler,
+  PermissionsApprovalPayload,
+} from '@/sdk/define/logic-functions/permissions-approval-payload-type';
 
 export type {
   UninstallHandler,
@@ -148,6 +157,9 @@ export type {
   CreatedTimelineActivity,
   CreateTimelineActivityInput,
 } from '@/sdk/logic-function/timeline/create-timeline-activity';
+
+export { uploadOrThrow } from '@/sdk/logic-function/files/upload-or-throw';
+export { UploadFailedError } from '@/sdk/logic-function/files/errors/upload-failed.error';
 
 export { kv } from '@/sdk/logic-function/key-value/kv';
 export type { AppKeyValue, AppKeyValueScope } from 'twenty-shared/application';

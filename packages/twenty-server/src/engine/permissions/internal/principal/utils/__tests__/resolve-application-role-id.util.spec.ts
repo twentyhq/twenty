@@ -17,7 +17,6 @@ const resolve = ({
 }) =>
   resolveApplicationRoleId({
     application: { id: applicationId, requestedRoleId, sourceType },
-    workspaceId: 'workspace-id',
     workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
     flatRoleTargetByApplicationIdMaps:
       grantRoleId === undefined
@@ -53,6 +52,19 @@ describe('resolveApplicationRoleId', () => {
       }),
     ).toBeUndefined();
   });
+
+  it.each([
+    ApplicationRegistrationSourceType.LOCAL,
+    ApplicationRegistrationSourceType.NPM,
+    ApplicationRegistrationSourceType.TARBALL,
+  ])(
+    'denies a %s application whose grant is missing rather than using its requested role',
+    (sourceType) => {
+      expect(
+        resolve({ requestedRoleId: 'application-role-id', sourceType }),
+      ).toBeUndefined();
+    },
+  );
 
   it('restricts the workspace custom application to its own role', () => {
     expect(

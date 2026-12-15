@@ -99,12 +99,16 @@ export const WORKSPACE_MEMBER_DATA_SEEDS: WorkspaceMemberDataSeed[] = [
   ...randomWorkspaceMembers,
 ];
 
-export const getWorkspaceMemberDataSeeds = (
-  workspaceId: string,
-): WorkspaceMemberDataSeed[] => {
-  // In test environment, only return original members to avoid conflicts
-  // (Scott is appended for Apple to back the impersonation escalation test).
-  if (process.env.NODE_ENV === 'test') {
+export const getWorkspaceMemberDataSeeds = ({
+  workspaceId,
+  light = false,
+}: {
+  workspaceId: string;
+  light?: boolean;
+}): WorkspaceMemberDataSeed[] => {
+  // Tests and light seeds get only the original members (Scott is appended for
+  // Apple to back the impersonation escalation test).
+  if (process.env.NODE_ENV === 'test' || light) {
     return workspaceId === SEED_APPLE_WORKSPACE_ID
       ? [...originalWorkspaceMembers, ...appleOnlyWorkspaceMembers]
       : originalWorkspaceMembers;

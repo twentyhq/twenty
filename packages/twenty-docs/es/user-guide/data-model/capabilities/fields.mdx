@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Acerca de los Campos
+## Acerca de los Campos {#about-fields}
 
 Los campos son como columnas en una hoja de cálculo. Almacenan diferentes tipos de datos como texto, números o fechas. Los campos pueden ser estándar (integrados) o personalizados (los que usted crea).
 
-### Campos Estándar
+### Campos Estándar {#standard-fields}
 
 Los campos estándar vienen integrados con Twenty para cubrir necesidades empresariales comunes.
 
@@ -23,7 +23,7 @@ También puede personalizar las opciones de los campos estándar de tipo `SELECT
 
 <img src="/images/user-guide/fields/standard-fields.png" style={{width:'100%'}} />
 
-### Campos Personalizados
+### Campos Personalizados {#custom-fields}
 
 Se pueden añadir campos personalizados a cualquier objeto. Puede almacenar texto, números, fechas, selecciones desplegables y más. Utilice campos personalizados para rastrear información específica de su negocio.
 
@@ -31,7 +31,7 @@ Por ejemplo, un campo personalizado para SpaceX podría ser `Estado Activo del C
 
 <img src="/images/user-guide/fields/custom-fields.png" style={{width:'100%'}} />
 
-## Tipos de campo
+## Tipos de campo {#field-types}
 
 Twenty admite varios tipos de campo:
 
@@ -56,7 +56,7 @@ Twenty admite varios tipos de campo:
 | Selección          | Una sola opción de una lista predefinida                              | Etapa, estado                   |
 | Texto              | Una sola línea de texto                                               | Nombre, título                  |
 
-## Crear un Campo Personalizado
+## Crear un Campo Personalizado {#create-a-custom-field}
 
 Para agregar un campo personalizado a cualquier objeto, siga estos pasos:
 
@@ -73,7 +73,7 @@ Su nuevo campo creado ahora está disponible dentro de los campos de la aplicaci
 
 <img src="/images/user-guide/fields/quick-new-field.png" style={{width:'100%'}} />
 
-## Desactivar un campo
+## Desactivar un campo {#deactivate-a-field}
 
 Puede desactivar un campo para ocultarlo de la aplicación sin perder sus datos. Piense en ello como ocultar el campo en lugar de eliminarlo.
 
@@ -93,33 +93,33 @@ Así es como puede hacerlo:
 
 Puede reactivar los Campos Estándar y Personalizados o tener la opción de eliminarlos permanentemente.
 
-## Hacer Campos Únicos
+## Hacer Campos Únicos {#make-fields-unique}
 
 Haga un campo único para asegurar que registros distintos no puedan tener el mismo valor. Por ejemplo, las direcciones de correo electrónico son únicas para cada persona.
 
 Si recibe un error al establecer la unicidad, verifique los valores duplicados en sus datos (incluso registros eliminados).
 
-## Índices (avanzado)
+## Índices (avanzado) {#indexes-advanced}
 
 Los índices de base de datos se gestionan automáticamente; crear índices propios rara vez es necesario y es fácil equivocarse. En los casos en los que sepa que necesita uno, abra `Settings → Data Model → <object>`, vaya a la pestaña **Configuración** y haga clic en **Administrar índices** en la sección **Avanzado**.
 
-## Mejores Prácticas de Configuración de Campos
+## Mejores Prácticas de Configuración de Campos {#field-configuration-best-practices}
 
-### Convenciones y Limitaciones de Nombres
+### Convenciones y Limitaciones de Nombres {#naming-conventions-and-limitations}
 
 * **Los nombres singulares y plurales deben ser distintos**: Nuestra API GraphQL necesita nombres distintos para mutaciones
 * **Nombres de campos protegidos**: algunos nombres están reservados para uso del sistema (p. ej., `Type`, `Application`)
 
-### Campos de Moneda y Teléfono
+### Campos de Moneda y Teléfono {#currency-and-phone-fields}
 
 * **Moneda predeterminada:** se puede configurar a través del modelo de datos
 * **Códigos de país predeterminados:** se pueden configurar para campos de teléfono a través del modelo de datos
 
-### Campos de Selección
+### Campos de Selección {#select-fields}
 
 * **Se puede seleccionar una opción predeterminada** para cada campo de Selección
 
-### Campos de Texto del Registro
+### Campos de Texto del Registro {#record-text-fields}
 
 * **Cada objeto tiene un campo principal de visualización**: Este campo aparece en la columna más a la izquierda y representa el registro cuando se vincula a otros objetos. Debe ser un campo de texto. Por ejemplo, las Personas utilizan `Nombre` como el campo principal, por lo que cuando vincula una persona a una empresa, verá su nombre en la vista de la empresa.
 

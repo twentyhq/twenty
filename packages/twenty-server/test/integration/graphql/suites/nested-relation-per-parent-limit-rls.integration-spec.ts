@@ -10,6 +10,7 @@ import {
   setupCompanyNameRlsRole,
 } from 'test/integration/graphql/utils/setup-company-name-rls-role.util';
 import { upsertContainsRlsPredicate } from 'test/integration/graphql/utils/upsert-contains-rls-predicate.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { QUERY_MAX_RECORDS_FROM_RELATION } from 'twenty-shared/constants';
 
 const COMPANY_ID = '20202020-dddd-4000-8000-000000000001';
@@ -76,6 +77,8 @@ describe('nested relation per-parent limit respects row-level permission predica
         ],
       }),
     );
+
+    await waitForAllJobsToFinish();
   });
 
   afterAll(async () => {

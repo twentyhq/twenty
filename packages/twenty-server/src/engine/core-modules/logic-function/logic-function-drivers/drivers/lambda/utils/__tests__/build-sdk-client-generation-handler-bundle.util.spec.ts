@@ -15,8 +15,8 @@ describe('buildSdkClientGenerationHandlerBundle', () => {
     );
   });
 
-  it('should keep esbuild and archiver out of the bundle', () => {
+  it('should load esbuild from the common layer and bundle archiver', () => {
     expect(bundle).toContain('require("esbuild")');
-    expect(bundle).toContain('require("archiver")');
+    expect(bundle).not.toContain('require("archiver")');
   });
 });

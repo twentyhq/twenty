@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
@@ -7,6 +8,7 @@ import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/co
 import { WorkspaceNotFoundDefaultError } from 'src/engine/core-modules/workspace/workspace.exception';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { AgentChatReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-reply-decision.enum';
+import { AgentChatAssistantPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-assistant-policy.service';
 import { type AgentChatAssistantReplyPolicyArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-assistant-reply-policy-args.type';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { AiEvaluationService } from 'src/engine/metadata-modules/ai/ai-evaluation/services/ai-evaluation.service';
@@ -16,6 +18,8 @@ const ASSISTANT_REPLY_PROBABILITY_THRESHOLD = 0.5;
 const ASSISTANT_REPLY_HISTORY_MESSAGE_LIMIT = 20;
 const ASSISTANT_REPLY_EVALUATION_TIMEOUT_MS = 5_000;
 
+type ReplyPolicyThread = AgentChatAssistantReplyPolicyArgs['thread'];
+
 @Injectable()
 export class AgentChatReplyPolicyService {
   private readonly logger = new Logger(AgentChatReplyPolicyService.name);
@@ -24,41 +28,46 @@ export class AgentChatReplyPolicyService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly aiEvaluationService: AiEvaluationService,
     private readonly conversationReaderService: AgentConversationReaderService,
+    private readonly assistantPolicyService: AgentChatAssistantPolicyService,
   ) {}
 
   async shouldGenerateAssistantReply({
     actor,
-    thread,
     participation,
     isInboxEnabled,
     isDirectMessage,
-    text,
+    ...message
   }: AgentChatAssistantReplyPolicyArgs): Promise<boolean> {
     if (!isInboxEnabled && !isDirectMessage) {
       return true;
     }
 
     return this.shouldReply({
+      ...message,
       decision: participation.replyDecision,
-      threadId: thread.id,
-      pendingQuestionMessageId: thread.pendingQuestionMessageId,
+      senderWorkspaceMemberId: actor.workspaceMemberId,
       workspaceId: actor.workspaceId,
       userWorkspaceId: actor.userWorkspaceId,
-      text,
     });
   }
 
   async shouldReply({
     decision,
-    threadId,
-    pendingQuestionMessageId,
+    thread,
+    senderWorkspaceMemberId,
+    mentionedWorkspaceMemberIds,
+    initialRecipientWorkspaceMemberIds = [],
+    isReplyToTeammate = false,
     workspaceId,
     userWorkspaceId,
     text,
   }: {
     decision: AgentChatReplyDecision;
-    threadId: string;
-    pendingQuestionMessageId?: string | null;
+    thread: ReplyPolicyThread;
+    senderWorkspaceMemberId: string | null;
+    mentionedWorkspaceMemberIds: string[];
+    initialRecipientWorkspaceMemberIds?: string[];
+    isReplyToTeammate?: boolean;
     workspaceId: string;
     userWorkspaceId: string;
     text: string;
@@ -74,20 +83,37 @@ export class AgentChatReplyPolicyService {
       return false;
     }
 
-    if (isDefined(pendingQuestionMessageId)) {
-      return true;
-    }
+    const isOtherMember = (memberId: string) =>
+      memberId !== senderWorkspaceMemberId;
 
-    if (!this.aiEvaluationService.isAvailable()) {
+    if (isReplyToTeammate || mentionedWorkspaceMemberIds.some(isOtherMember)) {
       return false;
     }
 
+    if (isDefined(thread.pendingQuestionMessageId)) {
+      return true;
+    }
+
+    const replyWithoutEvaluation = {
+      workspaceId,
+      thread,
+      senderWorkspaceMemberId,
+      hasOtherRecipients:
+        initialRecipientWorkspaceMemberIds.some(isOtherMember),
+    };
+
     try {
+      if (
+        !(await this.aiEvaluationService.isAvailableForWorkspace(workspaceId))
+      ) {
+        return this.shouldReplyWithoutEvaluation(replyWithoutEvaluation);
+      }
+
       const [workspace, conversation] = await Promise.all([
         this.coreEntityCacheService.get('workspaceEntity', workspaceId),
         this.conversationReaderService.loadRecentMessageTexts({
           workspaceId,
-          threadId,
+          threadId: thread.id,
           limit: ASSISTANT_REPLY_HISTORY_MESSAGE_LIMIT,
         }),
       ]);
@@ -125,11 +151,41 @@ export class AgentChatReplyPolicyService {
     } catch (error) {
       this.logger.warn(
         doNotTranslate(
-          `Could not evaluate assistant reply for thread ${threadId} of workspace ${workspaceId}: ${formatErrorWithCause(error)}`,
+          `Could not evaluate assistant reply for thread ${thread.id} of workspace ${workspaceId}: ${formatErrorWithCause(error)}`,
         ),
       );
 
+      return this.shouldReplyWithoutEvaluation(replyWithoutEvaluation);
+    }
+  }
+
+  private async shouldReplyWithoutEvaluation({
+    workspaceId,
+    thread,
+    senderWorkspaceMemberId,
+    hasOtherRecipients,
+  }: {
+    workspaceId: string;
+    thread: ReplyPolicyThread;
+    senderWorkspaceMemberId: string | null;
+    hasOtherRecipients: boolean;
+  }): Promise<boolean> {
+    if (!isDefined(senderWorkspaceMemberId) || hasOtherRecipients) {
       return false;
     }
+
+    if (
+      thread.conversationType === AgentChatThreadConversationType.DIRECT_MESSAGE
+    ) {
+      return false;
+    }
+
+    const chatMemberCount = await this.assistantPolicyService.countChatMembers({
+      workspaceId,
+      thread,
+      candidateWorkspaceMemberIds: [senderWorkspaceMemberId],
+    });
+
+    return chatMemberCount <= 1;
   }
 }

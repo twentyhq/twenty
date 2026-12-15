@@ -29,7 +29,10 @@ import {
 } from 'src/engine/core-modules/file/file.exception';
 import { FileApiExceptionFilter } from 'src/engine/core-modules/file/filters/file-api-exception.filter';
 import { FileByIdGuard } from 'src/engine/core-modules/file/guards/file-by-id.guard';
-import { PUBLIC_ASSET_CACHE_CONTROL } from 'src/engine/core-modules/file/interfaces/file-folder.interface';
+import {
+  PRESIGNED_URL_NO_STORE_CACHE_CONTROL,
+  PUBLIC_ASSET_CACHE_CONTROL,
+} from 'src/engine/core-modules/file/interfaces/file-folder.interface';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { SupportedFileFolder } from 'src/engine/core-modules/file/types/supported-file-folder.type';
 import { setFileResponseHeaders } from 'src/engine/core-modules/file/utils/set-file-response-headers.util';
@@ -171,6 +174,8 @@ export class FileController {
     }
 
     if (fileResponse.type === 'redirect') {
+      res.setHeader('Cache-Control', PRESIGNED_URL_NO_STORE_CACHE_CONTROL);
+
       return res.redirect(fileResponse.presignedUrl);
     }
 

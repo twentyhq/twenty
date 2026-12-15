@@ -11,7 +11,7 @@
     "allowUnreachableCode": false,
     "esModuleInterop": true,
     "target": "es2018",
-    "lib": ["es2020", "dom", "dom.asynciterable"],
+    "lib": ["es2020", "es2024.string", "dom", "dom.asynciterable"],
     "sourceMap": true,
     "inlineSources": true,
     "outDir": "./dist",

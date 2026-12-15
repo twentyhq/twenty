@@ -7,11 +7,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/workflows/workflow-number-of-emails-received.png" style={{width:'100%'}} />
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Ce workflow se déclenche chaque fois qu'un nouvel e-mail est reçu et met à jour un champ personnalisé sur l'enregistrement Person avec le nombre total d'e-mails provenant de cet expéditeur.
 
-## Prérequis
+## Prérequis {#prerequisites}
 
 Avant de configurer ce workflow, créez un champ personnalisé sur l'objet **People** :
 
@@ -19,11 +19,11 @@ Avant de configurer ce workflow, créez un champ personnalisé sur l'objet **Peo
 2. Ajoutez un nouveau champ **Nombre**
 3. Nommez-le par exemple "Nombre d'e-mails reçus de cette personne"
 
-## Configuration pas à pas
+## Configuration pas à pas {#step-by-step-setup}
 
 <VimeoEmbed videoId="1148700336" title="Démonstration vidéo" />
 
-### Étape 1 : Configurer le déclencheur
+### Étape 1 : Configurer le déclencheur {#step-1-configure-the-trigger}
 
 1. Allez dans **Workflows** et créez un nouveau workflow
 2. Sélectionnez **Record is Created** comme déclencheur
@@ -33,14 +33,14 @@ Avant de configurer ce workflow, créez un champ personnalisé sur l'objet **Peo
 Un Message Participant est une combinaison d'un ID de message et d'un ID de personne, créant un enregistrement unique par message. Ceci est plus facile à suivre que les Messages directement, car nous pouvons accéder au champ `handle`, qui contient l'adresse e-mail de l'expéditeur (ou du destinataire).
 </Note>
 
-### Étape 2 : Filtrer sur le rôle
+### Étape 2 : Filtrer sur le rôle {#step-2-filter-on-role}
 
 1. Ajoutez l'action **Filtre**
 2. Définissez la condition : **Role** est égal à **FROM**
 
 Cela garantit que vous ne comptez que les messages envoyés par cette personne, et non les messages qui lui sont envoyés.
 
-### Étape 3 : Rechercher tous les Message Participants avec le même handle
+### Étape 3 : Rechercher tous les Message Participants avec le même handle {#step-3-search-all-message-participants-with-same-handle}
 
 1. Ajoutez une action **Search Records**
 2. Sélectionnez **Message Participants** comme objet
@@ -53,7 +53,7 @@ Cela trouve tous les messages provenant de cette adresse e-mail afin d'obtenir l
 L'action Search Records est limitée à retourner 200 enregistrements maximum. Cependant, comme vous utilisez uniquement la valeur `totalCount` (et non les enregistrements individuels), cette étape renverra le nombre total d'e-mails envoyés par cette personne.
 </Note>
 
-### Étape 4 : Mettre à jour l'enregistrement Person avec une action Create or Update Record
+### Étape 4 : Mettre à jour l'enregistrement Person avec une action Create or Update Record {#step-4-update-the-person-record-with-a-create-or-update-record-action}
 
 1. Ajoutez une action **Créer ou mettre à jour un enregistrement**
 2. Sélectionnez **Personnes** comme objet
@@ -62,7 +62,7 @@ L'action Search Records est limitée à retourner 200 enregistrements maximum. C
 
 La valeur `totalCount` de l'action Rechercher des enregistrements représente le nombre total d'e-mails reçus de cette personne.
 
-## Articles connexes
+## Articles connexes {#related}
 
 * [Actions de workflows](/fr/user-guide/workflows/capabilities/workflow-actions)
 * [Comment créer des champs personnalisés](/fr/user-guide/data-model/how-tos/customize-your-data-model)

@@ -5,11 +5,11 @@ description: Când și cum să utilizați API-urile Twenty pentru importuri de d
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Twenty oferă atât **GraphQL**, cât și **API-uri REST** pentru importul programatic de date. Utilizați API-ul când importul CSV nu este practic pentru volumul dvs. de date sau când aveți nevoie de importuri automate, recurente.
 
-## Când să utilizați importul prin API
+## Când să utilizați importul prin API {#when-to-use-api-import}
 
 | Scenariu                         | Metodă recomandată               |
 | -------------------------------- | -------------------------------- |
@@ -23,7 +23,7 @@ Twenty oferă atât **GraphQL**, cât și **API-uri REST** pentru importul progr
 
 <Note>Pentru seturi de date de ordinul sutelor de mii, API-ul este semnificativ mai rapid și mai fiabil decât importurile CSV multiple.</Note>
 
-## Limitări de rată API
+## Limitări de rată API {#api-rate-limits}
 
 Twenty impune limitări de rată pentru a asigura stabilitatea sistemului:
 
@@ -39,9 +39,9 @@ Twenty impune limitări de rată pentru a asigura stabilitatea sistemului:
 Pentru 100.000 de înregistrări la debit maxim, așteptați-vă la cel puțin 5 minute de timp de import. Adăugați timp tampon pentru gestionarea erorilor și reîncercări. Limita de solicitări este partajată de toate cheile API din spațiul de lucru.
 </Warning>
 
-## Începeți
+## Începeți {#getting-started}
 
-### Pasul 1: Obțineți cheia API
+### Pasul 1: Obțineți cheia API {#step-1-get-your-api-key}
 
 1. Accesați **Setări → Dezvoltatori** (fila API)
 2. Sub **Chei API**, faceți clic pe **Creați cheie API**
@@ -61,7 +61,7 @@ Cheia poate face doar ceea ce îi permite rolul său. Pentru a crea obiecte sau 
 Oricine are cheia dvs. API poate accesa și modifica datele din spațiul dvs. de lucru. Nu o includeți niciodată în repozitorii de cod și nu o distribuiți public.
 </Warning>
 
-### Pasul 2: Alegeți API-ul
+### Pasul 2: Alegeți API-ul {#step-2-choose-your-api}
 
 Twenty acceptă două tipuri de API:
 
@@ -77,11 +77,11 @@ Ambele API-uri acceptă:
 
 **Pentru importuri, utilizați operațiuni în lot** pentru a maximiza debitul în limitele de rată.
 
-### Pasul 3: Creați-vă câmpurile personalizate
+### Pasul 3: Creați-vă câmpurile personalizate {#step-3-create-your-custom-fields}
 
 Dacă vechiul dvs. CRM are proprietăți personalizate, recreați-le în Twenty înainte de a importa înregistrările. Pentru mai mult de câteva, automatizați procesul cu API-ul Metadata în loc să le adăugați manual — consultați [Creați câmpuri cu API-ul Metadata](/ro/developers/extend/api#create-fields-with-the-metadata-api).
 
-### Pasul 4: Planificați ordinea de import
+### Pasul 4: Planificați ordinea de import {#step-4-plan-your-import-order}
 
 La fel ca la importurile CSV, **ordinea contează** pentru relații:
 
@@ -91,43 +91,43 @@ La fel ca la importurile CSV, **ordinea contează** pentru relații:
 4. **Sarcini/Note** (pot fi legate de oricare dintre cele de mai sus)
 5. **Obiecte personalizate** (respectând dependențele lor)
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
-### Grupați cererile în loturi
+### Grupați cererile în loturi {#batch-your-requests}
 
 * Nu trimiteți înregistrările una câte una
 * Grupați până la **200 de înregistrări per apel API**
 * Aceasta maximizează debitul în limitele de rată
 
-### Gestionați limitările de rată
+### Gestionați limitările de rată {#handle-rate-limits}
 
 * Implementați întârzieri între cereri (minim 600 ms pentru importuri susținute)
 * Utilizați backoff exponențial când atingeți limitele
 * Monitorizați răspunsurile 429 (Too Many Requests)
 
-### Validați datele mai întâi
+### Validați datele mai întâi {#validate-data-first}
 
 * Curățați și validați datele înainte de import
 * Verificați ca câmpurile obligatorii să fie completate
 * Verificați că formatele corespund cerințelor Twenty (consultați [Maparea câmpurilor](/ro/user-guide/data-migration/capabilities/field-mapping))
 
-### Jurnalizați totul
+### Jurnalizați totul {#log-everything}
 
 * Jurnalizați fiecare înregistrare importată (inclusiv ID-urile)
 * Jurnalizați erorile cu tot contextul
 * Acest lucru ajută la depanarea problemelor și la verificarea finalizării
 
-### Testați mai întâi
+### Testați mai întâi {#test-first}
 
 * Testați cu un lot mic (10-20 de înregistrări)
 * Verificați că datele apar corect în Twenty
 * Apoi rulați importul complet
 
-### Upsert pentru a evita duplicatele
+### Upsert pentru a evita duplicatele {#upsert-to-avoid-duplicates}
 
 Ambele API-uri acceptă **upsert în lot** — actualizați dacă înregistrarea există, creați dacă nu. Utilizați `POST /rest/batch/{objects}?upsert=true` (REST) sau `create{Objects}(data: [...], upsert: true)` (GraphQL). Acest lucru previne duplicatele când rulați din nou importurile.
 
-## Găsirea numelor de obiecte și câmpuri
+## Găsirea numelor de obiecte și câmpuri {#finding-object-and-field-names}
 
 Pentru a vedea obiectele și câmpurile disponibile:
 
@@ -137,7 +137,7 @@ Pentru a vedea obiectele și câmpurile disponibile:
 
 Documentația prezintă toate obiectele standard și personalizate, câmpurile acestora și tipurile de date așteptate.
 
-## Servicii Profesionale
+## Servicii Profesionale {#professional-services}
 
 Pentru migrații API complexe, partenerii noștri vă pot ajuta:
 
@@ -157,7 +157,7 @@ Pentru migrații API complexe, partenerii noștri vă pot ajuta:
 
 Contactați-ne la [contact@twenty.com](mailto:contact@twenty.com) sau explorați [Serviciile noastre de implementare](/ro/user-guide/getting-started/capabilities/implementation-services).
 
-## Întrebări frecvente
+## Întrebări frecvente {#faq}
 
 <AccordionGroup>
   <Accordion title="Care este diferența dintre GraphQL și REST?">
@@ -181,7 +181,7 @@ Contactați-ne la [contact@twenty.com](mailto:contact@twenty.com) sau explorați
   </Accordion>
 </AccordionGroup>
 
-## Documentație API
+## Documentație API {#api-documentation}
 
 Pentru detalii complete de implementare, exemple de cod și referință de schemă:
 

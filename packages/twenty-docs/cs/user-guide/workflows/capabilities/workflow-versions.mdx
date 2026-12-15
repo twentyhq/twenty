@@ -5,11 +5,11 @@ description: Spravujte verze a koncepty pracovních postupů.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## O verzích
+## O verzích {#about-versions}
 
 Pokaždé, když aktivujete pracovní postup, se vytvoří nová verze. To vám umožní sledovat změny v čase a v případě potřeby se vrátit k předchozím konfiguracím.
 
-## Stavy verzí
+## Stavy verzí {#version-statuses}
 
 | Stav             | Popis                                |
 | ---------------- | ------------------------------------ |
@@ -18,7 +18,7 @@ Pokaždé, když aktivujete pracovní postup, se vytvoří nová verze. To vám 
 | **Deaktivováno** | Dříve aktivní, ale ručně zastaveno   |
 | **Archivováno**  | Minulé verze uchovávané pro historii |
 
-## Práce s koncepty
+## Práce s koncepty {#working-with-drafts}
 
 Když upravíte aktivní pracovní postup, vaše změny se uloží jako **koncept**. Aktivní verze běží dál, zatímco pracujete na aktualizacích.
 
@@ -27,15 +27,15 @@ Až dokončíte úpravy, můžete:
 * **Aktivovat**: Publikovat koncept jako novou aktivní verzi (předchozí verze bude archivována)
 * **Zahodit**: Smazat koncept a ponechat aktuální aktivní verzi
 
-## Historie Verzí
+## Historie Verzí {#version-history}
 
-### Zobrazení minulých verzí
+### Zobrazení minulých verzí {#viewing-past-versions}
 
 1. Otevřete pracovní postup
 2. Klikněte na kartu **Verze**
 3. Zobrazí se všechny předchozí verze s časovými razítky
 
-### Obnovení verze
+### Obnovení verze {#restoring-a-version}
 
 1. Najděte verzi, kterou chcete obnovit
 2. Klikněte na **Použít jako koncept**
@@ -43,44 +43,44 @@ Až dokončíte úpravy, můžete:
 4. Proveďte všechny potřebné aktualizace
 5. Aktivujte, až budete připraveni.
 
-## Osvědčené postupy
+## Osvědčené postupy {#best-practices}
 
-### Správa verzí
+### Správa verzí {#version-management}
 
 * Aktivujte teprve, až bude připraveno pro produkční prostředí.
 * Mezi verzemi udržujte smysluplné změny.
 * Zdokumentujte zásadní změny v názvech nebo popisech pracovních postupů
 * Testujte v režimu konceptu před aktivací
 
-### Vrácení změn
+### Vrácení změn {#reverting-changes}
 
 * Pokud nová verze způsobuje problémy, obnovte předchozí verzi
 * Použijte historii verzí ke sledování toho, co se změnilo
 * Obnovené verze vždy otestujte před aktivací
 
-## Běžné pracovní postupy
+## Běžné pracovní postupy {#common-workflows}
 
-### Rychlá úprava
+### Rychlá úprava {#quick-edit}
 
 1. Proveďte drobné změny v aktivním pracovním postupu
 2. Testujte v režimu konceptu
 3. Aktivujte novou verzi
 
-### Zásadní revize
+### Zásadní revize {#major-revision}
 
 1. Použijte předchozí verzi jako výchozí bod
 2. Proveďte významné změny v konceptu
 3. Důkladně otestujte všechny scénáře
 4. Aktivujte, až budete mít jistotu
 
-### Vrácení zpět
+### Vrácení zpět {#rollback}
 
 1. Identifikujte problém s aktuální verzí
 2. Najděte v historii poslední funkční verzi
 3. Klikněte na **Použít jako koncept**
 4. Aktivujte, abyste obnovili původní chování
 
-## Související
+## Související {#related}
 
 * [Začínáme s pracovními postupy](/cs/user-guide/workflows/overview)
 * [Běhy pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-runs)

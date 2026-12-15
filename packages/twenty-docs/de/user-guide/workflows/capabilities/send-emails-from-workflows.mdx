@@ -5,16 +5,16 @@ description: Senden Sie personalisierte E-Mails automatisch mit Workflow-Aktione
 
 Senden Sie automatisch E-Mails, wenn bestimmte Ereignisse in Ihrem CRM auftreten—heißen Sie neue Kontakte willkommen, führen Sie Nachfassaktionen bei Verkaufschancen durch oder benachrichtigen Sie Teammitglieder.
 
-## Voraussetzungen
+## Voraussetzungen {#prerequisites}
 
 Bevor Sie E-Mails aus Workflows senden können:
 
 1. Verbinden Sie ein E-Mail-Konto unter **Einstellungen → Konten**
 2. Stellen Sie sicher, dass für das Konto Sendeberechtigungen aktiviert sind
 
-## Grundlegender E-Mail-Workflow
+## Grundlegender E-Mail-Workflow {#basic-email-workflow}
 
-### Beispiel: Willkommens-E-Mail für neue Kontakte
+### Beispiel: Willkommens-E-Mail für neue Kontakte {#example-welcome-email-for-new-contacts}
 
 **Ziel**: Senden Sie eine Willkommens-E-Mail, wenn eine neue Person zum CRM hinzugefügt wird.
 
@@ -37,7 +37,7 @@ Bevor Sie E-Mails aus Workflows senden können:
 
 4. **Testen und aktivieren**: Testen Sie mit einem Beispieldatensatz und aktivieren Sie anschließend
 
-## Variablen in E-Mails verwenden
+## Variablen in E-Mails verwenden {#using-variables-in-emails}
 
 Verweisen Sie mit der Syntax `{{variable}}` auf Daten aus vorherigen Schritten:
 
@@ -52,7 +52,7 @@ Best regards,
 The Team
 ```
 
-### Verfügbare Variablen aus Auslösern
+### Verfügbare Variablen aus Auslösern {#available-variables-from-triggers}
 
 | Auslöser-Typ                        | Häufige Variablen                      |
 | ----------------------------------- | -------------------------------------- |
@@ -60,9 +60,9 @@ The Team
 | **Manuell**                         | `{{trigger.selectedRecord.fieldName}}` |
 | **Webhook**                         | `{{trigger.body.fieldName}}`           |
 
-## Erweitert: Bedingte E-Mails
+## Erweitert: Bedingte E-Mails {#advanced-conditional-emails}
 
-### Beispiel: Unterschiedliche E-Mails basierend auf der Lead-Quelle
+### Beispiel: Unterschiedliche E-Mails basierend auf der Lead-Quelle {#example-different-emails-based-on-lead-source}
 
 **Ziel**: Senden Sie unterschiedliche Willkommens-E-Mails, je nachdem, woher der Lead stammt.
 
@@ -78,9 +78,9 @@ The Team
    * Erstellen Sie parallele Verzweigungen für verschiedene Quellen
    * Jede Verzweigung hat ihre eigene Aktion "E-Mail senden"
 
-## E-Mails an mehrere Empfänger senden
+## E-Mails an mehrere Empfänger senden {#sending-emails-to-multiple-recipients}
 
-### Beispiel: Team benachrichtigen, wenn ein Deal abgeschlossen wird
+### Beispiel: Team benachrichtigen, wenn ein Deal abgeschlossen wird {#example-notify-team-when-deal-closes}
 
 **Ziel**: Senden Sie E-Mails an den Vertriebsmitarbeiter und dessen Manager, wenn eine Verkaufschance gewonnen wird.
 
@@ -98,9 +98,9 @@ The Team
    * An: `{{searchRecords.manager.email}}`
    * Betreff: `Deal gewonnen: {{trigger.object.name}}`
 
-## Geplante Nachfass-E-Mails
+## Geplante Nachfass-E-Mails {#scheduled-follow-up-emails}
 
-### Beispiel: 3 Tage nach der Besprechung nachfassen
+### Beispiel: 3 Tage nach der Besprechung nachfassen {#example-follow-up-3-days-after-meeting}
 
 **Ziel**: Senden Sie 3 Tage, nachdem eine Besprechung protokolliert wurde, eine Nachfass-E-Mail.
 
@@ -115,17 +115,17 @@ The Team
    * Betreff: Rückmeldung zu unserem Gespräch
    * Text: Verweisen Sie auf Besprechungsdetails aus dem Auslöser
 
-## E-Mail-Anhänge
+## E-Mail-Anhänge {#email-attachments}
 
 Sie können Dateien an E-Mails anhängen, die von Workflows gesendet werden. Der Anhang ist eine statische Datei, die Sie beim Konfigurieren des Workflows hochladen.
 
-### So fügen Sie einen Anhang hinzu
+### So fügen Sie einen Anhang hinzu {#how-to-add-an-attachment}
 
 1. Klicken Sie in der Aktion **E-Mail senden** auf die Schaltfläche **Anhänge**
 2. Klicken Sie, um eine Datei von Ihrem Computer hochzuladen
 3. Die Datei wird allen E-Mails, die durch diese Aktion gesendet werden, angehängt
 
-### Häufige Anwendungsfälle
+### Häufige Anwendungsfälle {#common-use-cases}
 
 | Anwendungsfall                  | Beispieldatei                     |
 | ------------------------------- | --------------------------------- |
@@ -138,30 +138,30 @@ Sie können Dateien an E-Mails anhängen, die von Workflows gesendet werden. Der
 Anhänge sind statisch—dieselbe Datei wird an alle Empfänger gesendet. Für dynamische Dokumente (wie personalisierte Anführungszeichen), generieren und fügen Sie Dateien mit einer [Logic Funktion](/de/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty).
 </Note>
 
-## Beste Praktiken
+## Beste Praktiken {#best-practices}
 
-### E-Mail-Inhalt
+### E-Mail-Inhalt {#email-content}
 
 * Formulieren Sie Betreffzeilen prägnant und relevant
 * Personalisieren Sie mit dem Namen des Empfängers
 * Fügen Sie eine klare Handlungsaufforderung hinzu
 * Testen Sie E-Mails vor der Aktivierung
 
-### Zustellbarkeit
+### Zustellbarkeit {#deliverability}
 
 * Senden Sie nicht zu viele E-Mails in zu kurzer Zeit
 * Verwenden Sie professionelle E-Mail-Signaturen
 * Vermeiden Sie Spam-Trigger-Wörter
 * Stellen Sie sicher, dass Marketing-E-Mails eine Abmeldemöglichkeit enthalten
 
-### Fehlerbehebung
+### Fehlerbehebung {#troubleshooting}
 
 * Überprüfen Sie, dass das E-Mail-Konto verbunden und aktiv ist
 * Prüfen Sie, ob die E-Mail-Adresse des Empfängers gültig ist
 * Überprüfen Sie Workflow-Ausführungen auf Fehlermeldungen
 * Testen Sie zunächst mit Ihrer eigenen E-Mail-Adresse
 
-## Verwandt
+## Verwandt {#related}
 
 * [Workflow-Trigger](/de/user-guide/workflows/capabilities/workflow-triggers)
 * [Workflow-Aktionen](/de/user-guide/workflows/capabilities/workflow-actions)

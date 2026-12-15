@@ -15,14 +15,20 @@ import { useLingui } from '@lingui/react/macro';
 const pillClassName = css`
   align-items: center;
   background: ${themeCssVariables.background.secondary};
+  block-size: ${themeCssVariables.spacing[6]};
   border: 1px solid ${themeCssVariables.border.color.light};
   border-radius: ${themeCssVariables.border.radius.pill};
+  box-sizing: border-box;
   color: ${themeCssVariables.font.color.tertiary};
   corner-shape: round;
   display: inline-flex;
   font-weight: ${themeCssVariables.font.weight.medium};
   gap: ${themeCssVariables.spacing[1]};
-  padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
+  padding: 0 ${themeCssVariables.spacing[2]};
+`;
+
+const labelledPillClassName = css`
+  margin-block: calc(${themeCssVariables.spacing[6]} / -2);
 `;
 
 const pillLinkClassName = css`
@@ -35,9 +41,7 @@ const pillLinkClassName = css`
 `;
 
 const iconOnlyPillClassName = css`
-  block-size: 24px;
-  box-sizing: border-box;
-  inline-size: 24px;
+  inline-size: ${themeCssVariables.spacing[6]};
   justify-content: center;
   padding: 0;
 `;
@@ -55,7 +59,10 @@ export const OrganizationAdornment = ({
   const billing = useAtomStateValue(billingState);
   const isBillingEnabled = billing?.isBillingEnabled ?? false;
   const label = t`Organization`;
-  const className = cx(pillClassName, iconOnly && iconOnlyPillClassName);
+  const className = cx(
+    pillClassName,
+    iconOnly ? iconOnlyPillClassName : labelledPillClassName,
+  );
   const content = iconOnly ? (
     <IconLock size={16} />
   ) : (

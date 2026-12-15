@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DialogReference from '/snippets/ui/generated/surfaces/dialog.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 استخدم `Dialog` للنماذج والتفاصيل والمهام الأخرى التي تُفتح فوق الصفحة. يدير التركيز والإغلاق باستخدام لوحة المفاتيح والنقرات خارجها والتمرير. استخدم [AlertDialog](/ar/ui/primitives/surfaces/alert-dialog) عندما يجب على المستخدم الاستجابة صراحةً لقرار ما.
 
@@ -16,9 +16,9 @@ import DialogReference from '/snippets/ui/generated/surfaces/dialog.mdx';
 
 <StoryEmbed storyId="ui-surfaces-dialog--display" title="مثال على Dialog" height={440} />
 
-## استخدام
+## استخدام {#usage}
 
-### الحالة غير المتحكم بها
+### الحالة غير المتحكم بها {#uncontrolled-state}
 
 يتولى `Root` الظهور افتراضيًا. عيّن `defaultOpen` لحالته الأولية. تؤدي المشغلات وعناصر تحكم الإغلاق ومفتاح Escape والنقرات الخارجية إلى تحديث تلك الحالة.
 
@@ -54,7 +54,7 @@ export const AccountDialog = () => (
 );
 ```
 
-## البنية
+## البنية {#anatomy}
 
 ```text
 Dialog.Root
@@ -86,7 +86,7 @@ Dialog.Root
 
 جمّع `Portal` و`Backdrop` و`Viewport` و`Popup` صراحةً. يقبل كل جزء من DOM سماته الأصلية ومعالجاته و`className` و`style` وref وتركيب `render` الخاصة به. يستهدف ref العنصر المعروض لذلك الجزء. لا ينشئ `Popup` بوابة أو خلفية أو منفذ عرض.
 
-## الحالة المتحكم بها
+## الحالة المتحكم بها {#controlled-state}
 
 مرر `open` و`onOpenChange` عندما يتولى التطبيق الظهور. يتلقى رد الاتصال الحالة المطلوبة وتفاصيل حدث Base UI، بما فيها `reason` و`event` و`trigger` و`cancel()`. حدّث الحالة لقبول تغيير ما، أو استدعِ `eventDetails.cancel()` لرفضه. يعمل `onOpenChangeComplete` عند انتهاء حركة الفتح أو الإغلاق.
 
@@ -131,7 +131,7 @@ export const AccountDialog = () => {
 
 بالنسبة إلى نموذج غير متزامن، أبقِ مربع الحوار مفتوحًا أثناء الإرسال. أغلقه بعد النجاح واعرض حالات الفشل داخل مربع الحوار.
 
-## التركيب
+## التركيب {#composition}
 
 يقبل `Trigger` و`Close` ‎`render` للتركيب مع `Button`، كما هو موضح أعلاه. يجب أن تقوم الأغلفة المخصصة [بتمرير الخصائص والمراجع الموفرة](/ar/ui/primitives/overview#custom-components). تحافظ أجزاء DOM على أسماء الفئات والأنماط وعقود `render` للاستدعاء الواعية بالحالة في Base UI. يحتفظ `Header` و`Body` و`Footer` بتخطيطها المنسق وتركيب div الأصلي.
 
@@ -153,7 +153,7 @@ export const AccountDialog = () => {
 
 لا يحتوي `Popup` على حشوة. يوفر `Header` و`Body` و`Footer` المسافة البادئة، لذا يكون المحتوى الموضوع مباشرةً في `Popup` ملاصقًا لحوافه.
 
-## التركيز والتمرير والإغلاق
+## التركيز والتمرير والإغلاق {#focus-scrolling-and-dismissal}
 
 يتحكم `Root.modal` في حدود التفاعل:
 
@@ -169,7 +169,7 @@ export const AccountDialog = () => {
 
 يمنع `Root.disablePointerDismissal` النقرات الخارجية من طلب الإغلاق. لمنع الإغلاق باستخدام Escape، ألغِ تغيير `escape-key` في `onOpenChange`. وفّر دائمًا طريقة مرئية لإغلاق مربع حوار نمطي.
 
-## الأحجام والبوابات
+## الأحجام والبوابات {#sizes-and-portals}
 
 يقبل `Popup.size` القيم `sm` و`compact` و`md` و`lg` و`xl` و`fullscreen`، وتكون قيمته الافتراضية `md`. يُمرّر المحتوى الطويل داخل النافذة المنبثقة. يُقيَّد العرض بمنفذ العرض.
 
@@ -186,13 +186,13 @@ export const AccountDialog = () => {
 
 خصّص `Backdrop` و`Viewport` عبر خصائصهما الخاصة. تُطبّق سماتهما الأصلية ومعالجاتهما وrefs و`render` على تلك العناصر بصورة مستقلة عن Popup. يبقي `forceRender` الخاص بـ Backdrop خلفية مربع الحوار المتداخل مرئية عند الحاجة. تبقى حالة الفتح والانتقال في Base UI متاحة للأنماط الواعية بالحالة وردود اتصال العرض.
 
-## الترحيل
+## الترحيل {#migration}
 
 غلّف محتوى `Dialog.Popup` الحالي داخل `Dialog.Portal` و`Dialog.Viewport`، وأضف `Dialog.Backdrop` شقيقًا داخل Portal. انقل `container` و`keepMounted` من Popup إلى Portal. انقل خصائص `backdrop` السابقة إلى Backdrop؛ واستبدل `backdrop={false}` بحذف Backdrop. انقل `viewportProps` إلى Viewport، مع الاحتفاظ بـ `data-backdrop-hidden="true"` عندما يجب على منفذ العرض تمرير أحداث المؤشر الخارجية. أبقِ `size` و`initialFocus` و`finalFocus` وسمات النافذة المنبثقة الأصلية وrefs النافذة المنبثقة على Popup. تُزال خصائص تجميع Popup الموحّدة.
 
 يحتفظ Root وTrigger وClose وTitle وDescription وHeader وBody وFooter والمقابض الحالية بأدوارها. تُصدَّر خصائص الأجزاء العامة والحالة والإجراءات وأنواع تفاصيل الأحداث من `twenty-ui/primitives/surfaces`.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <DialogReference />
 

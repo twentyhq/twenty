@@ -5,25 +5,25 @@ description: Monitora e gestisci le esecuzioni dei flussi di lavoro.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Informazioni sulle esecuzioni
+## Informazioni sulle esecuzioni {#about-runs}
 
 Un'**Esecuzione** è una registrazione dell'esecuzione di un flusso di lavoro. Ogni volta che un flusso di lavoro viene attivato — che sia da un evento di record, una pianificazione, un'azione manuale o un webhook — viene creata una nuova esecuzione.
 
-## Visualizzazione delle esecuzioni
+## Visualizzazione delle esecuzioni {#viewing-runs}
 
-### Dall'editor del flusso di lavoro
+### Dall'editor del flusso di lavoro {#from-the-workflow-editor}
 
 1. Apri il flusso di lavoro che desideri monitorare
 2. Apri la scheda **Esecuzioni**
 3. Visualizza un elenco delle esecuzioni recenti con il relativo stato
 
-### Dalla vista Esecuzioni dei flussi di lavoro
+### Dalla vista Esecuzioni dei flussi di lavoro {#from-the-workflow-runs-view}
 
 1. Vai a **Esecuzioni del workflow** nella cartella **Automazioni** della barra laterale
 2. Visualizza le esecuzioni in tutti i flussi di lavoro
 3. Filtra per stato, flusso di lavoro o data
 
-## Stati delle esecuzioni
+## Stati delle esecuzioni {#run-statuses}
 
 | Stato                | Descrizione                                                                                          |
 | -------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ Un'**Esecuzione** è una registrazione dell'esecuzione di un flusso di lavoro. O
 | **Arresto in corso** | È stato richiesto un arresto e l'esecuzione sta terminando                                           |
 | **Interrotto**       | Il workflow è stato interrotto con il comando **Interrompi**                                         |
 
-## Dettagli dell'esecuzione
+## Dettagli dell'esecuzione {#run-details}
 
 Fai clic su una qualsiasi esecuzione per visualizzare:
 
@@ -45,7 +45,7 @@ Fai clic su una qualsiasi esecuzione per visualizzare:
 * **Output dei passaggi**: dati restituiti da ciascun passaggio
 * **Messaggi di errore**: se l'esecuzione non è riuscita, cosa è andato storto
 
-## Esecuzione passo dopo passo
+## Esecuzione passo dopo passo {#step-by-step-execution}
 
 Ogni esecuzione mostra l'avanzamento nel flusso di lavoro:
 
@@ -54,7 +54,7 @@ Ogni esecuzione mostra l'avanzamento nel flusso di lavoro:
 3. Visualizza i dati scambiati tra i passaggi
 4. Esegui il debug dei problemi esaminando gli input e gli output dei passaggi
 
-## Gestione degli errori
+## Gestione degli errori {#error-handling}
 
 Quando un'esecuzione non riesce:
 
@@ -69,7 +69,7 @@ Problemi comuni:
 * Errori dell'API esterna
 * Problemi di autorizzazione
 
-## Riesecuzione dei flussi di lavoro
+## Riesecuzione dei flussi di lavoro {#re-running-workflows}
 
 Se un'esecuzione non riesce, puoi:
 
@@ -78,20 +78,20 @@ Se un'esecuzione non riesce, puoi:
 * Per i flussi di lavoro manuali, attiva nuovamente il flusso con gli stessi dati o con dati aggiornati
 * Rivedere la logica del flusso di lavoro per evitare errori futuri
 
-## Consigli Per Prestazioni
+## Consigli Per Prestazioni {#performance-tips}
 
-### Gestire La Cronologia Esegui
+### Gestire La Cronologia Esegui {#managing-run-history}
 
 * Le esecuzioni completate e non riuscite vengono eliminate automaticamente dopo 14 giorni
 * Per ogni workflow vengono conservate solo le 1.000 esecuzioni completate o non riuscite più recenti
 * Esporta i dati di esecuzione se hai bisogno di mantenere i record
 
-### Monitoraggio Delle Migliori Pratiche
+### Monitoraggio Delle Migliori Pratiche {#monitoring-best-practices}
 
 * Controlla viene eseguito regolarmente dopo aver attivato nuovi flussi di lavoro
 * Revisione non riuscita per identificare i modelli
 
-## Correlati
+## Correlati {#related}
 
 * [Trigger dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-triggers)
 * [Azioni dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-actions)

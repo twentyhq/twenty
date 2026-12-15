@@ -6,9 +6,10 @@ import {
 } from '@/command-menu-item/contexts/CommandMenuContext';
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
-import { doesCommandMenuItemMatchCoreObjectName } from '@/command-menu-item/utils/doesCommandMenuItemMatchCoreObjectName';
+import { doesCommandMenuItemMatchNativePageKey } from '@/command-menu-item/utils/doesCommandMenuItemMatchNativePageKey';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
+import { evaluateCommandMenuItemRule } from '@/command-menu-item/utils/evaluateCommandMenuItemRule';
 import { resolveCommandMenuItemPinning } from '@/command-menu-item/utils/resolveCommandMenuItemPinning';
 import { doesCommandMenuItemMatchObjectContext } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectContext';
 import { doesCommandMenuItemMatchPageType } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageType';
@@ -23,7 +24,6 @@ import {
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useContext, useMemo } from 'react';
 import { isString } from '@sniptt/guards';
-import { evaluateConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
 import {
   ContextStorePageType,
   StandardObjectNameSingular,
@@ -66,7 +66,7 @@ export const CommandMenuContextProviderContent = ({
   commandMenuContextApi,
   isInPreviewMode,
 }: CommandMenuContextProviderContentProps) => {
-  const isCoreWorkflow = commandMenuContextApi.coreObjectName === 'workflow';
+  const isCoreWorkflow = commandMenuContextApi.nativePageKey === 'workflows';
   const isCoreWorkflowIndex =
     isCoreWorkflow &&
     commandMenuContextApi.pageType === ContextStorePageType.Index;
@@ -136,18 +136,19 @@ export const CommandMenuContextProviderContent = ({
         doesCommandMenuItemMatchObjectContext(currentObjectMetadataItemId),
       )
       .filter(
-        doesCommandMenuItemMatchCoreObjectName(
-          commandMenuContextApi.coreObjectName,
+        doesCommandMenuItemMatchNativePageKey(
+          commandMenuContextApi.nativePageKey,
         ),
       )
       .filter(doesCommandMenuItemMatchPageType(commandMenuContextApi.pageType))
       .filter(doesCommandMenuItemMatchSelectionState(hasSelectedRecords))
       .filter(doesCommandMenuItemMatchPageLayoutId(effectivePageLayoutId))
       .filter((item) =>
-        evaluateConditionalEvaluationExpression(
-          item.conditionalAvailabilityExpression,
-          commandMenuContextApiForAvailability,
-        ),
+        evaluateCommandMenuItemRule({
+          conditionalRule: item.conditionalAvailability,
+          conditionalExpression: item.conditionalAvailabilityExpression,
+          commandMenuContextApi: commandMenuContextApiForAvailability,
+        }),
       )
       .map((item) =>
         resolveCommandMenuItemPinning(

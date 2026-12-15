@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import AvatarReference from '/snippets/ui/generated/data-display/avatar.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يعرض `Avatar` صورة مع بديل للحرف الأول. استخدمه بجانب اسم سجل أو داخل [شريحة](/ar/ui/primitives/data-display/chip). العنصر الجذر الافتراضي له هو `span` للعرض.
 
 <StoryEmbed storyId="ui-data-display-avatar--display" title="مثال على Avatar" height={90} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Avatar } from 'twenty-ui/primitives/data-display';
@@ -61,7 +61,7 @@ export const RecordAvatar = ({
 );
 ```
 
-## ركّب الأجزاء
+## ركّب الأجزاء {#compose-the-parts}
 
 استخدم `Avatar.Root` و`Avatar.Image` و`Avatar.Fallback` عندما تكون مسؤولًا عن البنية. يوفر Root الحجم والشكل ومظهر البديل للعودة؛ ولا ينشئ عناصر تابعة أو تسميات يمكن الوصول إليها.
 
@@ -100,7 +100,7 @@ export const ContactAvatar = ({
 
 تُصدَّر الأنواع العامة `AvatarRootProps` و`AvatarImageProps` و`AvatarFallbackProps` و`AvatarRootState` و`AvatarImageState` و`AvatarFallbackState` و`AvatarImageLoadingStatus` من `twenty-ui/primitives/data-display`. تستهدف المراجع عنصر DOM المعروض: `span` و`img` و`span` افتراضيًا، أو العنصر المقدم عبر `render`.
 
-## الشكل والمظهر
+## الشكل والمظهر {#shape-and-appearance}
 
 <StoryEmbed storyId="ui-data-display-avatar--catalog" title="أحجام وأشكال الصور الرمزية" height={320} />
 
@@ -127,7 +127,7 @@ export const ContactIcon = () => (
 
 تكون للأيقونة `icon` الأولوية على كل من الصورة والبديل ذي الحرف الأول. الأيقونة نفسها زخرفية، لذا سمِّ الجذر عندما تنقل معلومات. تُحرّك `pulsing` الشفافية وتحترم تفضيلات تقليل الحركة.
 
-## فتح ملف شخصي
+## فتح ملف شخصي {#open-a-profile}
 
 ```tsx
 import { Avatar } from 'twenty-ui/primitives/data-display';
@@ -176,13 +176,13 @@ export const ProfileLink = () => (
 );
 ```
 
-## رحّل الصور الرمزية القابلة للنقر
+## رحّل الصور الرمزية القابلة للنقر {#migrate-clickable-avatars}
 
 ركّب زرًا أصليًا عبر `render` للإجراءات، أو رابط ارتساء أو رابط موجه للتنقل. انقل `onClick` و`disabled` إلى ذلك المالك وأزل `nativeButton`. امنح المالك اسمًا مفيدًا يمكن الوصول إليه وتجنب تداخل العناصر التفاعلية. يحتفظ `Avatar.Root` والأجزاء الصريحة الأخرى بعقد أحداث Base UI الكامل.
 
 الصور الرمزية المختصرة زخرفية افتراضيًا. لا يحدد `name` اسم الصورة أو البديل للعودة أو المالك التفاعلي. استخدم `imageProps.alt` غير فارغ فقط عندما تنقل الصورة الرمزية هوية لا يوفرها بالفعل نص مرئي أو تسمية مالك. مع الأجزاء الصريحة، وفّر النص البديل للصورة وتسميات البديل للعودة أو السمات الزخرفية بنفسك، وأبقِ المحتوى المترجم في تطبيقك.
 
-## الخصائص
+## الخصائص {#props}
 
 تُنشأ الأنواع والقيم الافتراضية من أنواع المكوّنات العامة. تقبل الأجزاء الصريحة السمات الأصلية ومعالجات الأحداث. تحذف الصورة الرمزية المختصرة `onClick`؛ وفّره على المالك المُمرَّر عبر `render`.
 

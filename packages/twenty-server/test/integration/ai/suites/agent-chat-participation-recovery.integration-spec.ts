@@ -35,7 +35,7 @@ describe('Chat message participation with real storage', () => {
   });
 
   it.each([true, false])(
-    'rolls back the Ada selection and turn when storing the message fails with inbox enabled %s',
+    'rolls back the Marcel selection and turn when storing the message fails with inbox enabled %s',
     async (isInboxEnabled) => {
       configureChatParticipationModels();
       await context.featureFlagService.upsertWorkspaceFeatureFlag({
@@ -84,7 +84,7 @@ describe('Chat message participation with real storage', () => {
     },
   );
 
-  it('keeps Ada participation unchanged when a legacy chat send fails preflight', async () => {
+  it('keeps Marcel participation unchanged when a legacy chat send fails preflight', async () => {
     const threadId = await context.createThread(false);
 
     await context.featureFlagService.upsertWorkspaceFeatureFlag({
@@ -115,21 +115,20 @@ describe('Chat message participation with real storage', () => {
     ).toBe(false);
   });
 
-  it('keeps the accepted message and Ada selection when initial recipient delivery fails', async () => {
+  it('keeps the accepted message and Marcel selection when initial recipient delivery fails', async () => {
     const threadId = await context.createThread();
     const messageId = randomUUID();
-    const response = await runWithRejectedChatWrite({
-      workspaceId: context.workspaceId,
+
+    jest
+      .spyOn(context.sharingService, 'shareThreadWithMembers')
+      .mockRejectedValueOnce(new Error('Delivery failed'));
+
+    const response = await sendChatParticipationMessage({
       threadId,
-      operation: 'share',
-      work: async () =>
-        sendChatParticipationMessage({
-          threadId,
-          messageId,
-          isAssistantParticipant: false,
-          shouldAssistantReply: false,
-          recipientWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-        }),
+      messageId,
+      isAssistantParticipant: false,
+      shouldAssistantReply: false,
+      recipientWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
     });
 
     expect(response.body.errors).toBeUndefined();
@@ -211,7 +210,7 @@ describe('Chat message participation with real storage', () => {
     );
   });
 
-  it("restarts Ada's failed reply when a stored first message is sent again", async () => {
+  it("restarts Marcel's failed reply when a stored first message is sent again", async () => {
     configureChatParticipationModels();
     const threadId = context.registerThread();
     const messageId = randomUUID();
@@ -285,23 +284,21 @@ describe('Chat message participation with real storage', () => {
     );
   });
 
-  it('delivers valid initial recipients when sharing with a mentioned member fails', async () => {
+  it('delivers valid initial recipients when delivering to a mentioned member fails', async () => {
     const threadId = await context.createThread();
     const messageId = randomUUID();
-    const response = await runWithRejectedChatWrite({
-      workspaceId: context.workspaceId,
+
+    jest
+      .spyOn(context.sharingService, 'shareThreadWithMembers')
+      .mockRejectedValueOnce(new Error('Mention delivery failed'));
+
+    const response = await sendChatParticipationMessage({
       threadId,
-      operation: 'share',
-      principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      work: async () =>
-        sendChatParticipationMessage({
-          threadId,
-          messageId,
-          isAssistantParticipant: false,
-          shouldAssistantReply: false,
-          mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-          recipientWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
-        }),
+      messageId,
+      isAssistantParticipant: false,
+      shouldAssistantReply: false,
+      mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      recipientWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
     });
 
     expect(response.body.errors).toBeUndefined();

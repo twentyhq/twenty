@@ -179,6 +179,26 @@ describe('buildHostReactPropsFromRemoteProps', () => {
     expect('href' in result).toBe(false);
   });
 
+  it.each([
+    { htmlTag: 'a', remoteProps: { href: ['javascript:alert(1)'] } },
+    { htmlTag: 'a', remoteProps: { HREF: 'javascript:alert(1)' } },
+    { htmlTag: 'a', remoteProps: { HREF: ['javascript:alert(1)'] } },
+    { htmlTag: 'a', remoteProps: { 'xlink:href': { toString: () => 'x' } } },
+    { htmlTag: 'button', remoteProps: { formaction: ['javascript:alert(1)'] } },
+    { htmlTag: 'input', remoteProps: { formAction: ['javascript:alert(1)'] } },
+    { htmlTag: 'form', remoteProps: { ACTION: ['javascript:alert(1)'] } },
+  ])(
+    'should drop a non-string or wrongly cased navigation attribute on $htmlTag',
+    ({ htmlTag, remoteProps }) => {
+      const result = buildHostReactPropsFromRemoteProps({
+        remoteProps,
+        htmlTag,
+      });
+
+      expect(result).toEqual({});
+    },
+  );
+
   it('should keep a dangerous scheme on a non-navigation attribute', () => {
     const dataImage = 'data:image/png;base64,iVBOR';
     const result = buildHostReactPropsFromRemoteProps({

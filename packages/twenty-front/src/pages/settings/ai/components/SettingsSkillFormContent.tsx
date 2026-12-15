@@ -1,5 +1,10 @@
 import { styled } from '@linaria/react';
 import { useState } from 'react';
+import {
+  computeSkillNameFromLabel,
+  isValidSkillName,
+  SKILL_NAME_MAX_LENGTH,
+} from 'twenty-shared/ai';
 import { SettingsPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
@@ -27,7 +32,6 @@ import { useSettingsSkillSave } from '~/pages/settings/ai/hooks/useSettingsSkill
 import { type SettingsSkillFormValues } from '~/pages/settings/ai/types/SettingsSkillFormValues';
 import { getSettingsAiBreadcrumbLinks } from '@/settings/ai/utils/getSettingsAiBreadcrumbLinks';
 import { getSettingsSkillInitialFormValues } from '~/pages/settings/ai/utils/getSettingsSkillInitialFormValues';
-import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { useLingui } from '@lingui/react/macro';
 
@@ -73,9 +77,14 @@ export const SettingsSkillFormContent = ({
   );
   const [formValues, setFormValues] = useState(initialFormValues);
 
+  // Skills named before the name rule existed must stay editable until renamed
+  const isNameValid =
+    formValues.name === skill?.name || isValidSkillName(formValues.name);
+
   const validateForm = (): boolean => {
     return (
       formValues.name.trim().length > 0 &&
+      isNameValid &&
       formValues.label.trim().length > 0 &&
       formValues.content.trim().length > 0
     );
@@ -97,11 +106,11 @@ export const SettingsSkillFormContent = ({
       const newValues = { ...previousValues, [fieldName]: value };
 
       if (fieldName === 'label' && previousValues.isLabelSyncedWithName) {
-        newValues.name = computeMetadataNameFromLabel(value as string);
+        newValues.name = computeSkillNameFromLabel(value as string);
       }
 
       if (fieldName === 'isLabelSyncedWithName' && value === true) {
-        newValues.name = computeMetadataNameFromLabel(previousValues.label);
+        newValues.name = computeSkillNameFromLabel(previousValues.label);
       }
 
       return newValues;
@@ -232,13 +241,18 @@ export const SettingsSkillFormContent = ({
                       <SettingsTextInput
                         instanceId="skill-api-name"
                         label={t`API Name`}
-                        placeholder={t`mySkill`}
+                        placeholder={t`my-skill`}
                         value={formValues.name}
                         onChange={(value) => handleFieldChange('name', value)}
+                        error={
+                          isNameValid
+                            ? undefined
+                            : t`Use lowercase letters, digits and single hyphens`
+                        }
                         fullWidth
                         RightIcon={() => (
                           <Tooltip
-                            content={t`Input must be in camel case and cannot start with a number`}
+                            content={t`Lowercase letters, digits and single hyphens, up to ${SKILL_NAME_MAX_LENGTH} characters`}
                             sideOffset={5}
                             side="bottom"
                             positionMethod="fixed"

@@ -5,11 +5,11 @@ description: Gestiona versiones y borradores de flujos de trabajo.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Acerca de las versiones
+## Acerca de las versiones {#about-versions}
 
 Cada vez que activas un flujo de trabajo, se crea una nueva versión. Esto te permite hacer un seguimiento de los cambios a lo largo del tiempo y revertir a configuraciones anteriores si es necesario.
 
-## Estados de la versión
+## Estados de la versión {#version-statuses}
 
 | Estado          | Descripción                                    |
 | --------------- | ---------------------------------------------- |
@@ -18,7 +18,7 @@ Cada vez que activas un flujo de trabajo, se crea una nueva versión. Esto te pe
 | **Desactivado** | Anteriormente activo pero detenido manualmente |
 | **Archivado**   | Versiones pasadas guardadas para historial     |
 
-## Trabajar con borradores
+## Trabajar con borradores {#working-with-drafts}
 
 Cuando editas un flujo de trabajo activo, tus cambios se guardan como un **borrador**. La versión activa sigue ejecutándose mientras trabajas en las actualizaciones.
 
@@ -27,15 +27,15 @@ Cuando termines de editar, puedes:
 * **Activar**: Publica el borrador como la nueva versión activa (la versión anterior se archiva)
 * **Descartar**: Elimina el borrador y conserva la versión activa actual
 
-## Historial de versiones
+## Historial de versiones {#version-history}
 
-### Ver versiones anteriores
+### Ver versiones anteriores {#viewing-past-versions}
 
 1. Abre el flujo de trabajo
 2. Haz clic en la pestaña **Versiones**
 3. Consulta todas las versiones anteriores con marcas de tiempo
 
-### Restaurar una versión
+### Restaurar una versión {#restoring-a-version}
 
 1. Encuentra la versión que quieres restaurar
 2. Haz clic en **Usar como borrador**
@@ -43,44 +43,44 @@ Cuando termines de editar, puedes:
 4. Realiza las actualizaciones necesarias
 5. Activa cuando esté lista
 
-## Mejores prácticas
+## Mejores prácticas {#best-practices}
 
-### Gestión de versiones
+### Gestión de versiones {#version-management}
 
 * Activa solo cuando esté lista para producción
 * Mantén cambios significativos entre versiones
 * Documenta los cambios importantes en los nombres o descripciones de los flujos de trabajo
 * Prueba en modo borrador antes de activar
 
-### Revertir cambios
+### Revertir cambios {#reverting-changes}
 
 * Si una nueva versión causa problemas, restaura la versión anterior
 * Usa el historial de versiones para ver qué cambió
 * Siempre prueba las versiones restauradas antes de activar
 
-## Flujos de Trabajo comunes
+## Flujos de Trabajo comunes {#common-workflows}
 
-### Edición rápida
+### Edición rápida {#quick-edit}
 
 1. Realiza cambios menores en un flujo de trabajo activo
 2. Prueba en modo borrador
 3. Activa la nueva versión
 
-### Revisión importante
+### Revisión importante {#major-revision}
 
 1. Usa la versión anterior como punto de partida
 2. Realiza cambios significativos en el borrador
 3. Prueba a fondo todos los escenarios
 4. Activa cuando estés seguro
 
-### Reversión
+### Reversión {#rollback}
 
 1. Identifica el problema con la versión actual
 2. Encuentra la última versión funcional en el historial
 3. Haz clic en **Usar como borrador**
 4. Activa para restaurar el comportamiento anterior
 
-## Relacionado
+## Relacionado {#related}
 
 * [Primeros pasos con Flujos de Trabajo](/es/user-guide/workflows/overview)
 * [Ejecuciones de flujos de trabajo](/es/user-guide/workflows/capabilities/workflow-runs)

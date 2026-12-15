@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ProgressBarReference from '/snippets/ui/generated/feedback/progress-bar.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `ProgressBar` fornisce un aspetto orizzontale per [Progress](/it/ui/primitives/feedback/progress). Preserva il contratto completo della radice, inclusi attributi nativi, refs, composizione di rendering, formattazione, intervalli personalizzati e avanzamento indeterminato. Assegna un `aria-label` che identifichi l'operazione.
 
 <StoryEmbed storyId="ui-feedback-progressbar-progressbar--display" title="Esempio di ProgressBar" height={100} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { ProgressBar } from 'twenty-ui/primitives/feedback';
@@ -34,7 +34,7 @@ export const ImportProgress = ({ importedRecords }: ImportProgressProps) => (
 );
 ```
 
-## Proprietà dello stato e intervalli
+## Proprietà dello stato e intervalli {#state-ownership-and-ranges}
 
 `value` è obbligatorio ed è controllato dall'applicazione. Non esiste una modalità `defaultValue`. Il componente non avvia una richiesta né fa avanzare autonomamente lo stato di avanzamento. Passa `null` quando lo stato di avanzamento è sconosciuto. Anche i valori non finiti rimangono indeterminati.
 
@@ -46,7 +46,7 @@ Usa `aria-valuetext`, `getAriaValueText`, `locale` e `format` come descritto in 
 
 Usa [Toast](/it/ui/components/feedback/toast) per le notifiche con un conto alla rovescia per la chiusura e la pausa al passaggio del mouse.
 
-## Aspetto e composizione
+## Aspetto e composizione {#appearance-and-composition}
 
 `size` seleziona una traccia di 4px, 6px o 8px. `barColor` e `backgroundColor` accettano colori CSS, incluse le variabili del tema. `withBorderRadius` arrotonda la traccia e l'indicatore. `withMinimumFillWidth` mantiene un piccolo riempimento estetico solo tra il minimo e il completamento. Questo minimo è al massimo di 12px e pari a metà della larghezza della traccia, quindi una traccia stretta distingue comunque lo stato di avanzamento incompleto dal completamento. Non riempie una barra vuota né modifica i valori semantici.
 
@@ -54,7 +54,7 @@ Gli attributi nativi, `className`, `style` e `ref` hanno come destinazione la ra
 
 Componi le [parti di Progress](/it/ui/primitives/feedback/progress) per layout personalizzati o animazioni specifiche. La temporizzazione delle funzionalità, l'espansione iniziale, i bagliori, le molle e le callback di completamento appartengono alla composizione dell'applicazione.
 
-## Migrazione
+## Migrazione {#migration}
 
 Sostituisci `ariaLabel` con il `aria-label` nativo. Le props `withGrowIn`, `withGlint`, `withSpringFill` e `onGrowInComplete` vengono rimosse. Implementa il relativo aspetto, la temporizzazione e le callback di completamento in una composizione dell'applicazione usando le [parti di Progress](/it/ui/primitives/feedback/progress). Il `onAnimationEnd` nativo rimane disponibile sulla radice.
 

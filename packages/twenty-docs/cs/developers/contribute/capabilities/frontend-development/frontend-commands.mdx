@@ -2,15 +2,15 @@
 title: Příkazy Frontend
 ---
 
-## Užitečné příkazy
+## Užitečné příkazy {#useful-commands}
 
-### Spuštění aplikace
+### Spuštění aplikace {#starting-the-app}
 
 ```bash
 npx nx start twenty-front
 ```
 
-### Regenerujte schéma GraphQL na základě API graphql schématu
+### Regenerujte schéma GraphQL na základě API graphql schématu {#regenerate-graphql-schema-based-on-api-graphql-schema}
 
 ```bash
 npx nx run twenty-front:graphql:generate --configuration=metadata
@@ -22,20 +22,20 @@ NEBO
 npx nx run twenty-front:graphql:generate
 ```
 
-### Linter
+### Linter {#lint}
 
 ```bash
 npx nx run twenty-front:lint # pass --fix to fix lint errors
 ```
 
-## Překlady
+## Překlady {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract
 npx nx run twenty-front:lingui:compile
 ```
 
-### Testovat
+### Testovat {#test}
 
 ```bash
 npx nx run twenty-front:test # run jest tests
@@ -44,7 +44,7 @@ npx nx run twenty-front:storybook:test # run tests # (needs yarn storybook:serve
 npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to be running)
 ```
 
-## Technologický stack
+## Technologický stack {#tech-stack}
 
 Projekt má čistý a jednoduchý stack s minimálním počtem šablonových kódů.
 
@@ -67,21 +67,21 @@ Projekt má čistý a jednoduchý stack s minimálním počtem šablonových kó
 * [Craco](https://craco.js.org/docs/)
 * [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 
-## Architektura
+## Architektura {#architecture}
 
-### Směrování
+### Směrování {#routing}
 
 [React Router](https://reactrouter.com/) zajišťuje směrování.
 
 Aby se předešlo zbytečné [re-renders](/cs/developers/contribute/capabilities/frontend-development/best-practices-front#managing-re-renders) ) je všechna směrovací logika v `useEffect` v `PageChangeEffect`.
 
-### Správa stavu
+### Správa stavu {#state-management}
 
 [Jotai](https://jotai.org/) zajišťuje správu stavu.
 
 Podívejte se na [osvědčené postupy](/cs/developers/contribute/capabilities/frontend-development/best-practices-front#state-management) pro více informací o správě stavu.
 
-## Testování
+## Testování {#testing}
 
 [Jest](https://jestjs.io/) slouží jako nástroj pro testování jednotek, zatímco [Storybook](https://storybook.js.org/) je pro testování komponent.
 

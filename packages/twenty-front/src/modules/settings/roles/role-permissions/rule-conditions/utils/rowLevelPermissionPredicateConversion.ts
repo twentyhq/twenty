@@ -118,6 +118,12 @@ export const convertPredicateToRecordFilter = (
             predicate.workspaceMemberFieldMetadataId,
           workspaceMemberSubFieldName:
             predicate.workspaceMemberSubFieldName ?? null,
+          workspaceMemberRelationFieldMetadataId:
+            predicate.workspaceMemberRelationFieldMetadataId ?? null,
+          workspaceMemberRelationFilterFieldMetadataId:
+            predicate.workspaceMemberRelationFilterFieldMetadataId ?? null,
+          workspaceMemberRelationFilterValues:
+            predicate.workspaceMemberRelationFilterValues ?? null,
         }
       : null,
   };
@@ -146,6 +152,13 @@ export const convertRecordFilterToPredicate = (
         filter.rlsDynamicValue.workspaceMemberFieldMetadataId,
       workspaceMemberSubFieldName:
         filter.rlsDynamicValue.workspaceMemberSubFieldName ?? null,
+      workspaceMemberRelationFieldMetadataId:
+        filter.rlsDynamicValue.workspaceMemberRelationFieldMetadataId ?? null,
+      workspaceMemberRelationFilterFieldMetadataId:
+        filter.rlsDynamicValue.workspaceMemberRelationFilterFieldMetadataId ??
+        null,
+      workspaceMemberRelationFilterValues:
+        filter.rlsDynamicValue.workspaceMemberRelationFilterValues ?? null,
     };
   }
 
@@ -164,6 +177,9 @@ export const convertRecordFilterToPredicate = (
     roleId,
     workspaceMemberFieldMetadataId: null,
     workspaceMemberSubFieldName: null,
+    workspaceMemberRelationFieldMetadataId: null,
+    workspaceMemberRelationFilterFieldMetadataId: null,
+    workspaceMemberRelationFilterValues: null,
   };
 };
 

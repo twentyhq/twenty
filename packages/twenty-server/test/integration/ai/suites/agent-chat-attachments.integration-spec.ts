@@ -86,7 +86,7 @@ describe('Chat message attachments with real storage', () => {
   });
 
   it.each(['unknown', 'pending'])(
-    'rejects %s attachments without saving the message or Ada selection',
+    'rejects %s attachments without saving the message or Marcel selection',
     async (attachmentState) => {
       const threadId = await context.createThread(false);
       const fileId =

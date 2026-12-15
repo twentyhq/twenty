@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DetailsRowReference from '/snippets/ui/generated/components/data-display/details-row.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `DetailsRow` asociază o etichetă cu o valoare într-o listă de descrieri. Adăugați o pictogramă decorativă, mai multe elemente de valoare sau o acțiune furnizată de aplicația dvs.
 
 <StoryEmbed storyId="ui-data-display-detailsrow--display" title="Exemplu de rând de detalii" height={220} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { DetailsRow } from 'twenty-ui/components/data-display';
@@ -44,7 +44,7 @@ export const CollectionDetails = () => (
 
 Plasați fiecare rând direct într-un `dl`. Transmiteți eticheta prin `label` și valoarea acesteia prin `children`. Aplicația gestionează etichetele, localizarea, valorile formatate și substituenții pentru valorile lipsă.
 
-## Aliniere și încadrare pe mai multe rânduri
+## Aliniere și încadrare pe mai multe rânduri {#alignment-and-wrapping}
 
 Etichetele și valorile se încadrează pe mai multe rânduri în loc să fie trunchiate. Mai multe elemente de valoare, precum cipurile sau etichetele, se încadrează pe rânduri suplimentare. Rândurile își aliniază conținutul în partea de sus pe măsură ce acesta crește.
 
@@ -65,7 +65,7 @@ export const PublicationDetails = () => (
 );
 ```
 
-## Acțiuni
+## Acțiuni {#actions}
 
 Utilizați `action` pentru un control lângă valoare. Rândul nu adaugă comportament de editare, clic sau tastatură. Furnizați un control cu un nume accesibil și conectați gestionarul acestuia la comportamentul aplicației.
 
@@ -90,7 +90,7 @@ export const ContactDetails = ({ onCopy }: { onCopy: () => void }) => (
 );
 ```
 
-## Compoziție și accesibilitate
+## Compoziție și accesibilitate {#composition-and-accessibility}
 
 Fiecare rând redă o grupare `div` cu o etichetă `dt` și un `dd` care conține valoarea și acțiunea opțională. Apelantul furnizează elementul `dl` care le încadrează. Furnizați text cu semnificație în etichetă. Elementul opțional `startIcon` este ascuns pentru tehnologia de asistență, iar apelantul îi controlează dimensiunile.
 
@@ -98,7 +98,7 @@ Atributele native, `className`, `style` și `ref` vizează elementul extern `div
 
 Utilizați [MetricRow](/ro/ui/components/data-display/metric-row) pentru o metrică cu progres opțional. `DetailsRow` furnizează doar structura etichetei, a valorii și a acțiunii.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <DetailsRowReference />
 
