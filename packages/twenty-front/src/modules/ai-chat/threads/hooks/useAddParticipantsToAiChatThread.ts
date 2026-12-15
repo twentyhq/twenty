@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { captureException } from '@sentry/react';
 import { useStore } from 'jotai';
 import { useCallback, useState } from 'react';
-import { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
+import { INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { useApplyOptimisticAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyOptimisticAiChatThreadUpdate';
@@ -51,7 +51,7 @@ export const useAddParticipantsToAiChatThread = () => {
       try {
         for (const batch of arrayToChunks(
           workspaceMemberIds,
-          AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT,
+          INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT,
         )) {
           const { data } = await apolloClient.mutate({
             mutation: AddAgentChatThreadParticipantsDocument,

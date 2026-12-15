@@ -1,4 +1,4 @@
-import { AGENT_CHAT_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-last-message-text-max-length.constant';
+import { INBOX_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-thread-last-message-text-max-length.constant';
 import { buildInboxThreadActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-activity-values.util';
 
 const CURRENT_TIME = '2026-12-07T12:00:00.000Z';
@@ -36,9 +36,9 @@ it.each([{ text: null }, { text: '   ' }])(
 );
 
 it('cuts long text by characters, never through an emoji', () => {
-  const text = '😀'.repeat(AGENT_CHAT_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH + 5);
+  const text = '😀'.repeat(INBOX_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH + 5);
 
   expect(buildInboxThreadActivityValues({ text }).lastMessageText).toBe(
-    '😀'.repeat(AGENT_CHAT_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH),
+    '😀'.repeat(INBOX_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH),
   );
 });

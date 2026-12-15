@@ -1,9 +1,7 @@
 import {
   type ExtendedUIMessagePart,
-  isEmptyAgentChatMessagePart,
+  isEmptyInboxMessagePart,
 } from 'twenty-shared/ai';
 
 export const hasReplyText = (parts: ExtendedUIMessagePart[]): boolean =>
-  parts.some(
-    (part) => part.type === 'text' && !isEmptyAgentChatMessagePart(part),
-  );
+  parts.some((part) => part.type === 'text' && !isEmptyInboxMessagePart(part));
