@@ -728,6 +728,54 @@ describe('AiChatPendingAskGate', () => {
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeVisible();
   });
 
+  it('keeps its place in the record deck while and after the picked card is answered', async () => {
+    const [firstCompanyApproval, secondCompanyApproval] = [
+      'call-7',
+      'call-8',
+    ].map((toolCallId) => ({
+      ...RECORD_APPROVAL,
+      toolCallId,
+      proposal: { ...RECORD_APPROVAL.proposal, template: 'recordUpdate' },
+    }));
+    const taskApproval = {
+      ...RECORD_APPROVAL,
+      toolCallId: 'call-9',
+      proposal: { ...RECORD_APPROVAL.proposal, template: 'recordDelete' },
+    };
+    const buildGate = () => (
+      <I18nProvider i18n={i18n}>
+        <AiChatPendingAskGate>
+          <textarea aria-label="Message" />
+        </AiChatPendingAskGate>
+      </I18nProvider>
+    );
+    mockPendingToolCalls([
+      RECORD_APPROVAL,
+      firstCompanyApproval,
+      secondCompanyApproval,
+      taskApproval,
+    ]);
+
+    const { rerender } = render(buildGate());
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Next approval' }),
+    );
+    expect(screen.getByText('2/3')).toBeVisible();
+
+    mockPendingToolCalls([
+      RECORD_APPROVAL,
+      secondCompanyApproval,
+      taskApproval,
+    ]);
+    rerender(buildGate());
+    expect(screen.getByText('2/3')).toBeVisible();
+
+    mockPendingToolCalls([RECORD_APPROVAL, taskApproval]);
+    rerender(buildGate());
+    expect(screen.getByText('2/2')).toBeVisible();
+  });
+
   it('keeps the deck for the record approvals left once another request of the step is answered', () => {
     useAiChatToolCallRequests.mockReturnValue([
       toAnsweredRequest('call-1'),

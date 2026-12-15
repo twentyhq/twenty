@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
@@ -6,8 +6,10 @@ import { useAiChatRequestSelection } from '@/ai-chat/tool-calls/hooks/useAiChatR
 import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
+import { type AiChatRecordApprovalCardSelection } from '@/ai-chat/tool-calls/types/AiChatRecordApprovalCardSelection';
 import { getAiChatRecordApprovalGroupId } from '@/ai-chat/tool-calls/utils/getAiChatRecordApprovalGroupId';
 import { getAiChatRequestCards } from '@/ai-chat/tool-calls/utils/getAiChatRequestCards';
+import { getCurrentAiChatRecordApprovalCardIndex } from '@/ai-chat/tool-calls/utils/getCurrentAiChatRecordApprovalCardIndex';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
 import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -29,6 +31,11 @@ export const useAiChatPendingRequestNavigation = () => {
     aiChatThreadHasQueuedToolCallFamilySelector,
     { threadId },
   );
+  const [recordApprovalCardSelection, setRecordApprovalCardSelection] =
+    useState<AiChatRecordApprovalCardSelection>({
+      index: 0,
+      pendingToolCallIdsWhenPicked: [],
+    });
 
   const recordApprovals = pendingToolCalls.filter(
     isAiChatPendingRecordApproval,
@@ -38,33 +45,46 @@ export const useAiChatPendingRequestNavigation = () => {
     recordApprovalAnsweringToolCallIds:
       aiChatRecordApprovalAnsweringToolCallIds,
   });
-  // One card per record group, keyed by its first tool call so a later batch opens on its oldest card.
-  const recordCards = recordApprovals
-    .filter(
-      (recordApproval, index) =>
-        recordApprovals.findIndex(
-          (otherRecordApproval) =>
-            getAiChatRecordApprovalGroupId(otherRecordApproval) ===
-            getAiChatRecordApprovalGroupId(recordApproval),
-        ) === index,
-    )
-    .map(({ toolCallId }) => ({ toolCallId, status: 'pending' as const }));
-  const cards = isReviewingRecordApprovals ? recordCards : requestCards;
-  const { currentIndex, selectRequest } = useAiChatRequestSelection(cards);
+  const recordApprovalToolCallIds = recordApprovals.map(
+    ({ toolCallId }) => toolCallId,
+  );
+  const recordApprovalCardCount = new Set(
+    recordApprovals.map(getAiChatRecordApprovalGroupId),
+  ).size;
+  const recordApprovalCardIndex = getCurrentAiChatRecordApprovalCardIndex({
+    selection: recordApprovalCardSelection,
+    pendingToolCallIds: recordApprovalToolCallIds,
+    cardCount: recordApprovalCardCount,
+  });
+  const { currentIndex: requestCardIndex, selectRequest } =
+    useAiChatRequestSelection(requestCards);
+
+  const selectRecordApprovalCard = (index: number) =>
+    setRecordApprovalCardSelection({
+      index,
+      pendingToolCallIdsWhenPicked: recordApprovalToolCallIds,
+    });
 
   return {
     isReviewingRecordApprovals,
     recordApprovals,
     requestCards,
-    currentIndex,
-    cardCount: cards.length,
-    selectCard: selectRequest,
+    currentIndex: isReviewingRecordApprovals
+      ? recordApprovalCardIndex
+      : requestCardIndex,
+    cardCount: isReviewingRecordApprovals
+      ? recordApprovalCardCount
+      : requestCards.length,
+    selectCard: isReviewingRecordApprovals
+      ? selectRecordApprovalCard
+      : selectRequest,
     isAnsweringRecordApprovals: recordApprovals.some(({ toolCallId }) =>
       aiChatRecordApprovalAnsweringToolCallIds.includes(toolCallId),
     ),
     isLastRequestOfQueuedBatch:
       hasQueuedToolCall &&
       pendingToolCalls.length === 1 &&
-      cards[currentIndex]?.status === 'pending',
+      (isReviewingRecordApprovals ||
+        requestCards[requestCardIndex]?.status === 'pending'),
   };
 };
