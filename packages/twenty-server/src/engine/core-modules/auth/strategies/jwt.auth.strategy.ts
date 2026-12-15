@@ -30,9 +30,9 @@ import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat
 import { fromWorkspaceEntityToFlat } from 'src/engine/core-modules/workspace/utils/from-workspace-entity-to-flat.util';
 import { isWorkspaceDeletionRequestPending } from 'src/engine/core-modules/workspace/utils/is-workspace-deletion-request-pending.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { WORKSPACE_ACTIVATION_STATUSES_WITHOUT_ROLES } from 'src/engine/guards/constants/workspace-activation-statuses-without-roles.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
-import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { Repository } from 'typeorm';
 
 @Injectable()
@@ -176,10 +176,9 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
     };
 
     if (
-      workspace.activationStatus ===
-        WorkspaceActivationStatus.PENDING_CREATION ||
-      workspace.activationStatus === WorkspaceActivationStatus.CLAIMED ||
-      workspace.activationStatus === WorkspaceActivationStatus.ONGOING_CREATION
+      WORKSPACE_ACTIVATION_STATUSES_WITHOUT_ROLES.includes(
+        workspace.activationStatus,
+      )
     ) {
       return context;
     }
@@ -398,11 +397,9 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       context.userWorkspaceId = userContext.userWorkspace.id;
 
       if (
-        workspace.activationStatus ===
-          WorkspaceActivationStatus.PENDING_CREATION ||
-        workspace.activationStatus === WorkspaceActivationStatus.CLAIMED ||
-        workspace.activationStatus ===
-          WorkspaceActivationStatus.ONGOING_CREATION
+        WORKSPACE_ACTIVATION_STATUSES_WITHOUT_ROLES.includes(
+          workspace.activationStatus,
+        )
       ) {
         return context;
       }
