@@ -1,12 +1,14 @@
 import { createHmac } from 'node:crypto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SystemPermissionFlag } from 'twenty-sdk/define';
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
 import { buildRoutePayload } from 'src/logic-functions/handlers/__tests__/build-route-payload';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
+import defaultFunctionRole from 'src/roles/default-function.role';
 
 const mocks = vi.hoisted(() => ({
   kvGet: vi.fn(),
@@ -211,8 +213,17 @@ describe('alloWebhookHandler', () => {
     );
     mocks.getConnection.mockResolvedValue({ accessToken: API_KEY });
     mocks.metadataMutation.mockImplementation(
-      async (request: Record<string, unknown>) =>
-        'createFileUpload' in request
+      async (request: Record<string, unknown>) => {
+        // Mirrors the server guard on createFileUpload and completeFileUpload
+        if (
+          !defaultFunctionRole.config.permissionFlagUniversalIdentifiers?.includes(
+            SystemPermissionFlag.UPLOAD_FILE,
+          )
+        ) {
+          throw new Error('Forbidden: the role lacks UPLOAD_FILE');
+        }
+
+        return 'createFileUpload' in request
           ? {
               createFileUpload: {
                 fileId: 'file-1',
@@ -220,7 +231,8 @@ describe('alloWebhookHandler', () => {
                 contentType: 'audio/mpeg',
               },
             }
-          : { completeFileUpload: { id: 'file-1' } },
+          : { completeFileUpload: { id: 'file-1' } };
+      },
     );
     mocks.fetch.mockImplementation(answerFetch);
     mocks.putStreamToUploadUrl.mockImplementation(
