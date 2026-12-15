@@ -29,7 +29,6 @@ const getStepVariableInput = (step: ValidatableWorkflowStep): unknown => {
   return step.settings.input.logicFunctionInput;
 };
 
-// a trigger filter resolves variables like a step input does, against the trigger's own output
 const getStepsReferencingVariables = (
   workflow: ValidatableWorkflow,
 ): ValidatableWorkflowStep[] => {
