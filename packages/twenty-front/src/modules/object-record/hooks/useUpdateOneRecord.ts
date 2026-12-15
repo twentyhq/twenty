@@ -8,6 +8,7 @@ import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename
 import { getRecordFromCache } from '@/object-record/cache/utils/getRecordFromCache';
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
 import { getRecordNodeFromRecord } from '@/object-record/cache/utils/getRecordNodeFromRecord';
+import { restoreCachedRecordFields } from '@/object-record/cache/utils/restoreCachedRecordFields';
 import { updateRecordFromCache } from '@/object-record/cache/utils/updateRecordFromCache';
 import { generateRecordCacheFragment } from '@/object-record/cache/utils/generateRecordCacheFragment';
 import { type RecordGqlFields } from 'twenty-shared/types';
@@ -28,7 +29,6 @@ import { isNull } from '@sniptt/guards';
 import omit from 'lodash.omit';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { buildRecordFromKeysWithSameValue } from '~/utils/array/buildRecordFromKeysWithSameValue';
 
 type UpdateOneRecordArgs<UpdatedObjectRecord> = {
   objectNameSingular: string;
@@ -206,7 +206,6 @@ export const useUpdateOneRecord = () => {
           idToUpdate,
           input: sanitizedInput,
         },
-        // Written by hand so a late reply to an older update never overwrites a newer value.
         fetchPolicy: 'no-cache',
         update: (cache, { data }) => {
           const record = (data as Record<string, any>)?.[mutationResponseField];
@@ -267,73 +266,17 @@ export const useUpdateOneRecord = () => {
           throw error;
         }
 
-        const cachedRecordToRestore = omit(
+        restoreCachedRecordFields({
+          cache: apolloCoreClient.cache,
+          objectMetadataItem,
+          objectMetadataItems,
+          objectPermissionsByObjectMetadataId,
           cachedRecord,
-          fieldNamesUpdatedLater,
-        ) as ObjectRecord;
-        const cachedRecordKeys = new Set(Object.keys(cachedRecordToRestore));
-        const recordKeysAddedByOptimisticCache = fieldNamesToRestore.filter(
-          (fieldName) => !cachedRecordKeys.has(fieldName),
-        );
-
-        const recordGqlFields: RecordGqlFields = {
-          ...generateDepthRecordGqlFieldsFromRecord({
-            objectMetadataItem,
-            objectMetadataItems,
-            record: cachedRecordToRestore,
-            depth: 1,
-          }),
-          ...buildRecordFromKeysWithSameValue(
-            recordKeysAddedByOptimisticCache,
-            true,
-          ),
-        };
-
-        updateRecordFromCache({
-          objectMetadataItems,
-          objectMetadataItem,
-          cache: apolloCoreClient.cache,
-          record: {
-            ...cachedRecordToRestore,
-            ...buildRecordFromKeysWithSameValue(
-              recordKeysAddedByOptimisticCache,
-              null,
-            ),
-          },
-          recordGqlFields,
-          objectPermissionsByObjectMetadataId,
-        });
-
-        triggerUpdateRecordOptimisticEffect({
-          cache: apolloCoreClient.cache,
-          objectMetadataItem,
-          currentRecord: optimisticRecordWithConnection,
-          updatedRecord: cachedRecordWithConnection,
-          objectMetadataItems,
-          objectPermissionsByObjectMetadataId,
+          fieldNamesToRestore,
+          fieldNamesToKeep: fieldNamesUpdatedLater,
+          optimisticRecordWithConnection,
+          cachedRecordWithConnection,
           upsertRecordsInStore,
-        });
-
-        const optimisticallyUpdatedFieldsToRestore = fieldNamesToRestore.reduce<
-          Partial<ObjectRecord>
-        >(
-          (restoredFields, fieldName) => ({
-            ...restoredFields,
-            [fieldName]: cachedRecordKeys.has(fieldName)
-              ? cachedRecord?.[fieldName]
-              : null,
-          }),
-          {},
-        );
-
-        upsertRecordsInStore({
-          partialRecords: [
-            {
-              id: idToUpdate,
-              __typename: getObjectTypename(objectMetadataItem.nameSingular),
-              ...optimisticallyUpdatedFieldsToRestore,
-            },
-          ],
         });
 
         // Views that lay records out by field value, like board columns, only re-sync on update events

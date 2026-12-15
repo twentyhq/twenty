@@ -45,7 +45,6 @@ export const trackLatestRecordUpdate = ({
       settledFieldNamesUpdatedLater = computeFieldNamesUpdatedLater();
       recordUpdates.pendingUpdateCount -= 1;
 
-      // With nothing in flight, no reply can be outdated by a newer update
       if (recordUpdates.pendingUpdateCount === 0) {
         recordUpdatesByRecordId.delete(recordId);
       }
