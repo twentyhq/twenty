@@ -26,4 +26,5 @@ export const hasLinkedinImportSettingChanged = ({
   previous.importPolicy !== next.importPolicy ||
   previous.contactAutoCreationPolicy !== next.contactAutoCreationPolicy ||
   previous.isNameMatchingEnabled !== next.isNameMatchingEnabled ||
-  getSelectedChatIds(previous) !== getSelectedChatIds(next);
+  (next.importPolicy === 'SELECTED' &&
+    getSelectedChatIds(previous) !== getSelectedChatIds(next));

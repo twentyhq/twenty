@@ -4,6 +4,7 @@ import { type LinkedinHistoryImportState } from 'src/types/linkedin-history-impo
 import { getLinkedinChatJobIdSegment } from 'src/logic-functions/utils/get-linkedin-history-import-job-id.util';
 
 const mocks = vi.hoisted(() => ({
+  scheduleLinkedinHistoryImportRefresh: vi.fn(),
   getConnection: vi.fn(),
   listMessageChannels: vi.fn(),
   enqueueJobs: vi.fn(),
@@ -48,6 +49,14 @@ vi.mock(
 
 const { UnipileRateLimitError } =
   await import('src/unipile/utils/request-unipile.util');
+
+vi.mock(
+  'src/logic-functions/utils/schedule-linkedin-history-import-refresh.util',
+  () => ({
+    scheduleLinkedinHistoryImportRefresh:
+      mocks.scheduleLinkedinHistoryImportRefresh,
+  }),
+);
 
 const { linkedinPlanHistoryImportHandler } =
   await import('src/logic-functions/linkedin-plan-history-import');
@@ -180,6 +189,16 @@ describe('linkedinPlanHistoryImportHandler', () => {
     expect(mocks.kvStore.get(PLANNING_KEY)).toEqual(
       expect.objectContaining({ chatIds: ['chat-1', 'chat-3', 'chat-old'] }),
     );
+  });
+
+  it('keeps moving the run on while nobody has its settings open', async () => {
+    mockChatPages([0]);
+
+    await linkedinPlanHistoryImportHandler(PAYLOAD);
+
+    expect(
+      mocks.scheduleLinkedinHistoryImportRefresh,
+    ).toHaveBeenCalledExactlyOnceWith(PAYLOAD);
   });
 
   it('records a run with no conversations as fully listed', async () => {

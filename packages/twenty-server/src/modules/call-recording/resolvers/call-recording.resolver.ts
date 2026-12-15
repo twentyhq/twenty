@@ -37,4 +37,12 @@ export class CallRecordingResolver {
       calendarEventId,
     );
   }
+
+  @Query(() => UUIDScalarType, { nullable: true })
+  async callRecordingIdForCall(
+    @Args('callId', { type: () => UUIDScalarType })
+    callId: string,
+  ): Promise<string | undefined> {
+    return this.callRecordingService.findCallRecordingIdForCall(callId);
+  }
 }

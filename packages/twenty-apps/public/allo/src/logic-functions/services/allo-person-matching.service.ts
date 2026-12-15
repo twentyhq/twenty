@@ -95,15 +95,16 @@ export class AlloPersonMatchingService {
     }
 
     const [personId] = await this.findPersonIdsByPhoneOrThrow(digits);
-    const personName = splitCallerName(name);
 
-    if (isDefined(personId) || !isDefined(personName)) {
-      return personId ?? null;
+    if (isDefined(personId)) {
+      return personId;
     }
 
-    const namesakePersonId = isNameMatchingEnabled
-      ? await this.findNamesakeWithoutPhoneOrThrow({ digits, personName })
-      : null;
+    const personName = splitCallerName(name);
+    const namesakePersonId =
+      isNameMatchingEnabled && isDefined(personName)
+        ? await this.findNamesakeWithoutPhoneOrThrow({ digits, personName })
+        : null;
 
     if (isDefined(namesakePersonId) || !canCreatePerson) {
       return namesakePersonId;
@@ -203,7 +204,7 @@ export class AlloPersonMatchingService {
     personName,
   }: {
     digits: string;
-    personName: PersonName;
+    personName: PersonName | undefined;
   }): Promise<string | null> {
     const id = computeAlloRecordId(`person:${digits}`);
 
@@ -268,14 +269,14 @@ export class AlloPersonMatchingService {
   }: {
     id: string;
     digits: string;
-    personName: PersonName;
+    personName: PersonName | undefined;
   }): Promise<string> {
     const { createPerson } = await this.coreApiClient.mutation({
       createPerson: {
         __args: {
           data: {
             id,
-            name: personName,
+            ...(isDefined(personName) ? { name: personName } : {}),
             phones: { primaryPhoneNumber: `+${digits}` },
           },
         },
