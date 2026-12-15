@@ -190,7 +190,7 @@ export class ApplicationMonitoringDTO {
   @Field(() => [ApplicationMonitoringCreditBucketDTO], { nullable: true })
   creditUsage: ApplicationMonitoringCreditBucketDTO[] | null;
 
-  // Null for a free app, or when subscriptions could not be loaded
+  // Null when the app has no active or trialing subscription, or they could not be loaded
   @Field(() => ApplicationMonitoringSubscriptionsDTO, { nullable: true })
   subscriptions: ApplicationMonitoringSubscriptionsDTO | null;
 

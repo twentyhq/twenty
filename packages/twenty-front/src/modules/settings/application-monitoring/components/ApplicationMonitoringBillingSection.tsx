@@ -15,7 +15,7 @@ import { getApplicationMonitoringCreditsFormatOptions } from '@/settings/applica
 import { SettingsEmptyPlaceholder } from '@/settings/components/SettingsEmptyPlaceholder';
 import { getUsageOperationTypeLabel } from '@/settings/usage/utils/getUsageOperationTypeLabel';
 
-const StyledBilling = styled.div`
+const StyledSubscriptions = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[4]};
@@ -89,29 +89,31 @@ export const ApplicationMonitoringBillingSection = ({
     );
   };
 
-  if (!isDefined(subscriptions)) {
-    const creditsUsedLabel = isDefined(creditsUsed)
-      ? i18n.number(
-          creditsUsed,
-          getApplicationMonitoringCreditsFormatOptions(creditsUsed),
-        )
-      : null;
+  const creditsUsedLabel = isDefined(creditsUsed)
+    ? i18n.number(
+        creditsUsed,
+        getApplicationMonitoringCreditsFormatOptions(creditsUsed),
+      )
+    : null;
 
-    return (
-      <Section.Root>
-        <Section.Header
-          title={t`Credits used`}
-          description={
-            !isDefined(creditsUsedLabel)
-              ? undefined
-              : isAdminView
-                ? t`${creditsUsedLabel} credits by operation type in this period`
-                : t`${creditsUsedLabel} credits by operation type, across every install in this period`
-          }
-        />
-        {renderCredits()}
-      </Section.Root>
-    );
+  const creditsSection = (
+    <Section.Root>
+      <Section.Header
+        title={t`Credits used`}
+        description={
+          !isDefined(creditsUsedLabel)
+            ? undefined
+            : isAdminView
+              ? t`${creditsUsedLabel} credits by operation type in this period`
+              : t`${creditsUsedLabel} credits by operation type, across every install in this period`
+        }
+      />
+      {renderCredits()}
+    </Section.Root>
+  );
+
+  if (!isDefined(subscriptions)) {
+    return creditsSection;
   }
 
   const monthlyRecurringRevenue = i18n.number(
@@ -120,39 +122,41 @@ export const ApplicationMonitoringBillingSection = ({
   );
 
   return (
-    <Section.Root>
-      <Section.Header
-        title={t`Billing`}
-        description={t`Subscriptions today, and credits used by operation type in this period`}
-      />
-      <StyledBilling>
-        <ApplicationMonitoringKpiCards
-          kpis={[
-            {
-              label: t`Active subscriptions`,
-              value: i18n.number(subscriptions.activeSubscriptionCount),
-              description: t`Workspaces paying for at least one price of this app today`,
-              isAlert: false,
-            },
-            {
-              label: t`Trialing`,
-              value: i18n.number(subscriptions.trialingSubscriptionCount),
-              description: t`Workspaces in trial, not billed yet`,
-              isAlert: false,
-            },
-            {
-              label: t`Monthly recurring revenue`,
-              value: monthlyRecurringRevenue,
-              description: t`Quantity × unit price of active subscriptions, trials excluded, yearly prices spread over 12 months`,
-              isAlert: false,
-            },
-          ]}
+    <>
+      <Section.Root>
+        <Section.Header
+          title={t`Subscriptions`}
+          description={t`Active and trialing subscriptions today, whatever the selected period`}
         />
-        <ApplicationMonitoringSubscriptionPricesTable
-          prices={subscriptions.prices}
-        />
-        {renderCredits()}
-      </StyledBilling>
-    </Section.Root>
+        <StyledSubscriptions>
+          <ApplicationMonitoringKpiCards
+            kpis={[
+              {
+                label: t`Active subscriptions`,
+                value: i18n.number(subscriptions.activeSubscriptionCount),
+                description: t`Workspaces paying for at least one price of this app today`,
+                isAlert: false,
+              },
+              {
+                label: t`Trialing`,
+                value: i18n.number(subscriptions.trialingSubscriptionCount),
+                description: t`Workspaces in trial, not billed yet`,
+                isAlert: false,
+              },
+              {
+                label: t`Monthly recurring revenue`,
+                value: monthlyRecurringRevenue,
+                description: t`Quantity × unit price of active subscriptions, trials excluded, yearly prices spread over 12 months`,
+                isAlert: false,
+              },
+            ]}
+          />
+          <ApplicationMonitoringSubscriptionPricesTable
+            prices={subscriptions.prices}
+          />
+        </StyledSubscriptions>
+      </Section.Root>
+      {creditsSection}
+    </>
   );
 };

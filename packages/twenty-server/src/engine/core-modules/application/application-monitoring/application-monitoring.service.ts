@@ -278,18 +278,17 @@ export class ApplicationMonitoringService {
         });
       }
 
-      const [rows, billing] = await Promise.all([
-        queryBuilder.getRawMany<ApplicationMonitoringSubscriptionRow>(),
-        this.applicationRegistrationService.findBilling(
-          applicationRegistrationId,
-        ),
-      ]);
-      const prices = billing?.prices ?? [];
+      const rows =
+        await queryBuilder.getRawMany<ApplicationMonitoringSubscriptionRow>();
 
-      // Installs keep paying the prices they accepted, even once the latest manifest drops them
-      if (!isNonEmptyArray(prices) && !isNonEmptyArray(rows)) {
+      if (!isNonEmptyArray(rows)) {
         return null;
       }
+
+      const billing = await this.applicationRegistrationService.findBilling(
+        applicationRegistrationId,
+      );
+      const prices = billing?.prices ?? [];
 
       return mapApplicationMonitoringSubscriptionRows({ rows, prices });
     } catch (error) {
