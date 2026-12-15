@@ -29,6 +29,7 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import { type WorkspaceBroadcastEvent } from 'src/engine/subscriptions/workspace-event-broadcaster/types/workspace-broadcast-event.type';
 import { WorkspaceEventBroadcaster } from 'src/engine/subscriptions/workspace-event-broadcaster/workspace-event-broadcaster.service';
 import { computeMessageImportProgress } from 'src/engine/metadata-modules/message-channel/utils/compute-message-import-progress.util';
+import { getMessagingImportCacheKeys } from 'src/modules/messaging/common/utils/get-messaging-import-cache-keys.util';
 
 type UpdatedMessageChannel = Pick<
   MessageChannelEntity,
@@ -95,11 +96,11 @@ export class MessageChannelSyncStatusService {
     }
 
     for (const messageChannelId of messageChannelIds) {
-      await this.cacheStorage.mdel([
-        `messages-to-import:${workspaceId}:${messageChannelId}`,
-        `messages-to-import-total:${workspaceId}:${messageChannelId}`,
-        `messages-imported:${workspaceId}:${messageChannelId}`,
-      ]);
+      await this.cacheStorage.mdel(
+        Object.values(
+          getMessagingImportCacheKeys({ workspaceId, messageChannelId }),
+        ),
+      );
     }
 
     const authContext = buildSystemAuthContext(workspaceId);
@@ -348,10 +349,13 @@ export class MessageChannelSyncStatusService {
     messageChannelId: string;
     workspaceId: string;
   }): Promise<number | null> {
+    const { totalMessagesToImport, importedMessages } =
+      getMessagingImportCacheKeys({ workspaceId, messageChannelId });
+
     const [totalMessagesToImportCount, importedMessagesCount] =
       await this.cacheStorage.mget<number>([
-        `messages-to-import-total:${workspaceId}:${messageChannelId}`,
-        `messages-imported:${workspaceId}:${messageChannelId}`,
+        totalMessagesToImport,
+        importedMessages,
       ]);
 
     return computeMessageImportProgress({
@@ -365,10 +369,12 @@ export class MessageChannelSyncStatusService {
     workspaceId: string,
   ) {
     await this.cacheStorage.mdel(
-      messageChannelIds.flatMap((messageChannelId) => [
-        `messages-to-import-total:${workspaceId}:${messageChannelId}`,
-        `messages-imported:${workspaceId}:${messageChannelId}`,
-      ]),
+      messageChannelIds.flatMap((messageChannelId) => {
+        const { totalMessagesToImport, importedMessages } =
+          getMessagingImportCacheKeys({ workspaceId, messageChannelId });
+
+        return [totalMessagesToImport, importedMessages];
+      }),
     );
   }
 

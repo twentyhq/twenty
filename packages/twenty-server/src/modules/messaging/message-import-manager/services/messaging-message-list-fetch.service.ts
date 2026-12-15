@@ -35,6 +35,7 @@ import { MessagingProcessGroupEmailActionsService } from 'src/modules/messaging/
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { filterMessageExternalIdsToDelete } from 'src/modules/messaging/message-import-manager/utils/filter-message-external-ids-to-delete.util';
 import { isMessageListFullSync } from 'src/modules/messaging/message-import-manager/utils/is-message-list-full-sync.util';
+import { getMessagingImportCacheKeys } from 'src/modules/messaging/common/utils/get-messaging-import-cache-keys.util';
 
 const ONE_WEEK_IN_MILLISECONDS = 7 * 24 * 60 * 60 * 1000;
 
@@ -122,11 +123,12 @@ export class MessagingMessageListFetchService {
               messageFoldersToSync,
             );
 
-          await this.cacheStorage.mdel([
-            `messages-to-import:${workspaceId}:${freshMessageChannel.id}`,
-            `messages-to-import-total:${workspaceId}:${freshMessageChannel.id}`,
-            `messages-imported:${workspaceId}:${freshMessageChannel.id}`,
-          ]);
+          const cacheKeys = getMessagingImportCacheKeys({
+            workspaceId,
+            messageChannelId: freshMessageChannel.id,
+          });
+
+          await this.cacheStorage.mdel(Object.values(cacheKeys));
 
           const messageExternalIds = [
             ...messageLists.flatMap(
@@ -195,23 +197,16 @@ export class MessagingMessageListFetchService {
               totalMessagesToImportCount += messageExternalIdsToImport.length;
 
               await this.cacheStorage.setAdd(
-                `messages-to-import:${workspaceId}:${freshMessageChannel.id}`,
+                cacheKeys.messageIdsToImport,
                 messageExternalIdsToImport,
                 ONE_WEEK_IN_MILLISECONDS,
               );
             }
           }
 
-          for (const messageList of messageLists) {
-            const { nextSyncCursor, folderId } = messageList;
-
-            await this.messagingCursorService.updateCursor(
-              freshMessageChannel,
-              nextSyncCursor,
-              workspaceId,
-              folderId,
-            );
-          }
+          const syncCursors = messageLists.map(
+            ({ nextSyncCursor, folderId }) => ({ nextSyncCursor, folderId }),
+          );
 
           // Under SELECTED_FOLDERS the list misses messages still in the mailbox, e.g. archived in Gmail
           const shouldDeleteMessagesMissingFromList =
@@ -266,6 +261,12 @@ export class MessagingMessageListFetchService {
           );
 
           if (totalMessagesToImportCount === 0) {
+            await this.messagingCursorService.updateCursors({
+              messageChannel: freshMessageChannel,
+              syncCursors,
+              workspaceId,
+            });
+
             await this.messageChannelSyncStatusService.markAsMessageSyncCompleted(
               [freshMessageChannel.id],
               workspaceId,
@@ -275,16 +276,25 @@ export class MessagingMessageListFetchService {
           }
 
           await this.cacheStorage.set(
-            `messages-to-import-total:${workspaceId}:${freshMessageChannel.id}`,
-            await this.cacheStorage.getSetLength(
-              `messages-to-import:${workspaceId}:${freshMessageChannel.id}`,
-            ),
+            cacheKeys.totalMessagesToImport,
+            await this.cacheStorage.getSetLength(cacheKeys.messageIdsToImport),
             ONE_WEEK_IN_MILLISECONDS,
           );
           await this.cacheStorage.set(
-            `messages-imported:${workspaceId}:${freshMessageChannel.id}`,
+            cacheKeys.importedMessages,
             0,
             ONE_WEEK_IN_MILLISECONDS,
+          );
+
+          await this.messagingCursorService.stageCursors({
+            messageChannelId: freshMessageChannel.id,
+            workspaceId,
+            syncCursors,
+          });
+
+          await this.messageChannelRepository.update(
+            { id: freshMessageChannel.id, workspaceId },
+            { throttleFailureCount: 0, throttleRetryAfter: null },
           );
 
           this.logger.debug(

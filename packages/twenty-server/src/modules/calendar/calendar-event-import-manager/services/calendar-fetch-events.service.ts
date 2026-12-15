@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 
-import { Any, Not, Repository } from 'typeorm';
+import { Any, Not } from 'typeorm';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
@@ -9,6 +8,7 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { CalendarEventCleanerService } from 'src/modules/calendar/calendar-event-cleaner/services/calendar-event-cleaner.service';
+import { CalendarCursorService } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-cursor.service';
 import { CALENDAR_RECURRING_EVENT_HORIZON_MS } from 'src/modules/calendar/calendar-event-import-manager/constants/calendar-recurring-event-horizon-ms.constant';
 import {
   CalendarEventImportErrorHandlerService,
@@ -19,7 +19,8 @@ import { CalendarRecurringEventWakeUpService } from 'src/modules/calendar/calend
 import { CalendarChannelSyncStatusService } from 'src/modules/calendar/common/services/calendar-channel-sync-status.service';
 import { type CalendarChannelEventAssociationWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-channel-event-association.workspace-entity';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
-import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
+import { type CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
+import { getCalendarImportCacheKeys } from 'src/modules/calendar/common/utils/get-calendar-import-cache-keys.util';
 
 @Injectable()
 export class CalendarFetchEventsService {
@@ -28,13 +29,12 @@ export class CalendarFetchEventsService {
     @InjectCacheStorage(CacheStorageNamespace.ModuleCalendar)
     private readonly cacheStorage: CacheStorageService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
-    @InjectRepository(CalendarChannelEntity)
-    private readonly calendarChannelRepository: Repository<CalendarChannelEntity>,
     private readonly calendarChannelSyncStatusService: CalendarChannelSyncStatusService,
     private readonly getCalendarEventsService: CalendarGetCalendarEventsService,
     private readonly calendarEventImportErrorHandlerService: CalendarEventImportErrorHandlerService,
     private readonly calendarEventCleanerService: CalendarEventCleanerService,
     private readonly calendarRecurringEventWakeUpService: CalendarRecurringEventWakeUpService,
+    private readonly calendarCursorService: CalendarCursorService,
   ) {}
 
   public async fetchCalendarEvents(
@@ -117,7 +117,10 @@ export class CalendarFetchEventsService {
             },
           );
 
-          const calendarEventIdsToImportCacheKey = `calendar-events-to-import:${workspaceId}:${calendarChannel.id}`;
+          const calendarEventIdsToImportCacheKey = getCalendarImportCacheKeys({
+            workspaceId,
+            calendarChannelId: calendarChannel.id,
+          }).eventIdsToImport;
 
           if (calendarEventIds.length > 0) {
             await this.cacheStorage.setAdd(
@@ -132,23 +135,28 @@ export class CalendarFetchEventsService {
             )) > 0;
 
           if (hasCalendarEventsToImport) {
+            await this.calendarCursorService.stageCursor({
+              calendarChannelId: calendarChannel.id,
+              workspaceId,
+              nextSyncCursor,
+            });
+
             await this.calendarChannelSyncStatusService.markAsCalendarEventsImportPending(
               [calendarChannel.id],
               workspaceId,
             );
           } else {
+            await this.calendarCursorService.updateCursor({
+              calendarChannelId: calendarChannel.id,
+              workspaceId,
+              nextSyncCursor,
+            });
+
             await this.calendarChannelSyncStatusService.markAsCalendarEventSyncCompleted(
               [calendarChannel.id],
               workspaceId,
             );
           }
-
-          await this.calendarChannelRepository.update(
-            { id: calendarChannel.id, workspaceId },
-            {
-              syncCursor: nextSyncCursor,
-            },
-          );
         } catch (error) {
           this.logger.error(
             `WorkspaceId: ${workspaceId}, CalendarChannelId: ${calendarChannel.id} - Calendar event fetch error: ${error.message}`,

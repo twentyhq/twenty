@@ -15,6 +15,7 @@ import { MessageChannelSyncStatusService } from 'src/modules/messaging/common/se
 import { MessagingMessagesImportService } from 'src/modules/messaging/message-import-manager/services/messaging-messages-import.service';
 import { RECENT_MESSAGES_IMPORT_CACHE_TTL_MS } from 'src/modules/onboarding-recent-messages-import/constants/recent-messages-import-cache-ttl-ms.constant';
 import { RecentMessagesService } from 'src/modules/onboarding-recent-messages-import/services/recent-messages.service';
+import { getMessagingImportCacheKeys } from 'src/modules/messaging/common/utils/get-messaging-import-cache-keys.util';
 
 @Injectable()
 export class OnboardingRecentMessagesImportService {
@@ -71,7 +72,10 @@ export class OnboardingRecentMessagesImportService {
           }
 
           await this.cacheStorage.setAdd(
-            `messages-to-import:${workspaceId}:${messageChannel.id}`,
+            getMessagingImportCacheKeys({
+              workspaceId,
+              messageChannelId: messageChannel.id,
+            }).messageIdsToImport,
             messageExternalIds,
             RECENT_MESSAGES_IMPORT_CACHE_TTL_MS,
           );

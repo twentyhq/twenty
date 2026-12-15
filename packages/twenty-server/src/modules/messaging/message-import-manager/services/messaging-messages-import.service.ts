@@ -21,6 +21,7 @@ import {
   MessageImportDriverException,
   MessageImportDriverExceptionCode,
 } from 'src/modules/messaging/message-import-manager/drivers/exceptions/message-import-driver.exception';
+import { MessagingCursorService } from 'src/modules/messaging/message-import-manager/services/messaging-cursor.service';
 import { MessagingGetMessagesService } from 'src/modules/messaging/message-import-manager/services/messaging-get-messages.service';
 import {
   MessageImportExceptionHandlerService,
@@ -31,6 +32,7 @@ import { filterEmails } from 'src/modules/messaging/message-import-manager/utils
 import { MessagingMonitoringService } from 'src/modules/messaging/monitoring/services/messaging-monitoring.service';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 import { MessageChannelSyncStage } from 'twenty-shared/types';
+import { getMessagingImportCacheKeys } from 'src/modules/messaging/common/utils/get-messaging-import-cache-keys.util';
 
 @Injectable()
 export class MessagingMessagesImportService {
@@ -53,6 +55,7 @@ export class MessagingMessagesImportService {
     private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
     private readonly workspaceInternalImportService: WorkspaceInternalImportService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly messagingCursorService: MessagingCursorService,
   ) {}
 
   async processMessageBatchImport(
@@ -62,6 +65,11 @@ export class MessagingMessagesImportService {
     batchSize?: number,
   ) {
     let messageIdsToFetch: string[] = [];
+
+    const cacheKeys = getMessagingImportCacheKeys({
+      workspaceId,
+      messageChannelId: messageChannel.id,
+    });
 
     const messagesGetBatchSize =
       batchSize ??
@@ -100,11 +108,15 @@ export class MessagingMessagesImportService {
           }
 
           messageIdsToFetch = await this.cacheStorage.setPop(
-            `messages-to-import:${workspaceId}:${messageChannel.id}`,
+            cacheKeys.messageIdsToImport,
             messagesGetBatchSize,
           );
 
           if (!messageIdsToFetch?.length) {
+            await this.messagingCursorService.commitStagedCursorsIfAllMessagesImported(
+              { messageChannel, workspaceId },
+            );
+
             await this.messageChannelSyncStatusService.markAsMessageSyncCompleted(
               [messageChannel.id],
               workspaceId,
@@ -211,9 +223,18 @@ export class MessagingMessagesImportService {
             );
           }
 
+          await this.cacheStorage.incrBy(
+            cacheKeys.importedMessages,
+            messageIdsToFetch.length,
+          );
+
           const isLastBatch = messageIdsToFetch.length < messagesGetBatchSize;
 
           if (isLastBatch) {
+            await this.messagingCursorService.commitStagedCursorsIfAllMessagesImported(
+              { messageChannel, workspaceId },
+            );
+
             await this.messageChannelSyncStatusService.markAsMessageSyncCompleted(
               [messageChannel.id],
               workspaceId,
@@ -234,13 +255,6 @@ export class MessagingMessagesImportService {
             },
           );
 
-          if (!isLastBatch) {
-            await this.cacheStorage.incrBy(
-              `messages-imported:${workspaceId}:${messageChannel.id}`,
-              messageIdsToFetch.length,
-            );
-          }
-
           return await this.trackMessageImportCompleted(
             messageChannel,
             workspaceId,
@@ -250,7 +264,7 @@ export class MessagingMessagesImportService {
             `WorkspaceId: ${workspaceId}, MessageChannelId: ${messageChannel.id} - Error (${error.code}) importing messages: ${error.message}`,
           );
           await this.cacheStorage.setAdd(
-            `messages-to-import:${workspaceId}:${messageChannel.id}`,
+            cacheKeys.messageIdsToImport,
             messageIdsToFetch,
           );
 
