@@ -205,10 +205,12 @@ export class MessageCampaignDraftService {
         };
       }, authContext)
       .catch(async (error) => {
-        await this.campaignImageService.deleteCopiedImages({
-          fileIds: storedBody?.copiedFileIds ?? [],
-          workspaceId,
-        });
+        if (error instanceof EmailingDomainException) {
+          await this.campaignImageService.deleteCopiedImages({
+            fileIds: storedBody?.copiedFileIds ?? [],
+            workspaceId,
+          });
+        }
 
         throw error;
       });

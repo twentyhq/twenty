@@ -20,23 +20,81 @@ const transformHtmlImages = async ({
   html: string;
   transformImage: CampaignImageTransformer;
 }): Promise<string> => {
-  const imageTags = await Promise.all(
-    [...html.matchAll(HTML_IMAGE_SRC_PATTERN)].map(
-      async ([imageTag, prefix, quote = '"', quotedSrc, unquotedSrc]) => {
-        const src = decodeHtmlAttributeUrl(quotedSrc ?? unquotedSrc);
-        const transformedImage = await transformImage({ fileId: null, src });
+  const imageTags: string[] = [];
 
-        return transformedImage.src === src
-          ? imageTag
-          : `${prefix}${quote}${transformedImage.src}${quote}`;
-      },
-    ),
-  );
+  for (const [
+    imageTag,
+    prefix,
+    quote = '"',
+    quotedSrc,
+    unquotedSrc,
+  ] of html.matchAll(HTML_IMAGE_SRC_PATTERN)) {
+    const src = decodeHtmlAttributeUrl(quotedSrc ?? unquotedSrc);
+    const transformedImage = await transformImage({ fileId: null, src });
+
+    imageTags.push(
+      transformedImage.src === src
+        ? imageTag
+        : `${prefix}${quote}${transformedImage.src}${quote}`,
+    );
+  }
 
   return html.replace(
     HTML_IMAGE_SRC_PATTERN,
     (imageTag) => imageTags.shift() ?? imageTag,
   );
+};
+
+const transformNode = async ({
+  node,
+  transformImage,
+}: {
+  node: EmailDocumentNode;
+  transformImage: CampaignImageTransformer;
+}): Promise<EmailDocumentNode> => {
+  switch (node.type) {
+    case TIPTAP_NODE_TYPES.IMAGE: {
+      const fileId = node.attrs?.fileId;
+      const src = node.attrs?.src;
+
+      return {
+        ...node,
+        attrs: {
+          ...node.attrs,
+          ...(await transformImage({
+            fileId: isNonEmptyString(fileId) ? fileId : null,
+            src: isString(src) ? src : '',
+          })),
+        },
+      };
+    }
+    case TIPTAP_NODE_TYPES.HTML:
+    case TIPTAP_NODE_TYPES.HTML_DOCUMENT: {
+      const html = node.attrs?.html;
+
+      if (!isString(html)) {
+        return node;
+      }
+
+      return {
+        ...node,
+        attrs: {
+          ...node.attrs,
+          html: await transformHtmlImages({ html, transformImage }),
+        },
+      };
+    }
+    default:
+      return {
+        ...node,
+        ...(isDefined(node.content) && {
+          content: await transformCampaignImages({
+            nodes: node.content,
+            transformImage,
+          }),
+        }),
+      };
+  }
 };
 
 export const transformCampaignImages = async ({
@@ -45,51 +103,12 @@ export const transformCampaignImages = async ({
 }: {
   nodes: EmailDocumentNode[];
   transformImage: CampaignImageTransformer;
-}): Promise<EmailDocumentNode[]> =>
-  Promise.all(
-    nodes.map(async (node) => {
-      switch (node.type) {
-        case TIPTAP_NODE_TYPES.IMAGE: {
-          const fileId = node.attrs?.fileId;
-          const src = node.attrs?.src;
+}): Promise<EmailDocumentNode[]> => {
+  const transformedNodes: EmailDocumentNode[] = [];
 
-          return {
-            ...node,
-            attrs: {
-              ...node.attrs,
-              ...(await transformImage({
-                fileId: isNonEmptyString(fileId) ? fileId : null,
-                src: isString(src) ? src : '',
-              })),
-            },
-          };
-        }
-        case TIPTAP_NODE_TYPES.HTML:
-        case TIPTAP_NODE_TYPES.HTML_DOCUMENT: {
-          const html = node.attrs?.html;
+  for (const node of nodes) {
+    transformedNodes.push(await transformNode({ node, transformImage }));
+  }
 
-          if (!isString(html)) {
-            return node;
-          }
-
-          return {
-            ...node,
-            attrs: {
-              ...node.attrs,
-              html: await transformHtmlImages({ html, transformImage }),
-            },
-          };
-        }
-        default:
-          return {
-            ...node,
-            ...(isDefined(node.content) && {
-              content: await transformCampaignImages({
-                nodes: node.content,
-                transformImage,
-              }),
-            }),
-          };
-      }
-    }),
-  );
+  return transformedNodes;
+};
