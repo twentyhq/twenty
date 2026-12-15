@@ -26,13 +26,13 @@ import { type AgentRunOutcomeDelivery } from 'src/engine/metadata-modules/ai/ai-
 import { type AgentRunSuspension } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-suspension.type';
 import { type ContinueAgentRunJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/continue-agent-run-job-data.type';
 import { buildAgentRunContinuationDeduplication } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-continuation-deduplication.util';
-import { AgentChatThreadLifecycleService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-lifecycle.service';
+import { InboxThreadLifecycleService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-lifecycle.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
-import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
+import { type InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
 import { buildToolCallStatusCondition } from 'src/engine/metadata-modules/ai/ai-history/utils/build-tool-call-status-condition.util';
 import {
   AiException,
@@ -66,11 +66,11 @@ export class AgentRunSuspensionService {
   constructor(
     @InjectWorkspaceScopedRepository(PendingWakeUpEntity)
     private readonly wakeUpRepository: WorkspaceScopedRepository<PendingWakeUpEntity>,
-    @InjectAgentHistoryRepository('agentChatThread')
-    private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
-    @InjectAgentHistoryRepository('agentMessagePart')
-    private readonly messagePartRepository: AgentHistoryRepository<AgentMessagePartWorkspaceEntity>,
-    private readonly threadLifecycleService: AgentChatThreadLifecycleService,
+    @InjectAgentHistoryRepository('inboxThread')
+    private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
+    @InjectAgentHistoryRepository('inboxMessagePart')
+    private readonly messagePartRepository: AgentHistoryRepository<InboxMessagePartWorkspaceEntity>,
+    private readonly threadLifecycleService: InboxThreadLifecycleService,
     private readonly turnRecorderService: AgentTurnRecorderService,
     private readonly pendingWakeUpService: PendingWakeUpService,
     private readonly callerHandlerRegistry: AgentRunCallerHandlerRegistryService,
@@ -109,10 +109,7 @@ export class AgentRunSuspensionService {
     thread: { id: threadId, pendingQuestionMessageId },
   }: {
     workspaceId: string;
-    thread: Pick<
-      AgentChatThreadWorkspaceEntity,
-      'id' | 'pendingQuestionMessageId'
-    >;
+    thread: Pick<InboxThreadWorkspaceEntity, 'id' | 'pendingQuestionMessageId'>;
   }): Promise<AgentConversationWait> {
     const wakeUps = await this.findConversationWakeUps({
       workspaceId,

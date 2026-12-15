@@ -6329,7 +6329,8 @@ export enum PageLayoutFilterType {
   DATE = 'DATE',
   NUMBER = 'NUMBER',
   RELATION = 'RELATION',
-  SELECT = 'SELECT'
+  SELECT = 'SELECT',
+  TEXT = 'TEXT'
 }
 
 export type PageLayoutTab = {
@@ -8018,6 +8019,7 @@ export enum ShareableMetadataName {
 
 export type SignUp = {
   __typename?: 'SignUp';
+  isEmailVerified: Scalars['Boolean']['output'];
   loginToken: AuthToken;
   workspace: WorkspaceUrlsAndId;
 };

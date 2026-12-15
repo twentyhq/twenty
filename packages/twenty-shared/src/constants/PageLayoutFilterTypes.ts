@@ -5,4 +5,5 @@ export const PAGE_LAYOUT_FILTER_TYPES = [
   'SELECT',
   'RELATION',
   'NUMBER',
+  'TEXT',
 ] as const satisfies readonly FilterableFieldType[];

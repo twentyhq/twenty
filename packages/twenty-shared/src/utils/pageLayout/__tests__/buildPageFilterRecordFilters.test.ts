@@ -348,4 +348,50 @@ describe('buildPageFilterRecordFilters', () => {
       ]);
     });
   });
+
+  describe('phones bindings', () => {
+    const phonesBinding = {
+      pageLayoutFilterId: 'period',
+      fieldMetadataId: 'phones',
+      fieldType: FieldMetadataType.PHONES,
+      optionValues: null,
+    };
+
+    it('keeps a value with a digit', () => {
+      expect(
+        buildFilters({
+          binding: phonesBinding,
+          operand: ViewFilterOperand.CONTAINS,
+          value: '+33 6',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'phones',
+          operand: ViewFilterOperand.CONTAINS,
+          value: '+33 6',
+        },
+      ]);
+    });
+
+    it('matches nothing for a value without a digit', () => {
+      expect(
+        buildFilters({
+          binding: phonesBinding,
+          operand: ViewFilterOperand.CONTAINS,
+          value: 'acme',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'phones',
+          operand: ViewFilterOperand.IS_EMPTY,
+          value: '',
+        },
+        {
+          fieldMetadataId: 'phones',
+          operand: ViewFilterOperand.IS_NOT_EMPTY,
+          value: '',
+        },
+      ]);
+    });
+  });
 });

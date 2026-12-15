@@ -4,6 +4,7 @@ import {
   IconNumbers,
   IconRelationManyToOne,
   IconTag,
+  IconTypography,
 } from 'twenty-ui/icon';
 import { PageLayoutFilterType } from '~/generated-metadata/graphql';
 
@@ -15,4 +16,5 @@ export const DASHBOARD_FILTER_TYPE_ICONS: Record<
   [PageLayoutFilterType.SELECT]: IconTag,
   [PageLayoutFilterType.RELATION]: IconRelationManyToOne,
   [PageLayoutFilterType.NUMBER]: IconNumbers,
+  [PageLayoutFilterType.TEXT]: IconTypography,
 };

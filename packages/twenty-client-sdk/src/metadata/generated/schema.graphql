@@ -4459,6 +4459,7 @@ enum PageLayoutFilterType {
   NUMBER
   RELATION
   SELECT
+  TEXT
 }
 
 type PageLayoutTab {
@@ -5520,6 +5521,7 @@ enum ShareableMetadataName {
 }
 
 type SignUp {
+  isEmailVerified: Boolean!
   loginToken: AuthToken!
   workspace: WorkspaceUrlsAndId!
 }
