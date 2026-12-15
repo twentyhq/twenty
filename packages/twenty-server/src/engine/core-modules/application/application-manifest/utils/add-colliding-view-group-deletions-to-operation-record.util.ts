@@ -48,7 +48,7 @@ export const addCollidingViewGroupDeletionsToOperationRecord = ({
         ) &&
         declaredFieldValuesByViewUniversalIdentifier
           .get(viewUniversalIdentifier)
-          ?.has(fieldValue) === true,
+          ?.has(fieldValue),
     );
 
   if (collidingFlatViewGroups.length === 0) {
