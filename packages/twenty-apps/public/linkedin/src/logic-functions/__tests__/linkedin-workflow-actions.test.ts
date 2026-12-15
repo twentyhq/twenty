@@ -123,15 +123,26 @@ describe.each([
   });
 
   it.each([undefined, null, '', '  ', 42, [CONNECTION.id]])(
-    'rejects a missing or invalid account ID (%j)',
+    'falls back to the member own account without an account ID (%j)',
     async (connectedAccountId) => {
-      await expect(
-        runAction({ ...INPUT, connectedAccountId }, CONTEXT),
-      ).rejects.toThrow('connectedAccountId is required.');
-      expect(mocks.listConnections).not.toHaveBeenCalled();
-      expect(mocks.getUnipileUser).not.toHaveBeenCalled();
+      await runAction({ ...INPUT, connectedAccountId }, CONTEXT);
+
+      expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith({
+        accountId: 'acc_ada',
+        userId: 'Grace-Hopper',
+        deadlineAtMs: expect.any(Number),
+      });
     },
   );
+
+  it('rejects a missing account ID when the member has no account', async () => {
+    mocks.listConnections.mockResolvedValue([OTHER_CONNECTION]);
+
+    await expect(
+      runAction({ ...INPUT, connectedAccountId: undefined }, CONTEXT),
+    ).rejects.toThrow('No LinkedIn account is available to this run.');
+    expect(mocks.getUnipileUser).not.toHaveBeenCalled();
+  });
 
   it.each(['unknown-account', OTHER_CONNECTION.id, CONNECTION.name])(
     'does not fall back when the account ID is unavailable (%s)',
