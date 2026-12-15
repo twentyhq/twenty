@@ -17816,11 +17816,6 @@ msgstr "Kan ikke få tilgang til KI-historikken. Prøv igjen."
 msgid "Unable to retrieve the application package."
 msgstr "Kunne ikke hente applikasjonspakken."
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Fjern tilordningen til deg selv før du avslutter abonnementet på denne chatten."
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

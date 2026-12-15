@@ -17816,11 +17816,6 @@ msgstr "Impossibile accedere alla cronologia AI. Riprova."
 msgid "Unable to retrieve the application package."
 msgstr "Impossibile recuperare il pacchetto dell'applicazione."
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Rimuovi l'assegnazione a te stesso prima di annullare l'iscrizione a questa chat."
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

@@ -17816,11 +17816,6 @@ msgstr "Kan geen toegang krijgen tot de AI-geschiedenis. Probeer het opnieuw."
 msgid "Unable to retrieve the application package."
 msgstr "Kan het applicatiepakket niet ophalen."
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Wijs jezelf niet meer toe voordat je je afmeldt voor deze chat."
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

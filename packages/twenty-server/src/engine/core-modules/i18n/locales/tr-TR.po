@@ -17816,11 +17816,6 @@ msgstr "Yapay zeka geçmişine erişilemiyor. Lütfen tekrar deneyin."
 msgid "Unable to retrieve the application package."
 msgstr "Uygulama paketi alınamadı."
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Bu sohbet aboneliğinden çıkmadan önce atamayı kaldırın."
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

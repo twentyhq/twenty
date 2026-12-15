@@ -17816,11 +17816,6 @@ msgstr "AI-historiaan ei päästy käsiksi. Yritä uudelleen."
 msgid "Unable to retrieve the application package."
 msgstr "Sovelluspakettia ei voitu noutaa."
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Poista määritys itseltäsi ennen kuin lopetat tämän keskustelun tilauksen."
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

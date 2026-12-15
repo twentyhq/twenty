@@ -17816,11 +17816,6 @@ msgstr "Nu se poate accesa istoricul AI. Vă rugăm să încercați din nou."
 msgid "Unable to retrieve the application package."
 msgstr "Nu se poate prelua pachetul aplicației."
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Anulați-vă atribuirea înainte de a vă dezabona de la acest chat."
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

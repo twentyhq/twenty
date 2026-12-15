@@ -17816,11 +17816,6 @@ msgstr "Nelze získat přístup k historii AI. Zkuste to prosím znovu."
 msgid "Unable to retrieve the application package."
 msgstr "Nelze načíst balíček aplikace."
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Před odhlášením odběru tohoto chatu zrušte své přiřazení."
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

@@ -17816,11 +17816,6 @@ msgstr "Није могуће приступити AI историји. Поку
 msgid "Unable to retrieve the application package."
 msgstr "Није могуће добавити пакет апликације."
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Уклоните доделу себи пре него што откажете претплату на ово ћаскање."
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

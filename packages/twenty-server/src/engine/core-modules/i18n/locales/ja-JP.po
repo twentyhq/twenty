@@ -17816,11 +17816,6 @@ msgstr "AI履歴にアクセスできません。もう一度お試しくださ�
 msgid "Unable to retrieve the application package."
 msgstr "アプリケーションパッケージを取得できません。"
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "このチャットの購読を解除する前に、自分の割り当てを解除してください。"
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

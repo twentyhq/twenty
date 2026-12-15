@@ -17816,11 +17816,6 @@ msgstr "Não foi possível acessar o histórico de IA. Tente novamente."
 msgid "Unable to retrieve the application package."
 msgstr "Não foi possível obter o pacote do aplicativo."
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Remova sua atribuição antes de cancelar a inscrição neste chat."
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

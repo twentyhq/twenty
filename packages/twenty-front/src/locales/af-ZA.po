@@ -8755,6 +8755,11 @@ msgstr "Kon nie hierdie toepassing eis nie"
 msgid "Could not complete the claim. Please try again."
 msgstr "Kon nie die eis voltooi nie. Probeer asseblief weer."
 
+#. js-lingui-id: FbccpN
+#: src/modules/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState.ts
+msgid "Could not confirm the inbox update."
+msgstr ""
+
 #. js-lingui-id: VVRHmR
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
 msgid "Could not delete approved access domain"

@@ -17816,11 +17816,6 @@ msgstr "無法存取 AI 歷程記錄。請再試一次。"
 msgid "Unable to retrieve the application package."
 msgstr "無法取得應用程式套件。"
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "請先取消指派自己，再取消訂閱此聊天。"
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

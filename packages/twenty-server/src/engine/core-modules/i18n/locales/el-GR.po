@@ -17816,11 +17816,6 @@ msgstr "Δεν είναι δυνατή η πρόσβαση στο ιστορικ
 msgid "Unable to retrieve the application package."
 msgstr "Δεν είναι δυνατή η ανάκτηση του πακέτου εφαρμογής."
 
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Καταργήστε την ανάθεση από τον εαυτό σας πριν διαγραφείτε από αυτή τη συνομιλία."
-
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
