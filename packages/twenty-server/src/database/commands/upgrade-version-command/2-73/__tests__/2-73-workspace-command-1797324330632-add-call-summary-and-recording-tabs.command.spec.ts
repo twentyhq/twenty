@@ -118,7 +118,7 @@ describe('AddCallSummaryAndRecordingTabsCommand', () => {
         {
           provide: WorkspaceMigrationValidateBuildAndRunService,
           useValue: {
-            validateBuildAndRunWorkspaceMigration:
+            validateBuildAndRunLegacyWorkspaceMigration:
               validateBuildAndRunWorkspaceMigrationMock,
           },
         },

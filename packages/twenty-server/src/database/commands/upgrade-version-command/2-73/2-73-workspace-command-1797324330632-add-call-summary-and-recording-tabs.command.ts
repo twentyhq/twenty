@@ -144,7 +144,7 @@ export class AddCallSummaryAndRecordingTabsCommand extends ProvisionedWorkspaceC
     }
 
     const validateAndBuildResult =
-      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
         {
           shouldDeferActions: false,
           isSystemBuild: true,
