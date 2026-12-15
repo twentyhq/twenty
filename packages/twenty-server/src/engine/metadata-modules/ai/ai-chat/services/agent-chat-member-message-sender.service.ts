@@ -136,14 +136,6 @@ export class AgentChatMemberMessageSenderService {
         : null;
     const isAssistantMentioned =
       assistant.isMentioned || quotedMessageRecipient === 'assistant';
-    const isAddressedToTeammate =
-      quotedMessageRecipient === 'teammate' ||
-      addressing.mentionedWorkspaceMemberIds.some(
-        (memberId) => memberId !== actor.workspaceMemberId,
-      );
-    const isReplyRequested =
-      assistant.isReplyRequested &&
-      (isAssistantMentioned || !isAddressedToTeammate);
 
     const shouldValidateRecipients =
       !assistant.isInitiallyIncluded &&
@@ -162,7 +154,7 @@ export class AgentChatMemberMessageSenderService {
       callerAuthContext,
       shouldApplyAssistantParticipation: false,
       shouldValidateRecipients,
-      isReplyRequested,
+      isReplyRequested: assistant.isReplyRequested,
     });
 
     const storedMessage = isDefined(message.id)
@@ -235,7 +227,7 @@ export class AgentChatMemberMessageSenderService {
           messageAddressing.mentionedWorkspaceMemberIds,
         recipientWorkspaceMemberIds:
           messageAddressing.initialRecipientWorkspaceMemberIds,
-        isReplyRequested,
+        isReplyRequested: assistant.isReplyRequested,
       }));
     const assistantReplyPolicyArgs = {
       actor,
@@ -243,10 +235,8 @@ export class AgentChatMemberMessageSenderService {
       participation,
       isInboxEnabled,
       isDirectMessage,
-      addressedWorkspaceMemberIds: [
-        ...messageAddressing.mentionedWorkspaceMemberIds,
-        ...messageAddressing.initialRecipientWorkspaceMemberIds,
-      ],
+      ...messageAddressing,
+      isReplyToTeammate: quotedMessageRecipient === 'teammate',
       text: message.text,
     };
 

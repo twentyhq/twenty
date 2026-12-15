@@ -87,7 +87,7 @@ describe('Assistant reply selection with stored conversation participants', () =
       decision,
       thread,
       senderWorkspaceMemberId: context.workspaceMemberId,
-      addressedWorkspaceMemberIds: mentionedWorkspaceMemberIds,
+      mentionedWorkspaceMemberIds,
       workspaceId: context.workspaceId,
       userWorkspaceId: context.userWorkspaceId,
       text,
@@ -499,6 +499,22 @@ describe('Assistant reply selection with stored conversation participants', () =
     await expect(shouldReply({ threadId })).resolves.toBe(false);
   });
 
+  it('evaluates a plain automatic DM even though it has a recipient', async () => {
+    const threadId = await createDirectMessage();
+
+    await context.setAssistantModes({
+      aiChatDirectMessageAssistantMode: AiChatAssistantMode.AUTOMATIC,
+    });
+    models.enableEvaluation();
+    models.setReplyProbability(0);
+
+    const response = await sendChatParticipationMessage({ threadId });
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.sendChatMessage.streamId).toBeNull();
+    expect(models.evaluate).toHaveBeenCalledTimes(1);
+  });
+
   it('skips JEV when the workspace data policy excludes it', async () => {
     models.enableEvaluation();
     const channelThreadId = await createChannelThreadWithAda();
@@ -807,6 +823,13 @@ describe('Assistant reply selection with stored conversation participants', () =
     models.enableEvaluation();
     models.setReplyProbability(0);
 
+    await expect(
+      shouldReply({
+        threadId,
+        text: 'Which plan do you recommend?',
+        mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      }),
+    ).resolves.toBe(false);
     await expect(shouldReply({ threadId, text: 'Pro' })).resolves.toBe(true);
     expect(models.evaluate).not.toHaveBeenCalled();
   });
