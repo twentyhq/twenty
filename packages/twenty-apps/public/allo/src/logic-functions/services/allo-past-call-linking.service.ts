@@ -1,7 +1,8 @@
-import { isNonEmptyArray } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION } from 'src/constants/allo-external-party-role-by-call-direction.constant';
 import { AlloCallChildRecordsService } from 'src/logic-functions/services/allo-call-child-records.service';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
@@ -9,6 +10,7 @@ import {
   getPersonPhoneDigits,
   type PersonPhones,
 } from 'src/logic-functions/utils/get-person-phone-digits.util';
+import { normalizePhoneHandle } from 'src/logic-functions/utils/normalize-phone-handle.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 const PARTICIPANTS_PER_PAGE = 200;
@@ -25,10 +27,12 @@ export type AlloPastCallLinkingResult = {
 };
 
 const CALLER_SIDE_FILTER = {
-  or: [
-    { role: { eq: 'FROM' }, call: { direction: { eq: 'INBOUND' } } },
-    { role: { eq: 'TO' }, call: { direction: { eq: 'OUTBOUND' } } },
-  ],
+  or: Object.entries(ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION).map(
+    ([direction, role]) => ({
+      role: { eq: role },
+      call: { direction: { eq: direction } },
+    }),
+  ),
 };
 
 const NOTHING_LINKED: AlloPastCallLinkingResult = {
@@ -52,9 +56,9 @@ const mapPersonIdByHandle = (people: LinkablePerson[]): Map<string, string> => {
   const personIdByHandle = new Map<string, string>();
 
   for (const person of people) {
-    for (const digits of getPersonPhoneDigits(person)) {
-      const handle = `+${digits}`;
-
+    for (const handle of getPersonPhoneDigits(person)
+      .map(normalizePhoneHandle)
+      .filter(isNonEmptyString)) {
       if (!personIdByHandle.has(handle)) {
         personIdByHandle.set(handle, person.id);
       }
