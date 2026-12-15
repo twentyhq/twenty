@@ -7,8 +7,9 @@ import {
   WorkflowActionType,
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
+import { isDefined } from 'twenty-shared/utils';
 
-import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { OBJECT_TARGETING_ACTION_TYPES } from 'src/modules/workflow/workflow-builder/workflow-validation/constants/object-targeting-action-types.constant';
 import {
@@ -20,9 +21,12 @@ import { getWorkflowRecordStepMetadataIssues } from 'src/modules/workflow/workfl
 import { validateWorkflowAiAgentStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-ai-agent-step.util';
 import { validateWorkflowClassifyStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-classify-step.util';
 import { validateWorkflowConversationStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-conversation-step.util';
-import { buildCodeStepTranspileParams } from 'src/modules/workflow/workflow-executor/workflow-actions/code/utils/build-code-step-transpile-params.util';
+import { CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
 import { isWorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/code/guards/is-workflow-code-action.guard';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowAction,
+  type WorkflowCodeAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
 const isBlockingActivation = (issue: WorkflowValidationIssue): boolean =>
@@ -33,22 +37,26 @@ const isBlockingActivation = (issue: WorkflowValidationIssue): boolean =>
 export class WorkflowVersionValidationWorkspaceService {
   constructor(
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
-    private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly codeStepRunnerService: CodeStepRunnerService,
   ) {}
 
   // Legacy versions written before the write-time gate can still hold malformed content, so both malformed and
   // non-activable issues are refused
   async assertWorkflowVersionIsActivableOrThrow({
     workspaceId,
+    applicationId,
     trigger,
     steps,
   }: {
     workspaceId: string;
+    applicationId: string;
     trigger: WorkflowTrigger | null | undefined;
     steps: WorkflowAction[] | null | undefined;
   }): Promise<void> {
     const issues = await this.collectIssues({
       workspaceId,
+      applicationId,
       trigger: trigger ?? null,
       steps: steps ?? [],
     });
@@ -67,10 +75,12 @@ export class WorkflowVersionValidationWorkspaceService {
 
   private async collectIssues({
     workspaceId,
+    applicationId,
     trigger,
     steps,
   }: {
     workspaceId: string;
+    applicationId: string;
     trigger: WorkflowTrigger | null;
     steps: WorkflowAction[];
   }): Promise<WorkflowValidationIssue[]> {
@@ -95,19 +105,11 @@ export class WorkflowVersionValidationWorkspaceService {
       return [];
     });
 
-    const codeStepIssues = (
-      await Promise.all(
-        steps.filter(isWorkflowCodeAction).map((step) =>
-          getCodeStepCompilationIssues({
-            step,
-            transpile: (code) =>
-              this.logicFunctionExecutorService.transpile(
-                buildCodeStepTranspileParams(code),
-              ),
-          }),
-        ),
-      )
-    ).flat();
+    const codeStepIssues = await this.getCodeStepIssues({
+      workspaceId,
+      applicationId,
+      codeSteps: steps.filter(isWorkflowCodeAction),
+    });
 
     const metadataIssues = await this.validateWorkspaceMetadata({
       workspaceId,
@@ -121,6 +123,45 @@ export class WorkflowVersionValidationWorkspaceService {
       ...codeStepIssues,
       ...metadataIssues,
     ];
+  }
+
+  // Builds through the run's cache, so a version that passes is already built for its first run
+  private async getCodeStepIssues({
+    workspaceId,
+    applicationId,
+    codeSteps,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+    codeSteps: WorkflowCodeAction[];
+  }): Promise<WorkflowValidationIssue[]> {
+    if (codeSteps.length === 0) {
+      return [];
+    }
+
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    const flatApplication = flatApplicationMaps.byId[applicationId];
+
+    // builds are stored per application, so there is nothing to build against without one
+    if (!isDefined(flatApplication)) {
+      return [];
+    }
+
+    const issues = await Promise.all(
+      codeSteps.map((step) =>
+        getCodeStepCompilationIssues({
+          step,
+          build: (code) =>
+            this.codeStepRunnerService.getOrBuild({ flatApplication, code }),
+        }),
+      ),
+    );
+
+    return issues.flat();
   }
 
   private async validateWorkspaceMetadata({

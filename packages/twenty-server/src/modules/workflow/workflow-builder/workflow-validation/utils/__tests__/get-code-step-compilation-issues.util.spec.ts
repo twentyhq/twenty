@@ -27,26 +27,26 @@ const buildStep = (
   },
 });
 
-const failingTranspile = (error: Error) => jest.fn().mockRejectedValue(error);
+const failingBuild = (error: Error) => jest.fn().mockRejectedValue(error);
 
 describe('getCodeStepCompilationIssues', () => {
   it('should build the step source and accept it when the build succeeds', async () => {
-    const transpile = jest.fn().mockResolvedValue({ builtCode: '' });
+    const build = jest.fn().mockResolvedValue({ builtCode: '' });
 
     expect(
       await getCodeStepCompilationIssues({
         step: buildStep({ code: SOURCE }),
-        transpile,
+        build,
       }),
     ).toEqual([]);
-    expect(transpile).toHaveBeenCalledWith(SOURCE);
+    expect(build).toHaveBeenCalledWith(SOURCE);
   });
 
   it('should report the build error when the source does not compile', async () => {
     expect(
       await getCodeStepCompilationIssues({
         step: buildStep({ code: SOURCE }),
-        transpile: failingTranspile(
+        build: failingBuild(
           new LogicFunctionException(
             'Function code compilation failed: Build failed with 1 error: index.ts:3:0: ERROR: Unexpected end of file',
             LogicFunctionExceptionCode.LOGIC_FUNCTION_COMPILATION_FAILED,
@@ -68,7 +68,7 @@ describe('getCodeStepCompilationIssues', () => {
     expect(
       await getCodeStepCompilationIssues({
         step: buildStep({ code: SOURCE }),
-        transpile: failingTranspile(
+        build: failingBuild(
           new LogicFunctionException(
             'Logic function transpilation is disabled.',
             LogicFunctionExceptionCode.LOGIC_FUNCTION_DISABLED,
@@ -82,20 +82,20 @@ describe('getCodeStepCompilationIssues', () => {
     expect(
       await getCodeStepCompilationIssues({
         step: buildStep({ code: SOURCE }),
-        transpile: failingTranspile(new Error('connection reset')),
+        build: failingBuild(new Error('connection reset')),
       }),
     ).toEqual([]);
   });
 
   it('should skip a legacy step whose source lives in a logic function', async () => {
-    const transpile = jest.fn();
+    const build = jest.fn();
 
     expect(
       await getCodeStepCompilationIssues({
         step: buildStep({ logicFunctionId: 'function-1' }),
-        transpile,
+        build,
       }),
     ).toEqual([]);
-    expect(transpile).not.toHaveBeenCalled();
+    expect(build).not.toHaveBeenCalled();
   });
 });

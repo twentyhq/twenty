@@ -71,7 +71,7 @@ describe('Code step activation (e2e)', () => {
     await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
   });
 
-  const withSource = (code: string): Record<string, unknown> => ({
+  const withSource = (code: string): CodeStep => ({
     ...codeStep,
     settings: {
       ...codeStep.settings,

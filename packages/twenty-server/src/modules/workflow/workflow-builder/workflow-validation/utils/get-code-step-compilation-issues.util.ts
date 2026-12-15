@@ -14,10 +14,10 @@ const logger = new Logger('CodeStepCompilationCheck');
 // Only the build's verdict on the source is an issue: when the build cannot run, activation is not blocked on it
 export const getCodeStepCompilationIssues = async ({
   step,
-  transpile,
+  build,
 }: {
   step: Pick<WorkflowCodeAction, 'id' | 'name' | 'settings'>;
-  transpile: (code: string) => Promise<unknown>;
+  build: (code: string) => Promise<unknown>;
 }): Promise<WorkflowValidationIssue[]> => {
   const { code } = step.settings.input;
 
@@ -26,7 +26,7 @@ export const getCodeStepCompilationIssues = async ({
   }
 
   try {
-    await transpile(code);
+    await build(code);
 
     return [];
   } catch (error) {
