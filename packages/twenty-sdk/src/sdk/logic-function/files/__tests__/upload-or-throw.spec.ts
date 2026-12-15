@@ -5,7 +5,7 @@ import { isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { vi } from 'vitest';
 
-import { putStreamToUploadUrlOrThrow } from '@/sdk/logic-function/files/put-stream-to-upload-url-or-throw';
+import { uploadOrThrow } from '@/sdk/logic-function/files/upload-or-throw';
 import { UploadFailedError } from '@/sdk/logic-function/files/errors/upload-failed.error';
 
 const servers: Server[] = [];
@@ -49,14 +49,14 @@ const buildStalledBody = (cancel: () => void) =>
   });
 
 const upload = (uploadUrl: string) =>
-  putStreamToUploadUrlOrThrow({
+  uploadOrThrow({
     body: new Blob(['file-bytes']).stream(),
     sizeBytes: 10,
     uploadUrl,
     contentType: 'audio/mpeg',
   });
 
-describe('putStreamToUploadUrlOrThrow', () => {
+describe('uploadOrThrow', () => {
   afterEach(async () => {
     await Promise.all(
       servers
@@ -78,7 +78,7 @@ describe('putStreamToUploadUrlOrThrow', () => {
     const onProgress = vi.fn();
     const encoder = new TextEncoder();
 
-    await putStreamToUploadUrlOrThrow({
+    await uploadOrThrow({
       body: new ReadableStream<Uint8Array>({
         start: (controller) => {
           controller.enqueue(encoder.encode('file-'));
@@ -111,7 +111,7 @@ describe('putStreamToUploadUrlOrThrow', () => {
     setTimeout(() => abortController.abort(), 50);
 
     await expect(
-      putStreamToUploadUrlOrThrow({
+      uploadOrThrow({
         body: buildStalledBody(cancel),
         sizeBytes: 10,
         uploadUrl,
@@ -129,7 +129,7 @@ describe('putStreamToUploadUrlOrThrow', () => {
     const cancel = vi.fn();
 
     await expect(
-      putStreamToUploadUrlOrThrow({
+      uploadOrThrow({
         body: buildStalledBody(cancel),
         sizeBytes: 10,
         uploadUrl,

@@ -29,7 +29,7 @@ async function* readChunks({
 }
 
 // node:http streams the body; fetch may buffer a whole file in memory before sending it
-export const putStreamToUploadUrlOrThrow = async ({
+export const uploadOrThrow = async ({
   body,
   sizeBytes,
   uploadUrl,

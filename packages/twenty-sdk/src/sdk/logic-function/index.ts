@@ -158,7 +158,7 @@ export type {
   CreateTimelineActivityInput,
 } from '@/sdk/logic-function/timeline/create-timeline-activity';
 
-export { putStreamToUploadUrlOrThrow } from '@/sdk/logic-function/files/put-stream-to-upload-url-or-throw';
+export { uploadOrThrow } from '@/sdk/logic-function/files/upload-or-throw';
 export { UploadFailedError } from '@/sdk/logic-function/files/errors/upload-failed.error';
 
 export { kv } from '@/sdk/logic-function/key-value/kv';
