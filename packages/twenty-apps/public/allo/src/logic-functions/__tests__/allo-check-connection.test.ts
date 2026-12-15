@@ -93,6 +93,18 @@ describe('alloCheckConnectionHandler', () => {
     ]);
   });
 
+  it('should fail when Allo refuses to add the answer topic', async () => {
+    useAlloWebhooks([{ ...STORED_WEBHOOK, topics: ['call.completed'] }]);
+    allo.fake.answer({
+      method: 'PUT',
+      path: `${WEBHOOKS_PATH}/${STORED_WEBHOOK.id}`,
+      respond: () =>
+        Response.json({ error: { code: 'X' } }, { status: UNAVAILABLE_STATUS }),
+    });
+
+    await expect(checkConnectionOrThrow()).rejects.toThrow();
+  });
+
   it.each([
     {
       missing: 'no webhook is stored yet',
