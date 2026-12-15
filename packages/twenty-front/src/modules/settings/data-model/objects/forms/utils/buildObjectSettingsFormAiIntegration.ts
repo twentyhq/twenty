@@ -65,7 +65,11 @@ export const buildObjectSettingsFormAiIntegration = ({
     | 'labelPlural'
     | 'color'
   >[];
-  existingObject?: { id: string; isCustom: boolean };
+  existingObject?: {
+    id: string;
+    isCustom: boolean;
+    isLabelSyncedWithName: boolean;
+  };
   values: Partial<ObjectSettingsFormAiValues>;
   validationErrors: SettingsFormAiForm['validationErrors'];
   onUpdate: (update: Partial<ObjectSettingsFormAiValues>) => void;
@@ -149,6 +153,10 @@ export const buildObjectSettingsFormAiIntegration = ({
     },
     validationErrors,
     context: {
+      ...(!isNewObject && {
+        doLabelsRenameApi:
+          existingObject.isCustom && existingObject.isLabelSyncedWithName,
+      }),
       existingObjects: objectMetadataItems
         .filter(({ id }) => id !== existingObject?.id)
         .map(
