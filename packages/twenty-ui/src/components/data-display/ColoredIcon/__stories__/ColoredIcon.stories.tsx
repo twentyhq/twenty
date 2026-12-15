@@ -3,7 +3,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { IconBuildingSkyscraper, IconFolder, IconLink } from '@ui/icon';
 import { Text } from '@ui/primitives/typography/Text/Text';
 import { ComponentDecorator } from '@ui/testing';
-import { MAIN_COLOR_NAMES } from '@ui/theme';
+import { MAIN_COLOR_NAMES, themeCssVariables } from '@ui/theme';
 
 import { ColoredIcon } from '../ColoredIcon';
 
@@ -24,7 +24,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Display: Story = {
   render: (args) => (
-    <Text style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <Text
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: themeCssVariables.spacing[2],
+      }}
+    >
       <ColoredIcon {...args} />
       Companies
     </Text>

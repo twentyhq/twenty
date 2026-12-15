@@ -25,9 +25,16 @@ Use `ColoredIcon` beside an object name in navigation. It renders the icon direc
 import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { IconBuildingSkyscraper } from 'twenty-ui/icon';
 import { Text } from 'twenty-ui/primitives/typography';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 export const CompanyLabel = () => (
-  <Text style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+  <Text
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: themeCssVariables.spacing[2],
+    }}
+  >
     <ColoredIcon Icon={IconBuildingSkyscraper} color="blue" />
     Companies
   </Text>
