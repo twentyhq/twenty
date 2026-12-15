@@ -166,7 +166,7 @@ await sendInboxMessage({
 });
 ```
 
-- Only the message that opens the conversation assigns it, retries of that message included. Later sends under the same key leave the assignee as it is, so they never undo a member's reassignment.
+- A send assigns the conversation only while it has no assignee. Once someone is assigned, later sends under the same key leave the assignee as it is, so they never undo a member's reassignment. If a member unassigns it, the next send that passes an assignee assigns it again.
 - The assignee does not need to be in `workspaceMemberIds`. The conversation comes to their inbox unread, and they follow it without being able to unsubscribe while it is assigned to them.
 - An assignee who cannot reply, for example without the `AI` permission, fails the call with `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY`, and nothing is written.
 - When the assignee marks a channel conversation done in their own inbox, it is marked done in the channel too.
