@@ -3,7 +3,6 @@ import { type ReactNode, useContext } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH } from '@/ai-chat/constants/AiChatApprovalComposerBorderWidth';
-import { AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING } from '@/ai-chat/constants/AiChatApprovalComposerTransitionTiming';
 import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChatComposerMinHeight';
 import { AiChatApprovalComposerContext } from '@/ai-chat/contexts/AiChatApprovalComposerContext';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
@@ -23,35 +22,22 @@ const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
         ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
     );
     min-width: 0;
-    padding-bottom: ${themeCssVariables.spacing[10]};
-    position: relative;
-    transition:
-      min-height ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING},
-      padding ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING};
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
   }
 
   &[data-compact-composer] {
+    align-items: center;
+    flex-direction: row;
+    gap: 0;
     min-height: calc(
       ${themeCssVariables.spacing[10]} - 2 *
         ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
     );
-    padding: 0;
-  }
-
-  &[data-approval-composer] .tiptap {
-    box-sizing: border-box;
-    interpolate-size: allow-keywords;
-    transition:
-      height ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING},
-      padding ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING};
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
+    padding: 0
+      calc(
+        ${themeCssVariables.spacing[2]} -
+          ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
+      )
+      0 0;
   }
 
   &[data-compact-composer] .tiptap {
@@ -64,7 +50,7 @@ const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
       ${themeCssVariables.spacing[3]} -
         ${AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH}
     );
-    padding-inline-end: ${themeCssVariables.spacing[10]};
+    padding-inline-end: ${themeCssVariables.spacing[2]};
     padding-inline-start: ${themeCssVariables.spacing[3]};
 
     p,

@@ -14,7 +14,6 @@ import { aiChatInputIsEmptyFamilySelector } from '@/ai-chat/states/selectors/aiC
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { AiChatApprovalComposerContext } from '@/ai-chat/contexts/AiChatApprovalComposerContext';
 import { AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH } from '@/ai-chat/constants/AiChatApprovalComposerBorderWidth';
-import { AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING } from '@/ai-chat/constants/AiChatApprovalComposerTransitionTiming';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { AiChatApprovalPagerChip } from '@/ai-chat/tool-calls/components/AiChatApprovalPagerChip';
 import { AiChatPendingRequestsPager } from '@/ai-chat/tool-calls/components/AiChatPendingRequestsPager';
@@ -49,13 +48,6 @@ const StyledComposer = styled.div`
     );
     box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
       ${themeCssVariables.boxShadow.color};
-    transition:
-      border-radius ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING},
-      corner-shape ${AI_CHAT_APPROVAL_COMPOSER_TRANSITION_TIMING};
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
   }
 
   &[data-compact-composer] {
