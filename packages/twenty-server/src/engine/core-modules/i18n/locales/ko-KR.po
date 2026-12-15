@@ -101,7 +101,7 @@ msgid "{action} is disabled on object {0}"
 msgstr "객체 {0}에서 {action}이 비활성화되어 있습니다"
 
 #. js-lingui-id: RFIIO5
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "{assignerName} assigned you"
 msgstr "{assignerName}님이 회원님에게 할당했습니다"
 
@@ -143,7 +143,7 @@ msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{aggregateFieldLabel}의 {operationLabel}"
 
 #. js-lingui-id: nzKj4z
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "{senderName} in {threadLabel}"
 msgstr "{threadLabel}의 {senderName}"
 
@@ -232,18 +232,18 @@ msgid "A campaign is still sending. Wait for it to finish or cancel it before re
 msgstr "캠페인이 아직 전송 중입니다. 이 발신자를 제거하기 전에 전송이 완료될 때까지 기다리거나 캠페인을 취소하세요."
 
 #. js-lingui-id: kZaUc+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-chat-channel-name-uniqueness.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-inbox-channel-name-uniqueness.util.ts
 msgid "A channel named \"{name}\" already exists"
 msgstr "\"{name}\"이라는 이름의 채널이 이미 존재합니다"
 
 #. js-lingui-id: y84xpa
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "A channel needs a name."
 msgstr "채널에는 이름이 필요합니다."
 
 #. js-lingui-id: 3bCT2z
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-chat-channel-name-uniqueness.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-inbox-channel-name-uniqueness.util.ts
 msgid "A channel with this name already exists."
 msgstr "이 이름의 채널이 이미 존재합니다."
 
@@ -283,6 +283,11 @@ msgstr "이 애플리케이션에 해당 이름의 연결 공급자가 이미 �
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "A connection provider with this name already exists for this application."
 msgstr "이 이름의 연결 공급자가 이 애플리케이션에 이미 존재합니다."
+
+#. js-lingui-id: mxoS4O
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
+msgstr "리소스 URL이 없는 연결 공급자는 MCP 서버를 생성할 때만 연결할 수 있습니다"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -700,10 +705,11 @@ msgstr "선택 필터에는 활성 소스 필드가 필요합니다"
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "선택 필터의 소스 필드는 선택 또는 다중 선택 필드여야 합니다"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "로그인한 채팅이 필요합니다."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr "로그인한 채팅 또는 MCP 세션이 필요합니다."
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -1055,13 +1061,13 @@ msgid "Activate Workflow"
 msgstr "워크플로 활성화"
 
 #. js-lingui-id: DWczfI
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Active Stream ID"
 msgstr "활성 스트림 ID"
 
 #. js-lingui-id: XY2Wtf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Active Stream ID"
 msgstr "활성 스트림 ID"
@@ -1223,16 +1229,16 @@ msgid "Agent execution failed."
 msgstr "에이전트 실행 실패."
 
 #. js-lingui-id: glf2Mi
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Agent ID"
 msgstr "에이전트 ID"
 
 #. js-lingui-id: s5/Bnr
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Agent ID"
 msgstr "에이전트 ID"
@@ -1292,7 +1298,7 @@ msgid "Agent step execution failed."
 msgstr "에이전트 단계 실행에 실패했습니다."
 
 #. js-lingui-id: v2qcgN
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
 msgstr "반응한 에이전트이며, 멤버 및 채팅 어시스턴트의 경우 비어 있음"
@@ -1933,7 +1939,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "애플리케이션 소스를 복원하려면 애플리케이션을 다시 적용하거나 게시하세요."
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "원래 채팅에서 이 초안을 승인하세요."
 
@@ -1999,19 +2005,19 @@ msgid "Archive"
 msgstr "압축 파일"
 
 #. js-lingui-id: okfXhQ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Archived at"
 msgstr "보관된 시간"
 
 #. js-lingui-id: Uj9aPO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Archived At"
 msgstr "보관된 날짜"
 
 #. js-lingui-id: Lr3M0U
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Archived At"
 msgstr "보관된 날짜"
@@ -2052,7 +2058,7 @@ msgid "Assigned tasks"
 msgstr "할당된 작업"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "나에게 할당됨"
@@ -2064,19 +2070,19 @@ msgid "Assigned to Me"
 msgstr "내 작업에 할당됨"
 
 #. js-lingui-id: 7RNUhk
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "Assigned to you"
 msgstr "회원님에게 할당됨"
 
 #. js-lingui-id: EqqZEp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Assignee"
 msgstr "담당자"
 
 #. js-lingui-id: VkxEa0
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Assistant participant"
 msgstr "어시스턴트 참가자"
@@ -2180,7 +2186,7 @@ msgid "Attachments"
 msgstr "첨부 파일"
 
 #. js-lingui-id: TgpFGf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Attachments linked to the chat thread"
 msgstr "채팅 스레드에 연결된 첨부 파일"
@@ -3389,13 +3395,13 @@ msgid "Changing log retention requires an Organization subscription."
 msgstr "로그 보존 기간을 변경하려면 Organization 구독이 필요합니다."
 
 #. js-lingui-id: zBdJe6
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Channel"
 msgstr "채널"
 
 #. js-lingui-id: gPIeS4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Channel archived at"
 msgstr "채널 보관 일시"
@@ -3413,39 +3419,39 @@ msgid "Channel ID"
 msgstr "채널 ID"
 
 #. js-lingui-id: G+8qH5
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "Channel name is required"
 msgstr "채널 이름이 필요합니다"
 
 #. js-lingui-id: Nd2xnP
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "Channel not found"
 msgstr "채널을 찾을 수 없음"
 
 #. js-lingui-id: ZJRMDQ
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "Channel not found."
 msgstr "채널을 찾을 수 없음."
 
 #. js-lingui-id: /84Bpj
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "Channel role link not found"
 msgstr "채널 역할 링크를 찾을 수 없음"
 
 #. js-lingui-id: 86oa9B
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Channel snoozed until"
 msgstr "채널 다시 알림 일시"
 
 #. js-lingui-id: ieLfO5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Channel the thread is triaged in"
 msgstr "스레드가 분류된 채널"
@@ -3509,7 +3515,7 @@ msgid "Chat message reactions"
 msgstr "채팅 메시지 반응"
 
 #. js-lingui-id: VDu0r3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Chat message this reaction is on"
 msgstr "이 반응이 달린 채팅 메시지"
@@ -3605,6 +3611,11 @@ msgstr "날짜 또는 날짜-시간 필드를 선택하세요."
 msgid "Choose a many-to-one relation field."
 msgstr "다대일 관계 필드를 선택하세요."
 
+#. js-lingui-id: iRjTN5
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a number, currency or rating field."
+msgstr "숫자, 통화 또는 평점 필드를 선택하세요."
+
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a relation field pointing to the filter's object."
@@ -3627,10 +3638,15 @@ msgstr "선택 또는 다중 선택 필드를 선택하세요."
 msgid "Choose a shared Fields widget view on the record page object."
 msgstr "레코드 페이지 객체에서 공유 Fields 위젯 보기를 선택하세요."
 
-#. js-lingui-id: lCaBzt
+#. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
-msgid "Choose a valid part of the field."
-msgstr "필드의 유효한 부분을 선택하세요."
+msgid "Choose a text, emails, phones, links or full name field."
+msgstr "텍스트, 이메일, 전화번호, 링크 또는 전체 이름 필드를 선택하세요."
+
+#. js-lingui-id: k5OdFo
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a true/false field."
+msgstr ""
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3729,6 +3745,11 @@ msgstr "이 타임라인 활동 유형에서 사용할 관계를 선택하세요
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "필터 옵션의 원본 선택 필드를 선택하세요"
+
+#. js-lingui-id: XXRLNP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose the whole field, not one of its parts."
+msgstr "일부가 아닌 전체 필드를 선택하세요."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -3894,7 +3915,7 @@ msgstr "이메일과 회의에서 회사 및 사람이 자동으로 채워집니
 
 #. js-lingui-id: aNUhqB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -3961,7 +3982,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "컴포넌트 빌드가 {maximumOutputMegabytes} MB 출력 제한을 초과했습니다."
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "컴포넌트 초안을 찾을 수 없거나 만료되었습니다."
 
@@ -4186,6 +4207,16 @@ msgstr "연결 공급자를 찾을 수 없음."
 msgid "Connection provider oauthConfig.{label} is required"
 msgstr "연결 공급자 oauthConfig.{label}가 필요합니다"
 
+#. js-lingui-id: H1FT5k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
+msgstr "연결 공급자 oauthDiscoveryConfig.resourceUrl은 생성 후 변경할 수 없습니다. 새 universalIdentifier를 사용하여 새 연결 공급자를 선언하세요"
+
+#. js-lingui-id: gjRoKq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider resource URL cannot be changed"
+msgstr "연결 공급자 리소스 URL은 변경할 수 없습니다"
+
 #. js-lingui-id: zPRwem
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
 msgid "Connection provider scope \"{scope}\" is invalid"
@@ -4303,13 +4334,13 @@ msgid "Content contains a URL with a dangerous protocol."
 msgstr "콘텐츠에 위험한 프로토콜을 사용하는 URL이 포함되어 있습니다."
 
 #. js-lingui-id: dFtfEl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Context Window Tokens"
 msgstr "컨텍스트 윈도우 토큰"
 
 #. js-lingui-id: PN+oDC
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Context Window Tokens"
 msgstr "컨텍스트 윈도우 토큰"
@@ -4320,19 +4351,19 @@ msgid "Contradicting field permissions have been detected on a relation field."
 msgstr "관련 필드에서 상충되는 필드 권한이 감지되었습니다."
 
 #. js-lingui-id: RW9MzK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Conversation Size"
 msgstr "대화 크기"
 
 #. js-lingui-id: Gi4NBy
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Conversation Size"
 msgstr "대화 크기"
 
 #. js-lingui-id: mjQZyl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Conversation type"
 msgstr "대화 유형"
@@ -4384,7 +4415,6 @@ msgid "Could not find {targetMetadataName} for given {universalForeignKey}"
 msgstr "지정된 {universalForeignKey}에 대한 {targetMetadataName}을(를) 찾을 수 없습니다."
 
 #. js-lingui-id: LZf/L8
-#: src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util.ts
 #: src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util.ts
 msgid "Could not find flat entity in maps"
 msgstr "지도에서 평면 엔터티를 찾을 수 없습니다"
@@ -4536,28 +4566,28 @@ msgid "Create Workflow"
 msgstr "워크플로 만들기"
 
 #. js-lingui-id: 4lG6GV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Created At"
 msgstr "생성된 날짜"
 
 #. js-lingui-id: ZA1xqP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Created At"
@@ -5073,7 +5103,7 @@ msgid "Default Campaign Layout"
 msgstr "기본 캠페인 레이아웃"
 
 #. js-lingui-id: fJiMYI
-#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-agent-chat-thread-page-layout.config.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-inbox-thread-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Chat Layout"
 msgstr "기본 채팅 레이아웃"
@@ -5284,28 +5314,28 @@ msgid "Deleted at"
 msgstr "삭제된 날짜"
 
 #. js-lingui-id: l+MMBR
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Deleted At"
 msgstr "삭제된 날짜"
 
 #. js-lingui-id: Lu8j/6
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Deleted At"
@@ -5367,7 +5397,7 @@ msgid "Developers"
 msgstr "개발자"
 
 #. js-lingui-id: Kggq11
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Direct message"
 msgstr "다이렉트 메시지"
@@ -5417,8 +5447,8 @@ msgid "Discard Draft"
 msgstr "초안 삭제"
 
 #. js-lingui-id: OaH7rc
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "Disconnect the MCP server before changing its URL"
 msgstr "URL을 변경하기 전에 MCP 서버의 연결을 해제하세요"
 
@@ -5489,7 +5519,7 @@ msgid "Done"
 msgstr "완료"
 
 #. js-lingui-id: yXCB4Q
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
 msgstr "완료"
@@ -5808,7 +5838,7 @@ msgid "Emails"
 msgstr "이메일"
 
 #. js-lingui-id: 8sCn8T
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Emoji"
 msgstr "이모지"
@@ -5826,13 +5856,13 @@ msgid "Emoji reactions of the workspace member to AI chat messages"
 msgstr "워크스페이스 멤버가 AI 채팅 메시지에 남긴 이모지 반응"
 
 #. js-lingui-id: dk1Rh0
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Emoji reactions of workspace members to this message"
 msgstr "워크스페이스 멤버가 이 메시지에 남긴 이모지 반응"
 
 #. js-lingui-id: 8/PZWu
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Emoji the member reacted with"
 msgstr "멤버가 반응에 사용한 이모지"
@@ -5990,25 +6020,25 @@ msgid "Error"
 msgstr "오류"
 
 #. js-lingui-id: rG9Fzz
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Error Details"
 msgstr "오류 세부 정보"
 
 #. js-lingui-id: vDV0oc
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Error Details"
 msgstr "오류 세부 정보"
 
 #. js-lingui-id: MO6hxC
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Error Message"
 msgstr "오류 메시지"
 
 #. js-lingui-id: z/ADSK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Error Message"
 msgstr "오류 메시지"
@@ -6791,25 +6821,25 @@ msgid "File category"
 msgstr "파일 분류"
 
 #. js-lingui-id: iE7BL4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "File Filename"
 msgstr "파일 파일명"
 
 #. js-lingui-id: K7OlYw
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "File Filename"
 msgstr "파일 파일명"
 
 #. js-lingui-id: vgJ2Zz
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "File ID"
 msgstr "파일 ID"
 
 #. js-lingui-id: 84M/VT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "File ID"
 msgstr "파일 ID"
@@ -6922,7 +6952,7 @@ msgid "Filter value is not valid for this operand"
 msgstr "이 연산자에 대해 필터 값이 올바르지 않습니다."
 
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "이 관계를 통한 필터링 또는 정렬은 지원되지 않습니다."
 
@@ -6937,7 +6967,7 @@ msgid "Find"
 msgstr "찾기"
 
 #. js-lingui-id: HEpRJM
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "First direct message member ID"
 msgstr "첫 번째 다이렉트 메시지 멤버 ID"
@@ -7003,7 +7033,7 @@ msgid "Form action must have at least one field"
 msgstr "폼 작업에는 적어도 하나의 필드가 있어야 합니다"
 
 #. js-lingui-id: CjVkbV
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "Former member"
 msgstr "이전 멤버"
 
@@ -7422,12 +7452,6 @@ msgstr "iCal UID"
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -7440,6 +7464,12 @@ msgstr "iCal UID"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-message-folder-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -7467,12 +7497,6 @@ msgstr "ID"
 #. js-lingui-id: dB826o
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -7485,6 +7509,12 @@ msgstr "ID"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-message-folder-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -9009,25 +9039,25 @@ msgid "Language"
 msgstr "언어"
 
 #. js-lingui-id: pPtB+n
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last activity"
 msgstr "마지막 활동"
 
 #. js-lingui-id: 6BLB1j
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last mentioned at"
 msgstr "마지막으로 언급된 시간"
 
 #. js-lingui-id: 98c5Xs
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last message"
 msgstr "마지막 메시지"
 
 #. js-lingui-id: XIwvdi
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last message sender"
 msgstr "마지막 메시지 발신자"
@@ -9038,7 +9068,7 @@ msgid "Last name must be at most {WORKSPACE_MEMBER_NAME_MAX_LENGTH} characters."
 msgstr "성은 최대 {WORKSPACE_MEMBER_NAME_MAX_LENGTH}자까지 입력할 수 있습니다."
 
 #. js-lingui-id: R2LOsP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last read at"
 msgstr "마지막으로 읽은 시간"
@@ -9121,7 +9151,7 @@ msgid "Last update"
 msgstr "마지막 업데이트"
 
 #. js-lingui-id: 4DNDAY
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Latest activity the member has read up to"
 msgstr "구성원이 마지막으로 읽은 활동"
@@ -9612,19 +9642,19 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "동일하게 평가된 권한 부여를 받는 역할의 멤버"
 
 #. js-lingui-id: 3dY3eR
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
 msgstr "멘션"
 
 #. js-lingui-id: fqpInK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Mentions resolved at"
 msgstr "멘션 처리 시점"
 
 #. js-lingui-id: gzZpjR
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Mentions up to this time are resolved for the member"
 msgstr "이 시점까지의 멘션은 해당 멤버에 대해 처리됩니다"
@@ -9664,15 +9694,15 @@ msgid "Merging dashboards is not allowed."
 msgstr "대시보드를 병합할 수 없습니다."
 
 #. js-lingui-id: T+v4U0
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Message"
 msgstr "메시지"
 
 #. js-lingui-id: 7B5mQ7
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Message"
@@ -10007,15 +10037,15 @@ msgid "MessageList"
 msgstr "MessageList"
 
 #. js-lingui-id: bDTY0A
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages"
 msgstr "메시지"
 
 #. js-lingui-id: KocG+N
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10043,7 +10073,7 @@ msgid "Messages"
 msgstr "메시지"
 
 #. js-lingui-id: iGCOy/
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages delivered to the member since they last read the thread"
 msgstr "구성원이 마지막으로 스레드를 읽은 이후 구성원에게 전달된 메시지"
@@ -10386,13 +10416,13 @@ msgid "Needs Action"
 msgstr "응답 필요"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "입력 필요"
 
 #. js-lingui-id: 1OU+O9
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "Needs your input"
 msgstr "입력이 필요합니다"
 
@@ -10408,7 +10438,7 @@ msgid "New backup codes were generated for your account"
 msgstr "계정의 새 백업 코드가 생성되었습니다"
 
 #. js-lingui-id: hIQkLb
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "New chat"
 msgstr "새 채팅"
 
@@ -10430,7 +10460,7 @@ msgid "New email must be different from current email"
 msgstr ""
 
 #. js-lingui-id: mTBAsF
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "New message"
 msgstr "새 메시지"
 
@@ -10593,10 +10623,10 @@ msgstr "이 발신 주소와 일치하는 검증된 발신 도메인이 없습�
 msgid "Non-canonical view fields are not supported in widget views"
 msgstr "위젯 뷰에서는 비정규 뷰 필드가 지원되지 않습니다"
 
-#. js-lingui-id: l+hUq9
+#. js-lingui-id: /KdbPi
 #: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "None of the people you picked can reply in this chat. Add {AGENT_CHAT_ASSISTANT_NAME} or someone who can reply."
-msgstr "선택한 사용자 중 이 채팅에서 답장할 수 있는 사람이 없습니다. {AGENT_CHAT_ASSISTANT_NAME} 또는 답장할 수 있는 사람을 추가하세요."
+msgid "None of the people you picked can reply in this chat. Add {INBOX_ASSISTANT_NAME} or someone who can reply."
+msgstr "선택한 사람 중 이 채팅에서 답장할 수 있는 사람이 없습니다. {INBOX_ASSISTANT_NAME} 또는 답장할 수 있는 사람을 추가하세요."
 
 #. js-lingui-id: a78k8n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11051,7 +11081,7 @@ msgstr "선택한 필드 중 하나가 이 객체에 속하지 않습니다."
 
 #. js-lingui-id: mhOSep
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "One of these roles no longer exists."
 msgstr "이 역할 중 하나가 더 이상 존재하지 않습니다."
 
@@ -11165,6 +11195,11 @@ msgstr "로컬 소스에서 동기화된 애플리케이션만 내보낼 수 있
 msgid "Only count, sum, average, min and max can aggregate related records"
 msgstr "개수, 합계, 평균, 최솟값 및 최댓값만 관련 레코드를 집계할 수 있습니다"
 
+#. js-lingui-id: zs/Ozz
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service.ts
+msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
+msgstr "완료만, 받은 편지함으로 이동 및 시간이 지정된 다시 알림은 채널에 적용됩니다."
+
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
 msgid "Only error"
@@ -11242,7 +11277,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "이 워크플로를 만든 워크스페이스 멤버만 삭제할 수 있습니다"
 
 #. js-lingui-id: /Ybnwz
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
 msgstr "열림"
@@ -11341,7 +11376,7 @@ msgstr "워크스페이스 멤버가 소유한 기회"
 
 #. js-lingui-id: JpA/cO
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Opportunity"
@@ -11502,13 +11537,13 @@ msgid "Options can only belong to select, multi-select or rating fields"
 msgstr "옵션은 선택, 다중 선택 또는 평점 필드에만 속할 수 있습니다"
 
 #. js-lingui-id: piAYqn
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Order Index"
 msgstr "순서 인덱스"
 
 #. js-lingui-id: /dzBSj
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Order Index"
 msgstr "순서 인덱스"
@@ -11802,8 +11837,8 @@ msgid "Participants"
 msgstr "참가자"
 
 #. js-lingui-id: vTA2Ms
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Participants"
 msgstr "참가자"
@@ -11821,13 +11856,13 @@ msgid "Partner codes only apply to new Twenty customers."
 msgstr "파트너 코드는 신규 Twenty 고객에게만 적용됩니다."
 
 #. js-lingui-id: mZg7qC
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Parts"
 msgstr "부분"
 
 #. js-lingui-id: eDJpwf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Parts"
 msgstr "부분"
@@ -11869,13 +11904,13 @@ msgid "PDF Processing"
 msgstr "PDF 처리"
 
 #. js-lingui-id: +1y7ep
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Pending Question Message ID"
 msgstr "대기 중인 질문 메시지 ID"
 
 #. js-lingui-id: 9j/qct
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Pending Question Message ID"
 msgstr "대기 중인 질문 메시지 ID"
@@ -12063,9 +12098,9 @@ msgstr "사람"
 
 #. js-lingui-id: F8wyAu
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-list-member-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -12360,13 +12395,13 @@ msgid "Privacy settings are not enabled for this workspace."
 msgstr "이 워크스페이스에서는 개인정보 보호 설정이 활성화되어 있지 않습니다."
 
 #. js-lingui-id: 5BFz2t
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Processed At"
 msgstr "처리된 날짜"
 
 #. js-lingui-id: 8fgev4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Processed At"
 msgstr "처리된 날짜"
@@ -12432,13 +12467,13 @@ msgid "Provider Event ID"
 msgstr "제공업체 이벤트 ID"
 
 #. js-lingui-id: XRbtVv
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Provider Executed"
 msgstr "공급자 실행됨"
 
 #. js-lingui-id: +Y6AEU
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Provider Executed"
 msgstr "공급자 실행됨"
@@ -12456,13 +12491,13 @@ msgid "Provider Message ID"
 msgstr "제공업체 메시지 ID"
 
 #. js-lingui-id: ApKRV5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Provider Metadata"
 msgstr "공급자 메타데이터"
 
 #. js-lingui-id: 3/Bns9
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Provider Metadata"
 msgstr "공급자 메타데이터"
@@ -12531,7 +12566,7 @@ msgid "React with an emoji."
 msgstr "이모지로 반응하세요."
 
 #. js-lingui-id: YJLbvW
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Reactions"
 msgstr "반응"
@@ -12549,7 +12584,7 @@ msgid "Read and inbox state of a member in a chat thread"
 msgstr "채팅 스레드에서 구성원의 읽음 및 받은 편지함 상태"
 
 #. js-lingui-id: XReG0G
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Read and inbox state of each member in this thread"
 msgstr "이 스레드의 각 구성원에 대한 읽음 및 받은 편지함 상태"
@@ -12584,13 +12619,13 @@ msgid "Reason"
 msgstr "이유"
 
 #. js-lingui-id: UkccBI
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Reasoning Content"
 msgstr "추론 콘텐츠"
 
 #. js-lingui-id: wmpjJK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Reasoning Content"
 msgstr "추론 콘텐츠"
@@ -12688,15 +12723,15 @@ msgid "Record table widget not found"
 msgstr "레코드 테이블 위젯을 찾을 수 없습니다"
 
 #. js-lingui-id: IJawMp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Record Targets"
 msgstr "레코드 대상"
 
 #. js-lingui-id: BwOej2
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Record the chat is attached to"
 msgstr "채팅이 연결된 레코드"
@@ -12711,7 +12746,7 @@ msgstr "녹음"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Recording"
-msgstr ""
+msgstr "녹음"
 
 #. js-lingui-id: lTGIDF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -12742,7 +12777,7 @@ msgid "Records cannot be sorted by a relation of the related record"
 msgstr "관련 레코드의 관계를 기준으로 레코드를 정렬할 수 없습니다"
 
 #. js-lingui-id: BlbWk5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Records this thread is attached to"
 msgstr "이 스레드가 연결된 레코드"
@@ -12793,7 +12828,7 @@ msgid "Registered by another workspace."
 msgstr "다른 작업공간에서 등록되었습니다."
 
 #. js-lingui-id: jLE5Bj
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Regular chat"
 msgstr "일반 채팅"
@@ -13292,16 +13327,16 @@ msgid "Ringing"
 msgstr "벨 울림"
 
 #. js-lingui-id: DBEHo4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Role"
 msgstr "역할"
 
 #. js-lingui-id: YHMiZJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -13391,11 +13426,11 @@ msgid "Role name is invalid"
 msgstr "역할 이름이 잘못되었습니다"
 
 #. js-lingui-id: MvTCyk
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
@@ -13696,10 +13731,10 @@ msgctxt "commandMenuItem.label"
 msgid "Save Dashboard"
 msgstr "대시보드 저장"
 
-#. js-lingui-id: YlXHmh
+#. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Saving a component requires human approval."
-msgstr "컴포넌트를 저장하려면 사람의 승인이 필요합니다."
+msgid "Saving a component requires a workspace member."
+msgstr "구성 요소를 저장하려면 워크스페이스 멤버가 필요합니다."
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -13840,7 +13875,7 @@ msgid "Search vector field not found"
 msgstr "검색 벡터 필드를 찾을 수 없습니다."
 
 #. js-lingui-id: pMB33L
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Second direct message member ID"
 msgstr "두 번째 다이렉트 메시지 멤버 ID"
@@ -13954,7 +13989,7 @@ msgid "Send Test Email"
 msgstr "테스트 이메일 보내기"
 
 #. js-lingui-id: fZP2UR
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Sender"
 msgstr "보낸 사람"
@@ -13966,13 +14001,13 @@ msgid "Sender address for the campaign"
 msgstr "캠페인 발송자 주소"
 
 #. js-lingui-id: I09mUl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Sender application ID"
 msgstr "보낸 애플리케이션 ID"
 
 #. js-lingui-id: QiMOFe
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Sender application ID"
 msgstr "보낸 애플리케이션 ID"
@@ -14327,13 +14362,13 @@ msgid "Snooze time must be in the future."
 msgstr "다시 알림 시간은 미래여야 합니다."
 
 #. js-lingui-id: dVYfIF
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
 msgstr "다시 알림"
 
 #. js-lingui-id: Q/HVbF
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Snoozed until"
 msgstr "다시 알림 설정 시간"
@@ -14421,49 +14456,49 @@ msgid "Source component path is invalid"
 msgstr "소스 컴포넌트 경로가 올바르지 않습니다"
 
 #. js-lingui-id: J//Oe5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Filename"
 msgstr "소스 문서 파일명"
 
 #. js-lingui-id: N0mz5F
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Filename"
 msgstr "소스 문서 파일명"
 
 #. js-lingui-id: K5eDSi
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Media Type"
 msgstr "소스 문서 미디어 유형"
 
 #. js-lingui-id: t0U3qf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Media Type"
 msgstr "소스 문서 미디어 유형"
 
 #. js-lingui-id: d6uYtO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Source ID"
 msgstr "소스 문서 소스 ID"
 
 #. js-lingui-id: ZxgXEV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Source ID"
 msgstr "소스 문서 소스 ID"
 
 #. js-lingui-id: 5cu4d7
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Title"
 msgstr "소스 문서 제목"
 
 #. js-lingui-id: cVO6/z
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Title"
 msgstr "소스 문서 제목"
@@ -14496,37 +14531,37 @@ msgid "Source object cannot be the target object"
 msgstr ""
 
 #. js-lingui-id: pdLYF5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source URL Source ID"
 msgstr "소스 URL 소스 ID"
 
 #. js-lingui-id: j9l+zA
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source URL Source ID"
 msgstr "소스 URL 소스 ID"
 
 #. js-lingui-id: XqRRm3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source URL Title"
 msgstr "소스 URL 제목"
 
 #. js-lingui-id: AlMHVf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source URL Title"
 msgstr "소스 URL 제목"
 
 #. js-lingui-id: k0DblP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source URL URL"
 msgstr "소스 URL URL"
 
 #. js-lingui-id: eS+U4K
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source URL URL"
 msgstr "소스 URL URL"
@@ -14643,15 +14678,15 @@ msgid "startsAt and endsAt must be valid ISO 8601 dates"
 msgstr "startsAt 및 endsAt는 유효한 ISO 8601 날짜여야 합니다"
 
 #. js-lingui-id: j0P/LV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "State"
 msgstr "상태"
 
 #. js-lingui-id: WlLRwh
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "State"
@@ -14670,17 +14705,17 @@ msgid "Stats"
 msgstr "통계"
 
 #. js-lingui-id: 45wQns
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Status"
 msgstr "상태"
 
 #. js-lingui-id: a1tUtz
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -14756,7 +14791,7 @@ msgid "Subscribe"
 msgstr "구독"
 
 #. js-lingui-id: lnqIRm
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Subscribed"
 msgstr "구독됨"
@@ -15187,13 +15222,13 @@ msgid "Text"
 msgstr "텍스트"
 
 #. js-lingui-id: WFWRnl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Text Content"
 msgstr "텍스트 콘텐츠"
 
 #. js-lingui-id: yv2Pj4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Text Content"
 msgstr "텍스트 콘텐츠"
@@ -15590,7 +15625,7 @@ msgid "The file upload has not been completed. Please retry the upload."
 msgstr "파일 업로드가 완료되지 않았습니다. 다시 업로드해 주세요."
 
 #. js-lingui-id: 2T6q1O
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The first member in the fixed direct message pair"
 msgstr "고정된 다이렉트 메시지 쌍의 첫 번째 멤버"
@@ -15701,6 +15736,21 @@ msgstr "MCP 요청 매개변수가 유효하지 않습니다."
 msgid "The MCP server exposes too many tools to be synced."
 msgstr "MCP 서버가 동기화하기에 도구를 너무 많이 노출합니다."
 
+#. js-lingui-id: efDL8h
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL is not served by the connection provider resource URL"
+msgstr "MCP 서버 URL이 연결 공급자 리소스 URL에서 제공되지 않습니다"
+
+#. js-lingui-id: VcIRTY
+#: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
+msgid "The MCP server URL must match its connection provider."
+msgstr "MCP 서버 URL은 해당 연결 공급자와 일치해야 합니다."
+
+#. js-lingui-id: ms0huf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL must match the connection provider resource URL"
+msgstr "MCP 서버 URL은 연결 공급자 리소스 URL과 일치해야 합니다"
+
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-validator.service.ts
@@ -15708,13 +15758,13 @@ msgid "The Member role cannot be deleted."
 msgstr "Member 역할은 삭제할 수 없습니다."
 
 #. js-lingui-id: gefH0a
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The member who wrote the last message, empty when the agent or an application did"
 msgstr "마지막 메시지를 작성한 구성원이며, 에이전트 또는 애플리케이션이 작성한 경우 비어 있습니다"
 
 #. js-lingui-id: IK/8im
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The members who wrote in the thread"
 msgstr "스레드에 작성한 구성원"
@@ -15939,7 +15989,7 @@ msgid "The saved component differs from this draft."
 msgstr "저장된 컴포넌트가 이 초안과 다릅니다."
 
 #. js-lingui-id: i+FcdU
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The second member in the fixed direct message pair"
 msgstr "고정된 다이렉트 메시지 쌍의 두 번째 멤버"
@@ -15987,7 +16037,7 @@ msgid "The standard application cannot be exported."
 msgstr "표준 애플리케이션은 내보낼 수 없습니다."
 
 #. js-lingui-id: D1ScNL
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The start of the last message in the thread"
 msgstr "스레드의 마지막 메시지 시작 부분"
@@ -16382,8 +16432,8 @@ msgid "This change would corrupt the workflow, it was not saved"
 msgstr "이 변경으로 인해 워크플로우가 손상될 수 있으므로 저장되지 않았습니다"
 
 #. js-lingui-id: ThXjDv
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This channel access no longer exists."
 msgstr "이 채널 액세스는 더 이상 존재하지 않습니다."
 
@@ -16441,6 +16491,11 @@ msgstr "이 연결된 계정은 이 작업에 사용할 수 없습니다."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "This connection is not allowed."
 msgstr "이 연결은 허용되지 않습니다."
+
+#. js-lingui-id: TB5RU2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "This connection provider can only be linked when the MCP server is created"
+msgstr "이 연결 공급자는 MCP 서버를 생성할 때만 연결할 수 있습니다"
 
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -16503,7 +16558,7 @@ msgid "This draft is being updated. Try again."
 msgstr "이 초안은 업데이트 중입니다. 다시 시도하세요."
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "이 초안은 대체되었거나 저장되었거나 다른 채팅에 속합니다. 새 초안을 시작하세요."
 
@@ -16925,12 +16980,12 @@ msgid "This request is still getting ready. Try again in a moment."
 msgstr "이 요청은 아직 준비 중입니다. 잠시 후 다시 시도하세요."
 
 #. js-lingui-id: T6c4z3
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
 msgstr "이 역할에는 이미 채널에 대한 액세스 권한이 있습니다"
 
 #. js-lingui-id: ce6Oq+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel."
 msgstr "이 역할에는 이미 채널에 대한 액세스 권한이 있습니다."
 
@@ -16962,13 +17017,13 @@ msgstr "이 역할은 시스템 역할이기 때문에 수정할 수 없습니�
 #. js-lingui-id: FdQKsX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace"
-msgstr ""
+msgstr "이 역할 식별자는 워크스페이스용으로 예약되어 있습니다"
 
 #. js-lingui-id: muNXSW
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace."
-msgstr ""
+msgstr "이 역할 식별자는 워크스페이스용으로 예약되어 있습니다."
 
 #. js-lingui-id: ujHiJC
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -17198,18 +17253,18 @@ msgid "This workspace's upgrade state could not be determined. Please try again 
 msgstr "이 워크스페이스의 업그레이드 상태를 확인할 수 없습니다. 워크스페이스 업그레이드가 완료된 후 다시 시도하세요."
 
 #. js-lingui-id: P3L/tZ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Thread"
 msgstr "스레드"
 
 #. js-lingui-id: KJ4+gp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Thread"
 msgstr "스레드"
@@ -17240,7 +17295,7 @@ msgid "Thread id from the messaging provider"
 msgstr "메시징 제공업체의 스레드 ID"
 
 #. js-lingui-id: rwVcrd
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Thread this state belongs to"
 msgstr "이 상태가 속한 스레드"
@@ -17427,18 +17482,18 @@ msgid "timeZone \"{timeZone}\" is not a valid IANA time zone"
 msgstr "timeZone \"{timeZone}\"은 유효한 IANA 표준 시간대가 아닙니다"
 
 #. js-lingui-id: o3xAcd
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Title"
 msgstr "제목"
 
 #. js-lingui-id: rB+mLn
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-note-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -17520,121 +17575,121 @@ msgid "Too many workspace invitations sent. Please try again later."
 msgstr ""
 
 #. js-lingui-id: GT/+KO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Call ID"
 msgstr "도구 호출 ID"
 
 #. js-lingui-id: cZVMnI
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Call ID"
 msgstr "도구 호출 ID"
 
 #. js-lingui-id: pns0OM
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Input"
 msgstr "도구 입력"
 
 #. js-lingui-id: Ko+3AZ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Input"
 msgstr "도구 입력"
 
 #. js-lingui-id: LdSoAE
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Name"
 msgstr "도구 이름"
 
 #. js-lingui-id: 9SWflq
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Name"
 msgstr "도구 이름"
 
 #. js-lingui-id: K02ZIV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Output"
 msgstr "도구 출력"
 
 #. js-lingui-id: tTJAE4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Output"
 msgstr "도구 출력"
 
 #. js-lingui-id: on9AUZ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Cache Creation Tokens"
 msgstr "총 캐시 생성 토큰"
 
 #. js-lingui-id: iMvfZu
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Cache Creation Tokens"
 msgstr "총 캐시 생성 토큰"
 
 #. js-lingui-id: wnDiV2
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Cache Read Tokens"
 msgstr "총 캐시 읽기 토큰"
 
 #. js-lingui-id: Z+48gD
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Cache Read Tokens"
 msgstr "총 캐시 읽기 토큰"
 
 #. js-lingui-id: oSHmRh
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Input Credits"
 msgstr "총 입력 크레딧"
 
 #. js-lingui-id: 0WCK4i
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Input Credits"
 msgstr "총 입력 크레딧"
 
 #. js-lingui-id: j6jCen
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Input Tokens"
 msgstr "총 입력 토큰"
 
 #. js-lingui-id: vcK9+n
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Input Tokens"
 msgstr "총 입력 토큰"
 
 #. js-lingui-id: Z3IqtP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Output Credits"
 msgstr "총 출력 크레딧"
 
 #. js-lingui-id: jjlMIT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Output Credits"
 msgstr "총 출력 크레딧"
 
 #. js-lingui-id: qc0WyQ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Output Tokens"
 msgstr "총 출력 토큰"
 
 #. js-lingui-id: ej4Lb8
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Output Tokens"
 msgstr "총 출력 토큰"
@@ -17690,13 +17745,13 @@ msgid "Tuesday"
 msgstr "화요일"
 
 #. js-lingui-id: Ucgl3N
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Turn"
 msgstr "턴"
 
 #. js-lingui-id: VM2Yjp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Turn"
 msgstr "턴"
@@ -17707,13 +17762,13 @@ msgid "Turn it on and won deals move to delivery on their own."
 msgstr "활성화하면 성사된 거래가 자동으로 딜리버리로 이동합니다."
 
 #. js-lingui-id: gpsyQ3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Turns"
 msgstr "턴"
 
 #. js-lingui-id: HOvM2t
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Turns"
 msgstr "턴"
@@ -17744,13 +17799,13 @@ msgid "Two-factor authentication was removed from your account"
 msgstr "계정에서 이중 인증이 제거되었습니다"
 
 #. js-lingui-id: /OnFql
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Type"
 msgstr "유형"
 
 #. js-lingui-id: qGjy2F
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "유형"
@@ -17770,11 +17825,6 @@ msgstr "AI 기록에 액세스할 수 없습니다. 다시 시도해 주세요."
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "애플리케이션 패키지를 가져올 수 없습니다."
-
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "이 채팅 구독을 취소하기 전에 자신을 할당 해제하세요."
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17870,7 +17920,7 @@ msgid "unlinked a related task"
 msgstr "관련 작업 연결을 해제했습니다"
 
 #. js-lingui-id: YZC5ED
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Unread message count"
 msgstr "읽지 않은 메시지 수"
@@ -18013,28 +18063,28 @@ msgid "updated a related task"
 msgstr "관련 작업을 업데이트했습니다"
 
 #. js-lingui-id: zYS9b3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Updated At"
 msgstr "업데이트된 날짜"
 
 #. js-lingui-id: LuWQ3A
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Updated At"
@@ -19056,13 +19106,13 @@ msgid "What this list is for"
 msgstr "이 목록의 용도"
 
 #. js-lingui-id: bA46C1
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When a snoozed thread comes back to the inbox"
 msgstr "다시 알림 설정된 스레드가 받은 편지함으로 돌아오는 시점"
 
 #. js-lingui-id: zdfiR1
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When a thread snoozed in its channel comes back to it"
 msgstr "채널에서 다시 알림 처리된 스레드가 해당 채널로 돌아올 때"
@@ -19098,25 +19148,25 @@ msgid "When the campaign is due to start sending"
 msgstr "캠페인 전송이 시작될 예정인 시점"
 
 #. js-lingui-id: xTbDMO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the member archived or snoozed the thread"
 msgstr "구성원이 스레드를 보관하거나 다시 알림을 설정한 시점"
 
 #. js-lingui-id: LOsHJT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the member was last mentioned in the thread"
 msgstr "구성원이 스레드에서 마지막으로 언급된 시점"
 
 #. js-lingui-id: 6KK+Lq
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the thread was created or last received a message"
 msgstr "스레드가 생성되었거나 마지막으로 메시지를 받은 시점"
 
 #. js-lingui-id: 5JPMXf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the thread was marked as done or snoozed in its channel"
 msgstr "스레드가 채널에서 완료로 표시되었거나 다시 알림 처리된 시점"
@@ -19140,13 +19190,13 @@ msgid "Whether current participant rules justify this target"
 msgstr "현재 참가자 규칙이 이 대상을 정당화하는지 여부"
 
 #. js-lingui-id: rJ6Dbr
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether new activity brings the thread back to the inbox"
 msgstr "새 활동으로 스레드가 받은 편지함으로 돌아오는지 여부"
 
 #. js-lingui-id: DYv22m
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the assistant participates in this conversation"
 msgstr "어시스턴트가 이 대화에 참여하는지 여부"
@@ -19164,7 +19214,7 @@ msgid "Whether the handle is blocked for a single workspace member or for the wh
 msgstr "핸들이 단일 작업 공간 구성원에 대해 차단되었는지 또는 전체 작업 공간에 대해 차단되었는지 여부"
 
 #. js-lingui-id: zsdmbN
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether this is a regular chat or a canonical direct message"
 msgstr "일반 채팅인지 표준 직접 메시지인지 여부"
@@ -19631,11 +19681,11 @@ msgid "Workspace Member"
 msgstr "워크스페이스 멤버"
 
 #. js-lingui-id: tz4ASG
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -19713,31 +19763,31 @@ msgid "Workspace member relation filter field metadata not found"
 msgstr "워크스페이스 멤버 관계 필터 필드 메타데이터를 찾을 수 없습니다"
 
 #. js-lingui-id: 62xYnj
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member responsible for the thread"
 msgstr "스레드를 담당하는 워크스페이스 구성원"
 
 #. js-lingui-id: JZ3O3J
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member this state belongs to"
 msgstr "이 상태가 속한 워크스페이스 구성원"
 
 #. js-lingui-id: 8GSlT/
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who owns the thread"
 msgstr "스레드를 소유한 워크스페이스 멤버"
 
 #. js-lingui-id: yS8gnT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who reacted, empty when an agent or the assistant did"
 msgstr "반응한 작업 공간 멤버이며, 에이전트 또는 어시스턴트가 반응한 경우 비어 있음"
 
 #. js-lingui-id: Ws6spT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who sent this message"
 msgstr "이 메시지를 보낸 워크스페이스 멤버"
@@ -19867,7 +19917,7 @@ msgid "Write the email content first."
 msgstr "먼저 이메일 콘텐츠를 작성하세요."
 
 #. js-lingui-id: yxN9Xx
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Writers"
 msgstr "작성자"
@@ -20149,7 +20199,7 @@ msgid "You don't have permission to modify this view."
 msgstr "이 보기를 수정할 권한이 없습니다."
 
 #. js-lingui-id: 8xBNwo
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "You have been mentioned"
 msgstr "회원님이 멘션되었습니다"
 

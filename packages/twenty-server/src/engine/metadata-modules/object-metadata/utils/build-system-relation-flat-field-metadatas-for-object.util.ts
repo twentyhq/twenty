@@ -39,8 +39,8 @@ const MORPH_ID_BY_STANDARD_OBJECT_NAME_SINGULAR = {
   attachment: STANDARD_OBJECTS.attachment.morphIds.targetMorphId.morphId,
   noteTarget: STANDARD_OBJECTS.noteTarget.morphIds.targetMorphId.morphId,
   taskTarget: STANDARD_OBJECTS.taskTarget.morphIds.targetMorphId.morphId,
-  agentChatThreadTarget:
-    STANDARD_OBJECTS.agentChatThreadTarget.morphIds.targetMorphId.morphId,
+  inboxThreadTarget:
+    STANDARD_OBJECTS.inboxThreadTarget.morphIds.targetMorphId.morphId,
 } satisfies Record<
   | DefaultRelationStandardObjectNameSingular
   | OptionalDefaultRelationStandardObjectNameSingular,

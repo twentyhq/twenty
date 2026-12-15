@@ -8,7 +8,7 @@ import { LINKEDIN_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/
 export default defineEvent({
   universalIdentifier: LINKEDIN_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'messageRead',
-  label: 'LinkedIn Message Read',
+  label: 'On message read',
   description:
     'Someone read a message a connected LinkedIn account sent, in a conversation imported into Twenty.',
   icon: 'IconBrandLinkedin',
