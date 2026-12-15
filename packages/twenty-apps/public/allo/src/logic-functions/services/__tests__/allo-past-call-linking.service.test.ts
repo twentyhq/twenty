@@ -229,6 +229,27 @@ describe('AlloPastCallLinkingService', () => {
     });
   });
 
+  it('should file no call on a person whose job lost the caller to a concurrent job', async () => {
+    resetFakeTwenty([buildParticipant({ id: 'inbound-caller' })]);
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'updateCallParticipants',
+      run: () =>
+        twenty.fake.seed({
+          collection: 'callParticipants',
+          records: [
+            buildParticipant({ id: 'inbound-caller', personId: 'person-bob' }),
+          ],
+        }),
+    });
+
+    await expect(linkPastCalls()).resolves.toEqual({
+      linkedParticipantCount: 0,
+      createdTargetCount: 0,
+    });
+    expect(linkedPersonIdById()).toEqual({ 'inbound-caller': 'person-bob' });
+    expect(twenty.fake.list('callTargets')).toEqual([]);
+  });
+
   it('should link every past call past the first page', async () => {
     resetFakeTwenty(
       Array.from({ length: 250 }, (_, index) =>

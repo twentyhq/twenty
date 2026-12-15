@@ -1,3 +1,4 @@
+import { isNonEmptyArray } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -8,12 +9,15 @@ import {
   getPersonPhoneDigits,
   type PersonPhones,
 } from 'src/logic-functions/utils/get-person-phone-digits.util';
+import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 const PARTICIPANTS_PER_PAGE = 200;
 
 export type LinkablePerson = PersonPhones & { id: string };
 
 type UnlinkedParticipant = { id: string; callId: string; handle: string };
+
+type ClaimedParticipant = Pick<UnlinkedParticipant, 'id' | 'callId'>;
 
 export type AlloPastCallLinkingResult = {
   linkedParticipantCount: number;
@@ -154,7 +158,7 @@ export class AlloPastCallLinkingService {
     );
   }
 
-  // Targets go first: once linked, a participant leaves the filter and a retry would skip its call
+  // Claiming first keeps a concurrent job for another person off these calls, and a failure releases the claim for the retry
   private async linkParticipantsOrThrow({
     personId,
     participants,
@@ -162,38 +166,98 @@ export class AlloPastCallLinkingService {
     personId: string;
     participants: UnlinkedParticipant[];
   }): Promise<AlloPastCallLinkingResult> {
-    const createdTargetCount =
-      await this.callChildRecordsService.createMissingRecordsOrThrow({
-        collection: 'callTargets',
-        records: await this.callChildRecordsService.buildCallTargetsOrThrow({
-          callIds: [...new Set(participants.map(({ callId }) => callId))],
-          personId,
-        }),
+    const claimedParticipants = await this.setParticipantsPersonOrThrow({
+      participantIds: participants.map(({ id }) => id),
+      currentPersonId: null,
+      personId,
+    });
+
+    if (!isNonEmptyArray(claimedParticipants)) {
+      return NOTHING_LINKED;
+    }
+
+    try {
+      const createdTargetCount =
+        await this.callChildRecordsService.createMissingRecordsOrThrow({
+          collection: 'callTargets',
+          records: await this.callChildRecordsService.buildCallTargetsOrThrow({
+            callIds: [
+              ...new Set(claimedParticipants.map(({ callId }) => callId)),
+            ],
+            personId,
+          }),
+        });
+
+      return {
+        linkedParticipantCount: claimedParticipants.length,
+        createdTargetCount,
+      };
+    } catch (error) {
+      await this.releaseParticipantsOrThrow({
+        participantIds: claimedParticipants.map(({ id }) => id),
+        personId,
+        filingError: error,
       });
+
+      throw error;
+    }
+  }
+
+  private async releaseParticipantsOrThrow({
+    participantIds,
+    personId,
+    filingError,
+  }: {
+    participantIds: string[];
+    personId: string;
+    filingError: unknown;
+  }): Promise<void> {
+    try {
+      await this.setParticipantsPersonOrThrow({
+        participantIds,
+        currentPersonId: personId,
+        personId: null,
+      });
+    } catch (releaseError) {
+      throw new AlloSyncError({
+        message: `Could not file calls on person ${personId} (${toErrorMessage(filingError)}), and their callers stay linked without them: ${toErrorMessage(releaseError)}`,
+      });
+    }
+  }
+
+  private async setParticipantsPersonOrThrow({
+    participantIds,
+    currentPersonId,
+    personId,
+  }: {
+    participantIds: string[];
+    currentPersonId: string | null;
+    personId: string | null;
+  }): Promise<ClaimedParticipant[]> {
     const { updateCallParticipants } = await this.coreApiClient.mutation({
       updateCallParticipants: {
         __args: {
           filter: {
-            id: { in: participants.map(({ id }) => id) },
-            personId: { is: 'NULL' },
+            id: { in: participantIds },
+            personId: isDefined(currentPersonId)
+              ? { eq: currentPersonId }
+              : { is: 'NULL' },
           },
           data: { personId },
         },
         id: true,
+        callId: true,
       },
     });
-    const linkedParticipants: { id: string }[] | null | undefined =
+    const updatedParticipants: ClaimedParticipant[] | null | undefined =
       updateCallParticipants;
 
-    if (!isDefined(linkedParticipants)) {
+    if (!isDefined(updatedParticipants)) {
       throw new AlloSyncError({
         message: 'Update call participants returned no records',
       });
     }
 
-    return {
-      linkedParticipantCount: linkedParticipants.length,
-      createdTargetCount,
-    };
+    return updatedParticipants;
   }
 }
