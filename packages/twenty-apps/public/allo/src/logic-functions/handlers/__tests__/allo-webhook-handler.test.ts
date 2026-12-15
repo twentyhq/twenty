@@ -251,15 +251,17 @@ describe('alloWebhookHandler', () => {
           throw new Error('Forbidden: the role lacks UPLOAD_FILE');
         }
 
-        return 'createFileUpload' in request
-          ? {
-              createFileUpload: {
-                fileId: 'file-1',
-                uploadUrl: UPLOAD_URL,
-                contentType: 'audio/mpeg',
-              },
-            }
-          : { completeFileUpload: { id: 'file-1' } };
+        if (!('createFileUpload' in request)) {
+          return { completeFileUpload: { id: 'file-1' } };
+        }
+
+        return {
+          createFileUpload: {
+            fileId: 'file-1',
+            uploadUrl: UPLOAD_URL,
+            contentType: 'audio/mpeg',
+          },
+        };
       },
     );
     mocks.fetch.mockImplementation(answerFetch);
