@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-sdk/utils';
+
 import { getInstagramUserName } from 'src/logic-functions/utils/get-instagram-user-name.util';
 import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
 import { getInstagramUsername } from 'src/utils/get-instagram-username.util';
@@ -8,9 +10,11 @@ export const splitInstagramUserName = (
 ): { firstName: string; lastName: string } | undefined => {
   const name = getInstagramUserName(user);
 
+  const username = getInstagramUsername(user.public_identifier);
+
   if (
     !/\p{L}/u.test(name) ||
-    getInstagramUsername(name) === getInstagramUsername(user.public_identifier)
+    (isDefined(username) && getInstagramUsername(name) === username)
   ) {
     return undefined;
   }

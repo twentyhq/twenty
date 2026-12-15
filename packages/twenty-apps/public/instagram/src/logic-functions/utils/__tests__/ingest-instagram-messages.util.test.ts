@@ -8,6 +8,8 @@ import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 const mocks = vi.hoisted(() => ({
   ingestMessages: vi.fn(),
   findPersonIdsByInstagramHandle: vi.fn(),
+  findPersonIdByInstagramUserName: vi.fn(),
+  setPersonInstagramProfile: vi.fn(),
   createInstagramPerson: vi.fn(),
   importInstagramMessageAttachments: vi.fn(),
   setMissingInstagramPersonAvatars: vi.fn(),
@@ -23,6 +25,17 @@ vi.mock(
     findPersonIdsByInstagramHandle: mocks.findPersonIdsByInstagramHandle,
   }),
 );
+
+vi.mock(
+  'src/logic-functions/utils/find-person-id-by-instagram-user-name.util',
+  () => ({
+    findPersonIdByInstagramUserName: mocks.findPersonIdByInstagramUserName,
+  }),
+);
+
+vi.mock('src/logic-functions/utils/set-person-instagram-profile.util', () => ({
+  setPersonInstagramProfile: mocks.setPersonInstagramProfile,
+}));
 
 vi.mock('src/logic-functions/utils/create-instagram-person.util', () => ({
   createInstagramPerson: mocks.createInstagramPerson,
@@ -148,6 +161,7 @@ describe('ingestInstagramMessages', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     setPeopleInTwenty({});
+    mocks.findPersonIdByInstagramUserName.mockResolvedValue(undefined);
     mocks.createInstagramPerson.mockResolvedValue('created-person-id');
     mocks.importInstagramMessageAttachments.mockResolvedValue(0);
     mocks.ingestMessages.mockImplementation(
@@ -159,6 +173,21 @@ describe('ingestInstagramMessages', () => {
           hasAttachments: false,
         })),
     );
+  });
+
+  it('links a person already in Twenty by their first and last name and saves their Instagram profile on them', async () => {
+    mocks.findPersonIdByInstagramUserName.mockResolvedValue('priya-person-id');
+
+    await expect(ingest()).resolves.toMatchObject({
+      matchedPersonCount: 1,
+      createdPersonCount: 0,
+    });
+    expect(mocks.setPersonInstagramProfile).toHaveBeenCalledExactlyOnceWith({
+      personId: 'priya-person-id',
+      handle: PRIYA_HANDLE,
+    });
+    expect(ingestedParticipants()[1].personId).toBe('priya-person-id');
+    expect(mocks.createInstagramPerson).not.toHaveBeenCalled();
   });
 
   it('ingests a message under the Instagram profiles of its participants, linked to the person who has that profile', async () => {

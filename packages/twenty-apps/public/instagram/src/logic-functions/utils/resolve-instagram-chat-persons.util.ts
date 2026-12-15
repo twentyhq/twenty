@@ -3,8 +3,10 @@ import { isDefined } from 'twenty-sdk/utils';
 import { type InstagramChatPersons } from 'src/logic-functions/types/instagram-chat-persons.type';
 import { type InstagramCounterpart } from 'src/logic-functions/types/instagram-counterpart.type';
 import { createInstagramPerson } from 'src/logic-functions/utils/create-instagram-person.util';
+import { findPersonIdByInstagramUserName } from 'src/logic-functions/utils/find-person-id-by-instagram-user-name.util';
 import { findPersonIdsByInstagramHandle } from 'src/logic-functions/utils/find-person-ids-by-instagram-handle.util';
 import { isInstagramContactCreationAllowed } from 'src/logic-functions/utils/is-instagram-contact-creation-allowed.util';
+import { setPersonInstagramProfile } from 'src/logic-functions/utils/set-person-instagram-profile.util';
 import { splitInstagramUserName } from 'src/logic-functions/utils/split-instagram-user-name.util';
 import { type InstagramSettings } from 'src/types/instagram-settings.type';
 import { formatInstagramHandle } from 'src/utils/format-instagram-handle.util';
@@ -30,6 +32,24 @@ const createPersonOrWarn = async ({
   }
 };
 
+// Saving the profile lets the server match this person on every later message
+const findPersonByNameAndLinkProfile = async ({
+  user,
+  handle,
+}: InstagramCounterpart): Promise<string | undefined> => {
+  const personId = await findPersonIdByInstagramUserName(user);
+
+  if (!isDefined(personId)) {
+    return undefined;
+  }
+
+  await setPersonInstagramProfile({ personId, handle });
+
+  console.log(`[instagram] matched person ${personId} to ${handle} by name`);
+
+  return personId;
+};
+
 export const resolveInstagramChatPersons = async ({
   settings,
   counterparts,
@@ -45,7 +65,9 @@ export const resolveInstagramChatPersons = async ({
   const unmatchedCounterparts: InstagramCounterpart[] = [];
 
   for (const counterpart of counterparts) {
-    const [personId] = await findPersonIdsByInstagramHandle(counterpart.handle);
+    const personId =
+      (await findPersonIdsByInstagramHandle(counterpart.handle))[0] ??
+      (await findPersonByNameAndLinkProfile(counterpart));
 
     if (isDefined(personId)) {
       personIdByHandle.set(counterpart.handle, personId);

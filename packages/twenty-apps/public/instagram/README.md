@@ -20,7 +20,7 @@ Welcome a creator the moment they write, follow up when your offer is read, or m
 2. Sign in to your Instagram account on the page that opens, with your two-factor code if you use one.
 3. Pick conversations in **Import → Selected chats**, or choose **All chats** or **Contacts only** to bring in your 100 most recent conversations.
 
-New messages follow as they arrive. People are matched on the **Instagram** field the app adds to People: fill it with a profile link such as `instagram.com/twentycrm`.
+New messages follow as they arrive. People are matched on the **Instagram** field the app adds to People: fill it with a profile link such as `instagram.com/twentycrm`. A Person without one is matched on their first and last name when exactly one Person has the name shown on Instagram, and the app then saves the profile on them.
 
 ## Pricing
 
