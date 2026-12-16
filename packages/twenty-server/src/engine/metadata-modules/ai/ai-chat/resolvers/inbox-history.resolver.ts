@@ -59,37 +59,19 @@ export class InboxHistoryResolver {
   ) {}
 
   @Query(() => [InboxMessageDTO])
-  async inboxConversationMessages(
+  inboxConversationMessages(
     @Args() conversation: InboxConversationInput,
     @AuthWorkspace() workspace: FlatWorkspace,
     @AuthApplication({ allowUndefined: true })
     callerApplication: FlatApplication | undefined,
     @AuthWorkspaceMemberId() workspaceMemberId: string | undefined,
   ) {
-    const workspaceId = workspace.id;
-    const threadId =
-      await this.conversationAccessService.resolveReadableThreadIdOrThrow({
-        workspace,
-        callerApplication,
-        workspaceMemberId,
-        conversation,
-      });
-    const messages = await this.inboxService.getMessagesVisibleTo({
-      threadId,
+    return this.getConversationMessages({
+      conversation,
+      workspace,
+      callerApplication,
       workspaceMemberId,
-      applicationId: callerApplication?.id,
-      workspaceId,
     });
-    const reactionsByMessageId =
-      await this.messageReactionService.findReactionsByMessageId({
-        workspaceId,
-        messageIds: messages.map(({ id }) => id),
-      });
-
-    return messages.map((message) => ({
-      ...message,
-      reactions: reactionsByMessageId.get(message.id) ?? [],
-    }));
   }
 
   @Query(() => ChatStreamCatchupChunksDTO)
@@ -151,11 +133,45 @@ export class InboxHistoryResolver {
     callerApplication: FlatApplication | undefined,
     @AuthWorkspaceMemberId() workspaceMemberId: string | undefined,
   ) {
-    return this.inboxConversationMessages(
+    return this.getConversationMessages({
       conversation,
       workspace,
       callerApplication,
       workspaceMemberId,
-    );
+    });
+  }
+
+  private async getConversationMessages({
+    conversation,
+    workspace,
+    callerApplication,
+    workspaceMemberId,
+  }: Parameters<
+    InboxConversationAccessService['resolveReadableThreadIdOrThrow']
+  >[0]) {
+    const workspaceId = workspace.id;
+    const threadId =
+      await this.conversationAccessService.resolveReadableThreadIdOrThrow({
+        workspace,
+        callerApplication,
+        workspaceMemberId,
+        conversation,
+      });
+    const messages = await this.inboxService.getMessagesVisibleTo({
+      threadId,
+      workspaceMemberId,
+      applicationId: callerApplication?.id,
+      workspaceId,
+    });
+    const reactionsByMessageId =
+      await this.messageReactionService.findReactionsByMessageId({
+        workspaceId,
+        messageIds: messages.map(({ id }) => id),
+      });
+
+    return messages.map((message) => ({
+      ...message,
+      reactions: reactionsByMessageId.get(message.id) ?? [],
+    }));
   }
 }

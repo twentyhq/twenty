@@ -77,19 +77,19 @@ export class InboxSubscriptionResolver {
     callerApplication: ApplicationCallerOperation['callingApplication'],
     @AuthWorkspaceMemberId() workspaceMemberId: string | undefined,
   ) {
-    return this.onAgentChatEvent(
+    return this.subscribeToInboxEvents({
       source,
       workspace,
       callerApplication,
       workspaceMemberId,
-    );
+    });
   }
 
   @Subscription(() => LegacyInboxEventDTO, {
     description:
       'Subscribe by runId for ai.generate(). For conversations use onInboxEvent.',
   })
-  async onAgentChatEvent(
+  onAgentChatEvent(
     @Args() source: InboxEventInput,
     @AuthWorkspace()
     workspace: Pick<FlatWorkspace, 'id' | 'workspaceCustomApplicationId'>,
@@ -97,6 +97,22 @@ export class InboxSubscriptionResolver {
     callerApplication: ApplicationCallerOperation['callingApplication'],
     @AuthWorkspaceMemberId() workspaceMemberId: string | undefined,
   ) {
+    return this.subscribeToInboxEvents({
+      source,
+      workspace,
+      callerApplication,
+      workspaceMemberId,
+    });
+  }
+
+  private async subscribeToInboxEvents({
+    source,
+    workspace,
+    callerApplication,
+    workspaceMemberId,
+  }: Parameters<
+    InboxConversationAccessService['resolveReadableChannelOrThrow']
+  >[0]) {
     let channel: InboxChannel = { kind: 'thread', channelId: '' };
     const authorize = createSubscriptionAuthorization({
       check: async () => {
@@ -157,7 +173,10 @@ export class InboxSubscriptionResolver {
             Date.now() - lastReapCheckAt >= INBOX_STREAM_REAP_CHECK_INTERVAL_MS
           ) {
             lastReapCheckAt = Date.now();
-            await this.reapWatchedStreamIfDead(workspace.id, threadId);
+            await this.reapWatchedStreamIfDead({
+              workspaceId: workspace.id,
+              threadId,
+            });
           }
 
           await this.subscriptionService.publishToAgentChat({
@@ -174,10 +193,13 @@ export class InboxSubscriptionResolver {
     });
   }
 
-  private async reapWatchedStreamIfDead(
-    workspaceId: string,
-    threadId: string,
-  ): Promise<void> {
+  private async reapWatchedStreamIfDead({
+    workspaceId,
+    threadId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+  }): Promise<void> {
     const thread = await this.threadRepository
       .findOne(workspaceId, {
         where: { id: threadId },

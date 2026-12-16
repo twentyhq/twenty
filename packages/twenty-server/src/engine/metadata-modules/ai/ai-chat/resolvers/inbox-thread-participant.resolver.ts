@@ -25,6 +25,7 @@ import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-
 import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
 import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
+import { type InboxThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-access-args.type';
 import {
   AiException,
   AiExceptionCode,
@@ -68,20 +69,10 @@ export class InboxThreadParticipantResolver {
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<InboxThreadParticipantDTO[]> {
-    if (
-      action === InboxAction.SNOOZE &&
-      (!isDefined(snoozedUntil) || snoozedUntil.getTime() <= Date.now())
-    ) {
-      throw new AiException(
-        'Snooze time must be in the future',
-        AiExceptionCode.INVALID_CHAT_THREAD_SNOOZE_TIME,
-      );
-    }
-
-    return this.triageService.updateInboxState({
+    return this.updateConversationState({
       threadIds,
       action,
-      snoozedUntil: snoozedUntil ?? null,
+      snoozedUntil,
       workspaceMemberId,
       workspaceId,
     });
@@ -94,12 +85,11 @@ export class InboxThreadParticipantResolver {
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<string[]> {
-    return this.inboxDeliveryService.deliverThreadToMemberInboxes({
+    return this.addParticipants({
       threadId,
       workspaceMemberIds,
       workspaceMemberId,
       workspaceId,
-      reason: InboxDeliveryReason.RECIPIENT,
     });
   }
 
@@ -113,15 +103,15 @@ export class InboxThreadParticipantResolver {
     @Args('snoozedUntil', { type: () => Date, nullable: true })
     snoozedUntil: Date | null,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
-    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<LegacyInboxThreadParticipantDTO[]> {
-    return this.updateInboxConversationState(
+    return this.updateConversationState({
       threadIds,
       action,
       snoozedUntil,
       workspaceMemberId,
-      workspace,
-    );
+      workspaceId,
+    });
   }
 
   @Mutation(() => [UUIDScalarType], {
@@ -129,10 +119,47 @@ export class InboxThreadParticipantResolver {
   })
   addAgentChatThreadParticipants(
     @Args('input')
-    input: LegacyAddInboxThreadParticipantsInputDTO,
+    { threadId, workspaceMemberIds }: LegacyAddInboxThreadParticipantsInputDTO,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
-    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<string[]> {
-    return this.addInboxConversationParticipants(input, workspaceMemberId, workspace);
+    return this.addParticipants({
+      threadId,
+      workspaceMemberIds,
+      workspaceMemberId,
+      workspaceId,
+    });
+  }
+
+  private async updateConversationState({
+    action,
+    snoozedUntil,
+    ...input
+  }: Parameters<InboxThreadTriageService['updateInboxState']>[0]) {
+    if (
+      action === InboxAction.SNOOZE &&
+      (!isDefined(snoozedUntil) || snoozedUntil.getTime() <= Date.now())
+    ) {
+      throw new AiException(
+        'Snooze time must be in the future',
+        AiExceptionCode.INVALID_CHAT_THREAD_SNOOZE_TIME,
+      );
+    }
+
+    return this.triageService.updateInboxState({
+      ...input,
+      action,
+      snoozedUntil: snoozedUntil ?? null,
+    });
+  }
+
+  private addParticipants(
+    input: InboxThreadAccessArgs &
+      Pick<AddInboxThreadParticipantsInputDTO, 'workspaceMemberIds'>,
+  ) {
+    return this.inboxDeliveryService.deliverThreadToMemberInboxes({
+      ...input,
+      reason: InboxDeliveryReason.RECIPIENT,
+    });
   }
 }

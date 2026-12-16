@@ -76,14 +76,14 @@ export class InboxMessageReactionResolver {
     @Args('messageId', { type: () => UUIDScalarType }) messageId: string,
     @Args('emoji', { type: () => String }) emoji: string,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
-    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<LegacyInboxMessageReactionSummaryDTO[]> {
-    return this.addInboxMessageReaction(
+    return this.messageReactionService.addReaction({
       messageId,
       emoji,
       workspaceMemberId,
-      workspace,
-    );
+      workspaceId,
+    });
   }
 
   @Mutation(() => [LegacyInboxMessageReactionSummaryDTO], {
@@ -93,13 +93,13 @@ export class InboxMessageReactionResolver {
     @Args('messageId', { type: () => UUIDScalarType }) messageId: string,
     @Args('emoji', { type: () => String }) emoji: string,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
-    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<LegacyInboxMessageReactionSummaryDTO[]> {
-    return this.removeInboxMessageReaction(
+    return this.messageReactionService.removeReaction({
       messageId,
       emoji,
       workspaceMemberId,
-      workspace,
-    );
+      workspaceId,
+    });
   }
 }
