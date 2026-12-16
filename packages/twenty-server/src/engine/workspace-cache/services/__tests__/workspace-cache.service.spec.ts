@@ -6,7 +6,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { WorkspaceApiKeyMapCacheService } from 'src/engine/core-modules/api-key/services/workspace-api-key-map-cache.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
-import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/workspace-cache-provider.service';
@@ -78,7 +77,6 @@ describe('WorkspaceCacheService', () => {
             recordPackingRun: jest.fn(),
           },
         },
-        { provide: TwentyConfigService, useValue: { get: () => 3600 } },
       ],
     }).compile();
 
