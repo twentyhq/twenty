@@ -10,7 +10,7 @@ query IntrospectionQuery {
       fields(includeDeprecated: true) {
         name
         description
-        args {
+        args(includeDeprecated: true) {
           name
           description
           type {
@@ -42,6 +42,8 @@ query IntrospectionQuery {
             }
           }
           defaultValue
+          isDeprecated
+          deprecationReason
         }
         type {
           kind
