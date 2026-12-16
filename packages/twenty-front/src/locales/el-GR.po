@@ -7825,7 +7825,7 @@ msgstr "Όνομα στοιχείου"
 #. js-lingui-id: NXgQTE
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Component preview"
-msgstr ""
+msgstr "Προεπισκόπηση στοιχείου"
 
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -11358,18 +11358,18 @@ msgstr "Απόρριψη"
 #. js-lingui-id: VMZx2w
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Discard HTML"
-msgstr ""
+msgstr "Απόρριψη HTML"
 
 #. js-lingui-id: 1AAQfm
 #: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "Discard HTML and start over"
-msgstr ""
+msgstr "Απόρριψη HTML και επανεκκίνηση"
 
 #. js-lingui-id: nDBkVj
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Discard HTML?"
-msgstr ""
+msgstr "Απόρριψη HTML;"
 
 #. js-lingui-id: DXsVbj
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
@@ -12314,7 +12314,7 @@ msgstr "Απαιτούνται email και κωδικός πρόσβασης"
 #. js-lingui-id: HZ02A6
 #: src/modules/activities/emails/editor/components/EmailBodyOptionsMenu.tsx
 msgid "Email body options"
-msgstr ""
+msgstr "Επιλογές σώματος email"
 
 #. js-lingui-id: unEEog
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
@@ -12374,7 +12374,7 @@ msgstr "Προτιμήσεις email για {recipientEmailAddress}"
 #. js-lingui-id: ccVY/K
 #: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
 msgid "Email preview"
-msgstr ""
+msgstr "Προεπισκόπηση email"
 
 #. js-lingui-id: xUDbZ0
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
@@ -16580,7 +16580,7 @@ msgstr "HTML"
 #. js-lingui-id: zsK9mH
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "HTML email"
-msgstr ""
+msgstr "Email HTML"
 
 #. js-lingui-id: LUTGt0
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -17258,7 +17258,7 @@ msgstr "Διακριτικά εισόδου"
 #. js-lingui-id: S8Yqbl
 #: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
 msgid "Insert"
-msgstr ""
+msgstr "Εισαγωγή"
 
 #. js-lingui-id: Dlxuac
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -17640,7 +17640,7 @@ msgstr "Μη έγκυρος ή ληγμένος κωδικός."
 #. js-lingui-id: jhMTGZ
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Invalid preview link."
-msgstr ""
+msgstr "Μη έγκυρος σύνδεσμος προεπισκόπησης."
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -17887,7 +17887,7 @@ msgstr "Μεταφέρεται στα Διαγραμμένα, όπου μπορ�
 #. js-lingui-id: 5Z7p63
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 msgid "It was written in HTML, which emails from the assistant no longer use. Discard it and ask the assistant to write it again."
-msgstr ""
+msgstr "Γράφτηκε σε HTML, το οποίο τα email από τον βοηθό δεν χρησιμοποιούν πλέον. Απορρίψτε το και ζητήστε από τον βοηθό να το γράψει ξανά."
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -24190,7 +24190,7 @@ msgstr "Η Σελίδα Δεν Βρέθηκε | Twenty"
 #. js-lingui-id: 2OTzV/
 #: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
 msgid "Page styles don't apply to an HTML email: its HTML sets its own styles."
-msgstr ""
+msgstr "Τα στυλ της σελίδας δεν εφαρμόζονται σε ένα email HTML: το HTML του ορίζει τα δικά του στυλ."
 
 #. js-lingui-id: QbrUIo
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -25026,7 +25026,7 @@ msgstr "Προεπισκόπηση της σελίδας που βλέπουν �
 #. js-lingui-id: ln3cDc
 #: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 msgid "Preview on"
-msgstr ""
+msgstr "Προεπισκόπηση σε"
 
 #. js-lingui-id: DHhJ7s
 #: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
@@ -29775,7 +29775,7 @@ msgstr "Εμφανίζεται πάνω από τα πεδία, για παρά�
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 msgid "Side by side"
-msgstr ""
+msgstr "Δίπλα δίπλα"
 
 #. js-lingui-id: P7rcbf
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
@@ -31117,12 +31117,12 @@ msgstr "Αλλαγή σε ετήσιο πρόγραμμα"
 #: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "Switch to HTML"
-msgstr ""
+msgstr "Αλλαγή σε HTML"
 
 #. js-lingui-id: PTP2QJ
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Switch to HTML?"
-msgstr ""
+msgstr "Αλλαγή σε HTML;"
 
 #. js-lingui-id: rdZlzY
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -31755,7 +31755,7 @@ msgstr "Το email που συνδέεται με τον λογαριασμό σ
 #. js-lingui-id: FWwYdf
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "The email becomes one HTML document that you edit as code, starting from what it looks like now. You can't switch back to the visual editor; you can only discard the HTML and start over."
-msgstr ""
+msgstr "Το email μετατρέπεται σε ένα έγγραφο HTML που επεξεργάζεστε ως κώδικα, ξεκινώντας από την τρέχουσα εμφάνισή του. Δεν μπορείτε να επιστρέψετε στον οπτικό επεξεργαστή· μπορείτε μόνο να απορρίψετε το HTML και να ξεκινήσετε από την αρχή."
 
 #. js-lingui-id: pJahAY
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -31800,7 +31800,7 @@ msgstr "Η πλήρης συμφωνία με τα πεδία συμπληρωμ
 #. js-lingui-id: bkDiMp
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "The HTML is deleted and the email starts again empty in the visual editor."
-msgstr ""
+msgstr "Το HTML διαγράφεται και το email ξεκινά ξανά κενό στον οπτικό επεξεργαστή."
 
 #. js-lingui-id: diO3fm
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -32483,12 +32483,12 @@ msgstr "Αυτή η συσκευή"
 #. js-lingui-id: saW355
 #: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
 msgid "This email can't be previewed."
-msgstr ""
+msgstr "Δεν είναι δυνατή η προεπισκόπηση αυτού του email."
 
 #. js-lingui-id: XOfYdV
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 msgid "This email can't be sent"
-msgstr ""
+msgstr "Δεν είναι δυνατή η αποστολή αυτού του email"
 
 #. js-lingui-id: GyVWfy
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts

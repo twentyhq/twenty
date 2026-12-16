@@ -7825,7 +7825,7 @@ msgstr "Nom del component"
 #. js-lingui-id: NXgQTE
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Component preview"
-msgstr ""
+msgstr "Previsualització del component"
 
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -11358,18 +11358,18 @@ msgstr "Descarta"
 #. js-lingui-id: VMZx2w
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Discard HTML"
-msgstr ""
+msgstr "Descartar HTML"
 
 #. js-lingui-id: 1AAQfm
 #: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "Discard HTML and start over"
-msgstr ""
+msgstr "Descartar l'HTML i començar de nou"
 
 #. js-lingui-id: nDBkVj
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Discard HTML?"
-msgstr ""
+msgstr "Descartar l'HTML?"
 
 #. js-lingui-id: DXsVbj
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
@@ -12314,7 +12314,7 @@ msgstr "El correu electrònic i la contrasenya són obligatoris"
 #. js-lingui-id: HZ02A6
 #: src/modules/activities/emails/editor/components/EmailBodyOptionsMenu.tsx
 msgid "Email body options"
-msgstr ""
+msgstr "Opcions del cos del correu electrònic"
 
 #. js-lingui-id: unEEog
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
@@ -12374,7 +12374,7 @@ msgstr "Preferències de correu electrònic per a {recipientEmailAddress}"
 #. js-lingui-id: ccVY/K
 #: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
 msgid "Email preview"
-msgstr ""
+msgstr "Previsualització del correu electrònic"
 
 #. js-lingui-id: xUDbZ0
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
@@ -16580,7 +16580,7 @@ msgstr "HTML"
 #. js-lingui-id: zsK9mH
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "HTML email"
-msgstr ""
+msgstr "Correu electrònic HTML"
 
 #. js-lingui-id: LUTGt0
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -17258,7 +17258,7 @@ msgstr "Tokens d'entrada"
 #. js-lingui-id: S8Yqbl
 #: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
 msgid "Insert"
-msgstr ""
+msgstr "Insereix"
 
 #. js-lingui-id: Dlxuac
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -17640,7 +17640,7 @@ msgstr "El codi no és vàlid o ha caducat."
 #. js-lingui-id: jhMTGZ
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Invalid preview link."
-msgstr ""
+msgstr "L'enllaç de previsualització no és vàlid."
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -17887,7 +17887,7 @@ msgstr "Es mou a Suprimits, des d'on el podeu restaurar"
 #. js-lingui-id: 5Z7p63
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 msgid "It was written in HTML, which emails from the assistant no longer use. Discard it and ask the assistant to write it again."
-msgstr ""
+msgstr "Es va escriure en HTML, que els correus electrònics de l'assistent ja no utilitzen. Descarta'l i demana a l'assistent que el torni a escriure."
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -24190,7 +24190,7 @@ msgstr "Pàgina no trobada | Twenty"
 #. js-lingui-id: 2OTzV/
 #: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
 msgid "Page styles don't apply to an HTML email: its HTML sets its own styles."
-msgstr ""
+msgstr "Els estils de pàgina no s'apliquen a un correu electrònic HTML: el seu HTML estableix els seus propis estils."
 
 #. js-lingui-id: QbrUIo
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -25026,7 +25026,7 @@ msgstr "Previsualització de la pàgina que veuen els destinataris quan es donen
 #. js-lingui-id: ln3cDc
 #: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 msgid "Preview on"
-msgstr ""
+msgstr "Previsualitza en"
 
 #. js-lingui-id: DHhJ7s
 #: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
@@ -29775,7 +29775,7 @@ msgstr "Es mostra damunt dels camps, per exemple què cal emplenar i per què"
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 msgid "Side by side"
-msgstr ""
+msgstr "Costat a costat"
 
 #. js-lingui-id: P7rcbf
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
@@ -31117,12 +31117,12 @@ msgstr "Canvia a anual"
 #: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "Switch to HTML"
-msgstr ""
+msgstr "Canvia a HTML"
 
 #. js-lingui-id: PTP2QJ
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Switch to HTML?"
-msgstr ""
+msgstr "Canviar a HTML?"
 
 #. js-lingui-id: rdZlzY
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -31755,7 +31755,7 @@ msgstr "El correu electrònic associat al vostre compte"
 #. js-lingui-id: FWwYdf
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "The email becomes one HTML document that you edit as code, starting from what it looks like now. You can't switch back to the visual editor; you can only discard the HTML and start over."
-msgstr ""
+msgstr "El correu electrònic es converteix en un document HTML que edites com a codi, a partir del seu aspecte actual. No pots tornar a l'editor visual; només pots descartar l'HTML i començar de nou."
 
 #. js-lingui-id: pJahAY
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -31800,7 +31800,7 @@ msgstr "L'acord complet amb els camps resolts per al teu desplegament."
 #. js-lingui-id: bkDiMp
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "The HTML is deleted and the email starts again empty in the visual editor."
-msgstr ""
+msgstr "L'HTML se suprimeix i el correu electrònic es reinicia buit a l'editor visual."
 
 #. js-lingui-id: diO3fm
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -32481,12 +32481,12 @@ msgstr "Aquest dispositiu"
 #. js-lingui-id: saW355
 #: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
 msgid "This email can't be previewed."
-msgstr ""
+msgstr "No es pot previsualitzar aquest correu electrònic."
 
 #. js-lingui-id: XOfYdV
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 msgid "This email can't be sent"
-msgstr ""
+msgstr "Aquest correu electrònic no es pot enviar"
 
 #. js-lingui-id: GyVWfy
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts

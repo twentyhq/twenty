@@ -7702,13 +7702,13 @@ msgstr "Улазни токени"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Insert"
-msgstr ""
+msgstr "Уметни"
 
 #. js-lingui-id: R0ahHa
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Insert"
-msgstr ""
+msgstr "Уметни"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -14776,7 +14776,7 @@ msgstr "Зауставља се"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Style"
-msgstr ""
+msgstr "Стил"
 
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16598,7 +16598,7 @@ msgstr "Овај нацрт је замењен, сачуван или прип�
 #. js-lingui-id: saW355
 #: src/engine/core-modules/email/resolvers/email-document.resolver.ts
 msgid "This email can't be previewed."
-msgstr ""
+msgstr "Преглед ове е-поште није могућ."
 
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts

@@ -7825,7 +7825,7 @@ msgstr "Komponentnaam"
 #. js-lingui-id: NXgQTE
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Component preview"
-msgstr ""
+msgstr "Komponentvoorskou"
 
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -11358,18 +11358,18 @@ msgstr "Verwerp"
 #. js-lingui-id: VMZx2w
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Discard HTML"
-msgstr ""
+msgstr "Verwerp HTML"
 
 #. js-lingui-id: 1AAQfm
 #: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "Discard HTML and start over"
-msgstr ""
+msgstr "Verwerp HTML en begin oor"
 
 #. js-lingui-id: nDBkVj
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Discard HTML?"
-msgstr ""
+msgstr "Verwerp HTML?"
 
 #. js-lingui-id: DXsVbj
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
@@ -12314,7 +12314,7 @@ msgstr "E-pos en wagwoord word vereis"
 #. js-lingui-id: HZ02A6
 #: src/modules/activities/emails/editor/components/EmailBodyOptionsMenu.tsx
 msgid "Email body options"
-msgstr ""
+msgstr "Opsies vir e-posliggaam"
 
 #. js-lingui-id: unEEog
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
@@ -12374,7 +12374,7 @@ msgstr "E-posvoorkeure vir {recipientEmailAddress}"
 #. js-lingui-id: ccVY/K
 #: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
 msgid "Email preview"
-msgstr ""
+msgstr "E-posvoorskou"
 
 #. js-lingui-id: xUDbZ0
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
@@ -16580,7 +16580,7 @@ msgstr "HTML"
 #. js-lingui-id: zsK9mH
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "HTML email"
-msgstr ""
+msgstr "HTML-e-pos"
 
 #. js-lingui-id: LUTGt0
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -17258,7 +17258,7 @@ msgstr "Invoertekens"
 #. js-lingui-id: S8Yqbl
 #: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
 msgid "Insert"
-msgstr ""
+msgstr "Voeg in"
 
 #. js-lingui-id: Dlxuac
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -17640,7 +17640,7 @@ msgstr "Ongeldige of verstreke kode."
 #. js-lingui-id: jhMTGZ
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Invalid preview link."
-msgstr ""
+msgstr "Ongeldige voorskouskakel."
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -17887,7 +17887,7 @@ msgstr "Dit skuif na Geskrap, waar jy dit kan herstel"
 #. js-lingui-id: 5Z7p63
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 msgid "It was written in HTML, which emails from the assistant no longer use. Discard it and ask the assistant to write it again."
-msgstr ""
+msgstr "Dit is in HTML geskryf, wat e-posse van die assistent nie meer gebruik nie. Verwerp dit en vra die assistent om dit weer te skryf."
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -24190,7 +24190,7 @@ msgstr "Bladsy nie gevind nie | Twenty"
 #. js-lingui-id: 2OTzV/
 #: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
 msgid "Page styles don't apply to an HTML email: its HTML sets its own styles."
-msgstr ""
+msgstr "Bladsy-style is nie van toepassing op 'n HTML-e-pos nie: die HTML stel sy eie style."
 
 #. js-lingui-id: QbrUIo
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -25026,7 +25026,7 @@ msgstr "Voorskou van die bladsy wat ontvangers sien wanneer hulle afteken"
 #. js-lingui-id: ln3cDc
 #: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 msgid "Preview on"
-msgstr ""
+msgstr "Voorskou op"
 
 #. js-lingui-id: DHhJ7s
 #: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
@@ -29775,7 +29775,7 @@ msgstr "Word bo die velde gewys, byvoorbeeld wat om in te vul en waarom"
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 msgid "Side by side"
-msgstr ""
+msgstr "Langs mekaar"
 
 #. js-lingui-id: P7rcbf
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
@@ -31117,12 +31117,12 @@ msgstr "Wissel na jaarliks"
 #: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "Switch to HTML"
-msgstr ""
+msgstr "Wissel na HTML"
 
 #. js-lingui-id: PTP2QJ
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Switch to HTML?"
-msgstr ""
+msgstr "Wissel na HTML?"
 
 #. js-lingui-id: rdZlzY
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -31755,7 +31755,7 @@ msgstr "Die e-pos geassosieerd met jou rekening"
 #. js-lingui-id: FWwYdf
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "The email becomes one HTML document that you edit as code, starting from what it looks like now. You can't switch back to the visual editor; you can only discard the HTML and start over."
-msgstr ""
+msgstr "Die e-pos word een HTML-dokument wat jy as kode wysig, beginnende met hoe dit nou lyk. Jy kan nie terugwissel na die visuele redigeerder nie; jy kan slegs die HTML verwerp en van voor af begin."
 
 #. js-lingui-id: pJahAY
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -31800,7 +31800,7 @@ msgstr "Die volledige ooreenkoms met velde wat vir jou ontplooiing opgelos is."
 #. js-lingui-id: bkDiMp
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "The HTML is deleted and the email starts again empty in the visual editor."
-msgstr ""
+msgstr "Die HTML word uitgevee en die e-pos begin weer leeg in die visuele redigeerder."
 
 #. js-lingui-id: diO3fm
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -32481,12 +32481,12 @@ msgstr "Hierdie toestel"
 #. js-lingui-id: saW355
 #: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
 msgid "This email can't be previewed."
-msgstr ""
+msgstr "Hierdie e-pos kan nie vooraf bekyk word nie."
 
 #. js-lingui-id: XOfYdV
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 msgid "This email can't be sent"
-msgstr ""
+msgstr "Hierdie e-pos kan nie gestuur word nie"
 
 #. js-lingui-id: GyVWfy
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts

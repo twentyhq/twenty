@@ -7825,7 +7825,7 @@ msgstr "Naziv komponente"
 #. js-lingui-id: NXgQTE
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Component preview"
-msgstr ""
+msgstr "Pregled komponente"
 
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -11358,18 +11358,18 @@ msgstr "Odbaci"
 #. js-lingui-id: VMZx2w
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Discard HTML"
-msgstr ""
+msgstr "Odbaci HTML"
 
 #. js-lingui-id: 1AAQfm
 #: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "Discard HTML and start over"
-msgstr ""
+msgstr "Odbaci HTML i počni ispočetka"
 
 #. js-lingui-id: nDBkVj
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Discard HTML?"
-msgstr ""
+msgstr "Odbaciti HTML?"
 
 #. js-lingui-id: DXsVbj
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
@@ -12314,7 +12314,7 @@ msgstr "E-pošta i lozinka su obavezni"
 #. js-lingui-id: HZ02A6
 #: src/modules/activities/emails/editor/components/EmailBodyOptionsMenu.tsx
 msgid "Email body options"
-msgstr ""
+msgstr "Opcije tela imejla"
 
 #. js-lingui-id: unEEog
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
@@ -12374,7 +12374,7 @@ msgstr "Podešavanja imejla za {recipientEmailAddress}"
 #. js-lingui-id: ccVY/K
 #: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
 msgid "Email preview"
-msgstr ""
+msgstr "Pregled imejla"
 
 #. js-lingui-id: xUDbZ0
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
@@ -16580,7 +16580,7 @@ msgstr "HTML"
 #. js-lingui-id: zsK9mH
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "HTML email"
-msgstr ""
+msgstr "HTML imejl"
 
 #. js-lingui-id: LUTGt0
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -17258,7 +17258,7 @@ msgstr "Ulazni tokeni"
 #. js-lingui-id: S8Yqbl
 #: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
 msgid "Insert"
-msgstr ""
+msgstr "Umetni"
 
 #. js-lingui-id: Dlxuac
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -17640,7 +17640,7 @@ msgstr "Nevažeći ili istekli kod."
 #. js-lingui-id: jhMTGZ
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Invalid preview link."
-msgstr ""
+msgstr "Nevažeća veza za pregled."
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -17887,7 +17887,7 @@ msgstr "Premešta se u Obrisano, gde ga možete vratiti"
 #. js-lingui-id: 5Z7p63
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 msgid "It was written in HTML, which emails from the assistant no longer use. Discard it and ask the assistant to write it again."
-msgstr ""
+msgstr "Napisan je u HTML-u, koji imejlovi pomoćnika više ne koriste. Odbacite ga i zatražite od pomoćnika da ga ponovo napiše."
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -24190,7 +24190,7 @@ msgstr "Stranica nije pronađena | Twenty"
 #. js-lingui-id: 2OTzV/
 #: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
 msgid "Page styles don't apply to an HTML email: its HTML sets its own styles."
-msgstr ""
+msgstr "Stilovi stranice se ne primenjuju na HTML imejl: njegov HTML postavlja sopstvene stilove."
 
 #. js-lingui-id: QbrUIo
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -25026,7 +25026,7 @@ msgstr "Pregled stranice koju primaoci vide kada se odjave"
 #. js-lingui-id: ln3cDc
 #: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 msgid "Preview on"
-msgstr ""
+msgstr "Pregled na"
 
 #. js-lingui-id: DHhJ7s
 #: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
@@ -29775,7 +29775,7 @@ msgstr "Prikazuje se iznad polja, na primer šta treba popuniti i zašto"
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 msgid "Side by side"
-msgstr ""
+msgstr "Jedno pored drugog"
 
 #. js-lingui-id: P7rcbf
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
@@ -31117,12 +31117,12 @@ msgstr "Promeni na godišnji"
 #: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "Switch to HTML"
-msgstr ""
+msgstr "Prebaci na HTML"
 
 #. js-lingui-id: PTP2QJ
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "Switch to HTML?"
-msgstr ""
+msgstr "Prebaciti na HTML?"
 
 #. js-lingui-id: rdZlzY
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -31755,7 +31755,7 @@ msgstr "Imejl povezan sa vašim nalogom"
 #. js-lingui-id: FWwYdf
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "The email becomes one HTML document that you edit as code, starting from what it looks like now. You can't switch back to the visual editor; you can only discard the HTML and start over."
-msgstr ""
+msgstr "Imejl postaje jedan HTML dokument koji uređujete kao kôd, počevši od onoga kako sada izgleda. Ne možete se vratiti na vizuelni uređivač; možete samo odbaciti HTML i početi ispočetka."
 
 #. js-lingui-id: pJahAY
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -31800,7 +31800,7 @@ msgstr "Puni sporazum sa poljima popunjenim za vaše okruženje."
 #. js-lingui-id: bkDiMp
 #: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 msgid "The HTML is deleted and the email starts again empty in the visual editor."
-msgstr ""
+msgstr "HTML se briše, a imejl ponovo počinje prazan u vizuelnom uređivaču."
 
 #. js-lingui-id: diO3fm
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -32481,12 +32481,12 @@ msgstr "Ovaj uređaj"
 #. js-lingui-id: saW355
 #: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
 msgid "This email can't be previewed."
-msgstr ""
+msgstr "Pregled ovog imejla nije moguć."
 
 #. js-lingui-id: XOfYdV
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
 msgid "This email can't be sent"
-msgstr ""
+msgstr "Ovaj imejl nije moguće poslati"
 
 #. js-lingui-id: GyVWfy
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts

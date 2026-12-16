@@ -7702,13 +7702,13 @@ msgstr "Inputtokens"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Insert"
-msgstr ""
+msgstr "Indsæt"
 
 #. js-lingui-id: R0ahHa
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Insert"
-msgstr ""
+msgstr "Indsæt"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -14776,7 +14776,7 @@ msgstr "Stopper"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Style"
-msgstr ""
+msgstr "Stil"
 
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16598,7 +16598,7 @@ msgstr "Dette udkast blev erstattet, gemt eller tilhører en anden chat. Start e
 #. js-lingui-id: saW355
 #: src/engine/core-modules/email/resolvers/email-document.resolver.ts
 msgid "This email can't be previewed."
-msgstr ""
+msgstr "Denne e-mail kan ikke forhåndsvises."
 
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts
