@@ -104,6 +104,19 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
 
 The content sits on the card's primary background, between the header and the footer. `contentVariant` only sets its inner spacing: the regular spacing by default, `contentVariant="list"` a tight one for a list that draws its own rows, and `contentVariant="plain"` a small one for content that brings its own layout, such as an email editor. Content that must reach the card's edges cancels that spacing with a negative margin.
 
+A card grows with its content. To cap it, wrap the cards in `ApprovalCard.HeightLimit`: a card taller than `maxHeight` scrolls its content while its header and footer stay in place.
+
+```tsx
+import { type ReactNode } from 'react';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+
+export const PendingApprovals = ({ children }: { children: ReactNode }) => (
+  <ApprovalCard.HeightLimit maxHeight="50dvh">
+    {children}
+  </ApprovalCard.HeightLimit>
+);
+```
+
 ## Footer
 
 The footer appears only when you pass `hint` or `actions`. `hint` sits at the start of the row: supporting text or the outcome of a decision. Name the primary button after the action it runs and put it last. Your application owns the labels, their translations and the loading and disabled states.

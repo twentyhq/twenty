@@ -51,7 +51,9 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { computePossibleMorphGqlFieldForFieldName } from '@/object-record/cache/utils/computePossibleMorphGqlFieldForFieldName';
 import { isObjectRecordConnection } from '@/object-record/cache/utils/isObjectRecordConnection';
+import { canRelationStillMatchFilter } from '@/object-record/record-filter/utils/canRelationStillMatchFilter';
 import { isMatchingFieldReferenceFilter } from '@/object-record/record-filter/utils/isMatchingFieldReferenceFilter';
+import { isNestedRelationFilter } from '@/object-record/record-filter/utils/isNestedRelationFilter';
 
 const isLeafFilter = (
   filter: RecordGqlOperationFilter,
@@ -95,24 +97,6 @@ const isNotFilter = (
   filter: RecordGqlOperationFilter,
 ): filter is NotObjectRecordFilter => 'not' in filter && !!filter.not;
 
-const UUID_FILTER_OPERATOR_KEYS = new Set<string>([
-  'eq',
-  'gt',
-  'gte',
-  'in',
-  'is',
-  'lt',
-  'lte',
-  'neq',
-]);
-
-// Either UUID operators on the related id, or nested field filters from view filters traversing a relation.
-const isNestedRelationFilter = (
-  filterValue: unknown,
-): filterValue is RecordGqlOperationFilter =>
-  isObject(filterValue) &&
-  Object.keys(filterValue).some((key) => !UUID_FILTER_OPERATOR_KEYS.has(key));
-
 // Records fetched through a relation often carry { list: { id } } without listId.
 const getJoinColumnValue = ({
   record,
@@ -133,28 +117,48 @@ const getJoinColumnValue = ({
     : relationRecord;
 };
 
+const hasNonEmptyRelatedRecordIdFilter = (
+  filter: RecordGqlOperationFilter,
+): filter is { id: UUIDFilter } =>
+  isLeafFilter(filter) &&
+  isDefined(filter.id) &&
+  !isNestedRelationFilter(filter.id) &&
+  Object.values(filter.id).some(isDefined);
+
 const isRecordMatchingNestedRelationFilter = ({
   relationRecord,
+  joinColumnValue,
   nestedFilter,
   relationFieldMetadataItem,
   objectMetadataItems,
   isWithinNegatedFilter,
+  shouldAllowUnloadedRelationsToMatch,
   parentRecord,
 }: {
   relationRecord: unknown;
+  joinColumnValue: string | null | undefined;
   nestedFilter: RecordGqlOperationFilter;
   relationFieldMetadataItem: Pick<FieldMetadataItem, 'relation'>;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   isWithinNegatedFilter: boolean;
+  shouldAllowUnloadedRelationsToMatch: boolean;
   parentRecord: Record<string, unknown>;
 }): boolean => {
-  // Null fails the nested predicate (backend NOT EXISTS); unloaded returns the negation parity to stay excluded.
+  // Null fails the nested predicate (backend NOT EXISTS); unloaded follows the negation parity to stay excluded, or matched when asked.
   if (relationRecord === null) {
     return false;
   }
 
   if (!isObject(relationRecord)) {
-    return isWithinNegatedFilter;
+    return (
+      shouldAllowUnloadedRelationsToMatch !== isWithinNegatedFilter &&
+      canRelationStillMatchFilter({
+        joinColumnValue,
+        relatedRecordIdFilter: hasNonEmptyRelatedRecordIdFilter(nestedFilter)
+          ? nestedFilter.id
+          : undefined,
+      })
+    );
   }
 
   const relationTargetObjectMetadataItem = objectMetadataItems.find(
@@ -174,6 +178,7 @@ const isRecordMatchingNestedRelationFilter = ({
       objectMetadataItem: relationTargetObjectMetadataItem,
       objectMetadataItems,
       isWithinNegatedFilter,
+      shouldAllowUnloadedRelationsToMatch,
       parentRecord,
     });
 
@@ -215,6 +220,7 @@ export const isRecordMatchingFilter = ({
   objectMetadataItem,
   objectMetadataItems,
   isWithinNegatedFilter = false,
+  shouldAllowUnloadedRelationsToMatch = false,
   parentRecord,
 }: {
   record: any;
@@ -222,22 +228,27 @@ export const isRecordMatchingFilter = ({
   objectMetadataItem: EnrichedObjectMetadataItem;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   isWithinNegatedFilter?: boolean;
+  shouldAllowUnloadedRelationsToMatch?: boolean;
   parentRecord?: Record<string, unknown>;
 }): boolean => {
   if (Object.keys(filter).length === 0 && record.deletedAt === null) {
     return true;
   }
 
+  const doesRecordMatchSubfilter = (subfilter: RecordGqlOperationFilter) =>
+    isRecordMatchingFilter({
+      record,
+      filter: subfilter,
+      objectMetadataItem,
+      objectMetadataItems,
+      isWithinNegatedFilter,
+      shouldAllowUnloadedRelationsToMatch,
+      parentRecord,
+    });
+
   if (isImplicitAndFilter(filter)) {
     return Object.entries(filter).every(([filterKey, value]) =>
-      isRecordMatchingFilter({
-        record,
-        filter: { [filterKey]: value },
-        objectMetadataItem,
-        objectMetadataItems,
-        isWithinNegatedFilter,
-        parentRecord,
-      }),
+      doesRecordMatchSubfilter({ [filterKey]: value }),
     );
   }
 
@@ -251,19 +262,7 @@ export const isRecordMatchingFilter = ({
       );
     }
 
-    return (
-      filterValue.length === 0 ||
-      filterValue.every((andFilter) =>
-        isRecordMatchingFilter({
-          record,
-          filter: andFilter,
-          objectMetadataItem,
-          objectMetadataItems,
-          isWithinNegatedFilter,
-          parentRecord,
-        }),
-      )
-    );
+    return filterValue.every(doesRecordMatchSubfilter);
   }
 
   if (isOrFilter(filter)) {
@@ -271,30 +270,13 @@ export const isRecordMatchingFilter = ({
 
     if (Array.isArray(filterValue)) {
       return (
-        filterValue.length === 0 ||
-        filterValue.some((orFilter) =>
-          isRecordMatchingFilter({
-            record,
-            filter: orFilter,
-            objectMetadataItem,
-            objectMetadataItems,
-            isWithinNegatedFilter,
-            parentRecord,
-          }),
-        )
+        filterValue.length === 0 || filterValue.some(doesRecordMatchSubfilter)
       );
     }
 
     if (isObject(filterValue)) {
       // The API considers "or" with an object as an "and"
-      return isRecordMatchingFilter({
-        record,
-        filter: filterValue,
-        objectMetadataItem,
-        objectMetadataItems,
-        isWithinNegatedFilter,
-        parentRecord,
-      });
+      return doesRecordMatchSubfilter(filterValue);
     }
 
     throw new Error(
@@ -319,6 +301,7 @@ export const isRecordMatchingFilter = ({
         objectMetadataItem,
         objectMetadataItems,
         isWithinNegatedFilter: !isWithinNegatedFilter,
+        shouldAllowUnloadedRelationsToMatch,
         parentRecord,
       })
     );
@@ -483,10 +466,11 @@ export const isRecordMatchingFilter = ({
       }
       case FieldMetadataType.RELATION:
       case FieldMetadataType.MORPH_RELATION: {
+        const joinColumnName = computeRelationGqlFieldJoinColumnName({
+          name: objectMetadataField.name,
+        });
         const isJoinColumn =
-          computeRelationGqlFieldJoinColumnName({
-            name: objectMetadataField.name,
-          }) === filterKey ||
+          joinColumnName === filterKey ||
           (objectMetadataField.type === FieldMetadataType.MORPH_RELATION &&
             isMorphRelationJoinColumnKey({
               fieldMetadataItem: objectMetadataField,
@@ -506,10 +490,12 @@ export const isRecordMatchingFilter = ({
         ) {
           return isRecordMatchingNestedRelationFilter({
             relationRecord: record[filterKey],
+            joinColumnValue: record[joinColumnName],
             nestedFilter: filterValue,
             relationFieldMetadataItem: objectMetadataField,
             objectMetadataItems,
             isWithinNegatedFilter,
+            shouldAllowUnloadedRelationsToMatch,
             parentRecord: record,
           });
         }

@@ -1,0 +1,1 @@
+export const AI_CHAT_APPROVAL_COMPOSER_BORDER_WIDTH = '1px';

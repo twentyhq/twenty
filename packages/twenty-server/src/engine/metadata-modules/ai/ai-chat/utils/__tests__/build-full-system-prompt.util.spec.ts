@@ -18,7 +18,7 @@ const WORKSPACE_INSTRUCTIONS_DOCUMENT = JSON.stringify({
   ],
 });
 
-const USER_WORKSPACE_ID = 'user-workspace-id';
+const WORKSPACE_MEMBER_ID = 'workspace-member-id';
 
 const USER_CONTEXT = {
   firstName: 'Ada',
@@ -43,7 +43,7 @@ const buildPrompt = () =>
     toolCatalog: [],
     skillCatalog: [],
     preloadedTools: [],
-    userWorkspaceId: USER_WORKSPACE_ID,
+    workspaceMemberId: WORKSPACE_MEMBER_ID,
     workspaceInstructions: WORKSPACE_INSTRUCTIONS_DOCUMENT,
     userContext: USER_CONTEXT,
   });
@@ -78,7 +78,7 @@ describe('buildFullSystemPrompt', () => {
       toolCatalog: [previewTool],
       skillCatalog: [],
       preloadedTools: [],
-      userWorkspaceId: USER_WORKSPACE_ID,
+      workspaceMemberId: WORKSPACE_MEMBER_ID,
       instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
     });
 
@@ -96,7 +96,7 @@ describe('buildFullSystemPrompt', () => {
       referencedSkills: [REFERENCED_SKILL],
       assistantDisplayName,
       preloadedTools: [],
-      userWorkspaceId: USER_WORKSPACE_ID,
+      workspaceMemberId: WORKSPACE_MEMBER_ID,
       instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
     });
 
@@ -135,7 +135,7 @@ describe('buildFullSystemPrompt', () => {
       toolCatalog: [],
       skillCatalog: [],
       preloadedTools: [],
-      userWorkspaceId: USER_WORKSPACE_ID,
+      workspaceMemberId: WORKSPACE_MEMBER_ID,
       userContext: USER_CONTEXT,
     });
 
@@ -163,7 +163,7 @@ describe('buildFullSystemPrompt', () => {
       toolCatalog: [attachTool],
       skillCatalog: [],
       preloadedTools: [],
-      userWorkspaceId: USER_WORKSPACE_ID,
+      workspaceMemberId: WORKSPACE_MEMBER_ID,
       instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
     });
 
@@ -178,7 +178,7 @@ describe('buildFullSystemPrompt', () => {
         skillCatalog: [],
         referencedSkills: [REFERENCED_SKILL],
         preloadedTools: [],
-        userWorkspaceId: `${firstName}-user-workspace-id`,
+        workspaceMemberId: `${firstName}-workspace-member-id`,
         workspaceInstructions: WORKSPACE_INSTRUCTIONS_DOCUMENT,
         userContext: { ...USER_CONTEXT, firstName },
         instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
@@ -193,6 +193,10 @@ describe('buildFullSystemPrompt', () => {
     );
     expect(adaPrompt.sharedSystemPrompt).not.toContain('Current date');
     expect(adaPrompt.conversationSystemPrompt).toContain('User: Ada Lovelace');
+    expect(adaPrompt.conversationSystemPrompt).toContain(
+      'The current request is from workspace member Ada-workspace-member-id',
+    );
+    expect(adaPrompt.sharedSystemPrompt).not.toContain('workspace-member-id');
     expect(adaPrompt.conversationSystemPrompt).not.toContain('Grace');
     expect(adaPrompt.conversationSystemPrompt).toContain('Current date');
     expect(adaPrompt.conversationSystemPrompt).toContain(
@@ -206,7 +210,7 @@ describe('buildFullSystemPrompt', () => {
         toolCatalog: [],
         skillCatalog: [],
         preloadedTools: [],
-        userWorkspaceId: USER_WORKSPACE_ID,
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
         instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
         workspaceSchema: [
           {
@@ -241,7 +245,7 @@ describe('buildFullSystemPrompt', () => {
       toolCatalog: [findManyPeopleTool],
       skillCatalog: [],
       preloadedTools: [],
-      userWorkspaceId: USER_WORKSPACE_ID,
+      workspaceMemberId: WORKSPACE_MEMBER_ID,
       instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
     });
 
@@ -251,7 +255,7 @@ describe('buildFullSystemPrompt', () => {
 
   it('should end by scoping actions to the current participant', () => {
     expect(buildPrompt()).toMatch(
-      /\n\nThis conversation can have multiple participants\. .*workspace membership user-workspace-id;.*$/,
+      /\n\nThis conversation can have multiple participants\. .*workspace member workspace-member-id, the person "me" and "I" refer to;.*$/,
     );
   });
 });

@@ -1,3 +1,4 @@
+import { isPageLayoutFilterSearchParamKey } from '@/page-layout/dashboard-filters/utils/isPageLayoutFilterSearchParamKey';
 import { type DashboardFilterOverrides } from '@/page-layout/dashboard-filters/types/DashboardFilterOverrides';
 import { PAGE_LAYOUT_FILTER_QUERY_PARAM_KEY } from '@/page-layout/dashboard-filters/constants/PageLayoutFilterQueryParamKey';
 import { isDefined } from 'twenty-shared/utils';
@@ -11,7 +12,7 @@ export const getDashboardFilterSearchParams = ({
 }): URLSearchParams => {
   const nextSearchParams = new URLSearchParams(
     [...searchParams.entries()].filter(
-      ([key]) => !key.startsWith(`${PAGE_LAYOUT_FILTER_QUERY_PARAM_KEY}[`),
+      ([key]) => !isPageLayoutFilterSearchParamKey(key),
     ),
   );
 

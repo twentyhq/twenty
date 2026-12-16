@@ -7,6 +7,7 @@ import { getAiChatParticipantShortName } from '@/ai-chat/composer/utils/getAiCha
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 
 type GetAiChatComposerPlaceholderArgs = {
+  hasApprovalComposer: boolean;
   isDirectMessage: boolean;
   isAssistantParticipant: boolean;
   workspaceMembers: PartialWorkspaceMember[];
@@ -14,6 +15,7 @@ type GetAiChatComposerPlaceholderArgs = {
 };
 
 export const getAiChatComposerPlaceholder = ({
+  hasApprovalComposer,
   isDirectMessage,
   isAssistantParticipant,
   workspaceMembers,
@@ -21,6 +23,10 @@ export const getAiChatComposerPlaceholder = ({
 }: GetAiChatComposerPlaceholderArgs): MessageDescriptor => {
   if (isDirectMessage) {
     return msg`Write a message...`;
+  }
+
+  if (hasApprovalComposer) {
+    return msg`Ask for changes...`;
   }
 
   if (!isNonEmptyArray(workspaceMembers)) {
