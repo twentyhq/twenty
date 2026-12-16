@@ -2,6 +2,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
+import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
 import { ScopedRelationSummaryFieldDisplay } from '@/object-record/record-column-summary/components/ScopedRelationSummaryFieldDisplay';
 import { type RecordFieldSummary } from '@/object-record/record-column-summary/types/RecordFieldSummary';
 import { textfieldDefinition } from '@/object-record/record-field/ui/__mocks__/fieldDefinitions';
@@ -30,11 +31,19 @@ const COUNT: RecordFieldSummary = {
 };
 
 const setCompanyAggregateValues = (aggregateValues: Record<string, unknown>) =>
-  jotaiStore.set(recordStoreFamilyState.atomFamily(RECORD_ID), {
-    id: RECORD_ID,
-    __typename: 'Company',
-    ...aggregateValues,
-  });
+  jotaiStore.set(
+    recordStoreFamilyState.atomFamily(RECORD_ID),
+    getRecordFromRecordNode({
+      recordNode: {
+        id: RECORD_ID,
+        __typename: 'Company',
+        [RESPONSE_KEY]: {
+          __typename: 'OpportunityConnection',
+          ...aggregateValues,
+        },
+      },
+    }),
+  );
 
 const meta: Meta<typeof ScopedRelationSummaryFieldDisplay> = {
   title:
@@ -65,7 +74,7 @@ type Story = StoryObj<typeof ScopedRelationSummaryFieldDisplay>;
 export const Count: Story = {
   args: { summary: COUNT },
   beforeEach: () => {
-    setCompanyAggregateValues({ [`${RESPONSE_KEY}TotalCount`]: 3 });
+    setCompanyAggregateValues({ totalCount: 3 });
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -77,9 +86,7 @@ export const Count: Story = {
 export const SumOfAmounts: Story = {
   args: { summary: SUM_OF_AMOUNT },
   beforeEach: () => {
-    setCompanyAggregateValues({
-      [`${RESPONSE_KEY}SumAmountAmountMicros`]: 1_500_000_000,
-    });
+    setCompanyAggregateValues({ sumAmountAmountMicros: 1_500_000_000 });
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -91,9 +98,7 @@ export const SumOfAmounts: Story = {
 export const NoRelatedValue: Story = {
   args: { summary: SUM_OF_AMOUNT },
   beforeEach: () => {
-    setCompanyAggregateValues({
-      [`${RESPONSE_KEY}SumAmountAmountMicros`]: null,
-    });
+    setCompanyAggregateValues({ sumAmountAmountMicros: null });
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

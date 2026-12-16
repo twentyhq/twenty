@@ -1,3 +1,4 @@
+import { AdvancedFilterRuleOptionsDropdown } from '@/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown';
 import { AdvancedFilterSidePanelColumn } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelColumn';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
@@ -8,6 +9,7 @@ import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-
 import { isFieldCompatibleWithDashboardFilter } from '@/page-layout/dashboard-filters/utils/isFieldCompatibleWithDashboardFilter';
 import { ChartDashboardFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterPicker';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
+import { useDisconnectChartDashboardFilter } from '@/side-panel/pages/page-layout/hooks/useDisconnectChartDashboardFilter';
 import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
 import { BaseChip } from '@/ui/input/components/BaseChip';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
@@ -24,6 +26,13 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const CHART_DASHBOARD_FILTER_CHIP_MAX_WIDTH = 220;
+
+const StyledHeader = styled.div`
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  min-height: ${themeCssVariables.spacing[8]};
+`;
 
 const StyledChipContainer = styled.div`
   align-items: center;
@@ -57,6 +66,8 @@ export const ChartDashboardFilterRule = ({
   );
   const { setChartDashboardFilterBinding } =
     useSetChartDashboardFilterBinding();
+  const { disconnectChartDashboardFilter } =
+    useDisconnectChartDashboardFilter();
 
   const filter = filters.find(({ id }) => id === filterId);
   const fieldMetadataItem = objectMetadataItem.fields.find(
@@ -77,7 +88,15 @@ export const ChartDashboardFilterRule = ({
 
   return (
     <AdvancedFilterSidePanelColumn>
-      <div>{isFirstCondition ? t`Where` : t`And`}</div>
+      <StyledHeader>
+        <div>{isFirstCondition ? t`Where` : t`And`}</div>
+        <AdvancedFilterRuleOptionsDropdown
+          dropdownId={`${dropdownId}-options`}
+          onRemove={() =>
+            setChartDashboardFilterBinding({ filterId, fieldMetadataId: null })
+          }
+        />
+      </StyledHeader>
       <DropdownRoot dropdownId={`${dropdownId}-field`} type="picker">
         <Dropdown.Trigger
           aria-label={t`Field: ${fieldLabel}`}
@@ -126,9 +145,9 @@ export const ChartDashboardFilterRule = ({
                 label={filterLabel}
                 maxWidth={CHART_DASHBOARD_FILTER_CHIP_MAX_WIDTH}
                 onRemove={() =>
-                  setChartDashboardFilterBinding({
+                  disconnectChartDashboardFilter({
                     filterId,
-                    fieldMetadataId: null,
+                    fieldMetadataItem,
                   })
                 }
                 removeAriaLabel={t`Disconnect ${filterLabel}`}

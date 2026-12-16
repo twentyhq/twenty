@@ -43,7 +43,7 @@ jest.mock('@/ai-chat/threads/hooks/useAiChatThreadRename', () => ({
 const buildThread = (
   thread: Partial<AiChatThreadRecord>,
 ): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id: '6f1c2b0e-7a4d-4e8b-9c3f-2d5a1b8e7c60',
   title: 'Q3 renewal outreach',
   deletedAt: null,

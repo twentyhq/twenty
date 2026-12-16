@@ -23,8 +23,8 @@ import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 
 const INBOX_THREADS_LOAD_RETRY_DELAY_MS = 3000;
 
-const AI_CHAT_THREADS_OPERATION_SIGNATURE = {
-  objectNameSingular: StandardObjectNameSingular.AgentChatThread,
+const INBOX_THREADS_OPERATION_SIGNATURE = {
+  objectNameSingular: StandardObjectNameSingular.InboxThread,
   variables: {},
 };
 
@@ -75,13 +75,13 @@ export const InboxThreadSyncEffect = () => {
     let retryTimeoutId: number | undefined;
 
     const refreshUntilLoaded = async () => {
-      const agentChatThreads = await refreshRecentThreads();
+      const inboxThreads = await refreshRecentThreads();
 
       if (!isActive) {
         return;
       }
 
-      if (isDefined(agentChatThreads)) {
+      if (isDefined(inboxThreads)) {
         refreshShownInboxThreadList();
         return;
       }
@@ -112,8 +112,8 @@ export const InboxThreadSyncEffect = () => {
   ]);
 
   useListenToEventsForQuery({
-    queryId: 'agent-chat-thread-record-operations',
-    operationSignature: AI_CHAT_THREADS_OPERATION_SIGNATURE,
+    queryId: 'inbox-thread-record-operations',
+    operationSignature: INBOX_THREADS_OPERATION_SIGNATURE,
     skip: !isThreadSyncEnabled,
     onSseReconnected: reloadThreads,
   });

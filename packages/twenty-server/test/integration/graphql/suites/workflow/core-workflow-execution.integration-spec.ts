@@ -54,7 +54,7 @@ import {
 import { type ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 
 import { type CoreWorkflowVersionWriteService } from 'src/engine/core-modules/workflow/services/core-workflow-version-write.service';
@@ -1359,9 +1359,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       mockAgent();
       const recordThreadActivity = jest
         .spyOn(
-          getAppProviderByClassName<AgentChatThreadService>(
-            'AgentChatThreadService',
-          ),
+          getAppProviderByClassName<InboxThreadService>('InboxThreadService'),
           'recordThreadActivity',
         )
         .mockRejectedValueOnce(new Error('Database unavailable'));

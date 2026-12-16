@@ -5,7 +5,7 @@ import { LINKEDIN_NEW_CONNECTION_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constant
 export default defineEvent({
   universalIdentifier: LINKEDIN_NEW_CONNECTION_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'newConnection',
-  label: 'LinkedIn New Connection',
+  label: 'On new connection',
   description:
     'A connected LinkedIn account has a new connection, such as an accepted invitation. LinkedIn can report it up to a few hours late.',
   icon: 'IconBrandLinkedin',

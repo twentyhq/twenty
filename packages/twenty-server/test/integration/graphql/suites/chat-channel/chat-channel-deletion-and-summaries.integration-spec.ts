@@ -10,7 +10,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { type PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -130,9 +130,7 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
           query: MOVE_THREAD,
           variables: { threadId, channelId },
         }),
-        getAppProviderByClassName<AgentChatThreadService>(
-          'AgentChatThreadService',
-        )
+        getAppProviderByClassName<InboxThreadService>('InboxThreadService')
           .createThreadIfMissing({
             workspaceId: SEED_APPLE_WORKSPACE_ID,
             workspaceMemberId: JANE,

@@ -1,4 +1,4 @@
-import { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
+import { INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
 
 import type { MentionSearchResult } from '@/mention/types/MentionSearchResult';
 
@@ -16,8 +16,8 @@ export const getAiChatAssistantMentionSearchResults = ({
   assistantDisplayName.toLowerCase().includes(query.trim().toLowerCase())
     ? [
         {
-          recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-          objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+          recordId: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+          objectNameSingular: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
           objectLabelSingular,
           objectLabelPlural,
           label: assistantDisplayName,

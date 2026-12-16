@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { type CallSyncFields } from 'src/logic-functions/types/call-sync-fields.type';
-import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
+import { getAlloCallExternalPartyName } from 'src/logic-functions/utils/get-allo-call-external-party-name.util';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 
@@ -31,18 +31,21 @@ const computeEndedAt = ({
   );
 };
 
-export const buildAlloCallTitleAndTimes = (
-  call: AlloCallCompletedEvent,
-): Pick<CallSyncFields, 'title' | 'startedAt' | 'endedAt'> => {
+export const buildAlloCallTitleAndTimes = ({
+  call,
+  personName,
+}: {
+  call: AlloCallCompletedEvent;
+  personName: string | null;
+}): Pick<CallSyncFields, 'title' | 'startedAt' | 'endedAt'> => {
   const startedAt = parseDate(call.startDate);
   const endedAt = computeEndedAt({
     startedAt,
     lengthInMinutes: call.lengthInMinutes,
   });
-  const externalParty = getAlloCallExternalParty(call);
 
   return {
-    title: `Call with ${externalParty.name ?? externalParty.number ?? 'unknown number'}`,
+    title: `Call with ${getAlloCallExternalPartyName({ call, personName }) ?? 'unknown number'}`,
     startedAt: startedAt?.toISOString() ?? null,
     endedAt: endedAt?.toISOString() ?? null,
   };
