@@ -1,0 +1,95 @@
+import { type RecordGqlOperationFilter } from 'twenty-shared/types';
+
+import { getRecordFilterRelationDependencies } from '@/object-record/record-filter/utils/getRecordFilterRelationDependencies';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
+
+const company = getMockObjectMetadataItemOrThrow('company');
+const person = getMockObjectMetadataItemOrThrow('person');
+const objectMetadataItemsByIdMap = new Map([
+  [company.id, company],
+  [person.id, person],
+]);
+
+const getCompanyDependencies = (filter: RecordGqlOperationFilter) =>
+  getRecordFilterRelationDependencies({
+    filter,
+    objectMetadataItem: company,
+    objectMetadataItemsByIdMap,
+  });
+
+describe('getRecordFilterRelationDependencies', () => {
+  it('subscribes once to a one-to-many target and tracks the fields its branches read', () => {
+    expect(
+      getCompanyDependencies({
+        or: [
+          {
+            people: {
+              city: { eq: 'Paris' },
+              updatedAt: { ltField: 'company.updatedAt' },
+            },
+          },
+          {
+            people: {
+              city: { eq: 'Lyon' },
+              createdAt: { gteField: 'deletedAt' },
+            },
+          },
+        ],
+      }),
+    ).toEqual({
+      sourceFields: new Set(['updatedAt']),
+      subscriptions: [
+        {
+          objectNameSingular: 'person',
+          filter: {
+            or: [{ city: { eq: 'Paris' } }, { city: { eq: 'Lyon' } }],
+          },
+          fields: new Set([
+            'company',
+            'companyId',
+            'city',
+            'updatedAt',
+            'createdAt',
+            'deletedAt',
+          ]),
+          sourceJoinColumns: new Set(),
+          targetJoinColumns: new Set(['companyId']),
+        },
+      ],
+    });
+  });
+
+  it('keeps the subscription unrestricted when one branch only compares fields', () => {
+    expect(
+      getCompanyDependencies({
+        or: [
+          { people: { city: { eq: 'Paris' } } },
+          { people: { updatedAt: { ltField: 'company.updatedAt' } } },
+        ],
+      }).subscriptions,
+    ).toMatchObject([{ objectNameSingular: 'person', filter: {} }]);
+  });
+
+  it('skips direct fields and relation IDs', () => {
+    expect(
+      getCompanyDependencies({
+        name: { like: '%Acme%' },
+        people: { is: 'NULL' },
+        accountOwnerId: { in: ['20202020-0000-4000-8000-000000000001'] },
+      }).subscriptions,
+    ).toEqual([]);
+  });
+
+  it('tracks the join column on the source of a many-to-one relation', () => {
+    const { sourceFields, subscriptions } = getRecordFilterRelationDependencies(
+      {
+        filter: { company: { name: { eq: 'Acme' } } },
+        objectMetadataItem: person,
+        objectMetadataItemsByIdMap,
+      },
+    );
+
+    expect(subscriptions[0].sourceJoinColumns).toEqual(new Set(['companyId']));
+    expect(sourceFields).toEqual(new Set(['company', 'companyId']));
+  });
+});
