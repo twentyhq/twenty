@@ -35,5 +35,9 @@ export const finishWhatsappHistoryImportChat = async ({
     progress: { status, error },
   });
 
+  console.log(
+    `[whatsapp] history run ${runId} conversation ${chatId}: ${status}${isDefined(error) ? ` (${error.code}: ${error.message})` : ''}`,
+  );
+
   return true;
 };

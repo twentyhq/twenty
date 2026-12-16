@@ -317,7 +317,7 @@ describe('buildCoreWorkflowFilterPredicate', () => {
         {
           fieldKey: CoreWorkflowFilterFieldKey.UPDATED_AT,
           operand: CoreWorkflowFilterOperand.IS_BETWEEN,
-          value: '{"start":"2026-08-30","end":"2026-08-31"}',
+          value: DATE_RANGE_FILTER_VALUE,
           timezone: 'Europe/Paris',
         },
       ]);

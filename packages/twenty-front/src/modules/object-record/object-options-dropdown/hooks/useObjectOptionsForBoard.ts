@@ -154,7 +154,7 @@ export const useObjectOptionsForBoard = ({
       )[0].position;
 
       const shouldShowFieldMetadataItem =
-        updatedFieldDefinition.isVisible === true;
+        updatedFieldDefinition.isVisible ?? false;
       const corresponingRecordField = isDefined(
         updatedFieldDefinition.recordFieldId,
       )

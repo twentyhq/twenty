@@ -1,5 +1,6 @@
 import { useStore } from 'jotai';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
@@ -8,13 +9,12 @@ import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selec
 import { useListenToObjectRecordOperationBrowserEvent } from '@/browser-event/hooks/useListenToObjectRecordOperationBrowserEvent';
 import { useAddInboxThread } from '@/inbox/hooks/useAddInboxThread';
 import { useHandleInboxThreadRecordOperation } from '@/inbox/hooks/useHandleInboxThreadRecordOperation';
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { useInboxThreadSyncStatus } from '@/inbox/hooks/useInboxThreadSyncStatus';
 import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
 import { useReloadInboxThreads } from '@/inbox/hooks/useReloadInboxThreads';
 import { inboxFavoriteThreadsSelector } from '@/inbox/states/selectors/inboxFavoriteThreadsSelector';
 import { inboxRecentThreadsLoadingSelector } from '@/inbox/states/selectors/inboxRecentThreadsLoadingSelector';
-import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
+import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { useListenToEventsForQuery } from '@/sse-db-event/hooks/useListenToEventsForQuery';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
@@ -23,18 +23,19 @@ import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 
 const INBOX_THREADS_LOAD_RETRY_DELAY_MS = 3000;
 
+const INBOX_THREADS_OPERATION_SIGNATURE = {
+  objectNameSingular: StandardObjectNameSingular.InboxThread,
+  variables: {},
+};
+
 export const InboxThreadSyncEffect = () => {
   const store = useStore();
-  const inboxNamesByLegacyName = useAtomStateValue(
-    inboxNamesByLegacyNameSelector,
-  );
   const { chatObjectMetadataItemId, isThreadSyncEnabled, canLoadChatThreads } =
     useInboxThreadSyncStatus();
-  const areFieldMetadataItemsLoaded =
-    useAtomFamilySelectorValue(
-      metadataStoreStatusFamilySelector,
-      'fieldMetadataItems',
-    ) === 'up-to-date';
+  const areFieldMetadataItemsLoaded = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
+    'fieldMetadataItems',
+  );
   const inboxRecentThreadsLoading = useAtomStateValue(
     inboxRecentThreadsLoadingSelector,
   );
@@ -74,13 +75,13 @@ export const InboxThreadSyncEffect = () => {
     let retryTimeoutId: number | undefined;
 
     const refreshUntilLoaded = async () => {
-      const agentChatThreads = await refreshRecentThreads();
+      const inboxThreads = await refreshRecentThreads();
 
       if (!isActive) {
         return;
       }
 
-      if (isDefined(agentChatThreads)) {
+      if (isDefined(inboxThreads)) {
         refreshShownInboxThreadList();
         return;
       }
@@ -110,17 +111,9 @@ export const InboxThreadSyncEffect = () => {
     store,
   ]);
 
-  const inboxThreadsOperationSignature = useMemo(
-    () => ({
-      objectNameSingular: inboxNamesByLegacyName.agentChatThread,
-      variables: {},
-    }),
-    [inboxNamesByLegacyName.agentChatThread],
-  );
-
   useListenToEventsForQuery({
-    queryId: 'agent-chat-thread-record-operations',
-    operationSignature: inboxThreadsOperationSignature,
+    queryId: 'inbox-thread-record-operations',
+    operationSignature: INBOX_THREADS_OPERATION_SIGNATURE,
     skip: !isThreadSyncEnabled,
     onSseReconnected: reloadThreads,
   });

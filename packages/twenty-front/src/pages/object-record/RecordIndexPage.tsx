@@ -1,3 +1,5 @@
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { areMetadataItemRelationsFullyLoadedFamilySelector } from '@/metadata-store/states/areMetadataItemRelationsFullyLoadedFamilySelector';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -8,6 +10,7 @@ import { PageContainer } from '@/ui/layout/page/components/PageContainer';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 import { isUndefined } from '@sniptt/guards';
 import { useParams } from 'react-router-dom';
 
@@ -23,6 +26,14 @@ export const RecordIndexPage = () => {
   const metadataStore = useAtomFamilyStateValue(
     metadataStoreState,
     'objectMetadataItems',
+  );
+
+  const areObjectViewsFullyLoaded = useAtomFamilySelectorValue(
+    areMetadataItemRelationsFullyLoadedFamilySelector,
+    {
+      metadataEntityKey: 'objectMetadataItems',
+      id: contextStoreCurrentObjectMetadataItemId ?? '',
+    },
   );
 
   const routeObjectMetadataItem = objectMetadataItems.find(
@@ -55,6 +66,15 @@ export const RecordIndexPage = () => {
 
   if (isUndefined(objectMetadataItem)) {
     return <RecordIndexSkeletonLoader />;
+  }
+
+  if (!areObjectViewsFullyLoaded) {
+    return (
+      <>
+        <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
+        <RecordIndexSkeletonLoader />
+      </>
+    );
   }
 
   if (workspaceSurface.type === 'side-panel') {

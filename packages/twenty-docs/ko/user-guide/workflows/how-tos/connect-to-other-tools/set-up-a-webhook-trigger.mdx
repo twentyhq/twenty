@@ -5,7 +5,7 @@ description: 외부 서비스에서 데이터를 받아 워크플로우를 트�
 
 웹훅 트리거는 고유한 URL로 데이터를 보내 외부 서비스가 워크플로우를 시작할 수 있게 합니다. 양식, 서드파티 앱 및 커스텀 통합과 연결하는 데 사용하세요.
 
-## 웹훅을 언제 사용할지
+## 웹훅을 언제 사용할지 {#when-to-use-webhooks}
 
 | 사용 사례      | 예시                    |
 | ---------- | --------------------- |
@@ -14,15 +14,15 @@ description: 외부 서비스에서 데이터를 받아 워크플로우를 트�
 | **커스텀 통합** | 사용자 앱 → Twenty 자동화    |
 | **노코드 도구** | Zapier, Make, n8n 연결  |
 
-## 단계별 설정
+## 단계별 설정 {#step-by-step-setup}
 
-### 1단계: 워크플로우 생성
+### 1단계: 워크플로우 생성 {#step-1-create-the-workflow}
 
 1. **설정 → 워크플로우**로 이동
 2. **+ 새 워크플로우**를 클릭
 3. 이름을 지정합니다(예: "웹사이트 폼 제출")
 
-### 2단계: 웹훅 트리거 구성
+### 2단계: 웹훅 트리거 구성 {#step-2-configure-the-webhook-trigger}
 
 1. 트리거 블록을 클릭하세요
 2. **웹훅**을 선택
@@ -32,7 +32,7 @@ description: 외부 서비스에서 데이터를 받아 워크플로우를 트�
    ```
 4. 이 URL을 복사하세요—외부 서비스에 필요합니다
 
-### 3단계: 예상 데이터 구조 정의
+### 3단계: 예상 데이터 구조 정의 {#step-3-define-expected-data-structure}
 
 **POST** 요청의 경우, 예상 본문 구조를 정의하세요:
 
@@ -51,7 +51,7 @@ description: 외부 서비스에서 데이터를 받아 워크플로우를 트�
 
 3. **저장**을 클릭하세요—이렇게 하면 이후 단계에서 사용할 수 있는 변수가 생성됩니다
 
-### 4단계: 액션 추가
+### 4단계: 액션 추가 {#step-4-add-actions}
 
 이제 웹훅 데이터를 사용하는 액션을 추가하세요:
 
@@ -68,7 +68,7 @@ description: 외부 서비스에서 데이터를 받아 워크플로우를 트�
 | 이메일 | `{{trigger.body.email}}`                 |
 | 회사  | `{{trigger.body.company}}` 기준으로 검색 또는 생성 |
 
-### 5단계: 웹훅 테스트
+### 5단계: 웹훅 테스트 {#step-5-test-the-webhook}
 
 활성화하기 전에 웹훅을 테스트하세요:
 
@@ -87,13 +87,13 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 3. 테스트 JSON 본문을 추가
 4. 전송하고 워크플로우 실행을 확인하세요.
 
-### 6단계: 활성화
+### 6단계: 활성화 {#step-6-activate}
 
 테스트가 완료되면 **활성화**를 클릭하여 워크플로우를 라이브로 전환하세요.
 
-## 다양한 데이터 구조 처리
+## 다양한 데이터 구조 처리 {#handling-different-data-structures}
 
-### 중첩 데이터
+### 중첩 데이터 {#nested-data}
 
 웹훅이 중첩 데이터를 보내는 경우:
 
@@ -109,7 +109,7 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 
 다음과 같이 참조: `{{trigger.body.contact.email}}`
 
-### 배열
+### 배열 {#arrays}
 
 데이터에 배열이 포함된 경우:
 
@@ -164,7 +164,7 @@ export const main = async (params: { items: any }) => {
 배열 처리에 대한 자세한 내용은 [Code 액션에서 배열 처리하기](/ko/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions)를 참조하세요.
 </Tip>
 
-## 관련 항목
+## 관련 항목 {#related}
 
 * [워크플로우 트리거](/ko/user-guide/workflows/capabilities/workflow-triggers)
 * [워크플로우 액션](/ko/user-guide/workflows/capabilities/workflow-actions)

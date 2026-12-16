@@ -43,12 +43,11 @@ export const SettingsAdminUserWorkspaceActions = ({
           startIcon={<IconEyeShare />}
           onClick={() => handleImpersonate(userId, workspace.id)}
           disabled={
-            impersonatingUserId !== null ||
-            workspace.allowImpersonation === false
+            impersonatingUserId !== null || !workspace.allowImpersonation
           }
           variant="outline"
         >
-          {workspace.allowImpersonation === false
+          {!workspace.allowImpersonation
             ? t`Impersonation is disabled for this workspace`
             : t`Impersonate`}
         </Button>

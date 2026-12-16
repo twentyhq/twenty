@@ -1,11 +1,12 @@
 import { Test } from '@nestjs/testing';
 
-import { AgentChatCancelSubscriberService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-cancel-subscriber.service';
-import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
-import { AgentChatStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-heartbeat.service';
-import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxCancelSubscriberService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-cancel-subscriber.service';
+import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
+import { InboxStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-heartbeat.service';
+import { InboxStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-recovery.service';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { AgentTurnStreamService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
+import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { getAgentHistoryRepositoryToken } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
@@ -23,22 +24,23 @@ const buildService = async ({
     providers: [
       AgentTurnStreamService,
       {
-        provide: getAgentHistoryRepositoryToken('agentChatThread'),
+        provide: getAgentHistoryRepositoryToken('inboxThread'),
         useValue: {},
       },
       {
-        provide: AgentChatEventPublisherService,
+        provide: InboxEventPublisherService,
         useValue: eventPublisherService,
       },
-      { provide: AgentChatCancelSubscriberService, useValue: {} },
-      { provide: AgentChatStreamHeartbeatService, useValue: {} },
-      { provide: AgentChatStreamRecoveryService, useValue: {} },
+      { provide: InboxCancelSubscriberService, useValue: {} },
+      { provide: InboxStreamHeartbeatService, useValue: {} },
+      { provide: InboxStreamRecoveryService, useValue: {} },
       { provide: AgentConversationWriterService, useValue: {} },
       {
         provide: AgentTurnRecorderService,
         useValue: { finish, recordUsage: jest.fn() },
       },
-      { provide: AgentChatThreadService, useValue: {} },
+      { provide: InboxThreadService, useValue: {} },
+      { provide: InboxThreadLastMessageTextService, useValue: {} },
     ],
   }).compile();
 
@@ -348,6 +350,53 @@ describe('AgentTurnStreamService streamTurn of a chat turn that only ran tools',
         error: expect.objectContaining({ code: 'NO_TEXT' }),
       }),
     );
+  });
+});
+
+describe('AgentTurnStreamService streamTurn of a chat turn whose stream was interrupted', () => {
+  it('fails the turn instead of keeping its partial reply as an answer', async () => {
+    const finish = jest.fn().mockResolvedValue(true);
+    const service = await buildService({ finish });
+
+    await streamPartsWithoutClaim({
+      service,
+      isBackgroundRun: false,
+      parts: [
+        ...REPLY_PARTS.slice(0, -1),
+        { type: 'finish', finishReason: 'interrupted', totalUsage: {} },
+      ],
+    });
+
+    expect(finish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: AgentTurnStatus.FAILED,
+        error: expect.objectContaining({ code: 'STREAM_INTERRUPTED' }),
+      }),
+    );
+  });
+
+  it('ends the stream with an error instead of a saved message', async () => {
+    const publish = jest.fn().mockResolvedValue(undefined);
+    const service = await buildService({
+      finish: jest.fn().mockResolvedValue(true),
+      eventPublisherService: { publish },
+    });
+
+    await streamPartsWithoutClaim({
+      service,
+      isBackgroundRun: false,
+      streamChannelId: 'run-channel-id',
+      parts: [
+        ...REPLY_PARTS.slice(0, -1),
+        { type: 'finish', finishReason: 'interrupted', totalUsage: {} },
+      ],
+    });
+
+    expect(publish.mock.lastCall?.[0].event).toEqual({
+      type: 'stream-error',
+      code: 'STREAM_INTERRUPTED',
+      message: 'The response was interrupted before it could finish.',
+    });
   });
 });
 

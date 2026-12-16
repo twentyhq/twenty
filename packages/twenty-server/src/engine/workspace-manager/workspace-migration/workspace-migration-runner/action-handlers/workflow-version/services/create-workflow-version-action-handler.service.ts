@@ -30,27 +30,35 @@ export class CreateWorkflowVersionActionHandlerService extends WorkspaceMigratio
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateWorkflowVersionAction>): Promise<FlatCreateWorkflowVersionAction> {
-    const { coreWorkflowId } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
-    });
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'workflowVersion',
-      });
-
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        applicationId: flatApplication.id,
-        coreWorkflowId,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { coreWorkflowId } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'workflowVersion',
+            });
+
+          return {
+            ...universalFlatEntity,
+            applicationId: flatApplication.id,
+            coreWorkflowId,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
+        },
+      }),
     };
   }
 
@@ -58,11 +66,11 @@ export class CreateWorkflowVersionActionHandlerService extends WorkspaceMigratio
     context: WorkspaceMigrationActionRunnerContext<FlatCreateWorkflowVersionAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

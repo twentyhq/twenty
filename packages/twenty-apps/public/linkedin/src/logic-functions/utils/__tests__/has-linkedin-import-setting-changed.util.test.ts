@@ -12,6 +12,7 @@ const hasChanged = (update: Partial<LinkedinSettings>) =>
 
 describe('hasLinkedinImportSettingChanged', () => {
   it.each<Partial<LinkedinSettings>>([
+    { importPolicy: 'ALL' },
     { importPolicy: 'CONTACTS_ONLY' },
     { contactAutoCreationPolicy: 'NONE' },
     { isNameMatchingEnabled: false },
@@ -20,11 +21,24 @@ describe('hasLinkedinImportSettingChanged', () => {
     expect(hasChanged(update)).toBe(true);
   });
 
-  it.each<Partial<LinkedinSettings>>([
-    {},
-    { importPolicy: 'ALL' },
-  ])('sees %o leave what gets imported as it is', (update) => {
-    expect(hasChanged(update)).toBe(false);
+  it.each<Partial<LinkedinSettings>>([{}, { importPolicy: 'SELECTED' }])(
+    'sees %o leave what gets imported as it is',
+    (update) => {
+      expect(hasChanged(update)).toBe(false);
+    },
+  );
+
+  it('ignores the selection while every conversation or every contact is imported', () => {
+    expect(
+      hasLinkedinImportSettingChanged({
+        previous: { ...DEFAULT_LINKEDIN_SETTINGS, importPolicy: 'ALL' },
+        next: {
+          ...DEFAULT_LINKEDIN_SETTINGS,
+          importPolicy: 'ALL',
+          selectedChats: [{ id: 'chat-1', name: 'Ada' }],
+        },
+      }),
+    ).toBe(false);
   });
 
   it('ignores the order and the names of the selected conversations', () => {

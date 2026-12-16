@@ -2,11 +2,11 @@ import { useCallback } from 'react';
 
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
-import { type FlatView } from '@/metadata-store/types/FlatView';
-import { type FlatViewGroup } from '@/metadata-store/types/FlatViewGroup';
+import { splitViewWithRelated } from '@/metadata-store/utils/splitViewWithRelated';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { usePerformViewEntityApiPersistOperation } from '@/views/hooks/internal/usePerformViewEntityApiPersistOperation';
 import { useViewsSideEffectsOnViewGroups } from '@/views/hooks/useViewsSideEffectsOnViewGroups';
+import { type ViewWithRelations } from '@/views/types/ViewWithRelations';
 import { useMutation } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { CrudOperationType } from 'twenty-shared/types';
@@ -66,27 +66,14 @@ export const usePerformViewApiPersist = () => {
             throw new Error(doNotTranslate('Failed to create view'));
           }
 
-          const {
-            __typename,
-            viewFields: _viewFields,
-            viewFieldGroups: _viewFieldGroups,
-            viewFilters: _viewFilters,
-            viewFilterGroups: _viewFilterGroups,
-            viewSorts: _viewSorts,
-            viewGroups,
-            ...flatView
-          } = newView;
+          const { flatViews, flatViewGroups } = splitViewWithRelated([
+            newView as ViewWithRelations,
+          ]);
 
-          addToDraft({ key: 'views', items: [flatView as FlatView] });
+          addToDraft({ key: 'views', items: flatViews });
 
           // The server auto-creates viewGroups for Kanban views (mainGroupByFieldMetadataId)
-          addToDraft({
-            key: 'viewGroups',
-            items: viewGroups.map(
-              ({ __typename: _viewGroupTypename, ...viewGroup }) =>
-                viewGroup as FlatViewGroup,
-            ),
-          });
+          addToDraft({ key: 'viewGroups', items: flatViewGroups });
         },
         operationType: CrudOperationType.CREATE,
       });

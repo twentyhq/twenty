@@ -10,7 +10,7 @@ import { RoleService } from 'src/engine/metadata-modules/role/role.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 
 const deleteRoleInputSchema = z.object({
-  roleId: z.uuid().describe('Id of the role to delete'),
+  id: z.uuid().describe('Id of the role to delete'),
 });
 
 @DefineTool({
@@ -37,7 +37,7 @@ export class DeleteRoleTool extends BaseTool<typeof deleteRoleInputSchema> {
     context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof deleteRoleInputSchema>): Promise<ToolOutput> {
     const deletedRole = await this.roleService.deleteRole({
-      roleId: input.roleId,
+      roleId: input.id,
       workspaceId,
       actingRoleIds: await this.rolePermissionsService.findRoleIds({
         authContext: authContext,

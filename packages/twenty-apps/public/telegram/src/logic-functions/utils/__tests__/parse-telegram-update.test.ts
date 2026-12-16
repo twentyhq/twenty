@@ -11,15 +11,6 @@ const parseText = (text: string | undefined) =>
   });
 
 describe('parseTelegramUpdate', () => {
-  it('reads the token of a connection link', () => {
-    expect(parseText('/start AbC_123-xyz')).toEqual({
-      kind: 'LINK_START',
-      chatId: 42,
-      user: USER,
-      token: 'AbC_123-xyz',
-    });
-  });
-
   it.each(['/disconnect', '/disconnect@TwentyBot', ' /disconnect now'])(
     'reads %j as a disconnect request',
     (text) => {
@@ -31,18 +22,21 @@ describe('parseTelegramUpdate', () => {
     },
   );
 
-  it.each(['/start', 'hello', '/start two words', '/disconnected', undefined])(
-    'reads %j as a plain message',
-    (text) => {
-      expect(parseText(text)).toEqual({
-        kind: 'MESSAGE',
-        chatId: 42,
-        user: USER,
-        messageId: 1,
-        text: text ?? '',
-      });
-    },
-  );
+  it.each([
+    '/start',
+    'hello',
+    '/start AbC_123-xyz',
+    '/disconnected',
+    undefined,
+  ])('reads %j as a plain message', (text) => {
+    expect(parseText(text)).toEqual({
+      kind: 'MESSAGE',
+      chatId: 42,
+      user: USER,
+      messageId: 1,
+      text: text ?? '',
+    });
+  });
 
   it('reads a thumbs up or down tapped under an answer', () => {
     expect(
@@ -73,6 +67,74 @@ describe('parseTelegramUpdate', () => {
     },
   );
 
+  it('reads the largest size of a photo and its caption', () => {
+    expect(
+      parseTelegramUpdate({
+        message: {
+          message_id: 7,
+          chat: PRIVATE_CHAT,
+          from: USER,
+          caption: ' Who is this? ',
+          photo: [
+            { file_id: 'small', file_size: 1000 },
+            { file_id: 'large', file_size: 90_000 },
+          ],
+        },
+      }),
+    ).toEqual({
+      kind: 'MESSAGE',
+      chatId: 42,
+      user: USER,
+      messageId: 7,
+      text: 'Who is this?',
+      attachment: {
+        telegramFileId: 'large',
+        fileName: 'photo.jpg',
+        mimeType: 'image/jpeg',
+        sizeBytes: 90_000,
+      },
+    });
+  });
+
+  it('reads a document sent without a caption', () => {
+    expect(
+      parseTelegramUpdate({
+        message: {
+          message_id: 8,
+          chat: PRIVATE_CHAT,
+          from: USER,
+          document: {
+            file_id: 'doc-1',
+            file_name: 'invoice.pdf',
+            mime_type: 'application/pdf',
+            file_size: 20_000,
+          },
+        },
+      }),
+    ).toMatchObject({
+      text: '',
+      attachment: {
+        telegramFileId: 'doc-1',
+        fileName: 'invoice.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 20_000,
+      },
+    });
+  });
+
+  it('ignores the caption of media it cannot read', () => {
+    expect(
+      parseTelegramUpdate({
+        message: {
+          message_id: 9,
+          chat: PRIVATE_CHAT,
+          from: USER,
+          caption: 'What does he say?',
+        },
+      }),
+    ).toMatchObject({ kind: 'MESSAGE', text: '', attachment: undefined });
+  });
+
   it('reads a user blocking the bot', () => {
     expect(
       parseTelegramUpdate({
@@ -85,6 +147,21 @@ describe('parseTelegramUpdate', () => {
     ).toEqual({ kind: 'BLOCKED', user: USER });
   });
 
+  it('ignores the notices Telegram sends after a login', () => {
+    const notice = { message_id: 1, chat: PRIVATE_CHAT, from: USER };
+
+    expect(
+      parseTelegramUpdate({
+        message: { ...notice, connected_website: 'twenty.example' },
+      }),
+    ).toBeUndefined();
+    expect(
+      parseTelegramUpdate({
+        message: { ...notice, write_access_allowed: {} },
+      }),
+    ).toBeUndefined();
+  });
+
   it('ignores messages outside a direct chat', () => {
     expect(
       parseTelegramUpdate({
@@ -92,7 +169,7 @@ describe('parseTelegramUpdate', () => {
           message_id: 1,
           chat: { id: -100, type: 'supergroup' },
           from: USER,
-          text: '/start token',
+          text: 'hello',
         },
       }),
     ).toBeUndefined();

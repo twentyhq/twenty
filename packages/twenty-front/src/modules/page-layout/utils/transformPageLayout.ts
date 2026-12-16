@@ -3,7 +3,8 @@ import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayout as PageLayoutGenerated } from '~/generated-metadata/graphql';
 
 export const transformPageLayout = (
-  pageLayout: PageLayoutGenerated,
+  pageLayout: Omit<PageLayoutGenerated, 'filters'> &
+    Pick<PageLayout, 'filters'>,
 ): PageLayout => {
   return {
     ...pageLayout,

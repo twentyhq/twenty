@@ -48,7 +48,6 @@ export const aiGraphqlApiExceptionHandler = (error: Error) => {
       case AiExceptionCode.CHAT_CHANNELS_UNAVAILABLE:
       case AiExceptionCode.CHAT_UPGRADE_IN_PROGRESS:
       case AiExceptionCode.THREAD_AWAITING_ANSWER:
-      case AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE:
       case AiExceptionCode.CHAT_CHANNEL_NOT_EMPTY:
       case AiExceptionCode.CHAT_CHANNEL_BUSY:
         throw new ConflictError(error);
@@ -59,6 +58,7 @@ export const aiGraphqlApiExceptionHandler = (error: Error) => {
       case AiExceptionCode.RUN_AGENT_NOT_ALLOWED:
       case AiExceptionCode.TOOL_CALL_RESOLUTION_FORBIDDEN:
       case AiExceptionCode.CHAT_CHANNEL_IS_STANDARD:
+      case AiExceptionCode.CHAT_CHANNEL_IS_FROM_APPLICATION:
       case AiExceptionCode.MODEL_NOT_ALLOWED_BY_DATA_POLICY:
         throw new ForbiddenError(error);
       case AiExceptionCode.AGENT_EXECUTION_FAILED:

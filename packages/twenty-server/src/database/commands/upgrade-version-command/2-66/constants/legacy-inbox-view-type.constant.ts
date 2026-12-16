@@ -1,0 +1,1 @@
+export const LEGACY_INBOX_VIEW_TYPE = 'INBOX';

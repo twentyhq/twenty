@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createSlackMessageTimestampSequence } from 'src/__tests__/utils/create-slack-message-timestamp-sequence.util';
 import { requireDefinedOrThrow } from 'src/__tests__/utils/require-defined-or-throw.util';
 import { setupSlackIntegrationTest } from 'src/__tests__/utils/setup-slack-integration-test.util';
-import { SLACK_ACCESS_DENIED_TEXT } from 'src/logic-functions/constants/slack-access-denied-text';
 import { SLACK_ASSISTANT_DEADLINE_ERROR } from 'src/logic-functions/constants/slack-assistant-deadline-error';
 import { SLACK_ASSISTANT_DEADLINE_FAILURE_TEXT } from 'src/logic-functions/constants/slack-assistant-deadline-failure-text';
 import { SLACK_ASSISTANT_EMPTY_RESPONSE_ERROR } from 'src/logic-functions/constants/slack-assistant-empty-response-error';
@@ -17,8 +16,13 @@ import { SLACK_ASSISTANT_INITIAL_STATUS } from 'src/logic-functions/constants/sl
 import { SLACK_MARKDOWN_BLOCK_MAX_LENGTH } from 'src/logic-functions/constants/slack-markdown-block-max-length';
 import { type SlackAssistantRequestStatus } from 'src/logic-functions/types/slack-assistant-request-status.type';
 import { slackAssistantWorkerHandler } from 'src/logic-functions/handlers/slack-assistant-worker-handler';
+import { buildSlackAccessDeniedText } from 'src/logic-functions/utils/build-slack-access-denied-text';
 import { getSlackThreadKvKey } from 'src/logic-functions/utils/get-slack-thread-kv-key';
 
+const SLACK_ACCOUNT_NOT_LINKED_TEXT = buildSlackAccessDeniedText({
+  reason: 'NOT_A_MEMBER',
+  slackAppSettingsUrl: undefined,
+});
 const CHANNEL_ID = 'C0WORKERTEST';
 const DIRECT_MESSAGE_CHANNEL_ID = 'D0WORKERTEST';
 const REQUESTER_USER_ID = 'U0REQUESTER';
@@ -750,14 +754,14 @@ describe('Slack assistant worker', () => {
     expect(appRuntime.agentRuns).toHaveLength(0);
     expect(botMessagesIn(CHANNEL_ID)).toEqual([
       expect.objectContaining({
-        markdownText: SLACK_ACCESS_DENIED_TEXT,
+        markdownText: SLACK_ACCOUNT_NOT_LINKED_TEXT,
         threadTimestamp: slackMessageTimestamp,
       }),
     ]);
     await expect(readRequest(request.id)).resolves.toEqual(
       expect.objectContaining({
         status: SLACK_ASSISTANT_REQUEST_STATUS.DECLINED,
-        responseText: SLACK_ACCESS_DENIED_TEXT,
+        responseText: SLACK_ACCOUNT_NOT_LINKED_TEXT,
       }),
     );
   });

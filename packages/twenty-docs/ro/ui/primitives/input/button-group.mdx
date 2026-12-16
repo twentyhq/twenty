@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ButtonGroupReference from '/snippets/ui/generated/input/button-group.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Oferiți unui grup un nume accesibil și plasați în interiorul acestuia butoanele asociate. Grupul unește marginile adiacente și poate aplica valori implicite pentru dimensiune, variantă și culoare. Butoanele își păstrează propriile opriri de tabulare.
 
 <StoryEmbed storyId="ui-input-button-buttongroup--display" title="Grup de butoane" height={100} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { IconCheckbox, IconNotes, IconTimelineEvent } from 'twenty-ui/icon';
@@ -29,13 +29,13 @@ export const ActivityActions = () => (
 );
 ```
 
-## Gestionarea stării
+## Gestionarea stării {#state-ownership}
 
 `ButtonGroup` coordonează aspectul, nu selecția. Nu are un mod de selecție controlat sau necontrolat. Fiecare buton primește propriul gestionar de acțiuni și propria stare a aplicației; consultați [exemplul de gestionare a stării pentru Button](/ro/ui/primitives/input/button#state-ownership) pentru comportamentul de încărcare.
 
 Pentru o alegere reciproc exclusivă, utilizați [RadioGroup](/ro/ui/primitives/input/radio-group), care gestionează selecția pentru controalele sale radio.
 
-## Precedența aspectului
+## Precedența aspectului {#appearance-precedence}
 
 Fiecare proprietate de aspect se rezolvă independent: proprietatea explicită a copilului, apoi valoarea implicită a grupului, apoi valoarea implicită a componentei. Acest lucru se aplică atât pentru Button, cât și pentru IconButton, inclusiv pentru un `IconButton size="xs"` explicit. Valorile implicite ajung la copii prin fragmente, învelișuri și ancore pentru tooltip.
 
@@ -64,11 +64,11 @@ export const ActivityActions = () => (
 
 <StoryEmbed storyId="ui-input-button-buttongroup--appearance-overrides" title="Aspect individual într-un grup de butoane" height={100} />
 
-## Controale detașate
+## Controale detașate {#detached-controls}
 
 Setați `attached={false}` pentru a păstra colțurile rotunjite ale fiecărui control și un spațiu de 2 px. Valorile implicite ale grupului se aplică în continuare prin intermediul wrapperelor și al ancorelor pentru indicii; proprietățile explicite ale elementelor copil au prioritate.
 
-## Controale încadrate
+## Controale încadrate {#framed-controls}
 
 Setați `framed` pentru a adăuga un fundal opac, o margine, o umbră ușoară, o umplere de 2 px și colțuri rotunjite concentrice. Cadrul funcționează cu controale atașate sau detașate și păstrează aspectul explicit al elementelor copil. Utilizați `size="xs"` pentru [IconButton](/ro/ui/components/input/icon-button) pentru acțiuni compacte de 20 px.
 
@@ -91,11 +91,11 @@ export const CompactRecordActions = () => (
 );
 ```
 
-## Actualizarea grupurilor existente
+## Actualizarea grupurilor existente {#updating-existing-groups}
 
 Înlocuiți `IconButtonGroup` și matricea sa `iconButtons` cu `ButtonGroup framed attached={false}` și elemente copil explicite. Înlocuiți `InsideButton` cu `LightIconButton size="xs"`. Fiecare buton își gestionează numele accesibil, gestionarul de acțiuni, starea dezactivată și indiciul opțional.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <ButtonGroupReference />
 

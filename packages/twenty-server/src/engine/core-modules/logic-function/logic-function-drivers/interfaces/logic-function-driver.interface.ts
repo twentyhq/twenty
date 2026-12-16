@@ -35,9 +35,10 @@ export type LogicFunctionExecuteParams = {
   context: LogicFunctionExecutionContext;
   env?: Record<string, string>;
   timeoutMs?: number;
+  proxiedOutboundHosts?: string[];
 };
 
-export type LogicFunctionInstallPrebuiltBundleParams = {
+export type LogicFunctionEnsureExecutorUpToDateParams = {
   flatLogicFunction: ExecutableFlatLogicFunction;
   flatApplication: FlatApplication;
 };
@@ -45,9 +46,11 @@ export type LogicFunctionInstallPrebuiltBundleParams = {
 export type LogicFunctionWarmUpParams = {
   flatLogicFunction: Pick<
     ExecutableFlatLogicFunction,
-    'id' | 'executorNamePrefix'
+    'id' | 'workspaceId' | 'executorNamePrefix'
   >;
   env?: Record<string, string>;
+  secretValues: string[];
+  proxiedOutboundHosts?: string[];
 };
 
 export type LogicFunctionTranspileParams = {
@@ -81,12 +84,11 @@ export interface LogicFunctionDriver {
   buildDependencies(
     params: BrowserDependenciesBuildParams,
   ): Promise<BrowserDependenciesBuildResult>;
-  installPrebuiltBundle(
-    params: LogicFunctionInstallPrebuiltBundleParams,
+  ensureExecutorUpToDate(
+    params: LogicFunctionEnsureExecutorUpToDateParams & {
+      isEgressProxyEnabled: boolean;
+    },
   ): Promise<void>;
-  getInstalledBundleChecksum(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): Promise<string | null>;
   warmUp(params: LogicFunctionWarmUpParams): Promise<void>;
   executeHttpRequest(request: HttpEgressRequest): Promise<HttpEgressResponse>;
 }

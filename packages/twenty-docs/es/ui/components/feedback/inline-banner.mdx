@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import InlineBannerReference from '/snippets/ui/generated/components/feedback/inline-banner.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `InlineBanner` combina [Banner](/es/ui/primitives/feedback/banner) con un diseño en línea redondeado y un icono decorativo de información. Comparte los contratos independientes de Banner para `status`, `variant`, `color`, `icon` y `action`. Su apariencia predeterminada es `soft` y su estado predeterminado es `info`.
 
 <StoryEmbed storyId="ui-feedback-inlinebanner--display" title="Banner en línea con una acción" height={130} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { InlineBanner } from 'twenty-ui/components/feedback';
@@ -66,7 +66,7 @@ El destino raíz es un `div`. Las props nativas, `className`, `style` y `ref` se
 
 Quien llama controla si se representa el banner y si se deben anunciar los cambios. Proporcione `role="status"` y `aria-live="polite"`, o un contenedor de región activa adecuado, cuando sea necesario. Status no asigna semántica de región activa. Asigne nombres a los controles de acción y marque los iconos personalizados decorativos con `aria-hidden`.
 
-## Migración
+## Migración {#migration}
 
 Reemplace `message` por `children`, `LeftIcon={Icon}` por `icon={<Icon />}` y la configuración de `button` por un nodo `action`. Use `InlineBanner.Action` para mantener el estilo de la acción alineado con el banner. Reemplace `variant="compact"` por `layout="compact"`; estándar es ahora el diseño predeterminado. Use `status="error"` para indicar un error o `color="red"` para una anulación de la paleta.
 

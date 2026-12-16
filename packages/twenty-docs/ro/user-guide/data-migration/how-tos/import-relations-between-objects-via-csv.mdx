@@ -5,13 +5,13 @@ description: Ghid complet, pas cu pas, pentru asocierea înregistrărilor în ti
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Acest ghid vă arată cum să importați relațiile dintre obiecte — de exemplu, să asociați Persoane la Companii sau Oportunități la Persoane.
 
 <Note>**Ce poate fi importat:** Doar relații de tip unu-la-mulți care indică către un singur tip de obiect. Relațiile care indică către mai multe tipuri de obiect (cum ar fi Notele care se leagă de Persoane ȘI Companii) nu sunt încă acceptate pentru import.</Note>
 
-## Înțelegerea relațiilor
+## Înțelegerea relațiilor {#understanding-relations}
 
 ### Ce este o relație "unu-la-mulți"?
 
@@ -23,7 +23,7 @@ Acest ghid vă arată cum să importați relațiile dintre obiecte — de exempl
 
 Partea "unu" este **părintele**. Partea "mulți" este **copilul**.
 
-### Relații obișnuite în Twenty
+### Relații obișnuite în Twenty {#common-relations-in-twenty}
 
 | Relație                 | Partea "unu" (părinte) | Partea "mulți" (copil) |
 | ----------------------- | ---------------------- | ---------------------- |
@@ -41,7 +41,7 @@ Partea "unu" este **părintele**. Partea "mulți" este **copilul**.
 * O companie → Multe persoane ✓ (Compania este părinte)
 * O persoană → Multe companii ✗ (Greșit — o persoană aparține unei singure companii)
 
-## Pasul 2: Importați mai întâi înregistrările părinte
+## Pasul 2: Importați mai întâi înregistrările părinte {#step-2-import-the-parent-records-first}
 
 Înregistrarea părinte (partea „unu”) trebuie să existe în Twenty înainte de a o putea referi.
 
@@ -71,7 +71,7 @@ Trebuie să faceți referire la înregistrarea părinte folosind un **identifica
 
 <Note>**Recomandat:** Folosiți `domain` pentru Companii și `email` pentru Persoane. Acestea sunt ușor de citit de către oameni și ușor de verificat în foaia de calcul.</Note>
 
-### Găsirea identificatorului
+### Găsirea identificatorului {#finding-the-identifier}
 
 Dacă aveți nevoie de `id`:
 
@@ -79,7 +79,7 @@ Dacă aveți nevoie de `id`:
 2. Exportul include coloana `id`
 3. Folosiți aceste ID-uri în fișierul cu înregistrări copil
 
-## Pasul 4: Verificați existența câmpului de relație
+## Pasul 4: Verificați existența câmpului de relație {#step-4-verify-the-relation-field-exists}
 
 Înainte de import, asigurați-vă că există câmpul de relație între obiectele dvs.
 
@@ -93,11 +93,11 @@ Dacă aveți nevoie de `id`:
    * Selectați tipul **Relație**
    * Alegeți obiectul părinte
 
-## Pasul 5: Pregătiți fișierul CSV
+## Pasul 5: Pregătiți fișierul CSV {#step-5-prepare-your-csv-file}
 
 Adăugați o coloană în CSV-ul obiectului copil care face referire la părinte folosind identificatorul său unic.
 
-### Exemplu: Persoane asociate cu Companii
+### Exemplu: Persoane asociate cu Companii {#example-people-linking-to-companies}
 
 **CSV-ul dvs. cu Persoane:**
 
@@ -110,7 +110,7 @@ Bob,Johnson,bob@techstart.io,Developer,https://techstart.io
 
 Coloana `companyDomain` face referire la domeniul companiei.
 
-### Cerințe de format
+### Cerințe de format {#format-requirements}
 
 | Identificator | Format                          | Exemplu                                |
 | ------------- | ------------------------------- | -------------------------------------- |
@@ -122,13 +122,13 @@ Coloana `companyDomain` face referire la domeniul companiei.
 Domeniile sunt normalizate înainte de potrivire: `https://www.acme.com`, `www.acme.com` şi `acme.com` toate se potrivesc cu Compania al cărei domeniu este `acme.com`.
 </Note>
 
-### Reguli importante
+### Reguli importante {#important-rules}
 
 1. **Potrivire exactă necesară** — valoarea trebuie să corespundă exact înregistrării părinte
 2. **Mapați doar UN identificator unic** — nu includeți atât `companyId`, cât și `companyDomain`
 3. **Sensibil la majuscule și minuscule** — cu excepția domeniilor și a adreselor de e-mail, `Acme` ≠ `acme`
 
-## Pasul 6: Încărcați și mapați relația
+## Pasul 6: Încărcați și mapați relația {#step-6-upload-and-map-the-relation}
 
 1. Navigați la obiectul copil (de ex., Persoane)
 2. Faceţi clic \*\* → **Importă [Object]** (de exemplu, **Importă Oameni**)
@@ -141,7 +141,7 @@ Domeniile sunt normalizate înainte de potrivire: `https://www.acme.com`, `www.a
 
 Twenty va lega automat fiecare înregistrare copil de părintele corespunzător.
 
-## Pasul 7: Verificați importul
+## Pasul 7: Verificați importul {#step-7-verify-the-import}
 
 După import:
 
@@ -149,7 +149,7 @@ După import:
 2. Verificați că câmpul de relație arată părintele corect (de ex., Companie)
 3. Deschideți o înregistrare părinte și verificați secțiunea de înregistrări asociate
 
-## Greșeli comune de evitat
+## Greșeli comune de evitat {#common-mistakes-to-avoid}
 
 | Greșeală                               | Problemă                                                                         | Soluție                                                                        |
 | -------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -159,7 +159,7 @@ După import:
 | **Înregistrări inexistente**           | Înregistrarea părinte nu există în Twenty                                        | Importați mai întâi înregistrările părinte sau verificați greșelile de tastare |
 | **Nepotrivire de majuscule/minuscule** | `ACME-01` în fișier dar `acme-01` în douăzeci (pentru un câmp unic personalizat) | Asigurați potrivirea exactă a majusculelor/minusculelor                        |
 
-## Legarea la membrii spațiului de lucru
+## Legarea la membrii spațiului de lucru {#linking-to-workspace-members}
 
 Când legați la membrii spațiului de lucru (echipa dvs.):
 
@@ -172,7 +172,7 @@ Follow up with client,john@yourcompany.com
 Review proposal,jane@yourcompany.com
 ```
 
-## Întrebări frecvente
+## Întrebări frecvente {#faq}
 
 <AccordionGroup>
   <Accordion title="Ce se întâmplă dacă înregistrarea mea părinte nu are un domeniu sau un email?">
@@ -214,7 +214,7 @@ Review proposal,jane@yourcompany.com
 Dacă obţineţi erori "nu au fost găsite", dar înregistrarea pare să existe, verificaţi Comanda Meniu → Vezi şterse [Object]. Este posibil ca părintele să fi fost șters logic.
 </Warning>
 
-## Depanare
+## Depanare {#troubleshooting}
 
 Aveți probleme? Verificați:
 

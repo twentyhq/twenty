@@ -155,6 +155,7 @@ export class ConnectionProviderLifecycleHookService {
     provider,
     workspaceId,
     accessToken,
+    idToken,
   }: {
     provider: Pick<
       ConnectionProviderEntity,
@@ -165,6 +166,7 @@ export class ConnectionProviderLifecycleHookService {
     >;
     workspaceId: string;
     accessToken: string;
+    idToken?: string | null;
   }): Promise<IdentifiedAccount | null> {
     const logicFunction = await this.resolveLogicFunction({
       hook: 'identifyAccount',
@@ -182,6 +184,7 @@ export class ConnectionProviderLifecycleHookService {
       connectionProviderId: provider.id,
       connectionProviderName: provider.name,
       accessToken,
+      idToken: idToken ?? undefined,
     };
 
     const data = await this.executeConnectionFlowHook({
@@ -209,14 +212,17 @@ export class ConnectionProviderLifecycleHookService {
     provider,
     workspaceId,
     callbackUrl,
+    reconnectingConnection,
   }: {
     provider: Pick<
       CustomConnectionProvider,
       'id' | 'name' | 'applicationId' | 'customConfig'
     >;
     workspaceId: string;
-    callbackUrl: string;
-  }): Promise<string> {
+  } & Pick<
+    AuthorizeConnectionPayload,
+    'callbackUrl' | 'reconnectingConnection'
+  >): Promise<string> {
     const logicFunction = await this.resolveLogicFunctionOrThrow({
       hook: 'authorize',
       logicFunctionUniversalIdentifier:
@@ -229,6 +235,7 @@ export class ConnectionProviderLifecycleHookService {
       connectionProviderId: provider.id,
       connectionProviderName: provider.name,
       callbackUrl,
+      ...(isDefined(reconnectingConnection) && { reconnectingConnection }),
     };
 
     const data = await this.executeConnectionFlowHook({

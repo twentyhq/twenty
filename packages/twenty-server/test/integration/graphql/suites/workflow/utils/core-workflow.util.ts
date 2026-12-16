@@ -400,3 +400,54 @@ export const deleteCoreWorkflows = async ({
     token,
   });
 };
+
+export const updateCoreWorkflow = async ({
+  input,
+  token,
+}: {
+  input: { coreWorkflowId: string; name?: string; isPrivate?: boolean };
+  token?: string;
+}): Promise<{ id: string }> => {
+  const { updateCoreWorkflow: coreWorkflow } =
+    await coreWorkflowGraphqlRequest<{ updateCoreWorkflow: { id: string } }>({
+      query: `
+        mutation UpdateCoreWorkflow($input: UpdateCoreWorkflowInput!) {
+          updateCoreWorkflow(input: $input) {
+            id
+          }
+        }
+      `,
+      variables: { input },
+      token,
+    });
+
+  return coreWorkflow;
+};
+
+export const testWorkflowCodeStep = async ({
+  coreWorkflowVersionId,
+  code,
+  token,
+}: {
+  coreWorkflowVersionId: string;
+  code: string;
+  token?: string;
+}): Promise<{ status: string }> => {
+  const { testWorkflowCodeStep: result } = await coreWorkflowGraphqlRequest<{
+    testWorkflowCodeStep: { status: string };
+  }>({
+    query: `
+      mutation TestWorkflowCodeStep($input: TestWorkflowCodeStepInput!) {
+        testWorkflowCodeStep(input: $input) {
+          status
+        }
+      }
+    `,
+    variables: {
+      input: { workflowVersionId: coreWorkflowVersionId, code, payload: {} },
+    },
+    token,
+  });
+
+  return result;
+};

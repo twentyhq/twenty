@@ -77,6 +77,7 @@ const renderContainer = ({
   sections: NamedNavigationMenuItem[];
 }) => {
   jest.mocked(useNavigationMenuContainerItems).mockReturnValue({
+    isItemReadable: () => true,
     topLevelItems: items,
     folderChildrenById: new Map(),
   });

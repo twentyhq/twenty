@@ -65,7 +65,11 @@ const WidgetVisibilitySettingsStory = () => {
   }
 
   return (
-    <WidgetVisibilitySettings pageLayoutId={PAGE_LAYOUT_ID} widget={widget} />
+    <WidgetVisibilitySettings
+      pageLayoutId={PAGE_LAYOUT_ID}
+      target={widget}
+      metadataName="pageLayoutWidget"
+    />
   );
 };
 

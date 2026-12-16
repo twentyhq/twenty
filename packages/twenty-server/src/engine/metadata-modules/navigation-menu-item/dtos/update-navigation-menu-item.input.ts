@@ -1,11 +1,14 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 
 import { Type } from 'class-transformer';
+import { GraphQLJSON } from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   IsBoolean,
   IsInt,
   IsNotEmpty,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
@@ -70,6 +73,11 @@ export class UpdateNavigationMenuItemInput {
   @Max(NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX)
   @Field(() => Int, { nullable: true })
   visibleItemLimit?: number | null;
+
+  @IsObject()
+  @IsOptional()
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 
   @IsBoolean()
   @IsOptional()

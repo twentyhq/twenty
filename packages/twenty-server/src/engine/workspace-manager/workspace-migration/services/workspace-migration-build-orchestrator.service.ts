@@ -1,5 +1,5 @@
-import { WorkspaceMigrationAgentChatChannelActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/agent-chat-channel/workspace-migration-agent-chat-channel-actions-builder.service';
-import { WorkspaceMigrationAgentChatChannelRoleActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/agent-chat-channel-role/workspace-migration-agent-chat-channel-role-actions-builder.service';
+import { WorkspaceMigrationInboxChannelActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/inbox-channel/workspace-migration-inbox-channel-actions-builder.service';
+import { WorkspaceMigrationInboxChannelRoleActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/inbox-channel-role/workspace-migration-inbox-channel-role-actions-builder.service';
 import { WorkspaceMigrationSettingsMenuItemActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/settings-menu-item/workspace-migration-settings-menu-item-actions-builder.service';
 import { WorkspaceMigrationWorkflowVersionActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/workflow-version/workspace-migration-workflow-version-actions-builder.service';
 import { WorkspaceMigrationWorkflowActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/workflow/workspace-migration-workflow-actions-builder.service';
@@ -47,6 +47,8 @@ import { WorkspaceMigrationLogicFunctionActionsBuilderService } from 'src/engine
 import { WorkspaceMigrationNavigationMenuItemActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/navigation-menu-item/workspace-migration-navigation-menu-item-actions-builder.service';
 import { WorkspaceMigrationObjectPermissionActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/object-permission/workspace-migration-object-permission-actions-builder.service';
 import { WorkspaceMigrationObjectActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/object/workspace-migration-object-actions-builder.service';
+import { WorkspaceMigrationPageLayoutFilterActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter/workspace-migration-page-layout-filter-actions-builder.service';
+import { WorkspaceMigrationPageLayoutFilterBindingActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service';
 import { WorkspaceMigrationPageLayoutTabActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-tab/workspace-migration-page-layout-tab-actions-builder.service';
 import { WorkspaceMigrationPageLayoutWidgetActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-widget/workspace-migration-page-layout-widget-actions-builder.service';
 import { WorkspaceMigrationPageLayoutActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout/workspace-migration-page-layout-actions-builder.service';
@@ -161,6 +163,8 @@ export class WorkspaceMigrationBuildOrchestratorService {
     workspaceMigrationPageLayoutActionsBuilderService: WorkspaceMigrationPageLayoutActionsBuilderService,
     workspaceMigrationPageLayoutWidgetActionsBuilderService: WorkspaceMigrationPageLayoutWidgetActionsBuilderService,
     workspaceMigrationPageLayoutTabActionsBuilderService: WorkspaceMigrationPageLayoutTabActionsBuilderService,
+    workspaceMigrationPageLayoutFilterActionsBuilderService: WorkspaceMigrationPageLayoutFilterActionsBuilderService,
+    workspaceMigrationPageLayoutFilterBindingActionsBuilderService: WorkspaceMigrationPageLayoutFilterBindingActionsBuilderService,
     workspaceMigrationRowLevelPermissionPredicateActionsBuilderService: WorkspaceMigrationRowLevelPermissionPredicateActionsBuilderService,
     workspaceMigrationRowLevelPermissionPredicateGroupActionsBuilderService: WorkspaceMigrationRowLevelPermissionPredicateGroupActionsBuilderService,
     workspaceMigrationRowLevelPermissionRuleActionsBuilderService: WorkspaceMigrationRowLevelPermissionRuleActionsBuilderService,
@@ -179,8 +183,8 @@ export class WorkspaceMigrationBuildOrchestratorService {
     workspaceMigrationWorkflowActionsBuilderService: WorkspaceMigrationWorkflowActionsBuilderService,
     workspaceMigrationWorkflowVersionActionsBuilderService: WorkspaceMigrationWorkflowVersionActionsBuilderService,
     workspaceMigrationSettingsMenuItemActionsBuilderService: WorkspaceMigrationSettingsMenuItemActionsBuilderService,
-    workspaceMigrationAgentChatChannelActionsBuilderService: WorkspaceMigrationAgentChatChannelActionsBuilderService,
-    workspaceMigrationAgentChatChannelRoleActionsBuilderService: WorkspaceMigrationAgentChatChannelRoleActionsBuilderService,
+    workspaceMigrationInboxChannelActionsBuilderService: WorkspaceMigrationInboxChannelActionsBuilderService,
+    workspaceMigrationInboxChannelRoleActionsBuilderService: WorkspaceMigrationInboxChannelRoleActionsBuilderService,
   ) {
     // Execution order: builders mutate optimisticAllFlatEntityMaps that downstream builders read, so do not reorder
     this.entityActionsBuilderTasksInExecutionOrder = [
@@ -298,8 +302,16 @@ export class WorkspaceMigrationBuildOrchestratorService {
         workspaceMigrationPageLayoutTabActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
+        ALL_METADATA_NAME.pageLayoutFilter,
+        workspaceMigrationPageLayoutFilterActionsBuilderService,
+      ),
+      createEntityActionsBuilderTask(
         ALL_METADATA_NAME.pageLayoutWidget,
         workspaceMigrationPageLayoutWidgetActionsBuilderService,
+      ),
+      createEntityActionsBuilderTask(
+        ALL_METADATA_NAME.pageLayoutFilterBinding,
+        workspaceMigrationPageLayoutFilterBindingActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.navigationMenuItem,
@@ -355,11 +367,11 @@ export class WorkspaceMigrationBuildOrchestratorService {
       ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.agentChatChannel,
-        workspaceMigrationAgentChatChannelActionsBuilderService,
+        workspaceMigrationInboxChannelActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.agentChatChannelRole,
-        workspaceMigrationAgentChatChannelRoleActionsBuilderService,
+        workspaceMigrationInboxChannelRoleActionsBuilderService,
       ),
     ];
   }
@@ -405,6 +417,7 @@ export class WorkspaceMigrationBuildOrchestratorService {
     buildOptions,
     fromToAllFlatEntityMaps,
     dependencyAllFlatEntityMaps,
+    workspaceAllFlatEntityMaps,
     additionalCacheDataMaps,
   }: WorkspaceMigrationOrchestratorBuildArgs): Promise<
     | WorkspaceMigrationOrchestratorFailedResult
@@ -444,6 +457,7 @@ export class WorkspaceMigrationBuildOrchestratorService {
         fromToAllFlatEntityMaps.flatFieldMetadataMaps?.from,
       fromFlatFieldMetadataOptionMaps:
         fromToAllFlatEntityMaps.flatFieldMetadataOptionMaps?.from,
+      workspaceFlatIndexMaps: workspaceAllFlatEntityMaps?.flatIndexMaps,
       buildOptions,
     });
 

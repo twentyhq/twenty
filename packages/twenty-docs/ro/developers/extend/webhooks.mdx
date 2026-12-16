@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Twenty trimite o solicitare HTTP POST către URL-ul tău ori de câte ori o înregistrare este creată, actualizată sau ștearsă. Toate tipurile de obiecte sunt acoperite, inclusiv obiectele personalizate.
 
-## Creați un webhook
+## Creați un webhook {#create-a-webhook}
 
 1. Mergeți la **Setări → Dezvoltatori → Webhook-uri**
 2. Faceți clic pe **Creează webhook**
@@ -22,13 +22,13 @@ Webhook-ul se activează imediat și începe să trimită notificări.
 
 <VimeoEmbed videoId="928786708" title="Crearea unui webhook" />
 
-### Gestionați webhook-urile
+### Gestionați webhook-urile {#manage-webhooks}
 
 **Editează**: Faceți clic pe webhook → Actualizați URL-ul → **Salvează**
 
 **Șterge**: Faceți clic pe webhook → **Șterge** → Confirmă
 
-## Evenimente
+## Evenimente {#events}
 
 Twenty trimite webhook-uri pentru aceste tipuri de evenimente:
 
@@ -40,7 +40,7 @@ Twenty trimite webhook-uri pentru aceste tipuri de evenimente:
 
 Toate tipurile de evenimente sunt trimise către URL-ul webhook-ului dvs. Filtrarea evenimentelor poate fi adăugată în versiunile viitoare.
 
-## Formatul payload-ului
+## Formatul payload-ului {#payload-format}
 
 Fiecare webhook trimite un HTTP POST cu un corp JSON:
 
@@ -69,25 +69,25 @@ Fiecare webhook trimite un HTTP POST cu un corp JSON:
 Răspundeți cu un **status HTTP 2xx** (200-299) pentru a confirma primirea. Răspunsurile non-2xx sunt înregistrate ca eșecuri de livrare.
 </Note>
 
-## Validarea Webhook-ului
+## Validarea Webhook-ului {#webhook-validation}
 
 Twenty semnează fiecare cerere webhook din motive de securitate. Validați semnăturile pentru a vă asigura că cererile sunt autentice.
 
-### Anteturi
+### Anteturi {#headers}
 
 | Antet                        | Descriere                  |
 | ---------------------------- | -------------------------- |
 | `X-Twenty-Webhook-Signature` | Semnătură HMAC SHA256      |
 | `X-Twenty-Webhook-Timestamp` | Marcaj temporal al cererii |
 
-### Pași de validare
+### Pași de validare {#validation-steps}
 
 1. Obțineți marcajul temporal din `X-Twenty-Webhook-Timestamp`
 2. Creați șirul: `{timestamp}:{JSON payload}`
 3. Calculați HMAC SHA256 folosind secretul webhook-ului dvs.
 4. Comparați cu `X-Twenty-Webhook-Signature`
 
-### Exemplu (Node.js)
+### Exemplu (Node.js) {#example-node-js}
 
 ```javascript
 const crypto = require("crypto");
@@ -109,7 +109,7 @@ const isValid = crypto.timingSafeEqual(
 );
 ```
 
-## Webhook-uri vs Fluxuri de lucru
+## Webhook-uri vs Fluxuri de lucru {#webhooks-vs-workflows}
 
 | Metodă                                     | Direcție | Caz de utilizare                                                                 |
 | ------------------------------------------ | -------- | -------------------------------------------------------------------------------- |

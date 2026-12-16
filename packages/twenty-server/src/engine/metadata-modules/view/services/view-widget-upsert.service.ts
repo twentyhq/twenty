@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
 import {
+  FieldMetadataType,
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
   ViewSortDirection,
-  ViewType,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
@@ -30,6 +30,7 @@ import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filte
 import { getDefaultViewFilterOperand } from 'src/engine/metadata-modules/flat-view-filter/utils/get-default-view-filter-operand.util';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
+import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
@@ -74,13 +75,6 @@ const EMPTY_SORT_OPS = {
   sortsToUpdate: [] as FlatViewSort[],
   sortsToRemove: [] as FlatViewSort[],
 };
-
-const ALLOWED_WIDGET_VIEW_TYPES: ViewType[] = [
-  ViewType.TABLE_WIDGET,
-  ViewType.KANBAN_WIDGET,
-  ViewType.LIST_WIDGET,
-  ViewType.CALENDAR_WIDGET,
-];
 
 @Injectable()
 export class ViewWidgetUpsertService {
@@ -176,10 +170,7 @@ export class ViewWidgetUpsertService {
       );
     }
 
-    const flatView = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: viewId,
-      flatEntityMaps: flatViewMaps,
-    });
+    const flatView = findFlatViewVisibleToCaller({ viewId, flatViewMaps });
 
     if (!isDefined(flatView)) {
       throw new ViewException(
@@ -200,12 +191,39 @@ export class ViewWidgetUpsertService {
     if (isDefined(input.view)) {
       if (
         isDefined(input.view.type) &&
-        !ALLOWED_WIDGET_VIEW_TYPES.includes(input.view.type)
+        !isRecordTableWidgetViewType(input.view.type)
       ) {
         throw new ViewException(
           t`Widget views must use a widget view type`,
           ViewExceptionCode.INVALID_VIEW_DATA,
         );
+      }
+
+      const groupByFieldMetadataId = input.view.mainGroupByFieldMetadataId;
+
+      if (
+        isDefined(groupByFieldMetadataId) &&
+        groupByFieldMetadataId !==
+          resolveEffectiveFlatEntityProperty({
+            metadataName: 'view',
+            flatEntity: flatView,
+            property: 'mainGroupByFieldMetadataId',
+          })
+      ) {
+        const groupByField = findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: groupByFieldMetadataId,
+          flatEntityMaps: flatFieldMetadataMaps,
+        });
+
+        if (
+          isDefined(groupByField) &&
+          groupByField.type !== FieldMetadataType.SELECT
+        ) {
+          throw new ViewException(
+            t`Widget group by field must be a select field`,
+            ViewExceptionCode.INVALID_VIEW_DATA,
+          );
+        }
       }
     }
 
@@ -561,6 +579,7 @@ export class ViewWidgetUpsertService {
         relationTargetFieldMetadataUniversalIdentifier: null,
         universalRelationScope: null,
         label: null,
+        conditionalAvailability: null,
         overrides: null,
         universalOverrides: null,
         isActive: true,

@@ -123,6 +123,65 @@ describe('upsertFieldsWidget', () => {
       expect(createdGroup!.name).toBe('Test Group');
     });
 
+    it('should keep the collapsed by default choice of a group until it is changed', async () => {
+      const groupId = uuidv4();
+      const fields = testSetup.viewFields.slice(0, 1).map((f, index) => ({
+        viewFieldId: f.id,
+        isVisible: true,
+        position: index,
+      }));
+      const group = { id: groupId, name: 'Collapsed Group', isVisible: true };
+
+      const findIsCollapsedByDefault = async () => {
+        const { data } = await findViewFieldGroups({
+          viewId: testSetup.viewId,
+          gqlFields: 'id isCollapsedByDefault',
+          expectToFail: false,
+        });
+
+        return data.getViewFieldGroups.find(
+          (g: { id: string }) => g.id === groupId,
+        )?.isCollapsedByDefault;
+      };
+
+      await upsertFieldsWidget({
+        expectToFail: false,
+        input: {
+          widgetId: testSetup.widgetId,
+          groups: [
+            { ...group, position: 0, isCollapsedByDefault: true, fields },
+          ],
+        },
+        gqlFields: VIEW_WITH_FIELDS_AND_GROUPS_GQL_FIELDS,
+      });
+
+      expect(await findIsCollapsedByDefault()).toBe(true);
+
+      await upsertFieldsWidget({
+        expectToFail: false,
+        input: {
+          widgetId: testSetup.widgetId,
+          groups: [{ ...group, position: 1, fields }],
+        },
+        gqlFields: VIEW_WITH_FIELDS_AND_GROUPS_GQL_FIELDS,
+      });
+
+      expect(await findIsCollapsedByDefault()).toBe(true);
+
+      await upsertFieldsWidget({
+        expectToFail: false,
+        input: {
+          widgetId: testSetup.widgetId,
+          groups: [
+            { ...group, position: 1, isCollapsedByDefault: false, fields },
+          ],
+        },
+        gqlFields: VIEW_WITH_FIELDS_AND_GROUPS_GQL_FIELDS,
+      });
+
+      expect(await findIsCollapsedByDefault()).toBe(false);
+    });
+
     it('should hard-delete groups not included in the input', async () => {
       const groupToDeleteId = uuidv4();
       const groupToKeepId = uuidv4();

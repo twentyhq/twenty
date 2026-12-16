@@ -5,9 +5,9 @@ description: Depanarea e-mailurilor lipsă în înregistrări.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Motive comune
+## Motive comune {#common-reasons}
 
-### 1. Sincronizarea inițială este încă în desfășurare
+### 1. Sincronizarea inițială este încă în desfășurare {#1-initial-sync-still-in-progress}
 
 Sincronizarea e-mailurilor necesită timp, în special pentru căsuțele poștale mari. Twenty importă e-mailuri cu aproximativ **400 de mesaje pe minut** (limitat de limitarea ratei a API-ului Gmail).
 
@@ -25,31 +25,31 @@ E-mailurile apar doar pe înregistrările existente de tip Persoană. Dacă cont
 
 **Soluție**: Accesați **Setări → Preferințe aplicații**, deschideți fila **Conturi**, selectați căsuța poștală și activați crearea automată a contactelor.
 
-### 3. E-mailurile interne sunt excluse
+### 3. E-mailurile interne sunt excluse {#3-internal-emails-are-excluded}
 
 E-mailurile dintre colegi (același domeniu de e-mail) nu sunt sincronizate în mod implicit pentru a menține confidențialitatea.
 
 **Soluție**: Acesta este comportamentul așteptat. Pentru a le include, activați **Sincronizare e-mailuri interne** în **Setări → Comunicare**. Acest lucru se aplică întregului spațiu de lucru.
 
-### 4. E-mailul provine de la un grup sau o listă de distribuție
+### 4. E-mailul provine de la un grup sau o listă de distribuție {#4-email-is-from-a-group-or-distribution-list}
 
 E-mailurile de grup și listele de distribuție sunt excluse de la sincronizare implicită.
 
 **Soluție**: Acesta este comportamentul așteptat. Pentru a le importa, dezactivați **Excludeți e-mailuri de grup** în setările cutiei poștale.
 
-### 5. Folderul nu este selectat pentru sincronizare
+### 5. Folderul nu este selectat pentru sincronizare {#5-folder-not-selected-for-sync}
 
 Dacă utilizați funcția Message Folder, unele foldere pot fi excluse.
 
 **Soluție**: Mergeți la **Setări → Preferințe aplicații**, deschideți fila **Conturi**, selectați căsuța poștală și verificați setările de sincronizare a dosarelor.
 
-### 6. Adresă de e-mail incorectă în înregistrare
+### 6. Adresă de e-mail incorectă în înregistrare {#6-wrong-email-address-on-record}
 
 Înregistrarea Persoană ar putea avea o adresă de e-mail diferită de cea utilizată în e-mail.
 
 **Soluție**: Adăugați adresa de e-mail corectă în înregistrarea Persoană.
 
-## Încă nu funcționează?
+## Încă nu funcționează? {#still-not-working}
 
 1. Încercați să deconectați și să reconectați căsuța poștală
 2. Contactați asistența dacă problemele persistă

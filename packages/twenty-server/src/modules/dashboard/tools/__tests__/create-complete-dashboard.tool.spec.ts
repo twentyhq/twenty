@@ -1,5 +1,5 @@
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { createCreateCompleteDashboardTool } from 'src/modules/dashboard/tools/create-complete-dashboard.tool';
+import { CreateCompleteDashboardTool } from 'src/modules/dashboard/tools/create-complete-dashboard.tool';
 
 const WORKSPACE_ID = '20202020-aaaa-4d02-bf25-6aeccf7ea419';
 const AUTH_CONTEXT = {
@@ -41,17 +41,27 @@ const buildDeps = ({ insert }: { insert: jest.Mock }) => {
   };
 };
 
-describe('createCreateCompleteDashboardTool', () => {
+const buildTool = (deps: ReturnType<typeof buildDeps>['deps']) =>
+  new CreateCompleteDashboardTool(
+    deps.pageLayoutToolService as never,
+    deps.pageLayoutService as never,
+    deps.pageLayoutTabService as never,
+    deps.pageLayoutWidgetService as never,
+    deps.workspaceOrmManager as never,
+    deps.recordPositionService as never,
+  );
+
+describe('CreateCompleteDashboardTool', () => {
   it('destroys the page layout when the permission-checked dashboard insert fails', async () => {
     const insert = jest.fn().mockRejectedValue(new Error('Permission denied'));
     const { deps, destroy } = buildDeps({ insert });
 
-    const tool = createCreateCompleteDashboardTool(deps, {
-      workspaceId: WORKSPACE_ID,
-      authContext: AUTH_CONTEXT,
-    });
+    const tool = buildTool(deps);
 
-    const result = await tool.execute({ title: 'Revenue' });
+    const result = await tool.execute({
+      input: { title: 'Revenue', tabTitle: 'Main', widgets: [] },
+      context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
+    });
 
     expect(result.success).toBe(false);
     expect(destroy).toHaveBeenCalledTimes(1);
@@ -66,12 +76,12 @@ describe('createCreateCompleteDashboardTool', () => {
     const insert = jest.fn().mockResolvedValue(undefined);
     const { deps, destroy } = buildDeps({ insert });
 
-    const tool = createCreateCompleteDashboardTool(deps, {
-      workspaceId: WORKSPACE_ID,
-      authContext: AUTH_CONTEXT,
-    });
+    const tool = buildTool(deps);
 
-    const result = await tool.execute({ title: 'Revenue' });
+    const result = await tool.execute({
+      input: { title: 'Revenue', tabTitle: 'Main', widgets: [] },
+      context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
+    });
 
     expect(result.success).toBe(true);
     expect(destroy).not.toHaveBeenCalled();

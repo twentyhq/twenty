@@ -115,6 +115,16 @@ describe('getRoleWithoutRowLevelPermissionRules', () => {
           buildFieldPermission({ id: 'team-field', groupId: 'team-group' }),
           buildFieldPermission({ id: 'object-field', groupId: null }),
         ],
+        rowLevelPermissionFieldPermissions: [
+          buildFieldPermission({
+            id: 'owner-rule-field',
+            groupId: 'owner-group',
+          }),
+          buildFieldPermission({
+            id: 'team-rule-field',
+            groupId: 'team-group',
+          }),
+        ],
       },
       shouldRemoveRule: (rule) => rule.id === 'owner',
     });
@@ -130,5 +140,8 @@ describe('getRoleWithoutRowLevelPermissionRules', () => {
       'team-field',
       'object-field',
     ]);
+    expect(
+      role.rowLevelPermissionFieldPermissions?.map(({ id }) => id),
+    ).toEqual(['team-rule-field']);
   });
 });

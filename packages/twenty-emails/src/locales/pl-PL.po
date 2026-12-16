@@ -246,8 +246,8 @@ msgstr "Hasło zaktualizowane"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Aktywuj ją ponownie w ciągu najbliższych {remainingDays} {dayOrDays}, a będziesz mógł kontynuować dokładnie tam, gdzie przerwałeś — każdy rekord, widok i ustawienie pozostaną na swoim miejscu."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Aktywuj ją ponownie w ciągu {remainingDays, plural, one {najbliższego # dnia} few {najbliższych # dni} many {najbliższych # dni} other {najbliższych # dnia}}, a będziesz kontynuować dokładnie tam, gdzie przerwano pracę — wszystkie rekordy, widoki i ustawienia będą dokładnie tam, gdzie zostały pozostawione."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

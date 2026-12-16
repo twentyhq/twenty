@@ -3,6 +3,9 @@ import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { fetchWithTimeout } from 'src/logic-functions/utils/fetch-with-timeout.util';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
+// A name made only of invisible code points would leave the tile blank
+const INVISIBLE_CODE_POINT_PATTERN = /\p{Default_Ignorable_Code_Point}/gu;
+
 export type WorkspaceBranding = {
   logo: Buffer | undefined;
   displayName: string | undefined;
@@ -40,7 +43,9 @@ export const getWorkspaceBranding = async (): Promise<WorkspaceBranding> => {
 
     const logoUrl = queryResult.currentWorkspace?.logo;
     const displayName = queryResult.currentWorkspace?.displayName
-      ?.replace(/\s+/gu, ' ')
+      ?.normalize('NFC')
+      .replace(INVISIBLE_CODE_POINT_PATTERN, '')
+      .replace(/\s+/gu, ' ')
       .trim();
 
     return {

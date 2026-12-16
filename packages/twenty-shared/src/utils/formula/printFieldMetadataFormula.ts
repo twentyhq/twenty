@@ -1,7 +1,6 @@
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { type FieldMetadataFormula } from '@/types/FieldMetadataFormula';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
-import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
-import { printExpressionNode } from '@/expression/utils/printExpressionNode';
+import { printStoredExpressionTree } from '@/utils/expression/printStoredExpressionTree';
 import { getFieldMetadataFormulaCurrencyCodeExpression } from '@/utils/formula/getFieldMetadataFormulaCurrencyCodeExpression';
 import { getFieldMetadataFormulaExpression } from '@/utils/formula/getFieldMetadataFormulaExpression';
 import { getFieldMetadataFormulaTree } from '@/utils/formula/getFieldMetadataFormulaTree';
@@ -12,12 +11,9 @@ export const printFieldMetadataFormula = ({
   fields,
 }: {
   formula?: Partial<FieldMetadataFormula> | null;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): { expression?: string; currencyCodeExpression?: string } => {
-  const printField = buildExpressionFieldPrinter({ fields });
-  const tree = getFieldMetadataFormulaTree({ formula });
-
-  if (!isDefined(tree)) {
+  if (!isDefined(getFieldMetadataFormulaTree({ formula }))) {
     return {
       expression: getFieldMetadataFormulaExpression({ formula }),
       currencyCodeExpression: getFieldMetadataFormulaCurrencyCodeExpression({
@@ -26,15 +22,11 @@ export const printFieldMetadataFormula = ({
     };
   }
 
-  const currencyCodeTree = getFieldMetadataFormulaTree({
-    formula,
-    isCurrencyCode: true,
-  });
-
   return {
-    expression: printExpressionNode({ node: tree, printField }),
-    currencyCodeExpression: isDefined(currencyCodeTree)
-      ? printExpressionNode({ node: currencyCodeTree, printField })
-      : undefined,
+    expression: printStoredExpressionTree({ tree: formula?.tree, fields }),
+    currencyCodeExpression: printStoredExpressionTree({
+      tree: formula?.currencyCodeTree,
+      fields,
+    }),
   };
 };

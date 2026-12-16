@@ -3,6 +3,7 @@ export type IdentifyAccountPayload = {
   connectionProviderName: string;
   // Provisional token from the code exchange, persisted only once the account is accepted.
   accessToken: string;
+  idToken?: string;
 };
 
 export type IdentifiedAccount = {

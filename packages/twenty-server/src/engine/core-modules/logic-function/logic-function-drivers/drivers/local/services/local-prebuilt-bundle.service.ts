@@ -15,7 +15,7 @@ import {
   getLocalInstalledChecksumPath,
   getLocalPrebuiltBundleDir,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/get-local-prebuilt-bundle-paths.util';
-import { type LogicFunctionInstallPrebuiltBundleParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
+import { type LogicFunctionEnsureExecutorUpToDateParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import {
   LogicFunctionException,
@@ -32,7 +32,7 @@ export class LocalPrebuiltBundleService {
   async installPrebuiltBundle({
     flatLogicFunction,
     flatApplication,
-  }: LogicFunctionInstallPrebuiltBundleParams): Promise<void> {
+  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
     if (!isNonEmptyString(flatLogicFunction.checksum)) {
       throw new LogicFunctionException(
         `Cannot install prebuilt bundle for function '${flatLogicFunction.id}' without a checksum`,
@@ -41,6 +41,12 @@ export class LocalPrebuiltBundleService {
     }
 
     const checksum = flatLogicFunction.checksum;
+
+    if (
+      (await this.getInstalledBundleChecksum(flatLogicFunction)) === checksum
+    ) {
+      return;
+    }
 
     await this.cacheLockService.withLock(
       async () => {
@@ -88,7 +94,7 @@ export class LocalPrebuiltBundleService {
     );
   }
 
-  async getInstalledBundleChecksum(
+  private async getInstalledBundleChecksum(
     flatLogicFunction: FlatLogicFunction,
   ): Promise<string | null> {
     try {

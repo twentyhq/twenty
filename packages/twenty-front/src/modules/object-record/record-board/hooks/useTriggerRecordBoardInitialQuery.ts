@@ -84,7 +84,13 @@ export const useTriggerRecordBoardInitialQuery = () => {
       };
 
       const recordIndexGroupsRecordsGroupByLazyQueryResult =
-        await executeRecordIndexGroupsRecordsLazyGroupBy();
+        await executeRecordIndexGroupsRecordsLazyGroupBy().catch(
+          (error: unknown) => {
+            cleanStateBeforeExit();
+
+            throw error;
+          },
+        );
 
       if (!isDefined(recordIndexGroupsRecordsGroupByLazyQueryResult)) {
         cleanStateBeforeExit();

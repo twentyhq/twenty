@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TabsReference from '/snippets/ui/generated/navigation/tabs.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Tabs` conecta cada pestaña con un panel de contenido relacionado mediante un `value` compartido. Mantén los valores únicos dentro de una raíz. Usa [TabButton](/es/ui/components/navigation/tab-button) para enlaces de ruta y acciones adyacentes.
 
 <StoryEmbed storyId="ui-navigation-tabs--display" title="Ejemplo de pestañas" height={160} />
 
-## "Uso"
+## "Uso" {#usage}
 
 Usa `defaultValue` para establecer la selección inicial. La raíz gestiona los cambios posteriores.
 
@@ -38,7 +38,7 @@ export const RecordTabs = () => (
 
 `Tabs.Tab` acepta `startIcon`, `endIcon`, `badge` y un `size` de `compact`, `sm` o `md` (el valor predeterminado es `sm`). Las propiedades restantes conservan el contrato de Base UI instalado. Los valores no se limitan a cadenas ni números. Los valores de referencia deben usar la misma identidad en su pestaña, panel y raíz. Un valor de raíz de `null` no selecciona ningún panel.
 
-### Pestañas compactas
+### Pestañas compactas {#compact-tabs}
 
 Use `size="compact"` en cada pestaña para controles de entrada/salida cortos dentro de una tarjeta. Las pestañas compactas tienen una altura mínima de fila de 24px, texto pequeño y relleno de contenido de 4px a cada lado. Los tamaños existentes `sm` y `md` mantienen su altura mínima de 40px. Las pestañas compactas usan el mismo indicador, anillo de enfoque y activación mediante teclado que los otros tamaños.
 
@@ -60,7 +60,7 @@ export const ToolCallTabs = () => (
 
 <StoryEmbed storyId="ui-navigation-tabs--compact" title="Pestañas compactas de entrada y salida" height={110} />
 
-## Anatomía
+## Anatomía {#anatomy}
 
 Coloca las pestañas y un indicador opcional dentro de `Tabs.List`. Coloca sus paneles junto a la lista, todos dentro del mismo `Tabs.Root`.
 
@@ -88,7 +88,7 @@ Cuando proporciones un `id` personalizado en `Tabs.Panel`, establece `aria-contr
 
 Añade un `Tabs.Indicator` cuando quieras el subrayado activo. `List` no inserta un indicador.
 
-## Estado controlado y detalles de eventos
+## Estado controlado y detalles de eventos {#controlled-state-and-event-details}
 
 Pasa `value` y actualízalo con `onValueChange` para gestionar la selección. La devolución de llamada recibe el valor siguiente y los detalles del evento de Base UI, incluidos el `event`, `reason`, `activationDirection` y `cancel()`, que lo originaron.
 
@@ -142,7 +142,7 @@ export const ProtectedTabs = () => (
 );
 ```
 
-## Activación con teclado, orientación y dirección
+## Activación con teclado, orientación y dirección {#keyboard-activation-orientation-and-direction}
 
 `Tabs.List` usa la activación manual de forma predeterminada (`activateOnFocus={false}`). Las teclas de flecha mueven el foco; Intro o Espacio activan la pestaña enfocada. Establece `activateOnFocus` para seleccionar una pestaña cuando el foco del teclado llegue a ella. Ambas políticas funcionan con estado controlado y no controlado.
 
@@ -170,15 +170,15 @@ Las listas horizontales usan Izquierda y Derecha; las listas verticales usan Arr
 
 Usa [DirectionProvider](/es/ui/primitives/layout/direction-provider) para la dirección del teclado RTL y `dir="rtl"` en la raíz para el diseño. Establece `orientation="vertical"` en `Root` para una lista y un indicador verticales.
 
-## Ciclo de vida del panel
+## Ciclo de vida del panel {#panel-lifetime}
 
 Usa `keepMounted` cuando el contenido de los paneles deba conservar su estado mientras está inactivo. Los paneles inactivos montados permanecen ocultos y no ocupan espacio de diseño.
 
-## Diseño del panel
+## Diseño del panel {#panel-layout}
 
 `Panel` ocupa el espacio que deja la lista y puede reducirse por debajo de su contenido en ambos ejes, por lo que se mantiene dentro de una raíz de altura fija. Para desplazar su contenido, establece `overflow: auto` en el panel o en un elemento secundario que lo ocupe, como un elemento secundario `flex: 1` de un panel flex de columna.
 
-## Propiedades nativas, composición de renderizado y referencias
+## Propiedades nativas, composición de renderizado y referencias {#native-props-render-composition-and-refs}
 
 Las cinco partes conservan las propiedades nativas, los controladores de eventos, las referencias y la composición de `render` de Base UI. Sus `className` y `style` también pueden ser funciones del estado de la parte. Los elementos predeterminados son un `div` para Root, List y Panel, un `button` para Tab y un `span` para Indicator. Las referencias apuntan a los elementos renderizados reales.
 
@@ -213,7 +213,7 @@ export const ComposedTabs = () => {
 
 Mantén `nativeButton` coherente con el elemento compuesto para una pestaña. Usa `nativeButton={false}` para un elemento interactivo personalizado que no sea un botón nativo y reenvíe las propiedades y la referencia proporcionadas. Un ancla de ruta pertenece a `TabButton`, donde la ruta gestiona la navegación y `aria-current`.
 
-## Énfasis visual
+## Énfasis visual {#visual-emphasis}
 
 Usa `highlighted` en `Tabs.Tab` para resaltar visualmente su contenido de forma independiente de la selección, por ejemplo, cuando su configuración está abierta. La selección sigue estando controlada por `Tabs.Root`.
 
@@ -223,7 +223,7 @@ La referencia generada incluye las propiedades públicas de cada parte. Los tipo
 
 <TabsReference />
 
-## Migración
+## Migración {#migration}
 
 Añade un `Tabs.Indicator` explícito a las listas que deban conservar el subrayado activo. Elimina los indicadores duplicados de las composiciones que antes dependían de que `List` insertara uno. Mantén los enlaces de ruta, los controles de creación y los controles de desbordamiento fuera de `Tabs.List`, cuyos elementos secundarios seleccionan paneles relacionados.
 

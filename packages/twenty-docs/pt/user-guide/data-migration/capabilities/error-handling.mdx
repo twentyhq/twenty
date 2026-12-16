@@ -5,11 +5,11 @@ description: Revise e corrija os erros de importação diretamente na IU antes d
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Validação pré-importação
+## Validação pré-importação {#pre-import-validation}
 
 Depois de carregar o seu ficheiro e mapear os campos, o Twenty valida os seus dados **antes** de os importar. Isto permite detetar e corrigir erros sem afetar os seus dados existentes.
 
-## Como Funciona
+## Como Funciona {#how-it-works}
 
 1. **Carregue** o seu ficheiro CSV
 2. **Mapeie** as suas colunas para os campos do Twenty
@@ -19,7 +19,7 @@ Depois de carregar o seu ficheiro e mapear os campos, o Twenty valida os seus da
 
 <VimeoEmbed videoId="1145273857" title="Demonstração em vídeo" />
 
-## Apresentação de erros
+## Apresentação de erros {#error-display}
 
 As linhas com erros são destacadas em **amarelo**. Pode:
 
@@ -28,9 +28,9 @@ As linhas com erros são destacadas em **amarelo**. Pode:
 
 Esta edição em linha poupa tempo — não é necessário voltar à sua folha de cálculo, corrigir os erros e voltar a carregar.
 
-## Tipos de erro comuns
+## Tipos de erro comuns {#common-error-types}
 
-### Valores duplicados
+### Valores duplicados {#duplicate-values}
 
 **Causa**: Um campo único (email, domínio) já existe no Twenty ou aparece duas vezes no seu ficheiro.
 
@@ -41,7 +41,7 @@ Esta edição em linha poupa tempo — não é necessário voltar à sua folha d
 
 Consulte [Restrições de unicidade](/pt/user-guide/data-migration/capabilities/uniqueness-constraints) para mais detalhes sobre como a unicidade é aplicada.
 
-### Formato inválido
+### Formato inválido {#invalid-format}
 
 **Causa**: Os dados não correspondem ao formato esperado (por exemplo, email inválido, formato de data incorreto).
 
@@ -49,13 +49,13 @@ Consulte [Restrições de unicidade](/pt/user-guide/data-migration/capabilities/
 
 Consulte [Mapeamento de Campos](/pt/user-guide/data-migration/capabilities/field-mapping) para o formato esperado de cada tipo de campo.
 
-### Campos obrigatórios ausentes
+### Campos obrigatórios ausentes {#missing-required-fields}
 
 **Causa**: Um campo obrigatório está vazio.
 
 **Correção**: Introduza um valor no campo obrigatório ou remova a linha.
 
-### Relação não encontrada
+### Relação não encontrada {#relation-not-found}
 
 **Causa**: O registo referenciado não existe (por exemplo, um domínio de Empresa que não foi importado).
 
@@ -66,7 +66,7 @@ Consulte [Mapeamento de Campos](/pt/user-guide/data-migration/capabilities/field
 
 Consulte [Importar relações](/pt/user-guide/data-migration/capabilities/import-relations) para conhecer a ordem correta de importação e como ligar registos.
 
-## Dicas para reduzir erros
+## Dicas para reduzir erros {#tips-for-fewer-errors}
 
 1. **Baixe o modelo** para ver o formato esperado antes de importar o seu arquivo
 2. **Limpe os seus dados** primeiro na folha de cálculo

@@ -1,7 +1,7 @@
 import {
-  type Experimental_EvaluationModelV4Answer,
-  type Experimental_EvaluationModelV4CallOptions,
-  type Experimental_EvaluationModelV4Result,
+  type Experimental_DecisionModelV4Answer,
+  type Experimental_DecisionModelV4CallOptions,
+  type Experimental_DecisionModelV4Result,
   type LanguageModelV4CallOptions,
 } from '@ai-sdk/provider';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
@@ -21,10 +21,10 @@ const createRealmIndependentRecord = <TRecord extends object>(
 
 const createReplyEvaluation = (
   probability: number,
-): Experimental_EvaluationModelV4Result => ({
+): Experimental_DecisionModelV4Result => ({
   answers: createRealmIndependentRecord({
     shouldAssistantReply:
-      createRealmIndependentRecord<Experimental_EvaluationModelV4Answer>({
+      createRealmIndependentRecord<Experimental_DecisionModelV4Answer>({
         type: 'boolean',
         probability,
       }),
@@ -42,7 +42,7 @@ export const configureChatParticipationModels = () => {
     languageModelCalls.push(options);
 
     return {
-      content: [{ type: 'text', text: 'Ada answered the message.' }],
+      content: [{ type: 'text', text: 'Marcel answered the message.' }],
       finishReason: { unified: 'stop', raw: undefined },
       usage: {
         inputTokens: {
@@ -61,8 +61,8 @@ export const configureChatParticipationModels = () => {
     model: languageModel,
   };
   const evaluate = jest.fn<
-    Promise<Experimental_EvaluationModelV4Result>,
-    [Experimental_EvaluationModelV4CallOptions]
+    Promise<Experimental_DecisionModelV4Result>,
+    [Experimental_DecisionModelV4CallOptions]
   >(async () => createReplyEvaluation(0.8));
   const registeredEvaluationModel: RegisteredAiEvaluationModel = {
     modelId: JEV_MODEL_ID,
@@ -73,7 +73,7 @@ export const configureChatParticipationModels = () => {
       provider: 'typesafe-ai',
       modelId: JEV_MODEL_ID,
       supportedQuestionTypes: ['boolean'],
-      doEvaluate: evaluate,
+      doDecide: evaluate,
     },
   };
   const spies = [

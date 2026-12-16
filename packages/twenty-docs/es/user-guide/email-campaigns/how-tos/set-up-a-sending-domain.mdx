@@ -5,7 +5,7 @@ description: Verifica tu dominio para poder enviar campañas desde tu propia dir
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Las campañas proceden de una dirección de tu dominio, como `news@yourcompany.com`. Antes de que Twenty pueda enviar desde él, Gmail, Outlook y otros proveedores necesitan comprobar que eres el propietario del dominio. Añade esa prueba como registros DNS donde administras tu dominio.
 
@@ -21,14 +21,14 @@ Crearás la dirección en Twenty, añadirás los registros DNS y luego los verif
   Twenty lo sugiere solo cuando aún no tienes uno.
 </Note>
 
-## Antes de empezar
+## Antes de empezar {#before-you-start}
 
 Antes de empezar, asegúrate de tener:
 
 * **Acceso a tu proveedor de DNS**: la empresa donde administras los registros de tu dominio, como Cloudflare, GoDaddy o Namecheap. No siempre es la empresa a la que compraste el dominio.
 * **El permiso de configuración del espacio de trabajo** en Twenty.
 
-## Parte 1: Crear la dirección en Twenty
+## Parte 1: Crear la dirección en Twenty {#part-1-create-the-address-in-twenty}
 
 El dominio de envío procede de un canal de correo electrónico. Si ya configuraste una bandeja de entrada compartida en Twenty, el dominio ya está ahí. Pasa a la parte 2.
 
@@ -52,7 +52,7 @@ Twenty abre el canal. Desplázate hasta **Dominio de envío**. Muestra los regis
   ya se está utilizando en otro lugar.
 </Note>
 
-## Parte 2: Comprender los registros
+## Parte 2: Comprender los registros {#part-2-understand-the-records}
 
 | Grupo                                   | Registros                                                                                                       | Qué hace                                                                                                                                                                     |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@ Añade todos los registros que muestra Twenty. Gmail, Yahoo y Outlook rechazan e
   los proveedores tratan dos registros DMARC como si no tuvieras ninguno.
 </Warning>
 
-## Parte 3: Añadir los registros en tu proveedor de DNS
+## Parte 3: Añadir los registros en tu proveedor de DNS {#part-3-add-the-records-at-your-dns-provider}
 
 Para cada registro, añade una entrada nueva en tu proveedor de DNS y copia estos valores de Twenty:
 
@@ -111,7 +111,7 @@ Sigue las instrucciones de tu proveedor y usa los valores de Twenty:
 
 Si tu proveedor no aparece en la lista, busca **DNS**, **registros DNS**, **editor de zona** o **DNS avanzado** en la configuración de tu dominio.
 
-## Parte 4: Verificar
+## Parte 4: Verificar {#part-4-verify}
 
 Twenty comprueba tus registros cada hora. Para comprobarlos ahora, haz clic en **Comprobar verificación** en **Dominio de envío**.
 
@@ -121,7 +121,7 @@ Los cambios de DNS suelen aplicarse en una hora, pero algunos proveedores tardan
 
 La fila **Política DMARC** siempre muestra **No configurada**. Es normal: Twenty sugiere el registro, pero no lo comprueba.
 
-## Solución de Problemas
+## Solución de Problemas {#troubleshooting}
 
 <Accordion title="El dominio permanece pendiente durante horas">
   Abre tu proveedor de DNS y compara cada **Nombre** con el valor de Twenty.

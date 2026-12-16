@@ -6,11 +6,11 @@ description: Revizuiți și corectați erorile de import direct în UI înainte 
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Validare înainte de import
+## Validare înainte de import {#pre-import-validation}
 
 După ce încărcați fișierul și mapați câmpurile, Twenty vă validează datele **înainte** de import. Acest lucru vă permite să depistați și să corectați erorile fără a afecta datele existente.
 
-## Cum Funcționează
+## Cum Funcționează {#how-it-works}
 
 1. **Încărcați** fișierul CSV
 2. **Mapați** coloanele la câmpurile Twenty
@@ -20,7 +20,7 @@ După ce încărcați fișierul și mapați câmpurile, Twenty vă validează da
 
 <VimeoEmbed videoId="1145273857" title="Demonstrație video" />
 
-## Afișarea erorilor
+## Afișarea erorilor {#error-display}
 
 Rândurile cu probleme sunt evidențiate cu **galben**. Puteți:
 
@@ -29,9 +29,9 @@ Rândurile cu probleme sunt evidențiate cu **galben**. Puteți:
 
 Această editare în linie economisește timp — nu mai este nevoie să reveniți la foaia de calcul, să corectați erorile și să reîncărcați.
 
-## Tipuri comune de erori
+## Tipuri comune de erori {#common-error-types}
 
-### Valori duplicate
+### Valori duplicate {#duplicate-values}
 
 **Cause**: Un câmp unic (e-mail, domeniu) apare de două ori în fișierul dvs. O valoare care există deja în 20 de ani nu este o eroare: importul actualizează înregistrarea.
 
@@ -42,7 +42,7 @@ Această editare în linie economisește timp — nu mai este nevoie să reveni�
 
 Consultați [Constrângeri de unicitate](/ro/user-guide/data-migration/capabilities/uniqueness-constraints) pentru mai multe detalii despre cum este aplicată unicitatea.
 
-### Format invalid
+### Format invalid {#invalid-format}
 
 **Cauză**: Datele nu corespund formatului așteptat (de ex., adresă de e-mail invalidă, format de dată greșit).
 
@@ -50,13 +50,13 @@ Consultați [Constrângeri de unicitate](/ro/user-guide/data-migration/capabilit
 
 Consultați [Maparea câmpurilor](/ro/user-guide/data-migration/capabilities/field-mapping) pentru formatul așteptat al fiecărui tip de câmp.
 
-### Lipsesc câmpuri obligatorii
+### Lipsesc câmpuri obligatorii {#missing-required-fields}
 
 **Cauză**: Un câmp obligatoriu este gol.
 
 **Remediere**: Introduceți o valoare în câmpul obligatoriu sau eliminați rândul.
 
-### Relația nu a fost găsită
+### Relația nu a fost găsită {#relation-not-found}
 
 **Cauză**: Înregistrarea de referință nu există (de ex., un domeniu de Companie care nu a fost importat).
 
@@ -67,7 +67,7 @@ Consultați [Maparea câmpurilor](/ro/user-guide/data-migration/capabilities/fie
 
 Consultați [Importul relațiilor](/ro/user-guide/data-migration/capabilities/import-relations) pentru ordinea corectă de import și cum să legați înregistrările.
 
-## Sfaturi pentru mai puține erori
+## Sfaturi pentru mai puține erori {#tips-for-fewer-errors}
 
 1. **Descarcă eșantionul** pentru a vedea formatul așteptat înainte de a importa fișierul tău
 2. **Curățați datele** mai întâi în foaia de calcul

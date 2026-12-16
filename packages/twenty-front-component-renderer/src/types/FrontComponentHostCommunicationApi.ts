@@ -1,5 +1,6 @@
 import { type MetadataApiClient } from 'twenty-client-sdk/metadata';
 import {
+  type AnswerToolCallApprovalFunction,
   type CloseSidePanelFunction,
   type CopyToClipboardFunction,
   type EnqueueSnackbarFunction,
@@ -7,7 +8,6 @@ import {
   type OpenCommandConfirmationModalHostFunction,
   type OpenSidePanelPageFunction,
   type RequestAccessTokenRefreshFunction,
-  type SetToolCallArgumentsFunction,
   type StorageClearFunction,
   type StorageDeleteFunction,
   type StorageSetFunction,
@@ -27,7 +27,7 @@ export type FrontComponentHostCommunicationApi = {
   closeSidePanel: CloseSidePanelFunction;
   updateProgress: UpdateProgressFunction;
   copyToClipboard: CopyToClipboardFunction;
-  setToolCallArguments: SetToolCallArgumentsFunction;
+  answerToolCallApproval: AnswerToolCallApprovalFunction;
   uploadFile: UploadFileFunction;
   storageSet: StorageSetFunction;
   storageDelete: StorageDeleteFunction;

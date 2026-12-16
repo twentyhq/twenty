@@ -1,5 +1,8 @@
 import omit from 'lodash.omit';
-import { computeDeterministicUuid } from 'twenty-shared/application';
+import {
+  computeDeterministicUuid,
+  getRolePermissionFlagUniversalIdentifier,
+} from 'twenty-shared/application';
 import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 import { v5 } from 'uuid';
@@ -11,6 +14,8 @@ import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity
 import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
 import { getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-universal-flat-entity-by-universal-identifiers-maps-or-throw.util';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS } from 'src/engine/permissions/channel-visibility/constants/channel-record-rule-universal-identifier-seeds.constant';
+import { getChannelRecordRuleUniversalIdentifier } from 'src/engine/permissions/channel-visibility/utils/get-channel-record-rule-universal-identifier.util';
 import { getUniversalFlatEntityEmptyForeignKeyAggregators } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/reset-universal-flat-entity-foreign-key-aggregators.util';
 
 export type MarketplaceApplicationRoleCloneFlatEntityMaps = Pick<
@@ -108,8 +113,30 @@ export const buildMarketplaceApplicationRoleClone = ({
       workspaceCustomApplicationUniversalIdentifier,
     });
 
+  // 2.64 channel visibility rows keep their derivation from the role, so billing cleanup still recognizes them
+  const findChannelRecordRuleCloneUniversalIdentifier = (
+    sourceUniversalIdentifier: string,
+  ) =>
+    CHANNEL_RECORD_RULE_UNIVERSAL_IDENTIFIER_SEEDS.flatMap(
+      (ruleUniversalIdentifierSeed) =>
+        (['rule', 'group', 'predicate'] as const).map((kind) =>
+          getChannelRecordRuleUniversalIdentifier({
+            ruleUniversalIdentifierSeed,
+            roleUniversalIdentifier: originalFlatRole.universalIdentifier,
+            kind,
+          }) === sourceUniversalIdentifier
+            ? getChannelRecordRuleUniversalIdentifier({
+                ruleUniversalIdentifierSeed,
+                roleUniversalIdentifier: cloneRoleUniversalIdentifier,
+                kind,
+              })
+            : undefined,
+        ),
+    ).find(isDefined);
+
   // Copies are keyed on their source, so a later run finds the same rows
   const toCloneUniversalIdentifier = (sourceUniversalIdentifier: string) =>
+    findChannelRecordRuleCloneUniversalIdentifier(sourceUniversalIdentifier) ??
     v5(sourceUniversalIdentifier, cloneRoleUniversalIdentifier);
 
   const toCloneReference = (sourceUniversalIdentifier: string | null) =>
@@ -142,7 +169,17 @@ export const buildMarketplaceApplicationRoleClone = ({
   const rolePermissionFlags = findRoleRows(
     flatEntityMaps.flatRolePermissionFlagMaps,
     originalFlatRole.rolePermissionFlagUniversalIdentifiers,
-  ).map((source) => copy('rolePermissionFlag', source));
+  ).map((source) => ({
+    ...copy('rolePermissionFlag', source),
+    // Derived like the custom app sync does, so pulling then syncing it back finds the grant
+    universalIdentifier: getRolePermissionFlagUniversalIdentifier({
+      applicationUniversalIdentifier:
+        workspaceCustomApplicationUniversalIdentifier,
+      roleUniversalIdentifier: cloneRoleUniversalIdentifier,
+      permissionFlagUniversalIdentifier:
+        source.permissionFlagUniversalIdentifier,
+    }),
+  }));
 
   const predicateGroups = findRoleRows(
     flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps,

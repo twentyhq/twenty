@@ -2,6 +2,7 @@ import { buildAdvancedTextEditorCoreExtensions } from '@/advanced-text-editor/co
 import { type AdvancedTextEditorExtensionContext } from '@/advanced-text-editor/types/AdvancedTextEditorExtensionContext';
 import { type AdvancedTextEditorProfile } from '@/advanced-text-editor/types/AdvancedTextEditorProfile';
 import { type AnyExtension } from '@tiptap/core';
+import { type PlaceholderOptions } from '@tiptap/extensions/placeholder';
 
 export const buildAdvancedTextEditorExtensions = ({
   profile,
@@ -11,7 +12,7 @@ export const buildAdvancedTextEditorExtensions = ({
 }: {
   profile: AdvancedTextEditorProfile;
   context: AdvancedTextEditorExtensionContext;
-  placeholder: string | undefined;
+  placeholder: PlaceholderOptions['placeholder'] | undefined;
   readonly: boolean | undefined;
 }): AnyExtension[] => {
   const coreExtensions = buildAdvancedTextEditorCoreExtensions({ placeholder });

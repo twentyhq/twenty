@@ -9,14 +9,12 @@ import { type WorkspaceCacheOrDerivedCacheKeyName } from 'src/engine/workspace-c
 
 export type CachedOperationConfig = {
   dependencies: WorkspaceCacheOrDerivedCacheKeyName[];
-  scope: 'workspace' | 'userWorkspace';
 };
 
 export type CacheMetadataPluginConfig = {
   // oxlint-disable-next-line typescript/no-explicit-any
   cacheGetter: (key: string) => any;
-  // oxlint-disable-next-line typescript/no-explicit-any
-  cacheSetter: (key: string, value: any) => void;
+  cacheSetter: (key: string, value: unknown) => void;
   operationsToCache: Record<string, CachedOperationConfig>;
   dependencyHashGetter: (
     workspaceId: string,
@@ -36,7 +34,7 @@ export function useCachedMetadata(
     operationName: string;
     operationConfig: CachedOperationConfig;
     workspaceId: string;
-    request: Pick<Request, 'locale' | 'body' | 'userWorkspaceId'>;
+    request: Pick<Request, 'locale' | 'body'>;
   }): Promise<string> => {
     const dependencyHash = await config.dependencyHashGetter(
       workspaceId,
@@ -46,16 +44,10 @@ export function useCachedMetadata(
       .update(request.body.query)
       .update(JSON.stringify(request.body.variables ?? null))
       .digest('hex');
-    const userScopeSegment =
-      operationConfig.scope === 'userWorkspace'
-        ? `:${request.userWorkspaceId}`
-        : '';
-
-    return `graphql:operations:${operationName}:${workspaceId}:${dependencyHash}${userScopeSegment}:${request.locale}:${queryHash}`;
+    return `graphql:operations:${operationName}:${workspaceId}:${dependencyHash}:${request.locale}:${queryHash}`;
   };
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  const getOperationName = (serverContext: any) =>
+  const getOperationName = (serverContext: { req?: Pick<Request, 'body'> }) =>
     serverContext?.req?.body?.operationName;
 
   const getOperationCacheConfig = (

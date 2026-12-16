@@ -13,17 +13,31 @@ const hasChanged = (update: Partial<WhatsappSettings>) =>
 describe('hasWhatsappImportSettingChanged', () => {
   it.each<Partial<WhatsappSettings>>([
     { importPolicy: 'ALL' },
+    { importPolicy: 'CONTACTS_ONLY' },
     { contactAutoCreationPolicy: 'NONE' },
     { selectedChats: [{ id: 'chat-1', name: 'Ada' }] },
   ])('sees %o change what gets imported', (update) => {
     expect(hasChanged(update)).toBe(true);
   });
 
-  it.each<Partial<WhatsappSettings>>([
-    {},
-    { importPolicy: 'CONTACTS_ONLY' },
-  ])('sees %o leave what gets imported as it is', (update) => {
-    expect(hasChanged(update)).toBe(false);
+  it.each<Partial<WhatsappSettings>>([{}, { importPolicy: 'SELECTED' }])(
+    'sees %o leave what gets imported as it is',
+    (update) => {
+      expect(hasChanged(update)).toBe(false);
+    },
+  );
+
+  it('ignores the selection while every conversation or every contact is imported', () => {
+    expect(
+      hasWhatsappImportSettingChanged({
+        previous: { ...DEFAULT_WHATSAPP_SETTINGS, importPolicy: 'ALL' },
+        next: {
+          ...DEFAULT_WHATSAPP_SETTINGS,
+          importPolicy: 'ALL',
+          selectedChats: [{ id: 'chat-1', name: 'Ada' }],
+        },
+      }),
+    ).toBe(false);
   });
 
   it('ignores the order and the names of the selected conversations', () => {

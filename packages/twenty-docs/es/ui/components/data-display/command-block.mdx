@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CommandBlockReference from '/snippets/ui/generated/components/data-display/command-block.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `CommandBlock` muestra cada comando proporcionado con un indicador de símbolo del sistema. No ejecuta comandos ni permite copiarlos automáticamente. Proporcione `actions` con cualquier nodo de React, como un [Botón](/es/ui/primitives/input/button), enlace o estado. El texto de los comandos usa la semántica de `pre` y `code`, conserva los saltos de línea y se ajusta dentro del ancho disponible. Los marcadores de la solicitud son decorativos.
 
 <StoryEmbed storyId="ui-components-data-display-commandblock--display" title="Ejemplo de CommandBlock" height={130} />
 
-## Uso
+## Uso {#usage}
 
 ```tsx
 import { useState } from 'react';

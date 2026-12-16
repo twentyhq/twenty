@@ -7,6 +7,4 @@ export type RunAgentJobData = Omit<
   'persona' | 'executionContext' | 'caller'
 > & {
   caller: AgentRunCaller;
-  // only on a delayed copy parked in Redis by the previous release
-  parkId?: string;
 };

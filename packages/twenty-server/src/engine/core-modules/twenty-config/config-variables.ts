@@ -46,12 +46,9 @@ import {
   LoggerDriverType,
   type TwentyLogLevel,
 } from 'src/engine/core-modules/logger/interfaces';
-import { type MeterDriver } from 'src/engine/core-modules/metrics/types/meter-driver.type';
+import { MeterDriver } from 'src/engine/core-modules/metrics/types/meter-driver.type';
 import { MeterTemporality } from 'src/engine/core-modules/metrics/types/meter-temporality.type';
-import { CastToLogLevelArray } from 'src/engine/core-modules/twenty-config/decorators/cast-to-log-level-array.decorator';
-import { CastToMeterDriverArray } from 'src/engine/core-modules/twenty-config/decorators/cast-to-meter-driver.decorator';
 import { CastToPositiveNumber } from 'src/engine/core-modules/twenty-config/decorators/cast-to-positive-number.decorator';
-import { CastToTypeORMLogLevelArray } from 'src/engine/core-modules/twenty-config/decorators/cast-to-typeorm-log-level-array.decorator';
 import { CastToUpperSnakeCase } from 'src/engine/core-modules/twenty-config/decorators/cast-to-upper-snake-case.decorator';
 import { ConfigVariablesMetadata } from 'src/engine/core-modules/twenty-config/decorators/config-variables-metadata.decorator';
 import { IsAWSRegion } from 'src/engine/core-modules/twenty-config/decorators/is-aws-region.decorator';
@@ -59,6 +56,7 @@ import { DEFAULT_WORKSPACE_AUTO_LOGIN_WINDOW } from 'src/engine/core-modules/aut
 import { IsNonNegativeDuration } from 'src/engine/core-modules/twenty-config/decorators/is-non-negative-duration.decorator';
 import { IsPositiveDuration } from 'src/engine/core-modules/twenty-config/decorators/is-positive-duration.decorator';
 import { IsOptionalOrEmptyString } from 'src/engine/core-modules/twenty-config/decorators/is-optional-or-empty-string.decorator';
+import { IsSetAlongWith } from 'src/engine/core-modules/twenty-config/decorators/is-set-along-with.decorator';
 import { IsStrictlyLowerThan } from 'src/engine/core-modules/twenty-config/decorators/is-strictly-lower-than.decorator';
 import { IsTwentySemVer } from 'src/engine/core-modules/twenty-config/decorators/is-twenty-semver.decorator';
 import { ConfigVariableType } from 'src/engine/core-modules/twenty-config/enums/config-variable-type.enum';
@@ -943,6 +941,65 @@ export class ConfigVariables {
   LOGIC_FUNCTION_LAMBDA_ENDPOINT?: string;
 
   @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'Subnet ids for logic function Lambdas whose runs go through LOGIC_FUNCTION_EGRESS_PROXY_URL (subnet-0abc,subnet-0def), e.g. to reach the proxy on a private address. Other functions stay outside the VPC. Set with LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS.',
+    type: ConfigVariableType.ARRAY,
+  })
+  @ValidateIf(
+    (env) => env.LOGIC_FUNCTION_TYPE === LogicFunctionDriverType.LAMBDA,
+  )
+  @IsSetAlongWith('LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS')
+  @IsOptional()
+  LOGIC_FUNCTION_LAMBDA_SUBNET_IDS: string[] = [];
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'Security group ids of the logic function Lambdas attached to LOGIC_FUNCTION_LAMBDA_SUBNET_IDS (sg-0abc). Set with LOGIC_FUNCTION_LAMBDA_SUBNET_IDS.',
+    type: ConfigVariableType.ARRAY,
+  })
+  @ValidateIf(
+    (env) => env.LOGIC_FUNCTION_TYPE === LogicFunctionDriverType.LAMBDA,
+  )
+  @IsSetAlongWith('LOGIC_FUNCTION_LAMBDA_SUBNET_IDS')
+  @IsOptional()
+  LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS: string[] = [];
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'URL of the egress proxy that Lambda logic functions go through when IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED is on for their workspace (e.g. http://egress-proxy:3128)',
+    type: ConfigVariableType.STRING,
+  })
+  @IsUrl(
+    {
+      require_tld: false,
+      require_protocol: true,
+      protocols: ['http'],
+      require_port: true,
+    },
+    {
+      message:
+        'LOGIC_FUNCTION_EGRESS_PROXY_URL must be an http:// address with a port, such as http://egress-proxy:3128',
+    },
+  )
+  @IsSetAlongWith('LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY')
+  @IsOptional()
+  LOGIC_FUNCTION_EGRESS_PROXY_URL?: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    isSensitive: true,
+    description:
+      'Ed25519 private key, PEM or its base64 body, that signs the token of each run sent through the egress proxy. The proxy holds the matching public key.',
+    type: ConfigVariableType.STRING,
+  })
+  @IsSetAlongWith('LOGIC_FUNCTION_EGRESS_PROXY_URL')
+  @IsOptional()
+  LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY?: string;
+
+  @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.CODE_INTERPRETER_CONFIG,
     description:
       'Code interpreter driver type - LOCAL for development (unsafe), E2B for sandboxed execution',
@@ -1052,7 +1109,6 @@ export class ConfigVariables {
     type: ConfigVariableType.ARRAY,
     options: ['query', 'schema', 'error', 'warn', 'info', 'log', 'migration'],
   })
-  @CastToTypeORMLogLevelArray()
   @IsOptional()
   TYPEORM_LOGGING: LoggerOptions = ['error'];
 
@@ -1378,7 +1434,6 @@ export class ConfigVariables {
     options: ['log', 'error', 'warn', 'debug', 'verbose', 'performance'],
     isEnvOnly: true,
   })
-  @CastToLogLevelArray()
   @IsOptional()
   LOG_LEVELS: TwentyLogLevel[] = ['log', 'error', 'warn', 'performance'];
 
@@ -1386,10 +1441,9 @@ export class ConfigVariables {
     group: ConfigVariablesGroup.LOGGING,
     description: 'Driver used for collect metrics (OpenTelemetry or Console)',
     type: ConfigVariableType.ARRAY,
-    options: ['OpenTelemetry', 'Console'],
+    options: Object.values(MeterDriver),
     isEnvOnly: true,
   })
-  @CastToMeterDriverArray()
   @IsOptional()
   METER_DRIVER: MeterDriver[] = [];
 
@@ -2011,6 +2065,24 @@ export class ConfigVariables {
   })
   @CastToPositiveNumber()
   EMAIL_SEND_WORKSPACE_RATE_LIMITING_LIMIT = 100;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Time-to-live for the per-workspace campaign test send rate limiting window, in milliseconds',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  MESSAGE_CAMPAIGN_TEST_SEND_RATE_LIMITING_TTL_IN_MS = 86_400_000;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Maximum number of campaign test sends a single workspace may make in the rate limiting window',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  MESSAGE_CAMPAIGN_TEST_SEND_RATE_LIMITING_LIMIT = 10;
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,

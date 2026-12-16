@@ -12,11 +12,14 @@ import { EMAIL_TOOL_APPROVALS } from 'src/engine/core-modules/tool-provider/cons
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
-import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import {
+  type ToolProvider,
+  type ToolProviderExecuteArgs,
+} from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ActionToolLabel } from 'src/engine/core-modules/tool-provider/types/action-tool-label.type';
 import { translateToolLabel } from 'src/engine/core-modules/tool-provider/utils/translate-tool-label.util';
-import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
+import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
 
 import { type ToolApproval, ToolCategory } from 'twenty-shared/ai';
 import { toToolJsonSchema } from 'src/engine/core-modules/record-crud/utils/to-tool-json-schema.util';
@@ -26,7 +29,7 @@ import { CodeInterpreterService } from 'src/engine/core-modules/code-interpreter
 import { CreateCalendarEventTool } from 'src/engine/core-modules/tool/tools/calendar-tool/create-calendar-event-tool';
 import { CodeInterpreterTool } from 'src/engine/core-modules/tool/tools/code-interpreter-tool/code-interpreter-tool';
 import { DraftEmailTool } from 'src/engine/core-modules/tool/tools/email-tool/draft-email-tool';
-import { FindConnectedAccountsTool } from 'src/engine/core-modules/tool/tools/email-tool/find-connected-accounts-tool';
+import { ListConnectedAccountsTool } from 'src/engine/core-modules/tool/tools/email-tool/list-connected-accounts-tool';
 import { SendEmailTool } from 'src/engine/core-modules/tool/tools/email-tool/send-email-tool';
 import { CompleteFileUploadTool } from 'src/engine/core-modules/tool/tools/file-upload-tool/complete-file-upload-tool';
 import { CreateFileUploadTool } from 'src/engine/core-modules/tool/tools/file-upload-tool/create-file-upload-tool';
@@ -35,7 +38,6 @@ import { ReadFileTool } from 'src/engine/core-modules/tool/tools/read-file-tool/
 import { ExtractJsonPathsTool } from 'src/engine/core-modules/tool/tools/output-navigation-tool/extract-json-paths-tool';
 import { SearchOutputTool } from 'src/engine/core-modules/tool/tools/output-navigation-tool/search-output-tool';
 import { SearchHelpCenterTool } from 'src/engine/core-modules/tool/tools/search-help-center-tool/search-help-center-tool';
-import { ShareRecordTool } from 'src/engine/core-modules/tool/tools/share-record-tool/share-record-tool';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
@@ -51,7 +53,7 @@ export class ActionToolProvider implements ToolProvider {
     private readonly httpTool: HttpTool,
     private readonly sendEmailTool: SendEmailTool,
     private readonly draftEmailTool: DraftEmailTool,
-    private readonly findConnectedAccountsTool: FindConnectedAccountsTool,
+    private readonly listConnectedAccountsTool: ListConnectedAccountsTool,
     private readonly createCalendarEventTool: CreateCalendarEventTool,
     private readonly searchHelpCenterTool: SearchHelpCenterTool,
     private readonly createFileUploadTool: CreateFileUploadTool,
@@ -60,7 +62,6 @@ export class ActionToolProvider implements ToolProvider {
     private readonly extractJsonPathsTool: ExtractJsonPathsTool,
     private readonly searchOutputTool: SearchOutputTool,
     private readonly saveCampaignTool: SaveCampaignTool,
-    private readonly shareRecordTool: ShareRecordTool,
     private readonly readFileTool: ReadFileTool,
     private readonly codeInterpreterService: CodeInterpreterService,
     private readonly settingPermissionsService: SettingPermissionsService,
@@ -70,7 +71,7 @@ export class ActionToolProvider implements ToolProvider {
       ['http_request', this.httpTool],
       ['send_email', this.sendEmailTool],
       ['draft_email', this.draftEmailTool],
-      ['find_connected_accounts', this.findConnectedAccountsTool],
+      ['list_connected_accounts', this.listConnectedAccountsTool],
       ['create_calendar_event', this.createCalendarEventTool],
       ['search_help_center', this.searchHelpCenterTool],
       ['create_file_upload', this.createFileUploadTool],
@@ -79,17 +80,16 @@ export class ActionToolProvider implements ToolProvider {
       ['extract_json_paths', this.extractJsonPathsTool],
       ['search_output', this.searchOutputTool],
       ['save_campaign', this.saveCampaignTool],
-      ['share_record', this.shareRecordTool],
       ['read_file', this.readFileTool],
     ]);
   }
 
-  async isAvailable(_context: ToolProviderContext): Promise<boolean> {
+  async isAvailable(_context: ToolContext): Promise<boolean> {
     return true;
   }
 
   async generateDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
@@ -108,6 +108,7 @@ export class ActionToolProvider implements ToolProvider {
           this.httpTool,
           includeSchemas,
           context.locale,
+          { isDestructive: true },
         ),
       );
     }
@@ -125,7 +126,7 @@ export class ActionToolProvider implements ToolProvider {
           this.sendEmailTool,
           includeSchemas,
           context.locale,
-          { approval: EMAIL_TOOL_APPROVALS.send_email },
+          { approval: EMAIL_TOOL_APPROVALS.send_email, isDestructive: true },
         ),
       );
       descriptors.push(
@@ -139,8 +140,8 @@ export class ActionToolProvider implements ToolProvider {
       );
       descriptors.push(
         this.buildDescriptor(
-          'find_connected_accounts',
-          this.findConnectedAccountsTool,
+          'list_connected_accounts',
+          this.listConnectedAccountsTool,
           includeSchemas,
           context.locale,
         ),
@@ -160,6 +161,7 @@ export class ActionToolProvider implements ToolProvider {
           this.createCalendarEventTool,
           includeSchemas,
           context.locale,
+          { isDestructive: true },
         ),
       );
     }
@@ -233,16 +235,6 @@ export class ActionToolProvider implements ToolProvider {
       ),
     );
 
-    descriptors.push(
-      this.buildDescriptor(
-        'share_record',
-        this.shareRecordTool,
-        includeSchemas,
-        context.locale,
-        { isDestructive: true },
-      ),
-    );
-
     const hasCodeInterpreterPermission =
       this.codeInterpreterService.isEnabled() &&
       (await this.settingPermissionsService.hasPermissionFlag({
@@ -264,11 +256,11 @@ export class ActionToolProvider implements ToolProvider {
     return descriptors;
   }
 
-  async executeStaticTool(
-    toolName: string,
-    args: Record<string, unknown>,
-    context: ToolProviderContext,
-  ): Promise<ToolOutput> {
+  async execute({
+    descriptor: { name: toolName },
+    args,
+    context,
+  }: ToolProviderExecuteArgs): Promise<ToolOutput> {
     const tool = this.toolMap.get(toolName);
 
     if (!tool) {
@@ -298,7 +290,7 @@ export class ActionToolProvider implements ToolProvider {
     toolId: string,
     tool: Tool,
     includeSchemas: boolean,
-    locale?: ToolProviderContext['locale'],
+    locale?: ToolContext['locale'],
     {
       approval,
       isDestructive,
@@ -314,13 +306,14 @@ export class ActionToolProvider implements ToolProvider {
         : humanizeToolName(toolId),
       description: tool.description,
       category: ToolCategory.ACTION,
-      icon: 'IconPlayerPlay',
+      icon: labels?.icon ?? 'IconPlayerPlay',
       ...(includeSchemas && {
         inputSchema: toToolJsonSchema(tool.inputSchema as z.ZodType),
       }),
       executionRef: { kind: 'static', toolId },
       ...(isDefined(approval) && { approval }),
       ...(tool.isReadOnly && { isReadOnly: true }),
+      ...(tool.isOpenWorld && { isOpenWorld: true }),
       ...(isDestructive && { isDestructive }),
     };
   }

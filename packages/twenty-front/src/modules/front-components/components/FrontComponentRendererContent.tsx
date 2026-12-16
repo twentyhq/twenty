@@ -7,6 +7,7 @@ import { useGetLogicFunctionHttpUrl } from '@/logic-functions/hooks/useGetLogicF
 import { t } from '@lingui/core/macro';
 import { type ReactNode, useCallback, useState } from 'react';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -14,7 +15,12 @@ import { useThemeColorScheme } from 'twenty-ui/theme';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 import { type FrontComponentSourcesPreload } from '@/front-components/types/FrontComponentSourcesPreload';
 import { type ResolvedFrontComponent } from '@/front-components/types/ResolvedFrontComponent';
-import { FrontComponentRenderer as SharedFrontComponentRenderer } from 'twenty-front-component-renderer';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import {
+  FrontComponentIframeRenderer,
+  FrontComponentRenderer as SharedFrontComponentRenderer,
+} from 'twenty-front-component-renderer';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type FrontComponentRendererContentProps = {
   frontComponent: ResolvedFrontComponent;
@@ -26,7 +32,7 @@ type FrontComponentRendererContentProps = {
   objectNameSingular?: string;
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
-  onToolCallArgumentsChange?: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
   loadingFallback?: ReactNode;
   errorFallback?: ReactNode;
   shouldPreventPageZoom?: boolean;
@@ -42,7 +48,7 @@ export const FrontComponentRendererContent = ({
   objectNameSingular,
   timelineActivityId,
   toolCall,
-  onToolCallArgumentsChange,
+  onToolCallApprovalAnswer,
   loadingFallback,
   errorFallback,
   shouldPreventPageZoom,
@@ -57,6 +63,9 @@ export const FrontComponentRendererContent = ({
   } = sourcesPreload;
 
   const colorScheme = useThemeColorScheme();
+  const isIframeRendererEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED,
+  );
   const { enqueueToast } = useToast();
   const { functionsBaseUrl } = useGetLogicFunctionHttpUrl();
 
@@ -79,7 +88,7 @@ export const FrontComponentRendererContent = ({
     objectNameSingular,
     timelineActivityId,
     toolCall,
-    onToolCallArgumentsChange,
+    onToolCallApprovalAnswer,
     colorScheme,
   });
 
@@ -138,33 +147,61 @@ export const FrontComponentRendererContent = ({
           frontComponent.applicationGrantedIframeMediaPermissions ?? []
         }
       >
-        <SharedFrontComponentRenderer
-          colorScheme={colorScheme}
-          componentUrl={componentUrl}
-          applicationAccessToken={applicationAccessToken}
-          apiUrl={REACT_APP_SERVER_BASE_URL}
-          functionsBaseUrl={
-            frontComponent.applicationFunctionsBaseUrl ?? functionsBaseUrl
-          }
-          sdkClientUrls={sdkClientUrls}
-          sharedDependenciesUrl={sharedDependenciesUrl}
-          shouldPrefetchSdkClientSources={shouldPrefetchSdkClientSources}
-          shouldPrefetchSharedDependenciesSource={
-            shouldPrefetchSharedDependenciesSource
-          }
-          preloadedSourcesPromise={sourcesPromise}
-          executionContext={executionContext}
-          frontComponentHostCommunicationApi={
-            frontComponentHostCommunicationApi
-          }
-          mediaSessionHost={mediaSessionHost}
-          applicationVariables={initialApplicationVariables}
-          storageNamespace={storageNamespace}
-          onError={handleError}
-          loadingFallback={loadingFallback}
-          errorFallback={errorFallback}
-          shouldPreventPageZoom={shouldPreventPageZoom}
-        />
+        {isIframeRendererEnabled ? (
+          <FrontComponentIframeRenderer
+            colorScheme={colorScheme}
+            componentUrl={componentUrl}
+            applicationAccessToken={applicationAccessToken}
+            apiUrl={REACT_APP_SERVER_BASE_URL}
+            functionsBaseUrl={
+              frontComponent.applicationFunctionsBaseUrl ?? functionsBaseUrl
+            }
+            sdkClientUrls={sdkClientUrls}
+            sharedDependenciesUrl={sharedDependenciesUrl}
+            shouldPrefetchSdkClientSources={shouldPrefetchSdkClientSources}
+            shouldPrefetchSharedDependenciesSource={
+              shouldPrefetchSharedDependenciesSource
+            }
+            preloadedSourcesPromise={sourcesPromise}
+            executionContext={executionContext}
+            frontComponentHostCommunicationApi={
+              frontComponentHostCommunicationApi
+            }
+            applicationVariables={initialApplicationVariables}
+            storageNamespace={storageNamespace}
+            onError={handleError}
+            loadingFallback={loadingFallback}
+            errorFallback={errorFallback}
+          />
+        ) : (
+          <SharedFrontComponentRenderer
+            colorScheme={colorScheme}
+            componentUrl={componentUrl}
+            applicationAccessToken={applicationAccessToken}
+            apiUrl={REACT_APP_SERVER_BASE_URL}
+            functionsBaseUrl={
+              frontComponent.applicationFunctionsBaseUrl ?? functionsBaseUrl
+            }
+            sdkClientUrls={sdkClientUrls}
+            sharedDependenciesUrl={sharedDependenciesUrl}
+            shouldPrefetchSdkClientSources={shouldPrefetchSdkClientSources}
+            shouldPrefetchSharedDependenciesSource={
+              shouldPrefetchSharedDependenciesSource
+            }
+            preloadedSourcesPromise={sourcesPromise}
+            executionContext={executionContext}
+            frontComponentHostCommunicationApi={
+              frontComponentHostCommunicationApi
+            }
+            mediaSessionHost={mediaSessionHost}
+            applicationVariables={initialApplicationVariables}
+            storageNamespace={storageNamespace}
+            onError={handleError}
+            loadingFallback={loadingFallback}
+            errorFallback={errorFallback}
+            shouldPreventPageZoom={shouldPreventPageZoom}
+          />
+        )}
       </FrontComponentRendererProvider>
     </>
   );

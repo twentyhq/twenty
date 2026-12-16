@@ -55,6 +55,7 @@ export const PULL_ENTITY_KINDS = [
   'agent',
   'validationRule',
   'relatedRecordPath',
+  'inboxChannel',
 ] as const;
 
 export type PullEntityKind = (typeof PULL_ENTITY_KINDS)[number];
@@ -454,6 +455,23 @@ export const buildPullEntities = ({
       fileBaseName: toFileBaseName({
         segments: [],
         universalIdentifier: relatedRecordPathManifest.universalIdentifier,
+      }),
+      parentName: null,
+    });
+  }
+
+  for (const inboxChannelManifest of manifest.inboxChannels ?? []) {
+    entities.push({
+      kind: 'inboxChannel',
+      universalIdentifier: inboxChannelManifest.universalIdentifier,
+      definer: 'defineInboxChannel',
+      config: inboxChannelManifest,
+      enumBindings: [],
+      defaultFolder: 'src/inbox-channels',
+      fileSuffix: '.inbox-channel.ts',
+      fileBaseName: toFileBaseName({
+        segments: [inboxChannelManifest.name],
+        universalIdentifier: inboxChannelManifest.universalIdentifier,
       }),
       parentName: null,
     });

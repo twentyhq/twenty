@@ -1,18 +1,14 @@
 import { msg } from '@lingui/core/macro';
-import isEqual from 'lodash.isequal';
 import { type FieldMetadataFormula, RelationType } from 'twenty-shared/types';
 import {
-  compileFormulaExpression,
   getFieldMetadataFormulaEvaluation,
   getFieldMetadataFormulaTree,
   isDefined,
   isFormulaFieldMetadata,
   isFormulaFieldMetadataType,
   listFieldMetadataFormulaFieldNodes,
-  parseExpressionNode,
   printFieldMetadataFormula,
 } from 'twenty-shared/utils';
-import { printExpressionNode } from 'twenty-shared/expression';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
@@ -21,11 +17,11 @@ import {
   type FormulaSourceUniversalFlatFieldMetadata,
   type FormulaSourceUniversalFlatObjectMetadata,
 } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
+import { buildInvalidFormulaError } from 'src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util';
 import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-reference-resolver-from-descriptors.util';
 import { compileFormulaFieldToSql } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-field-to-sql.util';
 import { doesFormulaFieldReadItself } from 'src/engine/metadata-modules/formula-field/utils/does-formula-field-read-itself.util';
 import { isFieldMetadataFormulaEvaluationValid } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-evaluation-valid.util';
-import { isFieldMetadataFormulaUnchanged } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-unchanged.util';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type UniversalFlatObjectMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-metadata.type';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
@@ -35,29 +31,6 @@ type FormulaSourceUniversalFlatFieldMetadataMaps = {
     Record<string, FormulaSourceUniversalFlatFieldMetadata>
   >;
 };
-
-const toCanonicalFormulaText = (expression?: string) => {
-  if (!isDefined(expression)) {
-    return undefined;
-  }
-
-  const parsing = parseExpressionNode(expression);
-
-  return parsing.isValid
-    ? printExpressionNode({ node: parsing.node })
-    : expression;
-};
-
-const toCanonicalFormulaTexts = ({
-  expression,
-  currencyCodeExpression,
-}: {
-  expression?: string;
-  currencyCodeExpression?: string;
-}) => ({
-  expression: toCanonicalFormulaText(expression),
-  currencyCodeExpression: toCanonicalFormulaText(currencyCodeExpression),
-});
 
 const buildMissingExpressionErrors = (
   formula: FieldMetadataFormula,
@@ -84,7 +57,6 @@ export const validateFlatFieldMetadataFormula = ({
   universalFlatObjectMetadataMaps,
   universalFlatFieldMetadataMaps,
   pendingUniversalFlatFieldMetadataMaps,
-  isFormulaFieldEnabled,
 }: {
   flatFieldMetadataToValidate: Pick<
     UniversalFlatFieldMetadata,
@@ -111,7 +83,6 @@ export const validateFlatFieldMetadataFormula = ({
   };
   universalFlatFieldMetadataMaps: FormulaSourceUniversalFlatFieldMetadataMaps;
   pendingUniversalFlatFieldMetadataMaps?: FormulaSourceUniversalFlatFieldMetadataMaps;
-  isFormulaFieldEnabled: boolean;
 }): FlatFieldMetadataValidationError[] => {
   if (!isDefined(formula)) {
     return [];
@@ -132,8 +103,8 @@ export const validateFlatFieldMetadataFormula = ({
     return [
       {
         code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-        message: `Unknown formula evaluation "${formula.evaluation}": use QUERY_TIME or STORED`,
-        userFriendlyMessage: msg`Unknown formula evaluation: use QUERY_TIME or STORED`,
+        message: `Unknown formula evaluation "${formula.evaluation}": use QUERY_TIME, WRITE_TIME or STORED`,
+        userFriendlyMessage: msg`Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED`,
         value: formula.evaluation,
       },
     ];
@@ -213,80 +184,8 @@ export const validateFlatFieldMetadataFormula = ({
     return buildMissingExpressionErrors(formula);
   }
 
-  // An existing formula stays editable when the flag is turned off; storing it as a tree or respacing it is no edit
-  if (
-    !isFormulaFieldEnabled &&
-    (!isEqual(
-      toCanonicalFormulaTexts({ expression, currencyCodeExpression }),
-      toCanonicalFormulaTexts(
-        printFieldMetadataFormula({
-          formula: existingFormula,
-          fields,
-        }),
-      ),
-    ) ||
-      getFieldMetadataFormulaEvaluation({ formula }) !==
-        getFieldMetadataFormulaEvaluation({ formula: existingFormula }))
-  ) {
-    return [
-      {
-        code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-        message: 'Formula fields are not enabled for this workspace',
-        userFriendlyMessage: msg`Formula fields are not enabled for this workspace`,
-      },
-    ];
-  }
-
-  const toInvalidFormulaError = ({
-    errorMessage,
-    value,
-  }: {
-    errorMessage: string;
-    value: string;
-  }): FlatFieldMetadataValidationError => ({
-    code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-    message: `Invalid formula: ${errorMessage}`,
-    userFriendlyMessage: msg`Invalid formula: ${errorMessage}`,
-    value,
-  });
-  const syntaxErrors = [expression, currencyCodeExpression]
-    .filter(isDefined)
-    .flatMap((formulaExpression) => {
-      const compilation = compileFormulaExpression({
-        expression: formulaExpression,
-        fields,
-        // Left unset when the setter could not compile the formula, so it follows from the expression
-        evaluation: formula?.evaluation,
-      });
-
-      return compilation.isValid
-        ? []
-        : [
-            toInvalidFormulaError({
-              errorMessage: compilation.errorMessage,
-              value: formulaExpression,
-            }),
-          ];
-    });
-
-  if (errors.length > 0 || syntaxErrors.length > 0) {
-    return [...errors, ...syntaxErrors];
-  }
-
-  // Nothing computes a formula saved as text; unchanged ones pass so fields already saved that way stay editable
-  if (
-    !isDefined(getFieldMetadataFormulaTree({ formula })) &&
-    !isFieldMetadataFormulaUnchanged({ formula, existingFormula })
-  ) {
-    return [
-      {
-        code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-        message:
-          'Invalid formula: it could not be compiled together with the formulas it reads',
-        userFriendlyMessage: msg`Invalid formula: it could not be compiled together with the formulas it reads`,
-        value: expression,
-      },
-    ];
+  if (errors.length > 0) {
+    return errors;
   }
 
   const sqlCompilation = compileFormulaFieldToSql({
@@ -318,7 +217,7 @@ export const validateFlatFieldMetadataFormula = ({
 
   if (!sqlCompilation.isValid) {
     return [
-      toInvalidFormulaError({
+      buildInvalidFormulaError({
         errorMessage: sqlCompilation.errorMessage,
         value: expression,
       }),
@@ -351,10 +250,15 @@ export const validateFlatFieldMetadataFormula = ({
     ];
   }
 
-  const isMadeLive =
-    getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ===
-      'STORED' && getFieldMetadataFormulaEvaluation({ formula }) !== 'STORED';
-  const findReadingFormulaFieldNames = () =>
+  const existingEvaluation = getFieldMetadataFormulaEvaluation({
+    formula: existingFormula,
+  });
+  const evaluation = getFieldMetadataFormulaEvaluation({ formula });
+  const findReadingFormulaFieldNames = ({
+    shouldKeepWriteTimeOnly,
+  }: {
+    shouldKeepWriteTimeOnly: boolean;
+  }) =>
     Object.values({
       ...universalFlatFieldMetadataMaps.byUniversalIdentifier,
       ...pendingUniversalFlatFieldMetadataMaps?.byUniversalIdentifier,
@@ -363,6 +267,8 @@ export const validateFlatFieldMetadataFormula = ({
       .filter(
         (readingField) =>
           readingField.universalIdentifier !== universalIdentifier &&
+          (!shouldKeepWriteTimeOnly ||
+            getFieldMetadataFormulaEvaluation(readingField) === 'WRITE_TIME') &&
           listFieldMetadataFormulaFieldNodes({
             formula: readingField.formula,
           }).some(
@@ -371,21 +277,42 @@ export const validateFlatFieldMetadataFormula = ({
           ),
       )
       .map((readingField) => readingField.name);
-  const readingFormulaFieldNames = isMadeLive
-    ? findReadingFormulaFieldNames()
-    : [];
 
-  if (readingFormulaFieldNames.length > 0) {
+  // A plain field counts too: formulas may already read it before it becomes a formula
+  if (evaluation === 'QUERY_TIME' && existingEvaluation !== 'QUERY_TIME') {
+    const readingFormulaFieldNames = findReadingFormulaFieldNames({
+      shouldKeepWriteTimeOnly: false,
+    });
     const readingFormulaFieldNamesText = readingFormulaFieldNames.join(', ');
 
-    return [
-      {
-        code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-        message: `Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
-        userFriendlyMessage: msg`Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
-        value: readingFormulaFieldNames,
-      },
-    ];
+    return readingFormulaFieldNames.length === 0
+      ? []
+      : [
+          {
+            code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+            message: `Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
+            userFriendlyMessage: msg`Other formulas read this one, so it must stay stored: ${readingFormulaFieldNamesText}`,
+            value: readingFormulaFieldNames,
+          },
+        ];
+  }
+
+  if (evaluation === 'STORED' && existingEvaluation !== 'STORED') {
+    const readingFormulaFieldNames = findReadingFormulaFieldNames({
+      shouldKeepWriteTimeOnly: true,
+    });
+    const readingFormulaFieldNamesText = readingFormulaFieldNames.join(', ');
+
+    return readingFormulaFieldNames.length === 0
+      ? []
+      : [
+          {
+            code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+            message: `Formulas computed on save read this one, so it must stay computed on save: ${readingFormulaFieldNamesText}`,
+            userFriendlyMessage: msg`Formulas computed on save read this one, so it must stay computed on save: ${readingFormulaFieldNamesText}`,
+            value: readingFormulaFieldNames,
+          },
+        ];
   }
 
   return [];

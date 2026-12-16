@@ -1,3 +1,5 @@
+import { MAX_SEARCH_OUTPUT_CONTEXT_CHARS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-context-chars.constant';
+import { MAX_SEARCH_OUTPUT_MATCHES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-matches.constant';
 import { SEARCH_OUTPUT_MAX_MATCH_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/search-output-max-match-length.constant';
 import { searchOutput } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/search-output.util';
 
@@ -63,6 +65,38 @@ describe('searchOutput', () => {
     expect(result.totalMatches).toBe(3);
     expect(result.matches).toHaveLength(2);
     expect(result.hasMore).toBe(true);
+  });
+
+  it('caps an oversized maxMatches to the maximum', () => {
+    const totalMatches = MAX_SEARCH_OUTPUT_MATCHES + 50;
+
+    const result = searchOutput({
+      content: 'needle '.repeat(totalMatches),
+      pattern: 'needle',
+      maxMatches: MAX_SEARCH_OUTPUT_MATCHES + 400,
+      offset: 0,
+      contextChars: 0,
+    });
+
+    expect(result.totalMatches).toBe(totalMatches);
+    expect(result.matches).toHaveLength(MAX_SEARCH_OUTPUT_MATCHES);
+    expect(result.hasMore).toBe(true);
+  });
+
+  it('caps an oversized contextChars to the maximum', () => {
+    const paddingLength = MAX_SEARCH_OUTPUT_CONTEXT_CHARS + 1000;
+
+    const result = searchOutput({
+      content: `${'a'.repeat(paddingLength)}needle${'b'.repeat(paddingLength)}`,
+      pattern: 'needle',
+      maxMatches: 10,
+      offset: 0,
+      contextChars: MAX_SEARCH_OUTPUT_CONTEXT_CHARS + 3000,
+    });
+
+    expect(result.matches[0].context).toBe(
+      `…${'a'.repeat(MAX_SEARCH_OUTPUT_CONTEXT_CHARS)}needle${'b'.repeat(MAX_SEARCH_OUTPUT_CONTEXT_CHARS)}…`,
+    );
   });
 
   it('paginates with offset', () => {

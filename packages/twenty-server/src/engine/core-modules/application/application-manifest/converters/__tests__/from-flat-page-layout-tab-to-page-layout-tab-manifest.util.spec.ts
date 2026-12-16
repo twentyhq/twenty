@@ -2,6 +2,7 @@ import {
   type PageLayoutTabManifest,
   type PageLayoutWidgetManifest,
 } from 'twenty-shared/application';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
@@ -33,6 +34,7 @@ const TAB_MANIFEST: Required<
 > = {
   universalIdentifier: TAB_UID,
   title: 'Overview',
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
   position: 10,
   icon: 'IconHome',
   layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,

@@ -3,13 +3,13 @@ title: CSV ile Kişileri İçe Aktarın
 description: Twenty'ye kişileri içe aktarmaya yönelik eksiksiz, adım adım kılavuz.
 ---
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 Bu kılavuz, kişilerinizi (Kişiler) Twenty'ye içe aktarma sürecinde size yol gösterir.
 
-## Başlamadan Önce
+## Başlamadan Önce {#before-you-start}
 
-### Ön Koşul Kontrol Listesi
+### Ön Koşul Kontrol Listesi {#prerequisites-checklist}
 
 <Check>
 Dosyanız CSV, XLSX veya XLS biçiminde
@@ -37,9 +37,9 @@ Tüm özel alanlar **Ayarlar → Veri Modeli**'nde mevcut
 Kişileri Şirketlere bağlamak istiyorsanız, önce Şirketleri içe aktarın. Şirkete referans verebilmeden önce şirketin mevcut olması gerekir.
 </Warning>
 
-## Adım 1: Kişi Verinizi Hazırlayın
+## Adım 1: Kişi Verinizi Hazırlayın {#step-1-prepare-your-contact-data}
 
-### Zorunlu ve Önerilen Alanlar
+### Zorunlu ve Önerilen Alanlar {#required-and-recommended-fields}
 
 | Alan             | Zorunlu mu?  | Biçim             | Notlar                        |
 | ---------------- | ------------ | ----------------- | ----------------------------- |
@@ -51,7 +51,7 @@ Kişileri Şirketlere bağlamak istiyorsanız, önce Şirketleri içe aktarın. 
 | **İş Unvanı**    | İsteğe bağlı | Metin             |                               |
 | **Özel Alanlar** | İsteğe bağlı | Değişir           | Veri Modeli'nde mevcut olmalı |
 
-### E-posta Biçimi
+### E-posta Biçimi {#email-format}
 
 * Geçerli e-posta biçiminde olmalıdır: `name@domain.com`
 * **Benzersiz olmalı** — dosyanızda veya Twenty'de yinelenen olmamalı
@@ -61,7 +61,7 @@ Kişileri Şirketlere bağlamak istiyorsanız, önce Şirketleri içe aktarın. 
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Telefon Biçimi
+### Telefon Biçimi {#phone-format}
 
 Telefon, birden çok sütun gerektiren **iç içe bir alan**dır:
 
@@ -71,7 +71,7 @@ Telefon, birden çok sütun gerektiren **iç içe bir alan**dır:
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Şirketlerle Bağlantı Kurma
+### Şirketlerle Bağlantı Kurma {#linking-to-companies}
 
 Şirketin benzersiz tanımlayıcısını içeren bir sütun ekleyin:
 
@@ -84,7 +84,7 @@ Telefon, birden çok sütun gerektiren **iç içe bir alan**dır:
 **Alan Adı URL biçimini kullanın** (`https://acme.com`), etiketi değil. Bu, Şirketlerin Twenty'de nasıl saklandığıyla uyumludur.
 </Note>
 
-### Örnek CSV Yapısı
+### Örnek CSV Yapısı {#sample-csv-structure}
 
 ```csv
 firstName,lastName,email,jobTitle,companyDomain,Phones / Primary Phone Number,Phones / Primary Phone Country Code
@@ -96,7 +96,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 **İpucu:** İçe aktarma sırasında **Örnek dosyayı indir**'i tıklayın ya da Twenty'nin beklediği tam sütun adlarını görmek için mevcut birkaç Kişiyi dışa aktarın.
 </Note>
 
-## Adım 2: İçe Aktarma Özelliğine Erişin
+## Adım 2: İçe Aktarma Özelliğine Erişin {#step-2-access-the-import-feature}
 
 **Seçenek 1: Kişiler görünümünden**
 
@@ -111,13 +111,13 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 3. **Kayıtları İçe Aktar**'ı seçin
 4. **Kişiler**'i seçin
 
-## Adım 3: Dosyanızı Yükleyin
+## Adım 3: Dosyanızı Yükleyin {#step-3-upload-your-file}
 
 1. **Dosya seç**'e tıklayın
 2. CSV, XLSX veya XLS dosyanızı seçin
 3. Twenty'nin dosyanızı analiz etmesini bekleyin
 
-## Adım 4: Sütunlarınızı Eşleyin
+## Adım 4: Sütunlarınızı Eşleyin {#step-4-map-your-columns}
 
 Twenty, sütunlarınızı alanlarla eşleştirmeyi otomatik olarak dener. Gözden geçirin ve ayarlayın:
 
@@ -125,7 +125,7 @@ Twenty, sütunlarınızı alanlarla eşleştirmeyi otomatik olarak dener. Gözde
 2. **Yanlış eşlemeleri düzeltin** — doğru alanı seçmek için açılır menüye tıklayın
 3. **Sütunları atlayın** — içe aktarmak istemediğiniz sütunlar için **Do not map** seçeneğini seçin
 
-### Önemli Eşleme Kuralları
+### Önemli Eşleme Kuralları {#important-mapping-rules}
 
 | Sütun Türü       | Eşlenecek Alan                 | Notlar                                                |
 | ---------------- | ------------------------------ | ----------------------------------------------------- |
@@ -136,7 +136,7 @@ Twenty, sütunlarınızı alanlarla eşleştirmeyi otomatik olarak dener. Gözde
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-### Şirket İlişkisinin Eşlenmesi
+### Şirket İlişkisinin Eşlenmesi {#mapping-the-company-relation}
 
 Şirket sütununu eşlerken:
 
@@ -150,7 +150,7 @@ Twenty, sütunlarınızı alanlarla eşleştirmeyi otomatik olarak dener. Gözde
 Hem `companyId` hem de `companyDomain` eşlemeyin. Birini seçin — tercihen insanlar tarafından okunabildiği için alan adını.
 </Warning>
 
-## Adım 5: Seçim Alanı Değerlerini Eşleyin
+## Adım 5: Seçim Alanı Değerlerini Eşleyin {#step-5-map-select-field-values}
 
 Seçim veya Çoklu Seçim alanlarınız varsa (örn. Potansiyel Müşteri Kaynağı):
 
@@ -162,7 +162,7 @@ Seçim veya Çoklu Seçim alanlarınız varsa (örn. Potansiyel Müşteri Kayna�
 Seçim alanı seçenekleri, görüntü etiketlerini değil, **API adlarını** kullanır. API adlarını görmek için **Settings → Data Model** → **Advanced mode**'u etkinleştirin.
 </Note>
 
-## Adım 6: Hataları Gözden Geçirin ve Düzeltin
+## Adım 6: Hataları Gözden Geçirin ve Düzeltin {#step-6-review-and-fix-errors}
 
 İçe aktarmayı tamamlamadan önce Twenty verilerinizi doğrular:
 
@@ -171,7 +171,7 @@ Seçim alanı seçenekleri, görüntü etiketlerini değil, **API adlarını** k
 3. **Hataları doğrudan düzeltin** — bir hücreye tıklayın ve değeri düzenleyin
 4. **Sorunlu satırları kaldırın** — o satırı atlamak için X'e tıklayın
 
-### Yaygın Kişi İçe Aktarma Hataları
+### Yaygın Kişi İçe Aktarma Hataları {#common-contact-import-errors}
 
 | Hata                        | Neden                                       | Çözüm                                               |
 | --------------------------- | ------------------------------------------- | --------------------------------------------------- |
@@ -180,14 +180,14 @@ Seçim alanı seçenekleri, görüntü etiketlerini değil, **API adlarını** k
 | **İlişki bulunamadı**       | Şirket mevcut değil                         | Önce Şirketleri içe aktarın veya referansı düzeltin |
 | **Gerekli alan eksik**      | Gerekli alan boş                            | Değeri doldurun veya satırı kaldırın                |
 
-## Adım 7: İçe Aktarmayı Tamamlayın
+## Adım 7: İçe Aktarmayı Tamamlayın {#step-7-complete-the-import}
 
 1. İçe aktarma özetini gözden geçirin
 2. İçe aktarmak için **Onayla**'ya tıklayın
 3. İçe aktarmanın tamamlanmasını bekleyin
 4. Birkaç kaydı ve Şirket bağlantılarını kontrol ederek doğrulayın
 
-## Kişileri İçe Aktardıktan Sonra
+## Kişileri İçe Aktardıktan Sonra {#after-importing-contacts}
 
 Kişileriniz artık Twenty'de! Sonraki adımlar:
 
@@ -195,7 +195,7 @@ Kişileriniz artık Twenty'de! Sonraki adımlar:
 2. **Fırsatları içe aktarın** — gerekiyorsa bunları Kişiler ve Şirketlerle ilişkilendirin
 3. **E-posta eşitlemesini ayarlayın** — kişi kayıtlarında e-posta geçmişini görmek için posta kutunuzu bağlayın
 
-## Mevcut Kişileri Güncelleme
+## Mevcut Kişileri Güncelleme {#updating-existing-contacts}
 
 Yeni kişiler oluşturmak yerine kişileri güncellemek için:
 
@@ -205,7 +205,7 @@ Yeni kişiler oluşturmak yerine kişileri güncellemek için:
 
 Ayrıntılar için [Mevcut Kayıtlar Nasıl Güncellenir](/tr/user-guide/data-migration/how-tos/update-existing-records-via-import) bölümüne bakın.
 
-## SSS
+## SSS {#faq}
 
 <AccordionGroup>
   <Accordion title="Neden iki Kişinin aynı e-postası olamaz?">
@@ -233,7 +233,7 @@ Ayrıntılar için [Mevcut Kayıtlar Nasıl Güncellenir](/tr/user-guide/data-mi
   </Accordion>
 </AccordionGroup>
 
-## Sorun Giderme
+## Sorun Giderme {#troubleshooting}
 
 Sorun mu yaşıyorsunuz? Şunları kontrol edin:
 

@@ -5,11 +5,11 @@ description: Buenas prácticas a seguir cuando trabajamos en el frente.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Gestión de estado
+## Gestión de estado {#state-management}
 
 React y Jotai manejan la gestión de estado en la base de código.
 
-### Usa átomos de Jotai para almacenar el estado
+### Usa átomos de Jotai para almacenar el estado {#use-jotai-atoms-to-store-state}
 
 Es buena práctica crear tantos átomos como necesites para almacenar tu estado.
 
@@ -42,7 +42,7 @@ export const MyComponent = () => {
 }
 ```
 
-### No uses `useRef` para almacenar el estado
+### No uses `useRef` para almacenar el estado {#do-not-use-useref-to-store-state}
 
 Evita usar `useRef` para almacenar el estado.
 
@@ -50,7 +50,7 @@ Si deseas almacenar el estado, deberías usar `useState` o átomos de Jotai con 
 
 Consulta [cómo gestionar las re-renderizaciones](#managing-re-renders) si sientes que necesitas `useRef` para evitar algunas re-renderizaciones.
 
-## Gestión de las re-renderizaciones
+## Gestión de las re-renderizaciones {#managing-re-renders}
 
 Las re-renderizaciones pueden ser difíciles de gestionar en React.
 
@@ -58,7 +58,7 @@ Aquí hay algunas reglas a seguir para evitar re-renderizaciones innecesarias.
 
 Ten en cuenta que siempre puedes evitar re-renderizaciones comprendiendo su causa.
 
-### Trabaja a nivel de raíz
+### Trabaja a nivel de raíz {#work-at-the-root-level}
 
 Ahora es fácil evitar re-renderizaciones en nuevas funciones eliminándolas a nivel de raíz.
 
@@ -66,7 +66,7 @@ El componente sidecar `PageChangeEffect` contiene sólo un `useEffect` que conti
 
 De esa manera, sabes que solo hay un lugar que puede desencadenar una re-renderización.
 
-### Siempre piensa dos veces antes de añadir `useEffect` en tu base de código
+### Siempre piensa dos veces antes de añadir `useEffect` en tu base de código {#always-think-twice-before-adding-useeffect-in-your-codebase}
 
 Re-renders son a menudo causados por `useEffect` innecesario.
 
@@ -76,7 +76,7 @@ Generalmente te resultará fácil mover la lógica en una función `handleClick`
 
 También puedes encontrarlas en bibliotecas como Apollo: `onCompleted`, `onError`, etc.
 
-### Usa un componente hermano para extraer `useEffect` o lógica de obtención de datos
+### Usa un componente hermano para extraer `useEffect` o lógica de obtención de datos {#use-a-sibling-component-to-extract-useeffect-or-data-fetching-logic}
 
 Si crees que necesitas añadir un `useEffect` en tu componente raíz, deberías considerar extraerlo en un componente sidecar.
 
@@ -133,7 +133,7 @@ export const App = () => (
 );
 ```
 
-### Usa familias de átomos y familias de selectores
+### Usa familias de átomos y familias de selectores {#use-atom-family-states-and-selectors}
 
 Las familias de átomos y las familias de selectores son una gran manera de evitar re-renderizados.
 
@@ -143,7 +143,7 @@ Son útiles cuando necesitas almacenar una lista de elementos.
 
 Evita usar `React.memo()` porque no resuelve la causa de la re-renderización, sino que rompe la cadena de re-renderización, lo que puede llevar a un comportamiento inesperado y hacer que el código sea muy difícil de refactorizar.
 
-### Limita el uso de `useCallback` o `useMemo`
+### Limita el uso de `useCallback` o `useMemo` {#limit-usecallback-or-usememo-usage}
 
 A menudo no son necesarios y harán que el código sea más difícil de leer y mantener para una ganancia de rendimiento que es imperceptible.
 
@@ -161,13 +161,13 @@ Las declaraciones `console.log` son valiosas durante el desarrollo, ofreciendo i
 
 Asegúrate de eliminar todos los `console.logs` antes de enviar el código a producción.
 
-## Nomenclatura
+## Nomenclatura {#naming}
 
-### Nombres de variables
+### Nombres de variables {#variable-naming}
 
 Los nombres de variables deben describir con precisión el propósito o función de la variable.
 
-#### El problema con los nombres genéricos
+#### El problema con los nombres genéricos {#the-issue-with-generic-names}
 
 Los nombres genéricos en programación no son ideales porque carecen de especificidad, lo que lleva a la ambigüedad y reduce la legibilidad del código. Tales nombres no transmiten el propósito de la variable o función, lo que dificulta a los desarrolladores entender la intención del código sin una investigación más profunda. Esto puede resultar en un aumento del tiempo de depuración, una mayor susceptibilidad a errores y dificultades en el mantenimiento y colaboración. Mientras tanto, la nomenclatura descriptiva hace que el código sea autoexplicativo y más fácil de navegar, mejorando la calidad del código y la productividad del desarrollador.
 
@@ -182,11 +182,11 @@ const [value, setValue] = useState('');
 const [email, setEmail] = useState('');
 ```
 
-#### Algunas palabras a evitar en los nombres de variables
+#### Algunas palabras a evitar en los nombres de variables {#some-words-to-avoid-in-variable-names}
 
 * ficticio
 
-### Manejadores de eventos
+### Manejadores de eventos {#event-handlers}
 
 Los nombres de manejadores de eventos deben comenzar con `handle`, mientras que `on` es un prefijo usado para nombrar eventos en las props de los componentes.
 
@@ -204,7 +204,7 @@ const handleEmailChange = (val: string) => {
 };
 ```
 
-## Props opcionales
+## Props opcionales {#optional-props}
 
 Evita pasar el valor predeterminado para una prop opcional.
 
@@ -235,7 +235,7 @@ const Form = () => <EmailField value="username@email.com" disabled={false} />;
 const Form = () => <EmailField value="username@email.com" />;
 ```
 
-## Componente como props
+## Componente como props {#component-as-props}
 
 Intenta tanto como sea posible pasar componentes no instanciados como propiedades, para que los hijos puedan decidir por sí mismos qué propiedades necesitan pasar.
 
@@ -258,7 +258,7 @@ const MyComponent = ({ MyIcon }: { MyIcon: IconComponent }) => {
 
 Para que React entienda que el componente es un componente, necesitas usar PascalCase, para luego instanciarlo con `<MyIcon>`
 
-## Prop Drilling: Mantenlo Minimalista
+## Prop Drilling: Mantenlo Minimalista {#prop-drilling-keep-it-minimal}
 
 El prop drilling, en el contexto de React, se refiere a la práctica de pasar variables de estado y sus setters a través de muchas capas de componentes, incluso si los componentes intermedios no los usan. Aunque a veces es necesario, el exceso de prop drilling puede llevar a:
 
@@ -270,7 +270,7 @@ El prop drilling, en el contexto de React, se refiere a la práctica de pasar va
 
 Si sientes que estás usando en exceso el prop drilling, consulta [mejores prácticas de gestión de estado](#state-management).
 
-## Importar
+## Importar {#imports}
 
 Al importar, opta por los alias designados en lugar de especificar rutas completas o relativas.
 
@@ -304,7 +304,7 @@ import { CatalogDecorator } from '~/testing/decorators/CatalogDecorator';
 import { ComponentDecorator } from 'twenty-ui/testing';
 ```
 
-## Validación de Esquema
+## Validación de Esquema {#schema-validation}
 
 [Zod](https://github.com/colinhacks/zod) es el validador de esquemas para objetos no tipados:
 
@@ -324,7 +324,7 @@ const validationSchema = z
 type Form = z.infer<typeof validationSchema>;
 ```
 
-## Cambios Cruciales
+## Cambios Cruciales {#breaking-changes}
 
 Siempre ejecuta pruebas manuales exhaustivas antes de proceder para garantizar que las modificaciones no hayan causado interrupciones en otras partes, dado que las pruebas aún no se han integrado extensivamente.
 

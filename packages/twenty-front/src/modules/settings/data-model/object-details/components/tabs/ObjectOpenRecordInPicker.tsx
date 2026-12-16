@@ -28,6 +28,12 @@ const objectOpenRecordInOptions = [
     description: msg`Open records on a dedicated page`,
     cardMedia: <OpenRecordInCardMedia type="full-page" />,
   },
+  {
+    value: ObjectOpenRecordIn.SPLIT_VIEW,
+    title: msg`Split view`,
+    description: msg`Open records beside their list`,
+    cardMedia: <OpenRecordInCardMedia type="split-view" />,
+  },
 ];
 
 export const ObjectOpenRecordInPicker = ({

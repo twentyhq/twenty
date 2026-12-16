@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ProgressBarReference from '/snippets/ui/generated/feedback/progress-bar.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يوفر `ProgressBar` مظهرًا أفقيًا لـ [التقدم](/ar/ui/primitives/feedback/progress). يحافظ على العقد الكامل للجذر، بما في ذلك السمات الأصلية والمراجع وتركيب التصيير والتنسيق والنطاقات المخصصة والتقدم غير المحدد. أضف إليه `aria-label` يحدد العملية.
 
 <StoryEmbed storyId="ui-feedback-progressbar-progressbar--display" title="مثال على ProgressBar" height={100} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { ProgressBar } from 'twenty-ui/primitives/feedback';
@@ -34,7 +34,7 @@ export const ImportProgress = ({ importedRecords }: ImportProgressProps) => (
 );
 ```
 
-## ملكية الحالة والنطاقات
+## ملكية الحالة والنطاقات {#state-ownership-and-ranges}
 
 `value` مطلوب ويتحكم فيه التطبيق. لا يوجد وضع `defaultValue`. لا يبدأ المكوّن طلبًا ولا يقدّم التقدم من تلقاء نفسه. مرّر `null` عندما يكون التقدم غير معروف. تظل القيم غير المحدودة أيضًا غير محددة.
 
@@ -46,7 +46,7 @@ export const ImportProgress = ({ importedRecords }: ImportProgressProps) => (
 
 استخدم [Toast](/ar/ui/components/feedback/toast) للإشعارات التي تتضمن عدًّا تنازليًا للإغلاق وإيقافًا مؤقتًا عند التمرير.
 
-## المظهر والتركيب
+## المظهر والتركيب {#appearance-and-composition}
 
 يختار `size` مسارًا بعرض 4px أو 6px أو 8px. يقبل `barColor` و`backgroundColor` ألوان CSS، بما في ذلك متغيرات النسق. يجعل `withBorderRadius` المسار والمؤشر مستديرين. يحافظ `withMinimumFillWidth` على تعبئة جمالية صغيرة بين الحد الأدنى والإكمال فقط. لا يتجاوز هذا الحد الأدنى 12px ونصف عرض المسار، لذا يظل المسار الضيق يميّز التقدم غير المكتمل عن الإكمال. لا يملأ شريطًا فارغًا ولا يغيّر القيم الدلالية.
 
@@ -54,11 +54,11 @@ export const ImportProgress = ({ importedRecords }: ImportProgressProps) => (
 
 ركّب [أجزاء Progress](/ar/ui/primitives/feedback/progress) للتخطيطات المخصصة أو الرسوم المتحركة الخاصة بالميزات. تنتمي توقيتات الميزات، وتأثير الظهور التدريجي، واللمعان، والنوابض، واستدعاءات الإكمال إلى تركيب التطبيق.
 
-## الترحيل
+## الترحيل {#migration}
 
 استبدل `ariaLabel` بـ `aria-label` الأصلي. تمت إزالة الخصائص `withGrowIn` و`withGlint` و`withSpringFill` و`onGrowInComplete`. نفّذ مظهرها وتوقيتها واستدعاءات الإكمال في تركيب التطبيق باستخدام [أجزاء Progress](/ar/ui/primitives/feedback/progress). يبقى `onAnimationEnd` الأصلي متاحًا على العنصر الجذر.
 
-## الخصائص
+## الخصائص {#props}
 
 <ProgressBarReference />
 

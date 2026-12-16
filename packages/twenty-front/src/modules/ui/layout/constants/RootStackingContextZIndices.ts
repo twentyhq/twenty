@@ -4,6 +4,7 @@ export enum RootStackingContextZIndices {
   SidePanel = 21,
   SidePanelButton = 22,
   MobileNavigationBar = 23,
+  LayoutCustomizationBar = 24,
   DropdownPortalBelowModal = 38,
   RootModalBackDrop = 39,
   RootModal = 40,

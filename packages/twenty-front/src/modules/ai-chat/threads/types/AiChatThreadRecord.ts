@@ -1,9 +1,10 @@
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
-import { type AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { type InboxThreadConversationType } from 'twenty-shared/ai';
 
 export type AiChatThreadRecord = ObjectRecord & {
   title: string | null;
-  conversationType?: AgentChatThreadConversationType;
+  conversationType?: InboxThreadConversationType;
+  isAssistantParticipant?: boolean;
   directMessageFirstWorkspaceMemberId?: string | null;
   directMessageSecondWorkspaceMemberId?: string | null;
   deletedAt: string | null;

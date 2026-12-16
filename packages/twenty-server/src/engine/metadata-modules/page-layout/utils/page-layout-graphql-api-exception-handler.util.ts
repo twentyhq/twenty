@@ -1,9 +1,14 @@
 import { assertUnreachable } from 'twenty-shared/utils';
 
 import {
+  ForbiddenError,
   NotFoundError,
   UserInputError,
 } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
+import {
+  PageLayoutFilterException,
+  PageLayoutFilterExceptionCode,
+} from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import {
   PageLayoutTabException,
   PageLayoutTabExceptionCode,
@@ -33,6 +38,20 @@ export const pageLayoutGraphqlApiExceptionHandler = (error: Error) => {
         throw new UserInputError(error.message, {
           userFriendlyMessage: error.userFriendlyMessage,
         });
+      default: {
+        return assertUnreachable(error.code);
+      }
+    }
+  }
+
+  if (error instanceof PageLayoutFilterException) {
+    switch (error.code) {
+      case PageLayoutFilterExceptionCode.PAGE_LAYOUT_FILTERS_DISABLED:
+        throw new ForbiddenError(error);
+      case PageLayoutFilterExceptionCode.PAGE_LAYOUT_FILTER_NOT_FOUND:
+        throw new NotFoundError(error);
+      case PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA:
+        throw new UserInputError(error);
       default: {
         return assertUnreachable(error.code);
       }

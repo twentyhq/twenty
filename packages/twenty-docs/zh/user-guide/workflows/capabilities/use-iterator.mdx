@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 迭代器可让你遍历记录数组，并对其中每一项执行操作。 对于需要处理由搜索记录返回或通过 Webhook 接收的多条记录的工作流，它至关重要。
 
-## 何时使用迭代器
+## 何时使用迭代器 {#when-to-use-iterator}
 
 | 场景                | 示例              |
 | ----------------- | --------------- |
@@ -16,7 +16,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **批量更新**          | 使用计算得出的值更新多条记录  |
 | **通知**            | 就某个事件通知多位人员     |
 
-## 了解迭代器
+## 了解迭代器 {#understanding-iterator}
 
 迭代器需要一个**数组**作为输入。 然后：
 
@@ -25,38 +25,38 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 3. 移动到下一个元素
 4. 重复，直到所有元素处理完毕
 
-### 选择要循环的数组
+### 选择要循环的数组 {#selecting-the-array-to-loop-over}
 
 大多数数组来源（Search Records、Webhook 数组字段、Bulk manual trigger）都可以直接在变量选择器中选择。
 
 当 **Code** 或 **Logic Function** 步骤返回一个*顶级数组*时，其输出会在变量选择器中显示为带索引的条目（`0`、`1`、`2`，…）。 若要对整个数组进行循环，请为该步骤选择 **Whole list** 选项 — Iterator 会自动从列表中推断每个项目的结构。
 
-## 基本设置
+## 基本设置 {#basic-setup}
 
-### 示例：向搜索结果中的所有人发送电子邮件
+### 示例：向搜索结果中的所有人发送电子邮件 {#example-email-everyone-in-search-results}
 
 **目标**：查找特定公司的所有联系人，并向每个人发送个性化电子邮件。
 
-### 步骤 1：搜索记录
+### 步骤 1：搜索记录 {#step-1-search-for-records}
 
 1. 添加 **搜索记录** 操作
 2. 对象：**People**
 3. 筛选条件：公司等于 "Acme Inc"
 4. 这将返回一个人员数组
 
-### 步骤 2：检查是否有结果
+### 步骤 2：检查是否有结果 {#step-2-check-results-exist}
 
 1. 添加 **过滤** 操作
 2. 条件：`{{searchRecords.length}}` 大于 0
 3. 这可防止在结果为空时出现迭代器错误
 
-### 步骤 3：添加迭代器
+### 步骤 3：添加迭代器 {#step-3-add-iterator}
 
 1. 添加 **Iterator** 操作
 2. 数组输入：选择 `{{searchRecords}}`
 3. 这会创建一个循环
 
-### 步骤 4：在迭代器内添加操作
+### 步骤 4：在迭代器内添加操作 {#step-4-add-actions-inside-iterator}
 
 在迭代器之后放置的操作会针对每个项运行：
 
@@ -65,7 +65,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 3. 主题：你好，`{{iterator.currentItem.firstName}}`！
 4. 正文：使用当前项字段的个性化消息
 
-### 结果
+### 结果 {#result}
 
 如果 Search Records 返回 5 个人，迭代器将：
 
@@ -73,7 +73,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 * 向第 2 个人发送电子邮件
 * ... 对全部 5 人继续执行
 
-## 访问当前项数据
+## 访问当前项数据 {#accessing-current-item-data}
 
 在迭代器内，使用 `{{iterator.currentItem}}` 访问当前记录：
 
@@ -87,9 +87,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 在变量选择器中，你可以深入当前项目的特定字段，或者选择 **Use the whole item** 来引用整个当前项目（`{{iterator.currentItem}}`）。 在你希望将完整记录直接传入下游步骤，而不是逐个字段重新构建时，选择整个项目会非常方便。
 
-## 常见模式
+## 常见模式 {#common-patterns}
 
-### 更新多条记录
+### 更新多条记录 {#update-multiple-records}
 
 **目标**：将所有逾期任务标记为 "Late"
 
@@ -103,7 +103,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
        - Status: Late
 ```
 
-### 从数组创建记录
+### 从数组创建记录 {#create-records-from-array}
 
 **目标**：Webhook 接收到包含多个项目的订单，为每个项目创建一条记录。
 
@@ -118,7 +118,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
        - Related Order: {{trigger.body.orderId}}
 ```
 
-### 在循环内进行条件处理
+### 在循环内进行条件处理 {#conditional-processing-inside-loop}
 
 **目标**：仅向电子邮件地址有效的联系人发送邮件
 
@@ -130,7 +130,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
            - To: {{iterator.currentItem.email}}
 ```
 
-## 故障排除
+## 故障排除 {#troubleshooting}
 
 ### "迭代器需要一个数组"
 
@@ -153,7 +153,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 Filter: {{searchRecords.length}} > 0
 ```
 
-### 操作运行次数过多
+### 操作运行次数过多 {#actions-run-too-many-times}
 
 **原因**：Search Records 返回的记录数超出预期。
 
@@ -163,14 +163,14 @@ Filter: {{searchRecords.length}} > 0
 * 在 Search Records 中设置限制（最多 200）
 * 在迭代器内部添加筛选条件用于附加条件
 
-## 性能注意事项
+## 性能注意事项 {#performance-considerations}
 
 * **额度使用**：每次迭代都会为其操作消耗额度
 * **时间**：较大的数组处理时间更长
 * **限制**：对于非常大的操作，考虑分批处理
 * **速率限制**：大量迭代的外部 API 调用可能触发速率限制
 
-## 最佳实践
+## 最佳实践 {#best-practices}
 
 1. **在迭代器之前始终检查数组长度**，以避免错误
 2. **当并非所有项都需要处理时，在循环中添加筛选条件**
@@ -178,7 +178,7 @@ Filter: {{searchRecords.length}} > 0
 4. **先使用小数组进行测试**，再处理大型数据集
 5. **监控工作流运行**，以确保迭代按预期完成
 
-## 相关内容
+## 相关内容 {#related}
 
 * [工作流操作](/zh/user-guide/workflows/capabilities/workflow-actions)
 * [如何使用分支](/zh/user-guide/workflows/capabilities/use-branches-in-workflows)

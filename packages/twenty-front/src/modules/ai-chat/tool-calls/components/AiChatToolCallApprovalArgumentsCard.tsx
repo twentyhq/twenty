@@ -1,21 +1,25 @@
 import { useLingui } from '@lingui/react/macro';
+import { useStore } from 'jotai';
 import { useId, useState } from 'react';
 import { type ProposedToolCall } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { IconTool } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Button } from 'twenty-ui/primitives/input';
-import { type JsonValue } from 'type-fest';
 
 import { ACTION_TOOL_APPROVE_LABELS } from '@/ai/constants/ActionToolApproveLabels';
+import { AiChatToolCallApprovalArgumentsEditor } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsEditor';
 import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCardLayout';
-import { AiChatToolCallApprovalGenericArguments } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalGenericArguments';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChanges';
 import { AiChatToolCallApprovalRecordCreateFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordCreateFields';
+import { AiChatToolCallApprovalFrontComponent } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponent';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
+import { getProposedToolCallRecordTarget } from '@/ai-chat/tool-calls/utils/getProposedToolCallRecordTarget';
+import { useFrontComponentIdByToolName } from '@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName';
 import { useIsAnyRecordCreateFieldInputInError } from '@/ai-chat/tool-calls/hooks/useIsAnyRecordCreateFieldInputInError';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { aiChatToolCallEditedArgumentsFamilyState } from '@/ai-chat/tool-calls/states/aiChatToolCallEditedArgumentsFamilyState';
 
 type AiChatToolCallApprovalArgumentsCardProps = {
   toolCallId: string;
@@ -30,12 +34,24 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
   const { pendingResponse, isAnswering, approve, reject } = approval;
 
+  const store = useStore();
   const [toolArguments, setToolArguments] = useState<Record<
     string,
     unknown
-  > | null>(proposal.arguments);
+  > | null>(
+    () =>
+      store.get(
+        aiChatToolCallEditedArgumentsFamilyState.atomFamily({ toolCallId }),
+      ) ?? proposal.arguments,
+  );
 
-  const { template, objectNameSingular, recordId } = proposal;
+  const { template } = proposal;
+  const { objectNameSingular, recordId } =
+    getProposedToolCallRecordTarget(proposal);
+
+  const toolFrontComponentId = useFrontComponentIdByToolName().get(
+    proposal.toolName,
+  );
 
   const recordCreateFormInstanceId = useId();
 
@@ -55,7 +71,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
     ? getIcon(objectIconName)
     : IconTool;
 
-  const handleRecordFieldChange = (fieldName: string, value: JsonValue) => {
+  const handleRecordFieldChange = (fieldName: string, value: unknown) => {
     setToolArguments((previousArguments) => ({
       ...previousArguments,
       [fieldName]: value,
@@ -107,7 +123,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
     (template === 'recordCreate' ||
       (template === 'recordUpdate' && !isRecordUpdate));
 
-  return (
+  const card = (
     <AiChatToolCallApprovalCardLayout
       title={isRecordUpdate ? t`Update` : proposal.toolLabel}
       record={isRecordUpdate ? { objectNameSingular, recordId } : undefined}
@@ -176,15 +192,34 @@ export const AiChatToolCallApprovalArgumentsCard = ({
         />
       )}
       {template === 'generic' && (
-        <AiChatToolCallApprovalGenericArguments
-          toolCallId={toolCallId}
-          toolName={proposal.toolName}
-          toolArguments={toolArguments ?? proposal.arguments}
-          status={isAnswering ? 'approval-responded' : 'approval-requested'}
+        <AiChatToolCallApprovalArgumentsEditor
+          defaultArguments={proposal.arguments}
           readonly={isAnswering}
-          onArgumentsChange={setToolArguments}
+          onChange={setToolArguments}
         />
       )}
     </AiChatToolCallApprovalCardLayout>
+  );
+
+  if (template !== 'generic' || !isDefined(toolFrontComponentId)) {
+    return card;
+  }
+
+  return (
+    <AiChatToolCallApprovalFrontComponent
+      frontComponentId={toolFrontComponentId}
+      toolCall={{
+        toolCallId,
+        toolName: proposal.toolName,
+        status: isAnswering ? 'approval-responded' : 'approval-requested',
+        input: proposal.arguments,
+      }}
+      onToolCallApprovalAnswer={(response) =>
+        response.decision === 'approve'
+          ? approve({ arguments: response.arguments })
+          : reject()
+      }
+      fallback={card}
+    />
   );
 };

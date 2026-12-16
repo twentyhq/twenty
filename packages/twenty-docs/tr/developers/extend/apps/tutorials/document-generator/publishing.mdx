@@ -5,7 +5,7 @@ description: Pazaryeri meta verilerini ekleyin ve uygulamanızı yayımlayın.
 
 Uygulamanız çalışıyor. Son adım, onu pazaryeri için tanımlamak ve yayımlamaktır.
 
-## Pazaryeri meta verilerini ekleyin
+## Pazaryeri meta verilerini ekleyin {#add-marketplace-metadata}
 
 [Application config](/tr/developers/extend/apps/config/application), pazaryerinde görünen kimliği taşır: yazar, kategori, logo ve destek bağlantıları. `public/` içine bir logo yerleştirin ve `logo` ile referans verin.
 
@@ -37,7 +37,7 @@ Ayrıca uygulamanın bulunabilir olması için `package.json` dosyasına `twenty
 { "keywords": ["twenty-app"] }
 ```
 
-## Galeri ekran görüntüleri ekleyin
+## Galeri ekran görüntüleri ekleyin {#add-gallery-screenshots}
 
 Bir pazaryeri listesi, kendini ekran görüntüleriyle satar. Birkaç PNG dosyasını
 `public/gallery/` içine bırakın ve bunlara `galleryImages` ile referans verin — listeleme sayfasında, dizi sırasına göre bir galeri olarak görüntülenirler.
@@ -61,7 +61,7 @@ Sonuçla başlayın: ilk ekran görüntüsü bitmiş sonuç (oluşturulmuş bir 
 `README.md` dosyasına da aynı özeni gösterin — npm ve GitHub üzerindeki ön sayfadır.
 Değer önerisi ve bir ekran görüntüsüyle başlayın, öne çıkan özellikleri listeleyin ve derleme ayrıntılarını sayfanın alt kısmında tutun.
 
-## Yayımlamadan önce kontrol edin
+## Yayımlamadan önce kontrol edin {#check-before-you-ship}
 
 CI ile aynı denetimleri çalıştırın:
 
@@ -77,7 +77,7 @@ iyi bir son sağlama kontrolüdür. Bkz.
 [Testing](/tr/developers/extend/apps/operations/testing) ve
 [Syncing & recovery](/tr/developers/extend/apps/operations/sync-and-recovery).
 
-## Yayımla
+## Yayımla {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -96,7 +96,7 @@ yarn twenty dev:catalog-sync -r <remote>
 Tüm ayrıntılar ve yayımlama kontrol listesi:
 [Publishing](/tr/developers/extend/apps/operations/publishing).
 
-## Bir uygulama geliştirdiniz 🎉
+## Bir uygulama geliştirdiniz 🎉 {#you-built-an-app-}
 
 Altı bölümde SDK yüzeyinin büyük kısmını kullandınız:
 
@@ -109,7 +109,7 @@ Altı bölümde SDK yüzeyinin büyük kısmını kullandınız:
 Bitmiş uygulama şurada bulunur:
 [`packages/twenty-apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator).
 
-## Sırada ne var
+## Sırada ne var {#where-to-go-next}
 
 <CardGroup cols={2}>
   <Card title="Veri başvurusu" icon="database" href="/tr/developers/extend/apps/data/overview">

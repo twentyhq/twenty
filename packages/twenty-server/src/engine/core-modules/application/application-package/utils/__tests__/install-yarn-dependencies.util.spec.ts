@@ -2,7 +2,10 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
-import { installYarnDependencies } from 'src/engine/core-modules/application/application-package/constants/yarn-engine/install-yarn-dependencies.cjs';
+import {
+  getYarnInstallEnvironment,
+  installYarnDependencies,
+} from 'src/engine/core-modules/application/application-package/constants/yarn-engine/install-yarn-dependencies.cjs';
 
 jest.useRealTimers();
 
@@ -79,6 +82,33 @@ writeFileSync('install-result.json', JSON.stringify({
     ).rejects.toMatchObject({
       stderr: 'dependency resolution failed',
       code: 1,
+    });
+  });
+});
+
+describe('getYarnInstallEnvironment', () => {
+  it('keeps only allowlisted host variables and scopes Yarn to the install directory', () => {
+    expect(
+      getYarnInstallEnvironment({
+        directory: '/install',
+        env: { YARN_ENABLE_SCRIPTS: 'false' },
+        hostEnvironment: {
+          PATH: '/usr/bin:/bin',
+          YARN_HTTPS_PROXY: 'http://proxy.internal:3128',
+          APP_SECRET: 'app-secret',
+          PG_DATABASE_URL: 'postgres://twenty:secret@database/twenty',
+          AWS_SECRET_ACCESS_KEY: 'aws-secret',
+          YARN_NPM_AUTH_TOKEN: 'registry-token',
+          NODE_OPTIONS: '--require=/missing-parent-loader.cjs',
+        },
+      }),
+    ).toEqual({
+      PATH: '/usr/bin:/bin',
+      YARN_HTTPS_PROXY: 'http://proxy.internal:3128',
+      HOME: '/install',
+      YARN_CACHE_FOLDER: join('/install', '.yarn-cache'),
+      YARN_ENABLE_GLOBAL_CACHE: 'false',
+      YARN_ENABLE_SCRIPTS: 'false',
     });
   });
 });

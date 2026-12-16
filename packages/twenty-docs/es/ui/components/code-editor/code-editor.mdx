@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CodeEditorReference from '/snippets/ui/generated/components/code-editor/code-editor.mdx';
 import CodeEditorHeaderReference from '/snippets/ui/generated/components/code-editor/code-editor-header.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `CodeEditor` representa un editor [Monaco](https://microsoft.github.io/monaco-editor/) que sigue el tema Twenty en modo claro y oscuro. `CodeEditorHeader` añade una barra encima para un título, pestañas o acciones. Ambos proceden de `twenty-ui/components/code-editor`, un punto de entrada independiente, por lo que el resto de Twenty UI funciona sin Monaco.
 
 <StoryEmbed storyId="ui-components-codeeditor--display" title="Ejemplo de editor de código" height={280} />
 
-## Uso
+## Uso {#usage}
 
 ```tsx
 import { CodeEditor, CodeEditorHeader } from 'twenty-ui/components/code-editor';
@@ -37,7 +37,7 @@ export const WorkspaceEditor = () => (
 );
 ```
 
-## Configuración
+## Configuración {#setup}
 
 Instala las dependencias de pares opcionales del editor:
 
@@ -49,7 +49,7 @@ El editor carga tu paquete `monaco-editor` instalado en lugar de una copia de un
 
 El editor de código aún no se ejecuta dentro de los [componentes de frontend](/es/developers/extend/apps/layout/front-components).
 
-## Contenido controlado
+## Contenido controlado {#controlled-content}
 
 ```tsx
 import { useState } from 'react';
@@ -80,7 +80,7 @@ export const PayloadEditor = () => {
 
 Se muestra un `Loader` de Twenty hasta que se carga Monaco. Pasa `loading` para personalizar ese contenido o establece `isLoading` para mantenerlo visible mientras se cargan tus propios datos. `isLoading` desmonta un editor existente y sigue las reglas de liberación de modelos de Monaco React.
 
-## Modelos y valores
+## Modelos y valores {#models-and-values}
 
 Usa `defaultValue`, `defaultLanguage` y `defaultPath` para inicializar un modelo no controlado, o `value`, `language` y `path` para las actualizaciones. Estas props conservan el comportamiento de Monaco React, incluidas sus reglas para elegir valores iniciales y reutilizar el URI de un modelo existente. Cambiar `defaultValue` no sobrescribe un modelo que ya existe.
 
@@ -99,7 +99,7 @@ export const FileEditor = () => (
 );
 ```
 
-## Integración nativa
+## Integración nativa {#native-integration}
 
 `ref` apunta al div de grupo externo de Twenty, que usa `display: contents` de forma predeterminada. Esto mantiene la sección de Monaco en el dimensionamiento y el diseño flex del elemento padre. El div externo no tiene un cuadro de diseño medible.
 
@@ -125,7 +125,7 @@ export const NamedEditor = () => {
 };
 ```
 
-## Añadir un encabezado
+## Añadir un encabezado {#add-a-header}
 
 ```tsx
 import { CodeEditor, CodeEditorHeader } from 'twenty-ui/components/code-editor';
@@ -155,7 +155,7 @@ export const ScriptEditor = ({ script, onRun }: ScriptEditorProps) => (
 
 El encabezado acepta contenido de nodo en `title`, `startElement` y `endElement`. Usa fragmentos para varias pestañas o acciones. Las props nativas, `className`, `style` y `ref` se aplican a su div raíz. Usa `render` para reemplazar esa raíz, por ejemplo `render={<header />}`. La prop `title` proporciona contenido visible; para establecer un atributo de título nativo, pásalo en el elemento proporcionado a `render`.
 
-## Tamaño y apariencia
+## Tamaño y apariencia {#size-and-appearance}
 
 El editor tiene 450px de alto y 100% de ancho de forma predeterminada. `width` y `height` aceptan píxeles o una longitud CSS.
 
@@ -173,11 +173,11 @@ Twenty proporciona valores predeterminados para la fuente, el formato, la barra 
 
 Un `theme` explícito tiene prioridad sobre `options.theme`; de lo contrario, el editor sigue el tema claro u oscuro de Twenty. Define temas personalizados de Monaco en `beforeMount`. Los temas de Monaco son globales, por lo que cambiar uno afecta a otros editores de Monaco en la misma página. `transparentBackground` controla de forma independiente la apariencia del contenedor de Twenty.
 
-## Validación
+## Validación {#validation}
 
 Monaco informa de sus propios diagnósticos, como los errores de sintaxis JSON, mediante `onValidate`. Para añadir los tuyos, devuelve datos de marcadores desde `setMarkers`. Se ejecuta al montar, seleccionar modelos y con cada cambio en el contenido del modelo, incluidas las actualizaciones de valores controlados, y reemplaza los marcadores personalizados del modelo actual.
 
-## Teclado
+## Teclado {#keyboard}
 
 Mientras el editor tiene el foco, impide que los eventos del teclado se propaguen. Los controladores de teclas de React en componentes principales y los atajos a nivel de documento no reciben las pulsaciones de teclas introducidas en el editor.
 

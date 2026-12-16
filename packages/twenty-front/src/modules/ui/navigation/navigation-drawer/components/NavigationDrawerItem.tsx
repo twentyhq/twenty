@@ -60,7 +60,7 @@ const StyledItem = styled.button<StyledItemProps>`
       : 'transparent'};
   border: ${({ isSelectedInEditMode }) =>
     isSelectedInEditMode
-      ? `1px solid ${themeCssVariables.color.blue}`
+      ? `1px solid ${themeCssVariables.accent.accent9}`
       : '1px solid transparent'};
   border-radius: ${themeCssVariables.border.radius.md};
   box-sizing: border-box;
@@ -71,7 +71,7 @@ const StyledItem = styled.button<StyledItemProps>`
     if (variant === 'tertiary') {
       return themeCssVariables.font.color.tertiary;
     }
-    if (active === true) {
+    if (active) {
       return themeCssVariables.font.color.primary;
     }
     if (isSoon) {
@@ -119,7 +119,7 @@ const StyledItem = styled.button<StyledItemProps>`
   }
 
   &:has(.navigation-drawer-item-label:focus-visible) {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: -2px;
   }
 
@@ -226,6 +226,7 @@ export const NavigationDrawerItem = ({
   accessibleSecondaryLabel,
   indentationLevel = DEFAULT_INDENTATION_LEVEL,
   Icon,
+  iconAccessory,
   trailingIcon,
   'aria-expanded': ariaExpanded,
   'aria-controls': ariaControls,
@@ -384,9 +385,10 @@ export const NavigationDrawerItem = ({
                         : 'currentColor'
                     }
                   />
-                  {isUnread && !isExpanded && (
-                    <StyledNavigationDrawerUnreadDot />
-                  )}
+                  {iconAccessory ??
+                    (isUnread && !isExpanded && (
+                      <StyledNavigationDrawerUnreadDot />
+                    ))}
                 </StyledIcon>
               )
             )}

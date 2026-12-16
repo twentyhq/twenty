@@ -5,21 +5,21 @@ description: Collega i record tra oggetti diversi utilizzando campi di relazione
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Tipi di relazioni
+## Tipi di relazioni {#types-of-relations}
 
-### Uno-a-molti
+### Uno-a-molti {#one-to-many}
 
 Un record nell'Oggetto A può essere collegato a molti record nell'Oggetto B.
 
 **Esempio:** Un'Azienda può avere molte Persone (dipendenti).
 
-### Molti-a-uno
+### Molti-a-uno {#many-to-one}
 
 Molti record nell'Oggetto A possono essere collegati a un record nell'Oggetto B.
 
 **Esempio:** Molte Persone possono appartenere a un'Azienda.
 
-### Relazioni che puntano a più tipi di oggetto
+### Relazioni che puntano a più tipi di oggetto {#relations-to-multiple-object-types}
 
 Alcuni oggetti possono collegarsi a più tipi di oggetto su un lato della relazione.
 
@@ -35,7 +35,7 @@ Analogamente, un Progetto (sul lato "uno") potrebbe ricevere collegamenti da pi�
 **Limitazione di importazione/esportazione**: Le relazioni che puntano a più tipi di oggetti non sono ancora supportate per l'importazione di CSV. È nella nostra roadmap.
 </Warning>
 
-### Molti-a-molti
+### Molti-a-molti {#many-to-many}
 
 Molti record nell'Oggetto A possono essere collegati a molti record nell'Oggetto B.
 
@@ -49,7 +49,7 @@ L'interruttore **This is a relation to a Junction Object** viene visualizzato in
 
 Vedi [Come creare molte relazioni](/it/user-guide/data-model/how-tos/create-many-to-many-relations) per una guida completa passo-passo.
 
-## Creazione di un campo di relazione
+## Creazione di un campo di relazione {#creating-a-relation-field}
 
 1. Vai a **Impostazioni → Modello dati**
 2. Seleziona l'oggetto in cui vuoi aggiungere la relazione
@@ -62,7 +62,7 @@ Vedi [Come creare molte relazioni](/it/user-guide/data-model/how-tos/create-many
    * **Tipo di relazione**: **Has many** (one-to-many) o **Appartiene a uno** (multi-to-one)
 7. Clicca su **Salva**
 
-## Relazioni standard
+## Relazioni standard {#standard-relations}
 
 Twenty offre relazioni predefinite tra oggetti standard:
 
@@ -72,25 +72,25 @@ Twenty offre relazioni predefinite tra oggetti standard:
 | Opportunità        | Aziende                 | Molti-a-uno       |
 | Opportunità        | Persone                 | Molti-a-uno       |
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
-### Pianificazione delle relazioni
+### Pianificazione delle relazioni {#planning-relations}
 
 * **Mappa il tuo modello di dati**: pianifica le relazioni prima di crearle
 * **Considera la direzione**: pensa a quale oggetto "possiede" la relazione
 * **Evita le dipendenze circolari**: mantieni pulito il tuo modello di dati
 
-### Denominare le relazioni
+### Denominare le relazioni {#naming-relations}
 
 * **Usa nomi chiari**: rendi evidente ciò che la relazione rappresenta
 * **Sii coerente**: usa schemi di denominazione simili tra le relazioni
 * **Considera entrambi i lati**: assegna un nome appropriato a entrambi i lati della relazione
 
-### Prestazioni
+### Prestazioni {#performance}
 
 * **Non esagerare con le relazioni**: troppe relazioni possono rallentare il tuo spazio di lavoro
 
-## Limitazioni
+## Limitazioni {#limitations}
 
 * **L'eliminazione delle relazioni** rimuove il collegamento ma non i record correlati
 * **Le relazioni circolari** dovrebbero essere evitate per l'integrità dei dati

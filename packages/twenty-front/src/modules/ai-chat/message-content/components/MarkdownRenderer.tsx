@@ -3,10 +3,11 @@ import {
   StyledTableScrollContainer,
 } from '@/ai-chat/message-content/components/LazyMarkdownRendererStyledComponents';
 import { MarkdownCodeBlock } from '@/ai-chat/message-content/components/MarkdownCodeBlock';
+import { MarkdownLink } from '@/ai-chat/message-content/components/MarkdownLink';
 import { ChatReferenceSegments } from '@/ai-chat/message-content/components/ChatReferenceSegments';
 import { getProtectedChatReferenceSegments } from '@/ai-chat/message-content/utils/getProtectedChatReferenceSegments';
 import { cloneElement, isValidElement } from 'react';
-import { getSafeUrl, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { lazyWithPreload } from '~/utils/lazyWithPreload';
 
 const MarkdownCode = ({
@@ -21,8 +22,28 @@ const MarkdownPre = ({ children }: { children?: React.ReactNode }) => (
   <MarkdownCodeBlock>{children}</MarkdownCodeBlock>
 );
 
-const isMarkdownCodeElement = (element: React.ReactElement) =>
-  element.type === MarkdownCode || element.type === MarkdownPre;
+const MarkdownAnchor = ({
+  children,
+  href,
+  title,
+}: {
+  children?: React.ReactNode;
+  href?: string;
+  title?: string;
+}) => (
+  <MarkdownLink
+    href={href}
+    title={title}
+    renderText={processChildrenForChatReferences}
+  >
+    {children}
+  </MarkdownLink>
+);
+
+const isSelfRenderedMarkdownElement = (element: React.ReactElement) =>
+  element.type === MarkdownCode ||
+  element.type === MarkdownPre ||
+  element.type === MarkdownAnchor;
 
 const processChildrenForChatReferences = (
   children: React.ReactNode,
@@ -43,7 +64,7 @@ const processChildrenForChatReferences = (
 
   if (
     isValidElement<{ children?: React.ReactNode }>(children) &&
-    !isMarkdownCodeElement(children)
+    !isSelfRenderedMarkdownElement(children)
   ) {
     const childProps = children.props;
 
@@ -83,46 +104,14 @@ const MARKDOWN_COMPONENTS = {
   h4: createChatReferenceElement('h4'),
   h5: createChatReferenceElement('h5'),
   h6: createChatReferenceElement('h6'),
-  a: ({
-    children,
-    href,
-    title,
-  }: {
-    children?: React.ReactNode;
-    href?: string;
-    title?: string;
-  }) => (
-    <a
-      className="markdown-link"
-      href={getSafeUrl(href)}
-      title={title}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {processChildrenForChatReferences(children)}
-    </a>
-  ),
+  a: MarkdownAnchor,
   code: MarkdownCode,
   pre: MarkdownPre,
-  img: ({
-    src,
-    alt,
-    title,
-  }: {
-    src?: string;
-    alt?: string;
-    title?: string;
-  }) => <img className="markdown-image" src={src} alt={alt} title={title} />,
-};
-
-const MARKDOWN_COMPONENTS_WITHOUT_IMAGES = {
-  ...MARKDOWN_COMPONENTS,
   img: () => null,
 };
 
 type MarkdownRendererProps = {
   children: string;
-  noImage?: boolean;
 };
 
 export const MarkdownRenderer = lazyWithPreload<MarkdownRendererProps>(
@@ -135,12 +124,10 @@ export const MarkdownRenderer = lazyWithPreload<MarkdownRendererProps>(
     const remarkPlugins = [remarkGfm];
 
     return {
-      default: ({ children, noImage }: MarkdownRendererProps) => (
+      default: ({ children }: MarkdownRendererProps) => (
         <Markdown
           remarkPlugins={remarkPlugins}
-          components={
-            noImage ? MARKDOWN_COMPONENTS_WITHOUT_IMAGES : MARKDOWN_COMPONENTS
-          }
+          components={MARKDOWN_COMPONENTS}
         >
           {children}
         </Markdown>

@@ -48,10 +48,10 @@ import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-e
 import { parseAgentInputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/parse-agent-input-or-throw.util';
 import { resolveAgentRunCallerRefOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-caller-ref-or-throw.util';
 import { resolveRunAgentMessagesOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-run-agent-messages-or-throw.util';
-import { AGENT_RUN_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-run-base-system-prompt.const';
+import { AGENT_RUN_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-run-base-system-prompt.const';
 import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import {
   AiException,
   AiExceptionCode,
@@ -99,7 +99,7 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
   constructor(
     private readonly agentActorContextService: AgentActorContextService,
     private readonly agentRunnerService: AgentRunnerService,
-    private readonly agentChatThreadService: AgentChatThreadService,
+    private readonly inboxThreadService: InboxThreadService,
     private readonly agentRunSettlementService: AgentRunSettlementService,
     private readonly agentRunSuspensionService: AgentRunSuspensionService,
     private readonly callerHandlerRegistry: AgentRunCallerHandlerRegistryService,
@@ -243,10 +243,7 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
 
     const title = isNonEmptyString(thread?.title) ? thread.title : agent.label;
 
-    if (
-      isContinuingConversation &&
-      isUserAuthContext(executionContext.authContext)
-    ) {
+    if (isUserAuthContext(executionContext.authContext)) {
       await this.claimThreadForMember({
         threadId,
         authContext: executionContext.authContext,
@@ -407,7 +404,7 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
     title: string;
   }): Promise<void> {
     try {
-      await this.agentChatThreadService.claimThreadForRun({
+      await this.inboxThreadService.claimThreadForRun({
         threadId,
         workspaceId: authContext.workspace.id,
         workspaceMemberId: authContext.workspaceMemberId,

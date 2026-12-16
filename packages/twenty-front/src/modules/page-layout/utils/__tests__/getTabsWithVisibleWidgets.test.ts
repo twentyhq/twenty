@@ -3,6 +3,10 @@ import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { buildWidgetVisibilityContext } from '@/page-layout/utils/buildWidgetVisibilityContext';
 import { getTabsWithVisibleWidgets } from '@/page-layout/utils/getTabsWithVisibleWidgets';
 import {
+  buildDeviceConditionalEvaluationNode,
+  type ConditionalEvaluationNode,
+} from 'twenty-shared/conditional-evaluation';
+import {
   PageLayoutTabLayoutMode,
   WidgetConfigurationType,
   WidgetType,
@@ -11,7 +15,7 @@ import {
 describe('getTabsWithVisibleWidgets', () => {
   const createMockWidget = (
     id: string,
-    conditionalDisplay?: any,
+    conditionalAvailability?: ConditionalEvaluationNode,
   ): PageLayoutTab['widgets'][0] => ({
     isSystemSideEffect: false,
     universalIdentifier: 'universal-identifier-mock',
@@ -39,7 +43,7 @@ describe('getTabsWithVisibleWidgets', () => {
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
     deletedAt: null,
-    conditionalDisplay,
+    conditionalAvailability,
   });
 
   const createMockTab = (
@@ -66,9 +70,10 @@ describe('getTabsWithVisibleWidgets', () => {
       const tabs = [
         createMockTab('tab-1', [createMockWidget('widget-1')]),
         createMockTab('tab-2', [
-          createMockWidget('widget-2', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-2',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
         createMockTab('tab-3', [createMockWidget('widget-3')]),
       ];
@@ -95,9 +100,10 @@ describe('getTabsWithVisibleWidgets', () => {
       const tabs = [
         createMockTab('tab-1', [
           createMockWidget('widget-1'),
-          createMockWidget('widget-2', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-2',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
       ];
 
@@ -120,14 +126,16 @@ describe('getTabsWithVisibleWidgets', () => {
     it('should return first tab when all tabs have no visible widgets', () => {
       const tabs = [
         createMockTab('tab-1', [
-          createMockWidget('widget-1', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-1',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
         createMockTab('tab-2', [
-          createMockWidget('widget-2', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-2',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
       ];
 
@@ -194,9 +202,10 @@ describe('getTabsWithVisibleWidgets', () => {
       const tabs = [
         createMockTab('tab-1', [createMockWidget('widget-1')]),
         createMockTab('tab-2', [
-          createMockWidget('widget-2', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-2',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
         createMockTab('tab-3', [createMockWidget('widget-3')]),
       ];
@@ -220,9 +229,10 @@ describe('getTabsWithVisibleWidgets', () => {
       const tabs = [
         createMockTab('tab-1', [
           createMockWidget('widget-1'),
-          createMockWidget('widget-2', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-2',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
       ];
 
@@ -263,14 +273,16 @@ describe('getTabsWithVisibleWidgets', () => {
     it('should keep all widgets even when they would be hidden in read mode', () => {
       const tabs = [
         createMockTab('tab-1', [
-          createMockWidget('widget-1', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-1',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
         createMockTab('tab-2', [
-          createMockWidget('widget-2', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-2',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
       ];
 
@@ -310,9 +322,10 @@ describe('getTabsWithVisibleWidgets', () => {
     it('should not mutate the original tabs array', () => {
       const tabs = [
         createMockTab('tab-1', [
-          createMockWidget('widget-1', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-1',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
       ];
       const originalLength = tabs.length;
@@ -338,23 +351,27 @@ describe('getTabsWithVisibleWidgets', () => {
         createMockTab('tab-1', [
           createMockWidget('widget-1'),
           createMockWidget('widget-2'),
-          createMockWidget('widget-3', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-3',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
         createMockTab('tab-2', [
-          createMockWidget('widget-4', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
-          createMockWidget('widget-5', {
-            and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-          }),
+          createMockWidget(
+            'widget-4',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
+          createMockWidget(
+            'widget-5',
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+          ),
         ]),
         createMockTab('tab-3', [
           createMockWidget('widget-6'),
-          createMockWidget('widget-7', {
-            and: [{ '===': [{ var: 'device' }, 'DESKTOP'] }],
-          }),
+          createMockWidget(
+            'widget-7',
+            buildDeviceConditionalEvaluationNode('DESKTOP'),
+          ),
         ]),
       ];
 
@@ -378,21 +395,27 @@ describe('getTabsWithVisibleWidgets', () => {
   });
 
   describe('with record-gated widgets', () => {
-    const createRecordGatedWidget = (
-      id: string,
-      conditionalAvailabilityExpression: string,
-    ): PageLayoutTab['widgets'][0] => ({
-      ...createMockWidget(id),
-      conditionalAvailabilityExpression,
-    });
+    const createRecordGatedWidget = ({
+      id,
+      functionName,
+    }: {
+      id: string;
+      functionName: 'noneEquals' | 'everyEquals';
+    }): PageLayoutTab['widgets'][0] =>
+      createMockWidget(id, {
+        type: 'FUNCTION_CALL',
+        functionName,
+        arguments: [
+          { type: 'VARIABLE', path: 'selectedRecords' },
+          { type: 'LITERAL', value: 'status' },
+          { type: 'LITERAL', value: 'DRAFT' },
+        ],
+      });
 
     // `noneEquals`, not `not everyEquals`: they differ on the empty selection held until the record loads.
     const sentOnlyTab = () =>
       createMockTab('sent-only', [
-        createRecordGatedWidget(
-          'widget-1',
-          'noneEquals(selectedRecords, "status", "DRAFT")',
-        ),
+        createRecordGatedWidget({ id: 'widget-1', functionName: 'noneEquals' }),
       ]);
 
     it('should drop a tab whose widgets are all gated out by the selected record', () => {
@@ -450,10 +473,10 @@ describe('getTabsWithVisibleWidgets', () => {
       const result = getTabsWithVisibleWidgets({
         tabs: [
           createMockTab('draft-only', [
-            createRecordGatedWidget(
-              'widget-1',
-              'everyEquals(selectedRecords, "status", "DRAFT")',
-            ),
+            createRecordGatedWidget({
+              id: 'widget-1',
+              functionName: 'everyEquals',
+            }),
           ]),
           createMockTab('always', [createMockWidget('w')]),
         ],
@@ -468,6 +491,53 @@ describe('getTabsWithVisibleWidgets', () => {
 
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe('always');
+    });
+  });
+
+  describe('with a tab rule', () => {
+    const buildContext = ({ isMobile }: { isMobile: boolean }) =>
+      buildWidgetVisibilityContext({
+        currentUserContext: EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
+        isMobile,
+        isInSidePanel: false,
+      });
+
+    const tabs = [
+      {
+        ...createMockTab('mobile-only', [createMockWidget('widget-1')]),
+        conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
+      },
+      createMockTab('always', [createMockWidget('widget-2')]),
+    ];
+
+    it('should drop a tab whose rule does not match', () => {
+      const result = getTabsWithVisibleWidgets({
+        tabs,
+        isEditMode: false,
+        context: buildContext({ isMobile: false }),
+      });
+
+      expect(result.map((tab) => tab.id)).toEqual(['always']);
+    });
+
+    it('should keep a tab whose rule matches', () => {
+      const result = getTabsWithVisibleWidgets({
+        tabs,
+        isEditMode: false,
+        context: buildContext({ isMobile: true }),
+      });
+
+      expect(result.map((tab) => tab.id)).toEqual(['mobile-only', 'always']);
+    });
+
+    it('should show a tab hidden by its rule in edit mode', () => {
+      const result = getTabsWithVisibleWidgets({
+        tabs,
+        isEditMode: true,
+        context: buildContext({ isMobile: false }),
+      });
+
+      expect(result.map((tab) => tab.id)).toEqual(['mobile-only', 'always']);
     });
   });
 });

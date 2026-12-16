@@ -7,7 +7,7 @@ description: API-urile REST și GraphQL generate din schema spațiului tău de l
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## API-uri cu schemă per-tenant
+## API-uri cu schemă per-tenant {#schema-per-tenant-apis}
 
 Nu există o referință API statică pentru Twenty. Fiecare spațiu de lucru are propria schemă — când adaugi un obiect personalizat (de exemplu `Invoice`), acesta primește imediat endpoint-uri REST și GraphQL identice cu cele ale obiectelor încorporate precum `Company` sau `Person`. API-ul este generat din schemă, astfel încât endpoint-urile folosesc direct denumirile obiectelor și câmpurilor tale — fără ID-uri opace.
 
@@ -15,7 +15,7 @@ Referința API specifică spațiului dvs. de lucru se află în **platforma de t
 
 Accesul la API este inclus în fiecare plan, Cloud și self-hosted.
 
-## Două API-uri
+## Două API-uri {#two-apis}
 
 **API de bază** — `/rest/` și `/graphql/`
 
@@ -27,14 +27,14 @@ Administrarea schemei: creare/modificare/ștergere de obiecte, câmpuri și rela
 
 Ambele sunt disponibile ca REST și GraphQL. Aceleași date subiacente în ambele cazuri; GraphQL vă permite să parcurgeți relațiile și să selectați câmpuri imbricate într-o singură interogare.
 
-## URL-uri de bază
+## URL-uri de bază {#base-urls}
 
 | Mediu            | URL de bază               |
 | ---------------- | ------------------------- |
 | Cloud            | `https://api.twenty.com/` |
 | Găzduire proprie | `https://{your-domain}/`  |
 
-## Înainte de a începe: cine poate vedea setările Dezvoltatori
+## Înainte de a începe: cine poate vedea setările Dezvoltatori {#before-you-start-who-can-see-the-developers-settings}
 
 **Setări → Dezvoltatori** este vizibil doar membrilor al căror rol are permisiunea **Dezvoltatori** ("Gestionați cheile API, webhooks și aplicațiile"). Administratorii o au în mod implicit; rolul implicit **Membru** nu o are.
 
@@ -43,7 +43,7 @@ Dacă nu vedeți **Dezvoltatori** în bara laterală de setări, este o problem�
 * vă creeze cheia API sau
 * vă acorde un rol cu permisiunea **Dezvoltatori** în **Setări → Membri → Roluri** (consultați [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions)).
 
-## Autentificare
+## Autentificare {#authentication}
 
 ```
 Authorization: Bearer YOUR_API_KEY
@@ -51,7 +51,7 @@ Authorization: Bearer YOUR_API_KEY
 
 Pentru acces bazat pe OAuth (aplicații externe care acționează în numele utilizatorilor), vezi [OAuth](/ro/developers/extend/oauth).
 
-### Creați o cheie API
+### Creați o cheie API {#create-an-api-key}
 
 1. Accesați **Setări → Dezvoltatori**. Fila **API** este deschisă în mod implicit.
 2. În **Chei API**, faceți clic pe **Creați o cheie API**.
@@ -67,7 +67,7 @@ Pentru acces bazat pe OAuth (aplicații externe care acționează în numele uti
 O cheie API acordă acces la datele spațiului dvs. de lucru cu permisiunile rolului său. Țineți-o în afara controlului versiunilor și a fișierelor partajate. Dacă o cheie este compromisă, regenerați-o sau ștergeți-o imediat.
 </Warning>
 
-### Alegeți rolul potrivit pentru cheie
+### Alegeți rolul potrivit pentru cheie {#pick-the-right-role-for-the-key}
 
 O cheie API poate face exact ceea ce permite rolul său — nimic mai mult. În special:
 
@@ -76,7 +76,7 @@ O cheie API poate face exact ceea ce permite rolul său — nimic mai mult. În 
 
 Rolul încorporat **Administrator** acoperă ambele situații. În Twenty Cloud, crearea de roluri personalizate pentru chei API necesită planul Organization; consultați [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions).
 
-### Gestionați cheile API
+### Gestionați cheile API {#manage-api-keys}
 
 Deschideți **Setări → Dezvoltatori → API** și faceți clic pe o cheie pentru a:
 
@@ -86,7 +86,7 @@ Deschideți **Setări → Dezvoltatori → API** și faceți clic pe o cheie pen
 
 De asemenea, puteți vedea ce chei folosesc un rol din **Setări → Membri → Roluri → *rol* → Atribuire**.
 
-## Platformă de testare API
+## Platformă de testare API {#api-playground}
 
 1. Accesați **Setări → Dezvoltatori → API**.
 2. În **Documentație**, selectați o **Schemă** (**Core** pentru înregistrări, **Metadata** pentru obiecte și câmpuri) și un **API** (**REST** sau **GraphQL**).
@@ -94,7 +94,7 @@ De asemenea, puteți vedea ce chei folosesc un rol din **Setări → Membri → 
 
 Nu trebuie să creați o cheie API pentru a utiliza platforma de testare — aceasta semnează solicitările cu un token de scurtă durată pentru sesiunea dvs. curentă. Apelurile pe care le faceți acolo se execută asupra datelor dvs. reale, cu propriile dvs. permisiuni.
 
-## Creați câmpuri cu API-ul Metadata
+## Creați câmpuri cu API-ul Metadata {#create-fields-with-the-metadata-api}
 
 Exemplu: adăugați un câmp text la obiectul `company` prin REST.
 
@@ -141,7 +141,7 @@ Reguli care pot crea probleme migrărilor scriptate:
 
 Deschideți schema **Metadata** în platforma de testare pentru a vedea fiecare tip de câmp disponibil și opțiunile sale.
 
-## Operațiuni de grup
+## Operațiuni de grup {#batch-operations}
 
 |                         | REST                                                   | GraphQL                                                      |
 | ----------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
@@ -152,7 +152,7 @@ Deschideți schema **Metadata** în platforma de testare pentru a vedea fiecare 
 
 Crearea în lot și upsert-ul acceptă până la **200 de înregistrări per solicitare**. Actualizarea și ștergerea mai multor înregistrări se aplică tuturor înregistrărilor care corespund filtrului.
 
-## Selectarea câmpurilor (REST)
+## Selectarea câmpurilor (REST) {#selecting-fields-rest}
 
 Endpointurile de înregistrări REST acceptă un parametru de interogare `fields` pentru a returna numai câmpurile de care aveți nevoie:
 
@@ -167,11 +167,11 @@ GET /rest/people?fields=id,name,emails,company
 
 Când `fields` este omis pentru un obiect cu mai mult de 200 de câmpuri care pot fi citite, fiecare înregistrare returnează un set implicit de 200 de câmpuri: `id`, câmpurile identificatorului etichetei și imaginii, `createdAt`, `updatedAt`, `deletedAt`, `position`, apoi câmpurile standard înaintea câmpurilor personalizate, ordonate după nume. Transmiteți explicit `fields` pentru a citi orice câmp dincolo de acel set implicit.
 
-## Paginare
+## Paginare {#pagination}
 
 Endpointurile de listare returnează în mod implicit **60 de înregistrări per pagină**. Transmiteți `limit` pentru a o modifica, până la maximum **200**. Pentru a prelua pagina următoare prin REST, transmiteți `endCursor` din `pageInfo` al răspunsului ca `starting_after` (sau `startCursor` ca `ending_before` pentru a reveni). GraphQL utilizează argumentele standard de conexiune `first`/`after`.
 
-## Limitări de rată
+## Limitări de rată {#rate-limits}
 
 | Limită                                | Valoare                                                       |
 | ------------------------------------- | ------------------------------------------------------------- |

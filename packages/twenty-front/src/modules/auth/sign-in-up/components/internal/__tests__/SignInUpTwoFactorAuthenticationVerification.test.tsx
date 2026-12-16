@@ -6,9 +6,9 @@ import { Provider as JotaiProvider } from 'jotai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { ThemeProvider } from 'twenty-ui/theme';
 
-import { SignInUpTOTPVerification } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationVerification';
+import { SignInUpTwoFactorAuthentication } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthentication';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -43,7 +43,7 @@ const renderVerificationStep = () =>
     <JotaiProvider store={jotaiStore}>
       <ThemeProvider colorScheme="light">
         <I18nProvider i18n={i18n}>
-          <SignInUpTOTPVerification />
+          <SignInUpTwoFactorAuthentication />
         </I18nProvider>
       </ThemeProvider>
     </JotaiProvider>,
@@ -66,7 +66,9 @@ describe('SignInUpTOTPVerification', () => {
 
   it('goes back to the authenticator setup when it was just provisioned', async () => {
     jotaiStore.set(
-      qrCodeState.atom,
+      twoFactorAuthenticationProvisioningUriComponentState.atomFamily({
+        instanceId: 'login-token',
+      }),
       'otpauth://totp/Twenty:test@example.com?secret=SECRETKEY&issuer=Twenty',
     );
 

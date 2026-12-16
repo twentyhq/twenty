@@ -1,10 +1,6 @@
 export const STANDARD_OBJECT_ICONS = {
   activityTarget: 'IconCheckbox',
   activity: 'IconCheckbox',
-  // TODO(@bosiraphael): remove the next three keys with IS_INBOX_OBJECT_NAMING_ENABLED
-  agentChatThreadTarget: 'IconMessage',
-  agentChatThreadParticipant: 'IconMessage',
-  agentMessageReaction: 'IconMoodSmile',
   inboxThreadTarget: 'IconMessage',
   inboxThreadParticipant: 'IconMessage',
   inboxMessageReaction: 'IconMoodSmile',
@@ -16,6 +12,9 @@ export const STANDARD_OBJECT_ICONS = {
   calendarEventParticipant: 'IconCalendar',
   calendarEvent: 'IconCalendar',
   calendarEventTarget: 'IconCalendar',
+  call: 'IconPhone',
+  callParticipant: 'IconPhone',
+  callTarget: 'IconPhone',
   callRecording: 'IconVideo',
   comment: 'IconMessageCircle',
   company: 'IconBuildingSkyscraper',

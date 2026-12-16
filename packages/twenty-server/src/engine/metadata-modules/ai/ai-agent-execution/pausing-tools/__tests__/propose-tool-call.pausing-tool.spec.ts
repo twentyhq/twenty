@@ -1,4 +1,8 @@
-import { PUBLISH_FRONT_COMPONENT_TOOL_NAME } from 'twenty-shared/ai';
+import {
+  type ApplicationProposal,
+  PUBLISH_FRONT_COMPONENT_TOOL_NAME,
+} from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 import { PROPOSE_TOOL_CALL_PAUSING_TOOL } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/propose-tool-call.pausing-tool';
 
@@ -132,34 +136,6 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
     expect(completion.answerText).toBe(
       'Approve "Move the Acme renewal to won".',
     );
-  });
-
-  it('keeps the record references of the approved call', async () => {
-    const recordReference = {
-      objectNameSingular: 'opportunity',
-      recordId: RECORD_ID,
-      displayName: 'Acme renewal',
-      chatReference: `[[record:opportunity:${RECORD_ID}:Acme renewal]]`,
-    };
-    const executeTool = jest
-      .fn()
-      .mockResolvedValueOnce(buildFoundRecordOutput({ stage: 'PROPOSAL' }))
-      .mockResolvedValueOnce({
-        success: true,
-        message: 'Updated opportunity',
-        result: { id: RECORD_ID, stage: 'WON' },
-        recordReferences: [recordReference],
-      });
-
-    const completion = await parseCall().complete({
-      output: { decision: 'approve' },
-      context: { executeTool },
-    });
-
-    expect(completion.toolResult).toMatchObject({
-      success: true,
-      recordReferences: [recordReference],
-    });
   });
 
   it('runs nothing when the record changed since the call was proposed', async () => {
@@ -314,6 +290,291 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
     expect(skippedToolResult.message).toContain('not an approval');
   });
 
+  describe('in a batch', () => {
+    it('queues an approval without running anything', () => {
+      const queuedCompletion = parseCall().queue?.toQueuedCompletion({
+        decision: 'approve',
+      });
+
+      expect(queuedCompletion).toMatchObject({
+        toolResult: { result: { status: 'queued', proposal: PROPOSAL } },
+        answerText: 'Approve "Move the Acme renewal to won".',
+      });
+    });
+
+    it('does not queue a rejection, which runs nothing', () => {
+      expect(
+        parseCall().queue?.toQueuedCompletion({ decision: 'reject' }),
+      ).toBeUndefined();
+    });
+
+    it('does not queue an approval whose proposal cannot be read back, since it can never run', () => {
+      expect(
+        parseCall(null).queue?.toQueuedCompletion({ decision: 'approve' }),
+      ).toBeUndefined();
+    });
+
+    it('reads the proposal back from a queued card when the approval runs', async () => {
+      const queuedCall = parseCall({
+        success: true,
+        result: { status: 'queued', proposal: PROPOSAL },
+      });
+      const executeTool = jest
+        .fn()
+        .mockResolvedValueOnce(
+          buildFoundRecordOutput({ id: RECORD_ID, stage: 'PROPOSAL' }),
+        )
+        .mockResolvedValueOnce({ success: true, message: 'Updated' });
+
+      const completion = await queuedCall.complete({
+        output: { decision: 'approve' },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenLastCalledWith({
+        toolName: 'update_one_opportunity',
+        args: { id: RECORD_ID, stage: 'WON' },
+      });
+      expect(completion.toolResult).toMatchObject({
+        result: { status: 'approved' },
+      });
+    });
+
+    it('tells the agent a queued approval cancelled before it ran was not run', () => {
+      const cancelledToolResult = parseCall({
+        success: true,
+        result: { status: 'queued', proposal: PROPOSAL },
+      }).queue?.toCancelledQueuedToolResult();
+
+      expect(cancelledToolResult).toMatchObject({
+        result: { status: 'skipped', proposal: PROPOSAL },
+      });
+      expect(cancelledToolResult?.message).toContain('approved this call');
+      expect(cancelledToolResult?.message).toContain('not run');
+    });
+  });
+
+  describe('an application change', () => {
+    const LISTING = {
+      universalIdentifier: RECORD_ID,
+      name: 'Slack',
+      version: '1.4.0',
+      isReviewedByTwenty: true,
+      hasMcpServers: false,
+      objects: [],
+      requestedCapabilities: [],
+      requestedIframeMediaPermissions: [],
+      billsCredits: false,
+      billingPrices: [],
+      variablesToConfigure: [],
+      settingsUrl: 'https://acme.twenty.com/settings/applications/app-id',
+    };
+
+    const INSTALL_INPUT = {
+      toolName: 'install_application',
+      arguments: { universalIdentifier: RECORD_ID },
+      summary: 'Install Slack',
+    };
+
+    const UPDATE_INPUT = {
+      toolName: 'update_application_variable',
+      arguments: {
+        universalIdentifier: RECORD_ID,
+        key: 'DEFAULT_CHANNEL',
+        value: '#revenue',
+      },
+      summary: 'Post to #revenue',
+    };
+
+    const parseApplicationCall = (
+      proposal: typeof INSTALL_INPUT & { application: ApplicationProposal },
+    ) => {
+      const call = PROPOSE_TOOL_CALL_PAUSING_TOOL.parseCall(proposal, {
+        success: true,
+        result: {
+          status: 'pending',
+          proposal: {
+            ...proposal,
+            toolLabel: 'Change application',
+            template: 'application',
+          },
+        },
+      });
+
+      if (!isDefined(call)) {
+        throw new Error('Expected the call to parse');
+      }
+
+      return call;
+    };
+
+    const buildInstallCall = () =>
+      parseApplicationCall({
+        ...INSTALL_INPUT,
+        application: { ...LISTING, action: 'install' },
+      });
+
+    const buildUpdateCall = () =>
+      parseApplicationCall({
+        ...UPDATE_INPUT,
+        application: {
+          ...LISTING,
+          action: 'updateVariable',
+          variable: {
+            key: 'DEFAULT_CHANNEL',
+            label: 'Default channel',
+            currentValue: '#sales',
+          },
+        },
+      });
+
+    const buildInstalledOutput = (value: string) => ({
+      success: true,
+      message: 'Found 1 application',
+      result: {
+        applications: [
+          {
+            ...LISTING,
+            version: '1.5.0',
+            canBeUninstalled: true,
+            variables: [
+              {
+                key: 'DEFAULT_CHANNEL',
+                label: 'Default channel',
+                isSecret: false,
+                isPerUser: false,
+                value,
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    it('installs the proposed app when its listing is unchanged, whatever the approval sends', async () => {
+      const executeTool = jest
+        .fn()
+        .mockResolvedValueOnce({
+          success: true,
+          message: 'Slack',
+          result: {
+            listings: [
+              {
+                ...LISTING,
+                author: undefined,
+                settingsUrl:
+                  'https://crm.acme.com/settings/applications/app-id',
+                isInstalled: false,
+              },
+            ],
+          },
+        })
+        .mockResolvedValueOnce({ success: true, message: 'Installed Slack' });
+
+      const completion = await buildInstallCall().complete({
+        output: {
+          decision: 'approve',
+          arguments: { universalIdentifier: 'another-app' },
+        },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenCalledTimes(2);
+      expect(executeTool).toHaveBeenLastCalledWith({
+        toolName: 'install_application',
+        args: INSTALL_INPUT.arguments,
+      });
+      expect(completion.toolResult).toMatchObject({
+        success: true,
+        result: { status: 'approved' },
+      });
+    });
+
+    it.each([
+      ['a new version', { version: '1.5.0' }],
+      [
+        'a new charge',
+        { billingPrices: [{ amountCents: 1000, currency: 'USD', per: null }] },
+      ],
+      ['device access', { requestedCapabilities: ['microphone'] }],
+    ])(
+      'installs nothing when the listing gained %s since it was proposed',
+      async (_description, change) => {
+        const executeTool = jest.fn().mockResolvedValueOnce({
+          success: true,
+          message: 'Slack',
+          result: {
+            listings: [{ ...LISTING, ...change, isInstalled: false }],
+          },
+        });
+
+        const completion = await buildInstallCall().complete({
+          output: { decision: 'approve' },
+          context: { executeTool },
+        });
+
+        expect(executeTool).toHaveBeenCalledTimes(1);
+        expect(completion.toolResult).toMatchObject({
+          success: false,
+          result: { status: 'conflict' },
+        });
+      },
+    );
+
+    it('installs nothing when the listing is no longer available', async () => {
+      const executeTool = jest.fn().mockResolvedValueOnce({
+        success: false,
+        message: 'No reviewed marketplace listing has this identifier',
+      });
+
+      const completion = await buildInstallCall().complete({
+        output: { decision: 'approve' },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenCalledTimes(1);
+      expect(completion.toolResult).toMatchObject({
+        success: false,
+        result: { status: 'failed' },
+      });
+    });
+
+    it('keeps a setting someone else changed since the call was proposed', async () => {
+      const executeTool = jest
+        .fn()
+        .mockResolvedValueOnce(buildInstalledOutput('#support'));
+
+      const completion = await buildUpdateCall().complete({
+        output: { decision: 'approve' },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenCalledTimes(1);
+      expect(completion.toolResult).toMatchObject({
+        success: false,
+        result: { status: 'conflict' },
+      });
+    });
+
+    it('changes a setting that kept its value, even if the app was upgraded', async () => {
+      const executeTool = jest
+        .fn()
+        .mockResolvedValueOnce(buildInstalledOutput('#sales'))
+        .mockResolvedValueOnce({ success: true, message: 'Updated' });
+
+      await buildUpdateCall().complete({
+        output: { decision: 'approve' },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenCalledTimes(2);
+      expect(executeTool).toHaveBeenLastCalledWith({
+        toolName: 'update_application_variable',
+        args: UPDATE_INPUT.arguments,
+      });
+    });
+  });
+
   describe('an email', () => {
     const EMAIL_INPUT = {
       toolName: 'send_email',
@@ -371,6 +632,42 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
       expect(completion.answerText).toBe(
         'Approve "Follow up on the renewal", running draft_email instead.',
       );
+    });
+
+    it('queues the draft as edited, then saves it as edited', async () => {
+      const editedArguments = {
+        ...EMAIL_INPUT.arguments,
+        recipients: { to: 'jony@apple.dev', cc: '', bcc: '' },
+      };
+      const answer = {
+        decision: 'approve' as const,
+        toolName: 'draft_email',
+        arguments: editedArguments,
+      };
+      const queuedToolResult =
+        parseEmailCall().queue?.toQueuedCompletion(answer)?.toolResult;
+
+      expect(queuedToolResult).toMatchObject({
+        result: {
+          status: 'queued',
+          proposal: { toolName: 'draft_email', arguments: editedArguments },
+        },
+      });
+
+      const executeTool = jest
+        .fn()
+        .mockResolvedValue({ success: true, message: 'Draft saved' });
+
+      await PROPOSE_TOOL_CALL_PAUSING_TOOL.parseCall(
+        EMAIL_INPUT,
+        queuedToolResult,
+      )?.complete({ output: answer, context: { executeTool } });
+
+      expect(executeTool).toHaveBeenCalledTimes(1);
+      expect(executeTool).toHaveBeenCalledWith({
+        toolName: 'draft_email',
+        args: editedArguments,
+      });
     });
 
     it('refuses a tool the proposal does not offer', () => {

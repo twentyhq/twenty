@@ -1,4 +1,7 @@
+import { getRolePermissionFlagUniversalIdentifier } from 'twenty-shared/application';
+
 import {
+  APPLICATION,
   buildRequestedRoleFixture,
   NOW,
   WORKSPACE_CUSTOM_APPLICATION,
@@ -6,7 +9,16 @@ import {
 import {
   buildMarketplaceApplicationRoleClone,
   computeMarketplaceApplicationRoleCloneLabel,
+  getMarketplaceApplicationRoleCloneUniversalIdentifier,
 } from 'src/database/commands/upgrade-version-command/2-66/utils/build-marketplace-application-role-clone.util';
+import { getChannelRecordRuleUniversalIdentifier } from 'src/engine/permissions/channel-visibility/utils/get-channel-record-rule-universal-identifier.util';
+
+const ROLE_UNIVERSAL_IDENTIFIER = '0b7f2a35-5c1e-4c6e-9d6f-3a2b1c0d9e8f';
+const CLONE_ROLE_UNIVERSAL_IDENTIFIER =
+  getMarketplaceApplicationRoleCloneUniversalIdentifier({
+    originalRoleUniversalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
+    workspaceCustomApplicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
+  });
 
 const ASSIGNABILITY = {
   canBeAssignedToUsers: true,
@@ -18,7 +30,10 @@ const buildClone = () => {
   const { requestedFlatRole, flatEntityMaps } = buildRequestedRoleFixture();
 
   return buildMarketplaceApplicationRoleClone({
-    originalFlatRole: requestedFlatRole,
+    originalFlatRole: {
+      ...requestedFlatRole,
+      universalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
+    },
     cloneRoleId: 'clone-role-id',
     label: 'Requested role copy',
     assignability: ASSIGNABILITY,
@@ -44,7 +59,10 @@ const buildCloneWithSoftDeleted = (
   };
 
   return buildMarketplaceApplicationRoleClone({
-    originalFlatRole: requestedFlatRole,
+    originalFlatRole: {
+      ...requestedFlatRole,
+      universalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
+    },
     cloneRoleId: 'clone-role-id',
     label: 'Requested role copy',
     assignability: ASSIGNABILITY,
@@ -107,6 +125,82 @@ describe('buildMarketplaceApplicationRoleClone', () => {
     expect(clone.rowLevelPermissionPredicates).toEqual([]);
     expect(clone.fieldPermissions).toEqual([]);
     expect(clone.rowLevelPermissionRules).toHaveLength(1);
+  });
+
+  it('derives the permission flag grants and the 2.64 channel visibility rows from the clone role', () => {
+    const { requestedFlatRole, flatEntityMaps } = buildRequestedRoleFixture();
+    const channelGroupUniversalIdentifier = (roleUniversalIdentifier: string) =>
+      getChannelRecordRuleUniversalIdentifier({
+        ruleUniversalIdentifierSeed: 'attachmentNotOfMessage',
+        roleUniversalIdentifier,
+        kind: 'group',
+      });
+    const group =
+      flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps
+        .byUniversalIdentifier.group!;
+
+    flatEntityMaps.flatRowLevelPermissionPredicateGroupMaps.byUniversalIdentifier.group =
+      {
+        ...group,
+        universalIdentifier: channelGroupUniversalIdentifier(
+          ROLE_UNIVERSAL_IDENTIFIER,
+        ),
+      };
+
+    const predicate =
+      flatEntityMaps.flatRowLevelPermissionPredicateMaps.byUniversalIdentifier
+        .predicate!;
+
+    flatEntityMaps.flatRowLevelPermissionPredicateMaps.byUniversalIdentifier.predicate =
+      {
+        ...predicate,
+        rowLevelPermissionPredicateGroupUniversalIdentifier:
+          channelGroupUniversalIdentifier(ROLE_UNIVERSAL_IDENTIFIER),
+      };
+
+    const clone = buildMarketplaceApplicationRoleClone({
+      originalFlatRole: {
+        ...requestedFlatRole,
+        universalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
+        rolePermissionFlagUniversalIdentifiers: ['role-permission-flag'],
+      },
+      cloneRoleId: 'clone-role-id',
+      label: 'Requested role copy',
+      assignability: ASSIGNABILITY,
+      workspaceCustomApplicationUniversalIdentifier:
+        WORKSPACE_CUSTOM_APPLICATION,
+      flatEntityMaps: {
+        ...flatEntityMaps,
+        flatRolePermissionFlagMaps: {
+          byUniversalIdentifier: {
+            'role-permission-flag': {
+              id: 'role-permission-flag-id',
+              universalIdentifier: 'role-permission-flag',
+              applicationUniversalIdentifier: APPLICATION,
+              permissionFlagUniversalIdentifier: 'export-csv',
+            },
+          },
+          universalIdentifierById: {},
+          universalIdentifiersByApplicationId: {},
+        } as unknown as typeof flatEntityMaps.flatRolePermissionFlagMaps,
+      },
+      now: NOW,
+    });
+
+    expect(clone.rolePermissionFlags[0].universalIdentifier).toBe(
+      getRolePermissionFlagUniversalIdentifier({
+        applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
+        roleUniversalIdentifier: CLONE_ROLE_UNIVERSAL_IDENTIFIER,
+        permissionFlagUniversalIdentifier: 'export-csv',
+      }),
+    );
+    expect(clone.rowLevelPermissionPredicateGroups[0].universalIdentifier).toBe(
+      channelGroupUniversalIdentifier(CLONE_ROLE_UNIVERSAL_IDENTIFIER),
+    );
+    expect(
+      clone.rowLevelPermissionPredicates[0]
+        .rowLevelPermissionPredicateGroupUniversalIdentifier,
+    ).toBe(channelGroupUniversalIdentifier(CLONE_ROLE_UNIVERSAL_IDENTIFIER));
   });
 });
 

@@ -28,6 +28,12 @@ export const buildRowLevelPermissionRulesInput = ({
     subFieldName: predicate.subFieldName,
     workspaceMemberFieldMetadataId: predicate.workspaceMemberFieldMetadataId,
     workspaceMemberSubFieldName: predicate.workspaceMemberSubFieldName,
+    workspaceMemberRelationFieldMetadataId:
+      predicate.workspaceMemberRelationFieldMetadataId,
+    workspaceMemberRelationFilterFieldMetadataId:
+      predicate.workspaceMemberRelationFilterFieldMetadataId,
+    workspaceMemberRelationFilterValues:
+      predicate.workspaceMemberRelationFilterValues,
     position: predicate.positionInRowLevelPermissionPredicateGroup,
   });
 

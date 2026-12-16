@@ -11,6 +11,7 @@ type FindManyOperationFactoryParams = {
   before?: string;
   first?: number;
   last?: number;
+  viewId?: string;
 };
 
 export const findManyOperationFactory = ({
@@ -23,10 +24,11 @@ export const findManyOperationFactory = ({
   before,
   first,
   last,
+  viewId,
 }: FindManyOperationFactoryParams) => ({
   query: gql`
-    query ${capitalize(objectMetadataPluralName)}($filter: ${capitalize(objectMetadataSingularName)}FilterInput, $orderBy: [${capitalize(objectMetadataSingularName)}OrderByInput], $after: String, $before: String, $first: Int, $last: Int) {
-      ${objectMetadataPluralName}(filter: $filter, orderBy: $orderBy, after: $after, before: $before, first: $first, last: $last) {
+    query ${capitalize(objectMetadataPluralName)}($filter: ${capitalize(objectMetadataSingularName)}FilterInput, $orderBy: [${capitalize(objectMetadataSingularName)}OrderByInput], $after: String, $before: String, $first: Int, $last: Int, $viewId: UUID) {
+      ${objectMetadataPluralName}(filter: $filter, orderBy: $orderBy, after: $after, before: $before, first: $first, last: $last, viewId: $viewId) {
         edges {
           node {
             ${gqlFields}
@@ -49,5 +51,6 @@ export const findManyOperationFactory = ({
     before,
     first,
     last,
+    viewId,
   },
 });

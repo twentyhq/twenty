@@ -5,7 +5,7 @@ description: Aprende a manejar correctamente las entradas de arrays en las accio
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Al trabajar con arrays en acciones de Code, puedes encontrarte con dos desafíos comunes:
 
@@ -14,7 +14,7 @@ Al trabajar con arrays en acciones de Code, puedes encontrarte con dos desafíos
 
 Ambos se pueden resolver con un nodo Code.
 
-## Analizar arrays a partir de cadenas
+## Analizar arrays a partir de cadenas {#parsing-arrays-from-strings}
 
 A menudo, los arrays se pasan entre pasos de un flujo de trabajo como cadenas o JSON en lugar de arrays nativos. Esto ocurre cuando:
 
@@ -45,7 +45,7 @@ export const main = async (params: {
 
 La línea clave `typeof users === "string" ? JSON.parse(users) : users` verifica si la entrada es una cadena, la analiza si es necesario o la usa directamente si ya es un array.
 
-## Extraer campos individuales de arrays
+## Extraer campos individuales de arrays {#extracting-individual-fields-from-arrays}
 
 Un webhook podría devolver un array como `answers: [...]`, pero en pasos posteriores del flujo de trabajo solo puedes seleccionar el **array completo**, no elementos individuales dentro de él.
 

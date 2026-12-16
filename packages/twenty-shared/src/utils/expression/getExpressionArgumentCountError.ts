@@ -1,13 +1,13 @@
-import { VALIDATION_RULE_FUNCTIONS } from '@/constants/ValidationRuleFunctions';
+import { EXPRESSION_FUNCTIONS } from '@/constants/ExpressionFunctions';
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
-import { type ValidationRuleErrorParams } from '@/types/ValidationRuleErrorParams';
+import { type ExpressionErrorParams } from '@/types/ExpressionErrorParams';
 import { getExpressionNodeChildren } from '@/expression/utils/internal/getExpressionNodeChildren';
-import { isValidationRuleFunctionName } from '@/utils/validation-rule/isValidationRuleFunctionName';
+import { isExpressionFunctionName } from '@/utils/expression/isExpressionFunctionName';
 import { isDefined } from '@/utils/validation/isDefined';
 
 type ArgumentCountError = {
   errorMessage: string;
-  errorParams: ValidationRuleErrorParams;
+  errorParams: ExpressionErrorParams;
 };
 
 const getFunctionCallArgumentCountError = ({
@@ -17,12 +17,12 @@ const getFunctionCallArgumentCountError = ({
   functionName: string;
   argumentCount: number;
 }): ArgumentCountError | undefined => {
-  if (!isValidationRuleFunctionName(functionName)) {
+  if (!isExpressionFunctionName(functionName)) {
     return undefined;
   }
 
   const { minimumArgumentCount, maximumArgumentCount } =
-    VALIDATION_RULE_FUNCTIONS[functionName];
+    EXPRESSION_FUNCTIONS[functionName];
 
   if (
     argumentCount >= minimumArgumentCount &&

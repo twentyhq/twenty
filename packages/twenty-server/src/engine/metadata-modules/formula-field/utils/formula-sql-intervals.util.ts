@@ -1,6 +1,5 @@
-import { isDefined } from 'twenty-shared/utils';
+import { type RelativeDateFilterUnit } from 'twenty-shared/utils';
 
-import { FormulaSqlCompilationException } from 'src/engine/metadata-modules/formula-field/exceptions/formula-sql-compilation.exception';
 import { keepFormulaSqlValueInRange } from 'src/engine/metadata-modules/formula-field/utils/formula-sql-values.util';
 
 type FormulaSqlIntervalUnit = {
@@ -10,8 +9,9 @@ type FormulaSqlIntervalUnit = {
 };
 
 // About 4,000 years at most, so a date of years 0001-9999 moved by any allowed amount stays after 4713 BC, the earliest timestamp Postgres holds
-const FORMULA_SQL_INTERVAL_UNITS: Partial<
-  Record<string, FormulaSqlIntervalUnit>
+const FORMULA_SQL_INTERVAL_UNITS: Record<
+  RelativeDateFilterUnit,
+  FormulaSqlIntervalUnit
 > = {
   SECOND: {
     intervalField: 'secs',
@@ -55,27 +55,15 @@ const FORMULA_SQL_INTERVAL_UNITS: Partial<
   },
 };
 
-const getIntervalUnitOrThrow = (unit: string): FormulaSqlIntervalUnit => {
-  const intervalUnit = FORMULA_SQL_INTERVAL_UNITS[unit];
-
-  if (!isDefined(intervalUnit)) {
-    throw new FormulaSqlCompilationException({
-      message: `Unknown date unit "${unit}"`,
-    });
-  }
-
-  return intervalUnit;
-};
-
 export const buildFormulaSqlInterval = ({
   unit,
   amountSql,
 }: {
-  unit: string;
+  unit: RelativeDateFilterUnit;
   amountSql: string;
 }): string => {
   const { intervalField, multiplier, maximumAmount } =
-    getIntervalUnitOrThrow(unit);
+    FORMULA_SQL_INTERVAL_UNITS[unit];
   const amount = keepFormulaSqlValueInRange({
     sql: `trunc(${amountSql})`,
     minimumSql: `-${maximumAmount}`,
@@ -89,10 +77,6 @@ export const buildFormulaSqlPeriodStart = ({
   unit,
   timestampSql,
 }: {
-  unit: string;
+  unit: RelativeDateFilterUnit;
   timestampSql: string;
-}): string => {
-  getIntervalUnitOrThrow(unit);
-
-  return `date_trunc('${unit.toLowerCase()}', ${timestampSql})`;
-};
+}): string => `date_trunc('${unit.toLowerCase()}', ${timestampSql})`;

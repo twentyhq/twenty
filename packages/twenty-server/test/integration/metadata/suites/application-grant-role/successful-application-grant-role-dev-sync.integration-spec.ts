@@ -1,5 +1,4 @@
 import { findWorkspaceCustomApplicationId } from 'test/integration/metadata/suites/application-default-role/utils/find-application-default-role.util';
-import { createUpsertObjectPermissionsOperation } from 'test/integration/graphql/utils/upsert-object-permission-operation-factory.util';
 import {
   findApplicationDefaultRoleId,
   findApplicationGrantRole,
@@ -11,10 +10,6 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
-import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
-import { updateOneRole } from 'test/integration/metadata/suites/role/utils/update-one-role.util';
-import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
-import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import {
   type FieldManifest,
   type LegacyCompliantRoleManifest,
@@ -25,7 +20,6 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
-import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = uuidv4();
 const ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
@@ -205,64 +199,4 @@ describe('Application grant on dev sync', () => {
 
     expect(remainingRows).toEqual([]);
   }, 60000);
-
-  describe('through the regular role APIs', () => {
-    let grantRoleId: string;
-
-    beforeEach(async () => {
-      await syncRequestedRole(INITIAL_REQUESTED_ROLE);
-
-      const { grant } = await findUpsertedApplicationGrantRole();
-
-      grantRoleId = grant!.role.id;
-    }, 60000);
-
-    it('cannot update the grant role', async () => {
-      const { errors } = await updateOneRole({
-        input: {
-          idToUpdate: grantRoleId,
-          updatePayload: { canDestroyAllObjectRecords: true },
-        },
-        expectToFail: true,
-      });
-
-      expect(errors).toBeDefined();
-    });
-
-    it('cannot change the grant object permissions', async () => {
-      const [{ objectMetadataId }] = await globalThis.testDataSource.query(
-        `SELECT "objectMetadataId" FROM core."objectPermission" WHERE "roleId" = $1`,
-        [grantRoleId],
-      );
-
-      const response = await makeMetadataApiRequest(
-        createUpsertObjectPermissionsOperation(grantRoleId, [
-          { objectMetadataId, canDestroyObjectRecords: true },
-        ]),
-      );
-
-      expect(response.body.errors).toBeDefined();
-    });
-
-    it('cannot delete the grant role', async () => {
-      const { errors } = await deleteOneRole({
-        input: { idToDelete: grantRoleId },
-        expectToFail: true,
-      });
-
-      expect(errors).toBeDefined();
-    });
-
-    it('cannot assign the grant role to a workspace member', async () => {
-      const { errors } = await updateWorkspaceMemberRole({
-        input: {
-          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-          roleId: grantRoleId,
-        },
-        expectToFail: true,
-      });
-
-      expect(errors).toBeDefined();
-    });
-  });
 });

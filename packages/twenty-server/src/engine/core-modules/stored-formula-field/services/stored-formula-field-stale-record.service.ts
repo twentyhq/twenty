@@ -112,11 +112,11 @@ export class StoredFormulaFieldStaleRecordService {
     for (const { objectMetadataId, joinColumnName } of lookupPlans.filter(
       readsComputedField,
     )) {
-      await this.markRecordsDirtyByJoinColumnValues({
+      await this.storedFormulaFieldDirtyRecordService.markParentRecordsStale({
         workspaceId,
         objectMetadataId,
         joinColumnName,
-        joinColumnValues: recordIds,
+        parentRecordIds: recordIds,
       });
     }
 
@@ -221,11 +221,11 @@ export class StoredFormulaFieldStaleRecordService {
 
     await Promise.all(
       watchPlans.map((watchPlan) =>
-        this.markRecordsDirtyByJoinColumnValues({
+        this.storedFormulaFieldDirtyRecordService.markParentRecordsStale({
           workspaceId,
           objectMetadataId: watchPlan.objectMetadataId,
           joinColumnName: watchPlan.joinColumnName,
-          joinColumnValues: this.findRecordIdsChangingFields({
+          parentRecordIds: this.findRecordIdsChangingFields({
             recordChanges,
             watchedFieldNames: watchPlan.watchedFieldNames,
             isRecordUpdate,
@@ -255,48 +255,140 @@ export class StoredFormulaFieldStaleRecordService {
       .map(({ recordId }) => recordId);
   }
 
-  // Paged, so a widely looked-up record never loads every record pointing to it
-  private async markRecordsDirtyByJoinColumnValues({
+  async resolveNextStaleParentRecords({
     workspaceId,
     objectMetadataId,
-    joinColumnName,
-    joinColumnValues,
   }: {
     workspaceId: string;
     objectMetadataId: string;
-    joinColumnName: string;
-    joinColumnValues: string[];
-  }): Promise<void> {
-    if (!isNonEmptyArray(joinColumnValues)) {
-      return;
+  }): Promise<boolean> {
+    const { parentRecordIdsByJoinColumnName, afterRecordId } =
+      await this.storedFormulaFieldDirtyRecordService.takeDrainingParentRecordKeys(
+        {
+          workspaceId,
+          objectMetadataId,
+          size: STORED_FORMULA_FIELD_RECORDS_PER_RUN,
+        },
+      );
+
+    if (Object.keys(parentRecordIdsByJoinColumnName).length === 0) {
+      return false;
     }
 
-    await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-      const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: objectMetadataId,
-        flatEntityMaps: getWorkspaceContext().flatObjectMetadataMaps,
-      });
+    const recordIds = await this.workspaceOrmManager.executeInWorkspaceContext(
+      () =>
+        this.findRecordIdsPointingToParents({
+          objectMetadataId,
+          parentRecordIdsByJoinColumnName,
+          afterRecordId,
+        }),
+      buildSystemAuthContext(workspaceId),
+    );
 
-      if (!isDefined(flatObjectMetadata)) {
-        return;
+    await this.storedFormulaFieldDirtyRecordService.addDirtyRecordIds({
+      workspaceId,
+      objectMetadataId,
+      recordIds,
+    });
+
+    return this.storedFormulaFieldDirtyRecordService.advanceDrainingParentRecords(
+      {
+        workspaceId,
+        objectMetadataId,
+        afterRecordId:
+          recordIds.length === STORED_FORMULA_FIELD_RECORDS_PER_RUN
+            ? recordIds[recordIds.length - 1]
+            : null,
+      },
+    );
+  }
+
+  private async findRecordIdsPointingToParents({
+    objectMetadataId,
+    parentRecordIdsByJoinColumnName,
+    afterRecordId,
+  }: {
+    objectMetadataId: string;
+    parentRecordIdsByJoinColumnName: Record<string, string[]>;
+    afterRecordId?: string;
+  }): Promise<string[]> {
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      getWorkspaceContext();
+    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: objectMetadataId,
+      flatEntityMaps: flatObjectMetadataMaps,
+    });
+
+    if (!isDefined(flatObjectMetadata)) {
+      return [];
+    }
+
+    // A parent marked through a relation no formula reads anymore has nothing left to refresh
+    const watchedJoinColumnNames = new Set(
+      Object.values(
+        getStoredFormulaWatchPlans({
+          flatObjectMetadataMaps,
+          flatFieldMetadataMapsOrm: flatFieldMetadataMaps,
+        }).lookedUpRecordWatchPlansByObjectMetadataId,
+      )
+        .flat()
+        .filter(isDefined)
+        .filter((watchPlan) => watchPlan.objectMetadataId === objectMetadataId)
+        .map(({ joinColumnName }) => joinColumnName),
+    );
+    const joinColumnConditions: string[] = [];
+    const parameters: Record<string, string[]> = {};
+
+    for (const [joinColumnName, parentRecordIds] of Object.entries(
+      parentRecordIdsByJoinColumnName,
+    )) {
+      if (!watchedJoinColumnNames.has(joinColumnName)) {
+        continue;
       }
 
-      const queryBuilder = this.workspaceOrmManager
+      const parameterName = `parentRecordIds${joinColumnConditions.length}`;
+
+      joinColumnConditions.push(
+        `${quoteColumn(COMPUTED_COLUMN_RECORD_ALIAS, joinColumnName)} IN (:...${parameterName})`,
+      );
+      parameters[parameterName] = parentRecordIds;
+    }
+
+    if (joinColumnConditions.length === 0) {
+      return [];
+    }
+
+    return this.findRecordIdsPage({
+      queryBuilder: this.workspaceOrmManager
         .getRepositoryWithoutPermissionChecks(flatObjectMetadata.nameSingular)
         .createQueryBuilder(COMPUTED_COLUMN_RECORD_ALIAS)
         .withStoredColumnsOnly()
-        .where(
-          `${quoteColumn(COMPUTED_COLUMN_RECORD_ALIAS, joinColumnName)} IN (:...joinColumnValues)`,
-          { joinColumnValues },
-        );
+        .where(`(${joinColumnConditions.join(' OR ')})`, parameters),
+      recordIdColumn: RECORD_ID_COLUMN,
+      afterRecordId,
+    });
+  }
 
-      await this.markRecordIdsFromQueryDirty({
-        workspaceId,
-        objectMetadataId,
-        recordIdColumn: RECORD_ID_COLUMN,
-        queryBuilder,
-      });
-    }, buildSystemAuthContext(workspaceId));
+  private async findRecordIdsPage({
+    queryBuilder,
+    recordIdColumn,
+    afterRecordId,
+  }: {
+    queryBuilder: WorkspaceSelectQueryBuilder;
+    recordIdColumn: string;
+    afterRecordId?: string;
+  }): Promise<string[]> {
+    const page = queryBuilder
+      .clone()
+      .select(recordIdColumn, 'id')
+      .orderBy(recordIdColumn, 'ASC')
+      .limit(STORED_FORMULA_FIELD_RECORDS_PER_RUN);
+
+    if (isDefined(afterRecordId)) {
+      page.andWhere(`${recordIdColumn} > :afterRecordId`, { afterRecordId });
+    }
+
+    return (await page.getRawMany<{ id: string }>()).map(({ id }) => id);
   }
 
   private async markRecordIdsFromQueryDirty({
@@ -313,19 +405,11 @@ export class StoredFormulaFieldStaleRecordService {
     let afterRecordId: string | undefined;
 
     while (true) {
-      const page = queryBuilder
-        .clone()
-        .select(recordIdColumn, 'id')
-        .orderBy(recordIdColumn, 'ASC')
-        .limit(STORED_FORMULA_FIELD_RECORDS_PER_RUN);
-
-      if (isDefined(afterRecordId)) {
-        page.andWhere(`${recordIdColumn} > :afterRecordId`, { afterRecordId });
-      }
-
-      const recordIds = (await page.getRawMany<{ id: string }>()).map(
-        ({ id }) => id,
-      );
+      const recordIds = await this.findRecordIdsPage({
+        queryBuilder,
+        recordIdColumn,
+        afterRecordId,
+      });
 
       await this.storedFormulaFieldDirtyRecordService.markRecordsDirty({
         workspaceId,

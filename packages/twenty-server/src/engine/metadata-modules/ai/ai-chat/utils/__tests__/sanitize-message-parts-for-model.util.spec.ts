@@ -46,7 +46,11 @@ describe('sanitizeMessagePartsForModel', () => {
       },
     ];
 
-    const result = sanitizeMessagePartsForModel(messages, DIRECTLY_CALLABLE);
+    const result = sanitizeMessagePartsForModel({
+      messages,
+      directlyCallableToolNames: DIRECTLY_CALLABLE,
+      replacedRecordToolNames: new Set(),
+    });
 
     expect(result).toHaveLength(1);
     expect(result[0].parts).toEqual([
@@ -63,7 +67,11 @@ describe('sanitizeMessagePartsForModel', () => {
       },
     ];
 
-    const result = sanitizeMessagePartsForModel(messages, DIRECTLY_CALLABLE);
+    const result = sanitizeMessagePartsForModel({
+      messages,
+      directlyCallableToolNames: DIRECTLY_CALLABLE,
+      replacedRecordToolNames: new Set(),
+    });
 
     expect(result).toHaveLength(1);
     expect(result[0].parts).toEqual([]);
@@ -82,7 +90,11 @@ describe('sanitizeMessagePartsForModel', () => {
       },
     ];
 
-    const result = sanitizeMessagePartsForModel(messages, DIRECTLY_CALLABLE);
+    const result = sanitizeMessagePartsForModel({
+      messages,
+      directlyCallableToolNames: DIRECTLY_CALLABLE,
+      replacedRecordToolNames: new Set(),
+    });
 
     expect(result[0].parts).toHaveLength(2);
     expect(result[0].parts[0]).toMatchObject({
@@ -105,7 +117,11 @@ describe('sanitizeMessagePartsForModel', () => {
       },
     ];
 
-    const result = sanitizeMessagePartsForModel(messages, DIRECTLY_CALLABLE);
+    const result = sanitizeMessagePartsForModel({
+      messages,
+      directlyCallableToolNames: DIRECTLY_CALLABLE,
+      replacedRecordToolNames: new Set(),
+    });
 
     expect(result).toEqual(messages);
   });

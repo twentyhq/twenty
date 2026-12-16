@@ -13,7 +13,7 @@ export const findLogicFunctionUniversalIdentifiersToWarmUp = (
     }
 
     if (action.type === 'create') {
-      return [action.flatEntity.universalIdentifier];
+      return [action.flatEntities[0].universalIdentifier];
     }
 
     if (

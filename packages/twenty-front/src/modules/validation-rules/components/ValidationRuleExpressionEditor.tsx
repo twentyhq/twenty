@@ -9,7 +9,7 @@ import { Placeholder } from '@tiptap/extensions/placeholder';
 import { UndoRedo } from '@tiptap/extensions/undo-redo';
 import { type Editor, EditorContent, useEditor } from '@tiptap/react';
 import { useState } from 'react';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
   compileValidationRuleExpression,
   isDefined,
@@ -18,7 +18,6 @@ import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FORM_FIELD_PLACEHOLDER_STYLES } from '@/ui/input/constants/FormFieldPlaceholderStyles';
-import { SettingsValidationRuleAskAiButton } from '@/validation-rules/components/SettingsValidationRuleAskAiButton';
 import { SettingsValidationRuleHelperPanel } from '@/validation-rules/components/SettingsValidationRuleHelperPanel';
 import { VALIDATION_RULE_HIGHLIGHT_COLORS } from '@/validation-rules/constants/ValidationRuleHighlightColors';
 import { ValidationRuleExpressionExtension } from '@/validation-rules/extensions/ValidationRuleExpressionExtension';
@@ -40,12 +39,6 @@ import { insertValidationRuleHelperItem } from '@/validation-rules/utils/insertV
 
 const SingleParagraphDocument = Document.extend({ content: 'paragraph' });
 
-const StyledAskAiButtonContainer = styled.div`
-  position: absolute;
-  right: ${themeCssVariables.spacing[2]};
-  top: ${themeCssVariables.spacing[3]};
-`;
-
 const StyledEditorSection = styled.div<{ hasError: boolean }>`
   background: ${themeCssVariables.background.secondary};
   border-bottom: 1px solid ${themeCssVariables.border.color.medium};
@@ -57,7 +50,7 @@ const StyledEditorSection = styled.div<{ hasError: boolean }>`
       : 'none'};
 
   &:focus-within {
-    box-shadow: inset 0 0 0 1px ${themeCssVariables.color.blue};
+    box-shadow: inset 0 0 0 1px ${themeCssVariables.accent.accent9};
   }
 `;
 
@@ -116,7 +109,7 @@ const StyledEditor = styled.div`
 
 type ValidationRuleExpressionEditorProps = {
   value: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   onChange: (expression: string) => void;
   compileExpression?: typeof compileValidationRuleExpression;
@@ -299,9 +292,6 @@ export const ValidationRuleExpressionEditor = ({
         <Field.Root>
           <StyledEditor>
             <EditorContent editor={editor} />
-            <StyledAskAiButtonContainer>
-              <SettingsValidationRuleAskAiButton />
-            </StyledAskAiButtonContainer>
           </StyledEditor>
           {isDefined(errorMessage) && (
             <StyledEditorMessage>

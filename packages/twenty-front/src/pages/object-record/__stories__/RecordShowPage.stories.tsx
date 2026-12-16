@@ -6,12 +6,15 @@ import { expect, within } from 'storybook/test';
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
+import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
   WidgetConfigurationType,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import {
   PageDecorator,
@@ -42,6 +45,7 @@ const personPageLayout = {
   name: 'Person',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
+  width: PageLayoutWidth.WIDE,
   objectMetadataId: personObjectMetadataItem.id,
   isSystemSideEffect: false,
   applicationId: '',
@@ -181,5 +185,23 @@ export const Default: Story = {
     expect(
       await canvas.findByText('Embryologist, clinical'),
     ).toBeInTheDocument();
+  },
+};
+
+export const OpensNewRecordTitle: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('jeffery.griffin@example.com', undefined, {
+      timeout: 5000,
+    });
+
+    jotaiStore.set(newRecordTitleCellToOpenState.atom, {
+      recordId: personRecord.id,
+      fieldName: 'name',
+    });
+
+    expect(await canvas.findByDisplayValue('Jeffery')).toBeVisible();
+    expect(jotaiStore.get(newRecordTitleCellToOpenState.atom)).toBeNull();
   },
 };

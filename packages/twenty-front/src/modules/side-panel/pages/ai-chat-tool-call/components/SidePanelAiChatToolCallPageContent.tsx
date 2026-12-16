@@ -1,8 +1,8 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { useState } from 'react';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { getToolName } from 'ai';
+import { isDefined } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { IconId, IconStatusChange, IconTool } from 'twenty-ui/icon';
 import { Status } from 'twenty-ui/primitives/data-display';
@@ -12,18 +12,14 @@ import { type JsonValue } from 'type-fest';
 
 import { aiChatThreadToolPartFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadToolPartFamilySelector';
 import { getToolPartError } from '@/ai-chat/thinking-steps/utils/getToolPartError';
-import { getToolRecordOutput } from '@/ai-chat/thinking-steps/utils/getToolRecordOutput';
-import { unwrapToolPartInput } from '@/ai/utils/tool-display/unwrapToolPartInput';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
-import { SidePanelAiChatToolCallRecords } from '@/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallRecords';
 import { DetailFieldRow } from '@/ui/layout/details/components/DetailFieldRow';
 import { DetailFieldsCard } from '@/ui/layout/details/components/DetailFieldsCard';
 import { DetailMessageCard } from '@/ui/layout/details/components/DetailMessageCard';
 import { JsonSection } from '@/ui/layout/details/components/JsonSection';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
-
-const COLLAPSED_RECORD_COUNT = 5;
 
 const StyledContent = styled.div`
   display: flex;
@@ -49,7 +45,6 @@ export const SidePanelAiChatToolCallPageContent = ({
 }: SidePanelAiChatToolCallPageContentProps) => {
   const { t } = useLingui();
   const { copyToClipboard } = useCopyToClipboard();
-  const [areAllRecordsShown, setAreAllRecordsShown] = useState(false);
   const aiChatToolCallPart = useAtomFamilySelectorValue(
     aiChatThreadToolPartFamilySelector,
     { threadId, toolCallId },
@@ -59,12 +54,11 @@ export const SidePanelAiChatToolCallPageContent = ({
     return null;
   }
 
-  const { toolName, toolInput } = unwrapToolPartInput(aiChatToolCallPart);
+  const { toolName, toolInput } = unwrapToolInput({
+    input: aiChatToolCallPart.input,
+    toolName: getToolName(aiChatToolCallPart),
+  });
   const { hasError, errorText } = getToolPartError(aiChatToolCallPart);
-  const { recordReferences } = getToolRecordOutput(aiChatToolCallPart);
-  const visibleRecordReferences = areAllRecordsShown
-    ? recordReferences
-    : recordReferences.slice(0, COLLAPSED_RECORD_COUNT);
 
   const payloadSections = [
     { title: t`Input`, payload: toolInput },
@@ -72,21 +66,10 @@ export const SidePanelAiChatToolCallPageContent = ({
   ].filter(({ payload }) => isDefined(payload));
 
   return (
-    <SidePanelList
-      selectableItemIds={visibleRecordReferences.map(
-        ({ recordId }) => recordId,
-      )}
-    >
+    <SidePanelList selectableItemIds={[]}>
       <StyledContent>
         {hasError && isNonEmptyString(errorText) && (
           <DetailMessageCard title={t`Error`} message={errorText} />
-        )}
-        {isNonEmptyArray(recordReferences) && (
-          <SidePanelAiChatToolCallRecords
-            visibleRecordReferences={visibleRecordReferences}
-            totalCount={recordReferences.length}
-            onShowAll={() => setAreAllRecordsShown(true)}
-          />
         )}
         <Section.Root>
           <Section.Header title={t`Details`} />

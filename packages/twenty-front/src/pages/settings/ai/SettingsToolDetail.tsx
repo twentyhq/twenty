@@ -24,6 +24,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import { GetToolInputSchemaDocument } from '~/generated-metadata/graphql';
 import { SettingsToolIcon } from '~/pages/settings/ai/components/SettingsToolIcon';
 import { SettingsToolParameterTable } from '@/settings/ai/components/SettingsToolParameterTable';
+import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { useLingui } from '@lingui/react/macro';
 
 const DELETE_TOOL_MODAL_ID = 'delete-tool-modal';
@@ -195,7 +196,7 @@ export const SettingsToolDetail = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`AI`,
+          children: t(SETTINGS_AI_PAGE.label),
           href: getSettingsPath(SettingsPath.AI, undefined, undefined, 'tools'),
         },
         { children: editedName ?? displayName ?? '' },

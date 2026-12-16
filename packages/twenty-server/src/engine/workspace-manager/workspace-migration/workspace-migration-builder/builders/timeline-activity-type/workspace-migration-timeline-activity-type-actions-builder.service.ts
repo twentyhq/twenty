@@ -44,7 +44,7 @@ export class WorkspaceMigrationTimelineActivityTypeActionsBuilderService extends
       action: {
         type: 'create',
         metadataName: 'timelineActivityType',
-        flatEntity: args.flatEntityToValidate,
+        flatEntities: [args.flatEntityToValidate],
       },
     };
   }

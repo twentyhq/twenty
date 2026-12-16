@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -13,13 +14,13 @@ import { fromCreateAgentInputToFlatAgent } from 'src/engine/metadata-modules/ai/
 import { fromUpdateAgentInputToFlatAgentToUpdate } from 'src/engine/metadata-modules/ai/ai-agent/utils/from-update-agent-input-to-flat-agent-to-update.util';
 import { FlatAgentWithRoleId } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
 import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
+import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
-import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
-import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -29,16 +30,13 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 
-import { AgentEntity } from './entities/agent.entity';
-
 @Injectable()
 export class AgentService {
   constructor(
-    @InjectWorkspaceScopedRepository(AgentEntity)
-    private readonly agentRepository: WorkspaceScopedRepository<AgentEntity>,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   async toAgentDtos({
@@ -135,14 +133,19 @@ export class AgentService {
   }
 
   async createOneAgent({
-    input: { isSystem = false, ...input },
+    input,
     workspaceId,
     authContext,
   }: {
-    input: CreateAgentInput & { isSystem?: boolean };
+    input: CreateAgentInput;
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
+    await this.assertCanAssignRoleOrThrow({
+      roleId: input.roleId ?? undefined,
+      authContext,
+    });
+
     const {
       flatApplicationMaps,
       flatRoleMaps,
@@ -181,7 +184,6 @@ export class AgentService {
           ...input,
           ...(isDefined(triggers) && { triggers }),
         },
-        isSystem,
         workspaceId,
         userWorkspaceId: getUserWorkspaceIdFromAuthContext(authContext),
         flatApplication: resolvedFlatApplication,
@@ -245,6 +247,11 @@ export class AgentService {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
+    await this.assertCanAssignRoleOrThrow({
+      roleId: input.roleId,
+      authContext,
+    });
+
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         {
@@ -353,22 +360,20 @@ export class AgentService {
   async deleteOneAgent({
     id,
     workspaceId,
+    authContext,
   }: {
     id: string;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
-    await this.findOneAgentById({ id, workspaceId });
-
     const deletedAgents = await this.deleteManyAgents({
       ids: [id],
       workspaceId,
+      authContext,
     });
 
     if (deletedAgents.length !== 1) {
-      throw new AiException(
-        'Could not retrieve deleted agent',
-        AiExceptionCode.AGENT_NOT_FOUND,
-      );
+      throw new AiException(`Agent not found`, AiExceptionCode.AGENT_NOT_FOUND);
     }
 
     const [deletedAgent] = deletedAgents;
@@ -380,10 +385,12 @@ export class AgentService {
     ids,
     workspaceId,
     isSystemBuild = false,
+    authContext,
   }: {
     ids: string[];
     workspaceId: string;
     isSystemBuild?: boolean;
+    authContext?: WorkspaceAuthContext;
   }): Promise<FlatAgentWithRoleId[]> {
     if (ids.length === 0) {
       return [];
@@ -452,6 +459,7 @@ export class AgentService {
           },
           workspaceId,
           isSystemBuild,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -468,5 +476,26 @@ export class AgentService {
       ...resolveEffectiveAgent(agent),
       roleId: flatRoleTargetByAgentIdMaps[agent.id]?.roleId ?? null,
     }));
+  }
+
+  private async assertCanAssignRoleOrThrow({
+    roleId,
+    authContext,
+  }: {
+    roleId: string | null | undefined;
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<void> {
+    if (roleId === undefined) {
+      return;
+    }
+
+    if (
+      !(await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.ROLES,
+      }))
+    ) {
+      throw buildPermissionFlagDeniedException();
+    }
   }
 }

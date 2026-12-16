@@ -1,12 +1,13 @@
 import { isDefined, isFormulaFieldMetadata } from 'twenty-shared/utils';
 
+import { type FieldInputTranspilationResult } from 'src/engine/metadata-modules/flat-field-metadata/types/field-input-transpilation-result.type';
 import {
   type FormulaSourceUniversalFlatFieldMetadata,
   type FormulaSourceUniversalFlatObjectMetadata,
 } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
 import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 
-// A formula reads stored formulas only, so one reading another formula of the batch compiles once that one has its tree
+// Each formula compiles once, reading the fields of the batch and of the workspace whatever their order
 export const setFormulaFieldTreesOfBatch = <
   TUniversalFlatFieldMetadata extends FormulaSourceUniversalFlatFieldMetadata,
 >({
@@ -19,13 +20,16 @@ export const setFormulaFieldTreesOfBatch = <
     >;
   };
   universalFlatFieldMetadatas: TUniversalFlatFieldMetadata[];
-}): TUniversalFlatFieldMetadata[] => {
-  const formulaUniversalFlatFieldMetadatas = universalFlatFieldMetadatas.filter(
-    isFormulaFieldMetadata,
-  );
+}): FieldInputTranspilationResult<TUniversalFlatFieldMetadata>[] => {
+  const toSuccess = (
+    universalFlatFieldMetadata: TUniversalFlatFieldMetadata,
+  ): FieldInputTranspilationResult<TUniversalFlatFieldMetadata> => ({
+    status: 'success',
+    result: universalFlatFieldMetadata,
+  });
 
-  if (formulaUniversalFlatFieldMetadatas.length === 0) {
-    return universalFlatFieldMetadatas;
+  if (!universalFlatFieldMetadatas.some(isFormulaFieldMetadata)) {
+    return universalFlatFieldMetadatas.map(toSuccess);
   }
 
   const fieldByUniversalIdentifier: Partial<
@@ -58,61 +62,17 @@ export const setFormulaFieldTreesOfBatch = <
     object.fieldUniversalIdentifiers.push(field.universalIdentifier);
   }
 
-  const compiledByUniversalIdentifier = new Map<
-    string,
-    TUniversalFlatFieldMetadata
-  >();
-  let uncompiledUniversalFlatFieldMetadatas =
-    formulaUniversalFlatFieldMetadatas;
-
-  while (uncompiledUniversalFlatFieldMetadatas.length > 0) {
-    const stillUncompiledUniversalFlatFieldMetadatas: TUniversalFlatFieldMetadata[] =
-      [];
-
-    for (const universalFlatFieldMetadata of uncompiledUniversalFlatFieldMetadatas) {
-      const compiledUniversalFlatFieldMetadata = setFormulaFieldTrees({
-        universalFlatFieldMetadata,
-        universalFlatObjectMetadataMaps: {
-          byUniversalIdentifier: objectByUniversalIdentifier,
-        },
-        universalFlatFieldMetadataMaps: {
-          byUniversalIdentifier: fieldByUniversalIdentifier,
-        },
-      });
-
-      // The setter hands back the field it was given when it cannot compile it, tree included
-      if (compiledUniversalFlatFieldMetadata === universalFlatFieldMetadata) {
-        stillUncompiledUniversalFlatFieldMetadatas.push(
+  return universalFlatFieldMetadatas.map((universalFlatFieldMetadata) =>
+    isFormulaFieldMetadata(universalFlatFieldMetadata)
+      ? setFormulaFieldTrees({
           universalFlatFieldMetadata,
-        );
-        continue;
-      }
-
-      compiledByUniversalIdentifier.set(
-        universalFlatFieldMetadata.universalIdentifier,
-        compiledUniversalFlatFieldMetadata,
-      );
-      fieldByUniversalIdentifier[
-        universalFlatFieldMetadata.universalIdentifier
-      ] = compiledUniversalFlatFieldMetadata;
-    }
-
-    // What is left is invalid text, a cycle or a read of a live formula, for the validator to report
-    if (
-      stillUncompiledUniversalFlatFieldMetadatas.length ===
-      uncompiledUniversalFlatFieldMetadatas.length
-    ) {
-      break;
-    }
-
-    uncompiledUniversalFlatFieldMetadatas =
-      stillUncompiledUniversalFlatFieldMetadatas;
-  }
-
-  return universalFlatFieldMetadatas.map(
-    (universalFlatFieldMetadata) =>
-      compiledByUniversalIdentifier.get(
-        universalFlatFieldMetadata.universalIdentifier,
-      ) ?? universalFlatFieldMetadata,
+          universalFlatObjectMetadataMaps: {
+            byUniversalIdentifier: objectByUniversalIdentifier,
+          },
+          universalFlatFieldMetadataMaps: {
+            byUniversalIdentifier: fieldByUniversalIdentifier,
+          },
+        })
+      : toSuccess(universalFlatFieldMetadata),
   );
 };

@@ -11,6 +11,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ADD_IS_COLLAPSED_BY_DEFAULT_TO_VIEW_FIELD_GROUP_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-is-collapsed-by-default-to-view-field-group-upgrade-command-name.constant';
 import { DROP_VIEW_DELETED_AT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-66/drop-view-deleted-at-upgrade-command-name.constant';
 import { WasRemovedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-removed-in-upgrade.decorator';
 import { ADD_IS_SYSTEM_SIDE_EFFECT_TO_VIEW_FIELD_GROUP_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-31/add-is-system-side-effect-to-view-field-group-upgrade-command-name.constant';
@@ -24,6 +25,7 @@ export type ViewFieldGroupOverrides = {
   name?: string;
   position?: number;
   isVisible?: boolean;
+  isCollapsedByDefault?: boolean;
 };
 
 @Entity({ name: 'viewFieldGroup', schema: 'core' })
@@ -45,6 +47,13 @@ export class ViewFieldGroupEntity
 
   @Column({ nullable: false, default: true })
   isVisible: boolean;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_IS_COLLAPSED_BY_DEFAULT_TO_VIEW_FIELD_GROUP_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: false, default: false, type: 'boolean' })
+  isCollapsedByDefault: boolean;
 
   @Column({ nullable: false, type: 'uuid' })
   viewId: string;

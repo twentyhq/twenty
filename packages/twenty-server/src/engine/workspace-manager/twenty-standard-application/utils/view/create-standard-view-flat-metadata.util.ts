@@ -1,5 +1,8 @@
 import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import {
+  STANDARD_OBJECTS,
+  type StandardObjectDefinition,
+} from 'twenty-shared/metadata';
 import {
   type AggregateOperations,
   ViewType,
@@ -67,13 +70,11 @@ export const createStandardViewFlatMetadata = <
   twentyStandardApplicationId,
   now,
 }: CreateStandardViewArgs<O>): FlatView => {
-  // @ts-expect-error ignore
-  const viewDefinition = STANDARD_OBJECTS[objectName].views[viewName] as {
-    universalIdentifier: string;
-  };
+  const standardObject: StandardObjectDefinition = STANDARD_OBJECTS[objectName];
+  const viewDefinition = standardObject.views?.[viewName];
 
   if (!isDefined(viewDefinition)) {
-    throw new Error(`Invalid configuration ${objectName} ${viewName.toString}`);
+    throw new Error(`Invalid configuration ${objectName} ${String(viewName)}`);
   }
 
   const objectMetadataId =
@@ -114,34 +115,26 @@ export const createStandardViewFlatMetadata = <
 
   const kanbanAggregateOperationFieldMetadataUniversalIdentifier =
     kanbanAggregateOperationFieldName
-      ? // @ts-expect-error ignore
-        STANDARD_OBJECTS[objectName].fields[kanbanAggregateOperationFieldName]
+      ? standardObject.fields[kanbanAggregateOperationFieldName]
           .universalIdentifier
       : null;
 
   const mainGroupByFieldMetadataUniversalIdentifier = mainGroupByFieldName
-    ? // @ts-expect-error ignore
-      STANDARD_OBJECTS[objectName].fields[mainGroupByFieldName]
-        .universalIdentifier
+    ? standardObject.fields[mainGroupByFieldName].universalIdentifier
     : null;
 
   const calendarFieldMetadataUniversalIdentifier = calendarFieldName
-    ? // @ts-expect-error ignore
-      STANDARD_OBJECTS[objectName].fields[calendarFieldName].universalIdentifier
+    ? standardObject.fields[calendarFieldName].universalIdentifier
     : null;
 
   const calendarEndFieldMetadataUniversalIdentifier = calendarEndFieldName
-    ? // @ts-expect-error ignore
-      STANDARD_OBJECTS[objectName].fields[calendarEndFieldName]
-        .universalIdentifier
+    ? standardObject.fields[calendarEndFieldName].universalIdentifier
     : null;
 
   const listPinnedFieldMetadataUniversalIdentifier = isDefined(
     listPinnedFieldName,
   )
-    ? // @ts-expect-error ignore
-      STANDARD_OBJECTS[objectName].fields[listPinnedFieldName]
-        .universalIdentifier
+    ? standardObject.fields[listPinnedFieldName].universalIdentifier
     : null;
 
   return {

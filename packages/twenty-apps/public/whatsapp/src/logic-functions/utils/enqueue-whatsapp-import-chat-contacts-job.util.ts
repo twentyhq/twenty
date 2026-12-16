@@ -1,7 +1,6 @@
 import { enqueueJobs } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { WHATSAPP_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT } from 'src/constants/whatsapp-history-import-chat-job-retry-limit.constant';
 import { WHATSAPP_HISTORY_IMPORT_CONTACTS_JOB_LIMITER } from 'src/constants/whatsapp-history-import-contacts-job-limiter.constant';
 import { WHATSAPP_IMPORT_CHAT_CONTACTS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type WhatsappImportChatContactsJobPayload } from 'src/logic-functions/types/whatsapp-import-chat-contacts-job-payload.type';
@@ -23,7 +22,6 @@ export const enqueueWhatsappImportChatContactsJob = async ({
         payload,
       },
     ],
-    retryLimit: WHATSAPP_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
     ...(isDefined(delayMs) && delayMs > 0
       ? { delayMs }
       : { limiter: WHATSAPP_HISTORY_IMPORT_CONTACTS_JOB_LIMITER }),

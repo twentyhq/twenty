@@ -1,0 +1,45 @@
+---
+title: Diagramă circulară
+description: Arată cum un total este împărțit între categorii într-o diagramă inelară.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import PieChartReference from '/snippets/ui/generated/components/charts/pie-chart.mdx';
+
+## Prezentare generală {#overview}
+
+`PieChart` desenează o diagramă inelară cu câte un segment pentru fiecare categorie, o legendă și o etichetă informativă cu ponderea fiecărui segment. Umple containerul său, deci atribuie o înălțime elementului părinte. Culorile și `formatValue` funcționează ca în [BarChart](/ro/ui/components/charts/bar-chart).
+
+<StoryEmbed storyId="ui-components-charts-piechart--display" title="Exemplu de diagramă circulară" height={340} />
+
+## Utilizare {#usage}
+
+```tsx
+import { PieChart } from 'twenty-ui/components/charts';
+
+const DEALS_BY_STAGE = [
+  { category: 'Qualification', value: 18 },
+  { category: 'Proposal', value: 11 },
+  { category: 'Won', value: 5, color: 'green' as const },
+];
+
+export const DealsChart = () => (
+  <div style={{ height: 320 }}>
+    <PieChart data={DEALS_BY_STAGE} centerValue="34" centerLabel="Deals" />
+  </div>
+);
+```
+
+## Etichete pentru segmente {#slice-labels}
+
+`showCategoryLabels` denumește fiecare segment lângă acesta, iar `showValueLabels` afișează valoarea și ponderea acestuia. Activați-le pe ambele pentru a obține `Won · 5 (40.0%)`. Cu etichete de categorie, setați `showLegend={false}` atunci când numele de lângă segmente sunt suficiente.
+
+Diagrama își lărgește marginile laterale pentru a încadra etichetele, până la 30% din lățimea sa pe fiecare parte. O etichetă care este încă prea lungă pentru spațiul de lângă sectorul său se termină cu puncte de suspensie; indicația sa instrumentară o afișează integral.
+
+## Indicator central {#center-metric}
+
+`centerValue` și `centerLabel` afișează un rezumat în mijlocul diagramei inelare, cum ar fi totalul. Formatează singur `centerValue`; diagrama îl afișează așa cum este furnizat.
+
+<PieChartReference />

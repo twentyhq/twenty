@@ -16,6 +16,7 @@ const StyledStack = styled.div`
 `;
 
 type WhatsappImportSectionProps = {
+  connectedAccountId: string;
   importPolicy: WhatsappImportPolicy;
   selectedChats: WhatsappSelectedChat[];
   onChange: (importPolicy: WhatsappImportPolicy) => void;
@@ -23,6 +24,7 @@ type WhatsappImportSectionProps = {
 };
 
 export const WhatsappImportSection = ({
+  connectedAccountId,
   importPolicy,
   selectedChats,
   onChange,
@@ -32,7 +34,7 @@ export const WhatsappImportSection = ({
     <Section.Header
       title={t('Import')}
       description={t(
-        'Your most recent conversations are imported right away, new messages as they arrive.',
+        'Choose which conversations Twenty imports. New messages follow as they arrive.',
       )}
     />
     <StyledStack>
@@ -61,6 +63,7 @@ export const WhatsappImportSection = ({
             description: t('Import only the conversations you pick'),
             cardContentExpanded: (
               <WhatsappChatPicker
+                connectedAccountId={connectedAccountId}
                 selectedChats={selectedChats}
                 onChange={onSelectedChatsChange}
               />

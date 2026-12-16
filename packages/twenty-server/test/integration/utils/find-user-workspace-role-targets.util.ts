@@ -1,4 +1,4 @@
-import { WORKSPACE_MEMBER_INDIVIDUAL_ROLE_LABEL_PREFIX } from 'src/engine/permissions/workspace-member-individual-role/constants/workspace-member-individual-role.constant';
+import { PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX } from 'src/engine/permissions/principal-base-access-role/constants/principal-base-access-role.constant';
 
 export const findUserWorkspaceRoleTargets = ({
   userWorkspaceId,
@@ -10,5 +10,5 @@ export const findUserWorkspaceRoleTargets = ({
      JOIN core."role" AS "role" ON "role"."id" = "roleTarget"."roleId"
      WHERE "roleTarget"."userWorkspaceId" = $1
        AND NOT ("role"."isSystemSideEffect" AND "role"."label" LIKE $2)`,
-    [userWorkspaceId, `${WORKSPACE_MEMBER_INDIVIDUAL_ROLE_LABEL_PREFIX}%`],
+    [userWorkspaceId, `${PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX}%`],
   );

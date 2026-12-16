@@ -21,6 +21,7 @@ import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavi
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
+import { MemoryRouterAppNavigatorProvider } from '~/testing/components/MemoryRouterAppNavigatorProvider';
 
 const openRoutedPageInSidePanelMock = jest.fn();
 const closeSidePanelMenuMock = jest.fn();
@@ -158,40 +159,42 @@ const renderNavigationProbe = () => {
   return render(
     <JotaiProvider store={store}>
       <MemoryRouter initialEntries={['/chat?thread=thread-1']}>
-        <WorkspaceRouteObjectsContext.Provider value={routeObjects}>
-          <Routes
-            location={{
-              pathname: '/settings/members',
-              search: '?sort=name',
-              hash: '#people',
-              state: null,
-              key: 'side-panel-location',
-            }}
-          >
-            <Route
-              path="/settings/*"
-              element={
-                <WorkspaceSurfaceContext.Provider
-                  value={{
-                    type: 'side-panel',
-                    instanceId: 'panel-page-1',
-                    ownsRouteLocation: true,
-                  }}
-                >
-                  <SidePanelRouteNavigatorProvider>
-                    <Routes>
-                      <Route
-                        path="members"
-                        element={<PanelNavigationProbe />}
-                      />
-                    </Routes>
-                  </SidePanelRouteNavigatorProvider>
-                </WorkspaceSurfaceContext.Provider>
-              }
-            />
-          </Routes>
-          <ParentLocation />
-        </WorkspaceRouteObjectsContext.Provider>
+        <MemoryRouterAppNavigatorProvider>
+          <WorkspaceRouteObjectsContext.Provider value={routeObjects}>
+            <Routes
+              location={{
+                pathname: '/settings/members',
+                search: '?sort=name',
+                hash: '#people',
+                state: null,
+                key: 'side-panel-location',
+              }}
+            >
+              <Route
+                path="/settings/*"
+                element={
+                  <WorkspaceSurfaceContext.Provider
+                    value={{
+                      type: 'side-panel',
+                      instanceId: 'panel-page-1',
+                      ownsRouteLocation: true,
+                    }}
+                  >
+                    <SidePanelRouteNavigatorProvider>
+                      <Routes>
+                        <Route
+                          path="members"
+                          element={<PanelNavigationProbe />}
+                        />
+                      </Routes>
+                    </SidePanelRouteNavigatorProvider>
+                  </WorkspaceSurfaceContext.Provider>
+                }
+              />
+            </Routes>
+            <ParentLocation />
+          </WorkspaceRouteObjectsContext.Provider>
+        </MemoryRouterAppNavigatorProvider>
       </MemoryRouter>
     </JotaiProvider>,
   );

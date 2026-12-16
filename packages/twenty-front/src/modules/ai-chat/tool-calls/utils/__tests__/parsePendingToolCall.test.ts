@@ -36,11 +36,6 @@ describe('parsePendingToolCall', () => {
       { toolCallId: 'call-1', kind: 'question', question: QUESTION },
     ],
     [
-      'questions asked before ask_question',
-      toolPart({ toolName: 'ask_questions', input: { questions: QUESTIONS } }),
-      { toolCallId: 'call-1', kind: 'questions', questions: QUESTIONS },
-    ],
-    [
       'a form',
       toolPart({ toolName: 'request_form', input: { fields: FIELDS } }),
       { toolCallId: 'call-1', kind: 'form', fields: FIELDS },
@@ -54,8 +49,8 @@ describe('parsePendingToolCall', () => {
     [
       'a call already answered',
       toolPart({
-        toolName: 'ask_questions',
-        input: { questions: QUESTIONS },
+        toolName: 'ask_question',
+        input: QUESTION,
         status: 'answered',
       }),
     ],
@@ -71,8 +66,8 @@ describe('parsePendingToolCall', () => {
       }),
     ],
     [
-      'questions without any question',
-      toolPart({ toolName: 'ask_questions', input: { questions: [] } }),
+      'a pending call of the retired ask_questions tool',
+      toolPart({ toolName: 'ask_questions', input: { questions: QUESTIONS } }),
     ],
     [
       'a form without fields',
@@ -141,6 +136,38 @@ describe('parsePendingToolCall', () => {
         template: 'generic',
       },
       isPostedByWorkflow: false,
+    });
+  });
+
+  it('reads a record proposal that names no record as a generic one', () => {
+    const input = {
+      toolName: 'update_one_company',
+      arguments: { employees: 25 },
+      summary: 'Fix the headcount',
+    };
+
+    expect(
+      parsePendingToolCall({
+        type: 'tool-propose_tool_call',
+        toolCallId: 'call-1',
+        state: 'output-available',
+        input,
+        output: {
+          success: true,
+          result: {
+            status: 'pending',
+            proposal: {
+              ...input,
+              toolLabel: 'Update Company',
+              template: 'recordUpdate',
+              objectNameSingular: 'company',
+            },
+          },
+        },
+      }),
+    ).toMatchObject({
+      kind: 'toolCallApproval',
+      proposal: { toolName: 'update_one_company', template: 'generic' },
     });
   });
 

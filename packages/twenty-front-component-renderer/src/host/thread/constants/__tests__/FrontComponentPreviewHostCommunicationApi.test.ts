@@ -1,8 +1,8 @@
 import { AppPath } from 'twenty-sdk/front-component';
 
 import { FRONT_COMPONENT_PREVIEW_HOST_COMMUNICATION_API } from '@/host/thread/constants/FrontComponentPreviewHostCommunicationApi';
-import { buildFrontComponentHostCommunicationApiFromThreadImports } from '@/remote/worker/thread/utils/buildFrontComponentHostCommunicationApiFromThreadImports';
-import { pendingCommandConfirmationModalPromiseCallbacks } from '@/remote/worker/thread/states/pendingCommandConfirmationModalPromiseCallbacks';
+import { buildFrontComponentHostCommunicationApiFromThreadImports } from '@/remote/thread/utils/buildFrontComponentHostCommunicationApiFromThreadImports';
+import { pendingCommandConfirmationModalPromiseCallbacks } from '@/remote/thread/states/pendingCommandConfirmationModalPromiseCallbacks';
 
 it('rejects preview navigation, clipboard, uploads and storage instead of reporting success', async () => {
   const preview = FRONT_COMPONENT_PREVIEW_HOST_COMMUNICATION_API;

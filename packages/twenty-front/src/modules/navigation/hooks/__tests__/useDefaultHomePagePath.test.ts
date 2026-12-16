@@ -14,16 +14,12 @@ import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import {
-  FeatureFlagKey,
   type NavigationMenuItem,
   NavigationMenuItemType,
   ViewKey,
   ViewType,
 } from '~/generated-metadata/graphql';
-import {
-  mockCurrentWorkspace,
-  mockedUserData,
-} from '~/testing/mock-data/users';
+import { mockedUserData } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
@@ -88,14 +84,6 @@ const buildContainerNavigationMenuItem = ({
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
 });
-
-const enableCustomizableSidebar = () =>
-  jotaiStore.set(currentWorkspaceState.atom, {
-    ...mockCurrentWorkspace,
-    featureFlags: [
-      { key: FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED, value: true },
-    ],
-  });
 
 const buildPageLayoutNavigationMenuItem = (
   pageLayoutId: string,
@@ -308,8 +296,6 @@ describe('useDefaultHomePagePath', () => {
     });
   });
   it('should redirect to the first item of a custom Home section when no item sits outside sections', async () => {
-    enableCustomizableSidebar();
-
     const { result } = renderHooks({
       withCurrentUser: true,
       withExistingView: false,
@@ -328,8 +314,6 @@ describe('useDefaultHomePagePath', () => {
     });
   });
   it('should interleave Home sections and items by position', async () => {
-    enableCustomizableSidebar();
-
     const { result } = renderHooks({
       withCurrentUser: true,
       withExistingView: false,
@@ -349,8 +333,6 @@ describe('useDefaultHomePagePath', () => {
     });
   });
   it('should follow the Home section order and skip tabs', async () => {
-    enableCustomizableSidebar();
-
     const { result } = renderHooks({
       withCurrentUser: true,
       withExistingView: false,

@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { useEffect, useState } from 'react';
 
+import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { ObjectFilterDropdownOptionSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect';
 import { ObjectFilterDropdownComponentInstanceContext } from '@/object-record/object-filter-dropdown/states/contexts/ObjectFilterDropdownComponentInstanceContext';
 import { fieldMetadataItemIdUsedInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/fieldMetadataItemIdUsedInDropdownComponentState';
@@ -11,10 +12,14 @@ import { FieldMetadataType, ViewFilterOperand } from 'twenty-shared/types';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
+let mockSourceFieldSelectOptions: FieldMetadataItemOption[] = [];
+
 jest.mock(
   '@/object-record/object-filter-dropdown/hooks/useOptionsForSelect',
   () => ({
-    useOptionsForSelect: () => ({ selectOptions: [] }),
+    useOptionsForSelect: () => ({
+      selectOptions: mockSourceFieldSelectOptions,
+    }),
   }),
 );
 
@@ -72,7 +77,13 @@ const relationToSelectFilter: RecordFilter = {
 
 const BaseWrapper = getJestMetadataAndApolloMocksWrapper({ apolloMocks: [] });
 
-const Seed = ({ children }: { children: React.ReactNode }) => {
+const Seed = ({
+  recordFilter,
+  children,
+}: {
+  recordFilter: RecordFilter;
+  children: React.ReactNode;
+}) => {
   const setFieldMetadataItemIdUsedInDropdown = useSetAtomComponentState(
     fieldMetadataItemIdUsedInDropdownComponentState,
   );
@@ -83,10 +94,11 @@ const Seed = ({ children }: { children: React.ReactNode }) => {
   const [isSeeded, setIsSeeded] = useState(false);
 
   useEffect(() => {
-    setFieldMetadataItemIdUsedInDropdown(relationField.id);
-    setObjectFilterDropdownCurrentRecordFilter(relationToSelectFilter);
+    setFieldMetadataItemIdUsedInDropdown(recordFilter.fieldMetadataId);
+    setObjectFilterDropdownCurrentRecordFilter(recordFilter);
     setIsSeeded(true);
   }, [
+    recordFilter,
     setFieldMetadataItemIdUsedInDropdown,
     setObjectFilterDropdownCurrentRecordFilter,
   ]);
@@ -94,12 +106,12 @@ const Seed = ({ children }: { children: React.ReactNode }) => {
   return isSeeded ? <>{children}</> : null;
 };
 
-const Wrapper = () => (
+const Wrapper = ({ recordFilter }: { recordFilter: RecordFilter }) => (
   <BaseWrapper>
     <ObjectFilterDropdownComponentInstanceContext.Provider
       value={{ instanceId: INSTANCE_ID }}
     >
-      <Seed>
+      <Seed recordFilter={recordFilter}>
         <ObjectFilterDropdownOptionSelect focusId="test-focus" />
       </Seed>
     </ObjectFilterDropdownComponentInstanceContext.Provider>
@@ -108,7 +120,9 @@ const Wrapper = () => (
 
 describe('ObjectFilterDropdownOptionSelect', () => {
   it('renders the relation target field options for a relation-traversal filter', async () => {
-    const { findByText, getByText } = render(<Wrapper />);
+    const { findByText, getByText } = render(
+      <Wrapper recordFilter={relationToSelectFilter} />,
+    );
 
     const [firstOption, ...otherOptions] = selectField.options ?? [];
 
@@ -117,5 +131,46 @@ describe('ObjectFilterDropdownOptionSelect', () => {
     for (const option of otherOptions) {
       expect(getByText(option.label)).toBeInTheDocument();
     }
+  });
+
+  it('hides inactive options unless the filter already selects them', async () => {
+    mockSourceFieldSelectOptions = [
+      { id: '1', label: 'Active', value: 'ACTIVE', color: 'blue', position: 0 },
+      {
+        id: '2',
+        label: 'Inactive',
+        value: 'INACTIVE',
+        color: 'red',
+        position: 1,
+        isActive: false,
+      },
+      {
+        id: '3',
+        label: 'Inactive selected',
+        value: 'INACTIVE_SELECTED',
+        color: 'green',
+        position: 2,
+        isActive: false,
+      },
+    ];
+
+    const { findByText, getByText, queryByText } = render(
+      <Wrapper
+        recordFilter={{
+          id: 'select-filter',
+          fieldMetadataId: selectField.id,
+          type: FieldMetadataType.SELECT,
+          operand: ViewFilterOperand.IS,
+          value: JSON.stringify(['INACTIVE_SELECTED']),
+          displayValue: 'Inactive selected',
+          label: selectField.label,
+        }}
+      />,
+    );
+
+    await findByText('Active');
+
+    expect(getByText('Inactive selected')).toBeInTheDocument();
+    expect(queryByText('Inactive')).not.toBeInTheDocument();
   });
 });

@@ -1,35 +1,37 @@
 import { isDefined } from 'twenty-shared/utils';
-import { type AgentChatThreadInboxStatus } from 'twenty-shared/ai';
+import {
+  type InboxThreadStatus,
+  getInboxThreadChannelStatus,
+  type InboxThreadChannelStatus,
+} from 'twenty-shared/ai';
 
 import { aiChatThreadInboxStatusFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadInboxStatusFamilySelector';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
-import { getInboxThreadChannelStatus } from '@/inbox/utils/getInboxThreadChannelStatus';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
-import { AgentChatChannelThreadStatus } from '~/generated-metadata/graphql';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
-type InboxThreadInboxStatusByThreadIdFamilyKey = {
+type InboxThreadStatusByThreadIdFamilyKey = {
   threadIds: string[];
   channelId?: string | null;
 };
 
 const CHANNEL_STATUS_SCOPES: Record<
-  AgentChatChannelThreadStatus,
-  AgentChatThreadInboxStatus['scope']
+  InboxThreadChannelStatus,
+  InboxThreadStatus['scope']
 > = {
-  [AgentChatChannelThreadStatus.OPEN]: 'INBOX',
-  [AgentChatChannelThreadStatus.SNOOZED]: 'SNOOZED',
-  [AgentChatChannelThreadStatus.DONE]: 'ARCHIVED',
+  OPEN: 'INBOX',
+  SNOOZED: 'SNOOZED',
+  DONE: 'ARCHIVED',
 };
 
 export const inboxThreadStatusByThreadIdFamilySelector =
   createAtomFamilySelector<
-    Record<string, AgentChatThreadInboxStatus>,
-    InboxThreadInboxStatusByThreadIdFamilyKey
+    Record<string, InboxThreadStatus>,
+    InboxThreadStatusByThreadIdFamilyKey
   >({
     key: 'inboxThreadStatusByThreadIdFamilySelector',
     get:
-      ({ threadIds, channelId }: InboxThreadInboxStatusByThreadIdFamilyKey) =>
+      ({ threadIds, channelId }: InboxThreadStatusByThreadIdFamilyKey) =>
       ({ get }) =>
         Object.fromEntries(
           threadIds.map((threadId) => {

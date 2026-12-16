@@ -39,7 +39,6 @@ export const buildNonAuditLoggedFieldNamesByObjectMetadataId = (
 
     nonAuditLoggedFieldNames.add(flatFieldMetadata.name);
 
-    // computeUpdatedFieldsFromDiff always spells the join column <name>Id, even when settings.joinColumnName differs
     if (
       isMorphOrRelationFlatFieldMetadata(flatFieldMetadata) &&
       flatFieldMetadata.settings?.relationType === RelationType.MANY_TO_ONE

@@ -69,7 +69,7 @@ export const RecordTableCellLookupFieldContext = ({
           fieldDefinition: lookupTargetFieldDefinition,
           isRecordReadOnly:
             !isDefined(relatedRecord) ||
-            isRowReadOnly === true ||
+            isRowReadOnly ||
             isRelatedRecordReadOnly,
           restrictedFieldNames: isLookupTargetFieldReadable({
             relationObjectMetadataItem,

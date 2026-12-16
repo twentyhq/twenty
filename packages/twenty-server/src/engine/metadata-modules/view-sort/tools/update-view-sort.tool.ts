@@ -24,7 +24,7 @@ const updateViewSortInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_SORT_ACCESS_POLICY,
   description:
-    'Update a sort on a view. Use get_view_sorts to find the sort ID.',
+    'Update a sort on a view. Use list_view_sorts to find the sort ID.',
 })
 export class UpdateViewSortTool extends BaseTool<
   typeof updateViewSortInputSchema
@@ -40,12 +40,12 @@ export class UpdateViewSortTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof updateViewSortInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewSort',
       entityId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const sort = await this.viewSortService.updateOne({
@@ -56,6 +56,7 @@ export class UpdateViewSortTool extends BaseTool<
         },
       },
       workspaceId,
+      authContext,
     });
 
     return {

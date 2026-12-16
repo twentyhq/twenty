@@ -3,21 +3,21 @@ title: Relační pole
 description: Propojte záznamy napříč různými objekty pomocí relačních polí.
 ---
 
-## Typy relací
+## Typy relací {#types-of-relations}
 
-### Jeden k mnoha
+### Jeden k mnoha {#one-to-many}
 
 Jeden záznam v Objektu A může být propojen s mnoha záznamy v Objektu B.
 
 **Příklad:** Jedna společnost může mít mnoho lidí (zaměstnanců).
 
-### Mnoho k jednomu
+### Mnoho k jednomu {#many-to-one}
 
 Mnoho záznamů v Objektu A může být propojeno s jedním záznamem v Objektu B.
 
 **Příklad:** Mnoho lidí může patřit k jedné společnosti.
 
-### Relace k více typům objektů
+### Relace k více typům objektů {#relations-to-multiple-object-types}
 
 Některé objekty mohou na jedné straně relace odkazovat na více typů objektů.
 
@@ -33,7 +33,7 @@ Podobně může Projekt (na straně "jeden") přijímat odkazy od více lidí, v
 **Omezení importu/exportu**: Relace směřující k více typům objektů zatím nejsou podporovány pro import/export CSV. Je to v našem plánu.
 </Warning>
 
-### Mnoho k mnoha
+### Mnoho k mnoha {#many-to-many}
 
 Mnoho záznamů v Objektu A může být propojeno s mnoha záznamy v Objektu B.
 
@@ -47,7 +47,7 @@ Vztahy typu mnoho-na-mnoho používají vzor zvaný **spojovací objekt**: zpros
 
 Podívejte se na [Jak vytvořit vztahy typu mnoho k mnoha](/cs/user-guide/data-model/how-tos/create-many-to-many-relations) pro úplný návod krok za krokem.
 
-## Vytvoření relačního pole
+## Vytvoření relačního pole {#creating-a-relation-field}
 
 1. Přejděte do **Nastavení → Datový model**
 2. Vyberte objekt, do kterého chcete přidat relaci
@@ -60,7 +60,7 @@ Podívejte se na [Jak vytvořit vztahy typu mnoho k mnoha](/cs/user-guide/data-m
    * Typ vztahu (jeden k mnoha, mnoho k jednomu)
 7. Klikněte na **Uložit**
 
-## Standardní relace
+## Standardní relace {#standard-relations}
 
 Twenty obsahuje předpřipravené relace mezi standardními objekty:
 
@@ -70,25 +70,25 @@ Twenty obsahuje předpřipravené relace mezi standardními objekty:
 | Příležitosti | Společnosti | Mnoho k jednomu |
 | Příležitosti | Osoby       | Mnoho k jednomu |
 
-## Osvědčené postupy
+## Osvědčené postupy {#best-practices}
 
-### Plánování relací
+### Plánování relací {#planning-relations}
 
 * **Zmapujte svůj datový model**: Relace si naplánujte před jejich vytvořením
 * **Zvažte směr**: Promyslete, který objekt "vlastní" relaci
 * **Vyhněte se cyklickým závislostem**: Udržujte svůj datový model čistý
 
-### Pojmenovávání relací
+### Pojmenovávání relací {#naming-relations}
 
 * **Používejte jasné názvy**: Ať je zřejmé, co relace představuje
 * **Buďte konzistentní**: Používejte podobné vzory pojmenování napříč relacemi
 * **Zvažte obě strany**: Vhodně pojmenujte obě strany relace
 
-### Výkon
+### Výkon {#performance}
 
 * **Nepřehánějte to s relacemi**: Příliš mnoho relací může zpomalit váš pracovní prostor
 
-## Omezení
+## Omezení {#limitations}
 
 * **Mazání relací** odstraní propojení, nikoli související záznamy
 * **Cyklickým relacím** je třeba se kvůli integritě dat vyhnout

@@ -4,6 +4,7 @@ import { computeAiAgentOutputSchema } from 'src/modules/workflow/workflow-builde
 import { isDefined } from 'twenty-shared/utils';
 
 import {
+  type WorkflowManifestEventReference,
   type WorkflowManifestReferences,
   type WorkflowManifestObjectReference,
   type WorkflowManifestFieldReference,
@@ -42,6 +43,18 @@ export const prepareWorkflowManifestReferences = ({
     string,
     WorkflowManifestFieldReference
   >();
+  const eventByUniversalIdentifier = new Map<
+    string,
+    WorkflowManifestEventReference
+  >();
+
+  for (const event of Object.values(
+    toAllUniversalFlatEntityMaps.flatEventMetadataMaps.byUniversalIdentifier,
+  )) {
+    if (isDefined(event)) {
+      eventByUniversalIdentifier.set(event.universalIdentifier, event);
+    }
+  }
 
   if (canReferenceOtherApplicationsWorkflowActions) {
     for (const logicFunction of Object.values(
@@ -163,5 +176,6 @@ export const prepareWorkflowManifestReferences = ({
     agentIdByUniversalIdentifier,
     objectByUniversalIdentifier,
     fieldByUniversalIdentifier,
+    eventByUniversalIdentifier,
   };
 };

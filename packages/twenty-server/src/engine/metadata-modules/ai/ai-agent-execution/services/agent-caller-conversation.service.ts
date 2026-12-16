@@ -234,7 +234,7 @@ export class AgentCallerConversationService {
         continue;
       }
 
-      if (status === 'pending' || status === 'running') {
+      if (status === 'pending' || status === 'queued' || status === 'running') {
         return { status: 'AWAITING', threadId, toolCallId };
       }
 

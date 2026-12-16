@@ -12,6 +12,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     "events": [],
     "fields": [],
     "frontComponents": [],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [
       "src/logic-functions/add-numbers.function.ts",
@@ -66,6 +67,7 @@ The scripts invoke that local build directly, so the SDK binary cannot shadow it
     "events": [],
     "fields": [],
     "frontComponents": [],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [
       {
@@ -151,6 +153,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     "frontComponents": [
       "my.front-component.tsx",
     ],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [
       "my.function.ts",
@@ -206,6 +209,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "universalIdentifier": "e1e2e3e4-e5e6-4000-8000-000000000020",
       },
     ],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [
       {
@@ -323,6 +327,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
       "src/components/test.front-component.tsx",
       "src/root.front-component.tsx",
     ],
+    "inboxChannels": [],
     "indexes": [
       "src/indexes/post-card-status.index.ts",
     ],
@@ -761,6 +766,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "universalIdentifier": "f1234567-abcd-4000-8000-000000000001",
       },
     ],
+    "inboxChannels": [],
     "indexes": [
       {
         "fields": [
@@ -1432,6 +1438,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
     "frontComponents": [
       "src/counter.front-component.tsx",
     ],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [],
     "mcpServers": [],
@@ -1493,6 +1500,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
         "universalIdentifier": "e1e2e3e4-e5e6-4000-8000-000000000103",
       },
     ],
+    "inboxChannels": [],
     "indexes": [],
     "logicFunctions": [],
     "mcpServers": [],

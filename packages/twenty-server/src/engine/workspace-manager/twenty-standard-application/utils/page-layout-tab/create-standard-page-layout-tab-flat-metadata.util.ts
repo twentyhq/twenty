@@ -96,6 +96,7 @@ export const createStandardPageLayoutTabFlatMetadata = ({
     deletedAt: null,
     icon,
     layoutMode,
+    conditionalAvailability: null,
     overrides: null,
   };
 };

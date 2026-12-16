@@ -21,25 +21,25 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 
-import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
+import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FrontComponentQuery } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-query.type';
 import { buildFrontComponentPreviewContext } from 'src/engine/metadata-modules/ai/ai-front-component/utils/build-front-component-preview-context.util';
-import { PUBLISH_FRONT_COMPONENT_TOOL } from 'src/engine/metadata-modules/ai/ai-front-component/constants/publish-front-component-tool.constant';
+import { type FrontComponentDraftAccess } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-draft-access.type';
+import { getAccessibleFrontComponentDraftOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util';
+import { getFrontComponentDraftOriginOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util';
 
 const DRAFT_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class AiFrontComponentService {
   constructor(
-    private readonly featureFlags: FeatureFlagService,
     private readonly applications: ApplicationService,
     private readonly queryContext: CommonApiContextBuilderService,
     private readonly compiler: FrontComponentCompilerService,
@@ -51,23 +51,6 @@ export class AiFrontComponentService {
     private readonly frontComponentRepository: WorkspaceScopedRepository<FrontComponentEntity>,
   ) {}
 
-  private isEnabled(workspaceId: string) {
-    return this.featureFlags.isFeatureEnabled(
-      FeatureFlagKey.IS_AI_CHAT_COMPONENT_BUILDER_ENABLED,
-      workspaceId,
-    );
-  }
-
-  async assertEnabledOrThrow(workspaceId: string) {
-    if (!(await this.isEnabled(workspaceId))) {
-      throw new ApplicationException(
-        doNotTranslate('AI component builder is disabled.'),
-        ApplicationExceptionCode.FORBIDDEN,
-        { userFriendlyMessage: msg`AI component builder is disabled.` },
-      );
-    }
-  }
-
   async assertCanAuthorOrThrow({
     workspaceId,
     userWorkspaceId,
@@ -75,7 +58,6 @@ export class AiFrontComponentService {
     workspaceId: string;
     userWorkspaceId: string;
   }) {
-    await this.assertEnabledOrThrow(workspaceId);
     if (
       !(await this.settingPermissionsService.userWorkspaceHasPermissionFlag({
         workspaceId,
@@ -149,10 +131,12 @@ export class AiFrontComponentService {
     workspaceId,
     userWorkspaceId,
     draftId,
+    access,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     draftId: string;
+    access: FrontComponentDraftAccess;
   }): Promise<FrontComponentDraft> {
     await this.assertCanAuthorOrThrow({ workspaceId, userWorkspaceId });
     const { workspaceCustomFlatApplication: application } =
@@ -175,19 +159,11 @@ export class AiFrontComponentService {
       }
     }
 
-    if (
-      !isDefined(draft) ||
-      draft.expiresAt <= Date.now() ||
-      draft.userWorkspaceId !== userWorkspaceId
-    ) {
-      throw new ApplicationException(
-        doNotTranslate('Component draft not found or expired.'),
-        ApplicationExceptionCode.FRONT_COMPONENT_NOT_FOUND,
-        { userFriendlyMessage: msg`Component draft not found or expired.` },
-      );
-    }
-
-    return draft;
+    return getAccessibleFrontComponentDraftOrThrow({
+      draft,
+      userWorkspaceId,
+      access,
+    });
   }
 
   async createDraft({
@@ -196,11 +172,16 @@ export class AiFrontComponentService {
   }: {
     draftInput: FrontComponentDraftInput;
     context: Pick<
-      ToolProviderContext,
-      'workspaceId' | 'userWorkspaceId' | 'threadId' | 'authContext'
+      ToolContext,
+      | 'workspaceId'
+      | 'userWorkspaceId'
+      | 'threadId'
+      | 'authContext'
+      | 'isMcpClientCall'
     >;
   }) {
-    const { userWorkspaceId, threadId } = context;
+    const { userWorkspaceId } = context;
+    const origin = getFrontComponentDraftOriginOrThrow(context);
     const validation = frontComponentDraftSchema.safeParse(draftInput);
 
     if (!validation.success) {
@@ -213,15 +194,13 @@ export class AiFrontComponentService {
 
     const input = validation.data;
 
-    if (
-      !isDefined(userWorkspaceId) ||
-      !isDefined(threadId) ||
-      !isDefined(context.authContext)
-    ) {
+    if (!isDefined(userWorkspaceId) || !isDefined(context.authContext)) {
       throw new ApplicationException(
-        doNotTranslate('A signed-in chat is required.'),
+        doNotTranslate('A signed-in chat or MCP session is required.'),
         ApplicationExceptionCode.FORBIDDEN,
-        { userFriendlyMessage: msg`A signed-in chat is required.` },
+        {
+          userFriendlyMessage: msg`A signed-in chat or MCP session is required.`,
+        },
       );
     }
     await this.assertCanAuthorOrThrow({
@@ -236,12 +215,16 @@ export class AiFrontComponentService {
       sampleRecords: input.sampleRecords,
       selectedFields: input.query.select,
     });
+    const getPreviousDraftOrThrow = (draftId: string) =>
+      this.getDraftOrThrow({
+        workspaceId: context.workspaceId,
+        userWorkspaceId,
+        draftId,
+        access: { action: 'revise', origin },
+      });
+
     let previous = isDefined(input.previousDraftId)
-      ? await this.getDraftOrThrow({
-          workspaceId: context.workspaceId,
-          userWorkspaceId,
-          draftId: input.previousDraftId,
-        })
+      ? await getPreviousDraftOrThrow(input.previousDraftId)
       : undefined;
     const id = v4();
     const { workspaceCustomFlatApplication: application } =
@@ -260,27 +243,7 @@ export class AiFrontComponentService {
 
     const saveRevision = async () => {
       if (isDefined(previous)) {
-        previous = await this.getDraftOrThrow({
-          workspaceId: context.workspaceId,
-          userWorkspaceId,
-          draftId: previous.id,
-        });
-
-        if (
-          previous.isSuperseded ||
-          previous.isPublicationStarted ||
-          previous.threadId !== threadId
-        ) {
-          throw new ApplicationException(
-            doNotTranslate(
-              'This draft was superseded, saved or belongs to another chat. Start a new draft.',
-            ),
-            ApplicationExceptionCode.INVALID_INPUT,
-            {
-              userFriendlyMessage: msg`This draft was superseded, saved or belongs to another chat. Start a new draft.`,
-            },
-          );
-        }
+        previous = await getPreviousDraftOrThrow(previous.id);
       }
       const draft: FrontComponentDraft = {
         ...input,
@@ -296,7 +259,7 @@ export class AiFrontComponentService {
         applicationId: application.id,
         expiresAt: Date.now() + DRAFT_TIME_TO_LIVE_IN_MILLISECONDS,
         userWorkspaceId,
-        threadId,
+        ...origin,
       };
 
       await this.saveDraft({ workspaceId: context.workspaceId, draft });
@@ -338,6 +301,7 @@ export class AiFrontComponentService {
       workspaceId,
       userWorkspaceId,
       draftId,
+      access: { action: 'preview' },
     });
 
     const application =
@@ -386,6 +350,7 @@ export class AiFrontComponentService {
           workspaceId,
           userWorkspaceId,
           draftId,
+          access: { action: 'preview' },
         });
 
         await this.saveDraft({
@@ -404,29 +369,27 @@ export class AiFrontComponentService {
     draftId: string;
     checksum: string;
     context: Pick<
-      ToolProviderContext,
+      ToolContext,
       | 'workspaceId'
       | 'userWorkspaceId'
       | 'authContext'
-      | 'approvedToolName'
+      | 'isMcpClientCall'
       | 'threadId'
     >;
   }) {
     const { workspaceId, userWorkspaceId, authContext } = context;
 
-    if (
-      context.approvedToolName !== PUBLISH_FRONT_COMPONENT_TOOL.name ||
-      !isDefined(userWorkspaceId) ||
-      !isDefined(authContext)
-    ) {
+    if (!isDefined(userWorkspaceId) || !isDefined(authContext)) {
       throw new ApplicationException(
-        doNotTranslate('Saving a component requires human approval.'),
+        doNotTranslate('Saving a component requires a workspace member.'),
         ApplicationExceptionCode.FORBIDDEN,
         {
-          userFriendlyMessage: msg`Saving a component requires human approval.`,
+          userFriendlyMessage: msg`Saving a component requires a workspace member.`,
         },
       );
     }
+
+    const origin = getFrontComponentDraftOriginOrThrow(context);
 
     return this.withDraftLock({
       workspaceId,
@@ -436,17 +399,9 @@ export class AiFrontComponentService {
           workspaceId,
           userWorkspaceId,
           draftId,
+          access: { action: 'publish', origin },
         });
 
-        if (draft.threadId !== context.threadId) {
-          throw new ApplicationException(
-            doNotTranslate('Approve this draft in its original chat.'),
-            ApplicationExceptionCode.FORBIDDEN,
-            {
-              userFriendlyMessage: msg`Approve this draft in its original chat.`,
-            },
-          );
-        }
         if (draft.isSuperseded || draft.checksum !== checksum) {
           throw new ApplicationException(
             doNotTranslate(

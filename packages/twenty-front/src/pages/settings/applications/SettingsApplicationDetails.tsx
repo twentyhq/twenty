@@ -60,6 +60,7 @@ import { SettingsApplicationDetailGeneralTab } from '~/pages/settings/applicatio
 import { SettingsApplicationDetailVariablesTab } from '@/settings/applications/components/SettingsApplicationDetailVariablesTab';
 import { SettingsApplicationDetailPageLayout } from '@/settings/applications/components/SettingsApplicationDetailPageLayout';
 import { SettingsApplicationStoppedBanner } from '@/settings/applications/components/SettingsApplicationStoppedBanner';
+import { SETTINGS_APPLICATIONS_TABS } from '@/settings/applications/constants/SettingsApplicationsTabs';
 import { useApplicationOverview } from '@/settings/applications/hooks/useApplicationOverview';
 import { getApplicationLookupStatus } from '~/pages/settings/applications/utils/getApplicationLookupStatus';
 import { hasApplicationUpdate } from '@/settings/applications/utils/hasApplicationUpdate';
@@ -290,7 +291,7 @@ export const SettingsApplicationDetails = () => {
             SettingsPath.Applications,
             undefined,
             undefined,
-            'installed',
+            SETTINGS_APPLICATIONS_TABS.TABS_IDS.INSTALLED,
           )}
           linkLabel={t`See installed applications`}
           LinkIcon={IconApps}

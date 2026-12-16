@@ -8,7 +8,7 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/agent-chat-channel/services/agent-chat-channel-metadata.service';
+import { InboxChannelMetadataService } from 'src/engine/metadata-modules/inbox-channel/services/inbox-channel-metadata.service';
 import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
 import { WorkspaceActivationRoleService } from 'src/engine/metadata-modules/role/services/workspace-activation-role.service';
 import { RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
@@ -33,7 +33,7 @@ export class WorkspaceManagerService {
     @InjectWorkspaceScopedRepository(RoleEntity)
     private readonly roleRepository: WorkspaceScopedRepository<RoleEntity>,
     private readonly applicationService: ApplicationService,
-    private readonly agentChatChannelMetadataService: AgentChatChannelMetadataService,
+    private readonly inboxChannelMetadataService: InboxChannelMetadataService,
   ) {}
 
   public async init({
@@ -71,9 +71,7 @@ export class WorkspaceManagerService {
       },
     );
 
-    await this.agentChatChannelMetadataService.ensureChannelViewsExist(
-      workspaceId,
-    );
+    await this.inboxChannelMetadataService.ensureChannelViewsExist(workspaceId);
 
     const dataSourceMetadataCreationEnd = performance.now();
 

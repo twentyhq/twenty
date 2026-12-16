@@ -1,6 +1,6 @@
 import {
   type FieldMetadataFormula,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import { isDefined, printFieldMetadataFormula } from 'twenty-shared/utils';
 
@@ -11,7 +11,7 @@ export const printFormulaFieldText = ({
   fields,
 }: {
   formula: FieldMetadataFormula | null;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): FieldMetadataFormula | null => {
   const { expression, currencyCodeExpression } = printFieldMetadataFormula({
     formula,

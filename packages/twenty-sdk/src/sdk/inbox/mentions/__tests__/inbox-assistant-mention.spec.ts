@@ -5,7 +5,7 @@ import { INBOX_ASSISTANT_MENTION } from '@/sdk/inbox/mentions/inbox-assistant-me
 describe('INBOX_ASSISTANT_MENTION', () => {
   it('equals the assistant mention the inbox composer writes', () => {
     expect(INBOX_ASSISTANT_MENTION).toBe(
-      '[[record:agentChatAssistant:agentChatAssistant:Ada]]',
+      '[[record:agentChatAssistant:agentChatAssistant:Marcel]]',
     );
   });
 });

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { FieldActorSource } from 'twenty-shared/types';
+import { FieldActorSource, type ObjectRecord } from 'twenty-shared/types';
 import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 
 import { CommonCreateOneQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-create-one-query-runner.service';
@@ -23,7 +23,9 @@ export class CreateRecordService {
     private readonly commonApiContextBuilder: CommonApiContextBuilderService,
   ) {}
 
-  async execute(params: CreateRecordParams): Promise<ToolOutput> {
+  async execute(
+    params: CreateRecordParams,
+  ): Promise<ToolOutput<Pick<ObjectRecord, 'id'>>> {
     const { objectName, objectRecord, authContext, shareWith } = params;
 
     try {
@@ -73,18 +75,16 @@ export class CreateRecordService {
       return {
         success: true,
         message: `Record created successfully in ${objectName}`,
-        result: params.slimResponse ? { id: createdRecord.id } : createdRecord,
-        recordReferences: [
-          {
-            objectNameSingular: objectName,
-            recordId: createdRecord.id,
-            displayName: getRecordDisplayName(
-              createdRecord,
-              flatObjectMetadata,
-              flatFieldMetadataMaps,
-            ),
-          },
-        ],
+        result: params.slimResponse
+          ? {
+              id: createdRecord.id,
+              displayName: getRecordDisplayName(
+                createdRecord,
+                flatObjectMetadata,
+                flatFieldMetadataMaps,
+              ),
+            }
+          : createdRecord,
       };
     } catch (error) {
       if (error instanceof RecordCrudException) {

@@ -3,13 +3,13 @@ title: CSV ファイルで会社をインポートする
 description: Twenty に会社をインポートするための完全なステップバイステップガイド。
 ---
 
-## 概要
+## 概要 {#overview}
 
 このガイドでは、会社を Twenty にインポートする手順を説明します。 **まず Companies をインポートしてください**。People と Opportunities は Companies にリンクします。
 
-## 始める前に
+## 始める前に {#before-you-start}
 
-### 事前準備チェックリスト
+### 事前準備チェックリスト {#prerequisites-checklist}
 
 <Check>
 ファイル形式が CSV、XLSX、または XLS である
@@ -31,9 +31,9 @@ description: Twenty に会社をインポートするための完全なステッ
 10,000 社を超えてインポートする必要がありますか？ 複数のファイルに分割するか、[API インポート](/ja/user-guide/data-migration/how-tos/import-data-via-api) を使用します。
 </Note>
 
-## ステップ 1: 会社データを準備する
+## ステップ 1: 会社データを準備する {#step-1-prepare-your-company-data}
 
-### 必須および推奨フィールド
+### 必須および推奨フィールド {#required-and-recommended-fields}
 
 | フィールド         | 必須? | 形式                   | ノート                   |
 | ------------- | --- | -------------------- | --------------------- |
@@ -43,7 +43,7 @@ description: Twenty に会社をインポートするための完全なステッ
 | **従業員**       | 任意  | 数                    | 従業員数                  |
 | **カスタムフィールド** | 任意  | 項目により異なる             | データモデル内に存在している必要があります |
 
-### ドメイン形式
+### ドメイン形式 {#domain-format}
 
 <Warning>
 **ドメインには `https://domain.com` の形式を使用してください。**
@@ -56,7 +56,7 @@ description: Twenty に会社をインポートするための完全なステッ
 * **Domain / Domain Label**: `acme.com`
 * **Domain / Domain URL**: `https://acme.com`
 
-### 住所形式
+### 住所形式 {#address-format}
 
 住所は複数の列を必要とする**ネストされたフィールド**です:
 
@@ -65,7 +65,7 @@ Address / Address 1,Address / City,Address / State,Address / Country,Address / P
 123 Main Street,San Francisco,CA,USA,94105
 ```
 
-### CSV のサンプル構造
+### CSV のサンプル構造 {#sample-csv-structure}
 
 ```csv
 name,Domain / Domain URL,Domain / Domain Label,Address / City,Address / Country,employees
@@ -77,7 +77,7 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 **プロのヒント:** インポート中に **Download sample file** をクリックして、Twenty が想定する正確な列名を確認してください。
 </Note>
 
-## ステップ 2: インポート機能にアクセスする
+## ステップ 2: インポート機能にアクセスする {#step-2-access-the-import-feature}
 
 **オプション 1: Companies ビューから**
 
@@ -92,13 +92,13 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 3. **Import records** を選択します
 4. **Companies** を選択します
 
-## ステップ 3: ファイルをアップロードする
+## ステップ 3: ファイルをアップロードする {#step-3-upload-your-file}
 
 1. **Select file** をクリックします
 2. CSV、XLSX、または XLS ファイルを選択します
 3. Twenty がファイルを解析するまで待ちます
 
-## ステップ 4: 列をマッピングする
+## ステップ 4: 列をマッピングする {#step-4-map-your-columns}
 
 Twenty は列をフィールドに自動的に照合しようとします。 確認して調整します:
 
@@ -106,7 +106,7 @@ Twenty は列をフィールドに自動的に照合しようとします。 確
 2. **誤ったマッピングを修正** — ドロップダウンをクリックして正しいフィールドを選択します
 3. **列をスキップ** — インポートしたくない列には **Do not map** を選択します
 
-### 重要なマッピングルール
+### 重要なマッピングルール {#important-mapping-rules}
 
 * **Domain**: **Domain / Domain URL** にマップします（Domain Label ではありません）
 * **住所**: 各項目を対応する列（City、State など）にマップします
@@ -114,7 +114,7 @@ Twenty は列をフィールドに自動的に照合しようとします。 確
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-## ステップ 5: Select フィールドの値をマッピングする
+## ステップ 5: Select フィールドの値をマッピングする {#step-5-map-select-field-values}
 
 Select または Multi-Select フィールドがある場合:
 
@@ -126,7 +126,7 @@ Select または Multi-Select フィールドがある場合:
 Select のオプションは表示ラベルではなく、**API 名**を使用します。 API 名を確認するには、**Settings → Data Model** で **Advanced mode** を有効にします。
 </Note>
 
-## ステップ 6: エラーを確認して修正
+## ステップ 6: エラーを確認して修正 {#step-6-review-and-fix-errors}
 
 インポートを完了する前に、Twenty がデータを検証します:
 
@@ -135,7 +135,7 @@ Select のオプションは表示ラベルではなく、**API 名**を使用�
 3. **エラーを直接修正** — セルをクリックして値を編集します
 4. **問題のある行を削除** — その行をスキップするには X をクリックします
 
-### 一般的な会社インポートのエラー
+### 一般的な会社インポートのエラー {#common-company-import-errors}
 
 | エラー            | 原因                   | 解決策                         |
 | -------------- | -------------------- | --------------------------- |
@@ -143,14 +143,14 @@ Select のオプションは表示ラベルではなく、**API 名**を使用�
 | **無効なドメイン形式**  | 形式の誤り                | `https://domain.com` を使用します |
 | **必須フィールドの欠落** | 必須フィールドが空です          | 値を入力するか、その行を削除します           |
 
-## ステップ 7: インポートを完了する
+## ステップ 7: インポートを完了する {#step-7-complete-the-import}
 
 1. インポートの概要を確認します
 2. インポートするには **Confirm** をクリックします
 3. インポートが完了するまで待ちます
 4. いくつかのレコードを確認して検証します
 
-## 会社をインポートした後
+## 会社をインポートした後 {#after-importing-companies}
 
 これで、Companies にリンクするレコードをインポートできます:
 
@@ -158,7 +158,7 @@ Select のオプションは表示ラベルではなく、**API 名**を使用�
 2. **Opportunities をインポート** — Companies にリンクします
 3. **インポートを検証** — データが正しいことを確認するために、いくつかのレコードを抜き取り確認します
 
-## 既存の会社を更新する
+## 既存の会社を更新する {#updating-existing-companies}
 
 新規作成ではなく会社を更新するには:
 
@@ -192,7 +192,7 @@ Select のオプションは表示ラベルではなく、**API 名**を使用�
   </Accordion>
 </AccordionGroup>
 
-## トラブルシューティング
+## トラブルシューティング {#troubleshooting}
 
 お困りですか？ 次を確認してください:
 

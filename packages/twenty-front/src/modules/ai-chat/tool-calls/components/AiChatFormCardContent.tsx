@@ -1,29 +1,18 @@
-import { styled } from '@linaria/react';
+import { useContext } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString, isObject } from '@sniptt/guards';
 import { type RequestFormField } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconForms } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
+import { useTheme } from 'twenty-ui/theme';
 
+import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { AiChatFormFields } from '@/ai-chat/tool-calls/components/AiChatFormFields';
-import { StyledAiChatAskCard } from '@/ai-chat/tool-calls/components/StyledAiChatAskCard';
-import { StyledAiChatAskCardFooter } from '@/ai-chat/tool-calls/components/StyledAiChatAskCardFooter';
-import { StyledAiChatAskCardHint } from '@/ai-chat/tool-calls/components/StyledAiChatAskCardHint';
-import { StyledAiChatToolCallApprovalCardBody } from '@/ai-chat/tool-calls/components/StyledAiChatToolCallApprovalCardBody';
 import { isFieldValueEmpty } from '@/object-record/record-field/ui/utils/isFieldValueEmpty';
-
-const StyledHeader = styled.div`
-  align-items: center;
-  color: ${themeCssVariables.font.color.primary};
-  display: flex;
-  font-size: ${themeCssVariables.font.size.md};
-  font-weight: ${themeCssVariables.font.weight.medium};
-  gap: ${themeCssVariables.spacing[2]};
-  min-height: ${themeCssVariables.spacing[6]};
-  padding-left: ${themeCssVariables.spacing[1]};
-`;
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 type AiChatFormCardContentProps = {
   fields: RequestFormField[];
@@ -52,6 +41,7 @@ export const AiChatFormCardContent = ({
 }: AiChatFormCardContentProps) => {
   const { t } = useLingui();
   const theme = useTheme();
+  const { pager } = useContext(AiChatToolCallRequestStackContext);
   const prefilledCount = fields.filter(({ name, type }) => {
     const value = defaultValues?.[name];
 
@@ -65,45 +55,48 @@ export const AiChatFormCardContent = ({
   const fieldValues = { ...defaultValues, ...values };
 
   return (
-    <StyledAiChatAskCard isPadded>
-      <StyledHeader>
-        <IconForms
-          size={theme.icon.size.md}
-          color={themeCssVariables.font.color.secondary}
+    <ApprovalCard
+      title={
+        <OverflowingTextWithTooltip
+          text={title ?? t`Form`}
+          tooltipDelay={TooltipDelay.shortDelay}
+          isTooltipMultiline
         />
-        {title ?? t`Form`}
-      </StyledHeader>
-      <StyledAiChatToolCallApprovalCardBody>
-        <AiChatFormFields
-          fields={fields}
-          values={fieldValues}
-          readonly={isSubmitting}
-          onFieldChange={onFieldChange}
-          onError={onError}
-        />
-      </StyledAiChatToolCallApprovalCardBody>
-      <StyledAiChatAskCardFooter>
-        {prefilledCount > 0 && (
-          <StyledAiChatAskCardHint>
-            {t`${prefilledCount} of ${fieldCount} fields prefilled`}
-          </StyledAiChatAskCardHint>
-        )}
-        {isDefined(onSkip) && (
-          <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
-            {t`Skip`}
+      }
+      icon={<IconForms size={theme.icon.size.md} />}
+      hint={
+        prefilledCount > 0
+          ? t`${prefilledCount} of ${fieldCount} fields prefilled`
+          : undefined
+      }
+      actions={
+        <>
+          {pager}
+          {isDefined(onSkip) && (
+            <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
+              {t`Skip`}
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant="solid"
+            color="accent"
+            disabled={isSubmitting || isSubmitDisabled}
+            loading={isSubmitting}
+            onClick={onSubmit}
+          >
+            {t`Submit`}
           </Button>
-        )}
-        <Button
-          size="sm"
-          variant="solid"
-          color="accent"
-          disabled={isSubmitting || isSubmitDisabled}
-          loading={isSubmitting}
-          onClick={onSubmit}
-        >
-          {t`Submit`}
-        </Button>
-      </StyledAiChatAskCardFooter>
-    </StyledAiChatAskCard>
+        </>
+      }
+    >
+      <AiChatFormFields
+        fields={fields}
+        values={fieldValues}
+        readonly={isSubmitting}
+        onFieldChange={onFieldChange}
+        onError={onError}
+      />
+    </ApprovalCard>
   );
 };

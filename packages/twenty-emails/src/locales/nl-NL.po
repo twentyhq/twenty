@@ -246,8 +246,8 @@ msgstr "Wachtwoord bijgewerkt"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Activeer deze opnieuw binnen {remainingDays} {dayOrDays} en u kunt precies verdergaan waar u was gebleven, met elk record, elke weergave en elke instelling nog precies zoals u die had achtergelaten."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Activeer deze opnieuw binnen de komende {remainingDays, plural, one {# dag} other {# dagen}} en u kunt precies verdergaan waar u was gebleven, met elk record, elke weergave en elke instelling nog precies zoals u die had achtergelaten."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

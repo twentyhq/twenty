@@ -1,5 +1,6 @@
-import { isUndefined } from '@sniptt/guards';
+import { isNonEmptyArray, isUndefined } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { CallRecordingRequestStatus } from 'src/logic-functions/constants/call-recording-request-status';
 import { CallRecordingStatus } from 'src/logic-functions/constants/call-recording-status';
@@ -14,6 +15,8 @@ import { buildCallRecorderPolicyResult } from 'src/logic-functions/domain/build-
 import { cancelCallRecordingRequest } from 'src/logic-functions/flows/cancel-call-recording-request.util';
 import { computeCallRecordingIdForMeeting } from 'src/logic-functions/domain/compute-call-recording-id-for-meeting.util';
 import { computeRecallBotJoinAt } from 'src/logic-functions/domain/compute-recall-bot-join-at.util';
+import { findLegacyKeyCallRecordings } from 'src/logic-functions/domain/find-legacy-key-call-recordings.util';
+import { isRecallBotJoinWithinSettingsUpdateCutoff } from 'src/logic-functions/domain/is-recall-bot-join-within-settings-update-cutoff.util';
 import { isUnavailableCallRecordingStatus } from 'src/logic-functions/domain/is-unavailable-call-recording-status.util';
 import { hasCallRecordingUpdateFieldChanges } from 'src/logic-functions/domain/has-call-recording-update-field-changes.util';
 import {
@@ -39,6 +42,11 @@ import { type CallRecordingUpdateFields } from 'src/logic-functions/types/call-r
 type CallRecorderMeetingPolicyResolution = {
   meetingPolicyResults: CallRecorderPolicyResultForMeeting[];
   calendarEventsById: Map<string, CalendarEventRecord>;
+};
+
+type LegacyKeyCallRecordings = {
+  reusableCallRecording: CallRecordingRecord | undefined;
+  supersededCallRecordings: CallRecordingRecord[];
 };
 
 type CanceledMeetingReconciliation = {
@@ -239,10 +247,6 @@ const reconcileCallRecorderForMeetingOccurrences = async ({
   const activeMeetingPolicyResults = meetingPolicyResults.filter(
     (meetingPolicyResult) => meetingPolicyResult.shouldRequestBot,
   );
-  const activeMeetingCallRecordingIds = activeMeetingPolicyResults.map(
-    (meetingPolicyResult) =>
-      computeCallRecordingIdForMeeting(meetingPolicyResult.realMeetingKey),
-  );
   const policyManagedCallRecordingsById = new Map(
     (
       await findCallRecordingsByIds(
@@ -252,6 +256,30 @@ const reconcileCallRecorderForMeetingOccurrences = async ({
         ),
       )
     ).map((callRecording) => [callRecording.id, callRecording]),
+  );
+  const legacyKeyCallRecordingsByMeetingKey =
+    resolveLegacyKeyCallRecordingsByMeetingKey({
+      activeMeetingPolicyResults,
+      calendarEventsById,
+      callRecordingsByCalendarEventId,
+      policyManagedCallRecordingsById,
+      now,
+    });
+  const activeMeetingCallRecordings: CallRecordingRecord[] =
+    activeMeetingPolicyResults.map(
+      (meetingPolicyResult) =>
+        findActiveMeetingCallRecording({
+          realMeetingKey: meetingPolicyResult.realMeetingKey,
+          policyManagedCallRecordingsById,
+          legacyKeyCallRecordingsByMeetingKey,
+        }) ?? {
+          id: computeCallRecordingIdForMeeting(
+            meetingPolicyResult.realMeetingKey,
+          ),
+        },
+    );
+  const activeMeetingCallRecordingIds = activeMeetingCallRecordings.map(
+    (callRecording) => callRecording.id,
   );
 
   const { canceledMeetingReconciliations, callRecordingIdsToFollowUp } =
@@ -279,10 +307,12 @@ const reconcileCallRecorderForMeetingOccurrences = async ({
   await enqueueCallRecordingRequestFollowUps({
     callRecordingIds: [
       ...callRecordingIdsToFollowUp,
-      ...activeMeetingCallRecordingIds.filter((callRecordingId) =>
-        isUndefined(
-          policyManagedCallRecordingsById.get(callRecordingId)?.externalBotId,
-        ),
+      ...activeMeetingCallRecordings
+        .filter((callRecording) => isUndefined(callRecording.externalBotId))
+        .map((callRecording) => callRecording.id),
+      ...[...legacyKeyCallRecordingsByMeetingKey.values()].flatMap(
+        ({ supersededCallRecordings }) =>
+          supersededCallRecordings.map((callRecording) => callRecording.id),
       ),
     ],
   });
@@ -294,6 +324,7 @@ const reconcileCallRecorderForMeetingOccurrences = async ({
     removedCalendarEventIdsByMeetingKey,
     callRecordingsByCalendarEventId,
     policyManagedCallRecordingsById,
+    legacyKeyCallRecordingsByMeetingKey,
     now,
   });
 
@@ -396,6 +427,7 @@ const reconcileActiveMeetings = async ({
   removedCalendarEventIdsByMeetingKey,
   callRecordingsByCalendarEventId,
   policyManagedCallRecordingsById,
+  legacyKeyCallRecordingsByMeetingKey,
   now,
 }: {
   client: Pick<CoreApiClient, 'query' | 'mutation'>;
@@ -404,6 +436,7 @@ const reconcileActiveMeetings = async ({
   removedCalendarEventIdsByMeetingKey: Map<string, string[]>;
   callRecordingsByCalendarEventId: Map<string, CallRecordingRecord[]>;
   policyManagedCallRecordingsById: Map<string, CallRecordingRecord>;
+  legacyKeyCallRecordingsByMeetingKey: Map<string, LegacyKeyCallRecordings>;
   now: Date;
 }): Promise<ActiveMeetingReconciliation[]> => {
   const activeMeetingReconciliations: ActiveMeetingReconciliation[] = [];
@@ -416,6 +449,7 @@ const reconcileActiveMeetings = async ({
           meetingPolicyResult,
           calendarEventsById,
           policyManagedCallRecordingsById,
+          legacyKeyCallRecordingsByMeetingKey,
           now,
           meetingCallRecordings: collectCallRecordingsForCalendarEventIds({
             calendarEventIds: [
@@ -448,6 +482,7 @@ const reconcileActiveMeeting = async ({
   meetingPolicyResult,
   calendarEventsById,
   policyManagedCallRecordingsById,
+  legacyKeyCallRecordingsByMeetingKey,
   now,
   meetingCallRecordings,
 }: {
@@ -455,6 +490,7 @@ const reconcileActiveMeeting = async ({
   meetingPolicyResult: CallRecorderPolicyResultForMeeting;
   calendarEventsById: Map<string, CalendarEventRecord>;
   policyManagedCallRecordingsById: Map<string, CallRecordingRecord>;
+  legacyKeyCallRecordingsByMeetingKey: Map<string, LegacyKeyCallRecordings>;
   now: Date;
   meetingCallRecordings: CallRecordingRecord[];
 }): Promise<ActiveMeetingReconciliation> => {
@@ -487,8 +523,21 @@ const reconcileActiveMeeting = async ({
   const callRecordingId = computeCallRecordingIdForMeeting(
     meetingPolicyResult.realMeetingKey,
   );
-  const existingCallRecording =
-    policyManagedCallRecordingsById.get(callRecordingId);
+
+  for (const supersededCallRecording of legacyKeyCallRecordingsByMeetingKey.get(
+    meetingPolicyResult.realMeetingKey,
+  )?.supersededCallRecordings ?? []) {
+    await cancelCallRecordingRequest({
+      client,
+      callRecording: supersededCallRecording,
+    });
+  }
+
+  const existingCallRecording = findActiveMeetingCallRecording({
+    realMeetingKey: meetingPolicyResult.realMeetingKey,
+    policyManagedCallRecordingsById,
+    legacyKeyCallRecordingsByMeetingKey,
+  });
 
   if (!isUndefined(existingCallRecording)) {
     const reconciliationResult = await updatePolicyManagedCallRecording({
@@ -927,6 +976,96 @@ const collectCallRecordingsForCalendarEventIds = ({
       callRecordingsByCalendarEventId.get(calendarEventId) ?? [],
   );
 
+const resolveLegacyKeyCallRecordingsByMeetingKey = ({
+  activeMeetingPolicyResults,
+  calendarEventsById,
+  callRecordingsByCalendarEventId,
+  policyManagedCallRecordingsById,
+  now,
+}: {
+  activeMeetingPolicyResults: CallRecorderPolicyResultForMeeting[];
+  calendarEventsById: Map<string, CalendarEventRecord>;
+  callRecordingsByCalendarEventId: Map<string, CallRecordingRecord[]>;
+  policyManagedCallRecordingsById: Map<string, CallRecordingRecord>;
+  now: Date;
+}): Map<string, LegacyKeyCallRecordings> => {
+  const legacyKeyCallRecordingsByMeetingKey = new Map<
+    string,
+    LegacyKeyCallRecordings
+  >();
+
+  for (const meetingPolicyResult of activeMeetingPolicyResults) {
+    const callRecordingId = computeCallRecordingIdForMeeting(
+      meetingPolicyResult.realMeetingKey,
+    );
+    const currentCallRecording =
+      policyManagedCallRecordingsById.get(callRecordingId);
+
+    const legacyKeyCallRecordings = findLegacyKeyCallRecordings({
+      callRecordingId,
+      meetingCalendarEvents: meetingPolicyResult.calendarEventIds
+        .map((calendarEventId) => calendarEventsById.get(calendarEventId))
+        .filter(isDefined),
+      meetingCallRecordings: collectCallRecordingsForCalendarEventIds({
+        calendarEventIds: meetingPolicyResult.calendarEventIds,
+        callRecordingsByCalendarEventId,
+      }),
+    });
+
+    if (!isNonEmptyArray(legacyKeyCallRecordings)) {
+      continue;
+    }
+
+    const meetingStartsAt = calendarEventsById.get(
+      getUniqueSortedIds(meetingPolicyResult.requestingCalendarEventIds)[0],
+    )?.startsAt;
+    const canReplaceBookedBots =
+      (isUndefined(currentCallRecording) ||
+        holdsBookedRecallBot(currentCallRecording)) &&
+      !isUndefined(meetingStartsAt) &&
+      !isRecallBotJoinWithinSettingsUpdateCutoff({
+        joinAt: computeRecallBotJoinAt(meetingStartsAt),
+        now,
+      });
+    const supersededCallRecordings = canReplaceBookedBots
+      ? legacyKeyCallRecordings.filter(isCancellableCallRecording)
+      : [];
+
+    legacyKeyCallRecordingsByMeetingKey.set(
+      meetingPolicyResult.realMeetingKey,
+      {
+        supersededCallRecordings,
+        reusableCallRecording: !isUndefined(currentCallRecording)
+          ? undefined
+          : legacyKeyCallRecordings.find(
+              (callRecording) =>
+                !supersededCallRecordings.includes(callRecording) &&
+                callRecording.recordingRequestStatus ===
+                  CallRecordingRequestStatus.REQUESTED &&
+                !isUnavailableCallRecordingStatus(callRecording.status),
+            ),
+      },
+    );
+  }
+
+  return legacyKeyCallRecordingsByMeetingKey;
+};
+
+const findActiveMeetingCallRecording = ({
+  realMeetingKey,
+  policyManagedCallRecordingsById,
+  legacyKeyCallRecordingsByMeetingKey,
+}: {
+  realMeetingKey: string;
+  policyManagedCallRecordingsById: Map<string, CallRecordingRecord>;
+  legacyKeyCallRecordingsByMeetingKey: Map<string, LegacyKeyCallRecordings>;
+}): CallRecordingRecord | undefined =>
+  policyManagedCallRecordingsById.get(
+    computeCallRecordingIdForMeeting(realMeetingKey),
+  ) ??
+  legacyKeyCallRecordingsByMeetingKey.get(realMeetingKey)
+    ?.reusableCallRecording;
+
 const collectOrphanedPolicyManagedCallRecordings = ({
   realMeetingKey,
   policyManagedCallRecordingsById,
@@ -980,6 +1119,12 @@ const collectCanceledMeetingCallRecordings = ({
           }
         : callRecording,
     );
+
+const holdsBookedRecallBot = (callRecording: CallRecordingRecord): boolean =>
+  callRecording.recordingRequestStatus ===
+    CallRecordingRequestStatus.REQUESTED &&
+  !isUndefined(callRecording.externalBotId) &&
+  !isUnavailableCallRecordingStatus(callRecording.status);
 
 const isCancellableCallRecording = (
   callRecording: CallRecordingRecord,

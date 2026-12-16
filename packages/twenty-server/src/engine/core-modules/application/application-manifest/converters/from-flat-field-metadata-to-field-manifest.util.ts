@@ -3,7 +3,7 @@ import { type FieldManifest } from 'twenty-shared/application';
 import { QUOTED_STRING_REGEX } from 'twenty-shared/constants';
 import {
   FieldMetadataType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -108,7 +108,7 @@ export const fromFlatFieldMetadataToFieldManifest = ({
 }: {
   flatFieldMetadata: UniversalFlatFieldMetadata;
   flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMapsForOptions;
-  formulaFields: ValidationRuleFieldDescriptor[];
+  formulaFields: ExpressionFieldDescriptor[];
 }): FieldManifest => {
   // Reapplying an export writes the app's base rows, so workspace overrides stay out of it.
   const options = resolveFlatFieldMetadataOptions({

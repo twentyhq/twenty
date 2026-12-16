@@ -3,9 +3,11 @@ import { graphql, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconPlus } from 'twenty-ui/icon';
+import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
+import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { NavigationMenuItemAddDropdown } from '@/navigation-menu-item/edit/components/NavigationMenuItemAddDropdown';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
@@ -48,6 +50,7 @@ const meta: Meta<typeof NavigationMenuItemAddDropdown> = {
                   icon: null,
                   avatarColor: null,
                   avatarShape: null,
+                  avatarFace: null,
                   prompt: '',
                   modelId: 'auto',
                   responseFormat: null,
@@ -139,5 +142,44 @@ export const FavoritesOfferOnlyNativePagesInAutomations: Story = {
     await expect(
       picker.queryByText(MOCKED_AGENT_LABEL),
     ).not.toBeInTheDocument();
+  },
+};
+
+export const AddingAnItemSelectsOnlyFoldersAndLinks: Story = {
+  args: { section: 'workspace' },
+  play: async ({ canvasElement }) => {
+    jotaiStore.set(selectedNavigationMenuItemIdInEditModeState.atom, null);
+
+    const automationsPicker = await openAddItemPicker(canvasElement);
+
+    await userEvent.click(await automationsPicker.findByText('Automations'));
+    await userEvent.click(
+      await automationsPicker.findByText(MOCKED_AGENT_LABEL),
+    );
+
+    await waitFor(() =>
+      expect(jotaiStore.get(navigationMenuItemsDraftState.atom)).toHaveLength(
+        1,
+      ),
+    );
+    await expect(
+      jotaiStore.get(selectedNavigationMenuItemIdInEditModeState.atom),
+    ).toBeNull();
+
+    const folderPicker = await openAddItemPicker(canvasElement);
+
+    await userEvent.click(await folderPicker.findByText('Folder'));
+
+    await waitFor(() =>
+      expect(
+        jotaiStore
+          .get(navigationMenuItemsDraftState.atom)
+          ?.find(
+            ({ id }) =>
+              id ===
+              jotaiStore.get(selectedNavigationMenuItemIdInEditModeState.atom),
+          )?.type,
+      ).toBe(NavigationMenuItemType.FOLDER),
+    );
   },
 };

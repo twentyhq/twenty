@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { VALIDATION_RULE_FUNCTIONS } from 'twenty-shared/constants';
+import { EXPRESSION_FUNCTIONS } from 'twenty-shared/constants';
 import { FieldMetadataType } from 'twenty-shared/types';
 import {
   compileValidationRuleExpression,
-  parseValidationRuleExpression,
+  parseExpression,
 } from 'twenty-shared/utils';
 
 import { defineValidationRule, ruleExpression } from '@/sdk/define';
@@ -133,12 +133,12 @@ describe('ruleExpression', () => {
     ).toMatchObject({ isValid: true });
   });
 
-  it.each(Object.keys(VALIDATION_RULE_FUNCTIONS))(
+  it.each(Object.keys(EXPRESSION_FUNCTIONS))(
     'writes %s in a form the parser accepts',
     (name) => {
       const declaredFunctionBuilders: Pick<
         typeof ruleExpression,
-        keyof typeof VALIDATION_RULE_FUNCTIONS
+        keyof typeof EXPRESSION_FUNCTIONS
       > = ruleExpression;
       const functionBuilders: Record<
         string,
@@ -146,7 +146,7 @@ describe('ruleExpression', () => {
       > = declaredFunctionBuilders;
 
       expect(() =>
-        parseValidationRuleExpression(
+        parseExpression(
           functionBuilders[name](field('stage'), field('amount')).source,
         ),
       ).not.toThrow();

@@ -1,8 +1,4 @@
-import {
-  PARTNER_TIERS,
-  type PartnerTier,
-  type RankedMarketplacePartner,
-} from './marketplace-partner';
+import { type RankedMarketplacePartner } from './marketplace-partner';
 import { type CurrencyValue, type LinkValue } from './marketplace-api-types';
 import { linkUrl } from './link-url';
 import { microsToUsd } from './micros-to-usd';
@@ -27,7 +23,7 @@ type ApiPartner = {
   skills: string[] | null;
   city: string | null;
   country: string | null;
-  partnerTier: PartnerTier | null;
+  directoryPriority?: number | null;
   serviceCount: number;
   approvedCaseStudyCount: number;
   approvedCaseStudyWithCoverCount: number;
@@ -70,11 +66,9 @@ const assertRankingContract = (apiPartner: ApiPartner): void => {
   }
 };
 
-// partnerTier is a CRM select the API owns, so it can gain values this build
-// never heard of. An unknown one ranks as unset instead of breaking the tier
-// comparison.
-const readPartnerTier = (value: unknown): PartnerTier | null =>
-  PARTNER_TIERS.find((tier) => tier === value) ?? null;
+// An API older than the priority field ranks every partner as 0, never NaN.
+const readDirectoryPriority = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value) ? value : 0;
 
 // The live source: normalize the CRM payload into MarketplacePartner. Degrades
 // to [] when the API is unreachable, shapeless, or breaks the ranking contract
@@ -132,7 +126,7 @@ export async function fetchLiveMarketplacePartners(): Promise<
         portfolio: [],
         clients: [],
         superPartner: apiPartner.superPartner === true,
-        partnerTier: readPartnerTier(apiPartner.partnerTier),
+        directoryPriority: readDirectoryPriority(apiPartner.directoryPriority),
         serviceCount: apiPartner.serviceCount,
         approvedCaseStudyCount: apiPartner.approvedCaseStudyCount,
         approvedCaseStudyWithCoverCount:

@@ -5,11 +5,11 @@ description: Gestisci le versioni e le bozze dei workflow.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Informazioni sulle versioni
+## Informazioni sulle versioni {#about-versions}
 
 Ogni volta che attivi un workflow, viene creata una nuova versione. Questo ti permette di tenere traccia delle modifiche nel tempo e ripristinare le configurazioni precedenti se necessario.
 
-## Stati delle versioni
+## Stati delle versioni {#version-statuses}
 
 | Stato           | Descrizione                                   |
 | --------------- | --------------------------------------------- |
@@ -18,7 +18,7 @@ Ogni volta che attivi un workflow, viene creata una nuova versione. Questo ti pe
 | **Disattivato** | In precedenza attivo ma fermato manualmente   |
 | **Archiviato**  | Versioni passate conservate per la cronologia |
 
-## Lavorare con le bozze
+## Lavorare con le bozze {#working-with-drafts}
 
 Quando modifichi un workflow attivo, le modifiche vengono salvate come **bozza**. La versione attiva continua a essere eseguita mentre lavori agli aggiornamenti.
 
@@ -27,15 +27,15 @@ Una volta terminata la modifica, puoi:
 * **Attiva**: Pubblica la bozza come nuova versione attiva (la versione precedente viene archiviata)
 * **Elimina bozza**: elimina la bozza e mantieni la versione attiva corrente
 
-## Cronologia Versioni
+## Cronologia Versioni {#version-history}
 
-### Visualizzare le versioni precedenti
+### Visualizzare le versioni precedenti {#viewing-past-versions}
 
 1. Apri il workflow
 2. Fai clic su **Visualizza versioni** per aprire l'elenco delle versioni nel pannello laterale
 3. Visualizza tutte le versioni precedenti con timestamp
 
-### Ripristinare una versione
+### Ripristinare una versione {#restoring-a-version}
 
 1. Trova la versione che desideri ripristinare
 2. Fai clic su **Ripristina**
@@ -43,44 +43,44 @@ Una volta terminata la modifica, puoi:
 4. Apporta gli aggiornamenti necessari
 5. Attiva quando sei pronto
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
-### Gestione delle versioni
+### Gestione delle versioni {#version-management}
 
 * Attiva solo quando pronta per la produzione
 * Mantieni modifiche significative tra le versioni
 * Documenta le modifiche importanti nei nomi o nelle descrizioni dei workflow
 * Testa in modalità bozza prima di attivare i workflow
 
-### Ripristino delle modifiche
+### Ripristino delle modifiche {#reverting-changes}
 
 * Se una nuova versione causa problemi, ripristina la versione precedente
 * Usa la cronologia delle versioni per tenere traccia delle modifiche
 * Testa sempre le versioni ripristinate prima di attivare
 
-## Workflow comuni
+## Workflow comuni {#common-workflows}
 
-### Modifica rapida
+### Modifica rapida {#quick-edit}
 
 1. Apporta piccole modifiche a un workflow attivo
 2. Testa in modalità bozza
 3. Attiva la nuova versione
 
-### Revisione importante
+### Revisione importante {#major-revision}
 
 1. Usa la versione precedente come punto di partenza
 2. Apporta modifiche significative in bozza
 3. Testa approfonditamente tutti gli scenari
 4. Attiva quando sei sicuro
 
-### Ripristino
+### Ripristino {#rollback}
 
 1. Identifica il problema con la versione corrente
 2. Trova nella cronologia l'ultima versione funzionante
 3. Fai clic su **Ripristina**
 4. Attiva per ripristinare il comportamento precedente
 
-## Correlati
+## Correlati {#related}
 
 * [Guida introduttiva ai workflow](/it/user-guide/workflows/overview)
 * [Esecuzioni dei workflow](/it/user-guide/workflows/capabilities/workflow-runs)

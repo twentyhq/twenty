@@ -1,0 +1,16 @@
+export const CHAT_ATTACHMENT_TEXT_PREVIEW_EXTENSIONS = [
+  '.csv',
+  '.html',
+  '.js',
+  '.json',
+  '.log',
+  '.md',
+  '.py',
+  '.sql',
+  '.ts',
+  '.tsv',
+  '.txt',
+  '.xml',
+  '.yaml',
+  '.yml',
+];

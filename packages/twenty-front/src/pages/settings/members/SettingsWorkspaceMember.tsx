@@ -26,6 +26,7 @@ import { isImpersonatingState } from '@/auth/states/isImpersonatingState';
 import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
 import { MemberInfosTab } from '@/settings/members/components/MemberInfosTab';
 import { MemberPermissionsTab } from '@/settings/members/components/MemberPermissionsTab';
+import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { useWorkspaceMemberRoles } from '@/settings/members/hooks/useWorkspaceMemberRoles';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
 import { useMutation } from '@apollo/client/react';
@@ -203,7 +204,7 @@ export const SettingsWorkspaceMember = () => {
               href: getSettingsPath(SettingsPath.General),
             },
             {
-              children: t`Members`,
+              children: t(SETTINGS_MEMBERS_PAGE.label),
               href: getSettingsPath(SettingsPath.WorkspaceMembersPage),
             },
             {

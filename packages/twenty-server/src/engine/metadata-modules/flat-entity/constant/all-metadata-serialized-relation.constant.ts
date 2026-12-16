@@ -41,6 +41,8 @@ export const ALL_METADATA_SERIALIZED_RELATION = {
   fieldPermission: {},
   pageLayout: {},
   pageLayoutTab: {},
+  pageLayoutFilter: {},
+  pageLayoutFilterBinding: {},
   pageLayoutWidget: {
     fieldMetadata: true,
     view: true,

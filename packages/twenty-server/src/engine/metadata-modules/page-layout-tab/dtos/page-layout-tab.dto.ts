@@ -5,6 +5,8 @@ import {
   ObjectType,
   registerEnumType,
 } from '@nestjs/graphql';
+import GraphQLJSON from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
 
 import { type AuthoredOverrides } from 'src/engine/metadata-modules/overrides/types/authored-overrides.type';
@@ -56,6 +58,9 @@ export class PageLayoutTabDTO {
     defaultValue: PageLayoutTabLayoutMode.GRID,
   })
   layoutMode: PageLayoutTabLayoutMode;
+
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 
   @Field()
   createdAt: Date;

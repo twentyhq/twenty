@@ -5,16 +5,16 @@ description: Posílejte personalizované e-maily automaticky pomocí akcí praco
 
 Automaticky odesílejte e-maily, když ve vašem CRM nastanou konkrétní události—přivítejte nové kontakty, navazujte na příležitosti nebo upozorněte členy týmu.
 
-## Předpoklady
+## Předpoklady {#prerequisites}
 
 Než budete moci odesílat e-maily z pracovních postupů:
 
 1. Připojte e-mailový účet v **Nastavení → Účty**
 2. Ujistěte se, že má účet povolená oprávnění k odesílání
 
-## Základní e-mailový pracovní postup
+## Základní e-mailový pracovní postup {#basic-email-workflow}
 
-### Příklad: Vítací e-mail pro nové kontakty
+### Příklad: Vítací e-mail pro nové kontakty {#example-welcome-email-for-new-contacts}
 
 **Cíl**: Odeslat vítací e-mail, když je do CRM přidána nová osoba.
 
@@ -37,7 +37,7 @@ Než budete moci odesílat e-maily z pracovních postupů:
 
 4. **Otestujte a aktivujte**: Otestujte s ukázkovým záznamem, poté aktivujte
 
-## Používání proměnných v e-mailech
+## Používání proměnných v e-mailech {#using-variables-in-emails}
 
 Odkazujte na data z předchozích kroků pomocí syntaxe `{{variable}}`:
 
@@ -52,7 +52,7 @@ Best regards,
 The Team
 ```
 
-### Dostupné proměnné ze spouštěčů
+### Dostupné proměnné ze spouštěčů {#available-variables-from-triggers}
 
 | Typ spouštěče                    | Běžné proměnné                         |
 | -------------------------------- | -------------------------------------- |
@@ -60,9 +60,9 @@ The Team
 | **Ruční**                        | `{{trigger.selectedRecord.fieldName}}` |
 | **Webhook**                      | `{{trigger.body.fieldName}}`           |
 
-## Pokročilé: Podmíněné e-maily
+## Pokročilé: Podmíněné e-maily {#advanced-conditional-emails}
 
-### Příklad: Různé e-maily podle zdroje zájemce
+### Příklad: Různé e-maily podle zdroje zájemce {#example-different-emails-based-on-lead-source}
 
 **Cíl**: Posílat různé vítací e-maily podle toho, odkud zájemce přišel.
 
@@ -78,9 +78,9 @@ The Team
    * Vytvořte paralelní větve pro různé zdroje
    * Každá větev má svou vlastní akci Odeslat e-mail
 
-## Odesílání e-mailů více příjemcům
+## Odesílání e-mailů více příjemcům {#sending-emails-to-multiple-recipients}
 
-### Příklad: Upozornit tým při uzavření obchodu
+### Příklad: Upozornit tým při uzavření obchodu {#example-notify-team-when-deal-closes}
 
 **Cíl**: Poslat e-mail obchodníkovi a jeho manažerovi, když je příležitost vyhrána.
 
@@ -98,9 +98,9 @@ The Team
    * Komu: `{{searchRecords.manager.email}}`
    * Předmět: `Vyhraný obchod: {{trigger.object.name}}`
 
-## Naplánované navazující e-maily
+## Naplánované navazující e-maily {#scheduled-follow-up-emails}
 
-### Příklad: Následný kontakt 3 dny po schůzce
+### Příklad: Následný kontakt 3 dny po schůzce {#example-follow-up-3-days-after-meeting}
 
 **Cíl**: Odeslat následný e-mail 3 dny poté, co je zaznamenána schůzka.
 
@@ -115,17 +115,17 @@ The Team
    * Předmět: Navazuji na náš rozhovor
    * Text zprávy: Odkaz na podrobnosti schůzky ze spouštěče
 
-## E-mailové přílohy
+## E-mailové přílohy {#email-attachments}
 
 K e-mailům odesílaným z pracovních postupů můžete přikládat soubory. Příloha je statický soubor, který nahrajete při konfiguraci pracovního postupu.
 
-### Jak přidat přílohu
+### Jak přidat přílohu {#how-to-add-an-attachment}
 
 1. V akci **Odeslat e-mail** klikněte na tlačítko **Přílohy**
 2. Klikněte a nahrajte soubor ze svého počítače
 3. Soubor bude přiložen ke všem e-mailům odesílaným touto akcí
 
-### Běžné scénáře použití
+### Běžné scénáře použití {#common-use-cases}
 
 | Případ použití             | Ukázkový soubor                     |
 | -------------------------- | ----------------------------------- |
@@ -138,30 +138,30 @@ K e-mailům odesílaným z pracovních postupů můžete přikládat soubory. P�
 Přílohy jsou statické—všem příjemcům se posílá stejný soubor. U dynamických dokumentů (například personalizovaných nabídek) soubory vygenerujte a přiložte pomocí [Logic funkce](/cs/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty).
 </Note>
 
-## Osvědčené postupy
+## Osvědčené postupy {#best-practices}
 
-### Obsah e-mailu
+### Obsah e-mailu {#email-content}
 
 * Udržujte předměty stručné a věcné
 * Personalizujte pomocí jména příjemce
 * Zahrňte jasnou výzvu k akci
 * Před aktivací e-maily otestujte
 
-### Doručitelnost
+### Doručitelnost {#deliverability}
 
 * Neodesílejte příliš mnoho e-mailů příliš rychle
 * Používejte profesionální e-mailové podpisy
 * Vyhýbejte se slovům, která spouštějí spam
 * Zajistěte možnost odhlášení u marketingových e-mailů
 
-### Řešení potíží
+### Řešení potíží {#troubleshooting}
 
 * Ověřte, že je e-mailový účet připojen a aktivní
 * Zkontrolujte, zda je e-mailová adresa příjemce platná
 * Projděte běhy pracovních postupů kvůli chybovým zprávám
 * Nejprve otestujte s vlastní e-mailovou adresou
 
-## Související
+## Související {#related}
 
 * [Spouštěče pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-triggers)
 * [Akce pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-actions)

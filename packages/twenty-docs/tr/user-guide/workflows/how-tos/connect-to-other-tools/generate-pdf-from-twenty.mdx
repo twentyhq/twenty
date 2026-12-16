@@ -5,7 +5,7 @@ description: Bir kayda PDF (ör. bir teklif) oluşturup eklemek için bir iş ak
 
 Twenty'de PDF'yi otomatik olarak oluşturun veya edinin ve bir kayda ekleyin. Bu, Şirketler, Fırsatlar veya diğer nesnelere bağlı teklif, fatura ya da raporlar oluşturmak için yaygın olarak kullanılır.
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 Bu iş akışı, kullanıcıların seçilen herhangi bir kayıt için isteğe bağlı olarak PDF oluşturabilmesi için **Manuel Tetikleyici** kullanır. Bir **Mantıksal İşlev** şunları gerçekleştirir:
 
@@ -13,16 +13,16 @@ Bu iş akışı, kullanıcıların seçilen herhangi bir kayıt için isteğe ba
 2. Dosyayı Twenty'ye yükleme
 3. Kayda bağlı bir ek oluşturma
 
-## Ön Gereksinimler
+## Ön Gereksinimler {#prerequisites}
 
 İş akışını kurmadan önce:
 
 1. **Bir API Anahtarı oluşturun**: **Ayarlar → API'ler**'e gidin ve yeni bir API anahtarı oluşturun. Mantık İşlevi için bu belirtece ihtiyacınız olacak.
 2. **Bir PDF oluşturma hizmeti kurun** (isteğe bağlı): PDF'leri dinamik olarak oluşturmak istiyorsanız (ör. teklifler), PDF'yi oluşturmak ve bir indirme URL'si almak için Carbone, PDFMonkey veya DocuSeal gibi bir hizmet kullanın.
 
-## Adım Adım Kurulum
+## Adım Adım Kurulum {#step-by-step-setup}
 
-### Adım 1: Tetikleyiciyi Yapılandırın
+### Adım 1: Tetikleyiciyi Yapılandırın {#step-1-configure-the-trigger}
 
 1. **İş Akışları**'na gidin ve yeni bir iş akışı oluşturun
 2. **Manuel Tetikleyici**'yi seçin
@@ -32,13 +32,13 @@ Bu iş akışı, kullanıcıların seçilen herhangi bir kayıt için isteğe ba
 Manuel Tetikleyici ile kullanıcılar, bir kayıt seçildiğinde sağ üstte görünen bir düğmeyi kullanarak bu iş akışını çalıştırıp bir PDF oluşturabilir ve ekleyebilir; bu, PDF oluşturmak ve eklemek için iş akışını çalıştırır.
 </Tip>
 
-### Adım 2: Bir Mantıksal İşlev ekleyin
+### Adım 2: Bir Mantıksal İşlev ekleyin {#step-2-add-a-logic-function}
 
 1. Bir **Kod** eylemi (Mantık İşlevi) ekleyin
 2. Aşağıdaki kodla yeni bir işlev oluşturun
 3. Girdi parametrelerini yapılandırın
 
-#### Girdi Parametreleri
+#### Girdi Parametreleri {#input-parameters}
 
 | Parametre   | Değer                   |
 | ----------- | ----------------------- |
@@ -48,7 +48,7 @@ Manuel Tetikleyici ile kullanıcılar, bir kayıt seçildiğinde sağ üstte gö
 Farklı bir nesneye (Person, Opportunity vb.) ekliyorsanız, parametreyi buna göre yeniden adlandırın (ör. `personId`, `opportunityId`) ve mantıksal işlevi güncelleyin.
 </Note>
 
-#### Mantıksal İşlev Kodu
+#### Mantıksal İşlev Kodu {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -187,9 +187,9 @@ export const main = async (
 };
 ```
 
-### Adım 3: Kullanım Senaryonuza Göre Özelleştirin
+### Adım 3: Kullanım Senaryonuza Göre Özelleştirin {#step-3-customize-for-your-use-case}
 
-#### Farklı bir nesneye eklemek için
+#### Farklı bir nesneye eklemek için {#to-attach-to-a-different-object}
 
 `targetCompanyId` değerini uygun alanla değiştirin:
 
@@ -202,7 +202,7 @@ export const main = async (
 
 Ek oluşturma mutasyonunda hem işlev parametresini hem de `variables.data` nesnesini güncelleyin.
 
-#### Dinamik bir PDF URL'si kullanmak için
+#### Dinamik bir PDF URL'si kullanmak için {#to-use-a-dynamic-pdf-url}
 
 Bir PDF oluşturma hizmeti kullanıyorsanız şunları yapabilirsiniz:
 
@@ -218,7 +218,7 @@ export const main = async (
 };
 ```
 
-### Adım 4: Test Edin ve Etkinleştirin
+### Adım 4: Test Edin ve Etkinleştirin {#step-4-test-and-activate}
 
 1. İş akışını kaydedin
 2. Bir Company kaydına gidin
@@ -226,11 +226,11 @@ export const main = async (
 4. PDF'nin eklendiğini doğrulamak için kayıttaki **Attachments** bölümünü kontrol edin
 5. İş akışını etkinleştirin
 
-## PDF Oluşturma Hizmetleriyle Birleştirme
+## PDF Oluşturma Hizmetleriyle Birleştirme {#combining-with-pdf-generation-services}
 
 Dinamik teklifler veya faturalar oluşturmak için:
 
-### Örnek: Teklif Oluştur → PDF'yi Ekle
+### Örnek: Teklif Oluştur → PDF'yi Ekle {#example-generate-quote-→-attach-pdf}
 
 | Adım | Eylem                        | Amaç                                             |
 | ---- | ---------------------------- | ------------------------------------------------ |
@@ -239,7 +239,7 @@ Dinamik teklifler veya faturalar oluşturmak için:
 | 3    | HTTP İsteği                  | Kayıt verileriyle PDF oluşturma API'sini çağırın |
 | 4    | Mantık İşlevi                | Oluşturulan PDF'yi indirin ve ekleyin            |
 
-### Popüler PDF Oluşturma Hizmetleri
+### Popüler PDF Oluşturma Hizmetleri {#popular-pdf-generation-services}
 
 * **Carbone** - Şablon tabanlı belge oluşturma
 * **PDFMonkey** - Şablonlardan dinamik PDF oluşturma
@@ -248,7 +248,7 @@ Dinamik teklifler veya faturalar oluşturmak için:
 
 Her hizmet, bir PDF URL'si döndüren bir API sağlar; ardından bunu Mantık İşlevi'ne iletebilirsiniz.
 
-## Sorun Giderme
+## Sorun Giderme {#troubleshooting}
 
 | Sorun                    | Çözüm                                                                            |
 | ------------------------ | -------------------------------------------------------------------------------- |
@@ -256,7 +256,7 @@ Her hizmet, bir PDF URL'si döndüren bir API sağlar; ardından bunu Mantık İ
 | "Yükleme başarısız"      | API anahtarınızın geçerli olduğunu ve yazma izinlerine sahip olduğunu doğrulayın |
 | "Ek oluşturma başarısız" | Nesne kimliği alan adının hedef nesnenizle eşleştiğinden emin olun               |
 
-## İlgili
+## İlgili {#related}
 
 * [İş Akışı Tetikleyicileri](/tr/user-guide/workflows/capabilities/workflow-triggers)
 * [Mantıksal İşlevler](/tr/user-guide/workflows/capabilities/workflow-actions#code)

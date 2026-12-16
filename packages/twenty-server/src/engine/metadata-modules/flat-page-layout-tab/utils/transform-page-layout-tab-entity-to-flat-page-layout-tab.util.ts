@@ -50,6 +50,7 @@ export const transformPageLayoutTabEntityToFlatPageLayoutTab = ({
     widgetIds: pageLayoutTabEntity.widgets.map((widget) => widget.id),
     icon: pageLayoutTabEntity.icon,
     layoutMode: pageLayoutTabEntity.layoutMode,
+    conditionalAvailability: pageLayoutTabEntity.conditionalAvailability,
     applicationUniversalIdentifier,
     pageLayoutUniversalIdentifier,
     widgetUniversalIdentifiers: pageLayoutTabEntity.widgets.map(

@@ -3,8 +3,8 @@
 import { type StoredExpressionTree } from 'twenty-shared/types';
 import {
   isDefined,
-  isValidationRuleReservedName,
-  listValidationRuleFieldNodes,
+  isExpressionReservedName,
+  listStoredExpressionTreeFieldNodes,
 } from 'twenty-shared/utils';
 
 import { type ValidationRuleFieldChange } from 'src/engine/metadata-modules/validation-rule/types/validation-rule-field-change.type';
@@ -23,7 +23,7 @@ type ValidationRuleFieldRead = {
 const listValidationRuleFieldReads = (
   tree: StoredExpressionTree | null,
 ): ValidationRuleFieldRead[] =>
-  listValidationRuleFieldNodes({ tree }).flatMap(
+  listStoredExpressionTreeFieldNodes({ tree }).flatMap(
     ({
       fieldUniversalIdentifier,
       relationFieldUniversalIdentifier,
@@ -69,7 +69,7 @@ export const computeValidationRuleAfterFieldChanges = <
           fieldRead.fieldUniversalIdentifier === fieldUniversalIdentifier &&
           (shouldDisableRulesReadingField ||
             (isDefined(newFieldName) &&
-              isValidationRuleReservedName({
+              isExpressionReservedName({
                 name: newFieldName,
                 isMember: fieldRead.isMember,
               }))),

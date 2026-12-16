@@ -19,7 +19,7 @@ import { useCallback } from 'react';
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import {
   compileValidationRuleExpression,
-  getValidationRulePreviousValueFieldPath,
+  getExpressionPreviousValueFieldPath,
   isDefined,
 } from 'twenty-shared/utils';
 import { FindManyValidationRulesDocument } from '~/generated-metadata/graphql';
@@ -121,7 +121,7 @@ export const useCompleteRecordUpdate = ({
         const isEveryFieldValueLoadedIn = (record: Partial<ObjectRecord>) =>
           fieldPathsReadByRules.every((fieldPath) => {
             const previousValueFieldPath =
-              getValidationRulePreviousValueFieldPath(fieldPath);
+              getExpressionPreviousValueFieldPath(fieldPath);
 
             if (isDefined(previousValueFieldPath)) {
               return isRecordFieldValueLoaded({

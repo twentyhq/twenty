@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { ChartIcon } from '/snippets/chart-icon.mdx';
 
-## 访问图表设置
+## 访问图表设置 {#accessing-chart-settings}
 
 1. 单击仪表盘右上角的 **编辑** 按钮
 
@@ -30,9 +30,9 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## 数据设置
+## 数据设置 {#data-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />来源 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />来源 </span> {#source}
 
 选择要从哪个对象提取数据。
 
@@ -43,7 +43,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-source.png" alt="来源" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />筛选器 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />筛选器 </span> {#filter}
 
 限定图表中包含的记录。
 
@@ -69,11 +69,11 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## X 轴设置
+## X 轴设置 {#x-axis-settings}
 
 这些设置用于控制柱状图和折线图的横轴——通常用于定义数据如何分组为各个类别。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />显示的数据 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />显示的数据 </span> {#data-on-display}
 
 选择用于对数据分组的字段。 这将决定 X 轴上显示的类别。
 
@@ -81,7 +81,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-x-data-on-display.png" alt="显示的数据" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />日期粒度 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />日期粒度 </span> {#date-granularity}
 
 按日期字段分组时，选择用于分组的时间粒度。
 
@@ -98,7 +98,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 “周/年中”的选项会跨所有时间进行汇总。 使用 **星期几** 查看通常哪一天的成交量最多。 使用 **月份** 按月查看趋势。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />排序方式 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />排序方式 </span> {#sort-by}
 
 控制 X 轴上类别的顺序。
 
@@ -119,7 +119,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 使用 **手动** 排序时，可拖动类别以创建自定义顺序——非常适合突出特定分段或用数据讲述故事。
 </Tip>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />省略零值 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />省略零值 </span> {#omit-zero-values}
 
 隐藏值为零或没有数据的类别。
 
@@ -130,11 +130,11 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## Y 轴设置
+## Y 轴设置 {#y-axis-settings}
 
 这些设置控制要度量的内容及其显示方式。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />显示的数据 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />显示的数据 </span> {#data-on-display-2}
 
 选择字段和运算来计算度量值。
 
@@ -152,7 +152,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 显示的选项取决于您的字段和图表类型。 如果未看到预期的运算，请检查字段类型。
 </Note>
 
-### 比例
+### 比例 {#ratio}
 
 对于选择、多选或布尔字段，您可以计算特定取值所占的百分比。
 
@@ -162,7 +162,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 **示例**：将“赢单”交易显示为占所有商机的百分比。 如果共有 50 个且其中 10 个为赢单，则图表显示 20%。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />分组依据 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />分组依据 </span> {#group-by}
 
 添加第二个维度以创建多个系列（多根柱/多条线）。
 
@@ -176,17 +176,17 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 设置“分组依据”后，图表将显示多种颜色，并出现图例。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />日期粒度 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />日期粒度 </span> {#date-granularity-2}
 
 当“分组依据”为日期字段时，选择时间粒度（与 X 轴相同的选项）。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />排序方式 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />排序方式 </span> {#sort-by-2}
 
 设置 **分组依据** 后，可控制分组系列的顺序（例如在每个类别中哪个所有者的柱先显示）。
 
 与 X 轴排序的选项相同——位置、按字母顺序和手动——但对于二级分组，**不提供基于数值的排序**。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />累计 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />累计 </span> {#cumulative}
 
 显示累计总和，而非单个值。
 
@@ -202,7 +202,7 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-y-cumulative.png" alt="累计" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />最小范围 / <ChartIcon icon="math-max" />最大范围 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />最小范围 / <ChartIcon icon="math-max" />最大范围 </span> {#min-range-/-max-range}
 
 为 Y 轴设置固定的最小值和最大值。
 
@@ -217,9 +217,9 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## 样式设置
+## 样式设置 {#style-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />颜色 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />颜色 </span> {#colors}
 
 为图表设置配色方案。 可从多种颜色调色板中选择。
 
@@ -227,11 +227,11 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 按选择字段分组时，图表会自动使用字段设置中为各选项定义的颜色。
 </Note>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />轴名称 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />轴名称 </span> {#axis-name}
 
 选择要显示的轴标签：**无**、**X 轴**、**Y 轴** 或 **两者**（仅适用于柱状图和折线图）。
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />堆叠柱/堆叠线 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />堆叠柱/堆叠线 </span> {#stacked-bars-/-stacked-lines}
 
 设置“分组依据”后，选择多个系列的显示方式。
 
@@ -243,14 +243,14 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 * 分组显示：并排查看每位所有者的确切数值
 * 堆叠显示：查看各阶段的交易总量，并叠加展示每位所有者的贡献
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />数据标签 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />数据标签 </span> {#data-labels}
 
 在图表元素（柱、点、扇区）上直接显示数值。
 
 * **开启**：在图表上显示数值
 * **关闭**：不显示数值（更简洁）
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />图例 </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />图例 </span> {#legend}
 
 显示或隐藏图例（仅在设置了“分组依据”时出现）。
 
@@ -263,15 +263,15 @@ import { ChartIcon } from '/snippets/chart-icon.mdx';
 
 ---
 
-## 图表特定说明
+## 图表特定说明 {#chart-specific-notes}
 
-### 饼图
+### 饼图 {#pie-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="chart-pie" size={16} /></span> **每个扇区表示** – 定义扇区的分组方式
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="eye-off" size={16} /></span> **隐藏空类别** – 移除零值扇区
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="number-123" size={16} /></span> **在中心显示数值** – 显示汇总值（求和、平均、计数等）
 
-### 汇总图表
+### 汇总图表 {#aggregate-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-left" size={16} /></span> **前缀** – 在数字前添加文本（例如“$”）
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-right" size={16} /></span> **后缀** – 在数字后添加文本（例如“%”）

@@ -1,4 +1,7 @@
-import { printConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import {
+  buildDeviceConditionalEvaluationNode,
+  printConditionalEvaluationNode,
+} from 'twenty-shared/conditional-evaluation';
 import { DEFAULT_WIDGET_SIZE } from 'twenty-shared/constants';
 import { PageLayoutTabLayoutMode, WidgetType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -54,6 +57,10 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
   });
 
   it('should convert a fully specified page layout widget manifest', () => {
+    const conditionalAvailability =
+      buildDeviceConditionalEvaluationNode('MOBILE');
+    const conditionalDisplay = { '===': [{ var: 'device' }, 'DESKTOP'] };
+
     const result = fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
       pageLayoutWidgetManifest: {
         universalIdentifier: 'widget-uuid-2',
@@ -67,6 +74,8 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
           columnSpan: DEFAULT_WIDGET_SIZE.default.w,
         },
         objectUniversalIdentifier: 'obj-uuid-1',
+        conditionalAvailability,
+        conditionalDisplay,
         configuration: {
           configurationType: 'IFRAME',
           url: 'https://example.com',
@@ -80,6 +89,8 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
     expect(result.title).toBe('Iframe Widget');
     expect(result.type).toBe('IFRAME');
     expect(result.objectMetadataUniversalIdentifier).toBe('obj-uuid-1');
+    expect(result.conditionalAvailability).toEqual(conditionalAvailability);
+    expect(result.conditionalDisplay).toEqual(conditionalDisplay);
     expect(result.position).toEqual({
       layoutMode: PageLayoutTabLayoutMode.GRID,
       row: 0,

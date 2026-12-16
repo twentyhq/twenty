@@ -19,7 +19,7 @@ const StyledTextarea = styled(TextareaAutosize)`
 
   &:focus-visible {
     border-radius: ${themeCssVariables.border.radius.xs};
-    outline: 1px solid ${themeCssVariables.color.blue};
+    outline: 1px solid ${themeCssVariables.accent.accent9};
     outline-offset: ${themeCssVariables.spacing[1]};
   }
 `;

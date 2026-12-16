@@ -1,9 +1,6 @@
-import { VALIDATION_RULE_FUNCTIONS } from 'twenty-shared/constants';
-import { type ValidationRuleExpressionToken } from 'twenty-shared/types';
-import {
-  isDefined,
-  tokenizeValidationRuleExpression,
-} from 'twenty-shared/utils';
+import { EXPRESSION_FUNCTIONS } from 'twenty-shared/constants';
+import { type ExpressionToken } from 'twenty-shared/types';
+import { isDefined, tokenizeExpression } from 'twenty-shared/utils';
 
 import { VALIDATION_RULE_KEYWORDS } from '@/validation-rules/constants/ValidationRuleKeywords';
 import {
@@ -11,7 +8,7 @@ import {
   type ValidationRuleExpressionHighlightKind,
 } from '@/validation-rules/types/ValidationRuleExpressionHighlight';
 
-const VALIDATION_RULE_FUNCTION_NAMES = Object.keys(VALIDATION_RULE_FUNCTIONS);
+const VALIDATION_RULE_FUNCTION_NAMES = Object.keys(EXPRESSION_FUNCTIONS);
 const KEYWORD_NAMES = VALIDATION_RULE_KEYWORDS.map(({ name }) => name);
 const OPERATOR_CHARACTERS = '=!<>+-*/%?:|&';
 
@@ -19,7 +16,7 @@ const getHighlightKind = ({
   token,
   functionNames,
 }: {
-  token: Pick<ValidationRuleExpressionToken, 'type' | 'text'>;
+  token: Pick<ExpressionToken, 'type' | 'text'>;
   functionNames: string[];
 }): ValidationRuleExpressionHighlightKind | null => {
   switch (token.type) {
@@ -48,7 +45,7 @@ export const computeValidationRuleExpressionHighlights = ({
   expression: string;
   functionNames?: string[];
 }): ValidationRuleExpressionHighlight[] =>
-  tokenizeValidationRuleExpression(expression).flatMap((token) => {
+  tokenizeExpression(expression).flatMap((token) => {
     const kind = getHighlightKind({ token, functionNames });
 
     return isDefined(kind)

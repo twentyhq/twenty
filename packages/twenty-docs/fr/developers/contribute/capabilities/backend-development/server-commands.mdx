@@ -2,24 +2,24 @@
 title: Commandes Backend
 ---
 
-## Commandes utiles
+## Commandes utiles {#useful-commands}
 
 Ces commandes doivent être exécutées depuis le dossier packages/twenty-server.
 Depuis n'importe quel autre dossier, vous pouvez exécuter `npx nx {command} twenty-server` (ou `npx nx run twenty-server:{command}`).
 
-### Configuration initiale
+### Configuration initiale {#first-time-setup}
 
 ```
 npx nx database:reset twenty-server # setup the database with dev seeds
 ```
 
-### Démarrer le serveur
+### Démarrer le serveur {#starting-the-server}
 
 ```
 npx nx run twenty-server:start
 ```
 
-### Analyse
+### Analyse {#lint}
 
 ```
 npx nx run twenty-server:lint # pass --fix to fix lint errors
@@ -34,7 +34,7 @@ npx nx run twenty-server:test:integration   # run integration tests
 
 Remarque: vous pouvez exécuter `npx nx run twenty-server:test:integration:with-db-reset` si vous avez besoin de réinitialiser la base de données avant de lancer les tests d'intégration.
 
-### Réinitialiser la base de données
+### Réinitialiser la base de données {#resetting-the-database}
 
 Si vous souhaitez réinitialiser et peupler la base de données, vous pouvez exécuter la commande suivante :
 
@@ -44,13 +44,13 @@ npx nx run twenty-server:database:reset
 
 ### Migrations
 
-#### Pour les objets dans les schémas Core/Metadata (TypeORM)
+#### Pour les objets dans les schémas Core/Metadata (TypeORM) {#for-objects-in-core/metadata-schemas-typeorm}
 
 ```bash
 npx nx run twenty-server:database:migrate:generate
 ```
 
-## Écosystème Tech
+## Écosystème Tech {#tech-stack}
 
 Twenty utilise principalement NestJS pour le backend.
 

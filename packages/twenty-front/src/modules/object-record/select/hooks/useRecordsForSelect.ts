@@ -1,18 +1,22 @@
+import { useIdentifierGqlFields } from '@/object-record/graphql/record-gql-fields/hooks/useIdentifierGqlFields';
 import { isNonEmptyString } from '@sniptt/guards';
 
 import { useGetObjectOrderByField } from '@/object-metadata/hooks/useGetObjectOrderByField';
+import { useLabelIdentifierFieldMetadataItem } from '@/object-metadata/hooks/useLabelIdentifierFieldMetadataItem';
 import { useMapToObjectRecordIdentifier } from '@/object-metadata/hooks/useMapToObjectRecordIdentifier';
 
 import { DEFAULT_SEARCH_REQUEST_LIMIT } from '@/object-record/constants/DefaultSearchRequestLimit';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { type SelectableItem } from '@/object-record/select/types/SelectableItem';
-import { getObjectFilterFields } from '@/object-record/select/utils/getObjectFilterFields';
 import { makeAndFilterVariables } from '@/object-record/utils/makeAndFilterVariables';
-import { makeOrFilterVariables } from '@/object-record/utils/makeOrFilterVariables';
 import {
   type OrderBy,
   type RecordGqlOperationFilter,
 } from 'twenty-shared/types';
+import {
+  isDefined,
+  turnAnyFieldFilterIntoRecordGqlFilter,
+} from 'twenty-shared/utils';
 
 export const useRecordsForSelect = ({
   searchFilterText,
@@ -38,67 +42,45 @@ export const useRecordsForSelect = ({
     allowRequestsToTwentyIcons,
   });
 
-  const filters = [
-    {
-      fieldNames: getObjectFilterFields(objectNameSingular) ?? [],
-      filter: searchFilterText,
-    },
-  ];
+  const { labelIdentifierFieldMetadataItem } =
+    useLabelIdentifierFieldMetadataItem({ objectNameSingular });
 
   const { getObjectOrderByField } = useGetObjectOrderByField({
     objectNameSingular,
   });
 
   const orderByField = getObjectOrderByField(sortOrder);
+  const identifierGqlFields = useIdentifierGqlFields({ objectNameSingular });
   const selectedIdsFilter = { id: { in: selectedIds } };
 
   const { loading: selectedRecordsLoading, records: selectedRecordsData } =
     useFindManyRecords({
       filter: makeAndFilterVariables([selectedIdsFilter, filter]),
+      shouldIncludeTotalCount: false,
       orderBy: orderByField,
       objectNameSingular,
+      recordGqlFields: identifierGqlFields,
       skip: !selectedIds.length,
     });
 
-  const searchFilters = filters.map(({ fieldNames, filter }) => {
-    if (!isNonEmptyString(filter)) {
-      return undefined;
-    }
-
-    return makeOrFilterVariables(
-      fieldNames.map((fieldName) => {
-        const [parentFieldName, subFieldName] = fieldName.split('.');
-
-        if (isNonEmptyString(subFieldName)) {
-          return {
-            [parentFieldName]: {
-              [subFieldName]: {
-                ilike: `%${filter}%`,
-              },
-            },
-          };
-        }
-
-        return {
-          [fieldName]: {
-            ilike: `%${filter}%`,
-          },
-        };
-      }),
-    );
-  });
+  const searchFilter =
+    isNonEmptyString(searchFilterText) &&
+    isDefined(labelIdentifierFieldMetadataItem)
+      ? turnAnyFieldFilterIntoRecordGqlFilter({
+          filterValue: searchFilterText,
+          fields: [labelIdentifierFieldMetadataItem],
+        }).recordGqlOperationFilter
+      : undefined;
 
   const {
     loading: filteredSelectedRecordsLoading,
     records: filteredSelectedRecordsData,
   } = useFindManyRecords({
-    filter: makeAndFilterVariables([
-      ...searchFilters,
-      selectedIdsFilter,
-      filter,
-    ]),
+    filter: makeAndFilterVariables([searchFilter, selectedIdsFilter, filter]),
+    shouldIncludeTotalCount: false,
     orderBy: orderByField,
     objectNameSingular,
+    recordGqlFields: identifierGqlFields,
     skip: !selectedIds.length,
   });
 
@@ -108,10 +90,12 @@ export const useRecordsForSelect = ({
     : undefined;
   const { loading: recordsToSelectLoading, records: recordsToSelectData } =
     useFindManyRecords({
-      filter: makeAndFilterVariables([...searchFilters, notFilter, filter]),
+      filter: makeAndFilterVariables([searchFilter, notFilter, filter]),
+      shouldIncludeTotalCount: false,
       limit: limit ?? DEFAULT_SEARCH_REQUEST_LIMIT,
       orderBy: orderByField,
       objectNameSingular,
+      recordGqlFields: identifierGqlFields,
     });
 
   return {

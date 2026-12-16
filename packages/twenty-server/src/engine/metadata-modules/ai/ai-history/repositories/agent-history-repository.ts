@@ -43,13 +43,13 @@ export class AgentHistoryRepository<TRecord extends { id: string }> {
       context: AgentHistoryStorageContext,
     ) => Promise<TResult>,
   ): Promise<TResult> {
-    const context = await this.storageService.getContext(workspaceId);
+    const context = this.storageService.getContext(workspaceId);
 
     return this.workspaceOrmManager.executeInWorkspaceContext(
       () =>
         work(
           this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<TRecord>(
-            context.inboxObjectNamesByLegacyName[this.name],
+            this.name,
             {
               shouldSkipEventEmission: true,
             },
@@ -96,13 +96,13 @@ export class AgentHistoryRepository<TRecord extends { id: string }> {
   ): Promise<TRecord> {
     const record = await this.findOne(workspaceId, options);
     if (!isDefined(record)) {
-      if (this.name === 'agentChatThread') {
+      if (this.name === 'inboxThread') {
         throw new AiException(
           'Chat thread not found',
           AiExceptionCode.THREAD_NOT_FOUND,
         );
       }
-      if (this.name === 'agentMessage') {
+      if (this.name === 'inboxMessage') {
         throw new AiException(
           'Chat message not found',
           AiExceptionCode.MESSAGE_NOT_FOUND,

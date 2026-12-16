@@ -5,7 +5,7 @@ description: Créer automatiquement des factures dans des outils externes lorsqu
 
 Envoyez automatiquement les données de l'affaire vers votre système de facturation (Stripe, QuickBooks, Xero, etc.) lorsqu'une opportunité est gagnée.
 
-## Structure du flux de travail
+## Structure du flux de travail {#workflow-structure}
 
 1. **Déclencheur** : L'enregistrement est mis à jour (Opportunité)
 2. **Filtre** : Étape = Closed Won
@@ -13,13 +13,13 @@ Envoyez automatiquement les données de l'affaire vers votre système de factura
 4. **Code** (facultatif) : Mettre en forme la charge utile
 5. **Requête HTTP** : Envoyer au système de facturation
 
-## Étape 1 : Configurer le déclencheur
+## Étape 1 : Configurer le déclencheur {#step-1-set-up-the-trigger}
 
 1. Créer un nouveau workflow
 2. Sélectionnez le déclencheur **L'enregistrement est mis à jour**
 3. Choisissez **Opportunité** comme objet
 
-## Étape 2 : Filtrer pour Closed Won
+## Étape 2 : Filtrer pour Closed Won {#step-2-filter-for-closed-won}
 
 Ajoutez une action **Filtre** pour ne continuer que lorsque l'affaire est gagnée :
 
@@ -33,7 +33,7 @@ Ajoutez une action **Filtre** pour ne continuer que lorsque l'affaire est gagné
 Le déclencheur se déclenche lors de toute mise à jour de l'Opportunité. Le Filtre garantit que le flux de travail ne continue que lorsque l'étape passe à Closed Won.
 </Tip>
 
-## Étape 3 : Obtenir les détails de l'Entreprise
+## Étape 3 : Obtenir les détails de l'Entreprise {#step-3-get-company-details}
 
 L'enregistrement de l'Opportunité peut ne pas inclure tous les champs de l'Entreprise dont vous avez besoin pour la facture. Ajoutez une action **Rechercher un enregistrement** :
 
@@ -44,7 +44,7 @@ L'enregistrement de l'Opportunité peut ne pas inclure tous les champs de l'Entr
 
 Cela récupère l'enregistrement complet de l'Entreprise avec l'adresse de facturation, l'ID fiscal, etc.
 
-## Étape 4 : Formater la charge utile (facultatif)
+## Étape 4 : Formater la charge utile (facultatif) {#step-4-format-the-payload-optional}
 
 Si votre système de facturation attend un format spécifique, ajoutez une action **Code** :
 
@@ -84,7 +84,7 @@ export const main = async (params: {
 };
 ```
 
-## Étape 5 : Envoyer au système de facturation
+## Étape 5 : Envoyer au système de facturation {#step-5-send-to-invoicing-system}
 
 Ajoutez une action **Requête HTTP** :
 
@@ -95,7 +95,7 @@ Ajoutez une action **Requête HTTP** :
 | **En-têtes** | `Authorization: Bearer YOUR_API_KEY`                             |
 | **Corps**    | `{{code.invoice}}` ou faites correspondre les champs directement |
 
-### Exemple : Facture Stripe
+### Exemple : Facture Stripe {#example-stripe-invoice}
 
 ```
 POST https://api.stripe.com/v1/invoices
@@ -109,7 +109,7 @@ Body:
   days_until_due: 30
 ```
 
-### Exemple : Facture QuickBooks
+### Exemple : Facture QuickBooks {#example-quickbooks-invoice}
 
 ```
 POST https://quickbooks.api.intuit.com/v3/company/{realmId}/invoice
@@ -120,7 +120,7 @@ Headers:
 Body: {{code.invoice}}
 ```
 
-## Récapitulatif complet du flux de travail
+## Récapitulatif complet du flux de travail {#complete-workflow-summary}
 
 | Étape | Action                                  | Objectif                                                     |
 | ----- | --------------------------------------- | ------------------------------------------------------------ |
@@ -130,13 +130,13 @@ Body: {{code.invoice}}
 | 4     | Code                                    | Mettre en forme les données pour l'API de facturation        |
 | 5     | Requête HTTP                            | Créer la facture dans le système externe                     |
 
-## Conseils
+## Conseils {#tips}
 
 * **Stockez les ID externes** : Enregistrez l'ID de la facture renvoyé par l'API dans l'Opportunité à l'aide d'une action **Mettre à jour l'enregistrement**
 * **Gestion des erreurs** : Ajoutez une branche pour envoyer une notification si la requête HTTP échoue
 * **Testez d'abord** : Utilisez le mode bac à sable/test de votre système de facturation avant la mise en production
 
-## Articles connexes
+## Articles connexes {#related}
 
 * [Générer un PDF à partir de Twenty](/fr/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty) — joindre les PDF générés aux enregistrements
 * [Déclencheurs de flux de travail](/fr/user-guide/workflows/capabilities/workflow-triggers)

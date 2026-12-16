@@ -1,12 +1,12 @@
 import {
   FieldMetadataType,
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 
 import { buildValidationRulePreviewRelationGqlFields } from '@/validation-rules/utils/buildValidationRulePreviewRelationGqlFields';
 
-const COMPANY_FIELDS: ValidationRuleFieldDescriptor[] = [
+const COMPANY_FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'name',
     type: FieldMetadataType.TEXT,
@@ -19,7 +19,7 @@ const COMPANY_FIELDS: ValidationRuleFieldDescriptor[] = [
   },
 ];
 
-const FIELDS: ValidationRuleFieldDescriptor[] = [
+const FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'stage',
     type: FieldMetadataType.SELECT,

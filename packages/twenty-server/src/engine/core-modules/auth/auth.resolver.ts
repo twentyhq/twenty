@@ -375,10 +375,10 @@ export class AuthResolver {
       appToken.context?.email &&
       appToken.context.email !== appToken.user.email
     ) {
-      await this.userService.updateEmailFromVerificationToken(
-        appToken.user.id,
-        appToken.context.email,
-      );
+      await this.userService.updateEmailFromVerificationToken({
+        userId: appToken.user.id,
+        email: appToken.context.email,
+      });
     }
 
     const user = await this.userService.markEmailAsVerified(appToken.user.id);
@@ -422,10 +422,10 @@ export class AuthResolver {
       appToken.context?.email &&
       appToken.context.email !== appToken.user.email
     ) {
-      await this.userService.updateEmailFromVerificationToken(
-        appToken.user.id,
-        appToken.context.email,
-      );
+      await this.userService.updateEmailFromVerificationToken({
+        userId: appToken.user.id,
+        email: appToken.context.email,
+      });
     }
 
     const user = await this.userService.markEmailAsVerified(appToken.user.id);
@@ -656,6 +656,35 @@ export class AuthResolver {
       existingUser,
     );
 
+    if (
+      isDefined(currentWorkspace) &&
+      !isDefined(existingUser) &&
+      (await this.authService.isInvitedByEmailOnly({
+        email: signUpInput.email,
+        invitation,
+        workspaceInviteHash: signUpInput.workspaceInviteHash,
+        workspace: currentWorkspace,
+      }))
+    ) {
+      const user = await this.authService.signUpWithoutJoiningWorkspace({
+        newUserPayload: {
+          email: signUpInput.email,
+          locale: signUpInput.locale,
+        },
+        workspace: currentWorkspace,
+        authParams: {
+          provider: AuthProviderEnum.Password,
+          password: signUpInput.password,
+        },
+      });
+
+      return this.completeSignUpInWorkspace({
+        user,
+        workspace: currentWorkspace,
+        signUpInput,
+      });
+    }
+
     await this.authService.checkAccessForSignIn({
       userData,
       invitation,
@@ -673,14 +702,28 @@ export class AuthResolver {
       },
     });
 
-    await this.emailVerificationService.sendVerificationEmail({
-      userId: user.id,
-      email: user.email,
-      workspace,
-      locale: signUpInput.locale ?? SOURCE_LOCALE,
-      verifyEmailRedirectPath: signUpInput.verifyEmailRedirectPath,
-      verificationTrigger: EmailVerificationTrigger.SIGN_UP,
-    });
+    return this.completeSignUpInWorkspace({ user, workspace, signUpInput });
+  }
+
+  private async completeSignUpInWorkspace({
+    user,
+    workspace,
+    signUpInput,
+  }: {
+    user: UserEntity;
+    workspace: WorkspaceEntity;
+    signUpInput: SignUpInput;
+  }): Promise<SignUpDTO> {
+    if (!user.isEmailVerified) {
+      await this.emailVerificationService.sendVerificationEmail({
+        userId: user.id,
+        email: user.email,
+        workspace,
+        locale: signUpInput.locale ?? SOURCE_LOCALE,
+        verifyEmailRedirectPath: signUpInput.verifyEmailRedirectPath,
+        verificationTrigger: EmailVerificationTrigger.SIGN_UP,
+      });
+    }
 
     const loginToken = await this.loginTokenService.generateLoginToken(
       user.email,
@@ -690,6 +733,7 @@ export class AuthResolver {
 
     return {
       loginToken,
+      isEmailVerified: user.isEmailVerified,
       workspace: {
         id: workspace.id,
         workspaceUrls: this.workspaceDomainsService.getWorkspaceUrls(workspace),
@@ -755,6 +799,7 @@ export class AuthResolver {
 
     return {
       loginToken,
+      isEmailVerified: user.isEmailVerified,
       workspace: {
         id: workspace.id,
         workspaceUrls: this.workspaceDomainsService.getWorkspaceUrls(workspace),

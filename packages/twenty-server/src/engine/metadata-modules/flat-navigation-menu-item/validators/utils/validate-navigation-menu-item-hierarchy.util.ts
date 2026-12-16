@@ -1,4 +1,5 @@
 import { msg, t } from '@lingui/core/macro';
+import { STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -20,17 +21,33 @@ const ALLOWED_PARENT_TYPES_BY_TYPE: Partial<
 const getParentTypeErrors = ({
   type,
   parentType,
-  isParentBuiltInSection,
+  parentUniversalIdentifier,
+  parentBuiltInSectionKey,
 }: {
   type: NavigationMenuItemType | undefined;
   parentType: NavigationMenuItemType | undefined;
-  isParentBuiltInSection: boolean;
+  parentUniversalIdentifier?: string | null;
+  parentBuiltInSectionKey?: string | null;
 }): FlatEntityValidationError<NavigationMenuItemExceptionCode>[] => {
   if (!isDefined(type) || !isDefined(parentType)) {
     return [];
   }
 
-  if (isParentBuiltInSection) {
+  if (
+    parentUniversalIdentifier ===
+    STANDARD_NAVIGATION_MENU_ITEM_UNIVERSAL_IDENTIFIERS.homeTab
+      .universalIdentifier
+  ) {
+    return [
+      {
+        code: NavigationMenuItemExceptionCode.INVALID_NAVIGATION_MENU_ITEM_INPUT,
+        message: t`A ${type} navigation menu item cannot be placed inside the Home tab`,
+        userFriendlyMessage: msg`A ${type} navigation menu item cannot be placed inside the Home tab`,
+      },
+    ];
+  }
+
+  if (isDefined(parentBuiltInSectionKey)) {
     return [
       {
         code: NavigationMenuItemExceptionCode.INVALID_NAVIGATION_MENU_ITEM_INPUT,
@@ -58,27 +75,33 @@ const getParentTypeErrors = ({
 
 export const validateNavigationMenuItemHierarchy = ({
   type,
+  universalIdentifier,
   builtInSectionKey,
   parentType,
+  parentUniversalIdentifier,
   parentBuiltInSectionKey,
   childTypes = [],
 }: {
   type: NavigationMenuItemType | undefined;
+  universalIdentifier?: string | null;
   builtInSectionKey?: string | null;
   parentType: NavigationMenuItemType | undefined;
+  parentUniversalIdentifier?: string | null;
   parentBuiltInSectionKey?: string | null;
   childTypes?: NavigationMenuItemType[];
 }): FlatEntityValidationError<NavigationMenuItemExceptionCode>[] => [
   ...getParentTypeErrors({
     type,
     parentType,
-    isParentBuiltInSection: isDefined(parentBuiltInSectionKey),
+    parentUniversalIdentifier,
+    parentBuiltInSectionKey,
   }),
   ...childTypes.flatMap((childType) =>
     getParentTypeErrors({
       type: childType,
       parentType: type,
-      isParentBuiltInSection: isDefined(builtInSectionKey),
+      parentUniversalIdentifier: universalIdentifier,
+      parentBuiltInSectionKey: builtInSectionKey,
     }),
   ),
 ];

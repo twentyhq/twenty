@@ -4,6 +4,10 @@ export const EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT: ConditionalAva
   {
     featureFlags: {},
     permissionFlags: {},
-    currentRole: { universalIdentifier: null },
+    currentRole: {
+      universalIdentifier: null,
+      readableObjectUniversalIdentifiers: [],
+      updatableObjectUniversalIdentifiers: [],
+    },
     currentWorkspaceMember: { id: null },
   };

@@ -1,6 +1,6 @@
 import { type ExtendedUIMessagePart } from 'twenty-shared/ai';
 
-import { AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
+import { InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
 import { mapDBPartToUIMessagePart } from 'src/engine/metadata-modules/ai/ai-history/utils/map-db-parts-to-ui-message-parts.util';
 import { mapUIMessagePartsToDBParts } from 'src/engine/metadata-modules/ai/ai-history/utils/map-ui-message-parts-to-db-parts.util';
 
@@ -11,7 +11,6 @@ describe('message part provider metadata mapping', () => {
         assistantReplyContext: {
           isAssistantMentioned: true,
           isDirectAssistantChat: false,
-          isStructuredRequestContinuation: false,
         },
       },
     };
@@ -56,7 +55,7 @@ describe('message part provider metadata mapping', () => {
     ]);
 
     expect(
-      mapDBPartToUIMessagePart(dbParts[0] as AgentMessagePartWorkspaceEntity),
+      mapDBPartToUIMessagePart(dbParts[0] as InboxMessagePartWorkspaceEntity),
     ).toEqual({
       type: 'reasoning',
       text: 'reasoning summary',

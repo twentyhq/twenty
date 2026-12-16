@@ -19,6 +19,7 @@ export type WebsiteRouteId =
   | 'partnersTerms'
   | 'pricing'
   | 'privacyPolicy'
+  | 'privacyPolicyGoogleUserData'
   | 'product'
   | 'releases'
   | 'support'

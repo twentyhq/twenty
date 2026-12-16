@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
+import { UNIPILE_CHATS_PAGE_SIZE } from 'src/constants/unipile-chats-page-size.constant';
 import { type UnipileChat } from 'src/unipile/types/unipile-chat.type';
 import { listUnipileChats } from 'src/unipile/utils/list-unipile-chats.util';
 import { sortUnipileChatsByLastMessage } from 'src/unipile/utils/sort-unipile-chats-by-last-message.util';
@@ -21,13 +22,17 @@ export const listMostRecentUnipileChats = async ({
     const page = await listUnipileChats({
       accountId,
       cursor,
-      limit: limit - chatById.size,
+      limit: Math.min(limit - chatById.size, UNIPILE_CHATS_PAGE_SIZE),
       deadlineAtMs,
     });
 
     for (const chat of page.items) {
       chatById.set(chat.id, chat);
     }
+
+    console.log(
+      `[whatsapp] Unipile chats page: ${page.items.length} chats (${chatById.size} of ${limit} wanted, ${page.totalCount ?? '-'} in total), ${isNonEmptyString(page.nextCursor) ? 'next cursor given' : 'no next cursor'}`,
+    );
 
     if (
       page.items.length === 0 ||

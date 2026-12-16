@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Lorsqu'une affaire se clôture, plusieurs actions doivent avoir lieu : mettre à jour le statut de l'entreprise, notifier les membres de l'équipe, créer des tâches d'intégration. Automatisez tout cela avec un seul flux de travail.
 
-## Le problème
+## Le problème {#the-problem}
 
 Lorsqu'une opportunité passe à "Closed Won":
 
@@ -18,30 +18,30 @@ Lorsqu'une opportunité passe à "Closed Won":
 
 Faire cela manuellement est chronophage et sujet aux erreurs.
 
-## La solution
+## La solution {#the-solution}
 
 Créez un flux de travail qui gère automatiquement toutes les activités post-gain.
 
-## Configuration complète du flux de travail
+## Configuration complète du flux de travail {#complete-workflow-setup}
 
-### Étape 1 : Créer le flux de travail
+### Étape 1 : Créer le flux de travail {#step-1-create-the-workflow}
 
 1. Allez dans **Paramètres → Flux de travail**
 2. Cliquez sur **+ Nouveau flux de travail**
 3. Nommez-le "Affaire gagnée - Automatisation post-gain"
 
-### Étape 2 : Configurer le déclencheur
+### Étape 2 : Configurer le déclencheur {#step-2-configure-the-trigger}
 
 1. Sélectionnez **L'enregistrement est mis à jour**
 2. Choisissez **Opportunités**
 3. Dans "Champs à surveiller", sélectionnez **Étape**
 
-### Étape 3 : Ajouter un filtre d'étape
+### Étape 3 : Ajouter un filtre d'étape {#step-3-add-stage-filter}
 
 1. Ajoutez l'action **Filtre**
 2. Condition : `{{trigger.object.stage}}` est égal à "Closed Won"
 
-### Étape 4 : Mettre à jour le type d'entreprise
+### Étape 4 : Mettre à jour le type d'entreprise {#step-4-update-company-type}
 
 1. Ajoutez l'action **Mettre à jour l'enregistrement**
 2. Configurer:
@@ -54,7 +54,7 @@ Créez un flux de travail qui gère automatiquement toutes les activités post-g
 | **Date de la première affaire** | `{{trigger.object.closedAt}}`   |
 | **Propriétaire du compte**      | `{{trigger.object.owner.id}}`   |
 
-### Étape 5 : Créer une tâche d'intégration
+### Étape 5 : Créer une tâche d'intégration {#step-5-create-onboarding-task}
 
 1. Ajoutez l'action **Créer un enregistrement**
 2. Configurer:
@@ -70,7 +70,7 @@ Créez un flux de travail qui gère automatiquement toutes les activités post-g
 | **Opportunité associée** | `{{trigger.object.id}}`                                                                                                 |
 | **Description**          | `Intégration d'un nouveau client pour {{trigger.object.company.name}}. Valeur de l'affaire : {{trigger.object.amount}}` |
 
-### Étape 6 : Informer Customer Success
+### Étape 6 : Informer Customer Success {#step-6-notify-customer-success}
 
 1. Ajoutez l'action **Envoyer un e-mail**
 2. Configurer:
@@ -99,7 +99,7 @@ An onboarding task has been created automatically.
 Let's give them a great start!
 ```
 
-### Étape 7 : Confirmer au commercial
+### Étape 7 : Confirmer au commercial {#step-7-confirm-to-sales-rep}
 
 1. Ajoutez une autre action **Envoyer un e-mail**
 2. Configurer:
@@ -110,7 +110,7 @@ Let's give them a great start!
 | **Objet**            | `✅ Deal Closed: {{trigger.object.name}}`                                                                           |
 | **Corps du message** | Félicitations ! Votre affaire a été traitée. L'équipe Customer Success a été informée et l'intégration a commencé. |
 
-### Étape 8 : Tester et activer
+### Étape 8 : Tester et activer {#step-8-test-and-activate}
 
 1. Testez en déplaçant une opportunité de test vers "Closed Won"
 2. Vérifier:
@@ -120,11 +120,11 @@ Let's give them a great start!
    * Le commercial a reçu la confirmation
 3. Activez lorsque vous êtes prêt
 
-## Gestion de "Closed Lost"
+## Gestion de "Closed Lost" {#handling-closed-lost}
 
 Créez un flux de travail similaire pour les affaires perdues :
 
-### Déclencheur
+### Déclencheur {#trigger}
 
 * Enregistrement mis à jour (Opportunités, Étape = "Closed Lost")
 
@@ -134,7 +134,7 @@ Créez un flux de travail similaire pour les affaires perdues :
 2. **Mettre à jour l'enregistrement** : Ajouter la raison de perte à l'enregistrement de l'entreprise
 3. **Envoyer un e-mail** : Informer le responsable de l'affaire perdue
 
-## Avancé : intégration en plusieurs étapes
+## Avancé : intégration en plusieurs étapes {#advanced-multi-step-onboarding}
 
 Pour une intégration complexe, créez plusieurs tâches :
 
@@ -153,13 +153,13 @@ export const main = async (params) => {
 
 Utilisez **Iterator** pour créer chaque tâche à partir du tableau.
 
-## Idées de personnalisation
+## Idées de personnalisation {#customization-ideas}
 
-### Maintenez vos autres outils à jour
+### Maintenez vos autres outils à jour {#keep-your-other-tools-up-to-date}
 
 * Créez un client dans le système de facturation avec une action **HTTP Request**
 
-### Actions conditionnelles
+### Actions conditionnelles {#conditional-actions}
 
 Utilisez des actions **Filtre** pour :
 
@@ -167,7 +167,7 @@ Utilisez des actions **Filtre** pour :
 * Assignés différents selon la région
 * Ignorer les notifications pour les petites affaires
 
-### Inclure les détails de la transaction
+### Inclure les détails de la transaction {#include-deal-details}
 
 Utilisez l'action **Code** pour formater :
 
@@ -175,7 +175,7 @@ Utilisez l'action **Code** pour formater :
 * Notes de passation pour l'équipe CS
 * Listes de contrôle d'intégration personnalisées
 
-## Articles connexes
+## Articles connexes {#related}
 
 * [Actions de flux de travail](/fr/user-guide/workflows/capabilities/workflow-actions)
 * [Envoyer des e-mails depuis des flux de travail](/fr/user-guide/workflows/capabilities/send-emails-from-workflows)

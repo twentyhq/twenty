@@ -1,5 +1,5 @@
-import { type ValidationRuleCompilationResult } from '@/types/ValidationRuleCompilationResult';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionCompilationResult } from '@/types/ExpressionCompilationResult';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { compileExpression } from '@/utils/expression/compileExpression';
 import { evaluateValidationRuleExpression } from '@/utils/validation-rule/evaluateValidationRuleExpression';
 
@@ -8,8 +8,8 @@ export const compileValidationRuleExpression = ({
   fields,
 }: {
   expression: string;
-  fields: ValidationRuleFieldDescriptor[];
-}): ValidationRuleCompilationResult => {
+  fields: ExpressionFieldDescriptor[];
+}): ExpressionCompilationResult => {
   const compilation = compileExpression({ expression, fields });
 
   if (!compilation.isValid) {

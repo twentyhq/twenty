@@ -115,6 +115,20 @@ export const PartiallyLoaded: Story = {
   ),
 };
 
+export const SizedOverflow: Story = {
+  decorators: [ComponentDecorator],
+  render: () => (
+    <AvatarGroup
+      avatars={getAvatars({ shape: 'circle', size: 'xxl', ring: true })}
+      maxVisible={3}
+      overflowShape="circle"
+      overflowSize="xxl"
+      overlap="left"
+      overlapOffset="12px"
+    />
+  ),
+};
+
 export const CustomOverflow: Story = {
   decorators: [ComponentDecorator],
   render: () => (

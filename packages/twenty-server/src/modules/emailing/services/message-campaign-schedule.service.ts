@@ -41,12 +41,14 @@ export class MessageCampaignScheduleService {
   async sendNowOrScheduleOrThrow({
     workspaceId,
     userWorkspaceId,
+    applicationId,
     campaignId,
     scheduledAt,
     expectedRecipientCount,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
+    applicationId?: string;
     campaignId: string;
     scheduledAt?: Date;
     expectedRecipientCount?: number;
@@ -70,6 +72,7 @@ export class MessageCampaignScheduleService {
       return this.schedule({
         workspaceId,
         userWorkspaceId,
+        applicationId,
         campaignId,
         scheduledAt,
         expectedRecipientCount,
@@ -87,12 +90,14 @@ export class MessageCampaignScheduleService {
   async schedule({
     workspaceId,
     userWorkspaceId,
+    applicationId,
     campaignId,
     scheduledAt,
     expectedRecipientCount,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
+    applicationId?: string;
     campaignId: string;
     scheduledAt: Date;
     expectedRecipientCount?: number;
@@ -136,6 +141,7 @@ export class MessageCampaignScheduleService {
           workspaceId,
           campaignId,
           userWorkspaceId,
+          applicationId,
           scheduledAt: scheduledAt.toISOString(),
         },
         {
@@ -171,6 +177,7 @@ export class MessageCampaignScheduleService {
     workspaceId,
     campaignId,
     userWorkspaceId,
+    applicationId,
     scheduledAt,
   }: SendScheduledCampaignJobData): Promise<void> {
     const scheduledAtDate = new Date(scheduledAt);
@@ -187,7 +194,7 @@ export class MessageCampaignScheduleService {
     }
 
     const schedulerAuthContext = await this.userWorkspaceAuthContextService
-      .resolve({ workspaceId, userWorkspaceId })
+      .resolve({ workspaceId, userWorkspaceId, applicationId })
       .catch(async (error) => {
         if (!(error instanceof AuthException)) {
           throw error;
@@ -198,7 +205,7 @@ export class MessageCampaignScheduleService {
           campaignId,
           scheduledAt: scheduledAtDate,
           reason:
-            'the member who scheduled it can no longer act in the workspace',
+            'the member who scheduled it, or the app they used, can no longer act in the workspace',
         });
 
         return null;

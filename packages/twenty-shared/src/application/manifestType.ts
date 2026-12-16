@@ -12,6 +12,7 @@ import {
   type CommandMenuItemManifest,
   type FrontComponentManifest,
 } from './frontComponentManifestType';
+import { type InboxChannelManifest } from './inboxChannelManifestType';
 import { type IndexManifest } from './indexManifestType';
 import { type LogicFunctionManifest } from './logicFunctionManifestType';
 import { type McpServerManifest } from './mcpServerManifestType';
@@ -68,5 +69,6 @@ export type Manifest = {
   settingsMenuItems: SettingsMenuItemManifest[];
   validationRules?: ValidationRuleManifest[];
   relatedRecordPaths?: RelatedRecordPathManifest[];
+  inboxChannels?: InboxChannelManifest[];
   translations?: TranslationsManifest;
 };

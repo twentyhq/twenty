@@ -1,8 +1,6 @@
-import { type FieldMetadataFormula } from '@/types/FieldMetadataFormula';
 import { type ExpressionFieldNode } from '@/expression/types/ExpressionFieldNode';
-import { listExpressionFieldNodes } from '@/utils/expression/listExpressionFieldNodes';
-import { getFieldMetadataFormulaTree } from '@/utils/formula/getFieldMetadataFormulaTree';
-import { isDefined } from '@/utils/validation/isDefined';
+import { type FieldMetadataFormula } from '@/types/FieldMetadataFormula';
+import { listStoredExpressionTreeFieldNodes } from '@/utils/expression/listStoredExpressionTreeFieldNodes';
 
 export const listFieldMetadataFormulaFieldNodes = ({
   formula,
@@ -11,9 +9,6 @@ export const listFieldMetadataFormulaFieldNodes = ({
     Pick<FieldMetadataFormula, 'tree' | 'currencyCodeTree'>
   > | null;
 }): ExpressionFieldNode[] =>
-  [
-    getFieldMetadataFormulaTree({ formula }),
-    getFieldMetadataFormulaTree({ formula, isCurrencyCode: true }),
-  ]
-    .filter(isDefined)
-    .flatMap(listExpressionFieldNodes);
+  [formula?.tree, formula?.currencyCodeTree].flatMap((tree) =>
+    listStoredExpressionTreeFieldNodes({ tree }),
+  );

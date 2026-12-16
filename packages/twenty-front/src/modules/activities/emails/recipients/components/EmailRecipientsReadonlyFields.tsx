@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyArray } from 'twenty-shared/utils';
+import { ChipsCombobox } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ComposerFieldRow } from '@/activities/components/ComposerFieldRow';
@@ -13,12 +14,7 @@ import { formatEmailRecipient } from '@/activities/emails/recipients/utils/forma
 import { getEmailRecipientKey } from '@/activities/emails/recipients/utils/getEmailRecipientKey';
 
 const StyledChips = styled.div`
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${themeCssVariables.spacing[1]};
   min-height: ${themeCssVariables.spacing[7]};
-  min-width: 0;
 `;
 
 type EmailRecipientsReadonlyFieldsProps = {
@@ -44,7 +40,14 @@ export const EmailRecipientsReadonlyFields = ({
       fieldId === 'to' || isNonEmptyArray(recipientsByFieldId[fieldId]),
   ).map((fieldId) => (
     <ComposerFieldRow key={fieldId} label={labelByFieldId[fieldId]}>
-      <StyledChips>
+      <ChipsCombobox.Root
+        render={<StyledChips />}
+        aria-label={labelByFieldId[fieldId]}
+        readOnly
+        chipKeys={recipientsByFieldId[fieldId].map((recipient) =>
+          getEmailRecipientKey(recipient.address),
+        )}
+      >
         {recipientsByFieldId[fieldId].map((recipient) => (
           <EmailRecipientChip
             key={recipient.address}
@@ -53,10 +56,9 @@ export const EmailRecipientsReadonlyFields = ({
               getEmailRecipientKey(recipient.address),
             )}
             title={formatEmailRecipient(recipient)}
-            removeAriaLabel={t`Remove ${recipient.address}`}
           />
         ))}
-      </StyledChips>
+      </ChipsCombobox.Root>
     </ComposerFieldRow>
   ));
 };

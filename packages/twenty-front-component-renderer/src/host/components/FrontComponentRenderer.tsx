@@ -120,14 +120,14 @@ export const FrontComponentRenderer = ({
 
   const isReady = isDefined(receiver) && isExecutionContextInitialized;
 
-  // A crashed build may keep running in its worker; it must not edit what Approve submits until the error resets.
+  // A crashed build may keep running in its worker; it must not answer an approval until the error resets.
   const activeHostCommunicationApi = useMemo(
     () =>
       isDefined(error)
         ? {
             ...frontComponentHostCommunicationApi,
-            setToolCallArguments:
-              FRONT_COMPONENT_HOST_COMMUNICATION_API_NOOP.setToolCallArguments,
+            answerToolCallApproval:
+              FRONT_COMPONENT_HOST_COMMUNICATION_API_NOOP.answerToolCallApproval,
           }
         : frontComponentHostCommunicationApi,
     [error, frontComponentHostCommunicationApi],

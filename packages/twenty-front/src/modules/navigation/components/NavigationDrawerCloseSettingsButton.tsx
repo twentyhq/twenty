@@ -30,6 +30,7 @@ const StyledButton = styled.button<{ isNavigationDrawerExpanded: boolean }>`
     isNavigationDrawerExpanded
       ? `calc(${themeCssVariables.spacing[1]} - 1px)`
       : `calc(${themeCssVariables.spacing[2]} - 1px)`};
+  padding-right: calc(${themeCssVariables.spacing[2]} - 1px);
   width: ${({ isNavigationDrawerExpanded }) =>
     isNavigationDrawerExpanded
       ? 'fit-content'
@@ -41,7 +42,7 @@ const StyledButton = styled.button<{ isNavigationDrawerExpanded: boolean }>`
   }
 
   &:focus-visible {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: -2px;
   }
 `;
@@ -69,7 +70,7 @@ export const NavigationDrawerCloseSettingsButton = () => {
   const { t } = useLingui();
   const theme = useTheme();
   const isExpanded = useIsNavigationDrawerContentExpanded();
-  const { switchToNavigationMenu } = useSwitchNavigationDrawerTab();
+  const { closeSettings } = useSwitchNavigationDrawerTab();
 
   const label = t`Close settings`;
 
@@ -78,7 +79,7 @@ export const NavigationDrawerCloseSettingsButton = () => {
       type="button"
       aria-label={label}
       isNavigationDrawerExpanded={isExpanded}
-      onClick={switchToNavigationMenu}
+      onClick={closeSettings}
     >
       <StyledIconContainer>
         <IconX size={theme.icon.size.md} stroke={theme.icon.stroke.sm} />

@@ -27,7 +27,7 @@ Install from the `agent-skills` branch, which contains only the built app skills
 
 ## Contributing to Twenty itself
 
-[`.claude/skills`](./.claude/skills) holds the skills for agents and contributors working in this checkout: `qa-scout` for browser QA of a pull request, and the `syncable-entity-*` series covering Twenty's own workspace migration system. They assume a checkout of this repository and are not useful for app development, which the `syncable-entity-*` descriptions state in their first sentence.
+[`.claude/skills`](./.claude/skills) holds the skills for agents and contributors working in this checkout: `qa-scout` for browser QA of a pull request, and `ui-design` for Twenty's product UI rules. They assume a checkout of this repository and are not useful for app development.
 
 These are what a bare-repository listing (`npx skills add twentyhq/twenty --list`) returns. Use the `agent-skills` branch above for app development.
 

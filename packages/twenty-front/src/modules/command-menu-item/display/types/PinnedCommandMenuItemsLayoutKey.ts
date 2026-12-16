@@ -1,3 +1,3 @@
 export type PinnedCommandMenuItemsLayoutKey =
-  | 'page-header'
+  | `page-header-${string}`
   | 'side-panel-footer';

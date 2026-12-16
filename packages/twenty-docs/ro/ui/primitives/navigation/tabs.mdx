@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TabsReference from '/snippets/ui/generated/navigation/tabs.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Tabs` conectează fiecare filă la un panou de conținut asociat folosind o valoare `value` comună. Păstrați valorile unice în cadrul unei rădăcini. Utilizați [TabButton](/ro/ui/components/navigation/tab-button) pentru linkuri de rută și acțiuni adiacente.
 
 <StoryEmbed storyId="ui-navigation-tabs--display" title="Exemplu de file" height={160} />
 
-## Utilizare
+## Utilizare {#usage}
 
 Utilizați `defaultValue` pentru a seta selecția inițială. Rădăcina gestionează modificările ulterioare.
 
@@ -38,7 +38,7 @@ export const RecordTabs = () => (
 
 `Tabs.Tab` acceptă `startIcon`, `endIcon`, `badge` și o `size` de `compact`, `sm` sau `md` (`sm` implicit). Props-urile rămase păstrează contractul Base UI instalat. Valorile nu sunt restricționate la șiruri sau numere. Valorile de referință trebuie să utilizeze aceeași identitate în filă, panou și rădăcină. O valoare de rădăcină `null` nu selectează niciun panou.
 
-### File compacte
+### File compacte {#compact-tabs}
 
 Utilizați `size="compact"` pentru fiecare filă, pentru controale de intrare/ieșire scurte în interiorul unui card. Filele compacte au o înălțime minimă a rândului de 24px, text mic și spațiere interioară a conținutului de 4px pe fiecare parte. Dimensiunile existente `sm` și `md` își păstrează înălțimea minimă de 40px. Filele compacte folosesc același indicator, același contur de focalizare și aceeași activare de la tastatură ca celelalte dimensiuni.
 
@@ -60,7 +60,7 @@ export const ToolCallTabs = () => (
 
 <StoryEmbed storyId="ui-navigation-tabs--compact" title="File compacte de intrare și ieșire" height={110} />
 
-## Anatomie
+## Anatomie {#anatomy}
 
 Plasați filele și un indicator opțional în `Tabs.List`. Plasați panourile acestora lângă listă, toate în cadrul aceleiași `Tabs.Root`.
 
@@ -88,7 +88,7 @@ Când furnizați un `id` personalizat pentru `Tabs.Panel`, setați `aria-control
 
 Adăugați un `Tabs.Indicator` atunci când doriți sublinierea activă. `List` nu inserează un indicator.
 
-## Stare controlată și detalii despre evenimente
+## Stare controlată și detalii despre evenimente {#controlled-state-and-event-details}
 
 Transmiteți `value` și actualizați-l cu `onValueChange` pentru a gestiona selecția. Callback-ul primește valoarea următoare și detaliile evenimentului Base UI, inclusiv `event`, `reason`, `activationDirection` și `cancel()`.
 
@@ -142,7 +142,7 @@ export const ProtectedTabs = () => (
 );
 ```
 
-## Activare de la tastatură, orientare și direcție
+## Activare de la tastatură, orientare și direcție {#keyboard-activation-orientation-and-direction}
 
 `Tabs.List` utilizează activarea manuală în mod implicit (`activateOnFocus={false}`). Tastele săgeată mută focalizarea; Enter sau Space activează fila focalizată. Setați `activateOnFocus` pentru a selecta o filă când focalizarea de la tastatură ajunge la aceasta. Ambele politici funcționează cu starea controlată și necontrolată.
 
@@ -170,15 +170,15 @@ Listele orizontale utilizează Stânga și Dreapta; listele verticale utilizeaz�
 
 Utilizați [DirectionProvider](/ro/ui/primitives/layout/direction-provider) pentru direcția tastaturii RTL și `dir="rtl"` pe rădăcină pentru aspect. Setați `orientation="vertical"` pe `Root` pentru o listă verticală și un indicator.
 
-## Durata de viață a panoului
+## Durata de viață a panoului {#panel-lifetime}
 
 Utilizați `keepMounted` când conținutul panoului trebuie să își păstreze starea cât timp este inactiv. Panourile inactive montate rămân ascunse și nu ocupă spațiu în aspect.
 
-## Aspectul panoului
+## Aspectul panoului {#panel-layout}
 
 `Panel` umple spațiul rămas de listă și se poate micșora sub dimensiunea conținutului său pe ambele axe, astfel încât să rămână într-o rădăcină cu înălțime fixă. Pentru a derula conținutul acestuia, setați `overflow: auto` pe panou sau pe un element copil care îl umple, cum ar fi un copil `flex: 1` al unui panou flex pe coloană.
 
-## Props-uri native, compoziție de redare și referințe
+## Props-uri native, compoziție de redare și referințe {#native-props-render-composition-and-refs}
 
 Toate cele cinci părți păstrează props-urile native, gestionarele de evenimente, referințele și compoziția `render` Base UI. `className` și `style` ale acestora pot fi, de asemenea, funcții ale stării părții. Elementele implicite sunt un `div` pentru Root, List și Panel, un `button` pentru Tab și un `span` pentru Indicator. Referințele indică elementele efectiv redate.
 
@@ -213,17 +213,17 @@ export const ComposedTabs = () => {
 
 Păstrați `nativeButton` consecvent cu elementul compus pentru o filă. Utilizați `nativeButton={false}` pentru un element interactiv personalizat care nu este un buton nativ și care transmite props-urile și referința furnizate. O ancoră de rută aparține în `TabButton`, unde ruta gestionează navigarea și `aria-current`.
 
-## Accent vizuală.
+## Accent vizuală. {#visual-emphasis}
 
 Utilizați `highlighted` pe `Tabs.Tab` pentru a-i evidenția conținutul independent de selecție, de exemplu atunci când setările sale sunt deschise. Selecția rămâne gestionată de `Tabs.Root`.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința generată include props-urile publice pentru fiecare parte. Tipurile de stare publică ale părților și tipurile de detalii/motiv ale modificării Root sunt disponibile din `twenty-ui/primitives/navigation`.
 
 <TabsReference />
 
-## Migrare
+## Migrare {#migration}
 
 Adăugați un `Tabs.Indicator` explicit la listele care trebuie să păstreze sublinierea activă. Eliminați indicatorii duplicați din compozițiile care se bazau anterior pe inserarea unuia de către `List`. Păstrați linkurile de rută, controalele de creare și controalele de depășire în afara `Tabs.List`, ale cărui elemente copil selectează panouri asociate.
 

@@ -277,6 +277,7 @@ export class PageLayoutDuplicationService {
             title: originalTab.title,
             position: originalTab.position,
             pageLayoutId: newPageLayoutId,
+            conditionalAvailability: originalTab.conditionalAvailability,
           },
           workspaceId,
           flatApplication,

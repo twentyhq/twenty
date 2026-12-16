@@ -1,9 +1,9 @@
 import { withWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
-import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
-import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
+import { type InboxMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message.workspace-entity';
 import { type AgentHistoryTransactionScope } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-transaction-scope.type';
 import {
   SEED_APPLE_WORKSPACE_ID,
@@ -14,7 +14,7 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 import { DevSeederWorkflowPendingInputWorkspaceService } from 'src/engine/workspace-manager/dev-seeder/data/services/dev-seeder-workflow-pending-input.workspace-service';
 
 type StoredMessage = Pick<
-  AgentMessageWorkspaceEntity,
+  InboxMessageWorkspaceEntity,
   | 'id'
   | 'threadId'
   | 'turnId'
@@ -63,7 +63,7 @@ describe('seeded workflow pending input', () => {
           ReturnType<AgentHistoryTransactionScope['insert']>,
           Parameters<AgentHistoryTransactionScope['insert']>
         >(async ({ name, values }) => {
-          if (name === 'agentMessage') {
+          if (name === 'inboxMessage') {
             messages.push({
               senderWorkspaceMemberId: null,
               senderApplicationId: null,
@@ -83,6 +83,9 @@ describe('seeded workflow pending input', () => {
       const conversationService = new AgentRunConversationService(
         {} as never,
         writer,
+        {} as never,
+        {} as never,
+        {} as never,
         {} as never,
       );
       const seeder = new DevSeederWorkflowPendingInputWorkspaceService(
@@ -110,7 +113,7 @@ describe('seeded workflow pending input', () => {
 
       await seeder.seed({ workspaceId, applicationId: 'application-id' });
 
-      const actorService = new AgentChatActorService(
+      const actorService = new InboxActorService(
         {
           findOne: async (
             _workspaceId: string,
@@ -123,13 +126,14 @@ describe('seeded workflow pending input', () => {
             ) ?? null,
         } as never,
         {} as never,
+        { findOne: async () => null } as never,
         {} as never,
         userAuthContextService as never,
         {} as never,
         {} as never,
       );
       const assistantMessages = messages.filter(
-        ({ role }) => role === AgentMessageRole.ASSISTANT,
+        ({ role }) => role === InboxMessageRole.ASSISTANT,
       );
 
       expect(assistantMessages).toHaveLength(2);
@@ -145,12 +149,12 @@ describe('seeded workflow pending input', () => {
                 messageId: message.id,
               }),
           ),
-        ).resolves.toBeUndefined();
+        ).resolves.toBeNull();
       }
 
       expect(
         messages
-          .filter(({ role }) => role === AgentMessageRole.USER)
+          .filter(({ role }) => role === InboxMessageRole.USER)
           .map(({ senderWorkspaceMemberId }) => senderWorkspaceMemberId),
       ).toEqual([
         WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,

@@ -5,7 +5,7 @@ description: Primiți date de la servicii externe pentru a declanșa fluxuri de 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Când să folosiți webhook-uri
+## Când să folosiți webhook-uri {#when-to-use-webhooks}
 
 | Caz de utilizare            | Exemplu                                                          |
 | --------------------------- | ---------------------------------------------------------------- |
@@ -14,15 +14,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **Integrări personalizate** | Aplicația dvs. → automatizare în Twenty                          |
 | **Instrumente no-code**     | Conexiuni Zapier, Make, n8n                                      |
 
-## Configurare pas cu pas
+## Configurare pas cu pas {#step-by-step-setup}
 
-### Pasul 1: Creați fluxul de lucru
+### Pasul 1: Creați fluxul de lucru {#step-1-create-the-workflow}
 
 1. Mergeți la **Fluxuri de lucru** în bara laterală
 2. Click **New Workflow**
 3. Denumiți-l (de ex., "Trimitere formular site")
 
-### Pasul 2: Configurați declanșatorul webhook
+### Pasul 2: Configurați declanșatorul webhook {#step-2-configure-the-webhook-trigger}
 
 1. Faceți clic pe blocul declanșator
 2. Selectați **Webhook**
@@ -33,7 +33,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 4. Copiați acest URL — veți avea nevoie de el pentru serviciul dvs. extern
 5. Setează **metoda HTTP** la **POST** (sau **GET** dacă serviciul tău nu trimite niciun corp)
 
-### Pasul 3: Definiți structura de date așteptată
+### Pasul 3: Definiți structura de date așteptată {#step-3-define-expected-data-structure}
 
 Pentru cererile **POST**, definiți structura așteptată a corpului:
 
@@ -52,7 +52,7 @@ Pentru cererile **POST**, definiți structura așteptată a corpului:
 
 3. Modificarile salveaza automat si creeaza variabile pe care le poti folosi in urmatorii pasi
 
-### Pasul 4: Adăugați acțiuni
+### Pasul 4: Adăugați acțiuni {#step-4-add-actions}
 
 Acum adăugați acțiuni care folosesc datele webhook-ului:
 
@@ -69,7 +69,7 @@ Acum adăugați acțiuni care folosesc datele webhook-ului:
 | Email           | `{{trigger.email}}`                              |
 | Companie        | Căutați sau creați pe baza `{{trigger.company}}` |
 
-### Pasul 5: Testați webhook-ul
+### Pasul 5: Testați webhook-ul {#step-5-test-the-webhook}
 
 Înainte de activare, faceţi clic pe **Test** pentru a rula fluxul de lucru cu corpul aşteptat ca date mostră. URL-ul webhook în sine începe să ruleze doar după activarea fluxului de lucru (pasul 6), așa că trimiteți cereri reale după:
 
@@ -88,13 +88,13 @@ curl -X POST https://your-twenty-server/webhooks/workflows/{workspace-id}/{workf
 3. Adăugați corpul JSON de test
 4. Trimiteți și verificați rulările fluxului de lucru
 
-### Pasul 6: Activați
+### Pasul 6: Activați {#step-6-activate}
 
 După testare, faceți clic pe **Activați** pentru a activa fluxul de lucru. Apoi trimiteţi o cerere de testare aşa cum se arată în Pasul 5.
 
-## Gestionarea diferitelor structuri de date
+## Gestionarea diferitelor structuri de date {#handling-different-data-structures}
 
-### Date îmbricate
+### Date îmbricate {#nested-data}
 
 Dacă webhook-ul trimite date îmbricate:
 
@@ -110,7 +110,7 @@ Dacă webhook-ul trimite date îmbricate:
 
 Faceți referire astfel: `{{trigger.contact.email}}`
 
-### Tablouri
+### Tablouri {#arrays}
 
 Dacă datele includ tablouri:
 
@@ -165,7 +165,7 @@ Acum puteți selecta `product.name` și `product.qty` individual în pașii urm�
 Pentru mai multe detalii despre gestionarea tablourilor, consultați [Gestionarea tablourilor în acțiunile Code](/ro/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions).
 </Tip>
 
-## Conexe
+## Conexe {#related}
 
 * [Declanșatoare ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-triggers)
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)

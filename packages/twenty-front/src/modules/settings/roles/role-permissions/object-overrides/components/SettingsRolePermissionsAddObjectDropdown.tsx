@@ -1,7 +1,6 @@
-import { useObjectMetadataSelectHelpers } from '@/object-metadata/hooks/useObjectMetadataSelectHelpers';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { SettingsRolePermissionsAddObjectDropdownItem } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdownItem';
 import { useSettingsRoleObjectOverrides } from '@/settings/roles/role-permissions/object-overrides/hooks/useSettingsRoleObjectOverrides';
-import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
@@ -24,8 +23,6 @@ export const SettingsRolePermissionsAddObjectDropdown = ({
   const { t } = useLingui();
   const [searchInputValue, setSearchInputValue] = useState('');
   const { addObjectOverride } = useSettingsRoleObjectOverrides(roleId);
-  const { getSelectIconPropsFromObjectMetadataItem } =
-    useObjectMetadataSelectHelpers();
 
   const matchingObjectMetadataItems = objectMetadataItems.filter(
     (objectMetadataItem) =>
@@ -69,22 +66,13 @@ export const SettingsRolePermissionsAddObjectDropdown = ({
         />
         <Dropdown.Separator />
         <Dropdown.Section scrollable>
-          {matchingObjectMetadataItems.map((objectMetadataItem) => {
-            const { Icon, iconThemeColor } =
-              getSelectIconPropsFromObjectMetadataItem(objectMetadataItem);
-
-            return (
-              <Dropdown.ActionItem
-                key={objectMetadataItem.id}
-                startIcon={
-                  <SelectOptionIcon Icon={Icon} color={iconThemeColor} />
-                }
-                onClick={() => addObjectOverride(objectMetadataItem)}
-              >
-                {objectMetadataItem.labelPlural}
-              </Dropdown.ActionItem>
-            );
-          })}
+          {matchingObjectMetadataItems.map((objectMetadataItem) => (
+            <SettingsRolePermissionsAddObjectDropdownItem
+              key={objectMetadataItem.id}
+              objectMetadataItem={objectMetadataItem}
+              onClick={() => addObjectOverride(objectMetadataItem)}
+            />
+          ))}
           {!isNonEmptyArray(matchingObjectMetadataItems) && (
             <Dropdown.Empty>{t`No objects found`}</Dropdown.Empty>
           )}

@@ -43,7 +43,7 @@ export class WorkspaceMigrationPermissionFlagActionsBuilderService extends Works
       action: {
         type: 'create',
         metadataName: 'permissionFlag',
-        flatEntity: flatPermissionFlagToValidate,
+        flatEntities: [flatPermissionFlagToValidate],
       },
     };
   }

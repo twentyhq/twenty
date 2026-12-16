@@ -46,21 +46,18 @@ export const buildDuplicateConditions = (
     );
 
     return criteriaWithMatchingArgs.map((criteria) => {
-      const condition = {};
+      const condition: Record<string, Record<string, unknown>> = {};
 
       criteria.forEach((columnName) => {
         const compositeFieldMetadata =
           compositeFieldMetadataMap.get(columnName);
 
         if (compositeFieldMetadata) {
-          // @ts-expect-error legacy noImplicitAny
           condition[compositeFieldMetadata.parentField] = {
-            // @ts-expect-error legacy noImplicitAny
             ...condition[compositeFieldMetadata.parentField],
             [compositeFieldMetadata.name]: { eq: record[columnName] },
           };
         } else {
-          // @ts-expect-error legacy noImplicitAny
           condition[columnName] = { eq: record[columnName] };
         }
       });

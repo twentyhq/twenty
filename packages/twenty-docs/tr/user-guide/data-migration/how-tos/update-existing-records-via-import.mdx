@@ -3,7 +3,7 @@ title: İçe Aktarma Yoluyla Mevcut Kayıtları Güncelleyin
 description: CSV içe aktarma kullanarak kayıtları toplu olarak güncelleme için eksiksiz adım adım kılavuz.
 ---
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 Birçok kaydı aynı anda güncellemeniz mi gerekiyor? Tek tek düzenlemek yerine, mevcut kayıtları toplu olarak güncellemek için CSV içe aktarmayı kullanın.
 
@@ -14,7 +14,7 @@ Birçok kaydı aynı anda güncellemeniz mi gerekiyor? Tek tek düzenlemek yerin
 * Yeni özel alanlara veri ekleyin
 * Birçok kayıttaki veri hatalarını düzeltin
 
-## Nasıl Çalışır
+## Nasıl Çalışır {#how-it-works}
 
 Var olan bir kayıtla eşleşen bir **benzersiz tanımlayıcı** içeren bir dosyayı içe aktardığınızda, Twenty yinelenen bir kayıt oluşturmak yerine o kaydı günceller.
 
@@ -32,7 +32,7 @@ Bir kayıtta `Option A` ve `Option B` seçiliyse ve siz `["Option C"]` içe akta
 Mevcut değerleri korumak için, hepsini içe aktarımınıza dahil edin: `["Option A","Option B","Option C"]`
 </Warning>
 
-## Adım 1: Mevcut Verilerinizi Dışa Aktarın
+## Adım 1: Mevcut Verilerinizi Dışa Aktarın {#step-1-export-your-current-data}
 
 Önce, güncellemek istediğiniz kayıtları dışa aktarın:
 
@@ -44,13 +44,13 @@ Mevcut değerleri korumak için, hepsini içe aktarımınıza dahil edin: `["Opt
 
 <Note>**Neden önce dışa aktarmalısınız?** Dışa aktarılan dosya doğru biçimdedir, benzersiz tanımlayıcıları içerir ve içe aktarma sırasında otomatik olarak eşleştirilir.</Note>
 
-### Neler Dışa Aktarılır
+### Neler Dışa Aktarılır {#what-gets-exported}
 
 * Geçerli görünümünüzdeki tüm görünür sütunlar
 * Kaydın benzersiz tanımlayıcıları (`id`, `email`, `domain`)
 * Değiştirebileceğiniz mevcut alan değerleri
 
-## Adım 2: CSV Dosyasını Düzenleyin
+## Adım 2: CSV Dosyasını Düzenleyin {#step-2-edit-the-csv-file}
 
 Dışa aktarılan dosyayı hesap tablosu uygulamanızda açın (Excel, Google Sheets vb.):
 
@@ -59,7 +59,7 @@ Dışa aktarılan dosyayı hesap tablosu uygulamanızda açın (Excel, Google Sh
 3. **Güncellemeniz gerekmeyen sütunları kaldırın** (isteğe bağlı, ancak daha temizdir)
 4. **Benzersiz tanımlayıcı değerlerini değiştirmeyin** — aksi halde Twenty yeni kayıtlar oluşturur
 
-### Örnek: İş Unvanlarını Güncelleme
+### Örnek: İş Unvanlarını Güncelleme {#example-updating-job-titles}
 
 **Dışa aktarılan dosya:**
 
@@ -85,7 +85,7 @@ id,email,firstName,lastName,jobTitle
 `john@acme.com` adresini `john.smith@acme.com` olarak değiştirirseniz, Twenty mevcut kaydı güncellemek yerine yeni bir kayıt oluşturur.
 </Warning>
 
-## Adım 3: Güncellenen Dosyayı İçe Aktarın
+## Adım 3: Güncellenen Dosyayı İçe Aktarın {#step-3-import-the-updated-file}
 
 1. Nesneye gidin
 2. **⋮** → **Kayıtları içe aktar**'ı tıklayın
@@ -97,7 +97,7 @@ id,email,firstName,lastName,jobTitle
 
 Twenty, kayıtları benzersiz tanımlayıcıya göre eşleştirir ve yeni değerlerle günceller.
 
-## Doğru Benzersiz Tanımlayıcıyı Seçme
+## Doğru Benzersiz Tanımlayıcıyı Seçme {#choosing-the-right-unique-identifier}
 
 | Nesne             | Önerilen                    | Alternatif | Notlar                                  |
 | ----------------- | --------------------------- | ---------- | --------------------------------------- |
@@ -107,7 +107,7 @@ Twenty, kayıtları benzersiz tanımlayıcıya göre eşleştirir ve yeni değer
 
 <Note>**Yalnızca TEK bir benzersiz tanımlayıcı kullanın.** Hem `email` HEM de `id` eşlemeyin. Bu, karışıklığa ve hatalara neden olabilir.</Note>
 
-### Özel Benzersiz Alanları Kullanma
+### Özel Benzersiz Alanları Kullanma {#using-custom-unique-fields}
 
 Benzersiz olarak işaretlenmiş özel bir alanınız varsa (başka bir sistemden gelen harici bir ID gibi):
 
@@ -115,7 +115,7 @@ Benzersiz olarak işaretlenmiş özel bir alanınız varsa (başka bir sistemden
 2. İçe aktarma sırasında onu eşleyin
 3. Twenty, o alana göre eşleştirme yapar
 
-## Adım 4: Güncellemeleri Doğrulayın
+## Adım 4: Güncellemeleri Doğrulayın {#step-4-verify-the-updates}
 
 İçe aktardıktan sonra:
 
@@ -123,7 +123,7 @@ Benzersiz olarak işaretlenmiş özel bir alanınız varsa (başka bir sistemden
 2. Değişikliklerin uygulandığını doğrulayın
 3. Yinelenen kayıtların oluşturulmadığını kontrol edin
 
-## Dosyanızda Olmayan Alanlar Ne Olacak?
+## Dosyanızda Olmayan Alanlar Ne Olacak? {#what-about-fields-not-in-your-file}
 
 **İçe aktarma dosyanıza dahil edilmeyen alanlar değişmeden kalır.**
 
@@ -134,7 +134,7 @@ Benzersiz olarak işaretlenmiş özel bir alanınız varsa (başka bir sistemden
 
 Bu, yalnızca değiştirmek istediğiniz alanları (artı benzersiz tanımlayıcıyı) dahil etmeniz gerektiği anlamına gelir.
 
-## Güncellemeleri ve Yeni Kayıtları Birleştirme
+## Güncellemeleri ve Yeni Kayıtları Birleştirme {#combining-updates-and-new-records}
 
 Aynı içe aktarma işleminde mevcut kayıtları güncelleyebilir VE yeni kayıtlar oluşturabilirsiniz:
 
@@ -144,7 +144,7 @@ john@acme.com,John,Smith,Senior Manager    ← Updates existing (email matches)
 newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 ```
 
-## Kaçınılması Gereken Yaygın Hatalar
+## Kaçınılması Gereken Yaygın Hatalar {#common-mistakes-to-avoid}
 
 | Hata                                    | Sorun                                                                 | Sonuç                                   | Çözüm                                                 |
 | --------------------------------------- | --------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------- |
@@ -153,7 +153,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 | **Benzersiz tanımlayıcı yok**           | Dosyada yalnızca `firstName`, `lastName`, `jobTitle` var              | Tüm satırlar yeni kayıtlar oluşturur    | Her zaman `email`, `domain` veya `id` öğesini ekleyin |
 | **Büyük/küçük harf uyumsuzluğu**        | Dosyada `John@acme.com` var ancak Twenty'de `john@acme.com` bulunuyor | Yeni kayıt oluşturur                    | Tam değerleri almak için Twenty'den dışa aktarın      |
 
-## SSS
+## SSS {#faq}
 
 <AccordionGroup>
   <Accordion title="Bazı kayıtlar henüz yoksa ne olur?">
@@ -181,7 +181,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
   </Accordion>
 </AccordionGroup>
 
-## En İyi Uygulamalar
+## En İyi Uygulamalar {#best-practices}
 
 1. **Önce dışa aktarın** — doğru biçimi sağlamak için her zaman bir dışa aktarmayla başlayın
 2. **Güncellemeden önce yedekleyin** — toplu değişiklikler yapmadan önce verilerinizi dışa aktarın
@@ -189,7 +189,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 4. **İnsan tarafından okunabilir tanımlayıcılar kullanın** — `email` ve `domain`, `id`'den daha kolay doğrulanır
 5. **Yalnızca gerekli sütunları dahil edin** — daha az sütun, hata olasılığını azaltır
 
-## Sorun Giderme
+## Sorun Giderme {#troubleshooting}
 
 Sorun mu yaşıyorsunuz? Şunları kontrol edin:
 

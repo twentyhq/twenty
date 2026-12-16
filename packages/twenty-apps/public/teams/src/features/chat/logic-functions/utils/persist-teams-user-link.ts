@@ -14,6 +14,7 @@ export const persistTeamsUserLink = async ({
   teamsUserAadObjectId,
   workspaceMemberId,
   name,
+  email,
 }: {
   client: CoreApiClient;
   existingLink: TeamsUserLink | undefined;
@@ -21,6 +22,7 @@ export const persistTeamsUserLink = async ({
   teamsUserAadObjectId: string;
   workspaceMemberId: string;
   name: string | undefined;
+  email: string | undefined;
 }): Promise<void> => {
   if (isDefined(existingLink)) {
     await updateTeamsUserLink({
@@ -28,6 +30,7 @@ export const persistTeamsUserLink = async ({
       id: existingLink.id,
       workspaceMemberId,
       name,
+      email,
       source: TEAMS_USER_LINK_SOURCE.MANUAL,
     });
 
@@ -40,6 +43,7 @@ export const persistTeamsUserLink = async ({
     teamsUserAadObjectId,
     workspaceMemberId,
     name: isNonEmptyString(name) ? name : teamsUserAadObjectId,
+    email,
     source: TEAMS_USER_LINK_SOURCE.MANUAL,
   });
 };

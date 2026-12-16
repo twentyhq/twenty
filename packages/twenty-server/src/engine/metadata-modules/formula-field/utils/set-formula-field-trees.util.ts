@@ -1,14 +1,13 @@
+import { type ExpressionNode } from 'twenty-shared/expression';
 import {
   type FieldMetadataFormula,
   type FieldMetadataFormulaEvaluation,
-  type ValidationRuleBindings,
 } from 'twenty-shared/types';
 import {
   compileFormulaExpression,
   getFieldMetadataFormulaEvaluation,
   getFieldMetadataFormulaCurrencyCodeExpression,
   getFieldMetadataFormulaExpression,
-  getFormulaEvaluationFromBindings,
   isDefined,
   isFormulaFieldMetadata,
   parseExpressionNode,
@@ -16,6 +15,9 @@ import {
   resolveExpressionFieldReferences,
 } from 'twenty-shared/utils';
 
+import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
+import { type FieldInputTranspilationResult } from 'src/engine/metadata-modules/flat-field-metadata/types/field-input-transpilation-result.type';
+import { buildInvalidFormulaError } from 'src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util';
 import {
   buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps,
   type FormulaSourceUniversalFlatFieldMetadata,
@@ -24,7 +26,6 @@ import {
 import { isFieldMetadataFormulaEvaluationValid } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-evaluation-valid.util';
 import { keepStoredFormulaEvaluation } from 'src/engine/metadata-modules/formula-field/utils/keep-stored-formula-evaluation.util';
 
-// Text that does not compile is left as it is, for the validator to report
 export const setFormulaFieldTrees = <
   TUniversalFlatFieldMetadata extends FormulaSourceUniversalFlatFieldMetadata,
 >({
@@ -45,7 +46,7 @@ export const setFormulaFieldTrees = <
     >;
   };
   existingFormula?: FieldMetadataFormula | null;
-}): TUniversalFlatFieldMetadata => {
+}): FieldInputTranspilationResult<TUniversalFlatFieldMetadata> => {
   const { formula: writtenFormula, name } = universalFlatFieldMetadata;
   const universalFlatObjectMetadata =
     universalFlatObjectMetadataMaps.byUniversalIdentifier[
@@ -57,7 +58,7 @@ export const setFormulaFieldTrees = <
     !isFormulaFieldMetadata({ formula: writtenFormula }) ||
     !isFieldMetadataFormulaEvaluationValid(writtenFormula?.evaluation)
   ) {
-    return universalFlatFieldMetadata;
+    return { status: 'success', result: universalFlatFieldMetadata };
   }
 
   const fields = buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps({
@@ -79,66 +80,57 @@ export const setFormulaFieldTrees = <
     : printFieldMetadataFormula({ formula: writtenFormula, fields });
 
   if (!isDefined(expression)) {
-    return universalFlatFieldMetadata;
+    return { status: 'success', result: universalFlatFieldMetadata };
   }
 
-  const compileToTree = (formulaExpression: string) => {
+  const evaluation: FieldMetadataFormulaEvaluation =
+    writtenFormula?.evaluation ??
+    getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ??
+    'QUERY_TIME';
+  const errors: FlatFieldMetadataValidationError[] = [];
+  const compileToTree = (
+    formulaExpression: string,
+  ): ExpressionNode | undefined => {
     const compilation = compileFormulaExpression({
       expression: formulaExpression,
       fields,
-      evaluation: writtenFormula?.evaluation,
+      evaluation,
     });
-    const parsing = parseExpressionNode(formulaExpression);
+    const parsing = compilation.isValid
+      ? parseExpressionNode(formulaExpression)
+      : compilation;
 
-    return compilation.isValid && parsing.isValid
-      ? {
-          bindings: compilation.bindings,
-          tree: resolveExpressionFieldReferences({
-            node: parsing.node,
-            fields,
-          }),
-        }
-      : undefined;
+    if (!parsing.isValid) {
+      errors.push(
+        buildInvalidFormulaError({
+          errorMessage: parsing.errorMessage,
+          value: formulaExpression,
+        }),
+      );
+
+      return undefined;
+    }
+
+    return resolveExpressionFieldReferences({ node: parsing.node, fields });
   };
 
-  const compiledExpression = compileToTree(expression);
-  const compiledCurrencyCodeExpression = isDefined(currencyCodeExpression)
+  const tree = compileToTree(expression);
+  const currencyCodeTree = isDefined(currencyCodeExpression)
     ? compileToTree(currencyCodeExpression)
     : undefined;
 
-  if (
-    !isDefined(compiledExpression) ||
-    (isDefined(currencyCodeExpression) &&
-      !isDefined(compiledCurrencyCodeExpression))
-  ) {
-    return universalFlatFieldMetadata;
+  if (!isDefined(tree) || errors.length > 0) {
+    return { status: 'fail', errors };
   }
 
-  const bindings: ValidationRuleBindings = {
-    ...compiledExpression.bindings,
-    ...compiledCurrencyCodeExpression?.bindings,
-  };
-  // Left out, the evaluation stays stored once stored, so formulas reading this one keep reading it
-  const resolveEvaluation = (): FieldMetadataFormulaEvaluation => {
-    if (isDefined(writtenFormula?.evaluation)) {
-      return writtenFormula.evaluation;
-    }
-
-    const isAggregating =
-      getFormulaEvaluationFromBindings({ bindings, fields }) === 'STORED';
-    const wasStored =
-      getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ===
-      'STORED';
-
-    return isAggregating || wasStored ? 'STORED' : 'QUERY_TIME';
-  };
   const formula: FieldMetadataFormula = {
-    tree: compiledExpression.tree,
-    ...(isDefined(compiledCurrencyCodeExpression)
-      ? { currencyCodeTree: compiledCurrencyCodeExpression.tree }
-      : {}),
-    ...keepStoredFormulaEvaluation(resolveEvaluation()),
+    tree,
+    ...(isDefined(currencyCodeTree) ? { currencyCodeTree } : {}),
+    ...keepStoredFormulaEvaluation(evaluation),
   };
 
-  return { ...universalFlatFieldMetadata, formula };
+  return {
+    status: 'success',
+    result: { ...universalFlatFieldMetadata, formula },
+  };
 };

@@ -13,6 +13,7 @@ import { SettingsBillingTabBar } from '@/settings/billing/components/SettingsBil
 import { usePlans } from '@/settings/billing/hooks/usePlans';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
 
 export const SettingsBillingPageLayout = ({
   children,
@@ -22,6 +23,7 @@ export const SettingsBillingPageLayout = ({
   actionButton?: ReactNode;
 }) => {
   const { t } = useLingui();
+  const pageLabel = t(SETTINGS_BILLING_PAGE.label);
 
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const billing = useAtomStateValue(billingState);
@@ -54,13 +56,13 @@ export const SettingsBillingPageLayout = ({
         message={t`Failed to load billing plans`}
       />
       <SettingsPageLayout
-        title={t`Billing`}
+        title={pageLabel}
         links={[
           {
             children: <Trans>Workspace</Trans>,
             href: getSettingsPath(SettingsPath.General),
           },
-          { children: <Trans>Billing</Trans> },
+          { children: pageLabel },
         ]}
         secondaryBar={<SettingsBillingTabBar />}
         actionButton={actionButton}

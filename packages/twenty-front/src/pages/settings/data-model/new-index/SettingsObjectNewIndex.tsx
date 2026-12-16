@@ -179,6 +179,7 @@ export const SettingsObjectNewIndex = () => {
           <Section.Root>
             <Callout
               status="warning"
+              fullWidth
               icon={
                 <IconAlertTriangle
                   size={themeCssVariables.icon.size.md}

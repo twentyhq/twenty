@@ -10,10 +10,8 @@ export default defineMessagingProvider({
   universalIdentifier: WHATSAPP_MESSAGING_PROVIDER_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-messaging',
   displayName: 'WhatsApp Messages',
-  connectionProvider: {
-    universalIdentifier: WHATSAPP_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
-  },
-  sendMessageLogicFunction: {
-    universalIdentifier: WHATSAPP_SEND_MESSAGE_UNIVERSAL_IDENTIFIER,
-  },
+  connectionProviderUniversalIdentifier:
+    WHATSAPP_CONNECTION_PROVIDER_UNIVERSAL_IDENTIFIER,
+  sendMessageLogicFunctionUniversalIdentifier:
+    WHATSAPP_SEND_MESSAGE_UNIVERSAL_IDENTIFIER,
 });

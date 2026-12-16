@@ -5,11 +5,11 @@ description: Flusso del codice di autorizzazione con PKCE e credenziali client p
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Twenty implementa OAuth 2.0 con codice di autorizzazione + PKCE per le app rivolte agli utenti e credenziali client per l'accesso da server a server. I client vengono registrati dinamicamente tramite [RFC 7591](https://datatracker.ietf.org/doc/html/rfc7591) — nessuna configurazione manuale in una dashboard.
 
-## Quando utilizzare OAuth
+## Quando utilizzare OAuth {#when-to-use-oauth}
 
 | Scenario                                          | Metodo di autenticazione                                                                     |
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -18,7 +18,7 @@ Twenty implementa OAuth 2.0 con codice di autorizzazione + PKCE per le app rivol
 | Da server a server, nessun contesto utente        | **OAuth — Credenziali client**                                                               |
 | App Twenty con estensioni dell'interfaccia utente | [App](/it/developers/extend/apps/getting-started/quick-start) (OAuth è gestito automaticamente) |
 
-## Registrare un client
+## Registrare un client {#register-a-client}
 
 Twenty supporta la **registrazione dinamica dei client** secondo [RFC 7591](https://datatracker.ietf.org/doc/html/rfc7591). Non è necessaria alcuna configurazione manuale — registra a livello di codice:
 
@@ -52,7 +52,7 @@ Content-Type: application/json
 La registrazione dinamica crea un client pubblico: non viene emesso alcun `client_secret`. I valori `token_endpoint_auth_method` accettati sono `none`, `client_secret_post` e `client_secret_basic`, e tutti sono registrati come `none`; qualsiasi altro metodo è rifiutato. Sono accettati solo i tipi di sovvenzioni `authorization_code` e `refresh_token`. Questi clienti devono usare PKCE.
 </Warning>
 
-## Ambiti
+## Ambiti {#scopes}
 
 | Ambito    | Accesso                                                                  |
 | --------- | ------------------------------------------------------------------------ |
@@ -61,11 +61,11 @@ La registrazione dinamica crea un client pubblico: non viene emesso alcun `clien
 
 Richiedi gli ambiti come stringa separata da spazi: `scope=api profile`
 
-## Flusso con codice di autorizzazione
+## Flusso con codice di autorizzazione {#authorization-code-flow}
 
 Usa questo flusso quando la tua app agisce per conto di un utente Twenty.
 
-### 1. Reindirizza l'utente per autorizzare
+### 1. Reindirizza l'utente per autorizzare {#1-redirect-the-user-to-authorize}
 
 ```
 GET /authorize?
@@ -92,7 +92,7 @@ Prendi l'URL esatto da `authorization_endpoint` in [Server Discovery](#server-di
 
 L'utente vede una schermata di consenso e approva o nega l'accesso.
 
-### 2. Gestisci la callback
+### 2. Gestisci la callback {#2-handle-the-callback}
 
 Dopo l'autorizzazione, Twenty reindirizza al tuo `redirect_uri`:
 
@@ -102,7 +102,7 @@ https://myapp.com/callback?code=AUTH_CODE&state=random_state_value
 
 Verifica che `state` corrisponda a quanto inviato.
 
-### 3. Scambia il codice con i token
+### 3. Scambia il codice con i token {#3-exchange-the-code-for-tokens}
 
 ```bash
 POST /oauth/token
@@ -130,14 +130,14 @@ I client riservati devono inviare `client_secret`. Se hai usato PKCE nella richi
 }
 ```
 
-### 4. Usa il token di accesso
+### 4. Usa il token di accesso {#4-use-the-access-token}
 
 ```bash
 GET /rest/companies
 Authorization: Bearer ACCESS_TOKEN
 ```
 
-### 5. Aggiorna alla scadenza
+### 5. Aggiorna alla scadenza {#5-refresh-when-expired}
 
 ```bash
 POST /oauth/token
@@ -151,7 +151,7 @@ client_secret=YOUR_CLIENT_SECRET
 
 I clienti pubblici omettono `client_secret`.
 
-## Flusso delle credenziali del client
+## Flusso delle credenziali del client {#client-credentials-flow}
 
 Per integrazioni da server a server senza interazione dell'utente. Questa borsa ha bisogno di un client confidenziale: una registrazione di app con un segreto client (**Impostazioni → Sviluppatori → Applicazioni**, poi la scheda **OAuth** dell'app), installata esattamente in un workspace.
 
@@ -167,7 +167,7 @@ scope=api
 
 Il token restituito ha accesso a livello di spazio di lavoro, non legato a un utente specifico.
 
-## Scoperta del server
+## Scoperta del server {#server-discovery}
 
 Twenty pubblica la propria configurazione OAuth in un endpoint di discovery standard:
 
@@ -177,7 +177,7 @@ GET /.well-known/oauth-authorization-server
 
 Questo restituisce tutti gli endpoint, i tipi di grant supportati, gli ambiti e le funzionalità — utile per creare client OAuth generici.
 
-## Riepilogo degli endpoint API
+## Riepilogo degli endpoint API {#api-endpoints-summary}
 
 | Endpoint                                  | Scopo                                  |
 | ----------------------------------------- | -------------------------------------- |
@@ -193,7 +193,7 @@ Questo restituisce tutti gli endpoint, i tipi di grant supportati, gli ambiti e 
 | **Cloud**         | `https://api.twenty.com` |
 | **Auto-ospitato** | `https://{your-domain}`  |
 
-## OAuth vs Chiavi API
+## OAuth vs Chiavi API {#oauth-vs-api-keys}
 
 |                         | API Keys                                | OAuth                                    |
 | ----------------------- | --------------------------------------- | ---------------------------------------- |

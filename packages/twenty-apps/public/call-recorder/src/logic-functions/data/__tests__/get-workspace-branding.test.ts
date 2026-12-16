@@ -35,6 +35,31 @@ describe('getWorkspaceBranding', () => {
     });
   });
 
+  it('drops invisible characters and composes accents in the workspace name', async () => {
+    metadataQueryMock.mockResolvedValue({
+      currentWorkspace: {
+        logo: null,
+        displayName: '\u{200B}Cafe\u{301} Acme™\u{FE0F}',
+      },
+    });
+
+    expect(await getWorkspaceBranding()).toEqual({
+      logo: undefined,
+      displayName: 'Café Acme™',
+    });
+  });
+
+  it('reads a workspace name made only of invisible characters as no name', async () => {
+    metadataQueryMock.mockResolvedValue({
+      currentWorkspace: { logo: null, displayName: '\u{200B}\u{2060}\u{FE0F}' },
+    });
+
+    expect(await getWorkspaceBranding()).toEqual({
+      logo: undefined,
+      displayName: undefined,
+    });
+  });
+
   it('keeps the workspace name when the logo download throws', async () => {
     metadataQueryMock.mockResolvedValue({
       currentWorkspace: {

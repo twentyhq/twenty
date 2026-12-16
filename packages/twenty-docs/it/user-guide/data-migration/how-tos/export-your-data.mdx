@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Esporta i dati del tuo spazio di lavoro in CSV per backup, reportistica o migrazione.
 
@@ -18,9 +18,9 @@ Esporta i dati del tuo spazio di lavoro in CSV per backup, reportistica o migraz
 * **Migrazione** — sposta i dati in un altro sistema
 * **Aggiornamenti massivi** — esporta, modifica e reimporta per aggiornare i record
 
-## Cosa devi sapere
+## Cosa devi sapere {#what-you-need-to-know}
 
-### Limiti di esportazione
+### Limiti di esportazione {#export-limits}
 
 * Un'esportazione si interrompe se il file supera **1 GB** o richiede più di **un'ora** per essere generato
 * Vengono esportate solo le **colonne visibili**
@@ -28,11 +28,11 @@ Esporta i dati del tuo spazio di lavoro in CSV per backup, reportistica o migraz
 
 <Note>Per esportazioni molto grandi, usa i filtri per esportare a lotti oppure usa le [API](/it/developers/extend/api).</Note>
 
-### Permessi
+### Permessi {#permissions}
 
 Hai bisogno dell'autorizzazione **"Esporta CSV"** per esportare i dati. Contatta l'amministratore del tuo spazio di lavoro se non hai questa opzione.
 
-## Passaggio 1: Vai all'oggetto
+## Passaggio 1: Vai all'oggetto {#step-1-navigate-to-the-object}
 
 Vai all'oggetto che vuoi esportare:
 
@@ -41,17 +41,17 @@ Vai all'oggetto che vuoi esportare:
 * **Opportunità** — per le trattative
 * **Oggetti personalizzati** — qualsiasi oggetto che hai creato
 
-## Passaggio 2: Configura la tua vista
+## Passaggio 2: Configura la tua vista {#step-2-configure-your-view}
 
 **Importante:** L'esportazione include solo ciò che è visibile nella vista corrente.
 
-### Aggiungi/Rimuovi colonne
+### Aggiungi/Rimuovi colonne {#add/remove-columns}
 
 1. Fai clic su **Opzioni → Campi** (oppure sul **+** alla fine delle colonne)
 2. Seleziona i campi che vuoi esportare
 3. Deseleziona i campi di cui non hai bisogno
 
-### Filtra i record (opzionale)
+### Filtra i record (opzionale) {#filter-records-optional}
 
 Se ti serve solo un sottoinsieme di dati:
 
@@ -59,21 +59,21 @@ Se ti serve solo un sottoinsieme di dati:
 2. Aggiungi condizioni di filtro (es., "Data di creazione > 1 gennaio 2024")
 3. Verranno esportati solo i record corrispondenti
 
-### Ordina i record (opzionale)
+### Ordina i record (opzionale) {#sort-records-optional}
 
 1. Fai clic sull'intestazione di una colonna per ordinare
 2. L'esportazione seguirà il tuo ordinamento
 
 <Note>**Crea una vista dedicata all'esportazione.** Salva una vista configurata specificamente per le esportazioni così da non dover riconfigurare ogni volta.</Note>
 
-## Passaggio 3: Esporta i dati
+## Passaggio 3: Esporta i dati {#step-3-export-the-data}
 
 1. Fai clic sull'icona **⋮** in alto a destra della tabella
 2. Seleziona **Esporta vista**
 3. Scegli dove salvare il file CSV
 4. Attendi il completamento del download
 
-## Cosa viene esportato
+## Cosa viene esportato {#what-gets-exported}
 
 | Incluso                                     | Non incluso                    |
 | ------------------------------------------- | ------------------------------ |
@@ -83,7 +83,7 @@ Se ti serve solo un sottoinsieme di dati:
 | ID dei record                               | File allegati                  |
 | ID delle relazioni                          | Immagini                       |
 
-### Campi di Relazione
+### Campi di Relazione {#relation-fields}
 
 Gli ID delle relazioni vengono esportati solo sul **lato "many"** di una relazione:
 
@@ -92,9 +92,9 @@ Gli ID delle relazioni vengono esportati solo sul **lato "many"** di una relazio
 
 Ciò significa che puoi usare l'esportazione Persone per reimportare e mantenere il collegamento con l'Azienda, ma dovrai reimportare Persone dopo Aziende per ricreare le relazioni.
 
-## Esportazione per scopi specifici
+## Esportazione per scopi specifici {#exporting-for-specific-purposes}
 
-### Per i backup
+### Per i backup {#for-backups}
 
 1. Crea una vista con **tutti i campi** visibili
 2. Rimuovi tutti i filtri per includere tutti i record
@@ -102,13 +102,13 @@ Ciò significa che puoi usare l'esportazione Persone per reimportare e mantenere
 4. Conserva le esportazioni in una posizione sicura
 5. Imposta un promemoria ricorrente (settimanale/mensile)
 
-### Per la reportistica esterna
+### Per la reportistica esterna {#for-external-reporting}
 
 1. Includi solo i campi necessari all'analisi
 2. Applica filtri per concentrarti sui dati rilevanti
 3. Valuta di ordinare in base al campo che analizzerai
 
-### Per aggiornamenti massivi
+### Per aggiornamenti massivi {#for-bulk-updates}
 
 1. Esporta i record che vuoi aggiornare
 2. Includi l'identificatore univoco (`email`, `domain` o `id`)
@@ -116,7 +116,7 @@ Ciò significa che puoi usare l'esportazione Persone per reimportare e mantenere
 4. Reimporta per aggiornare i record
    Vedi: [Come aggiornare i record esistenti](/it/user-guide/data-migration/how-tos/update-existing-records-via-import)
 
-### Per la migrazione
+### Per la migrazione {#for-migration}
 
 Se stai esportando per migrare a un altro sistema:
 
@@ -124,11 +124,11 @@ Se stai esportando per migrare a un altro sistema:
 2. **Includi i campi ID** — aiutano a mantenere le relazioni
 3. **Documenta le mappature dei campi** — annota come i campi di Twenty corrispondono al tuo sistema di destinazione
 
-## Gestione di set di dati di grandi dimensioni
+## Gestione di set di dati di grandi dimensioni {#handling-large-datasets}
 
 Un'esportazione si interrompe se il file supera 1 GB o richiede più di un'ora. Per set di dati più grandi:
 
-### Opzione 1: Esporta a lotti
+### Opzione 1: Esporta a lotti {#option-1-export-in-batches}
 
 1. Aggiungi un filtro (ad es., intervalli di "Data di creazione")
 2. Esporta il primo lotto
@@ -142,7 +142,7 @@ Un'esportazione si interrompe se il file supera 1 GB o richiede più di un'ora. 
 * Per proprietario (membro del team A, membro del team B...)
 * Per stato (attivo, inattivo...)
 
-### Opzione 2: Usa le API
+### Opzione 2: Usa le API {#option-2-use-the-api}
 
 Le API non hanno un limite di record:
 
@@ -152,9 +152,9 @@ Le API non hanno un limite di record:
 
 Vedi: [Documentazione API](/it/developers/extend/api)
 
-## Suggerimenti e buone pratiche
+## Suggerimenti e buone pratiche {#tips-and-best-practices}
 
-### Crea viste di esportazione
+### Crea viste di esportazione {#create-export-views}
 
 Salva viste configurate specificamente per le esportazioni:
 
@@ -162,7 +162,7 @@ Salva viste configurate specificamente per le esportazioni:
 2. Fai clic su **Salva come nuova vista** (viene visualizzato dopo aver modificato filtri o ordinamenti)
 3. Assegnale il nome "Export - [Scopo]"
 
-### Proteggi le tue esportazioni
+### Proteggi le tue esportazioni {#secure-your-exports}
 
 I file esportati possono contenere dati sensibili:
 
@@ -170,7 +170,7 @@ I file esportati possono contenere dati sensibili:
 * Elimina le esportazioni vecchie quando non sono più necessarie
 * Fai attenzione quando condividi i file di esportazione
 
-### Verifica prima di esportare
+### Verifica prima di esportare {#check-before-exporting}
 
 <Check>Le colonne corrette sono visibili</Check>
 <Check>I filtri sono impostati correttamente (o rimossi per l'esportazione completa)</Check>
@@ -204,7 +204,7 @@ I file esportati possono contenere dati sensibili:
   </Accordion>
 </AccordionGroup>
 
-## Prossimi Passi
+## Prossimi Passi {#next-steps}
 
 * [Come aggiornare i record esistenti](/it/user-guide/data-migration/how-tos/update-existing-records-via-import) — modifica e reimporta la tua esportazione
 * [Come importare i dati tramite API](/it/user-guide/data-migration/how-tos/import-data-via-api) — per set di dati di grandi dimensioni

@@ -1,4 +1,4 @@
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -16,7 +16,7 @@ export const buildFormulaFieldDescriptorsFromFlatEntityMaps = ({
   flatObjectMetadata: FlatObjectMetadata;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
-}): ValidationRuleFieldDescriptor[] =>
+}): ExpressionFieldDescriptor[] =>
   buildFormulaFieldDescriptors({
     flatFieldMetadatas: getFlatFieldsFromFlatObjectMetadata(
       flatObjectMetadata,

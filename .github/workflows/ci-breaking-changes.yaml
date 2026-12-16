@@ -48,7 +48,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
       redis:
-        image: redis
+        image: redis:8
         ports:
           - 6379:6379
       clickhouse:
@@ -468,7 +468,7 @@ jobs:
         if: steps.validate-schemas.outputs.valid == 'true'
         run: |
           echo "=== INSTALLING GRAPHQL INSPECTOR CLI ==="
-          npm install -g @graphql-inspector/cli@7.0.0
+          npm install -g --min-release-age=3 @graphql-inspector/cli@7.0.0
 
           # Removing a field or enum value that was deprecated first is the
           # intended path, so it is reported as dangerous instead of breaking

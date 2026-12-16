@@ -44,9 +44,7 @@ export const SettingsAiUsageTab = () => {
           actions={<OrganizationAdornment />}
         />
         <SettingsEnterpriseFeatureGateCard
-          title={t`Organization feature`}
-          description={t`AI usage analytics is available with an Organization key.`}
-          buttonTitle={t`Activate`}
+          description={t`Upgrade to Organization to track AI usage.`}
         />
       </Section.Root>
     );

@@ -5,7 +5,7 @@ import {
   compositeTypeDefinitions,
   FieldMetadataType,
 } from 'twenty-shared/types';
-import { VALIDATION_RULE_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
+import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -177,7 +177,7 @@ const buildPreviousValueEditorField = (
 
   return {
     ...field,
-    path: `${VALIDATION_RULE_PREVIOUS_VARIABLE_NAME}.${field.path}`,
+    path: `${EXPRESSION_PREVIOUS_VARIABLE_NAME}.${field.path}`,
     parentLabel: isDefined(field.parentLabel)
       ? `${previousLabel} › ${field.parentLabel}`
       : previousLabel,

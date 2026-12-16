@@ -124,7 +124,7 @@ export const resolveDpa = (context: DpaResolveContext): ResolvedDpa => {
     blocks: [...bodyBlocks, ...executionBlocks],
     // Banner only in preview: an executed/signed copy must never also say the DPA does not apply.
     notice:
-      context.isSelfHosted === true && context.mode !== 'signed'
+      context.isSelfHosted && context.mode !== 'signed'
         ? SELF_HOSTED_NOTICE
         : undefined,
   };

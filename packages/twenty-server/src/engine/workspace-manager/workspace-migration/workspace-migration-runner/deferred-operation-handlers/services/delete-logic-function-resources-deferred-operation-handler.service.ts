@@ -12,6 +12,7 @@ import { LOGIC_FUNCTION_DRIVER_FACTORY_TOKEN } from 'src/engine/core-modules/log
 import { getLogicFunctionSubfolderForFromSource } from 'src/engine/metadata-modules/logic-function/utils/get-logic-function-subfolder-for-from-source';
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
 import { type DeferredWorkspaceOperationHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/interfaces/deferred-workspace-operation-handler.interface';
+import { type DeferredWorkspaceOperationOutcome } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-outcome.type';
 import { type DeferredWorkspaceOperationExecutionArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-execution-args.type';
 import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
 
@@ -34,7 +35,7 @@ export class DeleteLogicFunctionResourcesDeferredOperationHandlerService impleme
     payload: { flatLogicFunction },
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'delete_logicFunctionResources'>
-  >): Promise<void> {
+  >): Promise<DeferredWorkspaceOperationOutcome> {
     const results = await Promise.allSettled([
       this.fileStorageService.deleteFolder({
         workspaceId,
@@ -68,5 +69,7 @@ export class DeleteLogicFunctionResourcesDeferredOperationHandlerService impleme
     if (isDefined(failure)) {
       throw failure.reason;
     }
+
+    return 'completed';
   }
 }

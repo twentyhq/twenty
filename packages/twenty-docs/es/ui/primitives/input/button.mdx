@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ButtonReference from '/snippets/ui/generated/input/button.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Usa `Button` para una acción y proporciona su etiqueta visible como elementos secundarios. Usa [IconButton](/es/ui/components/input/icon-button) para controles de solo icono, con un nombre accesible de `aria-label` o `aria-labelledby`.
 
@@ -18,7 +18,7 @@ Ambos comparten las props nativas, las refs, el estado y el comportamiento de re
 
 <StoryEmbed title="Visualización del botón" storyId="ui-input-button-button--display" height={100} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -26,7 +26,7 @@ import { Button } from 'twenty-ui/primitives/input';
 export const SaveChanges = () => <Button>Save changes</Button>;
 ```
 
-## Apariencia
+## Apariencia {#appearance}
 
 Compare las variantes, los colores semánticos, los tamaños y los estados comunes por separado. Cada grupo cambia una opción y mantiene fijas las demás.
 
@@ -72,7 +72,7 @@ Su aplicación controla el formato del progreso y la etiqueta traducida. Pase la
 
 <StoryEmbed title="Carga del botón al final" storyId="ui-input-button-button--loading-at-end" height={100} />
 
-## Propiedad del estado
+## Propiedad del estado {#state-ownership}
 
 `Button` activa una acción y no administra un valor seleccionado, por lo que no tiene un modo de selección controlado ni no controlado. Su prop nativa `value` proporciona datos de formulario, no estado de selección.
 
@@ -114,7 +114,7 @@ export const SaveRecord = ({ onSave }: SaveRecordProps) => {
 
 La aplicación inicia y desactiva la carga alrededor de la operación de guardado. El botón impide la activación durante la carga y vuelve a estar disponible cuando finaliza la operación, incluso después de un error. `MainButton` y `LightButton` usan el mismo modelo de estado.
 
-## Activadores de ventanas emergentes
+## Activadores de ventanas emergentes {#popup-triggers}
 
 Componga un activador de ventana emergente con `Button`, `LightButton` u otro contenedor de Button mediante `render`. El activador proporciona `data-popup-open`, por lo que el botón mantiene su fondo al pasar el cursor mientras la ventana emergente está abierta y usa su fondo activo al pasar el cursor o al presionarlo. Cada variante y color mantiene su propia paleta. Los fondos de los enlaces permanecen transparentes y los botones deshabilitados o en carga conservan su apariencia deshabilitada. Los botones con `aria-pressed="true"` conservan su estilo de alternancia existente. El estado emergente no establece `aria-pressed` ni representa un valor seleccionado.
 
@@ -139,7 +139,7 @@ export const DetailsPopup = () => (
 );
 ```
 
-## Próximas Funcionalidades
+## Próximas Funcionalidades {#upcoming-features}
 
 Tu aplicación controla la disponibilidad de la funcionalidad y su etiqueta. Compón un botón deshabilitado con `Badge` como elementos secundarios para que la etiqueta siga formando parte del nombre accesible del botón. Proporciona texto localizado desde tu aplicación.
 
@@ -167,7 +167,7 @@ export const UpcomingAction = () => (
 
 Esta composición también funciona con `MainButton` y `LightButton`. Reemplaza las props `soon` y `soonLabel` eliminadas.
 
-## Iconos animados.
+## Iconos animados. {#animated-icons}
 
 Combina `Button` con `AnimatedIconCrossfade` para cambiar su icono cuando cambie el estado de la aplicación. Pasa el elemento animado a `startIcon` y la etiqueta como elementos secundarios.
 
@@ -203,7 +203,7 @@ Cuando un icono es en sí mismo una acción, usa `IconButton` o `LightIconButton
 
 <StoryEmbed title="Botón con un icono animado" storyId="ui-components-layout-animatediconcrossfade--display" height={100} />
 
-## Enlaces y formularios
+## Enlaces y formularios {#links-and-forms}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -240,11 +240,11 @@ Para un `\<button>` nativo personalizado, mantén `nativeButton` en true. Para u
 
 Los botones usan de forma predeterminada `type="button"`. Establece explícitamente `type="submit"` o `type="reset"` para los formularios. Los atributos nativos, los controladores de eventos, los detalles de eventos y las refs llegan a la raíz representada. Una ref recibe el botón, ancla o elemento raíz personalizado real. Los controladores de teclado conservan los métodos de eventos de Base UI, incluido `preventBaseUIHandler()` para cancelar su acción de teclado integrada. La devolución de llamada de renderizado de Base UI recibe tanto las props raíz como el estado deshabilitado actual; propaga las props en tu raíz para conservar el comportamiento de composición.
 
-## Valores predeterminados del grupo
+## Valores predeterminados del grupo {#group-defaults}
 
 [ButtonGroup](/es/ui/primitives/input/button-group) proporciona una variante, color y tamaño compartidos. Una prop explícita en un elemento secundario tiene prioridad sobre el valor predeterminado del grupo. Cuando ninguno establece una prop, se aplica el valor predeterminado del componente.
 
-## Migración desde ClickToActionLink
+## Migración desde ClickToActionLink {#migration-from-clicktoactionlink}
 
 Importa `Button` desde `twenty-ui/primitives/input` y reemplaza `ClickToActionLink` por `Button variant="link"`. Conserva `href`, `target` y `rel` para la navegación. Las acciones sin `href` ahora muestran un botón nativo con activación mediante teclado. Los atributos, eventos y refs nativos se transfieren al elemento raíz.
 

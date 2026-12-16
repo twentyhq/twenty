@@ -29,7 +29,8 @@ export const useIsRecordCalendarCardDragDisabled = (recordId: string) => {
   );
 
   const calendarFieldIsReadOnly =
-    calendarFieldMetadataItem?.isUIEditable === false ||
+    (isDefined(calendarFieldMetadataItem?.isUIEditable) &&
+      !calendarFieldMetadataItem?.isUIEditable) ||
     (isDefined(calendarFieldMetadataItem) &&
       !getFieldPermissions({
         objectPermissions,

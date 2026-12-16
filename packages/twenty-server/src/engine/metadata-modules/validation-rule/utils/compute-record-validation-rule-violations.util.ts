@@ -2,11 +2,11 @@
 
 import {
   type ObjectRecord,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
   createValidationRuleEvaluator,
-  printValidationRuleExpression,
+  printStoredExpressionTree,
 } from 'twenty-shared/utils';
 
 import { type FlatValidationRule } from 'src/engine/metadata-modules/flat-validation-rule/types/flat-validation-rule.type';
@@ -31,7 +31,7 @@ export const computeRecordValidationRuleViolations = ({
     FlatValidationRule,
     'id' | 'tree' | 'message' | 'errorFieldMetadataId'
   >[];
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   now: string;
   inputIndexByRecordId: Map<string, number>;
   previousRecordById?: Map<string, ObjectRecord>;
@@ -44,8 +44,7 @@ export const computeRecordValidationRuleViolations = ({
     validationRule,
     evaluate: createValidationRuleEvaluator({
       expression:
-        printValidationRuleExpression({ tree: validationRule.tree, fields }) ??
-        '',
+        printStoredExpressionTree({ tree: validationRule.tree, fields }) ?? '',
       fields,
     }),
   }));

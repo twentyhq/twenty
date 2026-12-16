@@ -1,4 +1,4 @@
-import { getAgentChatPreviewPlainText } from 'twenty-shared/ai';
+import { getInboxReferencePreviewText } from 'twenty-shared/ai';
 import { t } from '@lingui/core/macro';
 import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
 
@@ -20,8 +20,8 @@ export const getAiChatThreadPreviewText = ({
   currentWorkspaceMemberId: string | undefined;
   assistantDisplayName: string;
 }): string | null => {
-  const text = getAgentChatPreviewPlainText({
-    markdown: thread.lastMessageText ?? '',
+  const text = getInboxReferencePreviewText({
+    text: thread.lastMessageText ?? '',
     assistantDisplayName,
   });
 

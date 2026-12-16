@@ -1,3 +1,4 @@
+import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
 import { getSettingsAiTabs } from '@/settings/ai/utils/getSettingsAiTabs';
 import { SettingsAiWorkspaceAssistantSection } from '~/pages/settings/ai/components/SettingsAiWorkspaceAssistantSection';
@@ -42,6 +43,7 @@ const SETTINGS_AI_HERO_INSTANCE_ID_PREFIX = 'settings-ai-hero';
 
 export const SettingsAI = () => {
   const { t } = useLingui();
+  const pageLabel = t(SETTINGS_AI_PAGE.label);
   const { handleCreateTool, isCreatingTool } = useCreateTool();
   const canReadSystemPrompts = useHasPermissionFlag(PermissionFlagType.AI);
   const isInboxEnabled = useIsFeatureEnabled(
@@ -86,7 +88,7 @@ export const SettingsAI = () => {
 
   return (
     <SettingsPageLayout
-      title={t`AI`}
+      title={pageLabel}
       secondaryBar={secondaryBar}
       actionButton={
         isSkillsTab ? (
@@ -113,7 +115,7 @@ export const SettingsAI = () => {
           children: t`Workspace`,
           href: getSettingsPath(SettingsPath.General),
         },
-        { children: t`AI` },
+        { children: pageLabel },
       ]}
     >
       <SettingsPageContainer>

@@ -6,7 +6,7 @@ description: Aflați despre acțiunile disponibile în fluxurile de lucru Twenty
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Despre acțiuni
+## Despre acțiuni {#about-actions}
 
 Acțiunile definesc ce se întâmplă după declanșarea unui trigger. Puteți înlănțui mai multe acțiuni pentru a construi automatizări complexe.
 
@@ -16,11 +16,11 @@ Acțiunile definesc ce se întâmplă după declanșarea unui trigger. Puteți �
 * Dați fiecărei acțiuni un nume descriptiv pentru o mentenanță mai ușoară
 </Tip>
 
-## Acțiuni asupra înregistrărilor
+## Acțiuni asupra înregistrărilor {#record-actions}
 
 <img src="/images/user-guide/workflows/workflow_actions.png" style={{width:'100%'}} />
 
-### Creează înregistrare
+### Creează înregistrare {#create-record}
 
 Adaugă o nouă înregistrare la un obiect selectat.
 
@@ -32,7 +32,7 @@ Adaugă o nouă înregistrare la un obiect selectat.
 
 **Output**: Datele noii înregistrări create sunt disponibile pentru utilizare în pașii următori.
 
-### Actualizați Înregistrarea
+### Actualizați Înregistrarea {#update-record}
 
 Modifică o înregistrare existentă într-un obiect selectat.
 
@@ -48,7 +48,7 @@ Modifică o înregistrare existentă într-un obiect selectat.
 
 **Output**: Datele înregistrării actualizate sunt disponibile pentru utilizare în pașii următori.
 
-### Ștergeți Înregistrarea
+### Ștergeți Înregistrarea {#delete-record}
 
 Îndepărtează o înregistrare dintr-un obiect selectat.
 
@@ -59,7 +59,7 @@ Modifică o înregistrare existentă într-un obiect selectat.
 
 **Output**: Datele înregistrării șterse rămân disponibile pentru utilizare în pașii următori.
 
-### Căutați Înregistrări
+### Căutați Înregistrări {#search-records}
 
 Găsește înregistrări într-un obiect selectat folosind condițiile de filtrare.
 
@@ -77,7 +77,7 @@ Găsește înregistrări într-un obiect selectat folosind condițiile de filtra
 
 **Cea mai bună practică**: Utilizați [ramuri](/ro/user-guide/workflows/capabilities/workflow-branches) după Search Records pentru a gestiona scenariile "găsit" vs "ne-găsit".
 
-### Creați sau actualizați înregistrarea
+### Creați sau actualizați înregistrarea {#create-or-update-record}
 
 Creează o înregistrare nouă sau actualizează una existentă pe baza criteriilor de potrivire. Este util când nu sunteți sigur dacă o înregistrare există deja.
 
@@ -105,7 +105,7 @@ Creează o înregistrare nouă sau actualizează una existentă pe baza criterii
 
 **Output**: Datele înregistrării create sau actualizate sunt disponibile pentru utilizare în pașii următori.
 
-### Selectare înregistrare.
+### Selectare înregistrare. {#pick-record}
 
 Selectează o singură înregistrare dintr-o listă de candidați, folosind o strategie de distribuire. Util pentru atribuirea unui client potențial primit unui reprezentant sau pentru distribuirea înregistrărilor între un set de proprietari.
 
@@ -133,7 +133,7 @@ Incarcarea echilibrata contine fiecare inregistrare legata pe acel domeniu, indi
 
 **Output**: Înregistrarea selectată este disponibilă pentru utilizare în pașii următori.
 
-## Acțiuni de flux
+## Acțiuni de flux {#flow-actions}
 
 ### Iterator
 
@@ -153,7 +153,7 @@ Incarcarea echilibrata contine fiecare inregistrare legata pe acel domeniu, indi
 
 <VimeoEmbed videoId="1146577247" title="Demonstrație video" />
 
-### Filtru
+### Filtru {#filter}
 
 Filtrează înregistrările pe baza condițiilor specificate, permițând trecerea doar a înregistrărilor care îndeplinesc criteriile.
 
@@ -168,7 +168,7 @@ Filtrează înregistrările pe baza condițiilor specificate, permițând trecer
 2. Operatorul `IS` poate fi utilizat cu câmpuri numerice. Se comportă ca un `EQUAL`.
 </Note>
 
-### Întârziere
+### Întârziere {#delay}
 
 Pauzează execuția fluxului de lucru pentru o durată specificată sau până la o anumită dată/oră.
 
@@ -205,9 +205,9 @@ Data programată nu poate fi în trecut. Dacă este utilizat un câmp de tip dat
 * Se consumă **0.0001 credit ($0.0001)** la executarea nodului Delay, la fel ca pentru un pas standard al fluxului de lucru, indiferent de durată
 * **Nu se consumă credite** în timpul așteptării — o întârziere de 5 minute costă la fel ca o întârziere de 5 zile
 
-## Acțiuni de comunicare
+## Acțiuni de comunicare {#communication-actions}
 
-### Trimite email
+### Trimite email {#send-email}
 
 Trimite un email din fluxul dumneavoastră de lucru. Este excelent pentru emailuri de grup bazate pe șabloane. Emailurile vor arăta ca cele pe care le trimiteți din căsuța de e-mail.
 Nu este potrivit pentru newsletter-uri (care necesită formatare mai bogată) sau secvențe automate de e-mail.
@@ -232,7 +232,7 @@ Pentru toți pașii următori, puteți face referire la variabile din pașii ant
 Adăugarea semnăturilor HTML nu este posibilă în acest moment.
 </Note>
 
-### Ciornă de email
+### Ciornă de email {#draft-email}
 
 Creează o schiță de e-mail în loc să o trimiți. Aceeași configurație ca Trimite e-mail, dar mesajul este salvat în dosarul de ciorne al cutiei poștale conectate pentru revizuire manuală și trimitere, în loc să iasă automat.
 
@@ -244,7 +244,7 @@ Ciornele au nevoie de acces suplimentar la Google sau Microsoft mailbox. Dacă p
 
 **Caz de utilizare**: e-mailuri generate de AI sau de fluxuri de lucru, pe care doriți ca o persoană să le revizuiască înainte de a fi trimise.
 
-### Creați eveniment în calendar
+### Creați eveniment în calendar {#create-calendar-event}
 
 Creează un eveniment într-un calendar conectat.
 
@@ -260,7 +260,7 @@ Creează un eveniment într-un calendar conectat.
 
 **Output**: Datele evenimentului creat sunt disponibile pentru utilizare în pașii următori.
 
-### Formular
+### Formular {#form}
 
 Deschide un formular pentru persoana care inițiază fluxul de lucru, pentru a colecta informații pe loc. Răspunsurile pot fi apoi folosite în pașii următori pentru a crea înregistrări, a trimite emailuri sau a executa orice altă acțiune pe baza datelor introduse.
 
@@ -292,9 +292,9 @@ Câmpurile nu pot fi făcute obligatorii.
 
 <VimeoEmbed videoId="1147277989" title="Demonstrație video" />
 
-## Acțiuni de integrare
+## Acțiuni de integrare {#integration-actions}
 
-### Cod
+### Cod {#code}
 
 Rulați JavaScript personalizat în cadrul fluxului dumneavoastră de lucru.
 
@@ -322,7 +322,7 @@ Dacă trebuie să utilizați chei API externe în codul dvs., trebuie să le int
 Faceți clic pe pictograma pătrată din dreapta sus a editorului de cod pentru a-l afișa pe tot ecranul — util, deoarece lățimea implicită a editorului este limitată.
 </Tip>
 
-#### Reutilizarea unei funcții logice între workflow-uri
+#### Reutilizarea unei funcții logice între workflow-uri {#reusing-a-logic-function-across-workflows}
 
 Acțiunea de cod inline este excelentă pentru logică ad-hoc, dar codul pe care îl conține aparține acelui singur pas. Când vrei să partajezi aceeași logică între mai multe workflow-uri — sau să o menții ca sursă versionată într-o aplicație — definește o **funcție logică reutilizabilă** în loc să copiezi și să lipești cod în fiecare acțiune de cod.
 
@@ -341,7 +341,7 @@ Ambele rulează pe același runtime pentru funcții logice, astfel încât o ac�
 Pentru documentația destinată dezvoltatorilor privind definirea funcțiilor logice și expunerea lor în constructorul de workflow, consultă [Logic Functions](/ro/developers/extend/apps/logic/logic-functions) — în special secțiunea **Exposing a function as an AI tool or workflow action** și `workflowActionTriggerSettings`.
 </Tip>
 
-### Solicitare HTTP
+### Solicitare HTTP {#http-request}
 
 Trimite o cerere la un API extern ca parte a fluxului dumneavoastră de lucru.
 
@@ -356,9 +356,9 @@ Trimite o cerere la un API extern ca parte a fluxului dumneavoastră de lucru.
 
 **Limite**: solicitarea eșuează dacă durează mai mult de 30 de secunde sau dacă corpul solicitării ori al răspunsului este mai mare de 10 MB.
 
-## Acțiuni AI
+## Acțiuni AI {#ai-actions}
 
-### Agent AI
+### Agent AI {#ai-agent}
 
 Rulează un agent AI în cadrul fluxului dvs. de lucru pentru a efectua sarcini inteligente.
 
@@ -386,7 +386,7 @@ Acțiunile agentului AI consumă credite ale fluxului de lucru în funcție de m
 Pașii AI respectă permisiunile. Un pas **Generate** poate accesa doar ceea ce acordă fila **Permisiuni**; un agent se execută cu rolul agentului său. Consultați [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions) pentru detalii.
 </Note>
 
-### Clasificare
+### Clasificare {#classify}
 
 Solicită unui model AI să răspundă la una sau mai multe întrebări structurate despre datele din pașii anteriori — de exemplu, pentru evaluarea unui client potențial sau categorizarea unui mesaj primit. Spre deosebire de AI Agent, Clasificare returnează întotdeauna o valoare în formatul definit de dvs., astfel încât este potrivită pentru dirijarea deterministă a ramificațiilor.
 

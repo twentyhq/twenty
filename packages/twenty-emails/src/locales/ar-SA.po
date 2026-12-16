@@ -246,8 +246,8 @@ msgstr "تم تحديث كلمة المرور"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "أعد تفعيلها خلال {remainingDays} {dayOrDays} القادمة، وستُتابع عملك تمامًا من حيث توقفت، مع بقاء كل سجل وعرض وإعداد في مكانه."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "أعِد تفعيلها خلال {remainingDays, plural, zero {# يوم} one {# يوم} two {# يومين} few {# أيام} many {# يومًا} other {# يوم}} القادمة، وستتابع تمامًا من حيث توقفت، مع بقاء كل سجل وعرض وإعداد في مكانه."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

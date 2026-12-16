@@ -8,6 +8,7 @@ import { TEAMS_CONNECTOR_RETRY_MAX_TOTAL_WAIT_MS } from 'src/features/chat/logic
 import { TEAMS_CONNECTOR_RETRYABLE_STATUSES } from 'src/features/chat/logic-functions/constants/teams-connector-retryable-statuses';
 import { type TeamsActivity } from 'src/features/chat/logic-functions/types/teams-activity.type';
 import { TeamsConnectorRequestError } from 'src/features/chat/logic-functions/types/teams-connector-request-error';
+import { type TeamsConversationParameters } from 'src/features/chat/logic-functions/types/teams-conversation-parameters.type';
 import { getTeamsConnectorRetryDelayMs } from 'src/features/chat/logic-functions/utils/get-teams-connector-retry-delay-ms';
 import { isTeamsConnectorServiceUrl } from 'src/features/chat/logic-functions/utils/is-teams-connector-service-url';
 import { normalizeTeamsServiceUrl } from 'src/features/chat/logic-functions/utils/normalize-teams-service-url';
@@ -25,7 +26,7 @@ export const requestTeamsConnector = async ({
   path: string;
   method: 'GET' | 'POST' | 'PUT' | 'DELETE';
   accessToken: string;
-  body?: TeamsActivity;
+  body?: TeamsActivity | TeamsConversationParameters;
   retryAbortSignal?: AbortSignal;
 }): Promise<string> => {
   const normalizedServiceUrl = normalizeTeamsServiceUrl(serviceUrl);

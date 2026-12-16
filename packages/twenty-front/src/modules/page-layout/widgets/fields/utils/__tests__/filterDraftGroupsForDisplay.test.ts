@@ -15,6 +15,7 @@ const makeGroup = (
   name: 'Group',
   position: 0,
   isVisible: true,
+  isCollapsedByDefault: false,
   fields: [],
   ...overrides,
 });

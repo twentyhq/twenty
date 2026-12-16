@@ -140,6 +140,10 @@ const buildRemovedOccurrences = (
     return [];
   }
 
+  const description = stripRestrictedFieldValue(
+    calendarEvent.description ?? undefined,
+  );
+
   return [
     {
       calendarEventId: calendarEvent.id,
@@ -150,10 +154,9 @@ const buildRemovedOccurrences = (
           location: stripRestrictedFieldValue(
             calendarEvent.location ?? undefined,
           ),
-          description: stripRestrictedFieldValue(
-            calendarEvent.description ?? undefined,
-          ),
+          description,
         }),
+        description,
         iCalUid: calendarEvent.iCalUid ?? undefined,
         startsAt: calendarEvent.startsAt ?? undefined,
       }),

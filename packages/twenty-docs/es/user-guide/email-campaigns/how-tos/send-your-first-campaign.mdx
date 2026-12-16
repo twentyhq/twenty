@@ -5,7 +5,7 @@ description: Crea tu lista, escribe el correo electrónico, pruébalo y, a conti
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Empieza con una lista de personas que esperan recibir noticias tuyas. Escribe el correo electrónico, envíate una prueba y, a continuación, envíalo ahora o prográmalo para más tarde.
 
@@ -15,7 +15,7 @@ Empieza con una lista de personas que esperan recibir noticias tuyas. Escribe el
   IA.
 </Tip>
 
-## Antes de empezar
+## Antes de empezar {#before-you-start}
 
 Antes de empezar, asegúrate de tener lo siguiente:
 
@@ -23,7 +23,7 @@ Antes de empezar, asegúrate de tener lo siguiente:
 * El permiso de **configuración del espacio de trabajo** para probar, programar y enviar campañas.
 * **Créditos de correo electrónico** si usas Twenty Cloud. Cada correo electrónico enviado utiliza créditos. Consulta [Créditos](/es/user-guide/billing/capabilities/credits).
 
-## Parte 1: Crea una lista
+## Parte 1: Crea una lista {#part-1-build-a-list}
 
 Crea una lista de las personas que deben recibir este correo electrónico.
 
@@ -40,7 +40,7 @@ También puedes añadir una persona desde su registro con el campo **Listas**.
   dirección y a las personas que cancelaron la suscripción, tuvieron un rebote o marcaron como spam.
 </Note>
 
-## Parte 2: Crea la campaña
+## Parte 2: Crea la campaña {#part-2-create-the-campaign}
 
 1. Pulsa `Cmd+K` y elige **Redactar campaña**, o abre **Campañas** y haz clic en **Nueva campaña**.
 2. Asigna un nombre a la campaña. Solo tu equipo ve este nombre.
@@ -52,14 +52,14 @@ También puedes añadir una persona desde su registro con el campo **Listas**.
 
 <img src="/images/user-guide/email-campaigns/campaign-composer.png" style={{ width: '100%' }} />
 
-## Parte 3: Escribe el correo electrónico
+## Parte 3: Escribe el correo electrónico {#part-3-write-the-email}
 
 Escribe tu correo electrónico en el editor situado debajo del asunto. Twenty guarda el borrador mientras avanzas.
 
 * Escribe `/` para ver los comandos o usa la barra lateral izquierda para añadir **Texto**, **Imagen**, **Bloques** y **Variables**.
 * Los **Bloques** incluyen **Sección**, **2 columnas**, **3 columnas**, **Botón**, **Divisor**, **Imagen** y **HTML**, para pegar tu propio HTML.
 
-### Personaliza con variables
+### Personaliza con variables {#personalize-with-variables}
 
 Las variables se reemplazan por los datos de cada persona cuando se envía la campaña. Inserta una desde **Variables** o escríbela entre llaves dobles:
 
@@ -84,7 +84,7 @@ Por ejemplo, `Hi {{name.firstName}},` se convierte en `Hi Ana,` para Ana.
 
 Twenty no añade la dirección postal de tu empresa. Añádela al final del correo electrónico; la legislación de EE. UU. la exige en los correos electrónicos de marketing.
 
-## Parte 4: Envía una prueba
+## Parte 4: Envía una prueba {#part-4-send-a-test}
 
 1. Haz clic en **Prueba** en la parte superior de la campaña, o pulsa `Cmd+K` y elige **Enviar correo electrónico de prueba**.
 2. En **Destinatario**, escribe tu propia dirección.
@@ -99,7 +99,7 @@ Revisa el diseño, los enlaces y el remitente en tu bandeja de entrada, tanto en
   específica. Tu espacio de trabajo puede enviar tres correos electrónicos de prueba al día.
 </Note>
 
-## Parte 5: Envía o programa
+## Parte 5: Envía o programa {#part-5-send-or-schedule}
 
 1. Haz clic en **Enviar** en la parte superior de la campaña, o pulsa `Cmd+K` y elige **Enviar campaña**.
 2. Revisa el resumen. **Destinatarios** muestra cuántas personas recibirán el correo electrónico y por qué se omite a otras, por ejemplo, porque no tienen dirección de correo electrónico o se han dado de baja.
@@ -122,7 +122,7 @@ Tu espacio de trabajo puede enviar hasta 1000 correos electrónicos de campaña 
   **Borrador** en lugar de enviarse.
 </Note>
 
-## Después de enviar
+## Después de enviar {#after-you-send}
 
 El **Estado** de la campaña te indica en qué punto se encuentra:
 
@@ -143,14 +143,14 @@ La pestaña **Inicio** muestra los recuentos de enviados, entregados, rebotados,
 
 Para enviar una campaña similar más adelante, haz clic en **Duplicar**. Twenty copia el correo electrónico, la lista y la configuración en un nuevo borrador.
 
-### Cancelar una campaña
+### Cancelar una campaña {#cancel-a-campaign}
 
 Haz clic en **Cancelar** en la parte superior de la campaña, o pulsa `Cmd+K` y elige **Cancelar campaña**:
 
 * **Programado**: aún no se ha enviado nada. Confirma con **Cancelar programación de campaña**. La campaña vuelve a los borradores y puedes editarla o programarla de nuevo.
 * **Enviando**: se detienen los correos electrónicos que aún están esperando. No puedes recuperar los correos electrónicos ya enviados.
 
-## Solución de Problemas
+## Solución de Problemas {#troubleshooting}
 
 <Accordion title="El campo De no tiene direcciones">
   **De** muestra tus canales de correo electrónico. Primero crea un canal de correo electrónico y luego verifica

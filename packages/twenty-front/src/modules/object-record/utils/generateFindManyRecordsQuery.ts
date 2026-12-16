@@ -16,6 +16,7 @@ export const generateFindManyRecordsQuery = ({
   recordGqlFields,
   computeReferences,
   cursorDirection,
+  shouldIncludeTotalCount = true,
   objectPermissionsByObjectMetadataId,
 }: {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -23,6 +24,7 @@ export const generateFindManyRecordsQuery = ({
   recordGqlFields?: RecordGqlFields;
   computeReferences?: boolean;
   cursorDirection?: QueryCursorDirection;
+  shouldIncludeTotalCount?: boolean;
   objectPermissionsByObjectMetadataId: Record<string, ObjectRecordsPermissions>;
 }) => {
   const readableRelationsWithArguments = getReadableRelationsWithArguments({
@@ -64,7 +66,7 @@ query FindMany${capitalize(
       startCursor
       endCursor
     }
-    totalCount
+    ${shouldIncludeTotalCount ? 'totalCount' : ''}
   }
 }
 `;

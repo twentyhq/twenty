@@ -1,23 +1,18 @@
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
-import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 
 export const useRecordIndexIdFromCurrentContextStore = () => {
-  const contextStoreCurrentViewId = useAtomComponentStateValue(
-    contextStoreCurrentViewIdComponentState,
-  );
-
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
 
-  const baseRecordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
-    objectMetadataItem.namePlural,
-    contextStoreCurrentViewId || '',
+  const recordIndexIdFromContextStore = useAtomComponentSelectorValue(
+    recordIndexIdFromContextStoreComponentSelector,
   );
 
-  const recordIndexId =
-    useWorkspaceSurfaceScopedComponentInstanceId(baseRecordIndexId);
+  const recordIndexId = useWorkspaceSurfaceScopedComponentInstanceId(
+    recordIndexIdFromContextStore,
+  );
 
   return {
     objectMetadataItem,

@@ -1,13 +1,14 @@
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type WidgetVisibilityContext } from '@/page-layout/types/WidgetVisibilityContext';
 import { filterVisibleWidgets } from '@/page-layout/utils/filterVisibleWidgets';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { evaluateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 
 type GetTabsWithVisibleWidgetsParams = {
   tabs: PageLayoutTab[];
   isEditMode: boolean;
   context: WidgetVisibilityContext;
-  fields?: ValidationRuleFieldDescriptor[];
+  fields?: ExpressionFieldDescriptor[];
 };
 
 export const getTabsWithVisibleWidgets = ({
@@ -22,7 +23,15 @@ export const getTabsWithVisibleWidgets = ({
     return activeTabs;
   }
 
-  const tabsWithFilteredWidgets = activeTabs.map((tab) => ({
+  const tabsAllowedByTheirRule = activeTabs.filter((tab) =>
+    evaluateConditionalEvaluationNode({
+      node: tab.conditionalAvailability,
+      context,
+      fields,
+    }),
+  );
+
+  const tabsWithFilteredWidgets = tabsAllowedByTheirRule.map((tab) => ({
     ...tab,
     widgets: filterVisibleWidgets({ widgets: tab.widgets, context, fields }),
   }));

@@ -98,6 +98,8 @@ export const fromCreateViewFieldInputToFlatViewFieldToCreate = ({
         })
       : null,
     label: normalizeViewFieldLabel(createViewFieldInput.label ?? null),
+    conditionalAvailability:
+      createViewFieldInput.conditionalAvailability ?? null,
     applicationUniversalIdentifier: flatApplication.universalIdentifier,
   };
 };

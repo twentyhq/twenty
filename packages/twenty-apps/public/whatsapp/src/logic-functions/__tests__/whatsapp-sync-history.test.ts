@@ -33,7 +33,7 @@ const HISTORY_KEY = 'whatsapp-history-import:connection-id';
 
 const syncHistory = () =>
   whatsappSyncHistoryHandler(
-    {},
+    { body: {} },
     {
       userWorkspaceId: 'member-user-workspace-id',
     },
@@ -55,6 +55,9 @@ describe('whatsappSyncHistoryHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
+    mocks.kvStore.set('whatsapp-settings:connection-id', {
+      importPolicy: 'CONTACTS_ONLY',
+    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'connection-id',

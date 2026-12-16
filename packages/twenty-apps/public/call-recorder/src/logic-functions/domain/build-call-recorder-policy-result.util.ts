@@ -29,6 +29,7 @@ export const buildCallRecorderPolicyResult = ({
   const realMeetingKey = computeRealMeetingKey({
     calendarEventId: calendarEvent.id,
     conferenceLinkUrl: calendarEvent.conferenceLinkUrl,
+    description: calendarEvent.description,
     iCalUid: calendarEvent.iCalUid,
     startsAt: calendarEvent.startsAt,
   });

@@ -4,11 +4,11 @@ title: Beste Praktiken
 
 Dieses Dokument beschreibt die besten Praktiken, die Sie beim Arbeiten am Frontend beachten sollten.
 
-## Zustandsverwaltung
+## Zustandsverwaltung {#state-management}
 
 React und Jotai übernehmen die Zustandsverwaltung im Code.
 
-### Verwenden Sie Jotai-Atome, um den Zustand zu speichern
+### Verwenden Sie Jotai-Atome, um den Zustand zu speichern {#use-jotai-atoms-to-store-state}
 
 Es ist eine gute Praxis, so viele Atome zu erstellen, wie Sie benötigen, um Ihren Zustand zu speichern.
 
@@ -41,7 +41,7 @@ export const MyComponent = () => {
 }
 ```
 
-### Verwenden Sie `useRef` nicht, um den Zustand zu speichern.
+### Verwenden Sie `useRef` nicht, um den Zustand zu speichern. {#do-not-use-useref-to-store-state}
 
 Vermeiden Sie die Verwendung von `useRef`, um den Zustand zu speichern.
 
@@ -49,7 +49,7 @@ Wenn Sie den Zustand speichern möchten, sollten Sie `useState` oder Jotai-Atome
 
 Sehen Sie sich [an, wie Re-Renderings verwaltet werden können](#managing-re-renders), falls Sie das Gefühl haben, dass Sie `useRef` benötigen, um einige Re-Renderings zu verhindern.
 
-## Re-Renderings verwalten
+## Re-Renderings verwalten {#managing-re-renders}
 
 Re-Renderings können in React schwer zu verwalten sein.
 
@@ -57,7 +57,7 @@ Hier sind einige Regeln, die befolgt werden sollten, um unnötige Re-Renderings 
 
 Beachten Sie, dass Sie **immer** Re-Renderings vermeiden können, indem Sie deren Ursache verstehen.
 
-### Arbeiten Sie auf der Root-Ebene
+### Arbeiten Sie auf der Root-Ebene {#work-at-the-root-level}
 
 Das Vermeiden von Re-Renderings in neuen Funktionen wird jetzt erleichtert, indem sie auf Root-Ebene eliminiert werden.
 
@@ -65,7 +65,7 @@ Die `PageChangeEffect`-Sidecar-Komponente enthält nur einen `useEffect`-Hook, d
 
 Auf diese Weise wissen Sie, dass es nur einen Ort gibt, der ein Re-Rendering auslösen kann.
 
-### Denken Sie immer zweimal nach, bevor Sie `useEffect` in Ihre Codebasis aufnehmen.
+### Denken Sie immer zweimal nach, bevor Sie `useEffect` in Ihre Codebasis aufnehmen. {#always-think-twice-before-adding-useeffect-in-your-codebase}
 
 Re-Renderings werden oft durch unnötige `useEffect`-Verwendungen verursacht.
 
@@ -75,7 +75,7 @@ Es ist in der Regel einfach, die Logik in eine `handleClick` oder `handleChange`
 
 Sie können sie auch in Bibliotheken wie Apollo finden: `onCompleted`, `onError`, usw.
 
-### Verwenden Sie eine Geschwisterkomponente, um `useEffect`- oder Datenabruf-Logik auszulagern.
+### Verwenden Sie eine Geschwisterkomponente, um `useEffect`- oder Datenabruf-Logik auszulagern. {#use-a-sibling-component-to-extract-useeffect-or-data-fetching-logic}
 
 Wenn Sie das Gefühl haben, Ihrer Root-Komponente einen `useEffect` hinzufügen zu müssen, sollten Sie erwägen, ihn in eine Sidecar-Komponente auszulagern.
 
@@ -132,7 +132,7 @@ export const App = () => (
 );
 ```
 
-### Verwenden Sie Atom-Familienzustände und Selektoren
+### Verwenden Sie Atom-Familienzustände und Selektoren {#use-atom-family-states-and-selectors}
 
 Atom-Familienzustände und Selektoren sind eine großartige Möglichkeit, Re-Renders zu vermeiden.
 
@@ -142,7 +142,7 @@ Sie sind nützlich, wenn Sie eine Liste von Elementen speichern müssen.
 
 Vermeiden Sie die Verwendung von `React.memo()`, da es nicht die Ursache für das Re-Rendering löst, sondern stattdessen die Re-Render-Kette unterbricht, was zu unerwartetem Verhalten führen kann und es sehr schwierig macht, den Code zu refaktorisieren.
 
-### Beschränken Sie die Nutzung von `useCallback` oder `useMemo`.
+### Beschränken Sie die Nutzung von `useCallback` oder `useMemo`. {#limit-usecallback-or-usememo-usage}
 
 Oft sind sie nicht erforderlich und machen den Code schwerer zu lesen und zu warten für einen Leistungsgewinn, der kaum wahrnehmbar ist.
 
@@ -160,13 +160,13 @@ Oft sind sie nicht erforderlich und machen den Code schwerer zu lesen und zu war
 
 Stellen Sie sicher, dass Sie alle `console.logs` entfernen, bevor Sie den Code in die Produktion übertragen.
 
-## Namensgebung
+## Namensgebung {#naming}
 
-### Variablenbenennung
+### Variablenbenennung {#variable-naming}
 
 Variablennamen sollten den Zweck oder die Funktion der Variable genau beschreiben.
 
-#### Das Problem mit generischen Namen
+#### Das Problem mit generischen Namen {#the-issue-with-generic-names}
 
 Generische Namen in der Programmierung sind nicht ideal, weil ihnen die Spezifität fehlt, was zu Mehrdeutigkeit und verminderter Lesbarkeit des Codes führt. Solche Namen vermitteln nicht den Zweck der Variablen oder Funktion, was es Entwicklern erschwert, die Absicht des Codes ohne tiefere Untersuchung zu verstehen. Dies kann zu erhöhten Debugging-Zeiten, höherer Fehleranfälligkeit und Schwierigkeiten bei der Wartung und Zusammenarbeit führen. In der Zwischenzeit macht eine beschreibende Namensgebung den Code selbsterklärend und einfacher zu navigieren, was die Codequalität und die Produktivität der Entwickler verbessert.
 
@@ -181,11 +181,11 @@ const [value, setValue] = useState('');
 const [email, setEmail] = useState('');
 ```
 
-#### Einige Wörter, die in Variablennamen zu vermeiden sind
+#### Einige Wörter, die in Variablennamen zu vermeiden sind {#some-words-to-avoid-in-variable-names}
 
 * Dummy
 
-### Ereignis-Handler
+### Ereignis-Handler {#event-handlers}
 
 Ereignis-Handler-Namen sollten mit `handle` beginnen, während `on` als Präfix dient, um Ereignisse in Komponenten-Props zu benennen.
 
@@ -203,7 +203,7 @@ const handleEmailChange = (val: string) => {
 };
 ```
 
-## Optionale Props
+## Optionale Props {#optional-props}
 
 Vermeiden Sie es, den Standardwert für ein optionales Prop zu übergeben.
 
@@ -234,7 +234,7 @@ const Form = () => <EmailField value="username@email.com" disabled={false} />;
 const Form = () => <EmailField value="username@email.com" />;
 ```
 
-## Komponente als Props
+## Komponente als Props {#component-as-props}
 
 Versuchen Sie nach Möglichkeit, nicht instanziierte Komponenten als Props zu übergeben, damit untergeordnete Komponenten selbst entscheiden können, welche Props sie weiterreichen müssen.
 
@@ -257,7 +257,7 @@ const MyComponent = ({ MyIcon }: { MyIcon: IconComponent }) => {
 
 Damit React versteht, dass die Komponente eine Komponente ist, müssen Sie PascalCase verwenden, damit sie später mit `<MyIcon>` instanziiert werden kann.
 
-## Prop Drilling: Beschränken Sie es auf das Nötigste
+## Prop Drilling: Beschränken Sie es auf das Nötigste {#prop-drilling-keep-it-minimal}
 
 Prop Drilling im React-Kontext bezieht sich auf die Praxis, Zustandvariablen und deren Setter durch viele Komponentenebenen zu leiten, auch wenn Zwischenkomponenten sie nicht verwenden. Obwohl es manchmal notwendig ist, kann übermäßiges Prop Drilling zu Folgendem führen:
 
@@ -269,7 +269,7 @@ Prop Drilling im React-Kontext bezieht sich auf die Praxis, Zustandvariablen und
 
 Wenn Sie das Gefühl haben, dass Sie übermäßig Prop Drilling einsetzen, sehen Sie sich die [Best Practices für das Zustandsmanagement](#state-management) an.
 
-## Importe
+## Importe {#imports}
 
 Beim Importieren sollten Sie die vorgesehenen Aliase anstelle der vollständigen oder relativen Pfade verwenden.
 
@@ -303,7 +303,7 @@ import { CatalogDecorator } from '~/testing/decorators/CatalogDecorator';
 import { ComponentDecorator } from 'twenty-ui/testing';
 ```
 
-## Schemavalidierung
+## Schemavalidierung {#schema-validation}
 
 [Zod](https://github.com/colinhacks/zod) ist der Schema-Validator für ungetypte Objekte:
 

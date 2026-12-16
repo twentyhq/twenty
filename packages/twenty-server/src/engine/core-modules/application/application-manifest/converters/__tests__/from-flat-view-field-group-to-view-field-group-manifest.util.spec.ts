@@ -15,6 +15,7 @@ const VIEW_FIELD_GROUP_MANIFEST: Required<ViewFieldGroupManifest> = {
   name: 'Details',
   position: 1,
   isVisible: false,
+  isCollapsedByDefault: true,
 };
 
 const forward = (viewFieldGroupManifest: ViewFieldGroupManifest) =>
@@ -53,6 +54,7 @@ describe('fromFlatViewFieldGroupToViewFieldGroupManifest', () => {
       name: '',
       position: 0,
       isVisible: false,
+      isCollapsedByDefault: true,
       isActive: true,
       isSystemSideEffect: false,
       overrides: null,

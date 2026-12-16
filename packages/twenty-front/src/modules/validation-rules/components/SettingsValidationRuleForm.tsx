@@ -1,13 +1,14 @@
+import { SettingsFormCard } from '@/settings/components/SettingsFormCard';
+import { SettingsPreviewBanner } from '@/settings/components/SettingsPreviewBanner';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { Section } from 'twenty-ui/components/layout';
 import { IconAddressBook } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { Select } from '@/ui/input/components/Select';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ValidationRuleExpressionEditor } from '@/validation-rules/components/ValidationRuleExpressionEditor';
@@ -15,6 +16,7 @@ import { SettingsValidationRuleNameForm } from '@/validation-rules/components/Se
 import { SettingsValidationRulePreview } from '@/validation-rules/components/SettingsValidationRulePreview';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 import { type ValidationRuleFormValues } from '@/validation-rules/types/ValidationRuleFormValues';
+import { getValidationRuleErrorFields } from '@/validation-rules/utils/getValidationRuleErrorFields';
 
 const RECORD_LEVEL_OPTION_VALUE = 'record-level';
 
@@ -27,9 +29,10 @@ const StyledRow = styled.div`
 
 type SettingsValidationRuleFormProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   values: ValidationRuleFormValues;
+  expressionEditorKey: string;
   onChange: (values: ValidationRuleFormValues) => void;
 };
 
@@ -38,6 +41,7 @@ export const SettingsValidationRuleForm = ({
   fields,
   editorFields,
   values,
+  expressionEditorKey,
   onChange,
 }: SettingsValidationRuleFormProps) => {
   const { t } = useLingui();
@@ -49,22 +53,27 @@ export const SettingsValidationRuleForm = ({
       value: RECORD_LEVEL_OPTION_VALUE,
       Icon: IconAddressBook,
     },
-    ...objectMetadataItem.fields
-      .filter(
-        (field) =>
-          !field.isSystem &&
-          (field.isActive || field.id === values.errorFieldMetadataId),
-      )
-      .map((field) => ({
-        label: field.label,
-        value: field.id,
-        Icon: getIcon(field.icon),
-        contextualText: field.isActive ? undefined : t`Deactivated`,
-      })),
+    ...getValidationRuleErrorFields({
+      objectMetadataItem,
+      errorFieldMetadataId: values.errorFieldMetadataId,
+    }).map((field) => ({
+      label: field.label,
+      value: field.id,
+      Icon: getIcon(field.icon),
+      contextualText: field.isActive ? undefined : t`Deactivated`,
+    })),
   ];
 
   return (
     <>
+      <SettingsPreviewBanner isHeightFixed={false}>
+        <SettingsValidationRulePreview
+          objectMetadataItem={objectMetadataItem}
+          fields={fields}
+          editorFields={editorFields}
+          expression={values.expression}
+        />
+      </SettingsPreviewBanner>
       <Section.Root>
         <Section.Header
           title={t`Name and description`}
@@ -77,26 +86,15 @@ export const SettingsValidationRuleForm = ({
           title={t`Condition`}
           description={t`Must be true to save. A write that makes it false is rejected.`}
         />
-        <SettingsPreviewCard
-          isPreviewTitleVisible={false}
-          preview={
-            <SettingsValidationRulePreview
-              objectMetadataItem={objectMetadataItem}
-              fields={fields}
-              editorFields={editorFields}
-              expression={values.expression}
-              message={values.message}
-            />
-          }
-          content={
-            <ValidationRuleExpressionEditor
-              value={values.expression}
-              fields={fields}
-              editorFields={editorFields}
-              onChange={(expression) => onChange({ ...values, expression })}
-            />
-          }
-        />
+        <SettingsFormCard>
+          <ValidationRuleExpressionEditor
+            key={expressionEditorKey}
+            value={values.expression}
+            fields={fields}
+            editorFields={editorFields}
+            onChange={(expression) => onChange({ ...values, expression })}
+          />
+        </SettingsFormCard>
       </Section.Root>
       <Section.Root>
         <Section.Header

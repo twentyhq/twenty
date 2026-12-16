@@ -2,7 +2,7 @@
 
 import {
   type StoredExpressionTree,
-  type ValidationRuleBindings,
+  type ExpressionBindings,
 } from 'twenty-shared/types';
 import {
   Column,
@@ -90,7 +90,7 @@ export class ValidationRuleEntity
     insert: false,
     update: false,
   })
-  bindings: WasRemovedInUpgrade<JsonbProperty<ValidationRuleBindings>>;
+  bindings: WasRemovedInUpgrade<JsonbProperty<ExpressionBindings>>;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_VALIDATION_RULE_TREE_UPGRADE_COMMAND_NAME,

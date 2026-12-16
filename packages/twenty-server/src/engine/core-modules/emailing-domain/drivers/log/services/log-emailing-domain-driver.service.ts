@@ -1,8 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { Repository } from 'typeorm';
 import { v4 } from 'uuid';
 
 import {
@@ -10,7 +8,6 @@ import {
   EmailingDomainDriverExceptionCode,
 } from 'src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception';
 import { RECIPIENT_LINKS_HOSTNAME_PREFIX } from 'src/engine/core-modules/emailing-domain/constants/recipient-links-hostname-prefix.constant';
-import { buildLogDriverUnsubscribeBaseUrl } from 'src/engine/core-modules/emailing-domain/drivers/log/utils/build-log-driver-unsubscribe-base-url.util';
 import {
   type EmailingDomainDriverInterface,
   type EmailingDomainResourceInput,
@@ -22,9 +19,8 @@ import { type EmailingDomainSendEmailBatchResult } from 'src/engine/core-modules
 import { applyReplacementTags } from 'src/engine/core-modules/emailing-domain/utils/apply-replacement-tags.util';
 import { type EmailingDomainSendEmailRequest } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-input.type';
 import { type EmailingDomainSendEmailResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-result.type';
+import { RecipientLinksService } from 'src/engine/core-modules/emailing-domain/services/recipient-links.service';
 import { UnsubscribeContentService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-content.service';
-import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
-import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 const SIMULATED_PROVIDER = { sendLatencyMs: 50, throttleFailureRatio: 0 };
 
@@ -33,10 +29,8 @@ export class LogEmailingDomainDriver implements EmailingDomainDriverInterface {
   private readonly logger = new Logger(LogEmailingDomainDriver.name);
 
   constructor(
-    private readonly twentyConfigService: TwentyConfigService,
+    private readonly recipientLinksService: RecipientLinksService,
     private readonly unsubscribeContentService: UnsubscribeContentService,
-    @InjectRepository(WorkspaceEntity)
-    private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
 
   async assertDomainIsAvailableOrThrow(
@@ -148,9 +142,10 @@ export class LogEmailingDomainDriver implements EmailingDomainDriverInterface {
   ): Promise<EmailingDomainSendEmailResult> {
     await this.simulateProviderCall();
 
-    const unsubscribeBaseUrl = await this.getUnsubscribeBaseUrl(
-      input.workspaceId,
-    );
+    const unsubscribeBaseUrl = await this.recipientLinksService.getBaseUrl({
+      workspaceId: input.workspaceId,
+      fromAddress: input.from,
+    });
     const emailToSend = this.unsubscribeContentService.addTo(
       input,
       unsubscribeBaseUrl,
@@ -188,9 +183,10 @@ export class LogEmailingDomainDriver implements EmailingDomainDriverInterface {
   ): Promise<EmailingDomainSendEmailBatchResult> {
     await this.simulateProviderCall();
 
-    const unsubscribeBaseUrl = await this.getUnsubscribeBaseUrl(
-      input.workspaceId,
-    );
+    const unsubscribeBaseUrl = await this.recipientLinksService.getBaseUrl({
+      workspaceId: input.workspaceId,
+      fromAddress: input.from,
+    });
     const batchToSend = this.unsubscribeContentService.addToBatch(
       input,
       unsubscribeBaseUrl,
@@ -227,25 +223,5 @@ export class LogEmailingDomainDriver implements EmailingDomainDriverInterface {
         };
       }),
     };
-  }
-
-  private async getUnsubscribeBaseUrl(
-    workspaceId: string,
-  ): Promise<string | null> {
-    const workspace = await this.workspaceRepository.findOneBy({
-      id: workspaceId,
-    });
-
-    if (!isNonEmptyString(workspace?.subdomain)) {
-      return null;
-    }
-
-    return buildLogDriverUnsubscribeBaseUrl({
-      serverUrl: this.twentyConfigService.get('SERVER_URL'),
-      isMultiWorkspaceEnabled: this.twentyConfigService.get(
-        'IS_MULTIWORKSPACE_ENABLED',
-      ),
-      subdomain: workspace.subdomain,
-    });
   }
 }

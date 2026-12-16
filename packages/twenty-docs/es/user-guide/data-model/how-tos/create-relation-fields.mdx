@@ -5,7 +5,7 @@ description: Guía paso a paso para conectar objetos con campos de relación.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Los campos de relación conectan registros de distintos objetos—por ejemplo, vinculando Personas con Empresas.
 
@@ -13,7 +13,7 @@ Los campos de relación conectan registros de distintos objetos—por ejemplo, v
 **Los nombres de relación no se pueden cambiar después de la creación** (afectan a la API). Planifica bien los nombres.
 </Note>
 
-## Antes de empezar
+## Antes de empezar {#before-you-start}
 
 Decide:
 
@@ -24,7 +24,7 @@ Decide:
 
 Consulta [Campos de Relación](/es/user-guide/data-model/capabilities/relation-fields) para ver los tipos de relación explicados.
 
-## Pasos
+## Pasos {#steps}
 
 1. Ve a **Configuración → Modelo de datos**
 2. Selecciona el objeto donde quieres la relación (normalmente el lado "muchos")
@@ -35,7 +35,7 @@ Consulta [Campos de Relación](/es/user-guide/data-model/capabilities/relation-f
 7. Introduce nombres de campo para **ambos lados** de la relación
 8. Haga clic en **Guardar**
 
-## Ejemplo: Personas → Empresas
+## Ejemplo: Personas → Empresas {#example-people-→-companies}
 
 * Ve a **Configuración → Modelo de datos → Personas**
 * Añade un campo de Relación
@@ -46,7 +46,7 @@ Consulta [Campos de Relación](/es/user-guide/data-model/capabilities/relation-f
 
 Ahora cada persona puede vincularse a una empresa, y cada empresa muestra a sus personas.
 
-## Desactivando una relación
+## Desactivando una relación {#deactivating-a-relation}
 
 1. Ve a **Ajustes → Modelo de datos → objeto de tu elección**
 2. Encuentre el campo de relación y haga clic en él
@@ -58,7 +58,7 @@ Los enlaces se conservan, pero están ocultos. Vuelve a activar para restaurar.
 **Desactivar una relación no elimina registros.** Sólo se elimina el enlace entre ellos.
 </Note>
 
-## Eliminar una relación
+## Eliminar una relación {#deleting-a-relation}
 
 1. Ve a **Ajustes → Modelo de datos → objeto de tu elección**
 2. Encuentre el campo de relación y haga clic en él
@@ -68,7 +68,7 @@ Los enlaces se conservan, pero están ocultos. Vuelve a activar para restaurar.
 Se aplica sólo a las relaciones personalizadas. Las relaciones estándar sólo pueden desactivarse.
 </Note>
 
-## Relacionado
+## Relacionado {#related}
 
 * [Campos de Relación](/es/user-guide/data-model/capabilities/relation-fields) — tipos y limitaciones
 * [Cómo importar relaciones](/es/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) — importación masiva de registros vinculados

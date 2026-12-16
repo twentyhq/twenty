@@ -17,6 +17,7 @@ const buildCalendarEventInput = (
   endsAt: '2026-01-01T14:00:00.000Z',
   iCalUid: 'ical-uid-1',
   conferenceLinkUrl: 'https://meet.google.com/customer-sync',
+  description: undefined,
   callRecorderPreference: undefined,
   calendarChannelIds: ['calendar-channel-1'],
   participants: [],

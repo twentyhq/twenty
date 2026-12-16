@@ -112,7 +112,7 @@ export const Editable: Story = {
     const page = within(canvasElement.ownerDocument.body);
     await expect(
       page.getByRole('option', { name: /Team calendar/ }),
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(
       page.getByRole('option', { name: /Personal calendar/ }),
     );

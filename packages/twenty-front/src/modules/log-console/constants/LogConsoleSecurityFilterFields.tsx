@@ -2,6 +2,7 @@ import { msg, t } from '@lingui/core/macro';
 import {
   IconKey,
   IconLogin2,
+  IconMail,
   IconServer,
   IconSpy,
   IconTimelineEvent,
@@ -34,6 +35,11 @@ export const LOG_CONSOLE_SECURITY_FILTER_FIELDS: LogConsoleFilterField[] = [
         label: t`Signed up`,
         values: [doNotTranslate('User Signup')],
         startIcon: <IconUserPlus />,
+      },
+      {
+        label: t`Email changed`,
+        values: ['UserEmailChanged'],
+        startIcon: <IconMail />,
       },
       {
         label: t`Custom domain`,

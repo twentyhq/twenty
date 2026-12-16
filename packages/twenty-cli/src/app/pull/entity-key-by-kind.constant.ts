@@ -21,4 +21,5 @@ export const ENTITY_KEY_BY_KIND: Record<PullEntityKind, ManifestEntityKey> = {
   agent: 'agents',
   validationRule: 'validationRules',
   relatedRecordPath: 'relatedRecordPaths',
+  inboxChannel: 'inboxChannels',
 };

@@ -1186,9 +1186,7 @@ export class BullMQDriver
     const persistedScheduledAts = await this.findPersistedScheduledAts({
       queueName,
       jobIds: jobsToAdd.flatMap((job) =>
-        isDefined(job.jobId) && job.isJobIdGenerated !== true
-          ? [job.jobId]
-          : [],
+        isDefined(job.jobId) && !job.isJobIdGenerated ? [job.jobId] : [],
       ),
     });
 
