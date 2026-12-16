@@ -1,6 +1,6 @@
 /* @license Enterprise */
 
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -24,7 +24,7 @@ export const fromCreateValidationRuleInputToFlatValidationRuleToCreate = ({
   AllFlatEntityMaps,
   'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
 >): FlatValidationRule => {
-  const id = v4();
+  const id = v7();
   const now = new Date().toISOString();
   const errorFieldMetadataId =
     createValidationRuleInput.errorFieldMetadataId ?? null;

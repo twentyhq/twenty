@@ -98,6 +98,11 @@ export class MarketplaceAppRoleDTO {
   @IsOptional()
   @IsBoolean()
   @Field(() => Boolean, { nullable: true })
+  canAccessAllInboxChannels?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @Field(() => Boolean, { nullable: true })
   canReadAllObjectRecords?: boolean;
 
   @IsOptional()

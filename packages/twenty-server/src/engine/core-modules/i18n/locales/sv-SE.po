@@ -101,7 +101,7 @@ msgid "{action} is disabled on object {0}"
 msgstr "{action} är inaktiverad för objektet {0}"
 
 #. js-lingui-id: RFIIO5
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "{assignerName} assigned you"
 msgstr "{assignerName} tilldelade dig"
 
@@ -143,9 +143,14 @@ msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{operationLabel} för {aggregateFieldLabel}"
 
 #. js-lingui-id: nzKj4z
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "{senderName} in {threadLabel}"
 msgstr "{senderName} i {threadLabel}"
+
+#. js-lingui-id: ZSfmYl
+#: src/modules/emailing/services/campaign-sender.service.ts
+msgid "{toAddress} has unsubscribed."
+msgstr "{toAddress} har avslutat prenumerationen."
 
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -227,18 +232,18 @@ msgid "A campaign is still sending. Wait for it to finish or cancel it before re
 msgstr "En kampanj skickas fortfarande. Vänta tills den är klar eller avbryt den innan du tar bort den här avsändaren."
 
 #. js-lingui-id: kZaUc+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-chat-channel-name-uniqueness.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-inbox-channel-name-uniqueness.util.ts
 msgid "A channel named \"{name}\" already exists"
 msgstr "En kanal med namnet \"{name}\" finns redan"
 
 #. js-lingui-id: y84xpa
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "A channel needs a name."
 msgstr "En kanal behöver ett namn."
 
 #. js-lingui-id: 3bCT2z
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-chat-channel-name-uniqueness.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-inbox-channel-name-uniqueness.util.ts
 msgid "A channel with this name already exists."
 msgstr "En kanal med detta namn finns redan."
 
@@ -279,6 +284,11 @@ msgstr "En anslutningsleverantör med detta namn finns redan för denna applikat
 msgid "A connection provider with this name already exists for this application."
 msgstr "En anslutningsleverantör med detta namn finns redan för denna applikation."
 
+#. js-lingui-id: mxoS4O
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
+msgstr "En anslutningsleverantör utan en resurs-URL kan endast länkas när MCP-servern skapas"
+
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "A count of related records cannot have a related record field"
@@ -301,11 +311,6 @@ msgstr "En instrumentpanel"
 msgid "A database event trigger in this application is invalid."
 msgstr "En databashändelseutlösare i den här applikationen är ogiltig."
 
-#. js-lingui-id: ePuBKW
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "A date filter cannot have a source field"
-msgstr "Ett datumfilter kan inte ha ett källfält"
-
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -327,6 +332,11 @@ msgstr "En affär vinns"
 msgid "A DNS manager error occurred."
 msgstr "Ett fel i DNS-hanteraren inträffade."
 
+#. js-lingui-id: A6pqe9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A field linking to many records can only be filtered by a field of those records"
+msgstr "Ett fält som länkar till många poster kan endast filtreras efter ett fält i dessa poster"
+
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
@@ -337,10 +347,25 @@ msgstr "Ett fält med detta namn finns redan."
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "En filterbindning kan inte flyttas till ett annat filter eller en annan widget"
 
+#. js-lingui-id: /nWgg7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
+msgstr "Ett filter kan endast använda ett fält i en relaterad post i ett relationsfält av typen många-till-en eller en-till-många"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Ett filter kan inte flyttas till en annan sidlayout"
+
+#. js-lingui-id: aR+Nq1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
+msgstr "Ett filter kan inte jämföra en en-till-många-relation: filtrera i stället efter ett fält i de relaterade posterna"
+
+#. js-lingui-id: +xlrfF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's object cannot be changed"
+msgstr "Ett filters objekt kan inte ändras"
 
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -587,6 +612,11 @@ msgctxt "objectMetadata.description"
 msgid "A person's membership in a list"
 msgstr "En persons medlemskap i en lista"
 
+#. js-lingui-id: DnsBgN
+#: src/modules/emailing/services/campaign-inbox-send-allowance.service.ts
+msgid "A personal inbox can send {emailsPerDay} campaign emails a day. {handle} has {remainingEmailCount} left and this campaign has {recipientCount}. Use a shared inbox instead."
+msgstr "En personlig inkorg kan skicka {emailsPerDay} kampanjmejl per dag. {handle} har {remainingEmailCount} kvar och den här kampanjen har {recipientCount}. Använd en delad inkorg i stället."
+
 #. js-lingui-id: 0keAOg
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -639,6 +669,11 @@ msgstr "En relaterad posts relation kan inte visas i en kolumn"
 msgid "A related record's relation cannot be used to filter or sort"
 msgstr "En relaterad posts relation kan inte användas för att filtrera eller sortera"
 
+#. js-lingui-id: w+HOMy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "A relation filter requires an active target object"
+msgstr "Ett relationsfilter kräver ett aktivt målobjekt"
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -660,7 +695,7 @@ msgid "A required field is missing."
 msgstr "Ett obligatoriskt fält saknas."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "Ett obligatoriskt fält saknas. Ange alla obligatoriska värden och försök igen."
 
@@ -685,10 +720,11 @@ msgstr "Ett urvalsfilter kräver ett aktivt källfält"
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Ett urvalsfilters källfält måste vara ett urvals- eller flervalsfält"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "En inloggad chatt krävs."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr "En inloggad chatt- eller MCP-session krävs."
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -752,6 +788,11 @@ msgstr "En tidslinjeaktivitetstyp med detta namn finns redan för denna applikat
 msgid "A title is required to create a calendar event"
 msgstr "En titel krävs för att skapa en kalenderhändelse"
 
+#. js-lingui-id: pHg7Hm
+#: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
+msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
+msgstr "Ett verktygskort i den här appen kan inte besvara godkännanden, så appen kan inte installeras."
+
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
 msgid "A two-factor authentication recovery code was generated for you"
@@ -761,12 +802,6 @@ msgstr "En återställningskod för tvåfaktorsautentisering har genererats åt 
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "A user with this email already exists."
 msgstr "En användare med denna e-postadress finns redan."
-
-#. js-lingui-id: wSP1qx
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-msgid "A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type"
-msgstr "Ett giltigt agentChatChannelUniversalIdentifier krävs för typen AGENT_CHAT_CHANNEL"
 
 #. js-lingui-id: rIulqG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -779,6 +814,12 @@ msgstr "Ett giltigt agentUniversalIdentifier krävs för typen AGENT"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid builtInSectionKey is required for a built-in SECTION"
 msgstr "En giltig builtInSectionKey krävs för en inbyggd SECTION"
+
+#. js-lingui-id: VIrttE
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+msgid "A valid inbox channel is required for a channel navigation item"
+msgstr ""
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -1035,13 +1076,13 @@ msgid "Activate Workflow"
 msgstr "Aktivera arbetsflöde"
 
 #. js-lingui-id: DWczfI
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Active Stream ID"
 msgstr "Aktivt ström-ID"
 
 #. js-lingui-id: XY2Wtf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Active Stream ID"
 msgstr "Aktivt ström-ID"
@@ -1082,18 +1123,6 @@ msgstr "Lägg till minst ett fält att uppdatera."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util.ts
 msgid "Add at least one output field to the JSON response format"
 msgstr "Lägg till minst ett utdatafält i JSON-svarsformatet"
-
-#. js-lingui-id: 4tXFgx
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Add Block"
-msgstr "Lägg till block"
-
-#. js-lingui-id: eCsjN4
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Add Block"
-msgstr "Lägg till block"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -1203,16 +1232,16 @@ msgid "Agent execution failed."
 msgstr "Agentkörning misslyckades."
 
 #. js-lingui-id: glf2Mi
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Agent ID"
 msgstr "Agent-ID"
 
 #. js-lingui-id: s5/Bnr
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Agent ID"
 msgstr "Agent-ID"
@@ -1272,7 +1301,7 @@ msgid "Agent step execution failed."
 msgstr "Körning av agentsteg misslyckades."
 
 #. js-lingui-id: v2qcgN
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
 msgstr "Agent som reagerade, tomt för medlemmar och chattassistenten"
@@ -1913,7 +1942,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "Tillämpa eller publicera programmet igen för att återställa dess programkällor."
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "Godkänn det här utkastet i dess ursprungliga chatt."
 
@@ -1979,19 +2008,19 @@ msgid "Archive"
 msgstr "Arkiv"
 
 #. js-lingui-id: okfXhQ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Archived at"
 msgstr "Arkiverad den"
 
 #. js-lingui-id: Uj9aPO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Archived At"
 msgstr "Arkiverad den"
 
 #. js-lingui-id: Lr3M0U
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Archived At"
 msgstr "Arkiverad den"
@@ -2032,7 +2061,7 @@ msgid "Assigned tasks"
 msgstr "Tilldelade uppgifter"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "Tilldelad till mig"
@@ -2044,19 +2073,19 @@ msgid "Assigned to Me"
 msgstr "Tilldelad till mig"
 
 #. js-lingui-id: 7RNUhk
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "Assigned to you"
 msgstr "Tilldelad till dig"
 
 #. js-lingui-id: EqqZEp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Assignee"
 msgstr "Tilldelad"
 
 #. js-lingui-id: VkxEa0
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Assistant participant"
 msgstr "Assistentdeltagare"
@@ -2160,7 +2189,7 @@ msgid "Attachments"
 msgstr "Bilagor"
 
 #. js-lingui-id: TgpFGf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Attachments linked to the chat thread"
 msgstr "Bilagor kopplade till chatttråden"
@@ -3369,13 +3398,13 @@ msgid "Changing log retention requires an Organization subscription."
 msgstr "Ändring av loggkvarhållning kräver ett Organization-abonnemang."
 
 #. js-lingui-id: zBdJe6
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Channel"
 msgstr "Kanal"
 
 #. js-lingui-id: gPIeS4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Channel archived at"
 msgstr "Kanal arkiverad"
@@ -3393,39 +3422,39 @@ msgid "Channel ID"
 msgstr "Kanal-ID"
 
 #. js-lingui-id: G+8qH5
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "Channel name is required"
 msgstr "Kanalnamn krävs"
 
 #. js-lingui-id: Nd2xnP
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "Channel not found"
 msgstr "Kanal hittades inte"
 
 #. js-lingui-id: ZJRMDQ
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "Channel not found."
 msgstr "Kanal hittades inte."
 
 #. js-lingui-id: /84Bpj
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "Channel role link not found"
 msgstr "Länk för kanalroll hittades inte"
 
 #. js-lingui-id: 86oa9B
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Channel snoozed until"
 msgstr "Kanal snoozad till"
 
 #. js-lingui-id: ieLfO5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Channel the thread is triaged in"
 msgstr "Kanal där tråden har triagerats"
@@ -3489,7 +3518,7 @@ msgid "Chat message reactions"
 msgstr "Reaktioner på chattmeddelanden"
 
 #. js-lingui-id: VDu0r3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Chat message this reaction is on"
 msgstr "Chattmeddelande som denna reaktion finns på"
@@ -3580,6 +3609,21 @@ msgstr "Välj ett diagram eller en posttabell."
 msgid "Choose a date or date-time field."
 msgstr "Välj ett datum- eller datum/tid-fält."
 
+#. js-lingui-id: FK6j7B
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a many-to-one relation field."
+msgstr "Välj ett många-till-en-relationsfält."
+
+#. js-lingui-id: iRjTN5
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a number, currency or rating field."
+msgstr "Välj ett fält för nummer, valuta eller betyg."
+
+#. js-lingui-id: ZcvUBO
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a relation field pointing to the filter's object."
+msgstr "Välj ett relationsfält som pekar på filtrets objekt."
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3597,10 +3641,15 @@ msgstr "Välj ett enkelvals- eller flervalsfält."
 msgid "Choose a shared Fields widget view on the record page object."
 msgstr "Välj en delad Fields-widgetvy på postsideobjektet."
 
-#. js-lingui-id: lCaBzt
+#. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
-msgid "Choose a valid part of the field."
-msgstr "Välj en giltig del av fältet."
+msgid "Choose a text, emails, phones, links or full name field."
+msgstr "Välj ett text-, e-post-, telefon-, länk- eller fält för fullständigt namn."
+
+#. js-lingui-id: k5OdFo
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a true/false field."
+msgstr "Välj ett sant/falskt-fält."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3644,6 +3693,12 @@ msgstr "Välj mellan {minimum} och {maximum} krediter."
 msgid "Choose one person or one role to share with."
 msgstr "Välj en person eller en roll att dela med."
 
+#. js-lingui-id: ChvOxq
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Choose records or Me"
+msgstr "Välj poster eller Mig"
+
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
@@ -3654,15 +3709,15 @@ msgstr "Välj kontot vars händelser startar arbetsflödet"
 msgid "Choose the app event that starts the workflow"
 msgstr "Välj apphändelsen som startar arbetsflödet"
 
-#. js-lingui-id: 3amuX+
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "Choose the date field on each widget binding"
-msgstr "Välj datumfältet för varje widgetbindning"
-
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
 msgstr "Välj fältet och värdena som ska behållas i de relaterade posterna"
+
+#. js-lingui-id: IQRP/K
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the field on each widget binding"
+msgstr "Välj fältet för varje widgetbindning"
 
 #. js-lingui-id: IkeRn2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3673,6 +3728,11 @@ msgstr "Välj fältet som ska läsas i de relaterade posterna"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the object that emits this timeline activity type"
 msgstr "Välj objektet som genererar denna tidslinjeaktivitetstyp."
+
+#. js-lingui-id: iuSwdc
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Choose the object the filter's records come from"
+msgstr "Välj objektet som filtrets poster kommer från"
 
 #. js-lingui-id: fr9dvq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3689,10 +3749,20 @@ msgstr "Välj relationen som används av denna tidslinjeaktivitetstyp."
 msgid "Choose the select field the filter's options come from"
 msgstr "Välj det enkelvalsfält som filtrets alternativ kommer från"
 
+#. js-lingui-id: XXRLNP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose the whole field, not one of its parts."
+msgstr "Välj hela fältet, inte någon av dess delar."
+
+#. js-lingui-id: OA93vc
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "Choose who to assign this chat to."
+msgstr ""
+
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "Choosing the role of an invitation needs the Roles permission."
-msgstr ""
+msgstr "Att välja rollen för en inbjudan kräver behörigheten Roller."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -3853,7 +3923,7 @@ msgstr "Företag och personer fylls i automatiskt utifrån dina e-postmeddelande
 
 #. js-lingui-id: aNUhqB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -3920,7 +3990,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "Bygget av komponenten överskrider utdata-gränsen på {maximumOutputMegabytes} MB."
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "Komponentutkastet hittades inte eller har löpt ut."
 
@@ -4145,6 +4215,16 @@ msgstr "Anslutningsleverantör hittades inte."
 msgid "Connection provider oauthConfig.{label} is required"
 msgstr "Anslutningsleverantörens oauthConfig.{label} krävs"
 
+#. js-lingui-id: H1FT5k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
+msgstr "Anslutningsleverantörens oauthDiscoveryConfig.resourceUrl kan inte ändras efter skapandet: deklarera en ny anslutningsleverantör med en ny universalIdentifier"
+
+#. js-lingui-id: gjRoKq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider resource URL cannot be changed"
+msgstr "Anslutningsleverantörens resurs-URL kan inte ändras"
+
 #. js-lingui-id: zPRwem
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
 msgid "Connection provider scope \"{scope}\" is invalid"
@@ -4262,13 +4342,13 @@ msgid "Content contains a URL with a dangerous protocol."
 msgstr "Innehållet innehåller en URL med ett farligt protokoll."
 
 #. js-lingui-id: dFtfEl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Context Window Tokens"
 msgstr "Tokens för kontextfönster"
 
 #. js-lingui-id: PN+oDC
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Context Window Tokens"
 msgstr "Tokens för kontextfönster"
@@ -4279,19 +4359,19 @@ msgid "Contradicting field permissions have been detected on a relation field."
 msgstr "Motstridiga fältbehörigheter har upptäckts på ett relationsfält."
 
 #. js-lingui-id: RW9MzK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Conversation Size"
 msgstr "Konversationsstorlek"
 
 #. js-lingui-id: Gi4NBy
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Conversation Size"
 msgstr "Konversationsstorlek"
 
 #. js-lingui-id: mjQZyl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Conversation type"
 msgstr "Konversationstyp"
@@ -4343,7 +4423,6 @@ msgid "Could not find {targetMetadataName} for given {universalForeignKey}"
 msgstr "Det gick inte att hitta {targetMetadataName} för den angivna {universalForeignKey}"
 
 #. js-lingui-id: LZf/L8
-#: src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util.ts
 #: src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util.ts
 msgid "Could not find flat entity in maps"
 msgstr "Kunde inte hitta plan entitet i kartor"
@@ -4495,28 +4574,28 @@ msgid "Create Workflow"
 msgstr "Skapa arbetsflöde"
 
 #. js-lingui-id: 4lG6GV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Created At"
 msgstr "Skapad den"
 
 #. js-lingui-id: ZA1xqP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Created At"
@@ -5032,7 +5111,7 @@ msgid "Default Campaign Layout"
 msgstr "Standardlayout för kampanj"
 
 #. js-lingui-id: fJiMYI
-#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-agent-chat-thread-page-layout.config.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-inbox-thread-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Chat Layout"
 msgstr "Standardchattlayout"
@@ -5243,28 +5322,28 @@ msgid "Deleted at"
 msgstr "Raderad den"
 
 #. js-lingui-id: l+MMBR
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Deleted At"
 msgstr "Raderad den"
 
 #. js-lingui-id: Lu8j/6
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Deleted At"
@@ -5326,7 +5405,7 @@ msgid "Developers"
 msgstr "Utvecklare"
 
 #. js-lingui-id: Kggq11
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Direct message"
 msgstr "Direktmeddelande"
@@ -5376,8 +5455,8 @@ msgid "Discard Draft"
 msgstr "Kassera utkast"
 
 #. js-lingui-id: OaH7rc
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "Disconnect the MCP server before changing its URL"
 msgstr "Koppla från MCP-servern innan du ändrar dess URL"
 
@@ -5448,7 +5527,7 @@ msgid "Done"
 msgstr "Klar"
 
 #. js-lingui-id: yXCB4Q
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
 msgstr "Klar"
@@ -5713,12 +5792,6 @@ msgctxt "commandMenuItem.label"
 msgid "Email Style"
 msgstr "E-poststil"
 
-#. js-lingui-id: Bug5E7
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Email Style"
-msgstr "E-poststil"
-
 #. js-lingui-id: su92Mw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -5767,7 +5840,7 @@ msgid "Emails"
 msgstr "E-post"
 
 #. js-lingui-id: 8sCn8T
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Emoji"
 msgstr "Emojitecken"
@@ -5785,13 +5858,13 @@ msgid "Emoji reactions of the workspace member to AI chat messages"
 msgstr "Arbetsytemedlemmens emojireaktioner på AI-chattmeddelanden"
 
 #. js-lingui-id: dk1Rh0
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Emoji reactions of workspace members to this message"
 msgstr "Arbetsytemedlemmars emojireaktioner på detta meddelande"
 
 #. js-lingui-id: 8/PZWu
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Emoji the member reacted with"
 msgstr "Emoji som medlemmen reagerade med"
@@ -5884,6 +5957,11 @@ msgstr "Ange en API-nyckel."
 msgid "Enter an HTTPS origin without a path or wildcard"
 msgstr "Ange en HTTPS-origin utan sökväg eller jokertecken"
 
+#. js-lingui-id: XUmz86
+#: src/engine/core-modules/user/user.resolver.ts
+msgid "Enter your two-factor authentication code to change your email."
+msgstr "Ange din tvåfaktorsautentiseringskod för att ändra din e-postadress."
+
 #. js-lingui-id: q1jHuq
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Enter your two-factor authentication code to continue."
@@ -5944,25 +6022,25 @@ msgid "Error"
 msgstr "Fel"
 
 #. js-lingui-id: rG9Fzz
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Error Details"
 msgstr "Felinformation"
 
 #. js-lingui-id: vDV0oc
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Error Details"
 msgstr "Felinformation"
 
 #. js-lingui-id: MO6hxC
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Error Message"
 msgstr "Felmeddelande"
 
 #. js-lingui-id: z/ADSK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Error Message"
 msgstr "Felmeddelande"
@@ -6745,28 +6823,33 @@ msgid "File category"
 msgstr "Filkategori"
 
 #. js-lingui-id: iE7BL4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "File Filename"
 msgstr "Filnamn"
 
 #. js-lingui-id: K7OlYw
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "File Filename"
 msgstr "Filnamn"
 
 #. js-lingui-id: vgJ2Zz
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "File ID"
 msgstr "Fil-ID"
 
 #. js-lingui-id: 84M/VT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "File ID"
 msgstr "Fil-ID"
+
+#. js-lingui-id: VgkaSW
+#: src/engine/core-modules/file/file.exception.ts
+msgid "File is too large."
+msgstr "Filen är för stor."
 
 #. js-lingui-id: OR7oBd
 #: src/engine/core-modules/sdk-client/exceptions/sdk-client.exception.ts
@@ -6865,12 +6948,13 @@ msgid "Filter uses a select option that does not exist"
 msgstr "Filtret använder ett markeringsalternativ som inte finns"
 
 #. js-lingui-id: NCkLG1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Filtervärdet är inte giltigt för denna operand"
 
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Filtrering eller sortering via den här relationen stöds inte."
 
@@ -6885,7 +6969,7 @@ msgid "Find"
 msgstr "Hitta"
 
 #. js-lingui-id: HEpRJM
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "First direct message member ID"
 msgstr "Första medlems-ID för direktmeddelande"
@@ -6951,7 +7035,7 @@ msgid "Form action must have at least one field"
 msgstr "Formuläråtgärd måste ha minst ett fält"
 
 #. js-lingui-id: CjVkbV
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "Former member"
 msgstr "Tidigare medlem"
 
@@ -7370,12 +7454,6 @@ msgstr "iCal UID"
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -7388,6 +7466,12 @@ msgstr "iCal UID"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-message-folder-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -7415,12 +7499,6 @@ msgstr "ID"
 #. js-lingui-id: dB826o
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -7433,6 +7511,12 @@ msgstr "ID"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-message-folder-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -7524,6 +7608,11 @@ msgstr "Inkommande"
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Inbox is not enabled for this workspace."
 msgstr "Inkorgen är inte aktiverad för den här arbetsytan."
+
+#. js-lingui-id: WBGrrQ
+#: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
+msgid "inboxChannelId and agentChatChannelId must match."
+msgstr ""
 
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -7618,6 +7707,18 @@ msgstr "Tokens för indata"
 msgctxt "fieldMetadata.label"
 msgid "Input Tokens"
 msgstr "Tokens för indata"
+
+#. js-lingui-id: Vn8I/6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Insert"
+msgstr "Infoga"
+
+#. js-lingui-id: R0ahHa
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Insert"
+msgstr "Infoga"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -8097,7 +8198,7 @@ msgstr "Ogiltig indata för registrering av applikation."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Ogiltig inmatning angavs."
 
@@ -8684,7 +8785,7 @@ msgstr "Inbjudan hittades inte"
 #. js-lingui-id: H5qKDL
 #: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
 msgid "Invitations can only be sent by a workspace member."
-msgstr ""
+msgstr "Inbjudningar kan endast skickas av en arbetsytemedlem."
 
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -8957,25 +9058,25 @@ msgid "Language"
 msgstr "Språk"
 
 #. js-lingui-id: pPtB+n
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last activity"
 msgstr "Senaste aktivitet"
 
 #. js-lingui-id: 6BLB1j
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last mentioned at"
 msgstr "Senast omnämnd den"
 
 #. js-lingui-id: 98c5Xs
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last message"
 msgstr "Senaste meddelande"
 
 #. js-lingui-id: XIwvdi
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last message sender"
 msgstr "Avsändare av senaste meddelandet"
@@ -8986,7 +9087,7 @@ msgid "Last name must be at most {WORKSPACE_MEMBER_NAME_MAX_LENGTH} characters."
 msgstr "Efternamnet får vara högst {WORKSPACE_MEMBER_NAME_MAX_LENGTH} tecken långt."
 
 #. js-lingui-id: R2LOsP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last read at"
 msgstr "Senast läst den"
@@ -9069,7 +9170,7 @@ msgid "Last update"
 msgstr "Senaste uppdatering"
 
 #. js-lingui-id: 4DNDAY
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Latest activity the member has read up to"
 msgstr "Senaste aktivitet som medlemmen har läst fram till"
@@ -9189,7 +9290,7 @@ msgstr "Lista"
 #. js-lingui-id: JM1h6+
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
 msgid "List Connected Accounts"
-msgstr ""
+msgstr "Lista anslutna konton"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -9470,6 +9571,16 @@ msgstr "MCP-servern hittades inte"
 msgid "MCP server not found."
 msgstr "MCP-servern hittades inte."
 
+#. js-lingui-id: cI28Ms
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me can only be selected on relation filters targeting workspace members."
+msgstr "Mig kan endast väljas i relationsfilter som riktar sig till arbetsytemedlemmar."
+
+#. js-lingui-id: NScu6+
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me is only available for workspace members"
+msgstr "Mig är endast tillgängligt för arbetsytemedlemmar"
+
 #. js-lingui-id: DICk6O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -9550,19 +9661,19 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "Medlemmar i en roll som får samma utvärderade tilldelning"
 
 #. js-lingui-id: 3dY3eR
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
 msgstr "Omnämnanden"
 
 #. js-lingui-id: fqpInK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Mentions resolved at"
 msgstr "Omnämnanden lösta vid"
 
 #. js-lingui-id: gzZpjR
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Mentions up to this time are resolved for the member"
 msgstr "Omnämnanden fram till denna tid är lösta för medlemmen"
@@ -9602,15 +9713,15 @@ msgid "Merging dashboards is not allowed."
 msgstr "Det är inte tillåtet att sammanfoga instrumentpaneler."
 
 #. js-lingui-id: T+v4U0
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Message"
 msgstr "Meddelande"
 
 #. js-lingui-id: 7B5mQ7
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Message"
@@ -9945,15 +10056,15 @@ msgid "MessageList"
 msgstr "MessageList"
 
 #. js-lingui-id: bDTY0A
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages"
 msgstr "Meddelanden"
 
 #. js-lingui-id: KocG+N
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -9981,7 +10092,7 @@ msgid "Messages"
 msgstr "Meddelanden"
 
 #. js-lingui-id: iGCOy/
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages delivered to the member since they last read the thread"
 msgstr "Meddelanden som har levererats till medlemmen sedan de senast läste tråden"
@@ -10326,13 +10437,13 @@ msgid "Needs Action"
 msgstr "Åtgärd krävs"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "Behöver inmatning"
 
 #. js-lingui-id: 1OU+O9
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "Needs your input"
 msgstr "Behöver din input"
 
@@ -10348,7 +10459,7 @@ msgid "New backup codes were generated for your account"
 msgstr "Nya reservkoder skapades för ditt konto"
 
 #. js-lingui-id: hIQkLb
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "New chat"
 msgstr "Ny chatt"
 
@@ -10370,7 +10481,7 @@ msgid "New email must be different from current email"
 msgstr ""
 
 #. js-lingui-id: mTBAsF
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "New message"
 msgstr "Nytt meddelande"
 
@@ -10533,10 +10644,10 @@ msgstr "Ingen verifierad avsändardomän matchar denna avsändaradress."
 msgid "Non-canonical view fields are not supported in widget views"
 msgstr "Icke-kanoniska vyfält stöds inte i widgetvyer"
 
-#. js-lingui-id: l+hUq9
+#. js-lingui-id: /KdbPi
 #: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "None of the people you picked can reply in this chat. Add {AGENT_CHAT_ASSISTANT_NAME} or someone who can reply."
-msgstr "Ingen av personerna du valde kan svara i den här chatten. Lägg till {AGENT_CHAT_ASSISTANT_NAME} eller någon som kan svara."
+msgid "None of the people you picked can reply in this chat. Add {INBOX_ASSISTANT_NAME} or someone who can reply."
+msgstr "Ingen av personerna du valde kan svara i den här chatten. Lägg till {INBOX_ASSISTANT_NAME} eller någon som kan svara."
 
 #. js-lingui-id: a78k8n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -10964,11 +11075,6 @@ msgstr "Objekt med samma universella identifierare finns redan"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "ObjectMetadataId krävs för att skapa en vy."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "ObjectMetadataId krävs när en vy skapas"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -10991,7 +11097,7 @@ msgstr "Ett av de valda fälten tillhör inte detta objekt."
 
 #. js-lingui-id: mhOSep
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "One of these roles no longer exists."
 msgstr "En av dessa roller finns inte längre."
 
@@ -11035,6 +11141,21 @@ msgstr "Endast ett fält som länkar till en post kan sorteras efter ett fält i
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Endast ett fält som länkar till en post kan använda ett fält från den posten"
 
+#. js-lingui-id: S/A6ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Only a relation field can be filtered by a field of the related records"
+msgstr "Endast ett relationsfält kan filtreras efter ett fält i de relaterade posterna"
+
+#. js-lingui-id: vyABRy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter can have a target object"
+msgstr "Endast ett relationsfilter kan ha ett målobjekt"
+
+#. js-lingui-id: ZiKEf4
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter picks records from an object"
+msgstr "Endast ett relationsfilter väljer poster från ett objekt"
+
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
 msgid "Only a root row level permission predicate group can grant operations"
@@ -11044,6 +11165,11 @@ msgstr "Endast en rotgrupp med predikat för behörighet på radnivå kan bevilj
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Only a scheduled or sending campaign can be canceled."
 msgstr "Endast en schemalagd eller pågående kampanj kan avbrytas."
+
+#. js-lingui-id: keshiB
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Only a select filter can have a source field"
+msgstr "Endast ett urvalsfilter kan ha ett källfält"
 
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -11090,6 +11216,11 @@ msgstr "Endast applikationer som synkroniserats från en lokal källa kan export
 msgid "Only count, sum, average, min and max can aggregate related records"
 msgstr "Endast antal, summa, genomsnitt, min och max kan aggregera relaterade poster"
 
+#. js-lingui-id: zs/Ozz
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service.ts
+msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
+msgstr "Endast Klart, Flytta till inkorg och Snooza med en tid gäller för en kanal."
+
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
 msgid "Only error"
@@ -11099,6 +11230,11 @@ msgstr "Enda felet"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Only field restrictions are allowed."
 msgstr "Endast fältbegränsningar är tillåtna."
+
+#. js-lingui-id: vsJS8K
+#: src/modules/emailing/services/campaign-sender-validation.service.ts
+msgid "Only its owner can send from the personal inbox {fromAddress}. Pick another sender."
+msgstr "Endast ägaren kan skicka från den personliga inkorgen {fromAddress}. Välj en annan avsändare."
 
 #. js-lingui-id: KmZMUH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -11162,7 +11298,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Endast arbetsytemedlemmen som skapade detta arbetsflöde kan ta bort det"
 
 #. js-lingui-id: /Ybnwz
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
 msgstr "Öppna"
@@ -11261,7 +11397,7 @@ msgstr "Affärsmöjligheter som ägs av arbetsplatsmedlemmen"
 
 #. js-lingui-id: JpA/cO
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Opportunity"
@@ -11422,13 +11558,13 @@ msgid "Options can only belong to select, multi-select or rating fields"
 msgstr "Alternativ kan endast tillhöra fält för val, flerval eller betyg"
 
 #. js-lingui-id: piAYqn
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Order Index"
 msgstr "Sorteringsindex"
 
 #. js-lingui-id: /dzBSj
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Order Index"
 msgstr "Sorteringsindex"
@@ -11556,6 +11692,11 @@ msgstr "Sidlayoutfilter hittades inte."
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "Sidlayouten för sidlayoutfiltret kan inte ändras efter att det har skapats"
 
+#. js-lingui-id: FK8ivJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter target object cannot be changed after creation"
+msgstr "Målobjektet för sidlayoutfiltret kan inte ändras efter skapandet"
+
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter type cannot be changed after creation"
@@ -11589,6 +11730,16 @@ msgstr "Sidlayouten hittades inte"
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
 msgid "Page layout not found."
 msgstr "Sidlayouten hittades inte."
+
+#. js-lingui-id: dMAgsM
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters checking emptiness take no value."
+msgstr "Relationsfilter för sidlayout som kontrollerar tomhet tar inte emot något värde."
+
+#. js-lingui-id: NedkxI
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters only accept record ids."
+msgstr "Relationsfilter för sidlayout accepterar endast post-ID:n."
 
 #. js-lingui-id: qJ9V6q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
@@ -11707,8 +11858,8 @@ msgid "Participants"
 msgstr "Deltagare"
 
 #. js-lingui-id: vTA2Ms
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Participants"
 msgstr "Deltagare"
@@ -11726,13 +11877,13 @@ msgid "Partner codes only apply to new Twenty customers."
 msgstr "Partnerkoder gäller endast nya Twenty-kunder."
 
 #. js-lingui-id: mZg7qC
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Parts"
 msgstr "Delar"
 
 #. js-lingui-id: eDJpwf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Parts"
 msgstr "Delar"
@@ -11774,13 +11925,13 @@ msgid "PDF Processing"
 msgstr "PDF-bearbetning"
 
 #. js-lingui-id: +1y7ep
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Pending Question Message ID"
 msgstr "Meddelande-ID för väntande fråga"
 
 #. js-lingui-id: 9j/qct
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Pending Question Message ID"
 msgstr "Meddelande-ID för väntande fråga"
@@ -11968,9 +12119,9 @@ msgstr "Person"
 
 #. js-lingui-id: F8wyAu
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-list-member-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -12265,13 +12416,13 @@ msgid "Privacy settings are not enabled for this workspace."
 msgstr "Sekretessinställningar är inte aktiverade för denna arbetsyta."
 
 #. js-lingui-id: 5BFz2t
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Processed At"
 msgstr "Bearbetad den"
 
 #. js-lingui-id: 8fgev4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Processed At"
 msgstr "Bearbetad den"
@@ -12337,13 +12488,13 @@ msgid "Provider Event ID"
 msgstr "Leverantörshändelse-ID"
 
 #. js-lingui-id: XRbtVv
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Provider Executed"
 msgstr "Leverantör körd"
 
 #. js-lingui-id: +Y6AEU
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Provider Executed"
 msgstr "Leverantör körd"
@@ -12361,13 +12512,13 @@ msgid "Provider Message ID"
 msgstr "Leverantörsmeddelande-ID"
 
 #. js-lingui-id: ApKRV5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Provider Metadata"
 msgstr "Leverantörsmetadata"
 
 #. js-lingui-id: 3/Bns9
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Provider Metadata"
 msgstr "Leverantörsmetadata"
@@ -12436,7 +12587,7 @@ msgid "React with an emoji."
 msgstr "Reagera med en emoji."
 
 #. js-lingui-id: YJLbvW
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Reactions"
 msgstr "Reaktioner"
@@ -12454,7 +12605,7 @@ msgid "Read and inbox state of a member in a chat thread"
 msgstr "Läs- och inkorgsstatus för en medlem i en chattråd"
 
 #. js-lingui-id: XReG0G
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Read and inbox state of each member in this thread"
 msgstr "Läs- och inkorgsstatus för varje medlem i denna tråd"
@@ -12489,13 +12640,13 @@ msgid "Reason"
 msgstr "Orsak"
 
 #. js-lingui-id: UkccBI
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Reasoning Content"
 msgstr "Resonerande innehåll"
 
 #. js-lingui-id: wmpjJK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Reasoning Content"
 msgstr "Resonerande innehåll"
@@ -12529,6 +12680,11 @@ msgstr "Mottagare"
 msgctxt "pageLayoutWidget.title"
 msgid "Recipients"
 msgstr "Mottagare"
+
+#. js-lingui-id: 4HLkJQ
+#: src/modules/emailing/services/campaign-sender-validation.service.ts
+msgid "Reconnect {handle} in Settings to send from it."
+msgstr "Återanslut {handle} i Inställningar för att skicka från den."
 
 #. js-lingui-id: Ba9XCy
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -12588,15 +12744,15 @@ msgid "Record table widget not found"
 msgstr "Record table-widgeten hittades inte"
 
 #. js-lingui-id: IJawMp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Record Targets"
 msgstr "Postmål"
 
 #. js-lingui-id: BwOej2
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Record the chat is attached to"
 msgstr "Post som chatten är bifogad till"
@@ -12604,6 +12760,12 @@ msgstr "Post som chatten är bifogad till"
 #. js-lingui-id: tsYhp1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
+msgid "Recording"
+msgstr "Inspelning"
+
+#. js-lingui-id: 0xTXZK
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
+msgctxt "pageLayoutTab.title"
 msgid "Recording"
 msgstr "Inspelning"
 
@@ -12625,6 +12787,11 @@ msgctxt "fieldMetadata.description"
 msgid "Recording summary"
 msgstr "Sammanfattning av inspelning"
 
+#. js-lingui-id: u6R571
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Records cannot be filtered by a deactivated field"
+msgstr "Poster kan inte filtreras efter ett inaktiverat fält"
+
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "Records cannot be sorted by a deactivated field"
@@ -12636,7 +12803,7 @@ msgid "Records cannot be sorted by a relation of the related record"
 msgstr "Poster kan inte sorteras efter en relation i den relaterade posten"
 
 #. js-lingui-id: BlbWk5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Records this thread is attached to"
 msgstr "Poster som den här tråden är bifogad till"
@@ -12687,7 +12854,7 @@ msgid "Registered by another workspace."
 msgstr "Registrerad av en annan arbetsyta."
 
 #. js-lingui-id: jLE5Bj
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Regular chat"
 msgstr "Vanlig chatt"
@@ -13186,16 +13353,16 @@ msgid "Ringing"
 msgstr "Ringer"
 
 #. js-lingui-id: DBEHo4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Role"
 msgstr "Roll"
 
 #. js-lingui-id: YHMiZJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -13285,11 +13452,11 @@ msgid "Role name is invalid"
 msgstr "Rollnamnet är ogiltigt"
 
 #. js-lingui-id: MvTCyk
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
@@ -13592,10 +13759,10 @@ msgctxt "commandMenuItem.label"
 msgid "Save Dashboard"
 msgstr "Spara instrumentpanel"
 
-#. js-lingui-id: YlXHmh
+#. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Saving a component requires human approval."
-msgstr "Att spara en komponent kräver mänskligt godkännande."
+msgid "Saving a component requires a workspace member."
+msgstr "Det krävs en arbetsytemedlem för att spara en komponent."
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -13736,7 +13903,7 @@ msgid "Search vector field not found"
 msgstr "Sökvektorfält hittades inte"
 
 #. js-lingui-id: pMB33L
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Second direct message member ID"
 msgstr "Andra medlems-ID för direktmeddelande"
@@ -13850,7 +14017,7 @@ msgid "Send Test Email"
 msgstr "Skicka testmejl"
 
 #. js-lingui-id: fZP2UR
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Sender"
 msgstr "Avsändare"
@@ -13862,13 +14029,13 @@ msgid "Sender address for the campaign"
 msgstr "Avsändaradress för kampanjen"
 
 #. js-lingui-id: I09mUl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Sender application ID"
 msgstr "Avsändande applikations-ID"
 
 #. js-lingui-id: QiMOFe
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Sender application ID"
 msgstr "Avsändande applikations-ID"
@@ -14223,13 +14390,13 @@ msgid "Snooze time must be in the future."
 msgstr "Snoozetiden måste ligga i framtiden."
 
 #. js-lingui-id: dVYfIF
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
 msgstr "Snoozad"
 
 #. js-lingui-id: Q/HVbF
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Snoozed until"
 msgstr "Snoozad till"
@@ -14317,49 +14484,49 @@ msgid "Source component path is invalid"
 msgstr "Källkomponentens sökväg är ogiltig"
 
 #. js-lingui-id: J//Oe5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Filename"
 msgstr "Källdokumentets filnamn"
 
 #. js-lingui-id: N0mz5F
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Filename"
 msgstr "Källdokumentets filnamn"
 
 #. js-lingui-id: K5eDSi
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Media Type"
 msgstr "Källdokumentets medietyp"
 
 #. js-lingui-id: t0U3qf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Media Type"
 msgstr "Källdokumentets medietyp"
 
 #. js-lingui-id: d6uYtO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Source ID"
 msgstr "Källdokumentets käll-ID"
 
 #. js-lingui-id: ZxgXEV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Source ID"
 msgstr "Källdokumentets käll-ID"
 
 #. js-lingui-id: 5cu4d7
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Title"
 msgstr "Källdokumentets titel"
 
 #. js-lingui-id: cVO6/z
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Title"
 msgstr "Källdokumentets titel"
@@ -14392,37 +14559,37 @@ msgid "Source object cannot be the target object"
 msgstr ""
 
 #. js-lingui-id: pdLYF5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source URL Source ID"
 msgstr "Käll-URL:ens käll-ID"
 
 #. js-lingui-id: j9l+zA
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source URL Source ID"
 msgstr "Käll-URL:ens käll-ID"
 
 #. js-lingui-id: XqRRm3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source URL Title"
 msgstr "Käll-URL:ens titel"
 
 #. js-lingui-id: AlMHVf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source URL Title"
 msgstr "Käll-URL:ens titel"
 
 #. js-lingui-id: k0DblP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source URL URL"
 msgstr "Käll-URL:ens URL"
 
 #. js-lingui-id: eS+U4K
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source URL URL"
 msgstr "Käll-URL:ens URL"
@@ -14539,15 +14706,15 @@ msgid "startsAt and endsAt must be valid ISO 8601 dates"
 msgstr "startsAt och endsAt måste vara giltiga ISO 8601-datum"
 
 #. js-lingui-id: j0P/LV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "State"
 msgstr "Tillstånd"
 
 #. js-lingui-id: WlLRwh
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "State"
@@ -14566,17 +14733,17 @@ msgid "Stats"
 msgstr "Statistik"
 
 #. js-lingui-id: 45wQns
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Status"
 msgstr "Status"
 
 #. js-lingui-id: a1tUtz
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -14619,6 +14786,12 @@ msgctxt "fieldMetadata.label"
 msgid "Stopping"
 msgstr "Stoppas"
 
+#. js-lingui-id: inUB1y
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Style"
+msgstr "Stil"
+
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Subdomain not found."
@@ -14652,7 +14825,7 @@ msgid "Subscribe"
 msgstr "Prenumerera"
 
 #. js-lingui-id: lnqIRm
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Subscribed"
 msgstr "Prenumererar"
@@ -14690,12 +14863,14 @@ msgstr "Sammanfattning"
 
 #. js-lingui-id: 2n/OzT
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Summary"
 msgstr "Sammanfattning"
 
 #. js-lingui-id: f6BBGv
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Summary"
 msgstr "Sammanfattning"
@@ -15083,13 +15258,13 @@ msgid "Text"
 msgstr "Text"
 
 #. js-lingui-id: WFWRnl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Text Content"
 msgstr "Textinnehåll"
 
 #. js-lingui-id: yv2Pj4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Text Content"
 msgstr "Textinnehåll"
@@ -15316,6 +15491,11 @@ msgctxt "fieldMetadata.description"
 msgid "The creator of the record"
 msgstr "Skaparen av posten"
 
+#. js-lingui-id: KDOcJK
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "The current record cannot be selected on page layout filters."
+msgstr "Den aktuella posten kan inte väljas i sidlayoutfilter."
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -15437,9 +15617,15 @@ msgstr "Fältet \"{field}\" kan inte uppdateras. Vänligen kontakta din arbetsyt
 msgid "The field configured for this widget could not be found."
 msgstr "Fältet som är konfigurerat för denna widget kunde inte hittas."
 
+#. js-lingui-id: YUJSyF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The field must belong to the object of the view"
+msgstr "Fältet måste tillhöra vyns objekt"
+
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "Fältet måste tillhöra det relaterade objektet"
@@ -15480,8 +15666,13 @@ msgstr "Filen är tom eller överskrider den maximalt tillåtna storleken."
 msgid "The file upload has not been completed. Please retry the upload."
 msgstr "Filuppladdningen har inte slutförts. Försök att ladda upp igen."
 
+#. js-lingui-id: s+0yXb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The filtered field must belong to the view object"
+msgstr "Det filtrerade fältet måste tillhöra vyobjektet"
+
 #. js-lingui-id: 2T6q1O
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The first member in the fixed direct message pair"
 msgstr "Den första medlemmen i det fasta direktmeddelandeparet"
@@ -15592,6 +15783,21 @@ msgstr "Parametrarna för MCP-begäran är ogiltiga."
 msgid "The MCP server exposes too many tools to be synced."
 msgstr "MCP-servern exponerar för många verktyg för att kunna synkroniseras."
 
+#. js-lingui-id: efDL8h
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL is not served by the connection provider resource URL"
+msgstr "MCP-serverns URL tillhandahålls inte av anslutningsleverantörens resurs-URL"
+
+#. js-lingui-id: VcIRTY
+#: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
+msgid "The MCP server URL must match its connection provider."
+msgstr "MCP-serverns URL måste matcha dess anslutningsleverantör."
+
+#. js-lingui-id: ms0huf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL must match the connection provider resource URL"
+msgstr "MCP-serverns URL måste matcha anslutningsleverantörens resurs-URL"
+
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-validator.service.ts
@@ -15599,13 +15805,13 @@ msgid "The Member role cannot be deleted."
 msgstr "Medlemsrollen kan inte raderas."
 
 #. js-lingui-id: gefH0a
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The member who wrote the last message, empty when the agent or an application did"
 msgstr "Medlemmen som skrev det senaste meddelandet, tomt när agenten eller en applikation gjorde det"
 
 #. js-lingui-id: IK/8im
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The members who wrote in the thread"
 msgstr "Medlemmarna som skrev i tråden"
@@ -15752,12 +15958,14 @@ msgstr "Fältet för relaterade poster stöder inte denna aggregeringsåtgärd"
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must be active"
 msgstr "Fältet för den relaterade posten måste vara aktivt"
 
 #. js-lingui-id: pm7NPy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
 msgstr "Fältet för den relaterade posten måste tillhöra relationens målobjekt"
@@ -15830,7 +16038,7 @@ msgid "The saved component differs from this draft."
 msgstr "Den sparade komponenten skiljer sig från det här utkastet."
 
 #. js-lingui-id: i+FcdU
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The second member in the fixed direct message pair"
 msgstr "Den andra medlemmen i det fasta direktmeddelandeparet"
@@ -15878,7 +16086,7 @@ msgid "The standard application cannot be exported."
 msgstr "Standardapplikationen kan inte exporteras."
 
 #. js-lingui-id: D1ScNL
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The start of the last message in the thread"
 msgstr "Början av det senaste meddelandet i tråden"
@@ -15892,6 +16100,12 @@ msgstr "Prenumerationen är inte längre tillgänglig hos leverantören."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The target relation used by this timeline activity type is not available"
 msgstr "Målrelationen som används av denna tidslinjeaktivitetstyp är inte tillgänglig."
+
+#. js-lingui-id: p+sdIP
+#. placeholder {0}: connectedAccount.handle
+#: src/modules/emailing/services/campaign-sender.service.ts
+msgid "The test email could not be sent from {0}."
+msgstr "Testmejlet kunde inte skickas från {0}."
 
 #. js-lingui-id: PLlXuR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -16062,6 +16276,11 @@ msgstr "Dessa poster innehåller data i fält som din roll inte kan se. Be någo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "These two relation fields do not point to the same object"
 msgstr "Dessa två relationsfält pekar inte på samma objekt"
+
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Det här kontot är redan anslutet av en annan medlem i den här arbetsytan."
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
@@ -16262,8 +16481,8 @@ msgid "This change would corrupt the workflow, it was not saved"
 msgstr "Den här ändringen skulle skada arbetsflödet och sparades inte"
 
 #. js-lingui-id: ThXjDv
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This channel access no longer exists."
 msgstr "Denna kanalåtkomst finns inte längre."
 
@@ -16321,6 +16540,11 @@ msgstr "Det här anslutna kontot kan inte användas för den här åtgärden."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "This connection is not allowed."
 msgstr "Denna anslutning är inte tillåten."
+
+#. js-lingui-id: TB5RU2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "This connection provider can only be linked when the MCP server is created"
+msgstr "Den här anslutningsleverantören kan endast länkas när MCP-servern skapas"
 
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -16383,9 +16607,14 @@ msgid "This draft is being updated. Try again."
 msgstr "Det här utkastet uppdateras. Försök igen."
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "Det här utkastet ersattes, sparades eller tillhör en annan chatt. Starta ett nytt utkast."
+
+#. js-lingui-id: saW355
+#: src/engine/core-modules/email/resolvers/email-document.resolver.ts
+msgid "This email can't be previewed."
+msgstr "Det går inte att förhandsgranska det här e-postmeddelandet."
 
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts
@@ -16700,7 +16929,7 @@ msgid "This operation is not supported."
 msgstr "Denna åtgärd stöds inte."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Denna åtgärd refererar till en post som inte finns eller inte kan ändras på grund av befintliga relationer."
 
@@ -16756,12 +16985,12 @@ msgid "This public domain is already registered."
 msgstr "Denna offentliga domän är redan registrerad."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Den här posten finns redan. Vänligen kontrollera dina uppgifter och försök igen."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Denna post kan inte tas bort eftersom den fortfarande refereras av andra poster."
 
@@ -16805,12 +17034,12 @@ msgid "This request is still getting ready. Try again in a moment."
 msgstr "Denna begäran förbereds fortfarande. Försök igen om en stund."
 
 #. js-lingui-id: T6c4z3
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
 msgstr "Denna roll har redan åtkomst till kanalen"
 
 #. js-lingui-id: ce6Oq+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel."
 msgstr "Denna roll har redan åtkomst till kanalen."
 
@@ -16838,6 +17067,17 @@ msgstr "Denna roll kan inte redigeras."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util.ts
 msgid "This role cannot be modified because it is a system role. Only custom roles can be edited."
 msgstr "Den här rollen kan inte ändras eftersom det är en systemroll. Endast anpassade roller kan redigeras."
+
+#. js-lingui-id: FdQKsX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace"
+msgstr "Denna rollidentifierare är reserverad för arbetsytan"
+
+#. js-lingui-id: muNXSW
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace."
+msgstr "Denna rollidentifierare är reserverad för arbetsytan."
 
 #. js-lingui-id: ujHiJC
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -17067,18 +17307,18 @@ msgid "This workspace's upgrade state could not be determined. Please try again 
 msgstr "Det gick inte att fastställa denna arbetsytas uppgraderingsstatus. Försök igen när arbetsytans uppgradering har slutförts."
 
 #. js-lingui-id: P3L/tZ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Thread"
 msgstr "Tråd"
 
 #. js-lingui-id: KJ4+gp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Thread"
 msgstr "Tråd"
@@ -17109,7 +17349,7 @@ msgid "Thread id from the messaging provider"
 msgstr "Tråd-id från meddelandeleverantören"
 
 #. js-lingui-id: rwVcrd
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Thread this state belongs to"
 msgstr "Tråden som denna status tillhör"
@@ -17296,18 +17536,18 @@ msgid "timeZone \"{timeZone}\" is not a valid IANA time zone"
 msgstr "timeZone \"{timeZone}\" är inte en giltig IANA-tidszon"
 
 #. js-lingui-id: o3xAcd
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Title"
 msgstr "Titel"
 
 #. js-lingui-id: rB+mLn
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-note-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -17389,121 +17629,121 @@ msgid "Too many workspace invitations sent. Please try again later."
 msgstr ""
 
 #. js-lingui-id: GT/+KO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Call ID"
 msgstr "Verktygsanrops-ID"
 
 #. js-lingui-id: cZVMnI
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Call ID"
 msgstr "Verktygsanrops-ID"
 
 #. js-lingui-id: pns0OM
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Input"
 msgstr "Verktygsindata"
 
 #. js-lingui-id: Ko+3AZ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Input"
 msgstr "Verktygsindata"
 
 #. js-lingui-id: LdSoAE
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Name"
 msgstr "Verktygsnamn"
 
 #. js-lingui-id: 9SWflq
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Name"
 msgstr "Verktygsnamn"
 
 #. js-lingui-id: K02ZIV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Output"
 msgstr "Verktygsutdata"
 
 #. js-lingui-id: tTJAE4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Output"
 msgstr "Verktygsutdata"
 
 #. js-lingui-id: on9AUZ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Cache Creation Tokens"
 msgstr "Totalt antal tokens för skapande av cache"
 
 #. js-lingui-id: iMvfZu
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Cache Creation Tokens"
 msgstr "Totalt antal tokens för skapande av cache"
 
 #. js-lingui-id: wnDiV2
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Cache Read Tokens"
 msgstr "Totalt antal lästa cachetokens"
 
 #. js-lingui-id: Z+48gD
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Cache Read Tokens"
 msgstr "Totalt antal lästa cachetokens"
 
 #. js-lingui-id: oSHmRh
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Input Credits"
 msgstr "Totala indatakrediter"
 
 #. js-lingui-id: 0WCK4i
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Input Credits"
 msgstr "Totala indatakrediter"
 
 #. js-lingui-id: j6jCen
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Input Tokens"
 msgstr "Totalt antal tokens för indata"
 
 #. js-lingui-id: vcK9+n
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Input Tokens"
 msgstr "Totalt antal tokens för indata"
 
 #. js-lingui-id: Z3IqtP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Output Credits"
 msgstr "Totala utdatakrediter"
 
 #. js-lingui-id: jjlMIT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Output Credits"
 msgstr "Totala utdata-krediter"
 
 #. js-lingui-id: qc0WyQ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Output Tokens"
 msgstr "Totala tokens för utdata"
 
 #. js-lingui-id: ej4Lb8
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Output Tokens"
 msgstr "Totala tokens för utdata"
@@ -17523,6 +17763,7 @@ msgstr "Transkription"
 
 #. js-lingui-id: TX9XHL
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Transcript"
 msgstr "Transkription"
@@ -17558,13 +17799,13 @@ msgid "Tuesday"
 msgstr "Tisdag"
 
 #. js-lingui-id: Ucgl3N
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Turn"
 msgstr "Tur"
 
 #. js-lingui-id: VM2Yjp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Turn"
 msgstr "Tur"
@@ -17575,13 +17816,13 @@ msgid "Turn it on and won deals move to delivery on their own."
 msgstr "Aktivera det så flyttas vunna affärer till leverans automatiskt."
 
 #. js-lingui-id: gpsyQ3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Turns"
 msgstr "Turer"
 
 #. js-lingui-id: HOvM2t
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Turns"
 msgstr "Turer"
@@ -17612,13 +17853,13 @@ msgid "Two-factor authentication was removed from your account"
 msgstr "Tvåfaktorsautentisering har tagits bort från ditt konto"
 
 #. js-lingui-id: /OnFql
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Type"
 msgstr "Typ"
 
 #. js-lingui-id: qGjy2F
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Typ"
@@ -17638,11 +17879,6 @@ msgstr "Det gick inte att komma åt AI-historiken. Försök igen."
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "Det gick inte att hämta applikationspaketet."
-
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Ta bort din tilldelning innan du avslutar prenumerationen på denna chatt."
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17738,7 +17974,7 @@ msgid "unlinked a related task"
 msgstr "tog bort länken till en relaterad uppgift"
 
 #. js-lingui-id: YZC5ED
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Unread message count"
 msgstr "Antal olästa meddelanden"
@@ -17881,28 +18117,28 @@ msgid "updated a related task"
 msgstr "uppdaterade en relaterad uppgift"
 
 #. js-lingui-id: zYS9b3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Updated At"
 msgstr "Uppdaterad den"
 
 #. js-lingui-id: LuWQ3A
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Updated At"
@@ -18253,13 +18489,13 @@ msgstr "Valideringsregler kräver Organization-planen."
 
 #. js-lingui-id: sFN4Dx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\"."
 msgstr "Värdet \"{stringifiedValue}\" är inte giltigt för operand \"{operand}\" för fälttypen \"{filterType}\"."
 
 #. js-lingui-id: ccqQWi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\". {hint}"
 msgstr "Värdet \"{stringifiedValue}\" är inte giltigt för operand \"{operand}\" för fälttypen \"{filterType}\". {hint}"
 
@@ -18771,8 +19007,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "Övervakade fält gäller endast för databashändelseutlösare av typen \"updated\" och \"upserted\""
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Vi har för närvarande ett tillfälligt problem med vår databas. Vänligen försök igen senare."
 
@@ -18924,13 +19160,13 @@ msgid "What this list is for"
 msgstr "Vad den här listan är till för"
 
 #. js-lingui-id: bA46C1
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When a snoozed thread comes back to the inbox"
 msgstr "När en snoozad tråd återvänder till inkorgen"
 
 #. js-lingui-id: zdfiR1
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When a thread snoozed in its channel comes back to it"
 msgstr "När en tråd som snoozats i sin kanal återvänder till den"
@@ -18966,25 +19202,25 @@ msgid "When the campaign is due to start sending"
 msgstr "När kampanjen ska börja skicka"
 
 #. js-lingui-id: xTbDMO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the member archived or snoozed the thread"
 msgstr "När medlemmen arkiverade eller snoozade tråden"
 
 #. js-lingui-id: LOsHJT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the member was last mentioned in the thread"
 msgstr "När medlemmen senast omnämndes i tråden"
 
 #. js-lingui-id: 6KK+Lq
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the thread was created or last received a message"
 msgstr "När tråden skapades eller senast fick ett meddelande"
 
 #. js-lingui-id: 5JPMXf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the thread was marked as done or snoozed in its channel"
 msgstr "När tråden markerades som klar eller snoozades i sin kanal"
@@ -19008,13 +19244,13 @@ msgid "Whether current participant rules justify this target"
 msgstr "Huruvida aktuella deltagarregler motiverar detta mål"
 
 #. js-lingui-id: rJ6Dbr
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether new activity brings the thread back to the inbox"
 msgstr "Om ny aktivitet återför tråden till inkorgen"
 
 #. js-lingui-id: DYv22m
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the assistant participates in this conversation"
 msgstr "Huruvida assistenten deltar i den här konversationen"
@@ -19032,7 +19268,7 @@ msgid "Whether the handle is blocked for a single workspace member or for the wh
 msgstr "Om handtaget är blockerat för en enskild arbetsytemedlem eller för hela arbetsytan"
 
 #. js-lingui-id: zsdmbN
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether this is a regular chat or a canonical direct message"
 msgstr "Om detta är en vanlig chatt eller ett kanoniskt direktmeddelande"
@@ -19132,6 +19368,11 @@ msgstr "Widgettypen VIEW stöds inte ännu."
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "Widget views must use a widget view type"
 msgstr "Widgetvyer måste använda en widgetvytyp"
+
+#. js-lingui-id: TWXyY2
+#: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
+msgid "Widgets can only move to a tab of the same page layout."
+msgstr "Widgetar kan endast flyttas till en flik med samma sidlayout."
 
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -19328,6 +19569,7 @@ msgstr "Arbetsflödesversionen är inte korrekt kopplad till sitt arbetsflöde"
 
 #. js-lingui-id: S+fmLx
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "Arbetsflödesversionen är inte korrekt kopplad, försök igen senare"
 
@@ -19494,11 +19736,11 @@ msgid "Workspace Member"
 msgstr "Arbetsytamedlem"
 
 #. js-lingui-id: tz4ASG
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -19576,31 +19818,31 @@ msgid "Workspace member relation filter field metadata not found"
 msgstr "Metadata för arbetsytemedlemmens relationsfilterfält hittades inte"
 
 #. js-lingui-id: 62xYnj
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member responsible for the thread"
 msgstr "Medlem i arbetsytan som ansvarar för tråden"
 
 #. js-lingui-id: JZ3O3J
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member this state belongs to"
 msgstr "Medlemmen i arbetsytan som denna status tillhör"
 
 #. js-lingui-id: 8GSlT/
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who owns the thread"
 msgstr "Arbetsytemedlem som äger tråden"
 
 #. js-lingui-id: yS8gnT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who reacted, empty when an agent or the assistant did"
 msgstr "Arbetsytemedlem som reagerade, tomt när en agent eller assistenten gjorde det"
 
 #. js-lingui-id: Ws6spT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who sent this message"
 msgstr "Arbetsytans medlem som skickade det här meddelandet"
@@ -19730,7 +19972,7 @@ msgid "Write the email content first."
 msgstr "Skriv först e-postinnehållet."
 
 #. js-lingui-id: yxN9Xx
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Writers"
 msgstr "Skribenter"
@@ -19800,7 +20042,7 @@ msgstr "Du kan ha högst {MAX_CUSTOM_INDEXES_PER_OBJECT} anpassade index per obj
 #. js-lingui-id: EG8FCk
 #: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
 msgid "You can leave a workspace from your own settings, not through a tool."
-msgstr ""
+msgstr "Du kan lämna en arbetsyta från dina egna inställningar, inte via ett verktyg."
 
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
@@ -20012,7 +20254,7 @@ msgid "You don't have permission to modify this view."
 msgstr "Du har inte behörighet att ändra denna vy."
 
 #. js-lingui-id: 8xBNwo
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "You have been mentioned"
 msgstr "Du har nämnts"
 
@@ -20038,6 +20280,11 @@ msgstr "Du måste vara autentiserad för att hantera blocklistan."
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Du måste vara autentiserad för att utföra denna åtgärd."
+
+#. js-lingui-id: LhO0Lj
+#: src/engine/core-modules/user/services/user.service.ts
+msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
+msgstr ""
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

@@ -19,7 +19,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 
 const MAX_RECORD_IDS = 50;
 
-const checkRecordAccessInputSchema = z.object({
+const checkRecordAccessInputSchema = z.strictObject({
   workspaceMemberId: z
     .uuid()
     .describe('Id of the workspace member whose access is checked'),

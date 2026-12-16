@@ -141,7 +141,7 @@ export const TelegramUserLinksList = () => {
       <Section.Header
         title={t('Connected Telegram accounts')}
         description={t(
-          'Accounts connected in this workspace. Members can disconnect their own account, and members with the roles permission can disconnect any account.',
+          'Accounts connected in this workspace. You can disconnect your own account, and members with the roles permission can disconnect any account.',
         )}
       />
       <TelegramUserLinksContent />

@@ -1,9 +1,9 @@
 import { t } from '@lingui/core/macro';
-import type {
-  CreateNavigationMenuItemInput,
-  NavigationMenuItem,
+import {
+  type CreateNavigationMenuItemInput,
+  type NavigationMenuItem,
+  NavigationMenuItemType,
 } from '~/generated-metadata/graphql';
-
 import { isDefined } from 'twenty-shared/utils';
 
 import { getLinkNavigationMenuItemComputedLink } from '@/navigation-menu-item/common/utils/getLinkNavigationMenuItemComputedLink';
@@ -11,10 +11,16 @@ import { isNavigationMenuItemContainer } from '@/navigation-menu-item/common/uti
 import { isNavigationMenuItemLink } from '@/navigation-menu-item/common/utils/isNavigationMenuItemLink';
 import { isNavigationMenuItemObject } from '@/navigation-menu-item/common/utils/isNavigationMenuItemObject';
 
-export const buildCreateNavigationMenuItemInput = (
-  draftItem: NavigationMenuItem,
-  resolveFolderId: (draftFolderId: string) => string,
-): CreateNavigationMenuItemInput => {
+export const buildCreateNavigationMenuItemInput = ({
+  draftItem,
+  resolveFolderId,
+}: {
+  draftItem: Pick<
+    NavigationMenuItem,
+    Exclude<keyof CreateNavigationMenuItemInput, 'userWorkspaceId'>
+  >;
+  resolveFolderId: (draftFolderId: string) => string;
+}): CreateNavigationMenuItemInput => {
   const input: CreateNavigationMenuItemInput = {
     id: draftItem.id,
     type: draftItem.type,
@@ -54,6 +60,15 @@ export const buildCreateNavigationMenuItemInput = (
   } else if (isDefined(draftItem.agentId)) {
     input.agentId = draftItem.agentId;
     input.name = draftItem.name ?? undefined;
+  }
+
+  const isInboxChannel =
+    draftItem.type === NavigationMenuItemType.INBOX_CHANNEL ||
+    draftItem.type === NavigationMenuItemType.AGENT_CHAT_CHANNEL;
+
+  if (isInboxChannel) {
+    input.inboxChannelId =
+      draftItem.inboxChannelId ?? draftItem.agentChatChannelId;
   }
 
   if (isDefined(draftItem.parentId)) {

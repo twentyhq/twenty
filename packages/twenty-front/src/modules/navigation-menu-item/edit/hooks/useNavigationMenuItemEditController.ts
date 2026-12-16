@@ -2,12 +2,14 @@ import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/ty
 import { useLingui } from '@lingui/react/macro';
 import {
   type BuiltInSectionKey,
-  type NavigationMenuItemType,
   type NativePageKey,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
-import { type NavigationMenuItem } from '~/generated-metadata/graphql';
+import { v7 } from 'uuid';
+import {
+  type NavigationMenuItem,
+  type NavigationMenuItemType,
+} from '~/generated-metadata/graphql';
 
 import { useCreateManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useCreateManyNavigationMenuItems';
 import { useDeleteManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useDeleteManyNavigationMenuItems';
@@ -24,6 +26,7 @@ export type NewNavigationMenuItemInput = {
   targetObjectMetadataId?: string | null;
   viewId?: string | null;
   pageLayoutId?: string | null;
+  inboxChannelId?: string | null;
   workflowId?: string | null;
   agentId?: string | null;
   icon?: string | null;
@@ -84,7 +87,7 @@ export const useNavigationMenuItemEditController = (
       index,
     );
 
-    const id = v4();
+    const id = v7();
     const newItem: NavigationMenuItem = {
       __typename: 'NavigationMenuItem',
       id,
@@ -97,6 +100,7 @@ export const useNavigationMenuItemEditController = (
       targetRecordIdentifier: input.targetRecordIdentifier,
       viewId: input.viewId ?? undefined,
       pageLayoutId: input.pageLayoutId ?? undefined,
+      inboxChannelId: input.inboxChannelId ?? undefined,
       workflowId: input.workflowId ?? undefined,
       agentId: input.agentId ?? undefined,
       icon: input.icon ?? undefined,
@@ -127,7 +131,10 @@ export const useNavigationMenuItemEditController = (
     if (isDefined(targetUserWorkspaceId)) {
       void createManyNavigationMenuItems([
         {
-          ...buildCreateNavigationMenuItemInput(newItem, (value) => value),
+          ...buildCreateNavigationMenuItemInput({
+            draftItem: newItem,
+            resolveFolderId: (value) => value,
+          }),
           userWorkspaceId: targetUserWorkspaceId,
         },
       ]).catch(() =>

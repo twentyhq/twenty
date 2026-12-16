@@ -17,8 +17,8 @@ import { DATABASE_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/Da
 import { OTHER_TRIGGER_TYPES } from '@/workflow/workflow-trigger/constants/OtherTriggerTypes';
 import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
 import { useAppEventsForWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useAppEventsForWorkflowTrigger';
+import { useBuildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/hooks/useBuildAppEventWorkflowTrigger';
 import { useUpdateTrigger } from '@/workflow/workflow-trigger/hooks/useUpdateTrigger';
-import { buildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/utils/buildAppEventWorkflowTrigger';
 import { getTriggerDefaultDefinition } from '@/workflow/workflow-trigger/utils/getTriggerDefaultDefinition';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
@@ -44,6 +44,7 @@ export const SidePanelWorkflowSelectTriggerTypeContent = () => {
   const flow = useFlowOrThrow();
 
   const { appEvents } = useAppEventsForWorkflowTrigger();
+  const buildAppEventWorkflowTrigger = useBuildAppEventWorkflowTrigger();
 
   const selectTrigger = async ({
     trigger,

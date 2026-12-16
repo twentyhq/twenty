@@ -300,6 +300,7 @@ export class MarketplaceQueryService {
       icon: role.icon,
       canUpdateAllSettings: role.canUpdateAllSettings,
       canAccessAllTools: role.canAccessAllTools,
+      canAccessAllInboxChannels: normalizedRole.canAccessAllInboxChannels,
       canReadAllObjectRecords: recordsPermissions.canReadAllObjectRecords,
       canUpdateAllObjectRecords: recordsPermissions.canUpdateAllObjectRecords,
       canSoftDeleteAllObjectRecords:

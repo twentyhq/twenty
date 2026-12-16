@@ -168,8 +168,11 @@ export const SettingsDataModelFieldSelectForm = ({
   } = useFormContext<SettingsDataModelFieldSelectFormValues>();
 
   const [hasAppliedNewOption, setHasAppliedNewOption] = useState(false);
+  const [optionIdToFocus, setOptionIdToFocus] = useState(
+    () => splitSelectOptionsByIsActive(initialOptions).activeOptions.at(-1)?.id,
+  );
   const [isBulkInputMode, setIsBulkInputMode] = useState(false);
-  const [bulkInputText, setBulkInputText] = useState('');
+  const [bulkInput, setBulkInput] = useState({ text: '', optionsText: '' });
   const [isApiValuesVisible, setIsApiValuesVisible] = useState(() =>
     initialOptions.some(
       (option) => option.value !== computeOptionValueFromLabel(option.label),
@@ -187,6 +190,7 @@ export const SettingsDataModelFieldSelectForm = ({
 
       const optionsWithNew = [...initialOptions, newOption];
 
+      setOptionIdToFocus(newOption.id);
       setFormValue('options', optionsWithNew, {
         shouldDirty: true,
         shouldValidate: true,
@@ -285,16 +289,20 @@ export const SettingsDataModelFieldSelectForm = ({
     }
   };
 
-  const getOptionsWithNewOption = () => {
+  const addNewOption = () => {
     const currentOptions = getValues('options');
     const { activeOptions, inactiveOptions } =
       splitSelectOptionsByIsActive(currentOptions);
+    const newOption = generateNewSelectOption(currentOptions);
 
-    return [
-      ...activeOptions,
-      generateNewSelectOption(currentOptions),
-      ...inactiveOptions,
-    ].map((option, position) => ({ ...option, position }));
+    setOptionIdToFocus(newOption.id);
+    setFormValue(
+      'options',
+      [...activeOptions, newOption, ...inactiveOptions].map(
+        (option, position) => ({ ...option, position }),
+      ),
+      { shouldDirty: true, shouldValidate: true },
+    );
   };
 
   const handleRemoveOption = (optionId: string) => {
@@ -333,24 +341,6 @@ export const SettingsDataModelFieldSelectForm = ({
     );
   };
 
-  const handleAddOption = () => {
-    const newOptions = getOptionsWithNewOption();
-
-    setFormValue('options', newOptions, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-  };
-
-  const handleInputEnter = () => {
-    const newOptions = getOptionsWithNewOption();
-
-    setFormValue('options', newOptions, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-  };
-
   return (
     <>
       <Controller
@@ -366,6 +356,7 @@ export const SettingsDataModelFieldSelectForm = ({
         render={({ field: { onChange, value: options } }) => {
           const { activeOptions, inactiveOptions } =
             splitSelectOptionsByIsActive(options);
+          const optionsText = convertOptionsToBulkText(options);
 
           return (
             <>
@@ -410,9 +401,10 @@ export const SettingsDataModelFieldSelectForm = ({
                             startIcon={<IconPencil />}
                             onClick={() => {
                               if (!isBulkInputMode) {
-                                setBulkInputText(
-                                  convertOptionsToBulkText(options),
-                                );
+                                setBulkInput({
+                                  text: optionsText,
+                                  optionsText,
+                                });
                               }
                               setIsBulkInputMode(
                                 (currentInputMode) => !currentInputMode,
@@ -460,7 +452,11 @@ export const SettingsDataModelFieldSelectForm = ({
                     <TextArea
                       textAreaId="bulk-options-input"
                       placeholder={t`Enter one option per line`}
-                      value={bulkInputText}
+                      value={
+                        bulkInput.optionsText === optionsText
+                          ? bulkInput.text
+                          : optionsText
+                      }
                       onChange={(nextOptionAsText) => {
                         if (disabled) {
                           return;
@@ -476,7 +472,10 @@ export const SettingsDataModelFieldSelectForm = ({
                         });
 
                         onChange(nextOptions);
-                        setBulkInputText(nextOptionAsText);
+                        setBulkInput({
+                          text: nextOptionAsText,
+                          optionsText: convertOptionsToBulkText(nextOptions),
+                        });
                       }}
                       minRows={5}
                       maxRows={15}
@@ -507,7 +506,7 @@ export const SettingsDataModelFieldSelectForm = ({
                                 <SettingsDataModelFieldSelectFormOptionRow
                                   key={option.id}
                                   option={option}
-                                  isNewRow={index === activeOptions.length - 1}
+                                  isNewRow={option.id === optionIdToFocus}
                                   isApiValueVisible={isApiValuesVisible}
                                   isApiValueReadOnly={applicationOptionIds.has(
                                     option.id,
@@ -563,7 +562,7 @@ export const SettingsDataModelFieldSelectForm = ({
                                     if (disabled) {
                                       return;
                                     }
-                                    handleInputEnter();
+                                    addNewOption();
                                   }}
                                 />
                               }
@@ -605,7 +604,7 @@ export const SettingsDataModelFieldSelectForm = ({
                   <LightButton
                     startIcon={<IconPlus />}
                     fullWidth
-                    onClick={handleAddOption}
+                    onClick={addNewOption}
                   >{t`Add option`}</LightButton>
                 </StyledFooter>
               )}

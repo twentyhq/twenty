@@ -12,6 +12,10 @@ import {
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { deleteAllRecords } from 'test/integration/utils/delete-all-records';
 import { generateRecordName } from 'test/integration/utils/generate-record-name';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+
+import { type MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
+import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 
 describe('Core REST API Find Many endpoint', () => {
   const testPersonIds = [
@@ -321,6 +325,49 @@ describe('Core REST API Find Many endpoint', () => {
     );
 
     expect(person.company.people).not.toBeDefined();
+  });
+
+  it.each([
+    { path: '/companies?depth=0', expected: [] },
+    {
+      path: '/people?depth=1&fields=company',
+      expected: [{ phase: 'relation_hydrate_one', kind: 'batch_1' }],
+    },
+    {
+      path: '/companies?depth=1&fields=people',
+      expected: [
+        { phase: 'relation_ids', kind: 'batch_1' },
+        { phase: 'relation_hydrate_many', kind: 'batch_2_10' },
+      ],
+    },
+  ])('times relation batches for $path', async ({ path, expected }) => {
+    const histogram = jest.spyOn(
+      getAppProviderByClassName<MetricsService>('MetricsService'),
+      'recordHistogram',
+    );
+
+    try {
+      await makeRestApiRequest({ method: 'get', path }).expect(200);
+
+      const phases = histogram.mock.calls
+        .map(([observation]) => observation)
+        .filter(
+          ({ key, attributes }) =>
+            key === MetricsKeys.RecordQueryPhaseDurationMs &&
+            attributes?.channel_type === 'CORE_REST' &&
+            attributes.actionType === 'findMany' &&
+            typeof attributes.phase === 'string' &&
+            attributes.phase.startsWith('relation_'),
+        )
+        .map(({ attributes }) => ({
+          phase: attributes?.phase,
+          kind: attributes?.kind,
+        }));
+
+      expect(phases).toEqual(expected);
+    } finally {
+      histogram.mockRestore();
+    }
   });
 
   it('should not support depth 2 parameter', async () => {

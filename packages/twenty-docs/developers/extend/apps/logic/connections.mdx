@@ -102,7 +102,7 @@ Key points:
 - Until both `serverVariables` are filled in, the app's Overview tab shows a "needs server admin" hint and the "Add connection" button is disabled.
 - `type` is `'oauth'` (with an `oauth` block), `'oauth-discovery'` (with an `oauthDiscovery` block, see below), `'custom'` (with a `custom` block, see "Custom connection flows") or `'api-key'` (no block, see "API key connections"). The discriminator is forward-compatible: future types will add new sub-config blocks alongside these.
 
-For a service that publishes its OAuth settings, such as a remote MCP server, declare `type: 'oauth-discovery'` with `oauthDiscovery: { resourceUrl }`, an HTTP or HTTPS URL. At connect time Twenty discovers the authorization server from the resource (RFC 9728), identifies itself with its client metadata document when the server supports it, otherwise registers a client dynamically, and refreshes tokens like any OAuth connection. No `serverVariables` are needed. Discovery ships with Twenty 2.59.0: if your app declares an `oauth-discovery` provider, declare `"engines": { "twenty": ">=2.59.0" }` in its `package.json`.
+For a service that publishes its OAuth settings, such as a remote MCP server, declare `type: 'oauth-discovery'` with `oauthDiscovery: { resourceUrl }`, an HTTP or HTTPS URL. At connect time Twenty discovers the authorization server from the resource (RFC 9728), identifies itself with its client metadata document when the server supports it, otherwise registers a client dynamically, and refreshes tokens like any OAuth connection. No `serverVariables` are needed. Discovery ships with Twenty 2.59.0: if your app declares an `oauth-discovery` provider, declare `"engines": { "twenty": ">=2.59.0" }` in its `package.json`. The `resourceUrl` cannot change in a later version of your app, because existing connections hold tokens issued for the old resource: to point at another resource, declare a new connection provider with a new `universalIdentifier`.
 
 The OAuth callback URL your provider needs to whitelist is:
 
@@ -197,6 +197,8 @@ export const linkedinAuthorizeHandler = async ({
   return { authorizationUrl: url };
 };
 ```
+
+On **Reconnect**, the payload also carries `reconnectingConnection`: the connection's `id` and the `externalAccountId` stored on it. Services that can re-authenticate an existing account in place, such as Unipile's `type: 'reconnect'` with `reconnect_account`, should do so with it: if they return a new account instead, the reconnect refusal described below rejects it. Twenty servers before 2.73 never send it.
 
 Hand `callbackUrl` to the service unchanged. Twenty accepts it as a browser redirect (`GET`) and as a server notification (`POST`), and runs the callback logic function for each request with its method, query parameters (without `state`), headers, parsed body and `rawBody` (the exact request bytes, `null` on `GET`). Return the account the request proves, or `null` when it carries none — typically the browser coming back while the account id travels by notification:
 

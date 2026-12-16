@@ -219,7 +219,7 @@ This section only calls out the fields that matter for standalone pages. Use `la
 - Register a visible component with `component`, `name`, `description`, and a stable `universalIdentifier`.
 - Use `twenty-sdk/front-component` for runtime hooks, host navigation, snackbars, application variables, and side panel actions.
 - Use `twenty-client-sdk/core` for workspace records when the page is data driven.
-- Use `getPublicAssetUrl` from `twenty-sdk/define` for app-bundled images or static files.
+- Use `getPublicAssetUrl` from `twenty-sdk/utils` for app-bundled images or static files.
 
 `defineNavigationMenuItem` owns sidebar reachability:
 
@@ -231,7 +231,8 @@ This section only calls out the fields that matter for standalone pages. Use `la
 Public assets and non-secret application variables make standalone pages richer without hardcoding environment data:
 
 ```tsx
-import { defineFrontComponent, getPublicAssetUrl } from 'twenty-sdk/define';
+import { defineFrontComponent } from 'twenty-sdk/define';
+import { getPublicAssetUrl } from 'twenty-sdk/utils';
 import { getApplicationVariable } from 'twenty-sdk/front-component';
 
 const logoUrl = getPublicAssetUrl('mission-control-logo.png');

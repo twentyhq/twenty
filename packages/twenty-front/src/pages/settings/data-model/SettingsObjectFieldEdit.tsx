@@ -18,10 +18,15 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { SettingsDataModelFieldApiNameForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm';
 import { SettingsDataModelFieldDescriptionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm';
+import { SettingsDataModelFieldFormAi } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldFormAi';
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
+import { SettingsDataModelFieldRelationPreviewBanner } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationPreviewBanner';
+import { SettingsDataModelFieldRelationSection } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection';
+import { SettingsDataModelFieldPreviewBanner } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewBanner';
 import { isCustomNonRelationField } from '@/settings/data-model/fields/forms/utils/isCustomNonRelationField';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
+import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
 import { settingsFieldFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsFieldFormSchema';
 import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model/types/SettingsDataModelFieldEditFormValues';
 import { usePageLayoutWidgetsReadingField } from '@/page-layout/hooks/usePageLayoutWidgetsReadingField';
@@ -169,6 +174,11 @@ export const SettingsObjectFieldEdit = () => {
       objectMetadataItems,
     })?.direction === 'reverse';
 
+  const isRelationLayout =
+    !isReverseJunctionRelation &&
+    (fieldMetadataItem?.type === FieldMetadataType.RELATION ||
+      fieldMetadataItem?.type === FieldMetadataType.MORPH_RELATION);
+
   const getRelationMetadata = useGetRelationMetadata();
   const { updateOneFieldMetadataItem } = useUpdateOneFieldMetadataItem();
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
@@ -189,7 +199,12 @@ export const SettingsObjectFieldEdit = () => {
 
   const formConfig = useForm<SettingsDataModelFieldEditFormValues>({
     mode: 'onTouched',
-    resolver: zodResolver(settingsFieldFormSchema()),
+    resolver: zodResolver(
+      settingsFieldFormSchema().refine(({ name }) => name !== '', {
+        path: ['name'],
+        error: () => t`Name cannot be empty.`,
+      }),
+    ),
     defaultValues: {
       icon: fieldMetadataItem?.icon ?? 'Icon',
       type: fieldMetadataItem?.type as SettingsFieldType,
@@ -453,40 +468,71 @@ export const SettingsObjectFieldEdit = () => {
               onSave={formConfig.handleSubmit(handleSave)}
             />
           }
+          floatingContent={
+            isFieldPropertiesReadonly ? undefined : (
+              <SettingsDataModelFieldFormAi
+                objectMetadataItem={objectMetadataItem}
+                fieldType={fieldMetadataItem.type}
+                fieldMetadataItem={fieldMetadataItem}
+              />
+            )
+          }
         >
           <SettingsPageContainer>
-            <Section.Root>
-              <Section.Header
-                title={t`Icon and Name`}
-                description={t`The name and icon of this field`}
-              />
-              <SettingsDataModelFieldIconLabelForm
-                fieldMetadataItem={fieldMetadataItem}
-                maxLength={FIELD_NAME_MAXIMUM_LENGTH}
-                isCreationMode={false}
-                readonly={isFieldPropertiesReadonly}
-              />
-            </Section.Root>
-            {!isReverseJunctionRelation && (
-              <Section.Root>
-                {fieldMetadataItem.isUnique ? (
-                  <Section.Header
-                    title={t`Values`}
-                    description={t`The values of this field must be unique`}
-                  />
-                ) : (
-                  <Section.Header
-                    title={t`Values`}
-                    description={t`The values of this field`}
+            {isRelationLayout ? (
+              <>
+                <SettingsDataModelFieldRelationPreviewBanner
+                  objectNameSingular={objectMetadataItem.nameSingular}
+                />
+                <SettingsDataModelFieldRelationSection
+                  objectMetadataItem={objectMetadataItem}
+                  fieldMetadataItem={fieldMetadataItem}
+                  readonly={isFieldPropertiesReadonly}
+                />
+              </>
+            ) : (
+              <>
+                {!isReverseJunctionRelation && (
+                  <SettingsDataModelFieldPreviewBanner
+                    fieldType={fieldMetadataItem.type}
+                    objectNameSingular={objectMetadataItem.nameSingular}
                   />
                 )}
-                <SettingsDataModelFieldSettingsFormCard
-                  fieldType={fieldMetadataItem.type}
-                  existingFieldMetadataId={fieldMetadataItem.id}
-                  objectNameSingular={objectMetadataItem.nameSingular}
-                  disabled={isFieldPropertiesReadonly}
-                />
-              </Section.Root>
+                <Section.Root>
+                  <Section.Header
+                    title={t`Icon and Name`}
+                    description={t`The name and icon of this field`}
+                  />
+                  <SettingsDataModelFieldIconLabelForm
+                    fieldMetadataItem={fieldMetadataItem}
+                    maxLength={FIELD_NAME_MAXIMUM_LENGTH}
+                    isCreationMode={false}
+                    readonly={isFieldPropertiesReadonly}
+                  />
+                </Section.Root>
+                {!isReverseJunctionRelation &&
+                  hasFieldTypeSettings(fieldMetadataItem.type) && (
+                    <Section.Root>
+                      {fieldMetadataItem.isUnique ? (
+                        <Section.Header
+                          title={t`Values`}
+                          description={t`The values of this field must be unique`}
+                        />
+                      ) : (
+                        <Section.Header
+                          title={t`Values`}
+                          description={t`The values of this field`}
+                        />
+                      )}
+                      <SettingsDataModelFieldSettingsFormCard
+                        fieldType={fieldMetadataItem.type}
+                        existingFieldMetadataId={fieldMetadataItem.id}
+                        objectNameSingular={objectMetadataItem.nameSingular}
+                        disabled={isFieldPropertiesReadonly}
+                      />
+                    </Section.Root>
+                  )}
+              </>
             )}
             {isCustomField && !isFieldPropertiesReadonly && (
               <SettingsDataModelFieldFormulaSection

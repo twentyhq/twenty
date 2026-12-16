@@ -18,27 +18,27 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const PARTICIPANT_OBJECT_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier;
+  STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier;
 
 // Added by add-agent-chat-thread-subscriptions instead, which runs after the
 // inbox backfill: runtime reads isSubscribed as the sign the backfill is done
 const SUBSCRIPTION_FIELD_UNIVERSAL_IDENTIFIERS: string[] = [
-  STANDARD_OBJECTS.agentChatThreadParticipant.fields.isSubscribed
+  STANDARD_OBJECTS.inboxThreadParticipant.fields.isSubscribed
     .universalIdentifier,
-  STANDARD_OBJECTS.agentChatThreadParticipant.fields.lastMentionedAt
+  STANDARD_OBJECTS.inboxThreadParticipant.fields.lastMentionedAt
     .universalIdentifier,
 ];
 
 // Fields this change adds to objects that already exist
 const EXISTING_OBJECT_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.fields.participants.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.lastActivityAt.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.lastMessageText.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.lastMessageSenderWorkspaceMemberId
+  STANDARD_OBJECTS.inboxThread.fields.participants.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.lastActivityAt.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.lastMessageText.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.lastMessageSenderWorkspaceMemberId
     .universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.writerWorkspaceMemberIds
+  STANDARD_OBJECTS.inboxThread.fields.writerWorkspaceMemberIds
     .universalIdentifier,
-  STANDARD_OBJECTS.workspaceMember.fields.agentChatThreadParticipants
+  STANDARD_OBJECTS.workspaceMember.fields.inboxThreadParticipants
     .universalIdentifier,
 ];
 
@@ -75,7 +75,7 @@ export class AddAgentChatThreadParticipantObjectCommand extends ProvisionedWorks
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ],
       )
     ) {
@@ -111,7 +111,7 @@ export class AddAgentChatThreadParticipantObjectCommand extends ProvisionedWorks
         standardFlatEntityMaps: standardAllFlatEntityMaps.flatFieldMetadataMaps,
         existingFlatEntityMaps: flatFieldMetadataMaps,
         universalIdentifiers: [
-          ...Object.values(STANDARD_OBJECTS.agentChatThreadParticipant.fields)
+          ...Object.values(STANDARD_OBJECTS.inboxThreadParticipant.fields)
             .map((field) => field.universalIdentifier)
             .filter(
               (universalIdentifier) =>
@@ -127,7 +127,7 @@ export class AddAgentChatThreadParticipantObjectCommand extends ProvisionedWorks
         standardFlatEntityMaps: standardAllFlatEntityMaps.flatIndexMaps,
         existingFlatEntityMaps: flatIndexMaps,
         universalIdentifiers: Object.values(
-          STANDARD_OBJECTS.agentChatThreadParticipant.indexes,
+          STANDARD_OBJECTS.inboxThreadParticipant.indexes,
         ).map((index) => index.universalIdentifier),
       });
 

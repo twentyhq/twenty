@@ -1,4 +1,10 @@
-import { BadRequestException, UseFilters, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  forwardRef,
+  Inject,
+  UseFilters,
+  UseGuards,
+} from '@nestjs/common';
 import { Args, Mutation, Parent, Query, ResolveField } from '@nestjs/graphql';
 import { InjectRepository } from '@nestjs/typeorm';
 
@@ -58,6 +64,8 @@ import { AuthImpersonationContext } from 'src/engine/decorators/auth/auth-impers
 import { canCredentialAutoLoginIntoWorkspaces } from 'src/engine/core-modules/auth/utils/can-credential-auto-login-into-workspaces.util';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { EmailVerificationExceptionFilter } from 'src/engine/core-modules/email-verification/email-verification-exception-filter.util';
+import { TwoFactorAuthenticationExceptionFilter } from 'src/engine/core-modules/two-factor-authentication/two-factor-authentication-exception.filter';
+import { TwoFactorAuthenticationService } from 'src/engine/core-modules/two-factor-authentication/two-factor-authentication.service';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthIsUserSession } from 'src/engine/decorators/auth/auth-is-user-session.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
@@ -131,6 +139,8 @@ export class UserResolver {
     private readonly userWorkspaceService: UserWorkspaceService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly userWorkspacePermissionsReadService: UserWorkspacePermissionsReadService,
+    @Inject(forwardRef(() => TwoFactorAuthenticationService))
+    private readonly twoFactorAuthenticationService: TwoFactorAuthenticationService,
   ) {}
 
   @Query(() => UserEntity)
@@ -425,6 +435,18 @@ export class UserResolver {
     );
   }
 
+  @ResolveField(() => Boolean)
+  @UseGuards(AccessPolicyGuard(USER_SESSION_ACCESS_POLICY))
+  async canDeleteUser(
+    @Parent() user: UserEntity,
+    @AuthProvider() authProvider: AuthProviderEnum,
+  ): Promise<boolean> {
+    return this.userService.canDeleteUserWithAuthProvider({
+      userId: user.id,
+      authProvider,
+    });
+  }
+
   @ResolveField(() => String, {
     nullable: true,
   })
@@ -458,8 +480,11 @@ export class UserResolver {
     }),
   )
   @AllowSuspendedWorkspace()
-  async deleteUser(@AuthUser() { id: userId }: AuthContextUser) {
-    return this.userService.deleteUser(userId);
+  async deleteUser(
+    @AuthUser() { id: userId }: AuthContextUser,
+    @AuthProvider() authProvider: AuthProviderEnum,
+  ) {
+    return this.userService.deleteUser({ userId, authProvider });
   }
 
   @Mutation(() => UserWorkspaceEntity)
@@ -754,9 +779,12 @@ export class UserResolver {
       requiredPermissionFlags: [PermissionFlagType.PROFILE_INFORMATION],
     }),
   )
-  @UseFilters(EmailVerificationExceptionFilter)
+  @UseFilters(
+    EmailVerificationExceptionFilter,
+    TwoFactorAuthenticationExceptionFilter,
+  )
   async updateUserEmail(
-    @Args() { newEmail, verifyEmailRedirectPath }: UpdateUserEmailInput,
+    @Args() { newEmail, verifyEmailRedirectPath, otp }: UpdateUserEmailInput,
     @AuthUser() user: AuthContextUser,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ) {
@@ -768,6 +796,15 @@ export class UserResolver {
         PermissionsExceptionCode.PERMISSION_DENIED,
       );
     }
+
+    await this.twoFactorAuthenticationService.assertStepUpAuthenticationIfEnabledOrThrow(
+      {
+        userId: user.id,
+        workspaceId: workspace.id,
+        otp,
+        otpRequiredMessage: msg`Enter your two-factor authentication code to change your email.`,
+      },
+    );
 
     await this.userService.updateUserEmail({
       user,

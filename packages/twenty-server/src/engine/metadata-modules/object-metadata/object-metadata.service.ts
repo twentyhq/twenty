@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { fromArrayToUniqueKeyRecord, isDefined } from 'twenty-shared/utils';
 import { FindManyOptions, FindOneOptions } from 'typeorm';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -684,7 +684,7 @@ export class ObjectMetadataService {
         ? Math.max(...siblingItems.map((item) => item.position)) + 1
         : 0;
 
-    const newId = v4();
+    const newId = v7();
     const now = new Date().toISOString();
 
     return {

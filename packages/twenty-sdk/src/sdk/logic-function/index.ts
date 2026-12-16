@@ -113,8 +113,14 @@ export type {
   AgentConversationInput,
   AgentConversationMessage,
 } from '@/sdk/logic-function/agents/types/agent-conversation.type';
-export type { AgentChatSubscriptionEvent } from 'twenty-shared/ai';
-export { isAgentChatTurnEndEvent } from 'twenty-shared/ai';
+export type {
+  AgentStreamEvent,
+  AgentStreamEvent as AgentChatSubscriptionEvent,
+} from 'twenty-shared/ai';
+export {
+  isAgentTurnEndEvent,
+  isAgentTurnEndEvent as isAgentChatTurnEndEvent,
+} from 'twenty-shared/ai';
 
 export { ai, type GenerateInput } from '@/sdk/logic-function/ai/ai';
 export type { GenerateResult } from 'twenty-shared/application';
@@ -133,10 +139,12 @@ export { INBOX_ASSISTANT_MENTION } from '@/sdk/inbox/mentions/inbox-assistant-me
 export { attachRecordToInboxThread } from '@/sdk/inbox/attach-record-to-inbox-thread';
 export { detachRecordFromInboxThread } from '@/sdk/inbox/detach-record-from-inbox-thread';
 export { archiveInboxThread } from '@/sdk/inbox/archive-inbox-thread';
+export { assignInboxThread } from '@/sdk/inbox/assign-inbox-thread';
 export type { SendInboxMessageInput } from '@/sdk/define/common/types/loose-shared-types.type';
 export type { SendInboxMessageResult } from 'twenty-shared/application';
 export type { InboxThreadRecordInput } from 'twenty-shared/application';
 export type { ArchiveInboxThreadInput } from 'twenty-shared/application';
+export type { AssignInboxThreadInput } from 'twenty-shared/application';
 
 export { enqueueJob } from '@/sdk/logic-function/jobs/enqueue-job';
 export { enqueueJobs } from '@/sdk/logic-function/jobs/enqueue-jobs';
@@ -157,6 +165,9 @@ export type {
   CreatedTimelineActivity,
   CreateTimelineActivityInput,
 } from '@/sdk/logic-function/timeline/create-timeline-activity';
+
+export { uploadOrThrow } from '@/sdk/logic-function/files/upload-or-throw';
+export { UploadFailedError } from '@/sdk/logic-function/files/errors/upload-failed.error';
 
 export { kv } from '@/sdk/logic-function/key-value/kv';
 export type { AppKeyValue, AppKeyValueScope } from 'twenty-shared/application';

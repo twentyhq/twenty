@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
 import { viewFieldRelationScopeSchema } from 'src/engine/metadata-modules/view-field/tools/schemas/view-field-relation-scope.schema';
 
-export const createViewFieldInputSchema = z.object({
+export const createViewFieldInputSchema = z.strictObject({
   viewId: z.string().uuid().describe('The ID of the view to add the field to.'),
   ...fieldReferenceSchema({
     description:
@@ -24,8 +24,9 @@ export const createViewFieldInputSchema = z.object({
   position: z
     .number()
     .optional()
-    .default(0)
-    .describe('Position of the field in the view (0-based).'),
+    .describe(
+      "Position of the field in the view (0-based). Leave it out to add the column after the view's last column.",
+    ),
   aggregateOperation: z
     .enum(AggregateOperations)
     .optional()

@@ -16,6 +16,7 @@ import {
   REDUCED_MOTION,
   semanticColor,
   spacing,
+  FOCUS_RING,
 } from '@/tokens';
 
 const InfoMark = INFORMATIVE_MARKS.info;
@@ -42,8 +43,7 @@ const InfoButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 2px;
+    ${FOCUS_RING}
   }
 
   ${REDUCED_MOTION} {

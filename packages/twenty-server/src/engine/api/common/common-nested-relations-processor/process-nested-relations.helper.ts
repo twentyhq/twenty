@@ -13,6 +13,7 @@ import {
 import { assignManyToOneRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-many-to-one-relation-records.util';
 import { assignOneToManyRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-one-to-many-relation-records.util';
 import { getUniqueRelationIds } from 'src/engine/api/common/common-nested-relations-processor/utils/get-unique-relation-ids.util';
+import { assertNoToManyJoinsOrThrow } from 'src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util';
 import { getRelationSelectionEntries } from 'src/engine/api/common/utils/get-relation-selection-entries.util';
 import {
   type CommonAggregatedValues,
@@ -30,6 +31,8 @@ import {
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
 import { ProcessAggregateHelper } from 'src/engine/api/common/utils/process-aggregate.helper';
+import { type RecordQueryTimer } from 'src/engine/api/common/common-query-runners/metrics/create-record-query-timer.util';
+import { getRecordQueryBatchKind } from 'src/engine/api/common/common-query-runners/metrics/get-record-query-batch-kind.util';
 import { buildColumnsToSelect } from 'src/engine/api/common/utils/build-columns-to-select';
 import { getTargetObjectMetadataOrThrow } from 'src/engine/api/common/utils/get-target-object-metadata.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -59,6 +62,7 @@ type ProcessNestedRelationsArgs<T extends ObjectRecord = ObjectRecord> = {
   limit: number;
   authContext: WorkspaceAuthContext;
   useReplica?: boolean;
+  measureQueryPhase?: RecordQueryTimer;
   repository?: WorkspaceRepository;
 };
 
@@ -87,6 +91,7 @@ export class ProcessNestedRelationsHelper {
       limit,
       authContext,
       useReplica = false,
+      measureQueryPhase = async ({ run }) => run(),
       repository,
     }: ProcessNestedRelationsArgs<T>,
     relationQueryLimiter: ConcurrencyLimiter,
@@ -107,6 +112,7 @@ export class ProcessNestedRelationsHelper {
             useReplica,
             repository,
             relationQueryLimiter,
+            measureQueryPhase,
           }),
         ] as const,
     );
@@ -126,6 +132,7 @@ export class ProcessNestedRelationsHelper {
     useReplica,
     repository,
     relationQueryLimiter,
+    measureQueryPhase,
   }: {
     flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
     flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
@@ -138,6 +145,7 @@ export class ProcessNestedRelationsHelper {
     useReplica: boolean;
     repository?: WorkspaceRepository;
     relationQueryLimiter: ConcurrencyLimiter;
+    measureQueryPhase: RecordQueryTimer;
   }): Promise<CommonRelationAggregatedValues> {
     const emptyAggregatedValues: CommonRelationAggregatedValues = {
       valuesByParentRecordId: {},
@@ -283,6 +291,7 @@ export class ProcessNestedRelationsHelper {
               ? `"${fieldMetadataTargetRelationColumnName}"`
               : 'id',
           ids: relationIds,
+          measureQueryPhase,
           relationType,
           parentRecordsCount: parentObjectRecords.length,
           targetObjectNameSingular,
@@ -303,6 +312,7 @@ export class ProcessNestedRelationsHelper {
           flatFieldMetadataMaps,
           parentObjectMetadataItem: targetObjectMetadata,
           parentObjectRecords: relationResults,
+          measureQueryPhase,
           selection: relationSelection.selection,
           limit,
           authContext,
@@ -432,6 +442,7 @@ export class ProcessNestedRelationsHelper {
     relationType,
     perParentLimit,
     parentRecordsCount,
+    measureQueryPhase,
     targetObjectNameSingular,
     relationSelection,
     relationQueryParser,
@@ -443,10 +454,11 @@ export class ProcessNestedRelationsHelper {
     relationType: RelationType;
     perParentLimit: number;
     parentRecordsCount: number;
+    measureQueryPhase: RecordQueryTimer;
     targetObjectNameSingular: string;
     relationSelection: Pick<
       CommonRelationSelection,
-      'selection' | 'filter' | 'orderBy'
+      'selection' | 'filter' | 'orderBy' | 'shouldIncludePage'
     >;
     relationQueryParser: CommonQueryParser;
   }): Promise<{
@@ -461,10 +473,11 @@ export class ProcessNestedRelationsHelper {
     const qualifiedColumn = `"${targetObjectNameSingular}".${column}`;
     const columnWithoutQuotes = column.replace(/["']/g, '');
     const { aggregates } = relationSelection.selection;
+    const hasAggregates = !isEmptyObject(aggregates);
     let valuesByParentRecordId: CommonRelationAggregatedValues['valuesByParentRecordId'] =
       {};
 
-    if (!isEmptyObject(aggregates)) {
+    if (hasAggregates) {
       const aggregateQueryBuilder = referenceQueryBuilder.clone();
 
       this.applyNestedRelationFilterToBuilder({
@@ -480,11 +493,16 @@ export class ProcessNestedRelationsHelper {
         objectMetadataNameSingular: targetObjectNameSingular,
       });
 
-      const aggregatedFieldsValues = await aggregateQueryBuilder
-        .addSelect(qualifiedColumn, columnWithoutQuotes)
-        .andWhere(`${qualifiedColumn} IN (:...ids)`, { ids })
-        .groupBy(qualifiedColumn)
-        .getRawMany<CommonAggregatedValues>();
+      const aggregatedFieldsValues = await measureQueryPhase({
+        phase: 'relation_aggregates',
+        kind: getRecordQueryBatchKind(ids.length),
+        run: () =>
+          aggregateQueryBuilder
+            .addSelect(qualifiedColumn, columnWithoutQuotes)
+            .andWhere(`${qualifiedColumn} IN (:...ids)`, { ids })
+            .groupBy(qualifiedColumn)
+            .getRawMany<CommonAggregatedValues>(),
+      });
 
       valuesByParentRecordId = Object.fromEntries(
         aggregatedFieldsValues.map(
@@ -504,25 +522,38 @@ export class ProcessNestedRelationsHelper {
     };
 
     if (relationType !== RelationType.ONE_TO_MANY) {
-      const result = await referenceQueryBuilder
-        .setFindOptions(findOptionsWithJoinColumn)
-        .where(`${qualifiedColumn} IN (:...ids)`, { ids })
-        .take(perParentLimit * parentRecordsCount)
-        .getMany<ObjectRecord>();
+      const result = await measureQueryPhase({
+        phase: 'relation_hydrate_one',
+        kind: getRecordQueryBatchKind(ids.length),
+        run: () =>
+          referenceQueryBuilder
+            .setFindOptions(findOptionsWithJoinColumn)
+            .where(`${qualifiedColumn} IN (:...ids)`, { ids })
+            .take(perParentLimit * parentRecordsCount)
+            .getMany<ObjectRecord>(),
+      });
 
       return { relationResults: result, valuesByParentRecordId };
     }
 
+    const shouldFetchPage =
+      relationSelection.shouldIncludePage !== false || !hasAggregates;
     const allowedRelationRecordIds =
       await this.findRelationRecordIdsLimitedPerParent({
         targetObjectRepository,
         targetObjectNameSingular,
         column,
         ids,
+        measureQueryPhase,
         perParentLimit,
         relationSelection,
         relationQueryParser,
+        shouldFetchPage,
       });
+
+    if (!shouldFetchPage) {
+      return { relationResults: [], valuesByParentRecordId };
+    }
 
     const recordIdsToHydrate =
       allowedRelationRecordIds.length > 0
@@ -551,7 +582,11 @@ export class ProcessNestedRelationsHelper {
       });
     }
 
-    const result = await hydrationQueryBuilder.getMany<ObjectRecord>();
+    const result = await measureQueryPhase({
+      phase: 'relation_hydrate_many',
+      kind: getRecordQueryBatchKind(allowedRelationRecordIds.length),
+      run: () => hydrationQueryBuilder.getMany<ObjectRecord>(),
+    });
 
     return { relationResults: result, valuesByParentRecordId };
   }
@@ -564,8 +599,12 @@ export class ProcessNestedRelationsHelper {
     perParentLimit,
     relationSelection,
     relationQueryParser,
+    measureQueryPhase,
+    shouldFetchPage,
   }: {
     targetObjectRepository: WorkspaceRepository;
+    measureQueryPhase: RecordQueryTimer;
+    shouldFetchPage: boolean;
     targetObjectNameSingular: string;
     column: string;
     ids: string[];
@@ -602,7 +641,12 @@ export class ProcessNestedRelationsHelper {
       });
     }
 
+    assertNoToManyJoinsOrThrow(perParentRecordIdsQueryBuilder);
     await perParentRecordIdsQueryBuilder.applyRowLevelPermissions();
+
+    if (!shouldFetchPage) {
+      return [];
+    }
 
     const perParentRecordIdsSql = `${perParentRecordIdsQueryBuilder.getQuery()} LIMIT ${Number(perParentLimit)}`;
 
@@ -615,9 +659,15 @@ export class ProcessNestedRelationsHelper {
       `CROSS JOIN LATERAL (${perParentRecordIdsSql}) AS "lateralRecords"` +
       `) AS "limited_relation_records"`;
 
-    const limitedRecords = await targetObjectRepository.executeRaw<{
-      id: string;
-    }>(lateralSql, perParentRecordIdsQueryBuilder.getParameters());
+    const limitedRecords = await measureQueryPhase({
+      phase: 'relation_ids',
+      kind: getRecordQueryBatchKind(ids.length),
+      run: () =>
+        targetObjectRepository.executeRaw<{ id: string }>(
+          lateralSql,
+          perParentRecordIdsQueryBuilder.getParameters(),
+        ),
+    });
 
     return limitedRecords.map((limitedRecord) => limitedRecord.id);
   }

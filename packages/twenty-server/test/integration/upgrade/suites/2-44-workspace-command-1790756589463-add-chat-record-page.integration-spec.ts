@@ -21,7 +21,7 @@ const RUN_ON_WORKSPACE_ARGS = {
 };
 
 const CHAT_RECORD_PAGE =
-  STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.agentChatThreadRecordPage;
+  STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.inboxThreadRecordPage;
 
 describe('2-44 workspace command 1790756589463 - AddChatRecordPageCommand (integration)', () => {
   let command: AddChatRecordPageCommand;
@@ -62,7 +62,7 @@ describe('2-44 workspace command 1790756589463 - AddChatRecordPageCommand (integ
     return {
       chatObjectId:
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ]?.id,
       pageLayout,
       tab,

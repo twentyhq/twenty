@@ -5,7 +5,7 @@ import {
   IconNotes,
   IconPaperclip,
   IconTimelineEvent,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { type RecordPageDefinition } from '../../types';
 

@@ -21,9 +21,8 @@ import { isMicrosoftMessagingEnabledState } from '@/client-config/states/isMicro
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { isDefined } from 'twenty-shared/utils';
 import {
-  type ApplicationPendingPermissions,
+  type ApplicationPendingPermissionsFieldsFragment,
   ApplicationRegistrationSourceType,
-  FeatureFlagKey,
   type FindMarketplaceAppDetailQuery,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
@@ -179,7 +178,7 @@ const buildApplicationHandlers = ({
   runHealthCheckOnUserPreferences?: boolean;
   marketplaceAppDetail?: FindMarketplaceAppDetailQuery['findMarketplaceAppDetail'];
   version?: string;
-  pendingPermissions?: ApplicationPendingPermissions | null;
+  pendingPermissions?: ApplicationPendingPermissionsFieldsFragment | null;
 }) => [
   graphql.query('FindOneApplication', () =>
     HttpResponse.json({
@@ -631,23 +630,13 @@ export const PendingPermissionsAwaitApproval: Story = {
           },
           canUpdateAllSettings: false,
           canAccessAllTools: true,
-          canAccessAllAgentChatChannels: false,
+          canAccessAllInboxChannels: false,
           permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
         },
       }),
     },
   },
   beforeEach: () => {
-    jotaiStore.set(currentWorkspaceState.atom, {
-      ...mockCurrentWorkspace,
-      featureFlags: [
-        ...mockCurrentWorkspace.featureFlags,
-        {
-          key: FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED,
-          value: true,
-        },
-      ],
-    });
     jotaiStore.set(currentUserWorkspaceState.atom, {
       permissionFlags: [
         PermissionFlagType.APPLICATIONS,

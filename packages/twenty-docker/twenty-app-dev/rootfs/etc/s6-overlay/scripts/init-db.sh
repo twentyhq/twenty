@@ -51,19 +51,19 @@ if [ "$has_schema" = "f" ]; then
 fi
 
 step_start "Flushing cache"
-if ! yarn command:prod cache:flush; then
+if ! yarn command:prod cache:flush --namespace engine:workspace,engine:core-entity; then
   echo "Warning: Failed to flush cache before upgrade, but continuing startup..."
 fi
 step_done
 
 step_start "Running upgrade"
-if ! yarn command:prod upgrade; then
+if ! yarn command:prod upgrade --disable-database-pause; then
   echo "Warning: Upgrade completed with errors. Some workspaces may not be fully migrated. Check logs for details."
 fi
 step_done
 
 step_start "Flushing cache"
-if ! yarn command:prod cache:flush; then
+if ! yarn command:prod cache:flush --namespace engine:workspace,engine:core-entity; then
   echo "Warning: Failed to flush cache after upgrade, but continuing startup..."
 fi
 step_done

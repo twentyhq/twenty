@@ -1,11 +1,18 @@
-import { isNonEmptyArray, isObject } from '@sniptt/guards';
+import {
+  isNonEmptyArray,
+  isNonEmptyString,
+  isObject,
+  isString,
+} from '@sniptt/guards';
 
 import { isDefined } from '@/utils';
 import { TRIGGER_STEP_ID } from '@/workflow/constants/TriggerStepId';
+import { isStandaloneVariableString } from '@/workflow/utils/isStandaloneVariableString';
 import { parseVariablePath } from '@/workflow/utils/variable-path.util';
 import {
   type ValidatableWorkflow,
   type ValidatableWorkflowStep,
+  type ValidatableWorkflowTrigger,
   type WorkflowValidationIssue,
 } from '@/workflow/validation/types/WorkflowValidation';
 import { type WorkflowGraph } from '@/workflow/validation/utils/build-workflow-graph.util';
@@ -29,6 +36,106 @@ const getStepVariableInput = (step: ValidatableWorkflowStep): unknown => {
   return step.settings.input.logicFunctionInput;
 };
 
+const getStepsReferencingVariables = (
+  workflow: ValidatableWorkflow,
+): ValidatableWorkflowStep[] => {
+  const triggerFilter = workflow.trigger?.settings?.filter;
+
+  if (!isDefined(triggerFilter)) {
+    return workflow.steps ?? [];
+  }
+
+  return [
+    {
+      id: TRIGGER_STEP_ID,
+      name: workflow.trigger?.name ?? 'Trigger',
+      type: workflow.trigger?.type ?? TRIGGER_STEP_ID,
+      settings: { input: triggerFilter },
+    },
+    ...(workflow.steps ?? []),
+  ];
+};
+
+const getStepFilters = (input: unknown): unknown[] =>
+  isObject(input) && 'stepFilters' in input && Array.isArray(input.stepFilters)
+    ? input.stepFilters
+    : [];
+
+const getTriggerFilterVariablePrefix = (
+  trigger: ValidatableWorkflowTrigger | null | undefined,
+): string => {
+  if (trigger?.type === 'APP_EVENT') {
+    return `${TRIGGER_STEP_ID}.properties`;
+  }
+
+  if (trigger?.type !== 'DATABASE_EVENT') {
+    return TRIGGER_STEP_ID;
+  }
+
+  const eventName = trigger.settings?.eventName;
+  const isRecordGone =
+    isString(eventName) && /\.(deleted|destroyed)$/.test(eventName);
+
+  return `${TRIGGER_STEP_ID}.properties.${isRecordGone ? 'before' : 'after'}`;
+};
+
+const getStepFilterIssues = ({
+  step,
+  stepFilter,
+  variablePrefix,
+}: {
+  step: Pick<ValidatableWorkflowStep, 'id' | 'name'>;
+  stepFilter: unknown;
+  variablePrefix: string;
+}): WorkflowValidationIssue[] => {
+  if (!isObject(stepFilter) || !('stepOutputKey' in stepFilter)) {
+    return [];
+  }
+
+  const { stepOutputKey } = stepFilter;
+
+  if (!isNonEmptyString(stepOutputKey)) {
+    return [];
+  }
+
+  if (!isStandaloneVariableString(stepOutputKey)) {
+    return [
+      {
+        severity: 'error',
+        code: 'STEP_FILTER_NOT_A_VARIABLE',
+        message: `Step "${step.name ?? step.id}" has a condition on "${stepOutputKey}", which is compared as the literal text "${stepOutputKey}", not read from a variable: set stepOutputKey to a variable such as "{{${variablePrefix}.${stepOutputKey}}}".`,
+        stepId: step.id,
+      },
+    ];
+  }
+
+  const subFieldName =
+    'compositeFieldSubFieldName' in stepFilter
+      ? stepFilter.compositeFieldSubFieldName
+      : undefined;
+  const [variable] = extractVariablesFromInput(stepOutputKey);
+
+  if (!isNonEmptyString(subFieldName) || !isDefined(variable)) {
+    return [];
+  }
+
+  const pathSegments = parseVariablePath(variable);
+
+  // the sub-field a filter names is the last segment of its variable, as the builder writes it
+  if (pathSegments[pathSegments.length - 1] === subFieldName) {
+    return [];
+  }
+
+  return [
+    {
+      severity: 'error',
+      code: 'STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE',
+      message: `Step "${step.name ?? step.id}" has a condition on sub-field "${subFieldName}" that reads "${stepOutputKey}", so it compares the whole value rather than that sub-field: set stepOutputKey to "{{${variable}.${subFieldName}}}".`,
+      stepId: step.id,
+    },
+  ];
+};
+
 export const validateWorkflowVariableReferences = ({
   workflow,
   graph,
@@ -41,7 +148,18 @@ export const validateWorkflowVariableReferences = ({
   const issues: WorkflowValidationIssue[] = [];
   const stepIds = new Set(workflow.steps?.map((step) => step.id) ?? []);
 
-  for (const step of workflow.steps ?? []) {
+  for (const step of getStepsReferencingVariables(workflow)) {
+    const variablePrefix =
+      step.id === TRIGGER_STEP_ID
+        ? getTriggerFilterVariablePrefix(workflow.trigger)
+        : '<step-id>';
+
+    issues.push(
+      ...getStepFilters(step.settings?.input).flatMap((stepFilter) =>
+        getStepFilterIssues({ step, stepFilter, variablePrefix }),
+      ),
+    );
+
     const variables = extractVariablesFromInput(getStepVariableInput(step));
     const ancestors = graph.ancestorsByStepId.get(step.id) ?? new Set<string>();
 

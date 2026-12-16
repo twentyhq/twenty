@@ -16,7 +16,7 @@ export const inboxFavoriteThreadsSelector = createAtomSelector<
   key: 'inboxFavoriteThreadsSelector',
   get: ({ get }) => {
     const chatObjectMetadataItem = get(objectMetadataItemFamilySelector, {
-      objectName: StandardObjectNameSingular.AgentChatThread,
+      objectName: StandardObjectNameSingular.InboxThread,
       objectNameType: 'singular',
     });
 

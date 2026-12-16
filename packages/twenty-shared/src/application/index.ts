@@ -80,6 +80,7 @@ export type { AppMessageChannel } from './appMessageChannelType';
 export type { AppMessageFolder } from './appMessageFolderType';
 export type { ArchiveInboxThreadInput } from './archiveInboxThreadInputType';
 export type { AssetManifest } from './assetManifestType';
+export type { AssignInboxThreadInput } from './assignInboxThreadInputType';
 export type {
   BillableOperationManifest,
   BillableOperations,
@@ -244,6 +245,7 @@ export type {
   IdentifyAccountResult,
 } from './identifyAccountType';
 export type { InboxChannelManifest } from './inboxChannelManifestType';
+export { inboxChannelPermissionSchema } from './inboxChannelPermissionSchema';
 export type { InboxThreadRecordInput } from './inboxThreadRecordInputType';
 export type { IndexFieldManifest } from './indexFieldManifestType';
 export type { IndexManifest } from './indexManifestType';
@@ -385,6 +387,7 @@ export type {
   TimelineActivityTypeEmitManifest,
   TimelineActivityTypeManifest,
 } from './timelineActivityTypeManifestType';
+export type { ToolFrontComponentWithoutApprovalCard } from './toolFrontComponentWithoutApprovalCardType';
 export type { ToolTriggerSettings } from './toolTriggerSettingsType';
 export type { UninstallLogicFunctionApplicationManifest } from './uninstallLogicFunctionApplicationType';
 export type { UsageOperationTypeValue } from './usageOperationTypesType';
@@ -413,6 +416,7 @@ export type {
   FlattenedRowLevelPermissionRuleManifests,
 } from './utils/flattenRowLevelPermissionRuleManifests';
 export { flattenRowLevelPermissionRuleManifests } from './utils/flattenRowLevelPermissionRuleManifests';
+export { formatToolFrontComponentWithoutApprovalCard } from './utils/formatToolFrontComponentWithoutApprovalCard';
 export type { ApplicationManifestRoleViolation } from './utils/getApplicationManifestRoleViolations';
 export {
   getApplicationManifestRoleViolations,
@@ -431,11 +435,13 @@ export { getEventDefinitionErrors } from './utils/getEventDefinitionErrors';
 export { getEventPropertyValuesErrors } from './utils/getEventPropertyValuesErrors';
 export { getEventSchemaConnectionPropertyName } from './utils/getEventSchemaConnectionPropertyName';
 export { getEventSchemaRecordProperties } from './utils/getEventSchemaRecordProperties';
+export { getInboxChannelPermission } from './utils/getInboxChannelPermission';
 export { getReachableObjectPermissionsFromRoleManifest } from './utils/getReachableObjectPermissionsFromRoleManifest';
 export { getRecordsPermissionsFromRoleManifest } from './utils/getRecordsPermissionsFromRoleManifest';
 export { getRoleManifestGrantsNotCoveredBy } from './utils/getRoleManifestGrantsNotCoveredBy';
 export { getRowLevelPermissionPredicatesFromRoleManifest } from './utils/getRowLevelPermissionPredicatesFromRoleManifest';
 export { getRowLevelRestrictionSignature } from './utils/getRowLevelRestrictionSignature';
+export { getToolFrontComponentsWithoutApprovalCard } from './utils/getToolFrontComponentsWithoutApprovalCard';
 export { hasRunAgentMessageContentOrAttachments } from './utils/hasRunAgentMessageContentOrAttachments';
 export { isConnectionProviderScope } from './utils/isConnectionProviderScope';
 export { isFrontComponentWidgetPageLayoutType } from './utils/isFrontComponentWidgetPageLayoutType';
@@ -458,6 +464,7 @@ export { normalizeMcpServerManifest } from './utils/normalizeMcpServerManifest';
 export { normalizeMessagingProviderManifest } from './utils/normalizeMessagingProviderManifest';
 export { normalizeNavigationMenuItemManifest } from './utils/normalizeNavigationMenuItemManifest';
 export { resolveManifestReferenceUniversalIdentifier } from './utils/resolveManifestReferenceUniversalIdentifier';
+export { toLegacyInboxChannelPermission } from './utils/toLegacyInboxChannelPermission';
 export { withDeprecatedConnectionProviderReferences } from './utils/withDeprecatedConnectionProviderReferences';
 export { withDeprecatedMcpServerReferences } from './utils/withDeprecatedMcpServerReferences';
 export { withDeprecatedMessagingProviderReferences } from './utils/withDeprecatedMessagingProviderReferences';

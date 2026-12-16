@@ -17,7 +17,7 @@ import { VALIDATION_RULE_OBJECT_NAME_DESCRIPTION } from 'src/engine/metadata-mod
 import { ValidationRuleService } from 'src/engine/metadata-modules/validation-rule/validation-rule.service';
 import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
-const createValidationRuleInputSchema = z.object({
+const createValidationRuleInputSchema = z.strictObject({
   objectName: z.string().describe(VALIDATION_RULE_OBJECT_NAME_DESCRIPTION),
   name: z.string().describe('Short rule name'),
   expression: z

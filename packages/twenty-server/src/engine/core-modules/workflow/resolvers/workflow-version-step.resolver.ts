@@ -19,7 +19,7 @@ import { TestMcpToolStepDTO } from 'src/engine/core-modules/workflow/dtos/test-m
 import { TestWorkflowCodeStepInput } from 'src/engine/core-modules/workflow/dtos/test-workflow-code-step.input';
 import { SubmitFormStepInput } from 'src/engine/core-modules/workflow/dtos/submit-form-step.input';
 import { UpdateWorkflowRunStepInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-run-step.input';
-import { WorkflowActionDTO } from 'src/engine/core-modules/workflow/dtos/workflow-action.dto';
+import { WorkflowStepDTO } from 'src/engine/core-modules/workflow/dtos/workflow-step.dto';
 import { WorkflowVersionValidationGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-version-validation-graphql-api-exception.filter';
 import { WorkflowVersionStepGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-version-step-graphql-api-exception.filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -48,23 +48,9 @@ import { canUpdateWorkflowRunStep } from 'src/modules/workflow/workflow-runner/u
 import { WorkflowRunWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 import { WorkflowRunnerWorkspaceService } from 'src/modules/workflow/workflow-runner/workspace-services/workflow-runner.workspace-service';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { WORKFLOW_VERSION_STEP_ACCESS_POLICY } from 'src/engine/core-modules/workflow/constants/workflow-version-step-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
-
-const WORKFLOW_VERSION_STEP_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: false,
-    oauthClient: { withUser: true, withoutUser: false },
-    application: { withUser: true, withoutUser: false },
-  },
-  requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
-};
 
 const WORKFLOW_MCP_TOOL_STEP_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -144,7 +130,7 @@ export class WorkflowVersionStepResolver {
     };
   }
 
-  @Mutation(() => WorkflowActionDTO)
+  @Mutation(() => WorkflowStepDTO)
   @UseGuards(
     AccessPolicyGuard({
       authPrincipals: {
@@ -165,7 +151,7 @@ export class WorkflowVersionStepResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @Args('input')
     { workflowRunId, step }: UpdateWorkflowRunStepInput,
-  ): Promise<WorkflowActionDTO> {
+  ): Promise<WorkflowStepDTO> {
     await this.assertWorkflowRunIsReadableByRequesterOrThrow(workflowRunId);
 
     const workflowRun =
@@ -190,7 +176,7 @@ export class WorkflowVersionStepResolver {
       step,
     });
 
-    return step;
+    return { step };
   }
 
   @Mutation(() => Boolean)
@@ -400,7 +386,7 @@ export class WorkflowVersionStepResolver {
   ): Promise<void> {
     if (
       !(await this.workflowRunWorkspaceService.isWorkflowRunReadableByRequester(
-        workflowRunId,
+        { workflowRunId },
       ))
     ) {
       throw new WorkflowVersionStepException(

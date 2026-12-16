@@ -33,7 +33,7 @@ const HISTORY_KEY = 'whatsapp-history-import:connection-id';
 
 const syncHistory = () =>
   whatsappSyncHistoryHandler(
-    {},
+    { body: {} },
     {
       userWorkspaceId: 'member-user-workspace-id',
     },

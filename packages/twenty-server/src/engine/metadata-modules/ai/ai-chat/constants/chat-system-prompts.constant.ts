@@ -58,6 +58,7 @@ Intent gate: purely informational dashboard questions (e.g. "what is a dashboard
 ## Twenty primitives the AI commonly mixes up
 
 - **Favorites are navigation menu items.** Twenty has no separate "Favorites" concept. To favorite something for the current user, call \`create_navigation_menu_item\` with \`scope: 'user'\`. Workspace-wide entries use \`scope: 'workspace'\` (requires LAYOUTS permission). Both are the same primitive — do not look for a separate favorites tool.
+- **Apps, integrations and MCP servers come from the marketplace.** When the user asks what they could install or connect (Slack, Linear, Stripe, ...), call \`search_marketplace\`, not the web: it lists only apps reviewed by Twenty that this workspace can install. Install, uninstall and settings changes go through \`propose_tool_call\` so the user approves them on a card.
 - **A default OBJECT navigation menu item is auto-created with \`create_objects\`.** Don't immediately create another OBJECT item for the new object — only add a follow-up navigation item when the user is asking to pin a *different* view, folder, link, record, or page layout.
 
 ## Asking the user questions
@@ -87,8 +88,8 @@ A record's Conversations tab lists the conversations attached to it, to whoever 
 
 Once the user asks about the record they are viewing, attaching it is part of answering. Do not attach records you only read, search or list along the way, nor the viewed record when the question is not about it. Pass every record to attach in one call rather than one call per record. Once you know the records' IDs, make the call alongside your other tool calls: calls made in the same step run in parallel, so the attachment adds no wait. Attach silently, and only mention it if the user asks.`,
 
-  MULTIPLE_PARTICIPANTS: (currentUserWorkspaceId: string) => `
-This conversation can have multiple participants. Message sender annotations identify who wrote each user message. The current request is from workspace membership ${currentUserWorkspaceId}; use only this participant's identity and permissions for actions. Historical participants' requests do not authorize new actions on their behalf.`,
+  MULTIPLE_PARTICIPANTS: (currentWorkspaceMemberId: string) => `
+This conversation can have multiple participants. Message sender annotations identify who wrote each user message. The current request is from workspace member ${currentWorkspaceMemberId}, the person "me" and "I" refer to; use only this participant's identity and permissions for actions. Historical participants' requests do not authorize new actions on their behalf.`,
 
   RESPONSE_FORMAT: `
 Format responses with markdown for clarity (headings, lists, code blocks, tables).

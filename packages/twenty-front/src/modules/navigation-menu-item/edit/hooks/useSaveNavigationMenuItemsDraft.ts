@@ -12,7 +12,7 @@ import { getNavigationMenuItemIdsToDeleteOnSave } from '@/navigation-menu-item/e
 import { getObjectMetadataColorUpdates } from '@/navigation-menu-item/edit/utils/getObjectMetadataColorUpdates';
 import { useUpdateOneObjectMetadataItem } from '@/object-metadata/hooks/useUpdateOneObjectMetadataItem';
 import { useStore } from 'jotai';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const useSaveNavigationMenuItemsDraft = () => {
   const { createManyNavigationMenuItems } = useCreateManyNavigationMenuItems();
@@ -78,12 +78,12 @@ export const useSaveNavigationMenuItemsDraft = () => {
 
     const allItemsToCreate = [
       ...itemsToCreate,
-      ...idsToRecreate.map((item) => ({ ...item, id: v4() })),
+      ...idsToRecreate.map((item) => ({ ...item, id: v7() })),
     ];
     const resolveFolderId = (draftFolderId: string): string => draftFolderId;
 
     const createInputs = allItemsToCreate.map((draftItem) =>
-      buildCreateNavigationMenuItemInput(draftItem, resolveFolderId),
+      buildCreateNavigationMenuItemInput({ draftItem, resolveFolderId }),
     );
 
     await createManyNavigationMenuItems(createInputs);

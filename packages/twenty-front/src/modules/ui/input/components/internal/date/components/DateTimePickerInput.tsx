@@ -177,7 +177,7 @@ export const DateTimePickerInput = ({
     userTimezone,
   ]);
 
-  const shouldDisplayReadOnly = readonly === true;
+  const shouldDisplayReadOnly = readonly ?? false;
 
   const internalDateForTimeZoneAbbreviation =
     internalDate?.toInstant() ?? Temporal.Now.instant();

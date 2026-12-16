@@ -83,6 +83,7 @@ export class CommonQuerySelectedFieldsRelationParser {
       relationAccumulator.hasAtLeastTwoNestedOneToManyRelations;
     accumulator.relations[relationKey] = {
       fieldName: fieldMetadata.name,
+      shouldIncludePage: selectedRelation.shouldIncludePage,
       ...(isOneToManyRelation && isDefined(selectedRelation.arguments)
         ? this.resolveQueryArgs(
             selectedRelation.arguments,
