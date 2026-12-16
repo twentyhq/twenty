@@ -26,7 +26,10 @@ import { COMMAND_BLOCK_PROP_DESCRIPTIONS } from './commandBlockPropDescriptions'
 import { JSON_TREE_PROP_DESCRIPTIONS } from './jsonTreePropDescriptions';
 import { STACK_ICON_PROP_DESCRIPTIONS } from './stackIconPropDescriptions';
 import { TINTED_ICON_TILE_PROP_DESCRIPTIONS } from './tintedIconTilePropDescriptions';
-import { APPROVAL_CARD_PROP_DESCRIPTIONS } from './approvalCardPropDescriptions';
+import {
+  APPROVAL_CARD_PART_PROP_DESCRIPTIONS,
+  APPROVAL_CARD_PROP_DESCRIPTIONS,
+} from './approvalCardPropDescriptions';
 import { CALLOUT_PROP_DESCRIPTIONS } from './calloutPropDescriptions';
 import { INLINE_BANNER_PROP_DESCRIPTIONS } from './inlineBannerPropDescriptions';
 import { TOAST_PROP_DESCRIPTIONS } from './toastPropDescriptions';
@@ -1125,6 +1128,8 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/feedback',
     slug: 'components/feedback/approval-card',
     propDescriptions: APPROVAL_CARD_PROP_DESCRIPTIONS,
+    parts: ['HeightLimit'],
+    partPropDescriptions: APPROVAL_CARD_PART_PROP_DESCRIPTIONS,
     propDefaults: {
       contentVariant: 'boxed',
     },

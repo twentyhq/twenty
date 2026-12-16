@@ -65,13 +65,17 @@ export const ContentOnly: Story = {
 
 export const ScrollableContent: Story = {
   args: {
-    style: ApprovalCard.getScrollStyle('200px'),
     title: 'Review meetings',
     actions: <Button size="sm">Confirm</Button>,
     children: Array.from({ length: 12 }, (_, index) => (
       <div key={index}>Meeting {index + 1}</div>
     )),
   },
+  render: (args) => (
+    <ApprovalCard.HeightLimit maxHeight="200px">
+      <ApprovalCard {...args} />
+    </ApprovalCard.HeightLimit>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const title = canvas.getByText('Review meetings');

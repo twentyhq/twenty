@@ -163,7 +163,7 @@ export const AiChatPendingAskGate = ({
   return (
     <StyledInputStack data-with-composer={hasApprovalComposer || undefined}>
       {hasPendingToolCalls && (
-        <div style={ApprovalCard.getScrollStyle(APPROVAL_STACK_HEIGHT_LIMIT)}>
+        <ApprovalCard.HeightLimit maxHeight={APPROVAL_STACK_HEIGHT_LIMIT}>
           <AiChatPendingToolCallRequests
             isReviewingRecordApprovals={isReviewingRecordApprovals}
             recordApprovals={recordApprovalNavigation.recordApprovals}
@@ -173,7 +173,7 @@ export const AiChatPendingAskGate = ({
           {hasPager && !isComposerShown && (
             <AiChatApprovalPagerChip>{pager}</AiChatApprovalPagerChip>
           )}
-        </div>
+        </ApprovalCard.HeightLimit>
       )}
       {isComposerShown && (
         <StyledComposer
