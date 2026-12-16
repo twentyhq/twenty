@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 
+import { useFieldMetadataIdsReadByCommandMenuItemRules } from '@/command-menu-item/hooks/useFieldMetadataIdsReadByCommandMenuItemRules';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { getRecordsFromRecordConnection } from '@/object-record/cache/utils/getRecordsFromRecordConnection';
@@ -28,8 +29,12 @@ export const useLazyFindManyRecordsWithOffset = ({
 
   const params = useFindManyRecordIndexTableParams(objectNameSingular);
 
+  const commandMenuItemRuleFieldMetadataIds =
+    useFieldMetadataIdsReadByCommandMenuItemRules(objectMetadataItem);
+
   const recordGqlFields = useRelevantRecordsGqlFields({
     objectMetadataItem,
+    additionalFieldMetadataIds: commandMenuItemRuleFieldMetadataIds,
   });
 
   const apolloCoreClient = useApolloCoreClient();

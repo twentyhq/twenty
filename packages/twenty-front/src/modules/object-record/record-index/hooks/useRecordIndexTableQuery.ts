@@ -1,3 +1,4 @@
+import { useFieldMetadataIdsReadByCommandMenuItemRules } from '@/command-menu-item/hooks/useFieldMetadataIdsReadByCommandMenuItemRules';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { useRelevantRecordsGqlFields } from '@/object-record/record-field/hooks/useRelevantRecordsGqlFields';
@@ -29,12 +30,16 @@ export const useRecordIndexTableQuery = ({
     recordIndexListPinnedFieldMetadataIdComponentState,
   );
 
+  const commandMenuItemRuleFieldMetadataIds =
+    useFieldMetadataIdsReadByCommandMenuItemRules(objectMetadataItem);
+
   const recordGqlFields = useRelevantRecordsGqlFields({
     objectMetadataItem,
     additionalFieldMetadataIds: [
       recordIndexGroupFieldMetadataItem?.id,
       recordIndexListPinnedFieldMetadataId,
       ...additionalFieldMetadataIds,
+      ...commandMenuItemRuleFieldMetadataIds,
     ],
   });
 

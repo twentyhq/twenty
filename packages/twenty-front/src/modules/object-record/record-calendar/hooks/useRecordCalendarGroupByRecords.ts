@@ -1,3 +1,4 @@
+import { useFieldMetadataIdsReadByCommandMenuItemRules } from '@/command-menu-item/hooks/useFieldMetadataIdsReadByCommandMenuItemRules';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { hasObjectMetadataItemPositionField } from '@/object-metadata/utils/hasObjectMetadataItemPositionField';
@@ -35,9 +36,15 @@ export const useRecordCalendarGroupByRecords = (
     recordIndexCalendarFieldMetadataIdComponentState,
   );
 
+  const commandMenuItemRuleFieldMetadataIds =
+    useFieldMetadataIdsReadByCommandMenuItemRules(objectMetadataItem);
+
   const recordGqlFields = useRelevantRecordsGqlFields({
     objectMetadataItem,
-    additionalFieldMetadataIds: [recordIndexCalendarFieldMetadataId],
+    additionalFieldMetadataIds: [
+      recordIndexCalendarFieldMetadataId,
+      ...commandMenuItemRuleFieldMetadataIds,
+    ],
   });
 
   const { dateRangeFilter } =
