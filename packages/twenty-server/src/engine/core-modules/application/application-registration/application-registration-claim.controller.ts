@@ -18,8 +18,7 @@ import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspac
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
 
-// GitHub OAuth callback of the trusted-publishers claim flow. Public: the signed
-// state carries the auth context, the session cookie proves whose browser this is.
+// Public: the signed state carries the auth context, the session cookie proves whose browser this is
 @Controller(ApiPath.ApplicationRegistrationClaim)
 export class ApplicationRegistrationClaimController {
   constructor(
@@ -36,7 +35,7 @@ export class ApplicationRegistrationClaimController {
     @Query('code') code: string | undefined,
     @Query('state') state: string | undefined,
     @Query('error') oauthError: string | undefined,
-    @Req() req: Request,
+    @Req() request: Request,
     @Res() res: Response,
   ) {
     let workspace: WorkspaceEntity | null = null;
@@ -60,14 +59,14 @@ export class ApplicationRegistrationClaimController {
       }
 
       const isSignedIn = await this.userSessionService.isBrowserSignedInAs({
-        request: req,
+        request,
         userId: statePayload.userId,
       });
 
       if (!isSignedIn) {
         const workspaceHostCallbackUrl = isDefined(workspace)
           ? this.workspaceDomainsService.findWorkspaceHostUrl({
-              request: req,
+              request,
               workspace,
             })
           : null;
