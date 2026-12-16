@@ -5,7 +5,6 @@ import { WIDGET_TYPE_TO_RELATION_FIELD_NAME } from 'twenty-shared/constants';
 import {
   FieldMetadataType,
   PageLayoutType,
-  type PageLayoutWidgetPosition,
   WidgetType,
 } from 'twenty-shared/types';
 import {
@@ -43,7 +42,6 @@ import {
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
 import { type PageLayoutIdentifierMaps } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-identifier-maps.type';
 import { type PageLayoutToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-tool-dependencies.type';
-import { type WidgetConfigurationInput } from 'src/engine/metadata-modules/page-layout/tools/types/widget-configuration-input.type';
 import { type WidgetToolOutputMaps } from 'src/engine/metadata-modules/page-layout/tools/types/widget-tool-output-maps.type';
 import { type PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
 

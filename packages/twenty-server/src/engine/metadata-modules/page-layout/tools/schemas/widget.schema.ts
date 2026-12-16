@@ -1,4 +1,3 @@
-import { t } from '@lingui/core/macro';
 import { isNumber } from '@sniptt/guards';
 import {
   AggregateOperations,
@@ -9,7 +8,6 @@ import {
   ViewFilterOperand,
   WidgetType,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { AxisNameDisplay } from 'src/engine/metadata-modules/page-layout-widget/enums/axis-name-display.enum';
