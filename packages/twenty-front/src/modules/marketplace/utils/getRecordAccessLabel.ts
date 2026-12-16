@@ -1,4 +1,4 @@
-import { type PermissionSummaryRecordAccess } from 'twenty-shared/application';
+import { type PermissionSummaryRecordAccess } from '@/marketplace/types/PermissionSummaryRecordAccess';
 import { t } from '@lingui/core/macro';
 
 export const getRecordAccessLabel = ({

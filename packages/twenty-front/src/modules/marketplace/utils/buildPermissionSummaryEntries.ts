@@ -1,12 +1,13 @@
+import { type AllRecordsPermissionsManifest } from 'twenty-shared/application';
 import {
-  type PermissionSummaryEntry,
-  type PermissionSummaryRecordAccess,
-  type PermissionSummaryRole,
-  type PermissionSummarySetting,
-} from '@/application/permissionSummaryType';
-import { type AllRecordsPermissionsManifest } from '@/application/roleManifestType';
-import { PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER } from '@/constants/PermissionFlagTypeByUniversalIdentifier';
-import { SystemPermissionFlag } from '@/constants/SystemPermissionFlag';
+  PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
+
+import { type PermissionSummaryEntry } from '@/marketplace/types/PermissionSummaryEntry';
+import { type PermissionSummaryRecordAccess } from '@/marketplace/types/PermissionSummaryRecordAccess';
+import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
+import { type PermissionSummarySetting } from '@/marketplace/types/PermissionSummarySetting';
 
 type AllRecordsPermissions = Pick<
   AllRecordsPermissionsManifest,

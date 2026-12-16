@@ -1,5 +1,6 @@
-import { buildPermissionSummaryEntries } from '@/application/utils/buildPermissionSummaryEntries';
-import { SystemPermissionFlag } from '@/constants/SystemPermissionFlag';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
+
+import { buildPermissionSummaryEntries } from '@/marketplace/utils/buildPermissionSummaryEntries';
 
 const COMPANY = 'company-universal-identifier';
 const APP_OBJECT = 'app-object-universal-identifier';
