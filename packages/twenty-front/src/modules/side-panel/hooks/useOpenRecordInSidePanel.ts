@@ -172,7 +172,6 @@ export const useOpenRecordInSidePanel = () => {
         return;
       }
 
-      // Switching to another record of the same object keeps the panel on its tab
       if (!isDefined(tab) && isDefined(currentTabId)) {
         setRecordPageActiveTabId({
           recordId,
