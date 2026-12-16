@@ -9,6 +9,7 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
 import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
+import { useCanUseSettingsFormAi } from '@/settings-form-ai/hooks/useCanUseSettingsFormAi';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import {
   buildFieldSettingsFormAiIntegration,
@@ -34,7 +35,8 @@ export const SettingsDataModelFieldFormAi = ({
 }: SettingsDataModelFieldFormAiProps) => {
   const { control, getValues, setValue, formState } =
     useFormContext<SettingsDataModelFieldFormAiFormValues>();
-  useWatch({ control });
+  const canUseSettingsFormAi = useCanUseSettingsFormAi();
+  useWatch({ control, disabled: !canUseSettingsFormAi });
   const { activeObjectMetadataItems } = useFilteredObjectMetadataItems();
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
   const isCustomField =
@@ -70,6 +72,10 @@ export const SettingsDataModelFieldFormAi = ({
       }
     }
   };
+
+  if (!canUseSettingsFormAi) {
+    return null;
+  }
 
   return (
     <SettingsFormAi

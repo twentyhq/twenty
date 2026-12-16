@@ -411,6 +411,51 @@ describe('buildFieldSettingsFormAiIntegration', () => {
       expect(options[1].isActive).toBeUndefined();
     });
 
+    it('should keep the value of an unsaved default option when it is renamed', () => {
+      const onUpdate = jest.fn();
+      const integration = buildExistingFieldIntegration({
+        defaultValue: "'DRAFT'",
+        onUpdate,
+      });
+
+      expect(integration.values.options).toContainEqual({
+        label: 'Draft',
+        value: 'DRAFT',
+        color: 'gray',
+      });
+
+      integration.onUpdate({
+        options: [
+          { label: 'Won', value: 'WON' },
+          { label: 'Lost', value: 'LOST' },
+          { label: 'Pending', value: 'DRAFT' },
+        ],
+      });
+
+      const [{ options }] = onUpdate.mock.calls[0];
+
+      expect(options).toHaveLength(3);
+      expect(options[2]).toMatchObject({
+        id: 'draft-id',
+        label: 'Pending',
+        value: 'DRAFT',
+      });
+    });
+
+    it('should keep an unsaved default option left out of the list', () => {
+      const onUpdate = jest.fn();
+
+      buildExistingFieldIntegration({
+        defaultValue: "'DRAFT'",
+        onUpdate,
+      }).onUpdate({ options: [{ label: 'Won', value: 'WON' }] });
+
+      const [{ options }] = onUpdate.mock.calls[0];
+
+      expect(options[1]).toMatchObject({ id: 'draft-id', value: 'DRAFT' });
+      expect(options[1].isActive).toBeUndefined();
+    });
+
     it('should leave out the formula of a standard field', () => {
       const { editableFields } = buildExistingFieldIntegration({
         isCustom: false,

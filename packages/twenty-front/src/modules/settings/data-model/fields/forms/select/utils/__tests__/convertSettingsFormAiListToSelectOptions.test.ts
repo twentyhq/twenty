@@ -55,4 +55,26 @@ describe('convertSettingsFormAiListToSelectOptions', () => {
 
     expect(options).toEqual([{ ...WON_OPTION, label: 'Signed' }]);
   });
+
+  it('should rename an option to the label of a removed one', () => {
+    const onHoldOption: FieldMetadataItemOption = {
+      id: 'on-hold-id',
+      label: 'On hold',
+      value: 'ON_HOLD',
+      color: 'orange',
+      position: 1,
+    };
+
+    const options = convertSettingsFormAiListToSelectOptions({
+      items: [{ label: 'Won', value: 'ON_HOLD', color: 'red' }],
+      currentOptions: [WON_OPTION, onHoldOption],
+      nonRemovableOptionIds: new Set(['won-id', 'on-hold-id']),
+      isDefaultOptionValue: () => false,
+    });
+
+    expect(options).toEqual([
+      { ...onHoldOption, label: 'Won', color: 'red', position: 0 },
+      { ...WON_OPTION, isActive: false, position: 1 },
+    ]);
+  });
 });

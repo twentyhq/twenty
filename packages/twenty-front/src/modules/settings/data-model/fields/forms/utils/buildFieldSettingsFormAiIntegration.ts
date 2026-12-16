@@ -268,12 +268,27 @@ export const buildFieldSettingsFormAiIntegration = ({
       isCustomField: existingFieldMetadataItem.isCustom,
       fieldType,
     });
-  const savedOptionIds = new Set(
-    existingFieldMetadataItem?.options?.map(({ id }) => id),
-  );
   const currentOptions = SELECT_FIELD_TYPES.includes(fieldType)
     ? values.options
     : undefined;
+  const isDefaultOptionValue = (
+    optionValue: FieldMetadataItemOption['value'],
+  ) =>
+    isSelectOptionDefaultValue(optionValue, {
+      type: fieldType,
+      defaultValue: values.defaultValue,
+    });
+  const savedOptionIds = new Set(
+    existingFieldMetadataItem?.options?.map(({ id }) => id),
+  );
+  const referencedOptionIds = new Set(
+    (currentOptions ?? [])
+      .filter(
+        ({ id, value }) =>
+          savedOptionIds.has(id) || isDefaultOptionValue(value),
+      )
+      .map(({ id }) => id),
+  );
   const activeOptions = (currentOptions ?? []).filter(
     isFieldMetadataOptionActive,
   );
@@ -357,7 +372,7 @@ export const buildFieldSettingsFormAiIntegration = ({
       ...(isDefined(currentOptions) && {
         options: activeOptions.map(({ id, label, value, color }) => ({
           label,
-          ...(savedOptionIds.has(id) && { value }),
+          ...(referencedOptionIds.has(id) && { value }),
           color,
         })),
       }),
@@ -412,12 +427,8 @@ export const buildFieldSettingsFormAiIntegration = ({
             options: convertSettingsFormAiListToSelectOptions({
               items: update.options,
               currentOptions,
-              nonRemovableOptionIds: savedOptionIds,
-              isDefaultOptionValue: (optionValue) =>
-                isSelectOptionDefaultValue(optionValue, {
-                  type: fieldType,
-                  defaultValue: values.defaultValue,
-                }),
+              nonRemovableOptionIds: referencedOptionIds,
+              isDefaultOptionValue,
             }),
           }),
         ...(hasFormula && isDefined(formula) && { formula }),
