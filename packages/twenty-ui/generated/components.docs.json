@@ -15061,7 +15061,7 @@
         "type": "boolean",
         "required": false,
         "defaultValue": "false",
-        "description": "Uses a smaller position label and tighter spacing for short counts such as 2/5."
+        "description": "Uses round buttons and keeps the position text on one line with fixed-width digits, for short counts such as 2/5."
       },
       {
         "name": "nextLabel",
