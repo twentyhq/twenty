@@ -1,10 +1,21 @@
-import { type Reference, type StoreObject } from '@apollo/client';
-import { type FieldFunctionOptions } from '@apollo/client/cache';
-import { isNonEmptyString, isNumber, isString } from '@sniptt/guards';
+import {
+  type Reference,
+  type StoreObject,
+  type StoreValue,
+} from '@apollo/client';
+import {
+  isArray,
+  isBoolean,
+  isNonEmptyString,
+  isNumber,
+  isObject,
+  isString,
+} from '@sniptt/guards';
 
 import { type OrderByObjectMetadataItem } from '@/apollo/optimistic-effect/types/OrderByObjectMetadataItem';
 import { getSelectOptionsForOrderByFieldPath } from '@/apollo/optimistic-effect/utils/getSelectOptionsForOrderByFieldPath';
 import { type RecordGqlRefEdge } from '@/object-record/cache/types/RecordGqlRefEdge';
+import { type RecordGqlEdge } from '@/object-record/graphql/types/RecordGqlEdge';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import {
   type OrderBy,
@@ -116,16 +127,21 @@ const compareNonNullFieldValuesAscending = ({
   });
 };
 
-export const sortCachedObjectEdges = ({
+export const sortCachedObjectEdges = <
+  TEdge extends RecordGqlRefEdge | RecordGqlEdge,
+>({
   edges,
   orderBy,
   readCacheField,
   objectMetadataItem,
   objectMetadataItems,
 }: {
-  edges: RecordGqlRefEdge[];
+  edges: TEdge[];
   orderBy: RecordGqlOperationOrderBy;
-  readCacheField: FieldFunctionOptions['readField'];
+  readCacheField: (options: {
+    fieldName: string;
+    from: Reference | StoreObject;
+  }) => StoreValue;
   objectMetadataItem: Pick<OrderByObjectMetadataItem, 'fields'>;
   objectMetadataItems: OrderByObjectMetadataItem[];
 }) => {
@@ -144,31 +160,42 @@ export const sortCachedObjectEdges = ({
     return edges;
   }
 
-  const readFieldValueToSort = (
-    edge: RecordGqlRefEdge,
-    fieldPath: string[],
-  ): CachedFieldValue => {
-    let value: Reference | StoreObject | CachedFieldValue = edge.node;
+  const readFieldValueToSort = ({
+    edge,
+    fieldPath,
+  }: {
+    edge: TEdge;
+    fieldPath: string[];
+  }): CachedFieldValue => {
+    let value: StoreValue = edge.node;
 
     for (const fieldName of fieldPath) {
-      if (!isDefined(value)) {
+      if (!isObject<StoreObject | Reference, unknown>(value)) {
         return null;
       }
 
-      value =
-        readCacheField<Reference | StoreObject | CachedFieldValue>(
-          fieldName,
-          value as Reference | StoreObject,
-        ) ?? null;
+      value = readCacheField({ fieldName, from: value });
     }
 
-    return value as CachedFieldValue;
+    if (isBoolean(value)) {
+      return Number(value);
+    }
+
+    if (isScalarFieldValue(value)) {
+      return value;
+    }
+
+    if (isArray(value) && value.every(isScalarFieldValue)) {
+      return value;
+    }
+
+    return null;
   };
 
   return [...edges].sort((edgeA, edgeB) => {
     for (const { fieldPath, direction, selectOptions } of sortCriteria) {
-      const fieldValueA = readFieldValueToSort(edgeA, fieldPath);
-      const fieldValueB = readFieldValueToSort(edgeB, fieldPath);
+      const fieldValueA = readFieldValueToSort({ edge: edgeA, fieldPath });
+      const fieldValueB = readFieldValueToSort({ edge: edgeB, fieldPath });
       const isAsc = direction.startsWith(doNotTranslate('Asc'));
       const isNullsFirst = direction.endsWith('NullsFirst');
       const comparison =

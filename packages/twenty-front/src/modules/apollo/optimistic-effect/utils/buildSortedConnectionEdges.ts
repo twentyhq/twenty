@@ -1,60 +1,76 @@
-import { type FieldFunctionOptions } from '@apollo/client/cache';
-
 import { sortCachedObjectEdges } from '@/apollo/optimistic-effect/utils/sortCachedObjectEdges';
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type RecordGqlRefEdge } from '@/object-record/cache/types/RecordGqlRefEdge';
+import { type RecordGqlEdge } from '@/object-record/graphql/types/RecordGqlEdge';
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { type RecordGqlOperationOrderBy } from 'twenty-shared/types';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-type NewEntry = {
-  edge: RecordGqlRefEdge;
-  record: RecordGqlNode;
-};
+type SortOptions = Parameters<typeof sortCachedObjectEdges>[0];
 
-type BuildSortedConnectionEdgesArgs = {
-  currentEdges: readonly RecordGqlRefEdge[];
-  newEntries: readonly NewEntry[];
+type BuildSortedConnectionEdgesArgs<TEdge> = {
+  currentEdges: readonly TEdge[];
+  newEntries: readonly { edge: TEdge; record: RecordGqlNode }[];
   orderBy: RecordGqlOperationOrderBy | undefined;
-  readField: FieldFunctionOptions['readField'];
-  objectMetadataItem: EnrichedObjectMetadataItem;
-  objectMetadataItems: EnrichedObjectMetadataItem[];
+  readField: SortOptions['readCacheField'];
+  objectMetadataItem: SortOptions['objectMetadataItem'];
+  objectMetadataItems: SortOptions['objectMetadataItems'];
+  loadedBoundary?: TEdge;
 };
 
-export const buildSortedConnectionEdges = ({
+export const buildSortedConnectionEdges = <
+  TEdge extends RecordGqlRefEdge | RecordGqlEdge,
+>({
   currentEdges,
   newEntries,
   orderBy,
   readField,
   objectMetadataItem,
   objectMetadataItems,
-}: BuildSortedConnectionEdgesArgs): RecordGqlRefEdge[] => {
-  const firstEdges: RecordGqlRefEdge[] = [];
-  const lastEdges: RecordGqlRefEdge[] = [];
-  const sortableEdges: RecordGqlRefEdge[] = [];
+  loadedBoundary,
+}: BuildSortedConnectionEdgesArgs<TEdge>): TEdge[] => {
+  const firstEdges: TEdge[] = [];
+  const lastEdges: TEdge[] = [];
+  const sortableEdges: TEdge[] = [];
 
   for (const { edge, record } of newEntries) {
     if (record.position === 'first') {
       firstEdges.push(edge);
-    } else if (record.position === 'last') {
-      lastEdges.push(edge);
-    } else {
-      sortableEdges.push(edge);
+      continue;
     }
+
+    if (record.position === 'last') {
+      lastEdges.push(edge);
+      continue;
+    }
+
+    sortableEdges.push(edge);
   }
 
-  let middleEdges: RecordGqlRefEdge[];
-
-  if (Array.isArray(orderBy) && orderBy.length > 0) {
-    middleEdges = sortCachedObjectEdges({
-      edges: [...currentEdges, ...sortableEdges],
-      orderBy,
-      readCacheField: readField,
-      objectMetadataItem,
-      objectMetadataItems,
-    });
-  } else {
-    middleEdges = [...sortableEdges, ...currentEdges];
+  if (!isNonEmptyArray(orderBy)) {
+    return [...firstEdges, ...sortableEdges, ...currentEdges, ...lastEdges];
   }
 
-  return [...firstEdges, ...middleEdges, ...lastEdges];
+  const sorted = sortCachedObjectEdges({
+    edges: [
+      ...currentEdges,
+      ...sortableEdges,
+      ...(isDefined(loadedBoundary) ? [loadedBoundary] : []),
+    ],
+    orderBy,
+    readCacheField: readField,
+    objectMetadataItem,
+    objectMetadataItems,
+  });
+
+  if (!isDefined(loadedBoundary)) {
+    return [...firstEdges, ...sorted, ...lastEdges];
+  }
+
+  const end = sorted.lastIndexOf(loadedBoundary);
+  const incoming = new Set(sortableEdges);
+  const inRange = sorted.filter(
+    (edge, index) => index < end || (index > end && !incoming.has(edge)),
+  );
+
+  return [...firstEdges, ...inRange, ...lastEdges];
 };
