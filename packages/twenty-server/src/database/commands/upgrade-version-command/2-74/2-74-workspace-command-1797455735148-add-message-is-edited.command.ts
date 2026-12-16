@@ -18,9 +18,9 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 const IS_EDITED_FIELD_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.message.fields.isEdited.universalIdentifier;
 
-@RegisteredWorkspaceCommand('2.73.0', 1797439606709)
+@RegisteredWorkspaceCommand('2.74.0', 1797455735148)
 @Command({
-  name: 'upgrade:2-73:add-message-is-edited',
+  name: 'upgrade:2-74:add-message-is-edited',
   description: 'Flag messages their sender edited after sending them',
 })
 export class AddMessageIsEditedCommand extends ProvisionedWorkspaceCommandRunner {

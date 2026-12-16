@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
-import { type AddMessageIsEditedCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797439606709-add-message-is-edited.command';
+import { type AddMessageIsEditedCommand } from 'src/database/commands/upgrade-version-command/2-74/2-74-workspace-command-1797455735148-add-message-is-edited.command';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -22,7 +22,7 @@ const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 const IS_EDITED_FIELD_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.message.fields.isEdited.universalIdentifier;
 
-describe('2-73 workspace command - add message isEdited (integration)', () => {
+describe('2-74 workspace command - add message isEdited (integration)', () => {
   let command: AddMessageIsEditedCommand;
   let workspaceCacheService: WorkspaceCacheService;
 
