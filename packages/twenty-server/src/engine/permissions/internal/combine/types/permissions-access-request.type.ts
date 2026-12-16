@@ -1,6 +1,5 @@
 import {
   type FeatureFlagKey,
-  type RecordShareAccessLevel,
   type ObjectRecordsOperationType,
 } from 'twenty-shared/types';
 
@@ -39,7 +38,6 @@ export type PermissionsRowAccessRequest = {
   computedRecordPermissions: RoleRecordsPermissions;
   flatObjectMetadata: FlatObjectMetadata;
   operationType: ObjectRecordsOperationType;
-  hypotheticalRecordShareAccessLevel?: RecordShareAccessLevel;
 };
 
 export type PermissionsObjectAccessRequest = Pick<

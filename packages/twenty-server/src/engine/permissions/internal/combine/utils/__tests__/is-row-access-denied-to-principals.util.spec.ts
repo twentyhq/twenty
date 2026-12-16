@@ -3,14 +3,13 @@
 import {
   FeatureFlagKey,
   type ObjectRecordsPermissions,
-  RecordShareAccessLevel,
   type ObjectRecordsOperationType,
 } from 'twenty-shared/types';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { COMPANY_FLAT_OBJECT_MOCK } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/company-flat-object.mock';
 import { type PermissionsRowAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
-import { resolveRowAccessOutcome } from 'src/engine/permissions/internal/combine/utils/resolve-row-access-outcome.util';
+import { isRowAccessDeniedToPrincipals } from 'src/engine/permissions/internal/combine/utils/is-row-access-denied-to-principals.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
 import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
@@ -56,20 +55,18 @@ const owningApplicationPrincipals: PermissionsPrincipalsWithRolesContext = {
   },
 };
 
-const resolveOutcome = ({
+const isDenied = ({
   principals = readOnlyPrincipals,
   operationType = 'read',
   featureFlagKeys = [],
   disabledObjectPermissionActions = [],
-  hypotheticalRecordShareAccessLevel,
 }: {
   principals?: PermissionsPrincipalsWithRolesContext;
   operationType?: ObjectRecordsOperationType;
   featureFlagKeys?: FeatureFlagKey[];
   disabledObjectPermissionActions?: typeof flatObjectMetadata.disabledObjectPermissionActions;
-  hypotheticalRecordShareAccessLevel?: PermissionsRowAccessRequest['hypotheticalRecordShareAccessLevel'];
 }) =>
-  resolveRowAccessOutcome(
+  isRowAccessDeniedToPrincipals(
     withComputedRecordPermissions({
       principals,
       metadataMaps: withRlsWorkspaceMemberPredicates({
@@ -95,74 +92,66 @@ const resolveOutcome = ({
         disabledObjectPermissionActions,
       },
       operationType,
-      hypotheticalRecordShareAccessLevel,
     }),
   );
 
-describe('resolveRowAccessOutcome', () => {
+describe('isRowAccessDeniedToPrincipals', () => {
   it('leaves a permitted operation to the grant paths', () => {
-    expect(resolveOutcome({})).toBeUndefined();
+    expect(isDenied({})).toBe(false);
   });
 
   it('denies an operation the role lacks when no share can grant it', () => {
-    expect(resolveOutcome({ operationType: 'update' })).toBe(false);
+    expect(isDenied({ operationType: 'update' })).toBe(true);
     expect(
-      resolveOutcome({
+      isDenied({
         principals: {
           ...readOnlyPrincipals,
           mainPrincipal: { type: 'role', roleIds: ['missing-role'] },
           applicationPrincipal: { type: 'customApplication' },
         },
       }),
-    ).toBe(false);
+    ).toBe(true);
     expect(
-      resolveOutcome({
+      isDenied({
         operationType: 'create',
         featureFlagKeys: [FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED],
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it.each(['softDelete', 'destroy'] as const)(
     'leaves %s the role lacks to the share grant path',
     (operationType) => {
       expect(
-        resolveOutcome({
+        isDenied({
           operationType,
           featureFlagKeys: [FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED],
         }),
-      ).toBeUndefined();
+      ).toBe(false);
     },
   );
 
   it('denies a disabled operation unless the principal owns the object', () => {
     expect(
-      resolveOutcome({
+      isDenied({
         disabledObjectPermissionActions: ['canReadObjectRecords'],
       }),
-    ).toBe(false);
+    ).toBe(true);
     expect(
-      resolveOutcome({
+      isDenied({
         principals: owningApplicationPrincipals,
         disabledObjectPermissionActions: ['canReadObjectRecords'],
       }),
-    ).toBeUndefined();
+    ).toBe(false);
   });
 
-  it('leaves an operation shares can grant beyond the role to the paths, and opens it for a hypothetical share', () => {
+  it('leaves an operation shares can grant beyond the role to the grant paths', () => {
     expect(
-      resolveOutcome({
+      isDenied({
         operationType: 'update',
         featureFlagKeys: [FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED],
       }),
-    ).toBeUndefined();
-    expect(
-      resolveOutcome({
-        operationType: 'update',
-        featureFlagKeys: [FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED],
-        hypotheticalRecordShareAccessLevel: RecordShareAccessLevel.READ_WRITE,
-      }),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   describe('for a principal narrowed by a scope', () => {
@@ -188,15 +177,15 @@ describe('resolveRowAccessOutcome', () => {
 
     it('denies what the scope denies, though the role permits it', () => {
       expect(
-        resolveOutcome({
+        isDenied({
           principals: scopedPrincipals({ canReadObjectRecords: false }),
         }),
-      ).toBe(false);
+      ).toBe(true);
       expect(
-        resolveOutcome({
+        isDenied({
           principals: scopedPrincipals({ canReadObjectRecords: true }),
         }),
-      ).toBeUndefined();
+      ).toBe(false);
     });
 
     it('lets a share through when the scope reaches all records for the operation', () => {
@@ -217,13 +206,12 @@ describe('resolveRowAccessOutcome', () => {
       };
 
       expect(
-        resolveOutcome({
+        isDenied({
           principals,
           operationType: 'update',
           featureFlagKeys: [FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED],
-          hypotheticalRecordShareAccessLevel: RecordShareAccessLevel.READ_WRITE,
         }),
-      ).toBe(true);
+      ).toBe(false);
     });
 
     it('never lets a share carry it past a scope that lacks the operation', () => {
@@ -231,20 +219,12 @@ describe('resolveRowAccessOutcome', () => {
       const featureFlagKeys = [FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED];
 
       expect(
-        resolveOutcome({
+        isDenied({
           principals,
           operationType: 'update',
           featureFlagKeys,
         }),
-      ).toBe(false);
-      expect(
-        resolveOutcome({
-          principals,
-          operationType: 'update',
-          featureFlagKeys,
-          hypotheticalRecordShareAccessLevel: RecordShareAccessLevel.READ_WRITE,
-        }),
-      ).toBe(false);
+      ).toBe(true);
     });
   });
 });

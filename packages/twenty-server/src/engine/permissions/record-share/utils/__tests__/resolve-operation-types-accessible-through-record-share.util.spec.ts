@@ -1,6 +1,5 @@
 /* @license Enterprise */
 
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { resolveOperationTypesAccessibleThroughRecordShare } from 'src/engine/permissions/record-share/utils/resolve-operation-types-accessible-through-record-share.util';
@@ -10,7 +9,6 @@ const RECORD_SHARING = {
 };
 
 const OBJECT = {
-  universalIdentifier: 'custom-object',
   disabledObjectPermissionActions: null,
 };
 
@@ -46,17 +44,5 @@ describe('resolveOperationTypesAccessibleThroughRecordShare', () => {
         featureFlagsMap: RECORD_SHARING,
       }),
     ).toEqual(['read', 'softDelete']);
-  });
-
-  it('should grant on a private by default object while record sharing is disabled', () => {
-    expect(
-      resolveOperationTypesAccessibleThroughRecordShare({
-        flatObjectMetadata: {
-          ...OBJECT,
-          universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
-        },
-        featureFlagsMap: {},
-      }),
-    ).toEqual(['read', 'update', 'softDelete', 'destroy']);
   });
 });

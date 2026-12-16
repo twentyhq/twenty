@@ -2,7 +2,7 @@
 
 import { FeatureFlagKey } from 'twenty-shared/types';
 
-export const canSetPrivateRecordState = ({
+export const isPrivateRecordsEnabled = ({
   featureFlagsMap,
 }: {
   featureFlagsMap: Partial<Record<FeatureFlagKey, boolean>>;

@@ -31,7 +31,7 @@ import {
   type RecordSharingRoleDTO,
 } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { isRecordSharingEnabled } from 'src/engine/permissions/record-share/utils/is-record-sharing-enabled.util';
-import { canSetPrivateRecordState } from 'src/engine/permissions/private-record/utils/can-set-private-record-state.util';
+import { isPrivateRecordsEnabled } from 'src/engine/permissions/private-record/utils/is-private-records-enabled.util';
 import { type RecordSharingArgs } from 'src/engine/permissions/record-share/types/record-sharing-args.type';
 import { type RecordShare } from 'src/engine/permissions/record-share/types/record-share.type';
 import { resolveRecordSharePrincipalUserWorkspaceId } from 'src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-user-workspace-id.util';
@@ -104,32 +104,6 @@ export class RecordSharingReadService {
       flatObjectMetadata,
       featureFlagsMap,
       permissions,
-    });
-  }
-
-  async canManageRecordSharing(args: RecordSharingArgs): Promise<boolean> {
-    const { flatObjectMetadata, featureFlagsMap } =
-      await this.findFlatObjectMetadataAndFeatureFlagsMapOrThrow(args);
-    const permissions = await this.findPermissions({
-      args,
-      flatObjectMetadata,
-    });
-
-    if (!permissions.canRead) {
-      throw new NotFoundError('Record not found');
-    }
-
-    const { viewerAccessLevel } = await this.findRecordShareState({
-      ...args,
-      flatObjectMetadata,
-      featureFlagsMap,
-    });
-
-    return this.resolveCanManageSharing({
-      args,
-      flatObjectMetadata,
-      permissions,
-      viewerAccessLevel,
     });
   }
 
@@ -383,7 +357,7 @@ export class RecordSharingReadService {
       ],
       implicitAccessLevels:
         isRecordSharingEnabled({ featureFlagsMap }) ||
-        canSetPrivateRecordState({ featureFlagsMap })
+        isPrivateRecordsEnabled({ featureFlagsMap })
           ? [
               isPrivate ? null : RecordShareAccessLevel.READ_WRITE,
               creatorWorkspaceMemberId === authContext.workspaceMemberId ||

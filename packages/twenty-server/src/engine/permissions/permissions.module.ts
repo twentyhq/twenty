@@ -14,7 +14,6 @@ import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { RecordReadCustomPermissionsService } from 'src/engine/permissions/record-read-custom-permissions/record-read-custom-permissions.service';
 import { RecordSharingReadService } from 'src/engine/permissions/record-share/services/record-sharing-read.service';
-import { RecordSharingPermissionsService } from 'src/engine/permissions/record-sharing-permissions.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { UserWorkspacePermissionsReadService } from 'src/engine/permissions/user-workspace-permissions-read.service';
@@ -49,7 +48,6 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
     RecordFieldPermissionsReadService,
     RecordPermissionsReadService,
     RecordReadCustomPermissionsService,
-    RecordSharingPermissionsService,
     RecordSharingReadService,
     RolePermissionsService,
     UserWorkspacePermissionsReadService,
@@ -63,7 +61,6 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
     RecordFieldPermissionsReadService,
     RecordPermissionsReadService,
     RecordReadCustomPermissionsService,
-    RecordSharingPermissionsService,
     RecordSharingReadService,
     RolePermissionsService,
     SettingPermissionsService,

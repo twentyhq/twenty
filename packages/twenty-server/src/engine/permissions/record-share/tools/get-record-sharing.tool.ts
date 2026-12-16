@@ -11,7 +11,7 @@ import { RECORD_SHARING_TOOL_NAMES } from 'src/engine/permissions/record-share/c
 import { RECORD_SHARING_ACCESS_POLICY } from 'src/engine/permissions/record-share/constants/record-sharing-access-policy.constant';
 import { recordSharingTargetFields } from 'src/engine/permissions/record-share/tools/schemas/record-sharing-tool.schema';
 import { runRecordSharingTool } from 'src/engine/permissions/record-share/tools/utils/run-record-sharing-tool.util';
-import { RecordSharingPermissionsService } from 'src/engine/permissions/record-sharing-permissions.service';
+import { RecordSharingReadService } from 'src/engine/permissions/record-share/services/record-sharing-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const getRecordSharingInputSchema = z.strictObject(recordSharingTargetFields);
@@ -33,7 +33,7 @@ export class GetRecordSharingTool extends BaseTool<
 
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordSharingPermissionsService: RecordSharingPermissionsService,
+    private readonly recordSharingReadService: RecordSharingReadService,
   ) {
     super();
   }
@@ -55,12 +55,11 @@ export class GetRecordSharingTool extends BaseTool<
       run: async ({ objectMetadataId, authContext }) => ({
         success: true,
         message: `Sharing of ${input.objectName} record`,
-        result:
-          await this.recordSharingPermissionsService.findRecordSharingPanel({
-            objectMetadataId,
-            recordId: input.recordId,
-            authContext,
-          }),
+        result: await this.recordSharingReadService.findRecordSharingPanel({
+          objectMetadataId,
+          recordId: input.recordId,
+          authContext,
+        }),
       }),
     });
   }
