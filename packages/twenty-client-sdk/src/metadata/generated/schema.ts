@@ -4011,7 +4011,7 @@ export interface Sentry {
     __typename: 'Sentry'
 }
 
-export type SettingsFormAiFormType = 'FIELD' | 'INDEX' | 'OBJECT' | 'VALIDATION_RULE'
+export type SettingsFormAiFormType = 'FIELD' | 'INDEX' | 'OBJECT' | 'ROLE' | 'VALIDATION_RULE'
 
 export interface SettingsFormAiResult {
     error?: Scalars['String']
@@ -14752,6 +14752,7 @@ export const enumSettingsFormAiFormType = {
    FIELD: 'FIELD' as const,
    INDEX: 'INDEX' as const,
    OBJECT: 'OBJECT' as const,
+   ROLE: 'ROLE' as const,
    VALIDATION_RULE: 'VALIDATION_RULE' as const
 }
 

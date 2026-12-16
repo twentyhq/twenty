@@ -5,6 +5,7 @@ export enum SettingsFormAiFormType {
   FIELD = 'FIELD',
   INDEX = 'INDEX',
   OBJECT = 'OBJECT',
+  ROLE = 'ROLE',
 }
 
 registerEnumType(SettingsFormAiFormType, {
