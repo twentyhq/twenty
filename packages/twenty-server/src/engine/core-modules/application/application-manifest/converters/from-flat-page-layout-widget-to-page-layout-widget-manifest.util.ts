@@ -31,16 +31,18 @@ const getPositionProperties = ({
 
 export const fromFlatPageLayoutWidgetToPageLayoutWidgetManifest = ({
   flatPageLayoutWidget,
+  conditionalAvailability,
   isPositionImpliedByOrder = false,
 }: {
   flatPageLayoutWidget: UniversalFlatPageLayoutWidget;
+  conditionalAvailability?: string;
   isPositionImpliedByOrder?: boolean;
 }): PageLayoutWidgetManifest => {
-  const { conditionalAvailability, conditionalDisplay } = flatPageLayoutWidget;
+  const { conditionalDisplay } = flatPageLayoutWidget;
   const shouldExportConditionalAvailability =
     isDefined(conditionalAvailability) &&
     !isEqual(
-      conditionalAvailability,
+      flatPageLayoutWidget.conditionalAvailability,
       getLegacyWidgetConditionalAvailability(conditionalDisplay),
     );
 

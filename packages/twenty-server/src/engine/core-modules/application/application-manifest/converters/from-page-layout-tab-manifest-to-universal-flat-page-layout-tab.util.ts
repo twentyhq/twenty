@@ -1,4 +1,3 @@
-import { isString } from '@sniptt/guards';
 import { type NormalizedPageLayoutTabManifest } from 'twenty-shared/application';
 
 import { type UniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-tab.type';
@@ -22,11 +21,7 @@ export const fromPageLayoutTabManifestToUniversalFlatPageLayoutTab = ({
     pageLayoutUniversalIdentifier,
     icon: pageLayoutTabManifest.icon ?? null,
     layoutMode: pageLayoutTabManifest.layoutMode,
-    conditionalAvailability: isString(
-      pageLayoutTabManifest.conditionalAvailability,
-    )
-      ? null
-      : (pageLayoutTabManifest.conditionalAvailability ?? null),
+    conditionalAvailability: null,
     isActive: true,
     isSystemSideEffect: false,
     widgetUniversalIdentifiers: [],

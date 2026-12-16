@@ -24,10 +24,12 @@ import {
   createChildDecider,
   type FlatChild,
 } from 'src/engine/core-modules/application/application-manifest/utils/create-child-decider.util';
+import { getConditionalAvailabilityDeletedFieldReason } from 'src/engine/core-modules/application/application-manifest/utils/get-conditional-availability-deleted-field-reason.util';
 import { getUnexportedViewFieldGroupReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unexported-view-field-group-reason.util';
 import { getUnresolvableFieldReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unresolvable-field-reason.util';
 import { getUnsupportedViewFilterReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-view-filter-reason.util';
 import { getUnsupportedViewReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-view-reason.util';
+import { printFlatConditionalAvailability } from 'src/engine/core-modules/application/application-manifest/utils/print-flat-conditional-availability.util';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
@@ -142,17 +144,35 @@ export const reconstructViewsManifest = ({
           fieldMetadataUniversalIdentifier:
             flatViewField.fieldMetadataUniversalIdentifier,
           allFlatEntityMaps,
+        }) ??
+        getConditionalAvailabilityDeletedFieldReason({
+          conditionalAvailability: flatViewField.conditionalAvailability,
+          allFlatEntityMaps,
         }),
       canStandAlone: true,
+    });
+    const conditionalAvailability = printFlatConditionalAvailability({
+      conditionalAvailability: flatViewField.conditionalAvailability,
+      objectUniversalIdentifier:
+        allFlatEntityMaps.flatViewMaps.byUniversalIdentifier[
+          flatViewField.viewUniversalIdentifier
+        ]?.objectMetadataUniversalIdentifier,
+      allFlatEntityMaps,
     });
 
     if (decision === 'nested') {
       childrenOf(flatViewField.viewUniversalIdentifier)?.fields.push(
-        fromFlatViewFieldToViewFieldManifest({ flatViewField }),
+        fromFlatViewFieldToViewFieldManifest({
+          flatViewField,
+          conditionalAvailability,
+        }),
       );
     } else if (decision === 'standalone') {
       viewFields.push(
-        fromFlatViewFieldToStandaloneViewFieldManifest({ flatViewField }),
+        fromFlatViewFieldToStandaloneViewFieldManifest({
+          flatViewField,
+          conditionalAvailability,
+        }),
       );
     }
   }

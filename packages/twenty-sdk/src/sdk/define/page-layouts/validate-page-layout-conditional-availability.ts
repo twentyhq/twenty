@@ -1,7 +1,6 @@
 import {
   type ConditionalEvaluationMetadataName,
-  type ConditionalEvaluationNode,
-  validateConditionalEvaluationNode,
+  parseConditionalEvaluationExpression,
 } from 'twenty-shared/conditional-evaluation';
 
 export const validatePageLayoutConditionalAvailability = ({
@@ -11,11 +10,11 @@ export const validatePageLayoutConditionalAvailability = ({
 }: {
   metadataName: ConditionalEvaluationMetadataName;
   title: string;
-  conditionalAvailability?: ConditionalEvaluationNode | string;
+  conditionalAvailability?: string;
 }): string[] => {
-  const result = validateConditionalEvaluationNode({
+  const result = parseConditionalEvaluationExpression({
+    expression: conditionalAvailability,
     metadataName,
-    node: conditionalAvailability,
   });
 
   return result.isValid

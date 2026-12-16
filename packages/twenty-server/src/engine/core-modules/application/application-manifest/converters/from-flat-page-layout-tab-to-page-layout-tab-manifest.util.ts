@@ -8,9 +8,11 @@ import { type UniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/wo
 
 export const fromFlatPageLayoutTabToPageLayoutTabManifest = ({
   flatPageLayoutTab,
+  conditionalAvailability,
   widgets = [],
 }: {
   flatPageLayoutTab: UniversalFlatPageLayoutTab;
+  conditionalAvailability?: string;
   widgets?: PageLayoutWidgetManifest[];
 }): PageLayoutTabManifest => ({
   universalIdentifier: flatPageLayoutTab.universalIdentifier,
@@ -19,9 +21,7 @@ export const fromFlatPageLayoutTabToPageLayoutTabManifest = ({
   ...(isDefined(flatPageLayoutTab.icon)
     ? { icon: flatPageLayoutTab.icon }
     : {}),
-  ...(isDefined(flatPageLayoutTab.conditionalAvailability)
-    ? { conditionalAvailability: flatPageLayoutTab.conditionalAvailability }
-    : {}),
+  ...(isDefined(conditionalAvailability) ? { conditionalAvailability } : {}),
   layoutMode: flatPageLayoutTab.layoutMode,
   ...(isNonEmptyArray(widgets) ? { widgets } : {}),
 });

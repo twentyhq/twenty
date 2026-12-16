@@ -1,4 +1,3 @@
-import { isString } from '@sniptt/guards';
 import { type ViewFieldManifest } from 'twenty-shared/application';
 
 import { normalizeViewFieldLabel } from 'twenty-shared/utils';
@@ -34,9 +33,7 @@ export const fromViewFieldManifestToUniversalFlatViewField = ({
       viewFieldManifest.relationTargetFieldMetadataUniversalIdentifier ?? null,
     universalRelationScope: viewFieldManifest.relationScope ?? null,
     label: normalizeViewFieldLabel(viewFieldManifest.label ?? null),
-    conditionalAvailability: isString(viewFieldManifest.conditionalAvailability)
-      ? null
-      : (viewFieldManifest.conditionalAvailability ?? null),
+    conditionalAvailability: null,
     universalOverrides: null,
     createdAt: now,
     updatedAt: now,

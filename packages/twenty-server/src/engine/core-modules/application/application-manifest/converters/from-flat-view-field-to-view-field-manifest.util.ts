@@ -5,8 +5,10 @@ import { type UniversalFlatViewField } from 'src/engine/workspace-manager/worksp
 
 export const fromFlatViewFieldToViewFieldManifest = ({
   flatViewField,
+  conditionalAvailability,
 }: {
   flatViewField: UniversalFlatViewField;
+  conditionalAvailability?: string;
 }): ViewFieldManifest => ({
   universalIdentifier: flatViewField.universalIdentifier,
   fieldMetadataUniversalIdentifier:
@@ -34,7 +36,5 @@ export const fromFlatViewFieldToViewFieldManifest = ({
     ? { relationScope: flatViewField.universalRelationScope }
     : {}),
   ...(isDefined(flatViewField.label) ? { label: flatViewField.label } : {}),
-  ...(isDefined(flatViewField.conditionalAvailability)
-    ? { conditionalAvailability: flatViewField.conditionalAvailability }
-    : {}),
+  ...(isDefined(conditionalAvailability) ? { conditionalAvailability } : {}),
 });

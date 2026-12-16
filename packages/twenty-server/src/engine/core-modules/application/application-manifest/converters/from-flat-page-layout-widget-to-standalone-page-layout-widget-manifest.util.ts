@@ -5,14 +5,17 @@ import { type UniversalFlatPageLayoutWidget } from 'src/engine/workspace-manager
 
 export const fromFlatPageLayoutWidgetToStandalonePageLayoutWidgetManifest = ({
   flatPageLayoutWidget,
+  conditionalAvailability,
   position,
 }: {
   flatPageLayoutWidget: UniversalFlatPageLayoutWidget;
+  conditionalAvailability?: string;
   position: StandalonePageLayoutWidgetManifest['position'];
 }): StandalonePageLayoutWidgetManifest => {
   const { universalIdentifier, ...pageLayoutWidgetManifest } =
     fromFlatPageLayoutWidgetToPageLayoutWidgetManifest({
       flatPageLayoutWidget,
+      conditionalAvailability,
     });
 
   return {

@@ -173,7 +173,7 @@ describe('Manifest update - page layout widgets (standalone)', () => {
         pageLayoutWidgets: [
           {
             ...buildTimelineWidget({ title: 'Recent activity', index: 1500 }),
-            conditionalAvailability,
+            conditionalAvailability: 'currentRecord.company.name == "Acme"',
           },
         ],
       }),
@@ -192,43 +192,6 @@ describe('Manifest update - page layout widgets (standalone)', () => {
         index: 1500,
       },
     });
-  }, 60000);
-
-  it('should reject a widget rule referencing an unknown field', async () => {
-    const missingFieldUniversalIdentifier = uuidv4();
-    const { errors } = await syncApplication({
-      manifest: buildManifest({
-        pageLayoutWidgets: [
-          {
-            ...buildTimelineWidget({ title: 'Activity', index: 1000 }),
-            conditionalAvailability: {
-              type: 'FIELD',
-              record: 'currentRecord',
-              fieldUniversalIdentifier: missingFieldUniversalIdentifier,
-            },
-          },
-        ],
-      }),
-      expectToFail: true,
-    });
-
-    expect(errors?.[0]?.extensions).toMatchObject({
-      code: 'METADATA_VALIDATION_FAILED',
-      errors: {
-        pageLayoutWidget: [
-          {
-            errors: [
-              {
-                message: expect.stringContaining(
-                  missingFieldUniversalIdentifier,
-                ),
-              },
-            ],
-          },
-        ],
-      },
-    });
-    expect(await findStandardPersonHomeTabWidgets()).toHaveLength(0);
   }, 60000);
 
   it('should store the tree of a rule written as text and change nothing on a second sync', async () => {
