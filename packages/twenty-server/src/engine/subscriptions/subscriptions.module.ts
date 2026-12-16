@@ -8,6 +8,7 @@ import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { NavigationMenuItemModule } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.module';
+import { MetadataShareReachModule } from 'src/engine/permissions/metadata-share/metadata-share-reach.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { EventStreamResolver } from 'src/engine/subscriptions/event-stream.resolver';
@@ -32,6 +33,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     NavigationMenuItemModule,
     ApplicationTranslationCatalogModule,
     PermissionsModule,
+    MetadataShareReachModule,
     RecordShareModule,
     UserWorkspaceModule,
   ],

@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+
 import { VIEW_CHILD_METADATA_NAMES } from 'src/engine/metadata-modules/view/constants/view-child-metadata-names.constant';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { getParentVisibilityByRecordId } from 'src/engine/subscriptions/metadata-event/utils/get-parent-visibility-by-record-id.util';
 import { buildCreatedMetadataEventBatch } from 'test/integration/metadata/suites/utils/build-created-metadata-event-batch.util';
 import { collectMetadataWebhookRecordIds } from 'test/integration/metadata/suites/utils/collect-metadata-webhook-record-ids.util';
 import {
@@ -15,13 +19,27 @@ describe('private metadata webhooks (integration)', () => {
   let workspaceViewId: string;
   let webhookId: string;
 
-  const findSentRecordIds = (
+  const findSentRecordIds = async (
     batchInput: Parameters<typeof buildCreatedMetadataEventBatch>[0],
-  ) =>
-    collectMetadataWebhookRecordIds({
-      metadataEventBatch: buildCreatedMetadataEventBatch(batchInput),
-      webhookId,
-    });
+  ) => {
+    const metadataEventBatch = buildCreatedMetadataEventBatch(batchInput);
+
+    const maps = await getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    ).getOrRecompute(metadataEventBatch.workspaceId, [
+      'flatViewMaps',
+      'flatWorkflowMaps',
+    ]);
+
+    metadataEventBatch.parentVisibilityByRecordId =
+      getParentVisibilityByRecordId({
+        ...metadataEventBatch,
+        before: maps,
+        after: maps,
+      });
+
+    return collectMetadataWebhookRecordIds({ metadataEventBatch, webhookId });
+  };
 
   beforeAll(async () => {
     unlistedViewId = await createOneViewOnObject({

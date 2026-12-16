@@ -181,6 +181,7 @@ export class WorkspaceMigrationRunnerService {
     workspaceId: string;
     shouldDeferActions?: boolean;
   }): Promise<{
+    initialFlatEntityMaps: AllFlatEntityMaps;
     allFlatEntityMaps: AllFlatEntityMaps;
     metadataEvents: MetadataEvent[];
     hasSchemaMetadataChanged: boolean;
@@ -244,6 +245,7 @@ export class WorkspaceMigrationRunnerService {
     workspaceId: string;
     shouldDeferActions?: boolean;
   }): Promise<{
+    initialFlatEntityMaps: AllFlatEntityMaps;
     allFlatEntityMaps: AllFlatEntityMaps;
     metadataEvents: MetadataEvent[];
     hasSchemaMetadataChanged: boolean;
@@ -633,6 +635,7 @@ export class WorkspaceMigrationRunnerService {
     this.logger.perfTimeEnd('Runner', 'Total execution');
 
     return {
+      initialFlatEntityMaps: cachedAllFlatEntityMaps,
       allFlatEntityMaps,
       metadataEvents: allMetadataEvents,
       hasSchemaMetadataChanged,

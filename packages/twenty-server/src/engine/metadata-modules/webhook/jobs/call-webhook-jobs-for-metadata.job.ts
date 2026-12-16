@@ -1,31 +1,20 @@
-import { isNonEmptyString, isNull } from '@sniptt/guards';
 import chunk from 'lodash.chunk';
-import { isDefined, isPlainObject } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWebhook } from 'src/engine/metadata-modules/flat-webhook/types/flat-webhook.type';
-import { VIEW_CHILD_METADATA_NAMES } from 'src/engine/metadata-modules/view/constants/view-child-metadata-names.constant';
 import { CallWebhookJob } from 'src/engine/metadata-modules/webhook/jobs/call-webhook.job';
-import { type CallMetadataWebhookJobData } from 'src/engine/metadata-modules/webhook/types/webhook-job-data.type';
 import { WebhookRateLimitService } from 'src/engine/metadata-modules/webhook/jobs/webhook-rate-limit.service';
+import { type CallMetadataWebhookJobData } from 'src/engine/metadata-modules/webhook/types/webhook-job-data.type';
+import { getWorkspaceVisibleMetadataEvent } from 'src/engine/metadata-modules/webhook/utils/get-workspace-visible-metadata-event.util';
+import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const WEBHOOK_JOBS_CHUNK_SIZE = 20;
-
-const getWebhookEventRecord = (
-  event: MetadataEventBatch['events'][number],
-): Record<string, unknown> | undefined => {
-  const record: unknown =
-    event.type === 'deleted' ? event.properties.before : event.properties.after;
-
-  return isPlainObject(record) ? record : undefined;
-};
 
 @Processor(MessageQueue.webhookQueue)
 export class CallWebhookJobsForMetadataJob {
@@ -67,18 +56,22 @@ export class CallWebhookJobsForMetadataJob {
       return;
     }
 
-    const workspaceVisibleEvents =
-      await this.filterWorkspaceVisibleEvents(metadataEventBatch);
+    const workspaceVisibleEvents = metadataEventBatch.events
+      .map((event) =>
+        getWorkspaceVisibleMetadataEvent(
+          event,
+          metadataEventBatch.parentVisibilityByRecordId?.[event.recordId],
+        ),
+      )
+      .filter(isDefined);
 
     if (workspaceVisibleEvents.length === 0) {
       return;
     }
 
     const webhookEvents = this.transformMetadataEventBatchToWebhookEvents({
-      metadataEventBatch: {
-        ...metadataEventBatch,
-        events: workspaceVisibleEvents,
-      },
+      metadataEventBatch,
+      events: workspaceVisibleEvents,
       webhooks,
     });
 
@@ -106,94 +99,19 @@ export class CallWebhookJobsForMetadataJob {
     }
   }
 
-  private async filterWorkspaceVisibleEvents({
-    metadataName,
-    workspaceId,
-    events,
-  }: Pick<
-    MetadataEventBatch,
-    'metadataName' | 'workspaceId' | 'events'
-  >): Promise<MetadataEventBatch['events']> {
-    if (metadataName === 'view') {
-      return events.filter(
-        (event) => getWebhookEventRecord(event)?.isPrivate === false,
-      );
-    }
-
-    if (VIEW_CHILD_METADATA_NAMES.includes(metadataName)) {
-      const { flatViewMaps } = await this.workspaceCacheService.getOrRecompute(
-        workspaceId,
-        ['flatViewMaps'],
-      );
-
-      return events.filter((event) => {
-        const viewId = getWebhookEventRecord(event)?.viewId;
-
-        const parentFlatView = isNonEmptyString(viewId)
-          ? findFlatEntityByIdInFlatEntityMaps({
-              flatEntityMaps: flatViewMaps,
-              flatEntityId: viewId,
-            })
-          : undefined;
-
-        return isDefined(parentFlatView) && parentFlatView.isPrivate === false;
-      });
-    }
-
-    if (metadataName === 'navigationMenuItem') {
-      return events.filter((event) =>
-        isNull(getWebhookEventRecord(event)?.userWorkspaceId),
-      );
-    }
-
-    if (metadataName === 'agent') {
-      return events.filter(
-        (event) => getWebhookEventRecord(event)?.isPrivate === false,
-      );
-    }
-
-    if (metadataName === 'workflow') {
-      return events.filter(
-        (event) => getWebhookEventRecord(event)?.isPrivate === false,
-      );
-    }
-
-    if (metadataName === 'workflowVersion') {
-      const { flatWorkflowMaps } =
-        await this.workspaceCacheService.getOrRecompute(workspaceId, [
-          'flatWorkflowMaps',
-        ]);
-
-      return events.filter((event) => {
-        const coreWorkflowId = getWebhookEventRecord(event)?.coreWorkflowId;
-
-        if (!isNonEmptyString(coreWorkflowId)) {
-          return true;
-        }
-
-        return (
-          findFlatEntityByIdInFlatEntityMaps({
-            flatEntityMaps: flatWorkflowMaps,
-            flatEntityId: coreWorkflowId,
-          })?.isPrivate === false
-        );
-      });
-    }
-
-    return events;
-  }
-
   private transformMetadataEventBatchToWebhookEvents({
     metadataEventBatch,
+    events,
     webhooks,
   }: {
-    metadataEventBatch: MetadataEventBatch;
+    metadataEventBatch: Omit<MetadataEventBatch, 'events'>;
+    events: CallMetadataWebhookJobData['event'][];
     webhooks: FlatWebhook[];
   }): CallMetadataWebhookJobData[] {
     const result: CallMetadataWebhookJobData[] = [];
 
     for (const webhook of webhooks) {
-      for (const event of metadataEventBatch.events) {
+      for (const event of events) {
         result.push({
           targetUrl: webhook.targetUrl,
           eventName: metadataEventBatch.name,

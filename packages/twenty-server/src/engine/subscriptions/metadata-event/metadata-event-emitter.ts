@@ -6,8 +6,10 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { computeMetadataEventName } from 'src/engine/subscriptions/metadata-event/utils/compute-metadata-event-name.util';
+import { getParentVisibilityByRecordId } from 'src/engine/subscriptions/metadata-event/utils/get-parent-visibility-by-record-id.util';
 import {
   AllMetadataEventName,
   AllMetadataEventType,
@@ -19,6 +21,8 @@ const DRAIN_TIMEOUT_MS = 30_000;
 
 type EmitMetadataEventsArgs = {
   metadataEvents: MetadataEvent[];
+  initialFlatEntityMaps: AllFlatEntityMaps;
+  allFlatEntityMaps: AllFlatEntityMaps;
   workspaceId: string;
   initiatorContext?: WorkspaceAuthContext;
 };
@@ -32,6 +36,8 @@ export class MetadataEventEmitter {
 
   public emitMetadataEvents({
     metadataEvents,
+    initialFlatEntityMaps,
+    allFlatEntityMaps,
     workspaceId,
     initiatorContext,
   }: EmitMetadataEventsArgs): void {
@@ -65,6 +71,12 @@ export class MetadataEventEmitter {
         metadataName,
         type,
         events,
+        parentVisibilityByRecordId: getParentVisibilityByRecordId({
+          metadataName,
+          events,
+          before: initialFlatEntityMaps,
+          after: allFlatEntityMaps,
+        }),
         userId,
         apiKeyId,
       };

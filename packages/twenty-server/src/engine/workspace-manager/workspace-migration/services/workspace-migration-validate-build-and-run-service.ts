@@ -255,12 +255,16 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     });
 
     const runStart = performance.now();
-    const { hasSchemaMetadataChanged, metadataEvents } =
-      await this.workspaceMigrationRunnerService.run({
-        workspaceId: args.workspaceId,
-        workspaceMigration,
-        shouldDeferActions,
-      });
+    const {
+      hasSchemaMetadataChanged,
+      metadataEvents,
+      initialFlatEntityMaps,
+      allFlatEntityMaps,
+    } = await this.workspaceMigrationRunnerService.run({
+      workspaceId: args.workspaceId,
+      workspaceMigration,
+      shouldDeferActions,
+    });
     const runMs = performance.now() - runStart;
 
     this.logger.perf(
@@ -269,7 +273,9 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     );
 
     this.metadataEventEmitter.emitMetadataEvents({
-      metadataEvents: metadataEvents,
+      metadataEvents,
+      initialFlatEntityMaps,
+      allFlatEntityMaps,
       workspaceId: args.workspaceId,
     });
 

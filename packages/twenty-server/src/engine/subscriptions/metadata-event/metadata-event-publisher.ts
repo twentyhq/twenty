@@ -1,144 +1,24 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { NavigationMenuItemRecordIdentifierService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-record-identifier.service';
-import { VIEW_CHILD_METADATA_NAMES } from 'src/engine/metadata-modules/view/constants/view-child-metadata-names.constant';
+import { MetadataShareReachService } from 'src/engine/permissions/metadata-share/services/metadata-share-reach.service';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
-import { computeRecipientsWhoLostAccess } from 'src/engine/subscriptions/metadata-event/utils/compute-recipients-who-lost-access.util';
+import { buildMetadataBroadcastEvents } from 'src/engine/subscriptions/metadata-event/utils/build-metadata-broadcast-events.util';
 import { enrichFieldMetadataEventRecord } from 'src/engine/subscriptions/metadata-event/utils/enrich-field-metadata-event-record.util';
 import { filterMorphRelationDuplicateFieldMetadataEvents } from 'src/engine/subscriptions/metadata-event/utils/filter-morph-relation-duplicate-field-metadata-events.util';
-import { getRequiredPermissionFlagForBroadcastEntityName } from 'src/engine/subscriptions/constants/required-permission-flag-by-broadcast-entity-name.constant';
-import { pickBroadcastEventProperties } from 'src/engine/subscriptions/utils/pick-broadcast-event-properties.util';
-import { type WorkspaceBroadcastEvent } from 'src/engine/subscriptions/workspace-event-broadcaster/types/workspace-broadcast-event.type';
+import { getMetadataEventParentName } from 'src/engine/subscriptions/metadata-event/utils/get-metadata-event-parent-name.util';
+import { getMetadataEventVisibility } from 'src/engine/subscriptions/metadata-event/utils/get-metadata-event-visibility.util';
 import { WorkspaceEventBroadcaster } from 'src/engine/subscriptions/workspace-event-broadcaster/workspace-event-broadcaster.service';
-
-type BroadcastEventRecord = {
-  userWorkspaceId?: string | null;
-  isPrivate?: boolean | null;
-  createdByUserWorkspaceId?: string | null;
-  coreWorkflowId?: string | null;
-  viewId?: string | null;
-};
-
-type RecipientParentFlatEntityMaps = Partial<
-  Pick<AllFlatEntityMaps, 'flatWorkflowMaps' | 'flatViewMaps'>
->;
-
-const getBroadcastEventRecord = (event: MetadataEventBatch['events'][number]) =>
-  (event.type === 'deleted'
-    ? event.properties.before
-    : event.properties.after) as BroadcastEventRecord | undefined;
-
-const getWorkflowRecipientUserWorkspaceIds = (
-  workflow: Pick<
-    BroadcastEventRecord,
-    'isPrivate' | 'createdByUserWorkspaceId'
-  >,
-): string[] | undefined => {
-  if (!workflow.isPrivate) {
-    return undefined;
-  }
-
-  return isNonEmptyString(workflow.createdByUserWorkspaceId)
-    ? [workflow.createdByUserWorkspaceId]
-    : [];
-};
-
-const getAgentRecipientUserWorkspaceIds = (
-  agent: Pick<BroadcastEventRecord, 'isPrivate' | 'createdByUserWorkspaceId'>,
-): string[] | undefined => {
-  if (!agent.isPrivate) {
-    return undefined;
-  }
-
-  return isNonEmptyString(agent.createdByUserWorkspaceId)
-    ? [agent.createdByUserWorkspaceId]
-    : [];
-};
-
-const getViewRecipientUserWorkspaceIds = (
-  view: Pick<BroadcastEventRecord, 'isPrivate' | 'createdByUserWorkspaceId'>,
-): string[] | undefined => {
-  if (view.isPrivate === false) {
-    return undefined;
-  }
-
-  return view.isPrivate === true &&
-    isNonEmptyString(view.createdByUserWorkspaceId)
-    ? [view.createdByUserWorkspaceId]
-    : [];
-};
-
-const resolveRecipientUserWorkspaceIds = ({
-  metadataName,
-  record,
-  flatWorkflowMaps,
-  flatViewMaps,
-}: RecipientParentFlatEntityMaps & {
-  metadataName: MetadataEventBatch['metadataName'];
-  record: BroadcastEventRecord | undefined;
-}): string[] | undefined => {
-  if (isDefined(flatViewMaps)) {
-    const parentFlatView = isNonEmptyString(record?.viewId)
-      ? findFlatEntityByIdInFlatEntityMaps({
-          flatEntityMaps: flatViewMaps,
-          flatEntityId: record.viewId,
-        })
-      : undefined;
-
-    return isDefined(parentFlatView)
-      ? getViewRecipientUserWorkspaceIds(parentFlatView)
-      : [];
-  }
-
-  switch (metadataName) {
-    case 'view':
-      return isDefined(record) ? getViewRecipientUserWorkspaceIds(record) : [];
-    case 'navigationMenuItem':
-      return isNonEmptyString(record?.userWorkspaceId)
-        ? [record.userWorkspaceId]
-        : undefined;
-    case 'workflow':
-      return isDefined(record)
-        ? getWorkflowRecipientUserWorkspaceIds(record)
-        : undefined;
-    case 'agent':
-      return isDefined(record)
-        ? getAgentRecipientUserWorkspaceIds(record)
-        : undefined;
-    case 'workflowVersion': {
-      const coreWorkflowId = record?.coreWorkflowId;
-
-      if (!isNonEmptyString(coreWorkflowId) || !isDefined(flatWorkflowMaps)) {
-        return undefined;
-      }
-
-      const parentFlatWorkflow = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityMaps: flatWorkflowMaps,
-        flatEntityId: coreWorkflowId,
-      });
-
-      if (!isDefined(parentFlatWorkflow)) {
-        return [];
-      }
-
-      return getWorkflowRecipientUserWorkspaceIds(parentFlatWorkflow);
-    }
-    default:
-      return undefined;
-  }
-};
 
 @Injectable()
 export class MetadataEventPublisher {
   constructor(
     private readonly workspaceEventBroadcaster: WorkspaceEventBroadcaster,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly metadataShareReachService: MetadataShareReachService,
     private readonly navigationMenuItemRecordIdentifierService: NavigationMenuItemRecordIdentifierService,
   ) {}
 
@@ -150,83 +30,41 @@ export class MetadataEventPublisher {
     const enrichedBatch =
       await this.enrichMetadataEventBatch(metadataEventBatch);
 
-    const recipientParentFlatEntityMaps =
-      await this.loadRecipientParentFlatEntityMaps(enrichedBatch);
+    const eventsWithVisibility = enrichedBatch.events.map((event) => ({
+      event,
+      ...getMetadataEventVisibility(
+        event,
+        enrichedBatch.parentVisibilityByRecordId?.[event.recordId],
+      ),
+    }));
+    const metadataIds = new Set(
+      eventsWithVisibility.flatMap(({ before, after }) =>
+        [before?.metadataId, after?.metadataId].filter(isDefined),
+      ),
+    );
+    const sharedUserWorkspaceIdsByMetadataId =
+      await this.metadataShareReachService.getSharedUserWorkspaceIdsByMetadataId(
+        {
+          workspaceId: enrichedBatch.workspaceId,
+          metadataName:
+            getMetadataEventParentName(enrichedBatch.metadataName) ??
+            enrichedBatch.metadataName,
+          metadataIds,
+        },
+      );
 
     await this.workspaceEventBroadcaster.broadcast({
       workspaceId: enrichedBatch.workspaceId,
       updatedCollectionHash: enrichedBatch.updatedCollectionHash,
-      events: enrichedBatch.events.flatMap((event) => {
-        const properties = pickBroadcastEventProperties({
-          entityName: event.metadataName,
-          properties: event.properties as Record<string, unknown>,
-        });
-        const requiredPermissionFlag =
-          getRequiredPermissionFlagForBroadcastEntityName(event.metadataName);
-        const recipientUserWorkspaceIds = resolveRecipientUserWorkspaceIds({
-          ...recipientParentFlatEntityMaps,
-          metadataName: event.metadataName,
-          record: getBroadcastEventRecord(event),
-        });
-
-        const broadcastEvent: WorkspaceBroadcastEvent = {
-          type: event.type,
-          entityName: event.metadataName,
-          recordId: event.recordId,
-          properties,
-          recipientUserWorkspaceIds,
-          requiredPermissionFlag,
-        };
-
-        if (event.type !== 'updated') {
-          return [broadcastEvent];
-        }
-
-        const recipientsWhoLostAccess = computeRecipientsWhoLostAccess({
-          recipientUserWorkspaceIdsBefore: resolveRecipientUserWorkspaceIds({
-            ...recipientParentFlatEntityMaps,
-            metadataName: event.metadataName,
-            record: event.properties.before as BroadcastEventRecord,
-          }),
-          recipientUserWorkspaceIdsAfter: recipientUserWorkspaceIds,
-        });
-
-        if (!isDefined(recipientsWhoLostAccess)) {
-          return [broadcastEvent];
-        }
-
-        return [
-          broadcastEvent,
-          {
-            type: 'deleted',
-            entityName: event.metadataName,
-            recordId: event.recordId,
-            properties: { before: properties.before },
-            ...recipientsWhoLostAccess,
-            requiredPermissionFlag,
-          },
-        ];
-      }),
+      events: eventsWithVisibility.flatMap(({ event, before, after }) =>
+        buildMetadataBroadcastEvents({
+          event,
+          before,
+          after,
+          sharedUserWorkspaceIdsByMetadataId,
+        }),
+      ),
     });
-  }
-
-  private async loadRecipientParentFlatEntityMaps({
-    metadataName,
-    workspaceId,
-  }: MetadataEventBatch): Promise<RecipientParentFlatEntityMaps> {
-    if (metadataName === 'workflowVersion') {
-      return this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId, flatMapsKeys: ['flatWorkflowMaps'] },
-      );
-    }
-
-    if (VIEW_CHILD_METADATA_NAMES.includes(metadataName)) {
-      return this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId, flatMapsKeys: ['flatViewMaps'] },
-      );
-    }
-
-    return {};
   }
 
   private async enrichMetadataEventBatch(

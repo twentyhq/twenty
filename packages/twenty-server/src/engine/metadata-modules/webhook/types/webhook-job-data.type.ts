@@ -1,4 +1,9 @@
-import { type MetadataEvent } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/metadata-event.type';
+import { type AllMetadataName } from 'twenty-shared/metadata';
+
+import {
+  type CreateMetadataEvent,
+  type MetadataEvent,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/metadata-event.type';
 
 type WebhookJobBase = {
   targetUrl: string;
@@ -22,7 +27,11 @@ export type CallWebhookJobData = WebhookJobBase & {
 };
 
 export type CallMetadataWebhookJobData = WebhookJobBase & {
-  event: MetadataEvent;
+  event:
+    | MetadataEvent
+    | (Omit<CreateMetadataEvent<AllMetadataName>, 'type'> & {
+        type: 'updated';
+      });
 };
 
 export type WebhookJobData = CallWebhookJobData | CallMetadataWebhookJobData;

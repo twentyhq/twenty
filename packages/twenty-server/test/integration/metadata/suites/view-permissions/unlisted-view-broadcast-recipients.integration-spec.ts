@@ -13,6 +13,7 @@ import { findViewOwnership } from 'test/integration/metadata/suites/view/utils/f
 import { updateOneView } from 'test/integration/metadata/suites/view/utils/update-one-view.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { ViewFilterGroupLogicalOperator } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
 import { type MetadataEventPublisher } from 'src/engine/subscriptions/metadata-event/metadata-event-publisher';
@@ -160,11 +161,13 @@ describe('unlisted view broadcast recipients (integration)', () => {
     ).toBeUndefined();
   });
 
-  it('should send a delete to everyone but the creator when a workspace view becomes unlisted', async () => {
+  it('should keep private view names out of workspace broadcasts when visibility changes', async () => {
+    const privateName = 'Unlisted companies';
+    const publicName = 'Shared companies';
     const viewId = await createOneViewOnObject({
       objectNameSingular: 'company',
       input: {
-        name: 'Unlisted again companies',
+        name: privateName,
         isPrivate: true,
       },
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
@@ -174,7 +177,11 @@ describe('unlisted view broadcast recipients (integration)', () => {
     const updateIsPrivate = async (isPrivate: boolean) => {
       await updateOneView({
         viewId,
-        input: { id: viewId, isPrivate },
+        input: {
+          id: viewId,
+          isPrivate,
+          name: isPrivate ? privateName : publicName,
+        },
         gqlFields: 'id',
         expectToFail: false,
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
@@ -183,6 +190,33 @@ describe('unlisted view broadcast recipients (integration)', () => {
     };
 
     await updateIsPrivate(false);
+
+    const updates = broadcastSpy.mock.calls
+      .flatMap(([{ events }]) => events)
+      .filter((event) => event.recordId === viewId && event.type === 'updated');
+    const creatorUpdate = updates.find((event) =>
+      isDefined(event.recipientUserWorkspaceIds),
+    );
+    const workspaceUpdate = updates.find(
+      (event) => !isDefined(event.recipientUserWorkspaceIds),
+    );
+
+    expect(createdByUserWorkspaceId).not.toBeNull();
+    expect(updates).toHaveLength(2);
+    expect(creatorUpdate?.recipientUserWorkspaceIds).toEqual([
+      createdByUserWorkspaceId,
+    ]);
+    expect(creatorUpdate?.properties).toMatchObject({
+      before: { name: privateName },
+      diff: { name: { before: privateName, after: publicName } },
+    });
+    expect(workspaceUpdate?.excludedUserWorkspaceIds).toEqual([
+      createdByUserWorkspaceId,
+    ]);
+    expect(workspaceUpdate?.properties).toEqual({
+      after: expect.objectContaining({ name: publicName, isPrivate: false }),
+    });
+
     broadcastSpy.mockClear();
     await updateIsPrivate(true);
 
@@ -193,7 +227,6 @@ describe('unlisted view broadcast recipients (integration)', () => {
       type: 'deleted',
     });
 
-    expect(createdByUserWorkspaceId).not.toBeNull();
     expect(
       findWorkspaceBroadcastEventOrThrow({
         broadcastSpy,
@@ -202,6 +235,7 @@ describe('unlisted view broadcast recipients (integration)', () => {
         type: 'updated',
       }).recipientUserWorkspaceIds,
     ).toEqual([createdByUserWorkspaceId]);
+    expect(deletedEvent.properties).toEqual({});
     expect(deletedEvent.recipientUserWorkspaceIds).toBeUndefined();
     expect(deletedEvent.excludedUserWorkspaceIds).toEqual([
       createdByUserWorkspaceId,
