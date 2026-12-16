@@ -16,7 +16,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 export const APPROVE_APPLICATION_PERMISSIONS_TOOL_NAME =
   'approve_application_permissions';
 
-const approveApplicationPermissionsInputSchema = z.object({
+const approveApplicationPermissionsInputSchema = z.strictObject({
   universalIdentifier: z
     .uuid()
     .describe('The universalIdentifier of an installed application.'),
