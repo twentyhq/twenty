@@ -1,34 +1,34 @@
 import { AdvancedFilterSidePanelValueFormInput } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelValueFormInput';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
-import { ChartDashboardFilterVariablePicker } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterVariablePicker';
-import { ChartDashboardFilterVariablePickerProvider } from '@/side-panel/pages/page-layout/contexts/ChartDashboardFilterVariablePickerContext';
+import { DashboardFilterVariablePicker } from '@/side-panel/pages/page-layout/components/DashboardFilterVariablePicker';
+import { DashboardFilterVariablePickerProvider } from '@/side-panel/pages/page-layout/contexts/DashboardFilterVariablePickerContext';
 import { useContext } from 'react';
 
-type ChartDashboardFilterValueInputProps = {
+type DashboardFilterValueInputProps = {
   recordFilterId: string;
   fieldMetadataId: string;
 };
 
-export const ChartDashboardFilterValueInput = ({
+export const DashboardFilterValueInput = ({
   recordFilterId,
   fieldMetadataId,
-}: ChartDashboardFilterValueInputProps) => {
+}: DashboardFilterValueInputProps) => {
   const advancedFilterContext = useContext(AdvancedFilterContext);
 
   return (
     <AdvancedFilterContext.Provider
       value={{
         ...advancedFilterContext,
-        VariablePicker: ChartDashboardFilterVariablePicker,
+        VariablePicker: DashboardFilterVariablePicker,
       }}
     >
-      <ChartDashboardFilterVariablePickerProvider
+      <DashboardFilterVariablePickerProvider
         value={{ recordFilterId, fieldMetadataId }}
       >
         <AdvancedFilterSidePanelValueFormInput
           recordFilterId={recordFilterId}
         />
-      </ChartDashboardFilterVariablePickerProvider>
+      </DashboardFilterVariablePickerProvider>
     </AdvancedFilterContext.Provider>
   );
 };

@@ -9,7 +9,7 @@ import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
-export const useSetChartDashboardFilterBinding = () => {
+export const useSetDashboardFilterBinding = () => {
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const pageLayoutEditingWidgetIdState = useAtomComponentStateCallbackState(
     pageLayoutEditingWidgetIdComponentState,
@@ -25,7 +25,7 @@ export const useSetChartDashboardFilterBinding = () => {
   );
   const store = useStore();
 
-  const setChartDashboardFilterBinding = ({
+  const setDashboardFilterBinding = ({
     filterId,
     fieldMetadataId,
     newFilter,
@@ -62,5 +62,5 @@ export const useSetChartDashboardFilterBinding = () => {
     return true;
   };
 
-  return { setChartDashboardFilterBinding };
+  return { setDashboardFilterBinding };
 };

@@ -3,21 +3,21 @@ import {
   type AdvancedFilterSidePanelRecordFilterColumnProps,
 } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelRecordFilterColumn';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
-import { ChartDashboardFilterControls } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterControls';
+import { DashboardFilterControls } from '@/side-panel/pages/page-layout/components/DashboardFilterControls';
 import { isRecordFilterConnectableToDashboardFilter } from '@/side-panel/pages/page-layout/utils/isRecordFilterConnectableToDashboardFilter';
 import { useContext } from 'react';
 import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
 
-type ChartDashboardRecordFilterColumnProps = Omit<
+type DashboardRecordFilterColumnProps = Omit<
   AdvancedFilterSidePanelRecordFilterColumnProps,
   'children'
 >;
 
-export const ChartDashboardRecordFilterColumn = ({
+export const DashboardRecordFilterColumn = ({
   recordFilter,
   recordFilterGroup,
   recordFilterIndex,
-}: ChartDashboardRecordFilterColumnProps) => {
+}: DashboardRecordFilterColumnProps) => {
   const { objectMetadataItem, readonly } = useContext(AdvancedFilterContext);
 
   const canConnectDashboardFilter =
@@ -45,7 +45,7 @@ export const ChartDashboardRecordFilterColumn = ({
       recordFilterGroup={recordFilterGroup}
       recordFilterIndex={recordFilterIndex}
     >
-      <ChartDashboardFilterControls
+      <DashboardFilterControls
         recordFilterId={recordFilter.id}
         fieldMetadataId={recordFilter.fieldMetadataId}
         operand={recordFilter.operand}

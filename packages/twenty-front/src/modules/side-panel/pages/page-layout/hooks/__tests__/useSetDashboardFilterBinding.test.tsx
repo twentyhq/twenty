@@ -10,7 +10,7 @@ import {
   makeWidget,
 } from '@/page-layout/testing/pageLayoutDraftFixtures';
 import { PageLayoutSidePanelTargetContext } from '@/side-panel/pages/page-layout/contexts/PageLayoutSidePanelTargetContext';
-import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
+import { useSetDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetDashboardFilterBinding';
 import { act, renderHook } from '@testing-library/react';
 import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
@@ -51,7 +51,7 @@ const renderEditingPipelineChart = () => {
     'pipeline-chart',
   );
 
-  const { result } = renderHook(() => useSetChartDashboardFilterBinding(), {
+  const { result } = renderHook(() => useSetDashboardFilterBinding(), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <PageLayoutTestWrapper store={store}>
         <PageLayoutSidePanelTargetContext.Provider
@@ -83,12 +83,12 @@ const renderEditingPipelineChart = () => {
   return { result, getBindings };
 };
 
-describe('useSetChartDashboardFilterBinding', () => {
+describe('useSetDashboardFilterBinding', () => {
   it("changes the field of the edited chart's binding only", () => {
     const { result, getBindings } = renderEditingPipelineChart();
 
     act(() => {
-      result.current.setChartDashboardFilterBinding({
+      result.current.setDashboardFilterBinding({
         filterId: 'quarter',
         fieldMetadataId: 'created-at',
       });
@@ -104,7 +104,7 @@ describe('useSetChartDashboardFilterBinding', () => {
     const { result, getBindings } = renderEditingPipelineChart();
 
     act(() => {
-      result.current.setChartDashboardFilterBinding({
+      result.current.setDashboardFilterBinding({
         filterId: 'quarter',
         fieldMetadataId: null,
       });
