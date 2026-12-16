@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
-import { isUndefined } from '@sniptt/guards';
 import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ObjectRecord } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { In } from 'typeorm';
+import { In, IsNull, Not } from 'typeorm';
 
 import { RecordReadCustomPermissionHandler } from 'src/engine/permissions/record-read-custom-permissions/decorators/record-read-custom-permission-handler.decorator';
 import { findAttachmentEventTargetMessageIds } from 'src/engine/permissions/record-read-custom-permissions/handlers/attachment/utils/find-attachment-event-target-message-ids.util';
@@ -16,7 +15,6 @@ import {
   type RecordReadCustomPermissionHandlerService,
   type RecordReadCustomPermissionRecordsInput,
 } from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
-import { findChannelReaderApplicationId } from 'src/engine/permissions/record-read-custom-permissions/utils/find-channel-reader-application-id.util';
 import { maskEventFields } from 'src/engine/permissions/record-read-custom-permissions/utils/mask-event-fields.util';
 import { maskRecordFields } from 'src/engine/permissions/record-read-custom-permissions/utils/mask-record-fields.util';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
@@ -126,6 +124,7 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
 
   public async applyToEvents<TEvent extends ObjectRecordEvent>({
     events,
+    authContext,
     permissionsPrincipals,
     flatFieldMetadataMaps,
   }: RecordReadCustomPermissionEventsInput<TEvent>): Promise<TEvent[]> {
@@ -142,42 +141,25 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
       return events;
     }
 
-    const { workspaceId } = permissionsPrincipals;
-    const eventsWithSnapshotTargets = events.map((event) => ({
-      event,
-      targetMessageIds: findAttachmentEventTargetMessageIds(event),
-    }));
-    const storedTargetMessageIdByAttachmentId =
-      await this.findStoredTargetMessageIds({
-        attachmentIds: eventsWithSnapshotTargets
-          .filter(({ targetMessageIds }) => targetMessageIds.some(isUndefined))
-          .map(({ event }) => event.recordId),
-        workspaceId,
-      });
-    const eventsWithTargets = eventsWithSnapshotTargets.map(
-      ({ event, targetMessageIds }) => ({
-        event,
-        targetMessageIds: targetMessageIds.map((targetMessageId) =>
-          isUndefined(targetMessageId)
-            ? storedTargetMessageIdByAttachmentId.get(event.recordId)
-            : targetMessageId,
-        ),
-      }),
-    );
-
     const { fullyVisibleMessageIds } =
       await this.messageReadCustomPermissionHandlerService.findVisibleMessageIds(
         {
-          messageIds: eventsWithTargets
-            .flatMap(({ targetMessageIds }) => targetMessageIds)
+          messageIds: events
+            .flatMap(findAttachmentEventTargetMessageIds)
             .filter(isDefined),
-          workspaceId,
-          applicationId: findChannelReaderApplicationId(permissionsPrincipals),
+          workspaceId: permissionsPrincipals.workspaceId,
+          applicationId:
+            authContext.type === 'application'
+              ? authContext.application.id
+              : undefined,
         },
       );
 
-    return eventsWithTargets.map(({ event, targetMessageIds }) =>
-      isAttachmentEventVisible({ targetMessageIds, fullyVisibleMessageIds })
+    return events.map((event) =>
+      isAttachmentEventVisible({
+        targetMessageIds: findAttachmentEventTargetMessageIds(event),
+        fullyVisibleMessageIds,
+      })
         ? event
         : maskEventFields({
             event,
@@ -207,33 +189,8 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
       }
     }
 
-    const storedTargetMessageIdByAttachmentId =
-      await this.findStoredTargetMessageIds({
-        attachmentIds: attachmentIdsToLookUp,
-        workspaceId,
-      });
-
-    for (const [
-      attachmentId,
-      targetMessageId,
-    ] of storedTargetMessageIdByAttachmentId) {
-      if (isDefined(targetMessageId)) {
-        targetMessageIdByAttachmentId.set(attachmentId, targetMessageId);
-      }
-    }
-
-    return targetMessageIdByAttachmentId;
-  }
-
-  private async findStoredTargetMessageIds({
-    attachmentIds,
-    workspaceId,
-  }: {
-    attachmentIds: string[];
-    workspaceId: string;
-  }): Promise<Map<string, string | null>> {
-    if (attachmentIds.length === 0) {
-      return new Map();
+    if (attachmentIdsToLookUp.length === 0) {
+      return targetMessageIdByAttachmentId;
     }
 
     const storedAttachments =
@@ -244,7 +201,10 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
               'attachment',
             )
             .find({
-              where: { id: In(attachmentIds) },
+              where: {
+                id: In(attachmentIdsToLookUp),
+                targetMessageId: Not(IsNull()),
+              },
               select: { id: true, targetMessageId: true },
               withDeleted: true,
             }),
@@ -252,8 +212,12 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
         { lite: true },
       );
 
-    return new Map(
-      storedAttachments.map(({ id, targetMessageId }) => [id, targetMessageId]),
-    );
+    for (const { id, targetMessageId } of storedAttachments) {
+      if (isDefined(targetMessageId)) {
+        targetMessageIdByAttachmentId.set(id, targetMessageId);
+      }
+    }
+
+    return targetMessageIdByAttachmentId;
   }
 }

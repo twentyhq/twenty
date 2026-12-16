@@ -13,7 +13,6 @@ import {
   type RecordReadCustomPermissionHandlerService,
   type RecordReadCustomPermissionRecordsInput,
 } from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
-import { findChannelReaderApplicationId } from 'src/engine/permissions/record-read-custom-permissions/utils/find-channel-reader-application-id.util';
 import { maskEventFields } from 'src/engine/permissions/record-read-custom-permissions/utils/mask-event-fields.util';
 import { maskRecordFields } from 'src/engine/permissions/record-read-custom-permissions/utils/mask-record-fields.util';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
@@ -81,6 +80,7 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
 
   public async applyToEvents<TEvent extends ObjectRecordEvent>({
     events,
+    authContext,
     permissionsPrincipals,
   }: RecordReadCustomPermissionEventsInput<TEvent>): Promise<TEvent[]> {
     if (
@@ -95,7 +95,10 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
       await this.findVisibleMessageIds({
         messageIds: events.map((event) => event.recordId),
         workspaceId: permissionsPrincipals.workspaceId,
-        applicationId: findChannelReaderApplicationId(permissionsPrincipals),
+        applicationId:
+          authContext.type === 'application'
+            ? authContext.application.id
+            : undefined,
       });
 
     return events.map((event) =>
