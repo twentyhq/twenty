@@ -221,6 +221,7 @@ describe('useAuth', () => {
 
   it('should handle sign-out', async () => {
     sessionStorage.setItem('lingering-key', 'should-be-cleared');
+    localStorage.setItem('metadataStoreState__views', 'should-be-cleared');
     getDefaultStore().set(currentWorkspaceState.atom, {
       id: 'workspace-id',
       activationStatus: WorkspaceActivationStatus.SUSPENDED,
@@ -236,6 +237,7 @@ describe('useAuth', () => {
     });
 
     expect(sessionStorage.length).toBe(0);
+    expect(localStorage.getItem('metadataStoreState__views')).toBeNull();
     expect(getDefaultStore().get(currentWorkspaceState.atom)).toBeNull();
     expect(getDefaultStore().get(currentUserState.atom)).toBeNull();
   });
