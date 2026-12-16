@@ -6,6 +6,7 @@ import { ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION } from 'src/constants/allo-e
 import { ALLO_INTERRUPTED_CLAIM_RESUME_WINDOW_MILLISECONDS } from 'src/constants/allo-link-past-calls.constant';
 import { AlloCallChildRecordsService } from 'src/logic-functions/services/allo-call-child-records.service';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
+import { type CallDirection } from 'src/logic-functions/types/call-sync-fields.type';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
 import {
   getPersonPhoneDigits,
@@ -32,12 +33,12 @@ export type AlloPastCallLinkingResult = {
 };
 
 const CALLER_SIDE_FILTER = {
-  or: Object.entries(ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION).map(
-    ([direction, role]) => ({
-      role: { eq: role },
-      call: { direction: { eq: direction } },
-    }),
-  ),
+  or: (
+    Object.keys(ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION) as CallDirection[]
+  ).map((direction) => ({
+    role: { eq: ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION[direction] },
+    call: { direction: { eq: direction } },
+  })),
 };
 
 const NOTHING_LINKED: AlloPastCallLinkingResult = {
@@ -215,7 +216,12 @@ export class AlloPastCallLinkingService {
               {
                 or: [
                   ...(isNonEmptyArray(handles)
-                    ? [{ handle: { in: handles }, personId: { is: 'NULL' } }]
+                    ? [
+                        {
+                          handle: { in: handles },
+                          personId: { is: 'NULL' as const },
+                        },
+                      ]
                     : []),
                   {
                     personId: { in: personIds },
