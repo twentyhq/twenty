@@ -74,3 +74,5 @@ export const HTTP_EGRESS_LAMBDA_RATE_LIMIT_RETRY_DELAY_MS = 250;
 
 export const EGRESS_PROXY_URL_ENV_VARIABLE_NAME = 'TWENTY_EGRESS_PROXY_URL';
 export const EGRESS_PROXY_TOKEN_EXPIRY_MARGIN_SECONDS = 30;
+// Reaches nothing, not even Twenty, unlike an app's empty allowedOutboundHosts.
+export const NO_OUTBOUND_HOSTS = [] as const;
