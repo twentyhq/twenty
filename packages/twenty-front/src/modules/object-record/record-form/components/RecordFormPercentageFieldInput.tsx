@@ -1,4 +1,3 @@
-import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { getNumberValueToPersist } from '@/object-record/record-field/ui/meta-types/input/utils/getNumberValueToPersist';
 import { recordFieldInputIsFieldInErrorComponentState } from '@/object-record/record-field/ui/states/recordFieldInputIsFieldInErrorComponentState';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
@@ -27,7 +26,6 @@ export const RecordFormPercentageFieldInput = ({
   readonly,
 }: RecordFormPercentageFieldInputProps) => {
   const { t } = useLingui();
-  const { numberFormat } = useNumberFormat();
   const setRecordFieldInputIsFieldInError = useSetAtomComponentState(
     recordFieldInputIsFieldInErrorComponentState,
   );
@@ -51,7 +49,6 @@ export const RecordFormPercentageFieldInput = ({
     const percentageValueResult = getNumberValueToPersist({
       newValue: percentageText.trim(),
       numberType: 'percentage',
-      numberFormat,
     });
 
     if (!percentageValueResult.success) {

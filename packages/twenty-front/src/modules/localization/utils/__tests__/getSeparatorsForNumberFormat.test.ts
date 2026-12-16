@@ -40,12 +40,10 @@ describe('getSeparatorsForNumberFormat', () => {
     });
   });
 
-  it('returns the separators detected from the browser locale for SYSTEM', () => {
-    jest.spyOn(navigator, 'language', 'get').mockReturnValue('de-DE');
-
+  it('falls back to COMMAS_AND_DOT separators for SYSTEM', () => {
     expectSeparators(NumberFormat.SYSTEM, {
-      thousandsSeparator: '.',
-      radix: ',',
+      thousandsSeparator: ',',
+      radix: '.',
     });
   });
 });

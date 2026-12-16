@@ -1,5 +1,3 @@
-import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
-import { normalizeLocalizedNumberText } from '@/localization/utils/normalizeLocalizedNumberText';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
 import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputRowContainer';
@@ -53,7 +51,6 @@ export const FormNumberFieldInput = ({
   error: errorFromProps,
 }: FormNumberFieldInputProps) => {
   const { t } = useLingui();
-  const { numberFormat } = useNumberFormat();
   const instanceId = useId();
   const [errorMessage, setErrorMessage] = useState<string | undefined>(
     undefined,
@@ -74,13 +71,10 @@ export const FormNumberFieldInput = ({
   const [inputText, setInputText] = useState(draftValue.value);
   const [previousDraftText, setPreviousDraftText] = useState(draftValue.value);
 
-  const normalizedInputText = normalizeLocalizedNumberText({
-    text: inputText.trim(),
-    numberFormat,
-  });
+  const trimmedInputText = inputText.trim();
   const isInputTextShowingDraftValue =
-    canBeCastAsNumberOrNull(normalizedInputText) &&
-    String(castAsNumberOrNull(normalizedInputText) ?? '') === draftValue.value;
+    canBeCastAsNumberOrNull(trimmedInputText) &&
+    String(castAsNumberOrNull(trimmedInputText) ?? '') === draftValue.value;
 
   if (previousDraftText !== draftValue.value) {
     setPreviousDraftText(draftValue.value);
@@ -90,12 +84,7 @@ export const FormNumberFieldInput = ({
     }
   }
 
-  const persistNumber = (newText: string) => {
-    const newValue = normalizeLocalizedNumberText({
-      text: newText,
-      numberFormat,
-    });
-
+  const persistNumber = (newValue: string) => {
     if (!canBeCastAsNumberOrNull(newValue)) {
       setErrorMessage(t`Invalid number`);
       onError?.(t`Invalid number`);

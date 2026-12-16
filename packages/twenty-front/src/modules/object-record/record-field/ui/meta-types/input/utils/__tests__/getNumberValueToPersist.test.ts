@@ -1,4 +1,3 @@
-import { NumberFormat } from '@/localization/constants/NumberFormat';
 import { getNumberValueToPersist } from '@/object-record/record-field/ui/meta-types/input/utils/getNumberValueToPersist';
 
 describe('getNumberValueToPersist', () => {
@@ -7,7 +6,6 @@ describe('getNumberValueToPersist', () => {
       getNumberValueToPersist({
         newValue: '50%',
         numberType: 'percentage',
-        numberFormat: NumberFormat.COMMAS_AND_DOT,
       }),
     ).toEqual({ success: true, value: 0.5 });
   });
@@ -17,7 +15,6 @@ describe('getNumberValueToPersist', () => {
       getNumberValueToPersist({
         newValue: '50',
         numberType: 'percentage',
-        numberFormat: NumberFormat.COMMAS_AND_DOT,
       }),
     ).toEqual({ success: true, value: 0.5 });
   });
@@ -27,7 +24,6 @@ describe('getNumberValueToPersist', () => {
       getNumberValueToPersist({
         newValue: '33.3',
         numberType: 'percentage',
-        numberFormat: NumberFormat.COMMAS_AND_DOT,
       }),
     ).toEqual({ success: true, value: 0.333 });
   });
@@ -37,7 +33,6 @@ describe('getNumberValueToPersist', () => {
       getNumberValueToPersist({
         newValue: '',
         numberType: 'percentage',
-        numberFormat: NumberFormat.COMMAS_AND_DOT,
       }),
     ).toEqual({ success: true, value: null });
   });
@@ -47,7 +42,6 @@ describe('getNumberValueToPersist', () => {
       getNumberValueToPersist({
         newValue: 'abc%',
         numberType: 'percentage',
-        numberFormat: NumberFormat.COMMAS_AND_DOT,
       }),
     ).toEqual({ success: false });
   });
@@ -57,7 +51,6 @@ describe('getNumberValueToPersist', () => {
       getNumberValueToPersist({
         newValue: '5%0',
         numberType: 'percentage',
-        numberFormat: NumberFormat.COMMAS_AND_DOT,
       }),
     ).toEqual({ success: false });
   });
@@ -67,7 +60,6 @@ describe('getNumberValueToPersist', () => {
       getNumberValueToPersist({
         newValue: '50%%',
         numberType: 'percentage',
-        numberFormat: NumberFormat.COMMAS_AND_DOT,
       }),
     ).toEqual({ success: false });
   });
@@ -77,7 +69,6 @@ describe('getNumberValueToPersist', () => {
       getNumberValueToPersist({
         newValue: '50',
         numberType: 'number',
-        numberFormat: NumberFormat.COMMAS_AND_DOT,
       }),
     ).toEqual({ success: true, value: 50 });
   });
@@ -87,28 +78,7 @@ describe('getNumberValueToPersist', () => {
       getNumberValueToPersist({
         newValue: '50%',
         numberType: 'number',
-        numberFormat: NumberFormat.COMMAS_AND_DOT,
       }),
     ).toEqual({ success: false });
-  });
-
-  it('should persist a number typed with thousands separators', () => {
-    expect(
-      getNumberValueToPersist({
-        newValue: '1,500',
-        numberType: 'number',
-        numberFormat: NumberFormat.COMMAS_AND_DOT,
-      }),
-    ).toEqual({ success: true, value: 1500 });
-  });
-
-  it('should persist a percentage typed with a localized decimal separator', () => {
-    expect(
-      getNumberValueToPersist({
-        newValue: '12,5%',
-        numberType: 'percentage',
-        numberFormat: NumberFormat.DOTS_AND_COMMA,
-      }),
-    ).toEqual({ success: true, value: 0.125 });
   });
 });

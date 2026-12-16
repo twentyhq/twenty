@@ -1,7 +1,6 @@
 import { type ClipboardEvent, type KeyboardEvent, useContext } from 'react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
-import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useNumberField } from '@/object-record/record-field/ui/meta-types/hooks/useNumberField';
 import { getNumberValueToPersist } from '@/object-record/record-field/ui/meta-types/input/utils/getNumberValueToPersist';
@@ -25,8 +24,6 @@ export const NumberFieldInput = () => {
     RecordFieldComponentInstanceContext,
   );
 
-  const { numberFormat } = useNumberFormat();
-
   const setRecordFieldInputIsFieldInError = useSetAtomComponentState(
     recordFieldInputIsFieldInErrorComponentState,
   );
@@ -35,7 +32,6 @@ export const NumberFieldInput = () => {
     getNumberValueToPersist({
       newValue: newText,
       numberType: fieldDefinition.metadata.settings?.type,
-      numberFormat,
     });
 
   const submitIfValid = ({
