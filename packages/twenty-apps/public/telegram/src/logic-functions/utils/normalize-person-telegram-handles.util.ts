@@ -1,3 +1,5 @@
+import { isNonEmptyArray } from '@sniptt/guards';
+import { CoreApiClient } from 'twenty-client-sdk/core';
 import {
   type DatabaseEventBatchPayload,
   type ObjectRecordCreateEvent,
@@ -5,9 +7,32 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { setPersonTelegramHandle } from 'src/logic-functions/utils/set-person-telegram-handle.util';
 import { toTelegramHandle } from 'src/logic-functions/utils/get-telegram-handle.util';
 import { type TelegramPersonRecord } from 'src/types/telegram-person-record.type';
+
+const getNormalizedTelegramHandle = (
+  telegramHandle: string | null | undefined,
+): string | undefined => {
+  const handle = toTelegramHandle(telegramHandle);
+
+  return isDefined(handle) && handle !== telegramHandle ? handle : undefined;
+};
+
+const findPeople = async (
+  client: CoreApiClient,
+  personIds: string[],
+): Promise<TelegramPersonRecord[]> => {
+  const { people } = await client.query({
+    people: {
+      __args: { filter: { id: { in: personIds } }, first: personIds.length },
+      edges: { node: { id: true, telegramHandle: true } },
+    },
+  });
+
+  return (people?.edges ?? []).map(
+    (edge: { node: TelegramPersonRecord }) => edge.node,
+  );
+};
 
 // Twenty matches message participants on the exact handle, and messages are stored under the username without @
 export const normalizePersonTelegramHandles = async (
@@ -22,19 +47,49 @@ export const normalizePersonTelegramHandles = async (
     'events'
   >,
 ): Promise<{ normalizedPersonCount: number }> => {
-  const updates = batch.events.flatMap(({ properties: { after } }) => {
-    const handle = toTelegramHandle(after?.telegramHandle);
+  const personIds = [
+    ...new Set(
+      batch.events.flatMap(({ properties: { after } }) =>
+        isDefined(after) &&
+        isDefined(getNormalizedTelegramHandle(after.telegramHandle))
+          ? [after.id]
+          : [],
+      ),
+    ),
+  ];
 
-    return isDefined(after) &&
-      isDefined(handle) &&
-      handle !== after.telegramHandle
-      ? [{ personId: after.id, handle }]
-      : [];
-  });
-
-  for (const update of updates) {
-    await setPersonTelegramHandle(update);
+  if (!isNonEmptyArray(personIds)) {
+    return { normalizedPersonCount: 0 };
   }
 
-  return { normalizedPersonCount: updates.length };
+  const client = new CoreApiClient({ runAs: 'application' });
+  let normalizedPersonCount = 0;
+
+  // Events can arrive late, so the stored handle is normalized rather than the event snapshot
+  for (const person of await findPeople(client, personIds)) {
+    const telegramHandle = getNormalizedTelegramHandle(person.telegramHandle);
+
+    if (!isDefined(telegramHandle)) {
+      continue;
+    }
+
+    const { updatePeople } = await client.mutation({
+      updatePeople: {
+        __args: {
+          filter: {
+            and: [
+              { id: { eq: person.id } },
+              { telegramHandle: { eq: person.telegramHandle } },
+            ],
+          },
+          data: { telegramHandle },
+        },
+        id: true,
+      },
+    });
+
+    normalizedPersonCount += (updatePeople ?? []).length;
+  }
+
+  return { normalizedPersonCount };
 };

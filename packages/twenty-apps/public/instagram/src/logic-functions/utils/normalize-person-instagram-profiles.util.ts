@@ -1,3 +1,4 @@
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import {
   type DatabaseEventBatchPayload,
@@ -14,6 +15,44 @@ type PersonWithInstagramProfile = {
   instagramProfile?: InstagramProfileLinks | null;
 };
 
+const findPeople = async (
+  client: CoreApiClient,
+  personIds: string[],
+): Promise<PersonWithInstagramProfile[]> => {
+  const { people } = await client.query({
+    people: {
+      __args: { filter: { id: { in: personIds } }, first: personIds.length },
+      edges: {
+        node: {
+          id: true,
+          instagramProfile: {
+            primaryLinkUrl: true,
+            primaryLinkLabel: true,
+            secondaryLinks: { url: true, label: true },
+          },
+        },
+      },
+    },
+  });
+
+  return (people?.edges ?? []).map(
+    (edge: { node: PersonWithInstagramProfile }) => edge.node,
+  );
+};
+
+// Secondary links can only be filtered as raw JSON, so the guard compares the primary link
+const getUnchangedPrimaryLinkFilter = (
+  primaryLinkUrl: string | null | undefined,
+) =>
+  isNonEmptyString(primaryLinkUrl)
+    ? { instagramProfile: { primaryLinkUrl: { eq: primaryLinkUrl } } }
+    : {
+        or: [
+          { instagramProfile: { primaryLinkUrl: { is: 'NULL' as const } } },
+          { instagramProfile: { primaryLinkUrl: { eq: '' } } },
+        ],
+      };
+
 // Twenty matches message participants on the exact link, and messages are stored under instagram.com/<username>
 export const normalizePersonInstagramProfiles = async (
   batch: Pick<
@@ -27,26 +66,53 @@ export const normalizePersonInstagramProfiles = async (
     'events'
   >,
 ): Promise<{ normalizedPersonCount: number }> => {
-  const updates = batch.events.flatMap(({ properties: { after } }) => {
-    const instagramProfile = normalizeInstagramProfileLinks(
-      after?.instagramProfile,
-    );
+  const personIds = [
+    ...new Set(
+      batch.events.flatMap(({ properties: { after } }) =>
+        isDefined(after) &&
+        isDefined(normalizeInstagramProfileLinks(after.instagramProfile))
+          ? [after.id]
+          : [],
+      ),
+    ),
+  ];
 
-    return isDefined(after) && isDefined(instagramProfile)
-      ? [{ personId: after.id, instagramProfile }]
-      : [];
-  });
+  if (!isNonEmptyArray(personIds)) {
+    return { normalizedPersonCount: 0 };
+  }
 
   const client = new CoreApiClient({ runAs: 'application' });
+  let normalizedPersonCount = 0;
 
-  for (const { personId, instagramProfile } of updates) {
-    await client.mutation({
-      updatePerson: {
-        __args: { id: personId, data: { instagramProfile } },
+  // Events can arrive late, so the stored link is normalized rather than the event snapshot
+  for (const person of await findPeople(client, personIds)) {
+    const instagramProfile = normalizeInstagramProfileLinks(
+      person.instagramProfile,
+    );
+
+    if (!isDefined(instagramProfile)) {
+      continue;
+    }
+
+    const { updatePeople } = await client.mutation({
+      updatePeople: {
+        __args: {
+          filter: {
+            and: [
+              { id: { eq: person.id } },
+              getUnchangedPrimaryLinkFilter(
+                person.instagramProfile?.primaryLinkUrl,
+              ),
+            ],
+          },
+          data: { instagramProfile },
+        },
         id: true,
       },
     });
+
+    normalizedPersonCount += (updatePeople ?? []).length;
   }
 
-  return { normalizedPersonCount: updates.length };
+  return { normalizedPersonCount };
 };
