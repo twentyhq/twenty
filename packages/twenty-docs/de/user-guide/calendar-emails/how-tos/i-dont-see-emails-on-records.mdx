@@ -3,9 +3,9 @@ title: Ich sehe keine E-Mails in Datensätzen
 description: Fehlerbehebung bei fehlenden E-Mails in Datensätzen.
 ---
 
-## Häufige Ursachen
+## Häufige Ursachen {#common-reasons}
 
-### 1. Erstsynchronisierung läuft noch
+### 1. Erstsynchronisierung läuft noch {#1-initial-sync-still-in-progress}
 
 Die E-Mail-Synchronisierung braucht Zeit, insbesondere bei großen Postfächern. Twenty importiert E-Mails mit etwa **400 Nachrichten pro Minute** (begrenzt durch die Ratenbegrenzung der Gmail API).
 
@@ -23,31 +23,31 @@ E-Mails erscheinen nur bei vorhandenen Personen-Datensätzen. Wenn der Kontakt n
 
 **Lösung**: Gehen Sie zu **Einstellungen → Accounts**, wählen Sie Ihr Postfach aus und aktivieren Sie die automatische Kontakterstellung.
 
-### 3. Interne E-Mails sind ausgeschlossen
+### 3. Interne E-Mails sind ausgeschlossen {#3-internal-emails-are-excluded}
 
 E-Mails zwischen Kolleginnen und Kollegen (gleiche E-Mail-Domain) werden nie synchronisiert, um die Privatsphäre zu wahren.
 
 **Lösung**: Dieses Verhalten ist beabsichtigt. Es werden nur externe E-Mails synchronisiert.
 
-### 4. E-Mail stammt aus einer Gruppe oder Verteilerliste
+### 4. E-Mail stammt aus einer Gruppe oder Verteilerliste {#4-email-is-from-a-group-or-distribution-list}
 
 Gruppen-E-Mails und Verteilerlisten sind von der Synchronisierung ausgeschlossen.
 
 **Lösung**: Dieses Verhalten ist beabsichtigt.
 
-### 5. Ordner nicht für die Synchronisierung ausgewählt
+### 5. Ordner nicht für die Synchronisierung ausgewählt {#5-folder-not-selected-for-sync}
 
 Wenn Sie die Funktion Message Folder verwenden, können einige Ordner ausgeschlossen sein.
 
 **Lösung**: Gehen Sie zu **Einstellungen → Accounts**, wählen Sie Ihr Postfach aus und überprüfen Sie die Einstellungen zur Ordnersynchronisierung.
 
-### 6. Falsche E-Mail-Adresse im Datensatz
+### 6. Falsche E-Mail-Adresse im Datensatz {#6-wrong-email-address-on-record}
 
 Der Personen-Datensatz könnte eine andere E-Mail-Adresse enthalten als die, die in der E-Mail verwendet wurde.
 
 **Lösung**: Fügen Sie die korrekte E-Mail-Adresse zum Personen-Datensatz hinzu.
 
-## Funktioniert es immer noch nicht?
+## Funktioniert es immer noch nicht? {#still-not-working}
 
 1. Versuchen Sie, Ihr Postfach zu trennen und erneut zu verbinden
 2. Kontaktieren Sie den Support, wenn das Problem weiterhin besteht

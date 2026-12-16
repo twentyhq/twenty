@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SettingsRowReference from '/snippets/ui/generated/components/settings/settings-row.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `SettingsRow` combina la apariencia de [ListItem](/es/ui/primitives/navigation/list-item) con [Switch](/es/ui/primitives/input/switch). Representa una etiqueta nativa asociada a su interruptor. Tu aplicación proporciona el contenido de la fila y gestiona las actualizaciones de preferencias.
 
 <StoryEmbed storyId="ui-components-settingsrow--display" title="Ejemplo de fila de configuración" height={110} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { SettingsRow } from 'twenty-ui/components/settings';
@@ -27,13 +27,13 @@ export const NotificationSetting = () => (
 );
 ```
 
-## Opciones visuales
+## Opciones visuales {#visual-options}
 
 Compara los tamaños de los interruptores y los estados activado, deshabilitado y de solo lectura.
 
 <StoryEmbed storyId="ui-components-settingsrow--catalog" title="Tamaños y estados de las filas de configuración" height={520} />
 
-## Configura el interruptor
+## Configura el interruptor {#configure-the-switch}
 
 Pasa las [props de Switch](/es/ui/primitives/input/switch) directamente a `SettingsRow`. El estado marcado, los detalles del evento, el comportamiento deshabilitado y de solo lectura, el tamaño, la configuración de formulario nativo, los controladores, las refs y la composición de renderizado configuran el interruptor. `children` proporciona la etiqueta visible de la fila.
 
@@ -74,7 +74,7 @@ export const WorkspaceSettings = () => (
 );
 ```
 
-## Contenido de la fila y texto accesible
+## Contenido de la fila y texto accesible {#row-content-and-accessible-text}
 
 `children`, `startElement` y `description` aceptan nodos propiedad del autor de la llamada. Los elementos secundarios proporcionan el nombre accesible del interruptor, y la descripción proporciona su descripción accesible. Mantén no interactivo el contenido dentro de la etiqueta. Usa [ListItemButton](/es/ui/components/navigation/list-item-button) para filas de acciones o combina [ListItem](/es/ui/primitives/navigation/list-item) con un enlace para la navegación.
 
@@ -92,7 +92,7 @@ export const WeeklyDigestSetting = () => (
 
 Establece `aria-label`, `aria-labelledby` o `aria-describedby` para proporcionar tu propio texto accesible para el interruptor. Un `aria-label` explícito reemplaza la asociación de nombre generada; los valores explícitos de `aria-labelledby` y `aria-describedby` reemplazan las asociaciones generadas correspondientes.
 
-## Destinos nativos y composición
+## Destinos nativos y composición {#native-targets-and-composition}
 
 Las props nativas habituales configuran el control. La personalización de etiquetas tiene dos nombres explícitos:
 
@@ -135,7 +135,7 @@ export const ComposedNotificationSetting = () => {
 
 El interruptor usa de forma predeterminada `size="sm"`; usa `"md"` para un interruptor más grande. La altura de la fila se mantiene igual. `focused` aplica la apariencia resaltada de la fila sin mover el foco del teclado. `className`, `style` y `render` aceptan devoluciones de llamada de estado de Switch y personalizan el control. Proporciona clases y estilos de etiqueta mediante `labelRender` para personalizar la fila.
 
-## Renderizador de componentes de front-end
+## Renderizador de componentes de front-end {#front-component-renderer}
 
 Dentro de un componente de front-end, usa la composición de botón nativo para un interruptor anidado en la etiqueta de la fila:
 
@@ -151,7 +151,7 @@ export const FrontComponentNotificationSetting = () => (
 
 Esta composición se activa una vez al hacer clic en la etiqueta o el control. El puente de eventos asíncrono del renderizador no puede cancelar a tiempo la activación predeterminada de la etiqueta del host para un control basado en span, lo que puede producir devoluciones de llamada de cambio duplicadas al hacer clic directamente en un control. Los atributos de validación de formularios nativos, como `required`, también se filtran mediante el renderizador actual. `SettingsRow` independiente conserva el contrato completo de formulario de Switch.
 
-## Formularios y restablecimiento
+## Formularios y restablecimiento {#forms-and-reset}
 
 `name`, `value` y `required` configuran la casilla de verificación subyacente para el envío y la validación de formularios. Un interruptor marcado envía su valor. Un interruptor sin marcar omite el valor, a menos que se proporcione `uncheckedValue`. Usa `form` para asociar la entrada con un formulario fuera del árbol principal de la fila.
 

@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DropdownReference from '/snippets/ui/generated/components/navigation/dropdown.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Dropdown` combina un popup posizionato, righe visive, navigazione da tastiera, focus e chiusura. L'applicazione gestisce dati, filtraggio, recupero e paginazione. `SelectionGroup` gestisce valori di selezione indipendenti all'interno del popup. Importalo da `twenty-ui/components`.
 
@@ -16,7 +16,7 @@ import DropdownReference from '/snippets/ui/generated/components/navigation/drop
 
 Dropdown.Content accetta offset numerici o funzioni per `sideOffset` e `alignOffset`. Le funzioni di offset ricevono le dimensioni dell'ancora e del popup, il lato e l'allineamento. Usale per preservare la sovrapposizione di un selettore di campi ancorato quando la cella viene scalata.
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -61,7 +61,7 @@ export const RecordActions = () => (
 );
 ```
 
-## Scegli un tipo di interazione
+## Scegli un tipo di interazione {#choose-an-interaction-type}
 
 Imposta `type` su `Dropdown.Root` affinché corrisponda ai contenuti del popup.
 
@@ -77,7 +77,7 @@ I selettori consentono azioni di creazione e gruppi di selezione indipendenti ne
 
 [Select](/it/ui/primitives/input/select) e [Popover](/it/ui/primitives/surfaces/popover) rimangono disponibili per la composizione diretta.
 
-## Anatomia
+## Anatomia {#anatomy}
 
 ```text
 Dropdown.Root
@@ -116,17 +116,17 @@ export const RecordActions = ({ onDuplicate }: { onDuplicate: () => void }) => (
 
 Passa elementi trigger personalizzati tramite `render` affinché il trigger rimanga un unico elemento interattivo. I componenti personalizzati devono inoltrare le props fornite e ref. `ActionItem` accetta anche `render` per i link.
 
-## Azioni dell'elemento
+## Azioni dell'elemento {#item-actions}
 
 `ActionItem` e `OptionItem` accettano `actions` per i controlli finali, ad esempio il pulsante di modifica di una scheda. Usali solo nelle pagine `picker` e `panel`: un `menu` può contenere solo voci di menu, quindi non può contenere altri controlli. Imposta `actionsVisibility="always"` per mantenerle visibili; il valore predefinito è `"hover"`. I controlli secondari vengono visualizzati accanto al controllo principale della riga e si attivano in modo indipendente: non chiudono il popup, quindi chiudilo dal gestore dell'azione quando necessario. La prop `render` e il ref si applicano ancora al controllo principale, quindi può anche fungere da maniglia di trascinamento.
 
 Usa `tabIndex={-1}` per un'azione secondaria basata solo sul puntatore che dispone di un'alternativa separata da tastiera. La navigazione da tastiera continua a mettere a fuoco e attivare il controllo principale.
 
-## Intestazioni
+## Intestazioni {#headers}
 
 `Header` dispone una riga nella parte superiore del popup. Inserisci un `Title` al suo interno per assegnare al popup il nome del titolo anziché quello del trigger. `Close` chiude il popup come farebbe una pressione esterna. Per impostazione predefinita esegue il rendering di un pulsante icona con una X, quindi assegnagli un `aria-label` oppure passa `render` e figli per un altro controllo. Altri controlli, come un pulsante che torna a un passaggio precedente, possono trovarsi nella stessa riga. Usa `Dropdown.Back` per navigare nella cronologia delle pagine della radice.
 
-## Ricerca e selezione
+## Ricerca e selezione {#search-and-selection}
 
 `Search` fornisce l'input e la navigazione nelle righe dei risultati. Passa `value` e `onValueChange`; calcola o recupera i risultati corrispondenti nella tua applicazione. Esegui il rendering di `Loading` mentre una richiesta è in attesa e di `Empty` quando nessun risultato corrisponde. Entrambi accettano testo di stato fornito dal chiamante.
 
@@ -210,7 +210,7 @@ Invio non ha alcun effetto per una query vuota o composta solo da spazi vuoti, o
 
 `OptionItem` autonomo accetta comunque `selected` e `onSelect` per i chiamanti che gestiscono personalmente la selezione. Le opzioni raggruppate derivano la selezione dal valore del gruppo; non duplicare questo stato nell'opzione. I gruppi di selezione personalizzati non forniscono l'invio nativo dei moduli, il ripristino, la convalida obbligatoria, il comportamento di sola lettura né l'integrazione con Field. Usa [Select](/it/ui/primitives/input/select) quando sono necessari questi contratti dei moduli nativi.
 
-## Griglie di icone
+## Griglie di icone {#icon-grids}
 
 <StoryEmbed storyId="ui-components-dropdown--icon-grid-documentation" title="Griglia di icone con stile della cella selezionata" height={360} />
 
@@ -258,13 +258,13 @@ export const IconGrid = () => (
 );
 ```
 
-## Focus della tastiera
+## Focus della tastiera {#keyboard-focus}
 
 Nelle pagine `menu` e `picker`, le righe formano un unico punto di tabulazione. I tasti freccia spostano il focus tra sezioni, azioni e opzioni, mentre Home e Fine si spostano alla prima e all'ultima riga abilitata, a meno che il campo di ricerca non abbia il focus. Lo spostamento del focus non seleziona mai un'opzione; Invio o Spazio attivano la riga con focus. Tornando alle righe con Tab si torna all'ultima riga con focus oppure, quando tale riga non è più presente, alla prima riga abilitata. La ricerca, `Back` accanto a una ricerca, i pulsanti dell'intestazione e altri controlli all'interno del popup mantengono i propri punti di tabulazione.
 
 Tab e Maiusc+Tab chiudono un `menu`, insieme ai relativi menu padre quando il focus è in un sottomenu. In un `picker`, Tab si sposta tra i controlli del popup e chiude il popup quando il focus ne esce. Un `panel` mantiene l'ordine di tabulazione nativo dei propri controlli.
 
-## Pagine e sottomenu
+## Pagine e sottomenu {#pages-and-submenus}
 
 Usa `Page` per una navigazione che sostituisce i contenuti dello stesso popup. Racchiudi la prima pagina in `Page id="root"`, oppure scegli un'altra pagina iniziale con `defaultPage`. Imposta `page` su un'azione per navigare senza chiudere. `Back` torna alla pagina precedente e ripristina il focus sulla riga che l'ha invocato.
 
@@ -350,13 +350,13 @@ Dropdown.Content
         └── Dropdown.ActionItem
 ```
 
-## Selettori annidati indipendenti
+## Selettori annidati indipendenti {#independent-nested-pickers}
 
 Inserisci un altro `Dropdown.Root` all'interno di `Content` quando un controllo apre il proprio selettore, ad esempio un selettore della direzione di ordinamento. La selezione di un'opzione interna chiude solo quel selettore e ripristina il focus sul relativo trigger. Esc e le pressioni esterne chiudono un livello alla volta. Usa `Submenu` per i comandi che devono chiudere l'intero albero del menu quando vengono selezionati.
 
 <StoryEmbed storyId="ui-components-dropdown--nested-documentation" title="Selettore di ordinamento con un selettore della direzione annidato" height={420} />
 
-## Pannelli e stato controllato
+## Pannelli e stato controllato {#panels-and-controlled-state}
 
 Usa `type="panel"` per gli input dei moduli. L'interazione con gli input mantiene aperto il pannello; un'azione di salvataggio può chiuderlo. Gestisci `open` e `onOpenChange` quando un altro componente o una scorciatoia deve aprire il menu a discesa. Mantieni tale stato nella funzionalità che coordina l'interazione.
 
@@ -364,7 +364,7 @@ Usa `type="panel"` per gli input dei moduli. L'interazione con gli input mantien
 
 Esc chiude il popup e ripristina il focus sul relativo trigger. Anche l'interazione esterna lo chiude e il clic che lo chiude non attiva l'elemento su cui termina. I tasti premuti all'interno del popup restano al suo interno, eccetto le scorciatoie Ctrl o Cmd che il menu a discesa non gestisce, quindi le scorciatoie a livello di pagina continuano a funzionare. `Content` accetta opzioni di focus e portale da Popover, incluso un target esplicito per il ripristino del focus per i flussi di lavoro dell'editor.
 
-## Chiusura
+## Chiusura {#dismissal}
 
 Esc, una pressione esterna al popup e l'uscita da esso con Tab chiudono il menu a discesa. Passa `onEscapeKeyDown` o `onInteractOutside` a `Root` per reagire prima che si chiuda e chiama `event.preventDefault()` per mantenerlo aperto. `event.target` è l'elemento premuto all'esterno, oppure `null` quando lo stato attivo si sposta con Tab, e `event.type` è il tipo di evento DOM che lo ha attivato, ad esempio `touchmove` per uno scorrimento con gesto all'esterno del popup. Una pressione esterna impedita raggiunge comunque l'elemento su cui termina.
 
@@ -389,7 +389,7 @@ export const ViewSettings = ({ isEditing }: { isEditing: boolean }) => (
 );
 ```
 
-## Ancoraggio senza trigger
+## Ancoraggio senza trigger {#anchoring-without-a-trigger}
 
 Una radice può aprirsi senza un `Trigger`, ad esempio come menu contestuale. Controllalo con `open` e `onOpenChange`, e passa `anchor` a `Content`: un elemento, un ref o un elemento virtuale che restituisce un rettangolo nelle coordinate della viewport. Assegna a `Content` un `aria-label`, poiché non esiste un trigger da cui ottenere il nome. Alla chiusura, il focus torna all'elemento che era focalizzato quando il popup si è aperto.
 
@@ -433,7 +433,7 @@ Facendo clic con il pulsante destro altrove mentre il menu è aperto, questo si 
 
 Chiama `useDropdownPlacementOrThrow` all'interno di `Dropdown.Content` per leggere i relativi `side` e `align` risolti, incluse le inversioni dovute alle collisioni. Usa il lato risolto per posizionare la ricerca e i controlli di creazione di un selettore accanto al relativo trigger. Mantieni i controlli nel loro ordine visivo nel DOM, in modo che la navigazione tramite tastiera segua il layout. Una ricerca sotto i risultati riceve lo stato attivo da `ArrowDown` sull'ultimo risultato; `ArrowUp` da tale ricerca torna all'ultimo risultato.
 
-## Etichette
+## Etichette {#labels}
 
 Ogni parte gestisce il proprio testo: fornisci `Search.placeholder` e nomi accessibili nativi, attributi accessibili per `Close` e figli per `Back`, `Loading` e `Empty`. `Back` è per impostazione predefinita `Back`; gli stati di caricamento e vuoto non hanno alcun messaggio integrato. Le parti degli elementi accettano `shortcutJoinLabel` per sostituire il valore predefinito `then` tra passaggi sequenziali delle scorciatoie. Il valore nativo `aria-labelledby` ha la precedenza su `aria-label`.
 

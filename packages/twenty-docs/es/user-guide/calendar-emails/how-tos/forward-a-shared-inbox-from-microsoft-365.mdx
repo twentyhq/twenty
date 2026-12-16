@@ -5,13 +5,13 @@ description: Envía correo desde un buzón compartido de Microsoft 365 a un cana
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Un canal de correo electrónico proporciona a tu espacio de trabajo una dirección compartida, como `contact@yourcompany.com`. El correo enviado a esa dirección debe llegar a Twenty de alguna manera. Para ello, reenvía el buzón a la dirección privada que Twenty te proporciona.
 
 La configuración tiene dos partes: crea el canal en Twenty y, después, dirígelo desde Microsoft.
 
-## Parte 1: Crear el canal en Twenty
+## Parte 1: Crear el canal en Twenty {#part-1-create-the-channel-in-twenty}
 
 1. Ve a **Configuración → Comunicación**.
 2. Haz clic en **Agregar canal de correo electrónico**.
@@ -33,7 +33,7 @@ La configuración tiene dos partes: crea el canal en Twenty y, después, diríge
   misma dirección, o su correo llegará al mismo lugar.
 </Note>
 
-## Parte 2: Crear el buzón compartido
+## Parte 2: Crear el buzón compartido {#part-2-create-the-shared-mailbox}
 
 Omite esta parte si `contact@yourcompany.com` ya existe en Microsoft 365.
 
@@ -49,7 +49,7 @@ Omite esta parte si `contact@yourcompany.com` ya existe en Microsoft 365.
 
 <img src="/images/user-guide/emails/inbound-channels/02-exchange-shared-mailbox-form.png" style={{ width: '100%' }} />
 
-## Parte 3: Reenviar el buzón a Twenty
+## Parte 3: Reenviar el buzón a Twenty {#part-3-forward-the-mailbox-to-twenty}
 
 1. En **Destinatarios → Buzones**, haz clic en el buzón para abrirlo.
 2. Haz clic en **Reenvío de correo electrónico**.
@@ -67,7 +67,7 @@ Omite esta parte si `contact@yourcompany.com` ya existe en Microsoft 365.
 
 Microsoft indica que los cambios pueden tardar hasta 5 minutos en aplicarse.
 
-## Parte 4: Permitir el reenvío a direcciones externas
+## Parte 4: Permitir el reenvío a direcciones externas {#part-4-allow-forwarding-to-external-addresses}
 
 Es fácil pasar por alto este paso. Sin él, ningún correo llega a Twenty.
 
@@ -92,11 +92,11 @@ Para permitirlo:
   conectando, en lugar de editar la predeterminada.
 </Warning>
 
-## Parte 5: Probarlo
+## Parte 5: Probarlo {#part-5-test-it}
 
 Envía un correo electrónico desde una dirección externa (puede ser un Gmail personal) a `contact@yourcompany.com`. Debería aparecer en Twenty en uno o dos minutos.
 
-## Solución de Problemas
+## Solución de Problemas {#troubleshooting}
 
 <Accordion title="Los remitentes reciben un mensaje de no entrega 5.7.520">
   El reenvío externo sigue bloqueado. Repite la parte 4 y confirma que la directiva que

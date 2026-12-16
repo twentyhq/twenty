@@ -308,9 +308,9 @@ export const STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS = {
       },
     },
   }),
-  agentChatThreadRecordPage: buildStandardObjectRecordPageLayout({
+  inboxThreadRecordPage: buildStandardObjectRecordPageLayout({
     objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThread,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThread,
     tabs: {
       chat: {
         title: 'Chat',
@@ -391,6 +391,55 @@ export const STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS = {
   calendarEventParticipantRecordPage: buildStandardObjectRecordPageLayout({
     objectUniversalIdentifier:
       STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEventParticipant,
+    tabs: {
+      home: {
+        title: 'Home',
+        widgets: {
+          fields: 'Fields',
+        },
+      },
+      timeline: {
+        title: 'Timeline',
+        widgets: {
+          timeline: 'Timeline',
+        },
+      },
+    },
+  }),
+  callRecordPage: buildStandardObjectRecordPageLayout({
+    objectUniversalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.call,
+    tabs: {
+      home: {
+        title: 'Home',
+        widgets: {
+          fields: 'Fields',
+          participants: 'Participants',
+          callRecordings: 'Call Recordings',
+        },
+      },
+      timeline: {
+        title: 'Timeline',
+        widgets: {
+          timeline: 'Timeline',
+        },
+      },
+      summary: {
+        title: 'Summary',
+        widgets: {
+          summary: 'Summary',
+        },
+      },
+      recording: {
+        title: 'Recording',
+        widgets: {
+          transcript: 'Transcript',
+        },
+      },
+    },
+  }),
+  callParticipantRecordPage: buildStandardObjectRecordPageLayout({
+    objectUniversalIdentifier:
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callParticipant,
     tabs: {
       home: {
         title: 'Home',

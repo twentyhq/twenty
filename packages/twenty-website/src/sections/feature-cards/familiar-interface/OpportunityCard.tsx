@@ -9,12 +9,12 @@ import {
   IconProgressCheck,
   IconUser,
   IconUserCircle,
-} from '@tabler/icons-react';
+  RatingStar as RatingStarIcon,
+} from '@/icons';
 import { useState } from 'react';
 
-import { RatingStar as RatingStarIcon } from '@/icons';
 import { createBoundedFailureCache } from '@/platform/visuals/engine/bounded-failure-cache';
-import { FONT_WEIGHT } from '@/tokens';
+import { FONT_WEIGHT, EASING, DURATION } from '@/tokens';
 import { FAMILIAR_INTERFACE_SCENE } from '@/tokens/feature-scenes/familiar-interface-scene';
 
 import {
@@ -62,7 +62,7 @@ const CardRoot = styled.div<{ $variant?: 'active' | 'board' }>`
   flex-direction: column;
   overflow: hidden;
   position: relative;
-  transition: background-color 120ms ease;
+  transition: background-color ${DURATION.xxs} ${EASING.gentle};
   width: ${FIGMA_CARD_WIDTH}px;
 
   &::after {
@@ -72,7 +72,7 @@ const CardRoot = styled.div<{ $variant?: 'active' | 'board' }>`
     opacity: 0;
     pointer-events: none;
     position: absolute;
-    transition: opacity 120ms ease;
+    transition: opacity ${DURATION.xxs} ${EASING.gentle};
   }
 
   @media (hover: hover) {

@@ -1,4 +1,4 @@
 export type CallRecordingWidgetTarget = {
-  targetKind: 'calendarEvent' | 'callRecording';
+  targetKind: 'calendarEvent' | 'call' | 'callRecording';
   recordId: string;
 };

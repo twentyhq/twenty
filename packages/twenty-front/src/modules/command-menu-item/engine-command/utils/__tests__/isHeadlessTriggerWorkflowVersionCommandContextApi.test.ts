@@ -8,8 +8,9 @@ import {
 const baseContextApi: HeadlessCommandContextApi = {
   engineComponentKey: EngineComponentKey.CREATE_NEW_RECORD,
   contextStoreInstanceId: 'ctx-1',
+  sourcePanePage: null,
   objectMetadataItem: null,
-  coreObjectName: null,
+  nativePageKey: null,
   currentViewId: null,
   recordIndexId: null,
   targetedRecordsRule: { mode: 'selection', selectedRecordIds: [] },

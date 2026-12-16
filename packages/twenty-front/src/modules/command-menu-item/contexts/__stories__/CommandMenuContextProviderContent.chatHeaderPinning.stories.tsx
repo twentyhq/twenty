@@ -36,8 +36,8 @@ const CHAT_CONTEXT_API: CommandMenuContextApi = {
   numberOfSelectedRecords: 1,
   selectedRecords: [{ id: 'chat' }],
   objectMetadataItem: {
-    id: 'agent-chat-thread-object',
-    nameSingular: StandardObjectNameSingular.AgentChatThread,
+    id: 'inbox-thread-object',
+    nameSingular: StandardObjectNameSingular.InboxThread,
   },
   featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
 };
@@ -65,6 +65,8 @@ const meta: Meta<typeof CommandMenuContextProviderContent> = {
           isPinned: false,
           conditionalAvailabilityExpression: null,
           conditionalPinnedExpression: null,
+          conditionalAvailability: null,
+          conditionalPinned: null,
           availabilityObjectMetadataId: null,
         },
         {
@@ -74,6 +76,8 @@ const meta: Meta<typeof CommandMenuContextProviderContent> = {
           isPinned: true,
           conditionalAvailabilityExpression: null,
           conditionalPinnedExpression: null,
+          conditionalAvailability: null,
+          conditionalPinned: null,
           availabilityObjectMetadataId: null,
         },
       ],

@@ -1,20 +1,21 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
+import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
 import { NavigationDrawerInboxTriageItem } from '@/inbox/components/NavigationDrawerInboxTriageItem';
 import { INBOX_TRIAGE_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxTriageNavigationSectionId';
-import { useInboxOpenThreadsSummary } from '@/inbox/hooks/useInboxOpenThreadsSummary';
+import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
 import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
 
 const INBOX_TRIAGE_PRESET_FILTERS = [
-  AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
-  AGENT_CHAT_THREAD_PRESET_FILTER.SNOOZED,
-  AGENT_CHAT_THREAD_PRESET_FILTER.DONE,
+  INBOX_THREAD_PRESET_FILTER.OPEN,
+  INBOX_THREAD_PRESET_FILTER.SNOOZED,
+  INBOX_THREAD_PRESET_FILTER.DONE,
 ];
 
 type NavigationDrawerInboxTriageSectionProps = {
@@ -29,7 +30,7 @@ export const NavigationDrawerInboxTriageSection = ({
   headerAction,
 }: NavigationDrawerInboxTriageSectionProps) => {
   const { t } = useLingui();
-  const { openThreadCount, hasUnreadOpenThread } = useInboxOpenThreadsSummary();
+  const { triage } = useInboxAttention();
   const {
     visibleItems: visiblePresetFilters,
     hiddenItems: hiddenPresetFilters,
@@ -42,15 +43,13 @@ export const NavigationDrawerInboxTriageSection = ({
   const renderPresetFilter = (
     presetFilter: (typeof INBOX_TRIAGE_PRESET_FILTERS)[number],
   ) => {
-    const isOpenPresetFilter =
-      presetFilter === AGENT_CHAT_THREAD_PRESET_FILTER.OPEN;
+    const isOpenPresetFilter = presetFilter === INBOX_THREAD_PRESET_FILTER.OPEN;
 
     return (
       <NavigationDrawerInboxTriageItem
         key={presetFilter}
         presetFilter={presetFilter}
-        count={isOpenPresetFilter ? openThreadCount : undefined}
-        isUnread={isOpenPresetFilter ? hasUnreadOpenThread : undefined}
+        attention={isOpenPresetFilter ? triage : undefined}
       />
     );
   };
@@ -59,6 +58,11 @@ export const NavigationDrawerInboxTriageSection = ({
     <CollapsibleNavigationDrawerSection
       sectionId={INBOX_TRIAGE_NAVIGATION_SECTION_ID}
       label={label ?? t`Triage`}
+      collapsedLabelAccessory={
+        <NavigationDrawerInboxSectionAttentionDot
+          attentionLevel={triage.level}
+        />
+      }
       rightIcon={headerAction}
       alwaysShowRightIcon={isDefined(headerAction)}
     >

@@ -20,21 +20,39 @@ const EXCLUDE_DIRECT_MESSAGES_CLAUSE =
   ' and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
 
 const CHAT_COMMAND_MENU_ITEMS = [
-  STANDARD_COMMAND_MENU_ITEMS.shareRecord,
-  STANDARD_COMMAND_MENU_ITEMS.subscribeToAiChat,
-  STANDARD_COMMAND_MENU_ITEMS.unsubscribeFromAiChat,
-].map(({ universalIdentifier, conditionalAvailabilityExpression }) => {
-  assertIsDefinedOrThrow(conditionalAvailabilityExpression);
+  {
+    standardCommandMenuItem: STANDARD_COMMAND_MENU_ITEMS.shareRecord,
+    formerExpression:
+      'numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")',
+  },
+  {
+    standardCommandMenuItem: STANDARD_COMMAND_MENU_ITEMS.subscribeToAiChat,
+    formerExpression:
+      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", false)',
+  },
+  {
+    standardCommandMenuItem: STANDARD_COMMAND_MENU_ITEMS.unsubscribeFromAiChat,
+    formerExpression:
+      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", true) and noneEquals(selectedRecords, "inboxStatus.isAssignedToMe", true)',
+  },
+].map(
+  ({
+    standardCommandMenuItem: {
+      universalIdentifier,
+      conditionalAvailabilityExpression,
+    },
+    formerExpression,
+  }) => {
+    assertIsDefinedOrThrow(conditionalAvailabilityExpression);
 
-  return {
-    universalIdentifier,
-    currentExpression: conditionalAvailabilityExpression,
-    formerExpression: conditionalAvailabilityExpression.replace(
-      EXCLUDE_DIRECT_MESSAGES_CLAUSE,
-      '',
-    ),
-  };
-});
+    return {
+      universalIdentifier,
+      currentExpression: conditionalAvailabilityExpression,
+      expressionAfterCommand: `${formerExpression}${EXCLUDE_DIRECT_MESSAGES_CLAUSE}`,
+      formerExpression,
+    };
+  },
+);
 
 describe('2-66 workspace command - hide chat share and subscribe on direct messages (integration)', () => {
   let command: HideChatShareAndSubscribeOnDirectMessagesCommand;
@@ -95,9 +113,11 @@ describe('2-66 workspace command - hide chat share and subscribe on direct messa
 
     for (const {
       universalIdentifier,
-      currentExpression,
+      expressionAfterCommand,
     } of CHAT_COMMAND_MENU_ITEMS) {
-      expect(await readExpression(universalIdentifier)).toBe(currentExpression);
+      expect(await readExpression(universalIdentifier)).toBe(
+        expressionAfterCommand,
+      );
     }
   });
 

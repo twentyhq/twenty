@@ -2,10 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import {
-  FeatureFlagKey,
-  isFieldMetadataTypeWithDefaultValue,
-} from 'twenty-shared/types';
+import { isFieldMetadataTypeWithDefaultValue } from 'twenty-shared/types';
 import { isDefined, isMorphRelationHead } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
@@ -273,10 +270,6 @@ export class FlatFieldMetadataValidatorService {
         // Read in their target state, so a formula and one it reads can be fixed in the same build
         universalFlatFieldMetadataMaps: finalFlatEntityMaps,
         existingFormula: existingFlatFieldMetadataToUpdate.formula,
-        isFormulaFieldEnabled:
-          additionalCacheDataMaps.featureFlagsMap[
-            FeatureFlagKey.IS_FORMULA_FIELD_ENABLED
-          ] ?? false,
       }),
     );
 
@@ -534,10 +527,6 @@ export class FlatFieldMetadataValidatorService {
         universalFlatFieldMetadataMaps: finalFlatEntityMaps,
         pendingUniversalFlatFieldMetadataMaps:
           remainingFlatEntityMapsToValidate,
-        isFormulaFieldEnabled:
-          additionalCacheDataMaps.featureFlagsMap[
-            FeatureFlagKey.IS_FORMULA_FIELD_ENABLED
-          ] ?? false,
       }),
     );
 

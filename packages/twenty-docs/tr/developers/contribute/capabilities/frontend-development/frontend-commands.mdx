@@ -2,15 +2,15 @@
 title: Ön Yüz Komutları
 ---
 
-## Faydalı Komutlar
+## Faydalı Komutlar {#useful-commands}
 
-### Uygulamayı Başlatma
+### Uygulamayı Başlatma {#starting-the-app}
 
 ```bash
 npx nx start twenty-front
 ```
 
-### API graphql şemasına dayalı graphql şemasını yeniden oluştur
+### API graphql şemasına dayalı graphql şemasını yeniden oluştur {#regenerate-graphql-schema-based-on-api-graphql-schema}
 
 ```bash
 npx nx run twenty-front:graphql:generate --configuration=metadata
@@ -22,13 +22,13 @@ VEYA
 npx nx run twenty-front:graphql:generate
 ```
 
-### Kod Temizleme
+### Kod Temizleme {#lint}
 
 ```bash
 npx nx run twenty-front:lint # pass --fix to fix lint errors
 ```
 
-## Çeviriler
+## Çeviriler {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract
@@ -44,7 +44,7 @@ npx nx run twenty-front:storybook:test # run tests # (needs yarn storybook:serve
 npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to be running)
 ```
 
-## Teknoloji Yığını
+## Teknoloji Yığını {#tech-stack}
 
 Proje temiz ve basit bir yığına sahip, minimum şablon koduyla.
 
@@ -67,21 +67,21 @@ Proje temiz ve basit bir yığına sahip, minimum şablon koduyla.
 * [Craco](https://craco.js.org/docs/)
 * [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 
-## Mimari
+## Mimari {#architecture}
 
-### Rotalama
+### Rotalama {#routing}
 
 [React Router](https://reactrouter.com/) rotalamayı halleder.
 
 Gereksiz [yeniden renderların](/tr/developers/contribute/capabilities/frontend-development/best-practices-front#managing-re-renders) önlenmesi için tüm rotalama mantığı `PageChangeEffect` içindeki bir `useEffect`'te yer alır.
 
-### Durum Yönetimi
+### Durum Yönetimi {#state-management}
 
 [Jotai](https://jotai.org/) durum yönetimini ele alır.
 
 Durum yönetimi hakkında daha fazla bilgi için [en iyi uygulamalar](/tr/developers/contribute/capabilities/frontend-development/best-practices-front#state-management) bölümüne bakın.
 
-## Test
+## Test {#testing}
 
 [Jest](https://jestjs.io/) birim testi aracı olarak kullanılırken [Storybook](https://storybook.js.org/) bileşen testleri için kullanılır.
 

@@ -5,7 +5,7 @@ description: Conectați înregistrări în care multe elemente de pe ambele păr
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Relațiile mulți-la-mulți vă permit să conectați mai multe înregistrări pe ambele părți. De exemplu: multe Persoane pot lucra la multe Proiecte, iar fiecare Proiect poate avea multe Persoane.
 
@@ -13,7 +13,7 @@ Relațiile mulți-la-mulți vă permit să conectați mai multe înregistrări p
 Comutatorul **This is a relation to a Junction Object** apare pe un câmp de relație unu-la-mulți cu un singur obiect țintă, atunci când acea țintă pare a fi un obiect de joncțiune (propriile sale relații, ignorându-le pe cele de sistem, sunt toate de tip mulți-la-unu) și are o altă relație prin care se poate face referire.
 </Note>
 
-## Când să utilizați relațiile mulți-la-mulți
+## Când să utilizați relațiile mulți-la-mulți {#when-to-use-many-to-many}
 
 Folosiți relațiile mulți-la-mulți atunci când ambele părți ale unei relații pot avea mai multe conexiuni:
 
@@ -23,7 +23,7 @@ Folosiți relațiile mulți-la-mulți atunci când ambele părți ale unei rela�
 | Companii ↔ Etichete | O companie poate avea mai multe etichete; o etichetă se poate aplica la mai multe companii |
 | Produse ↔ Comenzi   | Un produs poate apărea în mai multe comenzi; o comandă conține mai multe produse           |
 
-## Cum Funcționează
+## Cum Funcționează {#how-it-works}
 
 Twenty folosește un model de **obiect de legătură** pentru relațiile mulți-la-mulți. Un obiect de legătură se află între două obiecte și păstrează conexiunile:
 
@@ -38,14 +38,14 @@ Obiectul **Atribuiri proiect** (obiect de legătură) are:
 
 Când activați comutatorul pentru relația de legătură, Twenty afișează înregistrările legate direct, în loc să afișeze înregistrările intermediare ale obiectului de legătură.
 
-## Cerințe
+## Cerințe {#prerequisites}
 
 Planificați modelul de date:
 
 * Ce două obiecte conectați?
 * Cum ar trebui să se numească obiectul de legătură?
 
-## Pasul 1: Creați obiectul de legătură
+## Pasul 1: Creați obiectul de legătură {#step-1-create-the-junction-object}
 
 Mai întâi, creați obiectul intermediar care va păstra conexiunile.
 
@@ -62,11 +62,11 @@ Mai întâi, creați obiectul intermediar care va păstra conexiunile.
 **Convenție de denumire**: Folosiți un nume care descrie relația, cum ar fi "Atribuire proiect" sau "Apartenență la echipă". Acest lucru face modelul de date mai ușor de înțeles.
 </Tip>
 
-## Pasul 2: Creați relații între obiecte și obiectul de legătură
+## Pasul 2: Creați relații între obiecte și obiectul de legătură {#step-2-create-relations-between-objects-and-the-junction}
 
 Adăugați câmpuri de relație din fiecare dintre cele două obiecte la obiectul de legătură.
 
-### Prima relație (Obiectul A → Obiect de legătură)
+### Prima relație (Obiectul A → Obiect de legătură) {#first-relation-object-a-→-junction}
 
 1. Selectați primul obiect în **Setări → Model de date**
 2. Faceți clic **+ Adăugați relația**
@@ -77,7 +77,7 @@ Adăugați câmpuri de relație din fiecare dintre cele două obiecte la obiectu
    * Câmp pe obiectul de legătură: de ex., "Persoană"
 6. Faceți clic pe **Salvare**
 
-### A doua relație (Obiectul B → Obiect de legătură)
+### A doua relație (Obiectul B → Obiect de legătură) {#second-relation-object-b-→-junction}
 
 1. Selectați al doilea obiect în **Setări → Model de date**
 2. Faceți clic **+ Adăugați relația**
@@ -92,7 +92,7 @@ Adăugați câmpuri de relație din fiecare dintre cele două obiecte la obiectu
    * Câmp pe Proiecte: de ex., "Membrii echipei"
 7. Faceți clic pe **Salvare**
 
-## Pasul 3: Configurați afișarea relației de joncțiune
+## Pasul 3: Configurați afișarea relației de joncțiune {#step-3-configure-the-junction-relation-display}
 
 Acum configurați obiectele sursă pentru a afișa direct înregistrările legate, sărind peste obiectul intermediar de legătură.
 
@@ -104,7 +104,7 @@ Acum configurați obiectele sursă pentru a afișa direct înregistrările legat
 6. Selectați **relația țintă pe obiectul Juncker** (de exemplu, "Proiect" - câmpul din joncțiune care indică partea cealaltă)
 7. Faceți clic pe **Salvare**
 
-## Rezultat
+## Rezultat {#result}
 
 După configurare:
 
@@ -113,16 +113,16 @@ După configurare:
 
 Obiectul de legătură există în continuare și stochează conexiunile, dar interfața oferă o vedere mulți-la-mulți mai curată.
 
-## Exemplu: Persoane ↔ Proiecte
+## Exemplu: Persoane ↔ Proiecte {#example-people--projects}
 
 Iată un ghid complet:
 
-### Creați obiectul de legătură
+### Creați obiectul de legătură {#create-the-junction-object}
 
 * Nume: **Atribuire proiect**
 * Descriere: "Leagă persoanele de proiectele la care lucrează"
 
-### Adăugați relații
+### Adăugați relații {#add-relations}
 
 1. **Persoane → Atribuire proiect**
    * Tip: Unu-la-mulți
@@ -134,7 +134,7 @@ Iată un ghid complet:
    * Câmp pe Proiecte: "Membrii echipei"
    * Câmp pe Atribuire proiect: "Proiect"
 
-### Configurați afișarea relației de joncțiune
+### Configurați afișarea relației de joncțiune {#configure-junction-display}
 
 1. Pe obiectul **Persoane**:
    * Editați câmpul "Atribuiri proiect"
@@ -146,13 +146,13 @@ Iată un ghid complet:
    * Activați comutatorul de joncțiune
    * Țintă: "Persoană"
 
-### Utilizați-l
+### Utilizați-l {#use-it}
 
 * Deschideți o înregistrare Persoană → Vedeți direct Proiectele sale
 * Deschideți o înregistrare Proiect → Vedeți direct membrii echipei
 * Creați conexiuni noi din oricare parte
 
-## Adăugarea de date suplimentare la conexiuni
+## Adăugarea de date suplimentare la conexiuni {#adding-extra-data-to-connections}
 
 Deoarece obiectul de legătură este un obiect real, puteți adăuga câmpuri personalizate pentru a stoca informații despre relație:
 
@@ -162,12 +162,12 @@ Deoarece obiectul de legătură este un obiect real, puteți adăuga câmpuri pe
 
 Pentru a accesa aceste date, navigați direct la obiectul de legătură sau interogați-l prin API.
 
-## Limitări
+## Limitări {#limitations}
 
 * **Import/Export CSV**: Importul direct al relațiilor mulți-la-mulți nu este acceptat. Importați înregistrări în obiectul de legătură în schimb.
 * **Filtre**: Filtrarea după relații mulți-la-mulți poate avea opțiuni limitate.
 
-## Conexe
+## Conexe {#related}
 
 * [Câmpuri de relație](/ro/user-guide/data-model/capabilities/relation-fields) — explicații despre tipurile de relații
 * [Creați obiecte personalizate](/ro/user-guide/data-model/how-tos/create-custom-objects) — cum să creați obiecte

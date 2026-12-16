@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import BannerReference from '/snippets/ui/generated/feedback/banner.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Banner` aranjează conținutul furnizat de apelant, un nod `icon` opțional și un nod `action` opțional. `status` descrie semnificația feedbackului: `neutral`, `info`, `success`, `warning` sau `error`. `variant` selectează aspectul `solid` sau `soft`. Un `color` explicit suprascrie paleta de stare fără a-i modifica semnificația.
 
@@ -16,7 +16,7 @@ Valorile implicite sunt `status="info"` și `variant="solid"`. Paletele de stare
 
 <StoryEmbed storyId="ui-feedback-banner--display" title="Exemplu de banner" height={130} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Banner } from 'twenty-ui/primitives/feedback';
@@ -28,7 +28,7 @@ export const SyncBanner = () => (
 );
 ```
 
-## Acțiuni și aspect
+## Acțiuni și aspect {#actions-and-appearance}
 
 <StoryEmbed storyId="ui-feedback-banner--catalog" title="Palete și variante de feedback pentru bannere" height={560} />
 
@@ -72,7 +72,7 @@ export const SyncResult = () => (
 
 Starea nu atribuie automat `role`, `aria-live` sau anunțuri. Alegeți-le la apelant atunci când actualizările trebuie anunțate. Furnizați nume accesibile pentru controale și marcați nodurile icon decorative cu `aria-hidden`. Apelantul controlează vizibilitatea și închiderea.
 
-## Închidere
+## Închidere {#dismissal}
 
 Transmiteți `onDismiss` pentru a afișa un control fantomă de închidere de 24 px la capătul logic pe linie. Controlul moștenește culoarea bannerului și are `type="button"`. Valoarea implicită pentru `closeLabel` este `Close`; furnizați text localizat în aplicația dvs. Spațierea echilibrată pe linie păstrează conținutul centrat și acțiunile departe de control.
 
@@ -98,11 +98,11 @@ export const DismissibleSyncBanner = () => {
 
 <StoryEmbed storyId="ui-feedback-banner--dismissible" title="Banner care poate fi închis" height={160} />
 
-## Migrare
+## Migrare {#migration}
 
 Înlocuiți `variant="primary"` cu `variant="solid"` și `variant="secondary"` cu `variant="soft"`. Înlocuiți `color="danger"` cu `status="error"` sau cu `color="red"` atunci când trebuie modificată doar paleta. Bannerele informative albastre pot utiliza `status="info"`.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <BannerReference />
 

@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TextareaReference from '/snippets/ui/generated/input/textarea.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Use `Textarea` para notas, descripciones y otros valores de varias líneas. Se integra con [Field](/es/ui/primitives/input/field) para etiquetas y validación.
 
 <StoryEmbed storyId="ui-input-textarea--display" title="Ejemplo de Textarea" height={190} />
 
-## Uso
+## Uso {#usage}
 
-### Estado no controlado
+### Estado no controlado {#uncontrolled-state}
 
 Usa `defaultValue` para establecer las notas iniciales. El área de texto gestiona los cambios posteriores.
 
@@ -34,13 +34,13 @@ export const NotesField = () => (
 
 Los atributos nativos de textarea, como `rows`, `maxLength`, `required` y `readOnly`, están disponibles. `size` acepta `sm` o `md` y usa `md` de forma predeterminada.
 
-## Opciones visuales
+## Opciones visuales {#visual-choices}
 
 Compare los dos tamaños en los estados predeterminado, enfocado, no válido y deshabilitado. El cambio de tamaño automático se muestra por separado a continuación.
 
 <StoryEmbed storyId="ui-input-textarea--catalog" title="Opciones visuales para el área de texto" height={440} />
 
-## Apariencia simple
+## Apariencia simple {#plain-appearance}
 
 Usa `variant="plain"` para texto multilínea dentro de una superficie existente. Elimina el relleno, el borde, las esquinas redondeadas y todo el espaciado interno, a la vez que conserva el estilo compartido de texto, marcador de posición y estado deshabilitado. El contorno azul sigue el comportamiento nativo `:focus-visible` del navegador. En los controles de texto, esto puede incluir el enfoque mediante puntero y el enfoque automático, además del enfoque mediante teclado. El estado no válido usa un contorno de peligro sin cambiar el diseño.
 
@@ -57,7 +57,7 @@ export const InlineNotes = () => (
 
 El elemento padre proporciona el espaciado. `rows`, `maxRows` y el dimensionamiento automático siguen controlando la altura del contenido. El límite de filas excluye el espaciado interno y los bordes en la apariencia simple. Cambiar `variant` mientras el dimensionamiento automático está habilitado mide el nuevo diseño.
 
-## Estado controlado
+## Estado controlado {#controlled-state}
 
 Pasa `value` y actualízalo con `onValueChange` para gestionar las mismas notas en el estado de React. La función de devolución de llamada recibe el siguiente valor de cadena y los detalles del evento; `onChange` nativo también está disponible.
 
@@ -78,7 +78,7 @@ export const NotesField = () => {
 };
 ```
 
-## Cambio de tamaño automático
+## Cambio de tamaño automático {#automatic-resizing}
 
 El cambio de tamaño automático funciona en cualquiera de los modos de estado. Este ejemplo también usa el valor controlado para un recuento de caracteres.
 
@@ -112,7 +112,7 @@ export const DescriptionField = () => {
 
 El dimensionamiento automático controla `blockSize` en línea mientras está habilitado. Al desactivarlo, se restaura el `style.blockSize` actual o se borra el tamaño automático si no se proporciona ninguno. Con el dimensionamiento automático desactivado, `rows` y los estilos nativos controlan la altura. El cambio de tamaño manual está desactivado de forma predeterminada; establece `style={{ resize: 'vertical' }}` cuando quienes llaman deban cambiar el tamaño del control por sí mismos.
 
-## Control nativo y composición de renderizado
+## Control nativo y composición de renderizado {#native-control-and-render-composition}
 
 Los atributos y controladores del área de texto nativa, `className`, `style` y `ref` se dirigen al área de texto. La ref recibe un `HTMLTextAreaElement`. `render` acepta un elemento de área de texto o una devolución de llamada que recibe props de área de texto nativa y el estado de Field. Reenvía las props y la ref proporcionadas al área de texto nativa para que las etiquetas, la validación, los eventos y la medición automática sigan funcionando. Agrega un elemento de diseño independiente cuando se necesite personalizar el contenedor.
 

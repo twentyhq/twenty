@@ -53,7 +53,7 @@
   block-size: var(--tw-switch-thumb-size);
   border-radius: 50%;
   corner-shape: round;
-  background-color: var(--t-background-primary);
+  background-color: var(--t-font-color-on-accent);
   transition: inset-inline-start duration(normal) ease;
 
   &[data-checked] {

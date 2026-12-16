@@ -10,10 +10,12 @@ import { type LinkedinHistoryImportState } from 'src/types/linkedin-history-impo
 export const failLinkedinHistoryImportJob = async ({
   error,
   context,
+  logPrefix,
   onFinalFailure,
 }: {
   error: unknown;
   context?: Pick<LogicFunctionExecutionContext, 'retryCount' | 'maxRetries'>;
+  logPrefix: string;
   onFinalFailure: (
     importError: NonNullable<LinkedinHistoryImportState['error']>,
   ) => Promise<void>;
@@ -25,8 +27,16 @@ export const failLinkedinHistoryImportJob = async ({
     isDefined(context) &&
     context.retryCount < context.maxRetries
   ) {
+    console.log(
+      `${logPrefix} failed (${importError.code}: ${importError.message}), retry ${context.retryCount + 1} of ${context.maxRetries}`,
+    );
+
     throw new RetryableLogicFunctionError(importError.message);
   }
+
+  console.log(
+    `${logPrefix} failed for good (${importError.code}: ${importError.message})`,
+  );
 
   await onFinalFailure(importError);
 

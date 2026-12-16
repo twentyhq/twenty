@@ -9,7 +9,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 오늘 마감인 작업에 대해 각 팀원에게 매일 이메일 알림을 보냅니다.
 
-## 개요
+## 개요 {#overview}
 
 이 워크플로우는 일정에 따라 실행되며 다음을 수행합니다:
 
@@ -18,29 +18,29 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 3. 각 구성원의 오늘 마감 작업을 찾습니다
 4. 개인화된 이메일을 작성해 전송합니다
 
-## 단계별 설정
+## 단계별 설정 {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="동영상 시연" />
 
-### 1단계: 트리거 구성
+### 1단계: 트리거 구성 {#step-1-configure-the-trigger}
 
 1. **Settings → Workflows**로 이동해 새 워크플로우를 생성합니다
 2. 트리거로 **On a Schedule**를 선택합니다
 3. 매일 오전 8시에 실행되도록 다음 cron 표현식을 사용하세요: `0 8 * * *`
 
-### 2단계: 모든 워크스페이스 구성원 검색
+### 2단계: 모든 워크스페이스 구성원 검색 {#step-2-search-for-all-workspace-members}
 
 1. **레코드 검색** 액션을 추가합니다
 2. 고급 객체(advanced objects) 아래의 **Workspace Members**를 선택합니다
 3. 필터는 필요 없습니다 — 모든 구성원이 반환됩니다
 
-### 3단계: 이터레이터 추가
+### 3단계: 이터레이터 추가 {#step-3-add-an-iterator}
 
 1. **Iterator** 액션을 추가합니다
 2. 입력 배열을 이전 단계의 워크스페이스 구성원으로 설정합니다
 3. 이터레이터 내부의 모든 액션은 구성원당 한 번씩 실행됩니다
 
-### 4단계: 오늘 마감 작업 검색(이터레이터 내부)
+### 4단계: 오늘 마감 작업 검색(이터레이터 내부) {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. 이터레이터 내부에 **레코드 검색** 액션을 추가합니다
 2. 객체로 **Tasks**를 선택합니다
@@ -48,7 +48,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
    * **Assignee** = 현재 워크스페이스 구성원(이터레이터에서 가져옴)
    * **Due Date** = 오늘
 
-### 5단계: 작업을 이메일 본문 형식으로 정리(이터레이터 내부)
+### 5단계: 작업을 이메일 본문 형식으로 정리(이터레이터 내부) {#step-5-format-tasks-into-email-body-inside-iterator}
 
 작업을 링크가 포함된 읽기 쉬운 목록으로 형식화하기 위해 **Code** 액션을 추가합니다:
 
@@ -82,7 +82,7 @@ export const main = async (params: {
 `yourSubDomain`을 실제 Twenty 워크스페이스 서브도메인으로 바꾸세요.
 </Note>
 
-### 6단계: 이메일 보내기(이터레이터 내부)
+### 6단계: 이메일 보내기(이터레이터 내부) {#step-6-send-email-inside-iterator}
 
 1. **Send Email** 액션을 추가합니다(여전히 이터레이터 내부)
 2. 구성:
@@ -93,13 +93,13 @@ export const main = async (params: {
 | **제목**    | 오늘 마감인 작업                                              |
 | **본문**    | `{{code.formattedTasks}}`                              |
 
-### 7단계: 테스트 및 활성화
+### 7단계: 테스트 및 활성화 {#step-7-test-and-activate}
 
 1. 워크플로우를 수동으로 실행하려면 **Test**를 클릭합니다
 2. 이메일이 도착했는지 받은편지함을 확인하세요
 3. 워크플로우를 활성화합니다
 
-## 관련 항목
+## 관련 항목 {#related}
 
 * [워크플로우 액션](/ko/user-guide/workflows/capabilities/workflow-actions)
 * [워크플로우에서 이메일 보내기](/ko/user-guide/workflows/capabilities/send-emails-from-workflows)

@@ -5,7 +5,7 @@ description: Добавляйте поля к стандартным объек�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Обзор
+## Обзор {#overview}
 
 Используйте `defineField()` для добавления поля к объекту, которым вы не владеете — стандартному объекту Twenty, такому как Person или Company, или объекту, поставляемому другим установленным приложением. В отличие от встроенных полей, объявленных внутри [`defineObject`](/ru/developers/extend/apps/data/objects), отдельные поля требуют `objectUniversalIdentifier`, чтобы указать, какой объект они расширяют.
 
@@ -27,7 +27,7 @@ export default defineField({
 });
 ```
 
-## Основные моменты
+## Основные моменты {#key-points}
 
 * `objectUniversalIdentifier` определяет целевой объект. Для стандартных объектов Twenty импортируйте константу из `twenty-sdk`:
 
@@ -54,7 +54,7 @@ export default defineField({
 
 * Чтобы добавить вкладку в стандартную компоновку страницы (например, на страницу сведений о задаче или компании), используйте [`definePageLayoutTab`](/ru/developers/extend/apps/layout/page-layouts#definepagelayouttab) с `STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS` из `twenty-sdk/define`.
 
-## Добавление связи к существующему объекту
+## Добавление связи к существующему объекту {#adding-a-relation-to-an-existing-object}
 
 Чтобы добавить поле связи (например, связать ваш пользовательский объект со стандартным `Person`), используйте `defineField()` с `FieldType.RELATION`. Шаблон тот же, что и для встроенных связей, но с явным указанием `objectUniversalIdentifier`. Смотрите раздел [Relations](/ru/developers/extend/apps/data/relations) для двунаправленного шаблона.
 

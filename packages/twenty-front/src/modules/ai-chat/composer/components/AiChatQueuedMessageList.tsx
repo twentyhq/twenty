@@ -17,7 +17,12 @@ import { themeCssVariables } from 'twenty-ui/theme';
 const COLLAPSED_QUEUED_MESSAGE_COUNT = 3;
 
 const StyledQueue = styled.div`
-  background: ${themeCssVariables.background.transparent.lighter};
+  background:
+    linear-gradient(
+      ${themeCssVariables.background.transparent.lighter},
+      ${themeCssVariables.background.transparent.lighter}
+    ),
+    ${themeCssVariables.background.primary};
   border: 1px solid ${themeCssVariables.border.color.medium};
   border-bottom: none;
   border-radius: ${themeCssVariables.border.radius.md}

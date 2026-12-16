@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## O polích
+## O polích {#about-fields}
 
 Pole jsou jako sloupce v tabulce. Ukládají různé typy dat, jako je text, čísla nebo data. Pole mohou být standardní (vestavěná) nebo vlastní (ty, které vytvoříte).
 
-### Standardní pole
+### Standardní pole {#standard-fields}
 
 Standardní pole jsou předem vestavěná v systému Twenty, aby pokryla běžné obchodní potřeby.
 
@@ -23,7 +23,7 @@ Můžete také přizpůsobit možnosti standardních polí typu `SELECT`, např�
 
 <img src="/images/user-guide/fields/standard-fields.png" style={{width:'100%'}} />
 
-### Vlastní pole
+### Vlastní pole {#custom-fields}
 
 Vlastní pole lze přidat k jakémukoli objektu. Můžete ukládat text, čísla, data, výběry z rozbalovacího seznamu a další. Použijte vlastní pole ke sledování informací, které jsou specifické pro vaše podnikání.
 
@@ -31,7 +31,7 @@ Například vlastní pole pro SpaceX by mohlo být `Status aktivity rakety`, ind
 
 <img src="/images/user-guide/fields/custom-fields.png" style={{width:'100%'}} />
 
-## Typy polí
+## Typy polí {#field-types}
 
 Twenty podporuje různé typy polí:
 
@@ -56,7 +56,7 @@ Twenty podporuje různé typy polí:
 | Vybrat             | Jedna možnost z předdefinovaného seznamu                 | Fáze, stav           |
 | Text               | Jednořádkový text                                        | Jméno, název         |
 
-## Vytvořit vlastní pole
+## Vytvořit vlastní pole {#create-a-custom-field}
 
 Pro přidání vlastního pole k libovolnému objektu postupujte podle těchto kroků:
 
@@ -73,7 +73,7 @@ Vaše nově vytvořené pole je nyní dostupné mezi poli aplikace. Pro jeho zob
 
 <img src="/images/user-guide/fields/quick-new-field.png" style={{width:'100%'}} />
 
-## Deaktivovat pole
+## Deaktivovat pole {#deactivate-a-field}
 
 Můžete deaktivovat pole, aby bylo skryté v aplikaci, aniž byste ztratili data. Představte si to jako skrytí pole místo jeho smazání.
 
@@ -93,33 +93,33 @@ Co se stane, když deaktivujete pole?
 
 Můžete znovu aktivovat Standardní a Vlastní pole nebo máte možnost je trvale vymazat.
 
-## Unikátní pole
+## Unikátní pole {#make-fields-unique}
 
 Udělte poli unikátnost, abyste zajistili, že různé záznamy nemohou mít stejnou hodnotu. Například e-mailové adresy jsou unikátní pro každého jednotlivce.
 
 Pokud narazíte na chybu při nastavování unikátnosti, zkontrolujte duplicitní hodnoty ve svých datech (včetně smazaných záznamů).
 
-## Indexy (pokročilé)
+## Indexy (pokročilé) {#indexes-advanced}
 
 Databázové indexy jsou spravovány automaticky — přidávání vlastních je jen zřídka nutné a je snadné je udělat špatně. Když je zapnutý pokročilý režim, má každý objekt sekci **Indexy** v `Settings → Data Model → <object>` pro případy, kdy víte, že ho potřebujete.
 
-## Nejlepší praktiky pro konfiguraci polí
+## Nejlepší praktiky pro konfiguraci polí {#field-configuration-best-practices}
 
-### Nejlepší praktiky pro konfiguraci polí
+### Nejlepší praktiky pro konfiguraci polí {#naming-conventions-and-limitations}
 
 * **Jednotné a množné názvy musí být odlišné**: Naše GraphQL API potřebuje různá jména pro mutace
 * **Chráněné názvy polí**: některé názvy jsou vyhrazeny pro systémové použití (např. `Type`, `Application`)
 
-### Měnová a Telefonní Pole
+### Měnová a Telefonní Pole {#currency-and-phone-fields}
 
 * **Výchozí měna**: může být nakonfigurována prostřednictvím datového modelu
 * **Výchozí předvolby zemí**: lze konfigurovat pro telefonní pole prostřednictvím datového modelu
 
-### Výběrová Pole
+### Výběrová Pole {#select-fields}
 
 * **Lze zvolit výchozí možnost** pro každé výběrové pole
 
-### Textová pole záznamů
+### Textová pole záznamů {#record-text-fields}
 
 * **Každý objekt má jedno hlavní zobrazovací pole**: Toto pole se objevuje v levém sloupci a představuje záznam při propojení s jinými objekty. Musí být textové pole. Například, Lidé používají `Jméno` jako hlavní pole, takže když někoho propojujete s firmou, uvidíte jeho jméno ve firmě.
 

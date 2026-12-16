@@ -1,7 +1,6 @@
 import { CAMPAIGN_DELIVERY_STATE } from 'src/engine/core-modules/emailing-domain/constants/campaign-delivery-state.constant';
 import { CAMPAIGN_FAILURE_REASON } from 'src/engine/core-modules/emailing-domain/constants/campaign-failure-reason.constant';
-import { CAMPAIGN_SKIP_REASON } from 'src/engine/core-modules/emailing-domain/constants/campaign-skip-reason.constant';
-import { type CampaignBatchSendOutcome } from 'src/modules/emailing/types/campaign-batch-send-outcome.type';
+import { type EmailingDomainSendEmailBatchResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-batch-result.type';
 import { type CampaignDeliverySettlement } from 'src/modules/emailing/types/campaign-delivery-settlement.type';
 import { resolveCampaignSendFailure } from 'src/modules/emailing/utils/resolve-campaign-send-failure.util';
 import { isDefined } from 'twenty-shared/utils';
@@ -11,26 +10,9 @@ export const resolveCampaignBatchSettlements = ({
   outcome,
 }: {
   claimedRecipients: { messageId: string }[];
-  outcome: CampaignBatchSendOutcome;
+  outcome: EmailingDomainSendEmailBatchResult;
 }): CampaignDeliverySettlement[] => {
   const settlementByDeliveryId = new Map<string, CampaignDeliverySettlement>();
-
-  for (const recipientIndex of outcome.suppressedRecipientIndexes) {
-    const recipient = claimedRecipients[recipientIndex];
-
-    if (!isDefined(recipient)) {
-      continue;
-    }
-
-    settlementByDeliveryId.set(recipient.messageId, {
-      deliveryId: recipient.messageId,
-      state: CAMPAIGN_DELIVERY_STATE.SKIPPED,
-      skipReason: CAMPAIGN_SKIP_REASON.SUPPRESSED,
-      failureReason: null,
-      providerMessageId: null,
-      sentAt: null,
-    });
-  }
 
   for (const entry of outcome.entries) {
     const recipient = claimedRecipients[entry.recipientIndex];

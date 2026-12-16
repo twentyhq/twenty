@@ -12,6 +12,7 @@ export const getCoreAgentInitialFormValues = (
     icon: getAgentIcon(agent.icon),
     avatarColor: agent.avatarColor,
     avatarShape: agent.avatarShape,
+    avatarFace: agent.avatarFace,
     modelId: agent.modelId,
     prompt: agent.prompt,
     modelConfiguration: agent.modelConfiguration || {},

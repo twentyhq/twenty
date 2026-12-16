@@ -144,10 +144,9 @@ describe('AiChatMessageReactions', () => {
 
     renderReactions();
 
-    expect(screen.getByRole('button', { name: '👍 by Ada' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    expect(
+      screen.getByRole('button', { name: '👍 by Marcel' }),
+    ).toHaveAttribute('aria-pressed', 'false');
   });
   it('counts agents next to members and the assistant', () => {
     jotaiStore.set(
@@ -173,7 +172,9 @@ describe('AiChatMessageReactions', () => {
     renderReactions();
 
     expect(
-      screen.getByRole('button', { name: '👍 by Tom Martin, 2 agents, Ada' }),
+      screen.getByRole('button', {
+        name: '👍 by Tom Martin, 2 agents, Marcel',
+      }),
     ).toHaveTextContent('👍4');
     expect(
       screen.getByRole('button', { name: '🎉 by an agent' }),

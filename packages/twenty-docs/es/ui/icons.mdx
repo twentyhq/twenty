@@ -11,7 +11,7 @@ import IllustrationIconWrapperReference from '/snippets/ui/generated/icon/illust
 import ThinkingOrbitLoaderIconReference from '/snippets/ui/generated/icon/thinking-orbit-loader-icon.mdx';
 import IconCatalog from '/snippets/ui/generated/icon/catalog.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Importa iconos con nombre desde `twenty-ui/icon`. Usa el control circundante o el texto visible para comunicar el significado. Los iconos decorativos deben ocultarse de la tecnología de asistencia.
 
@@ -26,7 +26,7 @@ export const CompleteButton = () => (
 
 Los espacios para iconos de los botones ya ajustan el tamaño de su icono y lo ocultan de la tecnología de asistencia, por lo que el icono no necesita props adicionales allí.
 
-## Props compatibles
+## Props compatibles {#supported-props}
 
 Los iconos de Tabler aceptan `size` (número o longitud CSS), `stroke` (ancho de trazo), `color` y atributos y refs SVG nativos. Los iconos personalizados de marca e ilustración solo aceptan las props enumeradas en el catálogo generado a continuación. Sus valores predeterminados de tamaño varían; pasa `size` para obtener un resultado coherente. Los colores de marca pueden estar fijados por la ilustración, por lo que la anulación de color solo está disponible donde se indica.
 
@@ -34,7 +34,7 @@ Los iconos personalizados que no aceptan atributos de accesibilidad necesitan un
 
 Los iconos exportados mantienen el ancho solicitado en los diseños flex, incluso dentro de botones. Permite que el texto adyacente se trunque o que el elemento principal se ajuste o se desplace cuando el espacio sea limitado. Cuando un icono admite `className` o `style`, puedes anular explícitamente `flex-shrink` para un diseño que lo necesite. Los contenedores de ilustraciones también conservan su ancho.
 
-## Nombres de iconos dinámicos
+## Nombres de iconos dinámicos {#dynamic-icon-names}
 
 Usa `IconsProvider` e `Icon` de `twenty-ui/icon/provider` cuando los nombres se elijan en tiempo de ejecución. El proveedor carga el mapa completo de iconos de forma asíncrona; los paquetes creados sin división de código, como los componentes de front-end, incluyen el mapa completo. `twenty-ui/icon` no incluye el proveedor, por lo que importar iconos con nombre nunca incluye el mapa. Antes de que se complete la carga y para nombres desconocidos, `Icon` representa `Icon123`. El mapa dinámico difiere del catálogo de exportaciones con nombre; no supongas que todas las exportaciones de marca o ilustración se pueden resolver por nombre.
 
@@ -51,15 +51,15 @@ export const DynamicAction = ({ iconName }: { iconName: string }) => (
 
 `useIcons()` expone `getIcon(name, customDefaultIcon)` y `getIcons()` dentro del mismo proveedor. `getIcons()` devuelve inicialmente un mapa vacío. `getIcon` usa la alternativa con nombre cuando existe y, después, `Icon123`. El proveedor acepta un elemento hijo; usa un fragmento para varios hijos.
 
-### Props de Icon
+### Props de Icon {#icon-props}
 
 <IconReference />
 
-### Props de IconsProvider
+### Props de IconsProvider {#iconsprovider-props}
 
 <IconsProviderReference />
 
-## Contenedor de ilustración
+## Contenedor de ilustración {#illustration-wrapper}
 
 `IllustrationIconWrapper` proporciona el estilo del contenedor de ilustración y reenvía atributos div nativos, hijos, estilos y refs. Cada exportación de `IllustrationIcon*` ya se representa dentro de él, así que usa el contenedor solo para enmarcar tu propio contenido de ilustración.
 
@@ -75,13 +75,13 @@ export const CalendarIllustration = () => (
 
 <IllustrationIconWrapperReference />
 
-## Icono de cargador animado
+## Icono de cargador animado {#animated-loader-icon}
 
 `ThinkingOrbitLoaderIcon` se anima continuamente mientras está montado. Es decorativo y siempre está oculto de la tecnología de asistencia. Muestra el texto de carga por separado y monta o elimina el icono según el estado de la aplicación.
 
 <ThinkingOrbitLoaderIconReference />
 
-## Catálogo de iconos con nombre
+## Catálogo de iconos con nombre {#named-icon-catalog}
 
 Este catálogo se genera a partir de las exportaciones públicas de `twenty-ui/icon` y agrupa los iconos según las props que aceptan.
 

@@ -3,12 +3,12 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
+import { IconChevronLeft, IconChevronRight } from '@/icons';
 import { useState } from 'react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
 import { previewFontSize } from '@/app-preview/preview-font-size';
-import { EASING } from '@/tokens';
+import { EASING, DURATION } from '@/tokens';
 
 import { type DashboardStage } from '../types/dashboard-stage';
 
@@ -52,7 +52,7 @@ const Ring = styled.svg`
 const Slice = styled.circle`
   fill: none;
   stroke-linecap: butt;
-  transition: filter 0.15s ease;
+  transition: filter ${DURATION.xxs} ${EASING.gentle};
 
   &:hover {
     filter: brightness(1.1);
@@ -118,7 +118,7 @@ const PagerArrow = styled.span`
   color: ${THEME_LIGHT.font.color.light};
   cursor: pointer;
   display: inline-flex;
-  transition: color 0.15s ease;
+  transition: color ${DURATION.xxs} ${EASING.gentle};
 
   &:hover {
     color: ${THEME_LIGHT.font.color.secondary};

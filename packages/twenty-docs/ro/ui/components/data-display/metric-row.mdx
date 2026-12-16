@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import MetricRowReference from '/snippets/ui/generated/components/data-display/metric-row.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `MetricRow` aliniază o etichetă, o pictogramă opțională și o valoare preformatată. Un [ProgressRing](/ro/ui/primitives/feedback/progress-ring) opțional folosește eticheta vizibilă drept nume accesibil.
 
 <StoryEmbed storyId="ui-data-display-metricrow--display" title="Exemplu de rând de metrică" height={100} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { MetricRow } from 'twenty-ui/components/data-display';
@@ -35,7 +35,7 @@ Transmiteți o etichetă de text nevidă ca elemente copil obligatorii și valoa
 
 Aplicația gestionează calculele, unitățile, formatarea numerelor și semnificația metricii. `progressColor` acceptă o culoare CSS pentru arcul umplut.
 
-## Valori fără progres
+## Valori fără progres {#values-without-progress}
 
 Omiteți `progress` pentru a afișa o valoare simplă. Zero numeric este afișat ca `0`; conținutul nu este niciodată înlocuit cu un substituent. Furnizați propriul substituent atunci când datele nu sunt disponibile.
 
@@ -47,7 +47,7 @@ export const CompletedMetric = () => (
 );
 ```
 
-## Compoziție și accesibilitate
+## Compoziție și accesibilitate {#composition-and-accessibility}
 
 Conținutul etichetei acceptă noduri. Textul său accesibil denumește inelul de progres prin `aria-labelledby`, inclusiv textul imbricat. Furnizați o etichetă vizibilă semnificativă. O valoare șir nevidă este, de asemenea, expusă ca text al valorii accesibile. Pentru conținutul valorii formatate, furnizați `progressValueText` atunci când un procentaj nu descrie complet metrica. Acest text înlocuiește valoarea de rezervă a șirului. Fără acesta, alt conținut păstrează textul valorii procentuale a inelului. Un `progressValueText` gol utilizează, de asemenea, procentajul, inclusiv atunci când `value` este un șir. Nodul opțional `startIcon` este decorativ. Apelantul îi controlează dimensiunile și conturul.
 
@@ -70,7 +70,7 @@ export const FormattedStorageMetric = () => (
 
 Atributele native, `className`, `style` și `ref` vizează rândul exterior. `render` poate înlocui acel element. Progresul rămâne controlat și limitat între 0 și 100, cu același comportament pentru mișcare redusă ca `ProgressRing`.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <MetricRowReference />
 

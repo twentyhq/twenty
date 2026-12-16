@@ -3,7 +3,7 @@ import {
   type InboxChannelManifest,
 } from 'twenty-shared/application';
 
-import { fromFlatAgentChatChannelToInboxChannelManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-agent-chat-channel-to-inbox-channel-manifest.util';
+import { fromFlatInboxChannelToInboxChannelManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-inbox-channel-to-inbox-channel-manifest.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import { buildExportedCoverageEntry } from 'src/engine/core-modules/application/application-manifest/utils/build-exported-coverage-entry.util';
 import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/sort-flat-entities-by-universal-identifier.util';
@@ -26,41 +26,41 @@ export const reconstructInboxChannelsManifest = ({
 } => {
   const inboxChannels: InboxChannelManifest[] = [];
   const coverage: ApplicationExportCoverageEntry[] = [];
-  const flatAgentChatChannelRoles = sortFlatEntitiesByUniversalIdentifier(
+  const flatInboxChannelRoles = sortFlatEntitiesByUniversalIdentifier(
     applicationAllFlatEntityMaps.flatAgentChatChannelRoleMaps,
   );
 
-  for (const flatAgentChatChannel of sortFlatEntitiesByUniversalIdentifier(
+  for (const flatInboxChannel of sortFlatEntitiesByUniversalIdentifier(
     applicationAllFlatEntityMaps.flatAgentChatChannelMaps,
   )) {
     const roleUniversalIdentifiers: string[] = [];
 
-    for (const flatAgentChatChannelRole of flatAgentChatChannelRoles) {
+    for (const flatInboxChannelRole of flatInboxChannelRoles) {
       if (
-        flatAgentChatChannelRole.channelUniversalIdentifier !==
-        flatAgentChatChannel.universalIdentifier
+        flatInboxChannelRole.channelUniversalIdentifier !==
+        flatInboxChannel.universalIdentifier
       ) {
         continue;
       }
 
       const isReproducible =
         resolvableRoleUniversalIdentifiers.has(
-          flatAgentChatChannelRole.roleUniversalIdentifier,
+          flatInboxChannelRole.roleUniversalIdentifier,
         ) &&
-        flatAgentChatChannelRole.universalIdentifier ===
+        flatInboxChannelRole.universalIdentifier ===
           getInboxChannelRoleUniversalIdentifier({
             applicationUniversalIdentifier:
-              flatAgentChatChannelRole.applicationUniversalIdentifier,
+              flatInboxChannelRole.applicationUniversalIdentifier,
             inboxChannelUniversalIdentifier:
-              flatAgentChatChannel.universalIdentifier,
+              flatInboxChannel.universalIdentifier,
             roleUniversalIdentifier:
-              flatAgentChatChannelRole.roleUniversalIdentifier,
+              flatInboxChannelRole.roleUniversalIdentifier,
           });
 
       if (!isReproducible) {
         coverage.push({
           metadataName: 'agentChatChannelRole',
-          universalIdentifier: flatAgentChatChannelRole.universalIdentifier,
+          universalIdentifier: flatInboxChannelRole.universalIdentifier,
           status: ApplicationExportCoverageStatus.UNSUPPORTED,
           reason:
             'inbox channel access a definition cannot express: it targets a role the application does not export, or was not created from a definition',
@@ -69,12 +69,12 @@ export const reconstructInboxChannelsManifest = ({
       }
 
       roleUniversalIdentifiers.push(
-        flatAgentChatChannelRole.roleUniversalIdentifier,
+        flatInboxChannelRole.roleUniversalIdentifier,
       );
       coverage.push(
         buildExportedCoverageEntry({
           metadataName: 'agentChatChannelRole',
-          flatEntity: flatAgentChatChannelRole,
+          flatEntity: flatInboxChannelRole,
         }),
       );
     }
@@ -82,12 +82,12 @@ export const reconstructInboxChannelsManifest = ({
     coverage.push(
       buildExportedCoverageEntry({
         metadataName: 'agentChatChannel',
-        flatEntity: flatAgentChatChannel,
+        flatEntity: flatInboxChannel,
       }),
     );
     inboxChannels.push(
-      fromFlatAgentChatChannelToInboxChannelManifest({
-        flatAgentChatChannel,
+      fromFlatInboxChannelToInboxChannelManifest({
+        flatInboxChannel,
         roleUniversalIdentifiers,
       }),
     );

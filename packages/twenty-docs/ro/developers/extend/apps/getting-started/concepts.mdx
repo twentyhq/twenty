@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Cum funcționează aplicațiile
+## Cum funcționează aplicațiile {#how-apps-work}
 
 O aplicație este o colecție de **entități** declarate folosind funcțiile `defineEntity()` din pachetul `twenty-sdk`. CLI detectează aceste declarații prin intermediul analizei AST la momentul creării și produce un **manifest** — o descriere completă a ceea ce aplicația ta adaugă la un spațiu de lucru. Aceste funcții validează configurația în timpul build-ului și oferă completare automată în IDE și siguranța tipurilor.
 
@@ -40,7 +40,7 @@ your-app/
   . Structura de foldere de mai sus este o convenție, nu o cerință.
 </Note>
 
-## Tipuri de entități
+## Tipuri de entități {#entity-types}
 
 | Entitate                          | Scop                                                                                       | Documentație                                                                                                         |
 | --------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -66,13 +66,13 @@ your-app/
 | **Element din meniul de comenzi** | Acțiuni rapide și intrări Cmd+K                                                            | [Command Menu Items](/ro/developers/extend/apps/layout/command-menu-items)                                              |
 | **Setari meniu element**          | Intră în meniul de setări al aplicației, fiecare redare a componentei din față             | [Setări meniu elemente](/ro/developers/extend/apps/layout/front-components#settings-menu-items)                         |
 
-## Izolare (sandboxing)
+## Izolare (sandboxing) {#sandboxing}
 
 * **Funcțiile logice** rulează în procese Node.js izolate pe server. Accesează datele doar prin intermediul clientului tastat API, care acționează fie ca persoană care a declanșat rularea, fie ca aplicație în sine. Vezi [Cine accesează un apel utilizat](/ro/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses).
 * **Componentele front-end** rulează în Web Workers folosind Remote DOM — izolate de pagina principală, dar randând elemente DOM native (nu iframes). Acestea comunică cu Twenty printr-un API al gazdei bazat pe transmiterea de mesaje.
 * **Permisiunile** sunt aplicate la nivelul API-ului. Două tokeni runtime sunt injectaţi, ambele derivate din rolul declarat cu \`defineApplicationRole()"; cea implicită este îngustată și mai mult la ceea ce persoana declanșatoare poate face ori de câte ori cineva se află în spatele rulării.
 
-## Ciclul de viață al aplicației
+## Ciclul de viață al aplicației {#app-lifecycle}
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -95,7 +95,7 @@ your-app/
 * **`douăzeci de aplicații construite`** — compilează TypeScript, împachetează funcțiile logice și componentele frontale cu esbuild, și produce un manifest.
 * **Hook-uri pre/post-instalare și dezinstalare** — funcții opționale care rulează în timpul instalării sau chiar înainte de eliminare. Vezi [Install Hooks](/ro/developers/extend/apps/config/install-hooks) pentru detalii.
 
-## Pașii următori
+## Pașii următori {#next-steps}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ro/developers/extend/apps/config/overview" img="/images/documentation/section-overview-icons-v1/apps-config.svg">

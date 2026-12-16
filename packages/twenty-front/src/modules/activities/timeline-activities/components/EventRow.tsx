@@ -168,10 +168,10 @@ export const EventRow = ({
     allowRequestsToTwentyIcons,
   });
 
-  const authorFullName = getTimelineActivityAuthorFullName(
+  const authorFullName = getTimelineActivityAuthorFullName({
     event,
     currentWorkspaceMember,
-  );
+  });
 
   return (
     <>

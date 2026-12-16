@@ -32,16 +32,17 @@ export class DeleteViewTool extends BaseTool<typeof deleteViewInputSchema> {
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof deleteViewInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableViewOrThrow({
       viewId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const view = await this.viewService.deleteOne({
       deleteViewInput: { id: input.id },
       workspaceId,
+      authContext,
     });
 
     return {

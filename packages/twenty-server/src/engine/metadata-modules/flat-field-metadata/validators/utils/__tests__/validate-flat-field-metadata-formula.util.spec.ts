@@ -41,7 +41,6 @@ const buildValidateFormulaArguments = ({
   },
   universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
   universalFlatFieldMetadataMaps: FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
-  isFormulaFieldEnabled: true,
   ...overrides,
 });
 
@@ -166,57 +165,12 @@ describe('validateFlatFieldMetadataFormula', () => {
       expect(
         validate({
           flatFieldMetadataToValidate: { formula, isUnique: true },
-          isFormulaFieldEnabled: false,
         }),
       ).toEqual([]);
     },
   );
 
-  it('should refuse a new or changed formula when the feature is not enabled', () => {
-    expect(
-      validate({
-        flatFieldMetadataToValidate: {},
-        isFormulaFieldEnabled: false,
-      }),
-    ).toEqual([
-      { message: 'Formula fields are not enabled for this workspace' },
-    ]);
-    expect(
-      validate({
-        flatFieldMetadataToValidate: {},
-        existingFormula: { expression: 'price * 0.1' },
-        isFormulaFieldEnabled: false,
-      }),
-    ).toEqual([
-      { message: 'Formula fields are not enabled for this workspace' },
-    ]);
-  });
-
-  it('should refuse a formula whose evaluation alone changed when the feature is not enabled', () => {
-    expect(
-      validate({
-        flatFieldMetadataToValidate: {
-          formula: { expression: 'price * 0.2', evaluation: 'STORED' },
-        },
-        existingFormula: { expression: 'price * 0.2' },
-        isFormulaFieldEnabled: false,
-      }),
-    ).toEqual([
-      { message: 'Formula fields are not enabled for this workspace' },
-    ]);
-  });
-
-  it('should let an unchanged formula through when the feature is not enabled', () => {
-    expect(
-      validate({
-        flatFieldMetadataToValidate: {},
-        existingFormula: { expression: 'price * 0.2' },
-        isFormulaFieldEnabled: false,
-      }),
-    ).toEqual([]);
-  });
-
-  it('should let a formula through unchanged when the feature is not enabled, once converted to a tree', () => {
+  it('should accept an existing text formula converted to a tree', () => {
     expect(
       validate({
         flatFieldMetadataToValidate: {
@@ -233,7 +187,6 @@ describe('validateFlatFieldMetadataFormula', () => {
           },
         },
         existingFormula: { expression: 'price*0.2' },
-        isFormulaFieldEnabled: false,
       }),
     ).toEqual([]);
   });
@@ -312,7 +265,7 @@ describe('validateFlatFieldMetadataFormula', () => {
     ]);
   });
 
-  it('should refuse a changed currency code expression when the feature is not enabled', () => {
+  it('should accept a changed currency code expression', () => {
     expect(
       validate({
         flatFieldMetadataToValidate: {
@@ -326,11 +279,8 @@ describe('validateFlatFieldMetadataFormula', () => {
           expression: 'price',
           currencyCodeExpression: '"USD"',
         },
-        isFormulaFieldEnabled: false,
       }),
-    ).toEqual([
-      { message: 'Formula fields are not enabled for this workspace' },
-    ]);
+    ).toEqual([]);
   });
 
   it('should refuse a formula without expression', () => {

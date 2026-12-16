@@ -5,7 +5,7 @@ description: Jak aplikace Twenty fungují — model entit, sandboxing a životn�
 
 Aplikace Twenty jsou balíčky TypeScriptu, které rozšiřují váš pracovní prostor o vlastní objekty, logiku, komponenty UI a funkce AI. Běží na platformě Twenty s plnou izolací (sandboxingem) a řízením oprávnění.
 
-## Jak aplikace fungují
+## Jak aplikace fungují {#how-apps-work}
 
 Aplikace je kolekce **entit** deklarovaných pomocí funkcí `defineEntity()` z balíčku `twenty-sdk`. SDK tyto deklarace detekuje pomocí analýzy AST při sestavení a vytváří **manifest** — úplný popis toho, co vaše aplikace přidává do pracovního prostoru. Tyto funkce validují vaši konfiguraci v době sestavení a poskytují automatické doplňování v IDE a typovou bezpečnost.
 
@@ -31,7 +31,7 @@ your-app/
   **Uspořádání souborů je na vás.**  Detekce entit je založená na AST — SDK najde volání `export default defineEntity(...)` bez ohledu na to, kde se soubor nachází. Výše uvedená struktura složek je konvence, nikoli požadavek.
 </Note>
 
-## Typy entit
+## Typy entit {#entity-types}
 
 | Entita                        | Účel                                                                                      | Dokumentace                                                                                                        |
 | ----------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -51,13 +51,13 @@ your-app/
 | **Sdílené závislosti**        | Závislosti sdílené frontendovými komponentami aplikace, definované v souboru package.json | [Sdílené závislosti](/cs/developers/extend/apps/layout/front-components#sharing-dependencies-across-front-components) |
 | **Položka příkazové nabídky** | Rychlé akce a položky Cmd+K                                                               | [Command Menu Items](/cs/developers/extend/apps/layout/command-menu-items)                                            |
 
-## Izolace (sandboxing)
+## Izolace (sandboxing) {#sandboxing}
 
 * **Logické funkce** běží v izolovaných procesech Node.js na serveru. K datům přistupují pouze prostřednictvím typovaného klienta API, který vystupuje buď jako osoba, jež spuštění vyvolala, nebo jako samotná aplikace. Viz [čí přístup volání používá](/cs/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses).
 * **Frontendové komponenty** běží ve Web Workerech s využitím Remote DOM — jsou oddělené od hlavní stránky, ale vykreslují nativní prvky DOM (nikoli iframy). Komunikují s Twenty prostřednictvím hostitelského API pro předávání zpráv.
 * **Oprávnění** jsou vynucována na úrovni API. Vkládají se dva tokeny běhového prostředí, oba odvozené z role deklarované pomocí `defineApplicationRole()`; výchozí token je dále omezen na to, co může provést osoba, která spuštění vyvolala, kdykoli za spuštěním stojí nějaká osoba.
 
-## Životní cyklus aplikace
+## Životní cyklus aplikace {#app-lifecycle}
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -80,7 +80,7 @@ your-app/
 * **`yarn twenty dev:build`** — zkompiluje TypeScript, zabalí logické funkce a frontendové komponenty pomocí esbuild a vytvoří manifest.
 * **Pre/post-install a odinstalační hooky** — volitelné funkce, které běží během instalace nebo těsně před odinstalací. Podrobnosti viz [Install Hooks](/cs/developers/extend/apps/config/install-hooks).
 
-## Další kroky
+## Další kroky {#next-steps}
 
 <CardGroup cols={2}>
   <Card title="Konfigurace" icon="tools" href="/cs/developers/extend/apps/config/overview">

@@ -19,16 +19,26 @@ describe('getMcpToolAnnotations', () => {
     });
   });
 
-  it('should not flag a plain write tool as destructive', () => {
+  it('should mark a plain write tool as closed world and not destructive', () => {
     expect(getMcpToolAnnotations({})).toEqual({
       readOnlyHint: false,
-      openWorldHint: true,
+      openWorldHint: false,
       destructiveHint: false,
     });
   });
 
   it('should flag a tool that overwrites or deletes data as destructive', () => {
     expect(getMcpToolAnnotations({ isDestructive: true })).toEqual({
+      readOnlyHint: false,
+      openWorldHint: false,
+      destructiveHint: true,
+    });
+  });
+
+  it('should mark a tool with an irreversible effect outside the workspace as open world and destructive', () => {
+    expect(
+      getMcpToolAnnotations({ isDestructive: true, isOpenWorld: true }),
+    ).toEqual({
       readOnlyHint: false,
       openWorldHint: true,
       destructiveHint: true,

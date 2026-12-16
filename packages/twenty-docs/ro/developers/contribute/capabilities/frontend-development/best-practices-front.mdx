@@ -5,11 +5,11 @@ description: Cele mai bune practici care trebuie urmate atunci când se lucreaz�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Managementul stării
+## Managementul stării {#state-management}
 
 React și Jotai se ocupă de managementul stării în cod.
 
-### Folosiți atomi Jotai pentru a stoca starea
+### Folosiți atomi Jotai pentru a stoca starea {#use-jotai-atoms-to-store-state}
 
 Este o bună practică să creezi atâția atomi câți ai nevoie pentru a-ți stoca starea.
 
@@ -42,7 +42,7 @@ export const MyComponent = () => {
 }
 ```
 
-### Nu folosiți `useRef` pentru a stoca starea
+### Nu folosiți `useRef` pentru a stoca starea {#do-not-use-useref-to-store-state}
 
 Evitați utilizarea `useRef` pentru a stoca starea.
 
@@ -50,7 +50,7 @@ Dacă doriți să stocați starea, ar trebui să folosiți `useState` sau atomii
 
 Vezi [cum să gestionezi re-randările](#managing-re-renders) dacă ți se pare că ai nevoie de `useRef` pentru a preveni apariția unor re-randări.
 
-## Gestionarea re-randărilor
+## Gestionarea re-randărilor {#managing-re-renders}
 
 Re-render-urile pot fi greu de gestionat în React.
 
@@ -58,7 +58,7 @@ Aici sunt câteva reguli de urmat pentru a evita re-render-urile inutile.
 
 Ține minte că poți **întotdeauna** evita re-randările înțelegând cauza lor.
 
-### Lucrați la nivelul rădăcinii
+### Lucrați la nivelul rădăcinii {#work-at-the-root-level}
 
 Evitarea re-randărilor în funcționalități noi este acum ușoară prin eliminarea lor de la rădăcină.
 
@@ -66,7 +66,7 @@ Componenta secundară `PageChangeEffect` conține doar un `useEffect` ce deține
 
 În acest fel știți că există doar un loc care poate declanșa un re-render.
 
-### Gândiți-vă de două ori înainte de a adăuga `useEffect` în baza de cod
+### Gândiți-vă de două ori înainte de a adăuga `useEffect` în baza de cod {#always-think-twice-before-adding-useeffect-in-your-codebase}
 
 Re-render-urile sunt adesea cauzate de `useEffect` inutile.
 
@@ -76,7 +76,7 @@ Vă va fi, în general, ușor să mutați logica într-o funcție `handleClick` 
 
 De asemenea, le puteți găsi în biblioteci precum Apollo: `onCompleted`, `onError`, etc.
 
-### Folosiți o componentă adiacentă pentru a extrage `useEffect` sau logica de interogare de date
+### Folosiți o componentă adiacentă pentru a extrage `useEffect` sau logica de interogare de date {#use-a-sibling-component-to-extract-useeffect-or-data-fetching-logic}
 
 Dacă simțiți nevoia să adăugați un `useEffect` în componenta rădăcină, ar trebui să luați în considerare extragerea sa într-o componentă secundară.
 
@@ -133,7 +133,7 @@ export const App = () => (
 );
 ```
 
-### Folosiți stări de familie de atomi și selectoare
+### Folosiți stări de familie de atomi și selectoare {#use-atom-family-states-and-selectors}
 
 Stările de familie de atomi și selectoarele sunt o metodă excelentă de a evita re-randările.
 
@@ -143,7 +143,7 @@ Sunt utile când trebuie să stocați o listă de elemente.
 
 Evitați utilizarea `React.memo()` deoarece nu rezolvă cauza re-render-ului, ci întrerupe lanțul re-render, ceea ce poate duce la comportamente neașteptate și face codul foarte greu de refactorizat.
 
-### Limitați utilizarea `useCallback` sau `useMemo`
+### Limitați utilizarea `useCallback` sau `useMemo` {#limit-usecallback-or-usememo-usage}
 
 Acestea sunt adesea inutile și vor face codul mai greu de citit și menținut pentru un câștig în performanță care nu este sesizabil.
 
@@ -161,13 +161,13 @@ Instrucțiunile `console.log` sunt valoroase în timpul dezvoltării, oferind in
 
 Asigurați-vă că eliminați toate `console.logs`-urile înainte de a trimite codul în producție.
 
-## Denumiri
+## Denumiri {#naming}
 
-### Denumire de variabilă
+### Denumire de variabilă {#variable-naming}
 
 Denumirile variabilelor trebuie să descrie cu precizie scopul sau funcția variabilei.
 
-#### Problema cu denumirile generice
+#### Problema cu denumirile generice {#the-issue-with-generic-names}
 
 Denumirile generice în programare nu sunt ideale deoarece nu au specificitate, ducând la ambiguitate și la reducerea lizibilității codului. Astfel de denumiri nu reușesc să transmită scopul variabilei sau funcției, ceea ce îngreunează înțelegerea intenției codului de către dezvoltatori fără o investigație mai profundă. Acest lucru poate duce la creșterea timpului de depanare, la o mai mare susceptibilitate la erori și dificultăți în întreținere și colaborare. Între timp, denumirile descriptive fac codul auto-explicativ și mai ușor de navigat, îmbunătățind calitatea codului și productivitatea dezvoltatorilor.
 
@@ -182,11 +182,11 @@ const [value, setValue] = useState('');
 const [email, setEmail] = useState('');
 ```
 
-#### Câteva cuvinte de evitat în denumirile de variabile
+#### Câteva cuvinte de evitat în denumirile de variabile {#some-words-to-avoid-in-variable-names}
 
 * dummy
 
-### Handlere de evenimente
+### Handlere de evenimente {#event-handlers}
 
 Numele handlerelor de evenimente ar trebui să înceapă cu `handle`, în timp ce `on` este un prefix folosit pentru a denumi evenimentele în prop-urile componentelor.
 
@@ -204,7 +204,7 @@ const handleEmailChange = (val: string) => {
 };
 ```
 
-## Props opționale
+## Props opționale {#optional-props}
 
 Evitați să transmiteți valoarea implicită pentru un props opțional.
 
@@ -235,7 +235,7 @@ const Form = () => <EmailField value="username@email.com" disabled={false} />;
 const Form = () => <EmailField value="username@email.com" />;
 ```
 
-## Componentă ca props
+## Componentă ca props {#component-as-props}
 
 Încercați, pe cât posibil, să transmiteți componente neinstanțiate ca props, astfel încât copiii să poată decide singuri de ce props au nevoie să transmită.
 
@@ -258,7 +258,7 @@ const MyComponent = ({ MyIcon }: { MyIcon: IconComponent }) => {
 
 Pentru ca React să înțeleagă că componenta este o componentă, trebuie să folosești PascalCase, pentru a o instanția ulterior cu `<MyIcon>`
 
-## Prop Drilling: Păstrați-l Minimal
+## Prop Drilling: Păstrați-l Minimal {#prop-drilling-keep-it-minimal}
 
 Prop drilling, în contextul React, se referă la practica de a transmite variabile de stare și setatorii acestora prin multe straturi de componente, chiar dacă componentele intermediare nu le folosesc. Deși uneori necesar, prop drilling excesiv poate duce la:
 
@@ -270,7 +270,7 @@ Prop drilling, în contextul React, se referă la practica de a transmite variab
 
 Dacă simțiți că folosiți prea mult prop drilling, consultați [cele mai bune practici de gestionare a stării](#state-management).
 
-## Importuri
+## Importuri {#imports}
 
 Când importați, optați pentru pseudonimele desemnate în loc să specificați căi complete sau relative.
 
@@ -304,7 +304,7 @@ import { CatalogDecorator } from '~/testing/decorators/CatalogDecorator';
 import { ComponentDecorator } from 'twenty-ui/testing';
 ```
 
-## Validarea Schemelor
+## Validarea Schemelor {#schema-validation}
 
 [Zod](https://github.com/colinhacks/zod) este validatorul de scheme pentru obiectele netipizate:
 
@@ -324,7 +324,7 @@ const validationSchema = z
 type Form = z.infer<typeof validationSchema>;
 ```
 
-## Schimbări Majore
+## Schimbări Majore {#breaking-changes}
 
 Efectuați întotdeauna teste manuale temeinice înainte de a continua pentru a garanta că modificările nu au cauzat întreruperi în altă parte, având în vedere că testele nu au fost încă integrate extensiv.
 

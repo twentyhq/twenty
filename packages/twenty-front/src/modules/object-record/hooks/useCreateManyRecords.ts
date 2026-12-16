@@ -98,7 +98,7 @@ export const useCreateManyRecords = <
   }: createManyRecordsProps) => {
     const sanitizedCreateManyRecordsInput: PartialObjectRecordWithOptionalId[] =
       [];
-    const shouldPerformPreOptimisticEffect = upsert !== true;
+    const shouldPerformPreOptimisticEffect = !upsert;
     const recordOptimisticRecordsInput: PartialObjectRecordWithId[] = [];
     recordsToCreate.forEach((recordToCreate) => {
       const idForCreation = shouldPerformPreOptimisticEffect

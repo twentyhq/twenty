@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ShortcutReference from '/snippets/ui/generated/typography/shortcut.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Importa `Shortcut` y `formatShortcut` desde `twenty-ui/primitives/typography`. Ambos comparten el mismo modelo, símbolos y separadores. Registra atajos en tu aplicación. `Shortcut` solo da formato a la indicación; no registra acciones del teclado. Los atributos nativos, controladores de eventos, estilos, nombres de clase y refs se dirigen a su span externo. `ShortcutProps` y `ShortcutFormatOptions` son tipos públicos.
 
 <StoryEmbed storyId="ui-typography-shortcut--display" title="Presentaciones de atajos" height={90} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { Shortcut } from 'twenty-ui/primitives/typography';
@@ -22,7 +22,7 @@ import { Shortcut } from 'twenty-ui/primitives/typography';
 export const SearchShortcut = () => <Shortcut shortcut={['Mod', 'K']} />;
 ```
 
-## Combinaciones y secuencias
+## Combinaciones y secuencias {#combinations-and-sequences}
 
 ```tsx
 import { Shortcut, formatShortcut } from 'twenty-ui/primitives/typography';
@@ -55,13 +55,13 @@ Usa `sequenceJoinLabel` para texto de unión localizado. `combinationSeparator` 
 
 Los símbolos de teclas tienen nombres accesibles legibles. Use `accessibleKeyLabels` para localizar los nombres de teclas individuales en la salida del lector de pantalla. Proporcione `aria-label` o `aria-labelledby` para un nombre localizado de todo el atajo, o `aria-hidden` para una indicación decorativa. Los botones conservan los nombres de sus acciones y ocultan sus indicaciones decorativas en dispositivos móviles. Las filas de menú y lista mantienen visibles sus indicaciones.
 
-## Apariencia
+## Apariencia {#appearance}
 
 Usa `keys` para teclas individuales, `text` para una indicación en línea o `button` para la indicación compacta dentro de una acción. Estas variantes solo cambian la presentación.
 
 <StoryEmbed storyId="ui-typography-shortcut--catalog" title="Variantes de apariencia de los atajos de teclado" height={160} />
 
-## Migración
+## Migración {#migration}
 
 | Propiedad anterior                                               | Reemplazo                                                     |
 | ---------------------------------------------------------------- | ------------------------------------------------------------- |

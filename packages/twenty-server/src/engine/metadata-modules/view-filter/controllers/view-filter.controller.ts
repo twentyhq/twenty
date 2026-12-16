@@ -15,6 +15,8 @@ import {
 import { ApiPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { parseMetadataRestPagination } from 'src/engine/api/rest/metadata/utils/parse-metadata-rest-pagination.util';
 import { type AuthenticatedRequest } from 'src/engine/api/rest/types/authenticated-request.type';
@@ -80,10 +82,12 @@ export class ViewFilterController {
   async create(
     @Body() input: CreateViewFilterInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterDTO> {
     return await this.viewFilterService.createOne({
       createViewFilterInput: input,
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -93,6 +97,7 @@ export class ViewFilterController {
     @Param('id') id: string,
     @Body() input: UpdateViewFilterInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterDTO> {
     const updateInput: UpdateViewFilterInput = {
       id,
@@ -102,6 +107,7 @@ export class ViewFilterController {
     return await this.viewFilterService.updateOne({
       updateViewFilterInput: updateInput,
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -110,10 +116,12 @@ export class ViewFilterController {
   async delete(
     @Param('id') id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<{ success: boolean }> {
     const deletedViewFilter = await this.viewFilterService.deleteOne({
       deleteViewFilterInput: { id },
       workspaceId: workspace.id,
+      authContext,
     });
 
     return { success: isDefined(deletedViewFilter) };

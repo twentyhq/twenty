@@ -10,7 +10,7 @@ description: Nesneleri çift yönlü MANY_TO_ONE / ONE_TO_MANY ilişkilerle birb
 | `MANY_TO_ONE` | Bu nesnenin birçok kaydı, hedefin bir kaydını işaret eder | Evet (`joinColumnName`) |
 | `ONE_TO_MANY` | Bu nesnenin bir kaydı, hedefin birçok kaydına sahiptir    | Hayır (ters taraf)      |
 
-## İlişkiler nasıl çalışır
+## İlişkiler nasıl çalışır {#how-relations-work}
 
 Her ilişki, birbirine referans veren iki alan gerektirir:
 
@@ -19,7 +19,7 @@ Her ilişki, birbirine referans veren iki alan gerektirir:
 
 Her iki alan da `FieldType.RELATION` kullanır ve `relationTargetFieldMetadataUniversalIdentifier` aracılığıyla birbirine karşılıklı referans verir.
 
-## Örnek: Posta Kartı'nın birçok Alıcısı vardır
+## Örnek: Posta Kartı'nın birçok Alıcısı vardır {#example-post-card-has-many-recipients}
 
 Bir `PostCard` birçok `PostCardRecipient` kaydına gönderilebilir. Her alıcı tam olarak bir posta kartına aittir.
 
@@ -83,7 +83,7 @@ export default defineField({
 **Döngüsel içe aktarmalar:** Her iki ilişki alanı da birbirlerinin `universalIdentifier` değerine referans verir. Döngüsel içe aktarma sorunlarından kaçınmak için, alan kimliklerinizi her dosyadan adlandırılmış sabitler olarak dışa aktarın ve diğerinde içe aktarın. Derleme sistemi bunları derleme zamanında çözer.
 </Note>
 
-## Bağlantı ilişkileri
+## Bağlantı ilişkileri {#junction-relations}
 
 Bir bağlantı nesnesi, bir kaynak kaydını bir veya daha fazla hedef kayda bağlar. Örneğin, `PostCardRecipient` hem bir `postCard` ilişkisini hem de bir `recipient` ilişkisini tutabilir. Kaynak nesnenin `ONE_TO_MANY` alanında, `junctionTargetFieldUniversalIdentifier` değerini bağlantı nesnesinde hedefi işaret eden ilişki alanına ayarlayın:
 
@@ -106,7 +106,7 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID`, bağlantı nesnesindeki bir `MANY_TO_ONE` veya morph ilişkisini tanımlamalıdır. [zaman çizelgesi etkinliği yayılımı](/tr/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events) gibi bir özellik bağlantı nesnesinden geçtiğinde, Twenty'ye hangi ilişkili kaydın hedef olduğunu bildirir.
 
-## Standart nesnelerle ilişkilendirme
+## Standart nesnelerle ilişkilendirme {#relating-to-standard-objects}
 
 Yerleşik bir Twenty nesnesiyle (Person, Company, vb.) ilişki oluşturmak için `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS` kullanın:
 
@@ -142,7 +142,7 @@ export default defineField({
 });
 ```
 
-## İlişki alanı özellikleri
+## İlişki alanı özellikleri {#relation-field-properties}
 
 | Özellik                                                    | Zorunlu                               | Açıklama                                                                                     |
 | ---------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -154,7 +154,7 @@ export default defineField({
 | `universalSettings.joinColumnName`                         | Yalnızca MANY_TO_ONE                  | Yabancı anahtar için veritabanı sütun adı (örn. `postCardId`)                                |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Yalnızca bağlantı nesnesi ONE_TO_MANY | Yayılım hedefini işaret eden bağlantı nesnesindeki ilişki alanı                              |
 
-## Satır içi ilişki alanları
+## Satır içi ilişki alanları {#inline-relation-fields}
 
 Bir ilişkiyi doğrudan [`defineObject`](/tr/developers/extend/apps/data/objects) içinde de tanımlayabilirsiniz. Satır içi olduğunda, `objectUniversalIdentifier`'ı atlayın — üst nesneden devralınır:
 

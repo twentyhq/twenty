@@ -3,25 +3,25 @@ title: Exécutions de workflows
 description: Surveiller et gérer les exécutions de flux de travail.
 ---
 
-## À propos des Exécutions
+## À propos des Exécutions {#about-runs}
 
 Une **Exécution** est un enregistrement de l'exécution du flux de travail. Chaque fois qu'un flux de travail est déclenché — qu'il s'agisse d'un événement d'enregistrement, d'une planification, d'une action manuelle ou d'un webhook — une nouvelle exécution est créée.
 
-## Visualisation des exécutions
+## Visualisation des exécutions {#viewing-runs}
 
-### Depuis l'éditeur de flux de travail
+### Depuis l'éditeur de flux de travail {#from-the-workflow-editor}
 
 1. Ouvrez le flux de travail que vous souhaitez surveiller
 2. Cliquez sur le panneau **Exécutions** à droite
 3. Affichez une liste des exécutions récentes avec leur statut
 
-### Depuis la vue Exécutions de flux de travail
+### Depuis la vue Exécutions de flux de travail {#from-the-workflow-runs-view}
 
 1. Accédez à **Exécutions de flux de travail** dans la barre latérale
 2. Affichez les exécutions dans l'ensemble des flux de travail
 3. Filtrez par statut, flux de travail ou date
 
-## Statuts des exécutions
+## Statuts des exécutions {#run-statuses}
 
 | Statut                 | Description                                                                                                |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -30,7 +30,7 @@ Une **Exécution** est un enregistrement de l'exécution du flux de travail. Cha
 | **Échec**              | Le flux de travail a rencontré une erreur et s'est arrêté                                                  |
 | **En attente**         | Le flux de travail est en pause (par exemple, en attente d'une action Delay ou de l'envoi d'un formulaire) |
 
-## Détails de l'exécution
+## Détails de l'exécution {#run-details}
 
 Cliquez sur une exécution pour voir :
 
@@ -41,7 +41,7 @@ Cliquez sur une exécution pour voir :
 * **Résultats des étapes** : Données renvoyées par chaque étape
 * **Messages d'erreur** : Si l'exécution a échoué, ce qui s'est mal passé
 
-## Exécution étape par étape
+## Exécution étape par étape {#step-by-step-execution}
 
 Chaque exécution montre la progression au sein de votre flux de travail :
 
@@ -50,7 +50,7 @@ Chaque exécution montre la progression au sein de votre flux de travail :
 3. Afficher les données transmises entre les étapes
 4. Déboguez les problèmes en examinant les entrées et sorties des étapes
 
-## Gestion des erreurs
+## Gestion des erreurs {#error-handling}
 
 Lorsqu'une exécution échoue :
 
@@ -65,7 +65,7 @@ Problèmes courants:
 * Erreurs de l'API externe
 * Problèmes d'autorisation
 
-## Ré-exécution des Workflows
+## Ré-exécution des Workflows {#re-running-workflows}
 
 Si un run échoue, vous pouvez:
 
@@ -73,20 +73,20 @@ Si un run échoue, vous pouvez:
 * Pour les flux de travail manuels, déclenchez à nouveau avec les mêmes données ou mises à jour
 * Examinez la logique du workflow pour éviter les échecs futurs
 
-## Conseils de performance
+## Conseils de performance {#performance-tips}
 
-### Gestion de l'historique des courses
+### Gestion de l'historique des courses {#managing-run-history}
 
 * Les courses sont conservées pour référence historique
 * Les exécutions très anciennes peuvent être archivées automatiquement
 * Exporter les données d'exécution si vous avez besoin de conserver les enregistrements
 
-### Suivi des meilleures pratiques
+### Suivi des meilleures pratiques {#monitoring-best-practices}
 
 * Vérifier les exécutions régulières après l'activation des nouveaux workflows
 * La revue a échoué pour identifier les patrons
 
-## Articles connexes
+## Articles connexes {#related}
 
 * [Déclencheurs de workflows](/fr/user-guide/workflows/capabilities/workflow-triggers)
 * [Actions de workflows](/fr/user-guide/workflows/capabilities/workflow-actions)

@@ -123,7 +123,7 @@ export class ParticipantTargetReconciliationService {
     transactionScope?: WorkspaceTransactionScope;
   }): Promise<void> {
     for (const calendarEventIdChunk of chunk(
-      [...new Set(calendarEventIds)],
+      [...new Set(calendarEventIds)].sort(),
       QUERY_MAX_RECORDS,
     )) {
       const participantRepository =
@@ -208,7 +208,7 @@ export class ParticipantTargetReconciliationService {
     );
 
     for (const messageThreadIdChunk of chunk(
-      [...new Set(messageThreadIds)],
+      [...new Set(messageThreadIds)].sort(),
       QUERY_MAX_RECORDS,
     )) {
       const threadMessages = await messageRepository.find({

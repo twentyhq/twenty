@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ImageInputReference from '/snippets/ui/generated/components/input/image-input.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `ImageInput` combină o previzualizare a imaginii, un selector nativ de fișiere și acțiuni de încărcare, eliminare sau anulare. `onFileSelect` se declanșează atunci când este selectat un fișier. Aplicația dvs. validează și încarcă fișierul, gestionează progresul și anularea încărcării și furnizează URL-ul previzualizării prin `src`.
 
 <StoryEmbed storyId="ui-input-imageinput--display" title="Alege, previzualizează și elimină o imagine" height={140} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -52,7 +52,7 @@ export const WorkspaceImage = () => {
 
 Exemplul păstrează previzualizarea curentă în timp ce citește un înlocuitor și ignoră citirile din selecțiile eliminate sau înlocuite.
 
-## Selectare și previzualizare
+## Selectare și previzualizare {#selection-and-preview}
 
 Previzualizarea și butonul Încărcare deschid același selector nativ de fișiere. `onFileSelect` primește obiectul `File` selectat; acesta nu începe singur o încărcare. Anularea sau revenirea cu o selecție goală lasă imaginea curentă neschimbată. Câmpul de introducere a fișierului se golește după selecție, astfel încât același fișier poate fi selectat din nou, iar obiectul `File` din callback rămâne utilizabil.
 
@@ -62,7 +62,7 @@ Componentele Front acceptă selecția nativă și conținutul `File` ușor de ci
 
 O imagine goală sau nereușită afișează un substituent. Modificarea `src` reîncearcă previzualizarea, inclusiv după ce încărcarea unei imagini anterioare a eșuat. Eliminarea apelează `onRemove`; actualizați `src` după ce aplicația dvs. elimină imaginea. Aplicația gestionează URL-urile locale de previzualizare și revocă URL-urile de obiect create de worker atunci când acestea nu mai sunt necesare. Rendererul gestionează curățarea URL-urilor de previzualizare ale gazdei sale.
 
-## Proprietăți pentru rădăcină și câmpul de introducere a fișierului
+## Proprietăți pentru rădăcină și câmpul de introducere a fișierului {#root-and-file-input-props}
 
 `className`, `style` și `ref` se aplică div-ului rădăcină. Referința implicită a rădăcinii primește un `HTMLDivElement`; utilizați `inputRef` pentru câmpul ascuns de introducere a fișierului. Utilizați `render={<div ... />}` pentru a furniza atribute native ale rădăcinii sau gestionare de evenimente. Păstrați acea rădăcină ca neinteractivă, deoarece modulul conține deja butoane. `dir` se aplică atât rădăcinii, cât și câmpului de introducere a fișierului; utilizați `dir="rtl"` pentru aspectul de la dreapta la stânga.
 
@@ -72,7 +72,7 @@ Validarea nativă `required` vede în continuare un câmp de introducere gol dup
 
 `onChange` primește evenimentul nativ de modificare cât timp câmpul de introducere încă conține fișierul selectat. Câmpul de introducere se resetează apoi înainte de declanșarea `onFileSelect`. Proprietățile evenimentelor native urmează contractul de câmp de introducere al React. `onAbort` este acțiunea de anulare a încărcării.
 
-## Stări de încărcare și dezactivare
+## Stări de încărcare și dezactivare {#uploading-and-disabled-states}
 
 `isUploading` marchează rădăcina ca ocupată și face indisponibile selectarea și eliminarea. Controalele care erau disponibile rămân focalizabile, astfel încât focalizarea de la tastatură să nu se piardă când începe o încărcare. Furnizați `onAbort` pentru a înlocui Încărcare cu Anulare în timpul unei încărcări. Anularea funcționează înainte de existența primului URL al imaginii. Aplicația gestionează anularea și setează `isUploading` înapoi la `false` când încărcarea se încheie.
 
@@ -80,7 +80,7 @@ Validarea nativă `required` vede în continuare un câmp de introducere gol dup
 
 <StoryEmbed storyId="ui-input-imageinput--uploading" title="Încărcare de imagine cu o acțiune de anulare" height={140} />
 
-## Etichete, instrucțiuni și erori
+## Etichete, instrucțiuni și erori {#labels-instructions-and-errors}
 
 Furnizați șiruri localizate pentru `uploadLabel`, `removeLabel` și `abortLabel`. Acestea au implicit valorile `Upload`, `Remove` și `Abort`. Eticheta de încărcare denumește și butonul de previzualizare, precum și câmpul ascuns de introducere a fișierului. Atributele native de accesibilitate pot furniza un nume diferit pentru câmpul de introducere a fișierului. `aria-describedby` descrie și butoanele de selecție și se combină cu textul ajutător și textul de eroare ale aplicației.
 
@@ -88,7 +88,7 @@ Furnizați șiruri localizate pentru `uploadLabel`, `removeLabel` și `abortLabe
 
 <StoryEmbed storyId="ui-input-imageinput--with-error" title="Intrare pentru imagine cu instrucțiuni și o eroare" height={160} />
 
-## Migrare
+## Migrare {#migration}
 
 Înlocuiți `onUpload` cu `onFileSelect`. Păstrați `accept` ca proprietate de nivel superior. Callback-ul primește în continuare un `File`; păstrați codul existent de validare și încărcare în aplicația dvs.
 
@@ -102,7 +102,7 @@ export const WorkspaceImageSelector = ({
 }) => <ImageInput onFileSelect={uploadImage} accept="image/png, image/jpeg" />;
 ```
 
-## Proprietăți
+## Proprietăți {#props}
 
 <ImageInputReference />
 

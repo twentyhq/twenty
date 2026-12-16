@@ -3,7 +3,6 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { SLACK_ASSISTANT_AGENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { SLACK_ACCESS_DENIED_TEXT_BY_REASON } from 'src/logic-functions/constants/slack-access-denied-text-by-reason';
 import { SLACK_ACCESS_UNVERIFIABLE_ERROR } from 'src/logic-functions/constants/slack-access-unverifiable-error';
 import { SLACK_ASSISTANT_AGENT_BUDGET_SECONDS } from 'src/logic-functions/constants/slack-assistant-agent-budget-seconds';
 import { SLACK_ASSISTANT_EMPTY_RESPONSE_ERROR } from 'src/logic-functions/constants/slack-assistant-empty-response-error';
@@ -12,6 +11,8 @@ import { claimSlackAssistantRequest } from 'src/logic-functions/data/claim-slack
 import { updateSlackAssistantRequest } from 'src/logic-functions/data/update-slack-assistant-request';
 import { type SlackAssistantRequestRecord } from 'src/logic-functions/types/slack-assistant-request-record.type';
 import { type SlackPostMessageInput } from 'src/logic-functions/types/slack-post-message-input.type';
+import { buildSlackAccessDeniedText } from 'src/logic-functions/utils/build-slack-access-denied-text';
+import { buildSlackAppSettingsUrl } from 'src/logic-functions/utils/build-slack-app-settings-url';
 import { buildSlackAssistantAnswerBlocks } from 'src/logic-functions/utils/build-slack-assistant-answer-blocks';
 import { buildSlackAssistantMessages } from 'src/logic-functions/utils/build-slack-assistant-messages';
 import { buildSlackAnswerDeliveryFailureMessage } from 'src/logic-functions/utils/build-slack-answer-delivery-failure-message';
@@ -151,8 +152,13 @@ export const slackAssistantWorkerHandler = async (
     if (accessDecision.status === 'DENIED') {
       await stopStatusUpdates();
 
-      const denialText =
-        SLACK_ACCESS_DENIED_TEXT_BY_REASON[accessDecision.reason];
+      const denialText = buildSlackAccessDeniedText({
+        reason: accessDecision.reason,
+        slackAppSettingsUrl: buildSlackAppSettingsUrl({
+          workspaceBaseUrl: workspaceBaseUrls[0],
+          applicationId: process.env.APPLICATION_ID,
+        }),
+      });
 
       const denialDelivery = await sendSlackMessage({
         slackChannelId,

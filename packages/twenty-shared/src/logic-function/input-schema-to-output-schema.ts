@@ -32,7 +32,7 @@ const convertProperty = (
     return { isLeaf: true, type: 'string', label, value: null };
   }
 
-  if (property.type === 'records') {
+  if (property.type === 'records' || property.type === 'files') {
     return { isLeaf: true, type: 'array', label, value: null };
   }
 

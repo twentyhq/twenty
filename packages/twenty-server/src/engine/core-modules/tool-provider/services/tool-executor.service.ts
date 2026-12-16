@@ -96,7 +96,7 @@ export class ToolExecutorService {
 
     // Defense-in-depth: re-verify at dispatch whatever path the descriptor came from.
     if (!(await provider.isAvailable(context))) {
-      return buildToolNotAvailableOutput(descriptor.name);
+      return buildToolNotAvailableOutput({ toolName: descriptor.name });
     }
 
     return provider.execute({ descriptor, args, context });

@@ -2,14 +2,16 @@ import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
 
 import { NAVIGATION_MENU_ITEM_CONTAINER_TYPES } from 'src/engine/metadata-modules/flat-navigation-menu-item/constants/navigation-menu-item-container-types.constant';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
+import { validateNavigationMenuItemConditionalAvailability } from 'src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util';
 import { validateNavigationMenuItemHierarchy } from 'src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util';
 import { validateNavigationMenuItemTypeRequiredProperties } from 'src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util';
 import { NavigationMenuItemExceptionCode } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.exception';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
 import { type UniversalFlatNavigationMenuItem } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-navigation-menu-item.type';
 import { validateFlatEntityCircularDependency } from 'src/engine/workspace-manager/workspace-migration/utils/validate-flat-entity-circular-dependency.util';
@@ -222,6 +224,11 @@ export class FlatNavigationMenuItemValidatorService {
         excludedViewReferenceUniversalIdentifiers:
           buildOptions.excludedViewReferenceUniversalIdentifiers,
       }),
+      ...validateNavigationMenuItemConditionalAvailability({
+        conditionalAvailability: this.getEffectiveNavigationMenuItem(
+          flatNavigationMenuItem,
+        ).conditionalAvailability,
+      }),
     );
 
     if (isDefined(flatNavigationMenuItem.parentUniversalIdentifier)) {
@@ -364,6 +371,25 @@ export class FlatNavigationMenuItemValidatorService {
       }),
     );
 
+    const effectiveConditionalAvailability =
+      this.getEffectiveNavigationMenuItem(
+        toFlatNavigationMenuItem,
+      ).conditionalAvailability;
+
+    if (
+      !fastDeepEqual(
+        this.getEffectiveNavigationMenuItem(fromFlatNavigationMenuItem)
+          .conditionalAvailability,
+        effectiveConditionalAvailability,
+      )
+    ) {
+      validationResult.errors.push(
+        ...validateNavigationMenuItemConditionalAvailability({
+          conditionalAvailability: effectiveConditionalAvailability,
+        }),
+      );
+    }
+
     const parentUniversalIdentifierUpdate =
       flatEntityUpdate.parentUniversalIdentifier;
 
@@ -425,5 +451,14 @@ export class FlatNavigationMenuItemValidatorService {
     );
 
     return validationResult;
+  }
+
+  private getEffectiveNavigationMenuItem(
+    navigationMenuItem: UniversalFlatNavigationMenuItem,
+  ): UniversalFlatNavigationMenuItem {
+    return resolveEffectiveFlatEntity({
+      metadataName: 'navigationMenuItem',
+      flatEntity: navigationMenuItem,
+    });
   }
 }

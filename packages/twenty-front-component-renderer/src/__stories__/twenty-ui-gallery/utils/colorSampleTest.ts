@@ -13,10 +13,10 @@ export const colorSampleTest: TwentyUiGalleryPlayFunction = async (context) => {
   );
   await expect(swatch).toHaveAttribute('data-composed', 'true');
   await expect(swatch).toHaveClass('custom-swatch');
-  await expect(swatch).toHaveStyle({ width: '24px', height: '16px' });
+  await expect(swatch).toHaveStyle({ width: '24px', height: '14px' });
   await expect(canvas.getByRole('img', { name: 'Green' })).toHaveStyle({
-    width: '16px',
-    height: '16px',
+    width: '14px',
+    height: '14px',
     borderRadius: '50%',
   });
   const decorativeSwatch = canvas
@@ -24,8 +24,8 @@ export const colorSampleTest: TwentyUiGalleryPlayFunction = async (context) => {
     .querySelector('[aria-hidden="true"]');
 
   await expect(decorativeSwatch).toHaveStyle({
-    width: '12px',
-    height: '16px',
+    width: '14px',
+    height: '14px',
     borderWidth: '1px',
   });
 };

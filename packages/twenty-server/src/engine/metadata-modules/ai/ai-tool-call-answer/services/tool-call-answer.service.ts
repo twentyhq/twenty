@@ -16,21 +16,21 @@ import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspac
 import { isAwaitingPausingToolOutput } from 'src/engine/metadata-modules/ai/ai-history/utils/is-awaiting-pausing-tool-output.util';
 import { parsePausingToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/parse-pausing-tool-call.util';
 import { readProposedToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-proposed-tool-call-answer.util';
-import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
-import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
-import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
-import { AgentChatStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-streaming.service';
-import { AgentChatThreadLifecycleService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-lifecycle.service';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
+import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
+import { InboxStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-recovery.service';
+import { InboxStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-streaming.service';
+import { InboxThreadLifecycleService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-lifecycle.service';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
-import { AgentChatTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-turn-preflight.service';
-import { AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
+import { InboxTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-turn-preflight.service';
+import { InboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { mapErrorToStreamError } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-reader.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import {
   AiException,
   AiExceptionCode,
@@ -63,22 +63,22 @@ export class ToolCallAnswerService {
   private readonly logger = new Logger(ToolCallAnswerService.name);
 
   constructor(
-    @InjectAgentHistoryRepository('agentChatThread')
-    private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
-    private readonly agentChatService: AgentChatService,
+    @InjectAgentHistoryRepository('inboxThread')
+    private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
+    private readonly inboxService: InboxService,
     private readonly toolCallAnswerRecorderService: ToolCallAnswerRecorderService,
-    private readonly agentChatStreamingService: AgentChatStreamingService,
-    private readonly streamRecoveryService: AgentChatStreamRecoveryService,
-    private readonly threadService: AgentChatThreadService,
-    private readonly actorService: AgentChatActorService,
-    private readonly eventPublisherService: AgentChatEventPublisherService,
+    private readonly inboxStreamingService: InboxStreamingService,
+    private readonly streamRecoveryService: InboxStreamRecoveryService,
+    private readonly threadService: InboxThreadService,
+    private readonly actorService: InboxActorService,
+    private readonly eventPublisherService: InboxEventPublisherService,
     private readonly pendingWakeUpService: PendingWakeUpService,
     private readonly pendingWakeUpOwnerHandlerRegistry: PendingWakeUpOwnerHandlerRegistryService,
     private readonly pendingWakeUpResolverService: PendingWakeUpResolverService,
     private readonly settingPermissionsService: SettingPermissionsService,
-    private readonly turnPreflightService: AgentChatTurnPreflightService,
+    private readonly turnPreflightService: InboxTurnPreflightService,
     private readonly conversationReaderService: AgentConversationReaderService,
-    private readonly threadLifecycleService: AgentChatThreadLifecycleService,
+    private readonly threadLifecycleService: InboxThreadLifecycleService,
     private readonly toolCallCompletionService: ToolCallCompletionService,
     private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
@@ -124,7 +124,7 @@ export class ToolCallAnswerService {
       thread.pendingQuestionMessageId === toolPart.messageId &&
       isAwaitingPausingToolOutput(toolPart.toolOutput);
 
-    await this.assertCanAnswerInChat({
+    const turnApplicationId = await this.assertCanAnswerInChat({
       ...args,
       messageId: toolPart.messageId,
       isStartingChatTurn: !isDefined(wakeUp) && isToolCallPending,
@@ -142,6 +142,18 @@ export class ToolCallAnswerService {
         AiExceptionCode.INVALID_TOOL_CALL_OUTPUT,
       );
     }
+
+    const requestAuthContext = workspaceAuthContextStorage.getStore();
+    const toolCallAnswer = buildToolCallAnswer({
+      output: validation.output,
+      workspaceMemberId: args.workspaceMemberId,
+      workspaceId,
+      requestAuthContext:
+        isDefined(requestAuthContext) && isUserAuthContext(requestAuthContext)
+          ? requestAuthContext
+          : undefined,
+      turnApplicationId,
+    });
 
     await this.streamRecoveryService.reapDeadStream({
       thread,
@@ -217,16 +229,6 @@ export class ToolCallAnswerService {
 
       isLastAnswer = awaitingToolParts.length === 1;
 
-      const requestAuthContext = workspaceAuthContextStorage.getStore();
-      const toolCallAnswer = buildToolCallAnswer({
-        output: validation.output,
-        workspaceMemberId: args.workspaceMemberId,
-        workspaceId,
-        requestAuthContext:
-          isDefined(requestAuthContext) && isUserAuthContext(requestAuthContext)
-            ? requestAuthContext
-            : undefined,
-      });
       const queuedCompletion = pausingToolCall.queue?.toQueuedCompletion(
         validation.output,
       );
@@ -380,13 +382,14 @@ export class ToolCallAnswerService {
         return { streamId: null, turnId: null };
       }
 
-      const turnId = await this.agentChatService.addAnswerTurn({
+      const turnId = await this.inboxService.addAnswerTurn({
         threadId,
         workspaceId,
         workspaceMemberId: args.workspaceMemberId,
+        applicationId: toolCallAnswer.applicationId,
       });
 
-      await this.agentChatStreamingService.enqueueStreamJob({
+      await this.inboxStreamingService.enqueueStreamJob({
         threadId,
         workspaceId,
         userWorkspaceId,
@@ -465,7 +468,7 @@ export class ToolCallAnswerService {
   }: AnswerToolCallArgs & {
     messageId: string;
     isStartingChatTurn: boolean;
-  }): Promise<void> {
+  }): Promise<string | null> {
     await this.assertHasSettingPermission({
       setting: PermissionFlagType.AI,
       userWorkspaceId,
@@ -488,7 +491,7 @@ export class ToolCallAnswerService {
       });
     }
 
-    await this.actorService.authorizeToolCallResolution({
+    return this.actorService.authorizeToolCallResolution({
       workspaceId: workspace.id,
       threadId,
       messageId,

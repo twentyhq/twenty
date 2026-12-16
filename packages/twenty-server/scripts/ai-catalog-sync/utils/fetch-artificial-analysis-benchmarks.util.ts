@@ -160,7 +160,7 @@ export const fetchArtificialAnalysisBenchmarks = async (
       }),
       outputTokensPerSecond: readNested({
         model,
-        path: ['performance', 'median_output_tokens_per_second'],
+        path: ['performance_v3', 'mean_output_tokens_per_second'],
       }),
       costPerTask: readNested({
         model,

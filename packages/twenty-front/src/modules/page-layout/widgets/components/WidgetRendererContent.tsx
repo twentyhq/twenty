@@ -23,6 +23,7 @@ export const WidgetRendererContent = ({
       isEditing={state.isEditing}
       isDragging={state.isDragging}
       isResizing={state.isResizing}
+      isHighlighted={state.isHighlighted}
       showHeader={state.showHeader}
       hasSectionedContent={hasSectionedContent}
       hasAccess={state.hasAccess}

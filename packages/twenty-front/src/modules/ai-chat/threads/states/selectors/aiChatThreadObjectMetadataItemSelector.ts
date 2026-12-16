@@ -9,7 +9,7 @@ export const aiChatThreadObjectMetadataItemSelector =
     key: 'aiChatThreadObjectMetadataItemSelector',
     get: ({ get }) =>
       get(objectMetadataItemFamilySelector, {
-        objectName: StandardObjectNameSingular.AgentChatThread,
+        objectName: StandardObjectNameSingular.InboxThread,
         objectNameType: 'singular',
       }),
   });

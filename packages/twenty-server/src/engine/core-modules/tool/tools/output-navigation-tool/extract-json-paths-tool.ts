@@ -2,10 +2,16 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { FileFolder } from 'twenty-shared/types';
 
+import {
+  FileException,
+  FileExceptionCode,
+} from 'src/engine/core-modules/file/file.exception';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { DEFAULT_EXTRACT_JSON_PATHS_MAX_DEPTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-extract-json-paths-max-depth.constant';
 import { DEFAULT_EXTRACT_JSON_PATHS_MAX_ITEMS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-extract-json-paths-max-items.constant';
+import { EXTRACT_JSON_PATHS_MAX_FILE_BYTES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-file-bytes.constant';
 import { ExtractJsonPathsInputZodSchema } from 'src/engine/core-modules/tool/tools/output-navigation-tool/extract-json-paths-tool.schema';
+import { buildUnresolvedJsonPathsError } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/build-unresolved-json-paths-error.util';
 import {
   extractJsonPath,
   JsonPathError,
@@ -55,8 +61,21 @@ export class ExtractJsonPathsTool implements Tool {
         fileId,
         workspaceId,
         fileFolder: FileFolder.AgentChat,
+        maxSizeInBytes: EXTRACT_JSON_PATHS_MAX_FILE_BYTES,
       });
     } catch (error) {
+      if (
+        error instanceof FileException &&
+        error.code === FileExceptionCode.FILE_TOO_LARGE
+      ) {
+        return {
+          success: false,
+          message: 'Output file is too large',
+          error:
+            'The referenced file is too large to parse. Use search_output or code_interpreter instead.',
+        };
+      }
+
       this.logger.warn(`Failed to read file ${fileId}`, error);
 
       return {
@@ -106,14 +125,17 @@ export class ExtractJsonPathsTool implements Tool {
       }
     });
 
-    const resolvedCount = results.filter(
-      (result): result is { path: string; value: unknown } => 'value' in result,
-    ).length;
+    const unresolvedResults = results.filter(
+      (result): result is Extract<ExtractedPathResult, { error: string }> =>
+        'error' in result,
+    );
+    const resolvedCount = results.length - unresolvedResults.length;
 
     if (resolvedCount === 0) {
       return {
         success: false,
         message: 'Could not resolve any path',
+        error: buildUnresolvedJsonPathsError(unresolvedResults),
         result: { results },
       };
     }

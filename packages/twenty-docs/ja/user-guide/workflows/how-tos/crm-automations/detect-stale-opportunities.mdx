@@ -5,7 +5,7 @@ description: 商談が更新されていない場合にマネージャーに自�
 
 商談が停滞したときにマネージャーにアラートを送信して、パイプラインの健全性を保ちましょう。 このワークフローは、指定した日数の間更新されていない商談をチェックします。
 
-## 問題
+## 問題 {#the-problem}
 
 更新されずに放置された商談は次のような事態を招きます:
 
@@ -13,24 +13,24 @@ description: 商談が更新されていない場合にマネージャーに自�
 * 予測の信頼性低下
 * 収益の損失
 
-## 解決策
+## 解決策 {#the-solution}
 
 停滞した商談を見つけ、マネージャーにメールを送信する定期実行のワークフローを作成します。
 
-## ステップバイステップの設定
+## ステップバイステップの設定 {#step-by-step-setup}
 
-### ステップ 1: ワークフローを作成
+### ステップ 1: ワークフローを作成 {#step-1-create-the-workflow}
 
 1. 「**Settings → Workflows**」に移動
 2. 「**+ New Workflow**」をクリック
 3. 名前を "停滞商談アラート" にします
 
-### ステップ 2: トリガーを設定
+### ステップ 2: トリガーを設定 {#step-2-configure-the-trigger}
 
 1. 「**On a Schedule**」を選択
 2. 毎日実行に設定 (例: 毎朝 8 時)
 
-### ステップ 3: 停滞した商談を検索
+### ステップ 3: 停滞した商談を検索 {#step-3-search-for-stale-opportunities}
 
 1. 「**Search Records**」アクションを追加
 2. 設定:
@@ -42,13 +42,13 @@ description: 商談が更新されていない場合にマネージャーに自�
 | **フィルター**  | Stage が "Closed Won" ではなく、かつ "Closed Lost" でもない |
 | **制限**     | 100                                             |
 
-### ステップ 4: 該当があるか確認
+### ステップ 4: 該当があるか確認 {#step-4-check-if-any-found}
 
 1. 「**Filter**」アクションを追加
 2. 条件: `{{searchRecords.length}}` が 0 より大きい
 3. 停滞した商談がない場合、ワークフローはここで停止します
 
-### ステップ 5: アラートを整形 (コードアクション)
+### ステップ 5: アラートを整形 (コードアクション) {#step-5-format-the-alert-code-action}
 
 メールを整形するために「**Code**」アクションを追加します:
 
@@ -88,7 +88,7 @@ export const main = async (params) => {
 };
 ```
 
-### ステップ 6: アラートメールを送信
+### ステップ 6: アラートメールを送信 {#step-6-send-alert-email}
 
 「**Send Email**」アクションを追加:
 
@@ -98,15 +98,15 @@ export const main = async (params) => {
 | **件名** | `🚨 要対応の停滞商談が {{code.totalCount}} 件` |
 | **本文** | `{{code.summary}}`                   |
 
-### ステップ 7: テストして有効化
+### ステップ 7: テストして有効化 {#step-7-test-and-activate}
 
 1. ワークフローを実行するには「**Test**」をクリック
 2. メールに正しいデータが含まれていることを確認します
 3. 準備ができたら有効化します
 
-## カスタマイズオプション
+## カスタマイズオプション {#customization-options}
 
-### 停滞のしきい値を変更
+### 停滞のしきい値を変更 {#change-staleness-threshold}
 
 「**Search Records**」フィルターを編集し、7 日を希望の期間に変更します:
 
@@ -114,11 +114,11 @@ export const main = async (params) => {
 * エンタープライズの商談には 14 日
 * 長いセールスサイクルには 30 日
 
-### 個々の担当者にアラート
+### 個々の担当者にアラート {#alert-individual-reps}
 
 マネージャー宛ての 1 通のメールではなく、**Iterator** を使用して、各担当者に自分の停滞中の商談についてのパーソナライズされたメールを送信します。
 
-### エスカレーションを追加
+### エスカレーションを追加 {#add-escalation}
 
 深刻度を段階的に上げた複数のワークフローを作成します:
 
@@ -126,11 +126,11 @@ export const main = async (params) => {
 2. 14 日目: 担当者 + マネージャーにメール
 3. 21 日目: マネージャーが介入できるようタスクを作成
 
-### Slack にも通知
+### Slack にも通知 {#include-in-slack}
 
 メールの代わりに、またはメールに加えて、**HTTP Request** を使用して Slack の Webhook に投稿します。
 
-## 関連
+## 関連 {#related}
 
 * [ワークフローのアクション](/ja/user-guide/workflows/capabilities/workflow-actions)
 * [ワークフローからメールを送信](/ja/user-guide/workflows/capabilities/send-emails-from-workflows)

@@ -13,4 +13,9 @@ export class UpdateUserEmailInput {
   @IsOptional()
   @IsString()
   verifyEmailRedirectPath?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  otp?: string;
 }

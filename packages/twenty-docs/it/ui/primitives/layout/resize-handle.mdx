@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import ResizeHandleReference from '/snippets/ui/generated/layout/resize-handle.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `ResizeHandle` gestisce una dimensione numerica ed espone un separatore attivabile tramite focus. L'applicazione applica tale dimensione al pannello; la maniglia non ridimensiona automaticamente un altro elemento.
 
 <StoryEmbed storyId="ui-layout-resizehandle--display" title="Esempio di ResizeHandle" height={600} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 Usa `edge` per un bordo del pannello oppure `axis="y"` per il ridimensionamento in altezza in linea e `axis="x"` per il ridimensionamento in larghezza in linea. Assegna alla maniglia un nome accessibile specifico e usa `aria-controls` per identificare il pannello.
 
@@ -71,7 +71,7 @@ export const ResizableNotes = () => {
 
 La maniglia gestisce il proprio valore. `onValueChange` copia la dimensione più recente nel layout del pannello senza controllare la maniglia. `defaultValue` imposta solo la dimensione iniziale.
 
-## Stato controllato
+## Stato controllato {#controlled-state}
 
 ```tsx
 import { useId, useState } from 'react';
@@ -125,7 +125,7 @@ export const ResizableNotes = () => {
 
 L'applicazione gestisce il valore e può aggiornarlo da altri controlli. Rifletti le modifiche in tempo reale in `value`; usa `onValueCommitted` per salvare la dimensione finale. Mantieni separati `value` e `defaultValue` e conserva la stessa modalità di gestione per l'intero ciclo di vita del componente.
 
-## Bordi e spazi tra i pannelli
+## Bordi e spazi tra i pannelli {#panel-edges-and-gaps}
 
 `edge="left"`, `"right"`, `"top"` o `"bottom"` determina sia l'asse sia la direzione fisica di incremento. Il movimento verso sinistra estende un bordo sinistro, il movimento verso l'alto estende un bordo superiore e il contrario vale per i bordi destro e inferiore. Questo comportamento rimane invariato nei contenuti da destra a sinistra. Usa `edge` oppure `axis` e `direction`.
 
@@ -176,7 +176,7 @@ export const ResizableDetails = ({
 
 L'applicazione gestisce il layout, la dimensione salvata, lo stato compresso e la destinazione del focus quando la compressione rimuove la maniglia. Usa `onActivate` per un'azione di compressione facoltativa.
 
-## Tastiera e limiti
+## Tastiera e limiti {#keyboard-and-bounds}
 
 Per `axis="y"`, Freccia giù aumenta la dimensione e Freccia su la diminuisce. Per `axis="x"`, Destra aumenta e Sinistra diminuisce nei contenuti da sinistra a destra; le direzioni si invertono in [DirectionProvider](/it/ui/primitives/layout/direction-provider) con `direction="rtl"`.
 
@@ -184,13 +184,13 @@ I tasti freccia usano `step`, il cui valore predefinito è `10`. Home si sposta 
 
 L'orientamento del separatore descrive il bordo di divisione: orizzontale per il ridimensionamento dell'altezza e verticale per il ridimensionamento della larghezza.
 
-## Direzioni fisiche e zoom
+## Direzioni fisiche e zoom {#physical-directions-and-zoom}
 
 Imposta `direction="normal"` o `direction="reverse"` quando l'aumento della dimensione deve seguire una direzione fisica fissa, indipendentemente dalla direzione del testo. Normal aumenta con il movimento verso destra o verso il basso. Reverse aumenta con il movimento verso sinistra o verso l'alto. Ometti `direction` per mantenere il comportamento relativo alla direzione del testo descritto sopra.
 
 `scale` accetta un fattore di zoom positivo o una funzione che ne restituisce uno. La maniglia lo campiona alla pressione del puntatore e divide il movimento del puntatore per tale valore. I passaggi della tastiera rimangono invariati.
 
-## Ciclo di vita del gesto
+## Ciclo di vita del gesto {#gesture-lifecycle}
 
 `onValueChange` riporta i valori in tempo reale. `onValueCommitted` riporta il valore finale dopo un trascinamento del puntatore riuscito o una modifica effettiva tramite tastiera. I tasti Home, Fine e freccia confermano immediatamente quando modificano la dimensione.
 
@@ -200,7 +200,7 @@ Fornisci `onActivate` per gestire un clic senza trascinamento, Invio o Spazio. I
 
 I gestori nativi vengono eseguiti prima dell'interazione dell'handle. La chiamata a `preventDefault()` in `onPointerDown` o `onKeyDown` salta quell'interazione. Impedire `onPointerMove` salta solo quell'aggiornamento e lascia attivo il gesto. Impedire `onPointerUp` annulla il trascinamento, ripristina il valore delimitato iniziale e salta `onValueCommitted`. L'annullamento del puntatore e la perdita dell'acquisizione terminano comunque il gesto.
 
-## Maniglia personalizzata
+## Maniglia personalizzata {#custom-handle}
 
 `ref`, gli attributi nativi, `className`, `style` e i gestori di eventi nativi si applicano alla radice del separatore, un `div` per impostazione predefinita. Il ref non si applica al pannello ridimensionato né alla maniglia visibile.
 

@@ -3,11 +3,11 @@ title: Corrigir erros de importação
 description: Guia completo de solução de problemas para corrigir erros de importação de CSV.
 ---
 
-## Visão Geral
+## Visão Geral {#overview}
 
 A importação não está funcionando? Este guia ajuda-o a identificar e corrigir, passo a passo, erros comuns de importação.
 
-## Como funciona a validação da importação
+## Como funciona a validação da importação {#how-import-validation-works}
 
 Depois de carregar o seu ficheiro e mapear as colunas, o Twenty valida os seus dados:
 
@@ -18,9 +18,9 @@ Depois de carregar o seu ficheiro e mapear as colunas, o Twenty valida os seus d
 
 <Note>**Corrija os erros na interface.** Não precisa de voltar à sua folha de cálculo. Edite as células diretamente durante a importação para poupar tempo.</Note>
 
-## Resolução de problemas passo a passo
+## Resolução de problemas passo a passo {#step-by-step-troubleshooting}
 
-### Passo 1: Identifique o tipo de erro
+### Passo 1: Identifique o tipo de erro {#step-1-identify-the-error-type}
 
 Clique numa linha realçada para ver a mensagem de erro específica. Tipos de erro comuns:
 
@@ -32,26 +32,26 @@ Clique numa linha realçada para ver a mensagem de erro específica. Tipos de er
 | `Can't connect to {object}. No unique record found...` (a importação falha) | O registo referenciado não existe                                 |
 | `Too many records. Up to 10000 allowed` (carregamento bloqueado)            | O ficheiro tem mais de 10 000 registos                            |
 
-### Passo 2: Corrija o erro
+### Passo 2: Corrija o erro {#step-2-fix-the-error}
 
 Siga as instruções específicas abaixo para cada tipo de erro.
 
 ---
 
-## Erro: Valor duplicado
+## Erro: Valor duplicado {#error-duplicate-value}
 
 ### O Que Você Verá
 
 As linhas com valores duplicados são realçadas a amarelo na interface de importação antes de a importação começar.
 
-### O que significa
+### O que significa {#what-it-means}
 
 Um campo único (email, domínio) pode:
 
 * Já existe no Twenty
 * Aparece duas vezes no seu ficheiro
 
-### Como corrigir
+### Como corrigir {#how-to-fix}
 
 **Opção 1: Edite o valor duplicado**
 
@@ -79,7 +79,7 @@ Um campo único (email, domínio) pode:
 Desde que um identificador único corresponda, o Twenty atualiza o registo.
 </Note>
 
-### Como prevenir este erro
+### Como prevenir este erro {#how-to-prevent-this-error}
 
 Antes de importar:
 
@@ -97,7 +97,7 @@ Para mais detalhes: [Restrições de Unicidade](/pt/user-guide/data-migration/ca
 
 ---
 
-## Erro: Formato inválido
+## Erro: Formato inválido {#error-invalid-format}
 
 ### O Que Você Verá
 
@@ -107,13 +107,13 @@ O valor da célula está realçado a amarelo. Passe o cursor sobre ele para ver 
 {field name} is not a valid {field type}
 ```
 
-### O que significa
+### O que significa {#what-it-means-2}
 
 Os dados não correspondem ao formato esperado para esse tipo de campo.
 
-### Como corrigir — Por tipo de campo
+### Como corrigir — Por tipo de campo {#how-to-fix-—-by-field-type}
 
-#### E-mail
+#### E-mail {#email}
 
 **Problema:** Formato de email inválido
 **Solução:** Use o formato `name@domain.com`
@@ -124,7 +124,7 @@ Os dados não correspondem ao formato esperado para esse tipo de campo.
 ✓ john.smith@acme.com
 ```
 
-#### Domínio
+#### Domínio {#domain}
 
 **Problema:** Formato inconsistente pode causar duplicados
 **Solução:** Use o formato `https://domain.com` (recomendado)
@@ -137,7 +137,7 @@ Os dados não correspondem ao formato esperado para esse tipo de campo.
 
 <Note>Todos os formatos são válidos, mas `https://domain.com` é recomendado porque corresponde ao formato usado pela sincronização de email/calendário. Usar outros formatos pode criar empresas duplicadas.</Note>
 
-#### Data
+#### Data {#date}
 
 **Problema:** Formato de data não reconhecido
 **Solução:** Use o formato `YYYY-MM-DD` de forma consistente em todo o ficheiro
@@ -148,7 +148,7 @@ Os dados não correspondem ao formato esperado para esse tipo de campo.
 ❌ 15/03/2024        (DD/MM/YYYY)
 ```
 
-#### Telefone
+#### Telefone {#phone}
 
 **Problema:** Colunas obrigatórias em falta
 **Solução:** Inclua todas as colunas de telefone
@@ -159,7 +159,7 @@ Os dados não correspondem ao formato esperado para esse tipo de campo.
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-#### Booleano
+#### Booleano {#boolean}
 
 **Problema:** Valor booleano incorreto
 **Solução:** Use `TRUE` ou `FALSE` em maiúsculas
@@ -172,7 +172,7 @@ Os dados não correspondem ao formato esperado para esse tipo de campo.
 ✓ FALSE
 ```
 
-#### Seleção / Seleção múltipla
+#### Seleção / Seleção múltipla {#select-/-multi-select}
 
 **Problema:** O valor não corresponde às opções existentes
 **Solução:** Use **nomes da API**, não rótulos de exibição
@@ -189,7 +189,7 @@ Como encontrar nomes da API:
 ✓ HIGH_PRIORITY
 ```
 
-#### Moeda
+#### Moeda {#currency}
 
 **Problema:** Valor ou código de moeda em falta
 **Solução:** Preencha ambas as colunas
@@ -199,7 +199,7 @@ Como encontrar nomes da API:
 | **Valor / Valor** | `1234.56` |
 | **Valor / Moeda** | `USD`     |
 
-#### Número
+#### Número {#number}
 
 **Problema:** Caracteres não numéricos
 **Solução:** Apenas números; ponto para decimais
@@ -214,17 +214,17 @@ Para referência completa de formatos: [Referência de Mapeamento de Campos](/pt
 
 ---
 
-## Erro: Campo obrigatório em falta
+## Erro: Campo obrigatório em falta {#error-required-field-missing}
 
 ### O Que Você Verá
 
 A linha está realçada a amarelo com a célula do campo obrigatório assinalada.
 
-### O que significa
+### O que significa {#what-it-means-3}
 
 Um campo obrigatório está vazio nesta linha.
 
-### Como corrigir
+### Como corrigir {#how-to-fix-2}
 
 **Opção 1: Introduza um valor**
 
@@ -236,7 +236,7 @@ Um campo obrigatório está vazio nesta linha.
 
 1. Se não tiver os dados, clique em X para ignorar a linha
 
-### Como prevenir este erro
+### Como prevenir este erro {#how-to-prevent-this-error-2}
 
 Antes de importar, identifique os campos obrigatórios:
 
@@ -246,7 +246,7 @@ Antes de importar, identifique os campos obrigatórios:
 
 ---
 
-## Erro: Relação não encontrada
+## Erro: Relação não encontrada {#error-relation-not-found}
 
 ### O Que Você Verá
 
@@ -260,11 +260,11 @@ Isto significa que não existe nenhuma Empresa no Twenty com esse identificador 
 
 <Note>Ao contrário de outros erros, este não é detetado durante a etapa de revisão dos dados. A importação começará e depois falhará quando encontrar a relação em falta.</Note>
 
-### O que significa
+### O que significa {#what-it-means-4}
 
 Está a tentar ligar a um registo que não existe no Twenty.
 
-### Como corrigir
+### Como corrigir {#how-to-fix-3}
 
 **Opção 1: Importe primeiro os registos pai**
 
@@ -283,7 +283,7 @@ Está a tentar ligar a um registo que não existe no Twenty.
 1. Limpe a célula para importar sem a relação
 2. Adicione a relação manualmente mais tarde
 
-### Como prevenir este erro
+### Como prevenir este erro {#how-to-prevent-this-error-3}
 
 1. **Importe na ordem correta:**
    * Empresas primeiro
@@ -305,7 +305,7 @@ Para mais detalhes: [Importação de Relações](/pt/user-guide/data-migration/c
 
 ---
 
-## Erro: Ficheiro demasiado grande
+## Erro: Ficheiro demasiado grande {#error-file-too-large}
 
 ### O Que Você Verá
 
@@ -317,11 +317,11 @@ Too many records. Up to 10000 allowed
 
 Não poderá avançar para a etapa de revisão dos dados até reduzir o tamanho do ficheiro.
 
-### O que significa
+### O que significa {#what-it-means-5}
 
 O seu ficheiro tem mais de 10 000 registos.
 
-### Como corrigir
+### Como corrigir {#how-to-fix-4}
 
 **Opção 1: Divida em vários ficheiros**
 
@@ -335,13 +335,13 @@ Consulte: [Como Importar Dados via API](/pt/user-guide/data-migration/how-tos/im
 
 ---
 
-## Erro: Campo não reconhecido
+## Erro: Campo não reconhecido {#error-field-not-recognized}
 
-### O que significa
+### O que significa {#what-it-means-6}
 
 Uma coluna no seu ficheiro não pode ser mapeada porque o campo não existe no Twenty.
 
-### Como corrigir
+### Como corrigir {#how-to-fix-5}
 
 1. Vá a **Definições → Modelo de Dados**
 2. Selecione o objeto que está a importar
@@ -353,19 +353,19 @@ Uma coluna no seu ficheiro não pode ser mapeada porque o campo não existe no T
 
 ---
 
-## Erro: Relação de utilizador vazia
+## Erro: Relação de utilizador vazia {#error-user-relation-empty}
 
-### O que significa
+### O que significa {#what-it-means-7}
 
 Está a tentar atribuir um registo a um utilizador (Proprietário, Responsável), mas a relação não está a ser mapeada.
 
-### Causas comuns
+### Causas comuns {#common-causes}
 
 1. **O utilizador não aceitou o convite** — o utilizador ainda não existe no Twenty
 2. **A usar o ID de utilizador do sistema antigo** — o Twenty não consegue corresponder IDs de outro sistema
 3. **Formato de email incorreto** — o email não corresponde à conta do utilizador no Twenty
 
-### Como corrigir
+### Como corrigir {#how-to-fix-6}
 
 1. Garanta que todos os utilizadores aceitaram o convite para o seu espaço de trabalho no Twenty
 2. Use o **endereço de email** do utilizador (não o nome nem o ID do sistema antigo)
@@ -379,44 +379,44 @@ Se um utilizador não tiver aceite o convite, os registos que o referenciem ter�
 
 ---
 
-## Lista de verificação antes da importação
+## Lista de verificação antes da importação {#pre-import-checklist}
 
 Evite erros verificando isto antes de importar:
 
-### Requisitos do ficheiro
+### Requisitos do ficheiro {#file-requirements}
 
 <Check>O ficheiro está no formato CSV, XLSX ou XLS</Check>
 <Check>O ficheiro tem menos de 10 000 registos</Check>
 <Check>O ficheiro usa codificação UTF-8</Check>
 
-### Qualidade dos dados
+### Qualidade dos dados {#data-quality}
 
 <Check>Sem emails duplicados (para Pessoas)</Check>
 <Check>Sem domínios duplicados (para Empresas)</Check>
 <Check>Todas as datas usam um formato consistente</Check>
 <Check>Todos os domínios usam o formato `https://domain.com`</Check>
 
-### Formatos de campos
+### Formatos de campos {#field-formats}
 
 <Check>Campos booleanos usam `TRUE` ou `FALSE` (maiúsculas)</Check>
 <Check>Campos de seleção usam nomes da API, não rótulos de exibição</Check>
 <Check>Campos de telefone têm todas as colunas necessárias</Check>
 <Check>Campos de moeda têm tanto o Valor como o Código da Moeda</Check>
 
-### Relações
+### Relações {#relations}
 
 <Check>Registos pai importados antes dos registos filho</Check>
 <Check>Colunas de relação referenciam registos existentes</Check>
 <Check>O formato de domínio corresponde exatamente ao formato do Twenty</Check>
 
-### Modelo de dados
+### Modelo de dados {#data-model}
 
 <Check>Todos os campos personalizados existem em Definições → Modelo de Dados</Check>
 <Check>As opções de seleção existem antes de importar</Check>
 
 ---
 
-## Ainda com problemas?
+## Ainda com problemas? {#still-having-issues}
 
 Se já tentou as soluções acima:
 

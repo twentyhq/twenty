@@ -5,13 +5,13 @@ description: Guía completa paso a paso para vincular registros durante la impor
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Esta guía explica cómo importar relaciones entre objetos—por ejemplo, vincular Personas con Empresas u Oportunidades con Personas.
 
 <Note>**Qué se puede importar:** Solo relaciones de uno a muchos que apunten a un único tipo de objeto. Las relaciones que apuntan a varios tipos de objeto (como Notas vinculadas a Personas Y Empresas) aún no son compatibles con la importación.</Note>
 
-## Comprender las relaciones
+## Comprender las relaciones {#understanding-relations}
 
 ### ¿Qué es una relación "de uno a muchos"?
 
@@ -23,7 +23,7 @@ En una relación de uno a muchos:
 
 El lado "uno" es el **padre**. El lado "muchos" es el **hijo**.
 
-### Relaciones comunes en Twenty
+### Relaciones comunes en Twenty {#common-relations-in-twenty}
 
 | Relación                 | Lado "Uno" (Padre) | Lado "Muchos" (Hijo) |
 | ------------------------ | ------------------ | -------------------- |
@@ -41,7 +41,7 @@ Antes de importar, determine qué objeto es el padre y cuál es el hijo.
 * Una Empresa → Muchas Personas ✓ (la Empresa es el padre)
 * Una Persona → Muchas Empresas ✗ (Esto es incorrecto: una persona pertenece a una sola empresa)
 
-## Paso 2: Importar primero los registros padre
+## Paso 2: Importar primero los registros padre {#step-2-import-the-parent-records-first}
 
 El padre (lado "uno") debe existir en Twenty antes de poder hacer referencia a él.
 
@@ -71,7 +71,7 @@ Debe hacer referencia al registro padre mediante un **identificador único**. Op
 
 <Note>**Recomendado:** Use `domain` para Empresas y `email` para Personas. Son legibles para humanos y fáciles de verificar en su hoja de cálculo.</Note>
 
-### Cómo encontrar el identificador
+### Cómo encontrar el identificador {#finding-the-identifier}
 
 Si necesita el `id`:
 
@@ -79,7 +79,7 @@ Si necesita el `id`:
 2. La exportación incluye la columna `id`
 3. Use estos IDs en su archivo de registros hijo
 
-## Paso 4: Verificar que el campo de relación exista
+## Paso 4: Verificar que el campo de relación exista {#step-4-verify-the-relation-field-exists}
 
 Antes de importar, asegúrese de que exista el campo de relación entre sus objetos.
 
@@ -93,11 +93,11 @@ Antes de importar, asegúrese de que exista el campo de relación entre sus obje
    * Seleccione el tipo **Relation**
    * Elija el objeto padre
 
-## Paso 5: Preparar su archivo CSV
+## Paso 5: Preparar su archivo CSV {#step-5-prepare-your-csv-file}
 
 Agregue una columna a su archivo CSV de registros hijo que haga referencia al padre utilizando su identificador único.
 
-### Ejemplo: Personas vinculadas a Empresas
+### Ejemplo: Personas vinculadas a Empresas {#example-people-linking-to-companies}
 
 **Su CSV de Personas:**
 
@@ -110,7 +110,7 @@ Bob,Johnson,bob@techstart.io,Developer,https://techstart.io
 
 La columna `companyDomain` hace referencia al dominio de la Empresa.
 
-### Requisitos de formato
+### Requisitos de formato {#format-requirements}
 
 | Identificador      | Formato                     | Ejemplo                                |
 | ------------------ | --------------------------- | -------------------------------------- |
@@ -124,13 +124,13 @@ La columna `companyDomain` hace referencia al dominio de la Empresa.
 Use `https://domain.com` (no solo `domain.com`). Esto coincide con cómo Twenty almacena los dominios de las Empresas y evita errores de coincidencia.
 </Warning>
 
-### Reglas importantes
+### Reglas importantes {#important-rules}
 
 1. **Se requiere coincidencia exacta** — el valor debe coincidir exactamente con el registro padre
 2. **Asigne solo UN identificador único** — no incluya `companyId` Y `companyDomain`
 3. **Sensible a mayúsculas/minúsculas** — `Acme.com` ≠ `acme.com`
 
-## Paso 6: Cargar y asignar la relación
+## Paso 6: Cargar y asignar la relación {#step-6-upload-and-map-the-relation}
 
 1. Vaya al objeto hijo (p. ej., Personas)
 2. Haga clic en **⋮** → **Importar registros**
@@ -143,7 +143,7 @@ Use `https://domain.com` (no solo `domain.com`). Esto coincide con cómo Twenty 
 
 Twenty vinculará automáticamente cada registro hijo con el padre correspondiente.
 
-## Paso 7: Verificar la importación
+## Paso 7: Verificar la importación {#step-7-verify-the-import}
 
 Después de importar:
 
@@ -151,7 +151,7 @@ Después de importar:
 2. Verifique que el campo de relación muestre el padre correcto (p. ej., Empresa)
 3. Abra un registro padre y revise la sección de registros relacionados
 
-## Errores comunes que se deben evitar
+## Errores comunes que se deben evitar {#common-mistakes-to-avoid}
 
 | Error                                     | Problema                                             | Solución                                                                    |
 | ----------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -162,7 +162,7 @@ Después de importar:
 | **Registros inexistentes**                | El registro padre no existe en Twenty                | Importe primero los registros padre o verifique si hay errores tipográficos |
 | **Diferencia de mayúsculas y minúsculas** | `Acme.com` en el archivo pero `acme.com` en Twenty   | Asegure una coincidencia exacta de mayúsculas y minúsculas                  |
 
-## Vincular a miembros del espacio de trabajo
+## Vincular a miembros del espacio de trabajo {#linking-to-workspace-members}
 
 Al vincular a miembros del espacio de trabajo (su equipo):
 
@@ -175,7 +175,7 @@ Follow up with client,john@yourcompany.com
 Review proposal,jane@yourcompany.com
 ```
 
-## Preguntas frecuentes
+## Preguntas frecuentes {#faq}
 
 <AccordionGroup>
   <Accordion title="¿Qué pasa si mi registro padre no tiene dominio ni correo electrónico?">
@@ -218,7 +218,7 @@ Review proposal,jane@yourcompany.com
 Si recibe errores de "no encontrado" pero el registro parece existir, consulte Menú de comandos → Ver registros eliminados. Es posible que el padre haya sido eliminado lógicamente.
 </Warning>
 
-## Solución de Problemas
+## Solución de Problemas {#troubleshooting}
 
 ¿Tiene problemas? Revise:
 

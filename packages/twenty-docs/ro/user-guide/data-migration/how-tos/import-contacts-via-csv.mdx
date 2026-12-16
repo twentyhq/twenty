@@ -5,13 +5,13 @@ description: Ghid complet, pas cu pas, pentru importul persoanelor/contactelor �
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Acest ghid vă arată cum să importați contactele (Persoane) în Twenty.
 
-## Înainte de a începe
+## Înainte de a începe {#before-you-start}
 
-### Listă de verificare a condițiilor prealabile
+### Listă de verificare a condițiilor prealabile {#prerequisites-checklist}
 
 <Check>
 Fișierul este în format CSV, XLSX sau XLS
@@ -39,9 +39,9 @@ Toate câmpurile personalizate există în **Setări → Model de date**
 Dacă doriți să legați Persoane de Companii, importați mai întâi Companiile. Compania trebuie să existe înainte de a o putea referi.
 </Warning>
 
-## Pasul 1: Pregătiți datele de contact
+## Pasul 1: Pregătiți datele de contact {#step-1-prepare-your-contact-data}
 
-### Câmpuri obligatorii și recomandate
+### Câmpuri obligatorii și recomandate {#required-and-recommended-fields}
 
 | Câmp                      | Obligatoriu? | Format            | Notițe                               |
 | ------------------------- | ------------ | ----------------- | ------------------------------------ |
@@ -53,7 +53,7 @@ Dacă doriți să legați Persoane de Companii, importați mai întâi Companiil
 | **Funcție**               | Opțional     | Text              |                                      |
 | **Câmpuri personalizate** | Opțional     | Variază           | Trebuie să existe în Modelul de date |
 
-### Format e-mail
+### Format e-mail {#email-format}
 
 * Trebuie să fie în format de e-mail valid: `name@domain.com`
 * **Trebuie să fie unică** — fără duplicate în fișierul dvs. sau în Twenty
@@ -63,7 +63,7 @@ Dacă doriți să legați Persoane de Companii, importați mai întâi Companiil
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Format telefon
+### Format telefon {#phone-format}
 
 Telefonul este un **câmp îmbricat** care necesită mai multe coloane:
 
@@ -73,7 +73,7 @@ Telefonul este un **câmp îmbricat** care necesită mai multe coloane:
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Conectarea la Companii
+### Conectarea la Companii {#linking-to-companies}
 
 Adăugați o coloană cu identificatorul unic al Companiei:
 
@@ -86,7 +86,7 @@ Adăugați o coloană cu identificatorul unic al Companiei:
 **Utilizați domeniul**, nu eticheta. Domeniile sunt normalizate înainte de potrivire, așa că atât `https://acme.com` cât și `acme.com` funcționează.
 </Note>
 
-### Exemplu de structură CSV
+### Exemplu de structură CSV {#sample-csv-structure}
 
 ```csv
 firstName,lastName,email,jobTitle,companyDomain,Phones / Primary Phone Number,Phones / Primary Phone Country Code
@@ -98,7 +98,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 **Sfat Pro:** Apasă **Descarcă eșantionul** în timpul importării sau exportării câtorva Persoane existente pentru a vedea numele exacte de coloană pe care douăzeci le așteaptă.
 </Note>
 
-## Pasul 2: Accesați funcția de import
+## Pasul 2: Accesați funcția de import {#step-2-access-the-import-feature}
 
 **Opțiunea 1: Din vizualizarea Persoane**
 
@@ -112,13 +112,13 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 2. Tastați "import"
 3. Selectaţi **Importă oameni** (disponibil din pagina Persoane)
 
-## Pasul 3: Încărcați fișierul
+## Pasul 3: Încărcați fișierul {#step-3-upload-your-file}
 
 1. Faceți clic pe **Select file**
 2. Alegeți fișierul CSV, XLSX sau XLS
 3. Așteptați ca Twenty să analizeze fișierul
 
-## Pasul 4: Mapați coloanele
+## Pasul 4: Mapați coloanele {#step-4-map-your-columns}
 
 Twenty încearcă automat să potrivească coloanele cu câmpurile. Revizuiți și ajustați:
 
@@ -126,7 +126,7 @@ Twenty încearcă automat să potrivească coloanele cu câmpurile. Revizuiți �
 2. **Corectați mapările incorecte** — faceți clic pe lista derulantă pentru a selecta câmpul corect
 3. **Sari peste coloane** - selectează **Nu importa** pentru coloanele pe care nu vrei să le imporți
 
-### Reguli importante de mapare
+### Reguli importante de mapare {#important-mapping-rules}
 
 | Tip coloană            | Mapați la                      | Notițe                                 |
 | ---------------------- | ------------------------------ | -------------------------------------- |
@@ -137,7 +137,7 @@ Twenty încearcă automat să potrivească coloanele cu câmpurile. Revizuiți �
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-### Maparea relației de Companie
+### Maparea relației de Companie {#mapping-the-company-relation}
 
 Când mapați coloana companiei:
 
@@ -151,7 +151,7 @@ Când mapați coloana companiei:
 Nu mapați atât `companyId`, cât și `companyDomain`. Alegeți una — de preferat domeniul, deoarece este ușor de citit de către oameni.
 </Warning>
 
-## Pasul 5: Mapați valorile câmpurilor Select
+## Pasul 5: Mapați valorile câmpurilor Select {#step-5-map-select-field-values}
 
 Dacă aveți câmpuri Select sau Multi-Select (cum ar fi Sursa leadului):
 
@@ -163,7 +163,7 @@ Dacă aveți câmpuri Select sau Multi-Select (cum ar fi Sursa leadului):
 Valorile care se potrivesc cu **numele API al unei opțiuni** sau eticheta exactă de afișare sunt potrivite automat. Pentru a le vedea, deschideți câmpul în **Setări → Model de date**, apoi alegeți **Afișează valorile API** din meniul **⋮** de lângă **Opțiuni**.
 </Note>
 
-## Pasul 6: Revizuiți și remediați erorile
+## Pasul 6: Revizuiți și remediați erorile {#step-6-review-and-fix-errors}
 
 Înainte de a finaliza importul, Twenty vă validează datele:
 
@@ -172,7 +172,7 @@ Valorile care se potrivesc cu **numele API al unei opțiuni** sau eticheta exact
 3. **Remediați erorile direct** — faceți clic pe o celulă și editați valoarea
 4. **Eliminați rândurile problematice** — faceți clic pe X pentru a sări peste acel rând
 
-### Erori frecvente la importul contactelor
+### Erori frecvente la importul contactelor {#common-contact-import-errors}
 
 | Eroare                       | Cauză                                      | Soluție                                                                                                 |
 | ---------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
@@ -181,14 +181,14 @@ Valorile care se potrivesc cu **numele API al unei opțiuni** sau eticheta exact
 | **Relația nu a fost găsită** | Compania nu există                         | Importați mai întâi Companiile sau corectați referința                                                  |
 | **Câmp obligatoriu lipsă**   | Câmpul obligatoriu este gol                | Completați valoarea sau eliminați rândul                                                                |
 
-## Pasul 7: Finalizați importul
+## Pasul 7: Finalizați importul {#step-7-complete-the-import}
 
 1. Revizuiți rezumatul importului
 2. Faceți clic pe **Confirmă** pentru a importa
 3. Așteptați finalizarea importului
 4. Verificați examinând câteva înregistrări și linkurile lor către Companie
 
-## După importarea contactelor
+## După importarea contactelor {#after-importing-contacts}
 
 Contactele dvs. sunt acum în Twenty! Pașii următori:
 
@@ -196,7 +196,7 @@ Contactele dvs. sunt acum în Twenty! Pașii următori:
 2. **Importați Oportunități** — dacă este nevoie, legați-le de Persoane și Companii
 3. **Configurați sincronizarea emailului** — conectați căsuța poștală pentru a vedea istoricul emailurilor în înregistrările de contact
 
-## Actualizarea contactelor existente
+## Actualizarea contactelor existente {#updating-existing-contacts}
 
 Pentru a actualiza contactele în loc să creați unele noi:
 
@@ -206,7 +206,7 @@ Pentru a actualiza contactele în loc să creați unele noi:
 
 Consultați [Cum să actualizați înregistrările existente](/ro/user-guide/data-migration/how-tos/update-existing-records-via-import) pentru detalii.
 
-## Întrebări frecvente
+## Întrebări frecvente {#faq}
 
 <AccordionGroup>
   <Accordion title="De ce nu pot două Persoane să aibă același email?">
@@ -234,7 +234,7 @@ Consultați [Cum să actualizați înregistrările existente](/ro/user-guide/dat
   </Accordion>
 </AccordionGroup>
 
-## Depanare
+## Depanare {#troubleshooting}
 
 Aveți probleme? Verificați:
 

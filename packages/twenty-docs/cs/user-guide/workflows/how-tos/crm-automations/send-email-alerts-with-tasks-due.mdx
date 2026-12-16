@@ -9,7 +9,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Posílejte každému členovi týmu denní e-mailová připomenutí na úkoly, které mají termín dnes.
 
-## Přehled
+## Přehled {#overview}
 
 Tento pracovní postup běží podle plánu a:
 
@@ -18,29 +18,29 @@ Tento pracovní postup běží podle plánu a:
 3. Najde jejich úkoly, které mají termín dnes
 4. Naformátuje a odešle personalizovaný e-mail
 
-## Nastavení krok za krokem
+## Nastavení krok za krokem {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="Ukázka videa" />
 
-### Krok 1: Nakonfigurujte spouštěč
+### Krok 1: Nakonfigurujte spouštěč {#step-1-configure-the-trigger}
 
 1. Přejděte do **Nastavení → Pracovní postupy** a vytvořte nový pracovní postup
 2. Vyberte **Podle plánu** jako spouštěč
 3. Použijte výraz cron pro denní spuštění v 8:00: `0 8 * * *`
 
-### Krok 2: Vyhledejte všechny členy pracovního prostoru
+### Krok 2: Vyhledejte všechny členy pracovního prostoru {#step-2-search-for-all-workspace-members}
 
 1. Přidejte akci **Vyhledat záznamy**
 2. Vyberte **Členové pracovního prostoru** (v části pokročilé objekty)
 3. Filtry nejsou potřeba — toto vrátí všechny členy
 
-### Krok 3: Přidejte iterátor
+### Krok 3: Přidejte iterátor {#step-3-add-an-iterator}
 
 1. Přidejte akci **Iterator**
 2. Nastavte vstupní pole na členy pracovního prostoru z předchozího kroku
 3. Všechny akce uvnitř iterátoru se spustí jednou pro každého člena
 
-### Krok 4: Vyhledejte úkoly s termínem dnes (uvnitř iterátoru)
+### Krok 4: Vyhledejte úkoly s termínem dnes (uvnitř iterátoru) {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. Uvnitř iterátoru přidejte akci **Vyhledat záznamy**
 2. Vyberte jako objekt **Úkoly**
@@ -48,7 +48,7 @@ Tento pracovní postup běží podle plánu a:
    * **Přiřazený** = aktuální člen pracovního prostoru (z iterátoru)
    * **Termín splnění** = dnes
 
-### Krok 5: Naformátujte úkoly do těla e-mailu (uvnitř iterátoru)
+### Krok 5: Naformátujte úkoly do těla e-mailu (uvnitř iterátoru) {#step-5-format-tasks-into-email-body-inside-iterator}
 
 Přidejte akci **Code** pro naformátování úkolů do čitelného seznamu s odkazy:
 
@@ -82,7 +82,7 @@ export const main = async (params: {
 Nahraďte `yourSubDomain` skutečnou subdoménou vašeho pracovního prostoru Twenty.
 </Note>
 
-### Krok 6: Odešlete e-mail (uvnitř iterátoru)
+### Krok 6: Odešlete e-mail (uvnitř iterátoru) {#step-6-send-email-inside-iterator}
 
 1. Přidejte akci **Odeslat e-mail** (stále uvnitř iterátoru)
 2. Nakonfigurujte:
@@ -93,13 +93,13 @@ Nahraďte `yourSubDomain` skutečnou subdoménou vašeho pracovního prostoru Tw
 | **Předmět**     | Vaše úkoly s termínem dnes                                              |
 | **Text zprávy** | `{{code.formattedTasks}}`                                               |
 
-### Krok 7: Otestujte a aktivujte
+### Krok 7: Otestujte a aktivujte {#step-7-test-and-activate}
 
 1. Klikněte na **Test** a spusťte pracovní postup ručně
 2. Zkontrolujte doručenou poštu, zda e-maily dorazily
 3. Aktivujte pracovní postup
 
-## Související
+## Související {#related}
 
 * [Akce pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-actions)
 * [Odesílání e-mailů z pracovních postupů](/cs/user-guide/workflows/capabilities/send-emails-from-workflows)

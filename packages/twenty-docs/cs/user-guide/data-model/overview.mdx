@@ -3,13 +3,13 @@ title: Datový model
 description: Zjistěte, co je datový model a jak navrhnout takový, který bude vyhovovat vašemu podnikání.
 ---
 
-## Co je to datový model?
+## Co je to datový model? {#what-is-a-data-model}
 
 Datový model je struktura, která definuje, jak jsou informace organizovány ve vašem CRM. Představte si ho jako **plán** vašich zákaznických dat — navrhnete ho jednou a potom ho naplníte skutečnými daty.
 
-## Klíčové pojmy
+## Klíčové pojmy {#key-concepts}
 
-### Objekty
+### Objekty {#objects}
 
 **Objekty** jsou hlavní kategorie dat ve vašem CRM. Každý objekt představuje typ entity, kterou chcete sledovat.
 
@@ -23,7 +23,7 @@ Twenty obsahuje standardní objekty:
 
 Můžete také vytvářet **vlastní objekty** pro cokoli specifického pro vaše podnikání (např. Projekty, Předplatná, Události).
 
-### Pole
+### Pole {#fields}
 
 **Pole** jsou vlastnosti nebo atributy, které popisují každý objekt. Ukládají skutečné informace.
 
@@ -37,7 +37,7 @@ Například objekt **Lidé** má pole jako:
 
 Pole mají různé **typy**: text, číslo, datum, výběr, vícenásobný výběr, vztah a další. Do libovolného objektu můžete přidat vlastní pole.
 
-### Záznamy
+### Záznamy {#records}
 
 **Záznamy** jsou jednotlivé položky v rámci objektu — skutečná data, která vytváříte a spravujete.
 
@@ -56,7 +56,7 @@ Například:
 
 Datový model (objekty + pole) navrhnete jednou a poté v této struktuře vytváříte mnoho záznamů.
 
-## Proč přizpůsobit svůj datový model?
+## Proč přizpůsobit svůj datový model? {#why-customize-your-data-model}
 
 Každý podnik funguje jinak. Přizpůsobením datového modelu můžete přetvořit Twenty podle **svých** procesů namísto toho, abyste své procesy nutili do rigidního systému.
 
@@ -66,9 +66,9 @@ Twenty nabízí plnou flexibilitu:
 * Přidejte neomezený počet vlastních polí
 * Cena se podle rozsahu přizpůsobení nemění
 
-## Tipy pro návrh vašeho datového modelu
+## Tipy pro návrh vašeho datového modelu {#tips-to-design-your-data-model}
 
-### 1. Začněte se svými klíčovými objekty
+### 1. Začněte se svými klíčovými objekty {#1-start-with-your-core-objects}
 
 Identifikujte hlavní pojmy, se kterými pracujete. Twenty již poskytuje:
 
@@ -82,7 +82,7 @@ Zamyslete se, co dalšího můžete potřebovat:
 * Airbnb by potřebovalo objekt `Trips`
 * Akcelerátor by potřeboval objekt `Batches`
 
-### 2. Na varianty používejte pole, ne nové objekty
+### 2. Na varianty používejte pole, ne nové objekty {#2-use-fields-for-variations-not-new-objects}
 
 Pokud je něco jen charakteristikou existujícího objektu, udělejte z toho **pole**.
 
@@ -92,7 +92,7 @@ Pokud je něco jen charakteristikou existujícího objektu, udělejte z toho **p
 * Stavové hodnoty (např. `Stage` u Příležitostí)
 * Atributy a vlastnosti
 
-### 3. Vytvořte objekt, když stojí samostatně
+### 3. Vytvořte objekt, když stojí samostatně {#3-create-an-object-when-it-stands-on-its-own}
 
 Pokud má koncept svůj vlastní životní cyklus, vlastnosti nebo vztahy, zaslouží si objekt.
 
@@ -104,7 +104,7 @@ Pokud má koncept svůj vlastní životní cyklus, vlastnosti nebo vztahy, zaslo
 
 Tyto jdou nad rámec jednoho pole, protože nesou svá vlastní data a vztahy.
 
-### 4. Vytvořte objekt, když je počet záznamů neurčený
+### 4. Vytvořte objekt, když je počet záznamů neurčený {#4-create-an-object-when-records-are-open-ended}
 
 Pokud lze něco propojit vícekrát a nevíte, kolikrát, použijte objekt.
 
@@ -114,7 +114,7 @@ Vytváření polí jako `Product 1`, `Product 2`, `Product 3`...
 **Správný přístup:**
 Vytvořte objekt `Products` a propojte ho se záznamy. Tímto způsobem podpoříte jeden, dva nebo sto produktů, aniž byste měnili svůj model.
 
-### 5. Začněte jednoduše
+### 5. Začněte jednoduše {#5-keep-it-simple-first}
 
 Začněte s poli. Přejděte na nové objekty teprve, když narazíte na limity:
 
@@ -122,7 +122,7 @@ Začněte s poli. Přejděte na nové objekty teprve, když narazíte na limity:
 * Opakované záznamy, které by měly být samostatné
 * Vztahy, které do sebe dobře nezapadají
 
-## Zvláštní poznámka k Lidem, Společnostem a Příležitostem
+## Zvláštní poznámka k Lidem, Společnostem a Příležitostem {#special-note-on-people-companies-and-opportunities}
 
 <Warning>
 **Synchronizace e-mailů a kalendáře funguje pouze s Lidmi, Společnostmi a Příležitostmi.**
@@ -138,7 +138,7 @@ Jsou to jediné objekty, ve kterých můžete přistupovat k synchronizovaným e
 
 **Je v pořádku mít pole, která se nevztahují na každý záznam.** Například pole `Referral Link` u objektu Lidé, které platí pouze když `Person Type = Partner`. Skryjte toto pole v pohledech, kde není relevantní.
 
-## Otázky, které vám pomohou při rozhodování
+## Otázky, které vám pomohou při rozhodování {#questions-to-guide-your-choice}
 
 Zeptejte se sami sebe:
 
@@ -149,7 +149,7 @@ Zeptejte se sami sebe:
 
 Pokud je odpověď na jednu nebo více z nich "ano", je pravděpodobně čas na nový objekt.
 
-## Přístup k vašemu datovému modelu
+## Přístup k vašemu datovému modelu {#accessing-your-data-model}
 
 1. Přejděte do **Nastavení** v levém postranním panelu
 2. Klikněte na **Datový model**
@@ -162,7 +162,7 @@ Pokud je odpověď na jednu nebo více z nich "ano", je pravděpodobně čas na 
 Přístup k datovému modelu je obvykle omezen na správce. Pokud potřebujete přístup, kontaktujte správce pracovního prostoru.
 </Note>
 
-## Další kroky
+## Další kroky {#next-steps}
 
 Jakmile naplánujete svůj datový model:
 
@@ -170,7 +170,7 @@ Jakmile naplánujete svůj datový model:
 * [Jak vytvořit vlastní pole](/cs/user-guide/data-model/how-tos/create-custom-fields)
 * [Jak vytvořit relační pole](/cs/user-guide/data-model/how-tos/create-relation-fields)
 
-## Potřebujete pomoc?
+## Potřebujete pomoc? {#need-help}
 
 <Tip>
   Chcete pomoct s návrhem svého datového modelu? [Najděte certifikovaného dvaceti partnerů](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-data-model) pro navrhování a vytváření vašich objektů, polí a vztahů.

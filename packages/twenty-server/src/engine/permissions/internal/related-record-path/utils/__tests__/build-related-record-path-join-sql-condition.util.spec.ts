@@ -1,5 +1,6 @@
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -12,6 +13,7 @@ import {
 } from 'src/engine/permissions/internal/related-record-path/utils/build-related-record-path-join-sql-condition.util';
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 
 const WORKSPACE_ID = '20202020-0000-4000-8000-000000000000';
 const SCHEMA = getWorkspaceSchemaName(WORKSPACE_ID);
@@ -137,14 +139,24 @@ const buildMetadataMaps = ({
   paths: FlatRelatedRecordPath[];
   objectNamesWithRlsRule?: string[];
 }): PermissionsMetadataMaps =>
-  ({
+  withRlsWorkspaceMemberPredicates({
     featureFlagsMap: {},
     rolesPermissions: {
       sales: {
+        ...NO_ROLE_RECORDS_PERMISSIONS,
         objects: Object.fromEntries(
           objectNamesWithRlsRule.map((objectName) => [
             objectName,
-            { rowLevelRecordsPermissions: [] },
+            {
+              canCreateAllRecords: false,
+              canReadAllRecords: false,
+              canUpdateAllRecords: false,
+              canSoftDeleteAllRecords: false,
+              canDestroyAllRecords: false,
+              unreadableFields: [],
+              uneditableFields: [],
+              rowLevelRecordsPermissions: [],
+            },
           ]),
         ),
       },
@@ -155,8 +167,9 @@ const buildMetadataMaps = ({
       opportunity,
     ]),
     flatFieldMetadataMaps: buildFlatEntityMaps(fields),
+    flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
     flatRelatedRecordPathMaps: buildFlatEntityMaps(paths),
-  }) as unknown as PermissionsMetadataMaps;
+  });
 
 const buildEntrySQLConditionFrom =
   (entryByObject: Record<string, boolean | 'owned'>): BuildEntrySQLCondition =>

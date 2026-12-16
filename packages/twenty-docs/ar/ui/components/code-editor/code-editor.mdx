@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CodeEditorReference from '/snippets/ui/generated/components/code-editor/code-editor.mdx';
 import CodeEditorHeaderReference from '/snippets/ui/generated/components/code-editor/code-editor-header.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يعرض `CodeEditor` محرر [Monaco](https://microsoft.github.io/monaco-editor/) يتبع سمة Twenty في الوضعين الفاتح والداكن. يضيف `CodeEditorHeader` شريطًا فوقه لعنوان أو علامات تبويب أو إجراءات. كلاهما يأتيان من `twenty-ui/components/code-editor`، وهي نقطة إدخال منفصلة، لذا يعمل باقي Twenty UI دون Monaco.
 
 <StoryEmbed storyId="ui-components-codeeditor--display" title="مثال على محرر الكود" height={280} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { CodeEditor, CodeEditorHeader } from 'twenty-ui/components/code-editor';
@@ -37,7 +37,7 @@ export const WorkspaceEditor = () => (
 );
 ```
 
-## إعداد
+## إعداد {#setup}
 
 ثبّت التبعيات الاختيارية النظيرة للمحرر:
 
@@ -49,7 +49,7 @@ yarn add @monaco-editor/react monaco-editor
 
 لا يعمل محرر الكود داخل [مكوّنات الواجهة الأمامية](/ar/developers/extend/apps/layout/front-components) بعد.
 
-## محتوى متحكم فيه
+## محتوى متحكم فيه {#controlled-content}
 
 ```tsx
 import { useState } from 'react';
@@ -80,7 +80,7 @@ export const PayloadEditor = () => {
 
 يظهر `Loader` من Twenty إلى أن يتم تحميل Monaco. مرر `loading` لتخصيص ذلك المحتوى، أو عيّن `isLoading` لإبقائه مرئيًا أثناء تحميل بياناتك الخاصة. يقوم `isLoading` بإلغاء تحميل محرر موجود ويتبع قواعد التخلص من النماذج في Monaco React.
 
-## النماذج والقيم
+## النماذج والقيم {#models-and-values}
 
 استخدم `defaultValue` و`defaultLanguage` و`defaultPath` لتهيئة نموذج غير متحكم به، أو `value` و`language` و`path` للتحديثات. تحتفظ هذه الخصائص بسلوك Monaco React، بما في ذلك قواعده لاختيار القيم الأولية وإعادة استخدام معرّف URI لنموذج موجود. لا يؤدي تغيير `defaultValue` إلى الكتابة فوق نموذج موجود بالفعل.
 
@@ -99,7 +99,7 @@ export const FileEditor = () => (
 );
 ```
 
-## التكامل الأصلي
+## التكامل الأصلي {#native-integration}
 
 يشير `ref` إلى div الخارجي لمجموعة Twenty، الذي يستخدم `display: contents` افتراضيًا. يحافظ هذا على قسم Monaco ضمن تخطيط التحجيم وflex الخاص بالعنصر الأب. لا يحتوي div الخارجي على مربع تخطيط قابل للقياس.
 
@@ -125,7 +125,7 @@ export const NamedEditor = () => {
 };
 ```
 
-## إضافة ترويسة
+## إضافة ترويسة {#add-a-header}
 
 ```tsx
 import { CodeEditor, CodeEditorHeader } from 'twenty-ui/components/code-editor';
@@ -155,7 +155,7 @@ export const ScriptEditor = ({ script, onRun }: ScriptEditorProps) => (
 
 يقبل الرأس محتوى العقدة في `title` و`startElement` و`endElement`. استخدم الأجزاء لعلامات تبويب أو إجراءات متعددة. تستهدف الخصائص الأصلية و`className` و`style` و`ref` عنصر div الجذر الخاص به. استخدم `render` لاستبدال ذلك الجذر، على سبيل المثال `render={<header />}`. توفر الخاصية `title` محتوى مرئيًا؛ ولتعيين سمة title أصلية، مرّرها على العنصر المزوّد إلى `render`.
 
-## الحجم والمظهر
+## الحجم والمظهر {#size-and-appearance}
 
 يبلغ ارتفاع المحرر 450px وعرضه 100% افتراضيًا. يقبل `width` و`height` البكسلات أو طول CSS.
 
@@ -173,21 +173,21 @@ export const ScriptEditor = ({ script, onRun }: ScriptEditorProps) => (
 
 تكون لـ `theme` الصريحة الأولوية على `options.theme`؛ وبخلاف ذلك، يتبع المحرر النسق الفاتح أو الداكن لـ Twenty. عرّف سمات Monaco المخصصة في `beforeMount`. سمات Monaco عامة، لذا فإن تغيير إحداها يؤثر في محررات Monaco الأخرى على الصفحة نفسها. يتحكم `transparentBackground` في مظهر غلاف Twenty بشكل مستقل.
 
-## التحقق
+## التحقق {#validation}
 
 يبلّغ Monaco عن تشخيصاته الخاصة، مثل أخطاء صياغة JSON، عبر `onValidate`. لإضافة تشخيصاتك الخاصة، أعد بيانات العلامات من `setMarkers`. يعمل عند التحميل واختيار النموذج وكل تغيير في محتوى النموذج، بما في ذلك تحديثات القيم المتحكم بها، ويستبدل العلامات المخصصة للنموذج الحالي.
 
-## لوحة المفاتيح
+## لوحة المفاتيح {#keyboard}
 
 أثناء تركيز المحرر، يمنع انتشار أحداث لوحة المفاتيح. لا تتلقى معالجات مفاتيح React في المكوّنات الأصلية والاختصارات على مستوى المستند ضغطات المفاتيح المكتوبة في المحرر.
 
-## الإزاحة
+## الإزاحة {#props}
 
-### محرر التعليمات البرمجية
+### محرر التعليمات البرمجية {#codeeditor}
 
 <CodeEditorReference />
 
-### رأس محرر التعليمات البرمجية
+### رأس محرر التعليمات البرمجية {#codeeditorheader}
 
 <CodeEditorHeaderReference />
 

@@ -5,7 +5,7 @@ description: 为 Twenty 做出贡献的代码约定和最佳实践。
 
 ## React
 
-### 仅使用函数组件
+### 仅使用函数组件 {#functional-components-only}
 
 始终使用带命名导出的 TSX 函数组件。
 
@@ -22,7 +22,7 @@ export function MyComponent() {
 };
 ```
 
-### 属性
+### 属性 {#props}
 
 创建一个名为 `{ComponentName}Props` 的类型。 使用解构。 不要使用 `React.FC`。
 
@@ -34,7 +34,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-### 禁止仅为单个 prop 使用展开
+### 禁止仅为单个 prop 使用展开 {#no-single-variable-prop-spreading}
 
 ```tsx
 // ❌ Bad
@@ -44,9 +44,9 @@ const MyComponent = (props: MyComponentProps) => <Other {...props} />;
 const MyComponent = ({ prop1, prop2 }: MyComponentProps) => <Other {...{ prop1, prop2 }} />;
 ```
 
-## 状态管理
+## 状态管理 {#state-management}
 
-### 使用 Jotai 原子管理全局状态
+### 使用 Jotai 原子管理全局状态 {#jotai-atoms-for-global-state}
 
 ```tsx
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
@@ -62,7 +62,7 @@ export const myAtomState = createAtomState<string>({
 * 不要将 `useRef` 用于状态 — 使用 `useState` 或原子。
 * 对列表使用原子族和选择器。
 
-### 避免不必要的重新渲染
+### 避免不必要的重新渲染 {#avoid-unnecessary-re-renders}
 
 * 将 `useEffect` 和数据获取提取到同级的 sidecar 组件中。
 * 优先使用事件处理器（`handleClick`、`handleChange`）而不是 `useEffect`。
@@ -109,7 +109,7 @@ const value = process.env.MY_VALUE ?? 'default';
 onClick?.();
 ```
 
-## 命名
+## 命名 {#naming}
 
 * **变量**：使用 camelCase，具描述性（`email` 而非 `value`，`fieldMetadata` 而非 `fm`）。
 * **常量**：SCREAMING_SNAKE_CASE
@@ -119,7 +119,7 @@ onClick?.();
 * **组件 props**：以组件名作为前缀（`ButtonProps`）。
 * **样式化组件**：以 `Styled` 作为前缀（`StyledTitle`）。
 
-## 样式
+## 样式 {#styling}
 
 使用 [Linaria](https://github.com/callstack/linaria) 的样式化组件。 使用主题值 — 避免硬编码 `px`、`rem` 或颜色。
 
@@ -139,7 +139,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## 导入
+## 导入 {#imports}
 
 使用别名而不是相对路径：
 
@@ -152,7 +152,7 @@ import { Foo } from '~/testing/decorators/Foo';
 import { Bar } from '@/modules/bar/components/Bar';
 ```
 
-## 文件夹架构
+## 文件夹架构 {#folder-structure}
 
 ```
 front

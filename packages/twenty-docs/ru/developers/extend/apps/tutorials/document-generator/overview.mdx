@@ -29,7 +29,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
 | [5. Агент ИИ](/ru/developers/extend/apps/tutorials/document-generator/ai-agent)                        | Агент + навык                                                                                                                                          | [Навыки и агенты](/ru/developers/extend/apps/logic/skills-and-agents)  |
 | [6. Публикация](/ru/developers/extend/apps/tutorials/document-generator/publishing)                    | Выпустить в маркетплейс                                                                                                                                | [Публикация](/ru/developers/extend/apps/operations/publishing)         |
 
-## Требования
+## Требования {#prerequisites}
 
 К этому моменту вы должны были пройти [быстрый старт](/ru/developers/extend/apps/getting-started/quick-start):
 рабочее пространство Twenty (облачное или локальное) и CLI, аутентифицированный в нем.
@@ -50,7 +50,7 @@ twenty app dev
   Каждый фрагмент кода ниже скопирован из него.
 </Note>
 
-## Как устроено приложение
+## Как устроено приложение {#how-the-app-fits-together}
 
 <Frame>
   <img src="/images/docs/developers/extends/apps/document-generator/how-it-fits.svg" alt="Шаблон с плейсхолдерами преобразуется в отточенный документ с PDF, запускаемый из командного меню, агентом ИИ, рабочим процессом или общей ссылкой" />
@@ -62,7 +62,7 @@ twenty app dev
 шаг рабочего процесса, общая ссылка — это всего лишь разные способы запустить
 один и тот же генератор.
 
-## Поддерживайте этот цикл
+## Поддерживайте этот цикл {#keep-this-loop-running}
 
 Оставьте `twenty app dev` запущенной в терминале на протяжении всего руководства. Каждый раз, когда
 вы добавляете или изменяете файл в `src/`, он заново синхронизируется с вашим сервером в течение нескольких

@@ -5,11 +5,11 @@ description: Examinez et corrigez les erreurs d'importation directement dans l'i
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Validation préalable à l'importation
+## Validation préalable à l'importation {#pre-import-validation}
 
 Après avoir téléversé votre fichier et fait la correspondance des champs, Twenty valide vos données **avant** l'importation. Cela vous permet de détecter et de corriger les erreurs sans affecter vos données existantes.
 
-## Comment ça marche
+## Comment ça marche {#how-it-works}
 
 1. **Téléversez** votre fichier CSV
 2. **Faites correspondre** vos colonnes aux champs de Twenty
@@ -19,7 +19,7 @@ Après avoir téléversé votre fichier et fait la correspondance des champs, Tw
 
 <VimeoEmbed videoId="1145273857" title="Démonstration vidéo" />
 
-## Affichage des erreurs
+## Affichage des erreurs {#error-display}
 
 Les lignes présentant des problèmes sont mises en évidence en **jaune**. Vous pouvez :
 
@@ -28,9 +28,9 @@ Les lignes présentant des problèmes sont mises en évidence en **jaune**. Vous
 
 Cette modification en ligne vous fait gagner du temps — inutile de revenir à votre feuille de calcul, de corriger les erreurs et de téléverser à nouveau.
 
-## Types d'erreurs courants
+## Types d'erreurs courants {#common-error-types}
 
-### Valeurs en double
+### Valeurs en double {#duplicate-values}
 
 **Cause** : Un champ unique (email, domaine) existe déjà dans Twenty ou apparaît deux fois dans votre fichier.
 
@@ -41,7 +41,7 @@ Cette modification en ligne vous fait gagner du temps — inutile de revenir à 
 
 Voir [Contraintes d'unicité](/fr/user-guide/data-migration/capabilities/uniqueness-constraints) pour plus de détails sur la façon dont l'unicité est appliquée.
 
-### Format invalide
+### Format invalide {#invalid-format}
 
 **Cause** : Les données ne correspondent pas au format attendu (p. ex., email invalide, format de date incorrect).
 
@@ -49,13 +49,13 @@ Voir [Contraintes d'unicité](/fr/user-guide/data-migration/capabilities/uniquen
 
 Voir [Correspondance des champs](/fr/user-guide/data-migration/capabilities/field-mapping) pour le format attendu de chaque type de champ.
 
-### Champs obligatoires manquants
+### Champs obligatoires manquants {#missing-required-fields}
 
 **Cause** : Un champ obligatoire est vide.
 
 **Correctif** : Saisissez une valeur dans le champ obligatoire ou supprimez la ligne.
 
-### Relation introuvable
+### Relation introuvable {#relation-not-found}
 
 **Cause** : L'enregistrement référencé n'existe pas (p. ex., un domaine d'entreprise qui n'a pas été importé).
 
@@ -66,7 +66,7 @@ Voir [Correspondance des champs](/fr/user-guide/data-migration/capabilities/fiel
 
 Voir [Importation des relations](/fr/user-guide/data-migration/capabilities/import-relations) pour l'ordre d'importation correct et la manière de lier les enregistrements.
 
-## Conseils pour réduire les erreurs
+## Conseils pour réduire les erreurs {#tips-for-fewer-errors}
 
 1. **Téléchargez le modèle** pour voir le format attendu avant d'importer votre fichier
 2. **Nettoyez vos données** d'abord dans votre feuille de calcul

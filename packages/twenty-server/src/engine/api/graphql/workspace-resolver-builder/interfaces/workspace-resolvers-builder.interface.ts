@@ -26,6 +26,7 @@ export interface FindManyResolverArgs<
   filter?: Filter;
   orderBy?: OrderBy;
   offset?: number;
+  viewId?: string;
 }
 
 export interface FindOneResolverArgs<Filter = ObjectRecordFilter> {

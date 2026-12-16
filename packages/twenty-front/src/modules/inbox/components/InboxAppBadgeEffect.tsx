@@ -1,20 +1,19 @@
 import { useEffect } from 'react';
 
-import { useInboxOpenThreadsSummary } from '@/inbox/hooks/useInboxOpenThreadsSummary';
+import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { updateAppBadge } from '@/web-push/utils/updateAppBadge';
 import { logError } from '~/utils/logError';
 
 export const InboxAppBadgeEffect = () => {
-  const { unreadOpenThreadCount, isOpenThreadsSummaryLoaded } =
-    useInboxOpenThreadsSummary();
+  const { total, isInboxAttentionLoaded } = useInboxAttention();
 
   useEffect(() => {
-    if (!isOpenThreadsSummaryLoaded) {
+    if (!isInboxAttentionLoaded) {
       return;
     }
 
-    updateAppBadge(unreadOpenThreadCount).catch(logError);
-  }, [isOpenThreadsSummaryLoaded, unreadOpenThreadCount]);
+    updateAppBadge(total.count).catch(logError);
+  }, [isInboxAttentionLoaded, total.count]);
 
   return null;
 };

@@ -38,6 +38,11 @@ export class SendInboxMessageInputDTO {
   @Field(() => UUIDScalarType, { nullable: true })
   inboxChannelUniversalIdentifier?: string;
 
+  @IsOptional()
+  @IsUUID()
+  @Field(() => UUIDScalarType, { nullable: true })
+  assigneeWorkspaceMemberId?: string;
+
   @IsString()
   @IsNotEmpty()
   @Field()

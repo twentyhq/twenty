@@ -3,13 +3,13 @@ title: Veri modeli
 description: Veri modelinin ne olduğunu ve işinize uygun bir modeli nasıl tasarlayacağınızı öğrenin.
 ---
 
-## Veri modeli nedir?
+## Veri modeli nedir? {#what-is-a-data-model}
 
 Veri modeli, CRM'nizde bilgilerin nasıl organize edildiğini tanımlayan yapıdır. Bunu müşteri verilerinizin **mimari planı** olarak düşünün — bir kez tasarlarsınız, sonra gerçek verilerinizle doldurursunuz.
 
-## Temel Kavramlar
+## Temel Kavramlar {#key-concepts}
 
-### Nesneler
+### Nesneler {#objects}
 
 **Objects**, CRM'inizdeki verilerin ana kategorileridir. Her nesne, izlemek istediğiniz bir şeyin türünü temsil eder.
 
@@ -23,7 +23,7 @@ Twenty, standart nesnelerle birlikte gelir:
 
 İşinize özgü herhangi bir şey için **özel nesneler** de oluşturabilirsiniz (ör. Projects, Subscriptions, Events).
 
-### Alanlar
+### Alanlar {#fields}
 
 **Alanlar**, her nesneyi tanımlayan özellikler ya da özniteliklerdir. Gerçek bilgiyi depolarlar.
 
@@ -37,7 +37,7 @@ Twenty, standart nesnelerle birlikte gelir:
 
 Alanların farklı **türleri** vardır: metin, sayı, tarih, seçim, çoklu seçim, ilişki ve daha fazlası. Her nesneye özel alanlar ekleyebilirsiniz.
 
-### Kayıtlar
+### Kayıtlar {#records}
 
 **Kayıtlar**, bir nesne içindeki tekil girdilerdir — oluşturup yönettiğiniz gerçek verilerdir.
 
@@ -56,7 +56,7 @@ Alanların farklı **türleri** vardır: metin, sayı, tarih, seçim, çoklu se�
 
 Veri modelini (nesneler + alanlar) bir kez tasarlar, ardından bu yapı içinde birçok kayıt oluşturursunuz.
 
-## Veri modelinizi neden özelleştirmelisiniz?
+## Veri modelinizi neden özelleştirmelisiniz? {#why-customize-your-data-model}
 
 Her iş farklı çalışır. Veri modelinizi özelleştirmek, süreçlerinizi katı bir sisteme uydurmaya çalışmak yerine Twenty'yi **sizin** süreçleriniz etrafında şekillendirebilmeniz demektir.
 
@@ -66,9 +66,9 @@ Twenty tam esneklik sunar:
 * Sınırsız özel alan ekleyin
 * Fiyat, özelleştirmeye göre değişmez
 
-## Veri Modelinizi Tasarlamak İçin İpuçları
+## Veri Modelinizi Tasarlamak İçin İpuçları {#tips-to-design-your-data-model}
 
-### 1. Önce Temel Nesnelerinizle Başlayın
+### 1. Önce Temel Nesnelerinizle Başlayın {#1-start-with-your-core-objects}
 
 Üzerinde çalıştığınız temel kavramları belirleyin. Twenty zaten şunları sunar:
 
@@ -82,7 +82,7 @@ Başka nelere ihtiyaç duyabileceğinizi düşünün:
 * Airbnb'nin bir `Trips` nesnesine ihtiyacı olurdu
 * Bir hızlandırıcının bir `Batches` nesnesine ihtiyacı olurdu
 
-### 2. Varyasyonlar için yeni nesneler değil, alanlar kullanın
+### 2. Varyasyonlar için yeni nesneler değil, alanlar kullanın {#2-use-fields-for-variations-not-new-objects}
 
 Bir şey mevcut bir nesnenin yalnızca bir özelliğiyse, onu bir **alan** yapın.
 
@@ -92,7 +92,7 @@ Bir şey mevcut bir nesnenin yalnızca bir özelliğiyse, onu bir **alan** yapı
 * Durum değerleri (ör. Opportunities için `Stage`)
 * Öznitelikler ve özellikler
 
-### 3. Bağımsız Olduğunda Bir Nesne Oluşturun
+### 3. Bağımsız Olduğunda Bir Nesne Oluşturun {#3-create-an-object-when-it-stands-on-its-own}
 
 Kavramın kendi yaşam döngüsü, özellikleri veya ilişkileri varsa, bir nesneyi hak eder.
 
@@ -104,7 +104,7 @@ Kavramın kendi yaşam döngüsü, özellikleri veya ilişkileri varsa, bir nesn
 
 Bunlar, kendi verilerini ve ilişkilerini taşıdığından dolayı tek bir alandan daha fazlasıdır.
 
-### 4. Kayıtlar Ucu Açık Olduğunda Bir Nesne Oluşturun
+### 4. Kayıtlar Ucu Açık Olduğunda Bir Nesne Oluşturun {#4-create-an-object-when-records-are-open-ended}
 
 Bir şey birden çok kez ilişkilendirilebiliyorsa ve kaç tane olacağını bilmiyorsanız, bir nesne kullanın.
 
@@ -114,7 +114,7 @@ Bir şey birden çok kez ilişkilendirilebiliyorsa ve kaç tane olacağını bil
 **İyi yaklaşım:**
 Bir `Products` nesnesi oluşturun ve kayıtlarla ilişkilendirin. Bu, modelinizi değiştirmeden bir, iki veya yüz ürünü destekler.
 
-### 5. Önce Basit Tutun
+### 5. Önce Basit Tutun {#5-keep-it-simple-first}
 
 Alanlarla başlayın. Sınırları hissettiğinizde yalnızca yeni nesnelere geçin:
 
@@ -122,7 +122,7 @@ Alanlarla başlayın. Sınırları hissettiğinizde yalnızca yeni nesnelere ge�
 * Ayrı olması gereken tekrarlanan kayıtlar
 * Düzgün uymayan ilişkiler
 
-## İnsanlar, Şirketler ve Fırsatlar hakkında özel not
+## İnsanlar, Şirketler ve Fırsatlar hakkında özel not {#special-note-on-people-companies-and-opportunities}
 
 <Warning>
 **E-posta ve takvim eşzamanlaması yalnızca İnsanlar, Şirketler ve Fırsatlar ile çalışır.**
@@ -138,7 +138,7 @@ Bunlar, posta kutunuz/takviminizden eşzamanlanan e-postalara ve toplantılara e
 
 **Her kayıt için geçerli olmayan alanlara sahip olmak sorun değildir.** Örneğin, İnsanlar üzerinde yalnızca `Person Type = Partner` olduğunda geçerli olan bir `Referral Link` alanı. İlgili olmadığı görünümlerden bu alanı gizleyin.
 
-## Tercihinizi yönlendirecek sorular
+## Tercihinizi yönlendirecek sorular {#questions-to-guide-your-choice}
 
 Kendinize şunu sorun:
 
@@ -149,7 +149,7 @@ Kendinize şunu sorun:
 
 Bu sorulardan birine veya daha fazlasına "evet" yanıtı veriyorsanız, muhtemelen yeni bir nesne zamanı gelmiştir.
 
-## Veri modelinize erişim
+## Veri modelinize erişim {#accessing-your-data-model}
 
 1. Sol kenar çubuğunda **Ayarlar**'a gidin
 2. **Veri Modeli**'ne tıklayın
@@ -162,7 +162,7 @@ Bu sorulardan birine veya daha fazlasına "evet" yanıtı veriyorsanız, muhteme
 Veri modeline erişim genellikle yöneticilerle sınırlıdır. Erişime ihtiyacınız varsa çalışma alanı yöneticinizle iletişime geçin.
 </Note>
 
-## Sonraki Adımlar
+## Sonraki Adımlar {#next-steps}
 
 Veri modelinizi planladıktan sonra:
 
@@ -170,7 +170,7 @@ Veri modelinizi planladıktan sonra:
 * [Özel Alanlar Nasıl Oluşturulur](/tr/user-guide/data-model/how-tos/create-custom-fields)
 * [İlişki Alanları Nasıl Oluşturulur](/tr/user-guide/data-model/how-tos/create-relation-fields)
 
-## Yardıma mı ihtiyacınız var?
+## Yardıma mı ihtiyacınız var? {#need-help}
 
 <Tip>
   Veri modelinizi tasarlamak için yardım mı istiyorsunuz? Nesnelerinizi, alanlarınızı ve ilişkilerinizi tasarlamak ve oluşturmak için [sertifikalı bir Twenty iş ortağı bulun](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-data-model).

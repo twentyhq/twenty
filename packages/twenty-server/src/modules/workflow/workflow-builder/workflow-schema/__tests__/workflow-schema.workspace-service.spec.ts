@@ -1,3 +1,4 @@
+import { type WorkflowActionTriggerSettings } from 'twenty-shared/application';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -53,6 +54,82 @@ describe('WorkflowSchemaWorkspaceService', () => {
 
     expect(outputSchema).toEqual({
       summary: expect.objectContaining({ isLeaf: true, type: 'string' }),
+    });
+  });
+
+  describe('enrichOutputSchema on a logic function step', () => {
+    const LOGIC_FUNCTION_ID = 'logic-function-id';
+    const TEST_RUN_OUTPUT_SCHEMA = {
+      fromTestRun: {
+        isLeaf: true as const,
+        type: 'string' as const,
+        label: 'fromTestRun',
+        value: 'sample',
+      },
+    };
+
+    const buildService = (
+      workflowActionTriggerSettings: Pick<
+        WorkflowActionTriggerSettings,
+        'outputSchema'
+      >,
+    ) => {
+      const flatLogicFunctionMaps = addFlatEntityToFlatEntityMapsOrThrow({
+        flatEntity: {
+          id: LOGIC_FUNCTION_ID,
+          universalIdentifier: LOGIC_FUNCTION_ID,
+          workspaceId: WORKSPACE_ID,
+          workflowActionTriggerSettings,
+        } as never,
+        flatEntityMaps: createEmptyFlatEntityMaps(),
+      });
+
+      return new WorkflowSchemaWorkspaceService(
+        {} as never,
+        {
+          getOrRecomputeManyOrAllFlatEntityMaps: jest
+            .fn()
+            .mockResolvedValue({ flatLogicFunctionMaps }),
+        } as never,
+      );
+    };
+
+    const logicFunctionStep = {
+      type: WorkflowActionType.LOGIC_FUNCTION,
+      settings: {
+        input: { logicFunctionId: LOGIC_FUNCTION_ID, logicFunctionInput: {} },
+        outputSchema: TEST_RUN_OUTPUT_SCHEMA,
+      },
+    } as never;
+
+    it('replaces the persisted output schema with the declared one', async () => {
+      const service = buildService({
+        outputSchema: [
+          { type: 'object', properties: { messageId: { type: 'string' } } },
+        ],
+      });
+
+      const enrichedStep = await service.enrichOutputSchema({
+        step: logicFunctionStep,
+        workspaceId: WORKSPACE_ID,
+      });
+
+      expect(Object.keys(enrichedStep.settings.outputSchema)).toEqual([
+        'messageId',
+      ]);
+    });
+
+    it('keeps the persisted output schema when nothing usable is declared', async () => {
+      const service = buildService({ outputSchema: [{ type: 'string' }] });
+
+      const enrichedStep = await service.enrichOutputSchema({
+        step: logicFunctionStep,
+        workspaceId: WORKSPACE_ID,
+      });
+
+      expect(enrichedStep.settings.outputSchema).toEqual(
+        TEST_RUN_OUTPUT_SCHEMA,
+      );
     });
   });
 });

@@ -6,7 +6,7 @@ description: TypeScript على جانب الخادم الذي يعمل داخل 
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## ما تغطيه الطبقة المنطقية
+## ما تغطيه الطبقة المنطقية {#what-the-logic-layer-covers}
 
 **طبقة المنطق** في تطبيق Twenty هي الشيفرة التي *تعمل* — معالِجات TypeScript على جانب الخادم تستجيب لطلبات HTTP، وجداول كرون، وتغييرات السجلات؛ ومهارات ووكلاء الذكاء الاصطناعي التي تعمل داخل مساحة العمل؛ والاتصالات (OAuth أو مسار تسجيل دخول مخصص) التي تتيح لدوالّك العمل نيابةً عن المستخدم في خدمات الجهات الخارجية؛ وقنوات المراسلة التي تجلب صندوق وارد خارجيًا إلى Twenty.
 
@@ -26,7 +26,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
                                   └────────────────────────────┘
 ```
 
-## في هذا القسم
+## في هذا القسم {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ar/developers/extend/apps/logic/logic-functions" img="/images/user-guide/halftone/card-page-logic-functions.svg">
@@ -67,7 +67,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
   </Card>
 </CardGroup>
 
-## لمحة عن أنواع المشغلات
+## لمحة عن أنواع المشغلات {#trigger-types-at-a-glance}
 
 دالة المنطق تختار واحدًا أو أكثر من المشغلات — كل إدخال أدناه هو حقل منفصل في `defineLogicFunction()`:
 

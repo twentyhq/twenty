@@ -5,7 +5,7 @@ description: Guía completa paso a paso para actualizar registros en masa median
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 ¿Necesita actualizar muchos registros a la vez? En lugar de editarlos uno por uno, use la importación de CSV para actualizar en masa los registros existentes.
 
@@ -16,7 +16,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 * Añadir datos a nuevos campos personalizados
 * Corregir errores de datos en muchos registros
 
-## Cómo Funciona
+## Cómo Funciona {#how-it-works}
 
 Cuando importa un archivo que contiene un **identificador único** que coincide con un registro existente, Twenty actualiza ese registro en lugar de crear un duplicado.
 
@@ -34,7 +34,7 @@ Si un registro tiene `Option A` y `Option B` seleccionadas, y usted importa `["O
 Para conservar los valores existentes, inclúyalos todos en su importación: `["Option A","Option B","Option C"]`
 </Warning>
 
-## Paso 1: Exporte sus datos actuales
+## Paso 1: Exporte sus datos actuales {#step-1-export-your-current-data}
 
 Primero, exporte los registros que desea actualizar:
 
@@ -46,13 +46,13 @@ Primero, exporte los registros que desea actualizar:
 
 <Note>**¿Por qué exportar primero?** El archivo exportado tiene el formato correcto, incluye identificadores únicos y se asigna automáticamente durante la importación.</Note>
 
-### Qué se exporta
+### Qué se exporta {#what-gets-exported}
 
 * Todas las columnas visibles en su vista actual
 * Los identificadores únicos del registro (`id`, `email`, `domain`)
 * Valores de los campos actuales que puede modificar
 
-## Paso 2: Edite el archivo CSV
+## Paso 2: Edite el archivo CSV {#step-2-edit-the-csv-file}
 
 Abra el archivo exportado en su aplicación de hoja de cálculo (Excel, Google Sheets, etc.):
 
@@ -61,7 +61,7 @@ Abra el archivo exportado en su aplicación de hoja de cálculo (Excel, Google S
 3. **Elimine las columnas que no necesita actualizar** (opcional, pero más limpio)
 4. **No cambie los valores del identificador único** — o Twenty creará nuevos registros
 
-### Ejemplo: Actualizar cargos
+### Ejemplo: Actualizar cargos {#example-updating-job-titles}
 
 **Archivo exportado:**
 
@@ -87,7 +87,7 @@ id,email,firstName,lastName,jobTitle
 Si cambia `john@acme.com` a `john.smith@acme.com`, Twenty creará un registro nuevo en lugar de actualizar el existente.
 </Warning>
 
-## Paso 3: Importe el archivo actualizado
+## Paso 3: Importe el archivo actualizado {#step-3-import-the-updated-file}
 
 1. Navegue al objeto
 2. Haga clic en **⋮** → **Importar registros**
@@ -99,7 +99,7 @@ Si cambia `john@acme.com` a `john.smith@acme.com`, Twenty creará un registro nu
 
 Twenty hace coincidir los registros mediante el identificador único y los actualiza con nuevos valores.
 
-## Elegir el identificador único adecuado
+## Elegir el identificador único adecuado {#choosing-the-right-unique-identifier}
 
 | Objeto                     | Recomendado           | Alternativa | Notas                                         |
 | -------------------------- | --------------------- | ----------- | --------------------------------------------- |
@@ -109,7 +109,7 @@ Twenty hace coincidir los registros mediante el identificador único y los actua
 
 <Note>**Use solo UN identificador único.** No asigne `email` Y `id`. Esto puede causar confusión y errores.</Note>
 
-### Uso de campos únicos personalizados
+### Uso de campos únicos personalizados {#using-custom-unique-fields}
 
 Si tiene un campo personalizado marcado como único (como un ID externo de otro sistema):
 
@@ -117,7 +117,7 @@ Si tiene un campo personalizado marcado como único (como un ID externo de otro 
 2. Asígnelo durante la importación
 3. Twenty hará coincidir por ese campo
 
-## Paso 4: Verifique las actualizaciones
+## Paso 4: Verifique las actualizaciones {#step-4-verify-the-updates}
 
 Después de la importación:
 
@@ -125,7 +125,7 @@ Después de la importación:
 2. Verifique que los cambios se hayan aplicado
 3. Compruebe que no se hayan creado registros duplicados
 
-## ¿Qué pasa con los campos que no están en su archivo?
+## ¿Qué pasa con los campos que no están en su archivo? {#what-about-fields-not-in-your-file}
 
 **Los campos que no se incluyen en su archivo de importación permanecen sin cambios.**
 
@@ -136,7 +136,7 @@ Después de la importación:
 
 Esto significa que solo necesita incluir los campos que desea cambiar (más el identificador único).
 
-## Combinar actualizaciones y nuevos registros
+## Combinar actualizaciones y nuevos registros {#combining-updates-and-new-records}
 
 Puede actualizar registros existentes Y crear otros nuevos en la misma importación:
 
@@ -146,7 +146,7 @@ john@acme.com,John,Smith,Senior Manager    ← Updates existing (email matches)
 newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 ```
 
-## Errores comunes que se deben evitar
+## Errores comunes que se deben evitar {#common-mistakes-to-avoid}
 
 | Error                                     | Problema                                                            | Resultado                                     | Solución                                              |
 | ----------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------- |
@@ -155,7 +155,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 | **Sin identificador único**               | El archivo solo tiene `firstName`, `lastName`, `jobTitle`           | Todas las filas crean nuevos registros        | Incluya siempre `email`, `domain` o `id`              |
 | **Diferencia de mayúsculas y minúsculas** | El archivo tiene `John@acme.com`, pero Twenty tiene `john@acme.com` | Crea un nuevo registro                        | Exporte desde Twenty para obtener los valores exactos |
 
-## Preguntas frecuentes
+## Preguntas frecuentes {#faq}
 
 <AccordionGroup>
   <Accordion title="¿Qué pasa si algunos registros aún no existen?">
@@ -183,7 +183,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
   </Accordion>
 </AccordionGroup>
 
-## Mejores prácticas
+## Mejores prácticas {#best-practices}
 
 1. **Exporte primero** — comience siempre desde una exportación para asegurar el formato correcto
 2. **Haga una copia de seguridad antes de actualizar** — exporte sus datos antes de realizar cambios masivos
@@ -191,7 +191,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 4. **Use identificadores legibles para humanos** — `email` y `domain` son más fáciles de verificar que `id`
 5. **Incluya solo las columnas necesarias** — menos columnas significa menos posibilidades de errores
 
-## Solución de Problemas
+## Solución de Problemas {#troubleshooting}
 
 ¿Tiene problemas? Revise:
 

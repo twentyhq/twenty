@@ -5,7 +5,7 @@ description: Problemi comuni al primo avvio — Docker, versione di Node, Yarn, 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Problemi comuni
+## Problemi comuni {#common-issues}
 
 * **Errori dell'ambiente locale**, controlla `twenty local status` e `twenty local logs --no-follow`. Docker deve essere installato e in esecuzione con un contesto socket locale. Aggiungi `--test` per l'istanza di test. Un avvio non riuscito conserva il relativo container e i dati per la diagnosi.
 * **Versione di Node errata** — È necessaria la versione 24.5+ o 26.5.1+ (`engines.node: ^24.5.0 || ^26.5.1`). Verifica con `node -v`.

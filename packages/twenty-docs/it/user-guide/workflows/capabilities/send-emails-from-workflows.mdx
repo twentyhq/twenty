@@ -5,16 +5,16 @@ description: Invia automaticamente email personalizzate utilizzando le azioni de
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prerequisiti
+## Prerequisiti {#prerequisites}
 
 Prima di poter inviare email dai flussi di lavoro:
 
 1. Collega un account email in **Impostazioni → Preferenze app**
 2. Assicurati che l'account abbia le autorizzazioni di invio abilitate
 
-## Flusso di lavoro email di base
+## Flusso di lavoro email di base {#basic-email-workflow}
 
-### Esempio: Email di benvenuto per i nuovi contatti
+### Esempio: Email di benvenuto per i nuovi contatti {#example-welcome-email-for-new-contacts}
 
 **Obiettivo**: Inviare un'email di benvenuto quando una nuova persona viene aggiunta al CRM.
 
@@ -37,7 +37,7 @@ Prima di poter inviare email dai flussi di lavoro:
 
 4. **Attiva e testa**: attiva il flusso di lavoro, quindi crea una persona di prova per verificare l'email (il pulsante **Test** non è disponibile per i trigger di record)
 
-## Uso delle variabili nelle email
+## Uso delle variabili nelle email {#using-variables-in-emails}
 
 Richiama i dati dai passaggi precedenti usando la sintassi `{{variable}}`:
 
@@ -50,7 +50,7 @@ Best regards,
 The Team
 ```
 
-### Variabili disponibili dai trigger
+### Variabili disponibili dai trigger {#available-variables-from-triggers}
 
 | Tipo di trigger                        | Variabili comuni                          |
 | -------------------------------------- | ----------------------------------------- |
@@ -61,9 +61,9 @@ The Team
 
 I campi di relazione espongono solo l'ID del record correlato, ad esempio `{{trigger.properties.after.companyId}}`. Per utilizzare altri campi del record correlato, aggiungi prima un passaggio **Cerca record**. Il modo più semplice per ottenere il percorso corretto è inserire la variabile dal selettore.
 
-## Avanzato: Email condizionali
+## Avanzato: Email condizionali {#advanced-conditional-emails}
 
-### Esempio: Email diverse in base all'origine del lead
+### Esempio: Email diverse in base all'origine del lead {#example-different-emails-based-on-lead-source}
 
 **Obiettivo**: Inviare email di benvenuto diverse in base alla provenienza del lead.
 
@@ -79,9 +79,9 @@ I campi di relazione espongono solo l'ID del record correlato, ad esempio `{{tri
    * Crea diramazioni parallele per origini diverse
    * Ogni diramazione ha la propria azione Invia email
 
-## Inviare email a più destinatari
+## Inviare email a più destinatari {#sending-emails-to-multiple-recipients}
 
-### Esempio: Notifica al team quando un'opportunità viene chiusa
+### Esempio: Notifica al team quando un'opportunità viene chiusa {#example-notify-team-when-deal-closes}
 
 **Obiettivo**: Inviare un'email al commerciale e al suo responsabile quando un'opportunità viene vinta.
 
@@ -103,9 +103,9 @@ I campi di relazione espongono solo l'ID del record correlato, ad esempio `{{tri
    * A: `{{searchRecords.manager.email}}`
    * Oggetto: `Opportunità vinta: {{trigger.properties.after.name}}`
 
-## Email di follow-up programmate
+## Email di follow-up programmate {#scheduled-follow-up-emails}
 
-### Esempio: Follow-up 3 giorni dopo la riunione
+### Esempio: Follow-up 3 giorni dopo la riunione {#example-follow-up-3-days-after-meeting}
 
 **Obiettivo**: Inviare un'email di follow-up 3 giorni dopo la registrazione di una riunione.
 
@@ -120,17 +120,17 @@ I campi di relazione espongono solo l'ID del record correlato, ad esempio `{{tri
    * Oggetto: Seguito alla nostra conversazione
    * Corpo: Richiama i dettagli della riunione dal trigger
 
-## Allegati email
+## Allegati email {#email-attachments}
 
 Puoi allegare file alle email inviate dai flussi di lavoro. L'allegato è un file statico che carichi durante la configurazione del flusso di lavoro.
 
-### Come aggiungere un allegato
+### Come aggiungere un allegato {#how-to-add-an-attachment}
 
 1. Nell'azione **Invia email**, fai clic sul pulsante **Allegati**
 2. Fai clic per caricare un file dal tuo computer
 3. Il file verrà allegato a tutte le email inviate da questa azione
 
-### Casi d'Uso Comuni
+### Casi d'Uso Comuni {#common-use-cases}
 
 | Caso d'uso                 | File di esempio                    |
 | -------------------------- | ---------------------------------- |
@@ -143,30 +143,30 @@ Puoi allegare file alle email inviate dai flussi di lavoro. L'allegato è un fil
 Gli allegati sono statici—lo stesso file viene inviato a tutti i destinatari. Per documenti dinamici (come i preventivi personalizzati), genera e allega i file utilizzando una [Funzione serverless](/it/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty).
 </Note>
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
-### Contenuto dell'email
+### Contenuto dell'email {#email-content}
 
 * Mantieni le righe dell'oggetto concise e pertinenti
 * Personalizza con il nome del destinatario
 * Includi una chiara chiamata all'azione
 * Testa le email prima di attivare
 
-### Recapito
+### Recapito {#deliverability}
 
 * Non inviare troppe email troppo rapidamente
 * Usa firme email professionali
 * Evita parole che attivano i filtri antispam
 * Assicurati che le email di marketing includano opzioni di disiscrizione
 
-### Risoluzione dei problemi
+### Risoluzione dei problemi {#troubleshooting}
 
 * Verifica che l'account email sia connesso e attivo
 * Controlla che l'indirizzo email del destinatario sia valido
 * Esamina le esecuzioni dei flussi di lavoro per eventuali messaggi di errore
 * Prova prima con il tuo indirizzo email
 
-## Correlati
+## Correlati {#related}
 
 * [Trigger dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-triggers)
 * [Azioni dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-actions)

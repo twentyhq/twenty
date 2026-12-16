@@ -43,7 +43,7 @@ describe('View Sort replacement should succeed', () => {
 
   it('should replace a sort with another one on the same field', async () => {
     const createdView = await upsertCompleteViewThroughMcp({
-      objectNameSingular: 'company',
+      objectName: 'company',
       name: 'Test View For View Sort Replacement',
       sorts: [{ fieldName: 'name', direction: ViewSortDirection.ASC }],
     });

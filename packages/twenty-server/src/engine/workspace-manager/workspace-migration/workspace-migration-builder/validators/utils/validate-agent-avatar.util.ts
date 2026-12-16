@@ -2,6 +2,7 @@ import { msg, t } from '@lingui/core/macro';
 import {
   AI_CHAT_ASSISTANT_AVATAR_COLORS,
   AI_CHAT_ASSISTANT_AVATAR_SHAPES,
+  AI_CHAT_ASSISTANT_AVATAR_FACES,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -11,9 +12,11 @@ import { type FlatEntityValidationError } from 'src/engine/workspace-manager/wor
 export const validateAgentAvatar = ({
   avatarColor,
   avatarShape,
+  avatarFace,
 }: {
   avatarColor?: string | null;
   avatarShape?: string | null;
+  avatarFace?: string | null;
 }): FlatEntityValidationError<AiExceptionCode>[] => {
   const errors: FlatEntityValidationError<AiExceptionCode>[] = [];
 
@@ -40,6 +43,19 @@ export const validateAgentAvatar = ({
       code: AiExceptionCode.INVALID_AGENT_INPUT,
       message: t`Avatar shape must be one of: ${allowedShapes}`,
       userFriendlyMessage: msg`Invalid avatar shape`,
+    });
+  }
+
+  if (
+    isDefined(avatarFace) &&
+    !AI_CHAT_ASSISTANT_AVATAR_FACES.some((face) => face === avatarFace)
+  ) {
+    const allowedFaces = AI_CHAT_ASSISTANT_AVATAR_FACES.join(', ');
+
+    errors.push({
+      code: AiExceptionCode.INVALID_AGENT_INPUT,
+      message: t`Avatar face must be one of: ${allowedFaces}`,
+      userFriendlyMessage: msg`Invalid avatar face`,
     });
   }
 
