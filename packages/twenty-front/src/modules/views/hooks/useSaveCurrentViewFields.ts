@@ -2,8 +2,9 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
+import { type FlatViewField } from '@/metadata-store/types/FlatViewField';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
-import { useEnqueueViewSave } from '@/views/hooks/internal/useEnqueueViewSave';
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
 import { useGetViewFromState } from '@/views/hooks/useGetViewFromState';
@@ -23,22 +24,28 @@ export const useSaveCurrentViewFields = () => {
     usePerformViewFieldApiPersist();
 
   const { getViewFromState } = useGetViewFromState();
+  const { updateInDraft, applyChanges } = useUpdateMetadataStoreDraft();
 
   const currentViewIdCallbackState = useAtomComponentStateCallbackState(
     contextStoreCurrentViewIdComponentState,
   );
 
   const store = useStore();
-  const { enqueueViewSave } = useEnqueueViewSave();
 
-  const persistViewFields = useCallback(
-    async ({
-      currentViewId,
-      viewFieldsToSave,
-    }: {
-      currentViewId: string;
-      viewFieldsToSave: Omit<ViewField, 'definition'>[];
-    }): Promise<boolean> => {
+  const saveViewFields = useCallback(
+    async (
+      viewFieldsToSave: Omit<ViewField, 'definition'>[],
+    ): Promise<boolean> => {
+      if (!canPersistChanges) {
+        return false;
+      }
+
+      const currentViewId = store.get(currentViewIdCallbackState);
+
+      if (!currentViewId) {
+        return false;
+      }
+
       const view = getViewFromState(currentViewId);
 
       if (!isDefined(view)) {
@@ -149,6 +156,14 @@ export const useSaveCurrentViewFields = () => {
           },
         );
 
+      updateInDraft(
+        'viewFields',
+        viewFieldsToUpdate.map(
+          ({ input }) => ({ id: input.id, ...input.update }) as FlatViewField,
+        ),
+      );
+      applyChanges();
+
       const results = await Promise.all([
         performViewFieldApiCreate({ inputs: viewFieldsToCreate }),
         performViewFieldApiUpdate(viewFieldsToUpdate),
@@ -156,34 +171,15 @@ export const useSaveCurrentViewFields = () => {
 
       return results.every(({ status }) => status === 'successful');
     },
-    [performViewFieldApiCreate, getViewFromState, performViewFieldApiUpdate],
-  );
-
-  const saveViewFields = useCallback(
-    async (
-      viewFieldsToSave: Omit<ViewField, 'definition'>[],
-    ): Promise<boolean> => {
-      if (!canPersistChanges) {
-        return false;
-      }
-
-      const currentViewId = store.get(currentViewIdCallbackState);
-
-      if (!currentViewId) {
-        return false;
-      }
-
-      return enqueueViewSave({
-        viewId: currentViewId,
-        save: () => persistViewFields({ currentViewId, viewFieldsToSave }),
-      });
-    },
     [
       store,
       canPersistChanges,
+      performViewFieldApiCreate,
       currentViewIdCallbackState,
-      enqueueViewSave,
-      persistViewFields,
+      getViewFromState,
+      updateInDraft,
+      applyChanges,
+      performViewFieldApiUpdate,
     ],
   );
 

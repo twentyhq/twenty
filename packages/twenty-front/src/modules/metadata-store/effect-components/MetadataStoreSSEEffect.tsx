@@ -12,6 +12,7 @@ import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftO
 import { mapAllMetadataNameToEntityKey } from '@/metadata-store/utils/mapAllMetadataNameToEntityKey';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
+import { viewFieldUpdateRequestedAtState } from '@/views/states/viewFieldUpdateRequestedAtState';
 
 type AnyMetadataEntity = MetadataEntityTypeMap[MetadataEntityKey];
 
@@ -58,6 +59,15 @@ export const MetadataStoreSSEEffect = () => {
         }
         case 'update': {
           const updatedRecordId = eventDetail.operation.updatedRecord.id;
+
+          if (
+            entityKey === 'viewFields' &&
+            isDefined(
+              store.get(viewFieldUpdateRequestedAtState.atom)[updatedRecordId],
+            )
+          ) {
+            break;
+          }
 
           isUpdateOfUnknownRecord =
             store.get(metadataStoreState.atomFamily(entityKey)).status !==

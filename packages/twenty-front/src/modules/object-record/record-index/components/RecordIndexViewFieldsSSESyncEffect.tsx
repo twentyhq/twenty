@@ -4,7 +4,6 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
-import { pendingViewSaveFamilyState } from '@/views/states/pendingViewSaveFamilyState';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 import { AllMetadataName } from '~/generated-metadata/graphql';
@@ -21,20 +20,9 @@ export const RecordIndexViewFieldsSSESyncEffect = () => {
 
   useListenToMetadataOperationBrowserEvent({
     metadataName: AllMetadataName.viewField,
-    onMetadataOperationBrowserEvent: async () => {
+    onMetadataOperationBrowserEvent: () => {
       if (!isDefined(contextStoreCurrentViewId)) {
         return;
-      }
-
-      const pendingViewSaveAtom = pendingViewSaveFamilyState.atomFamily({
-        viewId: contextStoreCurrentViewId,
-      });
-
-      let pendingViewSave = store.get(pendingViewSaveAtom);
-
-      while (isDefined(pendingViewSave)) {
-        await pendingViewSave;
-        pendingViewSave = store.get(pendingViewSaveAtom);
       }
 
       const currentView = store.get(
