@@ -111,6 +111,7 @@ As with **On message received**, a workflow cannot be activated without an accou
 **Send Message** sends a direct message, and optionally files from its **Attachments** input (25 MB in total, like replies sent from Twenty), to an Instagram username (`@twentycrm`, `twentycrm` or the profile link), in the existing conversation with it or in a new one. It has a **Send from** account picker listing the Instagram accounts of the member configuring the step, with an **Add account** row that opens the app's preferences, and returns `chatId` and `messageId`.
 
 - **It only runs as the account's owner.** A workflow launched manually runs as the member who launched it; one started by a record, schedule, webhook or app trigger runs as the member who created it. The action fails in a workflow created by someone else, in one whose creator was removed, and in a workflow shipped by an app.
+- **Several accounts need a choice.** When **Send from** is empty and several Instagram accounts are available to the run, the action fails and lists them instead of picking one. As an AI tool, it takes the handle of the account to use in `senderAccount`.
 - **Instagram watches outreach.** A recent account can be restricted after a few new conversations, and so can one sending many messages nobody answers. Messages to people who do not follow the account land in their message requests. Space out sends and favour people who already talk with the account.
 
 ## Development

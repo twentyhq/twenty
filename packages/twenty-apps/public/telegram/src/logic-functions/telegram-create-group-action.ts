@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachments';
 import {
   TELEGRAM_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
+  TELEGRAM_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
   TELEGRAM_SEND_MESSAGE_TIMEOUT_SECONDS,
 } from 'src/constants/telegram-sync';
 import { TELEGRAM_CREATE_GROUP_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -16,6 +17,7 @@ import { startUnipileChat } from 'src/unipile/utils/start-unipile-chat.util';
 
 type TelegramCreateGroupActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   groupName?: unknown;
   members?: unknown;
   messageText?: unknown;
@@ -37,6 +39,7 @@ const splitMembers = (values: unknown): unknown[] =>
 export const telegramCreateGroupActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     groupName,
     members,
     messageText,
@@ -66,6 +69,7 @@ export const telegramCreateGroupActionHandler = async (
 
   const { unipileAccountId } = await findTelegramActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -105,6 +109,7 @@ export default defineLogicFunction({
           description: 'Comma-separated Telegram usernames or user ids.',
         },
         messageText: { type: 'string', description: 'Optional first message.' },
+        senderAccount: TELEGRAM_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['groupName', 'members'],
     },

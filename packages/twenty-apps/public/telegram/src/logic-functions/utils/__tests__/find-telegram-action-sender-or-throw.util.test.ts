@@ -1,0 +1,192 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  listConnections: vi.fn(),
+  listMessageChannels: vi.fn(),
+}));
+
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  listConnections: mocks.listConnections,
+  listMessageChannels: mocks.listMessageChannels,
+}));
+
+const { findTelegramActionSenderOrThrow } =
+  await import('src/logic-functions/utils/find-telegram-action-sender-or-throw.util');
+
+const CONTEXT = { userWorkspaceId: 'member-1' };
+
+const buildConnection = ({
+  id,
+  handle,
+  name = handle,
+  scope = 'USER',
+  userWorkspaceId = 'member-1',
+}: {
+  id: string;
+  handle: string;
+  name?: string;
+  scope?: 'USER' | 'WORKSPACE';
+  userWorkspaceId?: string;
+}) => ({
+  id,
+  handle,
+  name,
+  scope,
+  userWorkspaceId,
+  externalAccountId: `unipile-${id}`,
+});
+
+const ADA = buildConnection({
+  id: 'connection-ada',
+  handle: 'ada_lovelace',
+  name: 'Ada Lovelace',
+});
+
+const SUPPORT = buildConnection({
+  id: 'connection-support',
+  handle: 'twenty_support',
+  scope: 'WORKSPACE',
+  userWorkspaceId: 'member-2',
+});
+
+const syncingChannelsOf = (...connectedAccountIds: string[]) =>
+  connectedAccountIds.map((connectedAccountId) => ({
+    id: `channel-${connectedAccountId}`,
+    connectedAccountId,
+    isSyncEnabled: true,
+  }));
+
+describe('findTelegramActionSenderOrThrow', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.listMessageChannels.mockResolvedValue([]);
+  });
+
+  it('sends from the only account available to the run', async () => {
+    mocks.listConnections.mockResolvedValue([ADA]);
+
+    await expect(
+      findTelegramActionSenderOrThrow({
+        connectedAccountId: undefined,
+        context: CONTEXT,
+      }),
+    ).resolves.toEqual({
+      connectedAccountId: 'connection-ada',
+      unipileAccountId: 'unipile-connection-ada',
+    });
+  });
+
+  it('refuses to pick between several accounts and lists them', async () => {
+    mocks.listConnections.mockResolvedValue([ADA, SUPPORT]);
+    mocks.listMessageChannels.mockResolvedValue(
+      syncingChannelsOf('connection-ada', 'connection-support'),
+    );
+
+    await expect(
+      findTelegramActionSenderOrThrow({
+        connectedAccountId: undefined,
+        context: CONTEXT,
+      }),
+    ).rejects.toThrow(
+      'Several Telegram accounts are available to this run, so name the one to use: ada_lovelace (Ada Lovelace), twenty_support.',
+    );
+  });
+
+  it('sends from the account named by its handle', async () => {
+    mocks.listConnections.mockResolvedValue([ADA, SUPPORT]);
+    mocks.listMessageChannels.mockResolvedValue(
+      syncingChannelsOf('connection-ada', 'connection-support'),
+    );
+
+    await expect(
+      findTelegramActionSenderOrThrow({
+        connectedAccountId: undefined,
+        senderAccount: ' @Twenty_Support ',
+        context: CONTEXT,
+      }),
+    ).resolves.toEqual({
+      connectedAccountId: 'connection-support',
+      unipileAccountId: 'unipile-connection-support',
+    });
+  });
+
+  it('sends from the account named by its connection id', async () => {
+    mocks.listConnections.mockResolvedValue([ADA, SUPPORT]);
+    mocks.listMessageChannels.mockResolvedValue(
+      syncingChannelsOf('connection-ada', 'connection-support'),
+    );
+
+    await expect(
+      findTelegramActionSenderOrThrow({
+        connectedAccountId: undefined,
+        senderAccount: 'connection-ada',
+        context: CONTEXT,
+      }),
+    ).resolves.toMatchObject({ connectedAccountId: 'connection-ada' });
+  });
+
+  it('fails when the named account is not available to the run', async () => {
+    mocks.listConnections.mockResolvedValue([ADA]);
+
+    await expect(
+      findTelegramActionSenderOrThrow({
+        connectedAccountId: undefined,
+        senderAccount: 'grace_hopper',
+        context: CONTEXT,
+      }),
+    ).rejects.toThrow(
+      'No Telegram account grace_hopper is available to this run. Available accounts: ada_lovelace (Ada Lovelace).',
+    );
+  });
+
+  it('leaves out the accounts disconnected in Twenty, whose channel no longer syncs', async () => {
+    const archivedAda = { ...ADA, id: 'connection-ada-archived' };
+
+    mocks.listConnections.mockResolvedValue([archivedAda, ADA]);
+    mocks.listMessageChannels.mockResolvedValue([
+      {
+        id: 'channel-archived',
+        connectedAccountId: 'connection-ada-archived',
+        isSyncEnabled: false,
+      },
+      ...syncingChannelsOf('connection-ada'),
+    ]);
+
+    await expect(
+      findTelegramActionSenderOrThrow({
+        connectedAccountId: undefined,
+        context: CONTEXT,
+      }),
+    ).resolves.toMatchObject({ connectedAccountId: 'connection-ada' });
+  });
+
+  it('leaves out the personal accounts of other members', async () => {
+    mocks.listConnections.mockResolvedValue([
+      ADA,
+      buildConnection({
+        id: 'connection-grace',
+        handle: 'grace_hopper',
+        userWorkspaceId: 'member-2',
+      }),
+    ]);
+
+    await expect(
+      findTelegramActionSenderOrThrow({
+        connectedAccountId: undefined,
+        context: CONTEXT,
+      }),
+    ).resolves.toMatchObject({ connectedAccountId: 'connection-ada' });
+  });
+
+  it('sends from the account a workflow picked', async () => {
+    mocks.listConnections.mockResolvedValue([ADA, SUPPORT]);
+
+    await expect(
+      findTelegramActionSenderOrThrow({
+        connectedAccountId: 'connection-support',
+        context: CONTEXT,
+      }),
+    ).resolves.toMatchObject({ connectedAccountId: 'connection-support' });
+  });
+});

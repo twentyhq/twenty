@@ -5,6 +5,7 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachments.constant';
 import {
   INSTAGRAM_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
+  INSTAGRAM_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
   INSTAGRAM_SEND_MESSAGE_TIMEOUT_SECONDS,
 } from 'src/constants/instagram-messaging.constant';
 import { INSTAGRAM_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -16,6 +17,7 @@ import { startUnipileChat } from 'src/unipile/utils/start-unipile-chat.util';
 
 type InstagramSendMessageActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   recipientUsername?: unknown;
   messageText?: unknown;
   attachments?: unknown;
@@ -24,6 +26,7 @@ type InstagramSendMessageActionInput = {
 export const instagramSendMessageActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     recipientUsername,
     messageText,
     attachments,
@@ -44,6 +47,7 @@ export const instagramSendMessageActionHandler = async (
 
   const { unipileAccountId } = await findInstagramActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -84,6 +88,7 @@ export default defineLogicFunction({
             'Instagram username or profile link of the recipient, e.g. @twentycrm.',
         },
         messageText: { type: 'string', description: 'Message text.' },
+        senderAccount: INSTAGRAM_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['recipientUsername', 'messageText'],
     },

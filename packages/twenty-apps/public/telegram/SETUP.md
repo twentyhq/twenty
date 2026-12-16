@@ -110,6 +110,8 @@ Runs act as the workflow's creator, and anyone who can build workflows can read 
 
 **Send Message** sends text, and optionally files (25 MB in total), to a Telegram username (`@jane_doe`, `t.me/jane_doe`) or numeric user id, in the existing conversation with them or a new one. **Create Group** creates a group with the listed members (comma-separated, or a list) and posts the optional first message. Both have a **Send from** account picker, return `chatId` and `messageId`, and only run as the account's owner.
 
+When **Send from** is empty and several Telegram accounts are available to the run, an action fails and lists them instead of picking one. As AI tools, the actions take the handle of the account to use in `senderAccount`.
+
 ## The bot
 
 The bot only answers members whose Telegram account is connected, and acts with that member's permissions, so it can't see or change anything they couldn't in Twenty. Anyone else gets a fixed reply, and their message is not saved.

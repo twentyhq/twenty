@@ -1,34 +1,112 @@
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import {
+  type AppConnection,
   findConnectionForRequest,
   listConnections,
+  listMessageChannels,
   type LogicFunctionExecutionContext,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-sync';
 
+type ActionContext = Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>;
+
+const normalizeSenderAccount = (value: string): string =>
+  value.trim().replace(/^@/, '').toLowerCase();
+
+const formatSenderAccount = ({ name, handle }: AppConnection): string =>
+  name === handle ? handle : `${handle} (${name})`;
+
+const isConnectionAvailableToRun = (
+  connection: AppConnection,
+  { userWorkspaceId }: ActionContext,
+): boolean =>
+  connection.scope === 'WORKSPACE' ||
+  (isDefined(userWorkspaceId) &&
+    connection.userWorkspaceId === userWorkspaceId);
+
+// listConnections also returns the connections core archived on disconnect, which keep no syncing channel
+const listSenderConnections = async (
+  context: ActionContext,
+): Promise<AppConnection[]> => {
+  const connections = (
+    await listConnections({ providerName: TELEGRAM_PROVIDER_NAME })
+  ).filter((connection) => isConnectionAvailableToRun(connection, context));
+
+  if (connections.length < 2) {
+    return connections;
+  }
+
+  const syncingConnectionIds = new Set(
+    (await listMessageChannels())
+      .filter(({ isSyncEnabled }) => isSyncEnabled)
+      .map(({ connectedAccountId }) => connectedAccountId),
+  );
+
+  return connections.filter(({ id }) => syncingConnectionIds.has(id));
+};
+
+const findSenderConnectionOrThrow = async ({
+  senderAccount,
+  context,
+}: {
+  senderAccount: string;
+  context: ActionContext;
+}): Promise<AppConnection | undefined> => {
+  const connections = await listSenderConnections(context);
+  const availableAccounts = connections.map(formatSenderAccount).join(', ');
+
+  if (isNonEmptyString(senderAccount)) {
+    const normalizedSenderAccount = normalizeSenderAccount(senderAccount);
+    const connection = connections.find(
+      ({ id, handle }) =>
+        id === senderAccount ||
+        normalizeSenderAccount(handle) === normalizedSenderAccount,
+    );
+
+    if (!isDefined(connection)) {
+      throw new Error(
+        `No Telegram account ${senderAccount} is available to this run. Available accounts: ${availableAccounts || 'none'}.`,
+      );
+    }
+
+    return connection;
+  }
+
+  if (connections.length > 1) {
+    throw new Error(
+      `Several Telegram accounts are available to this run, so name the one to use: ${availableAccounts}.`,
+    );
+  }
+
+  return connections[0];
+};
+
 export const findTelegramActionSenderOrThrow = async ({
   connectedAccountId,
+  senderAccount,
   context,
 }: {
   connectedAccountId: unknown;
-  context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>;
+  senderAccount?: unknown;
+  context: ActionContext;
 }): Promise<{ connectedAccountId: string; unipileAccountId: string }> => {
   const connectionId = isString(connectedAccountId)
     ? connectedAccountId.trim()
     : '';
 
-  const connections = await listConnections({
-    providerName: TELEGRAM_PROVIDER_NAME,
-  });
-  // AI tool calls cannot pick an account, so they run with the caller's own
-  const connection = findConnectionForRequest(
-    isNonEmptyString(connectionId)
-      ? connections.filter(({ id }) => id === connectionId)
-      : connections,
-    context,
-  );
+  const connection = isNonEmptyString(connectionId)
+    ? findConnectionForRequest(
+        (
+          await listConnections({ providerName: TELEGRAM_PROVIDER_NAME })
+        ).filter(({ id }) => id === connectionId),
+        context,
+      )
+    : await findSenderConnectionOrThrow({
+        senderAccount: isString(senderAccount) ? senderAccount.trim() : '',
+        context,
+      });
 
   if (!isDefined(connection) && !isNonEmptyString(connectionId)) {
     throw new Error(
