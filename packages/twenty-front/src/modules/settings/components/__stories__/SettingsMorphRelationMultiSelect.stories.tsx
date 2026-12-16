@@ -1,14 +1,72 @@
 import { SettingsMorphRelationMultiSelect } from '@/settings/components/SettingsMorphRelationMultiSelect';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { type ComponentProps, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
+
+type SettingsMorphRelationMultiSelectStoryProps = ComponentProps<
+  typeof SettingsMorphRelationMultiSelect
+>;
+
+const SettingsMorphRelationMultiSelectStory = (
+  args: SettingsMorphRelationMultiSelectStoryProps,
+) => {
+  const [selectedObjectMetadataIds, setSelectedObjectMetadataIds] = useState(
+    args.selectedObjectMetadataIds,
+  );
+
+  return (
+    <SettingsMorphRelationMultiSelect
+      // oxlint-disable-next-line react/jsx-props-no-spreading
+      {...args}
+      selectedObjectMetadataIds={selectedObjectMetadataIds}
+      onChange={(nextSelectedObjectMetadataIds) => {
+        setSelectedObjectMetadataIds(nextSelectedObjectMetadataIds);
+        args.onChange(nextSelectedObjectMetadataIds);
+      }}
+    />
+  );
+};
+
+const SettingsMorphRelationMultiSelectExternalSelectionStory = (
+  args: SettingsMorphRelationMultiSelectStoryProps,
+) => {
+  const [selectedObjectMetadataIds, setSelectedObjectMetadataIds] = useState(
+    args.selectedObjectMetadataIds,
+  );
+
+  return (
+    <>
+      <SettingsMorphRelationMultiSelect
+        // oxlint-disable-next-line react/jsx-props-no-spreading
+        {...args}
+        selectedObjectMetadataIds={selectedObjectMetadataIds}
+      />
+      <button
+        type="button"
+        onClick={() =>
+          setSelectedObjectMetadataIds([
+            getMockObjectMetadataItemOrThrow('pet').id,
+          ])
+        }
+      >
+        Change selection
+      </button>
+    </>
+  );
+};
 
 const meta: Meta<typeof SettingsMorphRelationMultiSelect> = {
   title: 'Modules/Settings/SettingsMorphRelationMultiSelect',
   component: SettingsMorphRelationMultiSelect,
   decorators: [ComponentDecorator, ObjectMetadataItemsDecorator],
+  render: (args: SettingsMorphRelationMultiSelectStoryProps) => (
+    // oxlint-disable-next-line react/jsx-props-no-spreading
+    <SettingsMorphRelationMultiSelectStory {...args} />
+  ),
 };
 export default meta;
 type Story = StoryObj<typeof SettingsMorphRelationMultiSelect>;
@@ -100,6 +158,26 @@ export const SearchAndToggleStayOpen: Story = {
       within(reopened).getByRole('option', { name: 'Pet' }),
     ).toHaveAttribute('aria-selected', 'true');
     await userEvent.keyboard('{Escape}');
+  },
+};
+
+export const FollowsSelectionFromProps: Story = {
+  args: {
+    ...Default.args,
+    selectedObjectMetadataIds: [],
+  },
+  render: (args: SettingsMorphRelationMultiSelectStoryProps) => (
+    // oxlint-disable-next-line react/jsx-props-no-spreading
+    <SettingsMorphRelationMultiSelectExternalSelectionStory {...args} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(canvasElement).not.toHaveTextContent('Pet');
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Change selection' }),
+    );
+    await waitFor(() => expect(canvasElement).toHaveTextContent('Pet'));
   },
 };
 

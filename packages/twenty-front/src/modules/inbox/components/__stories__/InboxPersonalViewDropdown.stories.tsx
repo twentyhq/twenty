@@ -5,7 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { expect, userEvent, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { InboxPersonalViewDropdown } from '@/inbox/components/InboxPersonalViewDropdown';
 import { InboxViewHeading } from '@/inbox/components/InboxViewHeading';
@@ -145,7 +145,7 @@ const meta = {
     setInboxSelectedChannelView(jotaiStore, null);
     jotaiStore.set(inboxSelectedThreadListSourceState.atom, {
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.OPEN,
     });
     jotaiStore.set(
       recordIndexRecordIdsByGroupComponentFamilyState.atomFamily({
@@ -227,7 +227,7 @@ export const SwitchViews: Story = {
       jotaiStore.get(inboxSelectedThreadListSourceState.atom),
     ).toEqual({
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.NEEDS_INPUT,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.NEEDS_INPUT,
     });
 
     await userEvent.click(trigger);
@@ -258,7 +258,7 @@ export const FromSnoozed: Story = {
   beforeEach: () => {
     jotaiStore.set(inboxSelectedThreadListSourceState.atom, {
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.SNOOZED,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.SNOOZED,
     });
   },
   play: async ({ canvasElement }) => {
@@ -277,7 +277,7 @@ export const FromSnoozed: Story = {
       jotaiStore.get(inboxSelectedThreadListSourceState.atom),
     ).toEqual({
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.MENTIONS,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.MENTIONS,
     });
   },
 };

@@ -19,13 +19,13 @@ describe('getLegacyAgentHistoryFlatFieldMetadatas', () => {
         name,
       ]),
     ).toEqual([
-      [STANDARD_OBJECTS.agentChatThread.universalIdentifier, 'userWorkspaceId'],
-      [STANDARD_OBJECTS.agentChatThread.universalIdentifier, 'lastStreamError'],
+      [STANDARD_OBJECTS.inboxThread.universalIdentifier, 'userWorkspaceId'],
+      [STANDARD_OBJECTS.inboxThread.universalIdentifier, 'lastStreamError'],
       [
-        STANDARD_OBJECTS.agentMessage.universalIdentifier,
+        STANDARD_OBJECTS.inboxMessage.universalIdentifier,
         'senderUserWorkspaceId',
       ],
-      [STANDARD_OBJECTS.agentMessage.universalIdentifier, 'isHidden'],
+      [STANDARD_OBJECTS.inboxMessage.universalIdentifier, 'isHidden'],
     ]);
     for (const field of fields) {
       expect(field.objectMetadataId).toBe(

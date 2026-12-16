@@ -2,8 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
+import { type Request } from 'express';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
-import { Repository } from 'typeorm';
+import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
+import { Not, Repository } from 'typeorm';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
@@ -51,6 +53,32 @@ export class WorkspaceDomainsService {
     return url;
   }
 
+  findWorkspaceHostUrl({
+    request,
+    workspace,
+  }: {
+    request: Request;
+    workspace: WorkspaceDomainConfig;
+  }): string | null {
+    const serverUrl = new URL(this.twentyConfigService.get('SERVER_URL'));
+
+    if (request.get('host') !== serverUrl.host) {
+      return null;
+    }
+
+    const workspaceHostUrl = this.buildWorkspaceURL({
+      workspace,
+      pathname: request.path,
+      searchParams: Object.fromEntries(
+        new URL(request.originalUrl, serverUrl).searchParams,
+      ),
+    });
+
+    return workspaceHostUrl.host === serverUrl.host
+      ? null
+      : workspaceHostUrl.toString();
+  }
+
   computeWorkspaceRedirectErrorUrl({
     errorMessage,
     workspace,
@@ -82,6 +110,7 @@ export class WorkspaceDomainsService {
     }
 
     const workspaces = await this.workspaceRepository.find({
+      where: { activationStatus: Not(WorkspaceActivationStatus.PRE_CREATED) },
       order: {
         createdAt: 'DESC',
       },

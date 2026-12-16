@@ -1,5 +1,5 @@
 import { type ComponentProps } from 'react';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { Separator } from 'twenty-ui/primitives/layout';
 
@@ -31,7 +31,7 @@ export const AiChatContextChatDetails = ({
   if (
     !isAiChatInboxEnabled ||
     !isDefined(thread) ||
-    thread.conversationType === AgentChatThreadConversationType.DIRECT_MESSAGE
+    thread.conversationType === InboxThreadConversationType.DIRECT_MESSAGE
   ) {
     return null;
   }

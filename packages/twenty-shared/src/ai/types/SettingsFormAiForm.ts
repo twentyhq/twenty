@@ -7,5 +7,12 @@ export type SettingsFormAiForm = z.infer<typeof settingsFormAiFormSchema>;
 export type SettingsFormAiEditableField =
   SettingsFormAiForm['editableFields'][number];
 
+export type SettingsFormAiValue = SettingsFormAiForm['values'][string];
+
+export type SettingsFormAiListItem = Extract<
+  SettingsFormAiValue,
+  unknown[]
+>[number];
+
 export type SettingsFormAiValidationError =
   SettingsFormAiForm['validationErrors'][number];

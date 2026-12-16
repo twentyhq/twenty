@@ -23,7 +23,6 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   type ApplicationPendingPermissions,
   ApplicationRegistrationSourceType,
-  FeatureFlagKey,
   type FindMarketplaceAppDetailQuery,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
@@ -638,16 +637,6 @@ export const PendingPermissionsAwaitApproval: Story = {
     },
   },
   beforeEach: () => {
-    jotaiStore.set(currentWorkspaceState.atom, {
-      ...mockCurrentWorkspace,
-      featureFlags: [
-        ...mockCurrentWorkspace.featureFlags,
-        {
-          key: FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED,
-          value: true,
-        },
-      ],
-    });
     jotaiStore.set(currentUserWorkspaceState.atom, {
       permissionFlags: [
         PermissionFlagType.APPLICATIONS,

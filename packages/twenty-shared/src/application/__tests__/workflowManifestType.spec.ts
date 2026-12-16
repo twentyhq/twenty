@@ -674,6 +674,57 @@ describe('workflow manifest database event trigger', () => {
     expect(result.success).toBe(true);
   });
 
+  it('refuses a record filter comparing literal text instead of a trigger variable', () => {
+    const result = workflowManifestSchema.safeParse(
+      withDatabaseEvent({
+        objectUniversalIdentifier: OBJECT_ID,
+        action: 'updated',
+        filter: {
+          stepFilterGroups: [{ id: 'group', logicalOperator: 'AND' }],
+          stepFilters: [
+            {
+              id: 'filter',
+              type: 'TEXT',
+              stepOutputKey: 'status',
+              operand: 'IS',
+              value: 'open',
+              stepFilterGroupId: 'group',
+            },
+          ],
+        },
+      }),
+    );
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toContain(
+      '"{{trigger.properties.after.status}}"',
+    );
+  });
+
+  it('points a literal filter on a deleted record to the record before deletion', () => {
+    const result = workflowManifestSchema.safeParse(
+      withDatabaseEvent({
+        objectUniversalIdentifier: OBJECT_ID,
+        action: 'deleted',
+        filter: {
+          stepFilterGroups: [{ id: 'group', logicalOperator: 'AND' }],
+          stepFilters: [
+            {
+              id: 'filter',
+              type: 'TEXT',
+              stepOutputKey: 'status',
+              operand: 'IS',
+              value: 'open',
+              stepFilterGroupId: 'group',
+            },
+          ],
+        },
+      }),
+    );
+    expect(result.error?.issues[0]?.message).toContain(
+      '"{{trigger.properties.before.status}}"',
+    );
+  });
+
   it('only watches fields on update events', () => {
     const result = workflowManifestSchema.safeParse(
       withDatabaseEvent({

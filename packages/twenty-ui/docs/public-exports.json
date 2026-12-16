@@ -105,7 +105,9 @@
     "values": {
       "ApprovalCard": "components/feedback/ApprovalCard/ApprovalCard",
       "Callout": "components/feedback/Callout/Callout",
+      "ErrorState": "components/feedback/ErrorState/ErrorState",
       "InlineBanner": "components/feedback/InlineBanner/InlineBanner",
+      "SkeletonLine": "components/feedback/SkeletonLine/SkeletonLine",
       "Toast": "components/feedback/Toast/Toast",
       "Toaster": "components/feedback/Toaster/Toaster",
       "ToastProvider": "components/feedback/Toast/ToastProvider",
@@ -122,6 +124,7 @@
       "CalloutVariant": "components/feedback/Callout/types/CalloutVariant",
       "InlineBannerLayout": "components/feedback/InlineBanner/types/InlineBannerLayout",
       "InlineBannerProps": "components/feedback/InlineBanner/types/InlineBannerProps",
+      "SkeletonLineProps": "components/feedback/SkeletonLine/types/SkeletonLineProps",
       "ToasterProps": "components/feedback/Toaster/types/ToasterProps",
       "ToastNotification": "components/feedback/Toast/types/ToastNotification",
       "ToastOptions": "components/feedback/Toast/types/ToastOptions",
@@ -148,7 +151,10 @@
       "PhoneCountryPicker": "components/input/PhoneCountryPicker/PhoneCountryPicker",
       "ReactionButton": "components/input/ReactionButton/ReactionButton",
       "SearchInput": "components/input/SearchInput/SearchInput",
-      "SegmentedControl": "components/input/SegmentedControl/SegmentedControl"
+      "SegmentedControl": "components/input/SegmentedControl/SegmentedControl",
+      "SelectInput": "components/input/SelectInput/SelectInput",
+      "TextArea": "components/input/TextArea/TextArea",
+      "TextInput": "components/input/TextInput/TextInput"
     },
     "types": {
       "CountryChoice": "components/input/CountrySelect/types/CountryChoice",
@@ -184,7 +190,11 @@
       "SegmentedControlOption": "components/input/SegmentedControl/types/SegmentedControlOption",
       "SegmentedControlProps": "components/input/SegmentedControl/types/SegmentedControlProps",
       "SegmentedControlSize": "components/input/SegmentedControl/types/SegmentedControlSize",
-      "SegmentedControlVariant": "components/input/SegmentedControl/types/SegmentedControlVariant"
+      "SegmentedControlVariant": "components/input/SegmentedControl/types/SegmentedControlVariant",
+      "SelectInputOption": "components/input/SelectInput/types/SelectInputOption",
+      "SelectInputProps": "components/input/SelectInput/types/SelectInputProps",
+      "TextAreaProps": "components/input/TextArea/types/TextAreaProps",
+      "TextInputProps": "components/input/TextInput/types/TextInputProps"
     }
   },
   "components/layout": {

@@ -69,7 +69,7 @@ describe('Admin panel chat thread messages (integration)', () => {
     title: string;
   }): Promise<string> => {
     await insertHistory(
-      'agentChatThread',
+      'inboxThread',
       ['id', 'workspaceMemberId', 'title'],
       [id, workspaceMemberId, title],
       'ON CONFLICT (id) DO NOTHING',
@@ -92,7 +92,7 @@ describe('Admin panel chat thread messages (integration)', () => {
     const id = randomUUID();
 
     await insertHistory(
-      'agentMessage',
+      'inboxMessage',
       ['id', 'threadId', 'role', 'createdAt'],
       [id, threadId, role, createdAt],
     );
@@ -128,7 +128,7 @@ describe('Admin panel chat thread messages (integration)', () => {
     const id = randomUUID();
 
     await insertHistory(
-      'agentMessagePart',
+      'inboxMessagePart',
       [
         'id',
         'messageId',
@@ -230,9 +230,9 @@ describe('Admin panel chat thread messages (integration)', () => {
   afterAll(async () => {
     await storage.run(SEED_APPLE_WORKSPACE_ID, async (context) => {
       for (const { name, ids } of [
-        { name: 'agentMessagePart' as const, ids: seededPartIds },
-        { name: 'agentMessage' as const, ids: seededMessageIds },
-        { name: 'agentChatThread' as const, ids: seededThreadIds },
+        { name: 'inboxMessagePart' as const, ids: seededPartIds },
+        { name: 'inboxMessage' as const, ids: seededMessageIds },
+        { name: 'inboxThread' as const, ids: seededThreadIds },
       ]) {
         if (ids.length > 0) {
           await context.manager.query(

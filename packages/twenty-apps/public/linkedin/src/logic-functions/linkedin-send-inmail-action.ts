@@ -2,6 +2,7 @@ import { isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
+import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-profile-tool-input-schema-property.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_SEND_INMAIL_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -58,8 +59,18 @@ export default defineLogicFunction({
   description:
     'Sends a LinkedIn InMail to a profile outside the network of a connected LinkedIn account, using its InMail credits.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
+  toolTriggerSettings: {
+    inputSchema: {
+      type: 'object',
+      properties: {
+        recipientProfileUrl: LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY,
+        messageText: { type: 'string', description: 'Message text.' },
+      },
+      required: ['recipientProfileUrl', 'messageText'],
+    },
+  },
   workflowActionTriggerSettings: {
-    label: 'Send LinkedIn InMail',
+    label: 'Send InMail',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

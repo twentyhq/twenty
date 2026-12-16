@@ -37,6 +37,7 @@ type ViewFieldSummary = {
   id: string;
   fieldMetadataId: string;
   fieldName: string | null;
+  position: number;
 };
 
 const callViewTool = ({
@@ -584,6 +585,63 @@ describe('MCP view tools (integration)', () => {
       message: 'Created 1 of 2 view sort(s); view sort 2 failed.',
       error: expect.stringContaining('"unknownField"'),
       result: { viewSorts: [{ viewId, direction: 'ASC' }] },
+    });
+
+    await runViewTool({
+      toolName: 'delete_view',
+      toolArguments: { id: viewId },
+    });
+  });
+
+  it('should add columns after the last column when no position is given', async () => {
+    const createdView = await runViewTool<ViewSummary>({
+      toolName: 'create_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} companies appended columns`,
+        objectName: 'company',
+        fieldNames: ['name', 'domainName'],
+      },
+    });
+    const viewId = createdView?.id;
+
+    jestExpectToBeDefined(viewId);
+
+    const lastPosition = Math.max(
+      ...(await listViewFields(viewId)).map(({ position }) => position),
+    );
+
+    expect(
+      await runViewTool({
+        toolName: 'create_view_fields',
+        toolArguments: {
+          viewFields: [
+            { viewId, fieldName: 'employees' },
+            { viewId, fieldName: 'linkedinLink' },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      viewFields: [
+        { viewId, position: lastPosition + 1 },
+        { viewId, position: lastPosition + 2 },
+      ],
+    });
+
+    expect(
+      await runViewTool({
+        toolName: 'create_view_fields',
+        toolArguments: {
+          viewFields: [
+            { viewId, fieldName: 'address', position: lastPosition + 5 },
+            { viewId, fieldName: 'createdAt' },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      viewFields: [
+        { viewId, position: lastPosition + 5 },
+        { viewId, position: lastPosition + 6 },
+      ],
     });
 
     await runViewTool({

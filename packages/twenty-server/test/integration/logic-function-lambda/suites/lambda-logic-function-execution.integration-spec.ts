@@ -16,6 +16,8 @@ import { deleteLogicFunction } from 'test/integration/metadata/suites/logic-func
 import { executeLogicFunction } from 'test/integration/metadata/suites/logic-function/utils/execute-logic-function.util';
 import { updateLogicFunctionSource } from 'test/integration/metadata/suites/logic-function/utils/update-logic-function-source.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
+import { deleteConfigVariable } from 'test/integration/twenty-config/utils/delete-config-variable.util';
+import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -23,6 +25,7 @@ import { getCoreRepository } from 'test/integration/utils/get-core-repository.ut
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { isDefined } from 'twenty-shared/utils';
 
+import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
 import {
   LAMBDA_EXECUTOR_VERSION,
@@ -317,6 +320,100 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
           .Configuration?.Runtime,
       ).toBe(LOGIC_FUNCTION_RUNTIME);
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'keeps a Lambda in the configured subnets only while its runs go through the egress proxy',
+    async () => {
+      const { lambdaClient } = flociLambdaDriver;
+      const logicFunctionId = await createLogicFunction({
+        sourceHandlerCode: buildVersionedSource(1),
+      });
+      const { allowedOutboundHosts: originalAllowedOutboundHosts } =
+        await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID);
+      const { privateKey } = await crypto.subtle.generateKey('Ed25519', true, [
+        'sign',
+        'verify',
+      ]);
+      const vpcConfigVariables: Record<string, string[]> = {
+        LOGIC_FUNCTION_LAMBDA_SUBNET_IDS: ['subnet-0a1', 'subnet-0b2'],
+        LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS: ['sg-0c3'],
+      };
+      const egressProxyConfigVariables: Record<string, string> = {
+        LOGIC_FUNCTION_EGRESS_PROXY_URL: 'http://127.0.0.1:3128',
+        LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: Buffer.from(
+          await crypto.subtle.exportKey('pkcs8', privateKey),
+        ).toString('base64'),
+      };
+      const setConfigVariables = async (
+        variables: Record<string, string | string[]>,
+      ) => {
+        for (const [key, value] of Object.entries(variables)) {
+          await updateConfigVariable({ input: { key, value } });
+        }
+      };
+      const deleteConfigVariables = async (
+        variables: Record<string, string | string[]>,
+      ) => {
+        for (const key of Object.keys(variables)) {
+          await deleteConfigVariable({ input: { key } });
+        }
+      };
+      const setDeclaredHosts = async (
+        allowedOutboundHosts: string[] | null,
+      ) => {
+        await getCoreRepository<ApplicationEntity>(ApplicationEntity).update(
+          {
+            id: (
+              await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID)
+            ).id,
+          },
+          { allowedOutboundHosts },
+        );
+        await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID);
+      };
+      const runAndGetSubnetIds = async () => {
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+          version: 1,
+        });
+
+        return (
+          (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
+            .Configuration?.VpcConfig?.SubnetIds ?? []
+        );
+      };
+
+      try {
+        await setConfigVariables(vpcConfigVariables);
+        await clearCachedLambdaFunctions();
+        await setDeclaredHosts(['api.example.com']);
+
+        expect(await runAndGetSubnetIds()).toEqual([]);
+
+        await setConfigVariables(egressProxyConfigVariables);
+
+        expect(await runAndGetSubnetIds()).toEqual([
+          'subnet-0a1',
+          'subnet-0b2',
+        ]);
+
+        await setDeclaredHosts(null);
+
+        expect(await runAndGetSubnetIds()).toEqual([]);
+
+        await setDeclaredHosts(['api.example.com']);
+        await deleteConfigVariables(egressProxyConfigVariables);
+
+        expect(await runAndGetSubnetIds()).toEqual([]);
+      } finally {
+        await setDeclaredHosts(originalAllowedOutboundHosts);
+        await deleteConfigVariables({
+          ...vpcConfigVariables,
+          ...egressProxyConfigVariables,
+        });
+      }
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );

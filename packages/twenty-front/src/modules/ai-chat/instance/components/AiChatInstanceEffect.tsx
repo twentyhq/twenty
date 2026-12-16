@@ -2,7 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useContext, useEffect, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
-import { getAgentChatThreadInboxStatus } from 'twenty-shared/ai';
+import { getInboxThreadStatus } from 'twenty-shared/ai';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
@@ -148,7 +148,7 @@ export const AiChatInstanceEffect = () => {
 
     const participant =
       aiChatThreadParticipants.rowsByThreadId[persistedThreadId];
-    const { isUnread } = getAgentChatThreadInboxStatus({
+    const { isUnread } = getInboxThreadStatus({
       lastActivityAt,
       participant,
     });

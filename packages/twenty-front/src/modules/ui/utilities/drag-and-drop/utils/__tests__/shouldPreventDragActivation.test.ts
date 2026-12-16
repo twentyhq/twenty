@@ -31,6 +31,33 @@ describe('shouldPreventDragActivation', () => {
     ).toBe(true);
   });
 
+  it('should prevent activation from a button when the source has no handle', () => {
+    const sourceElement = document.createElement('div');
+    const button = document.createElement('button');
+    sourceElement.appendChild(button);
+
+    expect(
+      shouldPreventDragActivation(createPointerEvent(button), {
+        element: sourceElement,
+      }),
+    ).toBe(true);
+  });
+
+  it('should not prevent activation from a button inside the handle', () => {
+    const sourceElement = document.createElement('div');
+    const handle = document.createElement('div');
+    const button = document.createElement('button');
+    handle.appendChild(button);
+    sourceElement.appendChild(handle);
+
+    expect(
+      shouldPreventDragActivation(createPointerEvent(button), {
+        element: sourceElement,
+        handle,
+      }),
+    ).toBe(false);
+  });
+
   it('should not prevent activation when the target is the source element', () => {
     const sourceElement = document.createElement('div');
 

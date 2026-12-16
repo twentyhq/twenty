@@ -19,6 +19,7 @@ import {
   Eyebrow,
   Heading,
   SectionShell,
+  Measure,
 } from '@/ui';
 
 import { CASE_STUDY_SLUGS } from './case-studies';
@@ -131,12 +132,6 @@ const TextColumn = styled.div`
   }
 `;
 
-const BodyMeasure = styled.div`
-  ${mediaUp('md')} {
-    max-width: 400px;
-  }
-`;
-
 export function CaseStudyPromo() {
   const i18n = getServerI18n();
   const count = CASE_STUDY_SLUGS.length;
@@ -169,13 +164,13 @@ export function CaseStudyPromo() {
           <Heading size="lg" weight="light">
             {i18n._(msg`How teams\n*built with Twenty*`)}
           </Heading>
-          <BodyMeasure>
+          <Measure maxPx={400}>
             <Body muted size="sm">
               {i18n._(
                 msg`Meet the teams who shaped Twenty into their own CRM with self-hosted deployments, AI-assisted workflows, and API-first product stacks.`,
               )}
             </Body>
-          </BodyMeasure>
+          </Measure>
           <Button
             href="/customers"
             label={i18n._(msg`Explore customer stories`)}

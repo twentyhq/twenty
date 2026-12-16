@@ -126,7 +126,7 @@ const StyledContentWidthContainer = styled.div<{
   padding-inline: ${({ pageLayoutWidth }) =>
     pageLayoutWidth === PageLayoutWidth.FULL
       ? '0'
-      : themeCssVariables.spacing[6]};
+      : themeCssVariables.spacing[3]};
 `;
 
 const StyledScrollWrapperContainer = styled.div`
