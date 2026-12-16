@@ -14,7 +14,7 @@ import { formatUpgradeLog } from 'src/engine/core-modules/upgrade/utils/format-u
 
 const SAMPLE_INTERVAL_MS = 10_000;
 const SAMPLE_STATEMENT_TIMEOUT_MS = 5_000;
-const PAUSE_AFTER_UNDER_WATER_SAMPLES = 2;
+const PAUSE_AFTER_PRESSURE_SAMPLES = 2;
 const RESUME_AFTER_HEALTHY_SAMPLES = 3;
 const MAX_WAIT_MS = 10 * 60_000;
 
@@ -61,7 +61,7 @@ export class UpgradeDatabaseMonitorService {
   private previousWalPosition:
     | { walBytes: number; sampledAtMs: number }
     | undefined;
-  private consecutiveUnderWaterSamples = 0;
+  private consecutivePressureSamples = 0;
   private consecutiveHealthySamples = 0;
   private pause: Pause | undefined;
 
@@ -79,7 +79,7 @@ export class UpgradeDatabaseMonitorService {
     this.isRunning = true;
     this.canPause = canPause;
     this.previousWalPosition = undefined;
-    this.consecutiveUnderWaterSamples = 0;
+    this.consecutivePressureSamples = 0;
     this.consecutiveHealthySamples = 0;
 
     if (!canPause) {
@@ -92,7 +92,6 @@ export class UpgradeDatabaseMonitorService {
       );
     }
 
-    await this.warnIfOtherRolesAreHidden();
     await this.runSample();
   }
 
@@ -131,10 +130,10 @@ export class UpgradeDatabaseMonitorService {
   }
 
   private async sampleAndUpdatePause(): Promise<void> {
-    const underWaterSignals = await this.sampleAndLog();
+    const pressureSignals = await this.sampleAndLog();
 
     if (this.canPause) {
-      this.updatePause(underWaterSignals);
+      this.updatePause(pressureSignals);
     }
   }
 
@@ -143,7 +142,7 @@ export class UpgradeDatabaseMonitorService {
   private async sampleAndLog(): Promise<string[] | undefined> {
     try {
       const sample = await this.querySample();
-      const underWaterSignals = evaluateDatabasePressure(sample);
+      const pressureSignals = evaluateDatabasePressure(sample);
 
       this.logger.log(
         formatUpgradeLog({
@@ -153,14 +152,14 @@ export class UpgradeDatabaseMonitorService {
           event: 'database.sample',
           logFields: {
             ...sample,
-            underWater:
-              underWaterSignals.length > 0 ? underWaterSignals.join(',') : 'no',
+            pressure:
+              pressureSignals.length > 0 ? pressureSignals.join(',') : 'none',
             paused: isDefined(this.pause),
           },
         }),
       );
 
-      return underWaterSignals;
+      return pressureSignals;
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
@@ -178,30 +177,30 @@ export class UpgradeDatabaseMonitorService {
     }
   }
 
-  private updatePause(underWaterSignals: string[] | undefined): void {
+  private updatePause(pressureSignals: string[] | undefined): void {
     if (this.commandShutdownService.isShutdownRequested()) {
       this.resume('shutdown-requested');
 
       return;
     }
 
-    if (isDefined(underWaterSignals)) {
-      const isUnderWater = underWaterSignals.length > 0;
+    if (isDefined(pressureSignals)) {
+      const isUnderPressure = pressureSignals.length > 0;
 
-      this.consecutiveUnderWaterSamples = isUnderWater
-        ? this.consecutiveUnderWaterSamples + 1
+      this.consecutivePressureSamples = isUnderPressure
+        ? this.consecutivePressureSamples + 1
         : 0;
-      this.consecutiveHealthySamples = isUnderWater
+      this.consecutiveHealthySamples = isUnderPressure
         ? 0
         : this.consecutiveHealthySamples + 1;
     }
 
     if (!isDefined(this.pause)) {
       if (
-        isDefined(underWaterSignals) &&
-        this.consecutiveUnderWaterSamples >= PAUSE_AFTER_UNDER_WATER_SAMPLES
+        isDefined(pressureSignals) &&
+        this.consecutivePressureSamples >= PAUSE_AFTER_PRESSURE_SAMPLES
       ) {
-        this.startPause(underWaterSignals);
+        this.startPause(pressureSignals);
       }
 
       return;
@@ -221,7 +220,7 @@ export class UpgradeDatabaseMonitorService {
     }
   }
 
-  private startPause(underWaterSignals: string[]): void {
+  private startPause(pressureSignals: string[]): void {
     let release: () => void = () => {};
     let abort: (error: Error) => void = () => {};
     const gate = new Promise<void>((resolve, reject) => {
@@ -243,10 +242,10 @@ export class UpgradeDatabaseMonitorService {
     this.logger.warn(
       formatUpgradeLog({
         humanMessage:
-          `Database under pressure (${underWaterSignals.join(', ')}): ` +
+          `Database under pressure (${pressureSignals.join(', ')}): ` +
           'pausing, workspaces in progress finish but no new one starts',
         event: 'database.paused',
-        logFields: { underWater: underWaterSignals.join(',') },
+        logFields: { pressure: pressureSignals.join(',') },
       }),
     );
   }
@@ -284,34 +283,13 @@ export class UpgradeDatabaseMonitorService {
 
     this.pause.abort(pauseAbortError);
     this.pause = undefined;
-    this.consecutiveUnderWaterSamples = 0;
+    this.consecutivePressureSamples = 0;
 
     this.logger.error(
       formatUpgradeLog({
         humanMessage: pauseAbortError.message,
         event: 'database.pause.aborted',
         logFields: { maxWaitMinutes: MAX_WAIT_MS / 60_000 },
-      }),
-    );
-  }
-
-  private async warnIfOtherRolesAreHidden(): Promise<void> {
-    const [{ canReadAllStats }]: { canReadAllStats: boolean }[] =
-      await this.coreDataSource.query(
-        `SELECT pg_has_role(current_user, 'pg_read_all_stats', 'USAGE') AS "canReadAllStats"`,
-      );
-
-    if (canReadAllStats) {
-      return;
-    }
-
-    this.logger.warn(
-      formatUpgradeLog({
-        humanMessage:
-          "The database role cannot see other roles' sessions or replica lag, so pauses only react to its own load. " +
-          'Grant it pg_monitor to watch the whole server.',
-        event: 'database.monitor.limited',
-        logFields: { missingRole: 'pg_read_all_stats' },
       }),
     );
   }

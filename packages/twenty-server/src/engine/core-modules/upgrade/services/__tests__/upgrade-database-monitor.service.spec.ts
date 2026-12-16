@@ -15,7 +15,7 @@ const HEALTHY_ROW = {
   maxReplicaLagSeconds: null,
 };
 
-const UNDER_WATER_ROW = { ...HEALTHY_ROW, connections: '95' };
+const UNDER_PRESSURE_ROW = { ...HEALTHY_ROW, connections: '95' };
 
 const SAMPLE_INTERVAL_MS = 10_000;
 
@@ -33,7 +33,6 @@ const trackSettlement = (promise: Promise<void>) => {
 describe('UpgradeDatabaseMonitorService', () => {
   let nextSample: () => Promise<typeof HEALTHY_ROW>;
   let isShutdownRequested: boolean;
-  let canReadAllStats: boolean;
   let monitor: UpgradeDatabaseMonitorService;
 
   beforeEach(() => {
@@ -43,10 +42,8 @@ describe('UpgradeDatabaseMonitorService', () => {
 
     nextSample = async () => HEALTHY_ROW;
     isShutdownRequested = false;
-    canReadAllStats = true;
 
     const coreDataSource = {
-      query: async () => [{ canReadAllStats }],
       transaction: async (
         run: (entityManager: {
           query: (sql: string) => Promise<unknown[]>;
@@ -73,8 +70,8 @@ describe('UpgradeDatabaseMonitorService', () => {
     jest.restoreAllMocks();
   });
 
-  it('holds back new workspaces after two under-water samples and lets them start after three healthy ones', async () => {
-    nextSample = async () => UNDER_WATER_ROW;
+  it('holds back new workspaces after two samples under pressure and lets them start after three healthy ones', async () => {
+    nextSample = async () => UNDER_PRESSURE_ROW;
 
     await monitor.start({ canPause: true });
     await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
@@ -94,7 +91,7 @@ describe('UpgradeDatabaseMonitorService', () => {
   });
 
   it('fails a workspace held back for ten minutes, not counting time paused while none waits', async () => {
-    nextSample = async () => UNDER_WATER_ROW;
+    nextSample = async () => UNDER_PRESSURE_ROW;
 
     await monitor.start({ canPause: true });
     await jest.advanceTimersByTimeAsync(15 * 60_000);
@@ -119,7 +116,7 @@ describe('UpgradeDatabaseMonitorService', () => {
   });
 
   it('lets paused workspaces go when the monitor stops', async () => {
-    nextSample = async () => UNDER_WATER_ROW;
+    nextSample = async () => UNDER_PRESSURE_ROW;
 
     await monitor.start({ canPause: true });
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
@@ -135,29 +132,19 @@ describe('UpgradeDatabaseMonitorService', () => {
   });
 
   it('keeps logging samples but never pauses when pausing is disabled', async () => {
-    nextSample = async () => UNDER_WATER_ROW;
+    nextSample = async () => UNDER_PRESSURE_ROW;
 
     await monitor.start({ canPause: false });
     await jest.advanceTimersByTimeAsync(15 * 60_000);
 
     await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
     expect(Logger.prototype.log).toHaveBeenCalledWith(
-      expect.stringContaining('underWater=connections'),
-    );
-  });
-
-  it('warns at start when the database role cannot see other roles', async () => {
-    canReadAllStats = false;
-
-    await monitor.start({ canPause: true });
-
-    expect(Logger.prototype.warn).toHaveBeenCalledWith(
-      expect.stringContaining('event=database.monitor.limited'),
+      expect.stringContaining('pressure=connections'),
     );
   });
 
   it('lets paused workspaces go when a shutdown is requested', async () => {
-    nextSample = async () => UNDER_WATER_ROW;
+    nextSample = async () => UNDER_PRESSURE_ROW;
 
     await monitor.start({ canPause: true });
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
@@ -172,7 +159,7 @@ describe('UpgradeDatabaseMonitorService', () => {
     expect(waitingDuringPause.isSettled).toBe(true);
   });
 
-  it('counts sample timeouts as under water but ignores other sample failures', async () => {
+  it('counts sample timeouts as pressure but ignores other sample failures', async () => {
     nextSample = async () => {
       throw new Error('permission denied for function pg_current_wal_lsn');
     };

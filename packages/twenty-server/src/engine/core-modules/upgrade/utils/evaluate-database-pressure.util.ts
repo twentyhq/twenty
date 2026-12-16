@@ -13,35 +13,32 @@ export type DatabaseSample = {
 
 // First guesses, to tune from cloud upgrade logs. Active sessions are left out:
 // their limit depends on the server's CPU count, which SQL cannot read.
-const UNDER_WATER_CONNECTIONS_RATIO = 0.9;
-const UNDER_WATER_LOCK_WAITERS = 20;
-const UNDER_WATER_REPLICA_LAG_SECONDS = 30;
-const UNDER_WATER_SAMPLE_DURATION_MS = 1_000;
+const CONNECTIONS_RATIO_LIMIT = 0.9;
+const LOCK_WAITERS_LIMIT = 20;
+const REPLICA_LAG_SECONDS_LIMIT = 30;
+const SAMPLE_DURATION_MS_LIMIT = 1_000;
 
 export const evaluateDatabasePressure = (sample: DatabaseSample): string[] => {
-  const underWaterSignals: string[] = [];
+  const pressureSignals: string[] = [];
 
-  if (
-    sample.connections >=
-    sample.maxConnections * UNDER_WATER_CONNECTIONS_RATIO
-  ) {
-    underWaterSignals.push('connections');
+  if (sample.connections >= sample.maxConnections * CONNECTIONS_RATIO_LIMIT) {
+    pressureSignals.push('connections');
   }
 
-  if (sample.lockWaiters >= UNDER_WATER_LOCK_WAITERS) {
-    underWaterSignals.push('lockWaiters');
+  if (sample.lockWaiters >= LOCK_WAITERS_LIMIT) {
+    pressureSignals.push('lockWaiters');
   }
 
   if (
     isDefined(sample.maxReplicaLagSeconds) &&
-    sample.maxReplicaLagSeconds >= UNDER_WATER_REPLICA_LAG_SECONDS
+    sample.maxReplicaLagSeconds >= REPLICA_LAG_SECONDS_LIMIT
   ) {
-    underWaterSignals.push('replicaLag');
+    pressureSignals.push('replicaLag');
   }
 
-  if (sample.sampleDurationMs >= UNDER_WATER_SAMPLE_DURATION_MS) {
-    underWaterSignals.push('sampleDuration');
+  if (sample.sampleDurationMs >= SAMPLE_DURATION_MS_LIMIT) {
+    pressureSignals.push('sampleDuration');
   }
 
-  return underWaterSignals;
+  return pressureSignals;
 };
