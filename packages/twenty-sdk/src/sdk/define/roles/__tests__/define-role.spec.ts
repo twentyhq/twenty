@@ -21,6 +21,19 @@ describe('defineRole', () => {
     expect(result.errors).toEqual([]);
   });
 
+  it('writes an inbox grant under the key older servers understand', () => {
+    const role = defineRole({
+      ...validConfig,
+      canAccessAllInboxChannels: true,
+    });
+
+    expect(role.success).toBe(true);
+    expect(role.config).toStrictEqual({
+      ...validConfig,
+      canAccessAllAgentChatChannels: true,
+    });
+  });
+
   it('should pass through all optional fields', () => {
     const config = {
       ...validConfig,

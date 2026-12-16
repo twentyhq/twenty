@@ -71,22 +71,20 @@ export const SettingsRolePermissionsInboxChannelsSection = ({
             Icon={IconHash}
             title={t`All channels`}
             description={t`Every channel, including the ones created later`}
-            checked={settingsDraftRole.canAccessAllAgentChatChannels}
+            checked={settingsDraftRole.canAccessAllInboxChannels}
             disabled={!isEditable}
             onChange={() =>
               setSettingsDraftRole({
                 ...settingsDraftRole,
-                canAccessAllAgentChatChannels:
-                  !settingsDraftRole.canAccessAllAgentChatChannels,
+                canAccessAllInboxChannels:
+                  !settingsDraftRole.canAccessAllInboxChannels,
               })
             }
           />
         </Card.Root>
       </StyledCardContainer>
       {isRoleSaved && isNonEmptyArray(settingsInboxChannels) && (
-        <Collapsible.Root
-          open={!settingsDraftRole.canAccessAllAgentChatChannels}
-        >
+        <Collapsible.Root open={!settingsDraftRole.canAccessAllInboxChannels}>
           <Collapsible.Panel
             dimension="height"
             style={{ transitionDuration: '0.4s, 0.2s' }}

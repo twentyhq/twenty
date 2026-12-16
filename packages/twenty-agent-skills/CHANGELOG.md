@@ -10,6 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app` now explains how to request access to all inbox channels with `canAccessAllInboxChannels` and read grants from older approval events.
 - `develop-app`: documented `assignInboxThread`, for assigning, reassigning or unassigning an open conversation.
 - `develop-app`: documented `assigneeWorkspaceMemberId` on `sendInboxMessage`, for assigning a conversation that has no assignee yet.
 - `develop-app`: documented that a tool's front component must call `useToolCallApproval()` and render an `ApprovalCard`, which build, publish and install check.

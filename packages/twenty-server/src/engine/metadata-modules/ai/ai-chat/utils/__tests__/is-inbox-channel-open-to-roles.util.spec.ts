@@ -39,6 +39,15 @@ describe('isInboxChannelOpenToRoles', () => {
       expected: false,
     },
     {
+      title: 'a limiting role cannot grant a channel the member cannot access',
+      roleIds: [],
+      roles: [{ id: ROLE_ID, canAccessAllAgentChatChannels: false }],
+      limitingRoles: [
+        { id: LIMITING_ROLE_ID, canAccessAllAgentChatChannels: true },
+      ],
+      expected: false,
+    },
+    {
       title: 'a limiting role the channel lists',
       roleIds: [LIMITING_ROLE_ID],
       roles: [{ id: ROLE_ID, canAccessAllAgentChatChannels: true }],

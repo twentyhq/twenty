@@ -6,7 +6,7 @@ export const GET_INBOX_CHANNEL_ROLES = gql`
       id
       label
       icon
-      canAccessAllAgentChatChannels
+      canAccessAllInboxChannels: canAccessAllAgentChatChannels
     }
   }
 `;
