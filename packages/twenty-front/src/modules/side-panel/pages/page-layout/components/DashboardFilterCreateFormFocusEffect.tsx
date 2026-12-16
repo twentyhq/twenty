@@ -1,13 +1,13 @@
 import { type RefObject, useLayoutEffect } from 'react';
 import { useDropdownPage } from 'twenty-ui/components/navigation';
 
-type ChartDashboardFilterCreateFormFocusEffectProps = {
+type DashboardFilterCreateFormFocusEffectProps = {
   nameInputRef: RefObject<HTMLInputElement | null>;
 };
 
-export const ChartDashboardFilterCreateFormFocusEffect = ({
+export const DashboardFilterCreateFormFocusEffect = ({
   nameInputRef,
-}: ChartDashboardFilterCreateFormFocusEffectProps) => {
+}: DashboardFilterCreateFormFocusEffectProps) => {
   const { isActive } = useDropdownPage();
 
   useLayoutEffect(() => {

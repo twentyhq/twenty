@@ -1,10 +1,10 @@
-import { buildDisconnectedChartRecordFilter } from '@/side-panel/pages/page-layout/utils/buildDisconnectedChartRecordFilter';
+import { buildDisconnectedRecordFilter } from '@/side-panel/pages/page-layout/utils/buildDisconnectedRecordFilter';
 import { FieldMetadataType, RecordFilterOperand } from 'twenty-shared/types';
 
-describe('buildDisconnectedChartRecordFilter', () => {
+describe('buildDisconnectedRecordFilter', () => {
   it('builds an empty rule on the field, like Add rule', () => {
     expect(
-      buildDisconnectedChartRecordFilter({
+      buildDisconnectedRecordFilter({
         fieldMetadataItem: {
           id: 'close-date',
           label: 'Close date',
@@ -26,7 +26,7 @@ describe('buildDisconnectedChartRecordFilter', () => {
 
   it('targets the amount of a currency field', () => {
     expect(
-      buildDisconnectedChartRecordFilter({
+      buildDisconnectedRecordFilter({
         fieldMetadataItem: {
           id: 'amount',
           label: 'Amount',

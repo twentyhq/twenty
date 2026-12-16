@@ -2,7 +2,7 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
-export const getChartDashboardFilterRules = ({
+export const getDashboardFilterRules = ({
   filters,
   widgetId,
   fieldMetadataItems,

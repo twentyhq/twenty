@@ -1,8 +1,8 @@
 import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/DashboardFilterKind';
-import { ChartDashboardFilterCreateFormFocusEffect } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterCreateFormFocusEffect';
-import { useConnectChartDashboardFilter } from '@/side-panel/pages/page-layout/hooks/useConnectChartDashboardFilter';
+import { DashboardFilterCreateFormFocusEffect } from '@/side-panel/pages/page-layout/components/DashboardFilterCreateFormFocusEffect';
+import { useConnectDashboardFilter } from '@/side-panel/pages/page-layout/hooks/useConnectDashboardFilter';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
-import { chartDashboardFilterNewNameComponentFamilyState } from '@/side-panel/pages/page-layout/states/chartDashboardFilterNewNameComponentFamilyState';
+import { dashboardFilterNewNameComponentFamilyState } from '@/side-panel/pages/page-layout/states/dashboardFilterNewNameComponentFamilyState';
 import { useAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyState';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
@@ -19,7 +19,7 @@ const StyledForm = styled.form`
   padding: ${themeCssVariables.spacing[2]};
 `;
 
-type ChartDashboardFilterCreateFormProps = {
+type DashboardFilterCreateFormProps = {
   dropdownId: string;
   fieldMetadataId: string;
   filterKind: DashboardFilterKind;
@@ -27,25 +27,25 @@ type ChartDashboardFilterCreateFormProps = {
   recordFilterId?: string;
 };
 
-export const ChartDashboardFilterCreateForm = ({
+export const DashboardFilterCreateForm = ({
   dropdownId,
   fieldMetadataId,
   filterKind,
   selectedFilterId,
   recordFilterId,
-}: ChartDashboardFilterCreateFormProps) => {
+}: DashboardFilterCreateFormProps) => {
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
-  const [chartDashboardFilterNewName, setChartDashboardFilterNewName] =
+  const [dashboardFilterNewName, setDashboardFilterNewName] =
     useAtomComponentFamilyState(
-      chartDashboardFilterNewNameComponentFamilyState,
+      dashboardFilterNewNameComponentFamilyState,
       dropdownId,
       pageLayoutId,
     );
-  const { connectChartDashboardFilter } = useConnectChartDashboardFilter();
+  const { connectDashboardFilter } = useConnectDashboardFilter();
   const nameInputRef = useRef<HTMLInputElement>(null);
 
-  const label = chartDashboardFilterNewName.trim();
+  const label = dashboardFilterNewName.trim();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -54,7 +54,7 @@ export const ChartDashboardFilterCreateForm = ({
       return;
     }
 
-    connectChartDashboardFilter({
+    connectDashboardFilter({
       dropdownId,
       filterId: v4(),
       label,
@@ -71,8 +71,8 @@ export const ChartDashboardFilterCreateForm = ({
         ref={nameInputRef}
         size="sm"
         aria-label={t`Filter name`}
-        value={chartDashboardFilterNewName}
-        onChange={(event) => setChartDashboardFilterNewName(event.target.value)}
+        value={dashboardFilterNewName}
+        onChange={(event) => setDashboardFilterNewName(event.target.value)}
       />
       <Button
         type="submit"
@@ -83,7 +83,7 @@ export const ChartDashboardFilterCreateForm = ({
       >
         {t`Create`}
       </Button>
-      <ChartDashboardFilterCreateFormFocusEffect nameInputRef={nameInputRef} />
+      <DashboardFilterCreateFormFocusEffect nameInputRef={nameInputRef} />
     </StyledForm>
   );
 };

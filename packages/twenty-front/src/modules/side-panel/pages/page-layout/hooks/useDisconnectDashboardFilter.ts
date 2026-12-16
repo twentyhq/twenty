@@ -4,14 +4,14 @@ import { rootLevelRecordFilterGroupComponentSelector } from '@/object-record/adv
 import { useSetRecordFilterUsedInAdvancedFilterDropdownRow } from '@/object-record/advanced-filter/hooks/useSetRecordFilterUsedInAdvancedFilterDropdownRow';
 import { useUpsertRecordFilterGroup } from '@/object-record/record-filter-group/hooks/useUpsertRecordFilterGroup';
 import { useUpsertRecordFilter } from '@/object-record/record-filter/hooks/useUpsertRecordFilter';
-import { buildDisconnectedChartRecordFilter } from '@/side-panel/pages/page-layout/utils/buildDisconnectedChartRecordFilter';
-import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
+import { buildDisconnectedRecordFilter } from '@/side-panel/pages/page-layout/utils/buildDisconnectedRecordFilter';
+import { useSetDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetDashboardFilterBinding';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-export const useDisconnectChartDashboardFilter = () => {
+export const useDisconnectDashboardFilter = () => {
   const rootRecordFilterGroup = useAtomComponentSelectorValue(
     rootLevelRecordFilterGroupComponentSelector,
   );
@@ -22,17 +22,16 @@ export const useDisconnectChartDashboardFilter = () => {
   const { upsertRecordFilter } = useUpsertRecordFilter();
   const { setRecordFilterUsedInAdvancedFilterDropdownRow } =
     useSetRecordFilterUsedInAdvancedFilterDropdownRow();
-  const { setChartDashboardFilterBinding } =
-    useSetChartDashboardFilterBinding();
+  const { setDashboardFilterBinding } = useSetDashboardFilterBinding();
 
-  const disconnectChartDashboardFilter = ({
+  const disconnectDashboardFilter = ({
     filterId,
     fieldMetadataItem,
   }: {
     filterId: string;
     fieldMetadataItem: Pick<FieldMetadataItem, 'id' | 'label' | 'type'>;
   }) => {
-    const isDisconnected = setChartDashboardFilterBinding({
+    const isDisconnected = setDashboardFilterBinding({
       filterId,
       fieldMetadataId: null,
     });
@@ -50,7 +49,7 @@ export const useDisconnectChartDashboardFilter = () => {
       });
     }
 
-    const newRecordFilter = buildDisconnectedChartRecordFilter({
+    const newRecordFilter = buildDisconnectedRecordFilter({
       fieldMetadataItem,
       recordFilterGroupId,
       positionInRecordFilterGroup: lastChildPosition + 1,
@@ -60,5 +59,5 @@ export const useDisconnectChartDashboardFilter = () => {
     setRecordFilterUsedInAdvancedFilterDropdownRow(newRecordFilter);
   };
 
-  return { disconnectChartDashboardFilter };
+  return { disconnectDashboardFilter };
 };

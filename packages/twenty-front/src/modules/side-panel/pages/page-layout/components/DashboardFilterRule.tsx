@@ -7,10 +7,10 @@ import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/h
 import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
 import { isFieldCompatibleWithDashboardFilter } from '@/page-layout/dashboard-filters/utils/isFieldCompatibleWithDashboardFilter';
-import { ChartDashboardFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterPicker';
+import { DashboardFilterPicker } from '@/side-panel/pages/page-layout/components/DashboardFilterPicker';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
-import { useDisconnectChartDashboardFilter } from '@/side-panel/pages/page-layout/hooks/useDisconnectChartDashboardFilter';
-import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
+import { useDisconnectDashboardFilter } from '@/side-panel/pages/page-layout/hooks/useDisconnectDashboardFilter';
+import { useSetDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetDashboardFilterBinding';
 import { BaseChip } from '@/ui/input/components/BaseChip';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { SelectControl } from '@/ui/input/components/SelectControl';
@@ -25,7 +25,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-const CHART_DASHBOARD_FILTER_CHIP_MAX_WIDTH = 220;
+const DASHBOARD_FILTER_CHIP_MAX_WIDTH = 220;
 
 const StyledHeader = styled.div`
   align-items: center;
@@ -41,19 +41,19 @@ const StyledChipContainer = styled.div`
   min-width: 0;
 `;
 
-type ChartDashboardFilterRuleProps = {
+type DashboardFilterRuleProps = {
   widgetId: string;
   filterId: string;
   fieldMetadataId: string;
   isFirstCondition: boolean;
 };
 
-export const ChartDashboardFilterRule = ({
+export const DashboardFilterRule = ({
   widgetId,
   filterId,
   fieldMetadataId,
   isFirstCondition,
-}: ChartDashboardFilterRuleProps) => {
+}: DashboardFilterRuleProps) => {
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const { objectMetadataItem } = useContext(AdvancedFilterContext);
@@ -64,10 +64,8 @@ export const ChartDashboardFilterRule = ({
   const { filterableFieldMetadataItems } = useFilterableFieldMetadataItems(
     objectMetadataItem.id,
   );
-  const { setChartDashboardFilterBinding } =
-    useSetChartDashboardFilterBinding();
-  const { disconnectChartDashboardFilter } =
-    useDisconnectChartDashboardFilter();
+  const { setDashboardFilterBinding } = useSetDashboardFilterBinding();
+  const { disconnectDashboardFilter } = useDisconnectDashboardFilter();
 
   const filter = filters.find(({ id }) => id === filterId);
   const fieldMetadataItem = objectMetadataItem.fields.find(
@@ -82,7 +80,7 @@ export const ChartDashboardFilterRule = ({
     (field) => isFieldCompatibleWithDashboardFilter({ field, filter }),
   );
   const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filter.type];
-  const dropdownId = `chart-dashboard-filter-${widgetId}-${filterId}`;
+  const dropdownId = `dashboard-filter-rule-${widgetId}-${filterId}`;
   const fieldLabel = fieldMetadataItem.label;
   const filterLabel = filter.label;
 
@@ -93,7 +91,7 @@ export const ChartDashboardFilterRule = ({
         <AdvancedFilterRuleOptionsDropdown
           dropdownId={`${dropdownId}-options`}
           onRemove={() =>
-            setChartDashboardFilterBinding({ filterId, fieldMetadataId: null })
+            setDashboardFilterBinding({ filterId, fieldMetadataId: null })
           }
         />
       </StyledHeader>
@@ -121,7 +119,7 @@ export const ChartDashboardFilterRule = ({
                 key={compatibleFieldMetadataItem.id}
                 selected={compatibleFieldMetadataItem.id === fieldMetadataId}
                 onSelect={() =>
-                  setChartDashboardFilterBinding({
+                  setDashboardFilterBinding({
                     filterId,
                     fieldMetadataId: compatibleFieldMetadataItem.id,
                   })
@@ -143,9 +141,9 @@ export const ChartDashboardFilterRule = ({
             <StyledChipContainer>
               <BaseChip
                 label={filterLabel}
-                maxWidth={CHART_DASHBOARD_FILTER_CHIP_MAX_WIDTH}
+                maxWidth={DASHBOARD_FILTER_CHIP_MAX_WIDTH}
                 onRemove={() =>
-                  disconnectChartDashboardFilter({
+                  disconnectDashboardFilter({
                     filterId,
                     fieldMetadataItem,
                   })
@@ -154,7 +152,7 @@ export const ChartDashboardFilterRule = ({
               />
             </StyledChipContainer>
           </FormFieldInputInnerContainer>
-          <ChartDashboardFilterPicker
+          <DashboardFilterPicker
             dropdownId={dropdownId}
             fieldMetadataId={fieldMetadataId}
             selectedFilterId={filterId}

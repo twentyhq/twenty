@@ -2,8 +2,8 @@ import { AdvancedFilterSidePanelRecordFilterOperandSelect } from '@/object-recor
 import { AdvancedFilterSidePanelValueFormInput } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelValueFormInput';
 import { configurableViewFilterOperands } from '@/object-record/object-filter-dropdown/utils/configurableViewFilterOperands';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { ChartDashboardFilterPickerRow } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterPickerRow';
-import { ChartDashboardFilterValueInput } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterValueInput';
+import { DashboardFilterPickerRow } from '@/side-panel/pages/page-layout/components/DashboardFilterPickerRow';
+import { DashboardFilterValueInput } from '@/side-panel/pages/page-layout/components/DashboardFilterValueInput';
 import { RecordFilterOperand } from 'twenty-shared/types';
 
 const VALUE_INPUT_PICKER_OPERANDS = [
@@ -15,25 +15,25 @@ const VALUE_INPUT_PICKER_OPERANDS = [
   RecordFilterOperand.DOES_NOT_CONTAIN,
 ];
 
-type ChartDashboardFilterControlsProps = Pick<
+type DashboardFilterControlsProps = Pick<
   RecordFilter,
   'fieldMetadataId' | 'operand'
 > & {
   recordFilterId: string;
 };
 
-export const ChartDashboardFilterControls = ({
+export const DashboardFilterControls = ({
   recordFilterId,
   fieldMetadataId,
   operand,
-}: ChartDashboardFilterControlsProps) => {
+}: DashboardFilterControlsProps) => {
   if (VALUE_INPUT_PICKER_OPERANDS.includes(operand)) {
     return (
       <>
         <AdvancedFilterSidePanelRecordFilterOperandSelect
           recordFilterId={recordFilterId}
         />
-        <ChartDashboardFilterValueInput
+        <DashboardFilterValueInput
           recordFilterId={recordFilterId}
           fieldMetadataId={fieldMetadataId}
         />
@@ -43,14 +43,14 @@ export const ChartDashboardFilterControls = ({
 
   if (!configurableViewFilterOperands.has(operand)) {
     return (
-      <ChartDashboardFilterPickerRow
+      <DashboardFilterPickerRow
         recordFilterId={recordFilterId}
         fieldMetadataId={fieldMetadataId}
       >
         <AdvancedFilterSidePanelRecordFilterOperandSelect
           recordFilterId={recordFilterId}
         />
-      </ChartDashboardFilterPickerRow>
+      </DashboardFilterPickerRow>
     );
   }
 
@@ -59,7 +59,7 @@ export const ChartDashboardFilterControls = ({
       <AdvancedFilterSidePanelRecordFilterOperandSelect
         recordFilterId={recordFilterId}
       />
-      <ChartDashboardFilterPickerRow
+      <DashboardFilterPickerRow
         recordFilterId={recordFilterId}
         fieldMetadataId={fieldMetadataId}
         hasLabelAboveControl={operand === RecordFilterOperand.IS_BETWEEN}
@@ -67,7 +67,7 @@ export const ChartDashboardFilterControls = ({
         <AdvancedFilterSidePanelValueFormInput
           recordFilterId={recordFilterId}
         />
-      </ChartDashboardFilterPickerRow>
+      </DashboardFilterPickerRow>
     </>
   );
 };

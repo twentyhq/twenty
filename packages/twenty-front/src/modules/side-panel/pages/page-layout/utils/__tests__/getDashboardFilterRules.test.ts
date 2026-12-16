@@ -1,4 +1,4 @@
-import { getChartDashboardFilterRules } from '@/side-panel/pages/page-layout/utils/getChartDashboardFilterRules';
+import { getDashboardFilterRules } from '@/side-panel/pages/page-layout/utils/getDashboardFilterRules';
 
 const makeDateFilter = ({
   id,
@@ -21,7 +21,7 @@ const fieldMetadataItems = [
   { id: 'archived-date', isActive: false },
 ];
 
-describe('getChartDashboardFilterRules', () => {
+describe('getDashboardFilterRules', () => {
   it('lists the date filters bound to the widget with the field each one filters', () => {
     const filters = [
       makeDateFilter({
@@ -38,7 +38,7 @@ describe('getChartDashboardFilterRules', () => {
     ];
 
     expect(
-      getChartDashboardFilterRules({
+      getDashboardFilterRules({
         filters,
         widgetId: 'pipeline-chart',
         fieldMetadataItems,
@@ -63,7 +63,7 @@ describe('getChartDashboardFilterRules', () => {
     ];
 
     expect(
-      getChartDashboardFilterRules({
+      getDashboardFilterRules({
         filters,
         widgetId: 'pipeline-chart',
         fieldMetadataItems,

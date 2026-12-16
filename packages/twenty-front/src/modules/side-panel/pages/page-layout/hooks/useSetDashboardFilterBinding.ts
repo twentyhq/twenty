@@ -2,14 +2,14 @@ import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDr
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
-import { getPageLayoutFiltersWithChartBinding } from '@/side-panel/pages/page-layout/utils/getPageLayoutFiltersWithChartBinding';
+import { getPageLayoutFiltersWithWidgetBinding } from '@/side-panel/pages/page-layout/utils/getPageLayoutFiltersWithWidgetBinding';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
-export const useSetChartDashboardFilterBinding = () => {
+export const useSetDashboardFilterBinding = () => {
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const pageLayoutEditingWidgetIdState = useAtomComponentStateCallbackState(
     pageLayoutEditingWidgetIdComponentState,
@@ -25,7 +25,7 @@ export const useSetChartDashboardFilterBinding = () => {
   );
   const store = useStore();
 
-  const setChartDashboardFilterBinding = ({
+  const setDashboardFilterBinding = ({
     filterId,
     fieldMetadataId,
     newFilter,
@@ -49,7 +49,7 @@ export const useSetChartDashboardFilterBinding = () => {
 
     setPageLayoutDraft((draft) => ({
       ...draft,
-      filters: getPageLayoutFiltersWithChartBinding({
+      filters: getPageLayoutFiltersWithWidgetBinding({
         filters: draft.filters ?? [],
         savedFilterIds,
         filterId,
@@ -62,5 +62,5 @@ export const useSetChartDashboardFilterBinding = () => {
     return true;
   };
 
-  return { setChartDashboardFilterBinding };
+  return { setDashboardFilterBinding };
 };
