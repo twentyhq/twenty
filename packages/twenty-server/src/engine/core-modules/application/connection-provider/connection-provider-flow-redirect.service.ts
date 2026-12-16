@@ -15,8 +15,8 @@ import { Repository } from 'typeorm';
 
 import { ConnectionProviderAuthorizationStateService } from 'src/engine/core-modules/application/connection-provider/connection-provider-authorization-state.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
-import { ConnectionProviderFlowCookieService } from 'src/engine/core-modules/application/connection-provider/connection-provider-flow-cookie.service';
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
+import { OAuthFlowCookieService } from 'src/engine/core-modules/auth/services/oauth-flow-cookie.service';
 import { parseRelativeUrl } from 'src/engine/core-modules/domain/domain-server-config/utils/parse-relative-url.util';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
@@ -28,7 +28,7 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 export class ConnectionProviderFlowRedirectService {
   constructor(
     private readonly authorizationStateService: ConnectionProviderAuthorizationStateService,
-    private readonly flowCookieService: ConnectionProviderFlowCookieService,
+    private readonly oauthFlowCookieService: OAuthFlowCookieService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly guardRedirectService: GuardRedirectService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -92,7 +92,12 @@ export class ConnectionProviderFlowRedirectService {
   }): Promise<string | null> {
     if (
       !isNonEmptyString(state) ||
-      isNonEmptyArray(this.flowCookieService.readBrowserNonces(request))
+      isNonEmptyArray(
+        this.oauthFlowCookieService.readBrowserNonces({
+          flow: 'appConnection',
+          request,
+        }),
+      )
     ) {
       return null;
     }

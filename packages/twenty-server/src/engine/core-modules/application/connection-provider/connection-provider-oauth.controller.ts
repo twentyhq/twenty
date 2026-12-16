@@ -16,7 +16,6 @@ import { Repository } from 'typeorm';
 
 import { ConnectionProviderCustomFlowService } from 'src/engine/core-modules/application/connection-provider/connection-provider-custom-flow.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
-import { ConnectionProviderFlowCookieService } from 'src/engine/core-modules/application/connection-provider/connection-provider-flow-cookie.service';
 import { ConnectionProviderFlowRedirectService } from 'src/engine/core-modules/application/connection-provider/connection-provider-flow-redirect.service';
 import { ConnectionProviderOAuthFlowService } from 'src/engine/core-modules/application/connection-provider/connection-provider-oauth-flow.service';
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
@@ -27,6 +26,7 @@ import {
 } from 'src/engine/core-modules/auth/auth.exception';
 import { buildOAuthDiscoveryClientMetadataUrl } from 'src/engine/core-modules/application/connection-provider/oauth-discovery/utils/build-oauth-discovery-client-metadata-url.util';
 import { buildOAuthDiscoveryClientMetadata } from 'src/engine/core-modules/application/connection-provider/oauth-discovery/utils/build-oauth-discovery-client-metadata.util';
+import { OAuthFlowCookieService } from 'src/engine/core-modules/auth/services/oauth-flow-cookie.service';
 import { TransientTokenService } from 'src/engine/core-modules/auth/token/services/transient-token.service';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -46,7 +46,7 @@ export class ConnectionProviderOAuthController {
     private readonly oauthProviderFlowService: ConnectionProviderOAuthFlowService,
     private readonly customFlowService: ConnectionProviderCustomFlowService,
     private readonly flowRedirectService: ConnectionProviderFlowRedirectService,
-    private readonly flowCookieService: ConnectionProviderFlowCookieService,
+    private readonly oauthFlowCookieService: OAuthFlowCookieService,
     private readonly transientTokenService: TransientTokenService,
     private readonly userSessionService: UserSessionService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -164,7 +164,8 @@ export class ConnectionProviderOAuthController {
       const { authorizationUrl } =
         await this.oauthProviderFlowService.startAuthorizationFlow({
           ...authorizationArgs,
-          browserNonce: this.flowCookieService.attachBrowserNonce({
+          browserNonce: this.oauthFlowCookieService.attachBrowserNonce({
+            flow: 'appConnection',
             request: req,
             response: res,
           }),
@@ -209,7 +210,10 @@ export class ConnectionProviderOAuthController {
       return res.redirect(workspaceHostCallbackUrl);
     }
 
-    const browserNonces = this.flowCookieService.readBrowserNonces(req);
+    const browserNonces = this.oauthFlowCookieService.readBrowserNonces({
+      flow: 'appConnection',
+      request: req,
+    });
 
     if (errorParam) {
       return this.flowRedirectService.redirectToErrorFromState({

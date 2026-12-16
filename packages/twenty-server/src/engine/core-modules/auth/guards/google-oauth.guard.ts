@@ -2,15 +2,18 @@ import { type ExecutionContext, Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { type Request } from 'express';
+import { type Request, type Response } from 'express';
+import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { AuthSsoService } from 'src/engine/core-modules/auth/services/auth-sso.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 @Injectable()
@@ -20,6 +23,8 @@ export class GoogleOauthGuard extends AuthGuard('google') {
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
+    private readonly authSsoService: AuthSsoService,
+    private readonly twentyConfigService: TwentyConfigService,
   ) {
     super({
       prompt: 'select_account',
@@ -46,6 +51,20 @@ export class GoogleOauthGuard extends AuthGuard('google') {
           'Google OAuth access denied',
           AuthExceptionCode.OAUTH_ACCESS_DENIED,
         );
+      }
+
+      const response = context.switchToHttp().getResponse<Response>();
+      const callbackHostUrl =
+        this.authSsoService.bindSignInToBrowserOrFindCallbackHostUrl({
+          request,
+          response,
+          callbackUrl: this.twentyConfigService.get('AUTH_GOOGLE_CALLBACK_URL'),
+        });
+
+      if (isDefined(callbackHostUrl)) {
+        response.redirect(callbackHostUrl);
+
+        return false;
       }
 
       return (await super.canActivate(context)) as boolean;

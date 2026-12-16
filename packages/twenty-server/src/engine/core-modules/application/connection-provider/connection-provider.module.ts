@@ -7,7 +7,6 @@ import { ConnectionProviderApiKeyFlowService } from 'src/engine/core-modules/app
 import { ConnectionProviderApiKeyResolver } from 'src/engine/core-modules/application/connection-provider/connection-provider-api-key.resolver';
 import { ConnectionProviderAuthorizationStateService } from 'src/engine/core-modules/application/connection-provider/connection-provider-authorization-state.service';
 import { ConnectionProviderConnectedAccountService } from 'src/engine/core-modules/application/connection-provider/connection-provider-connected-account.service';
-import { ConnectionProviderFlowCookieService } from 'src/engine/core-modules/application/connection-provider/connection-provider-flow-cookie.service';
 import { ConnectionProviderCustomFlowService } from 'src/engine/core-modules/application/connection-provider/connection-provider-custom-flow.service';
 import { ConnectionProviderEntity } from 'src/engine/core-modules/application/connection-provider/connection-provider.entity';
 import { ConnectionProviderLifecycleHookService } from 'src/engine/core-modules/application/connection-provider/connection-provider-lifecycle-hook.service';
@@ -81,7 +80,6 @@ import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
     ConnectionProviderOAuthFlowService,
     ConnectionProviderCustomFlowService,
     ConnectionProviderApiKeyFlowService,
-    ConnectionProviderFlowCookieService,
     ConnectionProviderLifecycleHookService,
     ApplicationConnectionProviderResolver,
     ConnectionProviderApiKeyResolver,
@@ -95,7 +93,6 @@ import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
     ConnectionProviderAuthorizationStateService,
     ConnectionProviderOAuthFlowService,
     ConnectionProviderCustomFlowService,
-    ConnectionProviderFlowCookieService,
     ConnectionProviderLifecycleHookService,
   ],
 })

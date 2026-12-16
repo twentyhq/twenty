@@ -1,14 +1,13 @@
 import { type Response } from 'supertest';
 
 import {
-  CONNECTION_PROVIDER_FLOW_COOKIE_NAME,
-  CONNECTION_PROVIDER_FLOW_SECURE_COOKIE_NAME,
-} from 'src/engine/core-modules/application/connection-provider/constants/connection-provider-flow-cookie-name.constant';
+  OAUTH_FLOW_COOKIE_NAMES,
+  OAUTH_FLOW_SECURE_COOKIE_PREFIX,
+} from 'src/engine/core-modules/auth/constants/oauth-flow-cookie-names.constant';
 
-const FLOW_COOKIE_NAMES = [
-  CONNECTION_PROVIDER_FLOW_COOKIE_NAME,
-  CONNECTION_PROVIDER_FLOW_SECURE_COOKIE_NAME,
-];
+const FLOW_COOKIE_NAMES = Object.values(OAUTH_FLOW_COOKIE_NAMES).flatMap(
+  (name) => [name, `${OAUTH_FLOW_SECURE_COOKIE_PREFIX}${name}`],
+);
 
 export const readFlowCookie = (response: Response): string | undefined => {
   const cookies: string[] = [response.headers['set-cookie'] ?? []].flat();

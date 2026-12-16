@@ -2,16 +2,18 @@ import { type ExecutionContext, Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { type Request } from 'express';
+import { type Request, type Response } from 'express';
 import { ApiPath } from 'twenty-shared/types';
 import { parseJson, isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { MICROSOFT_OAUTH_MAX_RETRY_ATTEMPTS } from 'src/engine/core-modules/auth/constants/microsoft-oauth-max-retry-attempts.constant';
+import { AuthSsoService } from 'src/engine/core-modules/auth/services/auth-sso.service';
 import { type SocialSsoState } from 'src/engine/core-modules/auth/types/social-sso-state.type';
 import { isMicrosoftOAuthTransientError } from 'src/engine/core-modules/auth/utils/is-microsoft-oauth-transient-error.util';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 type SocialSsoStateWithRetry = SocialSsoState & {
@@ -25,6 +27,8 @@ export class MicrosoftOAuthGuard extends AuthGuard('microsoft') {
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
+    private readonly authSsoService: AuthSsoService,
+    private readonly twentyConfigService: TwentyConfigService,
   ) {
     super({
       prompt: 'select_account',
@@ -32,7 +36,7 @@ export class MicrosoftOAuthGuard extends AuthGuard('microsoft') {
   }
 
   async canActivate(context: ExecutionContext) {
-    const request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest<Request>();
     let workspace: WorkspaceEntity | null = null;
 
     try {
@@ -44,6 +48,22 @@ export class MicrosoftOAuthGuard extends AuthGuard('microsoft') {
         workspace = await this.workspaceRepository.findOneBy({
           id: request.query.workspaceId,
         });
+      }
+
+      const response = context.switchToHttp().getResponse<Response>();
+      const callbackHostUrl =
+        this.authSsoService.bindSignInToBrowserOrFindCallbackHostUrl({
+          request,
+          response,
+          callbackUrl: this.twentyConfigService.get(
+            'AUTH_MICROSOFT_CALLBACK_URL',
+          ),
+        });
+
+      if (isDefined(callbackHostUrl)) {
+        response.redirect(callbackHostUrl);
+
+        return false;
       }
 
       return (await super.canActivate(context)) as boolean;
@@ -89,7 +109,11 @@ export class MicrosoftOAuthGuard extends AuthGuard('microsoft') {
 
     if (state) {
       for (const [key, value] of Object.entries(state)) {
-        if (key !== 'oauthRetryCount' && isDefined(value)) {
+        if (
+          key !== 'oauthRetryCount' &&
+          key !== 'browserNonce' &&
+          isDefined(value)
+        ) {
           url.searchParams.set(key, String(value));
         }
       }

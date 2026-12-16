@@ -58,6 +58,7 @@ export class MicrosoftStrategy extends PassportStrategy(Strategy, 'microsoft') {
         billingCheckoutSessionState: req.query.billingCheckoutSessionState,
         action: req.query.action,
         returnToPath: req.query.returnToPath,
+        browserNonce: req.params.browserNonce,
         oauthRetryCount: req.query.oauthRetryCount
           ? Number(req.query.oauthRetryCount)
           : undefined,

@@ -5,6 +5,7 @@ import { type Repository } from 'typeorm';
 
 import { AuthExceptionCode } from 'src/engine/core-modules/auth/auth.exception';
 import { AuthSsoService } from 'src/engine/core-modules/auth/services/auth-sso.service';
+import { OAuthFlowCookieService } from 'src/engine/core-modules/auth/services/oauth-flow-cookie.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
@@ -29,6 +30,10 @@ describe('AuthSsoService', () => {
           useValue: {
             get: jest.fn(),
           },
+        },
+        {
+          provide: OAuthFlowCookieService,
+          useValue: {},
         },
       ],
     }).compile();

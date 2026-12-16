@@ -59,6 +59,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
         action: req.query.action,
         locale: req.query.locale,
         returnToPath: req.query.returnToPath,
+        browserNonce: req.params.browserNonce,
       }),
     };
 

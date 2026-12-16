@@ -1,16 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { isNonEmptyString } from 'twenty-shared/utils';
+import { type Request, type Response } from 'express';
+import { isDefined, isNonEmptyString, parseJson } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { OAuthFlowCookieService } from 'src/engine/core-modules/auth/services/oauth-flow-cookie.service';
+import { type SocialSsoState } from 'src/engine/core-modules/auth/types/social-sso-state.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+
+const CALLBACK_HOST_SEARCH_PARAM = 'isCallbackHost';
 
 @Injectable()
 export class AuthSsoService {
@@ -18,7 +23,69 @@ export class AuthSsoService {
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly oauthFlowCookieService: OAuthFlowCookieService,
   ) {}
+
+  bindSignInToBrowserOrFindCallbackHostUrl({
+    request,
+    response,
+    callbackUrl,
+  }: {
+    request: Request;
+    response: Response;
+    callbackUrl: string;
+  }): string | null {
+    if (isDefined(request.query.code)) {
+      this.verifySignInStartedInBrowser(request);
+
+      return null;
+    }
+
+    if (isDefined(request.query.error)) {
+      return null;
+    }
+
+    const isOnCallbackHost =
+      request.get('host') === new URL(callbackUrl).host ||
+      request.query[CALLBACK_HOST_SEARCH_PARAM] === 'true';
+
+    if (!isOnCallbackHost) {
+      const callbackHostUrl = new URL(callbackUrl);
+
+      callbackHostUrl.pathname = request.path;
+      callbackHostUrl.search = new URL(request.originalUrl, callbackUrl).search;
+      callbackHostUrl.searchParams.set(CALLBACK_HOST_SEARCH_PARAM, 'true');
+
+      return callbackHostUrl.toString();
+    }
+
+    request.params.browserNonce =
+      this.oauthFlowCookieService.attachBrowserNonce({
+        flow: 'signIn',
+        request,
+        response,
+      });
+
+    return null;
+  }
+
+  private verifySignInStartedInBrowser(request: Request): void {
+    const state = parseJson<SocialSsoState>(request.query.state as string);
+    const browserNonces = this.oauthFlowCookieService.readBrowserNonces({
+      flow: 'signIn',
+      request,
+    });
+
+    if (
+      !isNonEmptyString(state?.browserNonce) ||
+      !browserNonces.includes(state.browserNonce)
+    ) {
+      throw new AuthException(
+        'Sign-in expired or was started in another browser. Please try again.',
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      );
+    }
+  }
 
   private getAuthProviderColumnNameByProvider(authProvider: AuthProviderEnum) {
     if (authProvider === AuthProviderEnum.Google) {
