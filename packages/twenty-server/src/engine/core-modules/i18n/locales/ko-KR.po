@@ -16832,6 +16832,11 @@ msgstr "이 MCP 서버는 이 워크플로에서 사용할 수 없습니다."
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "이 구성원은 이 채팅에서 답장할 수 없으므로 할당할 수 없습니다."
 
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr ""
+
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."

@@ -16832,6 +16832,11 @@ msgstr "Máy chủ MCP này không khả dụng cho quy trình làm việc này.
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "Thành viên này không thể trả lời trong cuộc trò chuyện này, vì vậy không thể chỉ định cho họ."
 
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr ""
+
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
