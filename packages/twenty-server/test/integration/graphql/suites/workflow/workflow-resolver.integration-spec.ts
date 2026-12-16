@@ -140,8 +140,8 @@ describe('workflowResolver command menu item visibility rule', () => {
     },
     right: { type: 'LITERAL', value: 'PROPOSAL' },
   };
-  let coreWorkflowId: string | null = null;
-  let coreWorkflowVersionId: string | null = null;
+  let coreWorkflowId: string;
+  let coreWorkflowVersionId: string;
 
   beforeAll(async () => {
     const coreWorkflow = await createCoreWorkflow({
@@ -179,18 +179,13 @@ describe('workflowResolver command menu item visibility rule', () => {
   });
 
   afterAll(async () => {
-    if (coreWorkflowVersionId) {
-      await deactivateCoreWorkflowVersion({ coreWorkflowVersionId });
-    }
-
-    if (coreWorkflowId) {
-      await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
-    }
+    await deactivateCoreWorkflowVersion({ coreWorkflowVersionId });
+    await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
   });
 
   it('gives the command menu item the trigger visibility rule on activation', async () => {
     const commandMenuItem = await findCommandMenuItemForWorkflowVersion(
-      coreWorkflowVersionId as string,
+      coreWorkflowVersionId,
     );
 
     expect(commandMenuItem?.conditionalAvailability).toEqual(stageIsProposal);
