@@ -308,9 +308,9 @@ export const STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS = {
       },
     },
   }),
-  agentChatThreadRecordPage: buildStandardObjectRecordPageLayout({
+  inboxThreadRecordPage: buildStandardObjectRecordPageLayout({
     objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThread,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThread,
     tabs: {
       chat: {
         title: 'Chat',

@@ -13,6 +13,7 @@ export type CommonSelection = {
 
 export type CommonRelationSelection = {
   fieldName: string;
+  shouldIncludePage?: boolean;
   filter?: ObjectRecordFilter;
   orderBy?: ObjectRecordOrderBy;
   first?: number;

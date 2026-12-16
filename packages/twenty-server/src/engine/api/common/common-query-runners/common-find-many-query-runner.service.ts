@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { msg } from '@lingui/core/macro';
-
 import { QUERY_MAX_RECORDS_FROM_RELATION } from 'twenty-shared/constants';
 import { ObjectRecord } from 'twenty-shared/types';
 import {
@@ -40,7 +38,7 @@ import {
 } from 'src/engine/api/common/types/common-query-args.type';
 import { CommonSelectedFieldsResult } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { buildCursorPage } from 'src/engine/api/utils/build-cursor-page.util';
-import { getNonToOneJoinAliases } from 'src/engine/api/common/utils/get-non-to-one-join-aliases.util';
+import { assertNoToManyJoinsOrThrow } from 'src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util';
 import { getPageInfo } from 'src/engine/api/common/utils/get-page-info.util';
 import { ProcessAggregateHelper } from 'src/engine/api/common/utils/process-aggregate.helper';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
@@ -116,7 +114,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
     });
     const orderByWithIdCondition = buildOrderByFromLeaves(orderByLeaves);
     const formulaMetricKind = getFindManyFormulaMetricKind({
-      args,
+      args: { filter: appliedFilters, orderBy: args.orderBy },
       orderByLeaves,
       queryRunnerContext,
     });
@@ -187,18 +185,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     queryBuilder.setFindOptions({ select: columnsToSelect });
 
-    // A row-duplicating join makes LIMIT return too few records, and take/skip would drop LIMIT from the scan
-    const nonToOneJoinAliases = getNonToOneJoinAliases(queryBuilder);
-
-    if (nonToOneJoinAliases.length > 0) {
-      throw new CommonQueryRunnerException(
-        `Cannot filter or order through ${nonToOneJoinAliases.join(', ')}: only to-one relations are supported`,
-        CommonQueryRunnerExceptionCode.INVALID_QUERY_INPUT,
-        {
-          userFriendlyMessage: msg`Filtering or ordering through this relation is not supported.`,
-        },
-      );
-    }
+    assertNoToManyJoinsOrThrow(queryBuilder);
 
     if (isDefined(args.offset)) {
       queryBuilder.offset(args.offset);
@@ -213,17 +200,20 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       columnsToSelect,
     });
 
+    const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
+    const shouldFetchPage =
+      args.shouldIncludePage !== false || aggregateNames.length === 0;
+
     const fetchPageWithRelations = async () => {
       // Raw rows carry the ordered join columns, so cursors get relation values whatever the client selected
       const { entities: fetchedObjectRecords, raw: fetchedRawRows } =
-        (await measureQueryPhase({
-          phase: 'page',
-          run: () => queryBuilder.getRawAndEntities(),
-          kind: formulaMetricKind,
-        })) as {
-          entities: ObjectRecord[];
-          raw: Record<string, unknown>[];
-        };
+        shouldFetchPage
+          ? await measureQueryPhase({
+              phase: 'page',
+              run: () => queryBuilder.getRawAndEntities<ObjectRecord>(),
+              kind: formulaMetricKind,
+            })
+          : { entities: [], raw: [] };
       const orderByValuesByRecordId = buildOrderByValuesByRecordId({
         orderByLeaves,
         records: fetchedObjectRecords,
@@ -272,7 +262,6 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       };
     };
 
-    const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
     const fetchAggregatedValues = async () =>
       aggregateNames.length > 0
         ? await measureQueryPhase({

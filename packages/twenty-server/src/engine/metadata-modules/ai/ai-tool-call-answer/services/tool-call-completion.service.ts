@@ -17,12 +17,12 @@ import { type PausingToolCompletionContext } from 'src/engine/metadata-modules/a
 import { type PausingToolCompletion } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/pausing-tool-completion.type';
 import { parsePausingToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/parse-pausing-tool-call.util';
 import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
-import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
-import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
-import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
-import { AgentChatStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-heartbeat.service';
+import { InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
+import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
+import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
+import { InboxStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-heartbeat.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
-import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
+import { type InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
 import { ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
 import { type ToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/tool-call-answer.type';
 import { addDecidedByToToolResult } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/utils/add-decided-by-to-tool-result.util';
@@ -33,7 +33,7 @@ import {
 } from 'src/engine/metadata-modules/ai/ai.exception';
 
 type QueuedToolPart = Pick<
-  AgentMessagePartWorkspaceEntity,
+  InboxMessagePartWorkspaceEntity,
   'id' | 'toolCallId' | 'toolName' | 'toolInput' | 'toolOutput'
 >;
 
@@ -43,11 +43,11 @@ export class ToolCallCompletionService {
 
   constructor(
     private readonly toolCallAnswerRecorderService: ToolCallAnswerRecorderService,
-    private readonly streamHeartbeatService: AgentChatStreamHeartbeatService,
-    private readonly eventPublisherService: AgentChatEventPublisherService,
+    private readonly streamHeartbeatService: InboxStreamHeartbeatService,
+    private readonly eventPublisherService: InboxEventPublisherService,
     private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
-    private readonly actorService: AgentChatActorService,
-    private readonly sharingService: AgentChatSharingService,
+    private readonly actorService: InboxActorService,
+    private readonly sharingService: InboxSharingService,
     private readonly agentActorContextService: AgentActorContextService,
     private readonly toolRegistryService: ToolRegistryService,
   ) {}
@@ -239,22 +239,28 @@ export class ToolCallCompletionService {
       return requestAuthContext;
     }
 
+    const resolveMemberAuthContext = async (
+      contextApplicationId: string | null,
+    ) => ({
+      ...(await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
+        workspaceId,
+        workspaceMemberId,
+        applicationId: contextApplicationId,
+      })),
+      userSessionVariant,
+    });
+
     try {
-      const memberAuthContext = {
-        ...(await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
-          workspaceId,
-          workspaceMemberId,
-          applicationId,
-        })),
-        userSessionVariant,
-      };
+      const memberAuthContext = await resolveMemberAuthContext(null);
 
       await this.sharingService.getCallerWritableThreadOrThrow({
         authContext: memberAuthContext,
         threadId,
       });
 
-      return memberAuthContext;
+      return isDefined(applicationId)
+        ? await resolveMemberAuthContext(applicationId)
+        : memberAuthContext;
     } catch (error) {
       if (
         error instanceof AuthException ||

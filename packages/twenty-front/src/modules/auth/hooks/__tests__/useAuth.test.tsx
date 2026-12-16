@@ -23,6 +23,10 @@ import {
   currentWorkspaceState,
 } from '@/auth/states/currentWorkspaceState';
 import { returnToPathState } from '@/auth/states/returnToPathState';
+import {
+  SignInUpStep,
+  signInUpStepState,
+} from '@/auth/states/signInUpStepState';
 import { renderHook } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
@@ -92,6 +96,7 @@ describe('useAuth', () => {
     getDefaultStore().set(returnToPathState.atom, '');
     getDefaultStore().set(affiliatePartnerNameState.atom, null);
     getDefaultStore().set(isEmailVerificationRequiredState.atom, false);
+    getDefaultStore().set(signInUpStepState.atom, SignInUpStep.Init);
   });
 
   it('should return login token object', async () => {
@@ -218,6 +223,66 @@ describe('useAuth', () => {
     });
 
     expect(mocks.signUpInWorkspace.result).toHaveBeenCalled();
+  });
+
+  it('should ask for email verification after a workspace sign-up with an unverified email', async () => {
+    getDefaultStore().set(isEmailVerificationRequiredState.atom, true);
+
+    const { result } = renderHooks();
+
+    await act(async () => {
+      await result.current.signUpWithCredentialsInWorkspace({
+        email,
+        password,
+      });
+    });
+
+    expect(getDefaultStore().get(signInUpStepState.atom)).toBe(
+      SignInUpStep.EmailVerification,
+    );
+    expect(mocks.getAuthTokensFromLoginToken.result).not.toHaveBeenCalled();
+  });
+
+  it('should log in after a workspace sign-up whose invitation verified the email', async () => {
+    getDefaultStore().set(isEmailVerificationRequiredState.atom, true);
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <MockedProvider
+          mocks={[
+            {
+              request: mocks.signUpInWorkspace.request,
+              result: {
+                data: {
+                  signUpInWorkspace: {
+                    ...results.signUpInWorkspace,
+                    isEmailVerified: true,
+                  },
+                },
+              },
+            },
+            mocks.getAuthTokensFromLoginToken,
+            mocks.getCurrentUser,
+          ]}
+        >
+          <MemoryRouter>
+            <ToastProvider>{children}</ToastProvider>
+          </MemoryRouter>
+        </MockedProvider>
+      ),
+    });
+
+    await act(async () => {
+      await result.current.signUpWithCredentialsInWorkspace({
+        email,
+        password,
+      });
+    });
+
+    expect(getDefaultStore().get(signInUpStepState.atom)).toBe(
+      SignInUpStep.Init,
+    );
+    expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalled();
   });
 
   it('should send the stored partner with a credential sign-up', async () => {

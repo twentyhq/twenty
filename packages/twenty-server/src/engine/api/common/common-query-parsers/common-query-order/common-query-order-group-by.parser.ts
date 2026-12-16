@@ -20,7 +20,6 @@ import {
 import { getGroupByOrderExpression } from 'src/engine/api/common/common-query-runners/utils/get-group-by-order-expression.util';
 import { getObjectAlias } from 'src/engine/api/common/common-query-runners/utils/get-object-alias-for-group-by.util';
 import { convertOrderByToFindOptionsOrder } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/convert-order-by-to-find-options-order';
-import { getOptionalOrderByCasting } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/get-optional-order-by-casting.util';
 import { parseCompositeFieldForOrder } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/parse-composite-field-for-order.util';
 import { prepareForOrderByRelationFieldParsing } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/prepare-for-order-by-relation-field-parsing.util';
 import { ProcessAggregateHelper } from 'src/engine/api/common/utils/process-aggregate.helper';
@@ -399,7 +398,6 @@ export class CommonQueryOrderGroupByParser {
       );
     }
 
-    const orderByCasting = getOptionalOrderByCasting(fieldMetadata);
     const orderByDirection = Object.values(orderByArg)[0];
 
     if (!isDefined(orderByDirection)) {
@@ -414,8 +412,7 @@ export class CommonQueryOrderGroupByParser {
     });
 
     return {
-      [`${expression}${orderByCasting}`]:
-        convertOrderByToFindOptionsOrder(orderByDirection),
+      [expression]: convertOrderByToFindOptionsOrder(orderByDirection),
     };
   };
 
