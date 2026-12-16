@@ -52,6 +52,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { computePossibleMorphGqlFieldForFieldName } from '@/object-record/cache/utils/computePossibleMorphGqlFieldForFieldName';
 import { isObjectRecordConnection } from '@/object-record/cache/utils/isObjectRecordConnection';
 import { isMatchingFieldReferenceFilter } from '@/object-record/record-filter/utils/isMatchingFieldReferenceFilter';
+import { isNestedRelationFilter } from '@/object-record/record-filter/utils/isNestedRelationFilter';
 
 const isLeafFilter = (
   filter: RecordGqlOperationFilter,
@@ -94,24 +95,6 @@ const isOrFilter = (
 const isNotFilter = (
   filter: RecordGqlOperationFilter,
 ): filter is NotObjectRecordFilter => 'not' in filter && !!filter.not;
-
-const UUID_FILTER_OPERATOR_KEYS = new Set<string>([
-  'eq',
-  'gt',
-  'gte',
-  'in',
-  'is',
-  'lt',
-  'lte',
-  'neq',
-]);
-
-// Either UUID operators on the related id, or nested field filters from view filters traversing a relation.
-const isNestedRelationFilter = (
-  filterValue: unknown,
-): filterValue is RecordGqlOperationFilter =>
-  isObject(filterValue) &&
-  Object.keys(filterValue).some((key) => !UUID_FILTER_OPERATOR_KEYS.has(key));
 
 // Records fetched through a relation often carry { list: { id } } without listId.
 const getJoinColumnValue = ({
