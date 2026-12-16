@@ -1,87 +1,56 @@
 ---
-title: Define the product
-sidebarTitle: 02 · Define the product
-description: Decide what to reuse in Twenty, what to add and who needs access.
+title: Define the experience
+sidebarTitle: 02 · Define the experience
+description: Describe how users will complete the task before choosing screens.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Reuse what exists
+Take one task from your [brief](/developers/extend/apps/guides/designing-your-app#checklist).
+Describe it from the point of view of the person doing the work.
 
-Can you already get the [result you want](/developers/extend/apps/guides/designing-your-app#define-success)
-in your workspace? Check the available objects, views and commands.
-For an existing app, also check the source code.
+## Map the task
 
-- **The feature already exists.** Reuse it and check that the people who need it have access.
-- **A filter or column is missing.** Check who uses the view before editing it. Create a separate view if others need to keep the original.
-- **Data is missing.** Decide which record should hold it and how many values you need to keep.
+Write one line per step using the user's own words.
 
-## Define the data model
-
-| What do you need to keep? | Where it belongs |
+| Step | Ask the user |
 | --- | --- |
-| A value Twenty already tracks | Read the existing field on the original record. |
-| One additional value per record | [Extend the object](/developers/extend/apps/data/extending-objects) with a field. |
-| Multiple entries with their own dates, status or history | Create a [related object](/developers/extend/apps/data/objects) and [link each entry](/developers/extend/apps/data/relations) to its owner. |
-| Progress only the app needs, such as a sync cursor | Use the [workspace key-value store](/developers/extend/apps/logic/key-value-store). |
-| A default an admin or member controls | Use an [application variable](/developers/extend/apps/config/application#workspace-and-user-variables). |
-| Credentials | Use a [connection](/developers/extend/apps/logic/connections) for sign-in or a secret variable for an API key. Keep secrets out of records, logs and the key-value store. |
+| Start | What prompts you to start this task? Where are you working at that point? |
+| Decision | What do you need to see before you can decide? |
+| Action | What do you do next? Who else needs to act? |
+| Result | How do you know you're done? What do you do afterward? |
 
-If an action can happen more than once, can you retrieve each occurrence?
-If several records share a value, can you update it in one place?
-
-Generate identifiers with
-[`twenty app add`](/developers/extend/apps/getting-started/scaffolding)
-and keep them stable across releases.
-
-## Choose the right surface
-
-Choose the screen where the information needed for the task is already visible.
-
-| Task | Start with |
-| --- | --- |
-| Find, filter or compare records across an object | A [saved view](/developers/extend/apps/guides/design-patterns#record-index-and-views). |
-| Inspect details or related records for one item | A field, widget or tab on its [record page](/developers/extend/apps/guides/design-patterns#record-pages). |
-| See a list alongside other information on an existing page | A [widget](/developers/extend/apps/guides/design-patterns#widgets) that embeds a saved view. |
-| Run an action on the current selection | A [command](/developers/extend/apps/guides/design-patterns#commands). Open a [side panel](/developers/extend/apps/guides/design-patterns#side-panels) if the action needs input. |
-| Configure a connection or change a default | [Settings](/developers/extend/apps/guides/design-patterns#settings). |
-| Compare metrics across many records | A [dashboard](/developers/extend/apps/guides/design-patterns#dashboards) with built-in widgets. |
-| Work across several steps that need their own space | A [standalone page](/developers/extend/apps/guides/design-patterns#standalone-pages) when a view, record page or command cannot cover the task. |
-| Keep data in sync automatically | A [workflow or logic function](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work). A background sync can run without a page. |
-
-## Define roles and permissions
-
-List what each participant needs to read, create, update or delete.
-Give the [app role](/developers/extend/apps/config/roles) only the operations
-the feature needs. Check that both the member and the app can access
-the objects a front component reads.
-
-For user actions, use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses).
-It respects both sets of permissions. Scheduled work runs with the app's
-access. Reserve `runAs: 'application'` for a specific app-owned operation,
-such as reading private configuration. Switching identity after a permission
-error can expose records a member cannot access.
+If part of the work happens automatically, note what triggers it, where
+users see the result and how they know when they need to intervene.
 
 ## Define the first version
 
-Limit the first version to what users need to complete one task.
+Keep the steps required to reach the [expected outcome](/developers/extend/apps/guides/designing-your-app#define-success).
+For each step, ask whether the user could finish the task without it.
 
-- Which steps are essential? What can wait?
-- What will you add or change? Check the impact on existing data, permissions and plan requirements.
-- If you're choosing between two layouts, compare them with the same records. Which keeps the information users need in view throughout the task?
+Plan how users will resume if information is missing or an action fails.
+What needs to be preserved so they can pick up where they left off?
 
-If others use the app, confirm the changes with them. Split the work
-into changes you can test separately.
+## Walk through the task
+
+Use your notes to try the task on paper. If you're building for someone
+else, let them describe what they would do at each step without giving
+away the next one.
+
+At the first mismatch, ask “What did you expect to be able to do here?”
+
+- If they wanted a different outcome, [revisit the brief](/developers/extend/apps/guides/designing-your-app#checklist).
+- If a step is missing or comes too late, [revise the sequence](#map-the-task).
+
+Go back one step and check that the user can finish the task.
 
 ## Checklist
 
-- [ ] Each new object, view or page fills a need the current workspace cannot cover.
-- [ ] You know which values a new entry can replace and which history it must preserve.
-- [ ] Each role has a defined set of actions and a case where access should be denied.
-- [ ] You can explain what the first version covers, what you left out and how to test it.
+- [ ] You know what starts the task and how the user knows it's finished.
+- [ ] Each step identifies who acts and what information they need.
+- [ ] You know how users can resume after an interruption.
+- [ ] You walked through the task and noted what can wait for a later version.
 
-Next, [design the experience](/developers/extend/apps/guides/design-patterns)
-or go straight to [logic and performance](/developers/extend/apps/guides/logic-and-performance)
-for background work.
+Next, [build with Twenty](/developers/extend/apps/guides/design-patterns).
 
 <PageBanner illustration="card-page-front-components" />

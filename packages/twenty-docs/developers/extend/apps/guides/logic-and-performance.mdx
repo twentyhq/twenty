@@ -26,7 +26,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 1. **Check the selection.** Limit the [command](/developers/extend/apps/guides/design-patterns#commands) to supported record types. Use [`useSelectedRecordsFilter()`](/developers/extend/apps/layout/front-components#select-all) to respect **Select all** and unchecked rows. Stop if the filter is `null`. An empty filter could match every record.
 2. **Start the run.** Send the selection to one authenticated route. Validate it and [page through matching records](/developers/extend/apps/logic/background-jobs#fan-out-per-record) with the caller's permissions. Return a run ID once the queue accepts the work.
-3. **Track each result.** For one job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs). For multiple jobs, store one outcome per `(runId, recordId)` so retries update the same entry. If users need to revisit failures, store the results as [related records](/developers/extend/apps/guides/user-interface#define-the-data-model) and add a filtered view.
+3. **Track each result.** For one job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs). For multiple jobs, store one outcome per `(runId, recordId)` so retries update the same entry. If users need to revisit failures, store the results as [related records](/developers/extend/apps/guides/design-patterns#define-the-data-model) and add a filtered view.
 
 Show completion only when pagination has finished and every item has a known
 outcome. Use [`onJobFailure`](/developers/extend/apps/logic/background-jobs#react-when-a-job-fails-for-good)
@@ -166,8 +166,8 @@ Run the checks that apply to your app in a test workspace.
 - [ ] **Retries.** If the provider returns `429` on every request, retries stop at the configured limit.
 - [ ] **Recovery.** After a failure partway through a run, replaying the work preserves successful writes without duplicating them.
 
-Record the results in the [app quality checklist](/developers/extend/apps/guides/checklist#logic-and-performance).
+Record the results in the [final checklist](/developers/extend/apps/guides/checklist#logic-and-performance).
 
-Next, [review the result in Twenty](/developers/extend/apps/guides/review).
+Next, [test the experience](/developers/extend/apps/guides/review).
 
 <PageBanner illustration="card-page-logic-functions" />

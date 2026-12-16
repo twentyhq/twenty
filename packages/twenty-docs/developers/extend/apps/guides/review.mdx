@@ -1,20 +1,23 @@
 ---
-title: Review on screen
-sidebarTitle: 05 · Review on screen
-description: Check what each user can do in Twenty and what changes when they finish the task.
+title: Test the experience
+sidebarTitle: 05 · Test the experience
+description: Try the task in Twenty and find the first point where the experience differs from what users expected.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Try the task
 
-Use the [result you defined](/developers/extend/apps/guides/designing-your-app#define-success)
-as your test. For an existing app, use the same data and permissions
-before and after the change.
+Use the [test case from your brief](/developers/extend/apps/guides/designing-your-app#checklist)
+and the [steps you mapped out](/developers/extend/apps/guides/user-interface#map-the-task).
+For an existing app, compare both versions with the same data and permissions.
 
 1. **Prepare the data.** Install the app in a test workspace. Include a record the task should affect and one it should leave alone. Try long names and missing values.
-2. **Run the task.** Start where users normally work. Test each role, including one with limited access. For a background operation, trigger it and wait for the result.
+2. **Try the task.** If you built the app for yourself, do the task as you normally would. Otherwise, give the user the goal and let them try it without telling them where to click.
 3. **Check the outcome.** Reopen the affected records. What changed? What stayed the same? Who can see the result?
+
+Repeat the test for each relevant role, including a member with limited
+access. For a background operation, trigger it and check its effect on the data.
 
 ## Check the layout in context
 
@@ -23,24 +26,36 @@ before and after the change.
 - **Interaction.** Complete the task using the keyboard. Check focus, field labels and feedback in light and dark themes.
 - **Recovery.** Try an empty result, a slow request and a failed save. Check that you can recover without retyping.
 
-If the result differs from the [layout you chose](/developers/extend/apps/guides/user-interface#define-the-first-version),
-compare the two versions side by side with the same data. Identify which
-step the difference affects.
+## When the result feels wrong {#fix-problems-and-check-again}
 
-## Fix problems and check again
+Even if the test passes, users may hesitate, backtrack or finish the task
+elsewhere. Find the first point where this happens. Ask “What were you
+trying to do here? What did you expect to happen?”
 
-- **Unexpected result.** Record the role, the data, what you expected and what happened. Include a screenshot or steps to reproduce the problem. Fix the cause and repeat the same check.
-- **Changed requirements.** [Define the new result](/developers/extend/apps/guides/designing-your-app#define-success) before changing the test.
-- **Missing evidence.** Mark the check **Unverified** and note what you still need to test.
+Note the action, the expected result and what actually happened. If
+you're the user, ask yourself the same questions.
+
+| What you observe | Where to go back |
+| --- | --- |
+| The result doesn't solve the problem. | [01 · Understand the need](/developers/extend/apps/guides/designing-your-app#checklist) — Revise the brief and the success criteria. |
+| A step is missing, information arrives too late or users need a workaround. | [02 · Define the experience](/developers/extend/apps/guides/user-interface#map-the-task) — Revise the sequence and walk through it on paper. |
+| Users know what to do but can't find the action or access the right data. | [03 · Build with Twenty](/developers/extend/apps/guides/design-patterns#reuse-what-exists) — Check placement, the view and the user's permissions. |
+| The action starts but the operation fails, runs twice or never finishes. | [04 · Logic and performance](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work) — Check the trigger, execution and retries. |
+
+Fix the cause, then [repeat the task](#try-the-task) with the same user,
+data and permissions. Can the user get past that step without help and
+reach the expected result? If they still get stuck, start again at the
+first point of difficulty.
 
 ## Checklist
 
 - [ ] You tested the task with each relevant role, including a member with limited access.
-- [ ] The result matches the [brief](/developers/extend/apps/guides/designing-your-app#checklist). Unrelated data stayed intact.
+- [ ] Users can finish the task without help and recognize the outcome.
+- [ ] The result matches the brief. Unrelated data stayed intact.
 - [ ] You retested each fix with the same data and permissions.
 - [ ] You recorded what remains unverified and how to test it.
 
-Next, run the [app quality checklist](/developers/extend/apps/guides/checklist)
+Next, run the [final checklist](/developers/extend/apps/guides/checklist)
 on the version you plan to share.
 
 <PageBanner illustration="card-page-testing" />

@@ -13,23 +13,29 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 | Step | Decision |
 | --- | --- |
-| 01 · [Understand the need](/developers/extend/apps/guides/designing-your-app) | What do you want to make easier, and how will you check the result? |
-| 02 · [Define the product](/developers/extend/apps/guides/user-interface) | What can you reuse? What will you add first? |
-| 03 · [Design the experience](/developers/extend/apps/guides/design-patterns) | Where does the task start and where will users see the result? |
+| 01 · [Understand the need](/developers/extend/apps/guides/designing-your-app) | What problem are you solving, and for whom? |
+| 02 · [Define the experience](/developers/extend/apps/guides/user-interface) | How will users get from their starting point to the result? |
+| 03 · [Build with Twenty](/developers/extend/apps/guides/design-patterns) | What does Twenty already support? What do you need to add? |
 | 04 · [Logic and performance](/developers/extend/apps/guides/logic-and-performance) | What needs to finish now? What can run in the background? |
-| 05 · [Review on screen](/developers/extend/apps/guides/review) | Can users complete the task with the permissions they have? |
-| 06 · [App quality checklist](/developers/extend/apps/guides/checklist) | What still needs testing before release? |
+| 05 · [Test the experience](/developers/extend/apps/guides/review) | Can users do what they set out to do? |
+| 06 · [Final checklist](/developers/extend/apps/guides/checklist) | Is the app ready to share? |
 
-If your app has no interface, go from step 02 to step 04. In step 05,
-check how the operation affects the data.
+## When the result feels wrong
+
+Find the first step where the experience differs from what the user
+expected. [Revisit the decision behind that step](/developers/extend/apps/guides/review#fix-problems-and-check-again),
+make a change and try the same task with the user again.
+
+You can [walk through the task on paper](/developers/extend/apps/guides/user-interface#walk-through-the-task)
+before writing code.
 
 [See all six steps in a worked example](/developers/extend/apps/guides/workshop-check-in)
 
 ## Work with a coding agent
 
-1. Tell the agent who will use the app, what they need to do and how you'll check the result.
-2. Ask it to identify what Twenty already supports and flag any missing information.
+1. Share your [brief](/developers/extend/apps/guides/designing-your-app#checklist) and the steps of the task with the agent.
+2. Ask what it can reuse in Twenty and what information is missing.
 3. Decide what to build before asking the agent to write code.
-4. After each change, check what the agent tested and what you still need to verify in Twenty.
+4. If the result feels wrong, tell the agent where you stopped, what you expected and what happened. Run the same test after the fix.
 
 <PageBanner illustration="dev-apps" />

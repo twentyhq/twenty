@@ -1,12 +1,12 @@
 ---
-title: App quality checklist
-sidebarTitle: 06 · App quality checklist
+title: Final checklist
+sidebarTitle: 06 · Final checklist
 description: Check a Twenty app before sharing it and record what you verified, including any gaps.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-After the [on-screen review](/developers/extend/apps/guides/review), run these checks
+After you [test the experience](/developers/extend/apps/guides/review), run these checks
 on the version you plan to use, share or submit for
 [marketplace review](/developers/extend/apps/operations/marketplace-review).
 The marketplace has additional criteria for listing and a separate security review.
@@ -32,7 +32,7 @@ build alone cannot confirm it.
 
 - [ ] **Setup.** Follow the published instructions from a clean install. Required configuration is clear and the first real task succeeds without editing source files.
 - [ ] **Result.** Verify the expected records or external effects before and after the task. Unrelated records and user edits remain intact.
-- [ ] **Native experience.** The app reuses [existing objects and surfaces](/developers/extend/apps/guides/user-interface#reuse-what-exists) where they fit. Every entry point works. Remove unused starter pages, sample data and placeholder actions.
+- [ ] **Native experience.** The app reuses [existing objects and surfaces](/developers/extend/apps/guides/design-patterns#reuse-what-exists) where they fit. Every entry point works. Remove unused starter pages, sample data and placeholder actions.
 - [ ] **Permissions.** Match each [role grant](/developers/extend/apps/config/roles) to a feature. Try a restricted member. The app respects their access for user actions and handles denial without switching to broader permissions.
 - [ ] **Compatibility.** [Build the app](/developers/extend/apps/operations/cli) and check it on the oldest Twenty version you support. Document the required version and any external dependencies.
 
@@ -42,7 +42,7 @@ Apply these checks to each [custom interface](/developers/extend/apps/guides/des
 A background-only app can mark this section N/A.
 
 - [ ] **Controls.** Use [Twenty UI and supported host APIs](/developers/extend/apps/layout/front-components#using-twenty-ui-components) for standard actions, inputs and feedback. For each custom control, explain what Twenty UI cannot do.
-- [ ] **Choices.** The screens match the [scope and layout you chose](/developers/extend/apps/guides/user-interface#define-the-first-version).
+- [ ] **Choices.** The screens support the [steps you mapped out](/developers/extend/apps/guides/user-interface#map-the-task) within the [scope you chose](/developers/extend/apps/guides/user-interface#define-the-first-version).
 - [ ] **Overrides.** Check every Twenty UI control for changes to default styles, structure or behavior, including changes made by wrappers. Prefer supported props and variants. Remove unnecessary overrides. An override can pass if you explain why it's needed and verify that it preserves usability, accessibility and visual consistency.
 - [ ] **Layout.** Open the component in Twenty in light and dark mode. Narrow the panel or widget. Try long labels and values, with and without optional images. Check that the [page title](/developers/extend/apps/guides/design-patterns#standalone-pages) appears once, fields stay aligned and actions remain reachable.
 - [ ] **Keyboard.** Complete the task without a mouse. Controls have accessible names, focus stays visible and pickers reopen after a selection.
@@ -91,9 +91,10 @@ For missing runtime evidence, mark Unverified and describe how to check it.
 Separate recommendations from failures. Do not include secrets or customer data.
 ```
 
-## Final checklist {#checklist}
+## Checklist {#checklist}
 
-Before sharing this version, review your results.
+If a check fails, [return to the relevant step](/developers/extend/apps/guides/review#fix-problems-and-check-again),
+fix the problem and repeat the test before sharing this version.
 
 - [ ] Every applicable required check has a **Pass** with supporting evidence.
 - [ ] Every **N/A** entry explains why the check does not apply.

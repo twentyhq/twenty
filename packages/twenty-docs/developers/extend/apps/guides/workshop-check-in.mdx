@@ -21,9 +21,17 @@ arrival times for him, one for each workshop. To
 [verify the result](/developers/extend/apps/guides/designing-your-app#define-success),
 you'll need to look at both lists.
 
-## 02 · Define the product
+## 02 · Define the experience
 
-Use the [data model guide](/developers/extend/apps/guides/user-interface#define-the-data-model)
+[Map the steps](/developers/extend/apps/guides/user-interface#map-the-task) at the door.
+
+1. The organizer chooses the current workshop.
+2. As each guest arrives, the organizer looks up their name and checks their registration.
+3. The organizer records the arrival time, confirms it was saved and moves to the next guest without leaving the list.
+
+## 03 · Build with Twenty
+
+Use the [data model guide](/developers/extend/apps/guides/design-patterns#define-the-data-model)
 to decide what one row represents.
 
 | Record | What it holds |
@@ -39,7 +47,7 @@ Organizers need to read the event and guest details and update registrations.
 Checking someone in requires no delete access. Leave invitations for a
 later version.
 
-## 03 · Design the experience
+### Show the guest list
 
 Open the workshop on its [record page](/developers/extend/apps/guides/design-patterns#record-pages).
 Keep event details in the pinned tab. Add a **Guests** tab and display
@@ -61,7 +69,7 @@ using the relation on Registration. Let the organizer edit the arrival
 time on that registration. Twenty can filter the rows and store the
 edit without a separate lookup function or background job.
 
-## 05 · Review on screen
+## 05 · Test the experience
 
 In a test workspace, register four guests for the morning workshop and
 five for the afternoon workshop. Include Elio in both counts.
@@ -72,9 +80,13 @@ five for the afternoon workshop. Include Elio in both counts.
 | Check Elio in at 9 am and reload the page. | Elio's arrival time still reads 9 am. |
 | Open the afternoon workshop. | All five afternoon guests appear. Elio's arrival time is blank. |
 
-## 06 · App quality checklist
+If the times are correct but the organizer has to reopen the workshop
+after each arrival, [revisit the flow](/developers/extend/apps/guides/review#fix-problems-and-check-again).
+Keep the list accessible and repeat the test with two consecutive arrivals.
 
-Run the [app quality checklist](/developers/extend/apps/guides/checklist)
+## 06 · Final checklist
+
+Run the [final checklist](/developers/extend/apps/guides/checklist)
 as an organizer. Repeat the permission check with a member who can read
 registrations but cannot edit them. Record the outcome for both roles.
 

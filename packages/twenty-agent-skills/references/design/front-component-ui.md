@@ -6,13 +6,13 @@ Use this reference for a Twenty app's front component UI. For a new app, start w
 
 ## Start with the task
 
-Read [Choose the right surface](https://docs.twenty.com/developers/extend/apps/guides/user-interface#choose-the-right-surface) before choosing where to put a task. Identify the user, their entry point and what they can read or change. If a command, view or built-in widget covers the task, stop there.
+Start with [Define the experience](https://docs.twenty.com/developers/extend/apps/guides/user-interface). Identify who acts, where they start and how they recognize success. If the flow is unclear, flag the missing step before choosing a layout. Then [choose the right surface](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#choose-the-right-surface). Check what the user can read or change. If a command, view or built-in widget covers the task, stop there.
 
 For placement, follow [Layout](../develop-app/layout.md) and [Standalone pages](../develop-app/standalone-pages.md). Check the installed SDK and workspace before setting `width`. If unsupported, omit it and report the layout limitation. Let Twenty handle page titles, tabs and width. Check the visible header before adding a heading. For [standalone pages](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#standalone-pages), check the [space above the first section](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#layout-and-spacing) separately from the side padding.
 
 ## Twenty UI Defaults
 
-Use [Design the experience](https://docs.twenty.com/developers/extend/apps/guides/design-patterns) for the chosen surface, including [tabs and widgets](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#page-composition), [forms](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#forms) and recovery. Check the UI Library for each control’s usage and behavior.
+Use [Build with Twenty](https://docs.twenty.com/developers/extend/apps/guides/design-patterns) for the chosen surface, including [tabs and widgets](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#page-composition), [forms](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#forms) and recovery. Check the UI Library for each control’s usage and behavior.
 
 - Check the [public exports](https://docs.twenty.com/ui/getting-started) in the app's installed version. Look for a complete [component](https://docs.twenty.com/ui/components/overview) first. If you need to compose a control, [check the primitives](https://docs.twenty.com/ui/primitives/overview). Prefer Twenty UI primitives over custom equivalents. Reuse the same control for the same behavior.
 - Use `Button` for simple actions. Use `Tag`, `Status`, `Chip`, and `Avatar` for categories, states, selections and people.
@@ -31,7 +31,9 @@ Design the visible states for the task. Use `Callout` when a blocked or empty st
 
 ## Quick checks
 
-Before handoff, follow [Front components](../develop-app/front-components.md) for runtime verification and the [UI checks in the app quality checklist](https://docs.twenty.com/developers/extend/apps/guides/checklist#user-interface).
+If the user reports that the result feels wrong, [identify the first mismatch and retest the task](https://docs.twenty.com/developers/extend/apps/guides/review#fix-problems-and-check-again).
+
+Before handoff, follow [Front components](../develop-app/front-components.md) for runtime verification and the [UI checks in the final checklist](https://docs.twenty.com/developers/extend/apps/guides/checklist#user-interface).
 
 - **Controls.** Inspect the source of every control. Report its file and whether it uses a Twenty UI component, combines primitives or implements a custom control. Explain why each composition or custom control is needed.
 - **Overrides.** Check every control and its wrappers for changes to styles, structure or behavior. Prefer supported props and variants. Remove unnecessary overrides and explain each remaining one. Group identical cases and list the affected files.

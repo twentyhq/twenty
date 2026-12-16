@@ -1,16 +1,68 @@
 ---
-title: Design the experience
-sidebarTitle: 03 · Design the experience
-description: Decide how users reach a task, what they need to see and how the app confirms the result.
+title: Build with Twenty
+sidebarTitle: 03 · Build with Twenty
+description: Choose the data, permissions and interface elements users need to complete the task.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Open the [screen you chose](/developers/extend/apps/guides/user-interface#choose-the-right-surface)
-in Twenty. Which details should stay visible while users work? Which
-actions does Twenty already provide?
+Try each step of the [flow you defined](/developers/extend/apps/guides/user-interface#map-the-task)
+in your workspace. Note what's missing and check how each proposed change
+affects permissions, existing data and plan requirements.
 
-## Parts of a Twenty screen
+## Reuse what exists
+
+Check the available objects, views and commands.
+For an existing app, also check the source code.
+
+- **The feature already exists.** Reuse it and check that the people who need it have access.
+- **A filter or column is missing.** Check who uses the view before editing it. Create a separate view if others need to keep the original.
+- **Data is missing.** Decide which record should hold it and how many values you need to keep.
+
+### Define the data model
+
+| What do you need to keep? | Where it belongs |
+| --- | --- |
+| A value Twenty already tracks | Read the existing field on the original record. |
+| One additional value per record | [Extend the object](/developers/extend/apps/data/extending-objects) with a field. |
+| Multiple entries with their own dates, status or history | Create a [related object](/developers/extend/apps/data/objects) and [link each entry](/developers/extend/apps/data/relations) to its owner. |
+| Progress only the app needs, such as a sync cursor | Use the [workspace key-value store](/developers/extend/apps/logic/key-value-store). |
+| A default an admin or member controls | Use an [application variable](/developers/extend/apps/config/application#workspace-and-user-variables). |
+| Credentials | Use a [connection](/developers/extend/apps/logic/connections) for sign-in or a secret variable for an API key. Keep secrets out of records, logs and the key-value store. |
+
+If an action can happen more than once, can you retrieve each occurrence?
+If several records share a value, can you update it in one place?
+
+Generate identifiers with
+[`twenty app add`](/developers/extend/apps/getting-started/scaffolding)
+and keep them stable across releases.
+
+### Define roles and permissions
+
+List what each participant needs to read, create, update or delete.
+Give the [app role](/developers/extend/apps/config/roles) only the operations
+the feature needs. Check that both the member and the app can access
+the objects a front component reads.
+
+For user actions, use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses).
+It respects both sets of permissions. Scheduled work runs with the app's
+access. Reserve `runAs: 'application'` for a specific app-owned operation,
+such as reading private configuration. Switching identity after a permission
+error can expose records a member cannot access.
+
+## Choose the right surface
+
+Start where users already work.
+
+- **One record.** Show related information on the [record page](#record-pages). Give a table its own tab if users need to see several columns at once.
+- **Multiple records.** Use a [saved view](#record-index-and-views) to filter or compare rows. Add a [command](#commands) to act on the selection.
+- **A persistent preference.** Put it in [Settings](#settings).
+- **An automated task.** Check the data and permissions, then go to [logic and performance](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work) if the task needs no interface.
+
+If two layouts could work, compare them with the same records. Which
+keeps the information users need to make a decision in view?
+
+### Parts of a Twenty screen
 
 | Element | When to use it |
 | --- | --- |
@@ -318,13 +370,15 @@ distinguish acceptance from completion.
 
 ## Checklist
 
-- [ ] Users can reach the task from the place where they need it.
-- [ ] The page title appears once. The widest tab keeps the essential fields and actions visible.
+- [ ] Each addition meets a need the workspace could not cover.
+- [ ] The data model preserves the history users need.
+- [ ] You identified which actions each role can perform and which it must be denied.
+- [ ] Users can start where they expect to and keep essential information visible throughout the task.
 - [ ] Changing the open record updates its related rows.
-- [ ] The user can distinguish a pending request, an empty result and an error.
-- [ ] A failed save preserves edits. A successful save confirms the latest values.
+- [ ] Users can distinguish loading, an empty result and an error. A failed save preserves edits and a confirmation applies to the latest change.
 
-Next, [choose how to run the work](/developers/extend/apps/guides/logic-and-performance)
-or [review the screen](/developers/extend/apps/guides/review) if the feature uses built-in behavior.
+Continue to [logic and performance](/developers/extend/apps/guides/logic-and-performance)
+if you're adding custom logic. If Twenty already handles the action,
+[test the experience](/developers/extend/apps/guides/review).
 
 <PageBanner illustration="section-apps-layout" />
