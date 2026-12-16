@@ -4,11 +4,14 @@ const mocks = vi.hoisted(() => ({
   getUnipileAccount: vi.fn(),
   getUnipileUser: vi.fn(),
   kvGet: vi.fn(),
+  kvSet: vi.fn(),
   updateAccount: vi.fn(),
   removeAccount: vi.fn(),
 }));
 
-vi.mock('twenty-sdk/logic-function', () => ({ kv: { get: mocks.kvGet } }));
+vi.mock('twenty-sdk/logic-function', () => ({
+  kv: { get: mocks.kvGet, set: mocks.kvSet },
+}));
 
 vi.mock('@unipile/sdk', () => ({
   UnipileAccounts: class {
@@ -188,6 +191,10 @@ describe('whatsappCallbackHandler', () => {
         path: { account_id: 'acc_1' },
         body: { metadata: { workspaceId: 'workspace-id' } },
       }),
+    );
+    expect(mocks.kvSet).toHaveBeenCalledExactlyOnceWith(
+      'whatsapp-unipile-account-linked-at:acc_1',
+      expect.any(String),
     );
   });
 

@@ -69,6 +69,7 @@ describe('removeInstagramConnectionResources', () => {
     expect(mocks.kvDelete.mock.calls).toEqual([
       ['instagram-settings:connection-id'],
       ['instagram-history-import:connection-id'],
+      ['instagram-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });
@@ -89,6 +90,7 @@ describe('removeInstagramConnectionResources', () => {
     expect(mocks.kvDelete.mock.calls).toEqual([
       ['instagram-settings:connection-id'],
       ['instagram-history-import:connection-id'],
+      ['instagram-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });

@@ -9,6 +9,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { INSTAGRAM_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/instagram-unipile.constant';
 import { INSTAGRAM_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { recordInstagramUnipileAccountLinkedAt } from 'src/logic-functions/utils/instagram-unipile-account-linked-at-kv.util';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
 import { getInstagramProfileHandle } from 'src/logic-functions/utils/get-instagram-profile-handle.util';
 import { getInstagramUserName } from 'src/logic-functions/utils/get-instagram-user-name.util';
@@ -179,6 +180,7 @@ export const instagramCallbackHandler = async (
   }
 
   await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
+  await recordInstagramUnipileAccountLinkedAt(account.id);
 
   return {
     externalAccountId: account.id,

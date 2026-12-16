@@ -6,6 +6,7 @@ import { type WhatsappRemoveUnipileAccountJobPayload } from 'src/logic-functions
 export const scheduleWhatsappUnipileAccountRemoval = async ({
   unipileAccountId,
   connectedAccountId,
+  disconnectedAt,
   attempt = 0,
   delayMs,
 }: WhatsappRemoveUnipileAccountJobPayload & {
@@ -17,7 +18,12 @@ export const scheduleWhatsappUnipileAccountRemoval = async ({
     jobs: [
       {
         jobId: `whatsapp-remove-unipile-account-${unipileAccountId}-${attempt}`,
-        payload: { unipileAccountId, connectedAccountId, attempt },
+        payload: {
+          unipileAccountId,
+          connectedAccountId,
+          disconnectedAt,
+          attempt,
+        },
       },
     ],
     delayMs,

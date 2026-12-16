@@ -42,6 +42,7 @@ export const linkedinOnDisconnectHandler = async ({
       await scheduleLinkedinUnipileAccountRemoval({
         unipileAccountId,
         connectedAccountId,
+        disconnectedAt: new Date().toISOString(),
         delayMs: LINKEDIN_UNIPILE_ACCOUNT_REMOVAL_RETRY_DELAYS_MILLISECONDS[0],
       });
     }

@@ -1,4 +1,4 @@
-import { isNonEmptyArray } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   listConnections,
@@ -10,44 +10,57 @@ import { WHATSAPP_PROVIDER_NAME } from 'src/constants/whatsapp-provider-name.con
 import { WHATSAPP_UNIPILE_ACCOUNT_REMOVAL_RETRY_DELAYS_MILLISECONDS } from 'src/constants/whatsapp-unipile-account-removal-retry-delays-milliseconds.constant';
 import { WHATSAPP_REMOVE_UNIPILE_ACCOUNT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type WhatsappRemoveUnipileAccountJobPayload } from 'src/logic-functions/types/whatsapp-remove-unipile-account-job-payload.type';
+import { getWhatsappUnipileAccountLinkedAt } from 'src/logic-functions/utils/whatsapp-unipile-account-linked-at-kv.util';
 import { removeWhatsappUnipileAccount } from 'src/logic-functions/utils/remove-whatsapp-unipile-account.util';
 import { scheduleWhatsappUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-whatsapp-unipile-account-removal.util';
 
-// A plain disconnect archives the connection, which stays listed. Connections expose no archived flag,
-// but core disables the sync of an archived connection's channels.
+// A disconnected connection stays listed with the sync of its channels disabled, and a reconnect reuses its id
 const isUnipileAccountInUse = async ({
   unipileAccountId,
-  removedConnectedAccountId,
-}: {
-  unipileAccountId: string;
-  removedConnectedAccountId: string | undefined;
-}): Promise<boolean> => {
-  const otherConnectionIds = (
+  connectedAccountId,
+  disconnectedAt,
+}: Omit<
+  WhatsappRemoveUnipileAccountJobPayload,
+  'attempt'
+>): Promise<boolean> => {
+  if (isNonEmptyString(disconnectedAt)) {
+    const linkedAt = await getWhatsappUnipileAccountLinkedAt(unipileAccountId);
+
+    // Connected again since, possibly before its onConnect enabled the sync
+    if (
+      isNonEmptyString(linkedAt) &&
+      Date.parse(linkedAt) > Date.parse(disconnectedAt)
+    ) {
+      return true;
+    }
+  }
+
+  const connectionIds = (
     await listConnections({ providerName: WHATSAPP_PROVIDER_NAME })
   )
     .filter(
       (connection) =>
         connection.externalAccountId === unipileAccountId &&
-        connection.id !== removedConnectedAccountId &&
         !isDefined(connection.authFailedAt),
     )
     .map(({ id }) => id);
 
-  if (!isNonEmptyArray(otherConnectionIds)) {
+  if (!isNonEmptyArray(connectionIds)) {
     return false;
   }
 
   const channels = await listMessageChannels();
 
-  return otherConnectionIds.some((connectionId) => {
+  return connectionIds.some((connectionId) => {
     const connectionChannels = channels.filter(
-      ({ connectedAccountId }) => connectedAccountId === connectionId,
+      (channel) => channel.connectedAccountId === connectionId,
     );
 
-    // A connection added back with the account has no channel until its onConnect runs
+    // Another connection added with the account has no channel until its onConnect runs
     return (
-      !isNonEmptyArray(connectionChannels) ||
-      connectionChannels.some(({ isSyncEnabled }) => isSyncEnabled)
+      connectionChannels.some(({ isSyncEnabled }) => isSyncEnabled) ||
+      (connectionId !== connectedAccountId &&
+        !isNonEmptyArray(connectionChannels))
     );
   });
 };
@@ -55,6 +68,7 @@ const isUnipileAccountInUse = async ({
 export const whatsappRemoveUnipileAccountHandler = async ({
   unipileAccountId,
   connectedAccountId,
+  disconnectedAt,
   attempt = 0,
 }: WhatsappRemoveUnipileAccountJobPayload): Promise<{
   removed: boolean;
@@ -63,7 +77,8 @@ export const whatsappRemoveUnipileAccountHandler = async ({
   if (
     await isUnipileAccountInUse({
       unipileAccountId,
-      removedConnectedAccountId: connectedAccountId,
+      connectedAccountId,
+      disconnectedAt,
     })
   ) {
     return { removed: false, reason: 'Account is in use by a connection' };
@@ -88,6 +103,7 @@ export const whatsappRemoveUnipileAccountHandler = async ({
     await scheduleWhatsappUnipileAccountRemoval({
       unipileAccountId,
       connectedAccountId,
+      disconnectedAt,
       attempt: attempt + 1,
       delayMs: retryDelayMs,
     });

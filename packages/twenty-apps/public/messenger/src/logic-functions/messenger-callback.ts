@@ -9,6 +9,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { MESSENGER_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/messenger-unipile.constant';
 import { MESSENGER_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { recordMessengerUnipileAccountLinkedAt } from 'src/logic-functions/utils/messenger-unipile-account-linked-at-kv.util';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
 import { getMessengerProfileHandle } from 'src/logic-functions/utils/get-messenger-profile-handle.util';
 import { getMessengerUserName } from 'src/logic-functions/utils/get-messenger-user-name.util';
@@ -179,6 +180,7 @@ export const messengerCallbackHandler = async (
   }
 
   await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
+  await recordMessengerUnipileAccountLinkedAt(account.id);
 
   return {
     externalAccountId: account.id,

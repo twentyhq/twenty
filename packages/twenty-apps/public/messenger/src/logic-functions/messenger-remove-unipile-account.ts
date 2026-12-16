@@ -1,4 +1,4 @@
-import { isNonEmptyArray } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   listConnections,
@@ -12,44 +12,57 @@ import {
 } from 'src/constants/messenger-unipile.constant';
 import { MESSENGER_REMOVE_UNIPILE_ACCOUNT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type MessengerRemoveUnipileAccountJobPayload } from 'src/logic-functions/types/messenger-remove-unipile-account-job-payload.type';
+import { getMessengerUnipileAccountLinkedAt } from 'src/logic-functions/utils/messenger-unipile-account-linked-at-kv.util';
 import { removeMessengerUnipileAccount } from 'src/logic-functions/utils/remove-messenger-unipile-account.util';
 import { scheduleMessengerUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-messenger-unipile-account-removal.util';
 
-// A plain disconnect archives the connection, which stays listed. Connections expose no archived flag,
-// but core disables the sync of an archived connection's channels.
+// A disconnected connection stays listed with the sync of its channels disabled, and a reconnect reuses its id
 const isUnipileAccountInUse = async ({
   unipileAccountId,
-  removedConnectedAccountId,
-}: {
-  unipileAccountId: string;
-  removedConnectedAccountId: string | undefined;
-}): Promise<boolean> => {
-  const otherConnectionIds = (
+  connectedAccountId,
+  disconnectedAt,
+}: Omit<
+  MessengerRemoveUnipileAccountJobPayload,
+  'attempt'
+>): Promise<boolean> => {
+  if (isNonEmptyString(disconnectedAt)) {
+    const linkedAt = await getMessengerUnipileAccountLinkedAt(unipileAccountId);
+
+    // Connected again since, possibly before its onConnect enabled the sync
+    if (
+      isNonEmptyString(linkedAt) &&
+      Date.parse(linkedAt) > Date.parse(disconnectedAt)
+    ) {
+      return true;
+    }
+  }
+
+  const connectionIds = (
     await listConnections({ providerName: MESSENGER_PROVIDER_NAME })
   )
     .filter(
       (connection) =>
         connection.externalAccountId === unipileAccountId &&
-        connection.id !== removedConnectedAccountId &&
         !isDefined(connection.authFailedAt),
     )
     .map(({ id }) => id);
 
-  if (!isNonEmptyArray(otherConnectionIds)) {
+  if (!isNonEmptyArray(connectionIds)) {
     return false;
   }
 
   const channels = await listMessageChannels();
 
-  return otherConnectionIds.some((connectionId) => {
+  return connectionIds.some((connectionId) => {
     const connectionChannels = channels.filter(
-      ({ connectedAccountId }) => connectedAccountId === connectionId,
+      (channel) => channel.connectedAccountId === connectionId,
     );
 
-    // A connection added back with the account has no channel until its onConnect runs
+    // Another connection added with the account has no channel until its onConnect runs
     return (
-      !isNonEmptyArray(connectionChannels) ||
-      connectionChannels.some(({ isSyncEnabled }) => isSyncEnabled)
+      connectionChannels.some(({ isSyncEnabled }) => isSyncEnabled) ||
+      (connectionId !== connectedAccountId &&
+        !isNonEmptyArray(connectionChannels))
     );
   });
 };
@@ -57,6 +70,7 @@ const isUnipileAccountInUse = async ({
 export const messengerRemoveUnipileAccountHandler = async ({
   unipileAccountId,
   connectedAccountId,
+  disconnectedAt,
   attempt = 0,
 }: MessengerRemoveUnipileAccountJobPayload): Promise<{
   removed: boolean;
@@ -65,7 +79,8 @@ export const messengerRemoveUnipileAccountHandler = async ({
   if (
     await isUnipileAccountInUse({
       unipileAccountId,
-      removedConnectedAccountId: connectedAccountId,
+      connectedAccountId,
+      disconnectedAt,
     })
   ) {
     return { removed: false, reason: 'Account is in use by a connection' };
@@ -90,6 +105,7 @@ export const messengerRemoveUnipileAccountHandler = async ({
     await scheduleMessengerUnipileAccountRemoval({
       unipileAccountId,
       connectedAccountId,
+      disconnectedAt,
       attempt: attempt + 1,
       delayMs: retryDelayMs,
     });

@@ -69,6 +69,7 @@ describe('removeMessengerConnectionResources', () => {
     expect(mocks.kvDelete.mock.calls).toEqual([
       ['messenger-settings:connection-id'],
       ['messenger-history-import:connection-id'],
+      ['messenger-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });
@@ -89,6 +90,7 @@ describe('removeMessengerConnectionResources', () => {
     expect(mocks.kvDelete.mock.calls).toEqual([
       ['messenger-settings:connection-id'],
       ['messenger-history-import:connection-id'],
+      ['messenger-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });

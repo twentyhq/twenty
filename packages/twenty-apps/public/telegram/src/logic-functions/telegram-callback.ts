@@ -10,6 +10,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { TELEGRAM_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/constants/unipile';
 import { getTelegramAccountIdentity } from 'src/logic-functions/utils/get-telegram-account-identity.util';
+import { recordTelegramUnipileAccountLinkedAt } from 'src/logic-functions/utils/telegram-unipile-account-linked-at-kv.util';
 import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';
 import { deleteUnipileAccountOrThrow } from 'src/unipile/utils/delete-unipile-account-or-throw.util';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
@@ -158,6 +159,7 @@ export const telegramCallbackHandler = async (
   }
 
   await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
+  await recordTelegramUnipileAccountLinkedAt(account.id);
 
   return { externalAccountId: account.id, ...identity };
 };

@@ -38,7 +38,7 @@ The LinkedIn and WhatsApp apps can share the same Unipile application: give each
 | Connection check | `messenger-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `messenger-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
 | Disconnect, uninstall | `messenger-on-disconnect`, `messenger-uninstall` | Deletes the Unipile account, which Unipile bills per connected account. A disconnect keeps the channel and its messages; deleting the synced data or uninstalling deletes them |
-| Failed removal | `messenger-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day |
+| Failed removal | `messenger-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day unless the account is connected again |
 | Person Messenger link | `messenger-normalize-profile-on-person-created`, `messenger-normalize-profile-on-person-updated` | Rewrites an `m.me`, `messenger.com/t` or `profile.php` link as `https://www.facebook.com/<username>`, the form participants are stored under, so the person is matched to their messages |
 | History import | `messenger-refresh-history-import` | Checks a running import every 10 minutes while nobody has the settings open: queues lost conversations again and records the run as finished |
 

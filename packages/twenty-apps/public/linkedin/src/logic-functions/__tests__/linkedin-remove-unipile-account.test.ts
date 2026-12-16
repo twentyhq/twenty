@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   listMessageChannels: vi.fn(),
   enqueueJobs: vi.fn(),
+  kvGet: vi.fn(),
   kvDelete: vi.fn(),
   deleteUnipileAccountOrThrow: vi.fn(),
 }));
@@ -16,7 +17,7 @@ vi.mock('twenty-sdk/logic-function', () => ({
   listConnections: mocks.listConnections,
   listMessageChannels: mocks.listMessageChannels,
   enqueueJobs: mocks.enqueueJobs,
-  kv: { delete: mocks.kvDelete },
+  kv: { get: mocks.kvGet, delete: mocks.kvDelete },
 }));
 
 vi.mock('src/unipile/utils/delete-unipile-account-or-throw.util', () => ({
@@ -26,10 +27,16 @@ vi.mock('src/unipile/utils/delete-unipile-account-or-throw.util', () => ({
 const { linkedinRemoveUnipileAccountHandler } =
   await import('src/logic-functions/linkedin-remove-unipile-account');
 
+const mockLinkedAt = (linkedAt: string) =>
+  mocks.kvGet.mockImplementation(async (key: string) =>
+    key === 'linkedin-unipile-account-linked-at:acc_1' ? linkedAt : null,
+  );
+
 describe('linkedinRemoveUnipileAccountHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mocks.kvGet.mockResolvedValue(null);
     mocks.listConnections.mockResolvedValue([
       { id: 'connection-id', externalAccountId: 'acc_1', authFailedAt: null },
     ]);
@@ -78,7 +85,43 @@ describe('linkedinRemoveUnipileAccountHandler', () => {
     expect(mocks.deleteUnipileAccountOrThrow).not.toHaveBeenCalled();
   });
 
+  it('keeps an account connected again under the same connection', async () => {
+    await expect(
+      linkedinRemoveUnipileAccountHandler({
+        unipileAccountId: 'acc_1',
+        connectedAccountId: 'connection-id',
+        disconnectedAt: '2026-12-16T10:00:00.000Z',
+        attempt: 1,
+      }),
+    ).resolves.toEqual({
+      removed: false,
+      reason: 'Account is in use by a connection',
+    });
+    expect(mocks.deleteUnipileAccountOrThrow).not.toHaveBeenCalled();
+  });
+
+  it('keeps an account connected again under the same connection before its onConnect ran', async () => {
+    mockLinkedAt('2026-12-16T10:05:00.000Z');
+    mocks.listMessageChannels.mockResolvedValue([
+      { connectedAccountId: 'connection-id', isSyncEnabled: false },
+    ]);
+
+    await expect(
+      linkedinRemoveUnipileAccountHandler({
+        unipileAccountId: 'acc_1',
+        connectedAccountId: 'connection-id',
+        disconnectedAt: '2026-12-16T10:00:00.000Z',
+        attempt: 1,
+      }),
+    ).resolves.toEqual({
+      removed: false,
+      reason: 'Account is in use by a connection',
+    });
+    expect(mocks.deleteUnipileAccountOrThrow).not.toHaveBeenCalled();
+  });
+
   it('removes the account on retry although the disconnected connection is still listed with it', async () => {
+    mockLinkedAt('2026-12-16T09:00:00.000Z');
     mocks.listConnections.mockResolvedValue([
       { id: 'connection-id', externalAccountId: 'acc_1', authFailedAt: null },
     ]);
@@ -90,6 +133,7 @@ describe('linkedinRemoveUnipileAccountHandler', () => {
       linkedinRemoveUnipileAccountHandler({
         unipileAccountId: 'acc_1',
         connectedAccountId: 'connection-id',
+        disconnectedAt: '2026-12-16T10:00:00.000Z',
         attempt: 1,
       }),
     ).resolves.toEqual({ removed: true });
@@ -128,6 +172,7 @@ describe('linkedinRemoveUnipileAccountHandler', () => {
       linkedinRemoveUnipileAccountHandler({
         unipileAccountId: 'acc_0',
         connectedAccountId: 'connection-id',
+        disconnectedAt: '2026-12-16T10:00:00.000Z',
         attempt: 1,
       }),
     ).resolves.toEqual({ removed: false, reason: 'Retry scheduled' });
@@ -139,6 +184,7 @@ describe('linkedinRemoveUnipileAccountHandler', () => {
             payload: {
               unipileAccountId: 'acc_0',
               connectedAccountId: 'connection-id',
+              disconnectedAt: '2026-12-16T10:00:00.000Z',
               attempt: 2,
             },
           },

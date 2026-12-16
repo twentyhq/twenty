@@ -6,6 +6,7 @@ import { type MessengerRemoveUnipileAccountJobPayload } from 'src/logic-function
 export const scheduleMessengerUnipileAccountRemoval = async ({
   unipileAccountId,
   connectedAccountId,
+  disconnectedAt,
   attempt = 0,
   delayMs,
 }: MessengerRemoveUnipileAccountJobPayload & {
@@ -17,7 +18,12 @@ export const scheduleMessengerUnipileAccountRemoval = async ({
     jobs: [
       {
         jobId: `messenger-remove-unipile-account-${unipileAccountId}-${attempt}`,
-        payload: { unipileAccountId, connectedAccountId, attempt },
+        payload: {
+          unipileAccountId,
+          connectedAccountId,
+          disconnectedAt,
+          attempt,
+        },
       },
     ],
     delayMs,

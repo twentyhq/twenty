@@ -6,9 +6,12 @@ const mocks = vi.hoisted(() => ({
   updateAccount: vi.fn(),
   removeAccount: vi.fn(),
   kvGet: vi.fn(),
+  kvSet: vi.fn(),
 }));
 
-vi.mock('twenty-sdk/logic-function', () => ({ kv: { get: mocks.kvGet } }));
+vi.mock('twenty-sdk/logic-function', () => ({
+  kv: { get: mocks.kvGet, set: mocks.kvSet },
+}));
 
 vi.mock('@unipile/sdk', () => ({
   UnipileAccounts: class {
@@ -116,6 +119,10 @@ describe('linkedinCallbackHandler', () => {
         path: { account_id: 'acc_1' },
         body: { metadata: { workspaceId: 'workspace-id' } },
       }),
+    );
+    expect(mocks.kvSet).toHaveBeenCalledExactlyOnceWith(
+      'linkedin-unipile-account-linked-at:acc_1',
+      expect.any(String),
     );
   });
 

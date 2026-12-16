@@ -146,6 +146,7 @@ describe('telegramOnDisconnectHandler', () => {
             payload: {
               unipileAccountId: 'acc_1',
               connectedAccountId: 'connection-id',
+              disconnectedAt: expect.any(String),
               attempt: 0,
             },
           },

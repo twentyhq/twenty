@@ -103,6 +103,7 @@ describe('removeLinkedinConnectionResources', () => {
       ['linkedin-sales-lead-list-options:connection-id'],
       ['linkedin-sales-account-list-options:connection-id'],
       ['linkedin-profile-lookups:acc_1'],
+      ['linkedin-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });
@@ -127,6 +128,7 @@ describe('removeLinkedinConnectionResources', () => {
       ['linkedin-sales-lead-list-options:connection-id'],
       ['linkedin-sales-account-list-options:connection-id'],
       ['linkedin-profile-lookups:acc_1'],
+      ['linkedin-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });

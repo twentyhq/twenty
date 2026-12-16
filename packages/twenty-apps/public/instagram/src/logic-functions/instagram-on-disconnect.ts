@@ -44,6 +44,7 @@ export const instagramOnDisconnectHandler = async ({
       await scheduleInstagramUnipileAccountRemoval({
         unipileAccountId,
         connectedAccountId,
+        disconnectedAt: new Date().toISOString(),
         delayMs: INSTAGRAM_UNIPILE_ACCOUNT_REMOVAL_RETRY_DELAYS_MILLISECONDS[0],
       });
     }

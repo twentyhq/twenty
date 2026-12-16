@@ -99,6 +99,7 @@ describe('removeWhatsappConnectionResources', () => {
     expect(mocks.kvDelete.mock.calls).toEqual([
       ['whatsapp-settings:connection-id'],
       ['whatsapp-history-import:connection-id'],
+      ['whatsapp-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });
@@ -119,6 +120,7 @@ describe('removeWhatsappConnectionResources', () => {
     expect(mocks.kvDelete.mock.calls).toEqual([
       ['whatsapp-settings:connection-id'],
       ['whatsapp-history-import:connection-id'],
+      ['whatsapp-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });

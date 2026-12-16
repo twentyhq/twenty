@@ -9,6 +9,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { WHATSAPP_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { WHATSAPP_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/whatsapp-owner-name-request-timeout-milliseconds.constant';
+import { recordWhatsappUnipileAccountLinkedAt } from 'src/logic-functions/utils/whatsapp-unipile-account-linked-at-kv.util';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
 import { getWhatsappAccountPhoneHandle } from 'src/logic-functions/utils/get-whatsapp-account-phone-handle.util';
 import { getWhatsappPhoneHandle } from 'src/logic-functions/utils/get-whatsapp-phone-handle.util';
@@ -181,6 +182,7 @@ export const whatsappCallbackHandler = async (
   }
 
   await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
+  await recordWhatsappUnipileAccountLinkedAt(account.id);
 
   return {
     externalAccountId: account.id,

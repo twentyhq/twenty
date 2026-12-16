@@ -70,6 +70,7 @@ describe('removeTelegramConnectionResources', () => {
       ['telegram-settings:connection-id'],
       ['telegram-history-import:connection-id'],
       ['telegram-bot-user:connection-id'],
+      ['telegram-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });
@@ -91,6 +92,7 @@ describe('removeTelegramConnectionResources', () => {
       ['telegram-settings:connection-id'],
       ['telegram-history-import:connection-id'],
       ['telegram-bot-user:connection-id'],
+      ['telegram-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });
