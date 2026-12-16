@@ -1,13 +1,12 @@
-import { useState } from 'react';
-
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
-import { type AiChatRecordApprovalCardSelection } from '@/ai-chat/tool-calls/types/AiChatRecordApprovalCardSelection';
+import { aiChatRecordApprovalCardSelectionFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalCardSelectionFamilyState';
 import { getAiChatRecordApprovalGroupId } from '@/ai-chat/tool-calls/utils/getAiChatRecordApprovalGroupId';
 import { getCurrentAiChatRecordApprovalCardIndex } from '@/ai-chat/tool-calls/utils/getCurrentAiChatRecordApprovalCardIndex';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
 import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
+import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 export const useAiChatRecordApprovalNavigation = () => {
@@ -17,12 +16,12 @@ export const useAiChatRecordApprovalNavigation = () => {
     aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
     { threadId },
   );
-  const [selection, setSelection] = useState<AiChatRecordApprovalCardSelection>(
-    {
-      index: 0,
-      pendingToolCallIdsWhenPicked: [],
-    },
-  );
+  const [
+    aiChatRecordApprovalCardSelection,
+    setAiChatRecordApprovalCardSelection,
+  ] = useAtomFamilyState(aiChatRecordApprovalCardSelectionFamilyState, {
+    threadId,
+  });
 
   const recordApprovals = pendingToolCalls.filter(
     isAiChatPendingRecordApproval,
@@ -34,7 +33,7 @@ export const useAiChatRecordApprovalNavigation = () => {
     .size;
 
   const selectCard = (index: number) =>
-    setSelection({
+    setAiChatRecordApprovalCardSelection({
       index,
       pendingToolCallIdsWhenPicked: recordApprovalToolCallIds,
     });
@@ -47,7 +46,7 @@ export const useAiChatRecordApprovalNavigation = () => {
     }),
     recordApprovals,
     currentIndex: getCurrentAiChatRecordApprovalCardIndex({
-      selection,
+      selection: aiChatRecordApprovalCardSelection,
       pendingToolCallIds: recordApprovalToolCallIds,
       cardCount,
     }),

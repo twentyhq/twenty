@@ -17,6 +17,8 @@ import { aiChatComposerDraftsState } from '@/ai-chat/states/composer/aiChatCompo
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
+import { aiChatRecordApprovalCardSelectionFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalCardSelectionFamilyState';
+import { aiChatRequestCardSelectionFamilyState } from '@/ai-chat/tool-calls/states/aiChatRequestCardSelectionFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -246,6 +248,18 @@ describe('AiChatPendingAskGate', () => {
         threadId: 'thread-1',
       }),
       [],
+    );
+    getDefaultStore().set(
+      aiChatRequestCardSelectionFamilyState.atomFamily({
+        threadId: 'thread-1',
+      }),
+      { toolCallId: null, isAnsweredWhenPicked: false },
+    );
+    getDefaultStore().set(
+      aiChatRecordApprovalCardSelectionFamilyState.atomFamily({
+        threadId: 'thread-1',
+      }),
+      { index: 0, pendingToolCallIdsWhenPicked: [] },
     );
   });
 

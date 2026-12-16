@@ -96,29 +96,13 @@ export const AiChatPendingAskGate = ({
     useAiChatApprovalComposer();
   const recordApprovalNavigation = useAiChatRecordApprovalNavigation();
   const requestCardNavigation = useAiChatRequestCardNavigation();
-  const { isReviewingRecordApprovals } = recordApprovalNavigation;
-  const { currentIndex, cardCount, selectCard } = isReviewingRecordApprovals
+  const { cardCount } = recordApprovalNavigation.isReviewingRecordApprovals
     ? recordApprovalNavigation
     : requestCardNavigation;
   const hasPager = cardCount > 1;
   const [isComposerEditing, setIsComposerEditing] = useState(false);
   const isCompact =
     hasApprovalComposer && canCollapse && isInputEmpty && !isComposerEditing;
-
-  const pager = (
-    <AiChatPendingRequestsPager
-      currentIndex={currentIndex}
-      cardCount={cardCount}
-      onIndexChange={selectCard}
-      isReviewingRecordApprovals={isReviewingRecordApprovals}
-      isAnsweringRecordApprovals={
-        recordApprovalNavigation.isAnsweringRecordApprovals
-      }
-      isLastRequestOfQueuedBatch={
-        requestCardNavigation.isLastRequestOfQueuedBatch
-      }
-    />
-  );
 
   const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
     if (
@@ -171,14 +155,11 @@ export const AiChatPendingAskGate = ({
     <StyledInputStack data-with-composer={hasApprovalComposer || undefined}>
       {hasPendingToolCalls && (
         <ApprovalCard.HeightLimit maxHeight={APPROVAL_STACK_HEIGHT_LIMIT}>
-          <AiChatPendingToolCallRequests
-            isReviewingRecordApprovals={isReviewingRecordApprovals}
-            recordApprovals={recordApprovalNavigation.recordApprovals}
-            requestCards={requestCardNavigation.requestCards}
-            currentIndex={currentIndex}
-          />
+          <AiChatPendingToolCallRequests />
           {hasPager && !isComposerShown && (
-            <AiChatApprovalPagerChip>{pager}</AiChatApprovalPagerChip>
+            <AiChatApprovalPagerChip>
+              <AiChatPendingRequestsPager />
+            </AiChatApprovalPagerChip>
           )}
         </ApprovalCard.HeightLimit>
       )}
@@ -192,7 +173,9 @@ export const AiChatPendingAskGate = ({
           onMouseDown={handleMouseDown}
         >
           {hasPager && hasApprovalComposer && (
-            <StyledPagerSlot>{pager}</StyledPagerSlot>
+            <StyledPagerSlot>
+              <AiChatPendingRequestsPager />
+            </StyledPagerSlot>
           )}
           <AiChatApprovalComposerContext.Provider
             value={{ hasApprovalComposer, isCompact }}

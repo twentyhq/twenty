@@ -4,8 +4,8 @@ import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatAppro
 import { AiChatQuestionGroup } from '@/ai-chat/tool-calls/components/AiChatQuestionGroup';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
 import { AiChatToolCallRequestCard } from '@/ai-chat/tool-calls/components/AiChatToolCallRequestCard';
-import { type AiChatPendingRecordApproval } from '@/ai-chat/tool-calls/types/AiChatPendingRecordApproval';
-import { type AiChatRequestCard } from '@/ai-chat/tool-calls/types/AiChatRequestCard';
+import { useAiChatRecordApprovalNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatRecordApprovalNavigation';
+import { useAiChatRequestCardNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatRequestCardNavigation';
 
 const StyledRequests = styled.div`
   display: flex;
@@ -13,24 +13,15 @@ const StyledRequests = styled.div`
   width: 100%;
 `;
 
-type AiChatPendingToolCallRequestsProps = {
-  isReviewingRecordApprovals: boolean;
-  recordApprovals: AiChatPendingRecordApproval[];
-  requestCards: AiChatRequestCard[];
-  currentIndex: number;
-};
+export const AiChatPendingToolCallRequests = () => {
+  const recordApprovalNavigation = useAiChatRecordApprovalNavigation();
+  const { requestCards, currentIndex } = useAiChatRequestCardNavigation();
 
-export const AiChatPendingToolCallRequests = ({
-  isReviewingRecordApprovals,
-  recordApprovals,
-  requestCards,
-  currentIndex,
-}: AiChatPendingToolCallRequestsProps) => {
-  if (isReviewingRecordApprovals) {
+  if (recordApprovalNavigation.isReviewingRecordApprovals) {
     return (
       <AiChatRecordApprovalDeck
-        recordApprovals={recordApprovals}
-        activeIndex={currentIndex}
+        recordApprovals={recordApprovalNavigation.recordApprovals}
+        activeIndex={recordApprovalNavigation.currentIndex}
       />
     );
   }
