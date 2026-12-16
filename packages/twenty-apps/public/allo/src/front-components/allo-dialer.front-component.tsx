@@ -148,6 +148,7 @@ const AlloDialer = () => {
   const selectedObjectMetadata = useSelectedObjectMetadata();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const pendingDialRef = useRef<string | null>(null);
+  const unconfirmedDialRef = useRef<string | null>(null);
   const isDialerReadyRef = useRef(false);
   const [status, setStatus] = useState('Allo');
   const [isMinimized, setIsMinimized] = useState(false);
@@ -167,6 +168,7 @@ const AlloDialer = () => {
     }
 
     pendingDialRef.current = null;
+    unconfirmedDialRef.current = phoneNumber;
     postToDialer('dial', { phone_number: phoneNumber, auto_call: true });
     setStatus(`Calling ${phoneNumber}`);
   };
@@ -221,12 +223,21 @@ const AlloDialer = () => {
 
       switch (message.type) {
         case 'ready':
+          isDialerReadyRef.current = true;
+          setStatus('Dialer ready');
+          flushPendingDial();
+
+          return;
         case 'login':
           isDialerReadyRef.current = true;
-          setStatus(
-            message.type === 'login' ? 'Signed in to Allo' : 'Dialer ready',
-          );
+          setStatus('Signed in to Allo');
+          // Allo drops a dial buffered behind its sign-in screen after 60s.
+          pendingDialRef.current ??= unconfirmedDialRef.current;
           flushPendingDial();
+
+          return;
+        case 'outgoing_call':
+          unconfirmedDialRef.current = null;
 
           return;
         case 'incoming_call': {
@@ -282,7 +293,10 @@ const AlloDialer = () => {
     return (
       <div style={{ ...headerStyle, width: `${DIALER_WIDTH}px` }}>
         Turn on Live calls in the Allo app settings
-        <button style={headerButtonStyle} onClick={() => unmountFrontComponent()}>
+        <button
+          style={headerButtonStyle}
+          onClick={() => unmountFrontComponent()}
+        >
           Close
         </button>
       </div>
@@ -306,7 +320,10 @@ const AlloDialer = () => {
         >
           {isMinimized ? 'Open' : 'Minimize'}
         </button>
-        <button style={headerButtonStyle} onClick={() => unmountFrontComponent()}>
+        <button
+          style={headerButtonStyle}
+          onClick={() => unmountFrontComponent()}
+        >
           Close
         </button>
       </div>
