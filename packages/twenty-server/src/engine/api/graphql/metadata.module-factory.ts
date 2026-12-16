@@ -58,9 +58,8 @@ export const metadataModuleFactory = async (
       }),
       useCachedMetadata({
         cacheGetter: cacheStorageService.get.bind(cacheStorageService),
-        cacheSetter: (key: string, value: unknown) => {
-          void cacheStorageService.set(key, value, WORKSPACE_CACHE_TTL_MS);
-        },
+        cacheSetter: (key: string, value: unknown) =>
+          cacheStorageService.set(key, value, WORKSPACE_CACHE_TTL_MS),
         operationsToCache: METADATA_GRAPHQL_OPERATIONS_TO_CACHE,
         dependencyHashGetter:
           workspaceCacheService.getOrRecomputeCombinedHash.bind(
