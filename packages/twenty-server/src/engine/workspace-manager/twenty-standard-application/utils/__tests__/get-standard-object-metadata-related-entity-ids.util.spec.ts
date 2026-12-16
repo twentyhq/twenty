@@ -12,10 +12,12 @@ describe('getStandardObjectMetadataRelatedEntityIds', () => {
 
   beforeEach(() => {
     uuidCounter = 0;
-    (v7 as jest.Mock).mockImplementation(
-      () =>
-        `00000000-0000-0000-0000-${String(++uuidCounter).padStart(12, '0')}`,
-    );
+    jest
+      .mocked<() => string>(v7)
+      .mockImplementation(
+        () =>
+          `00000000-0000-0000-0000-${String(++uuidCounter).padStart(12, '0')}`,
+      );
   });
 
   afterAll(() => {
