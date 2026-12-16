@@ -34,8 +34,10 @@
   },
   "devDependencies": {
     "@types/node": "^24.7.2",
+    "@types/react": "^19.0.0",
     "@typescript/native-preview": "^7.0.0-dev.20260116.1",
     "oxlint": "^0.16.0",
+    "react": "^19.0.0",
     "twenty-client-sdk": "^2.71.0",
     "twenty-sdk": "^2.71.0",
     "typescript": "^5.9.3",
