@@ -6316,6 +6316,8 @@ export type PageLayoutFilterBinding = {
   fieldMetadataId: Scalars['UUID']['output'];
   id: Scalars['UUID']['output'];
   pageLayoutWidgetId: Scalars['UUID']['output'];
+  relationTargetFieldMetadataId?: Maybe<Scalars['UUID']['output']>;
+  subFieldName?: Maybe<Scalars['String']['output']>;
 };
 
 export type PageLayoutFilterDefaultValue = {
@@ -8646,6 +8648,8 @@ export type UpdateOneObjectInput = {
 export type UpdatePageLayoutFilterBindingInput = {
   fieldMetadataId: Scalars['UUID']['input'];
   pageLayoutWidgetId: Scalars['UUID']['input'];
+  relationTargetFieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
+  subFieldName?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdatePageLayoutFilterInput = {

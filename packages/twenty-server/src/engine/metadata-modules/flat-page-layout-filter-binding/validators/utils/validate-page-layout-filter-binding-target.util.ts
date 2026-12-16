@@ -1,4 +1,5 @@
 import { msg } from '@lingui/core/macro';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { RelationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -10,8 +11,8 @@ import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/
 import { resolveEffectiveUniversalFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity.util';
 import { type UniversalFlatPageLayoutFilterBinding } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter-binding.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
-import { RELATION_TARGET_FLAT_FIELD_METADATA_FAILURE_REASON } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/constants/relation-target-flat-field-metadata-failure-reason.constant';
-import { resolveRelationTargetFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-relation-target-flat-field-metadata.util';
+import { RECORD_FILTER_FIELD_PATH_FAILURE_REASON } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/constants/record-filter-field-path-failure-reason.constant';
+import { resolveRecordFilterFieldPath } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-record-filter-field-path.util';
 
 export const validatePageLayoutFilterBindingTarget = ({
   binding,
@@ -95,8 +96,10 @@ export const validatePageLayoutFilterBindingTarget = ({
     isDefined(field) &&
     isFieldActive
   ) {
-    const targetField = resolveRelationTargetFlatFieldMetadata({
+    const targetField = resolveRecordFilterFieldPath({
       flatFieldMetadata: field,
+      objectMetadataUniversalIdentifier:
+        field.objectMetadataUniversalIdentifier,
       relationTargetFieldMetadataUniversalIdentifier,
       flatFieldMetadataMaps,
     });
@@ -105,7 +108,7 @@ export const validatePageLayoutFilterBindingTarget = ({
       if (
         shouldIgnoreUnavailableTargets &&
         (targetField.failureReason ===
-          RELATION_TARGET_FLAT_FIELD_METADATA_FAILURE_REASON.INACTIVE ||
+          RECORD_FILTER_FIELD_PATH_FAILURE_REASON.INACTIVE ||
           !isDefined(
             flatFieldMetadataMaps.byUniversalIdentifier[
               relationTargetFieldMetadataUniversalIdentifier
@@ -120,7 +123,7 @@ export const validatePageLayoutFilterBindingTarget = ({
       );
     }
 
-    filterField = targetField.relationTargetFlatFieldMetadata;
+    filterField = targetField.comparedFlatFieldMetadata;
   }
 
   const userFriendlyMessage = getPageLayoutFilterBindingValidationMessage({
@@ -148,6 +151,8 @@ export const validatePageLayoutFilterBindingTarget = ({
         }
       : undefined,
     subFieldName: binding.subFieldName,
+    workspaceMemberObjectMetadataId:
+      STANDARD_OBJECTS.workspaceMember.universalIdentifier,
     field:
       isDefined(field) && isDefined(filterField)
         ? {
