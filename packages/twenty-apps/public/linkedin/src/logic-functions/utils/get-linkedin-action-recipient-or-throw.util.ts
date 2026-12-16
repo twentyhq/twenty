@@ -3,7 +3,7 @@ import { kv } from 'twenty-sdk/logic-function';
 
 import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
 import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
-import { getLinkedinActionRecipientIdentifier } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier.util';
+import { getLinkedinActionRecipientIdentifierOrThrow } from 'src/logic-functions/utils/get-linkedin-action-recipient-identifier-or-throw.util';
 import { getLinkedinProviderIdKey } from 'src/logic-functions/utils/get-linkedin-provider-id-key.util';
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
@@ -17,13 +17,7 @@ export const getLinkedinActionRecipientOrThrow = async ({
   deadlineAtMs: number;
 }): Promise<{ providerId: string }> => {
   const profileIdentifier =
-    getLinkedinActionRecipientIdentifier(recipientProfileUrl);
-
-  if (!isNonEmptyString(profileIdentifier)) {
-    throw new Error(
-      `"${String(recipientProfileUrl ?? '')}" is not a LinkedIn profile URL.`,
-    );
-  }
+    getLinkedinActionRecipientIdentifierOrThrow(recipientProfileUrl);
 
   const cacheKey = getLinkedinProviderIdKey(profileIdentifier);
   const cachedProviderId = await kv.get<string>(cacheKey);

@@ -11,7 +11,8 @@ export type WhatsappImportChatMessagesJobPayload = {
   pageIndex: number;
   cursor?: string;
   offset?: number;
-  oldestMessage?: Pick<UnipileMessage, 'id' | 'timestamp'>;
+  oldestMessage?: Pick<UnipileMessage, 'timestamp'>;
+  repeatedPageCount?: number;
   hasImportedMessages?: boolean;
   attempt?: number;
 };

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
+import { t } from '@lingui/core/macro';
+import { PageLayoutTabLayoutMode, ViewType } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -9,6 +10,7 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { transformRichTextValue } from 'src/engine/core-modules/record-transformer/utils/transform-rich-text.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -144,7 +146,8 @@ export class PageLayoutWidgetService {
     };
   }
 
-  private async validateConfigurationFieldReferences({
+  private async validateConfigurationReferences({
+    flatViewMaps,
     configuration,
     previousConfiguration,
     objectMetadataId,
@@ -152,11 +155,42 @@ export class PageLayoutWidgetService {
     workspaceId,
   }: {
     configuration: AllPageLayoutWidgetConfiguration;
+    flatViewMaps: AllFlatEntityMaps['flatViewMaps'];
     previousConfiguration?: AllPageLayoutWidgetConfiguration | null;
     objectMetadataId?: string | null;
     widgetTitle?: string | null;
     workspaceId: string;
   }): Promise<void> {
+    if (configuration.configurationType === WidgetConfigurationType.FIELDS) {
+      if (
+        !isDefined(configuration.viewId) ||
+        (previousConfiguration?.configurationType ===
+          WidgetConfigurationType.FIELDS &&
+          previousConfiguration.viewId === configuration.viewId)
+      ) {
+        return;
+      }
+
+      const view = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: configuration.viewId,
+        flatEntityMaps: flatViewMaps,
+      });
+      if (
+        !isDefined(view) ||
+        resolveEffectiveFlatEntityProperty({
+          metadataName: 'view',
+          flatEntity: view,
+          property: 'type',
+        }) !== ViewType.FIELDS_WIDGET
+      ) {
+        throw new PageLayoutWidgetException(
+          t`Choose a shared Fields widget view on the record page object.`,
+          PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+        );
+      }
+      return;
+    }
+
     const {
       flatFieldMetadataMaps,
       flatFieldMetadataOptionMaps,
@@ -308,7 +342,8 @@ export class PageLayoutWidgetService {
       });
 
     if (isDefined(createInput.configuration)) {
-      await this.validateConfigurationFieldReferences({
+      await this.validateConfigurationReferences({
+        flatViewMaps,
         configuration: createInput.configuration,
         objectMetadataId: createInput.objectMetadataId ?? null,
         widgetTitle: createInput.title,
@@ -535,7 +570,8 @@ export class PageLayoutWidgetService {
         processedUpdateData.title ?? existingWidget.title;
 
       if (isDefined(effectiveConfiguration)) {
-        await this.validateConfigurationFieldReferences({
+        await this.validateConfigurationReferences({
+          flatViewMaps: existingFlatViewMaps,
           configuration: effectiveConfiguration,
           previousConfiguration:
             effectiveObjectMetadataId === existingWidget.objectMetadataId

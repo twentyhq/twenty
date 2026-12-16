@@ -30,7 +30,7 @@ export default defineApplication({
     },
     TELEGRAM_LOGIN_CLIENT_ID: {
       description:
-        'Client ID of the bot, from @BotFather > Login Widget after switching to OpenID Connect login. Lets members connect with "Log in with Telegram".',
+        'Client ID of the bot, from @BotFather > Login Widget after switching to OpenID Connect login. Members connect with "Log in with Telegram", so they cannot connect until this and the Client Secret are set.',
       isSecret: false,
       isRequired: false,
     },

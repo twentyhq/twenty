@@ -68,6 +68,7 @@ const importChatMessagesPage = async ({
     cursor,
     offset,
     oldestMessage: payload.oldestMessage,
+    repeatedPageCount: payload.repeatedPageCount,
   });
 
   console.log(

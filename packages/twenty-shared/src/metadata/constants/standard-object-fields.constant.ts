@@ -8,9 +8,9 @@ import { buildStandardObjectSystemFields } from '@/metadata/utils/internal/build
 // System field ids come from buildStandardObjectSystemFields and getSystemRelationFieldUniversalIdentifier;
 // name is a default field, not a system one, and keeps its hardcoded id.
 export const STANDARD_OBJECT_FIELDS = {
-  agentChatThread: {
+  inboxThread: {
     ...buildStandardObjectBaseFields(
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThread,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThread,
     ),
     archivedAt: { universalIdentifier: 'b42eaf6f-240f-41ef-af61-51d5ac9cde7d' },
     workspaceMember: {
@@ -66,7 +66,7 @@ export const STANDARD_OBJECT_FIELDS = {
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
         objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThread,
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThread,
         relationTargetObjectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.attachment,
       }),
@@ -102,9 +102,9 @@ export const STANDARD_OBJECT_FIELDS = {
       universalIdentifier: 'c8fe2406-ad9c-4274-aeb5-9beb74d4b353',
     },
   },
-  agentChatThreadParticipant: {
+  inboxThreadParticipant: {
     ...buildStandardObjectBaseFields(
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadParticipant,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThreadParticipant,
     ),
     thread: { universalIdentifier: '7d0282a5-11ce-4da8-a165-30909ffdf383' },
     workspaceMember: {
@@ -124,11 +124,14 @@ export const STANDARD_OBJECT_FIELDS = {
     mentionsResolvedAt: {
       universalIdentifier: '12c0b0c8-86b2-48e5-8e2f-56a9eb9162c4',
     },
+    unreadMessageCount: {
+      universalIdentifier: '37905988-844c-4e88-958f-2b54fb16b070',
+    },
   },
-  agentChatThreadTarget: {
+  inboxThreadTarget: {
     target: { universalIdentifier: '2c4cc537-39a2-4df9-81a1-dda26eb19658' },
     ...buildStandardObjectBaseFields(
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadTarget,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThreadTarget,
     ),
     thread: { universalIdentifier: '54664c16-3c3d-4d5e-904c-59e1b3707cfb' },
     targetPerson: {
@@ -136,7 +139,7 @@ export const STANDARD_OBJECT_FIELDS = {
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
         objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadTarget,
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThreadTarget,
         relationTargetObjectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person,
       }),
@@ -146,7 +149,7 @@ export const STANDARD_OBJECT_FIELDS = {
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
         objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadTarget,
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThreadTarget,
         relationTargetObjectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company,
       }),
@@ -156,7 +159,7 @@ export const STANDARD_OBJECT_FIELDS = {
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
         objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadTarget,
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThreadTarget,
         relationTargetObjectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity,
       }),
@@ -194,9 +197,9 @@ export const STANDARD_OBJECT_FIELDS = {
     },
     createdBy: { universalIdentifier: 'c3d5e8a2-fde8-452d-a74d-04436aaf17bc' },
   },
-  agentMessage: {
+  inboxMessage: {
     ...buildStandardObjectBaseFields(
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentMessage,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxMessage,
     ),
     agentId: { universalIdentifier: '880a91ad-4ab1-4067-87f6-970a53aa2234' },
     senderWorkspaceMember: {
@@ -215,9 +218,9 @@ export const STANDARD_OBJECT_FIELDS = {
     parts: { universalIdentifier: '017e4930-118d-4624-8ce4-4e574f89f86d' },
     reactions: { universalIdentifier: '945e1e83-af08-45c9-8d6c-fb49f1e4a21c' },
   },
-  agentMessageReaction: {
+  inboxMessageReaction: {
     ...buildStandardObjectBaseFields(
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentMessageReaction,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxMessageReaction,
     ),
     message: { universalIdentifier: '18fec29f-89bd-4f33-8b80-f7a83a9a2e31' },
     workspaceMember: {
@@ -226,9 +229,9 @@ export const STANDARD_OBJECT_FIELDS = {
     agentId: { universalIdentifier: '08851641-cb7e-442c-a698-145ade9dd611' },
     emoji: { universalIdentifier: '88eeecdd-08a7-4744-bdd1-86b7f4a14394' },
   },
-  agentMessagePart: {
+  inboxMessagePart: {
     ...buildStandardObjectBaseFields(
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentMessagePart,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxMessagePart,
     ),
     orderIndex: { universalIdentifier: 'd2b3e277-380c-4133-977d-f23f8092aebc' },
     type: { universalIdentifier: '16a59a7f-dc43-4483-84be-19c8ffd6c7a7' },
@@ -525,14 +528,14 @@ export const STANDARD_OBJECT_FIELDS = {
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.dashboard,
       }),
     },
-    targetAgentChatThread: {
+    targetInboxThread: {
       universalIdentifier: getSystemRelationFieldUniversalIdentifier({
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.attachment,
         relationTargetObjectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThread,
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThread,
       }),
     },
     targetMessage: {
@@ -896,14 +899,14 @@ export const STANDARD_OBJECT_FIELDS = {
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.noteTarget,
       }),
     },
-    agentChatThreadTargets: {
+    inboxThreadTargets: {
       universalIdentifier: getSystemRelationFieldUniversalIdentifier({
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company,
         relationTargetObjectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadTarget,
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThreadTarget,
       }),
     },
     calendarEventTargets: {
@@ -1358,14 +1361,14 @@ export const STANDARD_OBJECT_FIELDS = {
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.noteTarget,
       }),
     },
-    agentChatThreadTargets: {
+    inboxThreadTargets: {
       universalIdentifier: getSystemRelationFieldUniversalIdentifier({
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity,
         relationTargetObjectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadTarget,
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThreadTarget,
       }),
     },
     calendarEventTargets: {
@@ -1458,13 +1461,13 @@ export const STANDARD_OBJECT_FIELDS = {
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.noteTarget,
       }),
     },
-    agentChatThreadTargets: {
+    inboxThreadTargets: {
       universalIdentifier: getSystemRelationFieldUniversalIdentifier({
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
         objectUniversalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person,
         relationTargetObjectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadTarget,
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThreadTarget,
       }),
     },
     calendarEventTargets: {
@@ -1746,19 +1749,19 @@ export const STANDARD_OBJECT_FIELDS = {
     timelineActivities: {
       universalIdentifier: '20202020-e15b-47b8-94fe-8200e3c66615',
     },
-    agentMessages: {
+    inboxMessages: {
       universalIdentifier: '211b2717-450a-4f5f-808f-39695c819319',
     },
-    agentChatThreads: {
+    inboxThreads: {
       universalIdentifier: 'fbaf92a6-44ae-4b6d-9d10-2c15d84eaea1',
     },
-    agentChatThreadParticipants: {
+    inboxThreadParticipants: {
       universalIdentifier: 'd1de909f-a0eb-4e94-8903-abec012864c9',
     },
-    agentMessageReactions: {
+    inboxMessageReactions: {
       universalIdentifier: '9242d7b0-bb3a-4bb6-a830-5e84e722c684',
     },
-    assignedAgentChatThreads: {
+    assignedInboxThreads: {
       universalIdentifier: 'a89c46f5-cdb7-40e9-9a87-a8ecf0818c3c',
     },
     timeZone: {

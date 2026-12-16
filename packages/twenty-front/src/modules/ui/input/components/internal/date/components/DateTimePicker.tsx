@@ -87,7 +87,7 @@ export const DateTimePicker = ({
       }
     : undefined;
   const isSubDayRelativeUnit =
-    isRelative === true && isSubDayRelativeDateFilterUnit(relativeUnit);
+    isRelative && isSubDayRelativeDateFilterUnit(relativeUnit);
   const getZonedDateTimeFromDatePicked = (datePicked: string) =>
     Temporal.PlainDate.from(datePicked)
       .toZonedDateTime(resolvedTimeZone)

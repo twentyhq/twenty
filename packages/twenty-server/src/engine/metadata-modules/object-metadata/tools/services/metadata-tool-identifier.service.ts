@@ -37,7 +37,7 @@ export class MetadataToolIdentifierService {
 
     if (!isDefined(objectMetadataId)) {
       throw new ObjectMetadataException(
-        `Object "${objectName}" not found. Use get_object_metadata to list available objects.`,
+        `Object "${objectName}" not found. Use list_objects to list available objects.`,
         ObjectMetadataExceptionCode.OBJECT_METADATA_NOT_FOUND,
       );
     }

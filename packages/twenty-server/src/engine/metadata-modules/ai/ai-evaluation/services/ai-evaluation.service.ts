@@ -36,6 +36,13 @@ export class AiEvaluationService {
     );
   }
 
+  async isAvailableForWorkspace(workspaceId: string): Promise<boolean> {
+    return (
+      this.isAvailable() &&
+      (await this.isCompliantWithWorkspaceDataPolicy(workspaceId))
+    );
+  }
+
   async evaluate({
     workspaceId,
     userWorkspaceId,
@@ -55,18 +62,7 @@ export class AiEvaluationService {
 
     const modelId = JEV_MODEL_ID;
 
-    const aiDataPolicy =
-      await this.workspaceAiDataPolicyService.getAiDataPolicyOrThrow(
-        workspaceId,
-      );
-
-    if (
-      !isAiModelCompliantWithDataPolicy({
-        model:
-          this.aiModelRegistryService.getEvaluationModelConfig(modelId) ?? {},
-        aiDataPolicy,
-      })
-    ) {
+    if (!(await this.isCompliantWithWorkspaceDataPolicy(workspaceId))) {
       throw new AiException(
         `Evaluation model ${modelId} does not meet the workspace data policy`,
         AiExceptionCode.MODEL_NOT_ALLOWED_BY_DATA_POLICY,
@@ -98,5 +94,21 @@ export class AiEvaluationService {
     });
 
     return { modelId, answers, usage };
+  }
+
+  private async isCompliantWithWorkspaceDataPolicy(
+    workspaceId: string,
+  ): Promise<boolean> {
+    const aiDataPolicy =
+      await this.workspaceAiDataPolicyService.getAiDataPolicyOrThrow(
+        workspaceId,
+      );
+
+    return isAiModelCompliantWithDataPolicy({
+      model:
+        this.aiModelRegistryService.getEvaluationModelConfig(JEV_MODEL_ID) ??
+        {},
+      aiDataPolicy,
+    });
   }
 }

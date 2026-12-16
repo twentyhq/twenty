@@ -50,7 +50,7 @@ const buildService = ({
   const turnRepository = { find: jest.fn().mockResolvedValue(turns) };
   const messageRepository = { find: jest.fn().mockResolvedValue(messages) };
   const messagePartRepository = { find: jest.fn().mockResolvedValue(parts) };
-  const agentChatSharingService = {
+  const inboxSharingService = {
     findReadableThreadIds: jest.fn(
       async ({ threadIds }: { threadIds: string[] }) =>
         readableThreadIds.filter((threadId) => threadIds.includes(threadId)),
@@ -62,12 +62,12 @@ const buildService = ({
       turnRepository as never,
       messageRepository as never,
       messagePartRepository as never,
-      agentChatSharingService as never,
+      inboxSharingService as never,
     ),
     turnRepository,
     messageRepository,
     messagePartRepository,
-    agentChatSharingService,
+    inboxSharingService,
   };
 };
 
@@ -152,7 +152,7 @@ describe('AgentRunsService', () => {
   });
 
   it('flags only the conversations the member can open', async () => {
-    const { service, agentChatSharingService } = buildService({
+    const { service, inboxSharingService } = buildService({
       turns: [buildTurn({ id: 'turn-a' }), buildTurn({ id: 'turn-b' })],
       messages: [],
       parts: [],
@@ -167,7 +167,7 @@ describe('AgentRunsService', () => {
     });
 
     expect(runs.map((run) => run.canReadThread)).toEqual([true, false]);
-    expect(agentChatSharingService.findReadableThreadIds).toHaveBeenCalledWith({
+    expect(inboxSharingService.findReadableThreadIds).toHaveBeenCalledWith({
       workspaceId: 'workspace-id',
       workspaceMemberId: 'member-id',
       threadIds: ['thread-of-turn-a', 'thread-of-turn-b'],
@@ -175,7 +175,7 @@ describe('AgentRunsService', () => {
   });
 
   it('does not offer to open a deleted conversation', async () => {
-    const { service, agentChatSharingService } = buildService({
+    const { service, inboxSharingService } = buildService({
       turns: [
         buildTurn({ id: 'turn-a' }),
         buildTurn({ id: 'turn-b', deletedAt: '2026-10-06T10:00:00.000Z' }),
@@ -193,13 +193,13 @@ describe('AgentRunsService', () => {
     });
 
     expect(runs.map((run) => run.canReadThread)).toEqual([true, false]);
-    expect(agentChatSharingService.findReadableThreadIds).toHaveBeenCalledWith(
+    expect(inboxSharingService.findReadableThreadIds).toHaveBeenCalledWith(
       expect.objectContaining({ threadIds: ['thread-of-turn-a'] }),
     );
   });
 
   it('opens no conversation for a caller without a workspace member', async () => {
-    const { service, agentChatSharingService } = buildService({
+    const { service, inboxSharingService } = buildService({
       turns: [buildTurn({ id: 'turn-a' })],
       messages: [],
       parts: [],
@@ -214,19 +214,17 @@ describe('AgentRunsService', () => {
     });
 
     expect(runs.map((run) => run.canReadThread)).toEqual([false]);
-    expect(
-      agentChatSharingService.findReadableThreadIds,
-    ).not.toHaveBeenCalled();
+    expect(inboxSharingService.findReadableThreadIds).not.toHaveBeenCalled();
   });
 
   it('still lists the runs of a member without AI chat access', async () => {
-    const { service, agentChatSharingService } = buildService({
+    const { service, inboxSharingService } = buildService({
       turns: [buildTurn({ id: 'turn-a' })],
       messages: [],
       parts: [],
     });
 
-    agentChatSharingService.findReadableThreadIds.mockRejectedValue(
+    inboxSharingService.findReadableThreadIds.mockRejectedValue(
       new AiException('Thread not found', AiExceptionCode.THREAD_NOT_FOUND),
     );
 

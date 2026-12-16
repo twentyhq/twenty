@@ -1,0 +1,43 @@
+---
+title: SkeletonLine
+description: Show one short line while a page or section loads.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import SkeletonLineReference from '/snippets/ui/generated/components/feedback/skeleton-line.mdx';
+
+## Overview
+
+Place `SkeletonLine` where the first item will appear. The line is 16 px high and takes up 40% of the available width, up to 160 px.
+
+<StoryEmbed
+  storyId="ui-feedback-skeleton-line--display"
+  title="A single loading line capped at 160 px"
+  height={100}
+/>
+
+## Usage
+
+```tsx
+import { SkeletonLine } from 'twenty-ui/components/feedback';
+
+export const PagePlaceholder = () => <SkeletonLine />;
+```
+
+Keep the page header and tabs visible. If only one section is loading, put the line inside that section. Replace it with the content or an error message when the request finishes.
+
+In a 300 px panel the line is 120 px wide. In a container 400 px or wider it stays at 160 px. For a placeholder that needs to match a specific shape, use [Skeleton](/ui/primitives/feedback/skeleton).
+
+## Accessibility
+
+The loading region has `aria-live="polite"` and stays busy while mounted. The line itself is decorative. Provide any loading message in the surrounding content.
+
+The shimmer stops when the user prefers reduced motion. Set `isAnimated={false}` to turn it off explicitly. Both options preserve the busy state.
+
+## Props
+
+<SkeletonLineReference />
+
+<PageBanner illustration="card-page-messaging-channels" />

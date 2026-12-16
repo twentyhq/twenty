@@ -450,7 +450,7 @@ describe('upsertViewWidget view settings', () => {
       });
     });
 
-    it('should switch a field table widget embedded view to KANBAN_WIDGET', async () => {
+    it('switches the embedded view to Kanban and rejects clearing its grouping field', async () => {
       const { data } = await upsertViewWidget({
         expectToFail: false,
         input: {
@@ -466,6 +466,18 @@ describe('upsertViewWidget view settings', () => {
       expect(data.upsertViewWidget.type).toBe(ViewType.KANBAN_WIDGET);
       expect(data.upsertViewWidget.mainGroupByFieldMetadataId).toBe(
         selectFieldMetadataId,
+      );
+
+      const { errors } = await upsertViewWidget({
+        expectToFail: true,
+        input: {
+          widgetId: fieldWidgetId,
+          view: { mainGroupByFieldMetadataId: null },
+        },
+      });
+
+      expect(JSON.stringify(errors)).toContain(
+        'Kanban view must have a main group by field',
       );
     });
 

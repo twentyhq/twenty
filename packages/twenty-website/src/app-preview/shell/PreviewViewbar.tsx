@@ -1,9 +1,5 @@
 import { styled } from '@linaria/react';
-import {
-  IconChevronDown,
-  IconLayoutKanban,
-  IconList,
-} from '@tabler/icons-react';
+import { IconChevronDown, IconLayoutKanban, IconList } from '@/icons';
 
 import { mediaUp } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';

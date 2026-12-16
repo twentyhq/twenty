@@ -4,6 +4,7 @@ import {
   makeApplicationOnlyRestRequest,
 } from 'test/integration/metadata/suites/application/utils/application-only-endpoint-request-factories.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
+import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { CREDIT_UNAVAILABLE_REASONS } from 'twenty-shared/application-runtime';
 import { isDefined } from 'twenty-shared/utils';
@@ -15,6 +16,7 @@ import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty
 describe('AppBillingController (integration)', () => {
   let applicationId: string;
   let applicationToken: string;
+  let userBoundApplicationToken: string;
 
   beforeAll(async () => {
     const { data } = await findManyApplications({ expectToFail: false });
@@ -35,6 +37,12 @@ describe('AppBillingController (integration)', () => {
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationId,
     });
+
+    const userBoundTokenPair = await generateAppleAdminApplicationTokenPair({
+      applicationId,
+    });
+
+    userBoundApplicationToken = userBoundTokenPair.applicationAccessToken.token;
   });
 
   it('tells the calling application whether credits are available', async () => {
@@ -73,6 +81,25 @@ describe('AppBillingController (integration)', () => {
           applicationId,
         }),
       );
+    } finally {
+      emitChargeEventSpy.mockRestore();
+    }
+  });
+
+  it('refuses a charge made with a user-bound application token', async () => {
+    const emitChargeEventSpy = jest.spyOn(
+      getAppProviderByClassName<AppBillingService>('AppBillingService'),
+      'emitChargeEvent',
+    );
+
+    try {
+      const response = await makeApplicationOnlyRestRequest(
+        APPLICATION_ONLY_REST_REQUEST_FACTORIES['POST /app/billing/charge'](),
+        userBoundApplicationToken,
+      );
+
+      expect(response.status).toBe(403);
+      expect(emitChargeEventSpy).not.toHaveBeenCalled();
     } finally {
       emitChargeEventSpy.mockRestore();
     }

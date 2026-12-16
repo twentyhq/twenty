@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getUnipileAccount: vi.fn(),
   updateAccount: vi.fn(),
+  kvGet: vi.fn(),
 }));
+
+vi.mock('twenty-sdk/logic-function', () => ({ kv: { get: mocks.kvGet } }));
 
 vi.mock('@unipile/sdk', () => ({
   UnipileAccounts: class {
@@ -55,6 +58,28 @@ describe('linkedinCallbackHandler', () => {
       name: 'Ada Lovelace',
     });
     expect(mocks.getUnipileAccount).toHaveBeenCalledExactlyOnceWith('acc_1');
+  });
+
+  it('refuses an account another workspace claimed', async () => {
+    mocks.getUnipileAccount.mockResolvedValue({
+      id: 'acc_1',
+      provider: 'linkedin',
+      name: 'Ada Lovelace',
+      user_id: 'ACoME',
+      created_at: new Date().toISOString(),
+    });
+    mocks.kvGet.mockResolvedValueOnce('other-workspace-id');
+
+    await expect(
+      linkedinCallbackHandler(buildPayload({ account_id: 'acc_1' }), context),
+    ).rejects.toThrow(
+      'Unipile account acc_1 is connected in another workspace',
+    );
+    expect(mocks.kvGet).toHaveBeenCalledExactlyOnceWith(
+      'unipile-account:acc_1',
+      { scope: 'SERVER' },
+    );
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
   it('records the workspace on the Unipile account it just linked', async () => {

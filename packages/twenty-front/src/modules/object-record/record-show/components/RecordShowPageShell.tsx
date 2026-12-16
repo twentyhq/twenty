@@ -22,6 +22,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { RecordShowPageHeader } from '@/object-record/record-show/components/RecordShowPageHeader';
 import { RecordShowPageTitle } from '@/object-record/record-show/components/RecordShowPageTitle';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 type RecordShowPageShellProps = {
   objectNameSingular: string;
@@ -55,10 +56,14 @@ export const RecordShowPageShell = ({
     isLayoutCustomizationModeEnabledState,
   );
 
-  const recordShowComponentInstanceId =
+  const workspaceSurfaceRecordShowComponentInstanceId =
     useWorkspaceSurfaceScopedComponentInstanceId(
       computeRecordShowComponentInstanceId(objectRecordId),
     );
+
+  const recordShowComponentInstanceId = usePanePageScopedId(
+    workspaceSurfaceRecordShowComponentInstanceId,
+  );
 
   const resourceEffect = (
     <RecordShowPageResourceEffect

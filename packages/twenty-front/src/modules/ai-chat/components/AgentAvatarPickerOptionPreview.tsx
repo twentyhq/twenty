@@ -17,7 +17,7 @@ export const AgentAvatarPickerOptionPreview = ({
   isPreviewingIdle,
 }: AgentAvatarPickerOptionPreviewProps) => {
   if (isColorPreview) {
-    return <ColorSample colorName={value.avatarColor} variant="circle" />;
+    return <ColorSample colorName={value.avatarColor} />;
   }
 
   return (

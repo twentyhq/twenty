@@ -131,10 +131,9 @@ export const WorkflowEditActionCode = ({
   } = useWorkflowCodeStepForm({
     action,
     savedCode,
-    onActionUpdate:
-      actionOptions.readonly === true
-        ? undefined
-        : actionOptions.onActionUpdate,
+    onActionUpdate: actionOptions.readonly
+      ? undefined
+      : actionOptions.onActionUpdate,
     onFunctionInputInferred: (inferredFunctionInput) =>
       updateLogicFunctionTestInput(
         mergeDefaultFunctionInputAndFunctionInput({
@@ -149,7 +148,7 @@ export const WorkflowEditActionCode = ({
   ) => saveSettings({ expectedOutputSchema: parsedValue });
 
   const handleTestInputChange = async (value: unknown, path: string[]) => {
-    if (actionOptions.readonly === true) {
+    if (actionOptions.readonly) {
       return;
     }
 
@@ -160,7 +159,7 @@ export const WorkflowEditActionCode = ({
 
   const handleTestFunction = async () => {
     if (
-      actionOptions.readonly === true ||
+      actionOptions.readonly ||
       !isDefined(workflowVersionId) ||
       !isDefined(code)
     ) {

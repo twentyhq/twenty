@@ -56,7 +56,7 @@ vi.mock(
   }),
 );
 
-const { ingestLinkedinMessages } =
+const { ingestLinkedinChatMessages, ingestLinkedinMessages } =
   await import('src/logic-functions/utils/ingest-linkedin-messages.util');
 
 const DEADLINE_AT_MS = Date.parse('2026-10-29T08:00:00.000Z');
@@ -504,10 +504,12 @@ describe('ingestLinkedinMessages', () => {
       properties: {
         connectedAccountId: 'connection-id',
         accountProfileUrl: 'https://www.linkedin.com/in/me',
+        accountProfileHandle: 'me',
         messageId: 'id-message-received',
         messageThreadId: 'thread-id',
         senderPersonId: 'person-id',
         senderProfileUrl: 'https://www.linkedin.com/in/priya-nair',
+        senderHandle: 'priya-nair',
         receivedAt: '2026-10-29T07:44:08.382Z',
       },
     });
@@ -532,6 +534,26 @@ describe('ingestLinkedinMessages', () => {
     expect(mocks.emitEvent.mock.calls[0][0].properties.messageId).toBe(
       'id-message-received',
     );
+  });
+
+  it('emits no message received event for a message imported from history', async () => {
+    await ingestLinkedinChatMessages({
+      unipileAccountId: 'acc_1',
+      attachmentDeadlineAtMs: DEADLINE_AT_MS,
+      channel: {
+        id: 'channel-id',
+        handle: 'https://www.linkedin.com/in/me',
+        connectedAccountId: 'connection-id',
+      },
+      chat: ONE_TO_ONE_CHAT,
+      counterparts: [PRIYA],
+      personIdByHandle: new Map(),
+      messages: [buildMessage(false)],
+      shouldEmitMessageReceivedEvents: false,
+    });
+
+    expect(mocks.ingestMessages).toHaveBeenCalledOnce();
+    expect(mocks.emitEvent).not.toHaveBeenCalled();
   });
 
   it('emits no event for a message Twenty did not ingest', async () => {

@@ -13,8 +13,8 @@ import { SettingsApplicationOverviewCard } from '@/settings/applications/compone
 import { SettingsApplicationMoreActionsDropdown } from '@/settings/applications/components/SettingsApplicationMoreActionsDropdown';
 import { SettingsApplicationIframeMediaPermissionsSection } from '@/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection';
 import { SettingsApplicationPendingPermissionsSection } from '@/settings/applications/components/SettingsApplicationPendingPermissionsSection';
+import { SettingsAdvancedSections } from '@/settings/advanced-sections/components/SettingsAdvancedSections';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { isNonEmptyString } from '@sniptt/guards';
 import { SettingsPath } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -28,7 +28,6 @@ import { Button } from 'twenty-ui/primitives/input';
 import { Section } from 'twenty-ui/components/layout';
 import {
   type Application,
-  FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
@@ -93,9 +92,6 @@ export const SettingsApplicationDetailGeneralTab = ({
   uninstallProgress,
 }: SettingsApplicationDetailGeneralTabProps) => {
   const { t } = useLingui();
-  const isApplicationGrantApprovalEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED,
-  );
   const navigateSettings = useNavigateSettings();
 
   const canManageApplications = useHasPermissionFlag(
@@ -124,6 +120,14 @@ export const SettingsApplicationDetailGeneralTab = ({
   const isUpgradable = isUpgradableApplicationSourceType(
     application.applicationRegistration?.sourceType,
   );
+
+  const hasHttpTriggeredFunctions =
+    applicationHasHttpTriggeredFunctions(application);
+
+  const advancedSectionLabels = [
+    isUpgradable ? t`Auto update` : undefined,
+    hasHttpTriggeredFunctions ? t`App URL` : undefined,
+  ].filter(isNonEmptyString);
 
   const displayedUpgradeProgress = formatQueueJobProgressLabel(
     upgradeProgress ?? 0,
@@ -231,8 +235,7 @@ export const SettingsApplicationDetailGeneralTab = ({
         />
       </Section.Root>
       {healthCheckBanner}
-      {isApplicationGrantApprovalEnabled &&
-        isDefined(application.version) &&
+      {isDefined(application.version) &&
         isDefined(application.pendingPermissions) && (
           <SettingsApplicationPendingPermissionsSection
             applicationId={application.id}
@@ -254,12 +257,6 @@ export const SettingsApplicationDetailGeneralTab = ({
           location={{ kind: 'installed', applicationId: application.id }}
         />
       )}
-      {isUpgradable && (
-        <SettingsApplicationAutoUpdateSection
-          applicationId={application.id}
-          autoUpgrade={application.autoUpgrade}
-        />
-      )}
       {canManageApplications && (
         <SettingsApplicationIframeMediaPermissionsSection
           key={application.id}
@@ -269,19 +266,29 @@ export const SettingsApplicationDetailGeneralTab = ({
           grantedPermissions={application.grantedIframeMediaPermissions}
         />
       )}
-      {applicationHasHttpTriggeredFunctions(application) && (
-        <SettingsApplicationFunctionDomainSection
-          applicationId={application.id}
-          applicationFunctionsBaseUrl={application.functionsBaseUrl}
-          primaryPublicDomainId={application.primaryPublicDomainId}
-        />
-      )}
       {canManageApplications && isOAuthOnlyApplication(application) && (
         <SettingsApplicationConnectedMembersSection
           applicationId={application.id}
         />
       )}
       <SettingsApplicationConnectionsSection applicationId={application.id} />
+      {isNonEmptyArray(advancedSectionLabels) && (
+        <SettingsAdvancedSections sectionLabels={advancedSectionLabels}>
+          {isUpgradable && (
+            <SettingsApplicationAutoUpdateSection
+              applicationId={application.id}
+              autoUpgrade={application.autoUpgrade}
+            />
+          )}
+          {hasHttpTriggeredFunctions && (
+            <SettingsApplicationFunctionDomainSection
+              applicationId={application.id}
+              applicationFunctionsBaseUrl={application.functionsBaseUrl}
+              primaryPublicDomainId={application.primaryPublicDomainId}
+            />
+          )}
+        </SettingsAdvancedSections>
+      )}
     </>
   );
 };

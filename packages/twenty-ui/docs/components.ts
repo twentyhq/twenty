@@ -36,7 +36,10 @@ import { RADIO_PROP_DESCRIPTIONS } from './radioPropDescriptions';
 import { RADIO_GROUP_PROP_DESCRIPTIONS } from './radioGroupPropDescriptions';
 import { PHONE_COUNTRY_PICKER_PART_PROP_DESCRIPTIONS } from './phoneCountryPickerPartPropDescriptions';
 import { PHONE_COUNTRY_PICKER_PROP_DESCRIPTIONS } from './phoneCountryPickerPropDescriptions';
+import { TEXT_AREA_FIELD_PROP_DESCRIPTIONS } from './textAreaFieldPropDescriptions';
 import { SEARCH_INPUT_PROP_DESCRIPTIONS } from './searchInputPropDescriptions';
+import { SELECT_INPUT_PROP_DESCRIPTIONS } from './selectInputPropDescriptions';
+import { TEXT_INPUT_PROP_DESCRIPTIONS } from './textInputPropDescriptions';
 import { DATE_PICKER_PROP_DESCRIPTIONS } from './datePickerPropDescriptions';
 import { NUMBER_STEPPER_PROP_DESCRIPTIONS } from './numberStepperPropDescriptions';
 import { NUMBER_FIELD_PART_PROP_DESCRIPTIONS } from './numberFieldPartPropDescriptions';
@@ -624,7 +627,10 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/primitives/input',
     slug: 'input/select',
     partPropDescriptions: SELECT_PART_PROP_DESCRIPTIONS,
-    partPropDefaults: { Trigger: { size: 'md' } },
+    partPropDefaults: {
+      Trigger: { size: 'md' },
+      Icon: { children: '<IconChevronDown />' },
+    },
   },
   {
     name: 'Slider',
@@ -1146,6 +1152,23 @@ export const DOCUMENTED_COMPONENTS = [
     },
   },
   {
+    name: 'ErrorState',
+    source: 'components/feedback/ErrorState/ErrorState.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/error-state',
+    partPropDescriptions: {
+      Root: { children: 'Illustration, message, and recovery actions.' },
+      Content: { children: 'Title and optional description.' },
+      Title: {
+        children: 'Short heading that identifies what failed.',
+        level: HEADING_PROP_DESCRIPTIONS.level,
+      },
+      Description: {
+        children: 'Explanation that wraps to fit the available width.',
+      },
+    },
+  },
+  {
     name: 'InlineBanner',
     source: 'components/feedback/InlineBanner/InlineBanner.tsx',
     entryPoint: 'twenty-ui/components/feedback',
@@ -1162,6 +1185,17 @@ export const DOCUMENTED_COMPONENTS = [
       fullWidth: 'false',
       icon: 'decorative information icon',
     },
+  },
+  {
+    name: 'SkeletonLine',
+    source: 'components/feedback/SkeletonLine/SkeletonLine.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/skeleton-line',
+    propDescriptions: {
+      isAnimated:
+        'Show the shimmer unless the user prefers reduced motion. The region stays busy while the line is mounted.',
+    },
+    propDefaults: { isAnimated: 'true' },
   },
   {
     name: 'ToastProvider',
@@ -1213,11 +1247,32 @@ export const DOCUMENTED_COMPONENTS = [
     },
   },
   {
+    name: 'TextArea',
+    source: 'components/input/TextArea/TextArea.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/text-area',
+    propDescriptions: TEXT_AREA_FIELD_PROP_DESCRIPTIONS,
+  },
+  {
     name: 'SearchInput',
     source: 'components/input/SearchInput/SearchInput.tsx',
     entryPoint: 'twenty-ui/components/input',
     slug: 'components/input/search-input',
     propDescriptions: SEARCH_INPUT_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'SelectInput',
+    source: 'components/input/SelectInput/SelectInput.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/select-input',
+    propDescriptions: SELECT_INPUT_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'TextInput',
+    source: 'components/input/TextInput/TextInput.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/text-input',
+    propDescriptions: TEXT_INPUT_PROP_DESCRIPTIONS,
   },
   {
     name: 'AnimatedIconCrossfade',

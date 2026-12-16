@@ -4,7 +4,7 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { TWENTY_STANDARD_ALL_METADATA_NAME } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-all-metadata-name.constant';
 import { type TwentyStandardAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/types/twenty-standard-all-flat-entity-maps.type';
-import { buildStandardFlatAgentChatChannelMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/agent-chat-channel/build-standard-flat-agent-chat-channel-maps.util';
+import { buildStandardFlatInboxChannelMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/inbox-channel/build-standard-flat-inbox-channel-maps.util';
 import { buildStandardFlatFieldMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-flat-field-metadata-maps.util';
 import { getStandardObjectMetadataRelatedEntityIds } from 'src/engine/workspace-manager/twenty-standard-application/utils/get-standard-object-metadata-related-entity-ids.util';
 import { WORKSPACE_CREATION_ONLY_WIDGET_TYPES } from 'src/engine/workspace-manager/twenty-standard-application/constants/workspace-creation-only-widget-types.constant';
@@ -28,6 +28,7 @@ import { buildStandardFlatViewFieldMetadataMaps } from 'src/engine/workspace-man
 import { buildStandardFlatViewFieldGroupMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/build-standard-flat-view-field-group-metadata-maps.util';
 import { buildStandardFlatViewFilterMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-filter/build-standard-flat-view-filter-metadata-maps.util';
 import { buildStandardFlatViewGroupMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-group/build-standard-flat-view-group-metadata-maps.util';
+import { buildStandardFlatViewSortMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-sort/build-standard-flat-view-sort-metadata-maps.util';
 import { buildStandardFlatViewMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/view/build-standard-flat-view-metadata-maps.util';
 import { type IdByUniversalIdentifierByMetadataName } from 'src/engine/workspace-manager/workspace-migration/services/utils/enrich-create-workspace-migration-action-with-ids.util';
 
@@ -140,6 +141,17 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
       flatFieldMetadataOptionMaps,
       flatViewMaps,
       flatViewFilterGroupMaps,
+    },
+    now,
+    standardObjectMetadataRelatedEntityIds,
+    twentyStandardApplicationId,
+    workspaceId,
+  });
+
+  const flatViewSortMaps = buildStandardFlatViewSortMetadataMaps({
+    dependencyFlatEntityMaps: {
+      flatFieldMetadataMaps,
+      flatViewMaps,
     },
     now,
     standardObjectMetadataRelatedEntityIds,
@@ -264,7 +276,7 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
       twentyStandardApplicationId,
     });
 
-  const flatAgentChatChannelMaps = buildStandardFlatAgentChatChannelMaps({
+  const flatAgentChatChannelMaps = buildStandardFlatInboxChannelMaps({
     now,
     workspaceId,
     twentyStandardApplicationId,
@@ -284,6 +296,7 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
     flatViewFieldMaps,
     flatViewFieldGroupMaps,
     flatViewFilterMaps,
+    flatViewSortMaps,
     flatViewGroupMaps,
     flatViewMaps,
     flatIndexMaps,

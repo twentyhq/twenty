@@ -234,11 +234,20 @@ export class LogicFunctionExecutorService {
       return;
     }
 
-    const { flatLogicFunction, flatApplication, env, secretValues } =
-      warmUpParams;
+    const {
+      flatLogicFunction,
+      flatApplication,
+      env,
+      secretValues,
+      proxiedOutboundHosts,
+    } = warmUpParams;
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
 
-    await driver.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
+    await driver.ensureExecutorUpToDate({
+      flatLogicFunction,
+      flatApplication,
+      isEgressProxyEnabled: isDefined(proxiedOutboundHosts),
+    });
 
     // Checked right before the invoke: ensuring the executor can take minutes.
     if (
@@ -249,7 +258,12 @@ export class LogicFunctionExecutorService {
       return;
     }
 
-    await driver.warmUp({ flatLogicFunction, env, secretValues });
+    await driver.warmUp({
+      flatLogicFunction,
+      env,
+      secretValues,
+      proxiedOutboundHosts,
+    });
   }
 
   private async getWarmUpParams({
@@ -262,6 +276,7 @@ export class LogicFunctionExecutorService {
     | (LogicFunctionEnsureExecutorUpToDateParams & {
         env: Record<string, string>;
         secretValues: string[];
+        proxiedOutboundHosts: string[] | undefined;
       })
     | null
   > {
@@ -273,7 +288,7 @@ export class LogicFunctionExecutorService {
       } = await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
 
       // The bundle's module scope may read process.env, and real executions reuse the warmed module.
-      const { envVariables, secretValues } =
+      const { envVariables, secretValues, allowedOutboundHosts } =
         await this.getExecutionEnvVariables({
           workspaceId,
           flatApplication,
@@ -285,6 +300,7 @@ export class LogicFunctionExecutorService {
         flatApplication,
         env: envVariables,
         secretValues,
+        proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
       };
     } catch (error) {
       this.logger.warn(
@@ -400,15 +416,16 @@ export class LogicFunctionExecutorService {
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
-    const { envVariables, secretValues } = await this.getExecutionEnvVariables({
-      workspaceId,
-      flatApplication,
-      flatApplicationVariableMaps,
-      userId,
-      userWorkspaceId,
-      workspaceDeletionRequestTimestamp,
-      withheldServerVariableNames,
-    });
+    const { envVariables, secretValues, allowedOutboundHosts } =
+      await this.getExecutionEnvVariables({
+        workspaceId,
+        flatApplication,
+        flatApplicationVariableMaps,
+        userId,
+        userWorkspaceId,
+        workspaceDeletionRequestTimestamp,
+        withheldServerVariableNames,
+      });
 
     // A warm container can still hold another member's value from an earlier invocation.
     const getRedactionSecretValues = async (): Promise<string[] | null> => {
@@ -452,6 +469,7 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
+        proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
       });
     } catch (error) {
       const redactionSecretValues = await getRedactionSecretValues();
@@ -804,6 +822,7 @@ export class LogicFunctionExecutorService {
       secretValues: Object.entries(envVariables)
         .filter(([key]) => secretKeys.has(key))
         .map(([, value]) => value),
+      allowedOutboundHosts,
     };
   }
 

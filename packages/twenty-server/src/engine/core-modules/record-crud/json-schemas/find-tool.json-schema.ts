@@ -1,5 +1,6 @@
 import { type JSONSchema7 } from 'json-schema';
 
+import { RECORD_FILTER_DESCRIPTION } from 'src/engine/core-modules/record-crud/constants/record-filter-description.constant';
 import { FIND_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/find-records-tool-default-limit.constant';
 import { generateRecordOrderByJsonSchema } from 'src/engine/core-modules/record-crud/json-schemas/order-by.json-schema';
 import { generateRecordFilterJsonSchema } from 'src/engine/core-modules/record-crud/json-schemas/record-filter.json-schema';
@@ -19,7 +20,7 @@ export const generateFindToolInputSchema = ({
 }): JSONSchema7 => {
   const definitions: JsonSchemaDefinitions = {};
 
-  const { properties: filterProperties } = generateRecordFilterJsonSchema({
+  const { reference: filterReference } = generateRecordFilterJsonSchema({
     objectMetadata,
     unreadableFieldMetadataIds,
     definitions,
@@ -56,9 +57,13 @@ export const generateFindToolInputSchema = ({
         type: 'array',
         items: { type: 'string' },
       },
-      ...filterProperties,
+      filter: {
+        description: RECORD_FILTER_DESCRIPTION,
+        ...filterReference,
+      },
     },
     required: ['select'],
     definitions,
+    isStrict: true,
   });
 };

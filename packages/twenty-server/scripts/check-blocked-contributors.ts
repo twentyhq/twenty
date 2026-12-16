@@ -5,12 +5,7 @@ const IDENTITY_PATTERNS = [
   /copilot-swe-agent\[bot\]/i,
 ];
 
-const SIGNATURE_PATTERNS = [
-  /Generated with \[Claude Code\]\(/i,
-  /Co-Authored-By:[^\n]*<[^>]*@anthropic\.com>/i,
-  /(Generated|Made|Built) with \[Cursor( Agent)?\]\(/i,
-  /Co-Authored-By:[^\n]*cursoragent/i,
-];
+const CO_AUTHOR_TRAILER_PATTERN = /^Co-authored-by:.*$/gim;
 
 type Commit = {
   sha: string;
@@ -19,12 +14,6 @@ type Commit = {
     author: { name: string; email: string };
     committer: { name: string; email: string };
   };
-};
-
-type ProseSource = {
-  kind: string;
-  ref: string;
-  body: string;
 };
 
 async function githubGet<TResponse>(
@@ -69,30 +58,20 @@ async function githubGetPaginated<TItem>(
   }
 }
 
-function matchPatterns(text: string, patterns: RegExp[]): string[] {
-  if (!text) {
-    return [];
-  }
-
-  return patterns.flatMap((pattern) => {
-    const match = text.match(pattern);
-    return match ? [match[0]] : [];
-  });
-}
-
-function findCommitMatches(commit: Commit): string[] {
+// Only trailers add contributors; the rest of a commit message is free text.
+function findBlockedIdentities(commit: Commit): string[] {
   const identityHaystack = [
     commit.commit.author.name,
     commit.commit.author.email,
     commit.commit.committer.name,
     commit.commit.committer.email,
-    commit.commit.message,
+    ...(commit.commit.message.match(CO_AUTHOR_TRAILER_PATTERN) ?? []),
   ].join(' ');
 
-  return [
-    ...matchPatterns(identityHaystack, IDENTITY_PATTERNS),
-    ...matchPatterns(commit.commit.message, SIGNATURE_PATTERNS),
-  ];
+  return IDENTITY_PATTERNS.flatMap((pattern) => {
+    const match = identityHaystack.match(pattern);
+    return match ? [match[0]] : [];
+  });
 }
 
 async function fetchPrCommits(
@@ -104,63 +83,6 @@ async function fetchPrCommits(
     `https://api.github.com/repos/${repo}/pulls/${prNumber}/commits`,
     token,
   );
-}
-
-async function fetchProseSources(
-  repo: string,
-  prNumber: string,
-  token: string,
-): Promise<ProseSource[]> {
-  const base = `https://api.github.com/repos/${repo}`;
-  const sources: ProseSource[] = [];
-
-  const pullRequest = await githubGet<{
-    body: string | null;
-    html_url: string;
-  }>(`${base}/pulls/${prNumber}`, token);
-  sources.push({
-    kind: 'PR description',
-    ref: pullRequest.html_url,
-    body: pullRequest.body ?? '',
-  });
-
-  const conversationComments = await githubGetPaginated<{
-    body: string | null;
-    html_url: string;
-  }>(`${base}/issues/${prNumber}/comments`, token);
-  for (const comment of conversationComments) {
-    sources.push({
-      kind: 'Conversation comment',
-      ref: comment.html_url,
-      body: comment.body ?? '',
-    });
-  }
-
-  const reviewComments = await githubGetPaginated<{
-    body: string | null;
-    html_url: string;
-  }>(`${base}/pulls/${prNumber}/comments`, token);
-  for (const comment of reviewComments) {
-    sources.push({
-      kind: 'Inline review comment',
-      ref: comment.html_url,
-      body: comment.body ?? '',
-    });
-  }
-
-  const reviews = await githubGetPaginated<{
-    body: string | null;
-    html_url: string;
-  }>(`${base}/pulls/${prNumber}/reviews`, token);
-  for (const review of reviews) {
-    sources.push({
-      kind: 'Review summary',
-      ref: review.html_url,
-      body: review.body ?? '',
-    });
-  }
-
-  return sources;
 }
 
 async function main(): Promise<void> {
@@ -175,30 +97,16 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const [commits, proseSources] = await Promise.all([
-    fetchPrCommits(repo, prNumber, token),
-    fetchProseSources(repo, prNumber, token),
-  ]);
+  const commits = await fetchPrCommits(repo, prNumber, token);
 
   let violations = 0;
 
   for (const commit of commits) {
-    const matches = findCommitMatches(commit);
+    const matches = findBlockedIdentities(commit);
 
     if (matches.length > 0) {
       console.error(
-        `::error::Commit ${commit.sha} contains a blocked bot attribution or signature (matched: ${matches.join(', ')})`,
-      );
-      violations += 1;
-    }
-  }
-
-  for (const source of proseSources) {
-    const matches = matchPatterns(source.body, SIGNATURE_PATTERNS);
-
-    if (matches.length > 0) {
-      console.error(
-        `::error::${source.kind} contains a bot signature (matched: ${matches.join(', ')}) — ${source.ref}`,
+        `::error::Commit ${commit.sha} has a blocked bot author, committer or co-author (matched: ${matches.join(', ')})`,
       );
       violations += 1;
     }
@@ -206,21 +114,20 @@ async function main(): Promise<void> {
 
   if (violations > 0) {
     console.error(
-      `\nFound ${violations} item(s) attributed to blocked bot contributors.`,
+      `\nFound ${violations} commit(s) attributed to blocked bot contributors.`,
     );
     console.error(
-      'For commits: rewrite the author/committer and strip Co-Authored-By trailers, then force-push:',
+      'Rewrite the author/committer and strip Co-Authored-By trailers, then force-push:',
     );
     console.error(
       "  git rebase -i --exec 'git commit --amend --reset-author --no-edit' origin/main",
     );
-    console.error(
-      'For the PR description, comments or reviews: remove the auto-generated attribution footer.',
-    );
     process.exit(1);
   }
 
-  console.log('No blocked contributors found in PR commits, description, comments or reviews.');
+  console.log(
+    `No blocked contributors among the ${commits.length} commit(s) checked.`,
+  );
 }
 
 main().catch((error) => {

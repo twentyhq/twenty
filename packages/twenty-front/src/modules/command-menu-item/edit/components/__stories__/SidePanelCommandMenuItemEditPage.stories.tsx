@@ -48,6 +48,8 @@ const PINNED_COMMAND_MENU_ITEM: CommandMenuItemFieldsFragment = {
   applicationId: null,
   coreWorkflowVersionId: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   navigationTargetObjectMetadataId: null,
   pageLayoutId: null,
 };

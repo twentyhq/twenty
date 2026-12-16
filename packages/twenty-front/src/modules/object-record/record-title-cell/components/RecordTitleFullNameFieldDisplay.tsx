@@ -1,7 +1,6 @@
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { useFullNameFieldDisplay } from '@/object-record/record-field/ui/meta-types/hooks/useFullNameFieldDisplay';
 import { useRecordTitleCell } from '@/object-record/record-title-cell/hooks/useRecordTitleCell';
-import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { styled } from '@linaria/react';
@@ -10,6 +9,8 @@ import { useContext } from 'react';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
+import { RecordTitleCellComponentInstanceContext } from '@/object-record/record-title-cell/states/contexts/RecordTitleCellComponentInstanceContext';
+import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 
 const StyledDiv = styled.div`
   align-items: center;
@@ -33,11 +34,7 @@ const StyledEmptyText = styled.div`
   color: ${themeCssVariables.font.color.tertiary};
 `;
 
-export const RecordTitleFullNameFieldDisplay = ({
-  containerType,
-}: {
-  containerType: string;
-}) => {
+export const RecordTitleFullNameFieldDisplay = () => {
   const { t } = useLingui();
   const { recordId, fieldDefinition } = useContext(FieldContext);
 
@@ -52,11 +49,9 @@ export const RecordTitleFullNameFieldDisplay = ({
 
   const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
 
-  const recordTitleCellId = getRecordFieldInputInstanceId({
-    recordId,
-    fieldName: fieldDefinition.metadata.fieldName,
-    prefix: containerType,
-  });
+  const recordTitleCellId = useAvailableComponentInstanceIdOrThrow(
+    RecordTitleCellComponentInstanceContext,
+  );
 
   return (
     <StyledDiv
@@ -75,11 +70,7 @@ export const RecordTitleFullNameFieldDisplay = ({
         openRecordTitleCell({
           recordId,
           fieldMetadataItemId: fieldDefinition.fieldMetadataId,
-          instanceId: getRecordFieldInputInstanceId({
-            recordId,
-            fieldName: fieldDefinition.metadata.fieldName,
-            prefix: containerType,
-          }),
+          instanceId: recordTitleCellId,
         });
       }}
     >

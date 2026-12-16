@@ -21,7 +21,7 @@ export const filterAndSortNavigationMenuItems = (
 
   // Chat favorites are listed in the chat menu instead
   const hiddenRecordObjectNames: string[] = [
-    StandardObjectNameSingular.AgentChatThread,
+    StandardObjectNameSingular.InboxThread,
     StandardObjectNameSingular.Workflow,
   ];
 

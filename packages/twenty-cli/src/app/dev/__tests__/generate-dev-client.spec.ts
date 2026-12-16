@@ -92,7 +92,12 @@ beforeEach(async () => {
     isRegistrationCreated: false,
     appliedActions: [],
     acknowledgedUniversalIdentifier: 'id',
-    upload: { fileCount: 0, byteCount: 0, hasCreatedTargets: false },
+    upload: {
+      fileCount: 0,
+      byteCount: 0,
+      unchangedFileCount: 0,
+      hasCreatedTargets: false,
+    },
   };
   vi.mocked(fetchAppClientSchema).mockResolvedValue('schema');
   vi.mocked(generateAppClientFromSchema).mockImplementation(async () => {

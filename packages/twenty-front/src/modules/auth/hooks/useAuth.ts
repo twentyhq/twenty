@@ -59,6 +59,7 @@ import { useOrigin } from '@/domain-manager/hooks/useOrigin';
 import { useRedirect } from '@/domain-manager/hooks/useRedirect';
 import { useRedirectToWorkspaceDomain } from '@/domain-manager/hooks/useRedirectToWorkspaceDomain';
 import { isChooseWorkspaceActionRequested } from '@/auth/utils/isChooseWorkspaceActionRequested';
+import { isCreateNewWorkspaceActionRequested } from '@/auth/utils/isCreateNewWorkspaceActionRequested';
 import { useLoadCurrentUser } from '@/users/hooks/useLoadCurrentUser';
 import { closeWebPushNotificationsAndUnsubscribe } from '@/web-push/utils/closeWebPushNotificationsAndUnsubscribe';
 import { updateAppBadge } from '@/web-push/utils/updateAppBadge';
@@ -150,12 +151,10 @@ export const useAuth = () => {
       const availableWorkspacesCount =
         countAvailableWorkspaces(availableWorkspaces);
 
-      // Set by the in-app "Create Workspace" entry point to skip workspace selection.
-      const wantsToCreateNewWorkspace =
-        new URLSearchParams(window.location.search).get('action') ===
-        'create-new-workspace';
-
-      if (availableWorkspacesCount === 0 || wantsToCreateNewWorkspace) {
+      if (
+        availableWorkspacesCount === 0 ||
+        isCreateNewWorkspaceActionRequested()
+      ) {
         await apolloClient.query({
           query: GetWorkspaceCreationDefaultsDocument,
         });
@@ -514,7 +513,10 @@ export const useAuth = () => {
         throw new Error(doNotTranslate('No login token'));
       }
 
-      if (isEmailVerificationRequired) {
+      const { loginToken, workspace, isEmailVerified } =
+        signUpInWorkspaceResult.data.signUpInWorkspace;
+
+      if (isEmailVerificationRequired && !isEmailVerified) {
         setSearchParams({ email });
         setSignInUpStep(SignInUpStep.EmailVerification);
         return null;
@@ -522,26 +524,13 @@ export const useAuth = () => {
 
       if (isMultiWorkspaceEnabled) {
         return await redirectToWorkspaceDomain({
-          baseUrl: getWorkspaceUrl(
-            signUpInWorkspaceResult.data.signUpInWorkspace.workspace
-              .workspaceUrls,
-          ),
-          pathname: isEmailVerificationRequired
-            ? AppPath.SignInUp
-            : AppPath.Verify,
-          searchParams: {
-            ...(!isEmailVerificationRequired && {
-              loginToken:
-                signUpInWorkspaceResult.data.signUpInWorkspace.loginToken.token,
-            }),
-            email,
-          },
+          baseUrl: getWorkspaceUrl(workspace.workspaceUrls),
+          pathname: AppPath.Verify,
+          searchParams: { loginToken: loginToken.token, email },
         });
       }
 
-      await handleGetAuthTokensFromLoginToken(
-        signUpInWorkspaceResult.data?.signUpInWorkspace.loginToken.token,
-      );
+      await handleGetAuthTokensFromLoginToken(loginToken.token);
     },
     [
       signUpInWorkspace,

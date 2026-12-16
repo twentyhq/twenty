@@ -9,14 +9,14 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 ## Provocarea {#the-challenge}
 
 <Note>
-**Etichetarea colegilor direct în note nu este încă acceptată.** Această funcție este planificată pentru primul trimestru al anului 2027. Între timp, acest flux de lucru oferă o soluție practică de ocolire.
+**Mențiunile din note nu notifică pe nimeni.** Puteți tasta `@` într-o notă pentru a menționa o înregistrare, dar mențiunea creează doar un link. Acest flux de lucru trimite notificarea în schimb.
 </Note>
 
-Doriți să etichetați un coleg într-o notă, astfel încât să primească o notificare pentru a o revizui. În prezent, Twenty nu suportă mențiuni cu @ în note sau sarcini.
+Doriți să etichetați un coleg într-o notă, astfel încât să primească o notificare pentru a o revizui.
 
 ## Soluția de ocolire {#the-workaround}
 
-În loc să etichetați în textul notei, puteți:
+În loc să vă bazați pe o mențiune în textul notei, puteți:
 
 1. Creați un câmp de relație **Reviewer** pe obiectul Note
 2. Atribuiți recenzentul atunci când creați sau editați nota
@@ -32,7 +32,7 @@ Doriți să etichetați un coleg într-o notă, astfel încât să primească o 
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
-1. Mergeți la **Setări → model de date → Note**
+1. Accesați **Setări → Model de date → Note**
 2. Faceți clic pe **Adaugă câmp**
 3. Configurați:
 
@@ -52,7 +52,7 @@ Doriți să etichetați un coleg într-o notă, astfel încât să primească o 
 #### Creați declanșatorul fluxului de lucru {#create-the-workflow-trigger}
 
 1. Accesați vizualizarea principală și creați un nou flux de lucru
-2. Selectați **Record Updated** ca declanșator
+2. Selectați **Record is updated** ca declanșator
 3. Alegeți **Note** ca obiect și specificați câmpul Reviewer.
 4. Acesta se va declanșa ori de câte ori recenzentul unei note este actualizat.
 

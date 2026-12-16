@@ -40,20 +40,6 @@ const StyledMainColumn = styled.div`
   }
 `;
 
-const StyledContent = styled.div`
-  display: flex;
-  flex: 1 1 0;
-  min-height: 0;
-  min-width: 0;
-
-  @media print {
-    display: block;
-    min-height: auto;
-    min-width: auto;
-    overflow: visible;
-  }
-`;
-
 export const MainAppLayoutWithSidePanel = () => {
   const isMobile = useIsMobile();
 
@@ -63,9 +49,7 @@ export const MainAppLayoutWithSidePanel = () => {
     <StyledRow>
       <SidePanelPathUrlSyncEffect />
       <StyledMainColumn>
-        <StyledContent>
-          <Panes />
-        </StyledContent>
+        <Panes />
         <LogConsole />
       </StyledMainColumn>
       {isMobile ? <CommandMenuForMobile /> : <SidePanelForDesktop />}

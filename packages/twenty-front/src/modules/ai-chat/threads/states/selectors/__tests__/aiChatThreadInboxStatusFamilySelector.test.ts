@@ -13,7 +13,7 @@ const buildStore = () => {
 
   setInboxThreadList(store, [
     {
-      __typename: 'AgentChatThread',
+      __typename: 'InboxThread',
       id: THREAD_ID,
       title: 'Unread',
       deletedAt: null,

@@ -19,6 +19,7 @@ import { type HalftoneSceneSettings } from './halftone-settings';
 
 export type BandSession = {
   dispose: () => void;
+  render?: () => void;
 };
 
 type CreateBandSessionOptions = {
@@ -217,10 +218,14 @@ export async function createBandSession({
   renderer.setSize(getVirtualWidth(), getVirtualHeight(), false);
 
   const canvas = renderer.domElement;
-  canvas.style.cursor = reducedMotion ? 'default' : 'grab';
+  const canDrag =
+    !reducedMotion &&
+    (animation.followDragEnabled || animation.autoRotateEnabled);
+  const restCursor = canDrag ? 'grab' : 'default';
+  canvas.style.cursor = restCursor;
   canvas.style.display = 'block';
   canvas.style.height = '100%';
-  canvas.style.touchAction = 'none';
+  canvas.style.touchAction = canDrag ? 'none' : 'auto';
   canvas.style.width = '100%';
   container.appendChild(canvas);
 
@@ -389,7 +394,7 @@ export async function createBandSession({
       interaction.activePointerId = null;
     }
     interaction.dragging = false;
-    canvas.style.cursor = 'grab';
+    canvas.style.cursor = restCursor;
   };
 
   const handlePointerDown = (event: PointerEvent) => {
@@ -410,6 +415,8 @@ export async function createBandSession({
   const handlePointerMove = (event: PointerEvent) => {
     updatePointerPosition(event);
     interaction.pointerInside = true;
+    hoverSpot.x = interaction.mouseX;
+    hoverSpot.y = interaction.mouseY;
     if (!interaction.dragging) {
       return;
     }
@@ -422,6 +429,8 @@ export async function createBandSession({
     interaction.pointerX = event.clientX;
     interaction.pointerY = event.clientY;
   };
+
+  const hoverSpot = { x: 0.5, y: 0.5, strength: 0 };
 
   const handlePointerLeave = () => {
     interaction.pointerInside = false;
@@ -444,6 +453,22 @@ export async function createBandSession({
     const elapsedTime = (initialPose?.timeElapsed ?? 0) + elapsedSeconds;
 
     halftoneMaterial.uniforms.time.value = elapsedTime;
+    if (animation.hoverHalftoneEnabled) {
+      hoverSpot.strength +=
+        ((interaction.pointerInside ? 1 : 0) - hoverSpot.strength) *
+        (1 - Math.exp(-deltaSeconds * 8));
+      halftoneMaterial.uniforms.interactionUv.value.set(
+        hoverSpot.x,
+        1 - hoverSpot.y,
+      );
+      halftoneMaterial.uniforms.hoverHalftoneActive.value = hoverSpot.strength;
+      halftoneMaterial.uniforms.hoverHalftoneRadius.value =
+        animation.hoverHalftoneRadius;
+      halftoneMaterial.uniforms.hoverHalftonePowerShift.value =
+        animation.hoverHalftonePowerShift;
+      halftoneMaterial.uniforms.hoverHalftoneWidthShift.value =
+        animation.hoverHalftoneWidthShift;
+    }
     halftoneMaterial.uniforms.waveAmount.value = animation.waveEnabled
       ? animation.waveAmount
       : 0;
@@ -696,8 +721,11 @@ export async function createBandSession({
   }
 
   if (reducedMotion) {
-    renderFrame({ deltaSeconds: 0, elapsedSeconds: 0, timestamp: 0 });
+    const renderStill = () =>
+      renderFrame({ deltaSeconds: 0, elapsedSeconds: 0, timestamp: 0 });
+    renderStill();
     return {
+      render: renderStill,
       dispose() {
         sizeObserver?.disconnect();
         disposeResources();

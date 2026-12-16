@@ -19,7 +19,7 @@ const deleteViewSortInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_SORT_ACCESS_POLICY,
   description:
-    'Remove a sort from a view. Use get_view_sorts to find the sort ID.',
+    'Remove a sort from a view. Use list_view_sorts to find the sort ID.',
 })
 export class DeleteViewSortTool extends BaseTool<
   typeof deleteViewSortInputSchema

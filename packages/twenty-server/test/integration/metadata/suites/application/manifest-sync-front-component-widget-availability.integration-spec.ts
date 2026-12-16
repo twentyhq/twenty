@@ -339,16 +339,18 @@ describe('Manifest sync - front component widgetAvailability', () => {
         categories: [ToolCategory.PAGE_LAYOUT],
       });
       expect(catalog.map(({ name }) => name).sort()).toEqual([
-        'add_page_layout_tab',
-        'add_page_layout_widget',
         'create_complete_dashboard',
+        'create_page_layout_tab',
+        'create_page_layout_widget',
         'delete_page_layout_widget',
         'duplicate_dashboard',
         'get_dashboard',
         'get_page_layout_widget',
         'list_dashboards',
+        'list_front_components',
         'list_record_page_layouts',
         'place_front_component',
+        'update_page_layout_tab',
         'update_page_layout_widget',
         'update_page_layout_widget_view',
       ]);
@@ -395,7 +397,8 @@ describe('Manifest sync - front component widgetAvailability', () => {
           }),
         ).toMatchObject({
           success: false,
-          message: 'Tool "place_front_component" not found',
+          message:
+            'Tool "place_front_component" needs the "Layouts" permission',
         });
         const { data } = await findPageLayoutWidgets({
           input: { pageLayoutTabId },
@@ -449,7 +452,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
     it('rejects a missing widget configuration without creating a widget', async () => {
       expect(
         await executeTool({
-          name: 'add_page_layout_widget',
+          name: 'create_page_layout_widget',
           arguments: {
             pageLayoutTabId,
             title: 'Missing configuration',
@@ -462,7 +465,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
         }),
       ).toMatchObject({
         success: false,
-        error: 'Widget configuration is required',
+        error: expect.stringContaining('at configuration'),
       });
       const { data } = await findPageLayoutWidgets({
         input: { pageLayoutTabId },
