@@ -26,6 +26,7 @@ import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-ch
 import { InboxStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-streaming.service';
 import { InboxTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-turn-preflight.service';
 import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { type InboxThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-access-args.type';
 import { SystemPromptBuilderService } from 'src/engine/metadata-modules/ai/ai-chat/services/system-prompt-builder.service';
 import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
 import { tagAiChatStreamScope } from 'src/engine/metadata-modules/ai/ai-chat/utils/tag-ai-chat-stream-scope.util';
@@ -111,11 +112,10 @@ export class InboxResolver {
     @Args('channelId', { type: () => UUIDScalarType, nullable: true })
     channelId?: string | null,
   ) {
-    return this.threadService.createThread({
+    return this.createConversation({
       workspaceMemberId,
       workspaceId: workspace.id,
-      channelId: channelId ?? undefined,
-      callerAuthContext: getAgentInboxCallerAuthContextOrThrow(),
+      channelId,
     });
   }
 
@@ -246,15 +246,7 @@ export class InboxResolver {
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<boolean> {
-    const thread = await this.threadService.getWritableThread({
-      threadId,
-      workspaceMemberId,
-      workspaceId,
-    });
-
-    await this.threadLifecycleService.stopStreamIfAny({ workspaceId, thread });
-
-    return true;
+    return this.stopStream({ threadId, workspaceMemberId, workspaceId });
   }
 
   @Mutation(() => Boolean)
@@ -319,7 +311,11 @@ export class InboxResolver {
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ) {
-    return this.inboxConversation(id, workspaceMemberId, workspace);
+    return this.sharingService.getReadableThread({
+      threadId: id,
+      workspaceMemberId,
+      workspaceId: workspace.id,
+    });
   }
 
   @Mutation(() => LegacyInboxThreadDTO, {
@@ -331,11 +327,11 @@ export class InboxResolver {
     @Args('channelId', { type: () => UUIDScalarType, nullable: true })
     channelId?: string | null,
   ) {
-    return this.createInboxConversation(
+    return this.createConversation({
       workspaceMemberId,
-      workspace,
+      workspaceId: workspace.id,
       channelId,
-    );
+    });
   }
 
   @Mutation(() => Boolean, {
@@ -345,8 +341,32 @@ export class InboxResolver {
     @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
 
     @AuthWorkspaceMemberId() workspaceMemberId: string,
-    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<boolean> {
-    return this.stopInboxStream(threadId, workspaceMemberId, workspace);
+    return this.stopStream({ threadId, workspaceMemberId, workspaceId });
+  }
+
+  private async createConversation({
+    channelId,
+    ...member
+  }: Pick<InboxThreadAccessArgs, 'workspaceMemberId' | 'workspaceId'> & {
+    channelId?: string | null;
+  }) {
+    return this.threadService.createThread({
+      ...member,
+      channelId: channelId ?? undefined,
+      callerAuthContext: getAgentInboxCallerAuthContextOrThrow(),
+    });
+  }
+
+  private async stopStream(access: InboxThreadAccessArgs): Promise<boolean> {
+    const thread = await this.threadService.getWritableThread(access);
+
+    await this.threadLifecycleService.stopStreamIfAny({
+      workspaceId: access.workspaceId,
+      thread,
+    });
+
+    return true;
   }
 }

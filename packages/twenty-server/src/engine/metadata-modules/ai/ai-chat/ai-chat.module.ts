@@ -41,6 +41,8 @@ import { FlushQueuedInboxMessagesJob } from 'src/engine/metadata-modules/ai/ai-c
 import { StreamInboxJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-inbox.job';
 import { InboxResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox.resolver';
 import { InboxThreadResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-thread.resolver';
+import { InboxChannelConversationResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-channel-conversation.resolver';
+import { InboxChannelFieldsResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-channel-fields.resolver';
 import { InboxChannelResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-channel.resolver';
 import { InboxThreadParticipantResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-thread-participant.resolver';
 import { InboxMessageReactionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-message-reaction.resolver';
@@ -109,6 +111,8 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     LegacyInboxThreadResolver,
     InboxHistoryResolver,
     InboxChannelResolver,
+    InboxChannelConversationResolver,
+    InboxChannelFieldsResolver,
     LegacyInboxChannelResolver,
     InboxThreadParticipantResolver,
     InboxMessageReactionResolver,
