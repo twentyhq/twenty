@@ -695,7 +695,7 @@ msgid "A required field is missing."
 msgstr "Et påkrevd felt mangler."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "Et obligatorisk felt mangler. Oppgi alle påkrevde verdier og prøv igjen."
 
@@ -8194,7 +8194,7 @@ msgstr "Ugyldig inndata for applikasjonsregistrering."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Ugyldig inndata oppgitt."
 
@@ -11068,11 +11068,6 @@ msgstr "Objekt med samme universelle identifikator eksisterer allerede"
 #: src/engine/metadata-modules/view/exceptions/view.exception.ts
 msgid "ObjectMetadataId is required to create a view."
 msgstr "ObjectMetadataId er nødvendig for å opprette et visning."
-
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "ObjectMetadataId er nødvendig når du oppretter en visning"
 
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -16913,7 +16908,7 @@ msgid "This operation is not supported."
 msgstr "Denne operasjonen støttes ikke."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Denne operasjonen refererer til en oppføring som ikke finnes eller ikke kan endres på grunn av eksisterende relasjoner."
 
@@ -16969,12 +16964,12 @@ msgid "This public domain is already registered."
 msgstr "Dette offentlige domenet er allerede registrert."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Denne posten finnes allerede. Vennligst sjekk dataene dine og prøv igjen."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Denne oppføringen kan ikke slettes fordi den fortsatt refereres av andre oppføringer."
 
@@ -18991,8 +18986,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "Overvåkede felt gjelder bare for \"updated\"- og \"upserted\"-databasehendelsesutløsere"
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Vi opplever et midlertidig problem med vår database. Vennligst prøv igjen senere."
 

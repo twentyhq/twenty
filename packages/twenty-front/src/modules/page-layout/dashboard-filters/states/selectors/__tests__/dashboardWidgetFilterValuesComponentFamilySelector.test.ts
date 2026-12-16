@@ -1,7 +1,7 @@
 import { createStore } from 'jotai';
 
 import { dashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/dashboardFilterOverridesFamilyState';
-import { dashboardChartFilterValuesComponentFamilySelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardChartFilterValuesComponentFamilySelector';
+import { dashboardWidgetFilterValuesComponentFamilySelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardWidgetFilterValuesComponentFamilySelector';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { makeDraft } from '@/page-layout/testing/pageLayoutDraftFixtures';
 import {
@@ -14,17 +14,17 @@ import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 
 const INSTANCE_ID = 'dashboard-instance';
 const PAGE_LAYOUT_ID = 'dashboard';
-const CHART_ID = 'pipeline-chart';
+const WIDGET_ID = 'pipeline-chart';
 
-const getChartFilterValues = (store: ReturnType<typeof createStore>) =>
+const getWidgetFilterValues = (store: ReturnType<typeof createStore>) =>
   store.get(
-    dashboardChartFilterValuesComponentFamilySelector.selectorFamily({
+    dashboardWidgetFilterValuesComponentFamilySelector.selectorFamily({
       instanceId: INSTANCE_ID,
-      familyKey: CHART_ID,
+      familyKey: WIDGET_ID,
     }),
   );
 
-describe('dashboardChartFilterValuesComponentFamilySelector', () => {
+describe('dashboardWidgetFilterValuesComponentFamilySelector', () => {
   const store = createStore();
 
   beforeEach(() => {
@@ -53,7 +53,7 @@ describe('dashboardChartFilterValuesComponentFamilySelector', () => {
             bindings: [
               {
                 id: 'binding',
-                pageLayoutWidgetId: CHART_ID,
+                pageLayoutWidgetId: WIDGET_ID,
                 fieldMetadataId: 'close-date',
               },
             ],
@@ -73,7 +73,7 @@ describe('dashboardChartFilterValuesComponentFamilySelector', () => {
       {},
     );
 
-    expect(getChartFilterValues(store)).toEqual([
+    expect(getWidgetFilterValues(store)).toEqual([
       {
         pageLayoutFilterId: 'reporting-period',
         fieldMetadataId: 'close-date',
@@ -94,7 +94,7 @@ describe('dashboardChartFilterValuesComponentFamilySelector', () => {
       },
     });
 
-    expect(getChartFilterValues(store)).toEqual([
+    expect(getWidgetFilterValues(store)).toEqual([
       {
         pageLayoutFilterId: 'reporting-period',
         fieldMetadataId: 'close-date',

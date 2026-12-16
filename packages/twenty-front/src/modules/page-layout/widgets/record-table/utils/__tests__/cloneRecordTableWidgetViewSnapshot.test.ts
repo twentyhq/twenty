@@ -1,6 +1,8 @@
 import { type RecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/types/RecordTableWidgetViewSnapshot';
 import { cloneRecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/utils/cloneRecordTableWidgetViewSnapshot';
 import { ViewFilterOperand } from 'twenty-shared/types';
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { version as getUuidVersion } from 'uuid';
 import {
   ViewFilterGroupLogicalOperator,
   ViewSortDirection,
@@ -97,19 +99,23 @@ describe('cloneRecordTableWidgetViewSnapshot', () => {
     expect(clonedSnapshot.viewGroups[0].viewId).toBe(newViewId);
   });
 
-  it('should regenerate row ids so the duplicate persists without colliding with the source', () => {
+  it('should assign distinct UUIDv7s to the cloned view and all its rows', () => {
     const clonedSnapshot = cloneRecordTableWidgetViewSnapshot(sourceSnapshot);
+    const ids = [
+      clonedSnapshot.view.id,
+      ...clonedSnapshot.viewFields.map((field) => field.id),
+      ...clonedSnapshot.viewFilters.map((filter) => filter.id),
+      ...clonedSnapshot.viewSorts.map((sort) => sort.id),
+      ...clonedSnapshot.viewGroups.map((group) => group.id),
+      ...clonedSnapshot.viewFilterGroups.map((group) => group.id),
+    ];
 
-    expect(clonedSnapshot.viewFields[0].id).not.toBe('view-field-id');
-    expect(clonedSnapshot.viewFilters[0].id).not.toBe('view-filter-id');
-    expect(clonedSnapshot.viewSorts[0].id).not.toBe('view-sort-id');
-    expect(clonedSnapshot.viewGroups[0].id).not.toBe('view-group-id');
-    expect(clonedSnapshot.viewFilterGroups[0].id).not.toBe(
-      PARENT_FILTER_GROUP_ID,
-    );
-    expect(clonedSnapshot.viewFilterGroups[1].id).not.toBe(
-      CHILD_FILTER_GROUP_ID,
-    );
+    expect(new Set(ids).size).toBe(ids.length);
+
+    for (const id of ids) {
+      assertIsDefinedOrThrow(id);
+      expect(getUuidVersion(id)).toBe(7);
+    }
   });
 
   it('should re-point filter-group references to the regenerated group ids', () => {

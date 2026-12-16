@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isNonEmptyArray } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -70,7 +70,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
 
       allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
         universalFlatFieldMetadata.universalIdentifier,
-        providedFieldId ?? v4(),
+        providedFieldId ?? v7(),
       );
     }
 
@@ -82,7 +82,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
         generatedId:
           createdEntityIdByUniversalIdentifier?.[
             universalFlatObjectMetadata.universalIdentifier
-          ] ?? v4(),
+          ] ?? v7(),
         universalFlatObjectMetadata,
       });
 

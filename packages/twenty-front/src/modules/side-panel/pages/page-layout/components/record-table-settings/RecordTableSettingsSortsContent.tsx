@@ -10,7 +10,7 @@ import { useIcons } from 'twenty-ui/icon/provider';
 import { Button, type SelectOption } from 'twenty-ui/primitives/input';
 import { Select } from '@/ui/input/components/Select';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 import { ViewSortDirection } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
@@ -69,7 +69,7 @@ export const RecordTableSettingsSortsContent = ({
     }
 
     const newSort: RecordSort = {
-      id: uuidv4(),
+      id: v7(),
       fieldMetadataId: firstAvailableField,
       direction: ViewSortDirection.ASC,
     };

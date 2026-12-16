@@ -28,7 +28,7 @@ import {
 
 jest.mock('uuid', () => ({
   ...jest.requireActual('uuid'),
-  v4: jest.fn(() => 'mock-uuid'),
+  v7: jest.fn(() => 'mock-uuid'),
 }));
 
 const TAB_LIST_INSTANCE_ID = getTabListInstanceIdFromPageLayoutId(

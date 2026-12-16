@@ -1,13 +1,13 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { type DashboardChartFilterValue } from '@/page-layout/dashboard-filters/types/DashboardChartFilterValue';
+import { type DashboardWidgetFilterValue } from '@/page-layout/dashboard-filters/types/DashboardWidgetFilterValue';
 import { buildPageFilterRecordFilters, isDefined } from 'twenty-shared/utils';
 
-export const buildDashboardChartRecordFilters = ({
+export const buildDashboardWidgetRecordFilters = ({
   filterValues,
   fieldMetadataItems,
   timeZone,
 }: {
-  filterValues: DashboardChartFilterValue[];
+  filterValues: DashboardWidgetFilterValue[];
   fieldMetadataItems: Pick<
     FieldMetadataItem,
     'id' | 'type' | 'isActive' | 'options'
