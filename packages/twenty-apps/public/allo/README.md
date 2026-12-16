@@ -10,6 +10,7 @@
   teammate by email, and the call shown on the person, their company and the
   opportunities they're the point of contact for
 - **New callers added as contacts** when no one in Twenty has their number
+- **Earlier calls filed** on a person as soon as you save their number
 - **Recording, transcript and Allo's AI summary** on each recorded call, kept
   up to date when the summary is edited in Allo
 - **A connection check** that warns admins when Allo stops sending calls
