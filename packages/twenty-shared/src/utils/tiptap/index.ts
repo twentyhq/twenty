@@ -6,6 +6,7 @@ export * from './email-document-string-context';
 export * from './email-typography';
 export * from './is-canvas-theme';
 export * from './list-campaign-variables-for-fields';
+export * from './message-email-document-schema';
 export * from './parse-email-document';
 export * from './resolve-canvas-theme';
 export * from './tiptap-mark-types';

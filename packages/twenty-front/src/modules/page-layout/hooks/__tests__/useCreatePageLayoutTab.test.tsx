@@ -17,7 +17,7 @@ import {
 
 jest.mock('uuid', () => ({
   ...jest.requireActual('uuid'),
-  v4: jest.fn(),
+  v7: jest.fn(),
 }));
 
 describe('useCreatePageLayoutTab', () => {
@@ -27,7 +27,7 @@ describe('useCreatePageLayoutTab', () => {
 
   it('should create a new tab with default title', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4.mockReturnValue('mock-uuid');
+    uuidModule.v7.mockReturnValue('mock-uuid');
 
     const { result } = renderHook(
       () => ({
@@ -72,7 +72,7 @@ describe('useCreatePageLayoutTab', () => {
 
   it('should create a new tab with custom title', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4.mockReturnValue('mock-uuid');
+    uuidModule.v7.mockReturnValue('mock-uuid');
 
     const { result } = renderHook(
       () => ({
@@ -103,7 +103,7 @@ describe('useCreatePageLayoutTab', () => {
 
   it('should increment position for subsequent tabs', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4
+    uuidModule.v7
       .mockReturnValueOnce('mock-uuid-1')
       .mockReturnValueOnce('mock-uuid-2');
 
@@ -144,7 +144,7 @@ describe('useCreatePageLayoutTab', () => {
 
   it('should default icon to IconPerspective for new RECORD_PAGE tabs', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4.mockReturnValue('mock-uuid');
+    uuidModule.v7.mockReturnValue('mock-uuid');
 
     const { result } = renderHook(
       () => {
@@ -189,7 +189,7 @@ describe('useCreatePageLayoutTab', () => {
 
   it('should leave icon as null for new DASHBOARD tabs', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4.mockReturnValue('mock-uuid');
+    uuidModule.v7.mockReturnValue('mock-uuid');
 
     const { result } = renderHook(
       () => ({
@@ -218,7 +218,7 @@ describe('useCreatePageLayoutTab', () => {
 
   it('should default layoutMode to VERTICAL_LIST for record page layouts', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4.mockReturnValue('mock-uuid');
+    uuidModule.v7.mockReturnValue('mock-uuid');
 
     const { result } = renderHook(
       () => {
@@ -266,7 +266,7 @@ describe('useCreatePageLayoutTab', () => {
 
   it('should create isolated layouts for multiple tabs', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4
+    uuidModule.v7
       .mockReturnValueOnce('mock-uuid-1')
       .mockReturnValueOnce('mock-uuid-2');
 
@@ -314,7 +314,7 @@ describe('useCreatePageLayoutTab', () => {
 
   it('should set newly created tab as active', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4.mockReturnValue('mock-uuid');
+    uuidModule.v7.mockReturnValue('mock-uuid');
 
     const { result } = renderHook(
       () => {
@@ -348,7 +348,7 @@ describe('useCreatePageLayoutTab', () => {
 
   it('should handle creating tab when draft already has tabs', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4.mockReturnValue('mock-uuid-new');
+    uuidModule.v7.mockReturnValue('mock-uuid-new');
 
     const { result } = renderHook(
       () => {

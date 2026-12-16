@@ -10,7 +10,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type FormEvent, useRef } from 'react';
 import { Button, Input } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 const StyledForm = styled.form`
   display: flex;
@@ -56,7 +56,7 @@ export const DashboardFilterCreateForm = ({
 
     connectDashboardFilter({
       dropdownId,
-      filterId: v4(),
+      filterId: v7(),
       label,
       filterKind,
       fieldMetadataId,
