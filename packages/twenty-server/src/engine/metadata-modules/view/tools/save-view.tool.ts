@@ -1,6 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
-import { ViewType } from 'twenty-shared/types';
-import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
@@ -18,19 +17,12 @@ import {
 } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
+import { getViewTypeKind } from 'src/engine/metadata-modules/view/tools/utils/get-view-type-kind.util';
 import { isSaveViewInputEditableWithLayouts } from 'src/engine/metadata-modules/view/tools/utils/is-save-view-input-editable-with-layouts.util';
 import { ViewToolOutputService } from 'src/engine/metadata-modules/view/tools/services/view-tool-output.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-
-const getViewTypeKind = (type: ViewType) => {
-  if (type === ViewType.FIELDS_WIDGET) {
-    return 'fieldsWidget';
-  }
-
-  return isRecordTableWidgetViewType(type) ? 'recordTableWidget' : 'view';
-};
 
 @DefineTool({
   name: 'save_view',

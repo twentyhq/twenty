@@ -1,4 +1,4 @@
-import { isUndefined } from '@sniptt/guards';
+import { isNull, isUndefined } from '@sniptt/guards';
 import isEqual from 'lodash.isequal';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
@@ -31,7 +31,7 @@ const findCurrentEntry = ({
       )
     : undefined;
 
-// Values equal to the current view's are not changes, so a get_view result can be sent back
+// So a get_view result can be sent back with only layout settings changed
 export const isSaveViewInputEditableWithLayouts = ({
   input,
   currentView,
@@ -52,11 +52,12 @@ export const isSaveViewInputEditableWithLayouts = ({
 
     const allowedEntryKeys = WIDGET_VIEW_LAYOUTS_EDITABLE_INPUT_KEYS.get(key);
 
-    if (!isDefined(allowedEntryKeys)) {
+    if (isNull(allowedEntryKeys)) {
       return true;
     }
 
     return (
+      isDefined(allowedEntryKeys) &&
       isEntryList(value) &&
       value.every((entry) => {
         const currentEntry = findCurrentEntry({
