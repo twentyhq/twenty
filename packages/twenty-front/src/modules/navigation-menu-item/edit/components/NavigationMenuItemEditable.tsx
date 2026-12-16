@@ -55,12 +55,12 @@ const StyledVisibilityRuleIndicator = styled.div`
   align-items: center;
   bottom: ${themeCssVariables.spacing['0.5']};
   display: flex;
-  height: ${themeCssVariables.spacing[6]};
+  height: ${themeCssVariables.component.height.sm};
   justify-content: center;
   pointer-events: none;
   position: absolute;
   right: ${themeCssVariables.spacing['0.5']};
-  width: ${themeCssVariables.spacing[6]};
+  width: ${themeCssVariables.component.height.sm};
 `;
 
 type NavigationMenuItemEditableProps = {
