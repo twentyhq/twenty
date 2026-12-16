@@ -10,6 +10,7 @@ import { createRelationBetweenObjects } from 'test/integration/metadata/suites/o
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { revokeObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/revoke-object-records-permissions.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
+import { findAccessGroupPropagationProgress } from 'test/integration/metadata/suites/role/utils/find-access-group-propagation-progress.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { upsertRowLevelPermissionRules } from 'test/integration/metadata/suites/row-level-permission-predicate/utils/upsert-row-level-permission-rules.util';
 import { describePermissionTestWorkspace } from 'test/integration/permissions/utils/describe-permission-test-workspace.util';
@@ -29,7 +30,6 @@ import { v4 } from 'uuid';
 import { type RowLevelPermissionRuleInput } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/inputs/upsert-row-level-permission-rules.input';
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
-import { type AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
 import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { type RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
@@ -494,12 +494,12 @@ describePermissionTestWorkspace({
       });
       await syncAccessGroups();
 
-      const { isInProgress } =
-        await getAppProviderByClassName<AccessGroupPropagationProgressReadService>(
-          'AccessGroupPropagationProgressReadService',
-        ).findProgress(findWorkspace().workspaceId);
+      const { data } = await findAccessGroupPropagationProgress({
+        expectToFail: false,
+        token: findWorkspace().adminAccessToken,
+      });
 
-      expect(isInProgress).toBe(false);
+      expect(data.accessGroupPropagationProgress.isInProgress).toBe(false);
       expect(
         await findReadableVisibilityTierRecords(otherTeamMemberId),
       ).toEqual(['lowVisibilityTier']);

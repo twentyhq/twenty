@@ -2,6 +2,7 @@ import { revokeObjectRecordsPermissions } from 'test/integration/metadata/suites
 import { upsertRowLevelPermissionRules } from 'test/integration/metadata/suites/row-level-permission-predicate/utils/upsert-row-level-permission-rules.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
+import { findAccessGroupPropagationProgress } from 'test/integration/metadata/suites/role/utils/find-access-group-propagation-progress.util';
 import { findRoleAccessGroupCompactIds } from 'test/integration/permissions/utils/find-role-access-group-compact-ids.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { restoreWorkspaceAccessGroups } from 'test/integration/permissions/utils/restore-workspace-access-groups.util';
@@ -16,7 +17,7 @@ import { v4 } from 'uuid';
 import { type AccessGroupSyncSchedulerService } from 'src/engine/permissions/internal/access-group/services/access-group-sync-scheduler.service';
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
 import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
-import { type AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
+import { type AccessGroupPropagationProgressDTO } from 'src/engine/permissions/dtos/access-group-propagation-progress.dto';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
@@ -202,10 +203,13 @@ describe('access group sync (integration)', () => {
   });
 });
 
-const readProgress = () =>
-  getAppProviderByClassName<AccessGroupPropagationProgressReadService>(
-    'AccessGroupPropagationProgressReadService',
-  ).findProgress(SEED_APPLE_WORKSPACE_ID);
+const readProgress = async (): Promise<AccessGroupPropagationProgressDTO> => {
+  const { data } = await findAccessGroupPropagationProgress({
+    expectToFail: false,
+  });
+
+  return data.accessGroupPropagationProgress;
+};
 
 describe('access group propagation progress (integration)', () => {
   const personId = v4();
