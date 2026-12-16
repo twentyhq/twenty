@@ -7702,13 +7702,13 @@ msgstr "Tokens d'entrada"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Insert"
-msgstr ""
+msgstr "Insereix"
 
 #. js-lingui-id: R0ahHa
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Insert"
-msgstr ""
+msgstr "Insereix"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -14776,7 +14776,7 @@ msgstr "S'està aturant"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Style"
-msgstr ""
+msgstr "Estil"
 
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16598,7 +16598,7 @@ msgstr "Aquest esborrany ha estat substituït, desat o pertany a un altre xat. I
 #. js-lingui-id: saW355
 #: src/engine/core-modules/email/resolvers/email-document.resolver.ts
 msgid "This email can't be previewed."
-msgstr ""
+msgstr "No es pot previsualitzar aquest correu electrònic."
 
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts

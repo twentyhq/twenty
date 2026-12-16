@@ -7702,13 +7702,13 @@ msgstr "輸入權杖"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Insert"
-msgstr ""
+msgstr "插入"
 
 #. js-lingui-id: R0ahHa
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Insert"
-msgstr ""
+msgstr "插入"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -14776,7 +14776,7 @@ msgstr "正在停止"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Style"
-msgstr ""
+msgstr "樣式"
 
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16598,7 +16598,7 @@ msgstr "此草稿已被取代、儲存，或屬於另一個聊天。請開始新
 #. js-lingui-id: saW355
 #: src/engine/core-modules/email/resolvers/email-document.resolver.ts
 msgid "This email can't be previewed."
-msgstr ""
+msgstr "無法預覽此電子郵件。"
 
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts

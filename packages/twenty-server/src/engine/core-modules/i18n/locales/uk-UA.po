@@ -7702,13 +7702,13 @@ msgstr "Вхідні токени"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Insert"
-msgstr ""
+msgstr "Вставити"
 
 #. js-lingui-id: R0ahHa
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Insert"
-msgstr ""
+msgstr "Вставити"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -14776,7 +14776,7 @@ msgstr "Зупиняється"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Style"
-msgstr ""
+msgstr "Стиль"
 
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -16598,7 +16598,7 @@ msgstr "Цю чернетку було замінено, збережено аб
 #. js-lingui-id: saW355
 #: src/engine/core-modules/email/resolvers/email-document.resolver.ts
 msgid "This email can't be previewed."
-msgstr ""
+msgstr "Цей електронний лист не можна переглянути."
 
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts
