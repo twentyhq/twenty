@@ -13,6 +13,7 @@ import { UpdateInboxConversationChannelStateArgs } from 'src/engine/metadata-mod
 import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
 import { LegacyInboxChannelConversationIdsArgs } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-channel-conversation-ids.args';
 import { LegacyInboxChannelThreadIdsDTO } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-channel-thread-ids.dto';
+import { LegacySnoozeInboxConversationInChannelArgs } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-snooze-inbox-conversation-in-channel.args';
 import { LegacyUpdateInboxConversationChannelStateArgs } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-update-inbox-conversation-channel-state.args';
 import { InboxChannelThreadsService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-threads.service';
 import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
@@ -119,8 +120,10 @@ export class InboxChannelConversationResolver {
     deprecationReason: 'Use updateInboxConversationChannelState instead.',
   })
   snoozeAgentChatThreadInChannel(
-    @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
-    @Args('snoozedUntil', { type: () => Date }) snoozedUntil: Date,
+    @Args() {
+      threadId,
+      snoozedUntil,
+    }: LegacySnoozeInboxConversationInChannelArgs,
   ): Promise<boolean> {
     return this.updateInboxConversationChannelState({
       threadIds: [threadId],
