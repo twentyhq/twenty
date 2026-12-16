@@ -21,7 +21,7 @@ setup_and_migrate_db() {
         echo "Warning: Failed to flush cache before upgrade, but continuing startup..."
     fi
 
-    if ! yarn command:prod upgrade; then
+    if ! yarn command:prod upgrade --disable-database-pause; then
         echo "Warning: Upgrade completed with errors. Some workspaces may not be fully migrated. Check logs for details."
     fi
 
