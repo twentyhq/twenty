@@ -4,11 +4,13 @@ import {
   type ApplicationProposal,
   type ProposedToolCall,
 } from 'twenty-shared/ai';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { AiChatToolCallApprovalCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard';
 import { AiChatInstanceDecorator } from '~/testing/decorators/AiChatInstanceDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
+import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { RootDecorator } from '~/testing/decorators/RootDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 
@@ -71,6 +73,7 @@ const meta: Meta<typeof AiChatToolCallApprovalCard> = {
   component: AiChatToolCallApprovalCard,
   decorators: [
     AiChatInstanceDecorator,
+    ObjectMetadataItemsDecorator,
     RootDecorator,
     ToastDecorator,
     MemoryRouterDecorator,
@@ -264,7 +267,15 @@ export const ApprovePermissions: Story = {
         ...SLACK_APPLICATION,
         action: 'approvePermissions',
         role: {
-          recordsPermissions: { canReadAllRecords: true },
+          recordsPermissions: {
+            objects: [
+              {
+                objectUniversalIdentifier:
+                  STANDARD_OBJECTS.company.universalIdentifier,
+                canReadAllRecords: true,
+              },
+            ],
+          },
           canAccessAllTools: true,
         },
       },
@@ -277,7 +288,7 @@ export const ApprovePermissions: Story = {
       await canvas.findByText('Approve Slack permissions'),
     ).toBeVisible();
     await expect(canvas.getByText('Slack also asks to')).toBeVisible();
-    await expect(canvas.getByText('Read all records')).toBeVisible();
+    await expect(canvas.getByText('Read 1 object · Companies')).toBeVisible();
     await expect(canvas.getByText('Use all tools')).toBeVisible();
     await expect(canvas.queryByText('Slack Channels')).toBeNull();
     await expect(canvas.getByRole('button', { name: 'Approve' })).toBeEnabled();

@@ -160,7 +160,8 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     ]);
 
     const rolePermissionItems = isDefined(role)
-      ? buildPermissionSummaryFromRoleManifest(role, {
+      ? buildPermissionSummaryFromRoleManifest({
+          defaultRole: role,
           objectLabelsByUniversalIdentifier,
           appObjectUniversalIdentifiers: new Set(
             objects.map(({ universalIdentifier }) => universalIdentifier),
@@ -260,7 +261,9 @@ export const AiChatToolCallApprovalApplicationDetails = ({
               <StyledRowIcon>
                 <item.Icon size={theme.icon.size.md} aria-hidden />
               </StyledRowIcon>
-              {item.label}
+              {isDefined(item.details)
+                ? `${item.label} · ${item.details.items.join(', ')}`
+                : item.label}
             </StyledRow>
           ))}
         </StyledSection>
