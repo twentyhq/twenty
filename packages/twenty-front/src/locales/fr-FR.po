@@ -7826,11 +7826,6 @@ msgstr "Le rendu du composant a échoué."
 msgid "Component name"
 msgstr "Nom du composant"
 
-#. js-lingui-id: NXgQTE
-#: src/pages/front-components/FrontComponentPreviewPage.tsx
-msgid "Component preview"
-msgstr ""
-
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Component preview with sample data"
@@ -17597,11 +17592,6 @@ msgstr "Nombre invalide"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
 msgid "Invalid or expired code."
 msgstr "Code non valide ou expiré."
-
-#. js-lingui-id: jhMTGZ
-#: src/pages/front-components/FrontComponentPreviewPage.tsx
-msgid "Invalid preview link."
-msgstr ""
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -29175,14 +29165,8 @@ msgstr "Accès administrateur au serveur mis à jour."
 #. js-lingui-id: WJSW19
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
 msgid "Server route"
 msgstr "Route du serveur"
-
-#. js-lingui-id: 9rG25a
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
-msgid "Server URL"
-msgstr ""
 
 #. js-lingui-id: fHVf32
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationConfigTab.tsx
@@ -33383,11 +33367,6 @@ msgstr "Déclenche la fonction lorsqu'un enregistrement est modifié"
 msgid "Triggers the function with an HTTP request"
 msgstr "Déclenche la fonction avec une requête HTTP"
 
-#. js-lingui-id: uAm20p
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
-msgid "Triggers the function with an HTTP request on the Twenty server, shared by every workspace that installs the app"
-msgstr ""
-
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
@@ -34728,7 +34707,6 @@ msgstr "URL"
 
 #. js-lingui-id: UtDm3q
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr "URL copiée dans le presse-papiers"

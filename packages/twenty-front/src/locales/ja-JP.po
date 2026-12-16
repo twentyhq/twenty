@@ -7826,11 +7826,6 @@ msgstr "コンポーネントのレンダリングに失敗しました。"
 msgid "Component name"
 msgstr "コンポーネント名"
 
-#. js-lingui-id: NXgQTE
-#: src/pages/front-components/FrontComponentPreviewPage.tsx
-msgid "Component preview"
-msgstr ""
-
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Component preview with sample data"
@@ -17597,11 +17592,6 @@ msgstr "無効な数値"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
 msgid "Invalid or expired code."
 msgstr "コードが無効か、有効期限が切れています。"
-
-#. js-lingui-id: jhMTGZ
-#: src/pages/front-components/FrontComponentPreviewPage.tsx
-msgid "Invalid preview link."
-msgstr ""
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -29175,14 +29165,8 @@ msgstr "サーバー管理者アクセスを更新しました。"
 #. js-lingui-id: WJSW19
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
 msgid "Server route"
 msgstr "サーバールート"
-
-#. js-lingui-id: 9rG25a
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
-msgid "Server URL"
-msgstr ""
 
 #. js-lingui-id: fHVf32
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationConfigTab.tsx
@@ -33381,11 +33365,6 @@ msgstr "レコードが変更されたときに関数をトリガーします"
 msgid "Triggers the function with an HTTP request"
 msgstr "HTTP リクエストで関数をトリガーします"
 
-#. js-lingui-id: uAm20p
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
-msgid "Triggers the function with an HTTP request on the Twenty server, shared by every workspace that installs the app"
-msgstr ""
-
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
@@ -34726,7 +34705,6 @@ msgstr "URL"
 
 #. js-lingui-id: UtDm3q
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr "URL をクリップボードにコピーしました"

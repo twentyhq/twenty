@@ -7821,11 +7821,6 @@ msgstr "Component failed to render."
 msgid "Component name"
 msgstr "Component name"
 
-#. js-lingui-id: NXgQTE
-#: src/pages/front-components/FrontComponentPreviewPage.tsx
-msgid "Component preview"
-msgstr "Component preview"
-
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Component preview with sample data"
@@ -17592,11 +17587,6 @@ msgstr "Invalid number"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
 msgid "Invalid or expired code."
 msgstr "Invalid or expired code."
-
-#. js-lingui-id: jhMTGZ
-#: src/pages/front-components/FrontComponentPreviewPage.tsx
-msgid "Invalid preview link."
-msgstr "Invalid preview link."
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -29170,14 +29160,8 @@ msgstr "Server administrator access updated."
 #. js-lingui-id: WJSW19
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
 msgid "Server route"
 msgstr "Server route"
-
-#. js-lingui-id: 9rG25a
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
-msgid "Server URL"
-msgstr "Server URL"
 
 #. js-lingui-id: fHVf32
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationConfigTab.tsx
@@ -33378,11 +33362,6 @@ msgstr "Triggers the function when a record changes"
 msgid "Triggers the function with an HTTP request"
 msgstr "Triggers the function with an HTTP request"
 
-#. js-lingui-id: uAm20p
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
-msgid "Triggers the function with an HTTP request on the Twenty server, shared by every workspace that installs the app"
-msgstr "Triggers the function with an HTTP request on the Twenty server, shared by every workspace that installs the app"
-
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
@@ -34723,7 +34702,6 @@ msgstr "URL"
 
 #. js-lingui-id: UtDm3q
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
-#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr "URL copied to clipboard"
