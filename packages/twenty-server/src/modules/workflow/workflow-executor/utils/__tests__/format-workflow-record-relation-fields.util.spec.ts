@@ -97,4 +97,22 @@ describe('formatWorkflowRecordRelationFields', () => {
   it('leaves non-relation fields untouched', () => {
     expect(format({ title: null })).toEqual({ title: null });
   });
+
+  it('reports the join column a relation written by name was rewritten to', () => {
+    expect(
+      formatWorkflowRecordRelationFields(
+        { title: 'Follow up', assignee: { id: ASSIGNEE_ID } },
+        objectMetadataInfo,
+      ).joinColumnNamesByRelationFieldName,
+    ).toEqual({ assignee: ['assigneeId'] });
+  });
+
+  it('reports no rewrite for a join column written directly', () => {
+    expect(
+      formatWorkflowRecordRelationFields(
+        { assigneeId: ASSIGNEE_ID },
+        objectMetadataInfo,
+      ).joinColumnNamesByRelationFieldName,
+    ).toEqual({});
+  });
 });
