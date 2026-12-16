@@ -133,8 +133,14 @@ export class AlloCallChildRecordsService {
     const nodes = connection.edges.map((edge: { node: TNode }) => edge.node);
     const { hasNextPage, endCursor } = connection.pageInfo;
 
-    if (!hasNextPage || !isNonEmptyString(endCursor)) {
+    if (!hasNextPage) {
       return nodes;
+    }
+
+    if (!isNonEmptyString(endCursor)) {
+      throw new AlloSyncError({
+        message: `${collection} query has a next page but no cursor`,
+      });
     }
 
     return [

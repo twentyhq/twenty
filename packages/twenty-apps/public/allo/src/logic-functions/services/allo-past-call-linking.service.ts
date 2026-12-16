@@ -252,12 +252,17 @@ export class AlloPastCallLinkingService {
 
     const { hasNextPage, endCursor } = callParticipants.pageInfo;
 
+    if (hasNextPage && !isNonEmptyString(endCursor)) {
+      throw new AlloSyncError({
+        message: 'Call participants query has a next page but no cursor',
+      });
+    }
+
     return {
       participants: callParticipants.edges.map(
         (edge: { node: CallerParticipant }) => edge.node,
       ),
-      endCursor:
-        hasNextPage && isNonEmptyString(endCursor) ? endCursor : undefined,
+      endCursor: hasNextPage ? endCursor : undefined,
     };
   }
 
