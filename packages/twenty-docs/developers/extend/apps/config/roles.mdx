@@ -21,7 +21,7 @@ export default defineRole({
   label: 'My new role',
   description: 'A role that can be used in your workspace',
   canUpdateAllSettings: false,
-  canAccessAllAgentChatChannels: false,
+  canAccessAllInboxChannels: false,
   canBeAssignedToAgents: false,
   canBeAssignedToUsers: false,
   canBeAssignedToApiKeys: false,
@@ -44,6 +44,14 @@ export default defineRole({
   permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKSPACE_APPS],
 });
 ```
+
+Set `canAccessAllInboxChannels` to `true` to request access to every inbox channel.
+With `false` or no value, the role only has access to channels that list it.
+Every limiting role must also allow the channel.
+
+`canAccessAllAgentChatChannels` is deprecated. Use `canAccessAllInboxChannels` in new
+roles. Existing manifests still work. If both names are present, their values must
+agree. The SDK writes the older key so earlier servers can read the grant.
 
 `recordsPermissions` holds everything a role can do on records:
 
@@ -369,7 +377,8 @@ An app reads what is still waiting with its own token, through `findOneApplicati
 
 - `recordsPermissions.canReadAllRecords`, `canCreateAllRecords`, …: grants on every object.
 - `recordsPermissions.objects`: grants on one object, keyed by `objectUniversalIdentifier`, with the same `can…AllRecords` fields.
-- `canUpdateAllSettings`, `canAccessAllTools` and `canAccessAllAgentChatChannels`.
+- `canUpdateAllSettings`, `canAccessAllTools` and `canAccessAllInboxChannels`. For approval
+  events queued by earlier servers, read `canAccessAllInboxChannels ?? canAccessAllAgentChatChannels` from `approvedPermissions`.
 - `permissionFlagUniversalIdentifiers`: permission flags.
 
 Check it before a feature uses what a new version asks for, and keep the feature off until it is approved:

@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { normalizeLegacyCompliantRoleManifest } from 'twenty-shared/application';
+import {
+  normalizeLegacyCompliantRoleManifest,
+  toLegacyInboxChannelPermission,
+} from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey, SettingsPath } from 'twenty-shared/types';
 import {
@@ -137,10 +140,12 @@ export class ApplicationToolsService {
       isReviewedByTwenty: detail.isListed,
       hasMcpServers,
       role: isDefined(defaultRole)
-        ? normalizeLegacyCompliantRoleManifest({
-            role: defaultRole,
-            applicationUniversalIdentifier: universalIdentifier,
-          })
+        ? toLegacyInboxChannelPermission(
+            normalizeLegacyCompliantRoleManifest({
+              role: defaultRole,
+              applicationUniversalIdentifier: universalIdentifier,
+            }),
+          )
         : undefined,
       objects: (detail.objects ?? []).map((object) => ({
         universalIdentifier: object.universalIdentifier,

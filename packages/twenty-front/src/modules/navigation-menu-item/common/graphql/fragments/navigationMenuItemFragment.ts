@@ -18,7 +18,7 @@ export const NAVIGATION_MENU_ITEM_FRAGMENT = gql`
     icon
     color
     pageLayoutId
-    agentChatChannelId
+    inboxChannelId: agentChatChannelId
     workflowId
     agentId
     position

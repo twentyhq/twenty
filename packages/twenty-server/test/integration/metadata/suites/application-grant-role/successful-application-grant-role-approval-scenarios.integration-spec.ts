@@ -213,7 +213,7 @@ describe('Application grant approval scenarios', () => {
     expect(invoiceData.createOneResponse.id).toBeDefined();
   });
 
-  it('holds a settings switch until approved', async () => {
+  it('holds settings and all-channel access until approved', async () => {
     const { installVersion } = createApplication();
 
     const applicationId = await installVersion(
@@ -223,17 +223,23 @@ describe('Application grant approval scenarios', () => {
 
     await installVersion(
       '2.0.0',
-      requestReading([PERSON_READ], { canAccessAllTools: true }),
+      requestReading([PERSON_READ], {
+        canAccessAllTools: true,
+        canAccessAllInboxChannels: true,
+      }),
     );
 
     expect(
       await findApplicationPendingPermissions({ applicationId }),
     ).toMatchObject({
       canAccessAllTools: true,
+      canAccessAllInboxChannels: true,
+      canAccessAllAgentChatChannels: true,
     });
-    expect(
-      (await findGrantSnapshot(applicationId)).switches.canAccessAllTools,
-    ).toBe(false);
+    expect((await findGrantSnapshot(applicationId)).switches).toMatchObject({
+      canAccessAllTools: false,
+      canAccessAllAgentChatChannels: false,
+    });
 
     await approveApplicationPendingPermissions({
       applicationId,
@@ -243,9 +249,10 @@ describe('Application grant approval scenarios', () => {
     expect(await findApplicationPendingPermissions({ applicationId })).toBe(
       null,
     );
-    expect(
-      (await findGrantSnapshot(applicationId)).switches.canAccessAllTools,
-    ).toBe(true);
+    expect((await findGrantSnapshot(applicationId)).switches).toMatchObject({
+      canAccessAllTools: true,
+      canAccessAllAgentChatChannels: true,
+    });
   });
 
   it('shows what the latest of several pending upgrades asks for, and approves it', async () => {

@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON } from 'src/engine/metadata-modules/role/constants/legacy-inbox-channel-access-deprecation-reason.constant';
 
 @InputType()
 export class UpdateRolePayload {
@@ -43,6 +44,14 @@ export class UpdateRolePayload {
   @IsBoolean()
   @IsOptional()
   @Field({ nullable: true })
+  canAccessAllInboxChannels?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  @Field({
+    nullable: true,
+    deprecationReason: LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON,
+  })
   canAccessAllAgentChatChannels?: boolean;
 
   @IsBoolean()

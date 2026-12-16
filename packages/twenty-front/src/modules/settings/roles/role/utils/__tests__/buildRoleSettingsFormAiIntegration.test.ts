@@ -180,7 +180,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
   });
 
   it('should say when the role opens every inbox channel', () => {
-    const role = { canAccessAllAgentChatChannels: true };
+    const role = { canAccessAllInboxChannels: true };
 
     expect(
       buildIntegration({ role, isAiChatInboxEnabled: true }).context,

@@ -8,6 +8,7 @@ import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLo
 import { type WebhookFormMode } from '@/settings/developers/constants/WebhookFormMode';
 import { SettingsDevelopersRoleSelector } from '@/settings/developers/components/SettingsDevelopersRoleSelector';
 import { SettingsDevelopersWebhookDefaultRoleEffect } from '@/settings/developers/components/SettingsDevelopersWebhookDefaultRoleEffect';
+import { SettingsDevelopersWebhookFormAi } from '@/settings/developers/components/SettingsDevelopersWebhookFormAi';
 import { useWebhookForm } from '@/settings/developers/hooks/useWebhookForm';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { TextArea } from '@/ui/input/components/TextArea';
@@ -121,6 +122,13 @@ export const SettingsDevelopersWebhookForm = ({
               )
             }
             onSave={formConfig.handleSubmit(handleSave)}
+          />
+        }
+        floatingContent={
+          <SettingsDevelopersWebhookFormAi
+            key={webhookId}
+            isNewWebhook={isCreationMode}
+            roles={roles}
           />
         }
       >

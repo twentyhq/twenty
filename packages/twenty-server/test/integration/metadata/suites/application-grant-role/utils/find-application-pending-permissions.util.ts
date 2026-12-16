@@ -30,6 +30,7 @@ export const findApplicationPendingPermissions = async ({
         }
         canUpdateAllSettings
         canAccessAllTools
+        canAccessAllInboxChannels
         canAccessAllAgentChatChannels
         permissionFlagUniversalIdentifiers
       }

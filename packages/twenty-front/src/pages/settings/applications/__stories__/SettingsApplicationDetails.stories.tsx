@@ -21,7 +21,7 @@ import { isMicrosoftMessagingEnabledState } from '@/client-config/states/isMicro
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { isDefined } from 'twenty-shared/utils';
 import {
-  type ApplicationPendingPermissions,
+  type ApplicationPendingPermissionsFieldsFragment,
   ApplicationRegistrationSourceType,
   type FindMarketplaceAppDetailQuery,
   PermissionFlagType,
@@ -178,7 +178,7 @@ const buildApplicationHandlers = ({
   runHealthCheckOnUserPreferences?: boolean;
   marketplaceAppDetail?: FindMarketplaceAppDetailQuery['findMarketplaceAppDetail'];
   version?: string;
-  pendingPermissions?: ApplicationPendingPermissions | null;
+  pendingPermissions?: ApplicationPendingPermissionsFieldsFragment | null;
 }) => [
   graphql.query('FindOneApplication', () =>
     HttpResponse.json({
@@ -630,7 +630,7 @@ export const PendingPermissionsAwaitApproval: Story = {
           },
           canUpdateAllSettings: false,
           canAccessAllTools: true,
-          canAccessAllAgentChatChannels: false,
+          canAccessAllInboxChannels: false,
           permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
         },
       }),

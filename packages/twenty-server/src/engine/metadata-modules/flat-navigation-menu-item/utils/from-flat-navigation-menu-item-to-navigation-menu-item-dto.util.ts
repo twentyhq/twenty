@@ -27,6 +27,8 @@ export const fromFlatNavigationMenuItemToNavigationMenuItemDto = (
     icon: effectiveFlatNavigationMenuItem.icon ?? undefined,
     color: effectiveFlatNavigationMenuItem.color ?? undefined,
     pageLayoutId: effectiveFlatNavigationMenuItem.pageLayoutId ?? undefined,
+    inboxChannelId:
+      effectiveFlatNavigationMenuItem.agentChatChannelId ?? undefined,
     agentChatChannelId:
       effectiveFlatNavigationMenuItem.agentChatChannelId ?? undefined,
     nativePageKey: effectiveFlatNavigationMenuItem.nativePageKey ?? undefined,
