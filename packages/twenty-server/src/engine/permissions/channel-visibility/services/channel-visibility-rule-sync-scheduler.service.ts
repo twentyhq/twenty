@@ -17,7 +17,15 @@ export class ChannelVisibilityRuleSyncSchedulerService {
     await this.messageQueueService.add<SyncChannelVisibilityRulesJobData>(
       SYNC_CHANNEL_VISIBILITY_RULES_JOB_NAME,
       { workspaceId },
-      { isWorkspaceJob: true, workspaceId, retryLimit: 3 },
+      {
+        isWorkspaceJob: true,
+        workspaceId,
+        retryLimit: 3,
+        deduplication: {
+          id: `channel-visibility-rule-sync:${workspaceId}`,
+          keepLastIfActive: true,
+        },
+      },
     );
   }
 }

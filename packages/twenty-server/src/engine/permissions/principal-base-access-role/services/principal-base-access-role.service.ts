@@ -12,6 +12,7 @@ import {
   type BaseAccessRolePrincipal,
   type PrincipalBaseAccessRole,
 } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
+import { copyAllFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/copy-all-flat-entity-maps-or-throw.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { getMetadataRelatedMetadataNamesForValidation } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-related-metadata-names-for-validation.util';
 import {
@@ -23,14 +24,18 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-const DEPENDENCY_FLAT_ENTITY_MAPS_KEYS = [
+const DEPENDENCY_METADATA_NAMES = [
   ...new Set(
     PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES.flatMap((metadataName) => [
       metadataName,
       ...getMetadataRelatedMetadataNamesForValidation(metadataName),
     ]),
   ),
-].map(getMetadataFlatEntityMapsKey);
+];
+
+const DEPENDENCY_FLAT_ENTITY_MAPS_KEYS = DEPENDENCY_METADATA_NAMES.map(
+  getMetadataFlatEntityMapsKey,
+);
 
 @Injectable()
 export class PrincipalBaseAccessRoleService {
@@ -80,7 +85,10 @@ export class PrincipalBaseAccessRoleService {
                 workspaceCustomFlatApplication.universalIdentifier,
               now: new Date().toISOString(),
             }),
-          dependencyAllFlatEntityMaps: structuredClone(flatEntityMaps),
+          dependencyAllFlatEntityMaps: copyAllFlatEntityMapsOrThrow({
+            metadataNames: DEPENDENCY_METADATA_NAMES,
+            fromAllFlatEntityMaps: flatEntityMaps,
+          }),
           additionalCacheDataMaps: { featureFlagsMap, billingEntitlements },
         },
       );

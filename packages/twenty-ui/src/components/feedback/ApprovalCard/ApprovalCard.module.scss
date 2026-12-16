@@ -3,17 +3,22 @@
 
   background-color: var(--t-background-primary);
   color: inherit;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--approval-card-max-height, none);
   overflow: visible;
 }
 
 .layout {
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .header {
   align-items: flex-start;
   display: flex;
+  flex-shrink: 0;
   gap: var(--t-spacing-2);
   min-height: var(--t-spacing-9);
   min-width: 0;
@@ -66,7 +71,12 @@
   flex-direction: column;
   gap: var(--t-spacing-2);
   min-width: 0;
+  overflow-y: var(--approval-card-content-overflow, visible);
   padding: var(--t-spacing-3);
+
+  > * {
+    flex-shrink: 0;
+  }
 }
 
 .contentList {
@@ -81,6 +91,7 @@
 .footer {
   align-items: center;
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   gap: var(--t-spacing-2);
   justify-content: flex-end;

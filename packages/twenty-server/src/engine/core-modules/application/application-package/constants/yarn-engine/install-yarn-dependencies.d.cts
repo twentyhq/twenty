@@ -9,5 +9,6 @@ export declare const installYarnDependencies: (options: {
   yarnEngineDirectory: string;
   args: string[];
   env?: NodeJS.ProcessEnv;
+  proxyUrl?: string;
   timeout?: number;
 }) => Promise<{ stdout: string; stderr: string }>;

@@ -297,6 +297,9 @@ export default {
             "canAccessAllAgentChatChannels": [
                 1
             ],
+            "canAccessAllInboxChannels": [
+                1
+            ],
             "icon": [
                 4
             ],
@@ -1967,6 +1970,9 @@ export default {
         },
         "ApplicationPendingPermissions": {
             "canAccessAllAgentChatChannels": [
+                1
+            ],
+            "canAccessAllInboxChannels": [
                 1
             ],
             "canAccessAllTools": [
@@ -4262,6 +4268,9 @@ export default {
             "id": [
                 615
             ],
+            "inboxChannelId": [
+                615
+            ],
             "link": [
                 4
             ],
@@ -4472,6 +4481,9 @@ export default {
         },
         "CreateRoleInput": {
             "canAccessAllAgentChatChannels": [
+                1
+            ],
+            "canAccessAllInboxChannels": [
                 1
             ],
             "canAccessAllTools": [
@@ -7010,6 +7022,9 @@ export default {
             "runtime": [
                 4
             ],
+            "serverRouteTriggerSettings": [
+                375
+            ],
             "sourceHandlerPath": [
                 4
             ],
@@ -7260,6 +7275,9 @@ export default {
             ]
         },
         "MarketplaceAppRole": {
+            "canAccessAllInboxChannels": [
+                1
+            ],
             "canAccessAllTools": [
                 1
             ],
@@ -11087,6 +11105,9 @@ export default {
             "id": [
                 615
             ],
+            "inboxChannelId": [
+                615
+            ],
             "isActive": [
                 1
             ],
@@ -11662,6 +11683,12 @@ export default {
             ],
             "pageLayoutWidgetId": [
                 615
+            ],
+            "relationTargetFieldMetadataId": [
+                615
+            ],
+            "subFieldName": [
+                4
             ],
             "__typename": [
                 4
@@ -13841,6 +13868,9 @@ export default {
                 1
             ],
             "canAccessAllAgentChatChannels": [
+                1
+            ],
+            "canAccessAllInboxChannels": [
                 1
             ],
             "canAccessAllTools": [
@@ -16106,6 +16136,12 @@ export default {
             "pageLayoutWidgetId": [
                 615
             ],
+            "relationTargetFieldMetadataId": [
+                615
+            ],
+            "subFieldName": [
+                4
+            ],
             "__typename": [
                 4
             ]
@@ -16310,6 +16346,9 @@ export default {
         },
         "UpdateRolePayload": {
             "canAccessAllAgentChatChannels": [
+                1
+            ],
+            "canAccessAllInboxChannels": [
                 1
             ],
             "canAccessAllTools": [
@@ -17466,6 +17505,9 @@ export default {
                 116
             ],
             "canAccessFullAdminPanel": [
+                1
+            ],
+            "canDeleteUser": [
                 1
             ],
             "canImpersonate": [

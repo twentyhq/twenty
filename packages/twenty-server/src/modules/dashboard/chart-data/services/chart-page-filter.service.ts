@@ -179,6 +179,7 @@ export class ChartPageFilterService {
           pageLayoutFilterId,
           fieldMetadataId,
           relationTargetFieldMetadataId,
+          subFieldName,
         }) => {
           const filteredField = findFlatEntityByIdInFlatEntityMaps({
             flatEntityId: relationTargetFieldMetadataId ?? fieldMetadataId,
@@ -194,6 +195,7 @@ export class ChartPageFilterService {
               pageLayoutFilterId,
               fieldMetadataId,
               relationTargetFieldMetadataId,
+              subFieldName,
               fieldType: filteredField.type,
               optionValues: getPageFilterBindingOptionValues({
                 filteredFlatFieldMetadata: filteredField,
