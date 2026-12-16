@@ -16106,6 +16106,11 @@ msgstr "The timeline activity type override is not compatible with this event"
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "The trigger fields used by this timeline activity type are not available"
 
+#. js-lingui-id: kgwfBL
+#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
+msgid "The two settings for access to all inbox channels must agree."
+msgstr "The two settings for access to all inbox channels must agree."
+
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
