@@ -4,13 +4,15 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { NavigationMenuItemRecordIdentifierService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-record-identifier.service';
+import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
 import { MetadataShareReachService } from 'src/engine/permissions/metadata-share/services/metadata-share-reach.service';
+import { getRequiredPermissionFlagForBroadcastEntityName } from 'src/engine/subscriptions/constants/required-permission-flag-by-broadcast-entity-name.constant';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
-import { buildMetadataBroadcastEvents } from 'src/engine/subscriptions/metadata-event/utils/build-metadata-broadcast-events.util';
 import { enrichFieldMetadataEventRecord } from 'src/engine/subscriptions/metadata-event/utils/enrich-field-metadata-event-record.util';
 import { filterMorphRelationDuplicateFieldMetadataEvents } from 'src/engine/subscriptions/metadata-event/utils/filter-morph-relation-duplicate-field-metadata-events.util';
 import { getMetadataEventParentName } from 'src/engine/subscriptions/metadata-event/utils/get-metadata-event-parent-name.util';
 import { getMetadataEventVisibility } from 'src/engine/subscriptions/metadata-event/utils/get-metadata-event-visibility.util';
+import { pickBroadcastEventProperties } from 'src/engine/subscriptions/utils/pick-broadcast-event-properties.util';
 import { WorkspaceEventBroadcaster } from 'src/engine/subscriptions/workspace-event-broadcaster/workspace-event-broadcaster.service';
 
 @Injectable()
@@ -29,41 +31,45 @@ export class MetadataEventPublisher {
 
     const enrichedBatch =
       await this.enrichMetadataEventBatch(metadataEventBatch);
-
-    const eventsWithVisibility = enrichedBatch.events.map((event) => ({
-      event,
-      ...getMetadataEventVisibility(
-        event,
-        enrichedBatch.parentVisibilityByRecordId?.[event.recordId],
+    const { metadataName, workspaceId, visibilityByRecordId } = enrichedBatch;
+    const broadcastEvents = enrichedBatch.events.map((event) => ({
+      type: event.type,
+      entityName: event.metadataName,
+      recordId: event.recordId,
+      properties: pickBroadcastEventProperties({
+        entityName: event.metadataName,
+        properties: event.properties,
+      }),
+      requiredPermissionFlag: getRequiredPermissionFlagForBroadcastEntityName(
+        event.metadataName,
       ),
+      visibility:
+        visibilityByRecordId?.[event.recordId] ??
+        getMetadataEventVisibility(event),
     }));
-    const metadataIds = new Set(
-      eventsWithVisibility.flatMap(({ before, after }) =>
-        [before?.metadataId, after?.metadataId].filter(isDefined),
-      ),
+
+    const visibilityMetadataName =
+      getMetadataEventParentName(metadataName) ?? metadataName;
+    const shareableName = Object.values(ShareableMetadataName).find(
+      (name) => name === visibilityMetadataName,
     );
-    const sharedUserWorkspaceIdsByMetadataId =
-      await this.metadataShareReachService.getSharedUserWorkspaceIdsByMetadataId(
-        {
-          workspaceId: enrichedBatch.workspaceId,
-          metadataName:
-            getMetadataEventParentName(enrichedBatch.metadataName) ??
-            enrichedBatch.metadataName,
-          metadataIds,
-        },
-      );
+    const getSharedMetadataIds =
+      isDefined(shareableName) &&
+      broadcastEvents.some(
+        ({ visibility }) =>
+          isDefined(visibility.before) || isDefined(visibility.after),
+      )
+        ? await this.metadataShareReachService.buildSharedMetadataIdsLookup({
+            workspaceId,
+            metadataName: shareableName,
+          })
+        : undefined;
 
     await this.workspaceEventBroadcaster.broadcast({
-      workspaceId: enrichedBatch.workspaceId,
+      workspaceId,
       updatedCollectionHash: enrichedBatch.updatedCollectionHash,
-      events: eventsWithVisibility.flatMap(({ event, before, after }) =>
-        buildMetadataBroadcastEvents({
-          event,
-          before,
-          after,
-          sharedUserWorkspaceIdsByMetadataId,
-        }),
-      ),
+      events: broadcastEvents,
+      getSharedMetadataIds,
     });
   }
 

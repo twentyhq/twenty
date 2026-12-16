@@ -2,18 +2,15 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { type AllMetadataName } from 'twenty-shared/metadata';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { type FlatMetadataShare } from 'src/engine/core-modules/metadata-share/types/flat-metadata-share.type';
 import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
-import { ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
+import { type ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
 import { findFlatMetadataSharesForUserWorkspace } from 'src/engine/permissions/metadata-share/utils/find-flat-metadata-shares-for-user-workspace.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -36,18 +33,16 @@ export class MetadataShareReachService {
     privatableEntities: TPrivatableEntity[];
   }): Promise<{ visible: TPrivatableEntity[]; hidden: TPrivatableEntity[] }> {
     const authContext = workspaceAuthContextStorage.getStore();
+    let sharedMetadataIds: Set<string> | undefined;
 
-    const flatMetadataSharesOfCaller =
-      await this.findFlatMetadataSharesOfCaller({ workspaceId, authContext });
+    if (isDefined(authContext) && isUserAuthContext(authContext)) {
+      const getSharedMetadataIds = await this.buildSharedMetadataIdsLookup({
+        workspaceId,
+        metadataName,
+      });
 
-    const metadataIdsSharedWithCaller = new Set(
-      flatMetadataSharesOfCaller
-        .filter(
-          (flatMetadataShare) =>
-            flatMetadataShare.metadataName === metadataName,
-        )
-        .map(({ metadataId }) => metadataId),
-    );
+      sharedMetadataIds = getSharedMetadataIds?.(authContext.userWorkspaceId);
+    }
 
     const visible: TPrivatableEntity[] = [];
     const hidden: TPrivatableEntity[] = [];
@@ -55,7 +50,7 @@ export class MetadataShareReachService {
     for (const privatableEntity of privatableEntities) {
       if (
         isPrivatableEntityVisibleToCaller({ privatableEntity, authContext }) ||
-        metadataIdsSharedWithCaller.has(privatableEntity.id)
+        sharedMetadataIds?.has(privatableEntity.id)
       ) {
         visible.push(privatableEntity);
       } else {
@@ -66,99 +61,13 @@ export class MetadataShareReachService {
     return { visible, hidden };
   }
 
-  async getSharedUserWorkspaceIdsByMetadataId({
+  async buildSharedMetadataIdsLookup({
     workspaceId,
     metadataName,
-    metadataIds,
   }: {
     workspaceId: string;
-    metadataName: AllMetadataName;
-    metadataIds: Set<string>;
-  }): Promise<Map<string, Set<string>>> {
-    const readersByMetadataId = new Map<string, Set<string>>();
-
-    if (
-      metadataIds.size === 0 ||
-      !Object.values<string>(ShareableMetadataName).includes(metadataName)
-    ) {
-      return readersByMetadataId;
-    }
-
-    const shareMaps = await this.getShareMapsIfEnabled(workspaceId);
-
-    if (!isDefined(shareMaps)) {
-      return readersByMetadataId;
-    }
-
-    const { flatMetadataShareMaps, userWorkspaceRoleMap } = shareMaps;
-    const metadataIdsByRoleId: Record<string, string[]> = {};
-    const addReader = (metadataId: string, userWorkspaceId: string) => {
-      const readers = readersByMetadataId.get(metadataId) ?? new Set<string>();
-
-      readers.add(userWorkspaceId);
-      readersByMetadataId.set(metadataId, readers);
-    };
-
-    for (const share of Object.values(flatMetadataShareMaps.byId)) {
-      if (
-        share?.metadataName !== metadataName ||
-        !metadataIds.has(share.metadataId)
-      ) {
-        continue;
-      }
-
-      if (isDefined(share.sharedWithUserWorkspaceId)) {
-        addReader(share.metadataId, share.sharedWithUserWorkspaceId);
-      }
-
-      if (isDefined(share.sharedWithRoleId)) {
-        (metadataIdsByRoleId[share.sharedWithRoleId] ??= []).push(
-          share.metadataId,
-        );
-      }
-    }
-
-    if (Object.keys(metadataIdsByRoleId).length === 0) {
-      return readersByMetadataId;
-    }
-
-    for (const [userWorkspaceId, roleIds] of Object.entries(
-      userWorkspaceRoleMap,
-    )) {
-      for (const metadataId of roleIds.flatMap(
-        (roleId) => metadataIdsByRoleId[roleId] ?? [],
-      )) {
-        addReader(metadataId, userWorkspaceId);
-      }
-    }
-
-    return readersByMetadataId;
-  }
-
-  private async findFlatMetadataSharesOfCaller({
-    workspaceId,
-    authContext,
-  }: {
-    workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
-  }): Promise<FlatMetadataShare[]> {
-    if (!isDefined(authContext) || !isUserAuthContext(authContext)) {
-      return [];
-    }
-
-    const shareMaps = await this.getShareMapsIfEnabled(workspaceId);
-
-    if (!isDefined(shareMaps)) {
-      return [];
-    }
-
-    return findFlatMetadataSharesForUserWorkspace({
-      userWorkspaceId: authContext.userWorkspaceId,
-      ...shareMaps,
-    });
-  }
-
-  private async getShareMapsIfEnabled(workspaceId: string) {
+    metadataName: ShareableMetadataName;
+  }) {
     if (
       !(await this.featureFlagService.isFeatureEnabled(
         FeatureFlagKey.IS_METADATA_SHARING_ENABLED,
@@ -168,9 +77,19 @@ export class MetadataShareReachService {
       return undefined;
     }
 
-    return this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatMetadataShareMaps',
-      'userWorkspaceRoleMap',
-    ]);
+    const shareMaps = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['flatMetadataShareMaps', 'userWorkspaceRoleMap'],
+    );
+
+    return (userWorkspaceId: string) =>
+      new Set(
+        findFlatMetadataSharesForUserWorkspace({
+          userWorkspaceId,
+          ...shareMaps,
+        })
+          .filter((share) => share.metadataName === metadataName)
+          .map(({ metadataId }) => metadataId),
+      );
   }
 }

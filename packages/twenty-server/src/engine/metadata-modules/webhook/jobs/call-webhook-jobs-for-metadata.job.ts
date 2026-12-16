@@ -60,7 +60,7 @@ export class CallWebhookJobsForMetadataJob {
       .map((event) =>
         getWorkspaceVisibleMetadataEvent(
           event,
-          metadataEventBatch.parentVisibilityByRecordId?.[event.recordId],
+          metadataEventBatch.visibilityByRecordId?.[event.recordId],
         ),
       )
       .filter(isDefined);

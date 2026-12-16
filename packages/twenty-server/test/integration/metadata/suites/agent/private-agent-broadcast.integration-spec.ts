@@ -10,6 +10,8 @@ import {
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type MetadataEventEmitter } from 'src/engine/subscriptions/metadata-event/metadata-event-emitter';
+import { getMetadataEventForUser } from 'src/engine/subscriptions/metadata-event/utils/get-metadata-event-for-user.util';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
 describe('private agent broadcast (integration)', () => {
   let emitter: MetadataEventEmitter;
@@ -65,23 +67,18 @@ describe('private agent broadcast (integration)', () => {
     });
     await emitter.drain();
 
-    const ownerUserWorkspaceIds = findWorkspaceBroadcastEventOrThrow({
+    const event = findWorkspaceBroadcastEventOrThrow({
       broadcastSpy,
       entityName: 'agent',
       recordId: agentId,
       type: 'updated',
-    }).recipientUserWorkspaceIds;
-    const deletedEvent = findWorkspaceBroadcastEventOrThrow({
-      broadcastSpy,
-      entityName: 'agent',
-      recordId: agentId,
-      type: 'deleted',
     });
+    const { JANE, PHIL } = USER_WORKSPACE_DATA_SEED_IDS;
+    const owner = getMetadataEventForUser({ event, userWorkspaceId: JANE });
+    const guest = getMetadataEventForUser({ event, userWorkspaceId: PHIL });
 
-    expect(ownerUserWorkspaceIds).toHaveLength(1);
-    expect(deletedEvent.recipientUserWorkspaceIds).toBeUndefined();
-    expect(deletedEvent.excludedUserWorkspaceIds).toEqual(
-      ownerUserWorkspaceIds,
-    );
+    expect(owner?.type).toBe('updated');
+    expect(guest).toMatchObject({ type: 'deleted', recordId: agentId });
+    expect(guest?.properties).toEqual({});
   });
 });

@@ -255,12 +255,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     });
 
     const runStart = performance.now();
-    const {
-      hasSchemaMetadataChanged,
-      metadataEvents,
-      initialFlatEntityMaps,
-      allFlatEntityMaps,
-    } = await this.workspaceMigrationRunnerService.run({
+    const runResult = await this.workspaceMigrationRunnerService.run({
       workspaceId: args.workspaceId,
       workspaceMigration,
       shouldDeferActions,
@@ -273,16 +268,14 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     );
 
     this.metadataEventEmitter.emitMetadataEvents({
-      metadataEvents,
-      initialFlatEntityMaps,
-      allFlatEntityMaps,
+      ...runResult,
       workspaceId: args.workspaceId,
     });
 
     return {
       status: 'success',
       workspaceMigration,
-      hasSchemaMetadataChanged,
+      hasSchemaMetadataChanged: runResult.hasSchemaMetadataChanged,
     };
   }
 

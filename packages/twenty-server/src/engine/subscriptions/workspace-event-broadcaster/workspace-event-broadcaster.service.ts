@@ -7,6 +7,7 @@ import { type PermissionFlagType } from 'twenty-shared/constants';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { resolveUserWorkspaceIdsWithPermissionFlag } from 'src/engine/permissions/role/utils/resolve-user-workspace-ids-with-permission-flag.util';
 import { EventStreamService } from 'src/engine/subscriptions/event-stream.service';
+import { getMetadataEventForUser } from 'src/engine/subscriptions/metadata-event/utils/get-metadata-event-for-user.util';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { type EventStreamData } from 'src/engine/subscriptions/types/event-stream-data.type';
 import { type EventStreamPayload } from 'src/engine/subscriptions/types/event-stream-payload.type';
@@ -31,10 +32,12 @@ export class WorkspaceEventBroadcaster {
   async broadcast({
     workspaceId,
     events,
+    getSharedMetadataIds,
     updatedCollectionHash,
   }: {
     workspaceId: string;
     events: WorkspaceBroadcastEvent[];
+    getSharedMetadataIds?: (userWorkspaceId: string) => Set<string>;
     updatedCollectionHash?: string;
   }): Promise<void> {
     if (events.length === 0) {
@@ -50,8 +53,12 @@ export class WorkspaceEventBroadcaster {
     await this.publishToActiveStreams(workspaceId, (streamData) => {
       const streamUserWorkspaceId = streamData.authContext.userWorkspaceId;
 
+      const sharedMetadataIds = isDefined(streamUserWorkspaceId)
+        ? getSharedMetadataIds?.(streamUserWorkspaceId)
+        : undefined;
+
       const metadataEventsForStream = events
-        .filter((event) => {
+        .map((event) => {
           if (isDefined(event.requiredPermissionFlag)) {
             const isStreamAllowed =
               isStreamScopedToItsUser(streamData) &&
@@ -62,29 +69,17 @@ export class WorkspaceEventBroadcaster {
                 false);
 
             if (!isStreamAllowed) {
-              return false;
+              return undefined;
             }
           }
 
-          // Events without recipientUserWorkspaceIds are workspace-wide; delivered
-          // to every stream. Events with the field are user-scoped; only delivered
-          // to streams whose authContext.userWorkspaceId is in the list.
-          if (
-            isDefined(streamUserWorkspaceId) &&
-            event.excludedUserWorkspaceIds?.includes(streamUserWorkspaceId)
-          ) {
-            return false;
-          }
-
-          if (!isDefined(event.recipientUserWorkspaceIds)) {
-            return true;
-          }
-
-          return (
-            isDefined(streamUserWorkspaceId) &&
-            event.recipientUserWorkspaceIds.includes(streamUserWorkspaceId)
-          );
+          return getMetadataEventForUser({
+            event,
+            userWorkspaceId: streamUserWorkspaceId,
+            sharedMetadataIds,
+          });
         })
+        .filter(isDefined)
         .map((event) => ({
           metadataName: event.entityName,
           type: event.type,

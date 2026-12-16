@@ -9,7 +9,8 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { computeMetadataEventName } from 'src/engine/subscriptions/metadata-event/utils/compute-metadata-event-name.util';
-import { getParentVisibilityByRecordId } from 'src/engine/subscriptions/metadata-event/utils/get-parent-visibility-by-record-id.util';
+import { getMetadataEventParentName } from 'src/engine/subscriptions/metadata-event/utils/get-metadata-event-parent-name.util';
+import { getMetadataEventVisibility } from 'src/engine/subscriptions/metadata-event/utils/get-metadata-event-visibility.util';
 import {
   AllMetadataEventName,
   AllMetadataEventType,
@@ -61,25 +62,29 @@ export class MetadataEventEmitter {
     const grouped = this.groupByMetadataNameAndAction(metadataEvents);
 
     for (const { eventName, events, metadataName, type } of grouped.values()) {
-      if (metadataEvents.length === 0) {
-        continue;
-      }
-
       const metadataEventBatch: MetadataEventBatch = {
         name: eventName,
         workspaceId,
         metadataName,
         type,
         events,
-        parentVisibilityByRecordId: getParentVisibilityByRecordId({
-          metadataName,
-          events,
-          before: initialFlatEntityMaps,
-          after: allFlatEntityMaps,
-        }),
         userId,
         apiKeyId,
       };
+
+      if (isDefined(getMetadataEventParentName(metadataName))) {
+        const maps = {
+          before: initialFlatEntityMaps,
+          after: allFlatEntityMaps,
+        };
+
+        metadataEventBatch.visibilityByRecordId = Object.fromEntries(
+          events.map((event) => [
+            event.recordId,
+            getMetadataEventVisibility(event, maps),
+          ]),
+        );
+      }
 
       const pendingEvent = this.eventEmitter
         .emitAsync(eventName, metadataEventBatch)
