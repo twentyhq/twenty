@@ -47,7 +47,7 @@ export const DeleteAccount = () => {
   const [deleteUserFromWorkspace] = useMutation(DeleteUserWorkspaceDocument);
   const currentUser = useAtomStateValue(currentUserState);
   const userEmail = currentUser?.email;
-  const canDeleteAccount = currentUser?.canDeleteAccount !== false;
+  const canDeleteAccount = currentUser?.canDeleteAccount === true;
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const currentWorkspaceMemberId = currentWorkspaceMember?.id;
   const { signOut } = useAuth();
