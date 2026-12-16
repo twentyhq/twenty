@@ -36059,7 +36059,7 @@ msgstr "Què s'ha de classificar?"
 #. js-lingui-id: 0pCmeE
 #: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "What should change on this field?"
-msgstr ""
+msgstr "Què hauria de canviar en aquest camp?"
 
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -36225,7 +36225,7 @@ msgstr "A quina conversa amb el destinatari escriu aquest pas"
 #. js-lingui-id: lYKLiI
 #: src/modules/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration.ts
 msgid "Which query should be faster?"
-msgstr ""
+msgstr "Quina consulta hauria de ser més ràpida?"
 
 #. js-lingui-id: ruTIpV
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts

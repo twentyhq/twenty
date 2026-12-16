@@ -36059,7 +36059,7 @@ msgstr "Šta treba klasifikovati?"
 #. js-lingui-id: 0pCmeE
 #: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "What should change on this field?"
-msgstr ""
+msgstr "Šta bi trebalo promeniti u ovom polju?"
 
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -36225,7 +36225,7 @@ msgstr "U koji razgovor sa primaocem ovaj korak upisuje"
 #. js-lingui-id: lYKLiI
 #: src/modules/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration.ts
 msgid "Which query should be faster?"
-msgstr ""
+msgstr "Koji upit bi trebalo da bude brži?"
 
 #. js-lingui-id: ruTIpV
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts

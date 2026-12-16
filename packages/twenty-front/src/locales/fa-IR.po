@@ -36059,7 +36059,7 @@ msgstr "چه چیزی باید طبقه‌بندی شود؟"
 #. js-lingui-id: 0pCmeE
 #: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "What should change on this field?"
-msgstr ""
+msgstr "چه چیزی باید در این فیلد تغییر کند؟"
 
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -36225,7 +36225,7 @@ msgstr "این گام در کدام گفتگو با گیرنده می‌نویس
 #. js-lingui-id: lYKLiI
 #: src/modules/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration.ts
 msgid "Which query should be faster?"
-msgstr ""
+msgstr "کدام پرس‌وجو باید سریع‌تر باشد؟"
 
 #. js-lingui-id: ruTIpV
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
