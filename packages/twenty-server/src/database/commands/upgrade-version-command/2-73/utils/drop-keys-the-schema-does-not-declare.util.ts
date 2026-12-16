@@ -1,5 +1,5 @@
 import { isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
-import { type z } from 'zod';
+import { z } from 'zod';
 
 // Removing a key can let the parse reach deeper objects it gave up on, so parse again until nothing is left
 const MAXIMUM_PASS_COUNT = 10;
@@ -50,13 +50,13 @@ export const dropKeysTheSchemaDoesNotDeclare = ({
   schema,
 }: {
   value: unknown;
-  schema: z.ZodType;
+  schema: z.core.$ZodType;
 }): { value: unknown; droppedKeyPaths: string[] } => {
   let cleanedValue = value;
   const droppedKeyPaths: string[] = [];
 
   for (let pass = 0; pass < MAXIMUM_PASS_COUNT; pass++) {
-    const parseResult = schema.safeParse(cleanedValue);
+    const parseResult = z.safeParse(schema, cleanedValue);
 
     const unrecognizedKeyIssues = parseResult.success
       ? []

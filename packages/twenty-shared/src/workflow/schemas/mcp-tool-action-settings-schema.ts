@@ -4,7 +4,7 @@ import { expectedOutputSchemaShape } from './expected-output-schema-shape';
 
 export const workflowMcpToolActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.strictObject({
+    input: z.object({
       mcpServerId: z.string(),
       toolName: z.string(),
       toolInput: z.record(z.string(), z.any()),

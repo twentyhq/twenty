@@ -4,7 +4,7 @@ import { objectRecordSchema } from './object-record-schema';
 
 export const workflowUpdateRecordActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.strictObject({
+    input: z.object({
       objectName: z.string(),
       objectRecord: objectRecordSchema,
       objectRecordId: z.string(),

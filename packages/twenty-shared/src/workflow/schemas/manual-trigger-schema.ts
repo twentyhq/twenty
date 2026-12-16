@@ -4,7 +4,7 @@ import { baseTriggerSchema } from './base-trigger-schema';
 export const workflowManualTriggerSchema = baseTriggerSchema
   .extend({
     type: z.literal('MANUAL'),
-    settings: z.strictObject({
+    settings: z.object({
       objectType: z.string().optional(),
       outputSchema: z
         .looseObject({})
@@ -15,15 +15,15 @@ export const workflowManualTriggerSchema = baseTriggerSchema
       isPinned: z.boolean().optional(),
       availability: z
         .discriminatedUnion('type', [
-          z.strictObject({
+          z.object({
             type: z.literal('GLOBAL'),
             locations: z.array(z.string()).optional(),
           }),
-          z.strictObject({
+          z.object({
             type: z.literal('SINGLE_RECORD'),
             objectNameSingular: z.string(),
           }),
-          z.strictObject({
+          z.object({
             type: z.literal('BULK_RECORDS'),
             objectNameSingular: z.string(),
           }),

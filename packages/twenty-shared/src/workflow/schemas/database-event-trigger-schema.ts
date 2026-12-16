@@ -6,7 +6,7 @@ import { stepFilterSchema } from './step-filter-schema';
 export const workflowDatabaseEventTriggerSchema = baseTriggerSchema
   .extend({
     type: z.literal('DATABASE_EVENT'),
-    settings: z.strictObject({
+    settings: z.object({
       eventName: z
         .string()
         .regex(
@@ -25,7 +25,7 @@ export const workflowDatabaseEventTriggerSchema = baseTriggerSchema
       objectType: z.string().optional(),
       fields: z.array(z.string()).optional().nullable(),
       filter: z
-        .strictObject({
+        .object({
           stepFilterGroups: z.array(stepFilterGroupSchema),
           stepFilters: z.array(stepFilterSchema),
         })

@@ -11,12 +11,12 @@ export const workflowPickRecordStrategySchema = z.enum([
 export const workflowPickRecordActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
     input: z
-      .strictObject({
+      .object({
         objectName: z.string(),
         strategy: workflowPickRecordStrategySchema,
         recordIds: z.array(z.string()),
         loadBalance: z
-          .strictObject({
+          .object({
             objectNameSingular: z.string(),
             fieldName: z.string(),
           })

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { STEP_RETRY_DELAYS_MS } from '@/workflow/constants/StepRetryDelaysMs';
 
-export const baseWorkflowActionSettingsSchema = z.strictObject({
+export const baseWorkflowActionSettingsSchema = z.object({
   input: z
     .looseObject({})
     .describe(
@@ -13,8 +13,8 @@ export const baseWorkflowActionSettingsSchema = z.strictObject({
     .describe(
       'Schema defining the output data structure. This data can be referenced in subsequent steps using {{stepId.fieldName}}.',
     ),
-  errorHandlingOptions: z.strictObject({
-    retryOnFailure: z.strictObject({
+  errorHandlingOptions: z.object({
+    retryOnFailure: z.object({
       value: z.preprocess(
         (value) => (typeof value === 'boolean' ? Number(value) : value),
         z
@@ -27,7 +27,7 @@ export const baseWorkflowActionSettingsSchema = z.strictObject({
           ),
       ),
     }),
-    continueOnFailure: z.strictObject({
+    continueOnFailure: z.object({
       value: z
         .boolean()
         .describe('Whether to continue to the next step if this action fails.'),

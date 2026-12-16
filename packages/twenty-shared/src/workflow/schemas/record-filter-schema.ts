@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ViewFilterOperand } from '../../types/ViewFilterOperand';
 
-export const recordFilterSchema = z.strictObject({
+export const recordFilterSchema = z.object({
   id: z.string().optional(),
   fieldMetadataId: z.string(),
   operand: z.enum(ViewFilterOperand),

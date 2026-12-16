@@ -55,13 +55,19 @@ const normalizeNode = ({
 const toJsonValue = ({
   triggers,
   steps,
-}: StoredWorkflowVersionDefinition): unknown =>
-  JSON.parse(
+}: StoredWorkflowVersionDefinition): unknown => {
+  const stored: StoredWorkflowVersionDefinition = JSON.parse(
+    JSON.stringify({ triggers: triggers ?? null, steps: steps ?? null }),
+    (key, value) => (key === '__typename' ? undefined : value),
+  );
+
+  return JSON.parse(
     JSON.stringify({
-      triggers: triggers?.map(normalizeNode) ?? null,
-      steps: steps?.map(normalizeNode) ?? null,
+      triggers: stored.triggers?.map(normalizeNode) ?? null,
+      steps: stored.steps?.map(normalizeNode) ?? null,
     }),
   );
+};
 
 export const isSameWorkflowVersionDefinition = ({
   left,

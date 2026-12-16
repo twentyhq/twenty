@@ -6,7 +6,7 @@ import { stepFilterSchema } from './step-filter-schema';
 export const workflowFilterActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
     input: z
-      .strictObject({
+      .object({
         stepFilterGroups: z.array(stepFilterGroupSchema),
         stepFilters: z.array(stepFilterSchema),
       })

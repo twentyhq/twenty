@@ -2,12 +2,12 @@ import { z } from 'zod';
 
 import { isValidAgentResponseSchemaPropertyKey } from '@/ai/utils/is-valid-agent-response-schema-property-key.util';
 
-const agentResponseSchemaSchema = z.strictObject({
+const agentResponseSchemaSchema = z.object({
   type: z.literal('object'),
   properties: z
     .record(
       z.string(),
-      z.strictObject({
+      z.object({
         type: z.enum(['string', 'number', 'boolean']),
         description: z.string().optional(),
       }),
@@ -25,9 +25,6 @@ const agentResponseSchemaSchema = z.strictObject({
 });
 
 export const agentResponseFormatSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('text') }),
-  z.strictObject({
-    type: z.literal('json'),
-    schema: agentResponseSchemaSchema,
-  }),
+  z.object({ type: z.literal('text') }),
+  z.object({ type: z.literal('json'), schema: agentResponseSchemaSchema }),
 ]);

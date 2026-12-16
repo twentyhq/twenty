@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const baseTriggerSchema = z.strictObject({
+export const baseTriggerSchema = z.object({
   universalIdentifier: z
     .string()
     .optional()
@@ -19,7 +19,7 @@ export const baseTriggerSchema = z.strictObject({
       'Type of trigger. DATABASE_EVENT for record changes, MANUAL for user-initiated, CRON for scheduled, WEBHOOK for external calls, APP_EVENT for an event emitted by an installed app.',
     ),
   position: z
-    .strictObject({ x: z.number(), y: z.number() })
+    .object({ x: z.number(), y: z.number() })
     .optional()
     .nullable()
     .describe(

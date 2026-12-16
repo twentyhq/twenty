@@ -5,7 +5,7 @@ import { baseWorkflowActionSettingsSchema } from './base-workflow-action-setting
 import { expectedOutputSchemaShape } from './expected-output-schema-shape';
 
 // Kept unrefined so application manifests can omit and extend it
-export const workflowCodeActionInputSchema = z.strictObject({
+export const workflowCodeActionInputSchema = z.object({
   code: z
     .string()
     .max(CODE_STEP_SOURCE_MAX_LENGTH)

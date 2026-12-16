@@ -3,7 +3,7 @@ import { baseWorkflowActionSettingsSchema } from './base-workflow-action-setting
 
 export const workflowWaitForEventActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.strictObject({
+    input: z.object({
       eventName: z
         .string()
         .describe(
@@ -24,7 +24,7 @@ export const workflowWaitForEventActionSettingsSchema =
           'For update events, only resume when one of these fields changed.',
         ),
       timeout: z
-        .strictObject({
+        .object({
           days: z.union([z.number().min(0), z.string()]).optional(),
           hours: z.union([z.number().min(0), z.string()]).optional(),
           minutes: z.union([z.number().min(0), z.string()]).optional(),

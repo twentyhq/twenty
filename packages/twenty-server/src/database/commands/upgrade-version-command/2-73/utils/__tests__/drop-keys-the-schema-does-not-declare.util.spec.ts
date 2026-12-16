@@ -5,8 +5,11 @@ import {
 import { z } from 'zod';
 
 import { dropKeysTheSchemaDoesNotDeclare } from 'src/database/commands/upgrade-version-command/2-73/utils/drop-keys-the-schema-does-not-declare.util';
+import { toSchemaRefusingUndeclaredKeys } from 'src/database/commands/upgrade-version-command/2-73/utils/to-schema-refusing-undeclared-keys.util';
 
-const STEPS_SCHEMA = z.array(workflowActionSchema);
+const STEPS_SCHEMA = toSchemaRefusingUndeclaredKeys(
+  z.array(workflowActionSchema),
+);
 
 const buildFindRecordsStep = (extra: Record<string, unknown> = {}) => ({
   id: '5d6c3a7e-2b1f-4c8a-9e0d-1f2a3b4c5d6e',
@@ -64,7 +67,7 @@ describe('dropKeysTheSchemaDoesNotDeclare', () => {
         '0.settings.input.filter.recordFilters.0.displayValue',
       ]),
     );
-    expect(STEPS_SCHEMA.safeParse(value).success).toBe(true);
+    expect(z.safeParse(STEPS_SCHEMA, value).success).toBe(true);
     expect(steps[0]).toHaveProperty('__typename');
   });
 
@@ -99,7 +102,7 @@ describe('dropKeysTheSchemaDoesNotDeclare', () => {
 
     const { value, droppedKeyPaths } = dropKeysTheSchemaDoesNotDeclare({
       value: triggers,
-      schema: z.array(workflowTriggerSchema),
+      schema: toSchemaRefusingUndeclaredKeys(z.array(workflowTriggerSchema)),
     });
 
     expect(droppedKeyPaths).toEqual([]);
