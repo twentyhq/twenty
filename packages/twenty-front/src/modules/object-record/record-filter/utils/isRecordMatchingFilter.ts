@@ -51,8 +51,8 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { computePossibleMorphGqlFieldForFieldName } from '@/object-record/cache/utils/computePossibleMorphGqlFieldForFieldName';
 import { isObjectRecordConnection } from '@/object-record/cache/utils/isObjectRecordConnection';
+import { canRelationStillMatchFilter } from '@/object-record/record-filter/utils/canRelationStillMatchFilter';
 import { isMatchingFieldReferenceFilter } from '@/object-record/record-filter/utils/isMatchingFieldReferenceFilter';
-import { doesJoinColumnRuleOutRelationMatch } from '@/object-record/record-filter/utils/doesJoinColumnRuleOutRelationMatch';
 
 const isLeafFilter = (
   filter: RecordGqlOperationFilter,
@@ -167,7 +167,7 @@ const isRecordMatchingNestedRelationFilter = ({
   }
 
   if (!isObject(relationRecord)) {
-    const joinColumnRulesOutMatch = doesJoinColumnRuleOutRelationMatch({
+    const relationCouldStillMatch = canRelationStillMatchFilter({
       joinColumnValue,
       relatedRecordIdFilter: hasNonEmptyRelatedRecordIdFilter(nestedFilter)
         ? nestedFilter.id
@@ -175,7 +175,7 @@ const isRecordMatchingNestedRelationFilter = ({
     });
 
     return (
-      !joinColumnRulesOutMatch &&
+      relationCouldStillMatch &&
       shouldAllowUnloadedRelationsToMatch !== isWithinNegatedFilter
     );
   }

@@ -2,7 +2,7 @@ import { isNull } from '@sniptt/guards';
 import { type UUIDFilter } from 'twenty-shared/types';
 import { isDefined, isMatchingUUIDFilter } from 'twenty-shared/utils';
 
-export const doesJoinColumnRuleOutRelationMatch = ({
+export const canRelationStillMatchFilter = ({
   joinColumnValue,
   relatedRecordIdFilter,
 }: {
@@ -10,14 +10,14 @@ export const doesJoinColumnRuleOutRelationMatch = ({
   relatedRecordIdFilter: UUIDFilter | undefined;
 }): boolean => {
   if (isNull(joinColumnValue)) {
-    return true;
-  }
-
-  if (!isDefined(joinColumnValue) || !isDefined(relatedRecordIdFilter)) {
     return false;
   }
 
-  return !isMatchingUUIDFilter({
+  if (!isDefined(joinColumnValue) || !isDefined(relatedRecordIdFilter)) {
+    return true;
+  }
+
+  return isMatchingUUIDFilter({
     uuidFilter: relatedRecordIdFilter,
     value: joinColumnValue,
   });
