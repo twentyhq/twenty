@@ -2,7 +2,6 @@ const MAX_CAUSE_DEPTH = 3;
 const MAX_ERROR_DESCRIPTION_LENGTH = 500;
 const CAUSE_SEPARATOR = '; caused by ';
 
-// AggregateError (ECONNREFUSED on a dual-stack host) has an empty message and keeps its reasons in errors.
 const getNextCause = (error) =>
   error.cause ?? (Array.isArray(error.errors) ? error.errors[0] : undefined);
 
@@ -52,7 +51,6 @@ export const describeErrorWithCauses = (error) => {
   }
 };
 
-// Runtimes only report name, message and stack, so fetch failures would read as a bare "fetch failed".
 export const appendCausesToErrorMessage = (error) => {
   if (!(error instanceof Error)) {
     return error;
@@ -66,9 +64,7 @@ export const appendCausesToErrorMessage = (error) => {
         CAUSE_SEPARATOR,
       );
     }
-  } catch {
-    // A frozen error or a throwing getter keeps the original message.
-  }
+  } catch {}
 
   return error;
 };

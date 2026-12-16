@@ -75,14 +75,12 @@ const removeHopByHopHeaders = (rawHeaders) =>
 const isRefusedByOutboundHostGuard = (error) =>
   error?.code === OUTBOUND_HOST_NOT_ALLOWED_ERROR_CODE;
 
-// The client only gets a status code, so the reason goes to the run's logs. Never log the URL or headers.
 const logUnreachableTarget = ({ authority, isThroughEgressProxy, error }) =>
   // oxlint-disable-next-line no-console
   console.error(
     `Egress relay could not reach ${isThroughEgressProxy ? `the egress proxy for ${authority}` : authority}: ${describeErrorWithCauses(error)}`,
   );
 
-// The proxy's refusal carries no reason, and fetch reports its status without the host.
 const logProxyRefusal = ({ authority, upstreamSocket }) => {
   let received = '';
 

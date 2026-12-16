@@ -4,7 +4,6 @@ import { type AddressInfo, createServer } from 'net';
 import { isNonEmptyString } from '@sniptt/guards';
 import { getContainerRuntimeClient } from 'testcontainers';
 
-// What the egress proxy answers a CONNECT to a host the run's token does not allow.
 const HOST_NOT_ALLOWED_RESPONSE =
   'HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n';
 
@@ -44,7 +43,6 @@ export const startRefusingEgressProxy = async (): Promise<{
   await once(server, 'listening');
 
   return {
-    // Functions run in containers, so they reach this process at the Docker host's address.
     url: `http://${await getDockerHostAddress()}:${(server.address() as AddressInfo).port}`,
     stop: async () => {
       server.close();

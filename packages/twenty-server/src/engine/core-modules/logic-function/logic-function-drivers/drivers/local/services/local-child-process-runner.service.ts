@@ -113,7 +113,7 @@ export class LocalChildProcessRunnerService {
     }
 
     const runnerPath = join(dir, '__runner.cjs');
-    // The child may only read its own directory, so the executor modules travel with the runner.
+    // The child may only read its own directory, so the guard travels with the runner.
     const outboundHostGuardPath = join(dir, '__outbound-host-guard.mjs');
     const errorCausesPath = join(dir, '__error-causes.mjs');
 
