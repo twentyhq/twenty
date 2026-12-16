@@ -94,7 +94,7 @@ export const checkCreditsBeforeRecallBotJoin = async ({
     return { status: 'allowed' };
   }
 
-  if (!(await cancelRecallBotBeforeJoin(externalBotId))) {
+  if (!(await cancelRecallBotBeforeJoinOrThrow(externalBotId))) {
     return { status: 'skipped', reason: 'bot has already joined' };
   }
 
@@ -139,7 +139,7 @@ const cancelRecordingOfRemovedCalendarEvent = async ({
     };
   }
 
-  if (!(await cancelRecallBotBeforeJoin(externalBotId))) {
+  if (!(await cancelRecallBotBeforeJoinOrThrow(externalBotId))) {
     return { status: 'skipped', reason: 'bot has already joined' };
   }
 
@@ -153,7 +153,7 @@ const cancelRecordingOfRemovedCalendarEvent = async ({
 };
 
 // Delete only, never eject: Recall refuses the delete once the bot has joined, so a late job cannot cut a call.
-const cancelRecallBotBeforeJoin = async (
+const cancelRecallBotBeforeJoinOrThrow = async (
   externalBotId: string,
 ): Promise<boolean> => {
   const cancelResult = await cancelRecallBot({ externalBotId });

@@ -1,3 +1,4 @@
+import { isUndefined } from '@sniptt/guards';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CAMERA_TILE_FONT_ASSET_PATH } from 'src/logic-functions/constants/camera-tile-asset-paths';
@@ -102,7 +103,7 @@ class FakeCoreApiClient {
       const isMatch =
         filter.id.eq === this.callRecording.id &&
         filter.status.in.includes(this.callRecording.status) &&
-        (filter.externalBotId === undefined ||
+        (isUndefined(filter.externalBotId) ||
           filter.externalBotId.eq === this.callRecording.externalBotId);
 
       if (isMatch) {
