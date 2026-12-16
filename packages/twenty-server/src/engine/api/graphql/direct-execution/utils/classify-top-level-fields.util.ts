@@ -1,6 +1,6 @@
 import { type FieldNode } from 'graphql';
 
-const INTROSPECTION_FIELD_NAMES = new Set(['__schema', '__type']);
+import { isIntrospectionTopLevelField } from 'src/engine/api/graphql/direct-execution/utils/is-introspection-top-level-field.util';
 
 type TopLevelFieldsClassification = {
   hasIntrospectionFields: boolean;
@@ -17,7 +17,7 @@ export const classifyTopLevelFields = (
   let hasCoreFields = false;
 
   for (const field of topLevelFields) {
-    if (INTROSPECTION_FIELD_NAMES.has(field.name.value)) {
+    if (isIntrospectionTopLevelField(field)) {
       hasIntrospectionFields = true;
     } else if (workspaceResolverNames.has(field.name.value)) {
       hasWorkspaceFields = true;
