@@ -36,9 +36,10 @@ export const Display: Story = {
     nextLabel: { control: false },
     'aria-label': { control: false },
   },
-  render: ({ disabled, positionPlacement }) => (
+  render: ({ disabled, positionPlacement, isCompact }) => (
     <CountPagerExample
       disabled={disabled}
+      isCompact={isCompact}
       positionPlacement={positionPlacement}
     />
   ),
@@ -47,7 +48,9 @@ export const Display: Story = {
 const PAGER_EXAMPLES: {
   label: string;
   props: Pick<CountPagerProps, 'index' | 'count' | 'positionText'> &
-    Partial<Pick<CountPagerProps, 'disabled' | 'positionPlacement'>>;
+    Partial<
+      Pick<CountPagerProps, 'disabled' | 'isCompact' | 'positionPlacement'>
+    >;
 }[] = [
   {
     label: 'First item',
@@ -72,6 +75,10 @@ const PAGER_EXAMPLES: {
       positionPlacement: 'start',
     },
   },
+  {
+    label: 'Compact',
+    props: { index: 1, count: 5, positionText: '2/5', isCompact: true },
+  },
 ];
 
 export const Catalog: Story = {
@@ -90,6 +97,7 @@ export const Catalog: Story = {
             count={props.count}
             positionText={props.positionText}
             disabled={props.disabled}
+            isCompact={props.isCompact}
             positionPlacement={props.positionPlacement}
             style={{ width: 200 }}
           />

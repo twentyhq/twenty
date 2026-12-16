@@ -2,11 +2,33 @@ import { clsx } from 'clsx';
 
 import { Card } from '@ui/primitives/surfaces/Card/Card';
 import { isRenderableSlot } from '@ui/utilities/internal/isRenderableSlot';
+import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './ApprovalCard.module.scss';
+import { ApprovalCardHeightLimit } from './internal/ApprovalCardHeightLimit';
 import { type ApprovalCardProps } from './types/ApprovalCardProps';
 
-export const ApprovalCard = ({
+const observeContentOverflow = (content: HTMLDivElement | null) => {
+  if (!isDefined(content) || !isDefined(globalThis.ResizeObserver)) {
+    return;
+  }
+
+  const updateKeyboardAccess = () => {
+    if (content.scrollHeight > content.clientHeight) {
+      content.tabIndex = 0;
+    } else {
+      content.removeAttribute('tabindex');
+    }
+  };
+  const observer = new ResizeObserver(updateKeyboardAccess);
+
+  updateKeyboardAccess();
+  observer.observe(content);
+
+  return () => observer.disconnect();
+};
+
+const ApprovalCardComponent = ({
   title,
   icon,
   contentVariant = 'boxed',
@@ -23,6 +45,7 @@ export const ApprovalCard = ({
   const renderContent = () => {
     return (
       <div
+        ref={observeContentOverflow}
         className={clsx(
           styles.content,
           contentVariant === 'list' && styles.contentList,
@@ -62,3 +85,7 @@ export const ApprovalCard = ({
     </Card.Root>
   );
 };
+
+export const ApprovalCard = Object.assign(ApprovalCardComponent, {
+  HeightLimit: ApprovalCardHeightLimit,
+});
