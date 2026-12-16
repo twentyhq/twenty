@@ -4,7 +4,9 @@ import { useDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { computeRecordGqlOperationFilter } from 'twenty-shared/utils';
 
-export const useDashboardWidgetRecordGqlOperationFilter = (widgetId: string) => {
+export const useDashboardWidgetRecordGqlOperationFilter = (
+  widgetId: string,
+) => {
   const flattenedFieldMetadataItems = useAtomStateValue(
     flattenedFieldMetadataItemsSelector,
   );
