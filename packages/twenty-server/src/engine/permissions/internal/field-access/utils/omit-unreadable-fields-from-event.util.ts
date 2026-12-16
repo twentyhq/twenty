@@ -3,14 +3,12 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/row-access-policy.type';
-import { type FieldsHiddenOnMatchingRecords } from 'src/engine/permissions/internal/field-access/types/fields-hidden-on-matching-records.type';
-import { composeRecordFieldMetadataIds } from 'src/engine/permissions/internal/field-access/utils/compose-record-field-metadata-ids.util';
-import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
+import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { type UnreadableFieldsOnMatchingRecords } from 'src/engine/permissions/internal/field-access/types/unreadable-fields-on-matching-records.type';
+import { findUnreadableFieldMetadataIdsOnRecords } from 'src/engine/permissions/internal/field-access/utils/find-unreadable-field-metadata-ids-on-records.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { filterFieldNamesInEventProperties } from 'src/engine/permissions/utils/filter-field-names-in-event-properties.util';
 import { getFieldNamesInEventProperties } from 'src/engine/permissions/utils/get-field-names-in-event-properties.util';
-import { omitRestrictedFieldsFromTimelineActivityEvent } from 'src/modules/timeline/utils/omit-restricted-fields-from-timeline-activity-event.util';
 
 const omitFieldNamesFromEvent = <TEvent extends ObjectRecordEvent>({
   event,
@@ -41,31 +39,30 @@ export const omitUnreadableFieldsFromEvent = <
   event,
   objectMetadata,
   recordsPermissions,
-  recordReadRestrictions,
   metadataMaps,
-  fieldsHiddenOnMatchingRecords,
+  unreadableFieldsOnMatchingRecords,
 }: {
   event: TEvent;
   objectMetadata: FlatObjectMetadata;
   recordsPermissions: Pick<RoleRecordsPermissions, 'objects'>;
-  recordReadRestrictions: RecordReadRestrictions;
   metadataMaps: PermissionsMetadataMaps;
-  fieldsHiddenOnMatchingRecords: FieldsHiddenOnMatchingRecords[];
+  unreadableFieldsOnMatchingRecords: UnreadableFieldsOnMatchingRecords[];
 }): TEvent => {
   const { properties } = event;
   const unreadableFieldNames = new Set(
     [
-      ...composeRecordFieldMetadataIds({
+      ...findUnreadableFieldMetadataIdsOnRecords({
         flatObjectMetadata: objectMetadata,
         flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
-        objectFieldMetadataIds:
+        flatFieldMetadataOptionMaps: metadataMaps.flatFieldMetadataOptionMaps,
+        objectUnreadableFieldMetadataIds:
           recordsPermissions.objects[objectMetadata.id]?.unreadableFields ?? [],
         // A record leaving an RLS rule still shows unreadable values in its before state
         records: [
           'before' in properties ? properties.before : undefined,
           'after' in properties ? properties.after : undefined,
         ].filter(isDefined),
-        fieldsHiddenOnMatchingRecords,
+        unreadableFieldsOnMatchingRecords,
       }),
     ].flatMap((fieldMetadataId) => {
       const flatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
@@ -78,19 +75,8 @@ export const omitUnreadableFieldsFromEvent = <
         : [];
     }),
   );
-  const eventWithoutUnreadableFields = omitFieldNamesFromEvent({
+  return omitFieldNamesFromEvent({
     event,
     fieldNames: unreadableFieldNames,
-  });
-
-  if (objectMetadata.nameSingular !== 'timelineActivity') {
-    return eventWithoutUnreadableFields;
-  }
-
-  return omitRestrictedFieldsFromTimelineActivityEvent({
-    event: eventWithoutUnreadableFields,
-    recordReadRestrictions,
-    flatObjectMetadataMaps: metadataMaps.flatObjectMetadataMaps,
-    flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
   });
 };

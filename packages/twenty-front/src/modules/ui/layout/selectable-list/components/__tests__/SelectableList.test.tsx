@@ -8,6 +8,7 @@ import { SelectableList } from '@/ui/layout/selectable-list/components/Selectabl
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useSelectableListNativeItemRef } from '@/ui/layout/selectable-list/hooks/useSelectableListNativeItemRef';
 import { isSelectedItemIdComponentFamilyState } from '@/ui/layout/selectable-list/states/isSelectedItemIdComponentFamilyState';
+import { type SelectableListPreselection } from '@/ui/layout/selectable-list/types/SelectableListPreselection';
 import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
@@ -49,11 +50,11 @@ const TestItem = ({
 
 const TestMenu = ({
   onEnter,
-  preselect,
+  preselection,
   onAction,
 }: {
   onEnter: (label: string) => void;
-  preselect?: boolean;
+  preselection?: SelectableListPreselection;
   onAction?: (label: string) => void;
 }) => {
   const [search, setSearch] = useState('');
@@ -65,7 +66,7 @@ const TestMenu = ({
       selectableListInstanceId={FOCUS_ID}
       focusId={FOCUS_ID}
       selectableItemIdArray={items}
-      shouldPreselectFirstItem={preselect}
+      preselection={preselection}
     >
       <input
         aria-label="Search"
@@ -86,10 +87,10 @@ const TestMenu = ({
 };
 
 const renderMenu = ({
-  preselect,
+  preselection,
   onAction,
 }: {
-  preselect?: boolean;
+  preselection?: SelectableListPreselection;
   onAction?: (label: string) => void;
 } = {}) => {
   const store = createStore();
@@ -110,7 +111,11 @@ const renderMenu = ({
   const renderResult = render(
     <StrictMode>
       <Provider store={store}>
-        <TestMenu onEnter={onEnter} preselect={preselect} onAction={onAction} />
+        <TestMenu
+          onEnter={onEnter}
+          preselection={preselection}
+          onAction={onAction}
+        />
       </Provider>
     </StrictMode>,
   );
@@ -193,10 +198,19 @@ describe('SelectableList preselection', () => {
   });
 
   it('supports opting out of preselection', async () => {
-    const { user, onEnter } = renderMenu({ preselect: false });
+    const { user, onEnter } = renderMenu({ preselection: 'none' });
     await user.keyboard('{Enter}');
     expect(onEnter).not.toHaveBeenCalled();
     await user.keyboard('{ArrowDown}{Enter}');
     expect(onEnter).toHaveBeenCalledWith('Alpha');
+  });
+
+  it('preselects the given item instead of the first item', async () => {
+    const { user, onEnter } = renderMenu({ preselection: { itemId: 'Beta' } });
+    expect(
+      screen.getByRole('button', { name: 'Beta', pressed: true }),
+    ).toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(onEnter).toHaveBeenCalledWith('Beta');
   });
 });

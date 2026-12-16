@@ -1,9 +1,9 @@
 import { type FrontComponentHostCommunicationApi } from '@/types/FrontComponentHostCommunicationApi';
-import { type FrontComponentThread } from '@/types/FrontComponentThread';
+import { type FrontComponentRuntimeThread } from '@/types/FrontComponentRuntimeThread';
 import { useEffect } from 'react';
 
 type FrontComponentUpdateHostCommunicationApiEffectProps = {
-  thread: FrontComponentThread;
+  thread: FrontComponentRuntimeThread;
   frontComponentHostCommunicationApi: FrontComponentHostCommunicationApi;
 };
 

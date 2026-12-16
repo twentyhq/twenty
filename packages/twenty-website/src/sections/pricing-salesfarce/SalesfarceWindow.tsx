@@ -9,7 +9,14 @@ import { useRef } from 'react';
 
 import { getMessageDescriptorSource } from '@/platform/i18n/get-message-descriptor-source';
 import { useAnimatedNumber } from '@/platform/motion';
-import { color, fontFamily, fontSize, mediaUp, spacing } from '@/tokens';
+import {
+  color,
+  fontFamily,
+  fontSize,
+  mediaUp,
+  spacing,
+  DURATION,
+} from '@/tokens';
 import { SALESFARCE_SCENE } from '@/tokens/feature-scenes/salesfarce-scene';
 import { ExternalLink } from '@/ui';
 
@@ -440,8 +447,8 @@ const CheckboxFace = styled.span`
   transform: scale(1);
   transform-origin: center;
   transition:
-    transform 140ms ease-out,
-    background-color 140ms ease-out;
+    transform ${DURATION.xxs} ease-out,
+    background-color ${DURATION.xxs} ease-out;
   user-select: none;
   width: ${spacing(5.5)};
 

@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SliderReference from '/snippets/ui/generated/input/slider.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يدعم `Slider` رقمًا واحدًا أو مصفوفة من الأرقام لنطاق. أنشئ التسمية والمسار والمؤشر والمقابض داخله `Root`.
 
 <StoryEmbed storyId="ui-input-slider--display" title="مثال على شريط التمرير" height={120} />
 
-## استخدام
+## استخدام {#usage}
 
-### حالة غير متحكم بها
+### حالة غير متحكم بها {#uncontrolled-state}
 
 استخدم `defaultValue` لتعيين مستوى الصوت الأولي. يتولى شريط التمرير التغييرات اللاحقة.
 
@@ -43,13 +43,13 @@ export const VolumeSlider = () => (
 );
 ```
 
-## خيارات مرئية
+## خيارات مرئية {#visual-choices}
 
 قارن بين ألوان التمييز والنجاح عند القيم الدنيا والوسطى والقصوى وقيم التعطيل. تظل أشرطة التمرير المفعّلة تفاعلية.
 
 <StoryEmbed storyId="ui-input-slider--catalog" title="خيارات مرئية لشريط التمرير" height={340} />
 
-## البنية التشريحية العربية
+## البنية التشريحية العربية {#anatomy}
 
 ضع المسار والمقابض داخل `Slider.Control`، الذي يتعامل مع تفاعل المؤشر. تُظهر هذه الشجرة شريط تمرير بمقبض واحد.
 
@@ -75,7 +75,7 @@ Slider.Root
 
 للنطاق، أضف مقبضًا لكل قيمة مع `index` المطابق لها واسم مميز يمكن الوصول إليه. تبقى التسميات والمخرجات الرقمية خارج `Control`، كي لا تصبح جزءًا من المنطقة القابلة للسحب.
 
-## حالة متحكم بها
+## حالة متحكم بها {#controlled-state}
 
 مرر `value` وحدّثه باستخدام `onValueChange` لتتولى التحكم في مستوى الصوت نفسه ضمن حالة React. تتلقى دالة الاستدعاء القيمة التالية وتفاصيل الحدث.
 
@@ -112,7 +112,7 @@ export const VolumeSlider = () => {
 
 تتضمن تفاصيل التغيير `event` المصدر، و`reason` التفاعل، و`activeThumbIndex`، و`cancel()`. تستخدم تفاصيل الالتزام عقد الأحداث العام لـ Base UI ولا تتضمن إلغاء التغيير. لا يتم الالتزام بالتغيير المُلغى.
 
-## النطاق
+## النطاق {#range}
 
 ```tsx
 import { Slider } from 'twenty-ui/primitives/input';
@@ -141,7 +141,7 @@ export const PriceRange = () => (
 
 للتحكم في نطاق، خزّن المصفوفة في حالة React ومررها عبر `value` و`onValueChange`، تمامًا كما في القيمة المفردة.
 
-## لوحة المفاتيح والمظهر
+## لوحة المفاتيح والمظهر {#keyboard-and-appearance}
 
 تضبط مفاتيح الأسهم مقبضًا محددًا بخطوة واحدة. ينقل مفتاحا Home وEnd المقبض نحو الحدود مع مراعاة قيود النطاق. يغيّر `orientation="vertical"` التخطيط واتجاه لوحة المفاتيح. استخدم `disabled` على `Root` لمنع التغييرات.
 
@@ -159,7 +159,7 @@ export const PriceRange = () => (
   ([mui/base-ui#6000](https://github.com/mui/base-ui/pull/6000)).
 </Note>
 
-## التكامل والأنواع الأصلية
+## التكامل والأنواع الأصلية {#native-integration-and-types}
 
 يستنتج `Slider.Root` رقماً أو مصفوفة أرقام للقراءة فقط من `value` أو `defaultValue`، مع الاحتفاظ بهذا النوع في كلا الاستدعاين. يقبل `SliderRootProps` كليهما افتراضياً؛ استخدم `SliderRootProps\<number>` للمساعدات ذات القيمة الواحدة أو `SliderRootProps\<readonly number[]>` للمساعدات الخاصة بالنطاق.
 
@@ -167,7 +167,7 @@ export const PriceRange = () => (
 
 تستهدف المراجع عناصر div لـ Root وControl وTrack وIndicator وThumb وLabel، وعنصر output لـ Value. يستهدف مرجع Thumb مقبضه المرئي؛ وينتمي اسمه المتاح وقيمة النموذج الأصلية الخاصة به إلى إدخال النطاق المتداخل. استخدم `name` و`form` على Root للإرسال الأصلي، مع إدخال واحد لكل قيمة نطاق.
 
-## الإزاحة
+## الإزاحة {#props}
 
 يُنشأ المرجع من أنواع المكونات العامة. تُقبل أيضًا السمات الأصلية، بما في ذلك الأسماء التي يمكن الوصول إليها ومعالجات الأحداث، على الأجزاء التي تعرض عناصر.
 

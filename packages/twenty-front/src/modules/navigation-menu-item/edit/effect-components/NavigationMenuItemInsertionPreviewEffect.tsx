@@ -1,13 +1,14 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 import { navigationMenuItemInsertionPreviewState } from '@/navigation-menu-item/common/states/navigationMenuItemInsertionPreviewState';
 import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';
+import { useAnimateNavigationMenuRowsChange } from '@/navigation-menu-item/edit/animation/hooks/useAnimateNavigationMenuRowsChange';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
 type NavigationMenuItemInsertionPreviewEffectProps = {
   dropdownId: string;
   section: NavigationMenuItemSection;
-  folderId: string | null;
+  parentId: string | null;
   index: number;
 };
 
@@ -16,20 +17,24 @@ type NavigationMenuItemInsertionPreviewEffectProps = {
 export const NavigationMenuItemInsertionPreviewEffect = ({
   dropdownId,
   section,
-  folderId,
+  parentId,
   index,
 }: NavigationMenuItemInsertionPreviewEffectProps) => {
   const setNavigationMenuItemInsertionPreview = useSetAtomState(
     navigationMenuItemInsertionPreviewState,
   );
+  const { animateNavigationMenuRowsChange } =
+    useAnimateNavigationMenuRowsChange(section);
 
-  useEffect(() => {
-    setNavigationMenuItemInsertionPreview({
-      dropdownId,
-      section,
-      folderId,
-      index,
-    });
+  useLayoutEffect(() => {
+    animateNavigationMenuRowsChange(() =>
+      setNavigationMenuItemInsertionPreview({
+        dropdownId,
+        section,
+        parentId,
+        index,
+      }),
+    );
 
     return () =>
       setNavigationMenuItemInsertionPreview((preview) =>
@@ -38,9 +43,10 @@ export const NavigationMenuItemInsertionPreviewEffect = ({
   }, [
     dropdownId,
     section,
-    folderId,
+    parentId,
     index,
     setNavigationMenuItemInsertionPreview,
+    animateNavigationMenuRowsChange,
   ]);
 
   return <></>;

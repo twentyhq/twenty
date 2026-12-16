@@ -8,10 +8,13 @@ export const NAVIGATION_MENU_ITEM_FRAGMENT = gql`
     targetRecordId
     targetObjectMetadataId
     viewId
-    folderId
+    parentId
     name
     link
     nativePageKey
+    builtInSectionKey
+    visibleItemLimit
+    conditionalAvailability
     icon
     color
     pageLayoutId
@@ -20,6 +23,8 @@ export const NAVIGATION_MENU_ITEM_FRAGMENT = gql`
     agentId
     position
     applicationId
+    universalIdentifier
+    isActive
     createdAt
     updatedAt
   }

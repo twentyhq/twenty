@@ -2,6 +2,7 @@ import {
   type WorkflowDraftEmailAction,
   type WorkflowSendEmailAction,
 } from '@/workflow/types/Workflow';
+import { serializePlainTextAsAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/serializePlainTextAsAdvancedTextEditorDocument';
 import { WorkflowEditActionEmailBase } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { HttpResponse, graphql } from 'msw';
@@ -13,6 +14,7 @@ import { WorkflowStepActionDrawerDecorator } from '~/testing/decorators/Workflow
 import { WorkflowStepDecorator } from '~/testing/decorators/WorkflowStepDecorator';
 import { WorkspaceDecorator } from '~/testing/decorators/WorkspaceDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedApolloClient } from '~/testing/mockedApolloClient';
 import { mockedUserData } from '~/testing/mock-data/users';
 import { getWorkflowNodeIdMock } from '~/testing/mock-data/workflow';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -86,7 +88,9 @@ const CONFIGURED_SEND_EMAIL_ACTION: WorkflowSendEmailAction = {
         bcc: '',
       },
       subject: 'Welcome to Twenty!',
-      body: 'Dear Tim,\n\nWelcome to Twenty! We are excited to have you on board.\n\nBest regards,\nThe Team',
+      body: serializePlainTextAsAdvancedTextEditorDocument(
+        'Dear Tim,\n\nWelcome to Twenty! We are excited to have you on board.\n\nBest regards,\nThe Team',
+      ),
       files: [],
       inReplyTo: '',
     },
@@ -157,7 +161,7 @@ const VARIABLE_SENDER_SEND_EMAIL_ACTION: WorkflowSendEmailAction = {
         bcc: '',
       },
       subject: 'Welcome to Twenty!',
-      body: 'Hello',
+      body: serializePlainTextAsAdvancedTextEditorDocument('Hello'),
       files: [],
       inReplyTo: '',
     },
@@ -187,7 +191,7 @@ const VARIABLE_SENDER_DRAFT_EMAIL_ACTION: WorkflowDraftEmailAction = {
         bcc: '',
       },
       subject: 'Welcome to Twenty!',
-      body: 'Hello',
+      body: serializePlainTextAsAdvancedTextEditorDocument('Hello'),
       files: [],
       inReplyTo: '',
     },
@@ -203,35 +207,44 @@ const VARIABLE_SENDER_DRAFT_EMAIL_ACTION: WorkflowDraftEmailAction = {
   },
 };
 
+const buildMswHandlers = (myConnectedAccounts: object[]) => [
+  ...graphqlMocks.handlers,
+  graphql.query('MyConnectedAccounts', () => {
+    return HttpResponse.json({
+      data: {
+        myConnectedAccounts,
+      },
+    });
+  }),
+  graphql.query('WorkflowStepConnectedAccountHandle', () => {
+    return HttpResponse.json({
+      data: {
+        workflowStepConnectedAccountHandle: null,
+      },
+    });
+  }),
+  graphql.query('MyMessageChannels', () => {
+    return HttpResponse.json({
+      data: {
+        myMessageChannels: [],
+      },
+    });
+  }),
+  graphql.query('MyCalendarChannels', () => {
+    return HttpResponse.json({
+      data: {
+        myCalendarChannels: [],
+      },
+    });
+  }),
+];
+
 const meta: Meta<typeof WorkflowEditActionEmailBase> = {
   title: 'Modules/Workflow/Actions/Email/EditAction',
   component: WorkflowEditActionEmailBase,
   parameters: {
     msw: {
-      handlers: [
-        ...graphqlMocks.handlers,
-        graphql.query('MyConnectedAccounts', () => {
-          return HttpResponse.json({
-            data: {
-              myConnectedAccounts: mockedConnectedAccounts,
-            },
-          });
-        }),
-        graphql.query('MyMessageChannels', () => {
-          return HttpResponse.json({
-            data: {
-              myMessageChannels: [],
-            },
-          });
-        }),
-        graphql.query('MyCalendarChannels', () => {
-          return HttpResponse.json({
-            data: {
-              myCalendarChannels: [],
-            },
-          });
-        }),
-      ],
+      handlers: buildMswHandlers(mockedConnectedAccounts),
     },
   },
   args: {
@@ -341,6 +354,42 @@ export const WithoutConnectedAccountsPermission: Story = {
     await userEvent.click(accountAlias);
 
     expect(await canvas.findByText('sales@apple.dev')).toBeVisible();
+  },
+};
+
+export const DisconnectedSender: Story = {
+  args: {
+    action: CONFIGURED_SEND_EMAIL_ACTION,
+    actionOptions: {
+      onActionUpdate: fn(),
+    },
+  },
+  beforeEach: () => {
+    mockedApolloClient.cache.evict({ fieldName: 'myConnectedAccounts' });
+
+    return () => {
+      mockedApolloClient.cache.evict({ fieldName: 'myConnectedAccounts' });
+    };
+  },
+  parameters: {
+    msw: {
+      handlers: buildMswHandlers(
+        mockedConnectedAccounts.map((connectedAccount) => ({
+          ...connectedAccount,
+          archivedAt: '2026-12-01T00:00:00.000Z',
+        })),
+      ),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByText('This account is disconnected.'),
+    ).toBeVisible();
+    expect(
+      await canvas.findByRole('button', { name: 'Reconnect' }),
+    ).toBeVisible();
   },
 };
 

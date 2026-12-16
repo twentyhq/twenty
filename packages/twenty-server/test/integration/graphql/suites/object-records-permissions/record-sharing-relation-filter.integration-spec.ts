@@ -17,7 +17,7 @@ import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-m
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
-import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
+import { setObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/set-object-records-permissions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
@@ -46,19 +46,14 @@ describe('Relation filters through an object reached only by shares', () => {
   let memberRoleId: string;
 
   const setMemberObjectAccess = (canAccessObject: boolean) =>
-    upsertObjectPermissions({
-      expectToFail: false,
-      input: {
-        roleId: memberRoleId,
-        objectPermissions: [
-          {
-            objectMetadataId,
-            canReadObjectRecords: canAccessObject,
-            canUpdateObjectRecords: canAccessObject,
-            canSoftDeleteObjectRecords: canAccessObject,
-            canDestroyObjectRecords: canAccessObject,
-          },
-        ],
+    setObjectRecordsPermissions({
+      roleId: memberRoleId,
+      objectPermission: {
+        objectMetadataId,
+        canReadObjectRecords: canAccessObject,
+        canUpdateObjectRecords: canAccessObject,
+        canSoftDeleteObjectRecords: canAccessObject,
+        canDestroyObjectRecords: canAccessObject,
       },
     });
 

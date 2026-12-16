@@ -5,13 +5,13 @@ description: Guida completa passo per passo all'importazione di aziende in Twent
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Questa guida ti accompagna nell'importazione delle tue aziende in Twenty. **Le aziende dovrebbero essere importate per prime** perché Persone e Opportunità si collegano alle Aziende.
 
-## Prima di Iniziare
+## Prima di Iniziare {#before-you-start}
 
-### Lista di controllo dei prerequisiti
+### Lista di controllo dei prerequisiti {#prerequisites-checklist}
 
 <Check>
 Il file è in formato CSV, XLSX o XLS
@@ -33,32 +33,28 @@ Tutti i campi personalizzati esistono in **Impostazioni → Modello dati**
 Hai bisogno di importare più di 10.000 aziende? Suddividi in più file oppure usa l'[importazione tramite API](/it/user-guide/data-migration/how-tos/import-data-via-api).
 </Note>
 
-## Passo 1: Prepara i dati delle tue Aziende
+## Passo 1: Prepara i dati delle tue Aziende {#step-1-prepare-your-company-data}
 
-### Campi obbligatori e consigliati
+### Campi obbligatori e consigliati {#required-and-recommended-fields}
 
-| Campo                    | Obbligatorio? | Formato              | Note                           |
-| ------------------------ | ------------- | -------------------- | ------------------------------ |
-| **Name**                 | Consigliato   | Testo                | Nome visualizzato dell'azienda |
-| **Dominio**              | Consigliato   | `https://domain.com` | Identificatore univoco         |
-| **Indirizzo**            | Facoltativo   | Più colonne          | Vedi sotto                     |
-| **Dipendenti**           | Facoltativo   | Numero               | Numero di dipendenti           |
-| **Campi personalizzati** | Facoltativo   | Varia                | Deve esistere nel Modello dati |
+| Campo                    | Obbligatorio? | Formato      | Note                           |
+| ------------------------ | ------------- | ------------ | ------------------------------ |
+| **Name**                 | Consigliato   | Testo        | Nome visualizzato dell'azienda |
+| **Dominio**              | Consigliato   | `domain.com` | Identificatore univoco         |
+| **Indirizzo**            | Facoltativo   | Più colonne  | Vedi sotto                     |
+| **Dipendenti**           | Facoltativo   | Numero       | Numero di dipendenti           |
+| **Campi personalizzati** | Facoltativo   | Varia        | Deve esistere nel Modello dati |
 
-### Formato del dominio
+### Formato del dominio {#domain-format}
 
-<Warning>
-**Usa il formato `https://domain.com` per i domini.**
-
-Questo corrisponde al formato usato quando le Aziende vengono create automaticamente dalla sincronizzazione di email/calendario, evitando duplicati in seguito.
-</Warning>
+Il campo **Nome Dominio** memorizza solo il dominio: `https://www.acme.com` viene importato come `acme.com`.
 
 **Colonne del dominio:**
 
-* **Domain / Domain Label**: `acme.com`
-* **Domain / Domain URL**: `https://acme.com`
+* **Domain Name / Link URL**: `acme.com`
+* **Nome Dominio / Etichetta Collegamento** (opzionale)
 
-### Formato dell'indirizzo
+### Formato dell'indirizzo {#address-format}
 
 L'indirizzo è un campo annidato con più colonne:
 
@@ -67,68 +63,66 @@ Address / Address 1,Address / City,Address / State,Address / Country,Address / P
 123 Main Street,San Francisco,CA,USA,94105
 ```
 
-### Esempio di struttura CSV
+### Esempio di struttura CSV {#sample-csv-structure}
 
 ```csv
-name,Domain / Domain URL,Domain / Domain Label,Address / City,Address / Country,employees
-Acme Corp,https://acme.com,acme.com,San Francisco,USA,250
-Widget Co,https://widgets.co,widgets.co,New York,USA,50
+name,Domain Name / Link URL,Address / City,Address / Country,employees
+Acme Corp,acme.com,San Francisco,USA,250
+Widget Co,widgets.co,New York,USA,50
 ```
 
 <Note>
-**Suggerimento avanzato:** Fai clic su **Scarica file di esempio** durante l'importazione per vedere i nomi di colonna esatti che Twenty si aspetta.
+**Suggerimento Pro:** Clicca **Scarica esempio** durante l'importazione per vedere i nomi esattamente delle colonne Venti aspettative.
 </Note>
 
-## Passo 2: Accedi alla funzione di importazione
+## Passo 2: Accedi alla funzione di importazione {#step-2-access-the-import-feature}
 
 **Opzione 1: dalla vista Aziende**
 
 1. Vai su **Aziende** nella barra laterale sinistra
 2. Fai clic sull'icona **⋮** in alto a destra
-3. Seleziona **Importa record**
+3. Seleziona **Importa Aziende**
 
 **Opzione 2: tramite Menu Comandi**
 
 1. Premi `Cmd + K` (Mac) o `Ctrl + K` (Windows)
 2. Digita "import"
-3. Seleziona **Importa record**
-4. Scegli **Aziende**
+3. Seleziona **Importa Aziende** (disponibile dalla pagina Aziende)
 
-## Passo 3: Carica il tuo file
+## Passo 3: Carica il tuo file {#step-3-upload-your-file}
 
 1. Fai clic su **Seleziona file**
 2. Scegli il tuo file CSV, XLSX o XLS
 3. Attendi che Twenty analizzi il tuo file
 
-## Passo 4: Mappa le tue colonne
+## Passo 4: Mappa le tue colonne {#step-4-map-your-columns}
 
 Twenty tenta automaticamente di associare le tue colonne ai campi. Verifica e regola:
 
 1. **Controlla le mappature automatiche** — verifica che siano corrette
 2. **Correggi le mappature errate** — fai clic sul menu a discesa per selezionare il campo corretto
-3. **Salta colonne** — seleziona **Non mappare** per le colonne che non vuoi importare
+3. **Salta colonne** — seleziona **Non importare** per le colonne che non vuoi importare
 
-### Regole importanti di mappatura
+### Regole importanti di mappatura {#important-mapping-rules}
 
-* **Dominio**: mappa a **Domain / Domain URL** (non Domain Label)
+* **Dominio**: Mappa di **Domain Name / Link URL** (non Link Label)
 * **Indirizzo**: mappa ogni parte alla sua colonna specifica (Città, Stato, ecc.)
 * **Campi Selezione**: i valori devono corrispondere alle opzioni esistenti (oppure li mapperai nel passaggio successivo)
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-## Passo 5: Mappa i valori dei campi Selezione
+## Passo 5: Mappa i valori dei campi Selezione {#step-5-map-select-field-values}
 
 Se hai campi Selezione o Multiselezione:
 
 1. Twenty mostra i tuoi valori insieme alle opzioni esistenti
 2. Abbina ogni valore nel tuo file a un'opzione di Twenty
-3. Oppure crea nuove opzioni se necessario
 
 <Note>
-Le opzioni dei campi Selezione usano i **nomi API**, non le etichette visualizzate. Per visualizzarli, apri il campo in **Impostazioni → Modello dati**, quindi scegli **Mostra valori API** dal menu **⋮** accanto a **Opzioni**.
+I valori che corrispondono al **nome API di un'opzione** o all'esatta etichetta di visualizzazione sono abbinati automaticamente. Per visualizzarli, apri il campo in **Impostazioni → Modello dati**, quindi scegli **Mostra valori API** dal menu **⋮** accanto a **Opzioni**.
 </Note>
 
-## Passo 6: Rivedi e correggi gli errori
+## Passo 6: Rivedi e correggi gli errori {#step-6-review-and-fix-errors}
 
 Prima di completare l'importazione, Twenty convalida i tuoi dati:
 
@@ -137,22 +131,22 @@ Prima di completare l'importazione, Twenty convalida i tuoi dati:
 3. **Correggi gli errori direttamente** — fai clic su una cella e modifica il valore
 4. **Rimuovi le righe problematiche** — fai clic sulla X per saltare quella riga
 
-### Errori comuni di importazione delle aziende
+### Errori comuni di importazione delle aziende {#common-company-import-errors}
 
-| Errore                             | Causa                           | Soluzione                                            |
-| ---------------------------------- | ------------------------------- | ---------------------------------------------------- |
-| **Dominio duplicato**              | Il dominio esiste già in Twenty | Rimuovi dal file oppure aggiorna il record esistente |
-| **Formato del dominio non valido** | Formato errato                  | Usa `https://domain.com`                             |
-| **Campo obbligatorio mancante**    | Il campo obbligatorio è vuoto   | Compila il valore oppure rimuovi la riga             |
+| Errore                             | Causa                                    | Soluzione                                                                               |
+| ---------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
+| **Dominio duplicato**              | Il dominio appare due volte nel tuo file | Rimuove una delle righe. Un dominio che esiste già in Venti aggiornamenti che l'azienda |
+| **Formato del dominio non valido** | Non è un dominio valido                  | Usa un dominio come `domain.com`                                                        |
+| **Campo obbligatorio mancante**    | Il campo obbligatorio è vuoto            | Compila il valore oppure rimuovi la riga                                                |
 
-## Passo 7: Completa l'importazione
+## Passo 7: Completa l'importazione {#step-7-complete-the-import}
 
 1. Rivedi il riepilogo dell'importazione
 2. Fai clic su **Conferma** per importare
 3. Attendi il completamento dell'importazione
 4. Verifica controllando alcuni record
 
-## Dopo l'importazione delle Aziende
+## Dopo l'importazione delle Aziende {#after-importing-companies}
 
 Ora puoi importare record collegati alle Aziende:
 
@@ -160,7 +154,7 @@ Ora puoi importare record collegati alle Aziende:
 2. **Importa le Opportunità** — collegale alle Aziende
 3. **Verifica l'importazione** — controlla a campione alcuni record per assicurarti che i dati siano corretti
 
-## Aggiornare le Aziende esistenti
+## Aggiornare le Aziende esistenti {#updating-existing-companies}
 
 Per aggiornare le aziende invece di crearne di nuove:
 
@@ -194,7 +188,7 @@ Per i dettagli, vedi [Come aggiornare i record esistenti](/it/user-guide/data-mi
   </Accordion>
 </AccordionGroup>
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 Hai problemi? Controlla:
 

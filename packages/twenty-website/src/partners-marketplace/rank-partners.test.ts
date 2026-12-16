@@ -27,7 +27,7 @@ const base: RankedMarketplacePartner = {
   services: [],
   portfolio: [],
   clients: [],
-  partnerTier: null,
+  directoryPriority: 0,
   serviceCount: 0,
   approvedCaseStudyCount: 0,
   approvedCaseStudyWithCoverCount: 0,
@@ -113,55 +113,59 @@ test('caps the cover bonus at the three counted case studies', () => {
   ).toBe(15);
 });
 
-test('completeness wins over partner tier', () => {
-  const completeNew = {
+test('directory priority wins over completeness', () => {
+  const thinPriority = { ...base, slug: 'thin-priority', directoryPriority: 1 };
+  const complete = {
     ...base,
-    slug: 'complete-new',
-    partnerTier: 'NEW' as const,
-    serviceCount: 1,
-  };
-  const thinAdvanced = {
-    ...base,
-    slug: 'thin-advanced',
-    partnerTier: 'ADVANCED' as const,
+    slug: 'complete',
+    serviceCount: 4,
+    approvedCaseStudyCount: 3,
+    approvedCaseStudyWithCoverCount: 3,
+    description: 'x'.repeat(120),
   };
 
   expect(
-    rankPartners([thinAdvanced, completeNew]).map(({ slug }) => slug),
-  ).toEqual(['complete-new', 'thin-advanced']);
+    rankPartners([complete, thinPriority]).map(({ slug }) => slug),
+  ).toEqual(['thin-priority', 'complete']);
 });
 
-test('partner tier wins when completeness is equal', () => {
-  // Rotation keys run against the tier order, so this fails if the comparator
-  // ever puts rotation before tier.
-  const advanced = {
+test('higher directory priority ranks first', () => {
+  const low = { ...base, slug: 'low', directoryPriority: 8, rotationKey: 'a' };
+  const high = {
     ...base,
-    slug: 'advanced',
-    partnerTier: 'ADVANCED' as const,
+    slug: 'high',
+    directoryPriority: 16,
     rotationKey: 'z',
   };
-  const intermediate = {
-    ...base,
-    slug: 'intermediate',
-    partnerTier: 'INTERMEDIATE' as const,
-    rotationKey: 'y',
-  };
-  const newPartner = {
-    ...base,
-    slug: 'new',
-    partnerTier: 'NEW' as const,
-    rotationKey: 'x',
-  };
-  const unranked = { ...base, slug: 'unranked', rotationKey: 'a' };
 
-  expect(
-    rankPartners([unranked, newPartner, advanced, intermediate]).map(
-      ({ slug }) => slug,
-    ),
-  ).toEqual(['advanced', 'intermediate', 'new', 'unranked']);
+  expect(rankPartners([low, high]).map(({ slug }) => slug)).toEqual([
+    'high',
+    'low',
+  ]);
 });
 
-test('weekly rotation wins when completeness and tier are equal', () => {
+test('completeness wins when directory priority is equal', () => {
+  const thin = {
+    ...base,
+    slug: 'thin',
+    directoryPriority: 16,
+    rotationKey: 'a',
+  };
+  const complete = {
+    ...base,
+    slug: 'complete',
+    directoryPriority: 16,
+    serviceCount: 1,
+    rotationKey: 'z',
+  };
+
+  expect(rankPartners([thin, complete]).map(({ slug }) => slug)).toEqual([
+    'complete',
+    'thin',
+  ]);
+});
+
+test('weekly rotation wins when priority and completeness are equal', () => {
   const hashName = {
     ...base,
     slug: 'hash-name',
@@ -178,87 +182,6 @@ test('weekly rotation wins when completeness and tier are equal', () => {
   expect(
     rankPartners([hashName, ordinaryName]).map(({ slug }) => slug),
   ).toEqual(['ordinary-name', 'hash-name']);
-});
-
-test('super partner pins above completeness and tier', () => {
-  const thinSuper = {
-    ...base,
-    slug: 'thin-super',
-    superPartner: true,
-    partnerTier: 'NEW' as const,
-  };
-  const completeAdvanced = {
-    ...base,
-    slug: 'complete-advanced',
-    superPartner: false,
-    partnerTier: 'ADVANCED' as const,
-    serviceCount: 4,
-    approvedCaseStudyCount: 3,
-    approvedCaseStudyWithCoverCount: 3,
-    description: 'x'.repeat(120),
-  };
-
-  expect(
-    rankPartners([completeAdvanced, thinSuper]).map(({ slug }) => slug),
-  ).toEqual(['thin-super', 'complete-advanced']);
-});
-
-test('super partners keep completeness among themselves', () => {
-  const thinSuper = {
-    ...base,
-    slug: 'thin-super',
-    superPartner: true,
-    rotationKey: 'a',
-  };
-  const completeSuper = {
-    ...base,
-    slug: 'complete-super',
-    superPartner: true,
-    serviceCount: 1,
-    rotationKey: 'z',
-  };
-
-  expect(
-    rankPartners([thinSuper, completeSuper]).map(({ slug }) => slug),
-  ).toEqual(['complete-super', 'thin-super']);
-});
-
-test('super partners keep partner tier when completeness is equal', () => {
-  const newSuper = {
-    ...base,
-    slug: 'new-super',
-    superPartner: true,
-    partnerTier: 'NEW' as const,
-  };
-  const advancedSuper = {
-    ...base,
-    slug: 'advanced-super',
-    superPartner: true,
-    partnerTier: 'ADVANCED' as const,
-  };
-
-  expect(
-    rankPartners([newSuper, advancedSuper]).map(({ slug }) => slug),
-  ).toEqual(['advanced-super', 'new-super']);
-});
-
-test('super partners keep weekly rotation when completeness and tier are equal', () => {
-  const lateSuper = {
-    ...base,
-    slug: 'late-super',
-    superPartner: true,
-    rotationKey: 'z',
-  };
-  const earlySuper = {
-    ...base,
-    slug: 'early-super',
-    superPartner: true,
-    rotationKey: 'a',
-  };
-
-  expect(rankPartners([lateSuper, earlySuper]).map(({ slug }) => slug)).toEqual(
-    ['early-super', 'late-super'],
-  );
 });
 
 test('the description threshold sits at one hundred and twenty characters', () => {

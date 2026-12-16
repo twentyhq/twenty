@@ -1,10 +1,10 @@
 {
   "name": "@twentyhq/fathom",
   "description": "Fathom connector for Twenty: syncs meeting recordings, transcripts, summaries and action items into Call Recordings.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "license": "MIT",
   "engines": {
-    "node": "^24.5.0",
+    "node": "^26.5.1",
     "npm": "please-use-yarn",
     "twenty": ">=2.53.0",
     "yarn": ">=4.0.2"

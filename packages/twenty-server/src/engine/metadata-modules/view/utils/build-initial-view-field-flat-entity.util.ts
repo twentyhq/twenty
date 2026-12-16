@@ -40,8 +40,13 @@ export const buildInitialViewFieldFlatEntity = ({
   size,
   position,
   aggregateOperation,
+  relationTargetFieldMetadataUniversalIdentifier: null,
+  universalRelationScope: null,
+  label: null,
+  conditionalAvailability: null,
   isActive,
   isSystemSideEffect: false,
+  isCanonical: true,
   universalOverrides: null,
   applicationUniversalIdentifier,
 });

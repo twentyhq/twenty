@@ -51,10 +51,10 @@ Pick colors by role, through semantic tokens. Palette steps (`color.blue9`, `col
 | Content text, values | `font.color.primary` |
 | Supporting text, menu items, button labels | `font.color.secondary` |
 | Metadata, hints, timestamps, group labels | `font.color.tertiary` |
-| Placeholders, disabled text, decorative icons | `font.color.light` |
+| Placeholders, disabled text, decorative icons, shortcut keys | `font.color.light` |
 | Dividers | `border.color.light` |
 | Card, menu and input outlines | `border.color.medium` |
-| Strong lines: workflow edges, shortcut keys | `border.color.strong` |
+| Strong lines: workflow edges | `border.color.strong` |
 | Accent: main action, focus | `color.blue` |
 | Danger | `color.red`, `font.color.danger` |
 
@@ -110,7 +110,7 @@ Twenty uses squircles where the browser supports `corner-shape` (Chromium 139+).
 - Squircle the rectangles: buttons, inputs, menus, cards, panels.
 - Keep round things round: avatars, checkboxes, switch handles, chips, tags, pills, dots, spinners. They use `border.radius.smRound`, `mdRound`, `lgRound`, `pill` or `rounded`, which never double.
 - Nested radii are concentric in both modes. Derive the inner radius from the outer token minus the inset: `calc(var(--t-border-radius-md) - var(--t-spacing-1))`, as `ListItem` does. Picking a smaller token by eye breaks concentricity under squircles.
-- Small framed clusters, 24 to 32px tall (`RecordTableCellButtons`, icon button groups), use `sm` for the frame so the outer radius never clamps.
+- Small framed clusters, 24 to 32px tall (`RecordTableCellButtons`, icon button groups), keep round corners: `mdRound` for the frame, the inner radius derived from it.
 - Opt a subtree out with `--t-corner-shape: round`.
 - All inputs share one radius (`md`) and one focus style: the border turns blue.
 - Hover, selection and focus shapes follow the element's own radius.
@@ -203,10 +203,10 @@ Classify before placing. A **command** acts (Share, Snooze, Done, Delete); a **f
 
 ### Command menu
 
-- Every command is a row: icon, label, shortcut chips. Up and down move, Enter runs. A fold opens with → or Enter and closes with ← or Backspace.
+- Every command is a row: icon, label, shortcut. Up and down move, Enter runs. A fold opens with → or Enter and closes with ← or Backspace.
 - Sections run in this order: pinned, selection, the current object, Ask and find, create record, workspace, go to, and Ask AI as the fallback.
 - Every command stays reachable from every page, settings included. Less relevant commands sit lower; none is hidden.
-- The right side of a row holds shortcut chips and fold chevrons only. Extra meaning goes on the left, such as an app's logo as a badge on the command icon.
+- The right side of a row holds shortcuts and fold chevrons only. Extra meaning goes on the left, such as an app's logo as a badge on the command icon.
 - An installed app's commands sit together in their own section after the standard and custom ones.
 
 ### Side panel
@@ -243,18 +243,18 @@ The side panel is where secondary work happens: record previews, AI chat outside
 ### Forms and editing
 
 - Every input has its own label, even in a repeated list (Option 1, Option 2). Optional fields show inline instead of behind an Add button.
-- Row actions reserve their space: an input keeps its width whether its trash shows or not.
+- Inputs fill the content column. Row actions such as trash get a column only once a row can use them, and then every row reserves it so the inputs stay aligned.
 - Clicking into an edit-in-place input selects its text, and typing never moves focus.
 - A click that selects text or starts a drag never opens a panel. After an action, the user stays on the item they acted on.
 
 ### AI chat
 
 - Outside the Inbox, a chat opens in the side panel.
-- A message shows avatar, name and time on top, with content aligned to the left edge.
+- A message shows avatar and name on top, with content aligned to the left edge. A person's message carries its time at the end of the bubble; the AI's answer, which has no bubble, shows it next to the name.
 - Tool calls stay out of the answer. They collapse into monochrome thinking steps ("Worked for 12s"), and results surface as chips.
-- The response header says who is working ("Ada is thinking"). A pending question or approval replaces the composer until answered.
-- Hover actions: copy everywhere; edit and delete on your own messages; reply and react on teammates'; retry and react on the AI's. Messages get no thumbs up or down.
-- A new chat shows the agent's avatar, "What can I help you with?" and three outline prompt buttons.
+- The response header says who is working ("Marcel is thinking"). A pending question or approval replaces the composer until answered.
+- Hover actions: copy everywhere; edit and delete on your own messages; reply and react on teammates' and the AI's; retry on the AI's. Replying to the AI asks it to answer, like a mention. Messages get no thumbs up or down.
+- A new chat shows who is in it, centered: avatars, names and status, with the composer at the bottom. With only the agent, three outline prompt buttons follow.
 
 ### States
 
@@ -262,6 +262,7 @@ The side panel is where secondary work happens: record previews, AI chat outside
 - An affordance appears only with its action: a chevron only on items that open or navigate, a hover state only on what is clickable or editable, select styling only where a dropdown opens.
 - In pickers and option lists, an unavailable option stays visible but disabled, after the available ones, with a short reason in its description or tooltip. A control that a mode blocks is disabled, with a tooltip that says why.
 - New illustrations match the existing set. Reuse one before drawing one.
+- In the app, halftone appears only inside illustrations, like the marketplace illustrations and settings covers. Never on icons, tiles, avatars, backgrounds, empty states or controls.
 - Centered empty placeholders are for lists outside tables; tables show their single tertiary row.
 
 ## Copy

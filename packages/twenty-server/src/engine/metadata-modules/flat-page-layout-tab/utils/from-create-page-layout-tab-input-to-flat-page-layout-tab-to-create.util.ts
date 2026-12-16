@@ -60,6 +60,8 @@ export const fromCreatePageLayoutTabInputToFlatPageLayoutTabToCreate = ({
     icon: null,
     layoutMode:
       createPageLayoutTabInput.layoutMode ?? PageLayoutTabLayoutMode.GRID,
+    conditionalAvailability:
+      createPageLayoutTabInput.conditionalAvailability ?? null,
     overrides: null,
   };
 };

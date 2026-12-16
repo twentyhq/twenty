@@ -7,12 +7,15 @@ import { type ReactNode } from 'react';
 import { SEND_APP_CHANNEL_MESSAGE } from '@/activities/emails/graphql/mutations/sendAppChannelMessage';
 import { SEND_EMAIL } from '@/activities/emails/graphql/mutations/sendEmail';
 import { useEmailComposerState } from '@/activities/emails/hooks/useEmailComposerState';
+import { serializePlainTextAsAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/serializePlainTextAsAdvancedTextEditorDocument';
 import {
   type SendAppChannelMessageMutation,
   type SendAppChannelMessageMutationVariables,
 } from '~/generated-metadata/graphql';
 
 const mockEnqueueToast = jest.fn();
+
+const EMPTY_BODY = serializePlainTextAsAdvancedTextEditorDocument('');
 
 jest.mock('twenty-ui/components/feedback', () => ({
   ...jest.requireActual('twenty-ui/components/feedback'),
@@ -29,6 +32,7 @@ const createSendEmailMock = (input: {
   connectedAccountId: string;
   fromHandle?: string;
   subject?: string;
+  body?: string;
   inReplyTo?: string;
   targetRecord?: { objectNameSingular: string; recordId: string };
 }) => ({
@@ -40,7 +44,7 @@ const createSendEmailMock = (input: {
         cc: undefined,
         bcc: undefined,
         subject: 'Hello',
-        body: '',
+        body: EMPTY_BODY,
         inReplyTo: undefined,
         draftMessageId: undefined,
         files: undefined,
@@ -90,7 +94,7 @@ const APP_REPLY_EMAIL_INPUT = {
   cc: undefined,
   bcc: undefined,
   subject: 'Re: Hello',
-  body: '',
+  body: EMPTY_BODY,
   inReplyTo: '<inbound-1@app>',
 };
 
@@ -135,9 +139,11 @@ const createFailingSendAppChannelMessageMock = (
 const renderAppComposerState = ({
   mocks,
   onSent,
+  draftKey,
 }: {
   mocks: MockLink.MockedResponse[];
   onSent: (messageThreadId: string | null) => void;
+  draftKey?: string;
 }) =>
   renderHook(
     () =>
@@ -152,6 +158,7 @@ const renderAppComposerState = ({
           messageChannelId: 'channel-1',
           messageThreadId: 'message-thread-1',
         },
+        draftKey,
         onSent,
       }),
     {
@@ -295,6 +302,46 @@ describe('useEmailComposerState', () => {
     expect(onSent).toHaveBeenCalledTimes(1);
   });
 
+  it('retries a failed app reply with the same idempotency key after a remount', async () => {
+    const sentIdempotencyKeys: string[] = [];
+
+    const failedComposer = renderAppComposerState({
+      mocks: [
+        createFailingSendAppChannelMessageMock((idempotencyKey) => {
+          sentIdempotencyKeys.push(idempotencyKey);
+
+          return true;
+        }),
+      ],
+      onSent: jest.fn(),
+      draftKey: 'app-reply-retry-thread',
+    });
+
+    await act(async () => {
+      await failedComposer.result.current.handleSend();
+    });
+
+    failedComposer.unmount();
+
+    const onSent = jest.fn();
+    const remountedComposer = renderAppComposerState({
+      mocks: [
+        createSendAppChannelMessageMock(
+          (idempotencyKey) => idempotencyKey === sentIdempotencyKeys[0],
+        ),
+      ],
+      onSent,
+      draftKey: 'app-reply-retry-thread',
+    });
+
+    await act(async () => {
+      await remountedComposer.result.current.handleSend();
+    });
+
+    expect(onSent).toHaveBeenCalledWith('message-thread-1');
+    expect(onSent).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the server message when an app reply is refused', async () => {
     const onSent = jest.fn();
 
@@ -356,30 +403,140 @@ describe('useEmailComposerState', () => {
     expect(onSent).toHaveBeenCalledTimes(1);
   });
 
-  it('hides attachments while the app is the sender, including uploads that finish after switching', () => {
-    const { result } = renderAppComposerState({ mocks: [], onSent: jest.fn() });
+  it('sends attachments through the app', async () => {
+    const onSent = jest.fn();
+    const attachments = [{ id: 'file-1', name: 'deck.pdf' }];
 
-    act(() => {
-      result.current.setSender({ connectedAccountId: 'account-2' });
+    const { result } = renderAppComposerState({
+      mocks: [
+        {
+          ...createSendAppChannelMessageMock(() => true),
+          request: {
+            query: SEND_APP_CHANNEL_MESSAGE,
+            variables: ({ input }) =>
+              JSON.stringify(input.email) ===
+                JSON.stringify(APP_REPLY_EMAIL_INPUT) &&
+              JSON.stringify(input.attachments) === JSON.stringify(attachments),
+          },
+        } satisfies SendAppChannelMessageMockedResponse,
+      ],
+      onSent,
     });
 
-    const setFilesFromPendingUpload = result.current.setFiles;
+    act(() => {
+      result.current.setFiles(attachments);
+    });
+
+    await act(async () => {
+      await result.current.handleSend();
+    });
+
+    expect(onSent).toHaveBeenCalledWith('message-thread-1');
+  });
+
+  it('keeps an unsent reply through a remount until it is sent', async () => {
+    const renderReplyComposerState = (onSent: () => void) =>
+      renderHook(
+        () =>
+          useEmailComposerState({
+            connectedAccountId: 'account-1',
+            defaultTo: 'ada@lovelace.com',
+            defaultSubject: 'Hello',
+            draftKey: 'message-thread-1',
+            onSent,
+          }),
+        {
+          wrapper: ({ children }: { children: ReactNode }) => (
+            <MockedProvider
+              mocks={[
+                createSendEmailMock({
+                  connectedAccountId: 'account-2',
+                  fromHandle: 'sales@twenty.com',
+                  subject: 'Re: Hello',
+                  body: 'Long reply',
+                }),
+              ]}
+            >
+              {children}
+            </MockedProvider>
+          ),
+        },
+      );
+
+    const firstComposer = renderReplyComposerState(jest.fn());
 
     act(() => {
-      result.current.setSender({ connectedAccountId: 'account-1' });
+      firstComposer.result.current.setSubject('Re: Hello');
+      firstComposer.result.current.setBody('Long reply');
+      firstComposer.result.current.setSender({
+        connectedAccountId: 'account-2',
+        fromHandle: 'sales@twenty.com',
+      });
+    });
+
+    firstComposer.unmount();
+
+    const onSent = jest.fn();
+    const remountedComposer = renderReplyComposerState(onSent);
+
+    expect(remountedComposer.result.current.subject).toBe('Re: Hello');
+    expect(remountedComposer.result.current.body).toBe('Long reply');
+    expect(remountedComposer.result.current.connectedAccountId).toBe(
+      'account-2',
+    );
+    expect(remountedComposer.result.current.fromHandle).toBe(
+      'sales@twenty.com',
+    );
+
+    await act(async () => {
+      await remountedComposer.result.current.handleSend();
+    });
+
+    expect(onSent).toHaveBeenCalledWith('message-thread-1');
+
+    remountedComposer.unmount();
+
+    const composerAfterSend = renderReplyComposerState(jest.fn());
+
+    expect(composerAfterSend.result.current.subject).toBe('Hello');
+    expect(composerAfterSend.result.current.body).toBe(EMPTY_BODY);
+    expect(composerAfterSend.result.current.connectedAccountId).toBe(
+      'account-1',
+    );
+  });
+
+  it('forgets a discarded reply after a remount', () => {
+    const renderReplyComposerState = () =>
+      renderHook(
+        () =>
+          useEmailComposerState({
+            connectedAccountId: 'account-1',
+            defaultSubject: 'Hello',
+            draftKey: 'message-thread-2',
+          }),
+        {
+          wrapper: ({ children }: { children: ReactNode }) => (
+            <MockedProvider mocks={[]}>{children}</MockedProvider>
+          ),
+        },
+      );
+
+    const firstComposer = renderReplyComposerState();
+
+    act(() => {
+      firstComposer.result.current.setBody('Never mind');
     });
 
     act(() => {
-      setFilesFromPendingUpload([{ id: 'file-1', name: 'deck.pdf' }]);
+      firstComposer.result.current.discardDraft();
     });
 
-    expect(result.current.files).toEqual([]);
+    firstComposer.unmount();
 
-    act(() => {
-      result.current.setSender({ connectedAccountId: 'account-2' });
-    });
+    const remountedComposer = renderReplyComposerState();
 
-    expect(result.current.files).toEqual([{ id: 'file-1', name: 'deck.pdf' }]);
+    expect(remountedComposer.result.current.subject).toBe('Hello');
+    expect(remountedComposer.result.current.body).toBe(EMPTY_BODY);
   });
 
   it('drops a picked alias when the reply moves to another account', () => {

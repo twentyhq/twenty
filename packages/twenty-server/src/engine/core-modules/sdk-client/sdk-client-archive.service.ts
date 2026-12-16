@@ -7,27 +7,29 @@ import {
   encodeFrontComponentTypeReferencesOrThrow,
 } from 'twenty-shared/front-component-build';
 import { FileFolder } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, readLruEntry, writeLruEntry } from 'twenty-shared/utils';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
+import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import {
   FileStorageException,
   FileStorageExceptionCode,
 } from 'src/engine/core-modules/file-storage/interfaces/file-storage-exception';
 import { type SdkModuleName } from 'src/engine/core-modules/sdk-client/constants/allowed-sdk-modules';
+import { SDK_CLIENT_ARCHIVE_NAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-archive-name';
+import { SDK_CLIENT_GENERATION_LOCK_OPTIONS } from 'src/engine/core-modules/sdk-client/constants/sdk-client-generation-lock-options';
+import { SDK_CLIENT_TYPES_ARCHIVE_NAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-types-archive-name';
 import {
   SdkClientException,
   SdkClientExceptionCode,
 } from 'src/engine/core-modules/sdk-client/exceptions/sdk-client.exception';
 import { SdkClientGenerationService } from 'src/engine/core-modules/sdk-client/sdk-client-generation.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { readLruEntry, writeLruEntry } from 'src/utils/lru-map.util';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
-const SDK_CLIENT_ARCHIVE_NAME = 'twenty-client-sdk.zip';
 const SDK_TYPE_REFERENCES_CACHE_MAX_ENTRIES = 8;
 const SDK_TYPE_REFERENCES_CACHE_MAX_ENTRY_BYTES = 1024 * 1024;
 
@@ -46,6 +48,7 @@ export class SdkClientArchiveService {
     private readonly applicationRepository: WorkspaceScopedRepository<ApplicationEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly sdkClientGenerationService: SdkClientGenerationService,
+    private readonly cacheLockService: CacheLockService,
   ) {}
 
   async downloadAndExtractToPackage({
@@ -135,7 +138,7 @@ export class SdkClientArchiveService {
       workspaceId: params.workspaceId,
       applicationUniversalIdentifier: params.applicationUniversalIdentifier,
       fileFolder: FileFolder.GeneratedSdkClient,
-      resourcePath: SDK_CLIENT_ARCHIVE_NAME,
+      resourcePath: SDK_CLIENT_TYPES_ARCHIVE_NAME,
     };
     const metadata =
       await this.fileStorageService.getFileMetadata(archiveIdentifier);
@@ -152,7 +155,7 @@ export class SdkClientArchiveService {
 
     this.typeReferencesCache.delete(cacheKey);
 
-    const archiveBuffer = await this.downloadArchiveBufferOrGenerate(params);
+    const archiveBuffer = await this.downloadTypesArchiveBufferOrThrow(params);
     const { default: unzipper } = await import('unzipper');
     const directory = await unzipper.Open.buffer(archiveBuffer);
     const archiveFiles = directory.files.map((file) => ({
@@ -161,10 +164,7 @@ export class SdkClientArchiveService {
     }));
     const files = await Promise.all(
       archiveFiles
-        .filter(
-          ({ path }) =>
-            /\.[cm]?ts$/.test(path) || path.endsWith('package.json'),
-        )
+        .filter(({ file }) => file.type === 'File')
         .map(
           async ({ file, path }) =>
             [
@@ -227,33 +227,99 @@ export class SdkClientArchiveService {
     applicationId: string;
     applicationUniversalIdentifier: string;
   }): Promise<Buffer> {
-    try {
-      const stream = await this.fileStorageService.readFile({
-        workspaceId,
-        applicationUniversalIdentifier,
-        fileFolder: FileFolder.GeneratedSdkClient,
-        resourcePath: SDK_CLIENT_ARCHIVE_NAME,
-      });
+    const storedArchiveBuffer = await this.readStoredArchiveBuffer({
+      workspaceId,
+      applicationUniversalIdentifier,
+      resourcePath: SDK_CLIENT_ARCHIVE_NAME,
+    });
 
-      return await streamToBuffer(stream);
-    } catch (error) {
-      if (
-        !(error instanceof FileStorageException) ||
-        error.code !== FileStorageExceptionCode.FILE_NOT_FOUND
-      ) {
-        throw error;
-      }
+    if (isDefined(storedArchiveBuffer)) {
+      return storedArchiveBuffer;
     }
 
     this.logger.warn(
       `SDK client archive missing for application "${applicationUniversalIdentifier}" in workspace "${workspaceId}", generating on-the-fly`,
     );
 
-    return this.sdkClientGenerationService.generateSdkClientForApplication({
-      workspaceId,
-      applicationId,
-      applicationUniversalIdentifier,
-      trigger: 'missing-archive',
-    });
+    // Once the generation key changes every archive is missing at once:
+    // concurrent first requests for one application wait for a single build.
+    return this.cacheLockService.withLock(
+      async () =>
+        (await this.readStoredArchiveBuffer({
+          workspaceId,
+          applicationUniversalIdentifier,
+          resourcePath: SDK_CLIENT_ARCHIVE_NAME,
+        })) ??
+        this.sdkClientGenerationService.generateSdkClientForApplication({
+          workspaceId,
+          applicationId,
+          applicationUniversalIdentifier,
+          trigger: 'missing-archive',
+        }),
+      `sdk-client-generation:${workspaceId}:${applicationId}`,
+      SDK_CLIENT_GENERATION_LOCK_OPTIONS,
+    );
+  }
+
+  private async downloadTypesArchiveBufferOrThrow(params: {
+    workspaceId: string;
+    applicationId: string;
+    applicationUniversalIdentifier: string;
+  }): Promise<Buffer> {
+    const readStoredTypesArchiveBuffer = () =>
+      this.readStoredArchiveBuffer({
+        workspaceId: params.workspaceId,
+        applicationUniversalIdentifier: params.applicationUniversalIdentifier,
+        resourcePath: SDK_CLIENT_TYPES_ARCHIVE_NAME,
+      });
+
+    const storedTypesArchiveBuffer = await readStoredTypesArchiveBuffer();
+
+    if (isDefined(storedTypesArchiveBuffer)) {
+      return storedTypesArchiveBuffer;
+    }
+
+    await this.downloadArchiveBufferOrGenerate(params);
+
+    const generatedTypesArchiveBuffer = await readStoredTypesArchiveBuffer();
+
+    if (!isDefined(generatedTypesArchiveBuffer)) {
+      throw new SdkClientException(
+        `SDK client types not found for application "${params.applicationUniversalIdentifier}" in workspace "${params.workspaceId}"`,
+        SdkClientExceptionCode.ARCHIVE_NOT_FOUND,
+      );
+    }
+
+    return generatedTypesArchiveBuffer;
+  }
+
+  private async readStoredArchiveBuffer({
+    workspaceId,
+    applicationUniversalIdentifier,
+    resourcePath,
+  }: {
+    workspaceId: string;
+    applicationUniversalIdentifier: string;
+    resourcePath: string;
+  }): Promise<Buffer | null> {
+    try {
+      const stream = await this.fileStorageService.readFile({
+        workspaceId,
+        applicationUniversalIdentifier,
+        fileFolder: FileFolder.GeneratedSdkClient,
+        resourcePath,
+      });
+
+      return await streamToBuffer(stream);
+    } catch (error) {
+      if (
+        error instanceof FileStorageException &&
+        error.code === FileStorageExceptionCode.FILE_NOT_FOUND
+      ) {
+        return null;
+      }
+
+      throw error;
+    }
   }
 }

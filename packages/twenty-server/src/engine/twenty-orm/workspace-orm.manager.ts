@@ -96,9 +96,14 @@ export class WorkspaceOrmManager {
     options?: ExecuteInWorkspaceContextOptions,
   ): Promise<T> {
     const resolvedAuthContext = authContext ?? getWorkspaceAuthContext();
-    const context = options?.lite
-      ? await this.loadLiteWorkspaceContext(resolvedAuthContext)
-      : await this.loadWorkspaceContext(resolvedAuthContext);
+    const { lite = false, measureContextLoad } = options ?? {};
+    const loadContext = () =>
+      lite
+        ? this.loadLiteWorkspaceContext(resolvedAuthContext)
+        : this.loadWorkspaceContext(resolvedAuthContext);
+    const context = await (isDefined(measureContextLoad)
+      ? measureContextLoad(loadContext)
+      : loadContext());
 
     return withWorkspaceContext(context, fn);
   }
@@ -123,12 +128,14 @@ export class WorkspaceOrmManager {
     const {
       flatObjectMetadataMaps,
       flatFieldMetadataMapsOrm,
+      flatFieldMetadataOptionMaps,
       flatIndexMaps,
       featureFlagsMap,
       billingEntitlements,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatObjectMetadataMaps',
       'flatFieldMetadataMapsOrm',
+      'flatFieldMetadataOptionMaps',
       'flatIndexMaps',
       'featureFlagsMap',
       'billingEntitlements',
@@ -163,6 +170,7 @@ export class WorkspaceOrmManager {
       authContext,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+      flatFieldMetadataOptionMaps,
       flatIndexMaps,
       flatValidationRuleMaps,
       objectIdByNameSingular,
@@ -181,10 +189,14 @@ export class WorkspaceOrmManager {
     const {
       flatObjectMetadataMaps,
       flatFieldMetadataMapsOrm,
+      flatFieldMetadataOptionMaps,
+      featureFlagsMap,
       billingEntitlements,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatObjectMetadataMaps',
       'flatFieldMetadataMapsOrm',
+      'flatFieldMetadataOptionMaps',
+      'featureFlagsMap',
       'billingEntitlements',
     ]);
 
@@ -195,13 +207,14 @@ export class WorkspaceOrmManager {
       authContext,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+      flatFieldMetadataOptionMaps,
       flatIndexMaps: {
         byUniversalIdentifier: {},
         universalIdentifierById: {},
         universalIdentifiersByApplicationId: {},
       },
       objectIdByNameSingular,
-      featureFlagsMap: {} as ORMWorkspaceContext['featureFlagsMap'],
+      featureFlagsMap,
       billingEntitlements,
       permissionsPrincipals: undefined,
       recordReadRestrictions: NO_RECORD_READ_RESTRICTIONS,

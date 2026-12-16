@@ -22,6 +22,7 @@ import { SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 
 const SKELETON_HEIGHT = SKELETON_HEIGHT_SIZES.s;
 
@@ -205,6 +206,7 @@ export const SidePanelSearchRecordPreviewCard = ({
 
   return (
     <StyledCard>
+      <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
       <StyledHeader>
         <HeaderIdentifier
           avatar={{

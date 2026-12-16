@@ -5,7 +5,7 @@ description: Importujte a exportujte svá data CRM pomocí souborů CSV nebo roz
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Metody importu
+## Metody importu {#import-methods}
 
 Twenty podporuje dvě hlavní metody pro import dat:
 
@@ -16,13 +16,13 @@ Twenty podporuje dvě hlavní metody pro import dat:
 
 <Note>U velmi velkých datových sad (statisíce záznamů) použijte rozhraní API. Naši [implementační partneři](/cs/user-guide/getting-started/capabilities/implementation-services) mohou v případě potřeby pomoci se spuštěním těchto skriptů.</Note>
 
-## Základy importu CSV
+## Základy importu CSV {#csv-import-basics}
 
 Můžete importovat data pro libovolný objekt pomocí souborů CSV, XLSX nebo XLS. Každý soubor by měl obsahovat **pouze jeden typ objektu** (např. pouze záznamy Osob).
 
 <Note>**Pole musí existovat před importem.** Nahrání souboru CSV vytvoří záznamy, ale nevytvoří pole. Pokud potřebujete vlastní pole, nejprve je vytvořte v **Nastavení → Datový model**.</Note>
 
-### Postup
+### Postup {#steps}
 
 1. Přejděte k objektu, do kterého chcete importovat data
 2. Klikněte na ikonu **⋮** vpravo nahoře (to je Nabídka příkazů) a klikněte na **Importovat záznamy**
@@ -32,7 +32,7 @@ Můžete importovat data pro libovolný objekt pomocí souborů CSV, XLSX nebo X
 6. Zkontrolujte chyby (zvýrazněné žlutě) a opravte je, přímo úpravou v uživatelském rozhraní
 7. Potvrďte import
 
-### Import relací mezi objekty
+### Import relací mezi objekty {#importing-relations-between-objects}
 
 Relace mezi objekty můžete importovat pomocí funkce importu CSV. Na související objekt musíte odkazovat pomocí jedinečného pole z tohoto objektu: `id`, `email` pro Osoby a členy pracovního prostoru, `domain` pro společnosti, případně jakékoli jiné pole nastavené jako jedinečné v datovém modelu pro jakýkoli jiný objekt.
 
@@ -52,11 +52,11 @@ Proč? "Jedna" strana vztahu jedna ku mnohým musí existovat dříve, než na n
 
 Podívejte se prosím na [tento článek](/cs/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) s podrobným návodem, jak postupovat.
 
-## Exportovat Data
+## Exportovat Data {#export-data}
 
 Exportujte data svého pracovního prostoru pro zálohy, vytváření přehledů nebo migraci.
 
-### Postup
+### Postup {#steps-2}
 
 1. Přejděte k objektu, který chcete exportovat
 2. Nastavte zobrazení se sloupci, které potřebujete
@@ -67,7 +67,7 @@ Exportujte data svého pracovního prostoru pro zálohy, vytváření přehledů
 
 <Note>**Limity exportu**: až 20 000 záznamů na jeden export.</Note>
 
-## Oprávnění
+## Oprávnění {#permissions}
 
 Import a export dat vyžadují konkrétní oprávnění:
 
@@ -76,7 +76,7 @@ Import a export dat vyžadují konkrétní oprávnění:
 
 Pokud tato oprávnění nemáte, kontaktujte správce pracovního prostoru.
 
-## Další kroky
+## Další kroky {#next-steps}
 
 * [Připravte své soubory CSV](/cs/user-guide/data-migration/how-tos/prepare-your-csv-files)
 * [Importujte relace mezi objekty](/cs/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)

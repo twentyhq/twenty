@@ -1,3 +1,4 @@
+import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
 import { getSettingsAiTabs } from '@/settings/ai/utils/getSettingsAiTabs';
 import { SettingsAiWorkspaceAssistantSection } from '~/pages/settings/ai/components/SettingsAiWorkspaceAssistantSection';
@@ -22,6 +23,7 @@ import { SETTINGS_AI_TABS } from '@/settings/ai/constants/SettingsAiTabs';
 import McpCoverDark from '@/settings/mcp/assets/mcp-cover-dark.png';
 import McpCoverLight from '@/settings/mcp/assets/mcp-cover-light.png';
 import { SettingsMcpSetup } from '@/settings/mcp/components/SettingsMcpSetup';
+import { SettingsMcpServersSection } from '@/settings/mcp-servers/components/SettingsMcpServersSection';
 import { useCreateTool } from '~/pages/settings/ai/hooks/useCreateTool';
 import { SettingsAiOverview } from '~/pages/settings/ai/components/SettingsAiOverview';
 import { SettingsAiWorkspaceBehaviorSection } from '~/pages/settings/ai/components/SettingsAiWorkspaceBehaviorSection';
@@ -41,6 +43,7 @@ const SETTINGS_AI_HERO_INSTANCE_ID_PREFIX = 'settings-ai-hero';
 
 export const SettingsAI = () => {
   const { t } = useLingui();
+  const pageLabel = t(SETTINGS_AI_PAGE.label);
   const { handleCreateTool, isCreatingTool } = useCreateTool();
   const canReadSystemPrompts = useHasPermissionFlag(PermissionFlagType.AI);
   const isInboxEnabled = useIsFeatureEnabled(
@@ -85,7 +88,7 @@ export const SettingsAI = () => {
 
   return (
     <SettingsPageLayout
-      title={t`AI`}
+      title={pageLabel}
       secondaryBar={secondaryBar}
       actionButton={
         isSkillsTab ? (
@@ -112,7 +115,7 @@ export const SettingsAI = () => {
           children: t`Workspace`,
           href: getSettingsPath(SettingsPath.General),
         },
-        { children: t`AI` },
+        { children: pageLabel },
       ]}
     >
       <SettingsPageContainer>
@@ -150,6 +153,7 @@ export const SettingsAI = () => {
         )}
         {isModelsTab && <SettingsAiModelsTab />}
         {isSkillsTab && <SettingsAgentSkillsTab />}
+        {isToolsTab && <SettingsMcpServersSection />}
         {isToolsTab && <SettingsAgentToolsTab />}
         {isUsageTab && <SettingsAiUsageTab />}
       </SettingsPageContainer>

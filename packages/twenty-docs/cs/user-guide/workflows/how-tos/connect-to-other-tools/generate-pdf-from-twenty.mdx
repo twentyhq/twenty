@@ -5,7 +5,7 @@ description: Vytvořte pracovní postup pro generování a připojení PDF (nap�
 
 Automaticky vygenerujte nebo získejte PDF a připojte ho k záznamu v Twenty. To se běžně používá k vytváření nabídek, faktur nebo reportů, které jsou propojené se společnostmi, příležitostmi nebo jinými objekty.
 
-## Přehled
+## Přehled {#overview}
 
 Tento pracovní postup používá **Ruční spouštěč**, takže uživatelé mohou na požádání vygenerovat PDF pro libovolný vybraný záznam. O zpracování se stará **logická funkce**:
 
@@ -13,16 +13,16 @@ Tento pracovní postup používá **Ruční spouštěč**, takže uživatelé mo
 2. Nahrání souboru do Twenty
 3. Vytvoření přílohy propojené se záznamem
 
-## Předpoklady
+## Předpoklady {#prerequisites}
 
 Než nastavíte pracovní postup:
 
 1. **Vytvořte klíč API**: Přejděte do **Nastavení → API** a vytvořte nový klíč API. Tento token budeš potřebovat pro logickou funkci.
 2. **Nastavte službu pro generování PDF** (volitelné): Pokud chcete dynamicky generovat PDF (např. nabídky), použijte službu jako Carbone, PDFMonkey nebo DocuSeal k vytvoření PDF a získání adresy URL pro stažení.
 
-## Nastavení krok za krokem
+## Nastavení krok za krokem {#step-by-step-setup}
 
-### Krok 1: Nakonfigurujte spouštěč
+### Krok 1: Nakonfigurujte spouštěč {#step-1-configure-the-trigger}
 
 1. Přejděte na **Pracovní postupy** a vytvořte nový pracovní postup
 2. Vyberte **Ruční spouštěč**
@@ -32,13 +32,13 @@ Než nastavíte pracovní postup:
 s manuálním spouštěčem, uživatelé mohou spustit tento pracovní postup pomocí tlačítka, které se zobrazí vpravo nahoře, jakmile je vybrán záznam - toto běží pracovní postup pro generování a připojení PDF.
 </Tip>
 
-### Krok 2: Přidejte logickou funkci
+### Krok 2: Přidejte logickou funkci {#step-2-add-a-logic-function}
 
 1. Přidat akci **Code** (funkce Logike)
 2. Vytvořte novou funkci pomocí kódu níže
 3. Nakonfigurujte vstupní parametry
 
-#### Vstupní parametry
+#### Vstupní parametry {#input-parameters}
 
 | Parametr    | Hodnota                 |
 | ----------- | ----------------------- |
@@ -48,7 +48,7 @@ s manuálním spouštěčem, uživatelé mohou spustit tento pracovní postup po
 Pokud připojujete k jinému objektu (Osoba, Příležitost apod.), přejmenujte parametr podle toho (např. `personId`, `opportunityId`) a aktualizujte logickou funkci.
 </Note>
 
-#### Kód logické funkce
+#### Kód logické funkce {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -187,9 +187,9 @@ export const main = async (
 };
 ```
 
-### Krok 3: Přizpůsobte pro svůj případ použití
+### Krok 3: Přizpůsobte pro svůj případ použití {#step-3-customize-for-your-use-case}
 
-#### Chcete-li připojit k jinému objektu
+#### Chcete-li připojit k jinému objektu {#to-attach-to-a-different-object}
 
 Nahraďte `targetCompanyId` příslušným polem:
 
@@ -202,7 +202,7 @@ Nahraďte `targetCompanyId` příslušným polem:
 
 Aktualizujte jak parametr funkce, tak objekt `variables.data` v mutaci přílohy.
 
-#### Chcete-li použít dynamickou adresu URL PDF
+#### Chcete-li použít dynamickou adresu URL PDF {#to-use-a-dynamic-pdf-url}
 
 Pokud používáte službu pro generování PDF, můžete:
 
@@ -218,7 +218,7 @@ export const main = async (
 };
 ```
 
-### Krok 4: Otestujte a aktivujte
+### Krok 4: Otestujte a aktivujte {#step-4-test-and-activate}
 
 1. Uložte pracovní postup
 2. Přejděte na záznam společnosti
@@ -226,11 +226,11 @@ export const main = async (
 4. Zkontrolujte v části **Přílohy** u záznamu, že bylo PDF připojeno
 5. Aktivujte pracovní postup
 
-## Kombinace se službami pro generování PDF
+## Kombinace se službami pro generování PDF {#combining-with-pdf-generation-services}
 
 Pro vytváření dynamických nabídek nebo faktur:
 
-### Příklad: Vygenerovat nabídku → Připojit PDF
+### Příklad: Vygenerovat nabídku → Připojit PDF {#example-generate-quote-→-attach-pdf}
 
 | Krok | Akce                        | Účel                                                   |
 | ---- | --------------------------- | ------------------------------------------------------ |
@@ -239,7 +239,7 @@ Pro vytváření dynamických nabídek nebo faktur:
 | 3    | HTTP požadavek              | Zavolat API pro generování PDF s daty záznamu          |
 | 4    | Logická funkce              | Stáhnout a připojit vygenerované PDF                   |
 
-### Oblíbené služby pro generování PDF
+### Oblíbené služby pro generování PDF {#popular-pdf-generation-services}
 
 * **Carbone** - Generování dokumentů založené na šablonách
 * **PDFMonkey** - Dynamické vytváření PDF ze šablon
@@ -248,7 +248,7 @@ Pro vytváření dynamických nabídek nebo faktur:
 
 Každá služba poskytuje API, které vrátí PDF adresu URL, kterou můžete předat funkci Logika.
 
-## Řešení potíží
+## Řešení potíží {#troubleshooting}
 
 | Problém                          | Řešení                                                          |
 | -------------------------------- | --------------------------------------------------------------- |
@@ -256,7 +256,7 @@ Každá služba poskytuje API, které vrátí PDF adresu URL, kterou můžete p�
 | "Nepodařilo se nahrát"           | Ověřte, že váš klíč API je platný a má oprávnění k zápisu       |
 | "Vytvoření přílohy se nezdařilo" | Ujistěte se, že název pole ID objektu odpovídá cílovému objektu |
 
-## Související
+## Související {#related}
 
 * [Spouštěče pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-triggers)
 * [Logické funkce](/cs/user-guide/workflows/capabilities/workflow-actions#code)

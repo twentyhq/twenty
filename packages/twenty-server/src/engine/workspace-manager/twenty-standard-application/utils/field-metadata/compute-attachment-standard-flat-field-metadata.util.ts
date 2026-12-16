@@ -626,13 +626,13 @@ export const buildAttachmentStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
-  targetAgentChatThread: createStandardRelationFieldFlatMetadata({
+  targetInboxThread: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,
     context: {
       type: FieldMetadataType.MORPH_RELATION,
       morphId: STANDARD_OBJECTS.attachment.morphIds.targetMorphId.morphId,
-      fieldName: 'targetAgentChatThread',
+      fieldName: 'targetInboxThread',
       label: i18nLabel(
         msg({ message: `Attached to`, context: 'fieldMetadata.label' }),
       ),
@@ -646,12 +646,12 @@ export const buildAttachmentStandardFlatFieldMetadatas = ({
       isNullable: true,
       isUIEditable: false,
       isSystemSideEffect: true,
-      targetObjectName: 'agentChatThread',
+      targetObjectName: 'inboxThread',
       targetFieldName: 'attachments',
       settings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: RelationOnDeleteAction.CASCADE,
-        joinColumnName: 'targetAgentChatThreadId',
+        joinColumnName: 'targetInboxThreadId',
       },
     },
     standardObjectMetadataRelatedEntityIds,

@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يقوم Twenty بإرسال طلب HTTP POST إلى URL الخاص بك كلما تم إنشاء سجل أو تحديثه أو حذفه. جميع أنواع الكائنات مشمولة، بما في ذلك الكائنات المخصصة.
 
-## إنشاء خطاف ويب
+## إنشاء خطاف ويب {#create-a-webhook}
 
 1. انتقل إلى **الإعدادات → المطورون → خطافات الويب**
 2. انقر على **+ إنشاء خطاف ويب**
@@ -22,13 +22,13 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <VimeoEmbed videoId="928786708" title="إنشاء خطاف ويب" />
 
-### إدارة خطافات الويب
+### إدارة خطافات الويب {#manage-webhooks}
 
 **تحرير**: انقر على خطاف الويب → تحديث عنوان URL → **حفظ**
 
 **حذف**: انقر على خطاف الويب → **حذف** → تأكيد
 
-## الأحداث
+## الأحداث {#events}
 
 يرسل Twenty خطافات الويب لأنواع الأحداث التالية:
 
@@ -40,7 +40,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 يتم إرسال جميع أنواع الأحداث إلى عنوان URL لخطاف الويب الخاص بك. قد تتم إضافة تصفية الأحداث في الإصدارات المستقبلية.
 
-## تنسيق الحمولة
+## تنسيق الحمولة {#payload-format}
 
 يرسل كل خطاف ويب طلب HTTP من نوع POST يتضمن جسمًا بصيغة JSON:
 
@@ -69,25 +69,25 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 استجب بحالة **HTTP 2xx** ‏(200-299) لتأكيد الاستلام. تُسجَّل الاستجابات غير 2xx كإخفاقات في التسليم.
 </Note>
 
-## التحقق من صحة خطاف الويب
+## التحقق من صحة خطاف الويب {#webhook-validation}
 
 يقوم Twenty بتوقيع كل طلب خطاف ويب لأغراض الأمان. تحقّق من التواقيع للتأكد من أن الطلبات أصيلة.
 
-### الرؤوس
+### الرؤوس {#headers}
 
 | الترويسة                     | الوصف               |
 | ---------------------------- | ------------------- |
 | `X-Twenty-Webhook-Signature` | توقيع HMAC SHA256   |
 | `X-Twenty-Webhook-Timestamp` | الطابع الزمني للطلب |
 
-### خطوات التحقق
+### خطوات التحقق {#validation-steps}
 
 1. احصل على الطابع الزمني من `X-Twenty-Webhook-Timestamp`
 2. أنشئ السلسلة: `{timestamp}:{JSON payload}`
 3. احسب HMAC SHA256 باستخدام سر خطاف الويب الخاص بك
 4. قارِن مع `X-Twenty-Webhook-Signature`
 
-### مثال (Node.js)
+### مثال (Node.js) {#example-node-js}
 
 ```javascript
 const crypto = require("crypto");
@@ -109,7 +109,7 @@ const isValid = crypto.timingSafeEqual(
 );
 ```
 
-## خطافات الويب مقابل سير العمل
+## خطافات الويب مقابل سير العمل {#webhooks-vs-workflows}
 
 | طريقة                         | الاتجاه | حالة الاستخدام                                              |
 | ----------------------------- | ------- | ----------------------------------------------------------- |

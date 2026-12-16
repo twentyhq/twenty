@@ -3,6 +3,7 @@ import {
   DEFAULT_SELECT_OPTION_COLOR,
   TAG_COLORS,
 } from 'twenty-shared/constants';
+import { OPTION_DESCRIPTION_MAX_CHAR_LENGTH } from 'twenty-shared/metadata';
 import {
   type FieldMetadataDefaultValue,
   FieldMetadataType,
@@ -37,6 +38,10 @@ import {
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
+import {
+  type FlatFieldMetadataOptionMapsForOptions,
+  resolveFlatFieldMetadataOptions,
+} from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { isFlatFieldMetadataRequiredOnCreate } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-required-on-create.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -252,24 +257,38 @@ const computeSchemaComponent = ({
   return result;
 };
 
-export const computeSchemaComponents = (
-  flatObjectMetadataItems: FlatObjectMetadata[],
+export const computeSchemaComponents = ({
+  flatObjectMetadataItems,
+  flatObjectMetadataMaps,
+  flatFieldMetadataMaps,
+  flatFieldMetadataOptionMaps,
+}: {
+  flatObjectMetadataItems: FlatObjectMetadata[];
   flatObjectMetadataMaps: Pick<
     AllFlatEntityMaps,
     'flatObjectMetadataMaps'
-  >['flatObjectMetadataMaps'],
+  >['flatObjectMetadataMaps'];
   flatFieldMetadataMaps: Pick<
     AllFlatEntityMaps,
     'flatFieldMetadataMaps'
-  >['flatFieldMetadataMaps'],
-): Record<string, OpenAPIV3_1.SchemaObject> => {
+  >['flatFieldMetadataMaps'];
+  flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMapsForOptions;
+}): Record<string, OpenAPIV3_1.SchemaObject> => {
   return flatObjectMetadataItems.reduce(
     (schemas, item) => {
       const flatFieldMetadatas =
         findManyFlatEntityByIdInFlatEntityMapsOrThrow<FlatFieldMetadata>({
           flatEntityMaps: flatFieldMetadataMaps,
           flatEntityIds: item.fieldIds,
-        }).filter((fieldMetadata) => !isMorphRelationHead(fieldMetadata));
+        })
+          .filter((fieldMetadata) => !isMorphRelationHead(fieldMetadata))
+          .map((fieldMetadata) => ({
+            ...fieldMetadata,
+            options: resolveFlatFieldMetadataOptions({
+              flatFieldMetadata: fieldMetadata,
+              flatFieldMetadataOptionMaps,
+            }),
+          }));
 
       schemas[capitalize(item.nameSingular)] = computeSchemaComponent({
         item,
@@ -439,6 +458,10 @@ export const computeMetadataSchemaComponents = (
                       example: 'OPTION_1',
                     },
                     position: { type: 'number' },
+                    description: {
+                      type: ['string', 'null'],
+                      maxLength: OPTION_DESCRIPTION_MAX_CHAR_LENGTH,
+                    },
                   },
                 },
               },
@@ -625,7 +648,11 @@ export const computeMetadataSchemaComponents = (
               key: { type: 'string', default: 'INDEX' },
               icon: { type: 'string' },
               position: { type: 'number', default: 0 },
-              isCompact: { type: 'boolean', default: false },
+              isCompact: {
+                type: 'boolean',
+                description:
+                  'Defaults to true for LIST and LIST_WIDGET views, false otherwise',
+              },
               openRecordIn: {
                 type: 'string',
                 enum: ['SIDE_PANEL', 'RECORD_PAGE'],
@@ -806,6 +833,7 @@ export const computeMetadataSchemaComponents = (
                   'GREATER_THAN_OR_EQUAL',
                   'IS_BEFORE',
                   'IS_AFTER',
+                  'IS_BETWEEN',
                   'CONTAINS',
                   'DOES_NOT_CONTAIN',
                   'IS_EMPTY',
@@ -849,6 +877,7 @@ export const computeMetadataSchemaComponents = (
                   'GREATER_THAN_OR_EQUAL',
                   'IS_BEFORE',
                   'IS_AFTER',
+                  'IS_BETWEEN',
                   'CONTAINS',
                   'DOES_NOT_CONTAIN',
                   'IS_EMPTY',
@@ -886,6 +915,7 @@ export const computeMetadataSchemaComponents = (
                   'GREATER_THAN_OR_EQUAL',
                   'IS_BEFORE',
                   'IS_AFTER',
+                  'IS_BETWEEN',
                   'CONTAINS',
                   'DOES_NOT_CONTAIN',
                   'IS_EMPTY',

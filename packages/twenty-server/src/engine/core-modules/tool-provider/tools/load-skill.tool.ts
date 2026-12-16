@@ -5,7 +5,7 @@ import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/fla
 
 export const LOAD_SKILL_TOOL_NAME = 'load_skills';
 
-export const loadSkillInputSchema = z.object({
+const loadSkillInputSchema = z.object({
   skillNames: z
     .array(z.string())
     .describe(
@@ -13,19 +13,21 @@ export const loadSkillInputSchema = z.object({
     ),
 });
 
-export type LoadSkillInput = z.infer<typeof loadSkillInputSchema>;
+type LoadSkillInput = z.infer<typeof loadSkillInputSchema>;
 
-export type LoadSkillResult = {
+type LoadSkillResult = {
   skills: Array<{
+    id: string;
     name: string;
     label: string;
     content: string;
   }>;
+  notFound: string[];
   message: string;
 };
 
-export type LoadSkillFunction = (names: string[]) => Promise<FlatSkill[]>;
-export type ListAvailableSkillNamesFunction = () => Promise<string[]>;
+type LoadSkillFunction = (names: string[]) => Promise<FlatSkill[]>;
+type ListAvailableSkillNamesFunction = () => Promise<string[]>;
 
 export const createLoadSkillTool = (
   loadSkills: LoadSkillFunction,
@@ -49,17 +51,23 @@ export const createLoadSkillTool = (
 
       return {
         skills: [],
+        notFound: skillNames,
         message: `No skills found with names: ${skillNames.join(', ')}. ${availableMessage}`,
       };
     }
 
+    const loadedNames = new Set(skills.map((skill) => skill.name));
+    const notFound = skillNames.filter((name) => !loadedNames.has(name));
+
     return {
       skills: skills.map((skill) => ({
+        id: skill.id,
         name: skill.name,
         label: skill.label,
         content: tipTapDocumentToMarkdown(skill.content),
       })),
-      message: `Loaded ${skills.map((skill) => skill.label).join(', ')}.`,
+      notFound,
+      message: `Loaded ${skills.map((skill) => skill.label).join(', ')}.${notFound.length > 0 ? ` Not found: ${notFound.join(', ')}.` : ''}`,
     };
   },
 });

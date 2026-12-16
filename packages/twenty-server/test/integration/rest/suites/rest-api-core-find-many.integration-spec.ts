@@ -1,10 +1,10 @@
-import { TEST_COMPANY_1_ID } from 'test/integration/constants/test-company-ids.constants';
+import { TEST_COMPANY_1_ID } from 'test/integration/constants/test-company-ids.constant';
 import {
   TEST_PERSON_1_ID,
   TEST_PERSON_2_ID,
   TEST_PERSON_3_ID,
   TEST_PERSON_4_ID,
-} from 'test/integration/constants/test-person-ids.constants';
+} from 'test/integration/constants/test-person-ids.constant';
 import {
   TEST_PRIMARY_LINK_URL,
   TEST_PRIMARY_LINK_URL_AS_DOMAIN,

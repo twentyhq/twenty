@@ -13,12 +13,26 @@ const fromAgentTriggerToAgentTriggerManifest = ({
   isActive,
   instructions,
   ...trigger
-}: AgentTrigger): AgentTriggerManifest => ({
-  universalIdentifier: id,
-  ...trigger,
-  ...(isActive ? {} : { isActive }),
-  ...(isDefined(instructions) ? { instructions } : {}),
-});
+}: AgentTrigger): AgentTriggerManifest => {
+  const options = {
+    universalIdentifier: id,
+    ...(isActive ? {} : { isActive }),
+    ...(isDefined(instructions) ? { instructions } : {}),
+  };
+
+  if (trigger.type !== 'APP_EVENT') {
+    return { ...options, ...trigger };
+  }
+
+  return {
+    ...options,
+    type: 'EVENT',
+    settings: {
+      on: 'appEvent',
+      eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
+    },
+  };
+};
 
 export const fromFlatAgentToAgentManifest = ({
   flatAgent,
@@ -32,6 +46,7 @@ export const fromFlatAgentToAgentManifest = ({
     | 'icon'
     | 'avatarColor'
     | 'avatarShape'
+    | 'avatarFace'
     | 'description'
     | 'prompt'
     | 'modelId'
@@ -51,6 +66,9 @@ export const fromFlatAgentToAgentManifest = ({
     : {}),
   ...(isDefined(flatAgent.avatarShape)
     ? { avatarShape: flatAgent.avatarShape }
+    : {}),
+  ...(isDefined(flatAgent.avatarFace)
+    ? { avatarFace: flatAgent.avatarFace }
     : {}),
   ...(isDefined(flatAgent.description)
     ? { description: flatAgent.description }

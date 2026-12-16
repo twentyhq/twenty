@@ -1,4 +1,4 @@
-import { VALIDATION_RULE_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
+import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -170,15 +170,36 @@ const computeFunctionExamples = ({
         ? [doNotTranslate(`arrayLength(${field.path}) > 0`)]
         : [];
     }
-    case 'daysSince': {
+    case 'dateDiff': {
       const field = findFieldOfTypes(rootFields, DATE_TYPES);
 
       return isDefined(field)
         ? [
             doNotTranslate(
-              `daysSince(${field.path}) >= 0 and daysSince(${field.path}) <= 30`,
+              `dateDiff(${field.path}, now, "DAY") >= 0 and dateDiff(${field.path}, now, "DAY") <= 30`,
             ),
           ]
+        : [];
+    }
+    case 'dateAdd': {
+      const field = findFieldOfTypes(rootFields, DATE_TYPES);
+
+      return isDefined(field)
+        ? [doNotTranslate(`${field.path} <= dateAdd(now, 1, "YEAR")`)]
+        : [];
+    }
+    case 'dateTrunc': {
+      const field = findFieldOfTypes(rootFields, DATE_TYPES);
+
+      return isDefined(field)
+        ? [doNotTranslate(`${field.path} >= dateTrunc(now, "MONTH")`)]
+        : [];
+    }
+    case 'datePart': {
+      const field = findFieldOfTypes(rootFields, DATE_TYPES);
+
+      return isDefined(field)
+        ? [doNotTranslate(`datePart(${field.path}, "DAY_OF_WEEK") <= 5`)]
         : [];
     }
     case 'isInRelativeDateRange': {
@@ -244,7 +265,7 @@ const computeKeywordExamples = ({
 
       return isDefined(field) ? [doNotTranslate(`${field.path} >= now`)] : [];
     }
-    case VALIDATION_RULE_PREVIOUS_VARIABLE_NAME: {
+    case EXPRESSION_PREVIOUS_VARIABLE_NAME: {
       const field = findField(
         rootFields,
         (candidate) =>
@@ -257,7 +278,7 @@ const computeKeywordExamples = ({
         return [];
       }
 
-      const previousPath = `${VALIDATION_RULE_PREVIOUS_VARIABLE_NAME}.${field.path}`;
+      const previousPath = `${EXPRESSION_PREVIOUS_VARIABLE_NAME}.${field.path}`;
 
       return [
         doNotTranslate(

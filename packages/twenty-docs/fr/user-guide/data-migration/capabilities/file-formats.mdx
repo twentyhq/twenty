@@ -5,7 +5,7 @@ description: Formats de fichiers pris en charge pour l’importation de données
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Formats pris en charge
+## Formats pris en charge {#supported-formats}
 
 Twenty prend en charge trois formats de fichiers pour l’importation :
 
@@ -15,7 +15,7 @@ Twenty prend en charge trois formats de fichiers pour l’importation :
 | **Excel**          | .xlsx     | Format Excel moderne           |
 | **Excel (hérité)** | .xls      | Ancien format Excel            |
 
-## Exigences relatives aux fichiers
+## Exigences relatives aux fichiers {#file-requirements}
 
 | Exigence                     | Valeur                                                   |
 | ---------------------------- | -------------------------------------------------------- |
@@ -24,14 +24,14 @@ Twenty prend en charge trois formats de fichiers pour l’importation :
 | **Structure**                | La première ligne doit contenir les en-têtes de colonnes |
 | **Contenu**                  | Un seul type d’objet par fichier                         |
 
-## Meilleures pratiques pour les fichiers CSV
+## Meilleures pratiques pour les fichiers CSV {#csv-best-practices}
 
 * **Délimiteur** : Utilisez une virgule (`,`) ou un point-virgule (`;`)
 * **Délimiteur de texte** : Utilisez des guillemets doubles (`"`) pour le texte contenant des virgules
 * **Fins de ligne** : Windows (CRLF) ou Unix (LF) sont tous deux pris en charge
 * **Valeurs vides** : Laissez les cellules vides, n’utilisez pas "NULL" ni "N/A"
 
-## Meilleures pratiques pour Excel
+## Meilleures pratiques pour Excel {#excel-best-practices}
 
 Lors de l’exportation depuis Excel :
 
@@ -40,7 +40,7 @@ Lors de l’exportation depuis Excel :
 * Assurez-vous qu’aucune cellule n’est fusionnée
 * Utilisez uniquement la première feuille
 
-## Jeux de données volumineux
+## Jeux de données volumineux {#large-datasets}
 
 Pour les jeux de données de plus de 10 000 enregistrements :
 

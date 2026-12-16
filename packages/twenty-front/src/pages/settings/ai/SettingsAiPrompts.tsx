@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
-import { AI_INSTRUCTIONS_EDITOR_PROFILE } from '@/ai/constants/AiInstructionsEditorProfile';
+import { AI_INSTRUCTIONS_EDITOR_PROFILE } from '@/settings/ai/constants/AiInstructionsEditorProfile';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -17,6 +17,7 @@ import { Section } from 'twenty-ui/components/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { GetAiSystemPromptPreviewDocument } from '~/generated-metadata/graphql';
 import { formatNumber } from '@/localization/utils/formatNumber';
+import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { useLingui } from '@lingui/react/macro';
 
 const StyledSectionHeader = styled(Section.Header)`
@@ -100,7 +101,10 @@ export const SettingsAiPrompts = () => {
           children: t`Workspace`,
           href: getSettingsPath(SettingsPath.General),
         },
-        { children: t`AI`, href: getSettingsPath(SettingsPath.AI) },
+        {
+          children: t(SETTINGS_AI_PAGE.label),
+          href: getSettingsPath(SettingsPath.AI),
+        },
         { children: t`System Prompt` },
       ]}
     >

@@ -41,13 +41,12 @@ export const validatePermissionFlagNotInUseCrossEntity = ({
       continue;
     }
 
-    const flagKey =
-      deleteAction.flatEntity?.key ?? deleteAction.universalIdentifier;
+    const flagKey = deleteAction.flatEntity.key;
 
     const failedValidation = getEmptyFlatEntityValidationError({
       flatEntityMinimalInformation: {
         universalIdentifier: deleteAction.universalIdentifier,
-        key: deleteAction.flatEntity?.key,
+        key: flagKey,
       },
       metadataName: 'permissionFlag',
       type: 'delete',

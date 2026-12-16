@@ -60,7 +60,7 @@ const StyledItem = styled.button<StyledItemProps>`
       : 'transparent'};
   border: ${({ isSelectedInEditMode }) =>
     isSelectedInEditMode
-      ? `1px solid ${themeCssVariables.color.blue}`
+      ? `1px solid ${themeCssVariables.accent.accent9}`
       : '1px solid transparent'};
   border-radius: ${themeCssVariables.border.radius.md};
   box-sizing: border-box;
@@ -71,7 +71,7 @@ const StyledItem = styled.button<StyledItemProps>`
     if (variant === 'tertiary') {
       return themeCssVariables.font.color.tertiary;
     }
-    if (active === true) {
+    if (active) {
       return themeCssVariables.font.color.primary;
     }
     if (isSoon) {
@@ -98,7 +98,7 @@ const StyledItem = styled.button<StyledItemProps>`
       : `calc(${themeCssVariables.spacing[2]} - 1px)`};
   padding-right: ${({ hasRightOptions, isNavigationDrawerExpanded }) =>
     hasRightOptions && isNavigationDrawerExpanded
-      ? themeCssVariables.spacing['0.5']
+      ? `calc(${themeCssVariables.spacing['0.5']} - 1px)`
       : themeCssVariables.spacing[1]};
   padding-top: ${themeCssVariables.spacing[1]};
   pointer-events: ${({ isSoon, variant }) =>
@@ -119,7 +119,7 @@ const StyledItem = styled.button<StyledItemProps>`
   }
 
   &:has(.navigation-drawer-item-label:focus-visible) {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: -2px;
   }
 
@@ -138,6 +138,7 @@ const StyledLabelParent = styled.div`
   align-items: center;
   display: flex;
   flex: 1 1 auto;
+  gap: ${themeCssVariables.spacing[1]};
   min-width: 0px;
   overflow: hidden;
   text-overflow: clip;
@@ -151,10 +152,7 @@ const StyledLabelParent = styled.div`
 const StyledItemLabel = styled.span<{ $isUnread: boolean }>`
   color: ${({ $isUnread }) =>
     $isUnread ? themeCssVariables.font.color.primary : 'inherit'};
-  font-weight: ${({ $isUnread }) =>
-    $isUnread
-      ? themeCssVariables.font.weight.semiBold
-      : themeCssVariables.font.weight.medium};
+  font-weight: ${themeCssVariables.font.weight.medium};
 `;
 
 const StyledItemSecondaryLabel = styled.span`
@@ -169,6 +167,11 @@ const StyledNavigationDrawerItemContainer = styled.div`
 
 const StyledSpacer = styled.span`
   flex-grow: 1;
+`;
+
+const StyledShortcutContainer = styled.span`
+  display: flex;
+  padding-right: ${themeCssVariables.spacing[1]};
 `;
 
 const StyledIcon = styled.div`
@@ -205,7 +208,7 @@ const StyledRightOptionsVisbility = styled.div`
 
   &[data-visible='true'],
   .navigation-drawer-item:hover &,
-  .navigation-drawer-item:focus-within & {
+  .navigation-drawer-item:has(:focus-visible) & {
     clip-path: unset;
     display: flex;
     height: unset;
@@ -220,8 +223,10 @@ export const NavigationDrawerItem = ({
   className,
   label,
   secondaryLabel,
+  accessibleSecondaryLabel,
   indentationLevel = DEFAULT_INDENTATION_LEVEL,
   Icon,
+  iconAccessory,
   trailingIcon,
   'aria-expanded': ariaExpanded,
   'aria-controls': ariaControls,
@@ -380,9 +385,10 @@ export const NavigationDrawerItem = ({
                         : 'currentColor'
                     }
                   />
-                  {isUnread && !isExpanded && (
-                    <StyledNavigationDrawerUnreadDot />
-                  )}
+                  {iconAccessory ??
+                    (isUnread && !isExpanded && (
+                      <StyledNavigationDrawerUnreadDot />
+                    ))}
                 </StyledIcon>
               )
             )}
@@ -432,6 +438,12 @@ export const NavigationDrawerItem = ({
                           {secondaryLabel}
                         </StyledItemSecondaryLabel>
                       )}
+                      {isDefined(accessibleSecondaryLabel) && (
+                        <VisuallyHidden>
+                          {' · '}
+                          {accessibleSecondaryLabel}
+                        </VisuallyHidden>
+                      )}
                     </>
                   }
                   tooltipContent={
@@ -439,6 +451,7 @@ export const NavigationDrawerItem = ({
                   }
                 />
               )}
+              {isExpanded && trailingIcon}
             </StyledLabelParent>
 
             {showStyledSpacer && <StyledSpacer />}
@@ -457,11 +470,13 @@ export const NavigationDrawerItem = ({
 
             {isDefined(keyboardKeys) && (
               <NavigationDrawerAnimatedCollapseWrapper>
-                <Shortcut
-                  shortcut={keyboardKeys}
-                  sequenceJoinLabel={t`then`}
-                  accessibleKeyLabels={accessibleKeyLabels}
-                />
+                <StyledShortcutContainer>
+                  <Shortcut
+                    shortcut={keyboardKeys}
+                    sequenceJoinLabel={t`then`}
+                    accessibleKeyLabels={accessibleKeyLabels}
+                  />
+                </StyledShortcutContainer>
               </NavigationDrawerAnimatedCollapseWrapper>
             )}
 
@@ -510,12 +525,6 @@ export const NavigationDrawerItem = ({
                     {rightOptions}
                   </StyledRightOptionsVisbility>
                 </StyledRightOptionsContainer>
-              </NavigationDrawerAnimatedCollapseWrapper>
-            )}
-
-            {isDefined(trailingIcon) && (
-              <NavigationDrawerAnimatedCollapseWrapper>
-                {trailingIcon}
               </NavigationDrawerAnimatedCollapseWrapper>
             )}
           </StyledItemElementsContainer>

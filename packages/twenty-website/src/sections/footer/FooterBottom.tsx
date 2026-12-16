@@ -10,6 +10,7 @@ import {
   mediaUp,
   semanticColor,
   spacing,
+  FOCUS_RING,
 } from '@/tokens';
 
 import { ExternalLink, VerticalDivider } from '@/ui';
@@ -36,6 +37,7 @@ const CopyrightRow = styled.div`
   grid-row: 2;
   justify-self: start;
   min-width: 0;
+  position: relative;
 
   ${mediaUp('md')} {
     grid-column: 1;
@@ -78,8 +80,7 @@ const SocialAnchor = styled(ExternalLink)`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
 

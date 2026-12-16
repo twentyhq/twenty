@@ -19,6 +19,7 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect a crea
         "fieldMetadataOptionUniversalIdentifiers": [],
         "fieldPermissionIds": [],
         "fieldPermissionUniversalIdentifiers": [],
+        "formula": null,
         "icon": "icon",
         "id": "field-id-1",
         "isActive": true,
@@ -69,6 +70,9 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect a crea
     },
   },
   "deletedFlatEntityMaps": {
+    "byUniversalIdentifier": {},
+  },
+  "notVisibleToCallerFlatEntityMaps": {
     "byUniversalIdentifier": {},
   },
   "updatedFlatEntityMaps": {
@@ -99,6 +103,7 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect a dele
         "fieldMetadataOptionUniversalIdentifiers": [],
         "fieldPermissionIds": [],
         "fieldPermissionUniversalIdentifiers": [],
+        "formula": null,
         "icon": "icon",
         "id": "field-id-1",
         "isActive": true,
@@ -148,6 +153,9 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect a dele
       },
     },
   },
+  "notVisibleToCallerFlatEntityMaps": {
+    "byUniversalIdentifier": {},
+  },
   "updatedFlatEntityMaps": {
     "byUniversalIdentifier": {},
   },
@@ -160,6 +168,9 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect an upd
     "byUniversalIdentifier": {},
   },
   "deletedFlatEntityMaps": {
+    "byUniversalIdentifier": {},
+  },
+  "notVisibleToCallerFlatEntityMaps": {
     "byUniversalIdentifier": {},
   },
   "updatedFlatEntityMaps": {
@@ -194,6 +205,7 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect create
         "fieldMetadataOptionUniversalIdentifiers": [],
         "fieldPermissionIds": [],
         "fieldPermissionUniversalIdentifiers": [],
+        "formula": null,
         "icon": "icon",
         "id": "field-id-3",
         "isActive": true,
@@ -260,6 +272,7 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect create
         "fieldMetadataOptionUniversalIdentifiers": [],
         "fieldPermissionIds": [],
         "fieldPermissionUniversalIdentifiers": [],
+        "formula": null,
         "icon": "icon",
         "id": "field-id-2",
         "isActive": true,
@@ -309,6 +322,9 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect create
       },
     },
   },
+  "notVisibleToCallerFlatEntityMaps": {
+    "byUniversalIdentifier": {},
+  },
   "updatedFlatEntityMaps": {
     "byUniversalIdentifier": {
       "universal-identifier-1": {
@@ -328,6 +344,9 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should not detect de
     "byUniversalIdentifier": {},
   },
   "deletedFlatEntityMaps": {
+    "byUniversalIdentifier": {},
+  },
+  "notVisibleToCallerFlatEntityMaps": {
     "byUniversalIdentifier": {},
   },
   "updatedFlatEntityMaps": {

@@ -9,6 +9,8 @@ import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-m
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
 import { addFlatNavigationMenuItemToMapsAndUpdateIndex } from 'src/engine/metadata-modules/flat-navigation-menu-item/utils/add-flat-navigation-menu-item-to-maps-and-update-index.util';
+import { computeNavigationMenuHomeResetOperations } from 'src/engine/metadata-modules/flat-navigation-menu-item/utils/compute-navigation-menu-home-reset-operations.util';
+import { computeNavigationMenuItemRemovalOperations } from 'src/engine/metadata-modules/flat-navigation-menu-item/utils/compute-navigation-menu-item-removal-operations.util';
 import { fromCreateNavigationMenuItemInputToFlatNavigationMenuItemToCreate } from 'src/engine/metadata-modules/flat-navigation-menu-item/utils/from-create-navigation-menu-item-input-to-flat-navigation-menu-item-to-create.util';
 import { fromDeleteNavigationMenuItemInputToFlatNavigationMenuItemOrThrow } from 'src/engine/metadata-modules/flat-navigation-menu-item/utils/from-delete-navigation-menu-item-input-to-flat-navigation-menu-item-or-throw.util';
 import { fromFlatNavigationMenuItemToNavigationMenuItemDto } from 'src/engine/metadata-modules/flat-navigation-menu-item/utils/from-flat-navigation-menu-item-to-navigation-menu-item-dto.util';
@@ -21,6 +23,7 @@ import {
   type UpdateOneNavigationMenuItemInput,
 } from 'src/engine/metadata-modules/navigation-menu-item/dtos/update-navigation-menu-item.input';
 import { NavigationMenuItemType } from 'src/engine/metadata-modules/navigation-menu-item/enums/navigation-menu-item-type.enum';
+import { getNavigationMenuItemCreationRank } from 'src/engine/metadata-modules/navigation-menu-item/utils/get-navigation-menu-item-creation-rank.util';
 import {
   NavigationMenuItemException,
   NavigationMenuItemExceptionCode,
@@ -28,6 +31,7 @@ import {
 import { NavigationMenuItemAccessService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-access.service';
 import { NavigationMenuItemRecordIdentifierService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-record-identifier.service';
 import { PermissionsException } from 'src/engine/permissions/permissions.exception';
+import { buildStandardFlatNavigationMenuItemMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/navigation-menu-item/build-standard-flat-navigation-menu-item-maps.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
@@ -45,14 +49,14 @@ export class NavigationMenuItemService {
     workspaceId,
     userWorkspaceId,
     scope = 'all',
-    folderId,
+    parentId,
     type,
     limit,
   }: {
     workspaceId: string;
     userWorkspaceId?: string;
     scope?: 'all' | 'workspace' | 'user';
-    folderId?: string;
+    parentId?: string;
     type?: NavigationMenuItemType;
     limit?: number;
   }): Promise<NavigationMenuItemDTO[]> {
@@ -86,7 +90,7 @@ export class NavigationMenuItemService {
         // scope === 'user'
         return itemIsUserScoped && item.userWorkspaceId === userWorkspaceId;
       })
-      .filter((item) => !isDefined(folderId) || item.folderId === folderId)
+      .filter((item) => !isDefined(parentId) || item.parentId === parentId)
       .filter((item) => !isDefined(type) || item.type === type)
       .sort((a, b) => a.position - b.position);
 
@@ -147,15 +151,18 @@ export class NavigationMenuItemService {
     input,
     workspaceId,
     authUserWorkspaceId,
+    authContext,
   }: {
     input: CreateNavigationMenuItemInput;
     workspaceId: string;
     authUserWorkspaceId?: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<NavigationMenuItemDTO> {
     const createdItems = await this.createMany({
       inputs: [input],
       workspaceId,
       authUserWorkspaceId,
+      authContext,
     });
 
     const created = createdItems[0];
@@ -174,10 +181,12 @@ export class NavigationMenuItemService {
     inputs,
     workspaceId,
     authUserWorkspaceId,
+    authContext,
   }: {
     inputs: CreateNavigationMenuItemInput[];
     workspaceId: string;
     authUserWorkspaceId?: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<NavigationMenuItemDTO[]> {
     if (inputs.length === 0) {
       return [];
@@ -224,19 +233,18 @@ export class NavigationMenuItemService {
       existingFlatNavigationMenuItemMaps,
     );
 
-    const foldersFirst = [...inputs].sort((a, b) => {
-      const aIsFolder = a.type === NavigationMenuItemType.FOLDER ? 0 : 1;
-      const bIsFolder = b.type === NavigationMenuItemType.FOLDER ? 0 : 1;
-
-      return aIsFolder - bIsFolder;
-    });
+    const parentsFirst = [...inputs].sort(
+      (a, b) =>
+        getNavigationMenuItemCreationRank(a.type) -
+        getNavigationMenuItemCreationRank(b.type),
+    );
 
     const flatEntityByInput = new Map<
       CreateNavigationMenuItemInput,
       FlatNavigationMenuItem
     >();
 
-    const flatNavigationMenuItemsToCreate = foldersFirst.map((input) => {
+    const flatNavigationMenuItemsToCreate = parentsFirst.map((input) => {
       const normalizedInput: CreateNavigationMenuItemInput = {
         ...input,
         userWorkspaceId:
@@ -281,6 +289,7 @@ export class NavigationMenuItemService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -397,6 +406,8 @@ export class NavigationMenuItemService {
             flatNavigationMenuItemMaps: existingFlatNavigationMenuItemMaps,
             flatPageLayoutMaps,
             updateNavigationMenuItemInput: updateInput,
+            workspaceCustomApplicationUniversalIdentifier:
+              workspaceCustomFlatApplication.universalIdentifier,
           },
         ),
       );
@@ -507,12 +518,7 @@ export class NavigationMenuItemService {
         },
       );
 
-    const flatEntitiesToDeleteOrdered: FlatNavigationMenuItem[] = [];
-    const seenDeleteId = new Set<string>();
-    const deletedNavigationMenuItemDtoByRequestedId = new Map<
-      string,
-      NavigationMenuItemDTO
-    >();
+    const rootNavigationMenuItems: FlatNavigationMenuItem[] = [];
 
     for (const requestedId of uniqueOrderedIds) {
       const flatNavigationMenuItemRoot =
@@ -528,32 +534,18 @@ export class NavigationMenuItemService {
         },
       );
 
-      deletedNavigationMenuItemDtoByRequestedId.set(
-        requestedId,
-        fromFlatNavigationMenuItemToNavigationMenuItemDto(
-          flatNavigationMenuItemRoot,
-        ),
-      );
-
-      const flatEntitiesForRoot = [flatNavigationMenuItemRoot];
-
-      if (flatNavigationMenuItemRoot.type === NavigationMenuItemType.FOLDER) {
-        const userWorkspaceIdKey =
-          flatNavigationMenuItemRoot.userWorkspaceId ?? 'null';
-        const folderChildren =
-          existingFlatNavigationMenuItemMaps.byUserWorkspaceIdAndFolderId[
-            userWorkspaceIdKey
-          ]?.[requestedId] ?? [];
-        flatEntitiesForRoot.unshift(...folderChildren);
-      }
-
-      for (const flatEntity of flatEntitiesForRoot) {
-        if (!seenDeleteId.has(flatEntity.id)) {
-          seenDeleteId.add(flatEntity.id);
-          flatEntitiesToDeleteOrdered.push(flatEntity);
-        }
-      }
+      rootNavigationMenuItems.push(flatNavigationMenuItemRoot);
     }
+
+    const { flatEntityToDelete, flatEntityToUpdate } =
+      computeNavigationMenuItemRemovalOperations({
+        rootNavigationMenuItems,
+        childrenByUserWorkspaceIdAndParentId:
+          existingFlatNavigationMenuItemMaps.byUserWorkspaceIdAndParentId,
+        workspaceCustomApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+        now: new Date().toISOString(),
+      });
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -561,8 +553,8 @@ export class NavigationMenuItemService {
           allFlatEntityOperationByMetadataName: {
             navigationMenuItem: {
               flatEntityToCreate: [],
-              flatEntityToDelete: flatEntitiesToDeleteOrdered,
-              flatEntityToUpdate: [],
+              flatEntityToDelete,
+              flatEntityToUpdate,
             },
           },
           workspaceId,
@@ -579,18 +571,91 @@ export class NavigationMenuItemService {
       );
     }
 
-    return uniqueOrderedIds.map((requestedId) => {
-      const dto = deletedNavigationMenuItemDtoByRequestedId.get(requestedId);
+    const updatedById = new Map(
+      flatEntityToUpdate.map((flatEntity) => [flatEntity.id, flatEntity]),
+    );
 
-      if (!isDefined(dto)) {
-        throw new NavigationMenuItemException(
-          'Failed to resolve deleted navigation menu item in batch',
-          NavigationMenuItemExceptionCode.NAVIGATION_MENU_ITEM_NOT_FOUND,
+    return rootNavigationMenuItems.map((rootNavigationMenuItem) =>
+      fromFlatNavigationMenuItemToNavigationMenuItemDto(
+        updatedById.get(rootNavigationMenuItem.id) ?? rootNavigationMenuItem,
+      ),
+    );
+  }
+
+  async resetHomeToDefault({
+    workspaceId,
+    authUserWorkspaceId,
+  }: {
+    workspaceId: string;
+    authUserWorkspaceId?: string;
+  }): Promise<NavigationMenuItemDTO[]> {
+    await this.navigationMenuItemAccessService.canUserUpdateNavigationMenuItem({
+      userWorkspaceId: authUserWorkspaceId,
+      existingUserWorkspaceId: null,
+    });
+
+    const { workspaceCustomFlatApplication, twentyStandardFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
+    const { flatNavigationMenuItemMaps, flatViewMaps } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatNavigationMenuItemMaps', 'flatViewMaps'],
+        },
+      );
+
+    const now = new Date().toISOString();
+    const standardFlatNavigationMenuItemMaps =
+      buildStandardFlatNavigationMenuItemMaps({
+        now,
+        workspaceId,
+        twentyStandardApplicationId: twentyStandardFlatApplication.id,
+        dependencyFlatEntityMaps: { flatViewMaps },
+      });
+
+    const { flatEntityToDelete, flatEntityToUpdate } =
+      computeNavigationMenuHomeResetOperations({
+        navigationMenuItems: Object.values(
+          flatNavigationMenuItemMaps.byUniversalIdentifier,
+        ).filter(isDefined),
+        standardNavigationMenuItems: Object.values(
+          standardFlatNavigationMenuItemMaps.byUniversalIdentifier,
+        ).filter(isDefined),
+        workspaceCustomApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+        now,
+      });
+
+    if (flatEntityToDelete.length > 0 || flatEntityToUpdate.length > 0) {
+      const validateAndBuildResult =
+        await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+          {
+            allFlatEntityOperationByMetadataName: {
+              navigationMenuItem: {
+                flatEntityToCreate: [],
+                flatEntityToDelete,
+                flatEntityToUpdate,
+              },
+            },
+            workspaceId,
+            isSystemBuild: false,
+            applicationUniversalIdentifier:
+              workspaceCustomFlatApplication.universalIdentifier,
+          },
+        );
+
+      if (validateAndBuildResult.status === 'fail') {
+        throw new WorkspaceMigrationBuilderException(
+          validateAndBuildResult,
+          'Multiple validation errors occurred while resetting the Home navigation menu',
         );
       }
+    }
 
-      return dto;
-    });
+    return this.findAll({ workspaceId, scope: 'workspace' });
   }
 
   async findTargetRecord({

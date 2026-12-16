@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
-import { isAgentChatAssistantReference } from 'twenty-shared/ai';
+import { isInboxAssistantReference } from 'twenty-shared/ai';
 import { SuggestionListItem } from '@/ui/suggestion/components/SuggestionListItem';
 
 import type { MentionSearchResult } from '@/mention/types/MentionSearchResult';
@@ -10,7 +10,7 @@ import { isTeammateMentionSearchResult } from '@/mention/utils/isTeammateMention
 import { AvatarOrIcon } from '@/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon';
 import { SuggestionMenu } from '@/ui/suggestion/components/SuggestionMenu';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
-import { AiChatAssistantAvatar } from '@/ai/components/AiChatAssistantAvatar';
+import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
 
 const getItemKey = (item: MentionSearchResult) =>
   `${item.objectNameSingular}-${item.recordId}`;
@@ -33,7 +33,7 @@ const renderItem = ({
   onSelect: (item: MentionSearchResult) => void;
   id: string;
 }) => {
-  const isAssistantReference = isAgentChatAssistantReference({
+  const isAssistantReference = isInboxAssistantReference({
     kind: 'record',
     ...item,
   });
@@ -43,7 +43,10 @@ const renderItem = ({
       id={id}
       startIcon={
         isAssistantReference ? (
-          <AiChatAssistantAvatar size={14} />
+          <AiChatAssistantAvatar
+            size={14}
+            activity={isSelected ? 'idle' : 'static'}
+          />
         ) : (
           <AvatarOrIcon
             name={item.label}
@@ -73,6 +76,7 @@ export const MentionSuggestionMenu = forwardRef<
   return (
     <SuggestionMenu
       ref={ref}
+      highlightOnHover
       items={groupMentionSearchResultsBySection(items)}
       onSelect={onSelect}
       editor={editor}

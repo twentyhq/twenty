@@ -48,6 +48,32 @@ const buildState = (
 });
 
 describe('buildMutationStatement', () => {
+  it('should lock only the matching writable records in ID order for a per-record update', () => {
+    expect(
+      buildMutationStatement(
+        buildState({
+          setClauses: [
+            {
+              columnName: 'jobTitle',
+              valueExpression: '"_recordValues"."jobTitle"',
+            },
+          ],
+          recordValues: {
+            columnNames: ['id', 'jobTitle'],
+            parameterRows: [['recordId', 'title']],
+          },
+        }),
+      ),
+    ).toBe(
+      `UPDATE "${SCHEMA_NAME}"."person" AS "person" SET "jobTitle" = "_recordValues"."jobTitle" ` +
+        `FROM (SELECT "_recordValues".* FROM (VALUES (COALESCE(:recordId, (NULL::"${SCHEMA_NAME}"."person")."id"), COALESCE(:title, (NULL::"${SCHEMA_NAME}"."person")."jobTitle"))) AS "_recordValues" ("id", "jobTitle") ` +
+        `JOIN "${SCHEMA_NAME}"."person" AS "person" ON "person"."id" = "_recordValues"."id" ` +
+        'WHERE (("person"."id" = :a) OR ("person"."id" = :b)) AND ("person"."ownerId" = :ownerId) ' +
+        'ORDER BY "person"."id" FOR NO KEY UPDATE OF "person") AS "_recordValues" ' +
+        'WHERE "person"."id" = "_recordValues"."id"',
+    );
+  });
+
   it('should keep row access conditions outside a user OR chain on an update', () => {
     expect(buildMutationStatement(buildState())).toBe(
       `UPDATE "${SCHEMA_NAME}"."person" AS "person" SET "jobTitle" = :jobTitle ` +

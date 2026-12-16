@@ -3,7 +3,7 @@ import {
   workspaceAuthContextStorage,
 } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { withResolvedToolAuthContext } from 'src/engine/core-modules/tool-provider/utils/with-resolved-tool-auth-context.util';
 
 describe('withResolvedToolAuthContext', () => {
@@ -12,9 +12,7 @@ describe('withResolvedToolAuthContext', () => {
   const userWorkspaceId = '20202020-0000-4000-8000-000000000003';
   const workspaceMemberId = '20202020-0000-4000-8000-000000000004';
 
-  const buildContext = (
-    overrides?: Partial<ToolProviderContext>,
-  ): ToolProviderContext => ({
+  const buildContext = (overrides?: Partial<ToolContext>): ToolContext => ({
     workspaceId,
     ...overrides,
   });
@@ -59,7 +57,7 @@ describe('withResolvedToolAuthContext', () => {
   it('should expose a built user auth context to the dispatch via async local storage', async () => {
     const dependencies = buildDependencies();
     let storeDuringDispatch: WorkspaceAuthContext | undefined;
-    let contextDuringDispatch: ToolProviderContext | undefined;
+    let contextDuringDispatch: ToolContext | undefined;
 
     await withResolvedToolAuthContext(
       {
@@ -116,7 +114,7 @@ describe('withResolvedToolAuthContext', () => {
     const context = buildContext();
 
     let storeDuringDispatch: WorkspaceAuthContext | undefined | null = null;
-    let contextDuringDispatch: ToolProviderContext | undefined;
+    let contextDuringDispatch: ToolContext | undefined;
 
     await withResolvedToolAuthContext(
       { context, ...dependencies },

@@ -821,6 +821,107 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
+  callParticipants: createStandardRelationFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      type: FieldMetadataType.RELATION,
+      morphId: null,
+      fieldName: 'callParticipants',
+      label: i18nLabel(
+        msg({
+          message: `Call Participants`,
+          context: 'fieldMetadata.label',
+        }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Call Participants`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconPhone',
+      isNullable: false,
+      isUIEditable: false,
+      targetObjectName: 'callParticipant',
+      targetFieldName: 'workspaceMember',
+      settings: {
+        relationType: RelationType.ONE_TO_MANY,
+      },
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  accountOwnerForCalendarChannelEventAssociations:
+    createStandardRelationFieldFlatMetadata({
+      objectName,
+      workspaceId,
+      context: {
+        type: FieldMetadataType.RELATION,
+        morphId: null,
+        fieldName: 'accountOwnerForCalendarChannelEventAssociations',
+        label: i18nLabel(
+          msg({
+            message: `Synced Calendar Events`,
+            context: 'fieldMetadata.label',
+          }),
+        ),
+        description: i18nLabel(
+          msg({
+            message: `Calendar event copies synced from this member's calendars`,
+            context: 'fieldMetadata.description',
+          }),
+        ),
+        icon: 'IconCalendar',
+        isNullable: false,
+        isUIEditable: false,
+        targetObjectName: 'calendarChannelEventAssociation',
+        targetFieldName: 'accountOwner',
+        settings: {
+          relationType: RelationType.ONE_TO_MANY,
+        },
+      },
+      standardObjectMetadataRelatedEntityIds,
+      dependencyFlatEntityMaps,
+      twentyStandardApplicationId,
+      now,
+    }),
+  accountOwnerForMessageChannelMessageAssociations:
+    createStandardRelationFieldFlatMetadata({
+      objectName,
+      workspaceId,
+      context: {
+        type: FieldMetadataType.RELATION,
+        morphId: null,
+        fieldName: 'accountOwnerForMessageChannelMessageAssociations',
+        label: i18nLabel(
+          msg({
+            message: `Synced Messages`,
+            context: 'fieldMetadata.label',
+          }),
+        ),
+        description: i18nLabel(
+          msg({
+            message: `Message copies synced from this member's mailboxes`,
+            context: 'fieldMetadata.description',
+          }),
+        ),
+        icon: 'IconMail',
+        isNullable: false,
+        isUIEditable: false,
+        targetObjectName: 'messageChannelMessageAssociation',
+        targetFieldName: 'accountOwner',
+        settings: {
+          relationType: RelationType.ONE_TO_MANY,
+        },
+      },
+      standardObjectMetadataRelatedEntityIds,
+      dependencyFlatEntityMaps,
+      twentyStandardApplicationId,
+      now,
+    }),
   timelineActivities: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,
@@ -851,13 +952,13 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
-  agentMessages: createStandardRelationFieldFlatMetadata({
+  inboxMessages: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,
     context: {
       type: FieldMetadataType.RELATION,
       morphId: null,
-      fieldName: 'agentMessages',
+      fieldName: 'inboxMessages',
       label: i18nLabel(
         msg({ message: `Chat messages`, context: 'fieldMetadata.label' }),
       ),
@@ -870,7 +971,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       icon: 'IconMessage',
       isNullable: true,
       isUIEditable: false,
-      targetObjectName: 'agentMessage',
+      targetObjectName: 'inboxMessage',
       targetFieldName: 'senderWorkspaceMember',
       settings: {
         relationType: RelationType.ONE_TO_MANY,
@@ -881,13 +982,13 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
-  agentChatThreads: createStandardRelationFieldFlatMetadata({
+  inboxThreads: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,
     context: {
       type: FieldMetadataType.RELATION,
       morphId: null,
-      fieldName: 'agentChatThreads',
+      fieldName: 'inboxThreads',
       label: i18nLabel(
         msg({ message: `Chat threads`, context: 'fieldMetadata.label' }),
       ),
@@ -900,7 +1001,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       icon: 'IconMessage',
       isNullable: true,
       isUIEditable: false,
-      targetObjectName: 'agentChatThread',
+      targetObjectName: 'inboxThread',
       targetFieldName: 'workspaceMember',
       settings: {
         relationType: RelationType.ONE_TO_MANY,
@@ -911,13 +1012,13 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
-  agentChatThreadParticipants: createStandardRelationFieldFlatMetadata({
+  inboxThreadParticipants: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,
     context: {
       type: FieldMetadataType.RELATION,
       morphId: null,
-      fieldName: 'agentChatThreadParticipants',
+      fieldName: 'inboxThreadParticipants',
       label: i18nLabel(
         msg({
           message: `Chat thread participations`,
@@ -933,7 +1034,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       icon: 'IconMessage',
       isNullable: true,
       isUIEditable: false,
-      targetObjectName: 'agentChatThreadParticipant',
+      targetObjectName: 'inboxThreadParticipant',
       targetFieldName: 'workspaceMember',
       settings: {
         relationType: RelationType.ONE_TO_MANY,
@@ -944,13 +1045,13 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
-  agentMessageReactions: createStandardRelationFieldFlatMetadata({
+  inboxMessageReactions: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,
     context: {
       type: FieldMetadataType.RELATION,
       morphId: null,
-      fieldName: 'agentMessageReactions',
+      fieldName: 'inboxMessageReactions',
       label: i18nLabel(
         msg({
           message: `Chat message reactions`,
@@ -966,7 +1067,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       icon: 'IconMoodSmile',
       isNullable: true,
       isUIEditable: false,
-      targetObjectName: 'agentMessageReaction',
+      targetObjectName: 'inboxMessageReaction',
       targetFieldName: 'workspaceMember',
       settings: {
         relationType: RelationType.ONE_TO_MANY,
@@ -977,13 +1078,13 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
-  assignedAgentChatThreads: createStandardRelationFieldFlatMetadata({
+  assignedInboxThreads: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,
     context: {
       type: FieldMetadataType.RELATION,
       morphId: null,
-      fieldName: 'assignedAgentChatThreads',
+      fieldName: 'assignedInboxThreads',
       label: i18nLabel(
         msg({
           message: `Assigned chat threads`,
@@ -999,7 +1100,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       icon: 'IconMessage',
       isNullable: true,
       isUIEditable: false,
-      targetObjectName: 'agentChatThread',
+      targetObjectName: 'inboxThread',
       targetFieldName: 'assignee',
       settings: {
         relationType: RelationType.ONE_TO_MANY,

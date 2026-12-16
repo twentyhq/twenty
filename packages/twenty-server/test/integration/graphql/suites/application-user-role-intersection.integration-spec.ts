@@ -12,16 +12,15 @@ import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/g
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
+import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const TEST_APP_UNIVERSAL_IDENTIFIER = randomUUID();
 const TEST_ROLE_UNIVERSAL_IDENTIFIER = randomUUID();
 const TEST_OBJECT_PERMISSION_UNIVERSAL_IDENTIFIER = randomUUID();
-const TEST_PREDICATE_UNIVERSAL_IDENTIFIER = randomUUID();
 
 const VISIBLE_COMPANY_ID = randomUUID();
 const HIDDEN_COMPANY_ID = randomUUID();
@@ -30,8 +29,6 @@ const HIDDEN_COMPANY_NAME = `Intersection Hidden ${HIDDEN_COMPANY_ID}`;
 
 const COMPANY_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.company.universalIdentifier;
-const COMPANY_NAME_FIELD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.company.fields.name.universalIdentifier;
 
 // Strictly narrower than the admin, so every assertion fails if the application's role is dropped.
 const buildApplicationManifest = (): Manifest =>
@@ -55,15 +52,6 @@ const buildApplicationManifest = (): Manifest =>
               canUpdateObjectRecords: false,
             },
           ],
-          rowLevelPermissionPredicates: [
-            {
-              universalIdentifier: TEST_PREDICATE_UNIVERSAL_IDENTIFIER,
-              objectUniversalIdentifier: COMPANY_UNIVERSAL_IDENTIFIER,
-              fieldUniversalIdentifier: COMPANY_NAME_FIELD_UNIVERSAL_IDENTIFIER,
-              operand: RowLevelPermissionPredicateOperand.CONTAINS,
-              value: 'Intersection Visible',
-            },
-          ],
         },
       ],
     },
@@ -81,12 +69,12 @@ const findApplicationId = async (): Promise<string> => {
 
 const findApplicationDefaultRoleId = async (): Promise<string | null> => {
   const rows = await globalThis.testDataSource.query(
-    `SELECT "defaultRoleId" FROM core."application"
+    `SELECT "requestedRoleId" FROM core."application"
      WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
     [TEST_APP_UNIVERSAL_IDENTIFIER, SEED_APPLE_WORKSPACE_ID],
   );
 
-  return rows[0]?.defaultRoleId ?? null;
+  return rows[0]?.requestedRoleId ?? null;
 };
 
 const createCompany = async (id: string, name: string) =>
@@ -179,15 +167,6 @@ describe('An application acting for a user is bound by both roles', () => {
     );
   });
 
-  it('should ignore the application row-level predicate', async () => {
-    const names = await findCompanyNames(applicationAccessToken);
-
-    expect(names).toHaveLength(2);
-    expect(names).toEqual(
-      expect.arrayContaining([VISIBLE_COMPANY_NAME, HIDDEN_COMPANY_NAME]),
-    );
-  });
-
   it('should refuse an update the application role forbids and the user role allows', async () => {
     const response = await makeGraphqlApiRequest(
       updateOneOperationFactory({
@@ -215,6 +194,18 @@ describe('An application acting for a user is bound by both roles', () => {
     });
 
     expect(errors).toBeDefined();
+  });
+
+  it('should leave out relations to objects reachable only through an unreadable path source', async () => {
+    const response = await makeRestApiRequest({
+      method: 'get',
+      path: `/companies/${VISIBLE_COMPANY_ID}?depth=1`,
+      bearer: applicationAccessToken,
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.company.id).toBe(VISIBLE_COMPANY_ID);
+    expect(response.body.data.company).not.toHaveProperty('inboxThreadTargets');
   });
 
   it('should let the same update through when the user acts on their own', async () => {

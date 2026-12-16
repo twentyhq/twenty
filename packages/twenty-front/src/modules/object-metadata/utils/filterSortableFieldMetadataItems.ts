@@ -1,6 +1,7 @@
-import { SORTABLE_FIELD_METADATA_TYPES } from '@/object-metadata/constants/SortableFieldMetadataTypes';
 import { isHiddenSystemField } from '@/object-metadata/utils/isHiddenSystemField';
 import { isManyToOneRelationField } from '@/object-metadata/utils/isManyToOneRelationField';
+import { type FieldType } from '@/settings/data-model/types/FieldType';
+import { SORTABLE_FIELD_METADATA_TYPES } from 'twenty-shared/constants';
 import {
   type FieldMetadataType,
   type RelationType,
@@ -14,12 +15,13 @@ type SortableFieldInput = {
   relation?: { type: RelationType } | null;
 };
 
+const isSortableFieldType = (type: FieldType) =>
+  SORTABLE_FIELD_METADATA_TYPES.some((sortableType) => sortableType === type);
+
 export const filterSortableFieldMetadataItems = (field: SortableFieldInput) => {
   const isFieldActive = field.isActive;
 
-  const isFieldTypeSortable = SORTABLE_FIELD_METADATA_TYPES.includes(
-    field.type,
-  );
+  const isFieldTypeSortable = isSortableFieldType(field.type);
 
   return (
     !isHiddenSystemField(field) &&

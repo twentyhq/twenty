@@ -14,6 +14,9 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 import { WorkflowCommonModule } from 'src/modules/workflow/common/workflow-common.module';
 import { WorkflowCronTriggerCronCommand } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/commands/workflow-cron-trigger.cron.command';
 import { WorkflowCronTriggerCronJob } from 'src/modules/workflow/workflow-trigger/automated-trigger/crons/jobs/workflow-cron-trigger-cron.job';
+import { WorkflowRunnerModule } from 'src/modules/workflow/workflow-runner/workflow-runner.module';
+import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
+import { WorkflowAppEventTriggerWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-app-event-trigger.workspace-service';
 import { WorkflowDatabaseEventTriggerListener } from 'src/modules/workflow/workflow-trigger/automated-trigger/listeners/workflow-database-event-trigger.listener';
 
 @Module({
@@ -27,13 +30,19 @@ import { WorkflowDatabaseEventTriggerListener } from 'src/modules/workflow/workf
     PermissionsModule,
     RecordShareModule,
     WorkflowCommonModule,
+    WorkflowRunnerModule,
     WorkspaceCacheModule,
   ],
   providers: [
+    WorkflowTriggerDispatchWorkspaceService,
+    WorkflowAppEventTriggerWorkspaceService,
     WorkflowDatabaseEventTriggerListener,
     WorkflowCronTriggerCronJob,
     WorkflowCronTriggerCronCommand,
   ],
-  exports: [WorkflowCronTriggerCronCommand],
+  exports: [
+    WorkflowCronTriggerCronCommand,
+    WorkflowAppEventTriggerWorkspaceService,
+  ],
 })
 export class AutomatedTriggerModule {}

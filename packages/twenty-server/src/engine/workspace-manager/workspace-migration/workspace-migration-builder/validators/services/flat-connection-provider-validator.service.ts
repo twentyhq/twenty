@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { msg, t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isHttpUrl } from 'twenty-shared/utils';
 
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
@@ -11,6 +11,7 @@ import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/wo
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
+import { getConnectionProviderResourceUrlChangeErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util';
 import { validateConnectionProviderScope } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util';
 
 @Injectable()
@@ -82,6 +83,17 @@ export class FlatConnectionProviderValidatorService {
           }
         }
       }
+    }
+
+    if (
+      flatConnectionProvider.type === 'oauth-discovery' &&
+      !isHttpUrl(flatConnectionProvider.oauthDiscoveryConfig?.resourceUrl ?? '')
+    ) {
+      validationResult.errors.push({
+        code: ConnectionProviderExceptionCode.INVALID_CONNECTION_PROVIDER_INPUT,
+        message: t`Connection provider with type 'oauth-discovery' needs an HTTP or HTTPS oauthDiscoveryConfig.resourceUrl`,
+        userFriendlyMessage: msg`OAuth discovery connection provider needs the URL of the resource it signs in to`,
+      });
     }
 
     if (flatConnectionProvider.type === 'custom') {
@@ -213,6 +225,14 @@ export class FlatConnectionProviderValidatorService {
         userFriendlyMessage: msg`Connection provider type cannot be changed`,
       });
     }
+
+    validationResult.errors.push(
+      ...getConnectionProviderResourceUrlChangeErrors({
+        existingOAuthDiscoveryConfig:
+          fromFlatConnectionProvider.oauthDiscoveryConfig,
+        nextOAuthDiscoveryConfig: flatEntityUpdate.oauthDiscoveryConfig,
+      }),
+    );
 
     return validationResult;
   }

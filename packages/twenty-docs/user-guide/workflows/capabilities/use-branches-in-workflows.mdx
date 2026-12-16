@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 In the workflow editor, you can create multiple paths (branches) going out from a single node. This allows you to build complex automations with different outcomes.
 
-**Important**: When a workflow runs, **all branches execute in parallel by default**. There is no built-in "if/else" logic to choose one branch over another—every path will run simultaneously.
+**Important**: When a workflow runs, **all branches execute in parallel by default**: every path you draw from a node will run simultaneously. To run exactly one path, use an **If/else** action (see [Workflow Branches](/user-guide/workflows/capabilities/workflow-branches)) or the Filter pattern below.
 
 ## Controlling Which Branch Runs
 

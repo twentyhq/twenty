@@ -109,6 +109,7 @@ const persisted = ({ workflow, version }: ReturnType<typeof convert>) => {
     ...version,
     workspaceId: APPLICATION_ID,
     applicationId: APPLICATION_ID,
+    coreWorkflowId: storedWorkflow.id,
   };
   return maps;
 };
@@ -139,7 +140,11 @@ const expand = (
     flatEntity: workflow,
     allFlatEntityOperationRecordByMetadataName: operations,
     relatedFlatEntityMaps: from,
-    context: { buildOptions },
+    context: {
+      buildOptions,
+      workspaceCustomApplicationUniversalIdentifier:
+        'workspace-custom-application',
+    },
   });
   if (result.status !== 'success') {
     throw new Error(JSON.stringify(result));
@@ -223,7 +228,11 @@ describe('application workflow version side effects', () => {
         flatEntity: apiWorkflow,
         allFlatEntityOperationRecordByMetadataName: {},
         relatedFlatEntityMaps: createEmptyAllFlatEntityMaps(),
-        context: { buildOptions },
+        context: {
+          buildOptions,
+          workspaceCustomApplicationUniversalIdentifier:
+            'workspace-custom-application',
+        },
       }),
     ).toEqual({ status: 'noop' });
   });

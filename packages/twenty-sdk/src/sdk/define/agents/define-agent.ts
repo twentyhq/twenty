@@ -2,19 +2,24 @@ import { isBoolean, isNonEmptyString } from '@sniptt/guards';
 import {
   AI_CHAT_ASSISTANT_AVATAR_COLORS,
   AI_CHAT_ASSISTANT_AVATAR_SHAPES,
+  AI_CHAT_ASSISTANT_AVATAR_FACES,
   type ModelConfiguration,
 } from 'twenty-shared/ai';
 import {
   AGENT_TRIGGER_EVENT_NAME_PATTERN,
   AGENT_TRIGGER_LIMITS,
-  AGENT_TRIGGER_TYPES,
+  type AgentTriggerManifest,
   type AgentManifest,
+  isAppEventTriggerManifestSettings,
 } from 'twenty-shared/application';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { validate as uuidValidate } from 'uuid';
 
 import { type DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
+import { getAppEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-app-event-trigger-settings-errors';
+import { getDatabaseEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-database-event-trigger-settings-errors';
+import { getRecordEventTriggerSettingsErrors } from '@/sdk/define/common/utils/get-record-event-trigger-settings-errors';
 
 // Keyed by every ModelConfiguration key so a new capability fails to compile until listed
 const MODEL_CAPABILITIES: Record<keyof ModelConfiguration, true> = {
@@ -23,6 +28,52 @@ const MODEL_CAPABILITIES: Record<keyof ModelConfiguration, true> = {
 };
 
 const MODEL_CAPABILITY_NAMES = new Set(Object.keys(MODEL_CAPABILITIES));
+
+// EVENT is stored as DATABASE_EVENT or APP_EVENT; those stored types are not manifest types
+const AGENT_TRIGGER_MANIFEST_TYPES: AgentTriggerManifest['type'][] = [
+  'EVENT',
+  'DATABASE_EVENT',
+  'CRON',
+];
+
+const getAgentTriggerSettingsErrors = ({
+  trigger,
+  subject,
+}: {
+  trigger: AgentTriggerManifest;
+  subject: string;
+}): string[] => {
+  if (trigger.type !== 'EVENT' && trigger.type !== 'DATABASE_EVENT') {
+    return [];
+  }
+
+  if (!isPlainObject(trigger.settings)) {
+    return [`${subject} must have settings`];
+  }
+
+  if (trigger.type === 'EVENT') {
+    if (isAppEventTriggerManifestSettings(trigger.settings)) {
+      return getAppEventTriggerSettingsErrors({
+        settings: trigger.settings,
+        subject,
+      });
+    }
+
+    return getRecordEventTriggerSettingsErrors({
+      settings: trigger.settings,
+      subject,
+      isObjectRequired: true,
+    });
+  }
+
+  // TODO: remove with the legacy databaseEventTriggerSettings / DATABASE_EVENT manifest form
+  return getDatabaseEventTriggerSettingsErrors({
+    settings: trigger.settings,
+    subject,
+    eventNamePattern: AGENT_TRIGGER_EVENT_NAME_PATTERN,
+    replacement: "an EVENT trigger with on: 'recordEvent'",
+  });
+};
 
 export const defineAgent: DefineEntity<AgentManifest> = (config) => {
   const errors: string[] = [];
@@ -69,6 +120,15 @@ export const defineAgent: DefineEntity<AgentManifest> = (config) => {
   ) {
     errors.push(
       `Agent '${config.name}' avatarShape must be one of: ${AI_CHAT_ASSISTANT_AVATAR_SHAPES.join(', ')}`,
+    );
+  }
+
+  if (
+    isDefined(config.avatarFace) &&
+    !AI_CHAT_ASSISTANT_AVATAR_FACES.includes(config.avatarFace)
+  ) {
+    errors.push(
+      `Agent '${config.name}' avatarFace must be one of: ${AI_CHAT_ASSISTANT_AVATAR_FACES.join(', ')}`,
     );
   }
 
@@ -143,24 +203,18 @@ export const defineAgent: DefineEntity<AgentManifest> = (config) => {
       );
     }
 
-    if (!AGENT_TRIGGER_TYPES.includes(trigger.type)) {
+    if (!AGENT_TRIGGER_MANIFEST_TYPES.includes(trigger.type)) {
       errors.push(
-        `Agent '${config.name}' trigger type must be one of: ${AGENT_TRIGGER_TYPES.join(', ')}`,
+        `Agent '${config.name}' trigger type must be one of: ${AGENT_TRIGGER_MANIFEST_TYPES.join(', ')}`,
       );
     }
 
-    const eventName =
-      trigger.type === 'DATABASE_EVENT' ? trigger.settings?.eventName : null;
-
-    if (
-      trigger.type === 'DATABASE_EVENT' &&
-      (!isNonEmptyString(eventName) ||
-        !AGENT_TRIGGER_EVENT_NAME_PATTERN.test(eventName))
-    ) {
-      errors.push(
-        `Agent '${config.name}' trigger event name '${eventName}' must look like 'company.created'`,
-      );
-    }
+    errors.push(
+      ...getAgentTriggerSettingsErrors({
+        trigger,
+        subject: `Agent '${config.name}' trigger`,
+      }),
+    );
 
     if (
       (trigger.instructions?.length ?? 0) >

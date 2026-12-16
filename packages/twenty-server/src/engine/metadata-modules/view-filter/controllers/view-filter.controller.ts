@@ -15,6 +15,8 @@ import {
 import { ApiPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { parseMetadataRestPagination } from 'src/engine/api/rest/metadata/utils/parse-metadata-rest-pagination.util';
 import { type AuthenticatedRequest } from 'src/engine/api/rest/types/authenticated-request.type';
@@ -24,13 +26,6 @@ import { PermissionsRestApiExceptionFilter } from 'src/engine/permissions/utils/
 import { CreateViewFilterInput } from 'src/engine/metadata-modules/view-filter/dtos/inputs/create-view-filter.input';
 import { UpdateViewFilterInput } from 'src/engine/metadata-modules/view-filter/dtos/inputs/update-view-filter.input';
 import { ViewFilterDTO } from 'src/engine/metadata-modules/view-filter/dtos/view-filter.dto';
-import {
-  generateViewFilterExceptionMessage,
-  generateViewFilterUserFriendlyExceptionMessage,
-  ViewFilterException,
-  ViewFilterExceptionCode,
-  ViewFilterExceptionMessageKey,
-} from 'src/engine/metadata-modules/view-filter/exceptions/view-filter.exception';
 import { ViewFilterRestApiExceptionFilter } from 'src/engine/metadata-modules/view-filter/filters/view-filter-rest-api-exception.filter';
 import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
 import { WorkspaceMigrationRunnerRestApiExceptionFilter } from 'src/engine/workspace-manager/workspace-migration/filters/workspace-migration-runner-rest-api-exception.filter';
@@ -76,24 +71,10 @@ export class ViewFilterController {
     @Param('id') id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<ViewFilterDTO> {
-    const viewFilter = await this.viewFilterService.findById(id, workspace.id);
-
-    if (!isDefined(viewFilter)) {
-      throw new ViewFilterException(
-        generateViewFilterExceptionMessage(
-          ViewFilterExceptionMessageKey.VIEW_FILTER_NOT_FOUND,
-          id,
-        ),
-        ViewFilterExceptionCode.VIEW_FILTER_NOT_FOUND,
-        {
-          userFriendlyMessage: generateViewFilterUserFriendlyExceptionMessage(
-            ViewFilterExceptionMessageKey.VIEW_FILTER_NOT_FOUND,
-          ),
-        },
-      );
-    }
-
-    return viewFilter;
+    return this.viewFilterService.findByIdOrThrow({
+      id,
+      workspaceId: workspace.id,
+    });
   }
 
   @Post()
@@ -101,10 +82,12 @@ export class ViewFilterController {
   async create(
     @Body() input: CreateViewFilterInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterDTO> {
     return await this.viewFilterService.createOne({
       createViewFilterInput: input,
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -114,6 +97,7 @@ export class ViewFilterController {
     @Param('id') id: string,
     @Body() input: UpdateViewFilterInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterDTO> {
     const updateInput: UpdateViewFilterInput = {
       id,
@@ -123,6 +107,7 @@ export class ViewFilterController {
     return await this.viewFilterService.updateOne({
       updateViewFilterInput: updateInput,
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -131,10 +116,12 @@ export class ViewFilterController {
   async delete(
     @Param('id') id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<{ success: boolean }> {
     const deletedViewFilter = await this.viewFilterService.deleteOne({
       deleteViewFilterInput: { id },
       workspaceId: workspace.id,
+      authContext,
     });
 
     return { success: isDefined(deletedViewFilter) };

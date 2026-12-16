@@ -2,6 +2,7 @@ import { inspect } from 'util';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString, isNull, isString } from '@sniptt/guards';
+import { FieldMetadataType } from 'twenty-shared/types';
 import {
   isPlainObject,
   isSafeUrl,
@@ -10,6 +11,9 @@ import {
 } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { type FileInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/file-item.type';
+import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message-or-throw.util';
+import { validateFilesFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
 import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
@@ -116,8 +120,16 @@ export const validateRichTextFieldOrThrow = (
   blocknote?: string | null;
   markdown?: string | null;
   tiptap?: string | null;
+  files?: FileInput[] | null;
 } | null => {
-  const preValidatedValue = validateRawJsonFieldOrThrow(value, fieldName);
+  const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
+    FieldMetadataType.RICH_TEXT,
+  );
+  const preValidatedValue = validateRawJsonFieldOrThrow(
+    value,
+    fieldName,
+    expectedShapeMessage,
+  );
 
   if (isNull(preValidatedValue)) {
     return null;
@@ -137,9 +149,16 @@ export const validateRichTextFieldOrThrow = (
       case 'tiptap':
         validateTipTapFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
         break;
+      case 'files':
+        validateFilesFieldOrThrow(
+          subFieldValue,
+          `${fieldName}.${subField}`,
+          null,
+        );
+        break;
       default:
         throw new CommonQueryRunnerException(
-          `Invalid subfield ${inspect(subField)} for rich text field "${fieldName}"`,
+          `Invalid subfield ${inspect(subField)} for rich text field "${fieldName}". ${expectedShapeMessage}`,
           CommonQueryRunnerExceptionCode.INVALID_ARGS_DATA,
           { userFriendlyMessage: msg`Invalid value for rich text.` },
         );
@@ -150,5 +169,6 @@ export const validateRichTextFieldOrThrow = (
     blocknote?: string | null;
     markdown?: string | null;
     tiptap?: string | null;
+    files?: FileInput[] | null;
   };
 };

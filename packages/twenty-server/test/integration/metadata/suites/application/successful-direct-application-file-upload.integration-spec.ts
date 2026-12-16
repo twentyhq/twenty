@@ -1,9 +1,11 @@
+import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { completeApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/complete-application-file-uploads.util';
 import { createApplicationFileUploads } from 'test/integration/metadata/suites/application/utils/create-application-file-uploads.util';
+import { findApplicationFiles } from 'test/integration/metadata/suites/application/utils/find-application-files.util';
 import { putApplicationFileUploadTarget } from 'test/integration/metadata/suites/application/utils/put-application-file-upload-target.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { v4 as uuidv4 } from 'uuid';
@@ -144,6 +146,100 @@ describe('Direct application file upload', () => {
     );
 
     expect(logoRow.mimeType).toBe('image/svg+xml');
+  }, 60000);
+
+  it.each([
+    {
+      filePath: 'src/helpers/format.js',
+      content: 'export const format = (value) => String(value);',
+    },
+    {
+      filePath: 'src/styles/chart.css',
+      content: '.chart { color: red; }',
+    },
+  ])(
+    'should preserve imported source $filePath',
+    async ({ filePath, content }) => {
+      jest.useRealTimers();
+
+      const body = Buffer.from(content);
+      const { data: createData, errors: createErrors } =
+        await createApplicationFileUploads({
+          applicationUniversalIdentifier: TEST_APP_UID,
+          files: [{ fileFolder: 'Source', filePath, size: body.length }],
+        });
+
+      expect(createErrors).toBeUndefined();
+      expect(createData!.createApplicationFileUploads.errors).toEqual([]);
+
+      const { targets } = createData!.createApplicationFileUploads;
+
+      expect(targets).toHaveLength(1);
+      expect(targets[0].filePath).toBe(filePath);
+      expect(targets[0].fileFolder).toBe('Source');
+
+      const response = await putApplicationFileUploadTarget({
+        uploadTarget: targets[0],
+        body,
+      });
+
+      expect(response.status).toBe(204);
+
+      const { data: completeData, errors: completeErrors } =
+        await completeApplicationFileUploads({
+          applicationUniversalIdentifier: TEST_APP_UID,
+          fileIds: [targets[0].fileId],
+        });
+
+      jest.useFakeTimers();
+
+      expect(completeErrors).toBeUndefined();
+      expect(completeData!.completeApplicationFileUploads.errors).toEqual([]);
+      expect(completeData!.completeApplicationFileUploads.files).toHaveLength(
+        1,
+      );
+      expect(readStoredFile('source', filePath)).toBe(content);
+    },
+  );
+
+  it('should list an uploaded file with the checksum of its stored content', async () => {
+    jest.useRealTimers();
+
+    const path = 'src/listed.js';
+    const body = Buffer.from('export const listed = true;');
+    const findListedFile = async () => {
+      const { data, errors } = await findApplicationFiles({
+        applicationUniversalIdentifier: TEST_APP_UID,
+      });
+
+      expect(errors).toBeUndefined();
+
+      return data!.findApplicationFiles.find((file) => file.path === path);
+    };
+
+    const { data } = await createApplicationFileUploads({
+      applicationUniversalIdentifier: TEST_APP_UID,
+      files: [{ fileFolder: 'Source', filePath: path, size: body.length }],
+    });
+    const [uploadTarget] = data!.createApplicationFileUploads.targets;
+    const pendingFile = await findListedFile();
+
+    await putApplicationFileUploadTarget({ uploadTarget, body });
+    await completeApplicationFileUploads({
+      applicationUniversalIdentifier: TEST_APP_UID,
+      fileIds: [uploadTarget.fileId],
+    });
+
+    const uploadedFile = await findListedFile();
+
+    jest.useFakeTimers();
+
+    expect(pendingFile).toBeUndefined();
+    expect(uploadedFile).toEqual({
+      fileFolder: 'Source',
+      path,
+      sha256: createHash('sha256').update(body).digest('hex'),
+    });
   }, 60000);
 
   it('should fail slow: reserve valid files and report a disallowed folder as a per-file error', async () => {

@@ -3,6 +3,7 @@ import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destr
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { updateManyOperationFactory } from 'test/integration/graphql/utils/update-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { makeGraphqlApiRequestWithApiKey } from 'test/integration/graphql/utils/make-graphql-api-request-with-api-key.util';
 import { updateOneOperationFactory } from 'test/integration/graphql/utils/update-one-operation-factory.util';
 import { deleteOneOperationFactory } from 'test/integration/graphql/utils/delete-one-operation-factory.util';
 import { gql } from 'graphql-tag';
@@ -13,6 +14,10 @@ import { deleteOneFieldMetadata } from 'test/integration/metadata/suites/field-m
 import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/update-one-field-metadata.util';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
+import {
+  grantRoleWideAccessToChannelObjects,
+  revokeRoleWideAccessToChannelObjects,
+} from 'test/integration/utils/role-wide-access-to-channel-objects.util';
 import {
   type TimelineActivityAction,
   type TimelineActivityTypeSnapshot,
@@ -187,6 +192,7 @@ const ROUTED_CALENDAR_EVENT_STARTS_AT = '2024-04-02T14:00:00.000Z';
 const ROUTED_CALENDAR_EVENT_RESCHEDULED_STARTS_AT = '2024-04-09T16:00:00.000Z';
 const ATTACHMENT_ID = '20202020-7171-4000-8000-000000000016';
 const ORM_V2_COMPOSITE_COMPANY_ID = '20202020-7171-4000-8000-000000000017';
+const API_KEY_COMPANY_ID = '20202020-7171-4000-8000-000000000019';
 const BATCH_COMPANY_IDS = [
   '20202020-7171-4000-8000-000000000008',
   '20202020-7171-4000-8000-000000000009',
@@ -221,6 +227,7 @@ const CREATED_RECORD_IDS: { objectMetadataSingularName: string; id: string }[] =
       id,
     })),
     { objectMetadataSingularName: 'company', id: NOTE_COMPANY_ID },
+    { objectMetadataSingularName: 'company', id: API_KEY_COMPANY_ID },
     {
       objectMetadataSingularName: 'company',
       id: ORM_V2_COMPOSITE_COMPANY_ID,
@@ -238,6 +245,7 @@ let nonAuditLoggedFieldMetadataId = '';
 
 describe('timeline activity write path (integration)', () => {
   beforeAll(async () => {
+    await grantRoleWideAccessToChannelObjects();
     const response = await makeMetadataApiRequest({
       query: FIND_MANY_TIMELINE_ACTIVITY_TYPES,
     });
@@ -320,6 +328,7 @@ describe('timeline activity write path (integration)', () => {
         }),
       );
     }
+    await revokeRoleWideAccessToChannelObjects();
   });
 
   describe('a record own events', () => {
@@ -474,6 +483,65 @@ describe('timeline activity write path (integration)', () => {
           },
         });
       }
+    });
+
+    it('should attribute and merge the entries of a writer without a workspace member', async () => {
+      await createRecord({
+        objectMetadataSingularName: 'company',
+        data: { id: API_KEY_COMPANY_ID, name: 'Api key company' },
+      });
+
+      const renameWithApiKeyTo = async (name: string) => {
+        const response = await makeGraphqlApiRequestWithApiKey(
+          updateOneOperationFactory({
+            objectMetadataSingularName: 'company',
+            gqlFields: 'id',
+            recordId: API_KEY_COMPANY_ID,
+            data: { name },
+          }),
+        );
+
+        expect(response.body.errors).toBeUndefined();
+      };
+
+      await renameWithApiKeyTo('Api key company renamed once');
+      await waitForAllJobsToFinish();
+
+      await renameWithApiKeyTo('Api key company renamed twice');
+      await waitForAllJobsToFinish();
+
+      const response = await makeGraphqlApiRequest(
+        findManyOperationFactory({
+          objectMetadataSingularName: 'timelineActivity',
+          objectMetadataPluralName: 'timelineActivities',
+          gqlFields: 'properties createdBy { source name }',
+          filter: {
+            targetCompanyId: { eq: API_KEY_COMPANY_ID },
+            timelineActivityTypeId: {
+              eq: timelineActivityTypeIdForOrThrow('updated'),
+            },
+          },
+        }),
+      );
+
+      expect(response.body.errors).toBeUndefined();
+      expect(
+        response.body.data.timelineActivities.edges.map(
+          (edge: { node: object }) => edge.node,
+        ),
+      ).toEqual([
+        {
+          properties: {
+            diff: expect.objectContaining({
+              name: {
+                before: 'Api key company',
+                after: 'Api key company renamed twice',
+              },
+            }),
+          },
+          createdBy: { source: 'API', name: 'My api key' },
+        },
+      ]);
     });
 
     it('should not write an entry for a position only change', async () => {

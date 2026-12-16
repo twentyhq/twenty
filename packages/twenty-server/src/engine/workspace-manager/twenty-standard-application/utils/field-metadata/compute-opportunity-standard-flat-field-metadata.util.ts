@@ -505,17 +505,17 @@ export const buildOpportunityStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
-  agentChatThreadTargets: createStandardRelationFieldFlatMetadata({
+  inboxThreadTargets: createStandardRelationFieldFlatMetadata({
     objectName,
     workspaceId,
     context: {
       type: FieldMetadataType.RELATION,
       morphId: null,
-      fieldName: 'agentChatThreadTargets',
+      fieldName: 'inboxThreadTargets',
       isSystemSideEffect: true,
       label: i18nLabel(
-        STANDARD_RELATION_FIELD_PROPERTIES_BY_RELATION_OBJECT
-          .agentChatThreadTarget.label,
+        STANDARD_RELATION_FIELD_PROPERTIES_BY_RELATION_OBJECT.inboxThreadTarget
+          .label,
       ),
       description: i18nLabel(
         msg({
@@ -524,10 +524,10 @@ export const buildOpportunityStandardFlatFieldMetadatas = ({
         }),
       ),
       icon: STANDARD_RELATION_FIELD_PROPERTIES_BY_RELATION_OBJECT
-        .agentChatThreadTarget.icon,
+        .inboxThreadTarget.icon,
       isUIEditable: false,
       isNullable: true,
-      targetObjectName: 'agentChatThreadTarget',
+      targetObjectName: 'inboxThreadTarget',
       targetFieldName: 'targetOpportunity',
       settings: {
         relationType: RelationType.ONE_TO_MANY,
@@ -559,6 +559,35 @@ export const buildOpportunityStandardFlatFieldMetadatas = ({
       isUIEditable: false,
       isNullable: true,
       targetObjectName: 'calendarEventTarget',
+      targetFieldName: 'targetOpportunity',
+      settings: { relationType: RelationType.ONE_TO_MANY },
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  callTargets: createStandardRelationFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      type: FieldMetadataType.RELATION,
+      morphId: null,
+      fieldName: 'callTargets',
+      isSystemSideEffect: true,
+      label: i18nLabel(
+        msg({ message: `Calls`, context: 'fieldMetadata.label' }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Calls tied to the opportunity`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconPhone',
+      isUIEditable: false,
+      isNullable: true,
+      targetObjectName: 'callTarget',
       targetFieldName: 'targetOpportunity',
       settings: { relationType: RelationType.ONE_TO_MANY },
     },

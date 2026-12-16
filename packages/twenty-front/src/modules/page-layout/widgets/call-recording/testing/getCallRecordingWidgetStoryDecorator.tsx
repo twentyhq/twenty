@@ -190,7 +190,13 @@ export const getCallRecordingWidgetStoryDecorator =
     );
 
     return (
-      <div style={{ display: 'flex', height: 360, width: 500 }}>
+      <div
+        style={{
+          display: 'flex',
+          height: 360,
+          width: context.parameters.callRecordingWidgetWidth ?? 500,
+        }}
+      >
         <PageLayoutTestWrapper store={jotaiStore}>
           <LayoutRenderingProvider
             value={{

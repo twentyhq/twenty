@@ -79,6 +79,7 @@ const computeAgentFlatRoleTargetToUpdate = ({
       id: v4(),
       roleId,
       roleUniversalIdentifier: flatRole.universalIdentifier,
+      isSystemSideEffect: false,
       userWorkspaceId: null,
       agentId: flatAgent.id,
       agentUniversalIdentifier: flatAgent.universalIdentifier,
@@ -201,6 +202,8 @@ export const fromUpdateAgentInputToFlatAgentToUpdate = ({
       workspaceCustomApplicationUniversalIdentifier,
     });
 
+  const { isPrivate } = rawUpdateAgentInput;
+
   const flatAgentToUpdate: FlatAgent = {
     ...mergeUpdateInExistingRecord({
       existing: existingFlatAgent,
@@ -208,6 +211,7 @@ export const fromUpdateAgentInputToFlatAgentToUpdate = ({
       update: updatedEditableProperties,
     }),
     overrides,
+    ...(isDefined(isPrivate) ? { isPrivate } : {}),
   };
 
   const {

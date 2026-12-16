@@ -176,11 +176,74 @@ export const AllFieldsVisible: Story = {
     );
     const popup = await body.findByRole('dialog', { name: 'Add column' });
     expect(
-      within(popup).getByText('All fields are already visible'),
+      within(popup).queryByRole('group', { name: 'Fields' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(popup).getByRole('group', { name: 'Belongs to' }),
     ).toBeVisible();
     expect(
-      within(popup).queryByPlaceholderText('Search fields'),
-    ).not.toBeInTheDocument();
+      within(popup).getByRole('group', { name: 'Has many' }),
+    ).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+  },
+};
+
+export const GroupsFieldsByRelationKind: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add column' }),
+    );
+    const popup = await body.findByRole('dialog', { name: 'Add column' });
+    const getSectionLabels = () =>
+      within(popup)
+        .getAllByText(/^(Fields|Belongs to|Has many)$/)
+        .map((sectionLabel) => sectionLabel.textContent);
+    const getSectionFieldLabels = (sectionLabel: string) =>
+      within(within(popup).getByRole('group', { name: sectionLabel }))
+        .getAllByRole('button')
+        .map((button) => button.textContent);
+
+    expect(getSectionLabels()).toEqual(['Fields', 'Belongs to', 'Has many']);
+    expect(getSectionFieldLabels('Fields')).toEqual([
+      'ARR',
+      'Deleted at',
+      'ICP',
+      'Intro Video',
+      'Last update',
+      'Tagline',
+      'Updated by',
+      'Visa Sponsorship',
+      'Work Policy',
+      'X',
+    ]);
+    expect(getSectionFieldLabels('Belongs to')).toEqual(['Account Owner']);
+    expect(getSectionFieldLabels('Has many')).toEqual([
+      'Attachments',
+      'Cared For Pets',
+      'Notes',
+      'Opportunities',
+      'People',
+      'Previous Employees',
+      'Tasks',
+      'Timeline Activities',
+    ]);
+
+    await userEvent.type(
+      within(popup).getByPlaceholderText('Search fields'),
+      'at',
+    );
+
+    await waitFor(() =>
+      expect(getSectionLabels()).toEqual(['Fields', 'Has many']),
+    );
+    expect(getSectionFieldLabels('Fields')).toEqual([
+      'Deleted at',
+      'Last update',
+      'Updated by',
+    ]);
+    expect(getSectionFieldLabels('Has many')).toEqual(['Attachments']);
     await userEvent.keyboard('{Escape}');
   },
 };

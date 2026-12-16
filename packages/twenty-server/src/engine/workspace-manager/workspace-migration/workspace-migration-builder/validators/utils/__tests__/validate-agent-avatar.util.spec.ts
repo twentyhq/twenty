@@ -8,9 +8,20 @@ describe('validateAgentAvatar', () => {
 
   it('should return no error for a known color and shape', () => {
     expect(
-      validateAgentAvatar({ avatarColor: 'pink', avatarShape: 'pill' }),
+      validateAgentAvatar({
+        avatarColor: 'pink',
+        avatarShape: 'pill',
+        avatarFace: 'playful',
+      }),
     ).toEqual([]);
   });
+
+  it.each(['thinking', 'working', 'idle', 'error', 'sleepy'])(
+    'rejects %s as a personal face',
+    (avatarFace) => {
+      expect(validateAgentAvatar({ avatarFace })).toHaveLength(1);
+    },
+  );
 
   it('should return an error for an unknown color or shape', () => {
     const errors = validateAgentAvatar({

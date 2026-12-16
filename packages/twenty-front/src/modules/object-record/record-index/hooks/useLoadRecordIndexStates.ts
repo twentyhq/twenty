@@ -7,6 +7,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { formatFieldMetadataItemAsColumnDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsColumnDefinition';
 import { isHiddenSystemField } from '@/object-metadata/utils/isHiddenSystemField';
 import { currentRecordFieldsComponentState } from '@/object-record/record-field/states/currentRecordFieldsComponentState';
+import { isRecordFieldSupportedByViewType } from '@/object-record/record-field/utils/isRecordFieldSupportedByViewType';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
@@ -23,6 +24,8 @@ import { recordIndexFieldDefinitionsState } from '@/object-record/record-index/s
 import { recordIndexGroupAggregateFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupAggregateFieldMetadataItemComponentState';
 import { recordIndexGroupAggregateOperationComponentState } from '@/object-record/record-index/states/recordIndexGroupAggregateOperationComponentState';
 import { recordIndexGroupLoadLimitComponentState } from '@/object-record/record-index/states/recordIndexGroupLoadLimitComponentState';
+import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
+import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { recordIndexKanbanColumnWidthComponentState } from '@/object-record/record-index/states/recordIndexKanbanColumnWidthComponentState';
 import { recordIndexShouldDisplayGroupsAsTabsComponentState } from '@/object-record/record-index/states/recordIndexShouldDisplayGroupsAsTabsComponentState';
 import { recordIndexShouldHideEmptyRecordGroupsComponentState } from '@/object-record/record-index/states/recordIndexShouldHideEmptyRecordGroupsComponentState';
@@ -36,8 +39,6 @@ import { useAvailableComponentInstanceId } from '@/ui/utilities/state/component-
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { hasInitializedCurrentRecordFieldsComponentFamilyState } from '@/views/states/hasInitializedCurrentRecordFieldsComponentFamilyState';
-import { hasInitializedCurrentRecordFiltersComponentFamilyState } from '@/views/states/hasInitializedCurrentRecordFiltersComponentFamilyState';
-import { hasInitializedCurrentRecordSortsComponentFamilyState } from '@/views/states/hasInitializedCurrentRecordSortsComponentFamilyState';
 import { type View } from '@/views/types/View';
 import { mapViewFieldToRecordField } from '@/views/utils/mapViewFieldToRecordField';
 import { mapViewFieldsToColumnDefinitions } from '@/views/utils/mapViewFieldsToColumnDefinitions';
@@ -101,7 +102,7 @@ export const useLoadRecordIndexStates = () => {
 
   const syncRecordIndexViewFields = useCallback(
     (
-      view: Pick<View, 'id' | 'viewFields'>,
+      view: Pick<View, 'id' | 'type' | 'viewFields'>,
       objectMetadataItem: EnrichedObjectMetadataItem,
       options?: { skipGlobalIndexStates?: boolean; recordIndexId?: string },
     ) => {
@@ -156,7 +157,12 @@ export const useLoadRecordIndexStates = () => {
 
       const recordFields = view.viewFields
         .map(mapViewFieldToRecordField)
-        .filter(isDefined);
+        .filter((recordField) =>
+          isRecordFieldSupportedByViewType({
+            recordField,
+            viewType: view.type,
+          }),
+        );
 
       const recordIndexId =
         options?.recordIndexId ??
@@ -307,17 +313,6 @@ export const useLoadRecordIndexStates = () => {
           instanceId: recordIndexId,
         });
 
-      const hasInitializedFiltersAtom =
-        hasInitializedCurrentRecordFiltersComponentFamilyState.atomFamily({
-          instanceId: recordIndexId,
-          familyKey: { viewId: view.id },
-        });
-      const hasInitializedSortsAtom =
-        hasInitializedCurrentRecordSortsComponentFamilyState.atomFamily({
-          instanceId: recordIndexId,
-          familyKey: { viewId: view.id },
-        });
-
       syncRecordIndexViewFields(view, objectMetadataItem, {
         recordIndexId,
       });
@@ -327,10 +322,8 @@ export const useLoadRecordIndexStates = () => {
           batchSet(currentRecordFiltersAtom, recordFilters);
           batchSet(currentRecordFilterGroupsAtom, recordFilterGroups);
           batchSet(anyFieldFilterValueAtom, view.anyFieldFilterValue ?? '');
-          batchSet(hasInitializedFiltersAtom, true);
 
           batchSet(currentRecordSortsAtom, view.viewSorts);
-          batchSet(hasInitializedSortsAtom, true);
 
           const prevRule = get(contextStoreTargetedRecordsRuleAtom);
           batchSet(contextStoreTargetedRecordsRuleAtom, {
@@ -356,6 +349,20 @@ export const useLoadRecordIndexStates = () => {
               view.calendarLayout ?? ViewCalendarLayout.MONTH,
             );
           }
+
+          batchSet(
+            recordIndexListPinnedFieldMetadataIdComponentState.atomFamily({
+              instanceId: recordIndexId,
+            }),
+            view.listPinnedFieldMetadataId ?? null,
+          );
+
+          batchSet(
+            recordIndexIsCompactComponentState.atomFamily({
+              instanceId: recordIndexId,
+            }),
+            view.isCompact,
+          );
 
           batchSet(
             recordIndexShouldHideEmptyRecordGroupsAtom,
@@ -404,7 +411,6 @@ export const useLoadRecordIndexStates = () => {
       );
 
       setRecordGroupsFromViewGroups({
-        viewId: view.id,
         mainGroupByFieldMetadataId: view.mainGroupByFieldMetadataId ?? '',
         viewGroups: view.viewGroups,
         objectMetadataItem,

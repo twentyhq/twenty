@@ -134,7 +134,7 @@ describe('MCP find tools relation selection (integration)', () => {
     const payload = await executeWorkspaceTool<FindRecordsResult>(
       TOOL_NAMES.findManyCompanies,
       {
-        id: { eq: companyId },
+        filter: { id: { eq: companyId } },
         select: ['id', 'name', 'opportunities'],
         limit: 1,
       },
@@ -230,7 +230,7 @@ describe('MCP find tools relation selection (integration)', () => {
     const payload = await executeWorkspaceTool<FindRecordsResult>(
       TOOL_NAMES.findManyCompanies,
       {
-        id: { eq: companyId },
+        filter: { id: { eq: companyId } },
         select: ['name', 'opportunitiez'],
         limit: 1,
       },

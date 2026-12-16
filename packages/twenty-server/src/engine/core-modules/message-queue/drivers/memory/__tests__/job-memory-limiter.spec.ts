@@ -1,6 +1,7 @@
 import { type Redis } from 'ioredis';
 import RedisMock from 'ioredis-mock';
 
+import { NOT_CHARGED_QUEUES } from 'src/engine/core-modules/message-queue/constants/job-memory-limit.constant';
 import { JobMemoryLimiter } from 'src/engine/core-modules/message-queue/drivers/memory/job-memory-limiter';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import {
@@ -19,18 +20,15 @@ const usedKeyOf = (groupKey: string) => `${KEY_PREFIX}:jobmem:used:${groupKey}`;
 const jobsKeyOf = (groupKey: string) => `${KEY_PREFIX}:jobmem:jobs:${groupKey}`;
 
 const buildConfig = ({
-  isEnabled,
   workspaceShare,
   applicationShare,
   reserve,
 }: {
-  isEnabled: boolean;
   workspaceShare: number;
   applicationShare: number;
   reserve: number;
 }) => {
   const configValues: Record<string, unknown> = {
-    IS_REDIS_MEMORY_FAIRNESS_ENABLED: isEnabled,
     JOB_QUEUE_MEMORY_SHARE_BY_WORKSPACE_ID: workspaceShare,
     JOB_QUEUE_MEMORY_SHARE_BY_APPLICATION_UNIVERSAL_IDENTIFIER:
       applicationShare,
@@ -41,14 +39,12 @@ const buildConfig = ({
 };
 
 const createLimiter = async ({
-  isEnabled = true,
   maxMemoryBytes = 10_000,
   usedMemoryBytes = 0,
   workspaceShare = 0.1,
   applicationShare = 0.4,
   reserve = 0,
 }: {
-  isEnabled?: boolean;
   maxMemoryBytes?: number;
   usedMemoryBytes?: number;
   workspaceShare?: number;
@@ -99,7 +95,6 @@ const createLimiter = async ({
     keyPrefix: KEY_PREFIX,
     metricsService: metricsService as never,
     twentyConfigService: buildConfig({
-      isEnabled,
       workspaceShare,
       applicationShare,
       reserve,
@@ -295,7 +290,6 @@ describe('JobMemoryLimiter', () => {
       keyPrefix: KEY_PREFIX,
       metricsService: { incrementCounterForEvent: jest.fn() } as never,
       twentyConfigService: buildConfig({
-        isEnabled: true,
         workspaceShare: 0.1,
         applicationShare: 0.4,
         reserve: 0,
@@ -381,11 +375,8 @@ describe('JobMemoryLimiter', () => {
     expect(await redis.ttl(jobsKeyOf(WORKSPACE_1))).toBe(-1);
   });
 
-  it.each<{ name: string; options: Parameters<typeof createLimiter>[0] }>([
-    { name: 'disabled', options: { isEnabled: false } },
-    { name: 'maxmemory is unset', options: { maxMemoryBytes: 0 } },
-  ])('does not charge when $name', async ({ options }) => {
-    const { redis, limiter } = await createLimiter(options);
+  it('does not charge when maxmemory is unset', async () => {
+    const { redis, limiter } = await createLimiter({ maxMemoryBytes: 0 });
 
     const admission = await limiter.admit({
       queueName: QUEUE,
@@ -452,14 +443,6 @@ describe('JobMemoryLimiter', () => {
         { groupKey: WORKSPACE_2, usedBytes: 900 },
         { groupKey: WORKSPACE_1, usedBytes: 300 },
       ]);
-    });
-
-    it('reports nothing when memory fairness is disabled', async () => {
-      const { redis, limiter } = await createLimiter({ isEnabled: false });
-
-      await redis.set(usedKeyOf(WORKSPACE_1), 300);
-
-      expect(await limiter.getTopGroupKeyMemoryUsages(QUEUE)).toEqual([]);
     });
   });
 
@@ -577,4 +560,42 @@ describe('JobMemoryLimiter', () => {
       ]);
     });
   });
+});
+
+describe('critical maintenance queues', () => {
+  it.each(NOT_CHARGED_QUEUES)(
+    'admits %s when the workspace has no memory available',
+    async (queueName) => {
+      const { limiter, redis } = await createLimiter({
+        usedMemoryBytes: 10_000,
+      });
+
+      await expect(
+        limiter.admit({
+          queueName,
+          jobName: 'maintenance',
+          jobs: [
+            { jobId: 'maintenance', sizeBytes: 500, groupKeys: [WORKSPACE_1] },
+          ],
+        }),
+      ).resolves.toEqual({ isCharged: false, availableBytes: null });
+      expect(await redis.get(usedKeyOf(WORKSPACE_1))).toBeNull();
+
+      await expect(
+        limiter.admit({
+          queueName: QUEUE,
+          jobName: 'application-job',
+          jobs: [
+            {
+              jobId: 'application-job',
+              sizeBytes: 500,
+              groupKeys: [WORKSPACE_1],
+            },
+          ],
+        }),
+      ).rejects.toMatchObject({
+        code: MessageQueueExceptionCode.JOB_QUEUE_MEMORY_LIMIT_REACHED,
+      });
+    },
+  );
 });

@@ -2,6 +2,7 @@ import {
   type PageLayoutManifest,
   type PageLayoutTabManifest,
 } from 'twenty-shared/application';
+import { PageLayoutWidth } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type UniversalFlatPageLayout } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout.type';
@@ -30,8 +31,9 @@ export const fromFlatPageLayoutToPageLayoutManifest = ({
           flatPageLayout.defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
       }
     : {}),
-  ...(flatPageLayout.isFirstTabPinned === false
-    ? { isFirstTabPinned: false }
+  ...(!flatPageLayout.isFirstTabPinned ? { isFirstTabPinned: false } : {}),
+  ...(flatPageLayout.width !== PageLayoutWidth.WIDE
+    ? { width: flatPageLayout.width }
     : {}),
   ...(isNonEmptyArray(tabs) ? { tabs } : {}),
 });

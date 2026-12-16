@@ -61,7 +61,7 @@ export class ApplicationGrantRoleLookupService {
     workspaceId: string;
     flatApplication: Pick<
       FlatApplication,
-      'id' | 'defaultRoleId' | 'sourceType'
+      'id' | 'requestedRoleId' | 'sourceType'
     >;
   }): Promise<string | undefined> {
     const workspaceCustomApplicationId =
@@ -73,7 +73,6 @@ export class ApplicationGrantRoleLookupService {
 
     return resolveApplicationGrantRoleId({
       flatApplication,
-      workspaceId,
       workspaceCustomApplicationId,
       flatRoleTargetByApplicationIdMaps,
     });
@@ -110,7 +109,6 @@ export class ApplicationGrantRoleLookupService {
       flatApplication,
       grantRoleId: resolveApplicationGrantRoleId({
         flatApplication,
-        workspaceId,
         workspaceCustomApplicationId,
         flatRoleTargetByApplicationIdMaps,
       }),

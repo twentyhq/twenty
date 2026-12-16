@@ -19,6 +19,8 @@ export const UPDATE_WORKSPACE = gql`
       subdomain
       displayName
       logo
+      accentColor
+      uiScale
       allowImpersonation
       isPublicInviteLinkEnabled
       isCampaignClickTrackingEnabled
@@ -28,7 +30,7 @@ export const UPDATE_WORKSPACE = gql`
       isMicrosoftAuthEnabled
       isPasswordAuthEnabled
       isTwoFactorAuthenticationEnforced
-      isInternalMessagesImportEnabled
+      isInternalImportEnabled
       defaultRole {
         ...RoleFragment
       }

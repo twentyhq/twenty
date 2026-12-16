@@ -22,6 +22,8 @@ export const mapRLSOperandToRecordFilterOperand = (
       return RecordFilterOperand.IS_BEFORE;
     case RowLevelPermissionPredicateOperand.IS_AFTER:
       return RecordFilterOperand.IS_AFTER;
+    case RowLevelPermissionPredicateOperand.IS_BETWEEN:
+      return RecordFilterOperand.IS_BETWEEN;
     case RowLevelPermissionPredicateOperand.CONTAINS:
       return RecordFilterOperand.CONTAINS;
     case RowLevelPermissionPredicateOperand.DOES_NOT_CONTAIN:

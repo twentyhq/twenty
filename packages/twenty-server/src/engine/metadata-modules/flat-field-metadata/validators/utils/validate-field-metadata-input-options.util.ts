@@ -10,6 +10,7 @@ import { z } from 'zod';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
+import { validateMetadataOptionDescription } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-metadata-option-description.util';
 import { validateMetadataOptionLabel } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-metadata-option-label.util';
 import { validateMetadataOptionValue } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-metadata-option-value.util';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
@@ -37,9 +38,13 @@ const validateMetadataOptionId = (sanitizedId?: string) => {
   return errors;
 };
 
-const validateDuplicates = (
-  options: FieldMetadataOptions<EnumFieldMetadataType>,
-) => {
+const validateDuplicates = ({
+  options,
+  shouldCheckPositions,
+}: {
+  options: FieldMetadataOptions<EnumFieldMetadataType>;
+  shouldCheckPositions: boolean;
+}) => {
   const errors: FlatFieldMetadataValidationError[] = [];
 
   const fieldsToCheckForDuplicates = [
@@ -52,6 +57,10 @@ const validateDuplicates = (
   )[number])[];
 
   for (const field of fieldsToCheckForDuplicates) {
+    if (field === 'position' && !shouldCheckPositions) {
+      continue;
+    }
+
     const hasDuplicates =
       new Set(options.map((option) => option[field])).size !== options.length;
 
@@ -68,9 +77,17 @@ const validateDuplicates = (
   return errors;
 };
 
-export const validateFieldMetadataInputOptions = (
-  universalFlatFieldMetadata: UniversalFlatFieldMetadata<EnumFieldMetadataType>,
-): FlatFieldMetadataValidationError[] => {
+// Positions of different applications' options can tie, so only options being written must have distinct positions.
+export const validateFieldMetadataInputOptions = ({
+  universalFlatFieldMetadata,
+  isWritingOptions = true,
+}: {
+  universalFlatFieldMetadata: Pick<
+    UniversalFlatFieldMetadata<EnumFieldMetadataType>,
+    'options'
+  >;
+  isWritingOptions?: boolean;
+}): FlatFieldMetadataValidationError[] => {
   const { options } = universalFlatFieldMetadata;
 
   if (!isDefined(options) || options.length === 0) {
@@ -89,10 +106,14 @@ export const validateFieldMetadataInputOptions = (
       validateMetadataOptionId(option.id),
       validateMetadataOptionValue(option.value),
       validateMetadataOptionLabel(option.label),
+      validateMetadataOptionDescription(option),
     ].flat(),
   );
 
-  const duplicatedValidationErrors = validateDuplicates(options);
+  const duplicatedValidationErrors = validateDuplicates({
+    options,
+    shouldCheckPositions: isWritingOptions,
+  });
 
   return [...optionsValidationErrors, ...duplicatedValidationErrors];
 };

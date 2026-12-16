@@ -1,11 +1,11 @@
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { evaluateValidationRuleExpression } from '@/utils/validation-rule/evaluateValidationRuleExpression';
 
 const NOW = '2026-09-23T10:00:00.000Z';
 
-const FIELDS: ValidationRuleFieldDescriptor[] = [
+const FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'stage',
     type: FieldMetadataType.SELECT,
@@ -188,6 +188,23 @@ describe('evaluateValidationRuleExpression', () => {
         closeDate: '2026-09-23T10:00:00.000Z',
       }),
     ).toEqual({ status: 'failed' });
+  });
+
+  it('should check that a date equals a date-time by its UTC calendar day', () => {
+    const record = {
+      signedOn: '2026-09-01',
+      createdAt: '2026-09-23T10:00:00.000Z',
+    };
+
+    expect(
+      evaluate('signedOn == dateTrunc(createdAt, "MONTH")', record),
+    ).toEqual({ status: 'passed' });
+    expect(
+      evaluate('signedOn != dateTrunc(createdAt, "MONTH")', record),
+    ).toEqual({ status: 'failed' });
+    expect(evaluate('signedOn == createdAt', record)).toEqual({
+      status: 'failed',
+    });
   });
 
   it('should keep comparing dates and plain texts as strings', () => {

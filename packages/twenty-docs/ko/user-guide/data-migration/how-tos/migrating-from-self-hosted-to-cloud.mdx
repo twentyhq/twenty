@@ -3,19 +3,19 @@ title: 자가 호스팅에서 클라우드로 마이그레이션
 description: Twenty 자가 호스팅 인스턴스를 Twenty Cloud로 마이그레이션하는 단계별 가이드.
 ---
 
-## 개요
+## 개요 {#overview}
 
 이 가이드는 Twenty 자가 호스팅 인스턴스에서 Twenty Cloud로 데이터를 마이그레이션하는 과정을 안내합니다. 이 프로세스에는 클라우드 워크스페이스 설정, 데이터 내보내기, 그리고 다시 가져오기가 포함됩니다.
 
 <Note>마이그레이션 후에는 뷰, 워크플로우, 역할을 수동으로 다시 만들어야 합니다. 이 구성 작업에 필요한 시간을 계획하세요.</Note>
 
-## 1단계: 클라우드 워크스페이스 생성
+## 1단계: 클라우드 워크스페이스 생성 {#step-1-create-your-cloud-workspace}
 
 1. [app.twenty.com](https://app.twenty.com)으로 이동하여 새 워크스페이스를 생성하세요
 2. 초기 설정 마법사를 완료하세요
 3. 새 워크스페이스 URL을 기록해 두세요
 
-## 2단계: 데이터 모델 다시 생성
+## 2단계: 데이터 모델 다시 생성 {#step-2-recreate-your-data-model}
 
 데이터를 가져오기 전에 사용자 지정 객체와 필드를 다시 만드세요:
 
@@ -26,7 +26,7 @@ description: Twenty 자가 호스팅 인스턴스를 Twenty Cloud로 마이그�
 
 <Note>참고용으로 자가 호스팅 데이터 모델의 스크린샷을 찍거나, 두 인스턴스를 나란히 열어 두세요.</Note>
 
-## 3단계: 모든 사용자 초대
+## 3단계: 모든 사용자 초대 {#step-3-invite-all-users}
 
 <Warning>
 **중요: 데이터를 가져오기 전에 사용자를 초대하세요.**
@@ -39,7 +39,7 @@ description: Twenty 자가 호스팅 인스턴스를 Twenty Cloud로 마이그�
 3. **모두가 초대를 수락할 때까지 기다리세요**
 4. 모든 사용자가 멤버 목록에 표시되는지 확인하세요
 
-## 4단계: 자가 호스팅에서 데이터 내보내기
+## 4단계: 자가 호스팅에서 데이터 내보내기 {#step-4-export-data-from-self-hosted}
 
 자가 호스팅 인스턴스에서 각 객체를 내보내세요:
 
@@ -56,7 +56,7 @@ description: Twenty 자가 호스팅 인스턴스를 Twenty Cloud로 마이그�
 4. 사용자 지정 객체(종속성을 따름)
 5. 작업, 노트
 
-## 5단계: 워크스페이스 멤버 참조 업데이트
+## 5단계: 워크스페이스 멤버 참조 업데이트 {#step-5-update-workspace-member-references}
 
 내보낸 CSV에는 자가 호스팅 인스턴스의 사용자 ID가 포함되어 있습니다. 이 ID는 클라우드 인스턴스와 일치하지 않으므로 이메일로 대체해야 합니다.
 
@@ -85,7 +85,7 @@ Acme Corp,https://acme.com,john@yourcompany.com
 
 <Note>사용자가 클라우드 워크스페이스 초대를 수락할 때 사용한 것과 동일한 이메일 주소를 사용하세요.</Note>
 
-## 6단계: 가져오기 순서 계획
+## 6단계: 가져오기 순서 계획 {#step-6-plan-your-import-order}
 
 관계를 유지하려면 올바른 순서로 파일을 가져오세요:
 
@@ -97,7 +97,7 @@ Acme Corp,https://acme.com,john@yourcompany.com
 
 관계 유지에 대한 자세한 내용은 [관계 가져오기 방법](/ko/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)을 참조하세요.
 
-## 7단계: 클라우드로 가져오기
+## 7단계: 클라우드로 가져오기 {#step-7-import-to-cloud}
 
 각 CSV 파일에 대해 다음 순서로 진행하세요:
 
@@ -111,31 +111,31 @@ Acme Corp,https://acme.com,john@yourcompany.com
 6. 가져오기를 확인하세요
 7. 다음 파일로 진행하기 전에 몇 개의 레코드를 확인하세요
 
-## 8단계: 구성 다시 생성
+## 8단계: 구성 다시 생성 {#step-8-recreate-configuration}
 
 데이터를 가져온 후 다음을 수동으로 다시 만드세요:
 
-### 보기
+### 보기 {#views}
 
 * 필터, 정렬, 열 구성과 함께 저장된 뷰를 다시 만드세요
 * 칸반 또는 캘린더 뷰를 설정하세요
 
-### 워크플로우
+### 워크플로우 {#workflows}
 
 * **설정 → 워크플로우**에서 자동화를 다시 만드세요
 * 사용하기 전에 각 워크플로우를 테스트하세요
 
-### 역할 및 권한
+### 역할 및 권한 {#roles-and-permissions}
 
 * **설정 → 구성원 → 역할**에서 역할을 설정하세요
 * 적절한 역할에 사용자를 할당하세요
 
-### 통합
+### 통합 {#integrations}
 
 * 각 사용자의 이메일 및 캘린더 동기화를 다시 연결하세요
 * 새 API 키로 모든 API 통합을 다시 구성하세요
 
-## 마이그레이션 후 체크리스트
+## 마이그레이션 후 체크리스트 {#post-migration-checklist}
 
 <Check>모든 데이터가 성공적으로 가져와졌음</Check>
 <Check>객체 간 관계가 올바르게 동작함</Check>
@@ -166,7 +166,7 @@ Acme Corp,https://acme.com,john@yourcompany.com
   </Accordion>
 </AccordionGroup>
 
-## 도움이 필요하신가요?
+## 도움이 필요하신가요? {#need-help}
 
 <Tip>
   대규모 또는 복잡한 워크스페이스를 마이그레이션하고 있나요? 전체 마이그레이션을 처리할 [공인 Twenty 파트너](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-migrate-cloud)를 찾아보세요. *(또는 저희 팀을 참조에 추가하세요: [contact@twenty.com](mailto:contact@twenty.com).)*

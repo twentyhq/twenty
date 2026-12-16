@@ -17,15 +17,25 @@ const EXTRA_AFFECTED_METADATA_NAMES: Partial<
   Record<AllMetadataName, AllMetadataName[]>
 > = {
   index: ['objectMetadata', 'fieldMetadata'],
+  // A field's options are derived from its option rows
+  fieldMetadataOption: ['fieldMetadata'],
 };
 
-// Their deletion cascades row-level permission predicates in the database, which fields aggregate
 const EXTRA_DELETE_AFFECTED_METADATA_NAMES: Partial<
   Record<AllMetadataName, AllMetadataName[]>
 > = {
+  // Database cascades also invalidate bindings and filters when their parents or sources disappear.
+  fieldMetadata: ['pageLayoutFilterBinding', 'pageLayoutFilter', 'pageLayout'],
+  objectMetadata: ['pageLayoutFilterBinding', 'pageLayoutFilter', 'pageLayout'],
+  pageLayout: ['pageLayoutFilterBinding'],
+  pageLayoutFilter: ['pageLayoutFilterBinding'],
+  pageLayoutTab: ['pageLayoutFilterBinding'],
+  pageLayoutWidget: ['pageLayoutFilterBinding'],
+  // Fields aggregate row-level permission predicates that these deletes cascade.
   role: ['fieldMetadata'],
   rowLevelPermissionPredicateGroup: ['fieldMetadata'],
   rowLevelPermissionRule: ['fieldMetadata'],
+  workflow: ['workflowVersion'],
 };
 
 const getUpdateAffectedMetadataNames = ({

@@ -1,10 +1,9 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isWorkDomain } from 'twenty-shared/utils';
 
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { type Contact } from 'src/modules/contact-creation-manager/types/contact.type';
 import { getDomainNameFromHandle } from 'src/modules/contact-creation-manager/utils/get-domain-name-from-handle.util';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
-import { isWorkDomain } from 'src/utils/is-work-email';
 
 export function filterOutContactsThatBelongToSelfOrWorkspaceMembers(
   contacts: Contact[],
@@ -28,8 +27,9 @@ export function filterOutContactsThatBelongToSelfOrWorkspaceMembers(
 
   const workspaceMembersMap = workspaceMembers.reduce(
     (map, workspaceMember) => {
-      // @ts-expect-error legacy noImplicitAny
-      map[workspaceMember.userEmail.toLowerCase()] = true;
+      if (isDefined(workspaceMember.userEmail)) {
+        map.set(workspaceMember.userEmail.toLowerCase(), true);
+      }
 
       return map;
     },
@@ -44,8 +44,7 @@ export function filterOutContactsThatBelongToSelfOrWorkspaceMembers(
       (isDifferentDomain(contact, selfDomainName) ||
         !isWorkDomain(selfDomainName) ||
         isInternalMessagesImportEnabled) &&
-      // @ts-expect-error legacy noImplicitAny
-      !workspaceMembersMap[contact.handle.toLowerCase()] &&
+      !workspaceMembersMap.get(contact.handle.toLowerCase()) &&
       !allHandles.includes(contact.handle.toLowerCase()),
   );
 }

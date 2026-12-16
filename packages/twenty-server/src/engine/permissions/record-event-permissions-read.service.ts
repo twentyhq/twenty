@@ -6,11 +6,12 @@ import groupBy from 'lodash.groupby';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { isDefined } from 'twenty-shared/utils';
 
-import { DatabaseEventAction } from 'src/engine/api/graphql/graphql-query-runner/enums/database-event-action';
+import { buildRecordReadRestrictions } from 'src/engine/permissions/internal/role/utils/build-record-read-restrictions.util';
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { parseEventNameOrThrow } from 'src/engine/workspace-event-emitter/utils/parse-event-name';
 import { PermissionsMetadataMapsService } from 'src/engine/permissions/internal/combine/services/permissions-metadata-maps.service';
-import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/row-access-policy.type';
-import { findGrantedRecordIds } from 'src/engine/permissions/internal/combine/utils/find-granted-record-ids.util';
+import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import { findAccessibleRecordIds } from 'src/engine/permissions/internal/combine/utils/find-accessible-record-ids.util';
 import { resolveEventRecordSnapshots } from 'src/engine/permissions/internal/combine/utils/resolve-event-record-snapshots.util';
 import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
 import { type PrivateRecordState } from 'src/engine/permissions/internal/private-record/types/private-record-state.type';
@@ -19,11 +20,12 @@ import { PrivateRecordRepository } from 'src/engine/permissions/internal/private
 import { type RecordShareGrant } from 'src/engine/permissions/internal/record-share/types/record-share-grant.type';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 import { omitUnreadableFieldsFromEvents } from 'src/engine/permissions/internal/field-access/utils/omit-unreadable-fields-from-events.util';
-import { resolveFieldsHiddenOnMatchingRecords } from 'src/engine/permissions/internal/field-access/utils/resolve-fields-hidden-on-matching-records.util';
+import { resolveUnreadableFieldsOnMatchingRecords } from 'src/engine/permissions/internal/field-access/utils/resolve-unreadable-fields-on-matching-records.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordReadCustomPermissionsService } from 'src/engine/permissions/record-read-custom-permissions/record-read-custom-permissions.service';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 
 type EventBatchAccessLoaders = {
@@ -46,6 +48,7 @@ export class RecordEventPermissionsReadService {
     private readonly privateRecordRepository: PrivateRecordRepository,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordReadCustomPermissionsService: RecordReadCustomPermissionsService,
   ) {}
 
   async filterReadableEvents<TEvent extends ObjectRecordEvent>({
@@ -82,29 +85,38 @@ export class RecordEventPermissionsReadService {
     const readableEvents = events.filter((event) =>
       readableRecordIds.has(event.recordId),
     );
+    const computedRecordPermissions =
+      getPermissionsPrincipalsRecordsPermissions({ principals, metadataMaps });
 
-    return omitUnreadableFieldsFromEvents({
-      fieldsHiddenOnMatchingRecords: await resolveFieldsHiddenOnMatchingRecords(
-        {
+    const eventsWithoutUnreadableFields = omitUnreadableFieldsFromEvents({
+      unreadableFieldsOnMatchingRecords:
+        await resolveUnreadableFieldsOnMatchingRecords({
           principals,
           metadataMaps,
+          computedRecordPermissions,
           flatObjectMetadata: eventBatch.objectMetadata,
-          fieldList: 'unreadableFields',
           records: resolveEventRecordSnapshots(readableEvents),
           findRelationJoinValues: (args) =>
             this.recordPermissionReadRepository.findRelationJoinValues({
               ...args,
               workspaceId: eventBatch.workspaceId,
             }),
-        },
-      ),
+        }),
       events: readableEvents,
       objectMetadata: eventBatch.objectMetadata,
-      recordsPermissions: getPermissionsPrincipalsRecordsPermissions({
-        principals,
-        metadataMaps,
-      }),
+      recordsPermissions: computedRecordPermissions,
       metadataMaps,
+    });
+
+    return this.recordReadCustomPermissionsService.applyToEvents({
+      objectNameSingular: eventBatch.objectMetadata.nameSingular,
+      events: eventsWithoutUnreadableFields,
+      permissionsPrincipals: principals,
+      recordReadRestrictions: buildRecordReadRestrictions({
+        recordsPermissions: computedRecordPermissions,
+      }),
+      flatObjectMetadataMaps: metadataMaps.flatObjectMetadataMaps,
+      flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
     });
   }
 
@@ -216,9 +228,15 @@ export class RecordEventPermissionsReadService {
       }
 
       // a destroyed record has no row left to query, so only its last snapshot can be checked
-      return findGrantedRecordIds({
+      const loadedMetadataMaps = await loadMetadataMaps();
+
+      return findAccessibleRecordIds({
         principals,
-        metadataMaps: await loadMetadataMaps(),
+        metadataMaps: loadedMetadataMaps,
+        computedRecordPermissions: getPermissionsPrincipalsRecordsPermissions({
+          principals,
+          metadataMaps: loadedMetadataMaps,
+        }),
         flatObjectMetadata: objectMetadata,
         operationType: 'read',
         records: resolveEventRecordSnapshots(events),

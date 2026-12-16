@@ -51,6 +51,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
         inferDeletionFromMissingEntities,
         isCreationApproved: readBooleanOption(context.options, 'create'),
         isDeletionApproved: readBooleanOption(context.options, 'yes'),
+        shouldWaitForDeferredOperations: true,
       });
     },
   });
@@ -82,6 +83,10 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
       appPath: project.path,
       universalIdentifier: applyResult.acknowledgedUniversalIdentifier,
       sourceFingerprints,
+      appliedManifest: {
+        frontComponents: build.manifest.frontComponents,
+        logicFunctions: build.manifest.logicFunctions,
+      },
       context,
     });
     if (pullBase === 'recorded') {
@@ -150,6 +155,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
       upload: {
         fileCount: applyResult.upload.fileCount,
         byteCount: applyResult.upload.byteCount,
+        unchangedFileCount: applyResult.upload.unchangedFileCount,
       },
       clientGeneration,
       pullBase,

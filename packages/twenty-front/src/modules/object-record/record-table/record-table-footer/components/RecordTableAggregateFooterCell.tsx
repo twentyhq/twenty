@@ -2,6 +2,8 @@ import { styled } from '@linaria/react';
 import { useContext } from 'react';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 
+import { useRecordFieldColumnKind } from '@/object-record/record-column-scope/hooks/useRecordFieldColumnKind';
+import { canAggregateRecordFieldColumn } from '@/object-record/record-column-scope/utils/canAggregateRecordFieldColumn';
 import { RECORD_TABLE_FIRST_COLUMN_LEFT_CSS_VAR } from '@/object-record/record-table/components/RecordTableStyleWrapper';
 import { RECORD_TABLE_CELL_CONTENT_CLASS_NAME } from '@/object-record/record-table/constants/RecordTableCellContentClassName';
 import { getRecordTableColumnFieldWidthCSSVariableName } from '@/object-record/record-table/utils/getRecordTableColumnFieldWidthCSSVariableName';
@@ -11,14 +13,12 @@ import { useRecordTableContextOrThrow } from '@/object-record/record-table/conte
 import { RecordTableColumnAggregateFooterCellContext } from '@/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterCellContext';
 import { RecordTableColumnAggregateFooterValue } from '@/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterValue';
 import { RecordTableColumnFooterWithDropdown } from '@/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterWithDropdown';
-import { hasAggregateOperationForViewFieldFamilySelector } from '@/object-record/record-table/record-table-footer/states/hasAggregateOperationForViewFieldFamilySelector';
 import { isRecordTableColumnResizableComponentState } from '@/object-record/record-table/states/isRecordTableColumnResizableComponentState';
 import { useIsRecordTableWidgetAggregateNonInteractive } from '@/object-record/record-table-widget/hooks/useIsRecordTableWidgetAggregateNonInteractive';
 import { getRecordTableColumnFieldWidthClassName } from '@/object-record/record-table/utils/getRecordTableColumnFieldWidthClassName';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { cx } from '@linaria/core';
-import { findByProperty, isDefined } from 'twenty-shared/utils';
+import { findById, isDefined } from 'twenty-shared/utils';
 
 const FIRST_COLUMN_WIDTH_CSS_VAR = `var(${getRecordTableColumnFieldWidthCSSVariableName(0)})`;
 
@@ -90,26 +90,22 @@ export const RecordTableAggregateFooterCell = ({
 }) => {
   const { visibleRecordFields } = useRecordTableContextOrThrow();
 
-  const { fieldMetadataId, viewFieldId } = useContext(
+  const { aggregate, viewFieldId } = useContext(
     RecordTableColumnAggregateFooterCellContext,
-  );
-
-  const hasAggregateOperationForViewField = useAtomFamilySelectorValue(
-    hasAggregateOperationForViewFieldFamilySelector,
-    { viewFieldId },
   );
 
   const isRecordTableColumnResizable = useAtomComponentStateValue(
     isRecordTableColumnResizableComponentState,
   );
 
-  const isFooterReadOnly =
-    useIsRecordTableWidgetAggregateNonInteractive() ??
-    !isRecordTableColumnResizable;
+  const recordField = visibleRecordFields.find(findById(viewFieldId));
 
-  const recordField = visibleRecordFields.find(
-    findByProperty('fieldMetadataItemId', fieldMetadataId),
-  );
+  const { kind: columnKind } = useRecordFieldColumnKind(viewFieldId);
+
+  const isFooterReadOnly =
+    (useIsRecordTableWidgetAggregateNonInteractive() ??
+      !isRecordTableColumnResizable) ||
+    !canAggregateRecordFieldColumn(columnKind);
 
   const isFirstCell = columnIndex === 0;
 
@@ -131,10 +127,9 @@ export const RecordTableAggregateFooterCell = ({
         className={RECORD_TABLE_CELL_CONTENT_CLASS_NAME}
       >
         {isFooterReadOnly ? (
-          hasAggregateOperationForViewField ? (
+          isDefined(aggregate) ? (
             <RecordTableColumnAggregateFooterValue
-              fieldMetadataId={fieldMetadataId}
-              dropdownId={`${fieldMetadataId}-footer-readonly`}
+              dropdownId={`${viewFieldId}-footer-readonly`}
             />
           ) : null
         ) : (

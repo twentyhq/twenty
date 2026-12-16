@@ -30,6 +30,7 @@ export function assertFindManyArgs(
     'before',
     'after',
     'offset',
+    'viewId',
   ]);
 
   for (const key of argKeys) {
@@ -91,6 +92,14 @@ export function assertFindManyArgs(
   if ('after' in args && isDefined(args.after) && !isString(args.after)) {
     throw new GraphqlDirectExecutionException(
       'Invalid argument: "after" must be a string',
+      GraphqlDirectExecutionExceptionCode.INVALID_QUERY_INPUT,
+      { userFriendlyMessage: STANDARD_ERROR_MESSAGE },
+    );
+  }
+
+  if ('viewId' in args && isDefined(args.viewId) && !isString(args.viewId)) {
+    throw new GraphqlDirectExecutionException(
+      'Invalid argument: "viewId" must be a string',
       GraphqlDirectExecutionExceptionCode.INVALID_QUERY_INPUT,
       { userFriendlyMessage: STANDARD_ERROR_MESSAGE },
     );

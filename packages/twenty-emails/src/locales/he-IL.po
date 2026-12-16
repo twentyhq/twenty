@@ -246,8 +246,8 @@ msgstr "הסיסמה עודכנה"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "הפעל אותו מחדש בתוך {remainingDays} {dayOrDays} ותוכל להמשיך בדיוק מהמקום שבו הפסקת, כאשר כל הרשומות, התצוגות וההגדרות יהיו בדיוק במקום שבו השארת אותן."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "הפעל אותו מחדש בתוך {remainingDays, plural, one {# יום} two {# יומיים} other {# ימים}} ותוכל להמשיך בדיוק מהמקום שבו הפסקת, כאשר כל הרשומות, התצוגות וההגדרות יהיו בדיוק במקום שבו השארת אותן."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

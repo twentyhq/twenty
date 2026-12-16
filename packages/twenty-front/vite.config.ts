@@ -15,22 +15,13 @@ import {
 } from 'vite';
 import svgr from 'vite-plugin-svgr';
 
-import {
-  createWywProfilingPlugin,
-  getTwentySharedOptimizeDepsInclude,
-} from 'twenty-shared/vite';
+import { FRONT_COMPONENT_MCP_APP_RUNTIME_PATH } from 'twenty-shared/application';
+import { createWywProfilingPlugin } from 'twenty-shared/vite';
 
 import {
   API_PROXY_PATHS,
   buildApiProxyMatcher,
 } from './src/config/apiProxyPrefixes';
-
-const twentySharedPackageJson = JSON.parse(
-  fs.readFileSync(
-    path.resolve(__dirname, '../twenty-shared/package.json'),
-    'utf8',
-  ),
-);
 
 const EMOJIBASE_DATA_FILE_NAMES = ['data.json', 'messages.json'];
 
@@ -67,6 +58,36 @@ const emojibaseDataPlugin = (): PluginOption => {
           source: fs.readFileSync(path.join(emojibaseDataDirectory, fileName)),
         });
       }
+    },
+  };
+};
+
+// MCP App hosts load the front component runtime from the front's origin, like its other static assets
+const frontComponentMcpAppRuntimePlugin = (): PluginOption => {
+  const readRuntime = () =>
+    fs.readFileSync(
+      createRequire(import.meta.url).resolve(
+        'twenty-front-component-renderer/mcp-app-runtime',
+      ),
+    );
+
+  return {
+    name: 'front-component-mcp-app-runtime',
+    configureServer: (server) => {
+      server.middlewares.use(
+        `/${FRONT_COMPONENT_MCP_APP_RUNTIME_PATH}`,
+        (_request, response) => {
+          response.setHeader('Content-Type', 'text/javascript');
+          response.end(readRuntime());
+        },
+      );
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: FRONT_COMPONENT_MCP_APP_RUNTIME_PATH,
+        source: readRuntime(),
+      });
     },
   };
 };
@@ -141,6 +162,7 @@ export default defineConfig(({ mode }) => {
       }),
       svgr(),
       emojibaseDataPlugin(),
+      frontComponentMcpAppRuntimePlugin(),
       lingui({
         configPath: path.resolve(__dirname, './lingui.config.ts'),
       }),
@@ -227,8 +249,6 @@ export default defineConfig(({ mode }) => {
         'd3-shape',
         '@tiptap/pm/tables',
         '@calcom/embed-react',
-        // Linked packages aren't pre-bundled, and twenty-shared ships one file per module.
-        ...getTwentySharedOptimizeDepsInclude(twentySharedPackageJson.exports),
       ],
     },
 

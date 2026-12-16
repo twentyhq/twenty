@@ -13,9 +13,15 @@ import {
   type Manifest,
 } from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray, isValidUuid } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isNonEmptyArray,
+  isValidUuid,
+  validateRedirectUri,
+} from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import {
+  In,
   IsNull,
   type DeepPartial,
   type FindOptionsWhere,
@@ -26,6 +32,7 @@ import { v4 } from 'uuid';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { shouldRefreshApplicationRegistrationOnInstall } from 'src/engine/core-modules/application/application-install/utils/should-refresh-application-registration-on-install.util';
+import { type BundledApplication } from 'src/engine/core-modules/application/application-bundled/types/bundled-application.type';
 import { MARKETPLACE_CATALOG_CACHE_ENTITY_ID } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-apps-cache.constant';
 import { MARKETPLACE_FEATURED_APPLICATIONS } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-featured-applications.constant';
 import { ALL_OAUTH_SCOPES } from 'src/engine/core-modules/application/application-oauth/constants/oauth-scopes';
@@ -35,8 +42,10 @@ import {
   type CreateApplicationRegistrationVersionParams,
 } from 'src/engine/core-modules/application/application-registration-version/application-registration-version.service';
 import { findReservedVariableNamesInApplicationManifest } from 'src/engine/core-modules/application/utils/find-reserved-variable-names-in-application-manifest.util';
+import { areApplicationBillingPricesValid } from 'src/engine/core-modules/application/utils/are-application-billing-prices-valid.util';
 import { ApplicationRegistrationAssetUrlService } from 'src/engine/core-modules/application/application-registration/application-registration-asset-url.service';
 import { ApplicationRegistrationLookupService } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.service';
+import { isVerifiedOAuthClientUniversalIdentifier } from 'src/engine/core-modules/application/application-oauth/verified-oauth-client/utils/is-verified-oauth-client-universal-identifier.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { APPLICATION_REGISTRATION_WITHOUT_MANIFEST_SELECT } from 'src/engine/core-modules/application/application-registration/constants/application-registration-without-manifest-select.constant';
 import {
@@ -52,7 +61,6 @@ import { type ApplicationRegistrationStatsDTO } from 'src/engine/core-modules/ap
 import { type ClaimableApplicationRegistrationDTO } from 'src/engine/core-modules/application/application-registration/dtos/claimable-application-registration.dto';
 import { type CreateApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration.input';
 import { type PaginatedApplicationRegistrationsDTO } from 'src/engine/core-modules/application/application-registration/dtos/paginated-application-registrations.dto';
-import { type PublicApplicationRegistrationDTO } from 'src/engine/core-modules/application/application-registration/dtos/public-application-registration.dto';
 import {
   type UpdateApplicationRegistrationInput,
   type UpdateApplicationRegistrationPayload,
@@ -73,7 +81,6 @@ import {
   UPGRADE_APPLICATIONS_JOB_NAME,
   type UpgradeApplicationsJobData,
 } from 'src/engine/core-modules/application/jobs/upgrade-applications.job-constants';
-import { validateRedirectUri } from 'src/engine/core-modules/auth/utils/validate-redirect-uri.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { ServerFileStorageService } from 'src/engine/core-modules/file-storage/services/server-file-storage.service';
@@ -86,7 +93,6 @@ import { type CreditUsedItemDTO } from 'src/engine/core-modules/usage/dtos/credi
 import { UsageAnalyticsService } from 'src/engine/core-modules/usage/services/usage-analytics.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceEventBroadcaster } from 'src/engine/subscriptions/workspace-event-broadcaster/workspace-event-broadcaster.service';
-import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
 
 const BCRYPT_SALT_ROUNDS = 10;
 
@@ -102,7 +108,7 @@ export type UpsertApplicationRegistrationFromCatalogParams = {
   universalIdentifier: string;
   name: string;
   sourceType: ApplicationRegistrationSourceType;
-  sourcePackage: string;
+  sourcePackage: string | null;
   latestAvailableVersion: string | null;
   manifest: Manifest;
 };
@@ -118,6 +124,7 @@ export type ApplicationRegistrationCatalogCard = {
   category: string | null;
   logoUrl: string | null;
   requiredServerVersionRange: string | null;
+  hasMcpServers: boolean;
 };
 
 @Injectable()
@@ -328,7 +335,7 @@ export class ApplicationRegistrationService {
         ),
       );
 
-    if (isPreInstalledOnly === true) {
+    if (isPreInstalledOnly) {
       queryBuilder.andWhere('registration."isPreInstalled" = true');
     }
 
@@ -452,46 +459,6 @@ export class ApplicationRegistrationService {
     return registration;
   }
 
-  async findOneByClientId(
-    clientId: string,
-  ): Promise<ApplicationRegistrationEntity | null> {
-    return this.applicationRegistrationRepository.findOne({
-      where: { oAuthClientId: clientId },
-    });
-  }
-
-  async findPublicByClientId(
-    clientId: string,
-  ): Promise<PublicApplicationRegistrationDTO | null> {
-    const registration = await this.applicationRegistrationRepository.findOne({
-      where: { oAuthClientId: clientId },
-      select: [
-        'id',
-        'name',
-        'logo',
-        'logoFileId',
-        'sourceType',
-        'sourcePackage',
-        'latestAvailableVersion',
-        'websiteUrl',
-        'oAuthScopes',
-      ],
-    });
-
-    if (!registration) {
-      return null;
-    }
-
-    return {
-      id: registration.id,
-      name: registration.name,
-      logoUrl:
-        this.applicationRegistrationAssetUrlService.buildLogoUrl(registration),
-      websiteUrl: registration.websiteUrl,
-      oAuthScopes: registration.oAuthScopes,
-    };
-  }
-
   async createWithClientSecret({
     input,
     ownerWorkspaceId,
@@ -542,7 +509,8 @@ export class ApplicationRegistrationService {
     if (
       isDefined(existingByUid) ||
       fields.universalIdentifier.toLowerCase() ===
-        TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
+        TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER ||
+      isVerifiedOAuthClientUniversalIdentifier(fields.universalIdentifier)
     ) {
       throw new ApplicationRegistrationException(
         `Universal identifier ${fields.universalIdentifier} is already claimed`,
@@ -929,6 +897,14 @@ export class ApplicationRegistrationService {
         params.universalIdentifier,
       );
 
+    if (isVerifiedOAuthClientUniversalIdentifier(params.universalIdentifier)) {
+      this.logger.warn(
+        `Skipping catalog entry from package ${params.sourcePackage}: universal identifier ${params.universalIdentifier} is reserved for a verified OAuth client`,
+      );
+
+      return null;
+    }
+
     if (
       isDefined(existing) &&
       existing.sourceType !== ApplicationRegistrationSourceType.NPM
@@ -972,6 +948,18 @@ export class ApplicationRegistrationService {
       return null;
     }
 
+    if (
+      !areApplicationBillingPricesValid(
+        params.manifest.application.billing?.prices,
+      )
+    ) {
+      this.logger.warn(
+        `Skipping catalog entry from package ${params.sourcePackage}: invalid or duplicated billing prices`,
+      );
+
+      return null;
+    }
+
     if (isDefined(existing)) {
       return this.updateFromCatalog(existing, params);
     }
@@ -979,6 +967,42 @@ export class ApplicationRegistrationService {
     return this.createFromCatalog(params, {
       isListed: isDefined(featuredSourcePackage),
     });
+  }
+
+  async upsertBundled({
+    version,
+    manifest,
+  }: Pick<
+    BundledApplication,
+    'version' | 'manifest'
+  >): Promise<ApplicationRegistrationEntity | null> {
+    const params: UpsertApplicationRegistrationFromCatalogParams = {
+      universalIdentifier: manifest.application.universalIdentifier,
+      name: manifest.application.displayName,
+      sourceType: ApplicationRegistrationSourceType.BUNDLED,
+      sourcePackage: null,
+      latestAvailableVersion: version,
+      manifest,
+    };
+
+    const existing =
+      await this.applicationRegistrationLookupService.findOneByUniversalIdentifierGlobal(
+        params.universalIdentifier,
+      );
+
+    if (!isDefined(existing)) {
+      return this.createFromCatalog(params, { isListed: true });
+    }
+
+    if (existing.sourceType !== ApplicationRegistrationSourceType.BUNDLED) {
+      this.logger.warn(
+        `Skipping bundled application ${params.name}: universal identifier ${params.universalIdentifier} is registered from source ${existing.sourceType}`,
+      );
+
+      return null;
+    }
+
+    return this.updateFromCatalog(existing, params);
   }
 
   private async updateFromCatalog(
@@ -1065,10 +1089,17 @@ export class ApplicationRegistrationService {
     return registration;
   }
 
-  async findOrCreateCliRegistration(): Promise<ApplicationRegistrationEntity> {
+  async findOrCreateBuiltInRegistrationOrThrow({
+    universalIdentifier,
+    name,
+    oAuthScopes,
+  }: Pick<
+    ApplicationRegistrationEntity,
+    'universalIdentifier' | 'name' | 'oAuthScopes'
+  >): Promise<ApplicationRegistrationEntity> {
     const existing =
       await this.applicationRegistrationLookupService.findOneByUniversalIdentifierGlobal(
-        TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
+        universalIdentifier,
       );
 
     if (isDefined(existing)) {
@@ -1080,13 +1111,12 @@ export class ApplicationRegistrationService {
       .insert()
       .into(ApplicationRegistrationEntity)
       .values({
-        universalIdentifier:
-          TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
-        name: TWENTY_CLI_APPLICATION_REGISTRATION.name,
+        universalIdentifier,
+        name,
         oAuthClientId: v4(),
         oAuthClientSecretHash: null,
         oAuthRedirectUris: [],
-        oAuthScopes: TWENTY_CLI_APPLICATION_REGISTRATION.oAuthScopes,
+        oAuthScopes,
         ownerWorkspaceId: null,
         sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
         createdByUserId: null,
@@ -1101,12 +1131,12 @@ export class ApplicationRegistrationService {
 
     const registration =
       await this.applicationRegistrationLookupService.findOneByUniversalIdentifierGlobal(
-        TWENTY_CLI_APPLICATION_REGISTRATION.universalIdentifier,
+        universalIdentifier,
       );
 
     if (!isDefined(registration)) {
       throw new ApplicationException(
-        'Failed to create the Twenty CLI application registration',
+        `Failed to create the built-in application registration ${universalIdentifier}`,
         ApplicationExceptionCode.APPLICATION_NOT_FOUND,
       );
     }
@@ -1132,7 +1162,10 @@ export class ApplicationRegistrationService {
         'manifest',
       ],
       where: {
-        sourceType: ApplicationRegistrationSourceType.NPM,
+        sourceType: In([
+          ApplicationRegistrationSourceType.NPM,
+          ApplicationRegistrationSourceType.BUNDLED,
+        ]),
       },
     });
 
@@ -1149,6 +1182,7 @@ export class ApplicationRegistrationService {
         this.applicationRegistrationAssetUrlService.buildLogoUrl(registration),
       requiredServerVersionRange:
         registration.manifest?.application?.requiredServerVersionRange ?? null,
+      hasMcpServers: isNonEmptyArray(registration.manifest?.mcpServers),
     }));
   }
 
@@ -1370,6 +1404,30 @@ export class ApplicationRegistrationService {
     return row?.billing ?? null;
   }
 
+  async findUniversalIdentifierAndBilling(
+    applicationRegistrationId: string,
+  ): Promise<{
+    universalIdentifier: string;
+    billing: ApplicationBilling | null;
+  } | null> {
+    const row = await this.applicationRegistrationRepository
+      .createQueryBuilder('registration')
+      .select('registration.universalIdentifier', 'universalIdentifier')
+      .addSelect(
+        "registration.manifest -> 'application' -> 'billing'",
+        'billing',
+      )
+      .where('registration.id = :applicationRegistrationId', {
+        applicationRegistrationId,
+      })
+      .getRawOne<{
+        universalIdentifier: string;
+        billing: ApplicationBilling | null;
+      }>();
+
+    return row ?? null;
+  }
+
   // Admin panel only, which views apps across all workspaces, so ownership is not enforced
   async getInstalledWorkspacesGlobal(
     applicationRegistrationId: string,
@@ -1484,7 +1542,10 @@ export class ApplicationRegistrationService {
       params.applicationRegistrationId,
     );
 
-    if (isDefined(registration.ownerWorkspaceId)) {
+    if (
+      isDefined(registration.ownerWorkspaceId) ||
+      isVerifiedOAuthClientUniversalIdentifier(registration.universalIdentifier)
+    ) {
       throw new ApplicationRegistrationException(
         'Application registration is already owned by a workspace',
         ApplicationRegistrationExceptionCode.APPLICATION_REGISTRATION_ALREADY_OWNED,
@@ -1530,6 +1591,13 @@ export class ApplicationRegistrationService {
         ownerWorkspaceId: params.currentOwnerWorkspaceId,
       });
 
+    if (await this.isWorkspaceCustomApplicationRegistration(registration.id)) {
+      throw new ApplicationRegistrationException(
+        'Cannot transfer the registration of a workspace custom application',
+        ApplicationRegistrationExceptionCode.INVALID_INPUT,
+      );
+    }
+
     const targetWorkspace = await this.workspaceRepository.findOne({
       where: { subdomain: params.targetWorkspaceSubdomain },
     });
@@ -1570,6 +1638,15 @@ export class ApplicationRegistrationService {
     });
 
     return transferredRegistration;
+  }
+
+  async isWorkspaceCustomApplicationRegistration(
+    applicationRegistrationId: string,
+  ): Promise<boolean> {
+    return this.workspaceRepository.exists({
+      where: { workspaceCustomApplication: { applicationRegistrationId } },
+      withDeleted: true,
+    });
   }
 
   private async generateClientSecret(): Promise<{

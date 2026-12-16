@@ -1,3 +1,4 @@
+import { MockedProvider } from '@apollo/client/testing/react';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
@@ -57,6 +58,7 @@ describe('SettingsApplicationConnectionsSection', () => {
           displayName: 'Google Calendar',
           scope: 'WORKSPACE',
           logoUrl: null,
+          hasConnectionCheck: false,
           oauth: {
             scopes: ['calendar.readonly'],
             isClientCredentialsConfigured: false,
@@ -91,11 +93,13 @@ describe('SettingsApplicationConnectionsSection', () => {
     });
 
     render(
-      <I18nProvider i18n={i18n}>
-        <MemoryRouter>
-          <SettingsApplicationConnectionsSection applicationId="app-1" />
-        </MemoryRouter>
-      </I18nProvider>,
+      <MockedProvider>
+        <I18nProvider i18n={i18n}>
+          <MemoryRouter>
+            <SettingsApplicationConnectionsSection applicationId="app-1" />
+          </MemoryRouter>
+        </I18nProvider>
+      </MockedProvider>,
     );
 
     expect(
@@ -124,6 +128,7 @@ describe('SettingsApplicationConnectionsSection', () => {
           displayName: 'Google Calendar',
           scope: 'WORKSPACE',
           logoUrl: null,
+          hasConnectionCheck: false,
           oauth: {
             scopes: ['calendar.readonly'],
             isClientCredentialsConfigured: true,
@@ -141,11 +146,13 @@ describe('SettingsApplicationConnectionsSection', () => {
     });
 
     render(
-      <I18nProvider i18n={i18n}>
-        <MemoryRouter>
-          <SettingsApplicationConnectionsSection applicationId="app-1" />
-        </MemoryRouter>
-      </I18nProvider>,
+      <MockedProvider>
+        <I18nProvider i18n={i18n}>
+          <MemoryRouter>
+            <SettingsApplicationConnectionsSection applicationId="app-1" />
+          </MemoryRouter>
+        </I18nProvider>
+      </MockedProvider>,
     );
 
     await userEvent.click(
@@ -170,6 +177,7 @@ describe('SettingsApplicationConnectionsSection', () => {
           displayName: 'LinkedIn',
           scope: 'WORKSPACE',
           logoUrl: null,
+          hasConnectionCheck: false,
           oauth: null,
         },
       ],
@@ -184,11 +192,13 @@ describe('SettingsApplicationConnectionsSection', () => {
     });
 
     render(
-      <I18nProvider i18n={i18n}>
-        <MemoryRouter>
-          <SettingsApplicationConnectionsSection applicationId="app-1" />
-        </MemoryRouter>
-      </I18nProvider>,
+      <MockedProvider>
+        <I18nProvider i18n={i18n}>
+          <MemoryRouter>
+            <SettingsApplicationConnectionsSection applicationId="app-1" />
+          </MemoryRouter>
+        </I18nProvider>
+      </MockedProvider>,
     );
 
     await userEvent.click(
@@ -215,6 +225,7 @@ describe('SettingsApplicationConnectionsSection', () => {
     displayName: 'Google Calendar',
     scope,
     logoUrl: null,
+    hasConnectionCheck: false,
     oauth: {
       scopes: ['calendar.readonly'],
       isClientCredentialsConfigured,
@@ -281,11 +292,13 @@ describe('SettingsApplicationConnectionsSection', () => {
     });
 
     render(
-      <I18nProvider i18n={i18n}>
-        <MemoryRouter>
-          <SettingsApplicationConnectionsSection applicationId="app-1" />
-        </MemoryRouter>
-      </I18nProvider>,
+      <MockedProvider>
+        <I18nProvider i18n={i18n}>
+          <MemoryRouter>
+            <SettingsApplicationConnectionsSection applicationId="app-1" />
+          </MemoryRouter>
+        </I18nProvider>
+      </MockedProvider>,
     );
   };
 

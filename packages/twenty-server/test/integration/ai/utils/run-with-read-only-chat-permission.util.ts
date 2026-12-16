@@ -5,6 +5,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ObjectPermissionService } from 'src/engine/metadata-modules/object-permission/object-permission.service';
+import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 export const runWithReadOnlyChatPermission = async <TResult>({
@@ -30,14 +31,23 @@ export const runWithReadOnlyChatPermission = async <TResult>({
     'flatObjectPermissionMaps',
     'flatObjectMetadataMaps',
   ]);
-  const roleId = userWorkspaceRoleMap[userWorkspaceId];
+  const roleId = (userWorkspaceRoleMap[userWorkspaceId] ?? []).find(
+    (candidateRoleId) => {
+      const flatRole =
+        flatRoleMaps.byUniversalIdentifier[
+          flatRoleMaps.universalIdentifierById[candidateRoleId] ?? ''
+        ];
+
+      return isDefined(flatRole) && !isPrincipalBaseAccessRole(flatRole);
+    },
+  );
 
   ok(isDefined(roleId), 'The seeded chat member has no role');
 
   const roleUniversalIdentifier = flatRoleMaps.universalIdentifierById[roleId];
   const objectMetadata =
     flatObjectMetadataMaps.byUniversalIdentifier[
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier
+      STANDARD_OBJECTS.inboxThread.universalIdentifier
     ];
 
   ok(

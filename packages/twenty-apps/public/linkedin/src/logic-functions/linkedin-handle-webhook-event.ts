@@ -1,23 +1,32 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
+  enqueueJobs,
   listMessageChannels,
   reportConnectionAuthFailure,
+  RetryableLogicFunctionError,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
 import { LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-attachment-deadline-margin-milliseconds.constant';
 import { LINKEDIN_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS } from 'src/constants/linkedin-handle-webhook-event-timeout-seconds.constant';
 import { LINKEDIN_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { LINKEDIN_MESSAGE_READ_RETRY_DELAYS_MILLISECONDS } from 'src/constants/linkedin-message-read-retry.constant';
+import { LINKEDIN_WEBHOOK_RATE_LIMIT_RETRY_LIMIT } from 'src/constants/linkedin-webhook-rate-limit-retry-limit.constant';
+import { type LinkedinWebhookEventJobPayload } from 'src/logic-functions/types/linkedin-webhook-event-job-payload.type';
+import { type LinkedinWebhookEventResult } from 'src/logic-functions/types/linkedin-webhook-event-result.type';
 import { createLinkedinCounterpartResolver } from 'src/logic-functions/utils/create-linkedin-counterpart-resolver.util';
 import { findLinkedinConnectionByUnipileAccountId } from 'src/logic-functions/utils/find-linkedin-connection-by-unipile-account-id.util';
 import { getLinkedinChatCounterparts } from 'src/logic-functions/utils/get-linkedin-chat-counterparts.util';
 import { getLinkedinSettings } from 'src/logic-functions/utils/get-linkedin-settings.util';
+import { handleLinkedinMessageRead } from 'src/logic-functions/utils/handle-linkedin-message-read.util';
+import { handleLinkedinNewConnection } from 'src/logic-functions/utils/handle-linkedin-new-connection.util';
 import { ingestLinkedinMessages } from 'src/logic-functions/utils/ingest-linkedin-messages.util';
+import { isLinkedinChatSelected } from 'src/logic-functions/utils/is-linkedin-chat-selected.util';
+import { isTransientLinkedinError } from 'src/logic-functions/utils/is-transient-linkedin-error.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
-import { type UnipileWebhookEvent } from 'src/unipile/types/unipile-webhook-event.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
-
-type LinkedinWebhookEventResult = { handled: boolean; reason?: string };
+import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
 const ingestUnipileMessage = async ({
   connectedAccountId,
@@ -38,9 +47,14 @@ const ingestUnipileMessage = async ({
 
   const settings = await getLinkedinSettings(connectedAccountId);
 
+  if (!isLinkedinChatSelected({ settings, chatId: message.chat_id })) {
+    return { handled: false, reason: 'Conversation is not selected' };
+  }
+
   const chat = await getUnipileChat({
     accountId: unipileAccountId,
     chatId: message.chat_id,
+    deadlineAtMs: attachmentDeadlineAtMs,
   });
 
   const chatCounterparts = getLinkedinChatCounterparts(chat);
@@ -58,7 +72,10 @@ const ingestUnipileMessage = async ({
     settings,
     chat,
     counterparts,
-    resolveCounterpart: createLinkedinCounterpartResolver(unipileAccountId),
+    resolveCounterpart: createLinkedinCounterpartResolver(unipileAccountId, {
+      dailyLookupLimit: LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT,
+      deadlineAtMs: attachmentDeadlineAtMs,
+    }),
     messages: [message],
   });
 
@@ -72,8 +89,35 @@ const ingestUnipileMessage = async ({
   return { handled: true };
 };
 
-export const linkedinHandleWebhookEventHandler = async (
-  event: UnipileWebhookEvent,
+const retryMessageReadLater = async ({
+  event,
+  delayMs,
+}: {
+  event: LinkedinWebhookEventJobPayload;
+  delayMs: number;
+}): Promise<LinkedinWebhookEventResult> => {
+  const messageReadRetryCount = (event.messageReadRetryCount ?? 0) + 1;
+
+  await enqueueJobs({
+    logicFunctionUniversalIdentifier:
+      LINKEDIN_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
+    jobs: [
+      {
+        jobId: `linkedin-webhook-event-${event.id}-message-read-${messageReadRetryCount}`,
+        payload: { ...event, messageReadRetryCount },
+      },
+    ],
+    delayMs,
+  });
+
+  return {
+    handled: false,
+    reason: `Message is not in Twenty yet, retried in ${delayMs / 1000}s`,
+  };
+};
+
+const handleWebhookEvent = async (
+  event: LinkedinWebhookEventJobPayload,
 ): Promise<LinkedinWebhookEventResult> => {
   const attachmentDeadlineAtMs =
     Date.now() +
@@ -98,16 +142,89 @@ export const linkedinHandleWebhookEventHandler = async (
         message: event.payload,
         attachmentDeadlineAtMs,
       });
+    case 'message.receipt.read': {
+      const { isMessageMissing, ...result } = await handleLinkedinMessageRead({
+        connectedAccountId: connection.id,
+        unipileAccountId: event.account_id,
+        receipt: event.payload,
+        deadlineAtMs: attachmentDeadlineAtMs,
+      });
+
+      // A receipt can beat the import of the message it is about
+      const retryDelayMs =
+        LINKEDIN_MESSAGE_READ_RETRY_DELAYS_MILLISECONDS[
+          event.messageReadRetryCount ?? 0
+        ];
+
+      return isMessageMissing && isDefined(retryDelayMs)
+        ? retryMessageReadLater({ event, delayMs: retryDelayMs })
+        : result;
+    }
+    case 'relation.new':
+      return handleLinkedinNewConnection({
+        connectedAccountId: connection.id,
+        unipileAccountId: event.account_id,
+        relation: event.payload,
+        receivedAt: event.created_at,
+        deadlineAtMs: attachmentDeadlineAtMs,
+      });
     case 'account.status.disconnected':
-    case 'account.status.errored':
       await reportConnectionAuthFailure({
         connectionId: connection.id,
         reason: event.type,
       });
 
       return { handled: true };
+    // authFailedAt only clears on reconnect; check-connection already reports this as interrupted
+    case 'account.status.errored':
+      return { handled: false, reason: 'Transient account error' };
     default:
       return { handled: false, reason: `Unhandled event ${eventType}` };
+  }
+};
+
+export const linkedinHandleWebhookEventHandler = async (
+  event: LinkedinWebhookEventJobPayload,
+): Promise<LinkedinWebhookEventResult> => {
+  try {
+    return await handleWebhookEvent(event);
+  } catch (error) {
+    const rateLimitRetryCount = event.rateLimitRetryCount ?? 0;
+
+    // Queue retries all fire within seconds, before the limit resets
+    if (
+      error instanceof UnipileRateLimitError &&
+      rateLimitRetryCount < LINKEDIN_WEBHOOK_RATE_LIMIT_RETRY_LIMIT
+    ) {
+      await enqueueJobs({
+        logicFunctionUniversalIdentifier:
+          LINKEDIN_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
+        jobs: [
+          {
+            jobId: `linkedin-webhook-event-${event.id}-rate-limit-${rateLimitRetryCount + 1}`,
+            payload: {
+              ...event,
+              rateLimitRetryCount: rateLimitRetryCount + 1,
+            },
+          },
+        ],
+        delayMs: error.retryAfterSeconds * 1000,
+      });
+
+      return {
+        handled: false,
+        reason: `Rate limited, retried in ${error.retryAfterSeconds}s`,
+      };
+    }
+
+    // Unipile already got its 200 and will not redeliver: only this error type gets the job retried
+    if (isTransientLinkedinError(error)) {
+      throw new RetryableLogicFunctionError(
+        error instanceof Error ? error.message : String(error),
+      );
+    }
+
+    throw error;
   }
 };
 
@@ -115,7 +232,9 @@ export default defineLogicFunction({
   universalIdentifier: LINKEDIN_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-handle-webhook-event',
   description:
-    'Imports new LinkedIn messages into the connection message channel and flags connections LinkedIn signed out.',
+    'Imports new LinkedIn messages into the connection message channel, emits the new connection and message read events, and flags connections LinkedIn signed out.',
   timeoutSeconds: LINKEDIN_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
+  // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
+  retryLimit: 3,
   handler: linkedinHandleWebhookEventHandler,
 });

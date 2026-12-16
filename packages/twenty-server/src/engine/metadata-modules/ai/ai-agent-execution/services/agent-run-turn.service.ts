@@ -5,9 +5,11 @@ import {
   convertToModelMessages,
   generateText,
   jsonSchema,
+  type LanguageModelUsage,
   NoObjectGeneratedError,
   NoOutputGeneratedError,
   Output,
+  type StepResult,
   type TextStreamPart,
   type ToolSet,
 } from 'ai';
@@ -22,7 +24,6 @@ import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 import { type Repository } from 'typeorm';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { getAuthContextApplication } from 'src/engine/core-modules/auth/utils/get-auth-context-application.util';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type UsageSpenders } from 'src/engine/core-modules/usage/types/usage-spenders.type';
@@ -43,20 +44,29 @@ import {
 import { RunAgentAttachmentService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/run-agent-attachment.service';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
+import { type AgentRunToolsetOverride } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-toolset-override.type';
+import { type AgentRunUsageOperationType } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-usage-operation-type.type';
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { type AgentToolLoadingStrategy } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-tool-loading-strategy.type';
 import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util';
+import { buildAgentRunCurrentDateSection } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-current-date-section.util';
 import { buildStrictAgentResponseSchema } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-strict-agent-response-schema.util';
 import { getCallLevelProviderOptions } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/provider-options.util';
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
-import { STRUCTURED_OUTPUT_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent/constants/structured-output-system-prompt.const';
+import { STRUCTURED_OUTPUT_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/structured-output-system-prompt.const';
 import { NATIVE_WEB_SEARCH_COST_PER_CALL_DOLLARS } from 'src/engine/metadata-modules/ai/ai-billing/constants/native-web-search-cost-per-call-dollars';
-import { AiBillingService } from 'src/engine/metadata-modules/ai/ai-billing/services/ai-billing.service';
+import {
+  AiBillingService,
+  type WebSearchOperationType,
+} from 'src/engine/metadata-modules/ai/ai-billing/services/ai-billing.service';
 import { type AgentTurnUsageStep } from 'src/engine/metadata-modules/ai/ai-billing/utils/add-step-to-agent-turn-usage.util';
 import { convertDollarsToCreditsMicro } from 'src/engine/metadata-modules/ai/ai-billing/utils/convert-dollars-to-credits-micro.util';
 import { countNativeWebSearchCallsFromSteps } from 'src/engine/metadata-modules/ai/ai-billing/utils/count-native-web-search-calls-from-steps.util';
+import { EMPTY_LANGUAGE_MODEL_USAGE } from 'src/engine/metadata-modules/ai/ai-billing/constants/empty-language-model-usage';
 import { mergeLanguageModelUsage } from 'src/engine/metadata-modules/ai/ai-billing/utils/merge-language-model-usage.util';
 import { type AgentTurnStreamSource } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
+import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
+import { createHumanInputTools } from 'src/engine/metadata-modules/ai/ai-chat/tools/create-human-input-tools.util';
 import { buildAiTelemetry } from 'src/engine/metadata-modules/ai/ai-models/utils/build-ai-telemetry.util';
 import {
   AiException,
@@ -73,9 +83,11 @@ type AgentRunTurnInput = {
   canAskHumans?: boolean;
   baseSystemPrompt: string;
   workspaceId: string;
+  threadId?: string;
   executionContext: AgentRunExecutionContext;
-  additionalExcludedToolNames?: readonly string[];
   toolLoadingStrategy?: AgentToolLoadingStrategy;
+  toolsetOverride?: AgentRunToolsetOverride;
+  usageOperationType?: AgentRunUsageOperationType;
   abortSignal?: AbortSignal;
 };
 
@@ -96,13 +108,22 @@ const buildStructuredOutput = (schema: AgentResponseSchema) =>
     schema: jsonSchema(buildStrictAgentResponseSchema(schema)),
   });
 
+const WEB_SEARCH_OPERATION_TYPE_BY_USAGE_OPERATION_TYPE: Record<
+  AgentRunUsageOperationType,
+  WebSearchOperationType
+> = {
+  [UsageOperationType.AI_CHAT_TOKEN]: UsageOperationType.WEB_SEARCH,
+  [UsageOperationType.AI_WORKFLOW_TOKEN]:
+    UsageOperationType.AI_WORKFLOW_WEB_SEARCH,
+};
+
 const buildSpenders = ({
   persona,
   executionContext,
 }: Pick<AgentRunTurnInput, 'persona' | 'executionContext'>): UsageSpenders => ({
   userWorkspaceId: executionContext.userWorkspaceId,
   agentId: persona.agentId,
-  applicationId: persona.applicationId,
+  applicationId: persona.application.id,
 });
 
 @Injectable()
@@ -122,12 +143,14 @@ export class AgentRunTurnService {
     messages,
     baseSystemPrompt,
     workspaceId,
+    threadId,
     executionContext,
-    additionalExcludedToolNames = [],
     toolLoadingStrategy = 'preload',
     priorMessages = [],
     pausingTools = {},
     canAskHumans = false,
+    toolsetOverride,
+    usageOperationType = UsageOperationType.AI_WORKFLOW_TOKEN,
     abortSignal,
   }: AgentRunTurnInput): Promise<StartedAgentRunTurn> {
     if (!isNonEmptyArray(messages) && !isNonEmptyArray(priorMessages)) {
@@ -139,12 +162,31 @@ export class AgentRunTurnService {
 
     assertAgentResponseFormatHasOutputFieldsOrThrow(responseFormat);
 
+    const nativeToolOptions = {
+      webSearch: persona.modelConfiguration?.webSearch?.enabled ?? false,
+      twitterSearch:
+        persona.modelConfiguration?.twitterSearch?.enabled ?? false,
+    };
+
+    if (
+      isDefined(toolsetOverride) &&
+      (canAskHumans ||
+        isNonEmptyArray(Object.keys(pausingTools)) ||
+        nativeToolOptions.webSearch ||
+        nativeToolOptions.twitterSearch)
+    ) {
+      throw new AiException(
+        'A toolset override cannot be combined with other tools',
+        AiExceptionCode.INVALID_AGENT_INPUT,
+      );
+    }
+
     const { userWorkspaceId } = executionContext;
     const spenders = buildSpenders({ persona, executionContext });
 
     await this.aiBillingService.assertAiExecutionAllowed({
       workspaceId,
-      operationType: UsageOperationType.AI_WORKFLOW_TOKEN,
+      operationType: usageOperationType,
       spenders,
     });
 
@@ -154,17 +196,20 @@ export class AgentRunTurnService {
     const registryAccess = await this.buildAgentRegistryAccess({
       persona,
       workspaceId,
+      threadId,
       executionContext,
-      additionalExcludedToolNames,
       toolLoadingStrategy,
+      toolsetOverride,
     });
+    const extraTools = toolsetOverride?.extraTools ?? {};
 
     const hasTools =
       registryAccess.type !== 'none' ||
+      isNonEmptyArray(Object.keys(extraTools)) ||
       canAskHumans ||
       isNonEmptyArray(Object.keys(pausingTools)) ||
-      (persona.modelConfiguration?.webSearch?.enabled ?? false) ||
-      (persona.modelConfiguration?.twitterSearch?.enabled ?? false);
+      nativeToolOptions.webSearch ||
+      nativeToolOptions.twitterSearch;
 
     if (!isDefined(workspace)) {
       throw new AiException(
@@ -173,18 +218,22 @@ export class AgentRunTurnService {
       );
     }
 
+    const memberTimeZone = isUserAuthContext(executionContext.authContext)
+      ? executionContext.authContext.workspaceMember.timeZone
+      : undefined;
+
     const turn = await this.agentTurnService.start({
       workspace,
       modelId: persona.modelId,
       toolset: {
         registryAccess,
-        nativeToolOptions: {
-          webSearch: persona.modelConfiguration?.webSearch?.enabled ?? false,
-          twitterSearch:
-            persona.modelConfiguration?.twitterSearch?.enabled ?? false,
+        nativeToolOptions,
+        pausingTools: {
+          ...pausingTools,
+          ...(canAskHumans ? createHumanInputTools() : {}),
         },
-        canAskHumans,
-        waitTools: pausingTools,
+        canProposeToolCalls: canAskHumans,
+        extraTools,
       },
       buildContext: async ({ modelConfig, toolset }) => ({
         systemPrompt: `${baseSystemPrompt}\n\n${persona.instructions}${
@@ -192,6 +241,15 @@ export class AgentRunTurnService {
             ? buildToolCatalogSection(toolset.toolCatalog, [])
             : ''
         }`,
+        contextMessages: [
+          {
+            role: 'system',
+            content: buildAgentRunCurrentDateSection({
+              now: new Date(),
+              timeZone: memberTimeZone,
+            }),
+          },
+        ],
         messages: [
           ...(await convertToModelMessages(
             replaceUnsupportedFileParts(
@@ -215,8 +273,9 @@ export class AgentRunTurnService {
       abortSignal,
       billing: {
         workspaceId,
-        operationType: UsageOperationType.AI_WORKFLOW_TOKEN,
-        webSearchOperationType: UsageOperationType.AI_WORKFLOW_WEB_SEARCH,
+        operationType: usageOperationType,
+        webSearchOperationType:
+          WEB_SEARCH_OPERATION_TYPE_BY_USAGE_OPERATION_TYPE[usageOperationType],
         spenders,
       },
       telemetry: {
@@ -240,7 +299,8 @@ export class AgentRunTurnService {
           new TransformStream<TextStreamPart<ToolSet>, TextStreamPart<ToolSet>>(
             {
               transform: (part, controller) => {
-                if (part.type === 'error') {
+                // a stop can surface as the provider's abort error, and is recorded as a stop instead
+                if (part.type === 'error' && !abortSignal?.aborted) {
                   streamError ??= part.error;
                 }
 
@@ -263,6 +323,7 @@ export class AgentRunTurnService {
     responseFormat,
     workspaceId,
     executionContext,
+    usageOperationType = UsageOperationType.AI_WORKFLOW_TOKEN,
     abortSignal,
   }: Pick<
     AgentRunTurnInput,
@@ -270,17 +331,18 @@ export class AgentRunTurnService {
     | 'responseFormat'
     | 'workspaceId'
     | 'executionContext'
+    | 'usageOperationType'
     | 'abortSignal'
   > & {
     started: StartedAgentRunTurn;
   }): Promise<CompletedAgentRunTurn> {
     const { userWorkspaceId } = executionContext;
     const spenders = buildSpenders({ persona, executionContext });
-    const [text, loopUsage, loopSteps] = await Promise.all([
-      turn.stream.text,
-      turn.stream.usage,
-      turn.stream.steps,
-    ]);
+    const {
+      text,
+      usage: loopUsage,
+      steps: loopSteps,
+    } = await this.readLoopResultOrThrow({ turn, abortSignal });
     const { registeredModel, toolset } = turn;
     const isPaused = endsOnPausingToolCall({
       steps: loopSteps,
@@ -295,9 +357,13 @@ export class AgentRunTurnService {
     let steps = loopSteps;
     let structuredOutputSteps: AgentTurnUsageStep[] = [];
 
+    const isStopped = () => abortSignal?.aborted ?? false;
     // a stopped run fails whatever it returned, so it spends no request on its output
     const isStructuredOutputExpected =
-      isDefined(agentSchema) && !isPaused && !isDefined(stopReason);
+      isDefined(agentSchema) &&
+      !isPaused &&
+      !isDefined(stopReason) &&
+      !isStopped();
 
     if (isStructuredOutputExpected && isStructuredOutputInSameRequest) {
       result = await this.readSameRequestOutputOrThrow(turn);
@@ -305,11 +371,7 @@ export class AgentRunTurnService {
       const structuredResult = await generateText({
         instructions: STRUCTURED_OUTPUT_SYSTEM_PROMPT,
         model: registeredModel.model,
-        prompt: `Based on the following execution results, generate the structured output according to the schema:
-
-                 Execution Results: ${text}
-
-                 Please generate the structured output based on the execution results and context above.`,
+        prompt: `The agent's written reply:\n\n${text}`,
         output: buildStructuredOutput(agentSchema),
         abortSignal,
         providerOptions: getCallLevelProviderOptions({
@@ -324,28 +386,37 @@ export class AgentRunTurnService {
           userWorkspaceId,
           agentId: persona.agentId ?? undefined,
         }),
+      }).catch((error: unknown) => {
+        // a stop during this request ends the run as stopped, which needs no output
+        if (isStopped()) {
+          return null;
+        }
+
+        throw error;
       });
 
-      void this.aiBillingService.calculateAndBillUsage({
-        modelId: registeredModel.modelId,
-        billingInput: { usage: structuredResult.usage },
-        workspaceId,
-        operationType: UsageOperationType.AI_WORKFLOW_TOKEN,
-        spenders,
-      });
+      if (isDefined(structuredResult)) {
+        void this.aiBillingService.calculateAndBillUsage({
+          modelId: registeredModel.modelId,
+          billingInput: { usage: structuredResult.usage },
+          workspaceId,
+          operationType: usageOperationType,
+          spenders,
+        });
 
-      usage = mergeLanguageModelUsage(usage, structuredResult.usage);
-      steps = [...steps, ...structuredResult.steps];
-      structuredOutputSteps = structuredResult.steps;
+        usage = mergeLanguageModelUsage(usage, structuredResult.usage);
+        steps = [...steps, ...structuredResult.steps];
+        structuredOutputSteps = structuredResult.steps;
 
-      if (structuredResult.output == null) {
-        throw new AiException(
-          'Failed to generate structured output from execution results',
-          AiExceptionCode.AGENT_EXECUTION_FAILED,
-        );
+        if (structuredResult.output == null) {
+          throw new AiException(
+            'Failed to generate structured output from execution results',
+            AiExceptionCode.AGENT_EXECUTION_FAILED,
+          );
+        }
+
+        result = structuredResult.output as object;
       }
-
-      result = structuredResult.output as object;
     }
 
     const nativeWebSearchCallCount = countNativeWebSearchCallsFromSteps(steps);
@@ -356,7 +427,6 @@ export class AgentRunTurnService {
     return {
       result,
       usage,
-      cacheCreationTokens: usage.inputTokenDetails?.cacheWriteTokens ?? 0,
       nativeWebSearchCallCount,
       stopReason,
       // out of credits fails the execution even if it asked something, so it is never left waiting for an answer
@@ -367,6 +437,52 @@ export class AgentRunTurnService {
       creditsUsedMicro: convertDollarsToCreditsMicro(totalCostInDollars),
       structuredOutputSteps,
     };
+  }
+
+  // a stop before the loop's first step ends rejects the stream's results, so a stopped turn reads the steps that finished
+  private async readLoopResultOrThrow({
+    turn,
+    abortSignal,
+  }: {
+    turn: Pick<AgentTurn, 'stream' | 'getFinishedSteps'>;
+    abortSignal: AbortSignal | undefined;
+  }): Promise<{
+    text: string;
+    usage: LanguageModelUsage;
+    steps: StepResult<ToolSet>[];
+  }> {
+    try {
+      const [text, usage, steps, finishReason] = await Promise.all([
+        turn.stream.text,
+        turn.stream.usage,
+        turn.stream.steps,
+        turn.stream.finishReason,
+      ]);
+
+      if (finishReason === 'interrupted') {
+        throw new AiException(
+          AGENT_TURN_INTERRUPTED_ERROR.message,
+          AiExceptionCode.STREAM_INTERRUPTED,
+        );
+      }
+
+      return { text, usage, steps };
+    } catch (error) {
+      if (!abortSignal?.aborted) {
+        throw error;
+      }
+
+      const steps = turn.getFinishedSteps();
+
+      return {
+        text: steps.map((step) => step.text).join(''),
+        usage: steps.reduce(
+          (usage, step) => mergeLanguageModelUsage(usage, step.usage),
+          EMPTY_LANGUAGE_MODEL_USAGE,
+        ),
+        steps,
+      };
+    }
   }
 
   private async readSameRequestOutputOrThrow(
@@ -403,40 +519,58 @@ export class AgentRunTurnService {
     return output;
   }
 
+  private async resolveRegistryAuthContext({
+    toolsetOverride,
+    ...personaAuthContextInput
+  }: Parameters<AgentRunPersonaService['resolveRunAuthContext']>[0] & {
+    toolsetOverride?: AgentRunToolsetOverride;
+  }) {
+    if (toolsetOverride?.authorization === 'caller') {
+      return personaAuthContextInput.authContext;
+    }
+
+    return this.agentRunPersonaService.resolveRunAuthContext(
+      personaAuthContextInput,
+    );
+  }
+
   private async buildAgentRegistryAccess({
     persona,
     workspaceId,
-    executionContext: { authContext, actorContext },
-    additionalExcludedToolNames,
+    threadId,
+    executionContext: { authContext, actorMetadata },
     toolLoadingStrategy,
+    toolsetOverride,
   }: Pick<
     Required<AgentRunTurnInput>,
-    | 'persona'
-    | 'workspaceId'
-    | 'executionContext'
-    | 'additionalExcludedToolNames'
-    | 'toolLoadingStrategy'
-  >): Promise<AgentRegistryAccess> {
-    const runAuthContext =
-      await this.agentRunPersonaService.resolveRunAuthContext({
-        workspaceId,
-        persona,
-        authContext,
-      });
+    'persona' | 'workspaceId' | 'executionContext' | 'toolLoadingStrategy'
+  > &
+    Pick<
+      AgentRunTurnInput,
+      'threadId' | 'toolsetOverride'
+    >): Promise<AgentRegistryAccess> {
+    const runAuthContext = await this.resolveRegistryAuthContext({
+      workspaceId,
+      persona,
+      authContext,
+      toolsetOverride,
+    });
 
-    if (
-      !isDefined(runAuthContext) ||
-      !isDefined(persona.permissions.explicitObjectGrants)
-    ) {
+    if (!isDefined(runAuthContext)) {
       return { type: 'none' };
     }
 
     const toolContext: ToolContext = {
       workspaceId,
       agentId: persona.agentId ?? undefined,
+      threadId,
       authContext: runAuthContext,
-      application: getAuthContextApplication(runAuthContext),
-      actorContext,
+      application: persona.application,
+      actorMetadata,
+      excludedToolNames: new Set([
+        ...OUTPUT_NAVIGATION_TOOL_NAMES,
+        ...AGENT_RUN_EXCLUDED_TOOL_NAMES,
+      ]),
       ...(isDefined(authContext) && isUserAuthContext(authContext)
         ? {
             userId: authContext.user.id,
@@ -444,13 +578,23 @@ export class AgentRunTurnService {
           }
         : {}),
     };
-    const excludedToolNames = [
-      ...OUTPUT_NAVIGATION_TOOL_NAMES,
-      ...AGENT_RUN_EXCLUDED_TOOL_NAMES,
-      ...additionalExcludedToolNames,
-    ];
 
-    const isScoped = isDefined(persona.permissions.scope);
+    if (isDefined(toolsetOverride)) {
+      return {
+        type: 'allowlisted',
+        toolContext,
+        toolCategories: toolsetOverride.registryToolCategories,
+        toolNames: toolsetOverride.registryToolNames,
+      };
+    }
+
+    const { explicitObjectGrants, scope } = persona.permissions;
+
+    if (!isDefined(explicitObjectGrants)) {
+      return { type: 'none' };
+    }
+
+    const isScoped = isDefined(scope);
 
     // open-ended agents reach too many tools to send them all; a few granted ones are cheaper sent than learned
     return toolLoadingStrategy === 'lazy' && !isScoped
@@ -458,18 +602,16 @@ export class AgentRunTurnService {
           type: 'catalog',
           toolContext,
           categories: OPEN_ENDED_AGENT_REGISTRY_TOOL_CATEGORIES,
-          excludedToolNames,
         }
       : {
           type: 'granted',
           toolContext,
-          explicitObjectGrants: persona.permissions.explicitObjectGrants,
+          explicitObjectGrants,
           categories: PRELOADED_AGENT_REGISTRY_TOOL_CATEGORIES,
           isToolOffered: ({ name, category }) =>
-            !excludedToolNames.includes(name) &&
-            (!isScoped ||
-              category === ToolCategory.DATABASE_CRUD ||
-              SCOPED_AGENT_RUN_ACTION_TOOL_NAMES.has(name)),
+            !isScoped ||
+            category === ToolCategory.DATABASE_CRUD ||
+            SCOPED_AGENT_RUN_ACTION_TOOL_NAMES.has(name),
         };
   }
 }

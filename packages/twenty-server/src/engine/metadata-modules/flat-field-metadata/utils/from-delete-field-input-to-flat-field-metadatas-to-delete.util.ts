@@ -68,7 +68,7 @@ export const fromDeleteFieldInputToFlatFieldMetadatasToDelete = ({
   }
 
   if (
-    flatFieldMetadataToDelete.isSystemSideEffect === true &&
+    flatFieldMetadataToDelete.isSystemSideEffect &&
     !isMorphRelationHead(flatFieldMetadataToDelete)
   ) {
     throw new FieldMetadataException(
@@ -119,7 +119,7 @@ export const fromDeleteFieldInputToFlatFieldMetadatasToDelete = ({
 
     return (
       isDefined(backingFlatFieldMetadata) &&
-      backingFlatFieldMetadata.isUnique === true &&
+      (backingFlatFieldMetadata.isUnique ?? false) &&
       !isMorphOrRelationFlatFieldMetadata(backingFlatFieldMetadata)
     );
   };

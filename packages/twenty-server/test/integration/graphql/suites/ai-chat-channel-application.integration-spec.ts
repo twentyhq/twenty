@@ -4,7 +4,9 @@ import { parse } from 'graphql';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
+import { INBOX_OBJECT_PERMISSIONS } from 'test/integration/constants/inbox-object-permissions.constant';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
+import { sendChatParticipationMessage } from 'test/integration/graphql/utils/send-chat-participation-message.util';
 import { findApplicationRoleIds } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-role-ids.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import {
@@ -12,17 +14,17 @@ import {
   setupApplicationWithResources,
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
-import { removeAgentChatSnoozeEndJobs } from 'test/integration/utils/remove-agent-chat-snooze-end-jobs.util';
+import { removeInboxSnoozeEndJobs } from 'test/integration/utils/remove-inbox-snooze-end-jobs.util';
 
-import { AgentChatChannelEntity } from 'src/engine/metadata-modules/agent-chat-channel/entities/agent-chat-channel.entity';
+import { InboxChannelEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel.entity';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
-import { STANDARD_AGENT_CHAT_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-agent-chat-channel.constant';
+import { STANDARD_INBOX_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-inbox-channel.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
@@ -46,7 +48,11 @@ const CREATE_THREAD = parse(
 );
 
 const CHANNEL_CONVERSATIONS = parse(
-  `query Conversations($channelId: UUID!, $assignment: AgentChatChannelAssignmentFilter, $filter: AgentChatChannelThreadFilter) { agentChatChannelThreadIds(channelId: $channelId, assignment: $assignment, filter: $filter) { threadIds } agentChatChannelSummaries { channelId openCount mentionedCount assignedToMeCount assignedCount hasUnreadOpen } agentChatChannels { id isAccessible } }`,
+  `query Conversations($channelId: UUID!, $assignment: AgentChatChannelAssignmentFilter, $filter: AgentChatChannelThreadFilter) { agentChatChannelThreadIds(channelId: $channelId, assignment: $assignment, filter: $filter) { threadIds } agentChatChannelSummaries { channelId openCount mentionedCount assignedToMeCount assignedCount } agentChatChannels { id isAccessible } }`,
+);
+
+const VISIBLE_CHANNELS = parse(
+  `query VisibleChannels { agentChatChannels { id isAccessible } agentChatChannelSummaries { channelId } }`,
 );
 
 const MOVE_AND_MARK_THREAD_DONE = parse(
@@ -79,6 +85,7 @@ const setupApplicationUnderTestOrThrow = async ({
   const application = await setupApplicationWithResources({
     name,
     permissionFlagUniversalIdentifiers,
+    objectPermissions: INBOX_OBJECT_PERMISSIONS,
   });
 
   jest.useRealTimers();
@@ -104,14 +111,14 @@ const setupApplicationUnderTestOrThrow = async ({
 const readChannelsWithUniversalIdentifier = async (
   universalIdentifier: string,
 ): Promise<{ id: string; applicationId: string }[]> =>
-  getCoreRepository<AgentChatChannelEntity>(AgentChatChannelEntity).find({
+  getCoreRepository<InboxChannelEntity>(InboxChannelEntity).find({
     select: { id: true, applicationId: true },
     where: { workspaceId: SEED_APPLE_WORKSPACE_ID, universalIdentifier },
   });
 
 const findGeneralChannelId = async (): Promise<string> => {
   const [{ id }] = await readChannelsWithUniversalIdentifier(
-    STANDARD_AGENT_CHAT_CHANNEL.general.universalIdentifier,
+    STANDARD_INBOX_CHANNEL.general.universalIdentifier,
   );
 
   return id;
@@ -123,7 +130,7 @@ const readThreadChannelState = (threadId: string) =>
     .select('thread."channelId"', 'channelId')
     .addSelect('thread."channelArchivedAt"', 'channelArchivedAt')
     .addSelect('thread."channelSnoozedUntil"', 'channelSnoozedUntil')
-    .from(`${SCHEMA}.agentChatThread`, 'thread')
+    .from(`${SCHEMA}.inboxThread`, 'thread')
     .where('thread.id = :threadId', { threadId })
     .getRawOne<{
       channelId: string;
@@ -135,7 +142,7 @@ const readThreadParticipants = (threadId: string) =>
   global.testDataSource
     .createQueryBuilder()
     .select('participant.*')
-    .from(`${SCHEMA}.agentChatThreadParticipant`, 'participant')
+    .from(`${SCHEMA}.inboxThreadParticipant`, 'participant')
     .where('participant."threadId" = :threadId', { threadId })
     .orderBy('participant.id')
     .getRawMany<Record<string, unknown>>();
@@ -163,13 +170,14 @@ const createThreadInChannel = async (
 
 const destroyCreatedThreads = async () => {
   for (const threadId of createdThreadIds.splice(0)) {
-    await destroyAgentChatThread({ threadId });
+    await destroyInboxThread({ threadId });
   }
 };
 
 describe('Inbox channels for applications', () => {
   const createdChannelIds = new Set<string>();
   let channelReader: ApplicationUnderTest;
+  let channelManager: ApplicationUnderTest;
   let generalChannelId: string;
 
   const createChannel = async ({
@@ -228,12 +236,17 @@ describe('Inbox channels for applications', () => {
       name: 'Channel Reader Application',
       permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
     });
+    channelManager = await setupApplicationUnderTestOrThrow({
+      name: 'Channel Manager Application',
+      permissionFlagUniversalIdentifiers: [
+        SystemPermissionFlag.AI,
+        SystemPermissionFlag.AI_SETTINGS,
+      ],
+    });
     generalChannelId = await findGeneralChannelId();
   }, 180_000);
 
-  afterEach(() =>
-    removeAgentChatSnoozeEndJobs({ threadIds: createdThreadIds }),
-  );
+  afterEach(() => removeInboxSnoozeEndJobs({ threadIds: createdThreadIds }));
 
   afterAll(async () => {
     await destroyCreatedThreads();
@@ -242,11 +255,13 @@ describe('Inbox channels for applications', () => {
       await deleteChannel({ channelId, token: APPLE_JANE_ADMIN_ACCESS_TOKEN });
     }
 
-    if (isDefined(channelReader)) {
-      await cleanupApplicationAndAppRegistration({
-        applicationUniversalIdentifier:
-          channelReader.application.universalIdentifier,
-      });
+    for (const application of [channelReader, channelManager]) {
+      if (isDefined(application)) {
+        await cleanupApplicationAndAppRegistration({
+          applicationUniversalIdentifier:
+            application.application.universalIdentifier,
+        });
+      }
     }
   }, 120_000);
 
@@ -259,7 +274,7 @@ describe('Inbox channels for applications', () => {
 
     await global.testDataSource
       .createQueryBuilder()
-      .update(`${SCHEMA}.agentChatThread`)
+      .update(`${SCHEMA}.inboxThread`)
       .set({
         assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
         lastActivityAt: new Date(),
@@ -268,7 +283,7 @@ describe('Inbox channels for applications', () => {
       .execute();
     await global.testDataSource
       .createQueryBuilder()
-      .update(`${SCHEMA}.agentChatThreadParticipant`)
+      .update(`${SCHEMA}.inboxThreadParticipant`)
       .set({ lastMentionedAt: new Date() })
       .where('"threadId" = :threadId', { threadId })
       .execute();
@@ -288,7 +303,6 @@ describe('Inbox channels for applications', () => {
       mentionedCount: 0,
       assignedToMeCount: 0,
       assignedCount: 1,
-      hasUnreadOpen: false,
     });
     expect(response.body.data.agentChatChannels).toContainEqual({
       id: channelId,
@@ -446,29 +460,165 @@ describe('Inbox channels for applications', () => {
     expect(await readThreadParticipants(threadId)).toEqual(participantsBefore);
   });
 
-  it('refuses an application without access to the conversation', async () => {
-    const channelResponse = await makeMetadataApiRequest(
+  it('narrows a member-bound application token to the channels its own role opens', async () => {
+    const channelId = await createChannelOrThrow({
+      input: { name: buildChannelName(), roleIds: [channelReader.roleId] },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+    const memberApplicationToken = (
+      await generateAppleAdminApplicationTokenPair({
+        applicationId: channelReader.application.id,
+      })
+    ).applicationAccessToken.token;
+
+    const findVisibleChannelIds = async (token: string) => {
+      const response = await makeMetadataApiRequest(
+        { query: VISIBLE_CHANNELS },
+        token,
+      );
+
+      assertGraphQLSuccessfulResponse(response);
+
+      const channels: { id: string; isAccessible: boolean }[] =
+        response.body.data.agentChatChannels;
+
+      return {
+        channelIds: channels.map(({ id }) => id),
+        accessibleChannelIds: channels
+          .filter(({ isAccessible }) => isAccessible)
+          .map(({ id }) => id),
+        summaryChannelIds: response.body.data.agentChatChannelSummaries.map(
+          ({ channelId }: { channelId: string }) => channelId,
+        ),
+      };
+    };
+
+    const memberChannels = await findVisibleChannelIds(
+      APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    );
+    const memberApplicationChannels = await findVisibleChannelIds(
+      memberApplicationToken,
+    );
+
+    expect(memberChannels.accessibleChannelIds).toEqual(
+      expect.arrayContaining([generalChannelId, channelId]),
+    );
+    expect(memberChannels.summaryChannelIds).toEqual(
+      expect.arrayContaining([generalChannelId, channelId]),
+    );
+    expect(memberApplicationChannels.channelIds).toContain(channelId);
+    expect(memberApplicationChannels.channelIds).not.toContain(
+      generalChannelId,
+    );
+    expect(memberApplicationChannels.summaryChannelIds).toContain(channelId);
+    expect(memberApplicationChannels.summaryChannelIds).not.toContain(
+      generalChannelId,
+    );
+
+    const generalChannelResponse = await makeMetadataApiRequest(
       {
         query: CHANNEL_CONVERSATIONS,
         variables: { channelId: generalChannelId },
       },
-      channelReader.token,
+      memberApplicationToken,
     );
 
-    expect(channelResponse.body.errors[0].extensions).toMatchObject({
+    expect(generalChannelResponse.body.errors[0].extensions).toMatchObject({
+      code: 'NOT_FOUND',
+      subCode: AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
+    });
+  });
+
+  it('refuses to file a member-bound application conversation in a channel its own role does not open', async () => {
+    const channelId = await createChannelOrThrow({
+      input: { name: buildChannelName(), roleIds: [channelReader.roleId] },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+    const memberApplicationToken = (
+      await generateAppleAdminApplicationTokenPair({
+        applicationId: channelReader.application.id,
+      })
+    ).applicationAccessToken.token;
+    const createThread = async (threadChannelId: string | null) => {
+      const response = await makeMetadataApiRequest(
+        { query: CREATE_THREAD, variables: { channelId: threadChannelId } },
+        memberApplicationToken,
+      );
+      const threadId = response.body.data?.createChatThread?.id;
+
+      if (isDefined(threadId)) {
+        createdThreadIds.push(threadId);
+      }
+
+      return response;
+    };
+    const fileFirstMessage = (threadId: string) =>
+      sendChatParticipationMessage({
+        token: memberApplicationToken,
+        threadId,
+        channelId: generalChannelId,
+        shouldAssistantReply: false,
+        isAssistantParticipant: false,
+      });
+    const channelNotFound = {
+      code: 'NOT_FOUND',
+      subCode: AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
+    };
+
+    assertGraphQLSuccessfulResponse(await createThread(channelId));
+    expect(
+      (await createThread(generalChannelId)).body.errors[0].extensions,
+    ).toMatchObject(channelNotFound);
+    expect(
+      (await fileFirstMessage(randomUUID())).body.errors[0].extensions,
+    ).toMatchObject(channelNotFound);
+
+    const unfiledThreadResponse = await createThread(null);
+
+    assertGraphQLSuccessfulResponse(unfiledThreadResponse);
+
+    const unfiledThreadId = unfiledThreadResponse.body.data.createChatThread.id;
+
+    expect(
+      (await fileFirstMessage(unfiledThreadId)).body.errors[0].extensions,
+    ).toMatchObject(channelNotFound);
+    expect((await readThreadChannelState(unfiledThreadId))?.channelId).toBe(
+      null,
+    );
+  });
+
+  it('refuses a member-bound application moving a deleted channel into one its own role does not open', async () => {
+    const createManagedChannel = () =>
+      createChannelOrThrow({
+        input: { name: buildChannelName(), roleIds: [channelManager.roleId] },
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      });
+    const channelId = await createManagedChannel();
+    const destinationChannelId = await createManagedChannel();
+    const memberApplicationToken = (
+      await generateAppleAdminApplicationTokenPair({
+        applicationId: channelManager.application.id,
+      })
+    ).applicationAccessToken.token;
+
+    const refusedResponse = await deleteChannel({
+      channelId,
+      token: memberApplicationToken,
+      destinationChannelId: generalChannelId,
+    });
+
+    expect(refusedResponse.body.errors[0].extensions).toMatchObject({
       code: 'NOT_FOUND',
       subCode: AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
     });
 
-    const threadId = await createThreadInChannel(generalChannelId);
-    const response = await makeMetadataApiRequest(
-      { query: MARK_THREAD_DONE, variables: { threadId } },
-      channelReader.token,
+    assertGraphQLSuccessfulResponse(
+      await deleteChannel({
+        channelId,
+        token: memberApplicationToken,
+        destinationChannelId,
+      }),
     );
-
-    expect(response.body.errors[0].extensions).toMatchObject({
-      code: 'NOT_FOUND',
-      subCode: AiExceptionCode.THREAD_NOT_FOUND,
-    });
+    createdChannelIds.delete(channelId);
   });
 });

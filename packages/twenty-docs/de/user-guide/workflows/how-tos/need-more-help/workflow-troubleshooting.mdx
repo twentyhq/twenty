@@ -3,9 +3,9 @@ title: Workflow-Fehlerbehebung
 description: Häufige Workflow-Probleme und wie Sie sie beheben.
 ---
 
-## Häufige Probleme und Lösungen
+## Häufige Probleme und Lösungen {#common-issues-and-solutions}
 
-### Workflow wird nicht ausgelöst
+### Workflow wird nicht ausgelöst {#workflow-not-triggering}
 
 **Symptome**: Ihr Workflow wird nicht ausgeführt, wenn Sie es erwarten.
 
@@ -23,7 +23,7 @@ description: Häufige Workflow-Probleme und wie Sie sie beheben.
 * Überprüfen Sie die Trigger-Konfiguration
 * Wenden Sie sich wegen der Berechtigungen an Ihren Administrator
 
-### Workflow-Trigger zu früh (leere Felder)
+### Workflow-Trigger zu früh (leere Felder) {#workflow-triggers-too-early-empty-fields}
 
 **Symptome**: Beim manuellen Erstellen eines Datensatzes in der UI wird Ihr Workflow ausgelöst, bevor Sie alle Felder ausfüllen konnten. Der Workflow läuft mit überwiegend leeren Feldwerten.
 
@@ -44,7 +44,7 @@ description: Häufige Workflow-Probleme und wie Sie sie beheben.
 Wenn der Workflow nur einmal pro Datensatz ausgeführt werden soll, fügen Sie eine Filter-Aktion hinzu, um ein Feld wie `createdAt equals updatedAt` (erste Speicherung) zu prüfen, oder verwenden Sie ein benutzerdefiniertes Kontrollkästchen, um zu verfolgen, ob der Workflow bereits ausgeführt wurde.
 </Tip>
 
-### Fehlgeschlagene Aktionen
+### Fehlgeschlagene Aktionen {#actions-failing}
 
 **Symptome**: Der Workflow wird ausgeführt, aber einige Aktionen schlagen fehl.
 
@@ -62,7 +62,7 @@ Wenn der Workflow nur einmal pro Datensatz ausgeführt werden soll, fügen Sie e
 * Testen Sie die API-Verbindungen separat
 * Überprüfen Sie die Rollenberechtigungen
 
-### Fehler bei HTTP-Anfragen
+### Fehler bei HTTP-Anfragen {#http-request-errors}
 
 **Symptome**: HTTP-Request-Aktionen schlagen fehl oder liefern unerwartete Ergebnisse.
 
@@ -82,7 +82,7 @@ Wenn der Workflow nur einmal pro Datensatz ausgeführt werden soll, fügen Sie e
 * Testen Sie den API-Aufruf zunächst außerhalb von Twenty
 * Fügen Sie Fehlerbehandlung in Code-Aktionen hinzu
 
-### Fehler in Code-Aktionen
+### Fehler in Code-Aktionen {#code-action-errors}
 
 **Symptome**: JavaScript-Code wird nicht ausgeführt.
 
@@ -100,7 +100,7 @@ Wenn der Workflow nur einmal pro Datensatz ausgeführt werden soll, fügen Sie e
 * Fügen Sie console.log-Anweisungen zum Debuggen hinzu
 * Vereinfachen Sie komplexe Operationen
 
-### E-Mail wird nicht gesendet
+### E-Mail wird nicht gesendet {#email-not-sending}
 
 **Symptome**: Die Aktion "Send Email" liefert keine E-Mails aus.
 
@@ -118,9 +118,9 @@ Wenn der Workflow nur einmal pro Datensatz ausgeführt werden soll, fügen Sie e
 * Überprüfen Sie die Limits des E-Mail-Anbieters
 * Überprüfen Sie den E-Mail-Inhalt auf Spam-Auslöser
 
-## Workflows debuggen
+## Workflows debuggen {#debugging-workflows}
 
-### Workflow-Läufe verwenden
+### Workflow-Läufe verwenden {#using-workflow-runs}
 
 1. Gehen Sie zum Workflow-Editor
 2. Öffnen Sie das Panel **Runs**
@@ -128,14 +128,14 @@ Wenn der Workflow nur einmal pro Datensatz ausgeführt werden soll, fügen Sie e
 4. Klicken Sie, um die Details Schritt für Schritt zu sehen
 5. Überprüfen Sie Fehlermeldungen und Ausgabedaten
 
-### Einzelschritte testen
+### Einzelschritte testen {#testing-individual-steps}
 
 1. Für Code-Aktionen verwenden Sie die Schaltfläche **Test**
 2. Für HTTP-Anfragen testen Sie den Endpunkt separat
 3. Erstellen Sie Testdatensätze, um Workflows auszulösen
 4. Verwenden Sie manuelle Trigger für kontrollierte Tests
 
-### Häufige Debugging-Muster
+### Häufige Debugging-Muster {#common-debugging-patterns}
 
 **Logging hinzufügen**:
 Verwenden Sie Code-Aktionen, um Zwischenwerte zum Debuggen zu protokollieren.
@@ -146,23 +146,23 @@ Testen Sie jeden Schritt unabhängig, um Fehler zu identifizieren.
 **Datenfluss prüfen**:
 Stellen Sie sicher, dass jeder Schritt die erwarteten Eingabedaten erhält.
 
-## Bewährte Verfahren zur Vermeidung von Problemen
+## Bewährte Verfahren zur Vermeidung von Problemen {#best-practices-to-avoid-issues}
 
-### Vor der Aktivierung
+### Vor der Aktivierung {#before-activation}
 
 * Testen Sie im Entwurfsmodus gründlich
 * Validieren Sie alle API-Verbindungen
 * Überprüfen Sie die Trigger-Bedingungen sorgfältig
 * Dokumentieren Sie das erwartete Verhalten
 
-### Während der Entwicklung
+### Während der Entwicklung {#during-development}
 
 * Verwenden Sie aussagekräftige Schrittnamen
 * Fügen Sie Kommentare in Code-Aktionen hinzu
 * Testen Sie mit realistischen Daten
 * Planen Sie für Randfälle
 
-### Nach der Aktivierung
+### Nach der Aktivierung {#after-activation}
 
 * Überwachen Sie die ersten Läufe genau
 * Richten Sie Benachrichtigungen für Fehler ein

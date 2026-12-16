@@ -83,17 +83,21 @@ export class StripeSubscriptionService {
     }
   }
 
+  async getDefaultPaymentMethodId(
+    stripeSubscriptionId: string,
+  ): Promise<string | undefined> {
+    const { default_payment_method: defaultPaymentMethod } =
+      await this.stripe.subscriptions.retrieve(stripeSubscriptionId);
+
+    return typeof defaultPaymentMethod === 'string'
+      ? defaultPaymentMethod
+      : defaultPaymentMethod?.id;
+  }
+
   async updateSubscription(
     stripeSubscriptionId: string,
     updateData: Stripe.SubscriptionUpdateParams,
   ): Promise<Stripe.Subscription> {
     return this.stripe.subscriptions.update(stripeSubscriptionId, updateData);
-  }
-
-  getBillingThresholds(meterPriceFlatAmount: number) {
-    return {
-      amount_gte: Math.max(meterPriceFlatAmount * 2, 10000),
-      reset_billing_cycle_anchor: false,
-    };
   }
 }

@@ -28,6 +28,7 @@ import { SortableDropTargetRefContext } from '@/navigation-menu-item/common/cont
 import { useDeleteManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useDeleteManyNavigationMenuItems';
 import type { NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';
 import { getDndKitDropTargetId } from '@/navigation-menu-item/common/utils/getDndKitDropTargetId';
+import { getNavigationMenuItemListDroppableId } from '@/navigation-menu-item/common/utils/getNavigationMenuItemListDroppableId';
 import { NavigationItemDropTarget } from '@/navigation-menu-item/display/dnd/components/NavigationItemDropTarget';
 import {
   FOLDER_HEADER_SLOT_COLLISION_PRIORITY,
@@ -58,13 +59,13 @@ const StyledFolderContainer = styled.div<{
   border-radius: ${themeCssVariables.border.radius.md};
   outline: ${({ $isSelectedInEditMode }) =>
     $isSelectedInEditMode
-      ? `1px solid ${themeCssVariables.color.blue}`
+      ? `1px solid ${themeCssVariables.accent.accent9}`
       : 'none'};
   outline-offset: -1px;
   transition: background-color 150ms ease-in-out;
 
   &[data-drag-over-header='true'] {
-    background-color: ${themeCssVariables.background.transparent.blue};
+    background-color: ${themeCssVariables.accent.transparent};
   }
 
   &[data-forbidden-drop-target='true'] {
@@ -126,7 +127,7 @@ export const NavigationMenuItemFolderDnd = ({
     : 'workspace';
   const insertionIndex =
     navigationMenuItemInsertionPreview?.section === section &&
-    navigationMenuItemInsertionPreview.folderId === folderId
+    navigationMenuItemInsertionPreview.parentId === folderId
       ? navigationMenuItemInsertionPreview.index
       : null;
   const hasInsertionPreview = isDefined(insertionIndex);
@@ -165,12 +166,15 @@ export const NavigationMenuItemFolderDnd = ({
   );
   const isFolderEditHighlighted = useIsNavigationMenuItemEditHighlighted({
     id: folderId,
-    folderId: null,
+    parentId: null,
   });
 
   const config = NAVIGATION_MENU_ITEM_SECTION_DROPPABLE_CONFIG[section];
   const folderHeaderDroppableId = `${config.folderHeaderPrefix}${folderId}`;
-  const folderContentDroppableId = `${config.folderPrefix}${folderId}`;
+  const folderContentDroppableId = getNavigationMenuItemListDroppableId({
+    parentId: folderId,
+    navigationMenuItemSection: section,
+  });
   const folderHeaderSlotId = getDndKitDropTargetId(folderHeaderDroppableId, 0);
 
   const isForbiddenDropTarget =
@@ -209,9 +213,7 @@ export const NavigationMenuItemFolderDnd = ({
       onEdit={favoritesEdit.startEditing}
       onDelete={favoritesEdit.handleFolderDelete}
     />
-  ) : (
-    <NavigationMenuItemFolderChevron isOpen={isOpen} />
-  );
+  ) : undefined;
 
   const header = (
     <NavigationDrawerItem
@@ -225,6 +227,20 @@ export const NavigationMenuItemFolderDnd = ({
         isWorkspace && isFolderEditHighlighted && !isExpanded
       }
       onClick={handleHeaderClick}
+      aria-expanded={shouldUseEditModeClick ? undefined : isOpen}
+      trailingIcon={
+        shouldUseEditModeClick ? (
+          <NavigationMenuItemFolderChevronButton
+            isOpen={isOpen}
+            onClick={(event) => {
+              event.stopPropagation();
+              handleToggle();
+            }}
+          />
+        ) : (
+          <NavigationMenuItemFolderChevron isOpen={isOpen} />
+        )
+      }
       rightOptions={shouldUseEditModeClick ? undefined : headerRightOptions}
       className="navigation-drawer-item"
       isRightOptionsDropdownOpen={
@@ -246,7 +262,10 @@ export const NavigationMenuItemFolderDnd = ({
     >
       {showInsertBeforeZone && (
         <NavigationMenuItemInsertBeforeDroppableZone
-          orphanDroppableId={config.orphanDroppableId}
+          orphanDroppableId={getNavigationMenuItemListDroppableId({
+            parentId: item.parentId,
+            navigationMenuItemSection: section,
+          })}
           orphanIndex={orphanIndex}
           itemId={folderId}
           disabled={dropDisabled}
@@ -318,32 +337,21 @@ export const NavigationMenuItemFolderDnd = ({
       >
         <NavigationMenuItemFolderLayout
           header={
-            <NavigationMenuItemEditable
-              item={item}
-              rightOptions={
-                shouldUseEditModeClick &&
-                isExpanded && (
-                  <NavigationMenuItemFolderChevronButton
-                    isOpen={isOpen}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      handleToggle();
-                    }}
-                  />
-                )
-              }
-            >
+            <NavigationMenuItemEditable item={item}>
               {wrappedHeader}
             </NavigationMenuItemEditable>
           }
           isOpen={isOpen}
           isGroup={isGroup}
         >
-          <StyledFolderDroppableContent>
+          <StyledFolderDroppableContent
+            data-navigation-menu-row-list={isWorkspace ? '' : undefined}
+          >
             {navigationMenuItems.map((navigationMenuItem, index) => (
               <Fragment key={navigationMenuItem.id}>
                 <NavigationItemDropTarget
-                  folderId={folderId}
+                  parentId={folderId}
+                  isInFolder
                   index={index}
                   sectionId={sectionId}
                   compact={isCompact}
@@ -399,7 +407,8 @@ export const NavigationMenuItemFolderDnd = ({
               collisionPriority={FOLDER_HEADER_SLOT_COLLISION_PRIORITY}
             >
               <NavigationItemDropTarget
-                folderId={folderId}
+                parentId={folderId}
+                isInFolder
                 index={navigationMenuItems.length}
                 sectionId={sectionId}
                 compact={isCompact}
@@ -415,12 +424,12 @@ export const NavigationMenuItemFolderDnd = ({
                 <StyledAddMenuItem isHidden={isAddingFavoriteFolderItem}>
                   <NavigationMenuItemEntrance>
                     <NavigationMenuItemAddDropdown
-                      folderId={folderId}
+                      parentId={folderId}
                       section={section}
                       position={navigationMenuItems.length}
                     >
                       <NavigationDrawerSubItem
-                        label={t`Add menu item`}
+                        label={t`Add item`}
                         Icon={IconPlus}
                         triggerEvent="CLICK"
                         variant="tertiary"

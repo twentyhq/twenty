@@ -17,7 +17,7 @@ const HelpCenterJsonRpcResponseZodSchema = z.union([
   }),
 ]);
 
-export type HelpCenterResultsExtraction =
+type HelpCenterResultsExtraction =
   | { isReadable: true; results: string[] }
   | { isReadable: false; error: string };
 

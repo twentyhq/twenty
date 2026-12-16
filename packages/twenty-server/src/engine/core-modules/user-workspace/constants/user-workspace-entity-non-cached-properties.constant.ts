@@ -7,4 +7,10 @@ export const USER_WORKSPACE_ENTITY_NON_CACHED_PROPERTIES = [
   'permissionFlags',
   'objectRecordsPermissions',
   'twoFactorAuthenticationMethodSummary',
+  'inboxNotificationLevel',
+  'isInboxNotificationPreviewEnabled',
+  'inboxAttentionPreferences',
+  'defaultAvatarUrl',
+  'defaultAvatarFileId',
+  'defaultAvatarFile',
 ] as const satisfies ReadonlyArray<keyof UserWorkspaceEntity>;

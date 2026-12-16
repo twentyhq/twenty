@@ -7,7 +7,7 @@ import type {
 import { isDefined } from 'twenty-shared/utils';
 
 import { getLinkNavigationMenuItemComputedLink } from '@/navigation-menu-item/common/utils/getLinkNavigationMenuItemComputedLink';
-import { isNavigationMenuItemFolder } from '@/navigation-menu-item/common/utils/isNavigationMenuItemFolder';
+import { isNavigationMenuItemContainer } from '@/navigation-menu-item/common/utils/isNavigationMenuItemContainer';
 import { isNavigationMenuItemLink } from '@/navigation-menu-item/common/utils/isNavigationMenuItemLink';
 import { isNavigationMenuItemObject } from '@/navigation-menu-item/common/utils/isNavigationMenuItemObject';
 
@@ -21,9 +21,11 @@ export const buildCreateNavigationMenuItemInput = (
     position: draftItem.position,
   };
 
-  if (isNavigationMenuItemFolder(draftItem)) {
+  if (isNavigationMenuItemContainer(draftItem)) {
     input.name = draftItem.name ?? undefined;
     input.icon = draftItem.icon ?? null;
+    input.builtInSectionKey = draftItem.builtInSectionKey ?? undefined;
+    input.visibleItemLimit = draftItem.visibleItemLimit ?? undefined;
   } else if (isNavigationMenuItemLink(draftItem)) {
     input.name = draftItem.name ?? t`Link`;
     const linkUrl = (draftItem.link ?? '').trim();
@@ -54,12 +56,16 @@ export const buildCreateNavigationMenuItemInput = (
     input.name = draftItem.name ?? undefined;
   }
 
-  if (isDefined(draftItem.folderId)) {
-    input.folderId = resolveFolderId(draftItem.folderId);
+  if (isDefined(draftItem.parentId)) {
+    input.parentId = resolveFolderId(draftItem.parentId);
   }
 
   if (isDefined(draftItem.color)) {
     input.color = draftItem.color;
+  }
+
+  if (isDefined(draftItem.conditionalAvailability)) {
+    input.conditionalAvailability = draftItem.conditionalAvailability;
   }
 
   return input;

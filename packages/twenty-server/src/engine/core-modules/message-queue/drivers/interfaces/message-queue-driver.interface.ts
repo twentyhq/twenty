@@ -4,7 +4,6 @@ import {
   type QueueCronJobOptions,
   type QueueJobOptions,
   type QueueJobRecipient,
-  type QueueJobLimiter,
   type QueueJobScope,
   type QueueJobSettings,
 } from 'src/engine/core-modules/message-queue/drivers/interfaces/job-options.interface';
@@ -64,6 +63,7 @@ export interface MessageQueueDriver {
     queueName: MessageQueue,
   ): Promise<InFlightQueueJob<T>[]>;
   reconcileJobMemory?(): Promise<JobMemoryReconciliation>;
+  removeJob?(queueName: MessageQueue, jobId: string): Promise<boolean>;
   getJobs?<T extends MessageQueueJobData>(
     queueName: MessageQueue,
     jobIds: string[],
@@ -73,11 +73,12 @@ export interface MessageQueueDriver {
 export type QueueJobToAdd<T extends MessageQueueJobData> = {
   data: T;
   jobId?: string;
-  limiter?: QueueJobLimiter;
+  isJobIdGenerated?: boolean;
+  groupKey?: string;
 } & QueueJobScope;
 
 export type BulkAddResult = {
-  jobs: { jobId: string; sizeBytes: number }[];
+  jobs: { jobId: string; sizeBytes: number; scheduledAt: number }[];
   availableBytes: number | null;
 };
 
@@ -89,6 +90,7 @@ export type QueueJobDetails<T extends MessageQueueJobData> = {
   failedReason?: string;
   progress?: unknown;
   timestamp: number;
+  scheduledAt: number;
   processedOn?: number;
   finishedOn?: number;
   broadcastTo?: QueueJobRecipient;

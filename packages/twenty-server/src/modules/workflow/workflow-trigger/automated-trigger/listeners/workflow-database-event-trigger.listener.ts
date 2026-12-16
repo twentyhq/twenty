@@ -1,4 +1,3 @@
-import { buildCoreDispatchIds } from 'src/engine/core-modules/workflow/utils/build-core-dispatch-ids.util';
 import { Injectable, Logger } from '@nestjs/common';
 
 import {
@@ -6,19 +5,16 @@ import {
   type ObjectRecordCreateEvent,
   type ObjectRecordDeleteEvent,
   type ObjectRecordDestroyEvent,
+  type ObjectRecordRestoreEvent,
   type ObjectRecordUpdateEvent,
   type ObjectRecordUpsertEvent,
 } from 'twenty-shared/database-events';
 import { type ObjectRecord } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
+import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
-import { OnDatabaseBatchEvent } from 'src/engine/api/graphql/graphql-query-runner/decorators/on-database-batch-event.decorator';
-import { DatabaseEventAction } from 'src/engine/api/graphql/graphql-query-runner/enums/database-event-action';
-import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
-import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
-import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { OnDatabaseBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-database-batch-event.decorator';
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -37,27 +33,23 @@ import { isCachedDatabaseEventTrigger } from 'src/engine/core-modules/workflow/u
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 import { buildApplicationQueueJobScope } from 'src/engine/core-modules/application/utils/build-application-queue-job-scope.util';
-import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
+import { filterEventsByUpdatedFields } from 'src/engine/workspace-event-emitter/utils/filter-events-by-updated-fields.util';
 import { isDatabaseEventTriggerListeningToEvent } from 'src/engine/workspace-event-emitter/utils/is-database-event-trigger-listening-to-event.util';
-import { WorkflowCommonWorkspaceService } from 'src/modules/workflow/common/workspace-services/workflow-common.workspace-service';
-import { evaluateStepFilters } from 'src/modules/workflow/workflow-executor/workflow-actions/filter/utils/evaluate-step-filters.util';
+import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import {
   type AutomatedTriggerSettings,
   type BaseDatabaseEventTriggerSettings,
-  type UpdateEventTriggerSettings,
 } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
-import { type CoreDispatchIds } from 'src/engine/core-modules/workflow/types/workflow-automated-trigger-maps.type';
-import {
-  WorkflowTriggerJob,
-  type WorkflowTriggerJobData,
-} from 'src/modules/workflow/workflow-trigger/jobs/workflow-trigger.job';
+import { type WorkflowTriggerJobToEnqueue } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger-job-to-enqueue.type';
+import { isTriggerPayloadMatchingFilter } from 'src/modules/workflow/workflow-trigger/utils/is-trigger-payload-matching-filter.util';
+import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
 type DatabaseEventTriggerListener = {
   workflowId: string;
-  legacyWorkflowId?: string;
+  coreWorkflowVersionId: string;
   applicationId: string;
   settings: AutomatedTriggerSettings;
-} & CoreDispatchIds;
+};
 
 type TriggerEvaluationArgs = {
   eventPayload: ObjectRecordEvent;
@@ -72,9 +64,8 @@ export class WorkflowDatabaseEventTriggerListener {
 
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
-    @InjectMessageQueue(MessageQueue.workflowQueue)
-    private readonly messageQueueService: MessageQueueService,
-    private readonly workflowCommonWorkspaceService: WorkflowCommonWorkspaceService,
+    private readonly workflowTriggerDispatchWorkspaceService: WorkflowTriggerDispatchWorkspaceService,
+    private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordEventPermissionsReadService: RecordEventPermissionsReadService,
     private readonly applicationService: ApplicationService,
@@ -141,6 +132,21 @@ export class WorkflowDatabaseEventTriggerListener {
     });
   }
 
+  @OnDatabaseBatchEvent('*', DatabaseEventAction.RESTORED)
+  async handleObjectRecordRestoreEvent(
+    payload: WorkspaceEventBatch<ObjectRecordRestoreEvent>,
+  ) {
+    if (await this.shouldIgnoreEvent(payload)) {
+      return;
+    }
+
+    await this.handleEvent({
+      payload,
+      enrichPayload: (payloadToEnrich) =>
+        this.enrichCreatedEvent(payloadToEnrich),
+    });
+  }
+
   @OnDatabaseBatchEvent('*', DatabaseEventAction.UPSERTED)
   async handleObjectRecordUpsertEvent(
     payload: WorkspaceEventBatch<ObjectRecordUpsertEvent>,
@@ -162,7 +168,7 @@ export class WorkflowDatabaseEventTriggerListener {
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-    } = await this.workflowCommonWorkspaceService.getObjectMetadataInfo(
+    } = await this.workflowMetadataReadService.getObjectMetadataInfo(
       payload.objectMetadata.nameSingular,
       workspaceId,
     );
@@ -184,7 +190,7 @@ export class WorkflowDatabaseEventTriggerListener {
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-    } = await this.workflowCommonWorkspaceService.getObjectMetadataInfo(
+    } = await this.workflowMetadataReadService.getObjectMetadataInfo(
       payload.objectMetadata.nameSingular,
       workspaceId,
     );
@@ -213,7 +219,7 @@ export class WorkflowDatabaseEventTriggerListener {
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-    } = await this.workflowCommonWorkspaceService.getObjectMetadataInfo(
+    } = await this.workflowMetadataReadService.getObjectMetadataInfo(
       payload.objectMetadata.nameSingular,
       workspaceId,
     );
@@ -235,7 +241,7 @@ export class WorkflowDatabaseEventTriggerListener {
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
-    } = await this.workflowCommonWorkspaceService.getObjectMetadataInfo(
+    } = await this.workflowMetadataReadService.getObjectMetadataInfo(
       payload.objectMetadata.nameSingular,
       workspaceId,
     );
@@ -386,6 +392,7 @@ export class WorkflowDatabaseEventTriggerListener {
       string,
       ObjectRecordEvent[]
     >();
+    const triggerJobs: WorkflowTriggerJobToEnqueue[] = [];
 
     for (const eventListener of eventListeners) {
       const { applicationId } = eventListener;
@@ -404,38 +411,39 @@ export class WorkflowDatabaseEventTriggerListener {
         );
       }
 
-      const { events: eventsWithWatchedFields } =
-        filterEventsMatchingDatabaseEventTrigger({
-          events: readableEventsByApplicationId.get(applicationId) ?? [],
-          eventName: databaseEventName,
-          watchedFields: (eventListener.settings as UpdateEventTriggerSettings)
-            .fields,
-          fields: [],
-        });
+      const eventsWithWatchedFields = filterEventsByUpdatedFields({
+        events: readableEventsByApplicationId.get(applicationId) ?? [],
+        eventName: databaseEventName,
+        watchedFields:
+          'fields' in eventListener.settings
+            ? eventListener.settings.fields
+            : undefined,
+      });
+
+      const jobScope = buildApplicationQueueJobScope({
+        workspaceId,
+        applicationId,
+        flatApplicationMaps,
+      });
 
       for (const eventPayload of eventsWithWatchedFields) {
         if (this.eventMatchesRecordFilter({ eventPayload, eventListener })) {
-          await this.messageQueueService.add<WorkflowTriggerJobData>(
-            WorkflowTriggerJob.name,
-            {
+          triggerJobs.push({
+            jobData: {
               workspaceId,
-              workflowId:
-                eventListener.legacyWorkflowId ?? eventListener.workflowId,
-              ...buildCoreDispatchIds(eventListener),
+              workflowId: eventListener.workflowId,
+              coreWorkflowVersionId: eventListener.coreWorkflowVersionId,
               payload: eventPayload,
             },
-            {
-              retryLimit: 3,
-              ...buildApplicationQueueJobScope({
-                workspaceId,
-                applicationId,
-                flatApplicationMaps,
-              }),
-            },
-          );
+            jobScope,
+          });
         }
       }
     }
+
+    await this.workflowTriggerDispatchWorkspaceService.enqueueTriggersOrFailRuns(
+      { jobs: triggerJobs, jobSettings: { retryLimit: 3 } },
+    );
   }
 
   private async getDatabaseEventListeners(
@@ -528,16 +536,8 @@ export class WorkflowDatabaseEventTriggerListener {
     const { filter } =
       eventListener.settings as BaseDatabaseEventTriggerSettings;
 
-    if (!isDefined(filter) || !isNonEmptyArray(filter.stepFilters)) {
-      return true;
-    }
-
     try {
-      return evaluateStepFilters({
-        stepFilters: filter.stepFilters,
-        stepFilterGroups: filter.stepFilterGroups,
-        context: { [TRIGGER_STEP_ID]: eventPayload },
-      });
+      return isTriggerPayloadMatchingFilter({ filter, payload: eventPayload });
     } catch (error) {
       this.logger.error(
         `Failed to evaluate database-event trigger filter for workflow ${eventListener.workflowId}: ${

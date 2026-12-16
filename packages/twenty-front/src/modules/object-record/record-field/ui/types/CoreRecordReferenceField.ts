@@ -5,4 +5,5 @@ export type CoreRecordReferenceField = {
   fieldName: string;
   coreRecordIdFieldName: string;
   CoreRecordDisplay: ComponentType<{ coreRecordId: string }>;
+  EmptyCoreRecordDisplay?: ComponentType;
 };

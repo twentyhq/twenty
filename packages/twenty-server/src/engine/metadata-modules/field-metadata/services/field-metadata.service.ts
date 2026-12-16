@@ -17,9 +17,14 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-universal-identifier-in-universal-flat-entity-maps-or-throw.util';
+import { computeResolvedOptionsByFieldMetadataId } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/compute-resolved-options-by-field-metadata-id.util';
+import { type FlatFieldMetadataOptionMaps } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option-maps.type';
+import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { fromCreateFieldInputToFlatFieldMetadatasToCreate } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-create-field-input-to-flat-field-metadatas-to-create.util';
 import { fromDeleteFieldInputToFlatFieldMetadatasToDelete } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-delete-field-input-to-flat-field-metadatas-to-delete.util';
+import { setFormulaFieldTreesOfBatch } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees-of-batch.util';
+import { setFormulaFieldTrees } from 'src/engine/metadata-modules/formula-field/utils/set-formula-field-trees.util';
 import { fromUpdateFieldInputToFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-update-field-input-to-flat-field-metadata.util';
 import { throwOnFieldInputTranspilationsError } from 'src/engine/metadata-modules/flat-field-metadata/utils/throw-on-field-input-transpilations-error.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -53,13 +58,52 @@ export class FieldMetadataService {
     objectMetadataId?: string;
     limit: number;
   }): Promise<FieldMetadataEntity[]> {
-    return this.fieldMetadataRepository.find(workspaceId, {
-      where: {
-        ...(isDefined(fieldMetadataId) ? { id: fieldMetadataId } : {}),
-        ...(isDefined(objectMetadataId) ? { objectMetadataId } : {}),
+    const fieldMetadataEntities = await this.fieldMetadataRepository.find(
+      workspaceId,
+      {
+        where: {
+          ...(isDefined(fieldMetadataId) ? { id: fieldMetadataId } : {}),
+          ...(isDefined(objectMetadataId) ? { objectMetadataId } : {}),
+        },
+        take: limit,
       },
-      take: limit,
+    );
+
+    const { flatFieldMetadataMaps, flatFieldMetadataOptionMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatFieldMetadataMaps',
+        'flatFieldMetadataOptionMaps',
+      ]);
+
+    const optionsByFieldMetadataId = computeResolvedOptionsByFieldMetadataId({
+      flatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps,
     });
+
+    return fieldMetadataEntities.map((fieldMetadataEntity) =>
+      Object.assign(fieldMetadataEntity, {
+        options:
+          optionsByFieldMetadataId.get(fieldMetadataEntity.id) ??
+          fieldMetadataEntity.options,
+      }),
+    );
+  }
+
+  // Fields returned to API callers carry their resolved options.
+  private resolveFlatFieldMetadataWithOptions({
+    flatFieldMetadata,
+    flatFieldMetadataOptionMaps,
+  }: {
+    flatFieldMetadata: FlatFieldMetadata;
+    flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMaps;
+  }): FlatFieldMetadata {
+    return {
+      ...flatFieldMetadata,
+      options: resolveFlatFieldMetadataOptions({
+        flatFieldMetadata,
+        flatFieldMetadataOptionMaps,
+      }),
+    };
   }
 
   async createOneField({
@@ -213,7 +257,10 @@ export class FieldMetadataService {
       );
     }
 
-    return deletedFlatFieldMetadata;
+    return this.resolveFlatFieldMetadataWithOptions({
+      flatFieldMetadata: deletedFlatFieldMetadata,
+      flatFieldMetadataOptionMaps: existingFlatFieldMetadataOptionMaps,
+    });
   }
 
   async updateOneField({
@@ -244,6 +291,7 @@ export class FieldMetadataService {
       flatViewGroupMaps: existingFlatViewGroupMaps,
       flatViewMaps: existingFlatViewMaps,
       flatViewFieldMaps: existingFlatViewFieldMaps,
+      flatViewSortMaps: existingFlatViewSortMaps,
       flatFieldMetadataOptionMaps: existingFlatFieldMetadataOptionMaps,
     } = await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
       {
@@ -256,6 +304,7 @@ export class FieldMetadataService {
           'flatViewGroupMaps',
           'flatViewMaps',
           'flatViewFieldMaps',
+          'flatViewSortMaps',
           'flatFieldMetadataOptionMaps',
         ],
       },
@@ -270,6 +319,8 @@ export class FieldMetadataService {
       flatViewGroupMaps: existingFlatViewGroupMaps,
       flatViewMaps: existingFlatViewMaps,
       flatViewFieldMaps: existingFlatViewFieldMaps,
+      flatViewSortMaps: existingFlatViewSortMaps,
+      flatFieldMetadataOptionMaps: existingFlatFieldMetadataOptionMaps,
       flatApplication: resolvedOwnerFlatApplication,
       isSystemBuild,
       workspaceCustomApplicationUniversalIdentifier:
@@ -299,7 +350,7 @@ export class FieldMetadataService {
     }
 
     const {
-      flatFieldMetadatasToUpdate,
+      flatFieldMetadatasToUpdate: transpiledFlatFieldMetadatasToUpdate,
       flatFieldMetadatasToCreate,
       flatIndexMetadatasToUpdate,
       flatIndexMetadatasToDelete,
@@ -310,9 +361,32 @@ export class FieldMetadataService {
       flatViewFiltersToDelete,
       flatViewFiltersToUpdate,
       flatViewFieldsToDelete,
+      flatViewFieldsToUpdate,
+      flatViewSortsToDelete,
       flatViewsToUpdate,
       flatViewsToDelete,
     } = inputTranspilationResult.result;
+    const formulaTranspilationResults =
+      transpiledFlatFieldMetadatasToUpdate.map((universalFlatFieldMetadata) =>
+        setFormulaFieldTrees({
+          universalFlatFieldMetadata,
+          universalFlatObjectMetadataMaps: existingFlatObjectMetadataMaps,
+          universalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+          existingFormula:
+            existingFlatFieldMetadataMaps.byUniversalIdentifier[
+              universalFlatFieldMetadata.universalIdentifier
+            ]?.formula,
+        }),
+      );
+
+    throwOnFieldInputTranspilationsError(formulaTranspilationResults, {
+      errorLabel: 'Validation errors occurred while updating field',
+      type: 'update',
+    });
+
+    const flatFieldMetadatasToUpdate = formulaTranspilationResults.map(
+      ({ result }) => result,
+    );
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -327,10 +401,15 @@ export class FieldMetadataService {
             fieldMetadataOption:
               computeFieldMetadataOptionOperationsForFieldMetadatas({
                 flatFieldMetadatasToCreate,
-                flatFieldMetadatasToUpdate,
+                // Without options in the input, a field only carries its stale stored copy.
+                flatFieldMetadatasToUpdate: isDefined(updateFieldInput.options)
+                  ? flatFieldMetadatasToUpdate
+                  : [],
                 existingFlatFieldMetadataOptionMaps,
                 applicationUniversalIdentifier:
                   resolvedOwnerFlatApplication.universalIdentifier,
+                workspaceCustomApplicationUniversalIdentifier:
+                  workspaceCustomFlatApplication.universalIdentifier,
               }),
             index: {
               flatEntityToCreate: flatIndexMetadatasToCreate,
@@ -355,6 +434,11 @@ export class FieldMetadataService {
             viewField: {
               flatEntityToCreate: [],
               flatEntityToDelete: flatViewFieldsToDelete,
+              flatEntityToUpdate: flatViewFieldsToUpdate,
+            },
+            viewSort: {
+              flatEntityToCreate: [],
+              flatEntityToDelete: flatViewSortsToDelete,
               flatEntityToUpdate: [],
             },
           },
@@ -372,17 +456,26 @@ export class FieldMetadataService {
       );
     }
 
-    const { flatFieldMetadataMaps: recomputedFlatFieldMetadataMaps } =
+    const {
+      flatFieldMetadataMaps: recomputedFlatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps: recomputedFlatFieldMetadataOptionMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatFieldMetadataMaps'],
+          flatMapsKeys: [
+            'flatFieldMetadataMaps',
+            'flatFieldMetadataOptionMaps',
+          ],
         },
       );
 
-    return findFlatEntityByUniversalIdentifierOrThrow({
-      universalIdentifier: flatFieldMetadatasToUpdate[0].universalIdentifier,
-      flatEntityMaps: recomputedFlatFieldMetadataMaps,
+    return this.resolveFlatFieldMetadataWithOptions({
+      flatFieldMetadata: findFlatEntityByUniversalIdentifierOrThrow({
+        universalIdentifier: flatFieldMetadatasToUpdate[0].universalIdentifier,
+        flatEntityMaps: recomputedFlatFieldMetadataMaps,
+      }),
+      flatFieldMetadataOptionMaps: recomputedFlatFieldMetadataOptionMaps,
     });
   }
 
@@ -436,13 +529,12 @@ export class FieldMetadataService {
       );
     }
 
-    throwOnFieldInputTranspilationsError(
-      allTranspiledTranspilationInputs,
-      'Multiple validation errors occurred while creating field',
-    );
+    throwOnFieldInputTranspilationsError(allTranspiledTranspilationInputs, {
+      errorLabel: 'Multiple validation errors occurred while creating field',
+    });
 
     const {
-      flatFieldMetadatas: flatFieldMetadatasToCreate,
+      flatFieldMetadatas: transpiledFlatFieldMetadatasToCreate,
       indexMetadatas: flatIndexMetadatasToCreate,
     } = allTranspiledTranspilationInputs.reduce(
       (acc, { result }) => ({
@@ -453,6 +545,18 @@ export class FieldMetadataService {
         indexMetadatas: [...acc.indexMetadatas, ...result.indexMetadatas],
       }),
       { flatFieldMetadatas: [], indexMetadatas: [] },
+    );
+    const formulaTranspilationResults = setFormulaFieldTreesOfBatch({
+      existingUniversalFlatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+      universalFlatFieldMetadatas: transpiledFlatFieldMetadatasToCreate,
+    });
+
+    throwOnFieldInputTranspilationsError(formulaTranspilationResults, {
+      errorLabel: 'Multiple validation errors occurred while creating field',
+    });
+
+    const flatFieldMetadatasToCreate = formulaTranspilationResults.map(
+      ({ result }) => result,
     );
 
     const validateAndBuildResult =
@@ -492,11 +596,17 @@ export class FieldMetadataService {
       );
     }
 
-    const { flatFieldMetadataMaps: recomputedFlatFieldMetadataMaps } =
+    const {
+      flatFieldMetadataMaps: recomputedFlatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps: recomputedFlatFieldMetadataOptionMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatFieldMetadataMaps'],
+          flatMapsKeys: [
+            'flatFieldMetadataMaps',
+            'flatFieldMetadataOptionMaps',
+          ],
         },
       );
 
@@ -516,6 +626,11 @@ export class FieldMetadataService {
         ),
         flatEntityMaps: recomputedFlatFieldMetadataMaps,
       },
+    ).map((flatFieldMetadata) =>
+      this.resolveFlatFieldMetadataWithOptions({
+        flatFieldMetadata,
+        flatFieldMetadataOptionMaps: recomputedFlatFieldMetadataOptionMaps,
+      }),
     );
   }
 }

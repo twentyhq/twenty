@@ -2,11 +2,11 @@
 title: Resolução de Problemas
 ---
 
-## Resolução de Problemas
+## Resolução de Problemas {#troubleshooting}
 
 Se encontrar algum problema ao configurar o ambiente para desenvolvimento, atualizar sua instância ou auto-hospedagem, aqui estão algumas soluções para problemas comuns.
 
-### Auto-hospedagem
+### Auto-hospedagem {#self-hosting}
 
 #### Primeira instalação resulta em `falha na autenticação de senha para o usuário "postgres"`
 
@@ -27,7 +27,7 @@ docker compose down --volumes
 docker compose up -d
 ```
 
-#### Quebras de linha CR encontradas [Windows]
+#### Quebras de linha CR encontradas [Windows] {#cr-line-breaks-found-windows}
 
 Isto acontece devido a caracteres de final de linha do Windows combinados com sua configuração do Git. Tente executar:
 
@@ -37,7 +37,7 @@ git config --global core.autocrlf false
 
 Depois exclua o repositório e clone novamente.
 
-#### Esquema de metadados ausente
+#### Esquema de metadados ausente {#missing-metadata-schema}
 
 Durante a instalação do Twenty, é necessário configurar seu banco de dados postgres com os esquemas, extensões e usuários corretos.
 Se conseguir executar esta configuração, você deve ter os esquemas `default` e `metadata` no seu banco de dados.
@@ -47,11 +47,11 @@ Se não, certifique-se de que você não tem mais de uma instância do PostgreSQ
 
 Você precisa construir o pacote `vinte e-mails` (`npx nx roda vinte e-mails:build`) antes de executar a inicialização do banco de dados.
 
-#### Pacote twenty-x ausente
+#### Pacote twenty-x ausente {#missing-twenty-x-package}
 
 Certifique-se de executar o yarn no diretório raiz e depois executar `npx nx server:dev twenty-server`. Se isso ainda não funcionar, tente compilar manualmente o pacote ausente.
 
-#### Lint no Save não funcionando
+#### Lint no Save não funcionando {#lint-on-save-not-working}
 
 Isso deve funcionar automaticamente com a extensão Oxc (`oxc.oxc-vscode`) instalada. Se isto não funcionar, tente adicionar isso às suas configurações de VS Code (escopo de contêiner de desenvolvedor):
 
@@ -63,7 +63,7 @@ Isso deve funcionar automaticamente com a extensão Oxc (`oxc.oxc-vscode`) insta
 }
 ```
 
-#### Ao executar o `npx nx start` ou o `npx nx start twenty-front`, um erro de uso de memória é lançado
+#### Ao executar o `npx nx start` ou o `npx nx start twenty-front`, um erro de uso de memória é lançado {#while-running-npx-nx-start-or-npx-nx-start-twenty-front-an-out-of-memory-error-is-thrown}
 
 Execute apenas os serviços que você precisa, ao invés do `npx nx start`. Por exemplo, se estiver trabalhando no servidor, execute apenas `npx nx worker twenty-server`
 
@@ -85,11 +85,11 @@ Investigue quais processos estão consumindo a maior parte da RAM do seu computa
 **Se não funcionar:**
 Reiniciar sua máquina ajuda a limpar os processos fantasmas.
 
-#### Ao executar `npx nx start`, há logs estranhos [0] e [1]
+#### Ao executar `npx nx start`, há logs estranhos [0] e [1] {#while-running-npx-nx-start-there-are-weird-0-and-1-in-logs}
 
 Isso é esperado, pois o comando `npx nx start` está executando mais comandos por trás dos bastidores
 
-#### Nenhum email é enviado
+#### Nenhum email é enviado {#no-emails-are-sent}
 
 Na maioria das vezes, isso ocorre porque o `worker` não está sendo executado em segundo plano. Tente executar
 
@@ -97,21 +97,21 @@ Na maioria das vezes, isso ocorre porque o `worker` não está sendo executado e
 npx nx worker twenty-server
 ```
 
-#### Não é possível conectar minha conta do Microsoft 365 a Vinte
+#### Não é possível conectar minha conta do Microsoft 365 a Vinte {#cannot-connect-my-microsoft-365-account-to-twenty}
 
 Na maioria das vezes, é porque seu administrador não ativou a Licença Microsoft 365 para sua conta. Verifique [https://admin.microsoft.com/](https://admin.microsoft.com/Adminportal/Home).
 
 Se você tem um código de erro `AADSTS50020`, provavelmente significa que você está usando uma conta pessoal da Microsoft. Isso ainda não é suportado. Mais informações [aqui](https://learn.microsoft.com/fr-fr/troubleshoot/entra/entra-id/app-integration/error-code-aadsts50020-user-account-identity-provider-does-not-exist)
 
-#### Ao executar o `yarn`, avisos aparecem no console
+#### Ao executar o `yarn`, avisos aparecem no console {#while-running-yarn-warnings-appear-in-the-console}
 
 Os avisos informam sobre a obtenção de dependências adicionais que não estão explicitamente declaradas em `package.json`, portanto, desde que não apareça nenhum erro crítico, tudo deve funcionar como esperado.
 
-#### Quando um usuário acessa a página de login, um erro sobre um usuário não autorizado a tentar acessar um espaço de trabalho aparece nos logs
+#### Quando um usuário acessa a página de login, um erro sobre um usuário não autorizado a tentar acessar um espaço de trabalho aparece nos logs {#when-a-user-accesses-the-login-page-an-error-about-an-unauthorized-user-trying-to-access-a-workspace-appears-in-the-logs}
 
 Isso é esperado, já que o usuário não está autorizado ao se desconectar, pois sua identidade não foi verificada.
 
-#### Como verificar se seu worker está em execução?
+#### Como verificar se seu worker está em execução? {#how-to-check-if-your-worker-is-running}
 
 * Vá para [webhook-test.com](https://webhook-test.com/) e copie **Sua URL de Webhook exclusiva**.
 
@@ -162,7 +162,7 @@ plugins: [
     ],
 ```
 
-#### Painel administrativo não acessível
+#### Painel administrativo não acessível {#admin-panel-not-accessible}
 
 Execute `UPDATE core."user" SET "canAccessFullAdminPanel" = TRUE WHERE email = 'you@yourdomain.com';` no contêiner do banco de dados para obter acesso ao painel de administração.
 
@@ -192,9 +192,9 @@ add_header X-Accel-Buffering no always;
 }
 ```
 
-### 1 clique Docker Compose
+### 1 clique Docker Compose {#1-click-docker-compose}
 
-#### Impossível efetuar login
+#### Impossível efetuar login {#unable-to-log-in}
 
 Se você não consegue efetuar login após a configuração:
 
@@ -211,7 +211,7 @@ Se você não consegue efetuar login após a configuração:
 
 Note que o comando `database:reset` irá apagar completamente seu banco de dados e recriá-lo do zero.
 
-#### Problemas de conexão por trás de um proxy reverso
+#### Problemas de conexão por trás de um proxy reverso {#connection-issues-behind-a-reverse-proxy}
 
 Se você está executando o Twenty por trás de um proxy reverso e está enfrentando problemas de conexão:
 
@@ -228,7 +228,7 @@ Se você está executando o Twenty por trás de um proxy reverso e está enfrent
 
    Após fazer as alterações, reinicie tanto o proxy reverso quanto os contêineres do Twenty.
 
-#### Erro ao carregar uma imagem - permissão negada
+#### Erro ao carregar uma imagem - permissão negada {#error-when-uploading-an-image-permission-denied}
 
 Alterar a propriedade do diretório de dados no host de root para outro usuário e grupo resolve esse problema.
 
@@ -236,7 +236,7 @@ Alterar a propriedade do diretório de dados no host de root para outro usuário
 
 Execute o comando `yarn command:prod application:rebuild-default-deps` no seu contêiner twenty-server para corrigir o problema de dependências ausentes.
 
-## Obtendo Ajuda
+## Obtendo Ajuda {#getting-help}
 
 Se encontrar problemas não abordados neste guia:
 

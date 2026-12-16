@@ -7,7 +7,7 @@ description: Importe y exporte sus datos de CRM mediante archivos CSV o la API.
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Métodos de importación
+## Métodos de importación {#import-methods}
 
 Twenty admite dos métodos principales para importar datos:
 
@@ -18,13 +18,13 @@ Twenty admite dos métodos principales para importar datos:
 
 <Note>Para conjuntos de datos muy grandes (cientos de miles de registros), use la API. Nuestros [socios de implementación](/es/user-guide/getting-started/capabilities/implementation-services) pueden ayudar a ejecutar estos scripts si es necesario.</Note>
 
-## Conceptos básicos de la importación CSV
+## Conceptos básicos de la importación CSV {#csv-import-basics}
 
 Puede importar datos de cualquier objeto mediante archivos CSV, XLSX o XLS. Cada archivo debe contener **solo un tipo de objeto** (por ejemplo, solo registros de Personas).
 
 <Note>**Los campos deben existir antes de la importación.** Cargar un CSV crea registros, pero no crea campos. Si necesita campos personalizados, créelos primero en **Configuración → Modelo de datos**.</Note>
 
-### Pasos
+### Pasos {#steps}
 
 1. Vaya al objeto en el que desea importar datos
 2. Haga clic en el icono **⋮** en la esquina superior derecha (este es el Menú de comandos) y haga clic en **Importar registros**
@@ -34,7 +34,7 @@ Puede importar datos de cualquier objeto mediante archivos CSV, XLSX o XLS. Cada
 6. Revise los errores (resaltados en amarillo) y corríjalos, editando directamente en la interfaz de usuario
 7. Confirme la importación
 
-### Importar relaciones entre objetos
+### Importar relaciones entre objetos {#importing-relations-between-objects}
 
 Puedes importar relaciones entre objetos usando la función de importación CSV. Debe hacer referencia al objeto relacionado utilizando un campo único de ese objeto: el `id`, el `email` para Personas y Miembros del espacio de trabajo, el `domain` para empresas, cualquier otro campo establecido como único en el modelo de datos para cualquier otro objeto.
 
@@ -54,11 +54,11 @@ Al importar objetos relacionados, cargue los archivos en este orden:
 
 Consulte [este artículo](/es/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) para ver una guía paso a paso sobre cómo proceder.
 
-## Exportar Datos
+## Exportar Datos {#export-data}
 
 Exporte los datos de su espacio de trabajo para copias de seguridad, informes o migración.
 
-### Pasos
+### Pasos {#steps-2}
 
 1. Vaya al objeto que desea exportar
 2. Configure la vista con las columnas que necesita
@@ -69,7 +69,7 @@ Exporte los datos de su espacio de trabajo para copias de seguridad, informes o 
 
 <Note>**Límites de exportación**: hasta 20.000 registros por exportación.</Note>
 
-## Permisos
+## Permisos {#permissions}
 
 La importación y exportación de datos requieren permisos específicos:
 
@@ -78,7 +78,7 @@ La importación y exportación de datos requieren permisos específicos:
 
 Póngase en contacto con el administrador de su espacio de trabajo si no tiene estos permisos.
 
-## Próximos Pasos
+## Próximos Pasos {#next-steps}
 
 * [Prepare sus archivos CSV](/es/user-guide/data-migration/how-tos/prepare-your-csv-files)
 * [Importe relaciones entre objetos](/es/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)

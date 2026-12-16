@@ -5,8 +5,12 @@ import {
   type MetadataEntityKey,
   type MetadataStoreItem,
 } from '@/metadata-store/states/metadataStoreState';
+import { METADATA_ONE_TO_MANY_RELATIONS } from '@/metadata-store/constants/MetadataOneToManyRelations';
 import { type MetadataEntityTypeMap } from '@/metadata-store/types/MetadataEntityTypeMap';
+import { type MetadataOneToManyRelation } from '@/metadata-store/types/MetadataOneToManyRelation';
+import { type MetadataOneToManyParentEntityKey } from '@/metadata-store/types/MetadataOneToManyParentEntityKey';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
+import { getMetadataOneToManyRelations } from '@/metadata-store/utils/getMetadataOneToManyRelations';
 import { isMetadataStoreDraftConsistent } from '@/metadata-store/utils/isMetadataStoreDraftConsistent';
 import { useStore, type createStore } from 'jotai';
 import { useCallback } from 'react';
@@ -36,6 +40,7 @@ const changeMetadataEntityAsUpToDate = (
   const entry = store.get(metadataStoreState.atomFamily(metadataEntityKey));
 
   store.set(metadataStoreState.atomFamily(metadataEntityKey), {
+    ...entry,
     current: entry.draft,
     draft: [],
     status: 'up-to-date',
@@ -138,8 +143,10 @@ export const useUpdateMetadataStoreDraft = () => {
         );
 
         if (existingIndex >= 0) {
-          if (!isDeeplyEqual(newItems[existingIndex], item)) {
-            newItems[existingIndex] = item;
+          const mergedItem = { ...newItems[existingIndex], ...item };
+
+          if (!isDeeplyEqual(newItems[existingIndex], mergedItem)) {
+            newItems[existingIndex] = mergedItem;
           }
         } else {
           newItems = [...newItems, item];
@@ -253,6 +260,86 @@ export const useUpdateMetadataStoreDraft = () => {
     [store],
   );
 
+  const replaceInDraft = useCallback(
+    <TEntityKey extends MetadataEntityKey>({
+      key,
+      items,
+      parentIds,
+    }: {
+      key: TEntityKey;
+      items: MetadataEntityTypeMap[TEntityKey][];
+      parentIds: string[];
+    }) => {
+      const parentRelation = Object.values<
+        Record<string, MetadataOneToManyRelation>
+      >(METADATA_ONE_TO_MANY_RELATIONS)
+        .flatMap((relations) => Object.values(relations))
+        .find((relation) => relation.childMetadataEntityKey === key);
+
+      if (!isDefined(parentRelation)) {
+        return;
+      }
+
+      const replacedParentIds = new Set(parentIds);
+
+      replaceDraft(key, [
+        ...getDraftOrCurrentMetadataItems({
+          store,
+          metadataEntityKey: key,
+        }).filter(
+          (item) =>
+            !replacedParentIds.has(
+              (item as Record<string, unknown>)[
+                parentRelation.foreignKey
+              ] as string,
+            ),
+        ),
+        ...items,
+      ]);
+    },
+    [store, replaceDraft],
+  );
+
+  const removeOrphansFromDraft = useCallback(
+    ({
+      parentMetadataEntityKey,
+    }: {
+      parentMetadataEntityKey: MetadataOneToManyParentEntityKey;
+    }) => {
+      const parentIds = new Set(
+        getDraftOrCurrentMetadataItems({
+          store,
+          metadataEntityKey: parentMetadataEntityKey,
+        }).map((parent) => parent.id),
+      );
+
+      for (const { childMetadataEntityKey, foreignKey } of Object.values(
+        getMetadataOneToManyRelations(parentMetadataEntityKey),
+      )) {
+        const childItems = getDraftOrCurrentMetadataItems({
+          store,
+          metadataEntityKey: childMetadataEntityKey,
+        });
+        const attachedChildItems = childItems.filter((child) =>
+          parentIds.has(
+            (child as Record<string, unknown>)[foreignKey] as string,
+          ),
+        );
+
+        if (attachedChildItems.length === childItems.length) {
+          continue;
+        }
+
+        store.set(metadataStoreState.atomFamily(childMetadataEntityKey), {
+          ...store.get(metadataStoreState.atomFamily(childMetadataEntityKey)),
+          draft: attachedChildItems,
+          status: 'draft-pending',
+        });
+      }
+    },
+    [store],
+  );
+
   const reset = useCallback(() => {
     resetMetadataStore(store);
   }, [store]);
@@ -263,6 +350,8 @@ export const useUpdateMetadataStoreDraft = () => {
     addToDraft,
     updateInDraft,
     removeFromDraft,
+    replaceInDraft,
+    removeOrphansFromDraft,
     resetMetadataStore: reset,
   };
 };

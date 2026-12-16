@@ -1,0 +1,49 @@
+.plot {
+  cursor: default;
+  height: 100%;
+  position: relative;
+  width: 100%;
+
+  &[data-clickable] {
+    cursor: pointer;
+  }
+}
+
+.canvas {
+  display: block;
+  left: 0;
+  position: absolute;
+  top: 0;
+}
+
+.passiveCanvas {
+  display: block;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+}
+
+.overlay {
+  height: 100%;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.labels {
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+}
+
+.axes {
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+}

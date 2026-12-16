@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -14,10 +15,10 @@ import {
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { RoleTargetService } from 'src/engine/metadata-modules/role-target/services/role-target.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
-import { STANDARD_ROLE } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-role.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { validateFlatRoleTargetRoleIsEntitled } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-role-is-entitled.util';
 import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
+import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 
 @Injectable()
 export class RoleAssignmentWriteService {
@@ -68,12 +69,18 @@ export class RoleAssignmentWriteService {
       actingUserWorkspaceId,
     });
 
-    const { userWorkspaceRoleMap } =
+    const { flatRoleTargetMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'userWorkspaceRoleMap',
+        'flatRoleTargetMaps',
       ]);
 
-    if (userWorkspaceRoleMap[userWorkspace.id] === roleId) {
+    if (
+      findFlatRoleTargetFromForeignKey({
+        flatRoleTargetMaps,
+        targetMetadataForeignKey: 'userWorkspaceId',
+        targetId: userWorkspace.id,
+      })?.roleId === roleId
+    ) {
       return { workspaceMember, userWorkspaceId: userWorkspace.id };
     }
 
@@ -275,8 +282,7 @@ export class RoleAssignmentWriteService {
 
       if (
         isDefined(currentRole) &&
-        currentRole.universalIdentifier ===
-          STANDARD_ROLE.admin.universalIdentifier
+        currentRole.universalIdentifier === ADMIN_ROLE_UNIVERSAL_IDENTIFIER
       ) {
         adminRoleIdToValidate = currentRole.id;
       }
@@ -320,7 +326,7 @@ export class RoleAssignmentWriteService {
 
     if (
       roleOfUserWorkspace.universalIdentifier ===
-      STANDARD_ROLE.admin.universalIdentifier
+      ADMIN_ROLE_UNIVERSAL_IDENTIFIER
     ) {
       const adminRole = roleOfUserWorkspace;
 
@@ -362,15 +368,22 @@ export class RoleAssignmentWriteService {
     roleId: string;
     workspaceId: string;
   }): Promise<FlatWorkspaceMember[]> {
-    const { userWorkspaceRoleMap, flatWorkspaceMemberMaps } =
+    const { flatRoleTargetMaps, flatWorkspaceMemberMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'userWorkspaceRoleMap',
+        'flatRoleTargetMaps',
         'flatWorkspaceMemberMaps',
       ]);
 
-    return Object.entries(userWorkspaceRoleMap)
-      .filter(([_, roleIdFromMap]) => roleIdFromMap === roleId)
-      .map(([userWorkspaceId]) => {
+    return Object.values(flatRoleTargetMaps.byUniversalIdentifier)
+      .filter(isDefined)
+      .filter(
+        (flatRoleTarget) =>
+          flatRoleTarget.roleId === roleId &&
+          !flatRoleTarget.isSystemSideEffect,
+      )
+      .map(({ userWorkspaceId }) => userWorkspaceId)
+      .filter(isDefined)
+      .map((userWorkspaceId) => {
         const workspaceMemberId =
           flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId];
 

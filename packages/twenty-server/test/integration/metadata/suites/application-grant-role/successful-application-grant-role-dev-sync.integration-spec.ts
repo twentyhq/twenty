@@ -1,5 +1,4 @@
 import { findWorkspaceCustomApplicationId } from 'test/integration/metadata/suites/application-default-role/utils/find-application-default-role.util';
-import { createUpsertObjectPermissionsOperation } from 'test/integration/graphql/utils/upsert-object-permission-operation-factory.util';
 import {
   findApplicationDefaultRoleId,
   findApplicationGrantRole,
@@ -11,29 +10,20 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
-import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
-import { updateOneRole } from 'test/integration/metadata/suites/role/utils/update-one-role.util';
-import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
-import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import {
   type FieldManifest,
-  type RoleManifest,
+  type LegacyCompliantRoleManifest,
 } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import {
-  FieldMetadataType,
-  RowLevelPermissionPredicateOperand,
-} from 'twenty-shared/types';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
-import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = uuidv4();
 const ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 const FIELD_UNIVERSAL_IDENTIFIER = uuidv4();
-const PREDICATE_UNIVERSAL_IDENTIFIER = uuidv4();
 
 const PERSON_OBJECT_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.person.universalIdentifier;
@@ -43,12 +33,12 @@ const scopingFieldManifest: FieldManifest = {
   type: FieldMetadataType.TEXT,
   name: 'grantScopingColumn',
   label: 'Grant Scoping Column',
-  description: 'Custom field the requested role restricts',
+  description: 'Custom field synced with the requested role',
   icon: 'IconLock',
   objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
 };
 
-const INITIAL_REQUESTED_ROLE: RoleManifest = {
+const INITIAL_REQUESTED_ROLE: LegacyCompliantRoleManifest = {
   universalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Grant test requested role',
   canAccessAllTools: false,
@@ -60,25 +50,9 @@ const INITIAL_REQUESTED_ROLE: RoleManifest = {
       canUpdateObjectRecords: true,
     },
   ],
-  fieldPermissions: [
-    {
-      objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-      fieldUniversalIdentifier: FIELD_UNIVERSAL_IDENTIFIER,
-      canUpdateFieldValue: false,
-    },
-  ],
-  rowLevelPermissionPredicates: [
-    {
-      universalIdentifier: PREDICATE_UNIVERSAL_IDENTIFIER,
-      objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-      fieldUniversalIdentifier: FIELD_UNIVERSAL_IDENTIFIER,
-      operand: RowLevelPermissionPredicateOperand.CONTAINS,
-      value: 'shared',
-    },
-  ],
 };
 
-const CHANGED_REQUESTED_ROLE: RoleManifest = {
+const CHANGED_REQUESTED_ROLE: LegacyCompliantRoleManifest = {
   ...INITIAL_REQUESTED_ROLE,
   canAccessAllTools: true,
   permissionFlagUniversalIdentifiers: [],
@@ -89,19 +63,11 @@ const CHANGED_REQUESTED_ROLE: RoleManifest = {
       canUpdateObjectRecords: false,
     },
   ],
-  fieldPermissions: [],
-  rowLevelPermissionPredicates: [
-    {
-      universalIdentifier: PREDICATE_UNIVERSAL_IDENTIFIER,
-      objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
-      fieldUniversalIdentifier: FIELD_UNIVERSAL_IDENTIFIER,
-      operand: RowLevelPermissionPredicateOperand.DOES_NOT_CONTAIN,
-      value: 'private',
-    },
-  ],
 };
 
-const syncRequestedRole = async (requestedRole: RoleManifest) => {
+const syncRequestedRole = async (
+  requestedRole: LegacyCompliantRoleManifest,
+) => {
   const { errors } = await syncApplication({
     manifest: buildBaseManifest({
       appId: APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -148,7 +114,7 @@ describe('Application grant on dev sync', () => {
     });
   });
 
-  it('creates a grant owned by the workspace custom application, equal to the requested role without its RLS', async () => {
+  it('creates a grant owned by the workspace custom application, equal to the requested role', async () => {
     await syncRequestedRole(INITIAL_REQUESTED_ROLE);
 
     const { applicationId, grant } = await findUpsertedApplicationGrantRole();
@@ -175,14 +141,8 @@ describe('Application grant on dev sync', () => {
 
     const requestedSnapshot = await findRolePermissionSnapshot(requestedRoleId);
 
-    expect(requestedSnapshot.rowLevelPermissionPredicates).toHaveLength(1);
-    expect(grantSnapshot).toEqual({
-      ...requestedSnapshot,
-      rowLevelPermissionPredicates: [],
-      rowLevelPermissionPredicateGroups: [],
-    });
+    expect(grantSnapshot).toEqual(requestedSnapshot);
     expect(grantSnapshot.objectPermissions).toHaveLength(1);
-    expect(grantSnapshot.fieldPermissions).toHaveLength(1);
     expect(grantSnapshot.permissionFlags).toHaveLength(1);
   }, 60000);
 
@@ -203,13 +163,10 @@ describe('Application grant on dev sync', () => {
 
     const grantSnapshot = await findRolePermissionSnapshot(grant!.role.id);
 
-    expect(grantSnapshot).toEqual({
-      ...(await findRolePermissionSnapshot(requestedRoleId)),
-      rowLevelPermissionPredicates: [],
-      rowLevelPermissionPredicateGroups: [],
-    });
+    const requestedSnapshot = await findRolePermissionSnapshot(requestedRoleId);
+
+    expect(grantSnapshot).toEqual(requestedSnapshot);
     expect(grantSnapshot.switches.canAccessAllTools).toBe(true);
-    expect(grantSnapshot.fieldPermissions).toEqual([]);
     expect(grantSnapshot.permissionFlags).toEqual([]);
   }, 60000);
 
@@ -242,64 +199,4 @@ describe('Application grant on dev sync', () => {
 
     expect(remainingRows).toEqual([]);
   }, 60000);
-
-  describe('through the regular role APIs', () => {
-    let grantRoleId: string;
-
-    beforeEach(async () => {
-      await syncRequestedRole(INITIAL_REQUESTED_ROLE);
-
-      const { grant } = await findUpsertedApplicationGrantRole();
-
-      grantRoleId = grant!.role.id;
-    }, 60000);
-
-    it('cannot update the grant role', async () => {
-      const { errors } = await updateOneRole({
-        input: {
-          idToUpdate: grantRoleId,
-          updatePayload: { canDestroyAllObjectRecords: true },
-        },
-        expectToFail: true,
-      });
-
-      expect(errors).toBeDefined();
-    });
-
-    it('cannot change the grant object permissions', async () => {
-      const [{ objectMetadataId }] = await globalThis.testDataSource.query(
-        `SELECT "objectMetadataId" FROM core."objectPermission" WHERE "roleId" = $1`,
-        [grantRoleId],
-      );
-
-      const response = await makeMetadataApiRequest(
-        createUpsertObjectPermissionsOperation(grantRoleId, [
-          { objectMetadataId, canDestroyObjectRecords: true },
-        ]),
-      );
-
-      expect(response.body.errors).toBeDefined();
-    });
-
-    it('cannot delete the grant role', async () => {
-      const { errors } = await deleteOneRole({
-        input: { idToDelete: grantRoleId },
-        expectToFail: true,
-      });
-
-      expect(errors).toBeDefined();
-    });
-
-    it('cannot assign the grant role to a workspace member', async () => {
-      const { errors } = await updateWorkspaceMemberRole({
-        input: {
-          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-          roleId: grantRoleId,
-        },
-        expectToFail: true,
-      });
-
-      expect(errors).toBeDefined();
-    });
-  });
 });

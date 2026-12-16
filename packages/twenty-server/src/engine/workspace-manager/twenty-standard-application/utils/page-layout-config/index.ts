@@ -1,9 +1,11 @@
-export { STANDARD_AGENT_CHAT_THREAD_PAGE_LAYOUT_CONFIG } from './standard-agent-chat-thread-page-layout.config';
+export { STANDARD_INBOX_THREAD_PAGE_LAYOUT_CONFIG } from './standard-inbox-thread-page-layout.config';
 export { STANDARD_ATTACHMENT_PAGE_LAYOUT_CONFIG } from './standard-attachment-page-layout.config';
 export { STANDARD_BLOCKLIST_PAGE_LAYOUT_CONFIG } from './standard-blocklist-page-layout.config';
 export { STANDARD_CALENDAR_CHANNEL_EVENT_ASSOCIATION_PAGE_LAYOUT_CONFIG } from './standard-calendar-channel-event-association-page-layout.config';
 export { STANDARD_CALENDAR_EVENT_PAGE_LAYOUT_CONFIG } from './standard-calendar-event-page-layout.config';
 export { STANDARD_CALENDAR_EVENT_PARTICIPANT_PAGE_LAYOUT_CONFIG } from './standard-calendar-event-participant-page-layout.config';
+export { STANDARD_CALL_PAGE_LAYOUT_CONFIG } from './standard-call-page-layout.config';
+export { STANDARD_CALL_PARTICIPANT_PAGE_LAYOUT_CONFIG } from './standard-call-participant-page-layout.config';
 export { STANDARD_CALL_RECORDING_PAGE_LAYOUT_CONFIG } from './standard-call-recording-page-layout.config';
 export { STANDARD_COMPANY_PAGE_LAYOUT_CONFIG } from './standard-company-page-layout.config';
 export { STANDARD_DASHBOARD_PAGE_LAYOUT_CONFIG } from './standard-dashboard-page-layout.config';
@@ -29,4 +31,3 @@ export { STANDARD_PERSON_PAGE_LAYOUT_CONFIG } from './standard-person-page-layou
 export { STANDARD_TASK_PAGE_LAYOUT_CONFIG } from './standard-task-page-layout.config';
 export { STANDARD_WORKFLOW_RUN_PAGE_LAYOUT_CONFIG } from './standard-workflow-run-page-layout.config';
 export { STANDARD_WORKSPACE_MEMBER_PAGE_LAYOUT_CONFIG } from './standard-workspace-member-page-layout.config';
-export { STANDARD_WORKFLOW_VERSION_PAGE_LAYOUT_CONFIG } from './standard-workflow-version-page-layout.config';

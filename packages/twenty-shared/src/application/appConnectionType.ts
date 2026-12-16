@@ -20,6 +20,7 @@ type AppConnectionBase = {
   handle: string;
   // Upstream account id from identifyAccountLogicFunction; not unique, apps dedupe on it themselves.
   externalAccountId: string | null;
+  logoUrl: string | null;
   scope: 'USER' | 'WORKSPACE';
   /** @deprecated Use `scope` instead. */
   visibility: 'user' | 'workspace';
@@ -44,4 +45,5 @@ export type AppConnection = AppConnectionBase &
   (
     | { providerType: 'oauth'; accessToken: string }
     | { providerType: 'custom'; accessToken: string | null }
+    | { providerType: 'api-key'; accessToken: string }
   );

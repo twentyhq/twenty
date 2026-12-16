@@ -80,7 +80,9 @@ describe('useColumnDefinitionsFromObjectMetadata', () => {
       aiAgentModelTier: AiModelTier.fast,
       isAutoModelSelectionEnabled: true,
       aiModelIdByTier: {},
-      isInternalMessagesImportEnabled: false,
+      isInternalImportEnabled: false,
+      accentColor: 'blue',
+      uiScale: 'Normal',
     });
 
     const companyObjectMetadata = getTestEnrichedObjectMetadataItemsMock().find(

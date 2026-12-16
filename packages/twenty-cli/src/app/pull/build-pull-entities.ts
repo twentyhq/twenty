@@ -20,7 +20,10 @@ import {
 } from '@/app/pull/pull-file-base-name';
 import { stripGraphqlTypename } from '@/app/pull/strip-graphql-typename';
 import { kebabCase } from '@/app/pull/kebab-case';
-import { type Manifest } from 'twenty-shared/application';
+import {
+  normalizeNavigationMenuItemManifest,
+  type Manifest,
+} from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { fromApplicationManifestToApplicationConfig } from '@/app/pull/from-application-manifest-to-application-config';
 import { fromRoleManifestToRoleConfig } from '@/app/pull/from-role-manifest-to-role-config';
@@ -35,6 +38,7 @@ import { type ScannedSourceFile } from '@/app/source/scan-project-source-files';
 export const PULL_ENTITY_KINDS = [
   'application',
   'frontComponent',
+  'logicFunction',
   'object',
   'field',
   'index',
@@ -51,6 +55,7 @@ export const PULL_ENTITY_KINDS = [
   'agent',
   'validationRule',
   'relatedRecordPath',
+  'inboxChannel',
 ] as const;
 
 export type PullEntityKind = (typeof PULL_ENTITY_KINDS)[number];
@@ -358,7 +363,9 @@ export const buildPullEntities = ({
   }
 
   for (const navigationMenuItemManifest of manifest.navigationMenuItems ?? []) {
-    const { folderUniversalIdentifier } = navigationMenuItemManifest;
+    const parentUniversalIdentifier = normalizeNavigationMenuItemManifest(
+      navigationMenuItemManifest,
+    ).parentUniversalIdentifier;
 
     entities.push({
       kind: 'navigationMenuItem',
@@ -372,9 +379,9 @@ export const buildPullEntities = ({
         navigationMenuItemManifest,
         manifest,
       }),
-      parentName: isDefined(folderUniversalIdentifier)
+      parentName: isDefined(parentUniversalIdentifier)
         ? getNavigationFolderNameForPullFile({
-            folderUniversalIdentifier,
+            parentUniversalIdentifier,
             manifest,
           })
         : null,
@@ -448,6 +455,23 @@ export const buildPullEntities = ({
       fileBaseName: toFileBaseName({
         segments: [],
         universalIdentifier: relatedRecordPathManifest.universalIdentifier,
+      }),
+      parentName: null,
+    });
+  }
+
+  for (const inboxChannelManifest of manifest.inboxChannels ?? []) {
+    entities.push({
+      kind: 'inboxChannel',
+      universalIdentifier: inboxChannelManifest.universalIdentifier,
+      definer: 'defineInboxChannel',
+      config: inboxChannelManifest,
+      enumBindings: [],
+      defaultFolder: 'src/inbox-channels',
+      fileSuffix: '.inbox-channel.ts',
+      fileBaseName: toFileBaseName({
+        segments: [inboxChannelManifest.name],
+        universalIdentifier: inboxChannelManifest.universalIdentifier,
       }),
       parentName: null,
     });

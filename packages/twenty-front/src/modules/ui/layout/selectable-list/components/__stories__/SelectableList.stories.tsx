@@ -1,4 +1,5 @@
 import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
+import { type SelectableListPreselection } from '@/ui/layout/selectable-list/types/SelectableListPreselection';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useSelectableListNativeItemRef } from '@/ui/layout/selectable-list/hooks/useSelectableListNativeItemRef';
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
@@ -21,7 +22,7 @@ const focusId = 'selectable-list-story';
 
 type RenderProps = {
   onEnter: (itemLabel: string) => void;
-  shouldPreselectFirstItem?: boolean;
+  preselection?: SelectableListPreselection;
   passiveItemLabels?: string[];
 };
 
@@ -63,7 +64,7 @@ const SelectableListStoryFocusEffect = () => {
 
 const Render = ({
   onEnter,
-  shouldPreselectFirstItem,
+  preselection,
   passiveItemLabels = [],
 }: RenderProps) => {
   const [searchFilter, setSearchFilter] = useState('');
@@ -77,8 +78,8 @@ const Render = ({
       selectableListInstanceId={focusId}
       selectableItemIdArray={filteredItemLabels}
       focusId={focusId}
-      shouldPreselectFirstItem={
-        shouldPreselectFirstItem ?? isNonEmptyString(searchFilter)
+      preselection={
+        preselection ?? (isNonEmptyString(searchFilter) ? 'first-item' : 'none')
       }
     >
       <SelectableListStoryFocusEffect />
@@ -186,7 +187,7 @@ export const SelectsNothingWithoutMatchingItem: Story = {
 
 export const SelectsNothingWithoutPreselection: Story = {
   args: {
-    shouldPreselectFirstItem: false,
+    preselection: 'none',
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -205,7 +206,7 @@ export const SelectsNothingWithoutPreselection: Story = {
 
 export const NavigatesNativeOwnersAfterPointerSelection: Story = {
   args: {
-    shouldPreselectFirstItem: true,
+    preselection: 'first-item',
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -226,7 +227,7 @@ export const NavigatesNativeOwnersAfterPointerSelection: Story = {
 
 export const NavigatesFromNativeToApplicationOwnedItems: Story = {
   args: {
-    shouldPreselectFirstItem: true,
+    preselection: 'first-item',
     passiveItemLabels: ['Growth Hacking'],
   },
   play: async ({ canvasElement, args }) => {

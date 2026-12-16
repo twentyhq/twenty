@@ -1,19 +1,27 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { type SendAppMessageEmail } from 'twenty-shared/application';
+import { msg } from '@lingui/core/macro';
+import { isNonEmptyString } from '@sniptt/guards';
+import {
+  type SendAppMessageAttachment,
+  type SendAppMessageEmail,
+  type StartAppConversationRecipient,
+} from 'twenty-shared/application';
 import {
   MessageChannelType,
   MessageParticipantRole,
 } from 'twenty-shared/types';
 import {
-  convertEmailBodyToEmailDocument,
   isDefined,
   isNonEmptyArray,
+  parseEmailDocument,
+  parseJson,
 } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { MAX_APP_MESSAGE_TEXT_LENGTH } from 'src/engine/metadata-modules/message-channel/dtos/ingest-app-messages.input';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
@@ -22,8 +30,13 @@ import { compileOutboundEmailContent } from 'src/engine/core-modules/email/utils
 import { sanitizeOutboundEmailSubject } from 'src/engine/core-modules/email/utils/sanitize-outbound-email-html.util';
 import { getEmailRecipientsError } from 'src/engine/core-modules/email/utils/get-email-recipients-error.util';
 import { parseCommaSeparatedEmails } from 'src/engine/core-modules/email/utils/parse-comma-separated-emails.util';
+import { FileEmailAttachmentService } from 'src/engine/core-modules/file/file-email-attachment/services/file-email-attachment.service';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
-import { type SendAppChannelMessageEmailInput } from 'src/engine/metadata-modules/message-channel/dtos/send-app-channel-message.input';
+import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
+import {
+  type SendAppChannelMessageAttachmentInput,
+  type SendAppChannelMessageEmailInput,
+} from 'src/engine/metadata-modules/message-channel/dtos/send-app-channel-message.input';
 import { type SendAppChannelMessageOutput } from 'src/engine/metadata-modules/message-channel/dtos/send-app-channel-message.output';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import {
@@ -31,24 +44,38 @@ import {
   MessageChannelExceptionCode,
 } from 'src/engine/metadata-modules/message-channel/message-channel.exception';
 import { ApplicationMessageIngestionService } from 'src/engine/metadata-modules/message-channel/services/application-message-ingestion.service';
+import { ApplicationMessageSendAttachmentsService } from 'src/engine/metadata-modules/message-channel/services/application-message-send-attachments.service';
 import {
   type AppMessageReplyRecipient,
   buildAppMessageReplyRecipients,
 } from 'src/engine/metadata-modules/message-channel/utils/build-app-message-reply-recipients.util';
 import { withKnownParticipantIdentities } from 'src/engine/metadata-modules/message-channel/utils/with-known-participant-identities.util';
+import {
+  MessagingProviderException,
+  MessagingProviderExceptionCode,
+} from 'src/engine/metadata-modules/messaging-provider/messaging-provider.exception';
 import { MessagingProviderMessageSenderService } from 'src/engine/metadata-modules/messaging-provider/services/messaging-provider-message-sender.service';
+import { PermissionsException } from 'src/engine/permissions/permissions.exception';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 import { type MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message.workspace-entity';
-
-const CONVERSATION_LOOKUP_MESSAGE_LIMIT = 50;
+import { type PersonWorkspaceEntity } from 'src/modules/person/standard-objects/person.workspace-entity';
+import { ApplicationThreadLatestMessagesService } from 'src/engine/metadata-modules/message-channel/services/application-thread-latest-messages.service';
 
 const APP_MESSAGE_DELIVERY_TTL_MS = 24 * 60 * 60 * 1000;
 
-const APP_MESSAGE_DELIVERY_LOCK_OPTIONS = { ms: 500, maxRetries: 60 };
+const APP_MESSAGE_DELIVERY_LOCK_OPTIONS = { ms: 500, maxRetries: 180 };
+
+const getAttachmentClaimKey = ({
+  workspaceId,
+  fileId,
+}: {
+  workspaceId: string;
+  fileId: string;
+}) => `app-message-attachment-claim:${workspaceId}:${fileId}`;
 
 type SendArgs = {
   workspaceId: string;
@@ -58,6 +85,23 @@ type SendArgs = {
   text?: string;
   email?: SendAppChannelMessageEmailInput;
   idempotencyKey: string;
+  attachments: SendAppChannelMessageAttachmentInput[];
+};
+
+type StartConversationArgs = Pick<
+  SendArgs,
+  'workspaceId' | 'userWorkspaceId' | 'messageChannelId' | 'idempotencyKey'
+> & {
+  personId: string;
+  callerAuthContext: WorkspaceAuthContext;
+  text: string;
+};
+
+type SendableChannel = {
+  messageChannel: MessageChannelEntity;
+  connectedAccountId: string;
+  applicationId: string;
+  connectionProviderId: string;
 };
 
 type Conversation = {
@@ -86,6 +130,19 @@ type AppMessageDelivery = Conversation & {
   subject: string | null;
   cc: AppMessageReplyRecipient[];
   bcc: AppMessageReplyRecipient[];
+  attachments?: SendAppChannelMessageAttachmentInput[];
+};
+
+type DeliveryArguments = {
+  workspaceId: string;
+  messageChannel: MessageChannelEntity;
+  connectionProviderId: string;
+  connectedAccountId: string;
+  messageThreadId: string;
+  idempotencyKey: string;
+  reply: ValidatedAppReply;
+  attachments: SendAppChannelMessageAttachmentInput[];
+  deliveryKey: string;
 };
 
 @Injectable()
@@ -96,12 +153,87 @@ export class ApplicationMessageSendService {
     private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
     private readonly messagingProviderMessageSenderService: MessagingProviderMessageSenderService,
     private readonly applicationMessageIngestionService: ApplicationMessageIngestionService,
+    private readonly applicationMessageSendAttachmentsService: ApplicationMessageSendAttachmentsService,
+    private readonly fileEmailAttachmentService: FileEmailAttachmentService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
+    private readonly applicationThreadLatestMessagesService: ApplicationThreadLatestMessagesService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly cacheLockService: CacheLockService,
     @InjectCacheStorage(CacheStorageNamespace.ModuleMessaging)
     private readonly cacheStorageService: CacheStorageService,
   ) {}
+
+  async findStartableMessageChannelIds({
+    messageChannels,
+    userWorkspaceId,
+    workspaceId,
+  }: {
+    messageChannels: Pick<
+      MessageChannelEntity,
+      | 'id'
+      | 'type'
+      | 'isSyncEnabled'
+      | 'connectedAccountId'
+      | 'messagingProviderUniversalIdentifier'
+    >[];
+    userWorkspaceId: string;
+    workspaceId: string;
+  }): Promise<Set<string>> {
+    const candidateChannels = messageChannels.filter(
+      (messageChannel) =>
+        messageChannel.type === MessageChannelType.APP &&
+        messageChannel.isSyncEnabled,
+    );
+
+    const connectedAccounts =
+      await this.connectedAccountMetadataService.findByIds({
+        ids: [
+          ...new Set(
+            candidateChannels.map(
+              (messageChannel) => messageChannel.connectedAccountId,
+            ),
+          ),
+        ],
+        workspaceId,
+      });
+    const connectedAccountsById = new Map(
+      connectedAccounts.map((connectedAccount) => [
+        connectedAccount.id,
+        connectedAccount,
+      ]),
+    );
+
+    const startableMessageChannelIds = new Set<string>();
+
+    for (const messageChannel of candidateChannels) {
+      const connectedAccount = connectedAccountsById.get(
+        messageChannel.connectedAccountId,
+      );
+
+      if (
+        !isDefined(connectedAccount) ||
+        !isDefined(connectedAccount.applicationId) ||
+        !isDefined(connectedAccount.connectionProviderId) ||
+        !isConnectedAccountUsableByCaller({ connectedAccount, userWorkspaceId })
+      ) {
+        continue;
+      }
+
+      const canStartConversation =
+        await this.messagingProviderMessageSenderService.canStartConversation({
+          messagingProviderUniversalIdentifier:
+            messageChannel.messagingProviderUniversalIdentifier,
+          connectionProviderId: connectedAccount.connectionProviderId,
+          workspaceId,
+        });
+
+      if (canStartConversation) {
+        startableMessageChannelIds.add(messageChannel.id);
+      }
+    }
+
+    return startableMessageChannelIds;
+  }
 
   async send({
     workspaceId,
@@ -111,9 +243,94 @@ export class ApplicationMessageSendService {
     text,
     email,
     idempotencyKey,
+    attachments,
   }: SendArgs): Promise<SendAppChannelMessageOutput> {
+    if (
+      !isDefined(email) &&
+      !isNonEmptyString(text) &&
+      !isNonEmptyArray(attachments)
+    ) {
+      throw new MessageChannelException(
+        'A message needs text or at least one attachment',
+        MessageChannelExceptionCode.INVALID_MESSAGE_CHANNEL_INPUT,
+        {
+          userFriendlyMessage: msg`A message needs text or at least one attachment.`,
+        },
+      );
+    }
+
     const reply = await this.validateReplyOrThrow({ text, email });
 
+    const sendableChannel = await this.findSendableChannelOrThrow({
+      workspaceId,
+      userWorkspaceId,
+      messageChannelId,
+    });
+
+    return this.deliverOnceAndIngest({
+      workspaceId,
+      userWorkspaceId,
+      sendableChannel,
+      deliveryKey: `app-message-delivery:${workspaceId}:${userWorkspaceId}:${messageChannelId}:${messageThreadId}:${idempotencyKey}`,
+      deliver: (deliveryKey) =>
+        this.deliver({
+          workspaceId,
+          messageChannel: sendableChannel.messageChannel,
+          connectionProviderId: sendableChannel.connectionProviderId,
+          connectedAccountId: sendableChannel.connectedAccountId,
+          messageThreadId,
+          idempotencyKey,
+          reply,
+          attachments,
+          deliveryKey,
+        }),
+    });
+  }
+
+  async startConversation({
+    workspaceId,
+    userWorkspaceId,
+    messageChannelId,
+    personId,
+    callerAuthContext,
+    text,
+    idempotencyKey,
+  }: StartConversationArgs): Promise<SendAppChannelMessageOutput> {
+    const sendableChannel = await this.findSendableChannelOrThrow({
+      workspaceId,
+      userWorkspaceId,
+      messageChannelId,
+    });
+
+    return this.deliverOnceAndIngest({
+      workspaceId,
+      userWorkspaceId,
+      sendableChannel,
+      deliveryKey: `app-conversation-start:${workspaceId}:${userWorkspaceId}:${messageChannelId}:${personId}:${idempotencyKey}`,
+      deliver: (deliveryKey) =>
+        this.deliverConversationStart({
+          workspaceId,
+          messageChannel: sendableChannel.messageChannel,
+          connectionProviderId: sendableChannel.connectionProviderId,
+          connectedAccountId: sendableChannel.connectedAccountId,
+          personId,
+          callerAuthContext,
+          idempotencyKey,
+          text,
+          deliveryKey,
+        }),
+    });
+  }
+
+  private async findSendableChannelOrThrow({
+    workspaceId,
+    userWorkspaceId,
+    messageChannelId,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+    messageChannelId: string;
+  }): Promise<SendableChannel> {
     const messageChannel = await this.messageChannelRepository.findOne({
       where: {
         id: messageChannelId,
@@ -153,81 +370,181 @@ export class ApplicationMessageSendService {
       );
     }
 
-    const { applicationId, connectionProviderId } = connectedAccount;
+    return {
+      messageChannel,
+      connectedAccountId: connectedAccount.id,
+      applicationId: connectedAccount.applicationId,
+      connectionProviderId: connectedAccount.connectionProviderId,
+    };
+  }
 
+  private async deliverOnceAndIngest({
+    workspaceId,
+    userWorkspaceId,
+    sendableChannel: { messageChannel, applicationId },
+    deliveryKey,
+    deliver,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+    sendableChannel: Pick<SendableChannel, 'messageChannel' | 'applicationId'>;
+    deliveryKey: string;
+    deliver: (deliveryKey: string) => Promise<AppMessageDelivery>;
+  }): Promise<SendAppChannelMessageOutput> {
     const { flatWorkspaceMemberMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',
       ]);
 
-    const deliveryKey = `app-message-delivery:${workspaceId}:${userWorkspaceId}:${messageChannelId}:${messageThreadId}:${idempotencyKey}`;
+    const sentMessageKey = `${deliveryKey}:sent`;
 
     return this.cacheLockService.withLock(
       async () => {
+        const sentMessage =
+          await this.cacheStorageService.get<SendAppChannelMessageOutput>(
+            sentMessageKey,
+          );
+
+        if (isDefined(sentMessage)) {
+          return sentMessage;
+        }
+
         const delivery =
           (await this.cacheStorageService.get<AppMessageDelivery>(
             deliveryKey,
-          )) ??
-          (await this.deliver({
+          )) ?? (await deliver(deliveryKey));
+
+        const deliveredAttachments = delivery.attachments ?? [];
+
+        const copiedAttachments =
+          await this.applicationMessageSendAttachmentsService.copyIntoAttachmentFileFieldOrThrow(
+            { attachments: deliveredAttachments, workspaceId },
+          );
+
+        try {
+          const {
+            messages: [ingestedMessage],
+          } = await this.applicationMessageIngestionService.ingest({
+            applicationId,
             workspaceId,
-            messageChannel,
-            connectionProviderId,
-            connectedAccountId: connectedAccount.id,
-            messageThreadId,
-            idempotencyKey,
-            reply,
-            deliveryKey,
-          }));
+            requestUserWorkspaceId: userWorkspaceId,
+            messageChannelId: messageChannel.id,
+            messages: [
+              {
+                externalId: delivery.externalId,
+                threadExternalId: delivery.threadExternalId,
+                subject: delivery.subject ?? undefined,
+                text: delivery.text,
+                receivedAt: new Date(delivery.sentAt),
+                attachments: copiedAttachments,
+                participants: [
+                  {
+                    role: MessageParticipantRole.FROM,
+                    handle: messageChannel.handle,
+                    displayName: messageChannel.displayName ?? undefined,
+                    workspaceMemberId:
+                      flatWorkspaceMemberMaps.idByUserWorkspaceId[
+                        userWorkspaceId
+                      ],
+                  },
+                  ...delivery.recipients.map((recipient) => ({
+                    role: MessageParticipantRole.TO,
+                    ...recipient,
+                  })),
+                  ...(delivery.cc ?? []).map((recipient) => ({
+                    role: MessageParticipantRole.CC,
+                    ...recipient,
+                  })),
+                  ...(delivery.bcc ?? []).map((recipient) => ({
+                    role: MessageParticipantRole.BCC,
+                    ...recipient,
+                  })),
+                ],
+              },
+            ],
+          });
 
-        const {
-          messages: [ingestedMessage],
-        } = await this.applicationMessageIngestionService.ingest({
-          applicationId,
-          workspaceId,
-          requestUserWorkspaceId: userWorkspaceId,
-          messageChannelId,
-          messages: [
+          const ingestedSentMessage = {
+            messageId: ingestedMessage.messageId,
+            messageThreadId: ingestedMessage.messageThreadId,
+          };
+
+          await this.cacheStorageService.set(
+            sentMessageKey,
+            ingestedSentMessage,
+            APP_MESSAGE_DELIVERY_TTL_MS,
+          );
+
+          await this.fileEmailAttachmentService.deleteFiles({
+            fileIds: deliveredAttachments.map(({ id }) => id),
+            workspaceId,
+          });
+
+          return ingestedSentMessage;
+        } finally {
+          await this.applicationMessageSendAttachmentsService.deleteUnreferencedCopies(
             {
-              externalId: delivery.externalId,
-              threadExternalId: delivery.threadExternalId,
-              subject: delivery.subject ?? undefined,
-              text: delivery.text,
-              receivedAt: new Date(delivery.sentAt),
-              participants: [
-                {
-                  role: MessageParticipantRole.FROM,
-                  handle: messageChannel.handle,
-                  displayName: messageChannel.displayName ?? undefined,
-                  workspaceMemberId:
-                    flatWorkspaceMemberMaps.idByUserWorkspaceId[
-                      userWorkspaceId
-                    ],
-                },
-                ...delivery.recipients.map((recipient) => ({
-                  role: MessageParticipantRole.TO,
-                  ...recipient,
-                })),
-                ...(delivery.cc ?? []).map((recipient) => ({
-                  role: MessageParticipantRole.CC,
-                  ...recipient,
-                })),
-                ...(delivery.bcc ?? []).map((recipient) => ({
-                  role: MessageParticipantRole.BCC,
-                  ...recipient,
-                })),
-              ],
+              copiedAttachments,
+              workspaceId,
+              messageChannelId: messageChannel.id,
+              messageExternalId: delivery.externalId,
             },
-          ],
-        });
-
-        return {
-          messageId: ingestedMessage.messageId,
-          messageThreadId: ingestedMessage.messageThreadId,
-        };
+          );
+        }
       },
       deliveryKey,
       APP_MESSAGE_DELIVERY_LOCK_OPTIONS,
     );
+  }
+
+  private async claimAttachmentsOrThrow({
+    attachments,
+    workspaceId,
+    deliveryKey,
+  }: {
+    attachments: SendAppChannelMessageAttachmentInput[];
+    workspaceId: string;
+    deliveryKey: string;
+  }): Promise<void> {
+    for (const { id, name } of attachments) {
+      const claimKey = getAttachmentClaimKey({ workspaceId, fileId: id });
+
+      const hasClaimed = await this.cacheStorageService.setIfAbsent(
+        claimKey,
+        deliveryKey,
+        APP_MESSAGE_DELIVERY_TTL_MS,
+      );
+
+      if (
+        !hasClaimed &&
+        (await this.cacheStorageService.get<string>(claimKey)) !== deliveryKey
+      ) {
+        throw new MessageChannelException(
+          `Attachment file ${name} (${id}) is already sent in another message`,
+          MessageChannelExceptionCode.INVALID_MESSAGE_CHANNEL_INPUT,
+        );
+      }
+    }
+  }
+
+  private async releaseAttachmentClaims({
+    attachments,
+    workspaceId,
+    deliveryKey,
+  }: {
+    attachments: SendAppChannelMessageAttachmentInput[];
+    workspaceId: string;
+    deliveryKey: string;
+  }): Promise<void> {
+    for (const { id } of attachments) {
+      const claimKey = getAttachmentClaimKey({ workspaceId, fileId: id });
+
+      if (
+        (await this.cacheStorageService.get<string>(claimKey)) === deliveryKey
+      ) {
+        await this.cacheStorageService.del(claimKey);
+      }
+    }
   }
 
   private async deliver({
@@ -238,16 +555,67 @@ export class ApplicationMessageSendService {
     messageThreadId,
     idempotencyKey,
     reply,
+    attachments,
     deliveryKey,
-  }: {
-    workspaceId: string;
-    messageChannel: MessageChannelEntity;
-    connectionProviderId: string;
-    connectedAccountId: string;
-    messageThreadId: string;
-    idempotencyKey: string;
-    reply: ValidatedAppReply;
-    deliveryKey: string;
+  }: DeliveryArguments): Promise<AppMessageDelivery> {
+    const attachmentsToSend =
+      await this.applicationMessageSendAttachmentsService.buildAttachmentsToSendOrThrow(
+        { attachments, workspaceId },
+      );
+
+    let delivery: AppMessageDelivery;
+
+    try {
+      await this.claimAttachmentsOrThrow({
+        attachments,
+        workspaceId,
+        deliveryKey,
+      });
+
+      delivery = await this.sendClaimedDelivery({
+        workspaceId,
+        messageChannel,
+        connectionProviderId,
+        connectedAccountId,
+        messageThreadId,
+        idempotencyKey,
+        reply,
+        attachments,
+        deliveryKey,
+        attachmentsToSend,
+      });
+    } catch (error) {
+      await this.releaseAttachmentClaims({
+        attachments,
+        workspaceId,
+        deliveryKey,
+      });
+
+      throw error;
+    }
+
+    await this.cacheStorageService.set(
+      deliveryKey,
+      delivery,
+      APP_MESSAGE_DELIVERY_TTL_MS,
+    );
+
+    return delivery;
+  }
+
+  private async sendClaimedDelivery({
+    workspaceId,
+    messageChannel,
+    connectionProviderId,
+    connectedAccountId,
+    messageThreadId,
+    idempotencyKey,
+    reply,
+    attachments,
+    deliveryKey,
+    attachmentsToSend,
+  }: DeliveryArguments & {
+    attachmentsToSend: SendAppMessageAttachment[];
   }): Promise<AppMessageDelivery> {
     const sender =
       await this.messagingProviderMessageSenderService.resolveSenderOrThrow({
@@ -324,6 +692,7 @@ export class ApplicationMessageSendService {
       text: reply.text,
       idempotencyKey,
       recipients: recipients.map(toSendAppMessageRecipient),
+      attachments: attachmentsToSend,
     };
 
     const sentMessage =
@@ -345,7 +714,7 @@ export class ApplicationMessageSendService {
           : { ...payloadBase, conversationStyle: 'chat' },
       });
 
-    const delivery: AppMessageDelivery = {
+    return {
       externalId: sentMessage.externalId,
       threadExternalId: conversation.threadExternalId,
       text: reply.text,
@@ -354,6 +723,114 @@ export class ApplicationMessageSendService {
       subject: reply.email?.subject ?? null,
       cc,
       bcc,
+      attachments,
+    };
+  }
+
+  private async deliverConversationStart({
+    workspaceId,
+    messageChannel,
+    connectionProviderId,
+    connectedAccountId,
+    personId,
+    callerAuthContext,
+    idempotencyKey,
+    text,
+    deliveryKey,
+  }: {
+    workspaceId: string;
+    messageChannel: MessageChannelEntity;
+    connectionProviderId: string;
+    connectedAccountId: string;
+    personId: string;
+    callerAuthContext: WorkspaceAuthContext;
+    idempotencyKey: string;
+    text: string;
+    deliveryKey: string;
+  }): Promise<AppMessageDelivery> {
+    const unrecordableDeliveryKey = `${deliveryKey}:unrecordable`;
+    // the provider already sent it, so a retry with the same key must not send it again
+    const markDeliveryUnrecordable = (message: string) =>
+      this.cacheStorageService.set(
+        unrecordableDeliveryKey,
+        message,
+        APP_MESSAGE_DELIVERY_TTL_MS,
+      );
+    const unrecordableDeliveryMessage =
+      await this.cacheStorageService.get<string>(unrecordableDeliveryKey);
+
+    if (isDefined(unrecordableDeliveryMessage)) {
+      throw new MessagingProviderException(
+        unrecordableDeliveryMessage,
+        MessagingProviderExceptionCode.SEND_MESSAGE_FAILED,
+      );
+    }
+
+    const conversationStarter =
+      await this.messagingProviderMessageSenderService.resolveConversationStarterOrThrow(
+        {
+          messagingProviderUniversalIdentifier:
+            messageChannel.messagingProviderUniversalIdentifier,
+          connectionProviderId,
+          messageChannelId: messageChannel.id,
+          workspaceId,
+        },
+      );
+
+    const recipient = await this.findConversationRecipientOrThrow({
+      workspaceId,
+      messageChannel,
+      personId,
+      callerAuthContext,
+    });
+
+    const startedConversation =
+      await this.messagingProviderMessageSenderService.startConversationOrThrow(
+        {
+          conversationStarter,
+          workspaceId,
+          payload: {
+            connectedAccountId,
+            messageChannelId: messageChannel.id,
+            text,
+            idempotencyKey,
+            recipients: [recipient],
+          },
+          onInvalidResult: markDeliveryUnrecordable,
+        },
+      );
+
+    const handle =
+      startedConversation.recipients?.find(
+        (startedRecipient) => startedRecipient.personId === personId,
+      )?.handle ?? recipient.handle;
+
+    if (!isNonEmptyString(handle)) {
+      const message = `startConversation logic function of messaging provider ${conversationStarter.messagingProvider.id} returned no handle for person ${personId}`;
+
+      await markDeliveryUnrecordable(message);
+
+      throw new MessagingProviderException(
+        message,
+        MessagingProviderExceptionCode.SEND_MESSAGE_FAILED,
+      );
+    }
+
+    const delivery: AppMessageDelivery = {
+      externalId: startedConversation.externalId,
+      threadExternalId: startedConversation.threadExternalId,
+      text,
+      sentAt: startedConversation.sentAt ?? new Date().toISOString(),
+      recipients: [
+        {
+          handle,
+          displayName: recipient.displayName ?? undefined,
+          personId,
+        },
+      ],
+      subject: null,
+      cc: [],
+      bcc: [],
     };
 
     await this.cacheStorageService.set(
@@ -363,6 +840,106 @@ export class ApplicationMessageSendService {
     );
 
     return delivery;
+  }
+
+  private async findConversationRecipientOrThrow({
+    workspaceId,
+    messageChannel,
+    personId,
+    callerAuthContext,
+  }: {
+    workspaceId: string;
+    messageChannel: Pick<MessageChannelEntity, 'id' | 'handle'>;
+    personId: string;
+    callerAuthContext: WorkspaceAuthContext;
+  }): Promise<StartAppConversationRecipient> {
+    const person = await this.findPersonReadableByCaller({
+      personId,
+      callerAuthContext,
+    });
+
+    if (!isDefined(person)) {
+      throw new MessageChannelException(
+        `Person ${personId} not found`,
+        MessageChannelExceptionCode.INVALID_MESSAGE_CHANNEL_INPUT,
+      );
+    }
+
+    const displayName = [person.name?.firstName, person.name?.lastName]
+      .filter(isNonEmptyString)
+      .join(' ');
+
+    return {
+      personId,
+      displayName: isNonEmptyString(displayName) ? displayName : null,
+      handle: await this.workspaceOrmManager.executeInWorkspaceContext(
+        () => this.findKnownPersonHandle({ messageChannel, personId }),
+        buildSystemAuthContext(workspaceId),
+        { lite: true },
+      ),
+    };
+  }
+
+  private async findPersonReadableByCaller({
+    personId,
+    callerAuthContext,
+  }: {
+    personId: string;
+    callerAuthContext: WorkspaceAuthContext;
+  }): Promise<Pick<PersonWorkspaceEntity, 'id' | 'name'> | null> {
+    try {
+      return await this.workspaceOrmManager.executeInWorkspaceContext(
+        () =>
+          this.workspaceOrmManager
+            .getRepository<PersonWorkspaceEntity>('person')
+            .findOne({
+              where: { id: personId },
+              select: { id: true, nameFirstName: true, nameLastName: true },
+            }),
+        callerAuthContext,
+      );
+    } catch (error) {
+      if (error instanceof PermissionsException) {
+        return null;
+      }
+
+      throw error;
+    }
+  }
+
+  private async findKnownPersonHandle({
+    messageChannel,
+    personId,
+  }: {
+    messageChannel: Pick<MessageChannelEntity, 'id' | 'handle'>;
+    personId: string;
+  }): Promise<string | null> {
+    const participant = await this.workspaceOrmManager
+      .getRepositoryWithoutPermissionChecks<MessageParticipantWorkspaceEntity>(
+        'messageParticipant',
+      )
+      .createQueryBuilder('messageParticipant')
+      .select('messageParticipant.handle', 'handle')
+      .innerJoin('messageParticipant.message', 'message')
+      .innerJoin(
+        'message.messageChannelMessageAssociations',
+        'messageChannelMessageAssociation',
+      )
+      .where('messageParticipant.personId = :personId', { personId })
+      .andWhere(
+        'messageChannelMessageAssociation.messageChannelId = :messageChannelId',
+        { messageChannelId: messageChannel.id },
+      )
+      .andWhere("messageParticipant.handle <> ''")
+      .andWhere(
+        'LOWER(messageParticipant.handle) <> LOWER(:messageChannelHandle)',
+        { messageChannelHandle: messageChannel.handle },
+      )
+      .orderBy('messageParticipant.createdAt', 'DESC')
+      .limit(1)
+      .getRawOne<{ handle: string }>();
+
+    return participant?.handle ?? null;
   }
 
   private async findConversation({
@@ -377,57 +954,24 @@ export class ApplicationMessageSendService {
     const conversation =
       await this.workspaceOrmManager.executeInWorkspaceContext(
         async () => {
-          const threadMessages = await this.workspaceOrmManager
-            .getRepositoryWithoutPermissionChecks<MessageWorkspaceEntity>(
-              'message',
-            )
-            .find({ where: { messageThreadId }, select: { id: true } });
+          const latestThreadMessages =
+            await this.applicationThreadLatestMessagesService.find({
+              messageChannelId: messageChannel.id,
+              messageThreadId,
+            });
 
-          const threadMessageIds = threadMessages.map((message) => message.id);
-
-          if (!isNonEmptyArray(threadMessageIds)) {
+          if (!isDefined(latestThreadMessages)) {
             return null;
           }
 
-          const associations = await this.workspaceOrmManager
-            .getRepositoryWithoutPermissionChecks<MessageChannelMessageAssociationWorkspaceEntity>(
-              'messageChannelMessageAssociation',
-            )
-            .find({
-              where: {
-                messageChannelId: messageChannel.id,
-                messageId: In(threadMessageIds),
-              },
-              select: { messageId: true, messageThreadExternalId: true },
-            });
-
-          if (!isNonEmptyArray(associations)) {
-            return null;
-          }
-
-          const latestMessages = await this.workspaceOrmManager
-            .getRepositoryWithoutPermissionChecks<MessageWorkspaceEntity>(
-              'message',
-            )
-            .find({
-              where: {
-                id: In(
-                  associations.map((association) => association.messageId),
-                ),
-              },
-              select: { id: true },
-              order: { receivedAt: 'DESC' },
-              take: CONVERSATION_LOOKUP_MESSAGE_LIMIT,
-            });
-
-          const messageIds = latestMessages.map((message) => message.id);
+          const { threadExternalId, latestMessageIds } = latestThreadMessages;
 
           const participants = await this.workspaceOrmManager
             .getRepositoryWithoutPermissionChecks<MessageParticipantWorkspaceEntity>(
               'messageParticipant',
             )
             .find({
-              where: { messageId: In(messageIds) },
+              where: { messageId: In(latestMessageIds) },
               select: {
                 messageId: true,
                 handle: true,
@@ -438,26 +982,17 @@ export class ApplicationMessageSendService {
               },
             });
 
-          const byRecency = <TRow extends { messageId: string }>(
-            rows: TRow[],
-          ): TRow[] =>
-            messageIds.flatMap((messageId) =>
-              rows.filter((row) => row.messageId === messageId),
-            );
-
-          const threadExternalId = byRecency(associations).find((association) =>
-            isDefined(association.messageThreadExternalId),
-          )?.messageThreadExternalId;
-
-          if (!isDefined(threadExternalId)) {
-            return null;
-          }
+          const participantsByRecency = latestMessageIds.flatMap((messageId) =>
+            participants.filter(
+              (participant) => participant.messageId === messageId,
+            ),
+          );
 
           return {
             threadExternalId,
             recipients: await this.dropLinksToDeletedRecords(
               buildAppMessageReplyRecipients({
-                participants: byRecency(participants),
+                participants: participantsByRecency,
                 channelHandle: messageChannel.handle,
               }),
             ),
@@ -488,17 +1023,17 @@ export class ApplicationMessageSendService {
       return { text: text ?? '', recipients: null, email: null };
     }
 
-    const bodyConversionResult = convertEmailBodyToEmailDocument(email.body);
+    const bodyParseResult = parseEmailDocument(parseJson<unknown>(email.body));
 
-    if (!bodyConversionResult.success) {
+    if (!bodyParseResult.success) {
       throw new MessageChannelException(
-        `Invalid email body: ${bodyConversionResult.error}`,
+        `Invalid email body: ${bodyParseResult.error}`,
         MessageChannelExceptionCode.INVALID_MESSAGE_CHANNEL_INPUT,
       );
     }
 
     const { html, plainText } = await compileOutboundEmailContent(
-      bodyConversionResult.document,
+      bodyParseResult.document,
     );
 
     if (plainText.length > MAX_APP_MESSAGE_TEXT_LENGTH) {

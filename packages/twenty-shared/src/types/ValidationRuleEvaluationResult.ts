@@ -1,4 +1,4 @@
-import { type ValidationRuleErrorCode } from './ValidationRuleErrorCode';
+import { type ExpressionErrorCode } from './ExpressionErrorCode';
 
 export type ValidationRuleEvaluationResult =
   | { status: 'passed' }
@@ -6,5 +6,5 @@ export type ValidationRuleEvaluationResult =
   | {
       status: 'errored';
       errorMessage: string;
-      errorCode?: ValidationRuleErrorCode;
+      errorCode?: ExpressionErrorCode;
     };

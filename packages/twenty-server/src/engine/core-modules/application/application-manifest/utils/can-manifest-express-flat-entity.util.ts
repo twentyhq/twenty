@@ -2,6 +2,7 @@ import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 const METADATA_NAMES_WITHOUT_MANIFEST_REPRESENTATION: AllMetadataName[] = [
+  'pageLayoutFilterBinding',
   'webhook',
   'workflowVersion',
 ];
@@ -48,7 +49,11 @@ export const canManifestExpressFlatEntity = ({
     return false;
   }
 
-  if (metadataName === 'role' && flatEntity.isEditable === false) {
+  if (
+    metadataName === 'role' &&
+    isDefined(flatEntity.isEditable) &&
+    !flatEntity.isEditable
+  ) {
     return false;
   }
 

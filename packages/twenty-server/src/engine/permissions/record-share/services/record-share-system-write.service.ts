@@ -11,12 +11,15 @@ import {
 } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { UserWorkspaceSuccessorService } from 'src/engine/core-modules/user-workspace/services/user-workspace-successor.service';
 import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
 import { type RuleRecordSharesScope } from 'src/engine/permissions/internal/record-permission-repository/utils/build-find-rule-record-shares-query.util';
 import { RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
+import { buildApplicationCreatorRecordShare } from 'src/engine/permissions/internal/record-share/utils/build-application-creator-record-share.util';
 import { diffRuleRecordShares } from 'src/engine/permissions/internal/record-share/utils/diff-rule-record-shares.util';
 import { type RuleRecordShareGrant } from 'src/engine/permissions/record-share/types/rule-record-share-grant.type';
 import { isPrivateByDefaultObject } from 'src/engine/permissions/private-record/utils/is-private-by-default-object.util';
@@ -26,7 +29,7 @@ import { CREATED_BY_WORKSPACE_MEMBER_ID_COLUMN_NAME } from 'src/engine/permissio
 import { buildWorkspaceTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-workspace-table-expression.util';
 import { hasCreatedByField } from 'src/engine/permissions/internal/record-permission-repository/utils/has-created-by-field.util';
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
-import { isPermissionStorageObject } from 'src/engine/permissions/utils/is-permission-storage-object.util';
+import { temporaryExcludePermissionStorageObject } from 'src/engine/permissions/utils/temporary-exclude-permission-storage-object.util';
 import { computeObjectTargetTable } from 'src/engine/utils/compute-object-target-table.util';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 
@@ -38,7 +41,47 @@ export class RecordShareSystemWriteService {
     private readonly recordShareStorageService: RecordShareStorageService,
     private readonly recordPermissionReadRepository: RecordPermissionReadRepository,
     private readonly userWorkspaceSuccessorService: UserWorkspaceSuccessorService,
+    private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
   ) {}
+
+  async grantApplicationCreatorAccess({
+    workspaceId,
+    objectMetadataId,
+    recordId,
+    flatApplication,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    recordId: string;
+    flatApplication: Pick<
+      FlatApplication,
+      'id' | 'requestedRoleId' | 'sourceType'
+    >;
+  }): Promise<void> {
+    const applicationRoleId =
+      await this.applicationGrantRoleLookupService.findGrantRoleId({
+        workspaceId,
+        flatApplication,
+      });
+
+    if (!isDefined(applicationRoleId)) {
+      return;
+    }
+
+    await this.recordShareStorageService.insertMany({
+      workspaceId,
+      recordShares: [
+        {
+          objectMetadataId,
+          recordId,
+          ...buildApplicationCreatorRecordShare({
+            applicationRoleId,
+            applicationId: flatApplication.id,
+          }),
+        },
+      ],
+    });
+  }
 
   async transferRecordSharesToSuccessor({
     removedUserWorkspace,
@@ -215,7 +258,7 @@ export class RecordShareSystemWriteService {
 
     const objectsWithCreator = flatObjectMetadatas.filter(
       (flatObjectMetadata) =>
-        !isPermissionStorageObject(flatObjectMetadata) &&
+        !temporaryExcludePermissionStorageObject(flatObjectMetadata) &&
         hasCreatedByField({ flatObjectMetadata, flatFieldMetadataMaps }),
     );
 

@@ -16,8 +16,8 @@ export const buildAgentRunAuthContext = ({
   runtimeLimitingRole,
 }: {
   authContext: WorkspaceAuthContext;
-  agentId?: string;
-  application?: FlatApplication;
+  agentId: string | undefined;
+  application: FlatApplication;
   runtimeLimitingRole?: RuntimeLimitingRole;
 }): WorkspaceAuthContext => {
   const narrowing = {
@@ -28,13 +28,8 @@ export const buildAgentRunAuthContext = ({
   switch (authContext.type) {
     case 'user':
     case 'apiKey':
-      return {
-        ...authContext,
-        ...narrowing,
-        application: application ?? authContext.application,
-      };
     case 'application':
-      return { ...authContext, ...narrowing };
+      return { ...authContext, ...narrowing, application };
     default:
       throw new AiException(
         `An agent cannot run with a ${authContext.type} auth context`,

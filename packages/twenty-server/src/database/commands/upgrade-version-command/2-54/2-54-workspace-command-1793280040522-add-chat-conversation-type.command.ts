@@ -19,7 +19,7 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const CONVERSATION_TYPE_FIELD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThread.fields.conversationType.universalIdentifier;
+  STANDARD_OBJECTS.inboxThread.fields.conversationType.universalIdentifier;
 
 @RegisteredWorkspaceCommand('2.54.0', 1793280040522)
 @Command({
@@ -56,7 +56,7 @@ export class AddChatConversationTypeCommand extends ProvisionedWorkspaceCommandR
       ]);
     const threadObject =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ];
     const existingField =
       findFlatEntityByUniversalIdentifier<FlatFieldMetadata>({

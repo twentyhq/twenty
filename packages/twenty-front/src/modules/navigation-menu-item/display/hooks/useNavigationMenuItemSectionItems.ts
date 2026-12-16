@@ -1,5 +1,3 @@
-import { type NavigationMenuItem } from '~/generated-metadata/graphql';
-
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useNavigationObjectMetadataItems } from '@/navigation-menu-item/common/hooks/useNavigationObjectMetadataItems';
 import { flattenNavigationMenuItemsWithFolderChildren } from '@/navigation-menu-item/common/utils/flattenNavigationMenuItemsWithFolderChildren';
@@ -8,6 +6,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
+import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
 import { useNavigationMenuItemsByFolder } from '@/navigation-menu-item/display/folder/hooks/useNavigationMenuItemsByFolder';
 import { useNavigationMenuItemsData } from './useNavigationMenuItemsData';
@@ -18,7 +17,11 @@ export type NavigationMenuItemClickParams = {
   objectMetadataItem?: EnrichedObjectMetadataItem | null;
 };
 
-export const useNavigationMenuItemSectionItems = (): NavigationMenuItem[] => {
+export const useNavigationMenuItemSectionItems = ({
+  containerId = null,
+}: {
+  containerId?: string | null;
+} = {}): NavigationMenuItem[] => {
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const { workspaceNavigationMenuItemsSorted } = useSortedNavigationMenuItems();
   const { workspaceNavigationMenuItemsByFolder } =
@@ -37,6 +40,7 @@ export const useNavigationMenuItemSectionItems = (): NavigationMenuItem[] => {
     views,
     objectPermissionsByObjectMetadataId,
     includeInaccessibleObjectBackedItems: isLayoutCustomizationModeEnabled,
+    containerId,
   });
 
   return flattenNavigationMenuItemsWithFolderChildren(

@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
 import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
+import { findApplicationRoleIds } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-role-ids.util';
+import { removeApplicationGrantRoleTarget } from 'test/integration/metadata/suites/application-grant-role/utils/remove-application-grant-role-target.util';
 import { executeDatabaseToolThroughMcp } from 'test/integration/metadata/suites/application-grant-role/utils/execute-database-tool-through-mcp.util';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
@@ -11,16 +13,10 @@ import {
   type GrantRoleApplications,
   setupGrantRoleApplications,
 } from 'test/integration/metadata/suites/application-grant-role/utils/setup-grant-role-applications.util';
-import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
-import {
-  RecordShareAccessLevel,
-  RecordSharePrincipalType,
-  RecordShareRowCause,
-} from 'twenty-shared/types';
 
 import { type BaseGraphQLError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 
@@ -32,7 +28,6 @@ type TestSetup = {
   applications: GrantRoleApplications;
   companyId: string;
   invoiceId: string;
-  personObjectMetadataId: string;
 };
 
 type TestContext = {
@@ -134,21 +129,25 @@ const testCases: EachTestingContext<TestContext>[] = [
     },
   },
   {
-    title:
-      'twenty-standard acting for an Admin member creating a record share, where creating is disabled',
+    title: 'an Admin member creating an agent turn, where creating is disabled',
     context: {
-      attempt: ({ applications, personObjectMetadataId }) =>
+      attempt: () =>
         createOneOperation({
-          objectMetadataSingularName: 'recordShare',
-          input: {
-            recordId: randomUUID(),
-            objectMetadataId: personObjectMetadataId,
-            principalId: randomUUID(),
-            principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-            accessLevel: RecordShareAccessLevel.READ,
-            rowCause: RecordShareRowCause.MANUAL,
-            sourceId: randomUUID(),
-          },
+          objectMetadataSingularName: 'agentTurn',
+          input: { id: randomUUID() },
+          expectToFail: true,
+        }),
+    },
+  },
+  {
+    title:
+      'twenty-standard, which has no role, acting for an Admin member reading a company',
+    context: {
+      attempt: ({ applications, companyId }) =>
+        findOneOperation({
+          objectMetadataSingularName: 'company',
+          gqlFields: 'id',
+          filter: { id: { eq: companyId } },
           token: applications.tokens.twentyStandardForAdminMember,
           expectToFail: true,
         }),
@@ -196,7 +195,6 @@ describe('Applications acting with their grant role should fail', () => {
       applications,
       companyId: companyData.createOneResponse.id,
       invoiceId: invoiceData.createOneResponse.id,
-      personObjectMetadataId: await findObjectMetadataIdByName('person'),
     };
   });
 
@@ -238,5 +236,41 @@ describe('Applications acting with their grant role should fail', () => {
       message: 'Tool "update_one_company" not found',
     });
     expect(await readCompanyName(setup)).toEqual(companyNameBefore);
+  });
+
+  describe('once a confined application has lost its grant role target', () => {
+    let restoreGrantRoleTarget: () => Promise<void>;
+
+    beforeAll(async () => {
+      restoreGrantRoleTarget = await removeApplicationGrantRoleTarget({
+        applicationId: setup.applications.confinedApplicationId,
+      });
+    });
+
+    afterAll(async () => {
+      await restoreGrantRoleTarget();
+    });
+
+    it('should refuse it reading a company', async () => {
+      const { errors } = await findOneOperation({
+        objectMetadataSingularName: 'company',
+        gqlFields: 'id',
+        filter: { id: { eq: setup.companyId } },
+        token: setup.applications.tokens.confinedApplicationAlone,
+        expectToFail: true,
+      });
+
+      expect(errors).toMatchObject([
+        { extensions: { subCode: 'PERMISSION_DENIED' } },
+      ]);
+    });
+
+    it('should expose no role it acts with', async () => {
+      const { grantRoleId } = await findApplicationRoleIds({
+        input: { id: setup.applications.confinedApplicationId },
+      });
+
+      expect(grantRoleId).toBeNull();
+    });
   });
 });

@@ -9,7 +9,7 @@ import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/cre
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { updateOneAgent } from 'test/integration/metadata/suites/agent/utils/update-one-agent.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
@@ -33,7 +33,7 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { RUN_AGENT_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/run-agent-job-name.constant';
 import { type AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
 import { type AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
-import { type AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
+import { type AgentRunContinuationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-continuation.service';
 import { type AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
 import { type AgentRunSettlementService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-settlement.service';
 import { type AgentExecutionResult } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-execution-result.type';
@@ -42,21 +42,20 @@ import { type AgentRunSuspension } from 'src/engine/metadata-modules/ai/ai-agent
 import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-thread-id.util';
 import { buildAgentRunContinuationTurnId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-continuation-turn-id.util';
 import { readAgentRunSuspensionOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/read-agent-run-suspension-or-throw.util';
-import { AGENT_CHAT_WAITING_RUN_OWNER_TYPE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-waiting-run-owner-type.constant';
-import { AgentChatMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-member-message-placement.enum';
-import { FLUSH_QUEUED_AGENT_CHAT_MESSAGES_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/flush-queued-agent-chat-messages-job-name.constant';
-import { type AgentChatQueueService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-queue.service';
-import { type AgentChatReplyContinuationPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-reply-continuation-policy.service';
-import { type AgentChatStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-heartbeat.service';
-import { type AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { type AgentChatWaitingRunService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-waiting-run.service';
-import { type RedisClientService } from 'src/engine/core-modules/redis-client/redis-client.service';
-import { type StreamAgentChatJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-agent-chat-job.types';
+import { INBOX_WAITING_RUN_OWNER_TYPE } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-waiting-run-owner-type.constant';
+import { InboxMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-member-message-placement.enum';
+import { FLUSH_QUEUED_INBOX_MESSAGES_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/flush-queued-inbox-messages-job-name.constant';
+import { type InboxQueueService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-queue.service';
+import { type InboxReplyContinuationPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-reply-continuation-policy.service';
+import { type InboxStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-heartbeat.service';
+import { type InboxStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-recovery.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { type InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
+import { type StreamInboxJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-inbox-job.types';
 import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { type AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { type AgentTriggerRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-trigger/services/agent-trigger-runner.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
@@ -65,6 +64,8 @@ import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-s
 import { API_KEY_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/api-key-data-seeds.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 const workspaceId = SEED_APPLE_WORKSPACE_ID;
 const schema = getWorkspaceSchemaName(workspaceId);
@@ -104,8 +105,8 @@ const findSuspensionEventually = async (
 
 const findWaitCallStatus = async (threadId: string) => {
   const [part] = await global.testDataSource.query(
-    `SELECT part."toolOutput"->'result'->>'status' AS status FROM "${schema}"."agentMessagePart" part
-     JOIN "${schema}"."agentMessage" message ON message.id = part."messageId"
+    `SELECT part."toolOutput"->'result'->>'status' AS status FROM "${schema}"."inboxMessagePart" part
+     JOIN "${schema}"."inboxMessage" message ON message.id = part."messageId"
      WHERE message."threadId" = $1 AND part."toolName" IN ('wait_for_duration', 'wait_for_event')`,
     [threadId],
   );
@@ -125,14 +126,14 @@ const findWaiters = async (threadId: string) =>
   global.testDataSource.query(
     `SELECT id FROM core."pendingWakeUp"
      WHERE "ownerId" = $1 AND "ownerType" = $2 ORDER BY "createdAt"`,
-    [threadId, AGENT_CHAT_WAITING_RUN_OWNER_TYPE],
+    [threadId, INBOX_WAITING_RUN_OWNER_TYPE],
   );
 
 const findUserMessageTexts = async (threadId: string) =>
   (
     await global.testDataSource.query(
-      `SELECT part."textContent" AS text FROM "${schema}"."agentMessagePart" part
-       JOIN "${schema}"."agentMessage" message ON message.id = part."messageId"
+      `SELECT part."textContent" AS text FROM "${schema}"."inboxMessagePart" part
+       JOIN "${schema}"."inboxMessage" message ON message.id = part."messageId"
        WHERE message."threadId" = $1 AND message.role = 'user' AND part.type = 'text'
        ORDER BY message."createdAt"`,
       [threadId],
@@ -140,23 +141,48 @@ const findUserMessageTexts = async (threadId: string) =>
   ).map(({ text }: { text: string }) => text);
 
 const getStoredThread = async (threadId: string) => {
-  const [thread]: AgentChatThreadWorkspaceEntity[] =
+  const [thread]: InboxThreadWorkspaceEntity[] =
     await global.testDataSource.query(
-      `SELECT * FROM "${schema}"."agentChatThread" WHERE id = $1`,
+      `SELECT * FROM "${schema}"."inboxThread" WHERE id = $1`,
       [threadId],
     );
 
   return thread;
 };
 
+const giveThreadToMember = async (threadId: string): Promise<void> => {
+  await getAppProviderByClassName<WorkspaceOrmManager>(
+    'WorkspaceOrmManager',
+  ).executeTransactionInWorkspaceContext(
+    async (transactionScope) => {
+      await transactionScope.executeRawQuery(
+        `UPDATE "${schema}"."inboxThread" SET "workspaceMemberId" = $2
+         WHERE id = $1 AND "workspaceMemberId" IS NULL`,
+        [threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],
+      );
+
+      await getAppProviderByClassName<InboxThreadAccessService>(
+        'InboxThreadAccessService',
+      ).recomputeThreadsAccess({
+        workspaceId,
+        threadIds: [threadId],
+        participantIds: [],
+        transactionScope,
+      });
+    },
+    buildSystemAuthContext(workspaceId),
+    { lite: true },
+  );
+};
+
 const holdConversation = async (threadId: string): Promise<string> => {
   const streamId = randomUUID();
 
-  await getAppProviderByClassName<AgentChatStreamHeartbeatService>(
-    'AgentChatStreamHeartbeatService',
+  await getAppProviderByClassName<InboxStreamHeartbeatService>(
+    'InboxStreamHeartbeatService',
   ).markClaimed(streamId);
   await global.testDataSource.query(
-    `UPDATE "${schema}"."agentChatThread" SET "activeStreamId" = $2 WHERE id = $1`,
+    `UPDATE "${schema}"."inboxThread" SET "activeStreamId" = $2 WHERE id = $1`,
     [threadId, streamId],
   );
 
@@ -164,8 +190,8 @@ const holdConversation = async (threadId: string): Promise<string> => {
 };
 
 const releaseConversation = (threadId: string, streamId: string) =>
-  getAppProviderByClassName<AgentChatStreamRecoveryService>(
-    'AgentChatStreamRecoveryService',
+  getAppProviderByClassName<InboxStreamRecoveryService>(
+    'InboxStreamRecoveryService',
   ).release({ threadId, workspaceId, streamId, shouldFlush: true });
 
 describe('agent runs that wait (integration)', () => {
@@ -369,9 +395,8 @@ describe('agent runs that wait (integration)', () => {
       }),
       replyingResult,
     );
-    const queueService = getAppProviderByClassName<AgentChatQueueService>(
-      'AgentChatQueueService',
-    );
+    const queueService =
+      getAppProviderByClassName<InboxQueueService>('InboxQueueService');
 
     try {
       await runTrigger();
@@ -382,6 +407,7 @@ describe('agent runs that wait (integration)', () => {
       );
 
       context.registerThread(threadId);
+      await giveThreadToMember(threadId);
 
       const thread = await getStoredThread(threadId);
 
@@ -402,11 +428,10 @@ describe('agent runs that wait (integration)', () => {
           },
           thread,
           message: { text },
-          placement: AgentChatMemberMessagePlacement.QUEUED,
+          placement: InboxMemberMessagePlacement.QUEUED,
           assistantReplyContext: {
             isAssistantMentioned,
             isDirectAssistantChat: false,
-            isStructuredRequestContinuation: false,
           },
         });
 
@@ -466,7 +491,7 @@ describe('agent runs that wait (integration)', () => {
         });
 
       const removedStreamId = await queueMemberMessage({
-        text: 'Ada, disregard this cancelled queued message',
+        text: 'Marcel, disregard this cancelled queued message',
         isAssistantMentioned: true,
       });
 
@@ -489,7 +514,7 @@ describe('agent runs that wait (integration)', () => {
       ]);
 
       const allowedStreamId = await queueMemberMessage({
-        text: 'Ada, continue with this update',
+        text: 'Marcel, continue with this update',
         isAssistantMentioned: true,
       });
 
@@ -541,12 +566,11 @@ describe('agent runs that wait (integration)', () => {
         }),
         replyingResult,
       );
-      const queueService = getAppProviderByClassName<AgentChatQueueService>(
-        'AgentChatQueueService',
-      );
+      const queueService =
+        getAppProviderByClassName<InboxQueueService>('InboxQueueService');
       const continuationPolicy =
-        getAppProviderByClassName<AgentChatReplyContinuationPolicyService>(
-          'AgentChatReplyContinuationPolicyService',
+        getAppProviderByClassName<InboxReplyContinuationPolicyService>(
+          'InboxReplyContinuationPolicyService',
         );
 
       try {
@@ -558,6 +582,7 @@ describe('agent runs that wait (integration)', () => {
         );
 
         context.registerThread(threadId);
+        await giveThreadToMember(threadId);
 
         const thread = await getStoredThread(threadId);
 
@@ -568,12 +593,11 @@ describe('agent runs that wait (integration)', () => {
             workspaceMemberId: context.workspaceMemberId,
           },
           thread,
-          message: { text: 'Ada, continue with the approved update' },
-          placement: AgentChatMemberMessagePlacement.QUEUED,
+          message: { text: 'Marcel, continue with the approved update' },
+          placement: InboxMemberMessagePlacement.QUEUED,
           assistantReplyContext: {
             isAssistantMentioned: true,
             isDirectAssistantChat: false,
-            isStructuredRequestContinuation: false,
           },
         });
 
@@ -583,7 +607,7 @@ describe('agent runs that wait (integration)', () => {
             : AiChatAssistantMode.NEVER,
         });
 
-        const lateMessageText = 'A later update without mentioning Ada';
+        const lateMessageText = 'A later update without mentioning Marcel';
         const findAllowedQueuedMessageIds =
           continuationPolicy.findAllowedQueuedMessageIds.bind(
             continuationPolicy,
@@ -603,19 +627,18 @@ describe('agent runs that wait (integration)', () => {
               },
               thread,
               message: { text: lateMessageText },
-              placement: AgentChatMemberMessagePlacement.QUEUED,
+              placement: InboxMemberMessagePlacement.QUEUED,
               assistantReplyContext: {
                 isAssistantMentioned: false,
                 isDirectAssistantChat: false,
-                isStructuredRequestContinuation: false,
               },
             });
 
             return allowedMessageIds;
           });
 
-        await getAppProviderByClassName<AgentRunnerService>(
-          'AgentRunnerService',
+        await getAppProviderByClassName<AgentRunContinuationService>(
+          'AgentRunContinuationService',
         ).continue({ workspaceId, threadId, wakeUpId, outcome });
 
         await expectEventually(async () => {
@@ -640,7 +663,7 @@ describe('agent runs that wait (integration)', () => {
         );
 
         expect(continuedMessages).toContain(
-          'Ada, continue with the approved update',
+          'Marcel, continue with the approved update',
         );
         expect(continuedMessages).not.toContain(lateMessageText);
         expect(await findUserMessageTexts(threadId)).toContain(lateMessageText);
@@ -674,9 +697,8 @@ describe('agent runs that wait (integration)', () => {
           },
         }),
       );
-      const queueService = getAppProviderByClassName<AgentChatQueueService>(
-        'AgentChatQueueService',
-      );
+      const queueService =
+        getAppProviderByClassName<InboxQueueService>('InboxQueueService');
       const suspensionService =
         getAppProviderByClassName<AgentRunSuspensionService>(
           'AgentRunSuspensionService',
@@ -699,6 +721,7 @@ describe('agent runs that wait (integration)', () => {
         );
 
         context.registerThread(threadId);
+        await giveThreadToMember(threadId);
 
         const thread = await getStoredThread(threadId);
 
@@ -710,12 +733,11 @@ describe('agent runs that wait (integration)', () => {
             workspaceMemberId: context.workspaceMemberId,
           },
           thread,
-          message: { text: 'Ada, continue after this update' },
-          placement: AgentChatMemberMessagePlacement.QUEUED,
+          message: { text: 'Marcel, continue after this update' },
+          placement: InboxMemberMessagePlacement.QUEUED,
           assistantReplyContext: {
             isAssistantMentioned: true,
             isDirectAssistantChat: false,
-            isStructuredRequestContinuation: false,
           },
         });
         const executionContext =
@@ -733,7 +755,7 @@ describe('agent runs that wait (integration)', () => {
           agentId,
           createdBy: executionContext.turnCreatedBy,
           queuedMessageIds: [message.id],
-          senderUserWorkspaceId: null,
+          senderWorkspaceMemberId: null,
           senderApplicationId: null,
           messages: [],
         });
@@ -779,12 +801,12 @@ describe('agent runs that wait (integration)', () => {
           });
         }
 
-        await getAppProviderByClassName<AgentChatStreamHeartbeatService>(
-          'AgentChatStreamHeartbeatService',
+        await getAppProviderByClassName<InboxStreamHeartbeatService>(
+          'InboxStreamHeartbeatService',
         ).clear(streamId);
 
-        await getAppProviderByClassName<AgentRunnerService>(
-          'AgentRunnerService',
+        await getAppProviderByClassName<AgentRunContinuationService>(
+          'AgentRunContinuationService',
         ).continue({
           workspaceId,
           threadId,
@@ -823,8 +845,8 @@ describe('agent runs that wait (integration)', () => {
               .continuationCompletion,
           ).toBeUndefined();
 
-          await getAppProviderByClassName<AgentRunnerService>(
-            'AgentRunnerService',
+          await getAppProviderByClassName<AgentRunContinuationService>(
+            'AgentRunContinuationService',
           ).continue({
             workspaceId,
             threadId,
@@ -874,8 +896,10 @@ describe('agent runs that wait (integration)', () => {
     const runOnThread = await buildRunOnThread();
     const pendingWakeUpService =
       getAppProviderByClassName<PendingWakeUpService>('PendingWakeUpService');
-    const runner =
-      getAppProviderByClassName<AgentRunnerService>('AgentRunnerService');
+    const continuationService =
+      getAppProviderByClassName<AgentRunContinuationService>(
+        'AgentRunContinuationService',
+      );
     const settlementService =
       getAppProviderByClassName<AgentRunSettlementService>(
         'AgentRunSettlementService',
@@ -894,6 +918,7 @@ describe('agent runs that wait (integration)', () => {
       );
 
       context.registerThread(threadId);
+      await giveThreadToMember(threadId);
 
       const wakeUp = await pendingWakeUpService.find({ workspaceId, wakeUpId });
 
@@ -909,12 +934,11 @@ describe('agent runs that wait (integration)', () => {
           workspaceMemberId: context.workspaceMemberId,
         },
         thread,
-        message: { text: 'Ada, continue with this update' },
-        placement: AgentChatMemberMessagePlacement.QUEUED,
+        message: { text: 'Marcel, continue with this update' },
+        placement: InboxMemberMessagePlacement.QUEUED,
         assistantReplyContext: {
           isAssistantMentioned: true,
           isDirectAssistantChat: false,
-          isStructuredRequestContinuation: false,
         },
       });
 
@@ -951,7 +975,9 @@ describe('agent runs that wait (integration)', () => {
         outcome: { type: 'MESSAGE_RECEIVED' as const },
       };
 
-      await expect(runner.continue(continuation)).rejects.toBe(checkpointError);
+      await expect(continuationService.continue(continuation)).rejects.toBe(
+        checkpointError,
+      );
       expect(await findTurnStatuses(threadId)).toEqual([
         'completed',
         'completed',
@@ -988,7 +1014,9 @@ describe('agent runs that wait (integration)', () => {
         .spyOn(pendingWakeUpService, 'claim')
         .mockRejectedValueOnce(claimError);
 
-      await expect(runner.continue(continuation)).rejects.toBe(claimError);
+      await expect(continuationService.continue(continuation)).rejects.toBe(
+        claimError,
+      );
       expect(
         await settlementService.waitFor({
           runId: waitingRun.runId,
@@ -1000,7 +1028,7 @@ describe('agent runs that wait (integration)', () => {
         error: null,
       });
 
-      await runner.continue({
+      await continuationService.continue({
         ...continuation,
         outcome: { type: 'TIME_ELAPSED' },
       });
@@ -1332,8 +1360,8 @@ describe('agent runs that wait (integration)', () => {
     expect(secondWakeUpId).not.toBe(firstWakeUpId);
     expect(await findTurnStatuses(threadId)).toEqual(['completed']);
 
-    await getAppProviderByClassName<AgentChatStreamHeartbeatService>(
-      'AgentChatStreamHeartbeatService',
+    await getAppProviderByClassName<InboxStreamHeartbeatService>(
+      'InboxStreamHeartbeatService',
     ).clear(streamId);
     await resolver.resolve({ workspaceId, wakeUpId: secondWakeUpId });
 
@@ -1370,8 +1398,8 @@ describe('agent runs that wait (integration)', () => {
         `UPDATE "${schema}"."agentTurn" SET status = 'running', "endedAt" = NULL WHERE id = $1`,
         [runId],
       );
-      await getAppProviderByClassName<AgentChatStreamHeartbeatService>(
-        'AgentChatStreamHeartbeatService',
+      await getAppProviderByClassName<InboxStreamHeartbeatService>(
+        'InboxStreamHeartbeatService',
       ).clear(await holdConversation(threadId));
 
       await aiQueue.add(RUN_AGENT_JOB_NAME, runJobData, runJobOptions);
@@ -1392,7 +1420,8 @@ describe('agent runs that wait (integration)', () => {
       ]);
       expect(runTurn).toHaveBeenCalledTimes(1);
     } finally {
-      await destroyAgentChatThread({ threadId });
+      await giveThreadToMember(threadId);
+      await destroyInboxThread({ threadId });
     }
   });
 
@@ -1427,16 +1456,16 @@ describe('agent runs that wait (integration)', () => {
     const enqueueChatReply = jest
       .spyOn(chatQueue, 'add')
       .mockImplementation(((jobName, data, options) =>
-        jobName === FLUSH_QUEUED_AGENT_CHAT_MESSAGES_JOB_NAME
+        jobName === FLUSH_QUEUED_INBOX_MESSAGES_JOB_NAME
           ? enqueueChatJob(jobName, data, options)
           : Promise.resolve()) as typeof chatQueue.add);
     const findChatReply = (messageId: string) =>
       enqueueChatReply.mock.calls
-        .map(([, data]) => data as Partial<StreamAgentChatJobData>)
+        .map(([, data]) => data as Partial<StreamInboxJobData>)
         .find((data) => data.messageId === messageId);
 
-    await getAppProviderByClassName<AgentChatThreadService>(
-      'AgentChatThreadService',
+    await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
     ).createThread({
       workspaceId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -1502,30 +1531,7 @@ describe('agent runs that wait (integration)', () => {
         'From the app',
       ]);
     } finally {
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
-  });
-
-  it('runs a delayed copy the previous release parked in Redis only when no release woke it', async () => {
-    const threadId = randomUUID();
-    const parkId = randomUUID();
-    const waitingRunService =
-      getAppProviderByClassName<AgentChatWaitingRunService>(
-        'AgentChatWaitingRunService',
-      );
-
-    await getAppProviderByClassName<RedisClientService>('RedisClientService')
-      .getClient()
-      .hset(`agent-chat-parked-runs:${threadId}`, parkId, '{}');
-
-    expect(
-      await waitingRunService.shouldRunLegacyParkedCopy({ threadId, parkId }),
-    ).toBe(true);
-    expect(
-      await waitingRunService.shouldRunLegacyParkedCopy({ threadId, parkId }),
-    ).toBe(false);
-    expect(
-      await waitingRunService.shouldRunLegacyParkedCopy({ threadId }),
-    ).toBe(true);
   });
 });

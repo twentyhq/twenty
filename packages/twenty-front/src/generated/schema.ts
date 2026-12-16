@@ -27,6 +27,7 @@ export type AnswerToolCallResult = {
 
 export enum CalendarChannelVisibility {
   METADATA = 'METADATA',
+  NONE = 'NONE',
   SHARE_EVERYTHING = 'SHARE_EVERYTHING'
 }
 
@@ -70,13 +71,12 @@ export type CoreWorkflowDto = {
   canChangeVisibility: Scalars['Boolean']['output'];
   createdAt: Scalars['String']['output'];
   id: Scalars['UUID']['output'];
+  isPrivate: Scalars['Boolean']['output'];
   isSystem: Scalars['Boolean']['output'];
   lastPublishedCoreWorkflowVersionId?: Maybe<Scalars['UUID']['output']>;
-  lastPublishedVersionId?: Maybe<Scalars['UUID']['output']>;
   name?: Maybe<Scalars['String']['output']>;
   statuses: Array<CoreWorkflowStatus>;
   updatedAt: Scalars['String']['output'];
-  visibility: WorkflowVisibility;
   workspaceWorkflowId?: Maybe<Scalars['UUID']['output']>;
 };
 
@@ -127,6 +127,7 @@ export enum CoreWorkflowFilterOperand {
   IS = 'IS',
   IS_AFTER = 'IS_AFTER',
   IS_BEFORE = 'IS_BEFORE',
+  IS_BETWEEN = 'IS_BETWEEN',
   IS_EMPTY = 'IS_EMPTY',
   IS_IN_FUTURE = 'IS_IN_FUTURE',
   IS_IN_PAST = 'IS_IN_PAST',
@@ -187,7 +188,6 @@ export enum CoreWorkflowRunStatus {
   COMPLETED = 'COMPLETED',
   ENQUEUED = 'ENQUEUED',
   FAILED = 'FAILED',
-  NOT_STARTED = 'NOT_STARTED',
   RUNNING = 'RUNNING',
   STOPPED = 'STOPPED',
   STOPPING = 'STOPPING'
@@ -220,7 +220,6 @@ export type CoreWorkflowVersionDto = {
   trigger?: Maybe<Scalars['JSON']['output']>;
   updatedAt: Scalars['String']['output'];
   workspaceWorkflowId?: Maybe<Scalars['UUID']['output']>;
-  workspaceWorkflowVersionId?: Maybe<Scalars['UUID']['output']>;
 };
 
 export enum CoreWorkflowVersionStatus {
@@ -242,8 +241,8 @@ export type CoreWorkflowsWithCurrentVersionsInput = {
 };
 
 export type CreateCoreWorkflowInput = {
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
-  visibility?: InputMaybe<WorkflowVisibility>;
 };
 
 export type CreateCoreWorkflowVersionEdgeInput = {
@@ -453,6 +452,7 @@ export enum MessageChannelType {
 
 export enum MessageChannelVisibility {
   METADATA = 'METADATA',
+  NONE = 'NONE',
   SHARE_EVERYTHING = 'SHARE_EVERYTHING',
   SUBJECT = 'SUBJECT'
 }
@@ -481,12 +481,12 @@ export type Mutation = {
   stopWorkflowRun: WorkflowRun;
   submitFormStep: Scalars['Boolean']['output'];
   testHttpRequest: TestHttpRequest;
+  testMcpToolStep: TestMcpToolStep;
   testWorkflowCodeStep: LogicFunctionExecutionResult;
   updateCoreWorkflow?: Maybe<CoreWorkflowDto>;
   updateCoreWorkflowVersionPositions: Scalars['Boolean']['output'];
   updateCoreWorkflowVersionStep: WorkflowAction;
   updateCoreWorkflowVersionTrigger: WorkflowVersionTrigger;
-  updateCoreWorkflowVisibility?: Maybe<CoreWorkflowDto>;
   updateWorkflowRunStep: WorkflowAction;
 };
 
@@ -596,6 +596,11 @@ export type MutationTestHttpRequestArgs = {
 };
 
 
+export type MutationTestMcpToolStepArgs = {
+  input: TestMcpToolStepInput;
+};
+
+
 export type MutationTestWorkflowCodeStepArgs = {
   input: TestWorkflowCodeStepInput;
 };
@@ -621,11 +626,6 @@ export type MutationUpdateCoreWorkflowVersionTriggerArgs = {
 };
 
 
-export type MutationUpdateCoreWorkflowVisibilityArgs = {
-  input: UpdateCoreWorkflowVisibilityInput;
-};
-
-
 export type MutationUpdateWorkflowRunStepArgs = {
   input: UpdateWorkflowRunStepInput;
 };
@@ -645,7 +645,6 @@ export type Query = {
   coreWorkflow?: Maybe<CoreWorkflowDto>;
   coreWorkflowById?: Maybe<CoreWorkflowDto>;
   coreWorkflowRunInsights?: Maybe<CoreWorkflowRunInsights>;
-  coreWorkflowVersion?: Maybe<CoreWorkflowVersionDto>;
   coreWorkflowVersionById?: Maybe<CoreWorkflowVersionDto>;
   coreWorkflowVersions: Array<CoreWorkflowVersionDto>;
   coreWorkflowVersionsByCoreWorkflowId: Array<CoreWorkflowVersionDto>;
@@ -661,6 +660,7 @@ export type Query = {
   getTimelineCalendarEventsFromOpportunityId: TimelineCalendarEventsWithTotal;
   /** @deprecated Use getTimelineCalendarEventsFromObjectRecord instead */
   getTimelineCalendarEventsFromPersonId: TimelineCalendarEventsWithTotal;
+  getTimelineThreadChannelsFromObjectRecord: Array<TimelineThreadChannel>;
   /** @deprecated Use getTimelineThreadsFromObjectRecord instead */
   getTimelineThreadsFromCompanyId: TimelineThreadsWithTotal;
   getTimelineThreadsFromObjectRecord: TimelineThreadsWithTotal;
@@ -690,11 +690,6 @@ export type QueryCoreWorkflowByIdArgs = {
 export type QueryCoreWorkflowRunInsightsArgs = {
   coreWorkflowId: Scalars['UUID']['input'];
   timeZone: Scalars['String']['input'];
-};
-
-
-export type QueryCoreWorkflowVersionArgs = {
-  workspaceWorkflowVersionId: Scalars['UUID']['input'];
 };
 
 
@@ -761,6 +756,12 @@ export type QueryGetTimelineCalendarEventsFromPersonIdArgs = {
 };
 
 
+export type QueryGetTimelineThreadChannelsFromObjectRecordArgs = {
+  objectNameSingular: Scalars['String']['input'];
+  recordId: Scalars['UUID']['input'];
+};
+
+
 export type QueryGetTimelineThreadsFromCompanyIdArgs = {
   companyId: Scalars['UUID']['input'];
   page: Scalars['Int']['input'];
@@ -769,6 +770,7 @@ export type QueryGetTimelineThreadsFromCompanyIdArgs = {
 
 
 export type QueryGetTimelineThreadsFromObjectRecordArgs = {
+  channel?: InputMaybe<TimelineThreadChannelFilterInput>;
   objectNameSingular: Scalars['String']['input'];
   page: Scalars['Int']['input'];
   pageSize: Scalars['Int']['input'];
@@ -904,6 +906,24 @@ export type TestHttpRequestInput = {
   url: Scalars['String']['input'];
 };
 
+export type TestMcpToolStep = {
+  __typename?: 'TestMcpToolStep';
+  error?: Maybe<Scalars['String']['output']>;
+  /** What the tool returned, saved as the step output sample */
+  result?: Maybe<Scalars['JSON']['output']>;
+  success: Scalars['Boolean']['output'];
+};
+
+export type TestMcpToolStepInput = {
+  /** Must be true to run a tool that may change data, after the author confirmed it */
+  isDestructiveToolConfirmed?: InputMaybe<Scalars['Boolean']['input']>;
+  mcpServerId: Scalars['UUID']['input'];
+  /** Tool arguments with workflow variables already replaced */
+  toolArguments?: InputMaybe<Scalars['JSON']['input']>;
+  toolName: Scalars['String']['input'];
+  workflowVersionId: Scalars['UUID']['input'];
+};
+
 export type TestWorkflowCodeStepInput = {
   /** TypeScript source of the code step */
   code: Scalars['String']['input'];
@@ -985,6 +1005,12 @@ export type TimelineThreadChannel = {
   type: MessageChannelType;
 };
 
+export type TimelineThreadChannelFilterInput = {
+  applicationId?: InputMaybe<Scalars['UUID']['input']>;
+  provider: Scalars['String']['input'];
+  type: MessageChannelType;
+};
+
 export type TimelineThreadParticipant = {
   __typename?: 'TimelineThreadParticipant';
   avatarUrl: Scalars['String']['output'];
@@ -1022,7 +1048,8 @@ export type UuidFilter = {
 
 export type UpdateCoreWorkflowInput = {
   coreWorkflowId: Scalars['UUID']['input'];
-  name: Scalars['String']['input'];
+  isPrivate?: InputMaybe<Scalars['Boolean']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateCoreWorkflowVersionPositionsInput = {
@@ -1044,11 +1071,6 @@ export type UpdateCoreWorkflowVersionTriggerInput = {
   coreWorkflowVersionId: Scalars['UUID']['input'];
   /** Trigger to update in JSON format */
   trigger: Scalars['JSON']['input'];
-};
-
-export type UpdateCoreWorkflowVisibilityInput = {
-  coreWorkflowId: Scalars['UUID']['input'];
-  visibility: WorkflowVisibility;
 };
 
 export type UpdateWorkflowRunStepInput = {
@@ -1086,6 +1108,7 @@ export enum WorkflowActionType {
   IF_ELSE = 'IF_ELSE',
   ITERATOR = 'ITERATOR',
   LOGIC_FUNCTION = 'LOGIC_FUNCTION',
+  MCP_TOOL = 'MCP_TOOL',
   PICK_RECORD = 'PICK_RECORD',
   SEND_CHAT_MESSAGE = 'SEND_CHAT_MESSAGE',
   SEND_EMAIL = 'SEND_EMAIL',
@@ -1105,7 +1128,6 @@ export enum WorkflowRunStatusEnum {
   COMPLETED = 'COMPLETED',
   ENQUEUED = 'ENQUEUED',
   FAILED = 'FAILED',
-  NOT_STARTED = 'NOT_STARTED',
   RUNNING = 'RUNNING',
   STOPPED = 'STOPPED',
   STOPPING = 'STOPPING'
@@ -1139,8 +1161,3 @@ export type WorkflowVersionTrigger = {
   __typename?: 'WorkflowVersionTrigger';
   trigger?: Maybe<Scalars['JSON']['output']>;
 };
-
-export enum WorkflowVisibility {
-  PRIVATE = 'PRIVATE',
-  WORKSPACE = 'WORKSPACE'
-}

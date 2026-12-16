@@ -1,10 +1,12 @@
 import { StrictMode } from 'react';
 import { Outlet } from 'react-router-dom';
 
-import { AgentChatProvider } from '@/ai/components/AgentChatProvider';
+import { AiChatProvider } from '@/ai-chat/instance/components/AiChatProvider';
 import { TrackPageViewEffect } from '@/analytics/components/TrackPageViewEffect';
 import { SharedAppProviders } from '@/app/components/SharedAppProviders';
+import { InboxEffects } from '@/inbox/components/InboxEffects';
 import { WorkspaceAppPageTitle } from '@/app/components/WorkspaceAppPageTitle';
+import { CORE_RECORD_REFERENCE_FIELDS } from '@/app/constants/CoreRecordReferenceFields';
 import { GotoHotkeysEffectsProvider } from '@/app/effect-components/GotoHotkeysEffectsProvider';
 import { InitializeQueryParamStateEffect } from '@/app/effect-components/InitializeQueryParamStateEffect';
 import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
@@ -20,10 +22,10 @@ import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainCo
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { ErrorMessageEffect } from '@/error-handler/components/ErrorMessageEffect';
 import { PromiseRejectionEffect } from '@/error-handler/components/PromiseRejectionEffect';
+import { FrontComponentRendererPreloadEffect } from '@/front-components/components/FrontComponentRendererPreloadEffect';
 import { IsMinimalMetadataReadyEffect } from '@/metadata-store/effect-components/IsMinimalMetadataReadyEffect';
 import { MinimalMetadataLoadEffect } from '@/metadata-store/effect-components/MinimalMetadataLoadEffect';
 import { UserMetadataProviderInitialEffect } from '@/metadata-store/effect-components/UserMetadataProviderInitialEffect';
-import { WORKFLOW_RUN_CORE_RECORD_REFERENCE_FIELDS } from '@/object-core/workflows/constants/WorkflowRunCoreRecordReferenceFields';
 import { ApolloCoreProvider } from '@/object-metadata/components/ApolloCoreProvider';
 import { CoreRecordReferenceFieldsContext } from '@/object-record/record-field/ui/contexts/CoreRecordReferenceFieldsContext';
 import { RecordCreationFormProvider } from '@/object-record/record-form/components/RecordCreationFormProvider';
@@ -39,7 +41,7 @@ import { AppToaster } from '@/ui/feedback/toast/components/AppToaster';
 import { GlobalFilePreviewModal } from '@/ui/field/display/components/GlobalFilePreviewModal';
 import { UserThemeProviderEffect } from '@/workspace-member/effect-components/UserThemeProviderEffect';
 import { UserUiScaleProviderEffect } from '@/workspace-member/effect-components/UserUiScaleProviderEffect';
-import { PageFavicon } from '@/app/components/PageFavicon';
+import { WorkspaceAppPageFavicon } from '@/app/components/WorkspaceAppPageFavicon';
 import { UserContextProvider } from '@/users/components/UserContextProvider';
 import { WorkspaceProviderEffect } from '@/workspace/components/WorkspaceProviderEffect';
 
@@ -49,6 +51,7 @@ export const WorkspaceAppProviders = () => {
       <UserMetadataProviderInitialEffect />
       <MinimalMetadataLoadEffect />
       <IsMinimalMetadataReadyEffect />
+      <FrontComponentRendererPreloadEffect />
       <WorkspaceProviderEffect />
       <CaptchaProvider>
         <UserContextProvider>
@@ -65,7 +68,8 @@ export const WorkspaceAppProviders = () => {
                   >
                     <AppToaster />
                     <ErrorMessageEffect />
-                    <AgentChatProvider>
+                    <AiChatProvider>
+                      <InboxEffects />
                       <DialogComponentInstanceContext.Provider
                         value={{ instanceId: 'dialog-manager' }}
                       >
@@ -75,9 +79,9 @@ export const WorkspaceAppProviders = () => {
                             <EndTrialAfterPaymentMethodGater />
                             <GotoHotkeysEffectsProvider />
                             <WorkspaceAppPageTitle />
-                            <PageFavicon />
+                            <WorkspaceAppPageFavicon />
                             <CoreRecordReferenceFieldsContext.Provider
-                              value={WORKFLOW_RUN_CORE_RECORD_REFERENCE_FIELDS}
+                              value={CORE_RECORD_REFERENCE_FIELDS}
                             >
                               <RecordCreationFormProvider>
                                 <RecordUpdateFormProvider>
@@ -91,7 +95,7 @@ export const WorkspaceAppProviders = () => {
                           </StrictMode>
                         </DialogManager>
                       </DialogComponentInstanceContext.Provider>
-                    </AgentChatProvider>
+                    </AiChatProvider>
                   </ContextStoreComponentInstanceContext.Provider>
                   <SupportChatEffect />
                   <InitializeQueryParamStateEffect />

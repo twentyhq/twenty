@@ -1,4 +1,4 @@
-import { LOAD_SKILL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools';
+import { LOAD_SKILL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
 
 export const buildSkillCatalogSection = (skillCatalog: FlatSkill[]): string => {

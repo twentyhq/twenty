@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ShortcutReference from '/snippets/ui/generated/typography/shortcut.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 استورد `Shortcut` و`formatShortcut` من `twenty-ui/primitives/typography`. يشترك كلاهما في النموذج والرموز والفواصل نفسها. سجّل الاختصارات في تطبيقك. يقوم `Shortcut` بتنسيق التلميح فقط؛ ولا يسجل إجراءات لوحة المفاتيح. تستهدف السمات الأصلية ومعالجات الأحداث والأنماط وأسماء الفئات والمراجع عنصر span الخارجي الخاص به. `ShortcutProps` و`ShortcutFormatOptions` نوعان عامان.
 
 <StoryEmbed storyId="ui-typography-shortcut--display" title="عروض الاختصارات" height={90} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Shortcut } from 'twenty-ui/primitives/typography';
@@ -22,7 +22,7 @@ import { Shortcut } from 'twenty-ui/primitives/typography';
 export const SearchShortcut = () => <Shortcut shortcut={['Mod', 'K']} />;
 ```
 
-## التركيبات والتسلسلات
+## التركيبات والتسلسلات {#combinations-and-sequences}
 
 ```tsx
 import { Shortcut, formatShortcut } from 'twenty-ui/primitives/typography';
@@ -55,13 +55,13 @@ const hint = formatShortcut({
 
 تحتوي رموز المفاتيح على أسماء مقروءة ومتاحة. استخدم `accessibleKeyLabels` لترجمة أسماء المفاتيح الفردية في مخرجات قارئ الشاشة. وفّر `aria-label` أو `aria-labelledby` اسمًا مترجمًا للاختصار بأكمله، أو `aria-hidden` لتلميح زخرفي. تحتفظ الأزرار بأسماء إجراءاتها وتخفي تلميحاتها الزخرفية على الأجهزة المحمولة. تُبقي صفوف القوائم والقوائم المنسدلة تلميحاتها مرئية.
 
-## المظهر
+## المظهر {#appearance}
 
 استخدم `keys` لأغطية المفاتيح الفردية، و`text` لتلميح مضمن، أو `button` للتلميح المضغوط داخل إجراء. تغيّر هذه المتغيرات العرض فقط.
 
 <StoryEmbed storyId="ui-typography-shortcut--catalog" title="متغيرات مظهر الاختصار" height={160} />
 
-## الترحيل
+## الترحيل {#migration}
 
 | الخاصية السابقة                         | البديل                                                   |
 | --------------------------------------- | -------------------------------------------------------- |
@@ -72,7 +72,7 @@ const hint = formatShortcut({
 
 تحتاج المصفوفات المسطحة المخزنة التي تمثل ضغطات مفاتيح متعاقبة إلى تداخل قبل تمريرها إلى `shortcut`: `hotKeys.map((key) => [key])`. يمكن تمرير المصفوفات التي تمثل مفاتيح متزامنة مباشرةً. تظل سلاسل المفاتيح رموزًا حرفية، لذا تحتوي `['Mod', '+']` على مفتاح زائد وتحتوي `['Space']` على مفتاح Space؛ ولا يلزم تحليل سلسلة الاختصار.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <ShortcutReference />
 

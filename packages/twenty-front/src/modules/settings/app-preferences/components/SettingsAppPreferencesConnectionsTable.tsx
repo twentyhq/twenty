@@ -1,6 +1,6 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { SettingsAppPreferencesConnectionRowDropdownMenu } from '@/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu';
-import { SettingsApplicationConnectionName } from '@/settings/applications/components/SettingsApplicationConnectionName';
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SettingsApplicationConnectionStatus } from '@/settings/applications/components/SettingsApplicationConnectionStatus';
 import { SettingsApplicationConnectionTableRows } from '@/settings/applications/components/SettingsApplicationConnectionTableRows';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
@@ -15,7 +15,8 @@ const CONNECTION_TABLE_ROW_GRID_TEMPLATE_COLUMNS = `minmax(0, 1fr) auto ${themeC
 
 type SettingsAppPreferencesConnectionsTableProps = {
   applicationId: string;
-  providerName: string;
+  connectionProviderName: string;
+  connectionProviderType: string;
   connections: ConnectedAccount[];
   canStartAuthorization: boolean;
   isLoading: boolean;
@@ -24,7 +25,8 @@ type SettingsAppPreferencesConnectionsTableProps = {
 
 export const SettingsAppPreferencesConnectionsTable = ({
   applicationId,
-  providerName,
+  connectionProviderName,
+  connectionProviderType,
   connections,
   canStartAuthorization,
   isLoading,
@@ -58,7 +60,7 @@ export const SettingsAppPreferencesConnectionsTable = ({
               textOverflow="ellipsis"
               whiteSpace="nowrap"
             >
-              <SettingsApplicationConnectionName connection={connection} />
+              <SettingsConnectedAccountName connectedAccount={connection} />
             </TableCell>
             <TableCell whiteSpace="nowrap">
               <SettingsApplicationConnectionStatus connection={connection} />
@@ -66,7 +68,8 @@ export const SettingsAppPreferencesConnectionsTable = ({
             <TableCell align="right">
               <SettingsAppPreferencesConnectionRowDropdownMenu
                 applicationId={applicationId}
-                providerName={providerName}
+                connectionProviderName={connectionProviderName}
+                connectionProviderType={connectionProviderType}
                 connection={connection}
                 canStartAuthorization={canStartAuthorization}
                 reconnectRedirectLocation={reconnectRedirectLocation}

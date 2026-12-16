@@ -1,5 +1,6 @@
 import '@/testing/setupServerRenderingGlobals';
 
+import { FRONT_COMPONENT_HOST_UI_CLASS_NAME } from '@/constants/FrontComponentHostUiClassName';
 import { HostIframeElement } from '@/host/components/HostIframeElement';
 import { FrontComponentIframeHostContext } from '@/host/elements/contexts/FrontComponentIframeHostContext';
 import { type FrontComponentIframeHostProps } from '@/host/elements/types/FrontComponentIframeHostProps';
@@ -63,6 +64,25 @@ describe('HostIframeElement', () => {
     );
     expect(TrustedIframeHost.mock.calls[0]?.[0].iframeProps).not.toHaveProperty(
       'SRCDOC',
+    );
+  });
+
+  it('gives the trusted host the class that keeps its controls out of the worker', () => {
+    const TrustedIframeHost = jest.fn(
+      (_props: FrontComponentIframeHostProps) => <div>Managed iframe</div>,
+    );
+
+    renderToStaticMarkup(
+      <FrontComponentIframeHostContext.Provider value={TrustedIframeHost}>
+        <HostIframeElement
+          src="https://phone.example.com"
+          allow="microphone *"
+        />
+      </FrontComponentIframeHostContext.Provider>,
+    );
+
+    expect(TrustedIframeHost.mock.calls[0]?.[0].hostUiClassName).toBe(
+      FRONT_COMPONENT_HOST_UI_CLASS_NAME,
     );
   });
 

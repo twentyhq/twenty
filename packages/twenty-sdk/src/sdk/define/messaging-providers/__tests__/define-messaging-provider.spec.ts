@@ -12,6 +12,11 @@ const baseValidConfig = {
   sendMessageLogicFunction: {
     universalIdentifier: '6b1f0a52-4d8e-4c4e-9b0a-2f5d8a7c1e03',
   },
+  markThreadAsReadLogicFunction: {
+    universalIdentifier: '6b1f0a52-4d8e-4c4e-9b0a-2f5d8a7c1e05',
+  },
+  startConversationLogicFunctionUniversalIdentifier:
+    '6b1f0a52-4d8e-4c4e-9b0a-2f5d8a7c1e04',
 };
 
 describe('defineMessagingProvider', () => {
@@ -23,8 +28,13 @@ describe('defineMessagingProvider', () => {
   });
 
   it('accepts a provider that only ingests', () => {
-    const { sendMessageLogicFunction: _, ...ingestOnlyConfig } =
-      baseValidConfig;
+    const {
+      sendMessageLogicFunction: _sendMessageLogicFunction,
+      markThreadAsReadLogicFunction: _markThreadAsReadLogicFunction,
+      startConversationLogicFunctionUniversalIdentifier:
+        _startConversationLogicFunctionUniversalIdentifier,
+      ...ingestOnlyConfig
+    } = baseValidConfig;
 
     expect(defineMessagingProvider(ingestOnlyConfig).success).toBe(true);
   });
@@ -43,9 +53,11 @@ describe('defineMessagingProvider', () => {
       ...baseValidConfig,
       connectionProvider: { universalIdentifier: 'unipile' },
       sendMessageLogicFunction: { universalIdentifier: 'send-message' },
+      markThreadAsReadLogicFunction: { universalIdentifier: 'mark-as-read' },
+      startConversationLogicFunctionUniversalIdentifier: 'start-conversation',
     });
 
-    expect(result.errors).toHaveLength(2);
+    expect(result.errors).toHaveLength(4);
   });
 
   it('accepts a chat conversation style', () => {
@@ -63,5 +75,49 @@ describe('defineMessagingProvider', () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it('accepts references written as universal identifiers', () => {
+    const result = defineMessagingProvider({
+      universalIdentifier: baseValidConfig.universalIdentifier,
+      name: baseValidConfig.name,
+      displayName: baseValidConfig.displayName,
+      connectionProviderUniversalIdentifier:
+        '6b1f0a52-4d8e-4c4e-9b0a-2f5d8a7c1e02',
+      sendMessageLogicFunctionUniversalIdentifier:
+        '6b1f0a52-4d8e-4c4e-9b0a-2f5d8a7c1e03',
+    });
+
+    expect(result.errors).toEqual([]);
+  });
+
+  it('requires a connection provider in either spelling', () => {
+    const result = defineMessagingProvider({
+      universalIdentifier: baseValidConfig.universalIdentifier,
+      name: baseValidConfig.name,
+      displayName: baseValidConfig.displayName,
+    });
+
+    expect(result.errors).toEqual([
+      'Messaging provider must declare the connectionProviderUniversalIdentifier it uses',
+    ]);
+  });
+
+  it('returns both spellings so a manifest built by an older CLI still reads on older servers', () => {
+    const result = defineMessagingProvider({
+      universalIdentifier: baseValidConfig.universalIdentifier,
+      name: baseValidConfig.name,
+      displayName: baseValidConfig.displayName,
+      connectionProviderUniversalIdentifier:
+        '6b1f0a52-4d8e-4c4e-9b0a-2f5d8a7c1e02',
+    });
+
+    expect(result.config).toMatchObject({
+      connectionProviderUniversalIdentifier:
+        '6b1f0a52-4d8e-4c4e-9b0a-2f5d8a7c1e02',
+      connectionProvider: {
+        universalIdentifier: '6b1f0a52-4d8e-4c4e-9b0a-2f5d8a7c1e02',
+      },
+    });
   });
 });

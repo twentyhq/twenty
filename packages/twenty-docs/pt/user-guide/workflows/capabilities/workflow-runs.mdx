@@ -3,25 +3,25 @@ title: Execuções de Workflow
 description: Monitore e gerencie as execuções de fluxos de trabalho.
 ---
 
-## Sobre Execuções
+## Sobre Execuções {#about-runs}
 
 Uma **Execução** é um registro de uma execução de fluxo de trabalho. Sempre que um fluxo de trabalho é acionado — seja por um evento de registro, agendamento, ação manual ou webhook — uma nova execução é criada.
 
-## Visualizando Execuções
+## Visualizando Execuções {#viewing-runs}
 
-### No Editor de Fluxo de Trabalho
+### No Editor de Fluxo de Trabalho {#from-the-workflow-editor}
 
 1. Abra o fluxo de trabalho que você deseja monitorar
 2. Clique no painel **Execuções** no lado direito
 3. Veja uma lista de execuções recentes com seus status
 
-### Na Visualização de Execuções de Fluxo de Trabalho
+### Na Visualização de Execuções de Fluxo de Trabalho {#from-the-workflow-runs-view}
 
 1. Vá para **Execuções de Fluxo de Trabalho** na barra lateral
 2. Veja execuções em todos os fluxos de trabalho
 3. Filtre por status, fluxo de trabalho ou data
 
-## Status das Execuções
+## Status das Execuções {#run-statuses}
 
 | Estado         | Descrição                                                                                                  |
 | -------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -30,7 +30,7 @@ Uma **Execução** é um registro de uma execução de fluxo de trabalho. Sempre
 | **Falhou**     | O fluxo de trabalho encontrou um erro e foi interrompido                                                   |
 | **Aguardando** | O fluxo de trabalho está em pausa (por exemplo, aguardando uma ação de Atraso ou o envio de um Formulário) |
 
-## Detalhes da Execução
+## Detalhes da Execução {#run-details}
 
 Clique em qualquer execução para ver:
 
@@ -41,7 +41,7 @@ Clique em qualquer execução para ver:
 * **Saídas das etapas**: Dados retornados por cada etapa
 * **Mensagens de erro**: Se a execução falhou, o que deu errado
 
-## Execução passo a passo
+## Execução passo a passo {#step-by-step-execution}
 
 Cada execução mostra o progresso ao longo do seu fluxo de trabalho:
 
@@ -50,7 +50,7 @@ Cada execução mostra o progresso ao longo do seu fluxo de trabalho:
 3. Veja os dados passados entre as etapas
 4. Depure problemas examinando as entradas e saídas das etapas
 
-## Tratamento de Erros
+## Tratamento de Erros {#error-handling}
 
 Quando uma execução falha:
 
@@ -65,7 +65,7 @@ Problemas comuns:
 * Erros de API externa
 * Problemas de permissão
 
-## Reexecutando fluxos de trabalho
+## Reexecutando fluxos de trabalho {#re-running-workflows}
 
 Se uma execução falhar, você pode:
 
@@ -73,20 +73,20 @@ Se uma execução falhar, você pode:
 * Para fluxos de trabalho manuais, acione novamente com os mesmos dados ou dados atualizados
 * Revise a lógica do fluxo de trabalho para evitar falhas futuras
 
-## Dicas de desempenho
+## Dicas de desempenho {#performance-tips}
 
-### Gerenciando o histórico de execuções
+### Gerenciando o histórico de execuções {#managing-run-history}
 
 * As execuções são mantidas para referência histórica
 * Execuções muito antigas podem ser arquivadas automaticamente
 * Exporte os dados da execução se precisar manter registros
 
-### Melhores práticas de monitoramento
+### Melhores práticas de monitoramento {#monitoring-best-practices}
 
 * Verifique as execuções regularmente após ativar novos fluxos de trabalho
 * Revise as execuções com falha para identificar padrões
 
-## Relacionados
+## Relacionados {#related}
 
 * [Gatilhos de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-triggers)
 * [Ações de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-actions)

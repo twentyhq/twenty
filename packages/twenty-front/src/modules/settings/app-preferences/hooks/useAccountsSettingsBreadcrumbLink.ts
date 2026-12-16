@@ -1,29 +1,17 @@
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { type BreadcrumbProps } from '@/ui/navigation/bread-crumb/types/BreadcrumbProps';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type AccountsSettingsBreadcrumbLink = BreadcrumbProps['links'][number];
 
-export const useAccountsSettingsBreadcrumbLink = (
-  legacyAccountsLabel: AccountsSettingsBreadcrumbLink['children'],
-): AccountsSettingsBreadcrumbLink => {
-  const { t } = useLingui();
-  const isAppPreferencesEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_APP_PREFERENCES_ENABLED,
-  );
+export const useAccountsSettingsBreadcrumbLink =
+  (): AccountsSettingsBreadcrumbLink => {
+    const { t } = useLingui();
 
-  if (isAppPreferencesEnabled) {
     return {
-      children: t`Apps preferences`,
+      children: t(SETTINGS_APP_PREFERENCES_PAGE.label),
       href: getSettingsPath(SettingsPath.AppPreferences),
     };
-  }
-
-  return {
-    children: legacyAccountsLabel,
-    href: getSettingsPath(SettingsPath.Accounts),
   };
-};

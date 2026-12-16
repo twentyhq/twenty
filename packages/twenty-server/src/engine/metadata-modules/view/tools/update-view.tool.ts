@@ -17,6 +17,7 @@ const updateViewInputSchema = z.object({
 
 @DefineTool({
   name: 'update_view',
+  isDestructive: true,
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY,
   description: 'Update an existing view. You can change the name and icon.',
@@ -33,11 +34,11 @@ export class UpdateViewTool extends BaseTool<typeof updateViewInputSchema> {
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof updateViewInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableViewOrThrow({
       viewId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const view = await this.viewService.updateOne({
@@ -47,7 +48,7 @@ export class UpdateViewTool extends BaseTool<typeof updateViewInputSchema> {
         icon: input.icon,
       },
       workspaceId,
-      userWorkspaceId,
+      authContext,
     });
 
     return {
@@ -59,7 +60,7 @@ export class UpdateViewTool extends BaseTool<typeof updateViewInputSchema> {
         objectMetadataId: view.objectMetadataId,
         type: view.type,
         icon: view.icon,
-        visibility: view.visibility,
+        isPrivate: view.isPrivate,
       },
     };
   }

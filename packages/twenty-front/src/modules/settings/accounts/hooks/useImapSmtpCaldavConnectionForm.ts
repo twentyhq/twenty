@@ -148,7 +148,7 @@ export const useImapSmtpCaldavConnectionForm = ({
 
   const isValid = useMemo(() => {
     return (
-      Boolean(watchedValues.handle?.trim()) &&
+      isNonEmptyString(watchedValues.handle?.trim()) &&
       getConfiguredProtocols().length > 0
     );
   }, [getConfiguredProtocols, watchedValues.handle]);
@@ -202,7 +202,7 @@ export const useImapSmtpCaldavConnectionForm = ({
         const { connectedAccountId: returnedConnectedAccountId } =
           data?.saveImapSmtpCaldavAccount ?? {};
 
-        navigate(SettingsPath.AccountsConfiguration, {
+        navigate(SettingsPath.AppPreferencesAccountConfiguration, {
           connectedAccountId: returnedConnectedAccountId,
         });
       } catch (error) {

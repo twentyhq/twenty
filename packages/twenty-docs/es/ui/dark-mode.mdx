@@ -5,7 +5,7 @@ description: Carga ambas paletas de Twenty UI y cambia el esquema de color activ
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Carga ambas hojas de estilo del tema cuando tu aplicación pueda cambiar de esquema. `ThemeProvider` selecciona una paleta aplicando la clase `light` o `dark`.
 
@@ -34,7 +34,7 @@ export const App = () => {
 
 El proveedor acepta un esquema explícito. Tu aplicación se encarga de la persistencia de preferencias y de cualquier gestión de preferencias del sistema. Si renderizas en el servidor, usa el mismo esquema inicial en el servidor y en el cliente para evitar una discrepancia inicial de paleta.
 
-## Combinar paletas
+## Combinar paletas {#mix-palettes}
 
 Establece `applyToRoot={false}` en un proveedor anidado para asignar una paleta diferente a un subárbol. Ambas hojas de estilo deben estar cargadas:
 

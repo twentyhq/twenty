@@ -1,5 +1,5 @@
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 
 it('reads native workspace fields and precision from workspace storage', async () => {
   const record = {
@@ -22,8 +22,8 @@ it('reads native workspace fields and precision from workspace storage', async (
       .fn()
       .mockReturnValue({ find, count }),
   };
-  const repository = new AgentHistoryRepository<AgentChatThreadWorkspaceEntity>(
-    'agentChatThread',
+  const repository = new AgentHistoryRepository<InboxThreadWorkspaceEntity>(
+    'inboxThread',
     storage,
     orm as never,
   );
@@ -41,4 +41,30 @@ it('reads native workspace fields and precision from workspace storage', async (
   );
   expect(storage.getContext).toHaveBeenCalledWith('workspace');
   expect(storage.getContext).toHaveBeenCalledTimes(2);
+});
+
+it('reads the object under its inbox name', async () => {
+  const orm = {
+    executeInWorkspaceContext: jest
+      .fn()
+      .mockImplementation(async (work: () => Promise<unknown>) => work()),
+    getRepositoryWithoutPermissionChecks: jest
+      .fn()
+      .mockReturnValue({ count: jest.fn().mockResolvedValue(0) }),
+  };
+  const repository = new AgentHistoryRepository<InboxThreadWorkspaceEntity>(
+    'inboxThread',
+    {
+      run: jest.fn(),
+      getContext: jest.fn().mockReturnValue({}),
+    },
+    orm,
+  );
+
+  await repository.count('workspace');
+
+  expect(orm.getRepositoryWithoutPermissionChecks).toHaveBeenCalledWith(
+    'inboxThread',
+    { shouldSkipEventEmission: true },
+  );
 });

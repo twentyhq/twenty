@@ -6,11 +6,55 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **`uploadOrThrow` in `twenty-sdk/logic-function`.** Streams a `ReadableStream` to an upload URL, such as the one `createFileUpload` returns, over `node:http` without buffering the whole file in memory. It takes `body`, `sizeBytes`, `uploadUrl`, `contentType`, an optional `signal` and an optional `onProgress(uploadedBytes)` callback, and throws `UploadFailedError` (with `statusCode`) on a non-2xx answer. Apps that copied this helper (meet, call-recorder, companion, fathom, allo) can switch to it once they depend on this SDK version.
+
+- **`response` on the dispatch a server route resolver returns.** Set it to a `Response` and Twenty sends it to the caller in place of `{ queued: true }` once the target is queued, for providers that reject an acknowledgement body they do not recognize. Give it a `2xx` status. Requires Twenty 2.73.
+
+- **`logoUrl` on the connections returned by `listConnections` and `getConnection`.** The absolute URL of the connection provider's `logo`, or `null` when the provider declares none. Both calls now always request it, so from this SDK version `listConnections` and `getConnection` require Twenty 2.72.
+
+- **`useToolCallApproval()` in `twenty-sdk/front-component`.** A tool's front component now draws the whole approval card, buttons included, and answers with `approve(arguments?)` or `reject()`. `canAnswer` and `pendingDecision` drive the buttons' disabled and loading states. Use `ApprovalCard` from `twenty-ui/components/feedback` to match the built-in cards. Once the call is decided, the chat shows the decision, the arguments and any feedback or error instead of the component, and the tool's result stays in the agent's reply. Requires Twenty 2.67.
+
+- **`allowedOutboundHosts` on `defineApplication`.** Lists the hosts an app's logic functions may connect to, as lowercase hostnames or `*.` subdomain patterns. Once set, connections, DNS queries and UDP to anything else fail with `ERR_OUTBOUND_HOST_NOT_ALLOWED`; Twenty itself stays reachable. Leaving it out keeps outbound traffic unrestricted. Requires Twenty 2.66.
+
+- **`spreadMs` on `cronTriggerSettings`.** Each workspace runs the cron at its own stable offset in `[0, spreadMs)`, whole minutes, instead of every install firing at the same minute. It shifts the cron's phase, not its frequency. `spreadMs` is an integer between 2 minutes and 24 hours. Requires Twenty 2.64.
+
+- **`limiter` on `enqueueJobs`.** `limiter: { max, durationMs }` spaces the runs of a call `durationMs / max` apart, sharing one schedule with every call for the same function and values in the workspace. It cannot be combined with `delayMs`. Requires Twenty 2.64.
+
+- **`scheduledAt` on the jobs returned by `enqueueJobs` and `getJobs`.** When the job first became eligible to run, in epoch milliseconds. It never changes after the job is accepted. Both calls now always request it, so from this SDK version `enqueueJobs` and `getJobs` require Twenty 2.64.
+
+- **`onJobFailure` on `defineLogicFunction`.** Declare it next to `handler` and Twenty calls it, as its own queued job, when a queued run of the function fails and will not be retried: an uncaught error, a timeout, `RetryableLogicFunctionError` past `maxRetries`, a platform error once the job has no attempts left, or a worker process crashing twice while running it. It receives a `LogicFunctionJobFailure` with the original `payload`, the `error` (`type`, `message`) and the `job` (`id`, `attemptsMade`). It does not run for executions outside the job queue, or when `onJobFailure` itself fails. Requires Twenty 2.63.
+
+- **`retryLimit` on `defineLogicFunction`.** Sets the queue retry limit (0 to 10) for every queued run of the function, whether started by `enqueueJobs`, cron, a database event or a server route. A `retryLimit` passed to `enqueueJobs` still overrides it for that call. Requires Twenty 2.63.
+
+- **Date functions in rule expressions: `dateDiff`, `dateAdd`, `dateTrunc` and `datePart`.** They take a unit (`'MINUTE'`, `'HOUR'`, `'DAY'`, `'WEEK'`, `'MONTH'`, `'QUARTER'` or `'YEAR'`) or, for `datePart`, a part (`'YEAR'`, `'QUARTER'`, `'MONTH'`, `'WEEK'`, `'DAY'`, `'DAY_OF_WEEK'`, `'HOUR'` or `'MINUTE'`), read dates in UTC, and are available as `ruleExpression.dateDiff(...)` and so on. Minutes and hours are elapsed time; longer units count calendar days and months.
+
+### Deprecated
+
+- **References written as `{ universalIdentifier }` on connection providers, messaging providers and MCP servers.** Write them as a universal identifier instead, like every other reference in an app: `identifyAccountLogicFunctionUniversalIdentifier`, `onConnectLogicFunctionUniversalIdentifier`, `onDisconnectLogicFunctionUniversalIdentifier`, `custom.authorizeLogicFunctionUniversalIdentifier` and `custom.callbackLogicFunctionUniversalIdentifier` on `defineConnectionProvider`; `connectionProviderUniversalIdentifier`, `sendMessageLogicFunctionUniversalIdentifier` and `markThreadAsReadLogicFunctionUniversalIdentifier` on `defineMessagingProvider`; `connectionProviderUniversalIdentifier` on `defineMcpServer`. The object form (`onConnectLogicFunction: { universalIdentifier }` and so on) keeps working and is marked `@deprecated`. When both are set, the universal identifier wins. The CLI writes both forms into the built manifest, so an app using the new spelling still syncs to a server older than 2.63.
+
+- **`databaseEventTriggerSettings`, the `payloads` argument of `enqueueJobs` and the `jobIds` field of its result are now marked `@deprecated`.** They keep working. Use `eventTriggerSettings`, the `jobs` argument and the `jobs` result field instead. `enqueueJob` was already marked.
+
 ### Changed
+
+- **`defineWorkflow` rejects a filter condition that isn't a variable.** A `stepOutputKey` in an if/else or filter step, or in a database or app event trigger filter, must be a lone `{{ }}` reference such as `{{stepId.isGoogle}}` or `{{trigger.properties.after.city}}`: plain text was compared as that text, so the condition never ran as written. Trigger filter variables must also exist in the trigger's output. The build fails with a message naming the variable to use.
+
+- **A tool's front component must answer approvals with `ApprovalCard` and `useToolCallApproval()`.** The agent can ask for approval of any tool, and the chat then shows the tool's front component in place of its own card. A tool's front component whose code does not use both `ApprovalCard` and `useToolCallApproval()` gets a build warning; importing them is not enough. `twenty app publish` then fails, and Twenty refuses to install the package. Packages built with an earlier CLI are not checked.
 
 - **`INBOX_ASSISTANT_MENTION` now writes a canonical assistant reference instead of plain `@Ada` text.** The inbox keeps the saved label and assistant identity when rendering the message. Existing plain text is unchanged. This does not change assistant participation or reply selection for application messages.
 
 ### Breaking Changes
+
+- **`setToolCallArguments` and `SetToolCallArgumentsFunction` are removed, and Twenty no longer draws Approve and Reject around a tool's front component.** Render the buttons in the component and pass the final arguments to `approve({ ...toolCall.input, ...changes })` from `useToolCallApproval()`.
+
+- **An OAuth connection provider's client secret no longer reaches logic functions.** The server variable named by `clientSecretVariable` is now undefined in `process.env`; Twenty still uses it to exchange and refresh tokens, and the variable named by `clientIdVariable` is still passed. An app that read its client secret in code must stop doing so, and must not treat the missing value as a reason to skip a check such as webhook signature verification. This is server behaviour, so it applies to every version of an app as soon as its server is upgraded.
+
+- **Date comparisons in rule expressions now compare values rather than timestamp spellings.** `==` and `!=` compare a date with a date-time by UTC calendar day; two date-times compare as instants for equality and ordering, including equivalent offsets and fractional-second precision. Existing rules and trigger conditions that relied on strict string equality or lexicographic timestamp ordering can change result.
+
+- **`ruleExpression.daysSince` is removed; use `ruleExpression.dateDiff(field, ruleExpression.now, 'DAY')`.** `dateDiff` gives the same whole UTC days, and also minutes, hours, weeks, months, quarters or years. `daysSince` is also removed from string expressions. Update existing rules to `dateDiff(date, now, 'DAY')` before upgrading.
+
+- **`STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS` no longer includes `workflowVersion`.** Workflow versions live in Twenty's core workflow store, and Twenty 2.60 drops the legacy workspace `workflowVersion` object from every workspace, along with `workflowRun.workflowVersion`, `timelineActivity.targetWorkflowVersion` and any other relation field that points at it. Remove references to the identifier, including relation fields that target it.
 
 - **`STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS` no longer includes `workflow` or `workflowAutomatedTrigger`.** Workflows live in Twenty's core workflow store, and Twenty 2.58 drops these legacy workspace objects from every workspace, along with any relation fields that point at them. Remove references to both identifiers, including relation fields that target them. To ship a workflow with your app, declare it with `defineWorkflow()`.
 
@@ -38,6 +82,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **`type: 'api-key'` connection providers.** `defineConnectionProvider({ type: 'api-key' })` takes no config block: on **Add connection** the member pastes a key, Twenty stores it encrypted on the connection and `getConnection` returns it as `accessToken` (`providerType: 'api-key'`). Declare `identifyAccountLogicFunction` to check the key and name the connection: it runs with the key before anything is saved, and a throw rejects the key. Requires Twenty 2.59.0.
 - **`archiveInboxThread({ threadId, workspaceMemberIds })` archives a conversation your application wrote for the members you name**, as if each had archived it from their inbox. Use it when the work behind a message got done elsewhere, such as an email sent from Gmail. A new message in the conversation brings it back. Leave out `workspaceMemberIds` to mark the conversation done in its channel instead.
 - **Message attachments in `twenty-sdk/logic-function`.** `uploadMessageAttachment({ filename, content })` uploads a file for a message and returns `{ fileId, label }`, which `ingestMessages` takes in a message's `attachments`. Twenty stores each file as an attachment record on the message. Attachments are added only while the message has none, so a later delivery can add them but never replaces them, and each `IngestedMessage` now reports `hasAttachments` so a redelivery can skip downloading them again. An uploaded file that no message ends up holding is kept, so upload only for messages without attachments. Uploading needs the `UPLOAD_FILE` permission flag on the app's role. `ingestMessages` itself now reads `hasAttachments`, so every call needs a Twenty server with message attachments, not only uploads.
 - **`sendInboxMessage` in `twenty-sdk/front-component`.** A front component can post in members' inbox without a logic function in between. The message is still from your app; the call carries the component's token, so the member looking at the page needs the AI permission too, and an expired token is refreshed once before the call is retried. Open the conversation with `navigate`:
@@ -101,9 +146,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   const objectMetadata = useSelectedObjectMetadata();
   ```
 
+- **`eventTriggerSettings` for logic functions and `EVENT` triggers for agents.** With `on: 'recordEvent'`, a trigger names an object, an action and `watchedFieldUniversalIdentifiers` instead of an event name and field names, plus an optional `condition`: a rule expression the record must meet, where `previous.<field>` reads it before an update. The build fails on an unknown object or field, or a condition reading a field the object does not have. These settings need a Twenty server that knows them; to deploy to an older server, keep `databaseEventTriggerSettings`.
+
+  ```ts
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: OPPORTUNITY.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [OPPORTUNITY.fields.stage.universalIdentifier],
+    condition: "stage == 'CUSTOMER' and previous.stage != 'CUSTOMER'",
+  },
+  ```
+
 - **`SystemPermissionFlag.USER_APPS` and `SystemPermissionFlag.WORKSPACE_APPS` in `twenty-sdk/define`.** The SDK names of the User Apps and Workspace Apps permission flags, with the same universal identifiers as `CONNECTED_ACCOUNTS` and `APPLICATIONS`. They are left out of `Object.keys`, `Object.values` and `Object.entries`, which list the same 26 names as before, so code that enumerates or filters the flags behaves as before. Only the SDK names change: the API keeps reporting these flags as `CONNECTED_ACCOUNTS` and `APPLICATIONS`, for example in `currentUserWorkspace.permissionFlags` and in command menu expressions.
 
 ### Deprecated
+
+- **`databaseEventTriggerSettings` on logic functions and `DATABASE_EVENT` triggers on agents.** Use `eventTriggerSettings` and `EVENT` triggers with `on: 'recordEvent'` instead. The old forms keep working for one more release.
 
 - **`enqueueJob` in `twenty-sdk/logic-function`.** Use `enqueueJobs` with a one-element `payloads` list instead. `enqueueJob` keeps working for now and will be removed in a future major version.
 

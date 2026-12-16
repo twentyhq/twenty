@@ -8,6 +8,7 @@ const MCP_SERVER_FIELDS = `
   label
   url
   connectionProviderId
+  signInScope
   isActive
   tools {
     name
@@ -66,6 +67,7 @@ export type McpServerInput = {
   url: string;
   connectionProviderId?: string | null;
   isActive?: boolean;
+  signInScope?: 'USER' | 'WORKSPACE';
 };
 
 export const createMcpServer = (input: McpServerInput) =>
@@ -77,29 +79,102 @@ export const createMcpServer = (input: McpServerInput) =>
 export const updateMcpServer = ({
   id,
   update,
+  token,
 }: {
   id: string;
   update: Partial<McpServerInput>;
+  token?: string;
 }) =>
-  makeMetadataApiRequest({
-    query: UPDATE_MCP_SERVER_MUTATION,
-    variables: { input: { id, update } },
-  });
+  makeMetadataApiRequest(
+    {
+      query: UPDATE_MCP_SERVER_MUTATION,
+      variables: { input: { id, update } },
+    },
+    token,
+  );
 
-export const syncMcpServerTools = (id: string) =>
-  makeMetadataApiRequest({
-    query: SYNC_MCP_SERVER_TOOLS_MUTATION,
-    variables: { id },
-  });
+export const syncMcpServerTools = ({
+  id,
+  token,
+}: {
+  id: string;
+  token?: string;
+}) =>
+  makeMetadataApiRequest(
+    {
+      query: SYNC_MCP_SERVER_TOOLS_MUTATION,
+      variables: { id },
+    },
+    token,
+  );
 
-export const deleteMcpServer = (id: string) =>
-  makeMetadataApiRequest({
-    query: DELETE_MCP_SERVER_MUTATION,
-    variables: { id },
-  });
+export const deleteMcpServer = ({
+  id,
+  token,
+}: {
+  id: string;
+  token?: string;
+}) =>
+  makeMetadataApiRequest(
+    {
+      query: DELETE_MCP_SERVER_MUTATION,
+      variables: { id },
+    },
+    token,
+  );
 
 export const getMcpServer = (id: string) =>
   makeMetadataApiRequest({
     query: GET_MCP_SERVER_QUERY,
     variables: { id },
   });
+
+const MY_CONNECTED_ACCOUNTS_QUERY = gql`
+  query MyConnectedAccounts {
+    myConnectedAccounts {
+      id
+      handle
+      provider
+      scope
+      userWorkspaceId
+      connectionProviderId
+      authFailedAt
+    }
+  }
+`;
+
+const DELETE_CONNECTED_ACCOUNT_MUTATION = gql`
+  mutation DeleteConnectedAccount($id: UUID!) {
+    deleteConnectedAccount(id: $id) {
+      id
+    }
+  }
+`;
+
+export const getMyConnectedAccounts = (token?: string) =>
+  makeMetadataApiRequest({ query: MY_CONNECTED_ACCOUNTS_QUERY }, token);
+
+export const deleteConnectedAccount = ({
+  id,
+  token,
+}: {
+  id: string;
+  token?: string;
+}) =>
+  makeMetadataApiRequest(
+    { query: DELETE_CONNECTED_ACCOUNT_MUTATION, variables: { id } },
+    token,
+  );
+
+export const getMcpServerValidationErrorCodes = (responseBody: {
+  errors?: {
+    extensions?: {
+      errors?: { mcpServer?: { errors: { code: string }[] }[] };
+    };
+  }[];
+}): string[] =>
+  (responseBody.errors ?? []).flatMap((error) =>
+    (error.extensions?.errors?.mcpServer ?? []).flatMap((failedValidation) =>
+      failedValidation.errors.map(({ code }) => code),
+    ),
+  );

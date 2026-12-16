@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
-import { type ObjectRecord } from 'twenty-shared/types';
 
 import { type ObjectRecordOrderBy } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 
@@ -19,7 +18,6 @@ import {
 import { type FindRecordsParams } from 'src/engine/core-modules/record-crud/types/find-records-params.type';
 import { type FindRecordsResult } from 'src/engine/core-modules/record-crud/types/find-records-result.type';
 import { buildEffectiveSelectedFields } from 'src/engine/core-modules/record-crud/utils/build-effective-selected-fields.util';
-import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -104,22 +102,15 @@ export class FindRecordsService {
           orderBy: orderByWithIdCondition,
           first: limit ? Math.min(limit, QUERY_MAX_RECORDS) : QUERY_MAX_RECORDS,
           offset,
-          selectedFields: { ...effectiveSelectedFields, totalCount: true },
+          selectedFields: {
+            ...effectiveSelectedFields,
+            aggregates: ['totalCount'],
+          },
         },
         queryRunnerContext,
       );
 
       this.logger.log(`Found ${records.length} records in ${objectName}`);
-
-      const recordReferences = records.map((record: ObjectRecord) => ({
-        objectNameSingular: objectName,
-        recordId: record.id as string,
-        displayName: getRecordDisplayName(
-          record,
-          flatObjectMetadata,
-          flatFieldMetadataMaps,
-        ),
-      }));
 
       return {
         success: true,
@@ -130,7 +121,6 @@ export class FindRecordsService {
           hasNextPage: pageInfo.hasNextPage,
         },
         ...(isNonEmptyArray(warnings) ? { warnings: warnings } : {}),
-        recordReferences,
       };
     } catch (error) {
       this.logger.error(`Failed to find records: ${error}`);
@@ -153,7 +143,9 @@ export class FindRecordsService {
     CommonApiContext,
     'flatObjectMetadata' | 'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
   > &
-    Pick<FindRecordsParams, 'authContext'>): Promise<CommonSelectedFields> {
+    Pick<FindRecordsParams, 'authContext'>): Promise<
+    CommonSelectedFields['relations']
+  > {
     const { readableObjectMetadataIds, unreadableFieldMetadataIds } =
       await this.commonSelectFieldsBuilder.findObjectSelectionMetadataIdsOrThrow(
         {

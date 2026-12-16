@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
 import { PrivateRecordRepository } from 'src/engine/permissions/internal/private-record/repositories/private-record.repository';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import {
@@ -19,6 +20,7 @@ export class PrivateRecordSystemWriteService {
   constructor(
     private readonly privateRecordRepository: PrivateRecordRepository,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly recordAccessGroupWriteService: RecordAccessGroupWriteService,
   ) {}
 
   async setRecordsPrivacy({
@@ -50,11 +52,18 @@ export class PrivateRecordSystemWriteService {
       );
     }
 
-    return this.privateRecordRepository.setRecordsPrivate({
+    await this.privateRecordRepository.setRecordsPrivate({
       workspaceId,
       flatObjectMetadata,
       recordIds,
       isPrivate,
+      transactionScope,
+    });
+
+    await this.recordAccessGroupWriteService.recomputeAfterAccessGroupChanged({
+      workspaceId,
+      objectMetadataId,
+      recordIds,
       transactionScope,
     });
   }

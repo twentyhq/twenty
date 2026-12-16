@@ -1,3 +1,4 @@
+import { FRONT_COMPONENT_METADATA_API_CLIENT_IMPORT_SPECIFIER } from 'src/engine/metadata-modules/ai/ai-front-component/constants/front-component-metadata-api-client-import-specifier.constant';
 import { FRONT_COMPONENT_CORE_API_CLIENT_IMPORT_SPECIFIER } from 'src/engine/metadata-modules/ai/ai-front-component/constants/front-component-core-api-client-import-specifier.constant';
 import { isDefined } from 'twenty-shared/utils';
 import { FrontComponentBuildException } from 'src/engine/metadata-modules/ai/ai-front-component/exceptions/front-component-build.exception';
@@ -14,6 +15,7 @@ import { FRONT_COMPONENT_SHARED_DEPENDENCIES_IMPORT_SPECIFIER } from 'twenty-sha
 
 import { type FrontComponentSharedDependencies } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-shared-dependencies.type';
 import { FRONT_COMPONENT_ALLOWED_IMPORTS } from 'src/engine/metadata-modules/ai/ai-front-component/constants/front-component-allowed-imports.constant';
+import FRONT_COMPONENT_SDK_MODULE from 'src/engine/metadata-modules/ai/ai-front-component/constants/generated/front-component-sdk-module.json';
 import { FRONT_COMPONENT_WRAPPER_NAME } from 'src/engine/metadata-modules/ai/ai-front-component/constants/front-component-wrapper-name.constant';
 import { type FrontComponentBuildInput } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-build-input.type';
 import { buildFrontComponentEntrySource } from 'src/engine/metadata-modules/ai/ai-front-component/utils/build-front-component-entry-source.util';
@@ -57,6 +59,26 @@ export const buildFrontComponent = async ({
     ],
     plugins: [
       {
+        name: 'front-component-sdk',
+        setup(build) {
+          build.onResolve(
+            { filter: /^twenty-client-sdk\/(metadata|rest)$/ },
+            ({ path }) => ({ path, external: true, sideEffects: false }),
+          );
+          build.onResolve({ filter: /^twenty-sdk\/front-component$/ }, () => ({
+            path: 'sdk',
+            namespace: 'front-component-sdk',
+          }));
+          build.onLoad(
+            { filter: /.*/, namespace: 'front-component-sdk' },
+            () => ({
+              contents: FRONT_COMPONENT_SDK_MODULE.source,
+              loader: 'js',
+            }),
+          );
+        },
+      },
+      {
         name: 'front-component-imports',
         setup(build) {
           build.onResolve({ filter: /.*/ }, ({ path, importer, kind }) => {
@@ -74,7 +96,7 @@ export const buildFrontComponent = async ({
             return {
               errors: [
                 {
-                  text: `Unsupported import: ${path}. Use React, ${FRONT_COMPONENT_CORE_API_CLIENT_IMPORT_SPECIFIER} and the supported twenty-ui imports.`,
+                  text: `Unsupported import: ${path}. Use React, ${FRONT_COMPONENT_CORE_API_CLIENT_IMPORT_SPECIFIER}, ${FRONT_COMPONENT_METADATA_API_CLIENT_IMPORT_SPECIFIER}, twenty-sdk/front-component and the supported twenty-ui imports.`,
                 },
               ],
             };
@@ -107,16 +129,29 @@ export const buildFrontComponent = async ({
     });
   }
 
+  const sdkClientImports = Object.values(result.metafile.outputs).flatMap(
+    (output) => output.imports.filter((entry) => entry.external),
+  );
+
+  if (
+    sdkClientImports.some((entry) => entry.path === 'twenty-client-sdk/rest')
+  ) {
+    throw new FrontComponentBuildException({
+      code: 'BUILD_FAILED',
+      message:
+        'REST-backed SDK helpers are unavailable: the component renderer only supplies Core and Metadata API clients.',
+    });
+  }
+
   const compiledSource = result.outputFiles[0].text;
 
   return {
     source,
-    hasSdkClientImport: Object.values(result.metafile.outputs).some((output) =>
-      output.imports.some(
-        (entry) =>
-          entry.external &&
-          entry.path === FRONT_COMPONENT_CORE_API_CLIENT_IMPORT_SPECIFIER,
-      ),
+    hasSdkClientImport: sdkClientImports.some((entry) =>
+      [
+        FRONT_COMPONENT_CORE_API_CLIENT_IMPORT_SPECIFIER,
+        FRONT_COMPONENT_METADATA_API_CLIENT_IMPORT_SPECIFIER,
+      ].includes(entry.path),
     ),
     sharedDependenciesChecksum: sharedDependencies.checksum,
     componentName: FRONT_COMPONENT_WRAPPER_NAME,

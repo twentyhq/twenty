@@ -212,25 +212,27 @@ This section only calls out the fields that matter for standalone pages. Use `la
 - Define at least one tab. Use one tab unless the page needs real top-level modes.
 - Use `PageLayoutTabLayoutMode.VERTICAL_LIST`; widgets inherit the tab's layout mode and follow their order in the `widgets` array. Put the `FRONT_COMPONENT` last and set its top-level `heightBehavior` to `'TAB_VIEWPORT'`.
 - Use a `FRONT_COMPONENT` widget with `configurationType: 'FRONT_COMPONENT'` and `frontComponentUniversalIdentifier`.
+- Set `width` only when the default does not fit. Omitted, it is `'WIDE'`: the content fills the page with side padding. `'NARROW'` centers the tabs and content in a 760px column, the width of settings pages, for forms and reading pages. `'FULL'` runs the content edge to edge with no padding, for canvases, maps and boards. `width` is rejected on other page layout types.
 
 `defineFrontComponent` owns the actual page experience:
 
 - Register a visible component with `component`, `name`, `description`, and a stable `universalIdentifier`.
 - Use `twenty-sdk/front-component` for runtime hooks, host navigation, snackbars, application variables, and side panel actions.
 - Use `twenty-client-sdk/core` for workspace records when the page is data driven.
-- Use `getPublicAssetUrl` from `twenty-sdk/define` for app-bundled images or static files.
+- Use `getPublicAssetUrl` from `twenty-sdk/utils` for app-bundled images or static files.
 
 `defineNavigationMenuItem` owns sidebar reachability:
 
 - Use `type: NavigationMenuItemType.PAGE_LAYOUT`.
 - Set `pageLayoutUniversalIdentifier` to the standalone page layout universal identifier.
 - Set a clear `name`, `icon`, `color`, and `position`.
-- Use `folderUniversalIdentifier` only when the page belongs under an existing app folder.
+- Use `parentUniversalIdentifier` only when the page belongs under an existing app folder.
 
 Public assets and non-secret application variables make standalone pages richer without hardcoding environment data:
 
 ```tsx
-import { defineFrontComponent, getPublicAssetUrl } from 'twenty-sdk/define';
+import { defineFrontComponent } from 'twenty-sdk/define';
+import { getPublicAssetUrl } from 'twenty-sdk/utils';
 import { getApplicationVariable } from 'twenty-sdk/front-component';
 
 const logoUrl = getPublicAssetUrl('mission-control-logo.png');

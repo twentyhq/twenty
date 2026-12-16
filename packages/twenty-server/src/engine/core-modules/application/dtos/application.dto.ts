@@ -88,6 +88,11 @@ export class ApplicationDTO {
   @Field(() => UUIDScalarType, { nullable: true })
   applicationRegistrationId?: string;
 
+  @IsOptional()
+  @IsUUID()
+  @Field(() => UUIDScalarType, { nullable: true })
+  primaryPublicDomainId?: string;
+
   @Field(() => Boolean)
   @IsBoolean()
   canBeUninstalled: boolean;
@@ -101,9 +106,9 @@ export class ApplicationDTO {
   createdAt: Date;
 
   @IsOptional()
-  @IsString()
-  @Field({ nullable: true })
-  defaultRoleId?: string;
+  @IsUUID()
+  @Field(() => UUIDScalarType, { nullable: true })
+  requestedRoleId?: string;
 
   @IsOptional()
   @IsUUID()
@@ -117,7 +122,7 @@ export class ApplicationDTO {
 
   @IsBoolean()
   @Field(() => Boolean)
-  runOnUserPreferences: boolean;
+  runHealthCheckOnUserPreferences: boolean;
 
   @IsOptional()
   @Field(() => RoleDTO, { nullable: true })

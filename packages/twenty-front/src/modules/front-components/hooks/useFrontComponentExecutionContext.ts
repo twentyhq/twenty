@@ -1,9 +1,12 @@
+import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useRef } from 'react';
@@ -28,15 +31,14 @@ import {
 } from 'twenty-shared/types';
 
 import { serializePlainTextAsAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/serializePlainTextAsAdvancedTextEditorDocument';
-import { useOpenAskAiPageWithPreprompt } from '@/ai/hooks/useOpenAskAiPageWithPreprompt';
+import { useOpenAskAiPageWithPreprompt } from '@/ai-chat/composer/hooks/useOpenAskAiPageWithPreprompt';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { useCommandMenuConfirmationModal } from '@/command-menu-item/confirmation-modal/hooks/useCommandMenuConfirmationModal';
 import { useUnmountCommand } from '@/command-menu-item/engine-command/hooks/useUnmountEngineCommand';
 import { commandMenuItemProgressFamilyState } from '@/command-menu-item/states/commandMenuItemProgressFamilyState';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
+import { useStartFrontComponentAiChat } from '@/front-components/hooks/useStartFrontComponentAiChat';
 import { getMediaFileExtension } from '@/front-components/media-session/utils/getMediaFileExtension';
 import { isNonEmptyBlob } from '@/front-components/utils/isNonEmptyBlob';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
@@ -54,7 +56,12 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { useStore } from 'jotai';
-import { CustomError, getAppPath, isDefined } from 'twenty-shared/utils';
+import {
+  CustomError,
+  getAppPath,
+  isDefined,
+  isPlainObject,
+} from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -132,6 +139,7 @@ export const useFrontComponentExecutionContext = ({
   objectNameSingular,
   timelineActivityId,
   toolCall,
+  onToolCallApprovalAnswer,
   colorScheme,
 }: {
   frontComponentId: string;
@@ -142,6 +150,7 @@ export const useFrontComponentExecutionContext = ({
   objectNameSingular?: string;
   timelineActivityId?: string;
   toolCall?: FrontComponentToolCall;
+  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
   colorScheme: 'light' | 'dark';
 }): {
   executionContext: FrontComponentExecutionContext;
@@ -152,10 +161,12 @@ export const useFrontComponentExecutionContext = ({
   const navigateApp = useNavigateApp();
   const location = useLocation();
   const store = useStore();
+  const contextStoreInstanceId = useContextStoreInstanceId();
   const { requestApplicationAccessTokenRefresh } =
     useFrontComponentApplicationTokenPair();
   const { openConfirmationModal } = useCommandMenuConfirmationModal();
   const { openAskAiPageWithPreprompt } = useOpenAskAiPageWithPreprompt();
+  const { startFrontComponentAiChat } = useStartFrontComponentAiChat();
   const { navigateSidePanel } = useNavigateSidePanel();
   const { openRecordInSidePanel: openRecordInSidePanelInternal } =
     useOpenRecordInSidePanel();
@@ -193,32 +204,47 @@ export const useFrontComponentExecutionContext = ({
     queryParams,
     options,
   ) => {
-    if (to === AppPath.RecordShowPage) {
-      const targetObjectNameSingular = (
-        params as { objectNameSingular?: string | null } | undefined
-      )?.objectNameSingular;
+    const parentView = store.get(
+      contextStoreRecordShowParentViewComponentState.atomFamily({
+        instanceId: contextStoreInstanceId,
+      }),
+    );
 
-      const parentViewAtom =
-        contextStoreRecordShowParentViewComponentState.atomFamily({
-          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
-        });
+    const destinationObjectNameSingular =
+      isDefined(params) && 'objectNameSingular' in params
+        ? params.objectNameSingular
+        : undefined;
 
-      const parentView = store.get(parentViewAtom);
+    const isDestinationInParentView =
+      to === AppPath.RecordShowPage &&
+      isDefined(parentView) &&
+      parentView.parentViewObjectNameSingular === destinationObjectNameSingular;
 
-      if (
-        isDefined(parentView) &&
-        isDefined(targetObjectNameSingular) &&
-        parentView.parentViewObjectNameSingular !== targetObjectNameSingular
-      ) {
-        store.set(parentViewAtom, undefined);
-      }
+    if (!isDestinationInParentView) {
+      navigateApp(
+        to as AppPath,
+        params as Parameters<typeof navigateApp>[1],
+        queryParams,
+        options,
+      );
+
+      return;
     }
 
     navigateApp(
       to as AppPath,
       params as Parameters<typeof navigateApp>[1],
       queryParams,
-      options,
+      {
+        ...options,
+        onDestinationPageInitialization: (destinationPageId) =>
+          store.set(
+            contextStoreRecordShowParentViewComponentState.atomFamily({
+              instanceId: destinationPageId,
+            }),
+            parentView,
+          ),
+      },
     );
   };
 
@@ -302,10 +328,10 @@ export const useFrontComponentExecutionContext = ({
           objectOpenRecordIn:
             objectMetadataItem?.openRecordIn ?? ObjectOpenRecordIn.USER_CHOICE,
           openRecordInPreference: store.get(openRecordInPreferenceState.atom),
-          canDisplaySidePanel: !isMobile,
+          isMobile,
         });
 
-        if (resolvedOpenRecordIn === OpenRecordIn.RECORD_PAGE) {
+        if (resolvedOpenRecordIn !== OpenRecordIn.SIDE_PANEL) {
           if (isDefined(tab)) {
             setRecordPageActiveTabId({
               recordId,
@@ -388,13 +414,21 @@ export const useFrontComponentExecutionContext = ({
         isDefined(params.preprompt) &&
         isNonEmptyString(params.preprompt.text)
       ) {
-        openAskAiPageWithPreprompt({
-          serializedDocument: serializePlainTextAsAdvancedTextEditorDocument(
-            params.preprompt.text,
-          ),
-          mode: params.preprompt.mode,
-          model: params.preprompt.model,
-        });
+        if (params.preprompt.mode === 'SEND') {
+          await startFrontComponentAiChat({
+            applicationId,
+            text: params.preprompt.text,
+            model: params.preprompt.model,
+          });
+        } else {
+          openAskAiPageWithPreprompt({
+            serializedDocument: serializePlainTextAsAdvancedTextEditorDocument(
+              params.preprompt.text,
+            ),
+            mode: params.preprompt.mode,
+            model: params.preprompt.model,
+          });
+        }
 
         if (params.shouldResetSearchState === true) {
           setSidePanelSearch('');
@@ -501,6 +535,27 @@ export const useFrontComponentExecutionContext = ({
       }
 
       setCommandMenuItemProgress(Math.max(0, Math.min(100, progress)));
+    };
+
+  const answerToolCallApproval: FrontComponentHostCommunicationApi['answerToolCallApproval'] =
+    async (response) => {
+      if (
+        toolCall?.status !== 'approval-requested' ||
+        !isDefined(onToolCallApprovalAnswer) ||
+        !isPlainObject(response)
+      ) {
+        return;
+      }
+
+      const isValidAnswer =
+        response.decision === 'reject' ||
+        (response.decision === 'approve' &&
+          (!isDefined(response.arguments) ||
+            isPlainObject(response.arguments)));
+
+      if (isValidAnswer) {
+        onToolCallApprovalAnswer(response);
+      }
     };
 
   const copyToClipboard: FrontComponentHostCommunicationApi['copyToClipboard'] =
@@ -640,6 +695,7 @@ export const useFrontComponentExecutionContext = ({
       closeSidePanel,
       updateProgress,
       copyToClipboard,
+      answerToolCallApproval,
       uploadFile: hostUploadFile,
       storageSet,
       storageDelete,

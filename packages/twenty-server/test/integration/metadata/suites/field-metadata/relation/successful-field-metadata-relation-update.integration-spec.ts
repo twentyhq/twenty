@@ -143,6 +143,48 @@ describe('Field metadata relation update should succeed', () => {
     expect(data.updateOneField.name).toBe('leadEmployer');
   });
 
+  it('should rename a relation field onto its previous join column name', async () => {
+    const {
+      data: {
+        createOneField: { id: sponsorFieldMetadataId },
+      },
+    } = await createOneFieldMetadata({
+      input: {
+        objectMetadataId: globalTestContext.employeeObjectId,
+        name: 'sponsorId',
+        label: 'Sponsor',
+        isLabelSyncedWithName: false,
+        type: FieldMetadataType.RELATION,
+        relationCreationPayload: {
+          targetFieldLabel: 'sponsoredEmployees',
+          type: RelationType.MANY_TO_ONE,
+          targetObjectMetadataId: globalTestContext.enterpriseObjectId,
+          targetFieldIcon: 'IconBuildingSkyscraper',
+        },
+      },
+      gqlFields: `
+        id
+      `,
+    });
+
+    const { data, errors } = await updateOneFieldMetadata({
+      expectToFail: false,
+      input: {
+        idToUpdate: sponsorFieldMetadataId,
+        updatePayload: {
+          name: 'sponsor',
+        },
+      },
+      gqlFields: `
+        id
+        name
+      `,
+    });
+
+    expect(errors).toBeUndefined();
+    expect(data.updateOneField.name).toBe('sponsor');
+  });
+
   // Regression test for https://github.com/twentyhq/twenty/issues/21751: a non-nullable relation has no literal defaultValue and must still be updatable.
   it('should successfully update a non-nullable relation field', async () => {
     const {

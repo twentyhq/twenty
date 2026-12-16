@@ -156,9 +156,11 @@ export const ValidationStep = ({
       rows: typeof data,
       changedData?: RowsChangeData<(typeof data)[number]>,
     ) => {
-      const changes = changedData?.indexes.reduce(
+      const changes = changedData?.indexes.reduce<
+        Record<number, (typeof data)[number]>
+      >(
         // Todo: remove usage of react-data-grid
-        (acc: any, index: any) => {
+        (acc, index) => {
           // when data is filtered val !== actual index in data
           const realIndex = data.findIndex(
             (value) => value.__index === rows[index].__index,
@@ -166,7 +168,7 @@ export const ValidationStep = ({
           acc[realIndex] = rows[index];
           return acc;
         },
-        {} as Record<number, (typeof data)[number]>,
+        {},
       );
       const newData = Object.assign([], data, changes);
       updateData(newData);
@@ -230,16 +232,12 @@ export const ValidationStep = ({
         if (isDefined(__errors)) {
           for (const key in __errors) {
             if (__errors[key].level === 'error') {
-              acc.invalidStructuredRows.push(
-                values as unknown as ImportedStructuredRow,
-              );
+              acc.invalidStructuredRows.push(values);
               return acc;
             }
           }
         }
-        acc.validStructuredRows.push(
-          values as unknown as ImportedStructuredRow,
-        );
+        acc.validStructuredRows.push(values);
         return acc;
       },
       {

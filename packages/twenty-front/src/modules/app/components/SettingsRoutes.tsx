@@ -16,6 +16,7 @@ import {
 } from '@/app/routing/types/WorkspaceRouteObject';
 import { SETTINGS_AI_TABS } from '@/settings/ai/constants/SettingsAiTabs';
 import { SettingsLegacyAccountsRedirect } from '@/settings/app-preferences/components/SettingsLegacyAccountsRedirect';
+import { APP_PREFERENCES_PATH_BY_LEGACY_ACCOUNTS_PATH } from '@/settings/app-preferences/constants/AppPreferencesPathByLegacyAccountsPath';
 import { SettingsProtectedRouteWrapper } from '@/settings/components/SettingsProtectedRouteWrapper';
 import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLoader';
 import { SettingPublicDomain } from '@/settings/domains/components/SettingPublicDomain';
@@ -59,7 +60,8 @@ const LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH =
 type LegacySettingsPathRedirectProps = {
   to:
     | (typeof LEGACY_DEVELOPERS_SETTINGS_PATHS)[number]['to']
-    | SettingsPath.ApplicationRegistrationDetail;
+    | SettingsPath.ApplicationRegistrationDetail
+    | SettingsPath.ObjectNewFieldConfigure;
 };
 
 const getLegacySettingsPathRedirectPathname = (
@@ -78,6 +80,10 @@ const getLegacySettingsPathRedirectPathname = (
     case SettingsPath.ApplicationRegistrationDetail:
       return getSettingsPath(SettingsPath.ApplicationRegistrationDetail, {
         applicationRegistrationId: params.applicationRegistrationId ?? null,
+      });
+    case SettingsPath.ObjectNewFieldConfigure:
+      return getSettingsPath(SettingsPath.ObjectNewFieldConfigure, {
+        objectNamePlural: params.objectNamePlural ?? null,
       });
     case SettingsPath.Developers:
     case SettingsPath.NewApiKey:
@@ -310,6 +316,14 @@ const SettingsApplicationDetails = lazy(() =>
   ),
 );
 
+const SettingsApplicationConnectWithApiKey = lazy(() =>
+  import('~/pages/settings/applications/SettingsApplicationConnectWithApiKey').then(
+    (module) => ({
+      default: module.SettingsApplicationConnectWithApiKey,
+    }),
+  ),
+);
+
 const SettingsApplicationConnectionDetail = lazy(() =>
   import('~/pages/settings/applications/SettingsApplicationConnectionDetail').then(
     (module) => ({
@@ -494,20 +508,6 @@ const SettingsAppPreferencesApp = lazy(() =>
   ),
 );
 
-const SettingsAccountsEmails = lazy(() =>
-  import('~/pages/settings/accounts/SettingsAccountsEmails').then((module) => ({
-    default: module.SettingsAccountsEmails,
-  })),
-);
-
-const SettingsAccountsCalendars = lazy(() =>
-  import('~/pages/settings/accounts/SettingsAccountsCalendars').then(
-    (module) => ({
-      default: module.SettingsAccountsCalendars,
-    }),
-  ),
-);
-
 const SettingsBilling = lazy(() =>
   import('~/pages/settings/billing/SettingsBilling').then((module) => ({
     default: module.SettingsBilling,
@@ -580,12 +580,16 @@ const SettingsDevelopersWebhookDetail = lazy(() =>
   ),
 );
 
-const SettingsObjectNewFieldSelect = lazy(() =>
-  import('~/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect').then(
-    (module) => ({
-      default: module.SettingsObjectNewFieldSelect,
-    }),
-  ),
+const SettingsAiMcpServerNew = lazy(() =>
+  import('~/pages/settings/ai/SettingsAiMcpServerNew').then((module) => ({
+    default: module.SettingsAiMcpServerNew,
+  })),
+);
+
+const SettingsAiMcpServerDetail = lazy(() =>
+  import('~/pages/settings/ai/SettingsAiMcpServerDetail').then((module) => ({
+    default: module.SettingsAiMcpServerDetail,
+  })),
 );
 
 const SettingsObjectNewFieldConfigure = lazy(() =>
@@ -600,6 +604,14 @@ const SettingsObjectNewIndex = lazy(() =>
   import('~/pages/settings/data-model/new-index/SettingsObjectNewIndex').then(
     (module) => ({
       default: module.SettingsObjectNewIndex,
+    }),
+  ),
+);
+
+const SettingsObjectValidationRuleNew = lazy(() =>
+  import('~/pages/settings/data-model/validation-rules/SettingsObjectValidationRuleNew').then(
+    (module) => ({
+      default: module.SettingsObjectValidationRuleNew,
     }),
   ),
 );
@@ -780,20 +792,10 @@ const SettingsRoleEdit = lazy(() =>
   })),
 );
 
-const SettingsRoleObjectLevel = lazy(() =>
-  import('~/pages/settings/members/roles/SettingsRoleObjectLevel').then(
-    (module) => ({
-      default: module.SettingsRoleObjectLevel,
-    }),
-  ),
-);
-
-const SettingsRoleAddObjectLevel = lazy(() =>
-  import('~/pages/settings/members/roles/SettingsRoleAddObjectLevel').then(
-    (module) => ({
-      default: module.SettingsRoleAddObjectLevel,
-    }),
-  ),
+const SettingsRoleRule = lazy(() =>
+  import('~/pages/settings/members/roles/SettingsRoleRule').then((module) => ({
+    default: module.SettingsRoleRule,
+  })),
 );
 
 type CreateSettingsRouteObjectsArgs = {
@@ -833,6 +835,11 @@ const createSettingsRouteElements = ({
       element={<SettingsTwoFactorAuthenticationMethod />}
     />
     <Route path={SettingsPath.Experience} element={<SettingsExperience />} />
+    {/* Reached from both the Applications and Accounts settings; the mutation checks the caller per provider scope */}
+    <Route
+      path={SettingsPath.ApplicationConnectWithApiKey}
+      element={<SettingsApplicationConnectWithApiKey />}
+    />
     <Route
       element={
         <SettingsProtectedRouteWrapper
@@ -840,60 +847,15 @@ const createSettingsRouteElements = ({
         />
       }
     >
-      <Route element={<SettingsLegacyAccountsRedirect />}>
-        <Route path={SettingsPath.Accounts} element={<SettingsAccounts />} />
-        <Route
-          path={SettingsPath.AccountsEmails}
-          element={<SettingsAccountsEmails />}
-        />
-        <Route
-          path={SettingsPath.AccountsCalendars}
-          element={<SettingsAccountsCalendars />}
-        />
-        <Route
-          path={SettingsPath.NewAccount}
-          element={<SettingsNewAccount />}
-        />
-        <Route
-          path={SettingsPath.AccountsConfiguration}
-          element={<SettingsAccountsConfiguration />}
-        />
-        <Route
-          path={SettingsPath.NewImapSmtpCaldavConnection}
-          element={<SettingsNewImapSmtpCaldavConnection />}
-        />
-        <Route
-          path={SettingsPath.EditImapSmtpCaldavConnection}
-          element={<SettingsEditImapSmtpCaldavConnection />}
-        />
-        <Route
-          path={SettingsPath.AccountDetail}
-          element={
-            <Navigate to={getSettingsPath(SettingsPath.Accounts)} replace />
-          }
-        />
-        <Route
-          path={SettingsPath.BuiltInAccountApp}
-          element={
-            <Navigate to={getSettingsPath(SettingsPath.Accounts)} replace />
-          }
-        />
-        <Route
-          path={SettingsPath.ApplicationPreferences}
-          element={
-            <Navigate to={getSettingsPath(SettingsPath.Accounts)} replace />
-          }
-        />
-      </Route>
-    </Route>
-    <Route
-      element={
-        <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.CONNECTED_ACCOUNTS}
-          requiredFeatureFlag={FeatureFlagKey.IS_APP_PREFERENCES_ENABLED}
-        />
-      }
-    >
+      {Object.keys(APP_PREFERENCES_PATH_BY_LEGACY_ACCOUNTS_PATH).map(
+        (legacyAccountsPath) => (
+          <Route
+            key={legacyAccountsPath}
+            path={legacyAccountsPath}
+            element={<SettingsLegacyAccountsRedirect />}
+          />
+        ),
+      )}
       <Route
         path={SettingsPath.AppPreferences}
         element={<SettingsAccounts />}
@@ -959,11 +921,6 @@ const createSettingsRouteElements = ({
         path={SettingsPath.WorkspaceBlocklist}
         element={<SettingsWorkspaceBlocklist />}
       />
-      <Route path={SettingsPath.Billing} element={<SettingsBilling />} />
-      <Route
-        path={SettingsPath.BillingPlans}
-        element={<SettingsBillingPlans />}
-      />
       <Route path={SettingsPath.Usage} element={<SettingsUsage />} />
       <Route
         path={SettingsPath.UsageUserDetail}
@@ -1002,6 +959,19 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.LegalDpaNew}
         element={<SettingsLegalDpaNew />}
+      />
+    </Route>
+    <Route
+      element={
+        <SettingsProtectedRouteWrapper
+          settingsPermission={PermissionFlagType.BILLING}
+        />
+      }
+    >
+      <Route path={SettingsPath.Billing} element={<SettingsBilling />} />
+      <Route
+        path={SettingsPath.BillingPlans}
+        element={<SettingsBillingPlans />}
       />
     </Route>
     <Route
@@ -1089,7 +1059,11 @@ const createSettingsRouteElements = ({
       />
       <Route
         path={SettingsPath.ObjectNewFieldSelect}
-        element={<SettingsObjectNewFieldSelect />}
+        element={
+          <LegacySettingsPathRedirect
+            to={SettingsPath.ObjectNewFieldConfigure}
+          />
+        }
         handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
       />
       <Route
@@ -1100,6 +1074,11 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.ObjectNewIndex}
         element={<SettingsObjectNewIndex />}
+        handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
+      />
+      <Route
+        path={SettingsPath.ObjectValidationRuleNew}
+        element={<SettingsObjectValidationRuleNew />}
         handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
       />
       <Route
@@ -1161,13 +1140,8 @@ const createSettingsRouteElements = ({
         handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
       />
       <Route
-        path={SettingsPath.RoleObjectLevel}
-        element={<SettingsRoleObjectLevel />}
-        handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
-      />
-      <Route
-        path={SettingsPath.RoleAddObjectLevel}
-        element={<SettingsRoleAddObjectLevel />}
+        path={SettingsPath.RoleRule}
+        element={<SettingsRoleRule />}
         handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
       />
     </Route>
@@ -1226,6 +1200,31 @@ const createSettingsRouteElements = ({
         path={SettingsPath.WebhookDetail}
         element={<SettingsDevelopersWebhookDetail />}
       />
+    </Route>
+    <Route
+      element={
+        <SettingsProtectedRouteWrapper
+          settingsPermission={PermissionFlagType.AI_SETTINGS}
+          requiredFeatureFlag={FeatureFlagKey.IS_MCP_SERVERS_ENABLED}
+        />
+      }
+    >
+      <Route
+        element={
+          <SettingsProtectedRouteWrapper
+            settingsPermission={PermissionFlagType.API_KEYS_AND_WEBHOOKS}
+          />
+        }
+      >
+        <Route
+          path={SettingsPath.AiNewMcpServer}
+          element={<SettingsAiMcpServerNew />}
+        />
+        <Route
+          path={SettingsPath.AiMcpServerDetail}
+          element={<SettingsAiMcpServerDetail />}
+        />
+      </Route>
     </Route>
 
     <Route

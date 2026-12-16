@@ -22,9 +22,11 @@ export const APPLICATION_FRAGMENT = gql`
       logoUrl
     }
     canBeUninstalled
+    functionsBaseUrl
+    primaryPublicDomainId
     autoUpgrade
     createdAt
-    defaultRoleId
+    requestedRoleId
     settingsCustomTabFrontComponentId
     healthCheckLogicFunctionId
     availablePackages

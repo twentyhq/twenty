@@ -4,7 +4,7 @@ import { getFormFieldBorderColor } from '@/ui/input/utils/getFormFieldBorderColo
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { TintedIconTile } from 'twenty-ui/components/data-display';
+import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { IconChevronDown } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { type SelectOption } from 'twenty-ui/primitives/input';
@@ -157,14 +157,10 @@ export const SelectControl = ({
         <StyledLeadingContent>
           {isDefined(selectedOption?.Icon) ? (
             isDefined(selectedOption.iconThemeColor) ? (
-              <TintedIconTile
-                icon={
-                  <selectedOption.Icon
-                    size={theme.icon.size.md}
-                    stroke={theme.icon.stroke.sm}
-                  />
-                }
+              <ColoredIcon
+                Icon={selectedOption.Icon}
                 color={selectedOption.iconThemeColor}
+                stroke={theme.icon.stroke.sm}
               />
             ) : (
               <selectedOption.Icon

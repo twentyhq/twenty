@@ -46,7 +46,7 @@ export class WorkspaceMigrationFrontComponentActionsBuilderService extends Works
       action: {
         type: 'create',
         metadataName: 'frontComponent',
-        flatEntity: flatFrontComponentToValidate,
+        flatEntities: [flatFrontComponentToValidate],
       },
     };
   }

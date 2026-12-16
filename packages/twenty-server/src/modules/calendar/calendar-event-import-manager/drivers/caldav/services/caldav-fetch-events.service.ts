@@ -43,7 +43,15 @@ export class CalDavFetchEventsService {
   private static readonly FUTURE_DAYS_WINDOW = 365;
 
   async listEventCalendars(client: DAVClient): Promise<DAVCalendar[]> {
-    const calendars = await client.fetchCalendars();
+    const calendars = await client.fetchCalendars({
+      props: {
+        [`${DAVNamespaceShort.DAV}:resourcetype`]: {},
+        [`${DAVNamespaceShort.DAV}:current-user-privilege-set`]: {},
+        [`${DAVNamespaceShort.CALDAV}:supported-calendar-component-set`]: {},
+        [`${DAVNamespaceShort.CALENDAR_SERVER}:getctag`]: {},
+      },
+      projectedProps: { currentUserPrivilegeSet: true },
+    });
 
     return calendars.filter(isEventCalendar);
   }

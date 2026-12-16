@@ -25,23 +25,32 @@ export class CreateViewSortActionHandlerService extends WorkspaceMigrationRunner
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateViewSortAction>): Promise<FlatCreateViewSortAction> {
-    const { fieldMetadataId, viewId } =
-      resolveUniversalRelationIdentifiersToIds({
-        flatEntityMaps: allFlatEntityMaps,
-        metadataName: action.metadataName,
-        universalForeignKeyValues: action.flatEntity,
-      });
-
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        fieldMetadataId,
-        viewId,
-        id: action.id ?? v4(),
-        applicationId: flatApplication.id,
-        workspaceId,
-      },
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { fieldMetadataId, viewId, relationTargetFieldMetadataId } =
+            resolveUniversalRelationIdentifiersToIds({
+              flatEntityMaps: allFlatEntityMaps,
+              metadataName: action.metadataName,
+              universalForeignKeyValues: universalFlatEntity,
+            });
+
+          return {
+            ...universalFlatEntity,
+            fieldMetadataId,
+            viewId,
+            relationTargetFieldMetadataId,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            applicationId: flatApplication.id,
+            workspaceId,
+          };
+        },
+      }),
     };
   }
 
@@ -49,11 +58,11 @@ export class CreateViewSortActionHandlerService extends WorkspaceMigrationRunner
     context: WorkspaceMigrationActionRunnerContext<FlatCreateViewSortAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

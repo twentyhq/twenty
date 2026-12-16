@@ -35,7 +35,7 @@ export default defineNavigationMenuItem({
   | ------------------------------------ | ------------------------------------ | ----------------------------------------------------------------------------- |
   | `NavigationMenuItemType.VIEW`        | Opens a saved view                   | `viewUniversalIdentifier`                                                     |
   | `NavigationMenuItemType.LINK`        | Opens an external URL                | `link`                                                                        |
-  | `NavigationMenuItemType.FOLDER`      | Groups nested items under a label    | `name` (and child items reference the folder via `folderUniversalIdentifier`) |
+  | `NavigationMenuItemType.FOLDER`      | Groups nested items under a label    | `name` (and child items reference the folder via `parentUniversalIdentifier`) |
   | `NavigationMenuItemType.OBJECT`      | Opens an object's default index page | `targetObjectUniversalIdentifier`                                             |
   | `NavigationMenuItemType.PAGE_LAYOUT` | Opens a standalone page layout       | `pageLayoutUniversalIdentifier`                                               |
   | `NavigationMenuItemType.NATIVE_PAGE` | Opens a built-in page                | `nativePageKey`: `'workflows'` or `'agents'`                                  |
@@ -44,8 +44,42 @@ export default defineNavigationMenuItem({
 - A `NATIVE_PAGE` item is hidden from members who lack the page's permission (Workflows for `'workflows'`, AI for `'agents'`).
 - The enum also contains `NavigationMenuItemType.RECORD`, used internally for user-created record favorites, `NavigationMenuItemType.AGENT_CHAT_CHANNEL`, used for chat channels pinned to favorites, and `NavigationMenuItemType.WORKFLOW` and `NavigationMenuItemType.AGENT`, used for workflows and agents pinned to the sidebar. None of them is usable from an app manifest (there is no field to reference a record, a channel, a workflow or an agent).
 - `icon` and `color` are optional and customize how the entry looks.
-- `folderUniversalIdentifier` is also available on any item to nest it inside a `FOLDER`-type parent.
+- `parentUniversalIdentifier` is also available on any item to nest it inside a `FOLDER`-type parent. The previous name, `folderUniversalIdentifier`, is deprecated but still accepted.
+- `conditionalAvailability` is optional and hides the item, folder, section or tab unless the rule matches. See below.
 - `twenty app pull` writes your navigation menu items back as `defineNavigationMenuItem()` files. An item a workspace member added to their own sidebar, and one pinned to a record, belong to that workspace rather than to your app and are reported instead; see [what pull does not write](/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
+
+## Visibility
+
+Set `conditionalAvailability` to show an entry only when a rule matches. This item shows only on desktop:
+
+```ts
+import {
+  type ConditionalEvaluationNode,
+  defineNavigationMenuItem,
+  NavigationMenuItemType,
+} from 'twenty-sdk/define';
+
+const desktopOnly: ConditionalEvaluationNode = {
+  type: 'COMPARISON',
+  operator: 'EQUAL',
+  left: { type: 'VARIABLE', path: 'device' },
+  right: { type: 'LITERAL', value: 'DESKTOP' },
+};
+
+export default defineNavigationMenuItem({
+  universalIdentifier: 'b6f0c5d2-2f43-4a8e-9a57-1c2d0e7f4b31',
+  name: 'reports',
+  icon: 'IconChartBar',
+  position: 1,
+  type: NavigationMenuItemType.LINK,
+  link: 'https://example.com/reports',
+  conditionalAvailability: desktopOnly,
+});
+```
+
+Rules use the same syntax as [tab and widget visibility](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility). They can read `device`, `currentRole` (for example `currentRole.universalIdentifier`), `currentWorkspaceMember`, `featureFlags` and `permissionFlags`. A rule that reads `currentRecord` is rejected, since the sidebar has no current record.
+
+Visibility rules only hide sidebar entries. Members can still open the page by URL; use [roles](/developers/extend/apps/config/roles) to control access.
 
 <Note>
   **Common pitfall:** creating an object without an associated navigation menu

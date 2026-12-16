@@ -21,6 +21,7 @@ import {
   ChartDataExceptionCode,
   generateChartDataExceptionMessage,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
+import { type ChartDataInput } from 'src/modules/dashboard/chart-data/dtos/inputs/chart-data.input';
 import { ChartDataQueryService } from 'src/modules/dashboard/chart-data/services/chart-data-query.service';
 import { ChartRelationLabelService } from 'src/modules/dashboard/chart-data/services/chart-relation-label.service';
 import { filterOutEmptyChartBuckets } from 'src/modules/dashboard/chart-data/utils/filter-out-empty-chart-buckets.util';
@@ -31,7 +32,10 @@ import { wrapChartDataQueryError } from 'src/modules/dashboard/chart-data/utils/
 import { transformToOneDimensionalLineChartData } from 'src/modules/dashboard/chart-data/utils/transform-to-one-dimensional-line-chart-data.util';
 import { transformToTwoDimensionalLineChartData } from 'src/modules/dashboard/chart-data/utils/transform-to-two-dimensional-line-chart-data.util';
 
-type GetLineChartDataParams = {
+type GetLineChartDataParams = Pick<
+  ChartDataInput,
+  'widgetId' | 'pageFilterValues'
+> & {
   workspaceId: string;
   objectMetadataId: string;
   configuration: LineChartConfigurationDTO;
@@ -52,15 +56,25 @@ export class LineChartDataService {
     workspaceId,
     objectMetadataId,
     configuration,
+    widgetId,
+    pageFilterValues,
     authContext,
     locale,
   }: GetLineChartDataParams): Promise<LineChartDataDTO> {
     try {
-      const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      const {
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
+      } =
         await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId,
-            flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
+            flatMapsKeys: [
+              'flatObjectMetadataMaps',
+              'flatFieldMetadataMaps',
+              'flatFieldMetadataOptionMaps',
+            ],
           },
         );
 
@@ -92,6 +106,7 @@ export class LineChartDataService {
       const primaryAxisGroupByField = getFieldMetadata(
         configuration.primaryAxisGroupByFieldMetadataId,
         flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
       );
 
       const aggregateField = getFieldMetadata(
@@ -109,6 +124,7 @@ export class LineChartDataService {
         secondaryAxisGroupByField = getFieldMetadata(
           configuration.secondaryAxisGroupByFieldMetadataId!,
           flatFieldMetadataMaps,
+          flatFieldMetadataOptionMaps,
         );
       }
 
@@ -133,7 +149,7 @@ export class LineChartDataService {
       const { idByNameSingular: objectIdByNameSingular } =
         buildObjectIdByNameMaps(flatObjectMetadataMaps);
 
-      const rawResults = await this.chartDataQueryService.executeGroupByQuery({
+      const chartData = await this.chartDataQueryService.executeGroupByQuery({
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
@@ -144,6 +160,9 @@ export class LineChartDataService {
         aggregateFieldMetadataId: configuration.aggregateFieldMetadataId,
         aggregateOperation: configuration.aggregateOperation,
         filter: configuration.filter,
+        configurationType: configuration.configurationType,
+        widgetId,
+        pageFilterValues,
         dateGranularity: configuration.primaryAxisDateGranularity,
         userTimezone,
         firstDayOfTheWeek,
@@ -158,6 +177,7 @@ export class LineChartDataService {
         secondaryAxisOrderBy: configuration.secondaryAxisOrderBy,
         splitMultiValueFields: configuration.splitMultiValueFields,
       });
+      const { rawResults } = chartData;
 
       const seriesIdPrefix = buildLineChartSeriesIdPrefix(
         objectMetadataId,

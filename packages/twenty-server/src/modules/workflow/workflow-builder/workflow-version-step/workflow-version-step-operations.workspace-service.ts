@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import {
-  inputSchemaToOutputSchema,
+  getDeclaredOutputSchema,
   SEED_WORKFLOW_ACTION_TRIGGER_SETTINGS,
 } from 'twenty-shared/logic-function';
 import {
@@ -11,13 +11,20 @@ import {
   StepLogicalOperator,
   ViewFilterOperand,
 } from 'twenty-shared/types';
-import { isDefined, isPlainObject, isValidUuid } from 'twenty-shared/utils';
+import {
+  EMPTY_EMAIL_DOCUMENT,
+  isDefined,
+  isPlainObject,
+  isValidUuid,
+} from 'twenty-shared/utils';
 import {
   WORKFLOW_ACTION_FEATURE_FLAGS,
   WORKFLOW_AI_AGENT_GENERATE_STEP_DEFAULT_NAME,
   WorkflowActionType,
+  getDefaultMcpToolInputFromJsonSchema,
   getFunctionInputFromInputSchema,
   type StepIfElseBranch,
+  workflowMcpToolActionSettingsSchema,
 } from 'twenty-shared/workflow';
 import { v4 } from 'uuid';
 
@@ -26,8 +33,9 @@ import { getLogicFunctionSeedSourceCodeOrThrow } from 'src/engine/core-modules/l
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type WorkflowStepPositionInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-step-position.input';
-import { WorkflowVersionCoreSyncService } from 'src/engine/core-modules/workflow/services/workflow-version-core-sync.service';
+import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatLogicFunctionOrThrow } from 'src/engine/metadata-modules/logic-function/utils/find-flat-logic-function-or-throw.util';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -39,7 +47,7 @@ import {
   WorkflowVersionStepException,
   WorkflowVersionStepExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
-import { WorkflowCommonWorkspaceService } from 'src/modules/workflow/common/workspace-services/workflow-common.workspace-service';
+import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { type OutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
 import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
@@ -70,10 +78,10 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectWorkspaceScopedRepository(ObjectMetadataEntity)
     private readonly objectMetadataRepository: WorkspaceScopedRepository<ObjectMetadataEntity>,
-    private readonly workflowCommonWorkspaceService: WorkflowCommonWorkspaceService,
+    private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
-    private readonly workflowVersionCoreSyncService: WorkflowVersionCoreSyncService,
+    private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
     private readonly findRecordsService: FindRecordsService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly workflowAiAgentStepAgentService: WorkflowAiAgentStepAgentService,
@@ -172,14 +180,10 @@ export class WorkflowVersionStepOperationsWorkspaceService {
           flatLogicFunctionMaps,
         });
 
-        const declaredOutputSchema =
-          flatLogicFunction.workflowActionTriggerSettings?.outputSchema;
-
-        const initialOutputSchema: OutputSchema = isDefined(
-          declaredOutputSchema,
-        )
-          ? inputSchemaToOutputSchema(declaredOutputSchema)
-          : {};
+        const initialOutputSchema: OutputSchema =
+          getDeclaredOutputSchema(
+            flatLogicFunction.workflowActionTriggerSettings?.outputSchema,
+          ) ?? {};
 
         return {
           builtStep: {
@@ -210,6 +214,59 @@ export class WorkflowVersionStepOperationsWorkspaceService {
           },
         };
       }
+      case WorkflowActionType.MCP_TOOL: {
+        const defaultInput = workflowMcpToolActionSettingsSchema.shape.input
+          .partial({ toolInput: true })
+          .safeParse(defaultSettings?.input);
+
+        if (!defaultInput.success) {
+          throw new WorkflowVersionStepException(
+            'MCP server ID and tool name are required for MCP_TOOL step',
+            WorkflowVersionStepExceptionCode.INVALID_REQUEST,
+          );
+        }
+
+        const { mcpServerId, toolName, toolInput } = defaultInput.data;
+
+        const { flatMcpServerMaps } =
+          await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+            { workspaceId, flatMapsKeys: ['flatMcpServerMaps'] },
+          );
+        const flatMcpServer = findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: mcpServerId,
+          flatEntityMaps: flatMcpServerMaps,
+        });
+        const tool = flatMcpServer?.tools.find(
+          (candidate) => candidate.name === toolName,
+        );
+
+        if (!isDefined(flatMcpServer) || !isDefined(tool)) {
+          throw new WorkflowVersionStepException(
+            `MCP server ${mcpServerId} has no tool named ${toolName}`,
+            WorkflowVersionStepExceptionCode.INVALID_REQUEST,
+          );
+        }
+
+        return {
+          builtStep: {
+            ...baseStep,
+            name: tool.annotations?.title ?? tool.name,
+            type: WorkflowActionType.MCP_TOOL,
+            settings: {
+              ...BASE_STEP_DEFINITION,
+              outputSchema: {},
+              expectedOutputSchema: {},
+              input: {
+                mcpServerId,
+                toolName,
+                toolInput:
+                  toolInput ??
+                  getDefaultMcpToolInputFromJsonSchema(tool.inputSchema),
+              },
+            },
+          },
+        };
+      }
       case WorkflowActionType.SEND_EMAIL: {
         return {
           builtStep: {
@@ -226,7 +283,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
                   bcc: '',
                 },
                 subject: '',
-                body: '',
+                body: JSON.stringify(EMPTY_EMAIL_DOCUMENT),
               },
             },
           },
@@ -290,7 +347,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
                   bcc: '',
                 },
                 subject: '',
-                body: '',
+                body: JSON.stringify(EMPTY_EMAIL_DOCUMENT),
               },
             },
           },
@@ -663,7 +720,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     }
   }
 
-  private async assertActionTypeEnabled({
+  async assertActionTypeEnabled({
     type,
     workspaceId,
   }: {
@@ -731,7 +788,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
             }
 
             const { flatObjectMetadata, flatFieldMetadataMaps } =
-              await this.workflowCommonWorkspaceService.getObjectMetadataInfo(
+              await this.workflowMetadataReadService.getObjectMetadataInfo(
                 field.settings.objectName,
                 workspaceId,
               );

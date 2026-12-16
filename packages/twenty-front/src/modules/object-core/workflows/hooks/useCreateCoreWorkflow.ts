@@ -8,7 +8,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { CREATE_CORE_WORKFLOW } from '@/object-core/workflows/graphql/mutations/createCoreWorkflow';
 import { invalidateCoreWorkflowQueries } from '@/object-core/workflows/utils/invalidateCoreWorkflowQueries';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
+import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useToast } from 'twenty-ui/components/feedback';
 import {
   type CreateCoreWorkflowMutation,
@@ -32,6 +34,10 @@ export const useCreateCoreWorkflow = () => {
   const [isCreatingCoreWorkflow, setIsCreatingCoreWorkflow] = useState(false);
 
   const navigate = useNavigateApp();
+
+  const setNewRecordTitleCellToOpen = useSetAtomState(
+    newRecordTitleCellToOpenState,
+  );
 
   const { enqueueToast } = useToast();
 
@@ -71,6 +77,10 @@ export const useCreateCoreWorkflow = () => {
       return;
     }
 
+    setNewRecordTitleCellToOpen({
+      recordId: coreWorkflowId,
+      fieldName: 'name',
+    });
     navigate(AppPath.WorkflowCoreShowPage, { coreWorkflowId });
     await invalidateCoreWorkflowQueries(apolloCoreClient);
   }, [
@@ -78,6 +88,7 @@ export const useCreateCoreWorkflow = () => {
     apolloCoreClient,
     createCoreWorkflowMutation,
     navigate,
+    setNewRecordTitleCellToOpen,
     enqueueToast,
     isCreatingCoreWorkflow,
   ]);

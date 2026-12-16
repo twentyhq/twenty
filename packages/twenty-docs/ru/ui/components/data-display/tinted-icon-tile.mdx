@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import TintedIconTileReference from '/snippets/ui/generated/components/data-display/tinted-icon-tile.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 Передавайте содержимое значка через слот узла `icon` в нижнем регистре. Плитка получает цвет фона и наследуемый основной цвет из палитры темы. Содержимое значка является декоративным. Сохраните рядом с ним видимую метку или задайте для корневого элемента `role="img"` и доступное имя для отдельного изображения с меткой.
 
 <StoryEmbed storyId="ui-components-data-display-tintedicontile--display" title="Значок компании на тонированной плитке" height={100} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { TintedIconTile } from 'twenty-ui/components/data-display';
@@ -30,7 +30,7 @@ export const CompanyLabel = () => (
 );
 ```
 
-## Геометрия и нативная композиция
+## Геометрия и нативная композиция {#geometry-and-native-composition}
 
 По умолчанию размер плитки составляет 16px благодаря токену интервалов, а также используется малый токен радиуса границы. Задайте размеры и обводку значка непосредственно на самом узле. Корневые `style` или `className` управляют шириной, высотой, границей, формой и цветами плитки; явные стили переопределяют значения палитры по умолчанию. Пользовательская графика должна наследовать `currentColor`, когда использует основной цвет палитры.
 
@@ -57,7 +57,7 @@ export const CustomCompanyTile = () => (
 
 Замените `Icon={CompanyIcon}` на `icon={<CompanyIcon size={16} />}`. Перенесите прежние параметры `size` и `stroke` в узел значка и используйте корневые стили для пользовательских размеров плитки.
 
-## Свойства
+## Свойства {#props}
 
 <TintedIconTileReference />
 

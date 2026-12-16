@@ -8,5 +8,5 @@ type SellableBillingProduct = {
 export const isSellableBillingProduct = (
   billingProduct: SellableBillingProduct | undefined | null,
 ): boolean =>
-  billingProduct?.active === true &&
-  billingProduct.metadata?.isLegacy !== 'true';
+  (billingProduct?.active ?? false) &&
+  billingProduct?.metadata?.isLegacy !== 'true';

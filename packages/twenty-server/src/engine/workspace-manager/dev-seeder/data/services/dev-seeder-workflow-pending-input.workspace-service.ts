@@ -16,8 +16,8 @@ import {
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
 import {
@@ -98,7 +98,7 @@ const QUALIFICATION_QUESTIONS: AskQuestionItem[] = [
 const RENEWAL_REMINDER_EMAIL: SeededEmail = {
   to: 'procurement@stripe.com',
   subject: 'Your Twenty renewal on October 31',
-  body: '<p>Hi Stripe team,</p><p>Your Twenty subscription renews on October 31 for another year at the same price. If you want to add seats or change plans before then, just reply to this email.</p><p>Best,<br>Phil</p>',
+  html: '<p>Hi Stripe team,</p><p>Your Twenty subscription renews on October 31 for another year at the same price. If you want to add seats or change plans before then, just reply to this email.</p><p>Best,<br>Phil</p>',
 };
 
 type AgentWorkflowToSeed = {
@@ -169,7 +169,7 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
     private readonly agentRunConversationService: AgentRunConversationService,
     private readonly agentRunSuspensionService: AgentRunSuspensionService,
     private readonly conversationWriterService: AgentConversationWriterService,
-    private readonly threadService: AgentChatThreadService,
+    private readonly threadService: InboxThreadService,
     private readonly agentService: AgentService,
     @InjectWorkspaceScopedRepository(WorkflowEntity)
     private readonly coreWorkflowRepository: WorkspaceScopedRepository<WorkflowEntity>,
@@ -184,8 +184,8 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
     workspaceId: string;
     applicationId: string;
   }): Promise<void> {
-    const agent = await this.agentService.createOneAgent(
-      {
+    const agent = await this.agentService.createOneAgent({
+      input: {
         label: 'Workflow Assistant',
         icon: 'IconLego',
         description: 'Runs the seeded workflows that wait for a person.',
@@ -195,7 +195,8 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
         responseFormat: { type: 'text' },
       },
       workspaceId,
-    );
+      authContext: undefined,
+    });
 
     for (const agentWorkflow of AGENT_WORKFLOWS_TO_SEED) {
       const stepId = seedId(agentWorkflow.stepKey, workspaceId);
@@ -287,7 +288,8 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
             workspaceId,
             threadId,
             agentId: agent.id,
-            senderUserWorkspaceId: null,
+            senderWorkspaceMemberId:
+              INITIATORS[agentWorkflow.initiator].workspaceMemberId,
             senderApplicationId: null,
             messages: [{ role: 'user', content: agentWorkflow.runPrompt }],
             createdBy:
@@ -323,9 +325,9 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
             workspaceId,
             threadId,
             turnId,
-            role: AgentMessageRole.ASSISTANT,
+            role: InboxMessageRole.ASSISTANT,
             agentId: agent.id,
-            senderUserWorkspaceId: null,
+            senderWorkspaceMemberId: null,
             isAwaitingAnswer: true,
             parts: mapAiStepsToUIMessageParts([{ content }]),
           });
@@ -357,7 +359,6 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
       workflowRunId,
       coreWorkflowId: workflow.coreWorkflowId,
       coreWorkflowVersionId: workflow.coreWorkflowVersionId,
-      workspaceWorkflowVersionId: null,
       workflowName: workflow.name,
       trigger: workflow.trigger,
       steps: [workflow.step],
@@ -366,7 +367,7 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
         ...INITIATORS[initiator],
         context: {},
       },
-      status: WorkflowRunStatus.NOT_STARTED,
+      status: WorkflowRunStatus.ENQUEUED,
       triggerPayload: {},
       workspaceId,
     });

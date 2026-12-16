@@ -19,6 +19,7 @@ export { useLocale } from './hooks/useLocale';
 export { useLocation } from './hooks/useLocation';
 export { useRecordId } from './hooks/useRecordId';
 export { useToolCall } from './hooks/useToolCall';
+export { useToolCallApproval } from './hooks/useToolCallApproval';
 export { useSelectedRecordIds } from './hooks/useSelectedRecordIds';
 export { useSelectedRecordsFilter } from './hooks/useSelectedRecordsFilter';
 export { useSelectedObjectMetadata } from './hooks/useSelectedObjectMetadata';
@@ -38,6 +39,7 @@ export type { FrontComponentToolCallStatus } from './types/FrontComponentToolCal
 export type { FrontComponentStorageType } from './types/FrontComponentStorageType';
 export { getFrontComponentCommandErrorDedupeKey } from './utils/getFrontComponentCommandErrorDedupeKey';
 export type {
+  AnswerToolCallApprovalFunction,
   CloseSidePanelFunction,
   CommandConfirmationModalAccent,
   CommandConfirmationModalResult,

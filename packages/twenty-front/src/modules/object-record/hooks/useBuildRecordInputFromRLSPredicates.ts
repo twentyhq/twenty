@@ -1,7 +1,7 @@
 /* @license Enterprise */
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { convertPredicateToRecordFilter } from '@/settings/roles/role-permissions/object-level-permissions/record-level-permissions/utils/recordLevelPermissionPredicateConversion';
+import { convertPredicateToRecordFilter } from '@/settings/roles/role-permissions/rule-conditions/utils/rowLevelPermissionPredicateConversion';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
@@ -155,6 +155,15 @@ export const useBuildRecordInputFromRLSPredicates = ({
       );
 
       if (!isDefined(fieldMetadataItem)) {
+        return;
+      }
+
+      // A value reached through a member relation can match several records, so there is no single default
+      if (
+        isDefined(
+          filter.rlsDynamicValue?.workspaceMemberRelationFieldMetadataId,
+        )
+      ) {
         return;
       }
 

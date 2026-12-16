@@ -3,13 +3,13 @@ title: Datenmodell
 description: Erfahren Sie, was ein Datenmodell ist und wie Sie eines entwerfen, das zu Ihrem Unternehmen passt.
 ---
 
-## Was ist ein Datenmodell?
+## Was ist ein Datenmodell? {#what-is-a-data-model}
 
 Ein Datenmodell ist die Struktur, die definiert, wie Informationen in Ihrem CRM organisiert sind. Betrachten Sie es als den **Bauplan** Ihrer Kundendaten — Sie entwerfen ihn einmal und füllen ihn dann mit Ihren tatsächlichen Daten.
 
-## Wichtige Konzepte
+## Wichtige Konzepte {#key-concepts}
 
-### Objekte
+### Objekte {#objects}
 
 **Objekte** sind die Hauptkategorien der Daten in Ihrem CRM. Jedes Objekt repräsentiert eine Art von Element, das Sie nachverfolgen möchten.
 
@@ -23,7 +23,7 @@ Twenty enthält Standardobjekte:
 
 Sie können außerdem **benutzerdefinierte Objekte** für alles erstellen, was spezifisch für Ihr Unternehmen ist (z. B. Projects, Subscriptions, Events).
 
-### Felder
+### Felder {#fields}
 
 **Felder** sind die Eigenschaften oder Attribute, die jedes Objekt beschreiben. Sie speichern die eigentlichen Informationen.
 
@@ -37,7 +37,7 @@ Zum Beispiel hat das **People**-Objekt Felder wie:
 
 Felder haben unterschiedliche **Typen**: Text, Zahl, Datum, Auswahl, Mehrfachauswahl, Beziehung und mehr. Sie können benutzerdefinierte Felder zu jedem Objekt hinzufügen.
 
-### Datensätze
+### Datensätze {#records}
 
 **Datensätze** sind die einzelnen Einträge innerhalb eines Objekts — die tatsächlichen Daten, die Sie erstellen und verwalten.
 
@@ -56,7 +56,7 @@ Zum Beispiel:
 
 Sie entwerfen das Datenmodell (Objekte + Felder) einmal und erstellen dann viele Datensätze innerhalb dieser Struktur.
 
-## Warum Ihr Datenmodell anpassen?
+## Warum Ihr Datenmodell anpassen? {#why-customize-your-data-model}
 
 Jedes Unternehmen arbeitet anders. Die Anpassung Ihres Datenmodells bedeutet, dass Sie Twenty um **Ihre** Prozesse herum gestalten können, anstatt Ihre in ein starres System zu zwängen.
 
@@ -66,9 +66,9 @@ Twenty bietet volle Flexibilität:
 * Fügen Sie unbegrenzt viele benutzerdefinierte Felder hinzu
 * Der Preis ändert sich durch Anpassungen nicht.
 
-## Tipps zur Gestaltung Ihres Datenmodells
+## Tipps zur Gestaltung Ihres Datenmodells {#tips-to-design-your-data-model}
 
-### 1. Beginnen Sie mit Ihren Kernobjekten
+### 1. Beginnen Sie mit Ihren Kernobjekten {#1-start-with-your-core-objects}
 
 Identifizieren Sie die wichtigsten Konzepte, mit denen Sie arbeiten. Twenty bietet bereits:
 
@@ -82,7 +82,7 @@ Identifizieren Sie die wichtigsten Konzepte, mit denen Sie arbeiten. Twenty biet
 * Airbnb bräuchte ein `Trips`-Objekt
 * Ein Accelerator bräuchte ein `Batches`-Objekt
 
-### 2. Verwenden Sie Felder für Varianten, statt neuer Objekte
+### 2. Verwenden Sie Felder für Varianten, statt neuer Objekte {#2-use-fields-for-variations-not-new-objects}
 
 Wenn etwas nur ein Merkmal eines bestehenden Objekts ist, machen Sie es zu einem **Feld**.
 
@@ -92,7 +92,7 @@ Wenn etwas nur ein Merkmal eines bestehenden Objekts ist, machen Sie es zu einem
 * Statuswerte (z. B. `Stage` für Opportunities)
 * Attribute und Eigenschaften
 
-### 3. Erstellen Sie ein Objekt, wenn es eigenständig ist
+### 3. Erstellen Sie ein Objekt, wenn es eigenständig ist {#3-create-an-object-when-it-stands-on-its-own}
 
 Wenn das Konzept einen eigenen Lebenszyklus, eigene Eigenschaften oder Beziehungen hat, verdient es ein eigenes Objekt.
 
@@ -104,7 +104,7 @@ Wenn das Konzept einen eigenen Lebenszyklus, eigene Eigenschaften oder Beziehung
 
 Dies geht über ein einzelnes Feld hinaus, da sie ihre eigenen Daten und Beziehungen haben.
 
-### 4. Erstellen Sie ein Objekt, wenn die Anzahl der Einträge offen ist
+### 4. Erstellen Sie ein Objekt, wenn die Anzahl der Einträge offen ist {#4-create-an-object-when-records-are-open-ended}
 
 Wenn etwas mehrfach verknüpft werden kann und Sie nicht wissen, wie oft, verwenden Sie ein Objekt.
 
@@ -114,7 +114,7 @@ Felder wie `Product 1`, `Product 2`, `Product 3` erstellen ...
 **Guter Ansatz:**
 Erstellen Sie ein `Products`-Objekt und verknüpfen Sie es mit Datensätzen. Dies unterstützt ein, zwei oder hundert Produkte, ohne Ihr Modell zu ändern.
 
-### 5. Halten Sie es zunächst einfach
+### 5. Halten Sie es zunächst einfach {#5-keep-it-simple-first}
 
 Beginnen Sie mit Feldern. Erstellen Sie neue Objekte nur, wenn Sie an Grenzen stoßen:
 
@@ -122,7 +122,7 @@ Beginnen Sie mit Feldern. Erstellen Sie neue Objekte nur, wenn Sie an Grenzen st
 * Wiederholte Datensätze, die getrennt sein sollten
 * Beziehungen, die sich nicht sauber abbilden lassen
 
-## Besondere Hinweise zu Personen, Unternehmen und Gelegenheiten
+## Besondere Hinweise zu Personen, Unternehmen und Gelegenheiten {#special-note-on-people-companies-and-opportunities}
 
 <Warning>
 **E-Mail- und Kalender-Synchronisierung funktioniert nur mit Personen, Unternehmen und Gelegenheiten.**
@@ -138,7 +138,7 @@ Dies sind die einzigen Objekte, in denen Sie auf synchronisierte E-Mails und Bes
 
 **Es ist in Ordnung, Felder zu haben, die nicht für jeden Datensatz gelten.** Zum Beispiel ein `Referral Link`-Feld bei Personen, das nur gilt, wenn `Person Type = Partner`. Blenden Sie dieses Feld in Ansichten aus, in denen es nicht relevant ist.
 
-## Fragen zur Auswahlhilfe
+## Fragen zur Auswahlhilfe {#questions-to-guide-your-choice}
 
 Fragen Sie sich:
 
@@ -149,7 +149,7 @@ Fragen Sie sich:
 
 Wenn die Antwort auf eine oder mehrere dieser Fragen "ja" lautet, ist es wahrscheinlich Zeit für ein neues Objekt.
 
-## Zugriff auf Ihr Datenmodell
+## Zugriff auf Ihr Datenmodell {#accessing-your-data-model}
 
 1. Gehen Sie zu **Einstellungen** in der linken Seitenleiste
 2. Klicken Sie auf **Datenmodell**
@@ -162,7 +162,7 @@ Wenn die Antwort auf eine oder mehrere dieser Fragen "ja" lautet, ist es wahrsch
 Der Zugriff auf das Datenmodell ist in der Regel auf Administratoren beschränkt. Kontaktieren Sie Ihren Workspace-Admin, wenn Sie Zugriff benötigen.
 </Note>
 
-## Nächste Schritte
+## Nächste Schritte {#next-steps}
 
 Sobald Sie Ihr Datenmodell geplant haben:
 
@@ -170,7 +170,7 @@ Sobald Sie Ihr Datenmodell geplant haben:
 * [Benutzerdefinierte Felder erstellen](/de/user-guide/data-model/how-tos/create-custom-fields)
 * [Beziehungsfelder erstellen](/de/user-guide/data-model/how-tos/create-relation-fields)
 
-## Brauchen Sie Hilfe?
+## Brauchen Sie Hilfe? {#need-help}
 
 <Tip>
   Möchten Sie Hilfe bei der Gestaltung Ihres Datenmodells? [Finde einen zertifizierten Zwanzig Partner](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-data-model) um Objekte, Felder und Beziehungen zu entwerfen und zu bauen.

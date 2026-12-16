@@ -45,13 +45,13 @@
   }
 
   &[data-badge-color='primary'] {
-    background: var(--t-color-blue);
+    background: var(--t-accent-accent9);
     color: var(--t-font-color-on-accent);
   }
 
   &[data-badge-color='red'] {
-    background: var(--t-background-danger-solid);
-    color: var(--t-font-color-on-accent);
+    background: var(--t-color-red3);
+    color: var(--t-color-red11);
   }
 
   &[data-badge-color='accent'] {

@@ -11,6 +11,7 @@ export const ALL_METADATA_SIDE_EFFECT_COMPANION_METADATA_NAMES = {
     'view',
     'viewField',
     'viewFieldGroup',
+    'viewSort',
     'pageLayoutTab',
     'pageLayoutWidget',
   ],
@@ -27,6 +28,18 @@ export const ALL_METADATA_SIDE_EFFECT_COMPANION_METADATA_NAMES = {
     'pageLayoutTab',
     'pageLayoutWidget',
     'commandMenuItem',
+  ],
+  fieldMetadataOption: ['pageLayoutFilter'],
+  pageLayoutWidget: [
+    'pageLayoutFilter',
+    'pageLayoutFilterBinding',
+    'fieldMetadata',
+  ],
+  agentChatChannel: [
+    'agentChatChannelRole',
+    'navigationMenuItem',
+    'view',
+    'viewFilter',
   ],
 } as const satisfies Partial<
   Record<AllMetadataName, readonly AllMetadataName[]>

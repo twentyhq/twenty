@@ -35,8 +35,8 @@ export const LabeledSeparator = ({
           </span>
           <Text
             render={<span />}
-            size={tone === 'danger' ? 'sm' : 'xs'}
-            weight={tone === 'danger' ? 'medium' : 'semibold'}
+            size={tone === 'neutral' ? 'xs' : 'sm'}
+            weight={tone === 'neutral' ? 'semibold' : 'medium'}
             className={styles.label}
           >
             {children}

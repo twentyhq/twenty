@@ -16,13 +16,22 @@ const compute = ({
   return service.computeForCache({
     workspaceId: 'workspace',
     rows: {
-      role: [{ id: 'role', canAccessAllTools, canUpdateAllSettings }],
+      role: [
+        {
+          id: 'role',
+          canAccessAllTools,
+          canUpdateAllSettings,
+          canReadAllObjectRecords: true,
+          canUpdateAllObjectRecords: true,
+          canSoftDeleteAllObjectRecords: true,
+          canDestroyAllObjectRecords: true,
+        },
+      ],
       objectMetadata: [
         {
           id: 'thread',
           isSystem: true,
-          universalIdentifier:
-            STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+          universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
         },
       ],
       objectPermission: {

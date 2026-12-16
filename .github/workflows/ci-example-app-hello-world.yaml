@@ -1,17 +1,16 @@
 name: CI Example App Hello World
 
 on:
-  push:
-    branches:
-      - main
+  workflow_call:
   pull_request:
+    branches: [main, 'v[0-9]+.[0-9]+']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-example-app-hello-world-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -47,7 +46,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
       redis:
-        image: redis
+        image: redis:8
         ports:
           - 6379:6379
     env:

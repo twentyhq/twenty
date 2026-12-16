@@ -114,7 +114,7 @@ describe('getTabsRenderableForTargetObject', () => {
     expect(result.map((tab) => tab.id)).toEqual(['tab-4']);
   });
 
-  // Only person, company, opportunity and custom objects have an agentChatThreadTarget leg.
+  // Only person, company, opportunity and custom objects have an inboxThreadTarget leg.
   it('keeps the chat threads tab only on objects that can hold chats', () => {
     const tabs = [
       createMockTab('chats-tab', [
@@ -132,7 +132,7 @@ describe('getTabsRenderableForTargetObject', () => {
     expect(
       getTabsRenderableForTargetObject({
         tabs,
-        targetObjectFields: [createRelationField('agentChatThreadTargets')],
+        targetObjectFields: [createRelationField('inboxThreadTargets')],
       }).map((tab) => tab.id),
     ).toEqual(['chats-tab']);
   });

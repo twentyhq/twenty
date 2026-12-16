@@ -73,6 +73,9 @@ const meta: Meta<typeof GraphWidgetPieChart> = {
     showDataLabels: {
       control: 'boolean',
     },
+    showCategoryLabels: {
+      control: 'boolean',
+    },
     colorMode: {
       control: 'select',
       options: [
@@ -171,6 +174,35 @@ export const WithDataLabels: Story = {
     </Container>
   ),
 };
+
+export const WithSliceNames: Story = {
+  args: {
+    data: [
+      { key: 'Qualified', value: 35 },
+      { key: 'Contacted', value: 25 },
+      { key: 'Unqualified', value: 20 },
+      { key: 'Proposal', value: 15 },
+      { key: 'Negotiation', value: 5 },
+    ],
+    showLegend: false,
+    showCategoryLabels: true,
+    id: 'pie-chart-with-slice-names',
+  },
+  render: (args) => (
+    <Container>
+      <GraphWidgetPieChart
+        data={args.data}
+        showLegend={args.showLegend}
+        showCategoryLabels={args.showCategoryLabels}
+        id={args.id}
+        objectMetadataItemId={mockObjectMetadataItemId}
+        configuration={mockConfiguration}
+        colorMode={args.colorMode}
+      />
+    </Container>
+  ),
+};
+
 export const Revenue: Story = {
   args: {
     data: [
@@ -209,7 +241,7 @@ export const TaskStatus: Story = {
       { key: 'In Progress', value: 30 },
       { key: 'To Do', value: 25 },
     ],
-    displayType: 'percentage',
+    displayType: 'number',
     showLegend: true,
     id: 'pie-chart-task-status',
   },
@@ -237,7 +269,7 @@ export const TwoSlices: Story = {
       { key: 'Active', value: 75 },
       { key: 'Inactive', value: 25 },
     ],
-    displayType: 'percentage',
+    displayType: 'number',
     showLegend: true,
     id: 'pie-chart-two-slices',
   },
@@ -299,7 +331,7 @@ export const WithoutLegend: Story = {
       { key: 'Mobile', value: 35 },
       { key: 'Desktop', value: 20 },
     ],
-    displayType: 'percentage',
+    displayType: 'number',
     showLegend: false,
     id: 'pie-chart-without-legend',
   },
@@ -329,7 +361,7 @@ export const MarketShare: Story = {
       { key: 'Brand C', value: 18.7 },
       { key: 'Others', value: 17.6 },
     ],
-    displayType: 'percentage',
+    displayType: 'number',
     showLegend: true,
     id: 'pie-chart-market-share',
   },

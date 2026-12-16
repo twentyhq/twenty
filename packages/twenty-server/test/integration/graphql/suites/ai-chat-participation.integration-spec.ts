@@ -1,8 +1,9 @@
-import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
+import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { randomUUID } from 'node:crypto';
 
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
+import { READ_CHAT_MESSAGES } from 'test/integration/ai/utils/read-chat-messages-query.constant';
 import { retryChatMessageOperationFactory } from 'test/integration/graphql/utils/retry-chat-message-operation-factory.util';
 import { saveDirectMessageAssistantModeOperationFactory } from 'test/integration/graphql/utils/save-direct-message-assistant-mode-operation-factory.util';
 import { sendChatParticipationMessage } from 'test/integration/graphql/utils/send-chat-participation-message.util';
@@ -12,12 +13,11 @@ import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs
 import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
-import { DatabaseEventAction } from 'src/engine/api/graphql/graphql-query-runner/enums/database-event-action';
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
-import { type AgentChatDirectMessageIdentityService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-direct-message-identity.service';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { type InboxDirectMessageIdentityService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-direct-message-identity.service';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
-import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
@@ -36,7 +36,7 @@ describe('Chat participation through the authenticated API', () => {
     jest.restoreAllMocks();
   });
 
-  it('defaults a new direct chat to Ada and starts a reply', async () => {
+  it('defaults a new direct chat to Marcel and starts a reply', async () => {
     const threadId = context.registerThread();
     const response = await sendChatParticipationMessage({ threadId });
 
@@ -56,12 +56,12 @@ describe('Chat participation through the authenticated API', () => {
       workspaceMemberId: context.workspaceMemberId,
       threadId,
       workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-      reason: AgentChatInboxDeliveryReason.RECIPIENT,
+      reason: InboxDeliveryReason.RECIPIENT,
     });
   const createDirectMessage = async () =>
     context.registerThread(
-      await getAppProviderByClassName<AgentChatDirectMessageIdentityService>(
-        'AgentChatDirectMessageIdentityService',
+      await getAppProviderByClassName<InboxDirectMessageIdentityService>(
+        'InboxDirectMessageIdentityService',
       ).open({
         workspaceId: context.workspaceId,
         firstWorkspaceMemberId: context.workspaceMemberId,
@@ -95,7 +95,7 @@ describe('Chat participation through the authenticated API', () => {
       evaluationCalls: 1,
     },
   ])(
-    'applies saved DM mode $mode when Ada mention is $isAssistantMentioned',
+    'applies saved DM mode $mode when Marcel mention is $isAssistantMentioned',
     async ({ mode, isAssistantMentioned, shouldReply, evaluationCalls }) => {
       models.enableEvaluation();
       const saved = await makeMetadataApiRequest(
@@ -132,61 +132,29 @@ describe('Chat participation through the authenticated API', () => {
         return;
       }
 
-      const assistantRecords = await global.testDataSource
+      const assistantMessages = await global.testDataSource
         .createQueryBuilder()
-        .select('message.id', 'messageId')
-        .addSelect(`message."${IS_PRIVATE_COLUMN_NAME}"`, 'messageIsPrivate')
-        .addSelect('part.id', 'partId')
-        .addSelect(`part."${IS_PRIVATE_COLUMN_NAME}"`, 'partIsPrivate')
-        .from(`${context.schema}.agentMessage`, 'message')
-        .leftJoin(
-          (queryBuilder) =>
-            queryBuilder
-              .select('*')
-              .from(`${context.schema}.agentMessagePart`, 'messagePart'),
-          'part',
-          'part."messageId" = message.id',
-        )
+        .select('message.id', 'id')
+        .from(`${context.schema}.inboxMessage`, 'message')
         .where('message."threadId" = :threadId', { threadId })
-        .andWhere('message.role = :role', { role: AgentMessageRole.ASSISTANT })
-        .getRawMany<{
-          messageId: string;
-          messageIsPrivate: boolean;
-          partId: string | null;
-          partIsPrivate: boolean | null;
-        }>();
+        .andWhere('message.role = :role', { role: InboxMessageRole.ASSISTANT })
+        .getRawMany<{ id: string }>();
 
-      expect(assistantRecords).not.toHaveLength(0);
+      expect(assistantMessages).not.toHaveLength(0);
 
-      const recordShares = await global.testDataSource
-        .createQueryBuilder()
-        .select('share."recordId"', 'recordId')
-        .addSelect('share."principalId"', 'principalId')
-        .from(`${context.schema}.recordShare`, 'share')
-        .where('share."recordId" IN (:...recordIds)', {
-          recordIds: assistantRecords
-            .flatMap(({ messageId, partId }) => [messageId, partId])
-            .filter(isDefined),
-        })
-        .orderBy('share."principalId"', 'ASC')
-        .getRawMany<{ recordId: string; principalId: string }>();
+      const peerHistory = await makeMetadataApiRequest(
+        { query: READ_CHAT_MESSAGES, variables: { threadId } },
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      );
 
-      for (const record of assistantRecords) {
-        expect(record.messageIsPrivate).toBe(true);
-        expect(record.partIsPrivate).toBe(true);
-        for (const recordId of [record.messageId, record.partId]) {
-          expect(
-            recordShares
-              .filter((share) => share.recordId === recordId)
-              .map(({ principalId }) => principalId),
-          ).toEqual(
-            [
-              context.workspaceMemberId,
-              WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-            ].sort(),
-          );
-        }
-      }
+      expect(peerHistory.body.errors).toBeUndefined();
+      expect(
+        peerHistory.body.data.chatMessages
+          .filter(
+            ({ role }: { role: string }) => role === InboxMessageRole.ASSISTANT,
+          )
+          .map(({ id }: { id: string }) => id),
+      ).toEqual(expect.arrayContaining(assistantMessages.map(({ id }) => id)));
     },
   );
 
@@ -205,7 +173,7 @@ describe('Chat participation through the authenticated API', () => {
     const message = await global.testDataSource
       .createQueryBuilder()
       .select('message."turnId"', 'turnId')
-      .from(`${context.schema}.agentMessage`, 'message')
+      .from(`${context.schema}.inboxMessage`, 'message')
       .where('message.id = :messageId', { messageId })
       .getRawOne<{ turnId: string }>();
 
@@ -237,7 +205,7 @@ describe('Chat participation through the authenticated API', () => {
     expect(turn).toEqual({ status: AgentTurnStatus.COMPLETED });
   });
 
-  it('answers an Ada-only chat despite both Never settings and client opt-outs', async () => {
+  it('answers a Marcel-only chat despite both Never settings and client opt-outs', async () => {
     await context.setAssistantModes({
       aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
       aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
@@ -304,33 +272,16 @@ describe('Chat participation through the authenticated API', () => {
     {
       threadState: 'new',
       hasExistingThread: false,
-      isRecordSharingEnabled: true,
       recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.SCOTT,
     },
     {
       threadState: 'pre-created empty',
       hasExistingThread: true,
-      isRecordSharingEnabled: true,
       recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.SCOTT,
     },
-    {
-      threadState: 'new with record sharing disabled',
-      hasExistingThread: false,
-      isRecordSharingEnabled: false,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-    },
   ])(
-    'refuses a first send without Ada in a $threadState thread when no picked person can reply',
-    async ({
-      hasExistingThread,
-      isRecordSharingEnabled,
-      recipientWorkspaceMemberId,
-    }) => {
-      await context.featureFlagService.upsertWorkspaceFeatureFlag({
-        workspaceId: context.workspaceId,
-        featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-        value: isRecordSharingEnabled,
-      });
+    'refuses a first send without Marcel in a $threadState thread when no picked person can reply',
+    async ({ hasExistingThread, recipientWorkspaceMemberId }) => {
       const threadId = hasExistingThread
         ? await context.createThread()
         : context.registerThread();
@@ -362,34 +313,12 @@ describe('Chat participation through the authenticated API', () => {
       const hasCreatedThreadEvent = emit.mock.calls.some(
         ([event]) =>
           isDefined(event) &&
-          event.objectMetadataNameSingular === 'agentChatThread' &&
+          event.objectMetadataNameSingular === 'inboxThread' &&
           event.action === DatabaseEventAction.CREATED &&
           event.events.some(({ recordId }) => recordId === threadId),
       );
 
       expect(hasCreatedThreadEvent).toBe(false);
-
-      if (isRecordSharingEnabled) {
-        return;
-      }
-
-      const retried = await sendChatParticipationMessage({
-        threadId,
-        isAssistantParticipant: true,
-        recipientWorkspaceMemberIds: [recipientWorkspaceMemberId],
-      });
-
-      expect(retried.body.errors).toBeUndefined();
-      expect(retried.body.data.sendChatMessage.streamId).toEqual(
-        expect.any(String),
-      );
-      expect(
-        retried.body.data.sendChatMessage
-          .recipientParticipantWorkspaceMemberIds,
-      ).toEqual([]);
-      expect((await context.readThread(threadId)).isAssistantParticipant).toBe(
-        true,
-      );
     },
   );
 
@@ -416,7 +345,7 @@ describe('Chat participation through the authenticated API', () => {
     const participant = await global.testDataSource
       .createQueryBuilder()
       .select('participant.id', 'id')
-      .from(`${context.schema}.agentChatThreadParticipant`, 'participant')
+      .from(`${context.schema}.inboxThreadParticipant`, 'participant')
       .where('participant."threadId" = :threadId', { threadId })
       .andWhere('participant."workspaceMemberId" = :workspaceMemberId', {
         workspaceMemberId,
@@ -428,7 +357,7 @@ describe('Chat participation through the authenticated API', () => {
       .filter(
         ([event]) =>
           isDefined(event) &&
-          event.objectMetadataNameSingular === 'agentChatThreadParticipant' &&
+          event.objectMetadataNameSingular === 'inboxThreadParticipant' &&
           event.events.some(({ recordId }) => recordId === participant.id),
       )
       .map(([event]) => event?.action);
@@ -487,7 +416,7 @@ describe('Chat participation through the authenticated API', () => {
     ).toBe(false);
   });
 
-  it('excludes read-only recipients when the sender cannot grant them access', async () => {
+  it('adds a recipient picked by a sender who can write the chat as a participant', async () => {
     const threadId = await context.createThread(false);
     const senderId = WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
     const recipientId = WORKSPACE_MEMBER_DATA_SEED_IDS.TIM;
@@ -497,11 +426,6 @@ describe('Chat participation through the authenticated API', () => {
       recipientWorkspaceMemberId: senderId,
       accessLevel: RecordShareAccessLevel.READ_WRITE,
     });
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: recipientId,
-      accessLevel: RecordShareAccessLevel.READ,
-    });
 
     expect(
       await context.sharingService.findEligibleParticipantWorkspaceMemberIds({
@@ -510,7 +434,7 @@ describe('Chat participation through the authenticated API', () => {
         threadId,
         memberIds: [recipientId, randomUUID()],
       }),
-    ).toEqual([]);
+    ).toEqual([recipientId]);
 
     const response = await sendChatParticipationMessage({
       threadId,
@@ -522,8 +446,8 @@ describe('Chat participation through the authenticated API', () => {
     expect(response.body.errors).toBeUndefined();
     expect(
       response.body.data.sendChatMessage.recipientParticipantWorkspaceMemberIds,
-    ).toEqual([]);
-    expect(await context.readParticipants(threadId)).not.toContainEqual(
+    ).toEqual([recipientId]);
+    expect(await context.readParticipants(threadId)).toContainEqual(
       expect.objectContaining({ workspaceMemberId: recipientId }),
     );
   });
@@ -583,7 +507,7 @@ describe('Chat participation through the authenticated API', () => {
     );
   });
 
-  it('keeps Ada excluded for a cached client that omits the mention signal', async () => {
+  it('keeps Marcel excluded for a cached client that omits the mention signal', async () => {
     const threadId = await context.createThread(false);
 
     await addJonyAsParticipant(threadId);

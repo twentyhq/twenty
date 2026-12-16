@@ -1,6 +1,5 @@
 import chunk from 'lodash.chunk';
 
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import type { ObjectRecordEvent } from 'twenty-shared/database-events';
@@ -9,12 +8,19 @@ import { type LogicFunctionTriggerJobData } from 'src/engine/core-modules/logic-
 import { MAX_EVENTS_PER_TRIGGER_JOB } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/database-event/constants/max-events-per-trigger-job.constant';
 import { type LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import type { WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
-import { filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
+import { type filterEventsMatchingDatabaseEventTrigger } from 'src/engine/workspace-event-emitter/utils/filter-events-matching-database-event-trigger.util';
 
-export const transformEventBatchToEventPayloads = ({
+type FilterMatchingEvents = (
+  args: Pick<
+    Parameters<typeof filterEventsMatchingDatabaseEventTrigger>[0],
+    'events' | 'eventName' | 'watchedFields' | 'condition' | 'conditionTree'
+  >,
+) => ReturnType<typeof filterEventsMatchingDatabaseEventTrigger>;
+
+export const transformEventBatchToEventPayloads = async ({
   workspaceEventBatch,
   logicFunctions,
-  conditionFields = [],
+  filterMatchingEvents,
   onConditionError,
 }: {
   workspaceEventBatch: WorkspaceEventBatch<ObjectRecordEvent>;
@@ -22,12 +28,12 @@ export const transformEventBatchToEventPayloads = ({
     LogicFunctionEntity,
     'id' | 'workspaceId' | 'databaseEventTriggerSettings'
   >[];
-  conditionFields?: ValidationRuleFieldDescriptor[];
+  filterMatchingEvents: FilterMatchingEvents;
   onConditionError?: (conditionError: {
     logicFunctionId: string;
     errorMessage: string;
   }) => void;
-}): LogicFunctionTriggerJobData[] => {
+}): Promise<LogicFunctionTriggerJobData[]> => {
   const result: LogicFunctionTriggerJobData[] = [];
   const { events, ...batchEventInfo } = workspaceEventBatch;
 
@@ -35,12 +41,12 @@ export const transformEventBatchToEventPayloads = ({
     const triggerSettings = logicFunction.databaseEventTriggerSettings;
 
     const { events: filteredEvents, conditionErrorMessage } =
-      filterEventsMatchingDatabaseEventTrigger({
+      await filterMatchingEvents({
         events,
         eventName: workspaceEventBatch.name,
         watchedFields: triggerSettings?.updatedFields,
         condition: triggerSettings?.condition,
-        fields: conditionFields,
+        conditionTree: triggerSettings?.conditionTree,
       });
 
     if (isDefined(conditionErrorMessage)) {
@@ -57,7 +63,7 @@ export const transformEventBatchToEventPayloads = ({
           workspaceId: logicFunction.workspaceId,
           payload: {
             ...batchEventInfo,
-            ...event,
+            ...omitInternalEventFields(event),
           },
           ...buildAuthContext(event),
         });
@@ -79,7 +85,7 @@ export const transformEventBatchToEventPayloads = ({
           workspaceId: logicFunction.workspaceId,
           payload: {
             ...batchEventInfo,
-            events: eventsChunk,
+            events: eventsChunk.map(omitInternalEventFields),
           },
           ...buildAuthContext(eventsChunk[0]),
         });
@@ -89,6 +95,12 @@ export const transformEventBatchToEventPayloads = ({
 
   return result;
 };
+
+// The actor feeds the timeline only; keep it out of the app event contract
+const omitInternalEventFields = ({
+  actor: _actor,
+  ...event
+}: ObjectRecordEvent): ObjectRecordEvent => event;
 
 const buildAuthContext = (event: ObjectRecordEvent) => ({
   ...(isDefined(event.userId) ? { userId: event.userId } : {}),

@@ -253,7 +253,8 @@ export const WorkflowDiagramCanvasBase = ({
 
     if (
       isDefined(workflowInsertStepIds.position) &&
-      !isDefined(workflowInsertStepIds.nextStepId)
+      !isDefined(workflowInsertStepIds.nextStepId) &&
+      !nodes.some((node) => node.id === workflowInsertStepIds.stepId)
     ) {
       const emptyNode = {
         ...WORKFLOW_DIAGRAM_EMPTY_NODE_DEFINITION,
@@ -304,7 +305,7 @@ export const WorkflowDiagramCanvasBase = ({
     edgeChanges: Array<EdgeChange<WorkflowDiagramEdge>>,
   ) => {
     setWorkflowDiagram((diagram) => {
-      if (isDefined(diagram) === false) {
+      if (!isDefined(diagram)) {
         throw new Error(
           doNotTranslate(
             'It must be impossible for the edges to be updated if the diagram is not defined yet. Be sure the diagram is rendered only when defined.',

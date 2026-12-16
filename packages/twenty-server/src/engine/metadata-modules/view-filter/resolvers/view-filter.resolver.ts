@@ -1,6 +1,8 @@
 import { UseFilters, UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query } from '@nestjs/graphql';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -30,18 +32,26 @@ export class ViewFilterResolver {
     viewId?: string,
   ): Promise<ViewFilterDTO[]> {
     if (viewId) {
-      return this.viewFilterService.findByViewId(workspace.id, viewId);
+      return this.viewFilterService.findByViewId({
+        workspaceId: workspace.id,
+        viewId,
+      });
     }
 
-    return this.viewFilterService.findByWorkspaceId(workspace.id);
+    return this.viewFilterService.findByWorkspaceId({
+      workspaceId: workspace.id,
+    });
   }
 
   @Query(() => ViewFilterDTO, { nullable: true })
   async getViewFilter(
     @Args('id', { type: () => String }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
-  ): Promise<ViewFilterDTO | null> {
-    return this.viewFilterService.findById(id, workspace.id);
+  ): Promise<ViewFilterDTO> {
+    return this.viewFilterService.findByIdOrThrow({
+      id,
+      workspaceId: workspace.id,
+    });
   }
 
   @Mutation(() => ViewFilterDTO)
@@ -49,10 +59,12 @@ export class ViewFilterResolver {
   async createViewFilter(
     @Args('input') createViewFilterInput: CreateViewFilterInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterDTO> {
     return await this.viewFilterService.createOne({
       createViewFilterInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -61,10 +73,12 @@ export class ViewFilterResolver {
   async updateViewFilter(
     @Args('input') updateViewFilterInput: UpdateViewFilterInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterDTO> {
     return this.viewFilterService.updateOne({
       updateViewFilterInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -73,10 +87,12 @@ export class ViewFilterResolver {
   async deleteViewFilter(
     @Args('input') deleteViewFilterInput: DeleteViewFilterInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterDTO> {
     return this.viewFilterService.deleteOne({
       deleteViewFilterInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -85,10 +101,12 @@ export class ViewFilterResolver {
   async destroyViewFilter(
     @Args('input') destroyViewFilterInput: DestroyViewFilterInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterDTO> {
     return this.viewFilterService.destroyOne({
       destroyViewFilterInput,
       workspaceId,
+      authContext,
     });
   }
 }

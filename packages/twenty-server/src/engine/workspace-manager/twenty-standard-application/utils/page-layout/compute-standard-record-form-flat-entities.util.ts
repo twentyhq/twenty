@@ -7,6 +7,7 @@ import {
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
+  PageLayoutWidth,
   WidgetType,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -162,6 +163,7 @@ export const computeStandardRecordFormFlatEntities = ({
         deletedAt: null,
         conditionalDisplay: null,
         conditionalAvailabilityExpression: null,
+        conditionalAvailability: null,
         overrides: null,
         universalOverrides: null,
       }));
@@ -191,6 +193,7 @@ export const computeStandardRecordFormFlatEntities = ({
       deletedAt: null,
       icon: RECORD_FORM_TAB_PROPS.icon,
       layoutMode: RECORD_FORM_TAB_PROPS.layoutMode,
+      conditionalAvailability: null,
       overrides: null,
     });
 
@@ -203,13 +206,16 @@ export const computeStandardRecordFormFlatEntities = ({
       name: STANDARD_RECORD_FORM_NAME,
       type: PageLayoutType.RECORD_FORM,
       isFirstTabPinned: true,
+      width: PageLayoutWidth.WIDE,
       objectMetadataId: flatObjectMetadata.id,
       objectMetadataUniversalIdentifier: flatObjectMetadata.universalIdentifier,
       isSystemSideEffect: true,
       navigationMenuItemIds: [],
       tabIds: [pageLayoutTabId],
+      filterIds: [],
       navigationMenuItemUniversalIdentifiers: [],
       tabUniversalIdentifiers: [pageLayoutTabUniversalIdentifier],
+      filterUniversalIdentifiers: [],
       createdAt: now,
       updatedAt: now,
       deletedAt: null,

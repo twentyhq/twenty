@@ -30,6 +30,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   viewField: {
     view: true,
     fieldMetadata: true,
+    fieldMetadataOption: true,
     objectMetadata: true,
     viewFieldGroup: true,
   },
@@ -44,6 +45,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   viewFilter: {
     view: true,
     fieldMetadata: true,
+    fieldMetadataOption: true,
     viewFilterGroup: true,
   },
   viewGroup: {
@@ -101,12 +103,28 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   pageLayout: {
     objectMetadata: true,
     pageLayoutTab: true,
+    pageLayoutFilter: true,
   },
   pageLayoutTab: {
     pageLayout: true,
+    fieldMetadata: true,
+  },
+  pageLayoutFilterBinding: {
+    pageLayoutFilter: true,
+    pageLayoutTab: true,
+    pageLayoutWidget: true,
+    fieldMetadata: true,
+  },
+  pageLayoutFilter: {
+    pageLayout: true,
+    fieldMetadata: true,
+    fieldMetadataOption: true,
+    objectMetadata: true,
   },
   pageLayoutWidget: {
+    view: true,
     objectMetadata: true,
+    pageLayout: true,
     pageLayoutTab: true,
     frontComponent: true,
     fieldMetadata: true,
@@ -141,6 +159,9 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     connectionProvider: true,
     logicFunction: true,
   },
+  eventMetadata: {
+    objectMetadata: true,
+  },
   searchFieldMetadata: {
     objectMetadata: true,
     fieldMetadata: true,
@@ -165,7 +186,9 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     fieldMetadata: true,
   },
   workflow: {},
-  workflowVersion: {},
+  workflowVersion: {
+    workflow: true,
+  },
   agentChatChannel: {},
   agentChatChannelRole: {
     agentChatChannel: true,

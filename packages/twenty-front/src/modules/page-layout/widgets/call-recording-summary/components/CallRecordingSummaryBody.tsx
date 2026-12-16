@@ -1,4 +1,4 @@
-import { LazyMarkdownRenderer } from '@/ai/components/LazyMarkdownRenderer';
+import { LazyMarkdownRenderer } from '@/ai-chat/message-content/components/LazyMarkdownRenderer';
 import { CallRecordingStatusDisplay } from '@/page-layout/widgets/call-recording/components/CallRecordingStatusDisplay';
 import { CallRecordingWidgetEmptyStateDisplay } from '@/page-layout/widgets/call-recording/components/CallRecordingWidgetEmptyStateDisplay';
 import { CallRecordingWidgetForbiddenDisplay } from '@/page-layout/widgets/call-recording/components/CallRecordingWidgetForbiddenDisplay';
@@ -56,7 +56,7 @@ export const CallRecordingSummaryBody = ({
       <CallRecordingWidgetEmptyStateDisplay
         animatedPlaceholderType="noCallRecording"
         title={t`No Call Recording`}
-        subTitle={t`No call recording exists for this calendar event yet.`}
+        subTitle={t`No call recording exists yet.`}
       />
     );
   }

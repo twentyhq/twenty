@@ -26,10 +26,21 @@ export const fromFlatNavigationMenuItemToNavigationMenuItemManifest = ({
   ...(isDefined(flatNavigationMenuItem.nativePageKey)
     ? { nativePageKey: flatNavigationMenuItem.nativePageKey }
     : {}),
-  ...(isDefined(flatNavigationMenuItem.folderUniversalIdentifier)
+  ...(isDefined(flatNavigationMenuItem.builtInSectionKey)
+    ? { builtInSectionKey: flatNavigationMenuItem.builtInSectionKey }
+    : {}),
+  ...(isDefined(flatNavigationMenuItem.visibleItemLimit)
+    ? { visibleItemLimit: flatNavigationMenuItem.visibleItemLimit }
+    : {}),
+  ...(isDefined(flatNavigationMenuItem.conditionalAvailability)
     ? {
-        folderUniversalIdentifier:
-          flatNavigationMenuItem.folderUniversalIdentifier,
+        conditionalAvailability: flatNavigationMenuItem.conditionalAvailability,
+      }
+    : {}),
+  ...(isDefined(flatNavigationMenuItem.parentUniversalIdentifier)
+    ? {
+        parentUniversalIdentifier:
+          flatNavigationMenuItem.parentUniversalIdentifier,
       }
     : {}),
   ...(isDefined(flatNavigationMenuItem.viewUniversalIdentifier)

@@ -14,50 +14,48 @@ Single Sign-On (SSO) allows your team members to log into Twenty using your orga
 
 ## Supported Providers
 
-Twenty supports SSO with:
+Twenty supports SSO with any identity provider that speaks:
 - **SAML 2.0**: Works with most enterprise identity providers
-- **Google Workspace**: For organizations using Google
-- **Microsoft Entra ID** (formerly Azure AD): For Microsoft environments
+- **OIDC** (OpenID Connect)
+
+Sign-in with Google or Microsoft accounts is configured separately, under **Authentication** in **Settings → General → Security**.
 
 ## Setting Up SSO
 
 ### Prerequisites
 - Organization plan (cloud and self-hosted workspaces)
 - Admin access to your identity provider
-- Admin access to your Twenty workspace
+- The **Security** permission in your Twenty workspace
 
 ### Configuration Steps
 
 #### 1. Access SSO Settings
-1. Go to **Settings → Security**
-2. Find the **SSO Configuration** section
-3. Click **Configure SSO**
+1. Go to **Settings → General** and open the **Security** tab
+2. Find the **SSO** section
+3. Click **Add SSO Identity Provider**
 
-#### 2. Choose Your Provider
-Select your identity provider from the list or choose "Custom SAML" for other providers.
+#### 2. Name the Connection and Choose a Type
+Enter a **Name** for the connection, then choose **OIDC** or **SAML** under **Type**.
 
 #### 3. Configure Your Identity Provider
-You'll need to configure your identity provider with:
-- **Entity ID**: Provided by Twenty
-- **ACS URL**: The callback URL for authentication
-- **Certificate**: For secure communication
+Copy the values Twenty shows into your identity provider:
+- **SAML**: the **ACS URL** and **Entity ID** under **Service Provider Details**, or click **Download file** to get the service provider metadata
+- **OIDC**: the **Authorized URI** and **Redirection URI** under **Client Settings**
 
 #### 4. Enter Provider Details in Twenty
-- **SSO URL**: Login URL from your provider
-- **Entity ID**: Your provider's identifier
-- **Certificate**: X.509 certificate from your provider
+- **SAML**: under **Identity Provider Metadata XML**, click **Upload file** and select the metadata XML exported from your provider
+- **OIDC**: enter the **Client ID**, **Client Secret** and **Issuer URI** from your provider
 
-#### 5. Test and Enable
-1. Click **Test Configuration** to verify setup
-2. Enable SSO when testing is successful
-3. Configure user provisioning preferences
+#### 5. Save and Activate
+1. Click **Save**
+2. The connection appears in the **SSO** list. Use its menu to **Deactivate**, **Activate** or **Delete** it
 
 ## User Provisioning
 
 ### Just-in-Time (JIT) Provisioning
-- Users are created automatically on first login
-- Users are assigned a default role automatically
-- No manual user creation needed
+- Users are created automatically on first login, if they were invited or their email domain is an [approved access domain](/user-guide/settings/capabilities/domains-settings#approved-domains)
+- Users are assigned the default role automatically, unless their invitation set another role
+- No manual user creation needed for approved domains
 
 ### Manual Provisioning
 - Invite users before they can log in
@@ -86,7 +84,6 @@ To remove access for SSO users:
 
 ### User Management
 - **Clear naming**: Use consistent naming from your directory
-- **Group mapping**: Map IdP groups to Twenty roles (if available)
 - **Offboarding process**: Include Twenty in your deprovisioning workflow
 
 ## Troubleshooting
@@ -94,7 +91,7 @@ To remove access for SSO users:
 ### Common Issues
 - **Certificate errors**: Ensure the certificate hasn't expired
 - **URL mismatches**: Verify the ACS URL matches exactly
-- **User not found**: Check JIT provisioning settings
+- **User not found**: Check that the user was invited or that their email domain is an approved access domain
 
 ### Getting Help
 If you encounter issues, contact support with:

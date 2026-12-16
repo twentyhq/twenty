@@ -113,7 +113,9 @@ export const useLazyFetchAllRecords = <T>({
           displayType: totalCount ? 'percentage' : 'number',
         });
 
-        if (fetchMoreResult?.pageInfo.hasNextPage === false) {
+        const hasNextPage = fetchMoreResult?.pageInfo.hasNextPage;
+
+        if (isDefined(hasNextPage) && !hasNextPage) {
           break;
         }
 

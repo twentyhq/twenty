@@ -10,6 +10,7 @@ import { TABLE_Z_INDEX } from '@/object-record/record-table/constants/TableZInde
 import { useRecordTableContextOrThrow } from '@/object-record/record-table/contexts/RecordTableContext';
 import { RecordTableAggregateFooterCell } from '@/object-record/record-table/record-table-footer/components/RecordTableAggregateFooterCell';
 import { RecordTableColumnAggregateFooterCellContext } from '@/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterCellContext';
+import { useAggregateRecordsForRecordTableFooter } from '@/object-record/record-table/record-table-footer/hooks/useAggregateRecordsForRecordTableFooter';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 
@@ -53,7 +54,6 @@ export const RecordTableAggregateFooter = ({
 }: {
   currentRecordGroupId?: string;
 }) => {
-  const { visibleRecordFields } = useRecordTableContextOrThrow();
   const isMobile = useIsMobile();
 
   if (isMobile) {
@@ -61,15 +61,31 @@ export const RecordTableAggregateFooter = ({
   }
 
   return (
+    <RecordTableAggregateFooterContent
+      currentRecordGroupId={currentRecordGroupId}
+    />
+  );
+};
+
+const RecordTableAggregateFooterContent = ({
+  currentRecordGroupId,
+}: {
+  currentRecordGroupId?: string;
+}) => {
+  const { visibleRecordFields } = useRecordTableContextOrThrow();
+  const { getColumnAggregate } = useAggregateRecordsForRecordTableFooter();
+
+  return (
     <StyledAggregateFooterContainer>
       <StyledPlaceholderDragAndDropFooterCell />
       {visibleRecordFields.map((recordField, index) => {
         return (
           <RecordTableColumnAggregateFooterCellContext.Provider
-            key={`${recordField.fieldMetadataItemId}${currentRecordGroupId ? '-' + currentRecordGroupId : ''}`}
+            key={`${recordField.id}${currentRecordGroupId ? '-' + currentRecordGroupId : ''}`}
             value={{
               viewFieldId: recordField.id || '',
               fieldMetadataId: recordField.fieldMetadataItemId,
+              aggregate: getColumnAggregate(recordField.id),
             }}
           >
             <RecordTableAggregateFooterCell

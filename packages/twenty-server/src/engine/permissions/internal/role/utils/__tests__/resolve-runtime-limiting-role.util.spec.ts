@@ -16,11 +16,11 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { LEGACY_WORKSPACE_WORKFLOW_OBJECT_UNIVERSAL_IDENTIFIER } from 'src/modules/workflow/common/constants/legacy-workspace-workflow-object-universal-identifiers.constant';
+import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
+import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 
 const PERSON_ID = 'person-id';
 const COMPANY_ID = 'company-id';
-const WORKFLOW_ID = 'workflow-id';
 const WORKFLOW_RUN_ID = 'workflow-run-id';
 const CAMPAIGN_ID = 'campaign-id';
 const WORKFLOW_RUN_UNIVERSAL_IDENTIFIER =
@@ -33,7 +33,6 @@ const flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata> =
 for (const [id, universalIdentifier, isSystem] of [
   [PERSON_ID, 'person', false],
   [COMPANY_ID, 'company', false],
-  [WORKFLOW_ID, LEGACY_WORKSPACE_WORKFLOW_OBJECT_UNIVERSAL_IDENTIFIER, false],
   [WORKFLOW_RUN_ID, WORKFLOW_RUN_UNIVERSAL_IDENTIFIER, false],
   [CAMPAIGN_ID, 'campaign', true],
 ] as const) {
@@ -181,12 +180,6 @@ describe('resolveRuntimeLimitingRole', () => {
 
   describe.each([
     {
-      objectName: 'legacy workflow',
-      objectId: WORKFLOW_ID,
-      objectUniversalIdentifier:
-        LEGACY_WORKSPACE_WORKFLOW_OBJECT_UNIVERSAL_IDENTIFIER,
-    },
-    {
       objectName: 'workflowRun',
       objectId: WORKFLOW_RUN_ID,
       objectUniversalIdentifier: WORKFLOW_RUN_UNIVERSAL_IDENTIFIER,
@@ -307,42 +300,47 @@ describe('resolveRuntimeLimitingRole', () => {
       const isInsertDenied = (
         runtimeLimitingRole?: PermissionsPrincipalsWithRolesContext['runtimeLimitingRole'],
       ) =>
-        isObjectOperationDeniedToPrincipals({
-          principals: {
-            workspaceId: 'workspace-id',
-            mainPrincipal: {
-              type: 'workspaceMember',
-              roleId: 'member-role-id',
-              workspaceMemberId: 'workspace-member-id',
+        isObjectOperationDeniedToPrincipals(
+          withComputedRecordPermissions({
+            principals: {
+              workspaceId: 'workspace-id',
+              mainPrincipal: {
+                type: 'workspaceMember',
+                roleIds: ['member-role-id'],
+                workspaceMemberId: 'workspace-member-id',
+              },
+              applicationPrincipal: { type: 'customApplication' },
+              ...(isDefined(runtimeLimitingRole)
+                ? { runtimeLimitingRole }
+                : {}),
             },
-            applicationPrincipal: { type: 'customApplication' },
-            ...(isDefined(runtimeLimitingRole) ? { runtimeLimitingRole } : {}),
-          },
-          metadataMaps: {
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps,
-            rolesPermissions: {
-              'member-role-id': {
-                ...NO_ROLE_RECORDS_PERMISSIONS,
-                objects: {
-                  [CAMPAIGN_ID]: {
-                    canCreateAllRecords: true,
-                    canReadAllRecords: true,
-                    canUpdateAllRecords: true,
-                    canSoftDeleteAllRecords: true,
-                    canDestroyAllRecords: true,
-                    unreadableFields: [],
-                    uneditableFields: [],
+            metadataMaps: withRlsWorkspaceMemberPredicates({
+              flatObjectMetadataMaps,
+              flatFieldMetadataMaps,
+              flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
+              rolesPermissions: {
+                'member-role-id': {
+                  ...NO_ROLE_RECORDS_PERMISSIONS,
+                  objects: {
+                    [CAMPAIGN_ID]: {
+                      canCreateAllRecords: true,
+                      canReadAllRecords: true,
+                      canUpdateAllRecords: true,
+                      canSoftDeleteAllRecords: true,
+                      canDestroyAllRecords: true,
+                      unreadableFields: [],
+                      uneditableFields: [],
+                    },
                   },
                 },
               },
-            },
-            featureFlagsMap: {},
-          },
-          flatObjectMetadata: flatObjectMetadataMaps.byUniversalIdentifier
-            .campaign as FlatObjectMetadata,
-          operationType: 'create',
-        });
+              featureFlagsMap: {},
+            }),
+            flatObjectMetadata: flatObjectMetadataMaps.byUniversalIdentifier
+              .campaign as FlatObjectMetadata,
+            operationType: 'create',
+          }),
+        );
 
       expect(isInsertDenied()).toBe(false);
       expect(

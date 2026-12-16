@@ -37,6 +37,11 @@ export class CreateViewFieldGroupInput {
   @Field({ nullable: true, defaultValue: true })
   isVisible?: boolean;
 
+  @IsOptional()
+  @IsBoolean()
+  @Field({ nullable: true, defaultValue: false })
+  isCollapsedByDefault?: boolean;
+
   @HideField()
   universalIdentifier?: string;
 

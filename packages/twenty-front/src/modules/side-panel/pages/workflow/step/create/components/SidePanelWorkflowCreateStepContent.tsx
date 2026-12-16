@@ -71,6 +71,7 @@ export const SidePanelWorkflowCreateStepContent = () => {
       workflowInsertStepIds;
 
     const createdStep = await createStep({
+      id: workflowInsertStepIds.stepId,
       newStepType: selection.type,
       parentStepId,
       nextStepId,

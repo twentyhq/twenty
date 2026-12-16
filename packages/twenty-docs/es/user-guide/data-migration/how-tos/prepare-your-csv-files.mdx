@@ -5,11 +5,11 @@ description: Guía completa paso a paso para dar formato a tus datos para import
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Esta guía te explica cómo preparar tu archivo CSV para una importación exitosa. Sigue estos pasos para evitar errores.
 
-## Paso 1: Comprueba los requisitos del archivo
+## Paso 1: Comprueba los requisitos del archivo {#step-1-check-file-requirements}
 
 Antes de empezar, asegúrate de que tu archivo cumpla estos requisitos:
 
@@ -22,7 +22,7 @@ Antes de empezar, asegúrate de que tu archivo cumpla estos requisitos:
 
 <Note>Para conjuntos de datos de más de 10.000 registros, divídelos en varios archivos o usa la [importación por API](/es/user-guide/data-migration/how-tos/import-data-via-api).</Note>
 
-## Paso 2: Descarga el archivo de ejemplo
+## Paso 2: Descarga el archivo de ejemplo {#step-2-download-the-sample-file}
 
 **Este es el paso más importante.** El archivo de ejemplo te muestra los nombres de columna y el formato exactos que Twenty espera.
 
@@ -33,7 +33,7 @@ Antes de empezar, asegúrate de que tu archivo cumpla estos requisitos:
 
 <Note>**Consejo práctico:** En su lugar, exporta algunos registros existentes. Esto te proporciona ejemplos reales de cómo debe darse formato a los datos, y los nombres de las columnas se asignarán automáticamente durante la importación.</Note>
 
-## Paso 3: Eliminar valores duplicados
+## Paso 3: Eliminar valores duplicados {#step-3-remove-duplicate-values}
 
 Twenty exige unicidad en determinados campos. Los duplicados provocarán errores de importación.
 
@@ -51,16 +51,16 @@ Twenty exige unicidad en determinados campos. Los duplicados provocarán errores
 
 <Warning>**Los registros eliminados lógicamente cuentan para la unicidad.** Los registros en Menú de comandos → Ver registros eliminados provocarán errores de duplicados. Elimínalos de forma permanente o restáuralos y actualízalos.</Warning>
 
-## Paso 4: Formatea correctamente cada tipo de campo
+## Paso 4: Formatea correctamente cada tipo de campo {#step-4-format-each-field-type-correctly}
 
 Los distintos tipos de campos requieren formatos específicos. Aquí tienes la referencia completa:
 
-### Campos de texto
+### Campos de texto {#text-fields}
 
 * No se requiere un formato especial
 * Los espacios iniciales y finales se eliminan automáticamente
 
-### Campos de correo electrónico
+### Campos de correo electrónico {#email-fields}
 
 * Debe tener un formato de correo electrónico válido: `name@domain.com`
 * Debe ser único (sin duplicados en el archivo ni en Twenty)
@@ -70,7 +70,7 @@ Los distintos tipos de campos requieren formatos específicos. Aquí tienes la r
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Campos de dominio
+### Campos de dominio {#domain-fields}
 
 * **Formato recomendado**: `https://domain.com`
 * Esto coincide con el formato usado por la sincronización del buzón/calendario (evita duplicados)
@@ -79,7 +79,7 @@ Los distintos tipos de campos requieren formatos específicos. Aquí tienes la r
   * **Domain / Domain URL**: `https://domain.com`
 * Debe ser único dentro de tu archivo y en Twenty
 
-### Campos de teléfono
+### Campos de teléfono {#phone-fields}
 
 El campo de teléfono es un **campo anidado** que requiere varias columnas:
 
@@ -89,7 +89,7 @@ El campo de teléfono es un **campo anidado** que requiere varias columnas:
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Campos de dirección
+### Campos de dirección {#address-fields}
 
 Dirección es un **campo anidado** con varias columnas (algunas pueden dejarse en blanco):
 
@@ -100,20 +100,20 @@ Dirección es un **campo anidado** con varias columnas (algunas pueden dejarse e
 * **Dirección / País**: Nombre del país
 * **Dirección / Código postal**: Código postal/ZIP
 
-### Campos de fecha
+### Campos de fecha {#date-fields}
 
 Usa un formato coherente en todo tu archivo:
 
 * `YYYY-MM-DD` (recomendado): `2024-03-15`
 * ISO 8601: `2024-03-15T10:30:00Z`
 
-### Campos numéricos
+### Campos numéricos {#number-fields}
 
 * Solo números (sin texto)
 * Usa punto para decimales: `1234.56`
 * Sin separadores de miles (no `1,234.56`)
 
-### Campos de moneda
+### Campos de moneda {#currency-fields}
 
 Moneda es un **campo anidado** que requiere dos columnas que **ambas deben completarse**:
 
@@ -122,13 +122,13 @@ Moneda es un **campo anidado** que requiere dos columnas que **ambas deben compl
 | **Importe / Importe** | `1234.56` |
 | **Importe / Moneda**  | `USD`     |
 
-### Campos booleanos
+### Campos booleanos {#boolean-fields}
 
 Usa mayúsculas: `TRUE` o `FALSE`
 
 <Warning>Las minúsculas `true` o `false` no funcionarán.</Warning>
 
-### Campos de Selección
+### Campos de Selección {#select-fields}
 
 Usa el **nombre de la API** de la opción, no la etiqueta visible.
 
@@ -141,7 +141,7 @@ Usa el **nombre de la API** de la opción, no la etiqueta visible.
 
 <Note>Las nuevas opciones de selección no se crean automáticamente. Agrégalas en **Configuración → Modelo de datos** antes de importar.</Note>
 
-### Campos de selección múltiple
+### Campos de selección múltiple {#multi-select-fields}
 
 Usa nombres de API en formato de arreglo:
 
@@ -149,7 +149,7 @@ Usa nombres de API en formato de arreglo:
 ["VALUE1","VALUE2"]
 ```
 
-### Campos de arreglo
+### Campos de arreglo {#array-fields}
 
 Usa el formato de arreglo JSON:
 
@@ -157,11 +157,11 @@ Usa el formato de arreglo JSON:
 ["value1","value2"]
 ```
 
-### Campos de calificación
+### Campos de calificación {#rating-fields}
 
 Usa el formato: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4` o `RATING_5`
 
-### Campos de enlaces/URL
+### Campos de enlaces/URL {#links/url-fields}
 
 Completa ambas columnas:
 
@@ -174,7 +174,7 @@ Para enlaces secundarios, usa la columna **Enlaces / Enlaces secundarios**:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Campos JSON
+### Campos JSON {#json-fields}
 
 Usa un formato JSON válido:
 
@@ -182,13 +182,13 @@ Usa un formato JSON válido:
 {"key":"value","key2":"value2"}
 ```
 
-### Campos de ID
+### Campos de ID {#id-fields}
 
 * **Opcional**: Twenty genera IDs automáticamente si no se proporcionan
 * **Formato**: UUID (p. ej., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`)
 * **Caso de uso**: Incluye el ID para actualizar registros existentes en lugar de crear nuevos
 
-## Paso 5: Agrega columnas de relación (si se vinculan registros)
+## Paso 5: Agrega columnas de relación (si se vinculan registros) {#step-5-add-relation-columns-if-linking-records}
 
 Para vincular registros con otros objetos (p. ej., Personas con Empresas), agrega una columna con el identificador único del registro relacionado.
 
@@ -222,7 +222,7 @@ El registro padre debe existir antes de poder referenciarlo.
 
 Consulta [Cómo importar relaciones](/es/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) para obtener instrucciones detalladas.
 
-## Paso 6: Asegúrate de que los campos existan en Twenty
+## Paso 6: Asegúrate de que los campos existan en Twenty {#step-6-ensure-fields-exist-in-twenty}
 
 La importación crea **registros**, no **campos**. Todos los campos que quieras importar deben existir ya en tu modelo de datos.
 
@@ -233,7 +233,7 @@ La importación crea **registros**, no **campos**. Todos los campos que quieras 
 3. Crea los campos personalizados que necesites
 4. Anota los nombres exactos de los campos (deben coincidir con los encabezados de tus columnas)
 
-## Paso 7: Lista de comprobación final
+## Paso 7: Lista de comprobación final {#step-7-final-checklist}
 
 Antes de subir tu archivo, verifica:
 
@@ -249,7 +249,7 @@ Antes de subir tu archivo, verifica:
 <Check>Los registros padre importados antes que los registros hijo</Check>
 <Check>Las columnas de relación hacen referencia a registros existentes</Check>
 
-## Errores comunes a evitar
+## Errores comunes a evitar {#common-mistakes-to-avoid}
 
 | Error                                             | Solución                                        |
 | ------------------------------------------------- | ----------------------------------------------- |
@@ -260,7 +260,7 @@ Antes de subir tu archivo, verifica:
 | Formato de dominio incorrecto                     | Usa `https://domain.com` de forma coherente     |
 | Mapear varios campos únicos para las relaciones   | Mapea solo UNO (dominio O ID, no ambos)         |
 
-## Próximos Pasos
+## Próximos Pasos {#next-steps}
 
 ¡Tu archivo está listo! Ahora:
 

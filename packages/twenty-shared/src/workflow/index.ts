@@ -40,6 +40,7 @@ export { workflowAiAgentActionSchema } from './schemas/ai-agent-action-schema';
 export { workflowAiAgentActionSettingsSchema } from './schemas/ai-agent-action-settings-schema';
 export { workflowAiAgentConversationConfigSchema } from './schemas/ai-agent-conversation-config-schema';
 export { workflowAiAgentInlineConfigSchema } from './schemas/ai-agent-inline-config-schema';
+export { workflowAppEventTriggerSchema } from './schemas/app-event-trigger-schema';
 export { baseTriggerSchema } from './schemas/base-trigger-schema';
 export { baseWorkflowActionSchema } from './schemas/base-workflow-action-schema';
 export { baseWorkflowActionSettingsSchema } from './schemas/base-workflow-action-settings-schema';
@@ -89,6 +90,8 @@ export { workflowIteratorActionSettingsSchema } from './schemas/iterator-action-
 export { workflowLogicFunctionActionSchema } from './schemas/logic-function-action-schema';
 export { workflowLogicFunctionActionSettingsSchema } from './schemas/logic-function-action-settings-schema';
 export { workflowManualTriggerSchema } from './schemas/manual-trigger-schema';
+export { workflowMcpToolActionSchema } from './schemas/mcp-tool-action-schema';
+export { workflowMcpToolActionSettingsSchema } from './schemas/mcp-tool-action-settings-schema';
 export { objectRecordSchema } from './schemas/object-record-schema';
 export { workflowPickRecordActionSchema } from './schemas/pick-record-action-schema';
 export {
@@ -140,6 +143,7 @@ export type { EmailRecipients } from './types/EmailRecipients';
 export type { FunctionInput } from './types/FunctionInput';
 export type {
   RecordSchemaType,
+  FilesSchemaType,
   InputSchemaPropertyType,
   InputSchemaProperty,
   InputSchema,
@@ -167,8 +171,10 @@ export type {
   AiAgentStepLogDetails,
 } from './types/WorkflowRunStepLog';
 export type { WorkflowStepWait } from './types/WorkflowStepWait';
+export { addInputSchemaPropertyPositions } from './utils/addInputSchemaPropertyPositions';
 export { canObjectBeManagedByAutomation } from './utils/canObjectBeManagedByAutomation';
 export { extractRawVariableNamePart } from './utils/extractRawVariableNameParts';
+export { getDefaultMcpToolInputFromJsonSchema } from './utils/getDefaultMcpToolInputFromJsonSchema';
 export { getFunctionInputFromInputSchema } from './utils/getFunctionInputFromInputSchema';
 export { getWorkflowAiAgentStepConfigIssues } from './utils/getWorkflowAiAgentStepConfigIssues';
 export { getWorkflowRunContext } from './utils/getWorkflowRunContext';
@@ -239,6 +245,7 @@ export type {
   OutputSchemaV2,
   VariableSearchResult,
 } from './workflow-schema/types/OutputSchema';
+export { buildAppEventTriggerOutputSchema } from './workflow-schema/utils/build-app-event-trigger-output-schema';
 export { buildManualTriggerMetadataNode } from './workflow-schema/utils/build-manual-trigger-metadata-node';
 export { collectOutputSchemaPaths } from './workflow-schema/utils/collect-output-schema-paths';
 export type { OutputSchemaPathFailure } from './workflow-schema/utils/find-output-schema-path-failure';

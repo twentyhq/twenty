@@ -6,8 +6,8 @@ import ts from 'typescript';
 
 const POLICY_CHECKED_CALL_SITES = [
   'engine/metadata-modules/ai/ai-agent-execution/services/agent-run-turn.service.ts',
-  'engine/metadata-modules/ai/ai-agent-execution/services/agent-step-loop.service.ts',
-  'engine/metadata-modules/ai/ai-agent/utils/repair-tool-call.util.ts',
+  'engine/metadata-modules/ai/ai-agent-execution/services/agent-turn.service.ts',
+  'engine/metadata-modules/ai/ai-agent-execution/utils/repair-tool-call.util.ts',
   'engine/metadata-modules/ai/ai-chat/services/agent-title-generation.service.ts',
   'engine/metadata-modules/ai/ai-evaluation/services/native-evaluation.runner.ts',
   'engine/metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.ts',
@@ -20,7 +20,9 @@ const MODEL_CALLING_EXPORTS = [
   'streamObject',
   'embed',
   'embedMany',
+  'experimental_decide',
   'experimental_evaluate',
+  'experimental_extract',
   'experimental_transcribe',
   'experimental_generateImage',
   'experimental_generateSpeech',

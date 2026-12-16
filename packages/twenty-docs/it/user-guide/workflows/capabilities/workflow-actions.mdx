@@ -6,7 +6,7 @@ description: Scopri le azioni disponibili nei workflow di Twenty.
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Informazioni sulle azioni
+## Informazioni sulle azioni {#about-actions}
 
 Le azioni definiscono cosa accade dopo l'attivazione di un trigger. Puoi concatenare più azioni per creare automazioni complesse.
 
@@ -16,11 +16,11 @@ Le azioni definiscono cosa accade dopo l'attivazione di un trigger. Puoi concate
 * Assegna a ogni azione un nome descrittivo per una manutenzione più semplice
 </Tip>
 
-## Azioni sui record
+## Azioni sui record {#record-actions}
 
 <img src="/images/user-guide/workflows/workflow_actions.png" style={{width:'100%'}} />
 
-### Crea Record
+### Crea Record {#create-record}
 
 Aggiunge un nuovo record a un oggetto selezionato.
 
@@ -32,7 +32,7 @@ Aggiunge un nuovo record a un oggetto selezionato.
 
 **Output**: I dati del nuovo record creato sono disponibili per l'uso in passaggi successivi.
 
-### Aggiorna Record
+### Aggiorna Record {#update-record}
 
 Modifica un record esistente in un oggetto selezionato.
 
@@ -43,12 +43,12 @@ Modifica un record esistente in un oggetto selezionato.
 * Seleziona l'oggetto di destinazione
 * Scegli il record specifico da aggiornare.
   * Puoi scegliere un record fisso, utilizzando il menu a discesa che mostra tutti i record disponibili.
-  * Oppure puoi selezionare dinamicamente il record, indicando un record trovato in un passaggio precedente, usando `(x+)`. In questa fase non è possibile cercare il record in base a criteri diversi. Se non hai ancora identificato il record, aggiungi un passaggio `Search Record` prima di questo passaggio `Update Record`.
+  * Oppure puoi selezionare dinamicamente il record, indicando un record trovato in un passaggio precedente, usando `(x+)`. In questa fase non è possibile cercare il record in base a criteri diversi. Se non hai ancora identificato il record, aggiungi un passaggio `Search Records` prima di questo passaggio `Update Record`.
 * Seleziona i campi da modificare e inserisci nuovi valori
 
 **Output**: I dati del record aggiornato sono disponibili per l'uso in passaggi successivi.
 
-### Elimina Record
+### Elimina Record {#delete-record}
 
 Rimuove un record da un oggetto selezionato.
 
@@ -59,7 +59,7 @@ Rimuove un record da un oggetto selezionato.
 
 **Output**: I dati del record eliminato rimangono disponibili per l'uso in passaggi successivi.
 
-### Cerca Record
+### Cerca Record {#search-records}
 
 Trova i record all'interno di un oggetto selezionato utilizzando condizioni di filtro.
 
@@ -77,7 +77,7 @@ Trova i record all'interno di un oggetto selezionato utilizzando condizioni di f
 
 **Migliore Pratica**: Usa [rami](/it/user-guide/workflows/capabilities/workflow-branches) dopo Search Records per gestire scenari "trovato" vs "non trovato".
 
-### Inserisci o aggiorna Record
+### Crea o aggiorna record {#create-or-update-record}
 
 Crea un nuovo record o aggiorna uno esistente in base ai criteri di corrispondenza. È utile quando non sei sicuro che un record esista già.
 
@@ -86,7 +86,7 @@ Crea un nuovo record o aggiorna uno esistente in base ai criteri di corrisponden
 **Configurazione**:
 
 * Seleziona l'oggetto di destinazione
-* Tieni presente quali campi possono essere utilizzati per la corrispondenza: email per Persone, dominio per Aziende, ID per qualsiasi oggetto o qualsiasi campo contrassegnato come Univoco. Dovrai compilare almeno uno di questi qui sotto.
+* Tieni presente quali campi possono essere utilizzati per la corrispondenza (elencati in **Campi univoci**): email per Persone, dominio per Aziende, ID per qualsiasi oggetto o qualsiasi campo contrassegnato come Univoco. Dovrai compilare almeno uno di questi qui sotto.
 * Compila i valori dei campi. Non dimenticare di valorizzare almeno uno degli identificatori univoci.
 
 <Note>
@@ -105,7 +105,7 @@ Crea un nuovo record o aggiorna uno esistente in base ai criteri di corrisponden
 
 **Output**: I dati del record creato o aggiornato sono disponibili per l'uso nei passaggi successivi.
 
-### Seleziona record
+### Seleziona record {#pick-record}
 
 Seleziona un singolo record da un elenco di candidati, utilizzando una strategia di distribuzione. Utile per assegnare un lead in entrata a un rappresentante commerciale o per distribuire i record tra un insieme di assegnatari.
 
@@ -122,20 +122,20 @@ Seleziona un singolo record da un elenco di candidati, utilizzando una strategia
 | Strategia                        | Descrizione                                                                                                                                                                        |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Casuale**                      | Seleziona un candidato casualmente                                                                                                                                                 |
-| **Round robin**                  | Scorre i candidati in ordine, ricordando la propria posizione tra un'esecuzione e l'altra                                                                                          |
+| **A turno**                      | Scorre i candidati in ordine, ricordando la propria posizione tra un'esecuzione e l'altra                                                                                          |
 | **Bilanciato in base al carico** | Seleziona il candidato attualmente collegato al minor numero di record in un campo scelto (ad esempio, il rappresentante commerciale con il minor numero di opportunità collegate) |
 
-* Per **Bilanciato in base al carico**, seleziona l'oggetto e il campo utilizzati per contare il carico esistente per candidato
+* Per **Bilanciato in base al carico**, seleziona l'oggetto in **Bilancia per** e il campo in **Conta per** utilizzato per contare il carico esistente per ciascun candidato
 
 <Note>
-Bilanciato in base al carico conta tutti i record collegati in quel campo, indipendentemente dallo stato, ad esempio tutte le opportunità collegate a un rappresentante commerciale, non solo quelle aperte.
+Bilanciato in base al carico conta ogni record collegato in quel campo, indipendentemente dallo stato, ad esempio tutte le opportunità collegate a un rappresentante, non solo quelle aperte.
 </Note>
 
 **Output**: Il record selezionato è disponibile per l'uso nei passaggi successivi.
 
-## Azioni del flusso
+## Azioni del flusso {#flow-actions}
 
-### Iteratore
+### Iteratore {#iterator}
 
 **Esegue un ciclo su un array di record** restituito da un passaggio precedente, consentendo di eseguire azioni su ciascun record individualmente.
 
@@ -153,7 +153,7 @@ Bilanciato in base al carico conta tutti i record collegati in quel campo, indip
 
 <VimeoEmbed videoId="1146577247" title="Dimostrazione video" />
 
-### Filtro
+### Filtro {#filter}
 
 Filtra i record in base a condizioni specificate, consentendo il passaggio solo ai record che soddisfano i criteri.
 
@@ -168,23 +168,23 @@ Filtra i record in base a condizioni specificate, consentendo il passaggio solo 
 2. L'operatore `IS` può essere utilizzato con i campi numerici. Funziona come `EQUAL`.
 </Note>
 
-### Ritardo
+### Ritardo {#delay}
 
 Mette in pausa l'esecuzione del flusso di lavoro per una durata specificata o fino a una data/ora specifica.
 
 **Tipi di ritardo**:
 
-| Tipo                 | Descrizione                                                                |
-| -------------------- | -------------------------------------------------------------------------- |
-| **Durata**           | Attendi per una quantità di tempo specifica (giorni, ore, minuti, secondi) |
-| **Data programmata** | Attendi fino a una data e un'ora specifiche                                |
+| Tipo                                     | Descrizione                                                                |
+| ---------------------------------------- | -------------------------------------------------------------------------- |
+| **Dopo un determinato periodo di tempo** | Attendi per una quantità di tempo specifica (giorni, ore, minuti, secondi) |
+| **A una data o ora specifica**           | Attendi fino a una data e un'ora specifiche                                |
 
-**Configurazione della durata**:
+**Configurazione per Dopo un determinato periodo di tempo**:
 
 * Imposta giorni, ore, minuti e/o secondi
 * Combina più unità (ad es., 2 giorni e 4 ore)
 
-**Configurazione della data programmata**:
+**Configurazione per A una data o ora specifica**:
 
 * Seleziona una data e un'ora
 * Può fare riferimento a un campo data di un passaggio precedente (ad es., follow-up 3 giorni dopo una riunione)
@@ -205,47 +205,46 @@ La data programmata non può essere nel passato. Se viene utilizzato un campo da
 * **0.0001 credito ($0.0001) consumato** quando viene eseguito il nodo Ritardo, come un passaggio standard del workflow, indipendentemente dalla durata.
 * **Nessun credito consumato** durante l'attesa — un ritardo di 5 minuti costa come un ritardo di 5 giorni
 
-## Azioni di comunicazione
+## Azioni di comunicazione {#communication-actions}
 
-### Invia email
+### Invia email {#send-email}
 
 Invia un'email dal tuo flusso di lavoro. Ottimo per email di gruppo basate su modelli. Le email avranno l'aspetto di quelle inviate dalla tua casella di posta.
 Non è adatto per le newsletter (che richiedono una formattazione più ricca) o le sequenze automatiche di posta elettronica.
 
-**Prerequisiti**: Aggiungi un account email in Impostazioni → Account
+**Prerequisiti**: Aggiungi un account email in Impostazioni → Preferenze app
 
 **Configurazione**:
 
-* Seleziona l'account email del mittente
+* Seleziona l'account email del mittente in **Da**
 
 <Note>
-Puoi inviare email solo dalle caselle di posta sincronizzate con il tuo account Twenty. L'invio dalle caselle di posta di altri membri del team (ad es., l'email del proprietario dell'account) è nella roadmap.
+L'elenco **Da** mostra le caselle di posta collegate al tuo account Twenty. Per inviare dalla casella di posta di un collega, imposta **Da** su una variabile del membro dell'area di lavoro (ad esempio, il proprietario del record): il workflow utilizza il primo account collegato di quel membro che può inviare email e non riesce se non ne ha alcuno.
 </Note>
 
 Per tutti i passaggi seguenti, puoi fare riferimento a variabili dei passaggi precedenti per la personalizzazione.
 
-* Inserisci l'indirizzo email del destinatario.
-
-<Note>
-Al momento è possibile un solo destinatario.
-</Note>
-
+* Inserisci gli indirizzi email dei destinatari in **A**, separati da virgole. Usa **Opzioni avanzate** per aggiungere **CC**, **BCC** o **In-Reply-To**.
 * Imposta l'oggetto della email.
-* Componi il corpo del messaggio. È possibile formattare i collegamenti, creare liste numerate, elenchi punti puntati e aggiungere allegati.
+* Componi il corpo del messaggio. Puoi formattare i link, creare elenchi numerati, elenchi puntati e aggiungere allegati.
 
 <Note>
 Al momento non è possibile aggiungere firme HTML.
 </Note>
 
-### Bozza di email
+### Bozza di email {#draft-email}
 
-Crea una bozza di email invece di inviarla. Stessa configurazione di Invia email, ma il messaggio viene salvato nella cartella Bozze della casella di posta collegata per la revisione e l'invio manuali, anziché essere inviato automaticamente.
+Crea una bozza email invece di inviarla. Stessa configurazione di Invia email, ma il messaggio viene salvato nella cartella Bozze della casella di posta collegata per la revisione e l'invio manuali, anziché essere inviato automaticamente.
 
-**Configurazione**: Stessi campi di [Invia email](#send-email) — account del mittente, destinatario, oggetto e corpo.
+**Configurazione**: stessi campi di [Invia email](#send-email) — account del mittente, destinatario, oggetto e corpo.
+
+<Note>
+La creazione di bozze richiede un accesso aggiuntivo alla tua casella di posta Google o Microsoft. Se il passaggio mostra **Autorizzazione per bozza email mancante**, fai clic su **Riautorizza** per concederla.
+</Note>
 
 **Caso d'uso**: email generate dall'AI o dal workflow che vuoi far revisionare a una persona prima dell'invio.
 
-### Crea evento calendario
+### Crea evento calendario {#create-calendar-event}
 
 Crea un evento in un calendario collegato.
 
@@ -261,7 +260,7 @@ Crea un evento in un calendario collegato.
 
 **Output**: I dati dell'evento creato sono disponibili per l'uso nei passaggi successivi.
 
-### Modulo
+### Modulo {#form}
 
 Apre un modulo per la persona che avvia il flusso di lavoro, per raccogliere input sul momento. Le risposte possono quindi essere utilizzate nei passaggi successivi per creare record, inviare email o eseguire qualsiasi altra azione basata sull'input.
 
@@ -272,7 +271,7 @@ Apre un modulo per la persona che avvia il flusso di lavoro, per raccogliere inp
 **Configurazione**:
 
 * Configura i campi che verranno chiesti agli utenti di compilare. Per ogni campo, scegli
-  * un tipo tra testo, numero, data, un determinato record, un campo di selezione. I campi di tutti gli oggetti sono disponibili per la selezione.
+  * un tipo tra testo, numero, data, un determinato record, un campo di selezione o selezione multipla. I campi di tutti gli oggetti sono disponibili per la selezione.
   * un'etichetta
   * un valore predefinito sotto `Placeholder` (opzionale)
 * Modifica il titolo del modulo
@@ -293,13 +292,13 @@ I campi non possono essere resi obbligatori.
 
 <VimeoEmbed videoId="1147277989" title="Dimostrazione video" />
 
-## Azioni di integrazione
+## Azioni di integrazione {#integration-actions}
 
-### Codice
+### Codice {#code}
 
 Esegue JavaScript personalizzato all'interno del tuo workflow.
 
-In background, ogni azione Code è supportata dalla propria **logic function**, una funzione TypeScript lato server che viene eseguita sulla piattaforma Twenty. Quando aggiungi un'azione Code, Twenty crea una logic function dedicata per quel passaggio e ne espone l'editor inline, in modo che il codice che scrivi rimanga all'interno del flusso di lavoro.
+In background, ogni azione Code viene eseguita nel runtime della **logic function**: TypeScript lato server che viene eseguito sulla piattaforma Twenty. Il codice che scrivi nell'editor incorporato viene memorizzato nel passaggio stesso, quindi rimane con il workflow.
 
 **Configurazione**:
 
@@ -323,7 +322,7 @@ Se devi utilizzare chiavi API esterne nel tuo codice, devi inserirle direttament
 Fai clic sull'icona quadrata in alto a destra dell'editor di codice per visualizzarlo a schermo intero — utile poiché la larghezza predefinita dell'editor è limitata.
 </Tip>
 
-#### Riutilizzare una logic function tra i flussi di lavoro
+#### Riutilizzare una logic function tra i flussi di lavoro {#reusing-a-logic-function-across-workflows}
 
 L'azione Code inline è ideale per la logica "usa e getta", ma il codice che contiene appartiene a quel singolo passaggio. Quando vuoi condividere la stessa logica tra vari flussi di lavoro o mantenerla come sorgente versionata in un'app, definisci una **reusable logic function** al posto di copiare e incollare il codice in ogni azione Code.
 
@@ -342,7 +341,7 @@ Entrambe vengono eseguite sullo stesso runtime di logic function, quindi un'azio
 Per le informazioni di riferimento destinate agli sviluppatori sulla definizione delle logic function e sulla loro esposizione al generatore di workflow, vedi [Logic Functions](/it/developers/extend/apps/logic/logic-functions), in particolare la sezione **Exposing a function as an AI tool or workflow action** e `workflowActionTriggerSettings`.
 </Tip>
 
-### Richiesta HTTP
+### Richiesta HTTP {#http-request}
 
 Invia una richiesta a un API esterno come parte del tuo workflow.
 
@@ -357,16 +356,16 @@ Invia una richiesta a un API esterno come parte del tuo workflow.
 
 **Limiti**: la richiesta non riesce se richiede più di 30 secondi o se il corpo della richiesta o della risposta supera 10 MB.
 
-## Azioni AI
+## Azioni AI {#ai-actions}
 
-### Agente AI
+### Agente AI {#ai-agent}
 
 Esegue un agente AI all'interno del tuo flusso di lavoro per svolgere attività intelligenti.
 
 **Configurazione:**:
 
-* **Agente**: Seleziona un agente AI esistente o usa l'agente predefinito
-* **Prompt**: Scrivi l'istruzione per l'agente AI
+* **Genera** (in **AI** nell'elenco delle azioni): scegli il modello, scrivi il **Prompt** e imposta ciò a cui il passaggio può accedere nella relativa scheda **Autorizzazioni**
+* Oppure scegli uno dei tuoi agenti (in **Agenti**): l'agente imposta le istruzioni, il modello e le autorizzazioni, mentre tu scrivi il **Prompt**
 * Fai riferimento a variabili dei passaggi precedenti nel prompt
 
 **Cosa possono fare gli agenti AI**:
@@ -384,10 +383,10 @@ Le azioni dell'agente AI consumano crediti del flusso di lavoro in base al model
 </Note>
 
 <Note>
-Gli agenti AI rispettano le autorizzazioni basate sui ruoli. Puoi assegnare ruoli specifici agli agenti in **Impostazioni → Membri → Ruoli** per controllare a quali dati possono accedere. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions) per i dettagli.
+I passaggi AI rispettano le autorizzazioni. Un passaggio **Genera** può accedere solo a ciò che la relativa scheda **Autorizzazioni** concede; un passaggio agente viene eseguito con il ruolo del relativo agente. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions) per i dettagli.
 </Note>
 
-### Classifica
+### Classifica {#classify}
 
 Chiede a un modello AI di rispondere a una o più domande strutturate sui dati dei passaggi precedenti, ad esempio assegnando un punteggio a un lead o categorizzando un messaggio in entrata. A differenza di AI Agent, Classifica restituisce sempre un valore nella forma definita, quindi è adatto per guidare i rami in modo deterministico.
 

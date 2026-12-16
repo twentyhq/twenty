@@ -76,17 +76,15 @@ export class CreateManyRecordsService {
         success: true,
         message: `Created ${createdRecords.length} records in ${objectName}`,
         result: params.slimResponse
-          ? createdRecords.map((record) => ({ id: record.id }))
+          ? createdRecords.map((record) => ({
+              id: record.id,
+              displayName: getRecordDisplayName(
+                record,
+                flatObjectMetadata,
+                flatFieldMetadataMaps,
+              ),
+            }))
           : createdRecords,
-        recordReferences: createdRecords.map((record) => ({
-          objectNameSingular: objectName,
-          recordId: record.id,
-          displayName: getRecordDisplayName(
-            record,
-            flatObjectMetadata,
-            flatFieldMetadataMaps,
-          ),
-        })),
       };
     } catch (error) {
       if (error instanceof RecordCrudException) {

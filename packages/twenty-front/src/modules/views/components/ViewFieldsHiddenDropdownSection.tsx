@@ -1,5 +1,7 @@
 import { ApplicationStackIcon } from '@/applications/components/ApplicationStackIcon';
 import { useActiveFieldMetadataItems } from '@/object-metadata/hooks/useActiveFieldMetadataItems';
+import { findCanonicalRecordField } from '@/object-record/record-field/utils/findCanonicalRecordField';
+import { isDefined } from 'twenty-shared/utils';
 import { useObjectOptionsForBoard } from '@/object-record/object-options-dropdown/hooks/useObjectOptionsForBoard';
 import { ObjectOptionsDropdownContext } from '@/object-record/object-options-dropdown/states/contexts/ObjectOptionsDropdownContext';
 import { useChangeRecordFieldVisibility } from '@/object-record/record-field/hooks/useChangeRecordFieldVisibility';
@@ -13,6 +15,7 @@ import { IconEye } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { ListItem } from 'twenty-ui/primitives/navigation';
 import { useLingui } from '@lingui/react/macro';
+import { sortByProperty } from '~/utils/array/sortByProperty';
 
 export const ViewFieldsHiddenDropdownSection = () => {
   const { t } = useLingui();
@@ -46,12 +49,17 @@ export const ViewFieldsHiddenDropdownSection = () => {
     objectMetadataItem,
   });
 
-  const availableFieldMetadataItemsToShow = activeFieldMetadataItems.filter(
-    (fieldMetadataItemToFilter) =>
-      !visibleRecordFields
-        .map((recordField) => recordField.fieldMetadataItemId)
-        .includes(fieldMetadataItemToFilter.id),
-  );
+  const availableFieldMetadataItemsToShow = activeFieldMetadataItems
+    .filter(
+      (fieldMetadataItemToFilter) =>
+        !isDefined(
+          findCanonicalRecordField({
+            recordFields: visibleRecordFields,
+            fieldMetadataItemId: fieldMetadataItemToFilter.id,
+          }),
+        ),
+    )
+    .toSorted(sortByProperty('label'));
 
   const { getIcon } = useIcons();
 

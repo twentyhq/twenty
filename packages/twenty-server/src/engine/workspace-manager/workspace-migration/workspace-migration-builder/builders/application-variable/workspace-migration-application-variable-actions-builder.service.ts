@@ -46,7 +46,7 @@ export class WorkspaceMigrationApplicationVariableActionsBuilderService extends 
       action: {
         type: 'create',
         metadataName: 'applicationVariable',
-        flatEntity: flatApplicationVariableToValidate,
+        flatEntities: [flatApplicationVariableToValidate],
       },
     };
   }

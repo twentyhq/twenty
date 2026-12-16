@@ -9,7 +9,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { Response } from 'express';
-import { ApiPath, SettingsPath } from 'twenty-shared/types';
+import {
+  ApiPath,
+  ConnectedAccountProvider,
+  SettingsPath,
+} from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
@@ -98,12 +102,22 @@ export class GoogleAPIsAuthController {
         id: workspaceId,
       });
 
-      await this.connectedAccountOAuthService.verifyUserCanConnectAccount({
-        userId,
-        workspaceId,
-      });
+      const userWorkspace =
+        await this.connectedAccountOAuthService.verifyUserCanConnectAccount({
+          userId,
+          workspaceId,
+        });
 
       const handle = emails[0].value.toLowerCase();
+
+      await this.connectedAccountOAuthService.verifyMailboxIsNotConnectedByAnotherMemberOrThrow(
+        {
+          handle,
+          provider: ConnectedAccountProvider.GOOGLE,
+          userWorkspaceId: userWorkspace.id,
+          workspaceId,
+        },
+      );
 
       const connectedAccountId =
         await this.googleAPIsService.refreshGoogleRefreshToken({
@@ -132,7 +146,7 @@ export class GoogleAPIsAuthController {
 
       const { pathname, searchParams, hash } = parseRelativeUrl(
         redirectLocation ||
-          getSettingsPath(SettingsPath.AccountsConfiguration, {
+          getSettingsPath(SettingsPath.AppPreferencesAccountConfiguration, {
             connectedAccountId,
           }),
       );
@@ -153,7 +167,7 @@ export class GoogleAPIsAuthController {
             subdomain: this.twentyConfigService.get('DEFAULT_SUBDOMAIN'),
             customDomain: null,
           },
-          pathname: getSettingsPath(SettingsPath.Accounts),
+          pathname: getSettingsPath(SettingsPath.AppPreferences),
         }),
       );
     }

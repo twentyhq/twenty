@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import TextReference from '/snippets/ui/generated/typography/text.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Text` fornisce la tipografia e la gestione dell'overflow. Per impostazione predefinita, esegue il rendering di un `div`. Ometti `size`, `weight` e `color` per continuare a ereditare la tipografia dall'ambiente circostante.
 
 <StoryEmbed storyId="ui-typography-text--display" title="Esempio di testo" height={90} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 Assegna al testo una larghezza vincolata, quindi imposta `truncate` per mostrare un'ellissi quando va in overflow:
 
@@ -29,7 +29,7 @@ export const ContactName = () => (
 );
 ```
 
-## Scegli la tipografia
+## Scegli la tipografia {#choose-typography}
 
 `size` utilizza la scala del tema esistente. Modifica la dimensione del carattere, senza valori predefiniti per altezza, font-family o line-height:
 
@@ -61,7 +61,7 @@ export const Caption = () => (
 
 Utilizza `style` nativo per i colori in fase di runtime e i vincoli di layout del genitore. Le classi chiamanti e la composizione di rendering sono destinate allo stesso elemento di testo. Text non aggiunge valori tipografici predefiniti quando queste prop sono omesse.
 
-## Limita il numero di righe
+## Limita il numero di righe {#limit-the-number-of-lines}
 
 <StoryEmbed storyId="ui-typography-text--catalog" title="Opzioni di overflow del testo" height={210} />
 
@@ -78,7 +78,7 @@ export const Summary = () => (
 );
 ```
 
-## Scegli un elemento
+## Scegli un elemento {#choose-an-element}
 
 Usa `render` quando il testo richiede un altro elemento semantico:
 
@@ -98,7 +98,7 @@ Gli attributi nativi, gli elementi figlio, i ref, i nomi delle classi e gli stil
 
 <TextReference />
 
-## Migrazione
+## Migrazione {#migration}
 
 `color` ora seleziona un colore semantico del tema. Sposta i valori arbitrari dei colori CSS da un attributo `color` nativo a `style={{ color: customColor }}`. Gli stili, le classi e la composizione di rendering esistenti continuano a essere destinati all'elemento di testo.
 

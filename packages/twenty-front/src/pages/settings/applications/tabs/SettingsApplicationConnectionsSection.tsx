@@ -1,13 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
+import { SETTINGS_APPLICATION_CONNECTIONS_SECTION_ID } from 'twenty-shared/application';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 
 import { SettingsApplicationAddConnectionButton } from '@/settings/applications/components/SettingsApplicationAddConnectionButton';
 import { SettingsApplicationConnectionProviderSection } from '@/settings/applications/components/SettingsApplicationConnectionProviderSection';
-import { SettingsApplicationConnectionName } from '@/settings/applications/components/SettingsApplicationConnectionName';
+import { SettingsApplicationConnectionChecks } from '@/settings/applications/components/SettingsApplicationConnectionChecks';
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SettingsApplicationConnectionStatus } from '@/settings/applications/components/SettingsApplicationConnectionStatus';
 import { SettingsApplicationConnectionTableRows } from '@/settings/applications/components/SettingsApplicationConnectionTableRows';
 import { canStartConnectionProviderAuthorization } from '@/settings/applications/utils/canStartConnectionProviderAuthorization';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -31,17 +34,19 @@ export const SettingsApplicationConnectionsSection = ({
   const { accounts: connectedAccounts, loading: accountsLoading } =
     useApplicationConnectedAccounts(applicationId);
 
-  if (loading || accountsLoading || connectionProviders.length === 0) {
+  const workspaceConnectionProviders = connectionProviders.filter(
+    (provider) => provider.scope === 'WORKSPACE',
+  );
+
+  if (loading || accountsLoading || workspaceConnectionProviders.length === 0) {
     return null;
   }
 
   return (
-    <>
-      {connectionProviders.map((provider) => {
-        if (provider.scope !== 'WORKSPACE') {
-          return null;
-        }
-
+    <SettingsSectionAnchor
+      sectionId={SETTINGS_APPLICATION_CONNECTIONS_SECTION_ID}
+    >
+      {workspaceConnectionProviders.map((provider) => {
         const canStartAuthorization =
           canStartConnectionProviderAuthorization(provider);
         const providerConnections = connectedAccounts.filter(
@@ -52,10 +57,13 @@ export const SettingsApplicationConnectionsSection = ({
           <SettingsApplicationConnectionProviderSection
             key={provider.id}
             providerDisplayName={provider.displayName}
-            providerLogoUrl={provider.logoUrl}
             description={t`Manage connections used by this app to call ${provider.displayName}.`}
             shouldShowMissingCredentialsBanner={!canStartAuthorization}
           >
+            <SettingsApplicationConnectionChecks
+              connectionProvider={provider}
+              connections={providerConnections}
+            />
             {providerConnections.length > 0 && (
               <Table>
                 <TableRow
@@ -90,8 +98,8 @@ export const SettingsApplicationConnectionsSection = ({
                         textOverflow="ellipsis"
                         whiteSpace="nowrap"
                       >
-                        <SettingsApplicationConnectionName
-                          connection={connection}
+                        <SettingsConnectedAccountName
+                          connectedAccount={{ ...connection, applicationId }}
                         />
                       </TableCell>
                       <TableCell clickable>
@@ -118,12 +126,13 @@ export const SettingsApplicationConnectionsSection = ({
             {canStartAuthorization && (
               <SettingsApplicationAddConnectionButton
                 applicationId={applicationId}
-                providerName={provider.name}
+                connectionProviderName={provider.name}
+                connectionProviderType={provider.type}
               />
             )}
           </SettingsApplicationConnectionProviderSection>
         );
       })}
-    </>
+    </SettingsSectionAnchor>
   );
 };

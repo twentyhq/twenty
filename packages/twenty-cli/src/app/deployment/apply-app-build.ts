@@ -1,6 +1,8 @@
+import { assertAppRolesAllowedOnTargetOrThrow } from '@/app/deployment/assert-app-roles-allowed';
 import { createApplyFailure } from '@/app/deployment/create-apply-failure';
 import { fetchAppPlan } from '@/app/deployment/fetch-app-plan';
 import { formatAppPlanActions } from '@/app/deployment/format-app-plan';
+import { formatUploadSelection } from '@/app/deployment/format-upload-selection';
 import { getAppPlanSummary } from '@/app/deployment/get-app-plan-summary';
 import { installDevelopmentApp } from '@/app/deployment/install-development-app';
 import { registerApp } from '@/app/deployment/register-app';
@@ -12,6 +14,7 @@ import { type AppPlanAction } from '@/app/deployment/types/app-plan.type';
 import { type AppUploadProgress } from '@/app/deployment/types/app-upload-progress.type';
 import { type ToolingBuild } from '@/app/types/tooling-result.type';
 import { uploadAppFiles } from '@/app/deployment/upload-app-files';
+import { waitForAppDeferredOperations } from '@/app/deployment/wait-for-app-deferred-operations';
 import { type TargetCommandContext } from '@/catalog/types/target-command-context.type';
 import { CliError } from '@/output/cli-error';
 import { type CliErrorCode } from '@/output/types/cli-error-code.type';
@@ -38,6 +41,7 @@ export const applyAppBuild = async ({
   approvalSignal,
   beforeWrite,
   flushProgress,
+  shouldWaitForDeferredOperations = false,
 }: {
   build: ToolingBuild;
   appPath: string;
@@ -48,11 +52,13 @@ export const applyAppBuild = async ({
   approvalSignal?: AbortSignal;
   beforeWrite?: () => void;
   flushProgress?: () => Promise<void>;
+  shouldWaitForDeferredOperations?: boolean;
 }): Promise<AppApplyResult> => {
   const completedPhases: AppApplyPhase[] = ['build'];
   const upload: AppUploadProgress = {
     fileCount: 0,
     byteCount: 0,
+    unchangedFileCount: 0,
     hasCreatedTargets: false,
   };
   const canPrompt = isInteractionAllowed({ options, outputMode });
@@ -163,6 +169,12 @@ export const applyAppBuild = async ({
 
   output.progress({ message: `Computing metadata plan on ${target.apiUrl}…` });
 
+  await assertAppRolesAllowedOnTargetOrThrow({ build, target, signal }).catch(
+    (error: unknown) => {
+      throw fail(error, 'preview');
+    },
+  );
+
   const { actions, isRegistrationCreated } = await previewOrBootstrap();
   const summary = getAppPlanSummary(actions);
 
@@ -198,9 +210,7 @@ export const applyAppBuild = async ({
     );
   }
 
-  output.progress({
-    message: `Uploading ${build.files.length} ${build.files.length === 1 ? 'file' : 'files'}…`,
-  });
+  output.progress({ message: 'Checking the files already uploaded…' });
   await runPhase('upload', () =>
     uploadAppFiles({
       build,
@@ -208,6 +218,10 @@ export const applyAppBuild = async ({
       target,
       signal,
       progress: upload,
+      onFilesSelected: async (selection) => {
+        output.progress({ message: formatUploadSelection(selection) });
+        await flushProgress?.();
+      },
     }),
   );
   output.progress({ message: 'Synchronizing the app…' });
@@ -221,6 +235,20 @@ export const applyAppBuild = async ({
         signal,
       }),
     );
+
+  if (shouldWaitForDeferredOperations) {
+    output.progress({
+      message: 'Waiting for the deferred operations to finish…',
+    });
+
+    await runPhase('deferredOperations', () =>
+      waitForAppDeferredOperations({
+        universalIdentifier: acknowledgedUniversalIdentifier,
+        target,
+        signal,
+      }),
+    );
+  }
 
   return {
     completedPhases,

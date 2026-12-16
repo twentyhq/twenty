@@ -1,4 +1,5 @@
 import { EmailOperation } from 'twenty-shared/types';
+import { convertEmailBodyInputToEmailDocument } from 'twenty-shared/utils';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
@@ -23,6 +24,7 @@ export class DraftEmailTool implements Tool {
   description =
     'Create a draft email using a connected account. The email will be saved as a draft, not sent.';
   inputSchema = EmailToolInputZodSchema;
+  isOpenWorld = true;
 
   constructor(
     private readonly emailComposerService: EmailComposerService,
@@ -36,7 +38,10 @@ export class DraftEmailTool implements Tool {
   ): Promise<ToolOutput> {
     try {
       const result = await this.emailComposerService.composeEmail({
-        parameters,
+        parameters: {
+          ...parameters,
+          body: convertEmailBodyInputToEmailDocument(parameters.body),
+        },
         context,
         operation: EmailOperation.DRAFT,
       });

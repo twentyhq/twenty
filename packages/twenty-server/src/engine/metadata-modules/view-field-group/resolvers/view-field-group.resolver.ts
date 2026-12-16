@@ -11,6 +11,8 @@ import {
 import { isArray } from '@sniptt/guards';
 import { PermissionFlagType } from 'twenty-shared/constants';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { type I18nContext } from 'src/engine/core-modules/i18n/types/i18n-context.type';
@@ -36,6 +38,7 @@ import { ApplicationTranslationCatalogService } from 'src/engine/metadata-module
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
+import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 
 const VIEW_FIELD_GROUP_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -62,6 +65,7 @@ export class ViewFieldGroupResolver {
   ) {}
 
   @ResolveField(() => String)
+  @UseGuards(NoPermissionGuard)
   async name(
     @Parent() viewFieldGroup: ViewFieldGroupDTO,
     @Context() context: { loaders: IDataloaders } & I18nContext,
@@ -92,7 +96,10 @@ export class ViewFieldGroupResolver {
     @Args('viewId', { type: () => String }) viewId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<ViewFieldGroupDTO[]> {
-    return this.viewFieldGroupService.findByViewId(workspace.id, viewId);
+    return this.viewFieldGroupService.findByViewId({
+      workspaceId: workspace.id,
+      viewId,
+    });
   }
 
   @Query(() => ViewFieldGroupDTO, { nullable: true })
@@ -100,8 +107,11 @@ export class ViewFieldGroupResolver {
   async getViewFieldGroup(
     @Args('id', { type: () => String }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
-  ): Promise<ViewFieldGroupDTO | null> {
-    return this.viewFieldGroupService.findById(id, workspace.id);
+  ): Promise<ViewFieldGroupDTO> {
+    return this.viewFieldGroupService.findByIdOrThrow({
+      id,
+      workspaceId: workspace.id,
+    });
   }
 
   @Mutation(() => ViewFieldGroupDTO)
@@ -112,10 +122,12 @@ export class ViewFieldGroupResolver {
   async updateViewFieldGroup(
     @Args('input') updateViewFieldGroupInput: UpdateViewFieldGroupInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldGroupDTO> {
     return await this.viewFieldGroupService.updateOne({
       updateViewFieldGroupInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -128,10 +140,12 @@ export class ViewFieldGroupResolver {
     @Args('input')
     createViewFieldGroupInput: CreateViewFieldGroupInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldGroupDTO> {
     return await this.viewFieldGroupService.createOne({
       createViewFieldGroupInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -144,10 +158,12 @@ export class ViewFieldGroupResolver {
     @Args('inputs', { type: () => [CreateViewFieldGroupInput] })
     createViewFieldGroupInputs: CreateViewFieldGroupInput[],
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldGroupDTO[]> {
     return await this.viewFieldGroupService.createMany({
       createViewFieldGroupInputs,
       workspaceId,
+      authContext,
     });
   }
 
@@ -159,10 +175,12 @@ export class ViewFieldGroupResolver {
   async deleteViewFieldGroup(
     @Args('input') deleteViewFieldGroupInput: DeleteViewFieldGroupInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldGroupDTO> {
     return await this.viewFieldGroupService.deleteOne({
       deleteViewFieldGroupInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -175,10 +193,12 @@ export class ViewFieldGroupResolver {
     @Args('input')
     destroyViewFieldGroupInput: DestroyViewFieldGroupInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFieldGroupDTO> {
     return await this.viewFieldGroupService.destroyOne({
       destroyViewFieldGroupInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -203,14 +223,17 @@ export class ViewFieldGroupResolver {
   async upsertFieldsWidget(
     @Args('input') input: UpsertFieldsWidgetInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewEntity> {
     return await this.fieldsWidgetUpsertService.upsertFieldsWidget({
       input,
       workspaceId,
+      authContext,
     });
   }
 
   @ResolveField(() => [ViewFieldDTO])
+  @UseGuards(NoPermissionGuard)
   async viewFields(
     @Parent() viewFieldGroup: ViewFieldGroupDTO,
     @Context() context: { loaders: IDataloaders },

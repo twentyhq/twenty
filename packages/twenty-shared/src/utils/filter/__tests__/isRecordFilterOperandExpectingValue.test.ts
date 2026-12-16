@@ -21,6 +21,7 @@ describe('isRecordFilterOperandExpectingValue', () => {
     ViewFilterOperand.LESS_THAN_OR_EQUAL,
     ViewFilterOperand.IS_BEFORE,
     ViewFilterOperand.IS_AFTER,
+    ViewFilterOperand.IS_BETWEEN,
     ViewFilterOperand.IS_RELATIVE,
     ViewFilterOperand.VECTOR_SEARCH,
   ];

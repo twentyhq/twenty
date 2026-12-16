@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import FormFieldRowReference from '/snippets/ui/generated/components/input/form-field-row.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `FormFieldRow` organiza una etiqueta de campo, un icono decorativo opcional, el contenido del campo y los controles finales. Úsalo para campos del compositor u otros grupos de campos alineados. Su aplicación es responsable de los valores de los campos, la validación, los permisos y la persistencia.
 
 <StoryEmbed storyId="ui-input-formfieldrow--display" title="Fila de campo de formulario" height={110} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -45,7 +45,7 @@ export const SubjectField = () => {
 };
 ```
 
-## Diseño y etiquetas
+## Diseño y etiquetas {#layout-and-labels}
 
 `labelWidth` tiene un valor predeterminado de 80 píxeles y acepta un ancho de CSS. Use el mismo valor en las filas del mismo nivel para alinear sus etiquetas. La columna de etiquetas está limitada al 40 % de la fila y el contenido puede ajustarse en diseños estrechos. `startIcon` es decorativo; quien realiza la llamada proporciona sus dimensiones. Establezca `hasDivider={false}` en una fila final cuando la superficie circundante proporcione su borde.
 
@@ -55,7 +55,7 @@ La raíz es un grupo denominado por `label`. Proporcione `aria-label` o `aria-la
 
 <StoryEmbed storyId="ui-input-formfieldrow--without-label" title="Fila de destinatarios sin una etiqueta visible" height={110} />
 
-## Eventos y personalización
+## Eventos y personalización {#events-and-customization}
 
 Los atributos nativos, los controladores de eventos, `className`, `style`, `ref` y `render` se aplican a la raíz del grupo. Reenvíe las props proporcionadas y ref al reemplazar la raíz mediante `render`. Un controlador `onClick` muestra un cursor de puntero. Quien realiza la llamada controla el comportamiento de hacer clic para enfocar y, cuando es necesario, protege los eventos de los controles anidados o portales. `isHoverable` habilita de forma independiente un fondo neutro al pasar el cursor.
 

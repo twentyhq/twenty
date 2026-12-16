@@ -6,21 +6,29 @@ import {
   CONNECTION_PROVIDER_SCOPES,
   type ConnectionProviderManifest,
   type CustomConnectionProviderConfig,
+  normalizeConnectionProviderManifest,
+  withDeprecatedConnectionProviderReferences,
 } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isHttpUrl } from 'twenty-shared/utils';
 
-const SUPPORTED_TYPES = ['oauth', 'custom'] as const;
+const SUPPORTED_TYPES = [
+  'oauth',
+  'oauth-discovery',
+  'custom',
+  'api-key',
+] as const;
 
-type ConnectionProviderLogicFunctionKey = Extract<
+type ConnectionProviderLogicFunctionReferenceKey = Extract<
   keyof ConnectionProviderManifest,
-  `${string}LogicFunction`
+  `${string}LogicFunctionUniversalIdentifier`
 >;
 
-const LOGIC_FUNCTION_KEYS = [
-  'identifyAccountLogicFunction',
-  'onConnectLogicFunction',
-  'onDisconnectLogicFunction',
-] as const satisfies readonly ConnectionProviderLogicFunctionKey[];
+const LOGIC_FUNCTION_REFERENCE_KEYS = [
+  'identifyAccountLogicFunctionUniversalIdentifier',
+  'onConnectLogicFunctionUniversalIdentifier',
+  'onDisconnectLogicFunctionUniversalIdentifier',
+  'checkConnectionLogicFunctionUniversalIdentifier',
+] as const satisfies readonly ConnectionProviderLogicFunctionReferenceKey[];
 
 const CUSTOM_LOGIC_FUNCTION_KEYS = [
   'authorizeLogicFunction',
@@ -36,7 +44,7 @@ const getInvalidLogicFunctionReferenceError = ({
 }): string | null =>
   isValidPostgresUuid(universalIdentifier)
     ? null
-    : `Connection provider ${path}.universalIdentifier "${universalIdentifier}" must be the UUID universalIdentifier of a logic function in this app.`;
+    : `Connection provider ${path}UniversalIdentifier "${universalIdentifier}" must be the UUID universalIdentifier of a logic function in this app.`;
 
 const getCustomConfigErrors = (
   custom: CustomConnectionProviderConfig | undefined,
@@ -48,17 +56,18 @@ const getCustomConfigErrors = (
   }
 
   return CUSTOM_LOGIC_FUNCTION_KEYS.flatMap((logicFunctionKey) => {
-    const logicFunction = custom[logicFunctionKey];
+    const universalIdentifier =
+      custom[`${logicFunctionKey}UniversalIdentifier`];
 
-    if (!isDefined(logicFunction)) {
+    if (!isDefined(universalIdentifier)) {
       return [
-        `Custom connection provider must declare custom.${logicFunctionKey}`,
+        `Custom connection provider must declare custom.${logicFunctionKey}UniversalIdentifier`,
       ];
     }
 
     const referenceError = getInvalidLogicFunctionReferenceError({
       path: `custom.${logicFunctionKey}`,
-      universalIdentifier: logicFunction.universalIdentifier,
+      universalIdentifier,
     });
 
     return isDefined(referenceError) ? [referenceError] : [];
@@ -69,6 +78,7 @@ export const defineConnectionProvider: DefineEntity<
   ConnectionProviderManifest
 > = (config) => {
   const errors: string[] = [];
+  const normalizedConfig = normalizeConnectionProviderManifest(config);
 
   if (!config.universalIdentifier) {
     errors.push('Connection provider must have a universalIdentifier');
@@ -90,12 +100,12 @@ export const defineConnectionProvider: DefineEntity<
     errors.push('Connection provider must have a displayName');
   }
 
-  for (const logicFunctionKey of LOGIC_FUNCTION_KEYS) {
-    const logicFunction = config[logicFunctionKey];
-    const referenceError = isDefined(logicFunction)
+  for (const logicFunctionReferenceKey of LOGIC_FUNCTION_REFERENCE_KEYS) {
+    const universalIdentifier = normalizedConfig[logicFunctionReferenceKey];
+    const referenceError = isDefined(universalIdentifier)
       ? getInvalidLogicFunctionReferenceError({
-          path: logicFunctionKey,
-          universalIdentifier: logicFunction.universalIdentifier,
+          path: logicFunctionReferenceKey.replace(/UniversalIdentifier$/, ''),
+          universalIdentifier,
         })
       : null;
 
@@ -153,9 +163,22 @@ export const defineConnectionProvider: DefineEntity<
     }
   }
 
-  if (config.type === 'custom') {
-    errors.push(...getCustomConfigErrors(config.custom));
+  if (
+    config.type === 'oauth-discovery' &&
+    !isHttpUrl(config.oauthDiscovery?.resourceUrl ?? '')
+  ) {
+    errors.push(
+      "Connection provider with type 'oauth-discovery' must declare oauthDiscovery.resourceUrl as an HTTP or HTTPS URL",
+    );
   }
 
-  return createValidationResult({ config, errors });
+  if (normalizedConfig.type === 'custom') {
+    errors.push(...getCustomConfigErrors(normalizedConfig.custom));
+  }
+
+  // Both spellings, so a manifest built by a CLI older than this SDK still reads on older servers.
+  return createValidationResult({
+    config: withDeprecatedConnectionProviderReferences(config),
+    errors,
+  });
 };

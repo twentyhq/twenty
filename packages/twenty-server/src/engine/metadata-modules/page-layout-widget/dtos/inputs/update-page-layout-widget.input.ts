@@ -9,11 +9,8 @@ import {
   IsUUID,
 } from 'class-validator';
 import { GraphQLJSON } from 'graphql-type-json';
-import {
-  PageLayoutWidgetConditionalDisplay,
-  PageLayoutWidgetPosition,
-  WidgetType,
-} from 'twenty-shared/types';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import { PageLayoutWidgetPosition, WidgetType } from 'twenty-shared/types';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
@@ -53,12 +50,7 @@ export class UpdatePageLayoutWidgetInput {
   @Field(() => GraphQLJSON, { nullable: true })
   @IsObject()
   @IsOptional()
-  conditionalDisplay?: PageLayoutWidgetConditionalDisplay | null;
-
-  @Field(() => String, { nullable: true })
-  @IsString()
-  @IsOptional()
-  conditionalAvailabilityExpression?: string | null;
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 
   @Field(() => Boolean, { nullable: true })
   @IsBoolean()

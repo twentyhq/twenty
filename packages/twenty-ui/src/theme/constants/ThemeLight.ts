@@ -97,9 +97,9 @@ export const THEME_LIGHT = {
     accent10: 'color(display-p3 0.234 0.343 0.801)',
     accent11: 'color(display-p3 0.256 0.354 0.755)',
     accent12: 'color(display-p3 0.133 0.175 0.348)',
+    transparent: '#0047f112',
   },
   background: {
-    noisy: 'var(--t-background-noisy)',
     primary: 'color(display-p3 1 1 1)',
     secondary: 'color(display-p3 0.988 0.988 0.988)',
     tertiary: 'color(display-p3 0.945 0.945 0.945)',

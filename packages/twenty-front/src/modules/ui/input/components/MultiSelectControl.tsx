@@ -5,7 +5,7 @@ import {
 import { styled } from '@linaria/react';
 import React from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { TintedIconTile } from 'twenty-ui/components/data-display';
+import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { IconChevronDown, type IconComponent } from 'twenty-ui/icon';
 import { type ThemeColor, useTheme, themeCssVariables } from 'twenty-ui/theme';
@@ -40,6 +40,7 @@ export const MultiSelectControl = ({
   selectSizeVariant,
   textAccent = 'default',
   hasRightElement,
+  variant = 'default',
 }: MultiSelectControlProps) => {
   const theme = useTheme();
   const firstSelectedOption = selectedOptions?.[0];
@@ -50,6 +51,7 @@ export const MultiSelectControl = ({
       selectSizeVariant={selectSizeVariant}
       textAccent={textAccent}
       hasRightElement={hasRightElement}
+      $variant={variant}
     >
       {isDefined(fixedIcon) ? (
         React.createElement(fixedIcon, {
@@ -59,14 +61,10 @@ export const MultiSelectControl = ({
         })
       ) : isDefined(firstSelectedOption?.Icon) ? (
         isDefined(firstSelectedOption.iconThemeColor) ? (
-          <TintedIconTile
-            icon={
-              <firstSelectedOption.Icon
-                size={theme.icon.size.md}
-                stroke={theme.icon.stroke.sm}
-              />
-            }
+          <ColoredIcon
+            Icon={firstSelectedOption.Icon}
             color={firstSelectedOption.iconThemeColor}
+            stroke={theme.icon.stroke.sm}
           />
         ) : (
           <firstSelectedOption.Icon

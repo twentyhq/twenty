@@ -15,10 +15,11 @@ const deleteViewFilterInputSchema = z.object({
 
 @DefineTool({
   name: 'delete_view_filter',
+  isDestructive: true,
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FILTER_ACCESS_POLICY,
   description:
-    'Remove a filter from a view. Use get_view_filters to find the filter ID.',
+    'Remove a filter from a view. Use list_view_filters to find the filter ID.',
 })
 export class DeleteViewFilterTool extends BaseTool<
   typeof deleteViewFilterInputSchema
@@ -34,17 +35,18 @@ export class DeleteViewFilterTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof deleteViewFilterInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewFilter',
       entityId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const filter = await this.viewFilterService.deleteOne({
       deleteViewFilterInput: { id: input.id },
       workspaceId,
+      authContext,
     });
 
     return {

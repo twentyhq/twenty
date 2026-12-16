@@ -37,8 +37,7 @@ import { type RecordSharingArgs } from 'src/engine/permissions/record-share/type
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
 import { type CreatedRecordSharing } from 'src/engine/permissions/record-share/utils/resolve-created-record-sharing-or-throw.util';
 import { isRecordSharingEnabled } from 'src/engine/permissions/record-share/utils/is-record-sharing-enabled.util';
-import { canSetRecordPrivacy } from 'src/engine/permissions/private-record/utils/can-set-record-privacy.util';
-import { isPrivateByDefaultObject } from 'src/engine/permissions/private-record/utils/is-private-by-default-object.util';
+import { canSetPrivateRecordState } from 'src/engine/permissions/private-record/utils/can-set-private-record-state.util';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
@@ -72,7 +71,6 @@ export class RecordSharingWriteService {
 
     return this.recordSharingChangeService.runChange({
       args,
-      isChangeEnabled: isRecordSharingEnabled,
       write: async ({
         workspaceId,
         transactionScope,
@@ -111,7 +109,6 @@ export class RecordSharingWriteService {
 
     return this.recordSharingChangeService.runChange({
       args,
-      isChangeEnabled: isRecordSharingEnabled,
       write: ({ workspaceId, transactionScope }) =>
         this.recordShareStorageService.setManualShare({
           workspaceId,
@@ -134,7 +131,7 @@ export class RecordSharingWriteService {
     return this.recordSharingChangeService.runChange({
       args,
       write: (change) => this.writeRecordPrivacy({ ...change, args }),
-      isChangeEnabled: canSetRecordPrivacy,
+      isChangeEnabled: canSetPrivateRecordState,
     });
   }
 
@@ -222,7 +219,6 @@ export class RecordSharingWriteService {
             })
           : undefined,
         shareWith,
-        isPrivateByDefault: isPrivateByDefaultObject(flatObjectMetadata),
         isPrivate,
       }),
       transactionScope,

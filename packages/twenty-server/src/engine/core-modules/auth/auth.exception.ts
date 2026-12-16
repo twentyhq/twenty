@@ -18,6 +18,7 @@ export const AuthExceptionCode = appendCommonExceptionCode({
   APPLICATION_NOT_FOUND: 'APPLICATION_NOT_FOUND',
   INVALID_INPUT: 'INVALID_INPUT',
   FORBIDDEN_EXCEPTION: 'FORBIDDEN_EXCEPTION',
+  IDENTITY_ASSERTION_REQUIRED: 'IDENTITY_ASSERTION_REQUIRED',
   INSUFFICIENT_SCOPES: 'INSUFFICIENT_SCOPES',
   UNAUTHENTICATED: 'UNAUTHENTICATED',
   SESSION_SUPERSEDED: 'SESSION_SUPERSEDED',
@@ -38,6 +39,7 @@ export const AuthExceptionCode = appendCommonExceptionCode({
   TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED:
     'TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED',
   USER_ALREADY_EXISTS: 'USER_ALREADY_EXISTS',
+  MAILBOX_CONNECTED_BY_ANOTHER_MEMBER: 'MAILBOX_CONNECTED_BY_ANOTHER_MEMBER',
 } as const);
 
 const getAuthExceptionUserFriendlyMessage = (
@@ -59,6 +61,7 @@ const getAuthExceptionUserFriendlyMessage = (
     case AuthExceptionCode.INVALID_INPUT:
       return msg`Invalid input provided.`;
     case AuthExceptionCode.FORBIDDEN_EXCEPTION:
+    case AuthExceptionCode.IDENTITY_ASSERTION_REQUIRED:
       return msg`You do not have permission to perform this action.`;
     case AuthExceptionCode.INSUFFICIENT_SCOPES:
       return msg`Insufficient permissions.`;
@@ -86,6 +89,8 @@ const getAuthExceptionUserFriendlyMessage = (
       return msg`Two-factor authentication verification is required.`;
     case AuthExceptionCode.USER_ALREADY_EXISTS:
       return msg`A user with this email already exists.`;
+    case AuthExceptionCode.MAILBOX_CONNECTED_BY_ANOTHER_MEMBER:
+      return msg`This mailbox is already connected by another workspace member.`;
     case AuthExceptionCode.ENTERPRISE_VALIDITY_TOKEN_NOT_VALID:
       return msg`Enterprise validity token is not valid.`;
     case AuthExceptionCode.INTERNAL_SERVER_ERROR:
@@ -107,6 +112,7 @@ const getAuthExceptionStatusCode = (
     case AuthExceptionCode.INVALID_INPUT:
       return 400;
     case AuthExceptionCode.FORBIDDEN_EXCEPTION:
+    case AuthExceptionCode.IDENTITY_ASSERTION_REQUIRED:
     case AuthExceptionCode.WORKSPACE_SUSPENDED:
     case AuthExceptionCode.INSUFFICIENT_SCOPES:
     case AuthExceptionCode.OAUTH_ACCESS_DENIED:
@@ -120,6 +126,7 @@ const getAuthExceptionStatusCode = (
     case AuthExceptionCode.INVALID_JWT_TOKEN_TYPE:
     case AuthExceptionCode.USER_ALREADY_EXISTS:
     case AuthExceptionCode.ENTERPRISE_VALIDITY_TOKEN_NOT_VALID:
+    case AuthExceptionCode.MAILBOX_CONNECTED_BY_ANOTHER_MEMBER:
       return 403;
     case AuthExceptionCode.TWO_FACTOR_AUTHENTICATION_PROVISION_REQUIRED:
     case AuthExceptionCode.TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED:

@@ -11,6 +11,7 @@ import { updateOneRole } from 'test/integration/metadata/suites/role/utils/updat
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { findUserWorkspaceRoleTargets } from 'test/integration/utils/find-user-workspace-role-targets.util';
 
 import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
 import { type WorkspaceBillingEntitlementsCacheService } from 'src/engine/core-modules/billing/services/workspace-billing-entitlements-cache.service';
@@ -96,40 +97,18 @@ describe('Custom role assignment without the custom roles entitlement', () => {
     expectOneNotInternalServerErrorSnapshot({ errors });
   });
 
-  it('should refuse creating a role that members or API keys can be assigned', async () => {
-    const { errors } = await createOneRole({
-      expectToFail: true,
+  it('should still create a role that members or API keys can be assigned', async () => {
+    const { data, errors } = await createOneRole({
+      expectToFail: false,
       input: { label: 'Unentitled custom role' },
     });
 
-    expectOneNotInternalServerErrorSnapshot({ errors });
-  });
-
-  it('should refuse making an agent-only role assignable to members', async () => {
-    const { data } = await createOneRole({
-      expectToFail: false,
-      input: {
-        label: 'Agent role made assignable',
-        canBeAssignedToUsers: false,
-        canBeAssignedToAgents: true,
-        canBeAssignedToApiKeys: false,
-      },
-    });
-
-    const { errors } = await updateOneRole({
-      expectToFail: true,
-      input: {
-        idToUpdate: data.createOneRole.id,
-        updatePayload: { canBeAssignedToUsers: true },
-      },
-    });
+    expect(errors).toBeUndefined();
 
     await deleteOneRole({
       expectToFail: false,
       input: { idToDelete: data.createOneRole.id },
     });
-
-    expectOneNotInternalServerErrorSnapshot({ errors });
   });
 
   it('should still update a custom role that members can already be assigned', async () => {
@@ -310,10 +289,9 @@ describe('Custom role assignment without the custom roles entitlement', () => {
 
     expect(errors).toBeUndefined();
 
-    const roleTargets: { roleId: string }[] = await global.testDataSource.query(
-      `SELECT "roleId" FROM core."roleTarget" WHERE "workspaceId" = $1 AND "userWorkspaceId" = $2`,
-      [SEED_APPLE_WORKSPACE_ID, USER_WORKSPACE_DATA_SEED_IDS.PHIL],
-    );
+    const roleTargets = await findUserWorkspaceRoleTargets({
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.PHIL,
+    });
 
     expect(roleTargets).toEqual([{ roleId: guestRoleId }]);
   });

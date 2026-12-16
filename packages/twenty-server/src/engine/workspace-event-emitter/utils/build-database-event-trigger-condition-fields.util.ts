@@ -1,51 +1,34 @@
-import {
-  FieldMetadataType,
-  RelationType,
-  type ValidationRuleFieldDescriptor,
-} from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
-import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
+import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
+import { buildValidationRuleFieldDescriptors } from 'src/engine/metadata-modules/validation-rule/utils/build-validation-rule-field-descriptors.util';
 
-// An event carries a relation as its join column (companyId), never the related record
+// Undefined when the event names no single known object, so its condition cannot name fields
 export const buildDatabaseEventTriggerConditionFields = ({
-  flatObjectMetadata,
+  eventName,
+  flatObjectMetadataMaps,
   flatFieldMetadataMaps,
+  shouldIncludeInactiveFields,
 }: {
-  flatObjectMetadata: FlatObjectMetadata;
+  eventName: string;
+  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-}): ValidationRuleFieldDescriptor[] =>
-  getFlatFieldsFromFlatObjectMetadata(
-    flatObjectMetadata,
-    flatFieldMetadataMaps,
-  ).flatMap((field) => {
-    const isRelation =
-      isFlatFieldMetadataOfType(field, FieldMetadataType.RELATION) ||
-      isFlatFieldMetadataOfType(field, FieldMetadataType.MORPH_RELATION);
+  shouldIncludeInactiveFields?: boolean;
+}): ExpressionFieldDescriptor[] | undefined => {
+  const [objectNameSingular] = eventName.split('.');
+  const objectMetadataId = buildObjectIdByNameMaps(flatObjectMetadataMaps)
+    .idByNameSingular[objectNameSingular];
 
-    if (!isRelation) {
-      return [
-        {
-          name: field.name,
-          type: field.type,
-          universalIdentifier: field.universalIdentifier,
-        },
-      ];
-    }
-
-    if (field.settings.relationType !== RelationType.MANY_TO_ONE) {
-      return [];
-    }
-
-    return [
-      {
-        name: computeMorphOrRelationFieldJoinColumnName({ name: field.name }),
-        type: FieldMetadataType.UUID,
-        universalIdentifier: field.universalIdentifier,
-      },
-    ];
-  });
+  return isDefined(objectMetadataId)
+    ? buildValidationRuleFieldDescriptors({
+        objectMetadataId,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        shouldIncludeInactiveFields,
+      })
+    : undefined;
+};

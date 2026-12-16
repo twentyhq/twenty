@@ -1,10 +1,10 @@
 import { FieldActorSource } from 'twenty-shared/types';
 
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { isBuiltInAssistantMessage } from 'src/engine/metadata-modules/ai/ai-history/utils/is-built-in-assistant-message.util';
 
 const message = {
-  role: AgentMessageRole.ASSISTANT,
+  role: InboxMessageRole.ASSISTANT,
   threadId: 'thread-id',
   turnId: 'turn-id',
   agentId: null,
@@ -53,7 +53,7 @@ describe('isBuiltInAssistantMessage', () => {
     { agentId: 'agent-id' },
     { senderWorkspaceMemberId: 'member-id' },
     { senderApplicationId: 'application-id' },
-    { role: AgentMessageRole.USER },
+    { role: InboxMessageRole.USER },
   ])('preserves distinct sender provenance %j', (sender) => {
     expect(
       isBuiltInAssistantMessage({ message: { ...message, ...sender }, turn }),

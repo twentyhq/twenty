@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CommandBlockReference from '/snippets/ui/generated/components/data-display/command-block.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يعرض `CommandBlock` كل أمر مُقدَّم مع علامة موجّه. لا ينفّذ الأوامر ولا يوفّر النسخ تلقائيًا. زوّد `actions` بأي عقدة React، مثل [زر](/ar/ui/primitives/input/button) أو رابط أو حالة. يستخدم نص الأمر دلالات `pre` و`code`، ويحافظ على فواصل الأسطر، ويلتف ضمن العرض المتاح. علامات الموجّه زخرفية.
 
 <StoryEmbed storyId="ui-components-data-display-commandblock--display" title="مثال CommandBlock" height={130} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -50,7 +50,7 @@ export const InstallCommand = () => {
 
 عند الترحيل، استبدل `button` بـ `actions`.
 
-## الخصائص
+## الخصائص {#props}
 
 <CommandBlockReference />
 

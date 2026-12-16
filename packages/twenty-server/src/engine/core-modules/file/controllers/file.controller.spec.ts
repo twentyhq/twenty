@@ -1,3 +1,4 @@
+import { RecordExportRestApiExceptionFilter } from 'src/engine/core-modules/record-export/record-export-rest-api-exception-filter';
 import { RecordExportWorkspaceService } from 'src/engine/core-modules/record-export/services/record-export.workspace-service';
 import { JwtAuthGuard } from 'src/engine/guards/jwt-auth.guard';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
@@ -107,6 +108,8 @@ describe('FileController', () => {
       .overrideGuard(NoPermissionGuard)
       .useValue(mock_NoPermissionGuard)
       .overrideFilter(FileApiExceptionFilter)
+      .useValue({})
+      .overrideFilter(RecordExportRestApiExceptionFilter)
       .useValue({})
       .compile();
 
@@ -584,7 +587,11 @@ describe('FileController', () => {
       expect(mockResponse.redirect).toHaveBeenCalledWith(
         'https://s3.example.com/public-asset/logo.png?signed=abc',
       );
-      expect(mockResponse.setHeader).not.toHaveBeenCalled();
+      expect(mockResponse.setHeader).toHaveBeenCalledTimes(1);
+      expect(mockResponse.setHeader).toHaveBeenCalledWith(
+        'Cache-Control',
+        'private, no-store',
+      );
     });
 
     it('should stream with headers when no presigned URL (local driver)', async () => {

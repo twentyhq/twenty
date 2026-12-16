@@ -2,6 +2,11 @@ export type AuthorizeConnectionPayload = {
   connectionProviderId: string;
   connectionProviderName: string;
   callbackUrl: string;
+  // Only set on Reconnect; older servers never send it
+  reconnectingConnection?: {
+    id: string;
+    externalAccountId: string | null;
+  };
 };
 
 export type AuthorizeConnectionResult = {
@@ -21,6 +26,8 @@ export type ConnectionCallbackPayload = {
 export type ConnectedAccountFromCallback = {
   externalAccountId: string;
   handle?: string;
+  // Display name given to the connected account when it is created.
+  name?: string;
   accessToken?: string;
 };
 

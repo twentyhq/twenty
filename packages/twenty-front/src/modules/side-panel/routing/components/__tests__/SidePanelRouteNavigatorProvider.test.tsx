@@ -21,6 +21,7 @@ import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavi
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
+import { MemoryRouterAppNavigatorProvider } from '~/testing/components/MemoryRouterAppNavigatorProvider';
 
 const openRoutedPageInSidePanelMock = jest.fn();
 const closeSidePanelMenuMock = jest.fn();
@@ -111,9 +112,14 @@ const PanelNavigationProbe = () => {
       </button>
       <button
         onClick={() =>
-          navigateSettings(SettingsPath.NewAccount, undefined, undefined, {
-            surface: 'main',
-          })
+          navigateSettings(
+            SettingsPath.AppPreferencesNewAccount,
+            undefined,
+            undefined,
+            {
+              surface: 'main',
+            },
+          )
         }
       >
         main settings
@@ -153,40 +159,42 @@ const renderNavigationProbe = () => {
   return render(
     <JotaiProvider store={store}>
       <MemoryRouter initialEntries={['/chat?thread=thread-1']}>
-        <WorkspaceRouteObjectsContext.Provider value={routeObjects}>
-          <Routes
-            location={{
-              pathname: '/settings/members',
-              search: '?sort=name',
-              hash: '#people',
-              state: null,
-              key: 'side-panel-location',
-            }}
-          >
-            <Route
-              path="/settings/*"
-              element={
-                <WorkspaceSurfaceContext.Provider
-                  value={{
-                    type: 'side-panel',
-                    instanceId: 'panel-page-1',
-                    ownsRouteLocation: true,
-                  }}
-                >
-                  <SidePanelRouteNavigatorProvider>
-                    <Routes>
-                      <Route
-                        path="members"
-                        element={<PanelNavigationProbe />}
-                      />
-                    </Routes>
-                  </SidePanelRouteNavigatorProvider>
-                </WorkspaceSurfaceContext.Provider>
-              }
-            />
-          </Routes>
-          <ParentLocation />
-        </WorkspaceRouteObjectsContext.Provider>
+        <MemoryRouterAppNavigatorProvider>
+          <WorkspaceRouteObjectsContext.Provider value={routeObjects}>
+            <Routes
+              location={{
+                pathname: '/settings/members',
+                search: '?sort=name',
+                hash: '#people',
+                state: null,
+                key: 'side-panel-location',
+              }}
+            >
+              <Route
+                path="/settings/*"
+                element={
+                  <WorkspaceSurfaceContext.Provider
+                    value={{
+                      type: 'side-panel',
+                      instanceId: 'panel-page-1',
+                      ownsRouteLocation: true,
+                    }}
+                  >
+                    <SidePanelRouteNavigatorProvider>
+                      <Routes>
+                        <Route
+                          path="members"
+                          element={<PanelNavigationProbe />}
+                        />
+                      </Routes>
+                    </SidePanelRouteNavigatorProvider>
+                  </WorkspaceSurfaceContext.Provider>
+                }
+              />
+            </Routes>
+            <ParentLocation />
+          </WorkspaceRouteObjectsContext.Provider>
+        </MemoryRouterAppNavigatorProvider>
       </MemoryRouter>
     </JotaiProvider>,
   );
@@ -299,7 +307,7 @@ describe('SidePanelRouteNavigatorProvider', () => {
     expect(openSettingsMenuMock).toHaveBeenCalledTimes(1);
     expect(openRoutedPageInSidePanelMock).not.toHaveBeenCalled();
     expect(screen.getByTestId('parent-location')).toHaveTextContent(
-      '/settings/accounts/new',
+      '/settings/app-preferences/accounts/new',
     );
   });
 

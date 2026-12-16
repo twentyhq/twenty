@@ -36,6 +36,7 @@ describe('filterAndSortNavigationMenuItems', () => {
     type: NavigationMenuItemType.RECORD,
     position: 0,
     targetRecordId: 'workflow-record-id',
+    isActive: true,
     createdAt: '2021-01-01',
     updatedAt: '2021-01-01',
     targetObjectMetadataId: 'workflow-metadata-id',
@@ -80,7 +81,7 @@ describe('filterAndSortNavigationMenuItems', () => {
   it('hides chat record items, which the chat menu lists', () => {
     const chatObjectMetadataItem = {
       id: 'chat-metadata-id',
-      nameSingular: 'agentChatThread',
+      nameSingular: 'inboxThread',
       isActive: true,
     } as EnrichedObjectMetadataItem;
     const chatRecordItem = {
@@ -106,6 +107,7 @@ describe('filterAndSortNavigationMenuItems', () => {
       type: NavigationMenuItemType.RECORD,
       position: 0,
       targetRecordId: 'person-record-id',
+      isActive: true,
       createdAt: '2021-01-01',
       updatedAt: '2021-01-01',
       targetObjectMetadataId: 'metadata-id',

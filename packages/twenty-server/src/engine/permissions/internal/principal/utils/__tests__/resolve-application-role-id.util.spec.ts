@@ -6,21 +6,17 @@ const WORKSPACE_CUSTOM_APPLICATION_ID = 'workspace-custom-application-id';
 
 const resolve = ({
   applicationId = APPLICATION_ID,
-  defaultRoleId,
+  requestedRoleId,
   sourceType,
   grantRoleId,
-  userRoleId,
 }: {
   applicationId?: string;
-  defaultRoleId: string | null;
+  requestedRoleId: string | null;
   sourceType: ApplicationRegistrationSourceType;
   grantRoleId?: string;
-  userRoleId?: string;
 }) =>
   resolveApplicationRoleId({
-    application: { id: applicationId, defaultRoleId, sourceType },
-    userRoleId,
-    workspaceId: 'workspace-id',
+    application: { id: applicationId, requestedRoleId, sourceType },
     workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
     flatRoleTargetByApplicationIdMaps:
       grantRoleId === undefined
@@ -36,10 +32,9 @@ describe('resolveApplicationRoleId', () => {
   ])('restricts a %s application to its grant', (sourceType) => {
     expect(
       resolve({
-        defaultRoleId: 'application-role-id',
+        requestedRoleId: 'application-role-id',
         sourceType,
         grantRoleId: 'grant-role-id',
-        userRoleId: 'user-role-id',
       }),
     ).toBe('grant-role-id');
   });
@@ -51,18 +46,31 @@ describe('resolveApplicationRoleId', () => {
   ])('denies a %s application without a role', (sourceType) => {
     expect(
       resolve({
-        defaultRoleId: null,
+        requestedRoleId: null,
         sourceType,
         grantRoleId: 'grant-role-id',
       }),
     ).toBeUndefined();
   });
 
+  it.each([
+    ApplicationRegistrationSourceType.LOCAL,
+    ApplicationRegistrationSourceType.NPM,
+    ApplicationRegistrationSourceType.TARBALL,
+  ])(
+    'denies a %s application whose grant is missing rather than using its requested role',
+    (sourceType) => {
+      expect(
+        resolve({ requestedRoleId: 'application-role-id', sourceType }),
+      ).toBeUndefined();
+    },
+  );
+
   it('restricts the workspace custom application to its own role', () => {
     expect(
       resolve({
         applicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
-        defaultRoleId: 'custom-application-role-id',
+        requestedRoleId: 'custom-application-role-id',
         sourceType: ApplicationRegistrationSourceType.LOCAL,
       }),
     ).toBe('custom-application-role-id');
@@ -71,26 +79,16 @@ describe('resolveApplicationRoleId', () => {
   it('restricts an OAuth-only application to its role', () => {
     expect(
       resolve({
-        defaultRoleId: 'application-role-id',
+        requestedRoleId: 'application-role-id',
         sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
       }),
     ).toBe('application-role-id');
   });
 
-  it('lends the member role to an OAuth-only application without a role', () => {
+  it('gives no role to an OAuth-only application without one', () => {
     expect(
       resolve({
-        defaultRoleId: null,
-        sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
-        userRoleId: 'user-role-id',
-      }),
-    ).toBe('user-role-id');
-  });
-
-  it('denies an OAuth-only application without a role when no member role backs it', () => {
-    expect(
-      resolve({
-        defaultRoleId: null,
+        requestedRoleId: null,
         sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
       }),
     ).toBeUndefined();

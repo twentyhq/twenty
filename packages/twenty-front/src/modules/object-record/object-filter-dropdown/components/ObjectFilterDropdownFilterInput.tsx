@@ -1,3 +1,4 @@
+import { ObjectFilterDropdownDateRangeInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateRangeInput';
 import { ObjectFilterDropdownDateInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateInput';
 import { ObjectFilterDropdownNumberInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownNumberInput';
 import { ObjectFilterDropdownOptionSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect';
@@ -13,7 +14,7 @@ import { ObjectFilterDropdownInnerSelectOperandDropdown } from '@/object-record/
 import { ObjectFilterDropdownTextInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownTextInput';
 import { NUMBER_FILTER_TYPES } from '@/object-record/object-filter-dropdown/constants/NumberFilterTypes';
 import { TEXT_FILTER_TYPES } from '@/object-record/object-filter-dropdown/constants/TextFilterTypes';
-import { fieldMetadataItemUsedInDropdownComponentSelector } from '@/object-record/object-filter-dropdown/states/fieldMetadataItemUsedInDropdownComponentSelector';
+import { filterValueFieldMetadataItemUsedInDropdownComponentSelector } from '@/object-record/object-filter-dropdown/states/filterValueFieldMetadataItemUsedInDropdownComponentSelector';
 import { selectedOperandInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/selectedOperandInDropdownComponentState';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -28,8 +29,8 @@ export const ObjectFilterDropdownFilterInput = ({
   filterDropdownId,
   recordFilterId,
 }: ObjectFilterDropdownFilterInputProps) => {
-  const fieldMetadataItemUsedInDropdown = useAtomComponentSelectorValue(
-    fieldMetadataItemUsedInDropdownComponentSelector,
+  const filterValueFieldMetadataItem = useAtomComponentSelectorValue(
+    filterValueFieldMetadataItemUsedInDropdownComponentSelector,
   );
 
   const selectedOperandInDropdown = useAtomComponentStateValue(
@@ -46,25 +47,38 @@ export const ObjectFilterDropdownFilterInput = ({
       ViewFilterOperand.GREATER_THAN_OR_EQUAL,
       ViewFilterOperand.IS_BEFORE,
       ViewFilterOperand.IS_AFTER,
+      ViewFilterOperand.IS_BETWEEN,
       ViewFilterOperand.CONTAINS,
       ViewFilterOperand.DOES_NOT_CONTAIN,
       ViewFilterOperand.IS_RELATIVE,
     ].includes(selectedOperandInDropdown);
 
-  if (!isDefined(fieldMetadataItemUsedInDropdown)) {
+  if (!isDefined(filterValueFieldMetadataItem)) {
     return null;
   }
 
   const filterType = getFilterTypeFromFieldType(
-    fieldMetadataItemUsedInDropdown.type,
+    filterValueFieldMetadataItem.type,
   );
 
   const isOnlyOperand = !isOperandWithFilterValue;
+
+  const isDateRangeFilter =
+    (filterType === 'DATE' || filterType === 'DATE_TIME') &&
+    selectedOperandInDropdown === ViewFilterOperand.IS_BETWEEN;
 
   if (isOnlyOperand) {
     return (
       <>
         <ObjectFilterDropdownInnerSelectOperandDropdown />
+      </>
+    );
+  } else if (isDateRangeFilter) {
+    return (
+      <>
+        <ObjectFilterDropdownInnerSelectOperandDropdown />
+        <DropdownMenuSeparator />
+        <ObjectFilterDropdownDateRangeInput />
       </>
     );
   } else if (filterType === 'DATE') {

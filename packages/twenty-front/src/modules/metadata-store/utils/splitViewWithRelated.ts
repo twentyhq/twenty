@@ -40,7 +40,15 @@ export const splitViewWithRelated = (
       ...viewProperties
     } = viewWithRelated;
 
-    flatViews.push(viewProperties);
+    flatViews.push({
+      ...viewProperties,
+      viewFieldsFullyLoaded: true,
+      viewFiltersFullyLoaded: true,
+      viewSortsFullyLoaded: true,
+      viewGroupsFullyLoaded: true,
+      viewFilterGroupsFullyLoaded: true,
+      viewFieldGroupsFullyLoaded: true,
+    });
 
     for (const viewField of viewFields) {
       flatViewFields.push({

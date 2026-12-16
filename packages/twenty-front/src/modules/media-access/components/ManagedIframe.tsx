@@ -19,6 +19,7 @@ export const ManagedIframe = ({
   allowFullScreen,
   renderIframe,
   iframeElement,
+  enableButtonClassName,
   owner,
   requestedMediaCapabilities,
   iframeMediaPermissions,
@@ -50,6 +51,7 @@ export const ManagedIframe = ({
       allowFullScreen={allowFullScreen}
       renderIframe={renderIframe}
       iframeElement={iframeElement}
+      enableButtonClassName={enableButtonClassName}
       ownerId={ownerId}
       ownerName={owner.name}
       permission={permission}

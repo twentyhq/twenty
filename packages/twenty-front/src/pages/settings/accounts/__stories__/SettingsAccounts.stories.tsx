@@ -55,7 +55,7 @@ const meta: Meta<PageDecoratorArgs> = {
   component: SettingsAccounts,
   decorators: [PageDecorator],
   args: {
-    routePath: '/settings/accounts',
+    routePath: '/settings/app-preferences',
   },
   parameters: {
     layout: 'fullscreen',
@@ -129,18 +129,6 @@ const accountsTabStory: Story = {
   args: { ...accountGroupsStory.args, routeHash: '#accounts' },
 };
 
-export const Default: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await canvas.findByText('Connected accounts', undefined, {
-      timeout: 3000,
-    });
-
-    expect(canvas.queryByText('Apps preferences')).not.toBeInTheDocument();
-  },
-};
-
 export const AppsTabOpensByDefault: Story = {
   ...accountGroupsStory,
   play: async ({ canvasElement }) => {
@@ -186,6 +174,7 @@ export const AccountsGroupedByEmail: Story = {
     expect(
       timRow.queryByRole('img', { name: 'Granola' }),
     ).not.toBeInTheDocument();
+    expect(await timRow.findByText('Synced')).toBeVisible();
     expect(canvas.getByRole('link', { name: 'tim@apple.dev' })).toHaveAttribute(
       'href',
       `/settings/app-preferences/accounts/${GOOGLE_ACCOUNT_ID}`,
@@ -199,6 +188,7 @@ export const AccountsGroupedByEmail: Story = {
     const notesRow = getTableRow(canvasElement, 'notes@apple.dev');
 
     expect(notesRow.getByRole('img', { name: 'Fathom' })).toBeVisible();
+    expect(notesRow.getByText('Connected')).toBeVisible();
     expect(
       notesRow.queryByRole('img', { name: 'Gmail and Calendar' }),
     ).not.toBeInTheDocument();

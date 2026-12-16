@@ -63,7 +63,7 @@ export const WorkflowEditActionIterator = ({
 
   const saveAction = useDebouncedCallback(
     (updatedFormData: typeof formData) => {
-      if (actionOptions.readonly === true) {
+      if (actionOptions.readonly) {
         return;
       }
 
@@ -87,7 +87,7 @@ export const WorkflowEditActionIterator = ({
     field: string,
     value: string | FieldArrayValue | boolean,
   ) => {
-    if (actionOptions.readonly === true) {
+    if (actionOptions.readonly) {
       return;
     }
 

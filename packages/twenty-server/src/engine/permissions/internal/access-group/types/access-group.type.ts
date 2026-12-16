@@ -1,14 +1,5 @@
 /* @license Enterprise */
 
-import { type RowLevelPermissionMemberFieldValues } from 'src/engine/permissions/internal/rls/types/row-level-permission-member-field-values.type';
+import { type AccessGroupWithoutCompactId } from 'src/engine/permissions/internal/access-group/types/access-group-without-compact-id.type';
 
-export type AccessGroup = {
-  compactId: number;
-  groupHash: string;
-  roleId: string;
-  objectMetadataId: string;
-  rowLevelPermissionPredicateGroupId: string | null;
-  memberFieldValues: RowLevelPermissionMemberFieldValues | null;
-};
-
-export type AccessGroupWithoutCompactId = Omit<AccessGroup, 'compactId'>;
+export type AccessGroup = AccessGroupWithoutCompactId & { compactId: number };

@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import DirectionProviderReference from '/snippets/ui/generated/layout/direction-provider.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `DirectionProvider` передаёт направление `ltr` или `rtl` элементам управления Twenty UI. Он не отображает элемент DOM и не задаёт HTML-атрибут `dir`. Задайте как направление провайдера, так и соответствующее направление документа.
 
 <StoryEmbed storyId="ui-layout-directionprovider--display" title="Пример DirectionProvider" height={160} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { SegmentedControl } from 'twenty-ui/components/input';
@@ -42,11 +42,11 @@ export const DirectionalChoices = ({ direction }: DirectionalChoicesProps) => (
 
 Основное приложение предоставляет переведённые метки и выбирает направление. Контекст направления влияет на взаимодействия, зависящие от направления; HTML-атрибут управляет текстом и компоновкой. Например, [SegmentedControl](/ru/ui/components/input/segmented-control) меняет направление горизонтальной навигации с помощью стрелок, а [ResizeHandle](/ru/ui/primitives/layout/resize-handle) меняет направление горизонтального изменения размера.
 
-## Область действия и состояние
+## Область действия и состояние {#scope-and-state}
 
 Разместите один провайдер вокруг элементов управления, использующих общее направление. Вложенные провайдеры могут переопределять направление для поддерева; сопоставьте каждое переопределение с соответствующим атрибутом `dir`. `direction` управляется приложением и по умолчанию имеет значение `ltr`, как и в Base UI. Дочерние элементы необязательны. Импортируйте `DirectionProviderProps` из той же точки входа. У провайдера нет цели DOM, нативных свойств или ref. Провайдер не переводит содержимое и не выбирает направление автоматически на основе локали.
 
-## Порталы и компоновка
+## Порталы и компоновка {#portals-and-layout}
 
 Порталы Dropdown, Popover, Tooltip, Select, Dialog и Toast наследуют направление от провайдера, даже если их контейнер находится вне элемента с `dir`. Без провайдера они наследуют направление своего контейнера. Сохраняйте согласованность между направлением провайдера и HTML-направлением триггера. `ThemeProvider` с ограниченной областью действия продолжает управлять контейнером портала по умолчанию.
 
@@ -56,7 +56,7 @@ export const DirectionalChoices = ({ direction }: DirectionalChoicesProps) => (
 
 <StoryEmbed storyId="ui-layout-directionprovider--reading-directions" title="Макеты слева направо и справа налево" height={1260} />
 
-## Свойства
+## Свойства {#props}
 
 <DirectionProviderReference />
 

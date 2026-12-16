@@ -1,13 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Any, Repository } from 'typeorm';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { WorkspaceInternalImportService } from 'src/engine/core-modules/workspace/services/workspace-internal-import.service';
 import { type CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -46,6 +47,7 @@ export class CalendarEventsImportService {
     private readonly emailAliasManagerService: EmailAliasManagerService,
     @InjectRepository(UserWorkspaceEntity)
     private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
+    private readonly workspaceInternalImportService: WorkspaceInternalImportService,
   ) {}
 
   public async processCalendarEventsImport(
@@ -59,15 +61,16 @@ export class CalendarEventsImportService {
     );
 
     const authContext = buildSystemAuthContext(workspaceId);
+    const calendarEventIdsToImportCacheKey = `calendar-events-to-import:${workspaceId}:${calendarChannel.id}`;
 
     await this.workspaceOrmManager.executeInWorkspaceContext(
       async () => {
-        try {
-          const eventIdsToFetch: string[] = await this.cacheStorage.setPop(
-            `calendar-events-to-import:${workspaceId}:${calendarChannel.id}`,
-            CALENDAR_EVENT_IMPORT_BATCH_SIZE,
-          );
+        const eventIdsToFetch: string[] = await this.cacheStorage.setPop(
+          calendarEventIdsToImportCacheKey,
+          CALENDAR_EVENT_IMPORT_BATCH_SIZE,
+        );
 
+        try {
           if (!eventIdsToFetch || eventIdsToFetch.length === 0) {
             await this.calendarChannelSyncStatusService.markAsCalendarEventSyncCompleted(
               [calendarChannel.id],
@@ -85,8 +88,7 @@ export class CalendarEventsImportService {
 
           const userWorkspace = await this.userWorkspaceRepository.findOne({
             where: {
-              id: (connectedAccount as unknown as { userWorkspaceId: string })
-                .userWorkspaceId,
+              id: connectedAccount.userWorkspaceId,
             },
           });
 
@@ -127,15 +129,22 @@ export class CalendarEventsImportService {
             );
           }
 
+          const isInternalImportEnabled =
+            await this.workspaceInternalImportService.isInternalImportEnabled({
+              workspaceId,
+            });
+
           const { filteredEvents, eventsToRemove } =
-            filterEventsAndReturnEventsToRemove(
-              [calendarChannel.handle, ...connectedAccount.handleAliases],
-              calendarEvents,
-              blocklist
+            filterEventsAndReturnEventsToRemove({
+              primaryHandle: calendarChannel.handle,
+              handleAliases: connectedAccount.handleAliases,
+              events: calendarEvents,
+              blocklist: blocklist
                 .map((blocklistItem) => blocklistItem.handle)
                 .filter(isDefined),
-              calendarChannel.excludePrivateEvents,
-            );
+              excludePrivateEvents: calendarChannel.excludePrivateEvents,
+              isInternalMessagesImportEnabled: isInternalImportEnabled,
+            });
 
           const eventExternalIdsToRemove = eventsToRemove.map(
             (event) => event.id,
@@ -195,6 +204,13 @@ export class CalendarEventsImportService {
             );
           }
         } catch (error) {
+          if (isNonEmptyArray(eventIdsToFetch)) {
+            await this.cacheStorage.setAdd(
+              calendarEventIdsToImportCacheKey,
+              eventIdsToFetch,
+            );
+          }
+
           await this.calendarEventImportErrorHandlerService.handleDriverException(
             error,
             CalendarEventImportSyncStep.CALENDAR_EVENTS_IMPORT,

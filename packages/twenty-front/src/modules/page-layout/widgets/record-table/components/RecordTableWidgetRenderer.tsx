@@ -3,8 +3,10 @@ import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutIn
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { StyledWidgetTableOutline } from '@/page-layout/widgets/components/WidgetContentFrame';
 import { RecordTableWidgetRendererContent } from '@/page-layout/widgets/record-table/components/RecordTableWidgetRendererContent';
-import { getRecordTableWidgetIsUIEditable } from '@/page-layout/widgets/record-table/utils/getRecordTableWidgetIsUIEditable';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  getRecordTableWidgetIsUIEditable,
+  isDefined,
+} from 'twenty-shared/utils';
 import { WidgetConfigurationType } from '~/generated-metadata/graphql';
 
 type RecordTableWidgetRendererProps = {
@@ -32,10 +34,10 @@ export const RecordTableWidgetRenderer = ({
       ? (configuration.recordLimit as number | undefined)
       : undefined;
 
-  const isUIEditable = getRecordTableWidgetIsUIEditable(
+  const isUIEditable = getRecordTableWidgetIsUIEditable({
     configuration,
-    currentPageLayout.type,
-  );
+    pageLayoutType: currentPageLayout.type,
+  });
 
   if (!isDefined(widget.objectMetadataId) || !isDefined(viewId)) {
     return null;

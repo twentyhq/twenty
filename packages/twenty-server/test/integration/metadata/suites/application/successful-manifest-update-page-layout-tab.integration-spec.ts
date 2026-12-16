@@ -5,9 +5,17 @@ import { syncApplication } from 'test/integration/metadata/suites/application/ut
 import { findPageLayoutTabs } from 'test/integration/metadata/suites/page-layout-tab/utils/find-page-layout-tabs.util';
 import { findPageLayoutWidgets } from 'test/integration/metadata/suites/page-layout-widget/utils/find-page-layout-widgets.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { type Manifest } from 'twenty-shared/application';
-import { STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/metadata';
-import { PageLayoutTabLayoutMode, WidgetType } from 'twenty-shared/types';
+import { type FieldManifest, type Manifest } from 'twenty-shared/application';
+import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import {
+  STANDARD_OBJECTS,
+  STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-shared/metadata';
+import {
+  FieldMetadataType,
+  PageLayoutTabLayoutMode,
+  WidgetType,
+} from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
 import { MigrateCanvasTabsToVerticalListSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-40/2-40-instance-command-slow-1789139070588-migrate-canvas-tabs-to-vertical-list';
@@ -28,6 +36,7 @@ const PAGE_LAYOUT_TAB_GQL_FIELDS = `
   title
   position
   layoutMode
+  conditionalAvailability
   pageLayoutId
   applicationId
 `;
@@ -54,7 +63,9 @@ const PAGE_LAYOUT_WIDGET_GQL_FIELDS = `
 let testApplicationId: string;
 let standardPersonPageLayoutId: string;
 
-const buildManifest = (overrides?: Partial<Pick<Manifest, 'pageLayoutTabs'>>) =>
+const buildManifest = (
+  overrides?: Partial<Pick<Manifest, 'fields' | 'pageLayoutTabs'>>,
+) =>
   buildBaseManifest({
     appId: TEST_APP_ID,
     roleId: TEST_ROLE_ID,
@@ -133,9 +144,24 @@ describe('Manifest update - page layout tabs (standalone)', () => {
     });
   }, 60000);
 
-  it('should rename and reposition a standalone tab on second sync', async () => {
+  it('should install a tab rule referencing a field created in the same sync and clear the rule on update', async () => {
+    const showInsightsField: FieldManifest = {
+      universalIdentifier: uuidv4(),
+      objectUniversalIdentifier: STANDARD_OBJECTS.person.universalIdentifier,
+      type: FieldMetadataType.BOOLEAN,
+      name: 'showInsights',
+      label: 'Show insights',
+      defaultValue: false,
+    };
+    const conditionalAvailability: ConditionalEvaluationNode = {
+      type: 'FIELD',
+      record: 'currentRecord',
+      fieldUniversalIdentifier: showInsightsField.universalIdentifier,
+    };
+
     await syncApplication({
       manifest: buildManifest({
+        fields: [showInsightsField],
         pageLayoutTabs: [
           {
             universalIdentifier: TEST_TAB_ID,
@@ -144,6 +170,7 @@ describe('Manifest update - page layout tabs (standalone)', () => {
             title: 'Insights',
             position: 1000,
             layoutMode: PageLayoutTabLayoutMode.CANVAS,
+            conditionalAvailability,
           },
         ],
       }),
@@ -156,10 +183,12 @@ describe('Manifest update - page layout tabs (standalone)', () => {
     expect(tabsAfterFirstSync[0]).toMatchObject({
       title: 'Insights',
       position: 1000,
+      conditionalAvailability,
     });
 
     await syncApplication({
       manifest: buildManifest({
+        fields: [showInsightsField],
         pageLayoutTabs: [
           {
             universalIdentifier: TEST_TAB_ID,
@@ -180,6 +209,7 @@ describe('Manifest update - page layout tabs (standalone)', () => {
     expect(tabsAfterSecondSync[0]).toMatchObject({
       title: 'Renamed Insights',
       position: 1500,
+      conditionalAvailability: null,
     });
   }, 60000);
 

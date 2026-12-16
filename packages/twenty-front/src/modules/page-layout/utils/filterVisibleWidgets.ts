@@ -1,36 +1,23 @@
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type WidgetVisibilityContext } from '@/page-layout/types/WidgetVisibilityContext';
-import { evaluateWidgetVisibility } from '@/page-layout/utils/evaluateWidgetVisibility';
-import { isFieldWidget } from '@/page-layout/widgets/field/utils/isFieldWidget';
+import { evaluateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 
 type FilterVisibleWidgetsParams = {
   widgets: PageLayoutTab['widgets'];
   context: WidgetVisibilityContext;
+  fields?: ExpressionFieldDescriptor[];
 };
 
 export const filterVisibleWidgets = ({
   widgets,
   context,
-}: FilterVisibleWidgetsParams): PageLayoutTab['widgets'] => {
-  // TODO: remove with the workspace workflow and workflowVersion objects once the core migration owns them.
-  const hiddenFieldMetadataIdsOrNames =
-    context.hiddenFieldMetadataIdsOrNames ?? [];
-
-  return widgets.filter((widget) => {
-    if (
-      isFieldWidget(widget) &&
-      hiddenFieldMetadataIdsOrNames.includes(
-        widget.configuration.fieldMetadataId,
-      )
-    ) {
-      return false;
-    }
-
-    return evaluateWidgetVisibility({
-      conditionalAvailabilityExpression:
-        widget.conditionalAvailabilityExpression,
-      conditionalDisplay: widget.conditionalDisplay,
+  fields,
+}: FilterVisibleWidgetsParams): PageLayoutTab['widgets'] =>
+  widgets.filter((widget) =>
+    evaluateConditionalEvaluationNode({
+      node: widget.conditionalAvailability,
       context,
-    });
-  });
-};
+      fields,
+    }),
+  );

@@ -8,12 +8,11 @@ import { isDefined } from 'twenty-shared/utils';
 import { IsNull } from 'typeorm';
 
 import { mapUIMessagePartsToDBParts } from 'src/engine/metadata-modules/ai/ai-history/utils/map-ui-message-parts-to-db-parts.util';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { AgentHistoryTransactionService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-transaction.service';
 import { type AgentHistoryTransactionScope } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-transaction-scope.type';
 import { isAgentTurnStatusFinal } from 'src/engine/metadata-modules/ai/ai-history/utils/is-agent-turn-status-final.util';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import {
   AiException,
   AiExceptionCode,
@@ -23,7 +22,6 @@ import {
 export class AgentConversationWriterService {
   constructor(
     private readonly transactionService: AgentHistoryTransactionService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   runInTransaction<TResult>({
@@ -61,24 +59,24 @@ export class AgentConversationWriterService {
       threadId,
       work: async (scope) => {
         await scope.upsert({
-          name: 'agentMessage',
+          name: 'inboxMessage',
           values: {
             id,
             threadId,
             turnId,
             agentId,
-            role: AgentMessageRole.ASSISTANT,
+            role: InboxMessageRole.ASSISTANT,
             processedAt: new Date().toISOString(),
           },
           conflictPaths: ['id'],
         });
         await scope.delete({
-          name: 'agentMessagePart',
+          name: 'inboxMessagePart',
           where: { messageId: id },
         });
 
         if (dbParts.length > 0) {
-          await scope.insert({ name: 'agentMessagePart', values: dbParts });
+          await scope.insert({ name: 'inboxMessagePart', values: dbParts });
         }
       },
     });
@@ -159,9 +157,9 @@ export class AgentConversationWriterService {
         id: contextMessageId,
         threadId,
         turnId: insertedTurnId,
-        role: AgentMessageRole.SYSTEM,
+        role: InboxMessageRole.SYSTEM,
         agentId: null,
-        senderUserWorkspaceId: null,
+        senderWorkspaceMemberId: null,
         parts: [{ type: 'text', text: context }],
         scope,
       });
@@ -187,7 +185,7 @@ export class AgentConversationWriterService {
     turnId,
     role,
     agentId,
-    senderUserWorkspaceId,
+    senderWorkspaceMemberId,
     senderApplicationId,
     isAwaitingAnswer,
     processedAt,
@@ -198,9 +196,9 @@ export class AgentConversationWriterService {
     id?: string;
     threadId: string;
     turnId: string;
-    role: AgentMessageRole;
+    role: InboxMessageRole;
     agentId: string | null;
-    senderUserWorkspaceId: string | null;
+    senderWorkspaceMemberId: string | null;
     senderApplicationId?: string | null;
     isAwaitingAnswer?: boolean;
     processedAt?: Date;
@@ -208,14 +206,9 @@ export class AgentConversationWriterService {
     scope?: AgentHistoryTransactionScope;
   }): Promise<string> {
     const messageId = id ?? randomUUID();
-    const senderWorkspaceMemberId = await this.findSenderWorkspaceMemberId({
-      workspaceId,
-      senderUserWorkspaceId,
-    });
-
     const write = async (transactionScope: AgentHistoryTransactionScope) => {
       await transactionScope.insert({
-        name: 'agentMessage',
+        name: 'inboxMessage',
         values: {
           id: messageId,
           threadId,
@@ -234,7 +227,7 @@ export class AgentConversationWriterService {
 
       if (dbParts.length > 0) {
         await transactionScope.insert({
-          name: 'agentMessagePart',
+          name: 'inboxMessagePart',
           values: dbParts,
         });
       }
@@ -244,7 +237,7 @@ export class AgentConversationWriterService {
       }
 
       const claimedThreadCount = await transactionScope.update({
-        name: 'agentChatThread',
+        name: 'inboxThread',
         where: { id: threadId, pendingQuestionMessageId: IsNull() },
         values: { pendingQuestionMessageId: messageId },
       });
@@ -270,28 +263,5 @@ export class AgentConversationWriterService {
     }
 
     return messageId;
-  }
-
-  // Callers name the sender by their membership; a sender who has left since
-  // is recorded without one
-  private async findSenderWorkspaceMemberId({
-    workspaceId,
-    senderUserWorkspaceId,
-  }: {
-    workspaceId: string;
-    senderUserWorkspaceId: string | null;
-  }): Promise<string | null> {
-    if (!isDefined(senderUserWorkspaceId)) {
-      return null;
-    }
-
-    const { flatWorkspaceMemberMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatWorkspaceMemberMaps',
-      ]);
-
-    return (
-      flatWorkspaceMemberMaps.idByUserWorkspaceId[senderUserWorkspaceId] ?? null
-    );
   }
 }

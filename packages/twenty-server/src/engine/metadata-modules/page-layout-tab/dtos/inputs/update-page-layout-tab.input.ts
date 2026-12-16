@@ -1,6 +1,14 @@
 import { Field, Float, InputType } from '@nestjs/graphql';
 
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsEnum,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import { GraphQLJSON } from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
 
 @InputType()
@@ -24,4 +32,9 @@ export class UpdatePageLayoutTabInput {
   @IsEnum(PageLayoutTabLayoutMode)
   @IsOptional()
   layoutMode?: PageLayoutTabLayoutMode;
+
+  @Field(() => GraphQLJSON, { nullable: true })
+  @IsObject()
+  @IsOptional()
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 }

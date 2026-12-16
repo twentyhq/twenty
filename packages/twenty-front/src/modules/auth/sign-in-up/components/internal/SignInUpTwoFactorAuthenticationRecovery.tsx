@@ -1,17 +1,17 @@
 import { useAuth } from '@/auth/hooks/useAuth';
 import { StyledTwoFactorInstructions } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationStyles';
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
 import {
   SignInUpStep,
   signInUpStepState,
 } from '@/auth/states/signInUpStepState';
 import { getTwoFactorAuthenticationErrorToastOptions } from '@/auth/utils/getTwoFactorAuthenticationErrorToastOptions';
-import { useReadCaptchaToken } from '@/captcha/hooks/useReadCaptchaToken';
-import { useCaptcha } from '@/client-config/hooks/useCaptcha';
+import { useGetCaptchaToken } from '@/captcha/hooks/useGetCaptchaToken';
 import { ONBOARDING_CONTENT_BLOCK_WIDTH } from '@/onboarding/constants/OnboardingContentBlockWidth';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { styled } from '@linaria/react';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -49,23 +49,16 @@ export const SignInUpTwoFactorAuthenticationRecovery = () => {
   const { getAuthTokensFromTwoFactorAuthenticationRecoveryCode } = useAuth();
   const { enqueueToast } = useToast();
   const navigate = useNavigateApp();
-  const { readCaptchaToken } = useReadCaptchaToken();
-  const { isCaptchaReady } = useCaptcha();
+  const { getCaptchaToken } = useGetCaptchaToken();
   const loginToken = useAtomStateValue(loginTokenState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
-  const setQrCode = useSetAtomState(qrCodeState);
+  const setTwoFactorAuthenticationProvisioningUri = useSetAtomComponentState(
+    twoFactorAuthenticationProvisioningUriComponentState,
+  );
   const { t } = useLingui();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    if (!isCaptchaReady) {
-      enqueueToast({
-        status: 'error',
-        children: t`Captcha (anti-bot check) is still loading, try again`,
-      });
-      return;
-    }
 
     if (!isNonEmptyString(loginToken)) {
       return navigate(AppPath.SignInUp);
@@ -78,11 +71,11 @@ export const SignInUpTwoFactorAuthenticationRecovery = () => {
         await getAuthTokensFromTwoFactorAuthenticationRecoveryCode(
           recoveryCode,
           loginToken,
-          readCaptchaToken(),
+          await getCaptchaToken(),
         );
 
       if (isDefined(provisioningUri)) {
-        setQrCode(provisioningUri);
+        setTwoFactorAuthenticationProvisioningUri(provisioningUri);
         setSignInUpStep(SignInUpStep.TwoFactorAuthenticationProvision);
         return;
       }

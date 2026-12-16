@@ -46,11 +46,10 @@ export const WorkflowEditActionCreateCalendarEvent = ({
   const { t } = useLingui();
   const { formData, handleFieldChange, saveAction } = useCalendarEventForm({
     action,
-    onActionUpdate:
-      actionOptions.readonly === true
-        ? undefined
-        : actionOptions.onActionUpdate,
-    readonly: actionOptions.readonly === true,
+    onActionUpdate: actionOptions.readonly
+      ? undefined
+      : actionOptions.onActionUpdate,
+    readonly: actionOptions.readonly ?? false,
   });
 
   const navigate = useNavigateSettings();
@@ -122,7 +121,7 @@ export const WorkflowEditActionCreateCalendarEvent = ({
               ? {
                   onClick: () => {
                     closeSidePanelMenu();
-                    navigate(SettingsPath.NewAccount);
+                    navigate(SettingsPath.AppPreferencesNewAccount);
                   },
                   Icon: IconPlus,
                   text: t`Add account`,

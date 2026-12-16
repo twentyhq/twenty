@@ -23,6 +23,7 @@ import {
   type workflowIteratorActionSchema,
   type workflowLogicFunctionActionSchema,
   type workflowManualTriggerSchema,
+  type workflowMcpToolActionSchema,
   type workflowPickRecordActionSchema,
   type workflowRunSchema,
   type workflowRunStateSchema,
@@ -34,6 +35,7 @@ import {
   type workflowUpdateRecordActionSchema,
   type workflowUpsertRecordActionSchema,
   type workflowWebhookTriggerSchema,
+  type workflowAppEventTriggerSchema,
 } from 'twenty-shared/workflow';
 import { type z } from 'zod';
 
@@ -41,6 +43,7 @@ export type WorkflowCodeAction = z.infer<typeof workflowCodeActionSchema>;
 export type WorkflowLogicFunctionAction = z.infer<
   typeof workflowLogicFunctionActionSchema
 >;
+export type WorkflowMcpToolAction = z.infer<typeof workflowMcpToolActionSchema>;
 export type WorkflowSendEmailAction = z.infer<
   typeof workflowSendEmailActionSchema
 >;
@@ -94,6 +97,7 @@ export type WorkflowEmptyAction = z.infer<typeof workflowEmptyActionSchema>;
 export type WorkflowAction =
   | WorkflowCodeAction
   | WorkflowLogicFunctionAction
+  | WorkflowMcpToolAction
   | WorkflowSendEmailAction
   | WorkflowDraftEmailAction
   | WorkflowSendChatMessageAction
@@ -125,6 +129,9 @@ export type WorkflowManualTrigger = z.infer<typeof workflowManualTriggerSchema>;
 export type WorkflowCronTrigger = z.infer<typeof workflowCronTriggerSchema>;
 export type WorkflowWebhookTrigger = z.infer<
   typeof workflowWebhookTriggerSchema
+>;
+export type WorkflowAppEventTrigger = z.infer<
+  typeof workflowAppEventTriggerSchema
 >;
 
 export type WorkflowManualTriggerSettings = WorkflowManualTrigger['settings'];

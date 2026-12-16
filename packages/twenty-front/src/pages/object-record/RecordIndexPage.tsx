@@ -1,14 +1,16 @@
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { areMetadataItemRelationsFullyLoadedFamilySelector } from '@/metadata-store/states/areMetadataItemRelationsFullyLoadedFamilySelector';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { RecordIndexContainerGater } from '@/object-record/record-index/components/RecordIndexContainerGater';
-import { isWorkspaceWorkflowVersionRouteHidden } from '@/object-core/workflows/utils/isWorkspaceWorkflowVersionRouteHidden';
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageContainer } from '@/ui/layout/page/components/PageContainer';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 import { isUndefined } from '@sniptt/guards';
 import { useParams } from 'react-router-dom';
 
@@ -24,6 +26,14 @@ export const RecordIndexPage = () => {
   const metadataStore = useAtomFamilyStateValue(
     metadataStoreState,
     'objectMetadataItems',
+  );
+
+  const areObjectViewsFullyLoaded = useAtomFamilySelectorValue(
+    areMetadataItemRelationsFullyLoadedFamilySelector,
+    {
+      metadataEntityKey: 'objectMetadataItems',
+      id: contextStoreCurrentObjectMetadataItemId ?? '',
+    },
   );
 
   const routeObjectMetadataItem = objectMetadataItems.find(
@@ -58,12 +68,13 @@ export const RecordIndexPage = () => {
     return <RecordIndexSkeletonLoader />;
   }
 
-  if (
-    isWorkspaceWorkflowVersionRouteHidden({
-      objectNameSingular: routeObjectMetadataItem?.nameSingular,
-    })
-  ) {
-    return <WorkspaceRouteUnavailable />;
+  if (!areObjectViewsFullyLoaded) {
+    return (
+      <>
+        <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
+        <RecordIndexSkeletonLoader />
+      </>
+    );
   }
 
   if (workspaceSurface.type === 'side-panel') {

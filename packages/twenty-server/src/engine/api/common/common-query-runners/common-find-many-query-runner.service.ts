@@ -1,14 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
-import { msg } from '@lingui/core/macro';
-
-import {
-  QUERY_MAX_RECORDS,
-  QUERY_MAX_RECORDS_FROM_RELATION,
-} from 'twenty-shared/constants';
+import { QUERY_MAX_RECORDS_FROM_RELATION } from 'twenty-shared/constants';
 import { ObjectRecord } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
-import { FindOptionsRelations, ObjectLiteral } from 'typeorm';
+import {
+  combineFilters,
+  isDefined,
+  isEmptyObject,
+  isNonEmptyString,
+} from 'twenty-shared/utils';
 
 import {
   ObjectRecordFilter,
@@ -23,10 +22,14 @@ import {
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 import { computeMaxFieldCountPerRecord } from 'src/engine/api/common/common-query-runners/utils/compute-max-field-count-per-record.util';
+import { getFindManyFormulaMetricKind } from 'src/engine/api/common/common-query-runners/metrics/get-find-many-formula-metric-kind.util';
 import { getFindManyPageSize } from 'src/engine/api/common/common-query-runners/utils/get-find-many-page-size.util';
+import { ViewRecordQueryService } from 'src/engine/api/common/common-query-runners/view/services/view-record-query.service';
 import { CommonBaseQueryRunnerContext } from 'src/engine/api/common/types/common-base-query-runner-context.type';
+import { type CommonQueryRunResult } from 'src/engine/api/common/types/common-query-result.type';
 import { CommonExtendedQueryRunnerContext } from 'src/engine/api/common/types/common-extended-query-runner-context.type';
 import { CommonFindManyOutput } from 'src/engine/api/common/types/common-find-many-output.type';
+import { type CommonAggregatedValues } from 'src/engine/api/common/types/common-aggregated-values.type';
 import {
   CommonExtendedInput,
   CommonInput,
@@ -35,42 +38,44 @@ import {
 } from 'src/engine/api/common/types/common-query-args.type';
 import { CommonSelectedFieldsResult } from 'src/engine/api/common/types/common-selected-fields-result.type';
 import { buildCursorPage } from 'src/engine/api/utils/build-cursor-page.util';
-import { getNonToOneJoinAliases } from 'src/engine/api/common/utils/get-non-to-one-join-aliases.util';
+import { assertNoToManyJoinsOrThrow } from 'src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util';
 import { getPageInfo } from 'src/engine/api/common/utils/get-page-info.util';
-import { ProcessAggregateHelper } from 'src/engine/api/graphql/graphql-query-runner/helpers/process-aggregate.helper';
+import { ProcessAggregateHelper } from 'src/engine/api/common/utils/process-aggregate.helper';
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
-import { buildColumnsToSelect } from 'src/engine/api/graphql/graphql-query-runner/utils/build-columns-to-select';
-import { buildOrderByColumnsToSelect } from 'src/engine/api/graphql/graphql-query-runner/utils/build-order-by-columns-to-select';
-import { getCursor } from 'src/engine/api/graphql/graphql-query-runner/utils/cursors.util';
+import { buildColumnsToSelect } from 'src/engine/api/common/utils/build-columns-to-select';
+import { buildOrderByColumnsToSelect } from 'src/engine/api/common/utils/build-order-by-columns-to-select';
+import { getCursor } from 'src/engine/api/common/utils/cursors.util';
 import { buildOrderByValuesByRecordId } from 'src/engine/api/utils/build-order-by-values-by-record-id.util';
 import { computeCursorArgFilter } from 'src/engine/api/utils/compute-cursor-arg-filter.util';
 import {
   buildOrderByFromLeaves,
   resolveOrderByLeaves,
-} from 'src/engine/api/utils/resolve-order-by-leaves.utils';
-import { WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
-import { FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+} from 'src/engine/api/utils/resolve-order-by-leaves.util';
+import { type CommonQueryResultProcessingArgs } from 'src/engine/api/common/types/common-query-result-processing-args.type';
 
 @Injectable()
 export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerService<
   FindManyQueryArgs,
   CommonFindManyOutput
 > {
+  constructor(private readonly viewRecordQueryService: ViewRecordQueryService) {
+    super();
+  }
+
   protected readonly operationName = CommonQueryNames.FIND_MANY;
   protected readonly isReadOnly = true;
 
   async run(
     args: CommonExtendedInput<FindManyQueryArgs>,
     queryRunnerContext: CommonExtendedQueryRunnerContext,
-  ): Promise<CommonFindManyOutput> {
+  ): Promise<CommonQueryRunResult<CommonFindManyOutput>> {
     const {
-      authContext,
       flatObjectMetadata,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
       commonQueryParser,
+      measureQueryPhase,
     } = queryRunnerContext;
 
     const readRepository = this.getReadRepository(queryRunnerContext);
@@ -80,18 +85,21 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     const aggregateQueryBuilder = queryBuilder.clone();
 
-    let appliedFilters = args.filter ?? ({} as ObjectRecordFilter);
+    const appliedFilters = await this.computeAppliedFilters({
+      args,
+      queryRunnerContext,
+    });
 
-    commonQueryParser.applyFilterToBuilder(
-      aggregateQueryBuilder,
-      flatObjectMetadata.nameSingular,
-      appliedFilters,
-    );
+    commonQueryParser.applyFilterToBuilder({
+      queryBuilder: aggregateQueryBuilder,
+      objectNameSingular: flatObjectMetadata.nameSingular,
+      recordFilter: appliedFilters,
+    });
 
-    commonQueryParser.applyDeletedAtToBuilder(
-      aggregateQueryBuilder,
-      appliedFilters,
-    );
+    commonQueryParser.applyDeletedAtToBuilder({
+      queryBuilder: aggregateQueryBuilder,
+      recordFilter: appliedFilters,
+    });
 
     // Deduplicated leaves let a caller id ordering override the tie-breaker and keep scan order and keyset conditions in sync
     const orderByLeaves = resolveOrderByLeaves({
@@ -105,8 +113,19 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       strictValidation: true,
     });
     const orderByWithIdCondition = buildOrderByFromLeaves(orderByLeaves);
+    const formulaMetricKind = getFindManyFormulaMetricKind({
+      args: { filter: appliedFilters, orderBy: args.orderBy },
+      orderByLeaves,
+      queryRunnerContext,
+    });
 
     const isForwardPagination = !isDefined(args.before);
+
+    commonQueryParser.applyFilterToBuilder({
+      queryBuilder,
+      objectNameSingular: flatObjectMetadata.nameSingular,
+      recordFilter: appliedFilters,
+    });
 
     const cursor = getCursor(args);
 
@@ -121,32 +140,28 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       });
 
       if (cursorArgFilter.length > 0) {
-        appliedFilters =
-          args.filter && Object.keys(args.filter).length > 0
-            ? {
-                and: [args.filter, { or: cursorArgFilter }],
-              }
-            : { or: cursorArgFilter };
+        commonQueryParser.applyCursorFilterToBuilder({
+          queryBuilder,
+          objectNameSingular: flatObjectMetadata.nameSingular,
+          cursorFilter: { or: cursorArgFilter },
+        });
       }
     }
 
-    commonQueryParser.applyFilterToBuilder(
+    const parsedOrderBy = commonQueryParser.applyOrderToBuilder({
       queryBuilder,
-      flatObjectMetadata.nameSingular,
-      appliedFilters,
-    );
-
-    const parsedOrderBy = commonQueryParser.applyOrderToBuilder(
-      queryBuilder,
-      orderByWithIdCondition,
-      flatObjectMetadata.nameSingular,
+      orderBy: orderByWithIdCondition,
+      objectNameSingular: flatObjectMetadata.nameSingular,
       isForwardPagination,
-    );
+    });
 
-    commonQueryParser.applyDeletedAtToBuilder(queryBuilder, appliedFilters);
+    commonQueryParser.applyDeletedAtToBuilder({
+      queryBuilder,
+      recordFilter: appliedFilters,
+    });
 
     ProcessAggregateHelper.addSelectedAggregatedFieldsQueriesToQueryBuilder({
-      selectedAggregatedFields: args.selectedFieldsResult.aggregate,
+      selectedAggregatedFields: args.selectedFieldsResult.aggregates,
       queryBuilder: aggregateQueryBuilder,
       objectMetadataNameSingular: flatObjectMetadata.nameSingular,
     });
@@ -155,8 +170,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     const columnsToSelect = {
       ...buildColumnsToSelect({
-        select: args.selectedFieldsResult.select,
-        relations: args.selectedFieldsResult.relations,
+        selection: args.selectedFieldsResult,
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
@@ -171,18 +185,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     queryBuilder.setFindOptions({ select: columnsToSelect });
 
-    // A row-duplicating join makes LIMIT return too few records, and take/skip would drop LIMIT from the scan
-    const nonToOneJoinAliases = getNonToOneJoinAliases(queryBuilder);
-
-    if (nonToOneJoinAliases.length > 0) {
-      throw new CommonQueryRunnerException(
-        `Cannot filter or order through ${nonToOneJoinAliases.join(', ')}: only to-one relations are supported`,
-        CommonQueryRunnerExceptionCode.INVALID_QUERY_INPUT,
-        {
-          userFriendlyMessage: msg`Filtering or ordering through this relation is not supported.`,
-        },
-      );
-    }
+    assertNoToManyJoinsOrThrow(queryBuilder);
 
     if (isDefined(args.offset)) {
       queryBuilder.offset(args.offset);
@@ -190,76 +193,157 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
     queryBuilder.limit(limit + 1);
 
     // setFindOptions clears addSelect, so this must come after it
-    commonQueryParser.addRelationOrderColumnsToBuilder(
+    commonQueryParser.addRelationOrderColumnsToBuilder({
       queryBuilder,
       parsedOrderBy,
-      flatObjectMetadata.nameSingular,
-      columnsToSelect,
-    );
-
-    // Raw rows carry the ordered join columns, so cursors get relation values whatever the client selected
-    const { entities: fetchedObjectRecords, raw: fetchedRawRows } =
-      (await queryBuilder.getRawAndEntities()) as {
-        entities: ObjectRecord[];
-        raw: Record<string, unknown>[];
-      };
-    const orderByValuesByRecordId = buildOrderByValuesByRecordId({
-      orderByLeaves,
-      records: fetchedObjectRecords,
-      rawRows: fetchedRawRows,
       objectNameSingular: flatObjectMetadata.nameSingular,
+      columnsToSelect,
     });
-    const { items: objectRecords, pageInfo: cursorPageInfo } = buildCursorPage({
-      fetchedItems: fetchedObjectRecords,
-      limit,
-      direction: isForwardPagination ? 'forward' : 'backward',
-      // getCursor applies cursors on truthiness, so an empty-string cursor must not advertise navigation
-      hasAfterCursor: Boolean(args.after),
-      hasBeforeCursor: Boolean(args.before),
-    });
-    const pageInfo = getPageInfo({
-      records: objectRecords,
-      orderBy: orderByWithIdCondition,
-      pageInfo: cursorPageInfo,
-      flatObjectMetadata,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      orderByValuesByRecordId,
-    });
-    const hasAggregatedFields =
-      Object.keys(args.selectedFieldsResult.aggregate ?? {}).length > 0;
 
-    const parentObjectRecordsAggregatedValues = hasAggregatedFields
-      ? await aggregateQueryBuilder.getRawOne<Record<string, number>>()
-      : undefined;
+    const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
+    const shouldFetchPage =
+      args.shouldIncludePage !== false || aggregateNames.length === 0;
 
-    if (isDefined(args.selectedFieldsResult.relations)) {
-      await this.processNestedRelationsHelper.processNestedRelations({
+    const fetchPageWithRelations = async () => {
+      // Raw rows carry the ordered join columns, so cursors get relation values whatever the client selected
+      const { entities: fetchedObjectRecords, raw: fetchedRawRows } =
+        shouldFetchPage
+          ? await measureQueryPhase({
+              phase: 'page',
+              run: () => queryBuilder.getRawAndEntities<ObjectRecord>(),
+              kind: formulaMetricKind,
+            })
+          : { entities: [], raw: [] };
+      const orderByValuesByRecordId = buildOrderByValuesByRecordId({
+        orderByLeaves,
+        records: fetchedObjectRecords,
+        rawRows: fetchedRawRows,
+        objectNameSingular: flatObjectMetadata.nameSingular,
+      });
+      const { items: objectRecords, pageInfo: cursorPageInfo } =
+        buildCursorPage({
+          fetchedItems: fetchedObjectRecords,
+          limit,
+          direction: isForwardPagination ? 'forward' : 'backward',
+          // getCursor applies cursors on truthiness, so an empty-string cursor must not advertise navigation
+          hasAfterCursor: isNonEmptyString(args.after),
+          hasBeforeCursor: isNonEmptyString(args.before),
+        });
+      const pageInfo = getPageInfo({
+        records: objectRecords,
+        orderBy: orderByWithIdCondition,
+        pageInfo: cursorPageInfo,
+        flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
-        parentObjectMetadataItem: flatObjectMetadata,
-        parentObjectRecords: objectRecords,
-        parentObjectRecordsAggregatedValues,
-        relations: args.selectedFieldsResult.relations as Record<
-          string,
-          FindOptionsRelations<ObjectLiteral>
-        >,
-        aggregate: args.selectedFieldsResult.aggregate,
-        limit: QUERY_MAX_RECORDS_FROM_RELATION,
-        authContext,
-        selectedFields: args.selectedFieldsResult.select,
-        ...this.getNestedRelationsReadPathOptions(),
+        orderByValuesByRecordId,
       });
-    }
+
+      const relationAggregatedValues = isEmptyObject(
+        args.selectedFieldsResult.relations,
+      )
+        ? {}
+        : await measureQueryPhase({
+            phase: 'relations',
+            run: () =>
+              this.processNestedRelations({
+                records: objectRecords,
+                selection: args.selectedFieldsResult,
+                queryRunnerContext,
+              }),
+            kind: formulaMetricKind,
+          });
+
+      return {
+        objectRecords,
+        pageInfo,
+        orderByValuesByRecordId,
+        relationAggregatedValues,
+      };
+    };
+
+    const fetchAggregatedValues = async () =>
+      aggregateNames.length > 0
+        ? await measureQueryPhase({
+            phase: this.getAggregatePhase(aggregateNames),
+            run: () =>
+              aggregateQueryBuilder.getRawOne<CommonAggregatedValues>(),
+            kind: formulaMetricKind,
+          })
+        : undefined;
+
+    // The aggregate query reads only the filters, not the page rows, so it need not wait for them
+    const [
+      {
+        objectRecords,
+        pageInfo,
+        orderByValuesByRecordId,
+        relationAggregatedValues,
+      },
+      aggregatedValues,
+    ] = await Promise.all([fetchPageWithRelations(), fetchAggregatedValues()]);
 
     return {
-      records: objectRecords,
-      aggregatedValues: parentObjectRecordsAggregatedValues,
-      totalCount: parentObjectRecordsAggregatedValues?.totalCount,
-      pageInfo,
-      orderByValuesByRecordId,
-      selectedFieldsResult: args.selectedFieldsResult,
+      result: {
+        records: objectRecords,
+        aggregatedValues,
+        totalCount: aggregatedValues?.totalCount,
+        pageInfo,
+        orderByValuesByRecordId,
+        selectedFieldsResult: args.selectedFieldsResult,
+      },
+      relationAggregatedValues,
     };
+  }
+
+  private async computeAppliedFilters({
+    args,
+    queryRunnerContext,
+  }: {
+    args: Pick<CommonExtendedInput<FindManyQueryArgs>, 'filter' | 'viewId'>;
+    queryRunnerContext: Pick<
+      CommonExtendedQueryRunnerContext,
+      | 'authContext'
+      | 'flatObjectMetadata'
+      | 'flatObjectMetadataMaps'
+      | 'flatFieldMetadataMaps'
+      | 'flatFieldMetadataOptionMaps'
+      | 'permissionsPrincipals'
+    >;
+  }): Promise<Partial<ObjectRecordFilter>> {
+    const filter = args.filter ?? {};
+
+    if (!isDefined(args.viewId)) {
+      return filter;
+    }
+
+    const { authContext } = queryRunnerContext;
+
+    const viewFilter = await this.viewRecordQueryService.buildRecordFilter({
+      viewId: args.viewId,
+      workspaceId: authContext.workspace.id,
+      currentWorkspaceMemberId: isUserAuthContext(authContext)
+        ? authContext.workspaceMemberId
+        : undefined,
+      flatObjectMetadata: queryRunnerContext.flatObjectMetadata,
+      flatObjectMetadataMaps: queryRunnerContext.flatObjectMetadataMaps,
+      flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps:
+        queryRunnerContext.flatFieldMetadataOptionMaps,
+      permissionsPrincipals: queryRunnerContext.permissionsPrincipals,
+    });
+
+    return combineFilters([filter, viewFilter]);
+  }
+
+  private getAggregatePhase(aggregateNames: string[]) {
+    if (!aggregateNames.includes('totalCount')) {
+      return 'aggregates';
+    }
+
+    return aggregateNames.length === 1
+      ? 'total_count'
+      : 'total_count_with_aggregates';
   }
 
   async computeArgs(
@@ -272,11 +356,26 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
       flatFieldMetadataMaps,
     } = queryRunnerContext;
 
+    const orderBy = this.orderByArgProcessor.process({
+      orderBy: args.orderBy,
+    });
+    const hasCallerOrderBy = (orderBy ?? []).some(
+      (orderByEntry) => !isEmptyObject(orderByEntry),
+    );
+
     return {
       ...args,
-      orderBy: this.orderByArgProcessor.process({
-        orderBy: args.orderBy,
-      }),
+      // Resolved here rather than in run so cursors encode the order rows come back in
+      orderBy:
+        isDefined(args.viewId) && !hasCallerOrderBy
+          ? await this.viewRecordQueryService.buildRecordOrderBy({
+              viewId: args.viewId,
+              workspaceId: queryRunnerContext.authContext.workspace.id,
+              flatObjectMetadata,
+              flatObjectMetadataMaps,
+              flatFieldMetadataMaps,
+            })
+          : orderBy,
       filter: this.filterArgProcessor.process({
         filter: args.filter,
         flatObjectMetadata,
@@ -290,21 +389,23 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
     return results.records;
   }
 
-  async processQueryResult(
-    queryResult: CommonFindManyOutput,
-    flatObjectMetadata: FlatObjectMetadata,
-    flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>,
-    flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>,
-    authContext: WorkspaceAuthContext,
-  ): Promise<CommonFindManyOutput> {
+  async processQueryResult({
+    queryResult,
+    flatObjectMetadata,
+    flatObjectMetadataMaps,
+    flatFieldMetadataMaps,
+    workspaceId,
+    selection,
+  }: CommonQueryResultProcessingArgs<CommonFindManyOutput>): Promise<CommonFindManyOutput> {
     const processedRecords =
-      await this.commonResultGettersService.processRecordArray(
-        queryResult.records,
+      await this.commonResultGettersService.processRecordArray({
+        records: queryResult.records,
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
-        authContext.workspace.id,
-      );
+        workspaceId,
+        selection,
+      });
 
     return {
       ...queryResult,
@@ -396,7 +497,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
     return (
       getFindManyPageSize(args) *
       computeMaxFieldCountPerRecord({
-        selectedFieldsResult,
+        selection: selectedFieldsResult,
         flatObjectMetadata,
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,

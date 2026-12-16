@@ -15,6 +15,7 @@ const StyledDropdownMenuInnerSelectDropdownButton = styled.div`
   cursor: pointer;
 
   display: flex;
+  flex-shrink: 0;
   font-size: ${themeCssVariables.font.size.sm};
 
   font-weight: ${themeCssVariables.font.weight.medium};
@@ -32,7 +33,7 @@ const StyledDropdownMenuInnerSelectDropdownButton = styled.div`
   }
 
   &:focus-visible {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: -2px;
   }
 `;

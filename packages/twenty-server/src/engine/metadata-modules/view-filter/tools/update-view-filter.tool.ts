@@ -33,10 +33,11 @@ const updateViewFilterInputSchema = z.object({
 
 @DefineTool({
   name: 'update_view_filter',
+  isDestructive: true,
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FILTER_ACCESS_POLICY,
   description:
-    'Update a filter on a view. Use get_view_filters to find the filter ID.',
+    'Update a filter on a view. Use list_view_filters to find the filter ID.',
 })
 export class UpdateViewFilterTool extends BaseTool<
   typeof updateViewFilterInputSchema
@@ -52,12 +53,12 @@ export class UpdateViewFilterTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof updateViewFilterInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewFilter',
       entityId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const filter = await this.viewFilterService.updateOne({
@@ -70,6 +71,7 @@ export class UpdateViewFilterTool extends BaseTool<
         },
       },
       workspaceId,
+      authContext,
     });
 
     return {

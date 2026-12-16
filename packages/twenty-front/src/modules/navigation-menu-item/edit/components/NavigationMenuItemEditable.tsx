@@ -12,7 +12,8 @@ import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { styled } from '@linaria/react';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { IconEyeX } from 'twenty-ui/icon';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { NavigationMenuItemMenu } from '@/navigation-menu-item/edit/components/NavigationMenuItemMenu';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
@@ -23,7 +24,7 @@ import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-i
 import { NavigationMenuItemActions } from '@/navigation-menu-item/edit/components/NavigationMenuItemActions';
 import { NavigationMenuItemRowActions } from '@/navigation-menu-item/edit/components/NavigationMenuItemRowActions';
 import { NavigationMenuItemTypeTooltip } from '@/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip';
-import { NavigationMenuItemLinkEditorOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemLinkEditorOpenEffect';
+import { NavigationMenuItemDropdownOpenEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemDropdownOpenEffect';
 import { NavigationMenuItemLinkEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemLinkEditor';
 import { NavigationMenuItemInlineEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemInlineEditor';
 
@@ -31,16 +32,37 @@ const StyledRow = styled.div`
   min-width: 0;
   position: relative;
 
-  &:hover .navigation-drawer-item {
+  &:hover .navigation-drawer-item,
+  &[data-open] .navigation-drawer-item {
     background: ${themeCssVariables.background.transparent.light};
   }
 
   &:hover > [data-navigation-actions],
-  &:focus-within > [data-navigation-actions] {
+  &:focus-within > [data-navigation-actions],
+  &[data-open] > [data-navigation-actions] {
     opacity: 1;
     pointer-events: auto;
   }
+
+  &:hover > [data-visibility-rule-indicator],
+  &:focus-within > [data-visibility-rule-indicator],
+  &[data-open] > [data-visibility-rule-indicator] {
+    opacity: 0;
+  }
 `;
+
+const StyledVisibilityRuleIndicator = styled.div`
+  align-items: center;
+  bottom: ${themeCssVariables.spacing['0.5']};
+  display: flex;
+  height: ${themeCssVariables.spacing[6]};
+  justify-content: center;
+  pointer-events: none;
+  position: absolute;
+  right: ${themeCssVariables.spacing['0.5']};
+  width: ${themeCssVariables.spacing[6]};
+`;
+
 type NavigationMenuItemEditableProps = {
   item: NavigationMenuItem;
   children: ReactNode;
@@ -55,6 +77,7 @@ export const NavigationMenuItemEditable = ({
     isLayoutCustomizationModeEnabledState,
   );
 
+  const theme = useTheme();
   const isExpanded = useIsNavigationDrawerContentExpanded();
   const [
     selectedNavigationMenuItemIdInEditMode,
@@ -172,6 +195,7 @@ export const NavigationMenuItemEditable = ({
         ref={rowRef}
         id={anchorId}
         data-navigation-menu-item-id={dropdownId}
+        data-open={isDropdownOpen || undefined}
         onContextMenu={(event) => {
           if (
             !canOrganize ||
@@ -186,12 +210,23 @@ export const NavigationMenuItemEditable = ({
         }}
       >
         {shouldOpenLinkEditor && (
-          <NavigationMenuItemLinkEditorOpenEffect
+          <NavigationMenuItemDropdownOpenEffect
             dropdownId={dropdownId}
             onOpen={openEditMode}
           />
         )}
         {content}
+        {canOrganize &&
+          isExpanded &&
+          isDefined(item.conditionalAvailability) && (
+            <StyledVisibilityRuleIndicator data-visibility-rule-indicator>
+              <IconEyeX
+                size={theme.icon.size.sm}
+                stroke={theme.icon.stroke.sm}
+                color={themeCssVariables.font.color.tertiary}
+              />
+            </StyledVisibilityRuleIndicator>
+          )}
         {canOrganize && isExpanded && (
           <NavigationMenuItemRowActions
             rightOptions={rightOptions}

@@ -53,6 +53,12 @@ jest.mock(
   }),
 );
 
+jest.mock('@/marketplace/hooks/useNavigateToInstalledApplication', () => ({
+  useNavigateToInstalledApplication: jest.fn(() => ({
+    navigateToInstalledApplication: jest.fn(),
+  })),
+}));
+
 jest.mock('@/marketplace/hooks/useCopyMarketplaceAppLink', () => ({
   useCopyMarketplaceAppLink: jest.fn(() => ({
     copyMarketplaceAppLink: jest.fn(),
@@ -70,7 +76,7 @@ jest.mock('~/hooks/useNavigateSettings', () => ({
   useNavigateSettings: jest.fn(() => jest.fn()),
 }));
 
-jest.mock('@/ai/components/LazyMarkdownRenderer', () => ({
+jest.mock('@/ai-chat/message-content/components/LazyMarkdownRenderer', () => ({
   LazyMarkdownRenderer: ({ text }: { text: string }) => (
     <div data-testid="markdown-renderer">{text}</div>
   ),

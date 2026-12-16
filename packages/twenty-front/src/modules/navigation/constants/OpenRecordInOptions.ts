@@ -4,6 +4,7 @@ import { OpenRecordIn } from 'twenty-shared/types';
 import {
   IconAddressBook,
   type IconComponent,
+  IconLayoutColumns,
   IconLayoutSidebarRight,
 } from 'twenty-ui/icon';
 
@@ -15,6 +16,10 @@ export const OPEN_RECORD_IN_OPTIONS = {
   [OpenRecordIn.RECORD_PAGE]: {
     Icon: IconAddressBook,
     label: msg`Full page`,
+  },
+  [OpenRecordIn.SPLIT_VIEW]: {
+    Icon: IconLayoutColumns,
+    label: msg`Split view`,
   },
 } satisfies Record<
   OpenRecordIn,

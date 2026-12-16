@@ -1,4 +1,8 @@
+import { ApplicationLogicFunctionExportService } from 'src/engine/core-modules/application/application-manifest/services/application-logic-function-export.service';
+import { ApplicationSourceService } from 'src/engine/core-modules/application/application-manifest/services/application-source.service';
 import { ApplicationFrontComponentExportService } from 'src/engine/core-modules/application/application-manifest/services/application-front-component-export.service';
+import { ApplicationPublicAssetExportService } from 'src/engine/core-modules/application/application-manifest/services/application-public-asset-export.service';
+import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -21,13 +25,19 @@ import { SdkClientModule } from 'src/engine/core-modules/sdk-client/sdk-client.m
 import { ConnectedAccountMetadataModule } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.module';
 import { FrontComponentEntity } from 'src/engine/metadata-modules/front-component/entities/front-component.entity';
 import { WorkflowVersionCoreModule } from 'src/engine/core-modules/workflow/workflow-version-core.module';
+import { PrincipalBaseAccessRoleModule } from 'src/engine/permissions/principal-base-access-role/principal-base-access-role.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
+import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/workspace-migration-runner.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ApplicationEntity, FrontComponentEntity]),
+    TypeOrmModule.forFeature([
+      ApplicationEntity,
+      FrontComponentEntity,
+      FileEntity,
+    ]),
     ApplicationGrantRoleModule,
     ApplicationLookupModule,
     ApplicationModule,
@@ -38,9 +48,11 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     ApplicationTranslationModule,
     ConnectedAccountMetadataModule,
     SdkClientModule,
+    PrincipalBaseAccessRoleModule,
     WorkflowVersionCoreModule,
     WorkspaceCacheModule,
     WorkspaceMigrationModule,
+    WorkspaceMigrationRunnerModule,
   ],
   providers: [
     provideWorkspaceScopedRepository(FrontComponentEntity),
@@ -51,6 +63,10 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     ComputeApplicationManifestAllUniversalFlatEntityMapsService,
     ApplicationManifestExportService,
     ApplicationFrontComponentExportService,
+    ApplicationSourceService,
+    ApplicationLogicFunctionExportService,
+    ApplicationPublicAssetExportService,
+    provideWorkspaceScopedRepository(FileEntity),
     provideWorkspaceScopedRepository(ApplicationEntity),
   ],
   exports: [
