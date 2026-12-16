@@ -1,23 +1,23 @@
 import { ManagedIframeEnableButton } from '@/media-access/components/ManagedIframeEnableButton';
 import { ManagedIframeMediaAccessSessionEffect } from '@/media-access/components/ManagedIframeMediaAccessSessionEffect';
-import { ManagedIframeRevokedApprovalEffect } from '@/media-access/components/ManagedIframeRevokedApprovalEffect';
 import { iframeMediaApprovalsState } from '@/media-access/states/iframeMediaApprovalsState';
 import { type ManagedIframeElementProps } from '@/media-access/types/ManagedIframeElementProps';
 import { getDelegatedIframeMediaPermission } from '@/media-access/utils/getDelegatedIframeMediaPermission';
-import { getIframeMediaApprovalKey } from '@/media-access/utils/getIframeMediaApprovalKey';
 import { isIframeMediaPermissionCovered } from '@/media-access/utils/isIframeMediaPermissionCovered';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import omit from 'lodash.omit';
-import { Fragment, useCallback, useId, useState } from 'react';
+import { Fragment, useCallback, useEffect, useId, useState } from 'react';
 import { type IframeMediaPermission } from 'twenty-shared/types';
-import { getIframeMediaAllow, isDefined } from 'twenty-shared/utils';
+import {
+  getIframeMediaAllow,
+  getUrlSafely,
+  isDefined,
+} from 'twenty-shared/utils';
 
 type ManagedIframeSessionProps = ManagedIframeElementProps & {
   ownerId: string;
   ownerName: string;
-  grantedPermission: IframeMediaPermission | null;
   permission: IframeMediaPermission | null;
 };
 
@@ -52,7 +52,6 @@ export const ManagedIframeSession = ({
   enableButtonClassName,
   ownerId,
   ownerName,
-  grantedPermission,
   permission,
 }: ManagedIframeSessionProps) => {
   const mediaAccessSessionId = useId();
@@ -61,11 +60,10 @@ export const ManagedIframeSession = ({
   const [iframeMediaApprovals, setIframeMediaApprovals] = useAtomState(
     iframeMediaApprovalsState,
   );
-  const approvalKey = getIframeMediaApprovalKey({ ownerId, src });
+  const approvalKey = `${ownerId}:${getUrlSafely(src ?? '')?.origin}`;
   const activatedPermission = iframeMediaApprovals[approvalKey] ?? null;
   const delegatedPermission = getDelegatedIframeMediaPermission({
     activatedPermission,
-    grantedPermission,
     permission,
   });
   const isActivated = isDefined(delegatedPermission);
@@ -75,17 +73,21 @@ export const ManagedIframeSession = ({
       permission,
       coveringPermission: delegatedPermission,
     });
-  const isApprovalRevoked =
-    isDefined(activatedPermission) &&
-    !isIframeMediaPermissionCovered({
-      permission: activatedPermission,
-      coveringPermission: grantedPermission,
-    });
 
   const anchorElement = iframeElement ?? nativeIframeElement;
   const handleDeactivate = useCallback(() => {
-    setIframeMediaApprovals((approvals) => omit(approvals, approvalKey));
+    setIframeMediaApprovals(
+      ({ [approvalKey]: _removedApproval, ...otherApprovals }) =>
+        otherApprovals,
+    );
   }, [approvalKey, setIframeMediaApprovals]);
+
+  useEffect(() => {
+    if (isDefined(activatedPermission) && !isActivated) {
+      handleDeactivate();
+    }
+  }, [activatedPermission, isActivated, handleDeactivate]);
+
   const handleEnable = () => {
     if (!isDefined(permission)) {
       return;
@@ -103,16 +105,9 @@ export const ManagedIframeSession = ({
       return;
     }
 
-    const previousApproval = isApprovalRevoked ? null : activatedPermission;
-
     setIframeMediaApprovals((approvals) => ({
       ...approvals,
-      [approvalKey]: {
-        origin: permission.origin,
-        microphone:
-          permission.microphone || (previousApproval?.microphone ?? false),
-        camera: permission.camera || (previousApproval?.camera ?? false),
-      },
+      [approvalKey]: permission,
     }));
   };
   const iframeAllow = getIframeMediaAllow({
@@ -131,9 +126,6 @@ export const ManagedIframeSession = ({
 
   return (
     <>
-      {isApprovalRevoked && (
-        <ManagedIframeRevokedApprovalEffect onRevoked={handleDeactivate} />
-      )}
       {isDefined(delegatedPermission) && (
         <ManagedIframeMediaAccessSessionEffect
           id={mediaAccessSessionId}

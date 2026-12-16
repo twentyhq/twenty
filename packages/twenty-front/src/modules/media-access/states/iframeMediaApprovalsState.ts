@@ -6,4 +6,5 @@ export const iframeMediaApprovalsState = createAtomState<
 >({
   key: 'iframeMediaApprovalsState',
   defaultValue: {},
+  useLocalStorage: true,
 });

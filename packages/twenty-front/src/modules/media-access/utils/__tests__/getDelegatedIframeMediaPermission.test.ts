@@ -1,14 +1,9 @@
 import { getDelegatedIframeMediaPermission } from '@/media-access/utils/getDelegatedIframeMediaPermission';
 
-const MICROPHONE_PERMISSION = {
+const ACTIVATED_PERMISSION = {
   origin: 'https://phone.example.com',
   microphone: true,
   camera: false,
-};
-
-const MICROPHONE_AND_CAMERA_PERMISSION = {
-  ...MICROPHONE_PERMISSION,
-  camera: true,
 };
 
 describe('getDelegatedIframeMediaPermission', () => {
@@ -16,8 +11,7 @@ describe('getDelegatedIframeMediaPermission', () => {
     expect(
       getDelegatedIframeMediaPermission({
         activatedPermission: null,
-        grantedPermission: MICROPHONE_PERMISSION,
-        permission: MICROPHONE_PERMISSION,
+        permission: ACTIVATED_PERMISSION,
       }),
     ).toBeNull();
   });
@@ -25,28 +19,16 @@ describe('getDelegatedIframeMediaPermission', () => {
   it('keeps the activated permission while it is still granted', () => {
     expect(
       getDelegatedIframeMediaPermission({
-        activatedPermission: MICROPHONE_PERMISSION,
-        grantedPermission: MICROPHONE_AND_CAMERA_PERMISSION,
-        permission: MICROPHONE_AND_CAMERA_PERMISSION,
+        activatedPermission: ACTIVATED_PERMISSION,
+        permission: { ...ACTIVATED_PERMISSION, camera: true },
       }),
-    ).toEqual(MICROPHONE_PERMISSION);
-  });
-
-  it('delegates only what an iframe requests from a wider approval', () => {
-    expect(
-      getDelegatedIframeMediaPermission({
-        activatedPermission: MICROPHONE_AND_CAMERA_PERMISSION,
-        grantedPermission: MICROPHONE_AND_CAMERA_PERMISSION,
-        permission: MICROPHONE_PERMISSION,
-      }),
-    ).toEqual(MICROPHONE_PERMISSION);
+    ).toBe(ACTIVATED_PERMISSION);
   });
 
   it('drops the activated permission once it is revoked', () => {
     expect(
       getDelegatedIframeMediaPermission({
-        activatedPermission: MICROPHONE_PERMISSION,
-        grantedPermission: null,
+        activatedPermission: ACTIVATED_PERMISSION,
         permission: null,
       }),
     ).toBeNull();
@@ -55,9 +37,8 @@ describe('getDelegatedIframeMediaPermission', () => {
   it('drops the activated permission when one capability is revoked', () => {
     expect(
       getDelegatedIframeMediaPermission({
-        activatedPermission: MICROPHONE_AND_CAMERA_PERMISSION,
-        grantedPermission: MICROPHONE_PERMISSION,
-        permission: MICROPHONE_PERMISSION,
+        activatedPermission: { ...ACTIVATED_PERMISSION, camera: true },
+        permission: ACTIVATED_PERMISSION,
       }),
     ).toBeNull();
   });
