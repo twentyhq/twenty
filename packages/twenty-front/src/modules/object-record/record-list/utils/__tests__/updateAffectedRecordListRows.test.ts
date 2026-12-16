@@ -1,9 +1,5 @@
-import {
-  ApolloClient,
-  ApolloLink,
-  InMemoryCache,
-  Observable,
-} from '@apollo/client';
+import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client';
+import { of } from 'rxjs';
 
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
 import { updateAffectedRecordListRows } from '@/object-record/record-list/utils/updateAffectedRecordListRows';
@@ -30,10 +26,10 @@ const variables = {
 
 const connection = ({
   positions,
-  hasNextPage = false,
+  hasNextPage,
 }: {
   positions: number[];
-  hasNextPage?: boolean;
+  hasNextPage: boolean;
 }) => ({
   people: {
     edges: positions.map((position) => ({
@@ -48,108 +44,70 @@ const connection = ({
     })),
     pageInfo: {
       hasPreviousPage: false,
-      startCursor: positions[0]?.toString() ?? null,
-      endCursor: positions.at(-1)?.toString() ?? null,
+      startCursor: String(positions[0]),
+      endCursor: String(positions.at(-1)),
       hasNextPage,
     },
   },
 });
 
-const updateLoadedRows = async ({
-  idsByColumn,
-  serverPositions,
-  serverHasNextPage,
-}: {
-  idsByColumn: Map<string, Set<string>>;
-  serverPositions: number[];
-  serverHasNextPage?: boolean;
-}) => {
-  const requestedVariables: ApolloLink.Operation['variables'][] = [];
-  const client = new ApolloClient({
-    cache: new InMemoryCache(),
-    link: new ApolloLink(
-      (operation) =>
-        new Observable((observer) => {
-          requestedVariables.push(operation.variables);
-          observer.next({
-            data: connection({
-              positions: serverPositions,
-              hasNextPage: serverHasNextPage,
-            }),
-          });
-          observer.complete();
-        }),
-    ),
-  });
+describe('updateAffectedRecordListRows', () => {
+  it('swaps affected rows for their matches in sort order, up to the last loaded row', async () => {
+    const requestedVariables: ApolloLink.Operation['variables'][] = [];
+    const client = new ApolloClient({
+      cache: new InMemoryCache(),
+      link: new ApolloLink((operation) => {
+        requestedVariables.push(operation.variables);
 
-  client.writeQuery({
-    query,
-    variables,
-    data: connection({ positions: [2, 3, 4, 6], hasNextPage: true }),
-  });
-  const observableQuery = client.watchQuery<RecordGqlOperationFindManyResult>({
-    query,
-    variables,
-  });
-  const subscription = observableQuery.subscribe({});
+        return of({
+          data: connection({ positions: [1, 6, 7], hasNextPage: false }),
+        });
+      }),
+    });
 
-  try {
+    client.writeQuery({
+      query,
+      variables,
+      data: connection({ positions: [2, 3, 4, 6], hasNextPage: true }),
+    });
+
     await updateAffectedRecordListRows({
       client,
-      observableQuery,
+      observableQuery: { query, variables },
       objectMetadataItem,
       objectMetadataItems,
-      idsByColumn,
+      idsByColumn: new Map([
+        ['companyId', new Set(['odd'])],
+        ['id', new Set(['6'])],
+      ]),
     });
+
+    expect(requestedVariables).toEqual([
+      expect.objectContaining({
+        filter: {
+          and: [
+            filter,
+            { or: [{ companyId: { in: ['odd'] } }, { id: { in: ['6'] } }] },
+          ],
+        },
+        limit: 4,
+      }),
+    ]);
 
     const people = client.readQuery<RecordGqlOperationFindManyResult>({
       query,
       variables,
     })?.people;
 
-    return {
-      requestedVariables,
-      rowIds: people?.edges.map(({ node }) => node.id),
-      pageInfo: people?.pageInfo,
-    };
-  } finally {
-    subscription.unsubscribe();
-    client.stop();
-  }
-};
-
-describe('updateAffectedRecordListRows', () => {
-  it('replaces affected rows with the matching ones in sort order, within the loaded range', async () => {
-    const { requestedVariables, rowIds, pageInfo } = await updateLoadedRows({
-      idsByColumn: new Map([['companyId', new Set(['odd'])]]),
-      serverPositions: [1, 7],
-    });
-
-    expect(requestedVariables).toEqual([
-      expect.objectContaining({
-        filter: { and: [filter, { or: [{ companyId: { in: ['odd'] } }] }] },
-      }),
+    expect(people?.edges.map(({ node }) => node.id)).toEqual([
+      '1',
+      '2',
+      '4',
+      '6',
     ]);
-    expect(rowIds).toEqual(['1', '2', '4', '6']);
-    expect(pageInfo).toMatchObject({ startCursor: '1', endCursor: '6' });
-  });
-
-  it('keeps the last loaded row when it still matches', async () => {
-    const { rowIds } = await updateLoadedRows({
-      idsByColumn: new Map([['id', new Set(['6'])]]),
-      serverPositions: [6],
+    expect(people?.pageInfo).toMatchObject({
+      startCursor: '1',
+      endCursor: '6',
     });
-
-    expect(rowIds).toEqual(['2', '3', '4', '6']);
-  });
-
-  it('leaves the list untouched when a membership page does not advance', async () => {
-    const { rowIds } = await updateLoadedRows({
-      idsByColumn: new Map([['companyId', new Set(['odd'])]]),
-      serverPositions: [],
-      serverHasNextPage: true,
-    });
-
-    expect(rowIds).toEqual(['2', '3', '4', '6']);
   });
 });

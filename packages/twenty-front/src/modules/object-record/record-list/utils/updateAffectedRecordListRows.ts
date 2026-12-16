@@ -26,7 +26,10 @@ export const updateAffectedRecordListRows = async ({
   idsByColumn,
 }: {
   client: ApolloClient;
-  observableQuery: ObservableQuery<RecordGqlOperationFindManyResult>;
+  observableQuery: Pick<
+    ObservableQuery<RecordGqlOperationFindManyResult>,
+    'query' | 'variables'
+  >;
   objectMetadataItem: Pick<OrderByObjectMetadataItem, 'fields'> & {
     namePlural: string;
   };
@@ -35,9 +38,14 @@ export const updateAffectedRecordListRows = async ({
 }) => {
   const { query, variables } = observableQuery;
   const { namePlural } = objectMetadataItem;
-  const current = observableQuery.getCurrentResult().data?.[namePlural];
+  const readLoadedEdges = () =>
+    client.cache.readQuery<RecordGqlOperationFindManyResult>({
+      query,
+      variables,
+    })?.[namePlural]?.edges;
+  const loadedEdges = readLoadedEdges();
 
-  if (!isDefined(current?.edges) || idsByColumn.size === 0) {
+  if (!isDefined(loadedEdges) || idsByColumn.size === 0) {
     return;
   }
 
@@ -52,7 +60,7 @@ export const updateAffectedRecordListRows = async ({
   let windowSize =
     affectedRowCount ??
     Math.max(
-      current.edges.length,
+      loadedEdges.length,
       variables.limit ?? QUERY_DEFAULT_LIMIT_RECORDS,
     );
   const matches: RecordGqlEdge[] = [];
@@ -100,15 +108,7 @@ export const updateAffectedRecordListRows = async ({
     }
 
     if (hasMoreMatches && !isDefined(affectedRowCount)) {
-      const latest = client.cache.readQuery<RecordGqlOperationFindManyResult>({
-        query,
-        variables,
-      });
-
-      windowSize = Math.max(
-        windowSize,
-        latest?.[namePlural]?.edges.length ?? 0,
-      );
+      windowSize = Math.max(windowSize, readLoadedEdges()?.length ?? 0);
     }
 
     lastCursor = endCursor;
