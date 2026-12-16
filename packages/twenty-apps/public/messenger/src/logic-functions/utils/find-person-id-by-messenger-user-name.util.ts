@@ -2,6 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { buildAccentInsensitiveLikePattern } from 'src/logic-functions/utils/build-accent-insensitive-like-pattern.util';
 import { splitMessengerUserName } from 'src/logic-functions/utils/split-messenger-user-name.util';
 import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
 
@@ -42,40 +43,33 @@ export const findPersonIdByMessengerUserName = async (
 
   const name = normalizeName(`${splitName.firstName} ${splitName.lastName}`);
 
-  const client = new CoreApiClient({ runAs: 'application' });
+  const lastNameWords = splitName.lastName.split(/\s+/);
+  const lastNameWord = lastNameWords[lastNameWords.length - 1] ?? '';
 
-  // Record filters have no accent-insensitive operator, the search index does
-  const { search } = await client.query({
-    search: {
-      __args: {
-        searchInput: `${splitName.firstName} ${splitName.lastName}`,
-        includedObjectNameSingulars: ['person'],
-        limit: 50,
-      },
-      edges: { node: { recordId: true } },
-      pageInfo: { hasNextPage: true },
-    },
-  });
-
-  // Uniqueness cannot be told from a partial page
-  if (search?.pageInfo?.hasNextPage === true) {
-    return undefined;
-  }
-
-  const candidateIds: string[] = (search?.edges ?? []).map(
-    (edge: { node: { recordId: string } }) => edge.node.recordId,
-  );
-
-  if (candidateIds.length === 0) {
-    return undefined;
-  }
-
-  const { people } = await client.query({
+  const { people } = await new CoreApiClient({ runAs: 'application' }).query({
     people: {
       __args: {
-        filter: { id: { in: candidateIds } },
-        first: candidateIds.length,
+        filter: {
+          and: [
+            {
+              name: {
+                firstName: {
+                  ilike: `${buildAccentInsensitiveLikePattern(splitName.firstName)}%`,
+                },
+              },
+            },
+            {
+              name: {
+                lastName: {
+                  ilike: `%${buildAccentInsensitiveLikePattern(lastNameWord)}%`,
+                },
+              },
+            },
+          ],
+        },
+        first: 50,
       },
+      pageInfo: { hasNextPage: true },
       edges: {
         node: {
           id: true,
@@ -88,6 +82,11 @@ export const findPersonIdByMessengerUserName = async (
       },
     },
   });
+
+  // Uniqueness cannot be told from a partial page
+  if (people?.pageInfo?.hasNextPage === true) {
+    return undefined;
+  }
 
   const matchingPeople = (people?.edges ?? [])
     .map((edge: { node: PersonNameRecord }) => edge.node)

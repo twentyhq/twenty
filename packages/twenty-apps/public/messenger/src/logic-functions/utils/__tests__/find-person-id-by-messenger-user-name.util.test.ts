@@ -21,41 +21,27 @@ const givePeople = (
   }[],
   { hasNextPage = false }: { hasNextPage?: boolean } = {},
 ) =>
-  mocks.query.mockImplementation(async (request) =>
-    'search' in request
-      ? {
-          search: {
-            pageInfo: { hasNextPage },
-            edges: people.map(({ id }) => ({ node: { recordId: id } })),
+  mocks.query.mockResolvedValue({
+    people: {
+      pageInfo: { hasNextPage },
+      edges: people.map(
+        ({ id, firstName, lastName, primaryLinkUrl, secondaryLinkUrl }) => ({
+          node: {
+            id,
+            name: { firstName, lastName },
+            messengerProfile: {
+              primaryLinkUrl: primaryLinkUrl ?? '',
+              secondaryLinks: secondaryLinkUrl
+                ? [{ url: secondaryLinkUrl }]
+                : [],
+            },
           },
-        }
-      : {
-          people: {
-            edges: people.map(
-              ({
-                id,
-                firstName,
-                lastName,
-                primaryLinkUrl,
-                secondaryLinkUrl,
-              }) => ({
-                node: {
-                  id,
-                  name: { firstName, lastName },
-                  messengerProfile: {
-                    primaryLinkUrl: primaryLinkUrl ?? '',
-                    secondaryLinks: secondaryLinkUrl
-                      ? [{ url: secondaryLinkUrl }]
-                      : [],
-                  },
-                },
-              }),
-            ),
-          },
-        },
-  );
+        }),
+      ),
+    },
+  });
 
-const getSearchArgs = () => mocks.query.mock.calls[0][0].search.__args;
+const getFilter = () => mocks.query.mock.calls[0][0].people.__args.filter;
 
 describe('findPersonIdByMessengerUserName', () => {
   beforeEach(() => {
@@ -74,23 +60,26 @@ describe('findPersonIdByMessengerUserName', () => {
         public_identifier: 'thomasdf',
       }),
     ).resolves.toBe('thomas');
-    expect(getSearchArgs()).toEqual({
-      searchInput: 'thomas des francs',
-      includedObjectNameSingulars: ['person'],
-      limit: 50,
-    });
-    expect(mocks.query.mock.calls[1][0].people.__args.filter).toEqual({
-      id: { in: ['thomas', 'other'] },
+    expect(getFilter()).toEqual({
+      and: [
+        { name: { firstName: { ilike: 'th_m__%' } } },
+        { name: { lastName: { ilike: '%fr____%' } } },
+      ],
     });
   });
 
-  it('finds accented names through the accent-insensitive search', async () => {
+  it('lets accented names through the accent-insensitive filter', async () => {
     givePeople([{ id: 'daphne', firstName: 'Daphné', lastName: 'Müller' }]);
 
     await expect(
       findPersonIdByMessengerUserName({ display_name: 'Daphne Muller' }),
     ).resolves.toBe('daphne');
-    expect(getSearchArgs().searchInput).toBe('Daphne Muller');
+    expect(getFilter()).toEqual({
+      and: [
+        { name: { firstName: { ilike: 'D_ph__%' } } },
+        { name: { lastName: { ilike: '%M_ll_r%' } } },
+      ],
+    });
   });
 
   it('matches nobody when the candidates do not fit in one page', async () => {
@@ -100,15 +89,6 @@ describe('findPersonIdByMessengerUserName', () => {
 
     await expect(
       findPersonIdByMessengerUserName({ display_name: 'John Smith' }),
-    ).resolves.toBeUndefined();
-    expect(mocks.query).toHaveBeenCalledOnce();
-  });
-
-  it('matches nobody, without loading people, when the search finds nobody', async () => {
-    givePeople([]);
-
-    await expect(
-      findPersonIdByMessengerUserName({ display_name: 'Ada Lovelace' }),
     ).resolves.toBeUndefined();
     expect(mocks.query).toHaveBeenCalledOnce();
   });
